@@ -169,6 +169,7 @@ Production (`web_prod`) is never touched by these updates unless asked.
 | U130 | `9a6c520` | 2026-11-25 | Buyer agent report made visual. It has funnels per test (5, 6, 7), a people grid (one mark per simulated person, which opens a drawer), a who-says-yes heat map, a price ladder against $10, ranked reasons for no with quotes, a slope chart of what moved people, and a cleaner trend across tests. | [patch](patches/U130-9a6c520.patch) |
 | U131 | `1634d0c` | 2026-11-25 | Product lab, staging only (`RELEASES.therapeuticMaps`). The **Therapeutic map** shows the Product, Business and Wellness triangle with targets, the 7-step sleep process and five worlds. The **Healing Map** has three rings (9 bad states, 14 building blocks, 9 good states) and 45 links: 36 design samples, 9 research-cited, 0 learned. It has filters, zoom and a drawer. | [patch](patches/U131-1634d0c.patch) |
 | U132 | `542ade2` | 2026-11-25 | B2B2C round 2. It adds 28 new web sources and the buyer tests, and re-ranks the channels: creator journey with a free first week, then a self-serve team plan, then codes and gifting. It lists 22 features (10 Now), on wiki pages round-2 and features and in Reports → B2B2C report (a feature board with a drawer). | [patch](patches/U132-542ade2.patch) |
+| U157 | `d926282` | 2026-11-28 | Admin rail: an icon on every page item (Lucide, per route), headings keep their gold icon; the Operations heading no longer truncates. Checked in dark and light. | [patch](patches/U157-d926282.patch) |
 | U155 | `ab73651` | 2026-11-28 | Admin rail hierarchy: section headings 14px white with a gold icon, pages indented under a faint guide line at 13px; the duplicate "AI brain" and "All reports" items renamed Overview. | [patch](patches/U155-ab73651.patch) |
 | U154 | `5870a4b` | 2026-11-28 | Renamed "Healing Map" → "Wellness Map" and the wiki page "How Aurelia heals" → "How Aurelia works" (wellness wording, claims policy); routes /admin/healing-map and /wiki/heals unchanged. Released U150–U154 to production on request. | [patch](patches/U154-5870a4b.patch) |
 | U153 | `56ce5d7` | 2026-11-28 | Remaining UX fixes: "per StateFlip" / "per person helped" labels, StateFlips Detail table of contents, drag-to-link confirmation with undo, searchable StateFlip picker grouped by dimension, zoom buttons no longer move the page, one tab stop per glossary word, AKP search by word starts with ranking. | [patch](patches/U153-56ce5d7.patch) |
@@ -195,6 +196,12 @@ Production (`web_prod`) is never touched by these updates unless asked.
 | U082 | `68d7b21` | 2026-11-16 | /guide typography for comfortable reading: no faked bold, larger body text and leading, a reading measure, one spacing rhythm, calmer headings, clearer links, lists and tables. Staging and production. | [patch](patches/U082-68d7b21.patch) |
 
 ## Entries
+
+### U157 — Rail icons
+
+- **Commit:** `d926282` · 2026-11-28 (U156, the dark-mode sweep, lands after).
+- **Request:** icons in the sidebar to make it easier.
+- **Revert:** `git revert --no-commit d926282`.
 
 ### U155 — Rail hierarchy
 

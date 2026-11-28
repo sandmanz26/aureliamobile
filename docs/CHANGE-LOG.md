@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-11-28 — Rail icons (U157, J212)
+
+Every page in the admin rail has its own icon.
+
+Branches: `web_app`, `admin_cms`.
+
 ### 2026-11-28 — Rail hierarchy (U155, J211)
 
 Section headings and their pages now read as two levels; no page shares its section's name.

@@ -500,7 +500,7 @@ the work.
 | `HANDOFF.md` §17 | every request and every code change | Copy the J index row into §17.1 and the U index row into §17.2 (patch links as `update-log/patches/…`). Update §4 when the state moves. |
 | `CHANGE-LOG.md` | every change | Newest entry **at the top of the entries**. The entries sit inside the fenced block that starts under "## Entry format": an old quirk, so keep inserting there. Each ends with `Branches: …` saying which branches it reached. |
 
-**Numbering as of 17 Nov 2026:** last U = **U155**, last J = **J211**, last
+**Numbering as of 17 Nov 2026:** last U = **U157**, last J = **J212**, last
 O = **O56**. Before numbering, check the files for anything newer.
 
 **And this file:** every J row and every U row is copied into §17 in the same
@@ -981,6 +981,7 @@ history can be read without opening four documents.
 | U130 | `9a6c520` | 2026-11-25 | Buyer agent report made visual. It has funnels per test (5, 6, 7), a people grid (one mark per simulated person, which opens a drawer), a who-says-yes heat map, a price ladder against $10, ranked reasons for no with quotes, a slope chart of what moved people, and a cleaner trend across tests. | [patch](update-log/patches/U130-9a6c520.patch) |
 | U131 | `1634d0c` | 2026-11-25 | Product lab, staging only (`RELEASES.therapeuticMaps`). The **Therapeutic map** shows the Product, Business and Wellness triangle with targets, the 7-step sleep process and five worlds. The **Healing Map** has three rings (9 bad states, 14 building blocks, 9 good states) and 45 links: 36 design samples, 9 research-cited, 0 learned. It has filters, zoom and a drawer. | [patch](update-log/patches/U131-1634d0c.patch) |
 | U132 | `542ade2` | 2026-11-25 | B2B2C round 2. It adds 28 new web sources and the buyer tests, and re-ranks the channels: creator journey with a free first week, then a self-serve team plan, then codes and gifting. It lists 22 features (10 Now), on wiki pages round-2 and features and in Reports → B2B2C report (a feature board with a drawer). | [patch](update-log/patches/U132-542ade2.patch) |
+| U157 | `d926282` | 2026-11-28 | Admin rail: an icon on every page item (Lucide, per route), headings keep their gold icon; the Operations heading no longer truncates. Checked in dark and light. | [patch](update-log/patches/U157-d926282.patch) |
 | U155 | `ab73651` | 2026-11-28 | Admin rail hierarchy: section headings 14px white with a gold icon, pages indented under a faint guide line at 13px; the duplicate "AI brain" and "All reports" items renamed Overview. | [patch](update-log/patches/U155-ab73651.patch) |
 | U154 | `5870a4b` | 2026-11-28 | Renamed "Healing Map" → "Wellness Map" and the wiki page "How Aurelia heals" → "How Aurelia works" (wellness wording, claims policy); routes /admin/healing-map and /wiki/heals unchanged. Released U150–U154 to production on request. | [patch](update-log/patches/U154-5870a4b.patch) |
 | U153 | `56ce5d7` | 2026-11-28 | Remaining UX fixes: "per StateFlip" / "per person helped" labels, StateFlips Detail table of contents, drag-to-link confirmation with undo, searchable StateFlip picker grouped by dimension, zoom buttons no longer move the page, one tab stop per glossary word, AKP search by word starts with ranking. | [patch](update-log/patches/U153-56ce5d7.patch) |
@@ -1079,6 +1080,7 @@ history can be read without opening four documents.
 | J181 | 2026-11-25 | Review + code | Review whether the reports are understandable even to a layperson, and fix them | U128 |
 | J182 | 2026-11-25 | Code | UX feedback report from the latest feedback group; drop "what this report says"; a goal on every report; make "many sources → iterations → product" visible; drawers instead of page changes | U129 |
 | J183 | 2026-11-25 | Code + research | Better buyer agent visualisation; therapeutic map and interactive Healing Map; B2B2C research using everything known, with the features to build, in a report | U130, U131, U132 |
+| J212 | 2026-11-28 | Code | Icons in the sidebar; AI brain descriptions must be very clear; status against the business owner's asks | U157 |
 | J211 | 2026-11-28 | Code | Sidebar parents and children look alike, AI brain duplicated; text unreadable (dark mode); "report" wording on pages that are not reports | U155 |
 | J210 | 2026-11-28 | Code | Yes: rename Healing Map / How Aurelia heals, and update production | U154 |
 | J209 | 2026-11-28 | Code | Make sure the UX is clear: recheck as head of product and design | U152, U153 |
