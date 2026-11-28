@@ -21,7 +21,7 @@ export function YourAsks() {
 
   return (
     <section id="your-asks" aria-label="Your asks" className="scroll-mt-16">
-      <Panel title={`Your asks: ${OWNER_ASKS.length} from the business owner, ${counts.open + counts.received} not started`} description="Read from the business owner’s ask list (§0 of the context brief) when the admin is built, so it always matches the document. A link opens the page that answers the ask.">
+      <Panel title={`Your asks: ${OWNER_ASKS.length} from the business owner, ${counts.done + counts.live} done, ${counts.open + counts.received} not started yet`} description="Everything you asked for, with where it stands and the page that answers it. Filter by status with the buttons; “Open” and “Received” are the ones not started yet. The list is read from your ask list (§0 of the context brief) each time the admin is built.">
         <div className="flex flex-wrap gap-6" role="group" aria-label="Filter by status">
           <button type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')} className={chip(filter === 'all')}>
             All {OWNER_ASKS.length}
@@ -43,6 +43,11 @@ export function YourAsks() {
               </tr>
             </thead>
             <tbody>
+              {rows.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="py-8 text-adm-muted">No ask has this status.</td>
+                </tr>
+              )}
               {rows.map((a) => (
                 <tr key={a.id} className="border-b border-adm-line align-top last:border-0">
                   <td className="py-8 pr-12 font-semibold tabular-nums text-adm-ink">{a.id}</td>

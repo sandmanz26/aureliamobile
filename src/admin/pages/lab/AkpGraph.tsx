@@ -141,6 +141,38 @@ export function AkpGraph({ nodes, links, linkStyles, legend, onOpen, aria, editi
     }
     return s
   }, [hover, links, path, tier, nodes, drag, connect])
+  /*
+   * U152 (J209): labels keep a constant size on screen (11px) whatever the
+   * zoom, so zooming in pulls crowded labels apart. A label that would
+   * overlap one already placed (goal first, then the most linked) is left out
+   * until its node is hovered, focused or lit; its name stays in the tooltip.
+   */
+  const fs = 11 / view.k
+  const labelText = (n: GraphNode) => (n.goal || n.label.length <= 26 ? n.label : `${n.label.slice(0, 25)}…`)
+  const placed = useMemo(() => {
+    const deg = new Map<string, number>()
+    for (const l of links) {
+      deg.set(l.from, (deg.get(l.from) ?? 0) + 1)
+      deg.set(l.to, (deg.get(l.to) ?? 0) + 1)
+    }
+    const order = [...nodes].sort((a, b) => Number(!!b.goal) - Number(!!a.goal) || (deg.get(b.id) ?? 0) - (deg.get(a.id) ?? 0))
+    const boxes: { x0: number; x1: number; y0: number; y1: number }[] = []
+    const ok = new Set<string>()
+    for (const n of order) {
+      const p = pos.get(n.id)
+      if (!p) continue
+      const r = n.goal ? 18 : 9
+      const w = labelText(n).length * fs * 0.56
+      const right = p.x >= W / 2 ? p.x < W - 170 : p.x < 200
+      const x0 = n.goal ? p.x - w / 2 : right ? p.x + r + 6 : p.x - r - 6 - w
+      const y0 = n.goal ? p.y + r + 4 : p.y - fs * 0.6
+      const b = { x0, x1: x0 + w, y0, y1: y0 + fs * 1.2 }
+      if (boxes.some((o) => b.x0 < o.x1 && o.x0 < b.x1 && b.y0 < o.y1 && o.y0 < b.y1)) continue
+      boxes.push(b)
+      ok.add(n.id)
+    }
+    return ok
+  }, [nodes, links, pos, fs])
   const byId = new Map(nodes.map((n) => [n.id, n]))
   const usedTypes = [...new Set(links.map((l) => l.type))]
   const degree = (id: string) => links.filter((l) => l.from === id || l.to === id).length
@@ -429,9 +461,11 @@ export function AkpGraph({ nodes, links, linkStyles, legend, onOpen, aria, editi
                   {n.draft && <circle cx={p.x} cy={p.y} r={r + 4} className="fill-none stroke-adm-muted" strokeWidth={1.25} strokeDasharray="2 2" />}
                   {(n.edited || picked) && <circle cx={p.x} cy={p.y} r={r + 5} className="fill-none stroke-adm-accent" strokeWidth={picked ? 3 : 2} />}
                   <path d={shapePath(n.goal ? 'circle' : n.look.shape, p.x, p.y, r)} className={`${n.goal ? 'fill-adm-ink' : n.look.fill} stroke-adm-surface`} strokeWidth={2} />
-                  <text x={n.goal ? p.x : right ? p.x + r + 6 : p.x - r - 6} y={n.goal ? p.y + r + 16 : p.y + 4} textAnchor={n.goal ? 'middle' : right ? 'start' : 'end'} className={`pointer-events-none fill-adm-ink text-11 ${n.goal || hover === n.id || current ? 'font-semibold' : ''}`} paintOrder="stroke" stroke="var(--color-adm-bg)" strokeWidth={3}>
-                    {n.goal || n.label.length <= 26 ? n.label : `${n.label.slice(0, 25)}…`}
-                  </text>
+                  {(placed.has(n.id) || hover === n.id || current || picked || (near !== null && near.size <= 12 && near.has(n.id))) && (
+                    <text x={n.goal ? p.x : right ? p.x + r + 6 : p.x - r - 6} y={n.goal ? p.y + r + 4 + fs : p.y + fs * 0.36} fontSize={fs} textAnchor={n.goal ? 'middle' : right ? 'start' : 'end'} className={`pointer-events-none fill-adm-ink ${n.goal || hover === n.id || current ? 'font-semibold' : ''}`} paintOrder="stroke" stroke="var(--color-adm-bg)" strokeWidth={3 / view.k}>
+                      {labelText(n)}
+                    </text>
+                  )}
                 </g>
               )
             })}

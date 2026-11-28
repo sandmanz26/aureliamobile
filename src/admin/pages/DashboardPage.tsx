@@ -5,6 +5,7 @@ import { Legend, PageHeader, Panel, StatCard, StatusBadge } from '../components/
 import { AI_TIMESERIES, AUDIT_LOG, REPORTS, ROLES, SESSIONS, USERS } from '../data/mock'
 import { RELEASES } from '../../versions/releases'
 import { YourAsks } from './YourAsks'
+import { GLOSSARY, type TermId } from '../data/glossary'
 
 const TRAFFIC_SERIES = [{ key: 'requests', label: 'AI requests', color: 'var(--color-adm-s1)' }]
 
@@ -136,8 +137,52 @@ const START: { title: string; text: string; to: string; link: string }[] = [
   { title: 'Research', text: 'The desk research behind the reports, in the team wiki.', to: '/wiki/research', link: 'Open research' },
 ]
 
+/*
+ * U152 (J209): a first visit needs an order to read in, and the handful of
+ * words every page leans on. The words come from the shared glossary
+ * (data/glossary.ts), the same list the report tooltips use, so a term means
+ * the same thing here as on every page.
+ */
+const FIRST_VISIT: { to: string; label: string; why: string }[] = [
+  { to: '/admin/ai-brain', label: 'AI brain', why: 'where we stand against the MVP goals, and what to build next' },
+  { to: '/admin/stateflips', label: 'StateFlips', why: 'the product: sleep in full, all 125 StateFlips, and the AKP catalogue tab, where AKPs are read and edited' },
+  { to: '/admin/reports', label: 'All reports', why: 'one report per decision, each with its answer and next steps' },
+  { to: '#your-asks', label: 'Your asks', why: 'below: everything you asked for, its status and the page that answers it' },
+]
+const WORDS: TermId[] = ['stateflip', 'akp', 'chapter', 'chance-it-works', 'cost-per-flip', 'persona', 'simulated', 'assumption', 'measured']
+
 function StartHere() {
   return (
+    <>
+    <section aria-label="First visit" className="flex min-w-0 flex-col gap-10 rounded-12 border border-adm-line bg-adm-surface p-16" data-first-visit>
+      <h2 className="text-15 font-semibold text-adm-ink">First visit? Read in this order</h2>
+      <ol className="grid gap-8 text-13 text-adm-ink-2 lg:grid-cols-4">
+        {FIRST_VISIT.map((s, i) => (
+          <li key={s.to} className="flex min-w-0 gap-8">
+            <span className="flex size-20 shrink-0 items-center justify-center rounded-full bg-adm-ink text-11 font-semibold text-adm-surface" aria-hidden="true">{i + 1}</span>
+            <span className="min-w-0">
+              {s.to.startsWith('#') ? (
+                <a href={s.to} className="font-semibold text-adm-ink underline decoration-adm-axis underline-offset-2 hover:decoration-adm-ink">{s.label}</a>
+              ) : (
+                <Link to={s.to} className="font-semibold text-adm-ink underline decoration-adm-axis underline-offset-2 hover:decoration-adm-ink">{s.label}</Link>
+              )}
+              : {s.why}.
+            </span>
+          </li>
+        ))}
+      </ol>
+      <details className="text-12 text-adm-ink-2">
+        <summary className="cursor-pointer font-medium text-adm-ink">Words used on every page</summary>
+        <dl className="mt-8 grid gap-x-16 gap-y-6 lg:grid-cols-3">
+          {WORDS.map((id) => (
+            <div key={id} className="min-w-0">
+              <dt className="font-semibold text-adm-ink">{GLOSSARY[id].term}</dt>
+              <dd>{GLOSSARY[id].plain}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
+    </section>
     <section aria-label="Start here" className="grid gap-12 lg:grid-cols-3">
       {START.map((c) => (
         <Link key={c.title} to={c.to} className="group flex min-w-0 flex-col gap-6 rounded-12 border border-adm-line bg-adm-surface p-16 hover:border-adm-ink-2 focus-visible:outline-2 focus-visible:outline-adm-accent">
@@ -149,5 +194,6 @@ function StartHere() {
         </Link>
       ))}
     </section>
+    </>
   )
 }

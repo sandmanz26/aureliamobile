@@ -23,7 +23,7 @@ export const GLOSSARY = {
   test: { term: 'Test', plain: 'One round of asking the simulated people. We ran seven, changing the product, price or people between rounds.' },
   target: { term: 'Target', plain: 'The share the team hopes for at this step. A goal we set, not a result.' },
   journey: { term: 'Customer journey', plain: 'The five steps a person takes: arrives, enjoys a first session, uses up the free sessions, starts paying, keeps using.' },
-  chapter: { term: 'Audio session', plain: 'One audio session made by AI for one person: words, voice, music and a picture. The data calls it a chapter.' },
+  chapter: { term: 'Audio session (chapter)', plain: 'One audio session made by AI for one person: words, voice, music and a picture. The StateFlip pages call it a chapter; a StateFlip takes many.' },
   'person-helped': { term: 'Person helped', plain: 'One person whose sleep goes from bad to good: from 25 to 85 on a 0–100 scale.' },
   'learning-stage': { term: 'Learning stage', plain: 'How much the AI has learned from use. Stage 1 is today; stage 3 is after 100,000+ sessions.' },
   estimate: { term: 'Estimate', plain: 'A calculation from suppliers’ prices and our own guesses. It changes when the guesses do.' },
@@ -61,7 +61,7 @@ export const GLOSSARY = {
   'check-in': { term: 'Check-in', plain: 'Four short questions the morning after each chapter. The answers give the sleep score.' },
   'sleep-score': { term: 'Sleep score', plain: 'Our 0–100 sleep measure from the check-in, higher is better. 25 is bad sleep, 85 is good sleep.' },
   'chance-it-works': { term: 'Chance it works', plain: 'Our prediction of the share of people who reach the good state. It is calculated, not measured yet.' },
-  'cost-per-flip': { term: 'Cost per flip', plain: 'What it costs to make the chapters for one person who reaches the good state. It includes the people it does not help.' },
+  'cost-per-flip': { term: 'Cost per StateFlip', plain: 'What it costs to make the chapters for one person who reaches the good state. It includes the people it does not help. Some tables shorten it to “cost per flip”.' },
   'causal-stage': { term: 'Causal AI stage', plain: 'How much the AI has learned from real use. Stage 1 is under 1,000 sessions; stage 3 is 100,000 or more.' },
   'causal-layer': { term: 'Causal layer', plain: 'DOJO’s three speeds of change. Moods move in days, habits in weeks, skills in months.' },
   // U151 (J208): the words of the report summaries' header card.

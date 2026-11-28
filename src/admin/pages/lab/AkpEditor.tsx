@@ -106,10 +106,10 @@ export function AkpEditBar({ onNew }: { onNew: () => void }) {
             <Plus size={14} aria-hidden="true" /> New AKP
           </button>
           <button type="button" className={btn} onClick={() => download(`akp-edits-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(akpEditsFile(edits), null, 2))} data-akp-export>
-            <Download size={14} aria-hidden="true" /> Export JSON
+            <Download size={14} aria-hidden="true" /> Save edits to a file
           </button>
           <button type="button" className={btn} onClick={() => file.current?.click()} data-akp-import>
-            <Upload size={14} aria-hidden="true" /> Import JSON
+            <Upload size={14} aria-hidden="true" /> Load edits from a file
           </button>
           <input
             ref={file}
@@ -150,6 +150,7 @@ export function AkpEditBar({ onNew }: { onNew: () => void }) {
           · {syncText(sync, scope)}
         </span>
       </p>
+      <p className="text-11 text-adm-muted">To change an AKP, open it in the list or click it in the graph. “Save edits to a file” downloads your edits (.json) so someone else can load them; the catalogue downloads below are separate.</p>
       {msg && (
         <p role="status" className={`text-12 ${msg.ok ? 'text-adm-ink-2' : 'text-adm-critical'}`}>
           {msg.text}
@@ -180,12 +181,24 @@ function formOf(a: AkpView): Form {
   }
 }
 
+/*
+ * U152 (J209): every change remounts the panel (its drawer keys it on the
+ * AKP), which used to drop the "Saved" note before anyone saw it. The note is
+ * parked here for the next mount of the same AKP instead.
+ */
+let flash: { id: string; text: string; at: number } | null = null
+function takeFlash(id: string) {
+  const f = flash && flash.id === id && Date.now() - flash.at < 5000 ? flash.text : null
+  flash = null
+  return f
+}
+
 /** The editable fields, the links and the history of one AKP; lives inside its drawer. */
 export function AkpEditPanel({ a, onSaved, onOpenAkp }: { a: AkpView; onSaved: (id: string) => void; onOpenAkp: (id: string) => void }) {
   const { edits, who, commit } = useAkpEdits()
   const [form, setForm] = useState(() => formOf(a))
   const [error, setError] = useState<string | null>(null)
-  const [note, setNote] = useState<string | null>(null)
+  const [note, setNote] = useState<string | null>(() => takeFlash(a.id))
   const [confirmRevert, setConfirmRevert] = useState(false)
   const [linkTo, setLinkTo] = useState('')
   const [linkType, setLinkType] = useState<LinkType>('supports')
@@ -193,7 +206,10 @@ export function AkpEditPanel({ a, onSaved, onOpenAkp }: { a: AkpView; onSaved: (
   const listId = useId()
   const mine = editsFor(edits, a.id)
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => ({ ...f, [k]: v }))
-  const push = (e: AkpEdit) => commit([...edits, e])
+  const push = (e: AkpEdit, said?: string) => {
+    if (said) flash = { id: a.id, text: said, at: Date.now() }
+    commit([...edits, e])
+  }
 
   const save = () => {
     const flips = [...new Set(form.flips.toUpperCase().split(/[\s,;]+/).filter(Boolean))]
@@ -204,8 +220,8 @@ export function AkpEditPanel({ a, onSaved, onOpenAkp }: { a: AkpView; onSaved: (
     const d = diffFields(a, next)
     setError(null)
     if (!d) return setNote('Nothing changed.')
-    push(makeEdit('update', a.id, who, d))
-    setNote(`Saved ${Object.keys(d.set).length} ${Object.keys(d.set).length === 1 ? 'change' : 'changes'}.`)
+    const n = Object.keys(d.set).length
+    push(makeEdit('update', a.id, who, d), `Saved ${n} ${n === 1 ? 'change' : 'changes'}. It is in History below and can be undone with Revert to original.`)
     onSaved(a.id)
   }
 
@@ -218,7 +234,7 @@ export function AkpEditPanel({ a, onSaved, onOpenAkp }: { a: AkpView; onSaved: (
     if (out.some((l) => l.to === to && l.type === linkType)) return setLinkError('That link is already there.')
     setLinkError(null)
     setLinkTo('')
-    push(makeEdit('link-add', a.id, who, { to, type: linkType }))
+    push(makeEdit('link-add', a.id, who, { to, type: linkType }), `Link added: this ${LINK_TEXT[linkType]} ${to}.`)
   }
 
   return (
@@ -308,7 +324,7 @@ export function AkpEditPanel({ a, onSaved, onOpenAkp }: { a: AkpView; onSaved: (
             Cancel
           </button>
           {note && (
-            <span role="status" className="text-12 text-adm-muted">
+            <span role="status" className="text-12 font-medium text-adm-ink">
               {note}
             </span>
           )}
@@ -327,7 +343,7 @@ export function AkpEditPanel({ a, onSaved, onOpenAkp }: { a: AkpView; onSaved: (
                 </button>{' '}
                 {akpByIdAny(l.to)?.name}
               </span>
-              <button type="button" aria-label={`Remove link: ${LINK_TEXT[l.type]} ${l.to}`} className="shrink-0 rounded-8 p-4 text-adm-muted hover:bg-adm-hover hover:text-adm-critical" onClick={() => push(makeEdit('link-remove', a.id, who, { to: l.to, type: l.type }))} data-link-remove>
+              <button type="button" aria-label={`Remove link: ${LINK_TEXT[l.type]} ${l.to}`} className="shrink-0 rounded-8 p-4 text-adm-muted hover:bg-adm-hover hover:text-adm-critical" onClick={() => push(makeEdit('link-remove', a.id, who, { to: l.to, type: l.type }), `Link removed: ${LINK_TEXT[l.type]} ${l.to}.`)} data-link-remove>
                 <X size={14} aria-hidden="true" />
               </button>
             </li>
@@ -342,7 +358,7 @@ export function AkpEditPanel({ a, onSaved, onOpenAkp }: { a: AkpView; onSaved: (
                   </button>{' '}
                   {x.name} {LINK_TEXT[l.type]} this
                 </span>
-                <button type="button" aria-label={`Remove link: ${x.id} ${LINK_TEXT[l.type]} this`} className="shrink-0 rounded-8 p-4 text-adm-muted hover:bg-adm-hover hover:text-adm-critical" onClick={() => push(makeEdit('link-remove', x.id, who, { to: a.id, type: l.type }))}>
+                <button type="button" aria-label={`Remove link: ${x.id} ${LINK_TEXT[l.type]} this`} className="shrink-0 rounded-8 p-4 text-adm-muted hover:bg-adm-hover hover:text-adm-critical" onClick={() => push(makeEdit('link-remove', x.id, who, { to: a.id, type: l.type }), `Link removed: ${x.id} ${LINK_TEXT[l.type]} this.`)}>
                   <X size={14} aria-hidden="true" />
                 </button>
               </li>
@@ -399,11 +415,11 @@ export function AkpEditPanel({ a, onSaved, onOpenAkp }: { a: AkpView; onSaved: (
         )}
         <div className="flex flex-wrap items-center gap-6">
           {a.deleted ? (
-            <button type="button" className={btn} onClick={() => push(makeEdit('restore', a.id, who, {}))} data-akp-restore>
+            <button type="button" className={btn} onClick={() => push(makeEdit('restore', a.id, who, {}), 'Restored: it is back in the catalogue, the graph and the counts.')} data-akp-restore>
               <Undo2 size={14} aria-hidden="true" /> Restore
             </button>
           ) : (
-            <button type="button" className={btn} onClick={() => push(makeEdit('delete', a.id, who, {}))} data-akp-delete>
+            <button type="button" className={btn} onClick={() => push(makeEdit('delete', a.id, who, {}), 'Deleted. Restore brings it back.')} data-akp-delete>
               <Trash2 size={14} aria-hidden="true" /> Delete
             </button>
           )}
@@ -414,6 +430,7 @@ export function AkpEditPanel({ a, onSaved, onOpenAkp }: { a: AkpView; onSaved: (
                 type="button"
                 className={btn}
                 onClick={() => {
+                  flash = { id: a.id, text: 'Reverted: this AKP is back to the generated draft.', at: Date.now() }
                   commit(revertAkp(edits, a.id))
                   setConfirmRevert(false)
                   onSaved(a.id)

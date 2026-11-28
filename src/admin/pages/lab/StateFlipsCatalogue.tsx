@@ -154,7 +154,7 @@ function flipItem(f: StateFlip) {
       { label: 'People (group)', value: `${n.group}` },
       { label: 'Chapters, middle person', value: num(n.medianChapters) },
       { label: 'Chance it works', value: pct(n.meanChance) },
-      { label: 'Cost per flip (stage 1)', value: usd(n.costPerFlip) },
+      { label: 'Cost per StateFlip (learning stage 1)', value: usd(n.costPerFlip) },
     ],
     extra: <FlipDetail f={f} />,
   }
@@ -582,13 +582,13 @@ function AkpDownloads() {
       <p className="text-12 text-adm-ink-2">The workbook has four sheets: AKPs, Links, Summary per function, family and layer, and StateFlips × AKPs coverage; it is the generated v2 catalogue. The CSVs are made now, with every edit made in the admin applied.</p>
       <div className="flex flex-wrap gap-8">
         <a href="/akp/akp-v2.xlsx" download className={btn}>
-          <Download size={13} aria-hidden="true" /> Workbook (.xlsx)
+          <Download size={13} aria-hidden="true" /> Workbook (.xlsx, generated draft)
         </a>
         <button type="button" className={btn} onClick={() => downloadText('akps.csv', akpsCsv(akps()))}>
-          <Download size={13} aria-hidden="true" /> AKPs (.csv)
+          <Download size={13} aria-hidden="true" /> AKPs (.csv, with your edits)
         </button>
         <button type="button" className={btn} onClick={() => downloadText('akp-links.csv', akpLinksCsv(akps()))}>
-          <Download size={13} aria-hidden="true" /> Links (.csv)
+          <Download size={13} aria-hidden="true" /> Links (.csv, with your edits)
         </button>
       </div>
     </section>
@@ -636,7 +636,7 @@ export function AkpCatalogue() {
       <AkpEditBar onNew={() => open(akpItem(addAkp(store)))} />
       <section aria-label="Summary" className="flex min-w-0 flex-col gap-12 rounded-12 border border-adm-line bg-adm-surface p-16 lg:p-20">
         <p className="max-w-[860px] text-16 font-semibold leading-snug text-adm-ink">
-          {s.total.toLocaleString('en')} AKPs (v2): {s.byKind.goal} goal AKPs (what to reach), {s.byKind.strategy.toLocaleString('en')} strategy and tactic AKPs (how) and {s.byKind.measure} measure AKPs (how an effect is read). {s.fromFile} come straight from the workbooks; {s.drafted.toLocaleString('en')} are drafted by us from his briefs. {s.flipsChapterReady} of {s.flips} StateFlips can assemble a chapter (a script, voice, music and image AKP each).
+          {s.total.toLocaleString('en')} AKPs (v2): {s.byKind.goal} goal AKPs (what to reach), {s.byKind.strategy.toLocaleString('en')} strategy and tactic AKPs (how) and {s.byKind.measure} measure AKPs (how an effect is read). {s.fromFile} come straight from the workbooks; {s.drafted.toLocaleString('en')} are drafted by us from the business owner’s briefs. {s.flipsChapterReady} of {s.flips} StateFlips can assemble a chapter (a script, voice, music and image AKP each).
         </p>
         <h3 className="text-12 font-semibold text-adm-ink">By family</h3>
         <dl className="grid grid-cols-2 gap-8 lg:grid-cols-6">
@@ -671,7 +671,7 @@ export function AkpCatalogue() {
           </div>
         </div>
         <p className="text-12 text-adm-ink-2">
-          By function: wellness {s.byFunction.wellness}, product {s.byFunction.product}, business {s.byFunction.business}, brand {s.byFunction.brand} (drafted from his marketing ReadMe types, pending his sheet), analysis {s.byFunction.analysis}, identity {s.byFunction.identity}. {s.links} typed links between AKPs. Status: {all.filter((a) => a.status === 'draft').length} draft, {all.filter((a) => a.status === 'reviewed').length} reviewed, {all.filter((a) => a.status === 'approved').length} approved. Every count here includes the edits made in the admin.
+          By function: wellness {s.byFunction.wellness}, product {s.byFunction.product}, business {s.byFunction.business}, brand {s.byFunction.brand} (drafted from the business owner’s marketing ReadMe types, pending his sheet), analysis {s.byFunction.analysis}, identity {s.byFunction.identity}. {s.links} typed links between AKPs. Status: {all.filter((a) => a.status === 'draft').length} draft, {all.filter((a) => a.status === 'reviewed').length} reviewed, {all.filter((a) => a.status === 'approved').length} approved. Every count here includes the edits made in the admin.
         </p>
       </section>
 
@@ -725,7 +725,7 @@ export function AkpCatalogue() {
                     {a.layer}
                   </span>
                   {a.modality !== '—' && <span className="rounded-full bg-adm-hover px-8 py-2 text-11 text-adm-ink-2">{a.modality}</span>}
-                  {a.flips.length > 0 && <span className="rounded-full bg-adm-hover px-8 py-2 text-11 tabular-nums text-adm-ink-2">{a.flips.length} {a.flips.length === 1 ? 'goal' : 'goals'}</span>}
+                  {a.flips.length > 0 && <span className="rounded-full bg-adm-hover px-8 py-2 text-11 tabular-nums text-adm-ink-2">{a.flips.length} {a.flips.length === 1 ? 'StateFlip' : 'StateFlips'}</span>}
                   {a.status !== 'draft' && <Badge tone="good">{a.status === 'approved' ? 'Approved' : 'Reviewed'}</Badge>}
                   {a.deleted ? <Badge tone="critical">Deleted</Badge> : a.edited && <Badge tone="neutral">{a.added ? 'Added' : 'Edited'}</Badge>}
                   <SourceBadge source={a.source} />

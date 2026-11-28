@@ -201,7 +201,7 @@ const NAV2: NavGroup[] = [
     defaultOpen: true,
     items: [
       { to: '/admin/ai-brain', label: 'AI brain', flag: 'adminAiBrain', hint: 'The five functions as one model: targets, chances, feature ranking' },
-      ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips', hint: 'The product: a bad state turned into a good one' }] : []),
+      ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips', hint: 'The product: a bad state turned into a good one. Sleep in full, all 125 StateFlips, and the AKP catalogue (read, edit, link, export)' }] : []),
       // U148 (J206): the Meta → Path → Script cascade and the funnel per StateFlip.
       ...(RELEASES.stateFlips
         ? [
@@ -232,7 +232,7 @@ const NAV2: NavGroup[] = [
           { to: '/admin/reports/buyer-agent', label: 'Buyer agent', flag: 'adminReportBuyerAgent', hint: 'Would simulated buyers pay, and at what price' },
           { to: '/admin/reports/ux-feedback', label: 'UX feedback', flag: 'adminReportUxFeedback', hint: 'What the feedback group says about the app' },
           { to: '/admin/reports/combination', label: 'Combination', flag: 'adminReportCombination', hint: 'Journey, personas and buyers read together' },
-          { to: '/admin/reports/cost', label: 'Cost', flag: 'adminReportCost', hint: 'What one user costs to serve' },
+          { to: '/admin/reports/cost', label: 'Cost', flag: 'adminReportCost', hint: 'What one user costs to serve, and the cost per StateFlip' },
           { to: '/admin/reports/b2b2c', label: 'B2B2C', flag: 'adminReportB2b2c', hint: 'Which partner channels to test first' },
           ...(RELEASES.reportMetrics ? [{ to: '/admin/reports/metrics', label: 'How numbers are made', flag: 'adminReportMetrics', hint: 'Report metrics: each number traced to its data and formula' }] : []),
           ...(RELEASES.buyerAgent ? [{ to: '/admin/buyer-agent', label: 'Buyer agent runs (older version)', flag: 'adminBuyerAgent', hidden: true, hint: 'Every buyer agent run in full; the Buyer agent report summarises it' }] : []),
@@ -339,7 +339,8 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
     const sectionHit = q !== '' && group.section.toLowerCase().includes(q)
     return {
       ...group,
-      items: q === '' || sectionHit ? enabled : enabled.filter((item) => item.label.toLowerCase().includes(q)),
+      // U152: the hint is searched too, so “sleep”, “AKP” or “cost per” find the page that holds them.
+      items: q === '' || sectionHit ? enabled : enabled.filter((item) => item.label.toLowerCase().includes(q) || (item.hint ?? '').toLowerCase().includes(q)),
     }
   }).filter((group) => group.items.length > 0)
 
@@ -493,7 +494,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
           </label>
         </div>
         <nav ref={navRef} onKeyDown={onNavKey} aria-label="Admin" className="flex flex-col px-12 pb-16 pt-12">
-          {visible.length === 0 && <p className="px-12 py-8 text-13 text-white/55">No menu matches</p>}
+          {visible.length === 0 && <p className="px-12 py-8 text-13 text-white/70">No page matches “{query.trim()}”. Try a page name, like StateFlips, AKP or Cost.</p>}
           {visible.map((group) => {
             // A section folds open by default only while no section holds the page (Start here, the wiki).
             const anyCurrent = visible.some((g) => !g.flat && g.items.some((item) => matches(item, pathname)))
@@ -527,7 +528,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex flex-col">
       <div className="px-12 pt-12">
-        <label className="flex items-center gap-8 rounded-8 bg-white/6 px-10 py-6 text-white/50 focus-within:bg-white/10 focus-within:text-white/80">
+        <label className="flex items-center gap-8 rounded-8 bg-white/6 px-10 py-6 text-white/50 focus-within:bg-white/10 focus-within:text-white/80 focus-within:ring-2 focus-within:ring-adm-gold/70">
           <Search size={14} aria-hidden="true" />
           <input
             ref={inputRef}
@@ -549,7 +550,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
         </label>
       </div>
       <nav ref={navRef} onKeyDown={onNavKey} className="flex flex-col gap-2 px-12 py-12">
-        {groups.length === 0 && <p className="px-10 py-6 text-13 text-white/45">No menu matches</p>}
+        {groups.length === 0 && <p className="px-10 py-6 text-13 text-white/70">No page matches “{query.trim()}”. Try a page name, like StateFlips, AKP or Cost.</p>}
         {groups.map((group) => {
           if (group.section === 'Overview' || group.flat)
             return (
