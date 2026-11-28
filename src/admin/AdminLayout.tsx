@@ -1,6 +1,37 @@
 import {
+  ArrowRightLeft,
+  BadgeDollarSign,
+  BellRing,
   BookMarked,
   BookOpen,
+  Bot,
+  Calculator,
+  ClipboardList,
+  Coins,
+  CreditCard,
+  Filter,
+  FlaskRound,
+  Handshake,
+  HeartPulse,
+  Layers,
+  LayoutGrid,
+  ListChecks,
+  Map as MapIcon,
+  Megaphone,
+  MessageSquare,
+  Route,
+  Scale,
+  Settings,
+  ShieldAlert,
+  ShieldCheck,
+  ShoppingCart,
+  Smile,
+  SlidersHorizontal,
+  Tags,
+  Trophy,
+  Radio,
+  UserRound,
+  Workflow,
   BrainCircuit,
   ChevronRight,
   Compass,
@@ -187,6 +218,50 @@ const NAV: NavGroup[] = [
  * near-duplicates are labelled "older version", and the wiki links leave the
  * shell. Staging only (RELEASES.adminNav2); production keeps NAV.
  */
+/** U157 (J212): one icon per page in the rail, so each item is recognisable at a glance. */
+const ITEM_ICONS: Record<string, LucideIcon> = {
+  '/admin/ai-brain': LayoutGrid,
+  '/admin/stateflips': ArrowRightLeft,
+  '/admin/session-builder': Workflow,
+  '/admin/therapeutic-funnel': HeartPulse,
+  '/admin/personas': UserRound,
+  '/admin/user-journey': Route,
+  '/admin/business-funnel': Filter,
+  '/admin/healing-map': MapIcon,
+  '/admin/therapeutic-map': MapIcon,
+  '/admin/brand': Megaphone,
+  '/admin/reports': LayoutGrid,
+  '/admin/reports/buyer-agent': ShoppingCart,
+  '/admin/reports/ux-feedback': MessageSquare,
+  '/admin/reports/combination': Layers,
+  '/admin/reports/cost': BadgeDollarSign,
+  '/admin/reports/b2b2c': Handshake,
+  '/admin/reports/metrics': Calculator,
+  '/admin/buyer-agent': ShoppingCart,
+  '/wiki/research': FlaskRound,
+  '/wiki/b2b2c': Handshake,
+  '/admin/experimentation': FlaskConical,
+  '/admin/experimentation/v2': FlaskConical,
+  '/admin/users': Users,
+  '/admin/outcomes': Smile,
+  '/admin/roles': ShieldCheck,
+  '/admin/sessions': ListChecks,
+  '/admin/challenges': Trophy,
+  '/admin/moderation': ShieldAlert,
+  '/admin/ai': Bot,
+  '/admin/cockpit-rules': SlidersHorizontal,
+  '/admin/revenue': TrendingUp,
+  '/admin/pricing': Tags,
+  '/admin/payments': CreditCard,
+  '/admin/coins': Coins,
+  '/admin/experiments': Scale,
+  '/admin/notifications': BellRing,
+  '/admin/compliance': ClipboardList,
+  '/admin/signal-sources': Radio,
+  '/admin/audit': FileText,
+  '/admin/settings': Settings,
+}
+
 const NAV2: NavGroup[] = [
   {
     section: 'Start here',
@@ -450,8 +525,10 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
     const item2 = (item: NavItem, Icon?: LucideIcon) => {
       const top = !!Icon
       const size = top ? `${row} h-36 px-12 text-14 font-semibold` : `${row} h-32 pl-12 pr-12 text-13`
+      const ChildIcon = top ? undefined : ITEM_ICONS[item.to]
       return item.coming ? (
         <span key={item.to} className={`${size} text-white/40`} title="Planned, not built yet">
+          {ChildIcon && <ChildIcon size={16} aria-hidden="true" className="shrink-0" />}
           <span className="truncate">{item.label} · coming soon</span>
         </span>
       ) : (
@@ -473,6 +550,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
           }
         >
           {Icon && <Icon size={18} aria-hidden="true" className="shrink-0" />}
+          {ChildIcon && <ChildIcon size={16} aria-hidden="true" className="shrink-0 opacity-80" />}
           <span className="min-w-0 flex-1 truncate">{item.label}</span>
           {item.external && <ExternalLink size={13} aria-label="opens the wiki" className="shrink-0 text-white/45" />}
         </NavLink>
@@ -522,8 +600,8 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                   className={`flex h-36 items-center gap-10 rounded-8 px-12 text-left text-14 font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-adm-gold/70 ${locked ? 'cursor-default' : 'hover:bg-white/6'}`}
                 >
                   {group.icon && <group.icon size={18} aria-hidden="true" className="shrink-0 text-adm-gold" />}
-                  <span className="truncate">{group.section}</span>
-                  {group.chip && <span className="shrink-0 rounded-full bg-white/8 px-6 text-11 font-medium leading-[18px] text-white/60">{group.chip}</span>}
+                  <span className="shrink-0">{group.section}</span>
+                  {group.chip && <span className="min-w-0 truncate rounded-full bg-white/8 px-6 text-11 font-medium leading-[18px] text-white/60">{group.chip}</span>}
                   <ChevronRight size={14} aria-hidden="true" className={`ml-auto shrink-0 transition-transform ${isOpen ? 'rotate-90' : ''} ${locked ? 'opacity-40' : ''}`} />
                 </button>
                 {isOpen && (
