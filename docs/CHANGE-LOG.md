@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-11-28 — Back office (U158, J213)
+
+The eighteen sample-data modules moved from the rail to one Back office page grouped by job.
+
+Branches: `web_app`, `admin_cms`.
+
 ### 2026-11-28 — Rail icons (U157, J212)
 
 Every page in the admin rail has its own icon.

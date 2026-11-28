@@ -1,0 +1,222 @@
+commit 9e1b507e8a4e78c050f503cef5b26ec183862c72
+Author: Claude <noreply@anthropic.com>
+Date:   Sat Nov 28 19:39:43 2026 +0000
+
+    Back office: the 18 sample-data modules leave the rail for one grouped landing page; search still finds each (U158, J213)
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/src/App.tsx b/src/App.tsx
+index d9a84da..eddf1b6 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -88,6 +88,7 @@ const AuditPage = lazy(() => import('./admin/pages/AuditPage').then((m) => ({ de
+ const SettingsPage = lazy(() => import('./admin/pages/SettingsPage').then((m) => ({ default: m.SettingsPage })))
+ const UserJourneyPage = lazy(() => import('./admin/pages/UserJourneyPage').then((m) => ({ default: m.UserJourneyPage })))
+ const BusinessFunnelPage = lazy(() => import('./admin/pages/BusinessFunnelPage').then((m) => ({ default: m.BusinessFunnelPage })))
++const BackOfficePage = lazy(() => import('./admin/pages/BackOfficePage').then((m) => ({ default: m.BackOfficePage })))
+ const AiBrainPage = lazy(() => import('./admin/pages/AiBrainPage').then((m) => ({ default: m.AiBrainPage })))
+ const BuyerResultsPage = lazy(() => import('./admin/pages/BuyerResultsPage').then((m) => ({ default: m.BuyerResultsPage })))
+ const BuyerAgentReportPage = lazy(() => import('./admin/pages/reports/BuyerAgentReportPage').then((m) => ({ default: m.BuyerAgentReportPage })))
+@@ -248,6 +249,8 @@ export default function App() {
+                 </ModuleGuard>
+               } />
+             )}
++            {/* U158 (J213): the sample-data operations modules, grouped. */}
++            <Route path="back-office" element={<BackOfficePage />} />
+             {/* U147 (J206): the five functions of the AI brain as one model. */}
+             <Route path="ai-brain" element={
+               <ModuleGuard module="adminAiBrain">
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index c4227be..30df03f 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -324,36 +324,32 @@ const NAV2: NavGroup[] = [
+     ],
+   },
+   {
+-    section: 'Operations',
++    // U158 (J213): the eighteen sample-data modules leave the rail. One entry
++    // opens the Back office page, which groups them by job; search still finds
++    // each module, and the current one shows while it is open.
++    section: 'Back office',
+     icon: Server,
+-    description: 'CMS modules for a backend that does not exist yet; every figure is made up',
+-    quiet: true,
+-    chip: 'sample data',
++    flat: true,
+     items: [
+-      ...(RELEASES.reports
+-        ? []
+-        : [
+-            { to: '/admin/experimentation', label: 'Feedback group · v1', end: true, flag: 'adminExperimentation' },
+-            { to: '/admin/experimentation/v2', label: 'Feedback group · v2', flag: 'adminExperimentation' },
+-          ]),
+-      { to: '/admin/users', label: 'Users', flag: 'adminUsers' },
+-      { to: '/admin/outcomes', label: 'Well-being outcomes', flag: 'adminOutcomes' },
+-      { to: '/admin/roles', label: 'Roles & permissions', flag: 'adminRoles' },
+-      { to: '/admin/sessions', label: 'Sessions', flag: 'adminSessions' },
+-      { to: '/admin/challenges', label: 'Challenges', flag: 'adminChallenges' },
+-      { to: '/admin/moderation', label: 'Moderation', flag: 'adminModeration' },
+-      { to: '/admin/ai', label: 'AI monitoring', flag: 'adminAi' },
+-      { to: '/admin/cockpit-rules', label: 'Cockpit rules', flag: 'adminCockpitRules' },
+-      { to: '/admin/revenue', label: 'Revenue', flag: 'adminRevenue' },
+-      { to: '/admin/pricing', label: 'Pricing', flag: 'adminPricing' },
+-      { to: '/admin/payments', label: 'Payments', flag: 'adminPayments' },
+-      { to: '/admin/coins', label: 'Coins & rewards', flag: 'adminCoins' },
+-      { to: '/admin/experiments', label: 'A/B experiments', flag: 'adminExperiments' },
+-      { to: '/admin/notifications', label: 'Notifications', flag: 'adminNotifications' },
+-      { to: '/admin/compliance', label: 'Compliance', flag: 'adminCompliance' },
+-      { to: '/admin/signal-sources', label: 'Signal sources', flag: 'adminSignalSources' },
+-      { to: '/admin/audit', label: 'Audit log', flag: 'adminAudit' },
+-      { to: '/admin/settings', label: 'Settings', flag: 'adminSettings' },
++      { to: '/admin/back-office', label: 'Back office', flag: 'admin', hint: 'Accounts, content, money and AI settings. Sample data: the backend does not exist yet' },
++      { to: '/admin/users', label: 'Users', flag: 'adminUsers', hidden: true },
++      { to: '/admin/outcomes', label: 'Well-being outcomes', flag: 'adminOutcomes', hidden: true },
++      { to: '/admin/roles', label: 'Roles & permissions', flag: 'adminRoles', hidden: true },
++      { to: '/admin/sessions', label: 'Sessions', flag: 'adminSessions', hidden: true },
++      { to: '/admin/challenges', label: 'Challenges', flag: 'adminChallenges', hidden: true },
++      { to: '/admin/moderation', label: 'Moderation', flag: 'adminModeration', hidden: true },
++      { to: '/admin/ai', label: 'AI monitoring', flag: 'adminAi', hidden: true },
++      { to: '/admin/cockpit-rules', label: 'Cockpit rules', flag: 'adminCockpitRules', hidden: true },
++      { to: '/admin/revenue', label: 'Revenue', flag: 'adminRevenue', hidden: true },
++      { to: '/admin/pricing', label: 'Pricing', flag: 'adminPricing', hidden: true },
++      { to: '/admin/payments', label: 'Payments', flag: 'adminPayments', hidden: true },
++      { to: '/admin/coins', label: 'Coins & rewards', flag: 'adminCoins', hidden: true },
++      { to: '/admin/experiments', label: 'A/B experiments', flag: 'adminExperiments', hidden: true },
++      { to: '/admin/notifications', label: 'Notifications', flag: 'adminNotifications', hidden: true },
++      { to: '/admin/compliance', label: 'Compliance', flag: 'adminCompliance', hidden: true },
++      { to: '/admin/signal-sources', label: 'Signal sources', flag: 'adminSignalSources', hidden: true },
++      { to: '/admin/audit', label: 'Audit log', flag: 'adminAudit', hidden: true },
++      { to: '/admin/settings', label: 'Settings', flag: 'adminSettings', hidden: true },
+     ],
+   },
+   {
+diff --git a/src/admin/pages/BackOfficePage.tsx b/src/admin/pages/BackOfficePage.tsx
+new file mode 100644
+index 0000000..38b0d1d
+--- /dev/null
++++ b/src/admin/pages/BackOfficePage.tsx
+@@ -0,0 +1,121 @@
++import {
++  Bot,
++  BellRing,
++  ClipboardList,
++  Coins,
++  CreditCard,
++  FileText,
++  ListChecks,
++  Radio,
++  Scale,
++  Settings,
++  ShieldAlert,
++  ShieldCheck,
++  SlidersHorizontal,
++  Smile,
++  Tags,
++  TrendingUp,
++  Trophy,
++  Users,
++} from 'lucide-react'
++import type { LucideIcon } from 'lucide-react'
++import { Link } from 'react-router-dom'
++import { PageHeader } from '../components/ui'
++
++/**
++ * Back office (U158, J213): the eighteen operations modules (users, content,
++ * money, AI and platform) used to fill the rail. They are screens for a
++ * backend that does not exist yet, so every figure in them is made up. They
++ * now live behind one rail entry, grouped by the job they do, and the rail
++ * stays about the work the owners actually do: the AI brain and the reports.
++ */
++
++interface Module {
++  to: string
++  label: string
++  icon: LucideIcon
++  what: string
++}
++
++const GROUPS: { title: string; why: string; modules: Module[] }[] = [
++  {
++    title: 'People and safety',
++    why: 'Who has an account, who can do what, and what was reported or changed.',
++    modules: [
++      { to: '/admin/users', label: 'Users', icon: Users, what: 'Every account and its activity' },
++      { to: '/admin/roles', label: 'Roles & permissions', icon: ShieldCheck, what: 'What each staff role may see and change' },
++      { to: '/admin/moderation', label: 'Moderation', icon: ShieldAlert, what: 'Reported sessions and comments waiting for a decision' },
++      { to: '/admin/compliance', label: 'Compliance', icon: ClipboardList, what: 'Consent, data requests and policy checks' },
++      { to: '/admin/audit', label: 'Audit log', icon: FileText, what: 'Who changed what, and when' },
++    ],
++  },
++  {
++    title: 'Content',
++    why: 'What people listen to and the nudges they receive.',
++    modules: [
++      { to: '/admin/sessions', label: 'Sessions', icon: ListChecks, what: 'The published session catalogue' },
++      { to: '/admin/challenges', label: 'Challenges', icon: Trophy, what: 'Group challenges and their rules' },
++      { to: '/admin/notifications', label: 'Notifications', icon: BellRing, what: 'Reminders and messages sent to people' },
++      { to: '/admin/outcomes', label: 'Well-being outcomes', icon: Smile, what: 'Check-in results across people' },
++    ],
++  },
++  {
++    title: 'Money',
++    why: 'What we charge and what comes in.',
++    modules: [
++      { to: '/admin/revenue', label: 'Revenue', icon: TrendingUp, what: 'Income over time and by plan' },
++      { to: '/admin/pricing', label: 'Pricing', icon: Tags, what: 'Plans and prices per market' },
++      { to: '/admin/payments', label: 'Payments', icon: CreditCard, what: 'Charges, refunds and failures' },
++      { to: '/admin/coins', label: 'Coins & rewards', icon: Coins, what: 'The coin balance and what it buys' },
++    ],
++  },
++  {
++    title: 'AI and platform',
++    why: 'How the AI behaves and how the app is set up.',
++    modules: [
++      { to: '/admin/ai', label: 'AI monitoring', icon: Bot, what: 'Requests, cost and errors of the AI suppliers' },
++      { to: '/admin/cockpit-rules', label: 'Cockpit rules', icon: SlidersHorizontal, what: 'The rules the session chat follows' },
++      { to: '/admin/signal-sources', label: 'Signal sources', icon: Radio, what: 'Wearables and other data connected' },
++      { to: '/admin/experiments', label: 'A/B experiments', icon: Scale, what: 'Running tests and their results' },
++      { to: '/admin/settings', label: 'Settings', icon: Settings, what: 'Admin-wide settings' },
++    ],
++  },
++]
++
++export function BackOfficePage() {
++  return (
++    <div className="flex flex-col gap-20">
++      <PageHeader
++        title="Back office"
++        description="The everyday running of the app: accounts, content, money and the AI. These screens are built for a backend that does not exist yet, so every figure in them is sample data. For decisions, use the AI brain and the reports."
++      />
++      <p className="w-fit rounded-full bg-adm-hover px-10 py-4 text-12 font-medium text-adm-ink-2">Sample data · not real people or money</p>
++      <div className="grid grid-cols-1 gap-16 lg:grid-cols-2">
++        {GROUPS.map((group) => (
++          <section key={group.title} className="flex min-w-0 flex-col gap-10 rounded-12 border border-adm-line bg-adm-surface p-16">
++            <div>
++              <h2 className="text-15 font-semibold text-adm-ink">{group.title}</h2>
++              <p className="mt-2 text-13 text-adm-ink-2">{group.why}</p>
++            </div>
++            <ul className="flex flex-col">
++              {group.modules.map(({ to, label, icon: Icon, what }) => (
++                <li key={to}>
++                  <Link
++                    to={to}
++                    className="flex items-center gap-12 rounded-8 px-8 py-10 outline-none hover:bg-adm-hover focus-visible:ring-2 focus-visible:ring-adm-accent"
++                  >
++                    <Icon size={18} aria-hidden="true" className="shrink-0 text-adm-ink-2" />
++                    <span className="min-w-0 flex-1">
++                      <span className="block text-14 font-semibold text-adm-ink">{label}</span>
++                      <span className="block text-13 text-adm-ink-2">{what}</span>
++                    </span>
++                  </Link>
++                </li>
++              ))}
++            </ul>
++          </section>
++        ))}
++      </div>
++    </div>
++  )
++}
