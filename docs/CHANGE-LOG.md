@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-11-28 — Dark mode, page wording, visual AI brain (U161, J216)
+
+Every admin and wiki text passes contrast in light and dark; AI brain pages open on a headline and a diagram.
+
+Branches: `web_app`, `admin_cms`.
+
 ### 2026-11-28 — Operations sections in the rail (U160, J216)
 
 The four operations groups are rail sections of their own under a sample-data divider.

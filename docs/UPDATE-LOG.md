@@ -169,6 +169,7 @@ Production (`web_prod`) is never touched by these updates unless asked.
 | U130 | `9a6c520` | 2026-11-25 | Buyer agent report made visual. It has funnels per test (5, 6, 7), a people grid (one mark per simulated person, which opens a drawer), a who-says-yes heat map, a price ladder against $10, ranked reasons for no with quotes, a slope chart of what moved people, and a cleaner trend across tests. | [patch](patches/U130-9a6c520.patch) |
 | U131 | `1634d0c` | 2026-11-25 | Product lab, staging only (`RELEASES.therapeuticMaps`). The **Therapeutic map** shows the Product, Business and Wellness triangle with targets, the 7-step sleep process and five worlds. The **Healing Map** has three rings (9 bad states, 14 building blocks, 9 good states) and 45 links: 36 design samples, 9 research-cited, 0 learned. It has filters, zoom and a drawer. | [patch](patches/U131-1634d0c.patch) |
 | U132 | `542ade2` | 2026-11-25 | B2B2C round 2. It adds 28 new web sources and the buyer tests, and re-ranks the channels: creator journey with a free first week, then a self-serve team plan, then codes and gifting. It lists 22 features (10 Now), on wiki pages round-2 and features and in Reports → B2B2C report (a feature board with a drawer). | [patch](patches/U132-542ade2.patch) |
+| U161 | `f119365` | 2026-11-28 | Readability in light and dark: contrast sweep (`npm run qa:contrast`) 2,254 / 2,216 failing text nodes → 0 / 0 (admin base ink, status ink tokens, wiki ink tokens); AI brain pages say "What this page shows / What it tells us / Where the numbers come from" (reports keep report wording); every AI brain page opens on a headline and a visual (five-function diagram with gauges, family tiles, bad→X→Y→Z→good steps, Meta→Path→Script columns, funnel chart, persona area tiles, journey stage cards, business step cards, wellness map flow). | [patch](patches/U161-f119365.patch) |
 | U160 | `176c072` | 2026-11-28 | Rail: Back office entry replaced by its four groups as folded rail sections (People and safety, Content, Money, AI and platform) under an "Operations · sample data" divider, each page with an icon; "How numbers are made" shortened to "Number checks"; heading tooltips removed (they covered the rail). | [patch](patches/U160-176c072.patch) |
 | U159 | `70d7d7c` | 2026-11-28 | AKPs on their own page (/admin/akps) and rail entry (AI brain → AKPs, second after Overview): the same catalogue as StateFlips' tab — what an AKP is, edit, graph, xlsx/csv download. | [patch](patches/U159-70d7d7c.patch) |
 | U158 | `9e1b507` | 2026-11-28 | Rail restructured: the Operations section (18 sample-data modules) replaced by one "Back office" entry opening /admin/back-office, which groups them by job (People and safety, Content, Money, AI and platform) with icons and one-line descriptions; modules stay reachable by search and links. Rail now: Start here, AI brain, Reports, Research, Back office. | [patch](patches/U158-9e1b507.patch) |
@@ -199,6 +200,13 @@ Production (`web_prod`) is never touched by these updates unless asked.
 | U082 | `68d7b21` | 2026-11-16 | /guide typography for comfortable reading: no faked bold, larger body text and leading, a reading measure, one spacing rhythm, calmer headings, clearer links, lists and tables. Staging and production. | [patch](patches/U082-68d7b21.patch) |
 
 ## Entries
+
+### U161 — Dark mode, page wording, visual AI brain
+
+- **Commit:** `f119365` · 2026-11-28.
+- **Request:** text unreadable (dark mode); "report" wording on non-report pages; AI brain too heavy, add icons and diagrams.
+- **Caveats:** Figma text/secondary #7B7B7B fails AA in the consumer app (Figma decision); text over gradients not scored; sweep needs Chromium and ~10 min, not in npm run check.
+- **Revert:** `git revert --no-commit f119365`.
 
 ### U160 — Operations sections in the rail
 

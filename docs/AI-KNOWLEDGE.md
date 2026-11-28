@@ -136,7 +136,7 @@ reach that repository yet (O33).
 
 - **HANDOFF §4 (J214):** rewrite it with every request and update its "State as of J### / U###" line; `records.test.ts` fails otherwise.
 - **Rail rule (U160, replaces U158):** Start here, AI brain, Reports, Research; then an "Operations · sample data" divider with four folded sections (People and safety, Content, Money, AI and platform). The product owner chose this over one Back office entry.
-- **The product owner views the admin in DARK mode (J211).** Every visual check must run in both light and dark colour schemes.
+- **The product owner views the admin in DARK mode (J211).** Run `npm run qa:contrast` (U161; scripts/qa/README.md) in light and dark; it must report 0. Never give admin text a fixed colour; use adm-* ink tokens.
 - **Names (U154):** say Wellness Map and How Aurelia works; routes keep healing-map and heals so old links work.
 - **Report standard (U151):** a new report or analysis page needs an entry in `reportBriefs.ts` (purpose, conclusion, sources); tests fail without it.
 - **AKP v2 (U150):** rebuild with `python3 -I scripts/akp/extract.py`, then `AKP_EXPORT=1 npx vitest run src/admin/data/akpExport.test.ts`, then `python3 -I scripts/akp/export.py`. Roast in `docs/akp/AKP-ROAST.md`.
