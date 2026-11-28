@@ -1,7 +1,7 @@
 /**
  * The one shared list of the five wellness dimensions (U145, J206): mental,
  * emotional, relational, spiritual, physical. StateFlips, the persona
- * condition (personaConditionV4), the Healing Map and the Therapeutic map all
+ * condition (personaConditionV4), the Wellness Map and the Therapeutic map all
  * read it from here. The two maps keep their own "worlds" (their data is not
  * renamed): WORLD_TO_DIMENSION says which dimension each world is, and both
  * map pages show that mapping. The only difference is a name: both maps call
@@ -31,10 +31,10 @@ export const FIVE_DIMENSIONS: readonly DimensionInfo[] = [
 export const DIMENSION_IDS: Dimension[] = FIVE_DIMENSIONS.map((d) => d.id)
 export const dimensionInfo = (d: Dimension) => FIVE_DIMENSIONS.find((x) => x.id === d)!
 
-/** A world id of the Healing Map or the Therapeutic map. */
+/** A world id of the Wellness Map or the Therapeutic map. */
 export type MapWorld = 'sleep' | 'mental' | 'emotional' | 'relational' | 'spiritual'
 
-/** Healing Map and Therapeutic map worlds → the shared dimension. */
+/** Wellness Map and Therapeutic map worlds → the shared dimension. */
 export const WORLD_TO_DIMENSION: Record<MapWorld, Dimension> = { sleep: 'physical', mental: 'mental', emotional: 'emotional', relational: 'relational', spiritual: 'spiritual' }
 export const DIMENSION_TO_WORLD: Record<Dimension, MapWorld> = { physical: 'sleep', mental: 'mental', emotional: 'emotional', relational: 'relational', spiritual: 'spiritual' }
 

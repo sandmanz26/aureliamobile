@@ -1,4 +1,4 @@
-# How Aurelia heals
+# How Aurelia works
 
 Aurelia moves a person from a bad state to a good one, one chapter at a time. This page explains the words we use for that, and walks through the first example built out in full: going from bad sleep to good sleep. The numbers behind it are in the admin under **Product lab → StateFlips** (staging only for now).
 

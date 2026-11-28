@@ -18,7 +18,7 @@ import { Details, GoalLine } from '../reports/ReportSummary'
 import { Term } from '../reports/Term'
 
 /*
- * Admin → Product lab → Healing Map (U131, J183). Rings like Insight Timer's
+ * Admin → Product lab → Wellness Map (U131, J183). Rings like Insight Timer's
  * Map of Healing, but ours: bad states inside, the app's building blocks in
  * the middle, good states outside. Every link says where its strength comes
  * from. All data lives in data/healingMap.ts.
@@ -171,7 +171,7 @@ function HealingMap() {
 
   return (
     <div className="flex flex-col gap-16">
-      <PageHeader title="Healing Map" description="Which building blocks of a session tend to help which bad state, and where each link comes from." />
+      <PageHeader title="Wellness Map" description="Which building blocks of a session tend to help which bad state, and where each link comes from." />
       <p className="text-12 text-adm-muted" data-dimension-mapping>
         Worlds on the shared five dimensions (dimensions.ts): {worldMappingLine(WORLDS.map((w) => ({ id: w.id, label: w.short })))}.
       </p>
@@ -219,7 +219,7 @@ function HealingMap() {
               style={{ width: `${zoom * 100}%`, maxWidth: zoom === 1 ? 820 : undefined }}
               className="mx-auto block h-auto max-w-none"
               role="img"
-              aria-label="Healing Map: bad states inside, building blocks in the middle, good states outside"
+              aria-label="Wellness Map: bad states inside, building blocks in the middle, good states outside"
             >
               {RINGS.map((ring) => (
                 <circle key={ring} r={RADIUS[ring]} className="fill-none stroke-adm-line" strokeDasharray="2 6" />
@@ -360,7 +360,7 @@ function HealingMap() {
             <p className="text-13 text-adm-ink-2">933 practices, 75 mechanisms, 340 body changes and 131 conditions from 250,000 papers (company claim). A link counts documented connections; it does not learn from anyone’s results.</p>
           </div>
           <div className="flex flex-col gap-4 rounded-8 border border-adm-line p-12">
-            <p className="text-13 font-semibold text-adm-ink">Aurelia’s Healing Map</p>
+            <p className="text-13 font-semibold text-adm-ink">Aurelia’s Wellness Map</p>
             <p className="text-13 text-adm-ink-2">
               {nc.bad} bad states, {nc.block} building blocks, {nc.good} good states. A link will mean how often a block was followed by a better check-in, for you first and for everyone once enough people share. Today it is a design sample with {lc.research ?? 0} cited links.
             </p>

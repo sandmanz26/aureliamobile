@@ -1,5 +1,5 @@
 /**
- * Admin → Product lab → Healing Map (U131, J183). Which building blocks help
+ * Admin → Product lab → Wellness Map (U131, J183). Which building blocks help
  * which bad state, and how sure we are. Three rings: bad states (inner),
  * building blocks, the app's "Change this session" Lego bites (middle), and
  * good states (outer). Every link says where its strength comes from:

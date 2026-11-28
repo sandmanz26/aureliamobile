@@ -25,7 +25,7 @@ export const CONDITION_SEED = 20265
 /* ----------------------------------------------------------------- Types */
 
 export type { Dimension }
-/** The shared five (dimensions.ts, U145): one list for StateFlips, personas, the Healing Map and the Therapeutic map. */
+/** The shared five (dimensions.ts, U145): one list for StateFlips, personas, the Wellness Map and the Therapeutic map. */
 export const DIMENSIONS: Dimension[] = DIMENSION_IDS
 export const DIMENSION_LABEL = Object.fromEntries(FIVE_DIMENSIONS.map((d) => [d.id, d.label])) as Record<Dimension, string>
 export const DIMENSION_PLAIN = Object.fromEntries(FIVE_DIMENSIONS.map((d) => [d.id, d.plain])) as Record<Dimension, string>

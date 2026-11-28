@@ -40,7 +40,7 @@ export const RELEASES = {
   businessFunnel: true,
   /** Admin → Reports (U116, J167): the Buyer agent report and the Combination report, each with a source graph. On both sites since J173. */
   reports: true,
-  /** Admin → Product lab → Therapeutic map and Healing Map (U131, J183).. On both sites since U144. */
+  /** Admin → Product lab → Therapeutic map and Wellness Map (U131, J183).. On both sites since U144. */
   therapeuticMaps: true, // released to production 27 Nov 2026 (U144)
   /** Admin → Reports → Report metrics (U135, J186): every report number traced to its data and formula.. On both sites since U144. */
   reportMetrics: true, // released to production 27 Nov 2026 (U144)

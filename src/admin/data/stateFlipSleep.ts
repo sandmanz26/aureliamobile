@@ -276,7 +276,7 @@ export function whoHasIt(): WhoHasIt {
 
 /* ------------------------------------------------------------- Key terms */
 
-/** The shared vocabulary, shown as "Key terms" on the page and repeated in the wiki's How Aurelia heals. */
+/** The shared vocabulary, shown as "Key terms" on the page and repeated in the wiki's How Aurelia works. */
 export const KEY_TERMS: { term: string; plain: string }[] = [
   { term: 'Dimension', plain: 'One of the five areas of life Aurelia works on: mental (thoughts), emotional (feelings), relational (people), spiritual (meaning and purpose) and physical (sleep, energy, body). Every person has a score in each.' },
   { term: 'Universal need', plain: 'Something every person needs inside a dimension, like restful sleep (physical) or feeling connected (relational). There are hundreds; each can be in a bad or a good state.' },

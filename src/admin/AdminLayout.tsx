@@ -100,7 +100,7 @@ const NAV: NavGroup[] = [
       ...(RELEASES.therapeuticMaps
         ? [
             { to: '/admin/therapeutic-map', label: 'Therapeutic map', flag: 'adminTherapeuticMap' },
-            { to: '/admin/healing-map', label: 'Healing Map', flag: 'adminHealingMap' },
+            { to: '/admin/healing-map', label: 'Wellness Map', flag: 'adminHealingMap' },
           ]
         : []),
       // U140 (J202): staging only (RELEASES).
@@ -214,9 +214,9 @@ const NAV2: NavGroup[] = [
       ...(RELEASES.businessFunnel ? [{ to: '/admin/business-funnel', label: 'Business funnel', flag: 'adminBusinessFunnel', hint: 'How many people get from first visit to paying' }] : []),
       ...(RELEASES.therapeuticMaps
         ? [
-            { to: '/admin/healing-map', label: 'Healing map', flag: 'adminHealingMap', hint: 'Which building blocks help which state, and how it learns' },
-            // Older version: off the rail since U143; the Healing map links to it and search finds it.
-            { to: '/admin/therapeutic-map', label: 'Therapeutic map (older version)', flag: 'adminTherapeuticMap', hidden: true, hint: 'The first state-to-technique map; the Healing map replaces it' },
+            { to: '/admin/healing-map', label: 'Wellness map', flag: 'adminHealingMap', hint: 'Which building blocks help which state, and how it learns' },
+            // Older version: off the rail since U143; the Wellness map links to it and search finds it.
+            { to: '/admin/therapeutic-map', label: 'Therapeutic map (older version)', flag: 'adminTherapeuticMap', hidden: true, hint: 'The first state-to-technique map; the Wellness map replaces it' },
           ]
         : []),
       { to: '/admin/brand', label: 'Brand', flag: 'admin', coming: true },

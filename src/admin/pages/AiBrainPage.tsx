@@ -91,7 +91,7 @@ export function AiBrainPage() {
             <div className="grid gap-12 lg:grid-cols-2">
               <div className="flex min-w-0 flex-col gap-6 rounded-8 border border-adm-line p-12">
                 <span className="text-13 font-semibold text-adm-ink">MicroBite “Maxwell”: resonance dynamics</span>
-                <p className="text-12 text-adm-ink-2">As the business owner describes it: learns which small building blocks (bites of voice, music, image, script) resonate with which person, and makes the next chapter from the ones that worked. In our terms: the learned link strengths of the Healing map, which today are all “learned from users: none yet”.</p>
+                <p className="text-12 text-adm-ink-2">As the business owner describes it: learns which small building blocks (bites of voice, music, image, script) resonate with which person, and makes the next chapter from the ones that worked. In our terms: the learned link strengths of the Wellness map, which today are all “learned from users: none yet”.</p>
                 <p className="text-12 text-adm-muted">Prototype: 4,870 AKPs. Ours: 0 learned links (placeholder until check-ins are recorded).</p>
               </div>
               <div className="flex min-w-0 flex-col gap-6 rounded-8 border border-adm-line p-12">

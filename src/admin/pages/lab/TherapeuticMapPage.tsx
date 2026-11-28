@@ -111,7 +111,7 @@ function TherapeuticMap() {
             <PurposeLine purpose="the first picture of how a person moves from a bad state to a good one, and how that ties to the product and the business." />
             {summaryBlock}
             <p className="rounded-8 border border-adm-line bg-adm-surface px-12 py-8 text-13 text-adm-ink-2">
-              This is the older version. The <Link to="/admin/healing-map" className="font-semibold text-adm-ink underline">Healing map</Link> is the newer one that learns from results; this page stays for its triangle and the five wellness worlds.
+              This is the older version. The <Link to="/admin/healing-map" className="font-semibold text-adm-ink underline">Wellness map</Link> is the newer one that learns from results; this page stays for its triangle and the five wellness worlds.
             </p>
             <button type="button" onClick={() => setPageTab('detail')} className="self-end text-13 font-semibold text-adm-ink underline decoration-adm-axis underline-offset-2">
               See the triangle, the sleep steps and the five worlds in Detail

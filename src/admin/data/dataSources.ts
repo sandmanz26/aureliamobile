@@ -209,7 +209,7 @@ export const REPORT_DATA_SOURCES: Record<string, ReportDataSources> = {
     ],
   },
   '/admin/healing-map': {
-    title: 'Healing map',
+    title: 'Wellness map',
     uses: [
       { id: 'healing-map', feeds: 'Every state, building block and link, and where each link comes from.' },
       { id: 'sleep-scales', feeds: 'The sleep states’ meaning.' },

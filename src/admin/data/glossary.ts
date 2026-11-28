@@ -51,7 +51,7 @@ export const GLOSSARY = {
   readiness: { term: 'Readiness to change', plain: 'How close a person is to acting: not yet, thinking, preparing, acting or maintaining. From the stages-of-change model.' },
   confidence: { term: 'Confidence to change', plain: 'How sure a person is that they can change things, from 1 to 10. Psychologists call it self-efficacy.' },
   acuity: { term: 'Acute, ongoing or long-standing', plain: 'How long it has been going on. Acute means weeks, ongoing means months, long-standing means a year or more.' },
-  // U140 (J202): the words of Product lab → StateFlips and the wiki's "How Aurelia heals".
+  // U140 (J202): the words of Product lab → StateFlips and the wiki's "How Aurelia works".
   stateflip: { term: 'StateFlip', plain: 'One concrete change from a bad state to a good one, like bad sleep (25 of 100) to good (85).' },
   'universal-need': { term: 'Universal need', plain: 'Something every person needs, like restful sleep or feeling connected. Each of the five dimensions holds many.' },
   dojo: { term: 'DOJO', plain: 'The business owner’s knowledge workbook. It links body areas to concepts, issue-to-wellness pairs, skills, habits and moods.' },

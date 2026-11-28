@@ -11,7 +11,7 @@ describe('one shared list of five dimensions (U145)', () => {
     expect(STATEFLIP_DIMENSIONS.map((d) => d.id)).toEqual(DIMENSION_IDS)
   })
 
-  it('maps every Healing Map and Therapeutic map world onto exactly the five', () => {
+  it('maps every Wellness Map and Therapeutic map world onto exactly the five', () => {
     for (const worlds of [HEALING_WORLDS, THERAPEUTIC_WORLDS]) {
       expect(new Set(worlds.map((w) => WORLD_TO_DIMENSION[w.id])).size).toBe(5)
     }

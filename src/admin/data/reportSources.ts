@@ -374,8 +374,8 @@ export const SOURCES: Record<SourceId, ReportSource> = {
   },
   'healing-map': {
     id: 'healing-map',
-    name: 'Healing map links',
-    what: 'The bad states, building blocks and good states of the Healing map, and the links between them: a design sample, with some links backed by a cited published review.',
+    name: 'Wellness map links',
+    what: 'The bad states, building blocks and good states of the Wellness map, and the links between them: a design sample, with some links backed by a cited published review.',
     version: 'healingMap.ts (U151 reading)',
     taken: 'Every node and link, and where each link comes from.',
     link: '/admin/healing-map',

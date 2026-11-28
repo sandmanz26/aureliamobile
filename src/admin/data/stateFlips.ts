@@ -35,7 +35,7 @@ export type { DimCode }
 
 /**
  * The shared five dimensions (dimensions.ts, U145) with the world each map
- * calls them: the Healing Map and the Therapeutic map name physical "sleep".
+ * calls them: the Wellness Map and the Therapeutic map name physical "sleep".
  */
 export const STATEFLIP_DIMENSIONS: { id: Dimension; code: DimCode; label: string; plain: string; healingWorld: string }[] = DIMENSIONS.map((d) => ({
   id: d,
