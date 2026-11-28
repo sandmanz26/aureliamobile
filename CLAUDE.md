@@ -500,8 +500,9 @@ Anything waiting on a decision goes into the journal's **Open items** table
 until decided. No secrets (pairing codes, passwords) in it.
 
 **Every request and change is also in `docs/HANDOFF.md`** (owner, J109): its
-§17 copies each J row and U row in the same push, and §4 is updated when the
-state moves. `src/guides/records.test.ts` fails `npm run check` when an id in
+§17 copies each J row and U row in the same push, and **§4 is rewritten with
+every request** (owner, J214: it must never fall behind); its "State as of
+J### / U###" line must name the latest J and U, or `npm run check` fails. `src/guides/records.test.ts` fails `npm run check` when an id in
 the journal or the update log is missing from it.
 
 **What the agent learns goes into `docs/AI-KNOWLEDGE.md`** (owner, J129): the

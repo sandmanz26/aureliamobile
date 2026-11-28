@@ -36,3 +36,16 @@ describe('AI-KNOWLEDGE.md', () => {
     expect(covers, 'update docs/AI-KNOWLEDGE.md and its "Covers up to" line').toBe(latest)
   })
 })
+
+// Owner, 28 Nov 2026 (J214): HANDOFF §4 (where things stand) must never fall
+// behind. Its "State as of J### / U###" line has to name the latest request
+// and the latest change, so §4 is rewritten with every request.
+describe('HANDOFF.md §4', () => {
+  it('states the current state as of the latest request and change', () => {
+    const latestJ = ids(journal, 'J').sort().at(-1)
+    const latestU = ids(updateLog, 'U').sort().at(-1)
+    const m = handoff.match(/State as of (J\d{3}) \/ (U\d{3})/)
+    expect(m?.[1], 'rewrite HANDOFF §4 and its "State as of" line').toBe(latestJ)
+    expect(m?.[2], 'rewrite HANDOFF §4 and its "State as of" line').toBe(latestU)
+  })
+})

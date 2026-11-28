@@ -1,6 +1,6 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J213** · updated 25 Nov 2026
+**Covers up to J214** · updated 25 Nov 2026
 
 The working knowledge of the agent that has run this project, written so any
 other AI (or developer) can pick it up and act the same way. It is the short,
@@ -134,6 +134,7 @@ reach that repository yet (O33).
 
 ## 6 · Positions taken (and why), newest first
 
+- **HANDOFF §4 (J214):** rewrite it with every request and update its "State as of J### / U###" line; `records.test.ts` fails otherwise.
 - **Rail rule (U158):** the rail holds only the owners' work (Start here, AI brain, Reports, Research, Back office). Never list sample-data modules on the rail; add them to the Back office page.
 - **The product owner views the admin in DARK mode (J211).** Every visual check must run in both light and dark colour schemes.
 - **Names (U154):** say Wellness Map and How Aurelia works; routes keep healing-map and heals so old links work.
