@@ -27,6 +27,7 @@ import { STAGES } from '../data/businessFunnel'
 import { v8Tallies } from '../data/buyerRunV8'
 import { stateFlipSummary } from '../data/stateFlips'
 import { DataSourceTypeBadge, DataSources } from './reports/DataSources'
+import { AiBrainVisual } from './brain/BrainVisuals'
 
 /*
  * Admin → AI brain (U147, J206): the business owner's five functions as one
@@ -57,7 +58,7 @@ export function AiBrainPage() {
   return (
     <div className="flex flex-col gap-16">
       <PageHeader title="AI brain" description="Wellness, Product, Business, Brand and Analysis as one model: each function’s metrics, MVP targets, a transparent chance to reach them, and the features that would raise it most." />
-      <PageTabs summary={<ReportHeaderCard route="/admin/ai-brain" brief={brief} />}>
+      <PageTabs summary={<ReportHeaderCard route="/admin/ai-brain" brief={brief} visual={<AiBrainVisual />} />}>
       <PageSummary
               purpose="seeing, in one place, how close each function of the AI brain is to its MVP target, and which features would move it most."
               question="What is the chance we reach the MVP targets, and what should ship next to raise it?"

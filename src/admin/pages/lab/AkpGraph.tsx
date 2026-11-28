@@ -1,7 +1,7 @@
 import { Cable, Footprints, Maximize, Minus, Plus } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { forceLayout } from '../../data/forceLayout'
-import { shapePath, type Look } from './akpStyle'
+import { iconForLabel, shapePath, type Look } from './akpStyle'
 
 /**
  * U153: a mouse press on a zoom or Fit button would focus it, and a focus can
@@ -302,12 +302,16 @@ export function AkpGraph({ nodes, links, linkStyles, legend, onOpen, aria, editi
   return (
     <div className="flex min-w-0 flex-col gap-10" data-akp-graph>
       <div className="flex flex-wrap items-center gap-x-16 gap-y-6 text-11 text-adm-ink-2" aria-label="Legend">
-        {legend.map((g) => (
-          <span key={g.label} className="inline-flex items-center gap-4">
-            <Mark look={g.look} size={12} />
-            {g.label}
-          </span>
-        ))}
+        {legend.map((g) => {
+          const Icon = iconForLabel(g.label)
+          return (
+            <span key={g.label} className="inline-flex items-center gap-4" data-legend-family={g.label}>
+              <Mark look={g.look} size={12} />
+              {Icon && <Icon size={13} aria-hidden="true" className="shrink-0 text-adm-ink-2" />}
+              {g.label}
+            </span>
+          )
+        })}
         <span className="h-12 w-px bg-adm-line" aria-hidden="true" />
         {usedTypes.map((t) => {
           const s = linkStyles[t] ?? linkStyles.supports

@@ -108,8 +108,8 @@ export function RetreatFunnel() {
         <ul className="flex flex-wrap items-center gap-6" aria-label="Pilot gates">
           <li className="mr-4 text-11 font-semibold uppercase tracking-wider text-adm-muted">Pilot gates</li>
           {gates.map((g) => (
-            <li key={g.id} title={`Target: ${g.target}`} className={`inline-flex items-center gap-6 rounded-full border px-10 py-4 text-12 ${g.pass ? 'border-adm-good/40 bg-adm-good/8 text-adm-ink' : 'border-adm-critical/40 bg-adm-critical/6 text-adm-critical'}`}>
-              {g.pass ? <Check size={13} className="text-adm-good" aria-label="Passes" /> : <X size={13} aria-label="Misses" />}
+            <li key={g.id} title={`Target: ${g.target}`} className={`inline-flex items-center gap-6 rounded-full border px-10 py-4 text-12 ${g.pass ? 'border-adm-good/40 bg-adm-good/8 text-adm-ink' : 'border-adm-critical/40 bg-adm-critical/6 text-adm-critical-ink'}`}>
+              {g.pass ? <Check size={13} className="text-adm-good-ink" aria-label="Passes" /> : <X size={13} aria-label="Misses" />}
               <span>{cut(g.label)}</span>
               <b className="tabular-nums">{g.value}</b>
             </li>
@@ -160,7 +160,7 @@ export function RetreatFunnel() {
                     const shown = o.id === offerId ? offer : o
                     const v = f(shown)
                     return (
-                      <td key={o.id} className={`py-6 pr-12 ${o.id === offerId ? 'font-semibold text-adm-ink' : 'text-adm-ink-2'} ${v.startsWith('−') && label.startsWith('Aurelia, after') ? 'text-adm-critical' : ''}`}>
+                      <td key={o.id} className={`py-6 pr-12 ${o.id === offerId ? 'font-semibold text-adm-ink' : 'text-adm-ink-2'} ${v.startsWith('−') && label.startsWith('Aurelia, after') ? 'text-adm-critical-ink' : ''}`}>
                         {v}
                       </td>
                     )
@@ -229,7 +229,7 @@ function Money({ label, value, hint, bad }: { label: string; value: string; hint
   return (
     <div className="flex min-w-0 flex-col gap-4 rounded-8 border border-adm-line bg-adm-bg p-12">
       <dt className="text-11 font-medium text-adm-muted">{label}</dt>
-      <dd className={`text-24 font-semibold leading-tight tabular-nums ${bad ? 'text-adm-critical' : 'text-adm-ink'}`}>{value}</dd>
+      <dd className={`text-24 font-semibold leading-tight tabular-nums ${bad ? 'text-adm-critical-ink' : 'text-adm-ink'}`}>{value}</dd>
       <dd className="text-12 text-adm-ink-2">{hint}</dd>
     </div>
   )

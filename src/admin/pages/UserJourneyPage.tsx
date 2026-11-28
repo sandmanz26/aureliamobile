@@ -52,6 +52,7 @@ import {
 import { readJson, readString, writeJson, writeString } from '../../lib/storage'
 import { RELEASES } from '../../versions/releases'
 import { CoverageView, GroupEditor, TagFields, TagSetupView, TagsTable } from './journey/TagViews'
+import { JourneyVisual } from './brain/BrainVisuals'
 
 type View = 'map' | 'tags' | 'coverage' | 'setup'
 const VIEWS: { id: View; label: string }[] = [
@@ -328,7 +329,7 @@ export function UserJourneyPage() {
                       setMoreOpen(false)
                       restoreOriginal()
                     }}
-                    className="mt-4 flex items-center gap-8 rounded-8 border-t border-adm-line px-10 py-8 text-left text-13 text-adm-critical hover:bg-adm-hover"
+                    className="mt-4 flex items-center gap-8 rounded-8 border-t border-adm-line px-10 py-8 text-left text-13 text-adm-critical-ink hover:bg-adm-hover"
                   >
                     <RotateCcw size={13} />
                     Restore the original
@@ -340,7 +341,7 @@ export function UserJourneyPage() {
         }
       />
 
-      <PageTabs summary={<ReportHeaderCard route="/admin/user-journey" brief={brief} />}>
+      <PageTabs summary={<ReportHeaderCard route="/admin/user-journey" brief={brief} visual={<JourneyVisual map={map} />} />}>
       <PageSummary
             purpose="seeing when people reach for Aurelia, and which of those moments still has no screen."
             question="Which moment should we design or build for next?"
@@ -379,7 +380,7 @@ export function UserJourneyPage() {
           </div>
           <p className="text-12 text-adm-ink-2">
             <b className="tabular-nums text-adm-ink">{counts.moments}</b> moments · <b className="tabular-nums text-adm-ink">{counts.agreed}</b> agreed ·{' '}
-            <b className={`tabular-nums ${counts.toTag ? 'text-adm-critical' : 'text-adm-ink'}`}>{counts.toTag}</b> still to tag
+            <b className={`tabular-nums ${counts.toTag ? 'text-adm-critical-ink' : 'text-adm-ink'}`}>{counts.toTag}</b> still to tag
           </p>
         </div>
       )}
@@ -479,7 +480,7 @@ export function UserJourneyPage() {
                                 {ready && readiness && <Badge tone={READINESS_TONE[ready] ?? 'neutral'}>{readiness.tags.find((t) => t.id === ready)?.label ?? ready}</Badge>}
                                 <Badge tone={STATUS_TONE[a.status]}>{STATUS_LABEL[a.status]}</Badge>
                                 {untagged && (
-                                  <span className="inline-flex items-center gap-2 text-11 text-adm-critical">
+                                  <span className="inline-flex items-center gap-2 text-11 text-adm-critical-ink">
                                     <AlertCircle size={11} /> Tags missing
                                   </span>
                                 )}
@@ -505,7 +506,7 @@ export function UserJourneyPage() {
                             const seen = new Map<string, { stageId: string; screen: JourneyScreen }>()
                             for (const m of shown) for (const x of screensOf(m.id)) seen.set(x.screen.id, x)
                             const list = [...seen.values()]
-                            if (!list.length) return <p className="text-11 text-adm-critical">No moment here is tagged with a surface that has a screen.</p>
+                            if (!list.length) return <p className="text-11 text-adm-critical-ink">No moment here is tagged with a surface that has a screen.</p>
                             return list.map(({ stageId, screen: sc }) => (
                               <button key={sc.id} type="button" onClick={() => openItem('screens', stageId, sc)} className="group flex w-[84px] flex-col gap-4 text-left">
                                 <span className="block h-[168px] w-[80px] rounded-[14px] bg-adm-sidebar p-3 transition-transform group-hover:-translate-y-2">
@@ -534,7 +535,7 @@ export function UserJourneyPage() {
                                 </span>
                               </span>
                               <span className="text-11 font-medium leading-[14px] text-adm-ink">{sc.title}</span>
-                              <span className={`text-10 leading-[12px] ${serves ? 'text-adm-muted' : 'text-adm-critical'}`}>{serves ? `Serves ${serves} moment${serves === 1 ? '' : 's'}` : 'No moment linked'}</span>
+                              <span className={`text-10 leading-[12px] ${serves ? 'text-adm-muted' : 'text-adm-critical-ink'}`}>{serves ? `Serves ${serves} moment${serves === 1 ? '' : 's'}` : 'No moment linked'}</span>
                             </button>
                             )
                           })}
@@ -584,13 +585,13 @@ export function UserJourneyPage() {
                           <button
                             type="button"
                             onClick={() => openNew('screens', map.stages[0].id, t.id)}
-                            className="flex h-[168px] w-[80px] flex-col items-center justify-center gap-4 rounded-[14px] border border-dashed border-adm-critical px-4 text-center text-10 text-adm-critical hover:bg-adm-hover"
+                            className="flex h-[168px] w-[80px] flex-col items-center justify-center gap-4 rounded-[14px] border border-dashed border-adm-critical px-4 text-center text-10 text-adm-critical-ink hover:bg-adm-hover"
                           >
                             <ImagePlus size={14} /> Add its screen
                           </button>
                         )}
                       </div>
-                      <p className={`text-10 ${used ? 'text-adm-muted' : 'text-adm-critical'}`}>{used ? `Serves ${used} moment${used === 1 ? '' : 's'}` : 'No moment tagged'}</p>
+                      <p className={`text-10 ${used ? 'text-adm-muted' : 'text-adm-critical-ink'}`}>{used ? `Serves ${used} moment${used === 1 ? '' : 's'}` : 'No moment tagged'}</p>
                     </div>
                   )
                 })}
@@ -727,7 +728,7 @@ function ItemPanel({
           {!editing.isNew && (
             <Button
               variant="ghost"
-              className="ml-auto text-adm-critical"
+              className="ml-auto text-adm-critical-ink"
               onClick={() => {
                 if (window.confirm(`Delete “${editing.item.title}”?`)) onDelete(editing)
               }}
@@ -771,7 +772,7 @@ function ItemPanel({
               </Button>
             )}
           </div>
-          {error && <span className="text-11 text-adm-critical">{error}</span>}
+          {error && <span className="text-11 text-adm-critical-ink">{error}</span>}
         </div>
         {moment && (
           <p className="inline-flex items-center gap-6 text-12 text-adm-ink-2">
@@ -820,7 +821,7 @@ function MomentScreens({
         </p>
       </div>
       {screens.length === 0 ? (
-        <p className="inline-flex items-center gap-6 rounded-8 border border-dashed border-adm-line px-10 py-8 text-12 text-adm-critical">
+        <p className="inline-flex items-center gap-6 rounded-8 border border-dashed border-adm-line px-10 py-8 text-12 text-adm-critical-ink">
           <AlertCircle size={13} aria-hidden="true" /> No screen yet
         </p>
       ) : (
@@ -878,7 +879,7 @@ function ScreenSurface({
             ))}
           </ul>
         ) : (
-          <p className="text-12 text-adm-critical">{draft.surface ? 'No moment is tagged with this surface yet.' : 'Choose a surface to link this screen to moments.'}</p>
+          <p className="text-12 text-adm-critical-ink">{draft.surface ? 'No moment is tagged with this surface yet.' : 'Choose a surface to link this screen to moments.'}</p>
         )}
       </div>
       <FormField label="Link" hint="Where it lives: app route or Figma URL">

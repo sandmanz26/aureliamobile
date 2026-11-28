@@ -13,6 +13,13 @@
   --gd-side-muted: #a8957f;
   --gd-accent: #e8770f;
   --gd-accent-soft: #fff0dc;
+  /* Text in the accent hue (U161, J216): the accent itself is 2.9:1 on white,
+     so eyebrows, links and "Open →" use this, 4.5:1 or more on every wiki
+     surface and soft fill. --gd-warn-ink is the same for the amber warnings,
+     --gd-link-on-side for links on the espresso blocks. */
+  --gd-accent-ink: #9c4806;
+  --gd-warn-ink: #8c4f00;
+  --gd-link-on-side: #f2a866;
   --gd-ok: #1f7a4d;
   --gd-ok-soft: #e4f3ea;
   --gd-no: #9a4a12;
@@ -113,7 +120,7 @@
    reads comfortably for long documents. One spacing rhythm: paragraphs and
    lists end on 1em, headings take more space above than below so each one
    belongs to the text it introduces. */
-.gd-doc { --gd-body: #2f2216; --gd-link: #b4530a; color: var(--gd-body); font-size: 17.5px; line-height: 1.7; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; font-variant-numeric: tabular-nums; }
+.gd-doc { --gd-body: #2f2216; --gd-link: var(--gd-accent-ink); color: var(--gd-body); font-size: 17.5px; line-height: 1.7; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; font-variant-numeric: tabular-nums; }
 .gd-doc h1, .gd-doc h2, .gd-doc h3, .gd-doc h4 { color: var(--gd-ink); font-weight: 600; text-wrap: balance; }
 .gd-doc h1 { font-size: clamp(30px, 4vw, 42px); line-height: 1.15; letter-spacing: -0.015em; margin: 8px 0 16px; }
 .gd-doc h2 { font-size: 26px; line-height: 1.3; letter-spacing: -0.01em; margin: 64px 0 14px; padding-top: 22px; border-top: 3px solid transparent; border-image: linear-gradient(90deg, #ff8514, #ffe270 60%, transparent) 1; }
@@ -152,7 +159,7 @@
 .gd-doc .repo-ref { font-weight: 600; }
 
 /* The admin guideline's own components */
-.gd-doc .eyebrow, .gd-eyebrow { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gd-accent); }
+.gd-doc .eyebrow, .gd-eyebrow { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gd-accent-ink); }
 .gd-doc .lede, .gd-lede { font-size: 17px; color: var(--gd-ink2); margin: 0; }
 .gd-doc .status { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .gd-doc .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--gd-surface); border: 1px solid var(--gd-line); color: var(--gd-ink2); white-space: nowrap; }
@@ -166,12 +173,12 @@
 .gd-doc .navmap { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 14px; }
 .gd-doc .navmap div { background: var(--gd-side); color: var(--gd-side-ink); border-radius: 12px; padding: 12px 14px; }
 .gd-doc .navmap b { display: block; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gd-side-muted); margin-bottom: 4px; }
-.gd-doc .navmap a { display: block; font-size: 13.5px; text-decoration: none; padding: 2px 0; }
+.gd-doc .navmap a { display: block; font-size: 13.5px; text-decoration: none; padding: 2px 0; color: var(--gd-link-on-side); }
 .gd-doc .navmap a:hover { color: #ffb46b; }
 .gd-doc .matrix th span { writing-mode: vertical-rl; transform: rotate(180deg); font-family: ui-monospace, Menlo, monospace; font-size: 11px; text-transform: none; letter-spacing: 0; white-space: nowrap; }
 .gd-doc .matrix td { text-align: center; font-size: 15px; }
 .gd-doc .matrix td.y { color: var(--gd-ok); }
-.gd-doc .matrix td.n { color: var(--gd-line); }
+.gd-doc .matrix td.n { color: var(--gd-muted); }
 .gd-doc .matrix th[scope='row'] { min-width: 220px; }
 .gd-doc .matrix small { display: block; color: var(--gd-muted); font-weight: 400; font-size: 12px; }
 .gd-doc .note { background: var(--gd-accent-soft); border-radius: 14px; padding: 14px 18px; margin-top: 16px; max-width: none; }
@@ -215,7 +222,7 @@
 .gd-card ul { margin: 2px 0 0; padding-left: 18px; list-style: disc; font-size: 13px; color: var(--gd-ink2); display: flex; flex-direction: column; gap: 3px; }
 .gd-card-for { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--gd-line); font-size: 12.5px; color: var(--gd-muted); }
 .gd-card-for b { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gd-ink2); margin-right: 4px; }
-.gd-card-open { font-size: 13px; font-weight: 600; color: #c25e0a; }
+.gd-card-open { font-size: 13px; font-weight: 600; color: var(--gd-accent-ink); }
 .gd-foot { margin-top: 32px; font-size: 12px; color: var(--gd-muted); }
 @media (max-width: 760px) { .gd-net { position: static; width: 200px; margin: 0 0 8px auto; display: block; } }
 
@@ -257,7 +264,7 @@
 .gd-versions a b { font-size: 14px; }
 .gd-versions a span { font-size: 12.5px; color: var(--gd-muted); }
 .gd-versions a[aria-current='page'] { background: var(--gd-accent-soft); border-color: #f1c46a; }
-.gd-versions a:focus-visible { outline: 2px solid #c25e0a; outline-offset: 2px; }
+.gd-versions a:focus-visible { outline: 2px solid var(--gd-accent-ink); outline-offset: 2px; }
 
 /* A key/value table written with an empty header row ("| | |") shows no header. */
 .gd-doc thead:not(:has(th:not(:empty))) { display: none; }
@@ -301,7 +308,7 @@
   .gd-sb-docs a svg { flex: none; color: var(--gd-muted); }
   .gd-sb-docs a:hover { background: var(--gd-chrome-hover); color: var(--gd-ink); }
   .gd-sb-docs a[aria-current='page'] { background: var(--gd-chrome-active); box-shadow: inset 3px 0 0 #ff8514; color: var(--gd-ink); }
-  .gd-sb-docs a[aria-current='page'] svg { color: #c25e0a; }
+  .gd-sb-docs a[aria-current='page'] svg { color: var(--gd-accent-ink); }
   .gd-sb-foot { margin-top: auto; padding: 14px 10px 0; }
   .gd-sb-back { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--gd-muted); text-decoration: none; border-radius: 6px; }
   .gd-sb-back:hover { color: var(--gd-ink); }

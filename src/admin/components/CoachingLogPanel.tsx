@@ -127,7 +127,7 @@ export function CoachingLogPanel({
                     <Button size="sm" variant="ghost" onClick={() => setConfirming(null)}>Keep</Button>
                   </span>
                 ) : (
-                  <button type="button" onClick={() => setConfirming(e.id)} aria-label={`Delete the ${date(e.date)} entry`} className="flex size-28 shrink-0 items-center justify-center rounded-8 text-adm-muted hover:bg-adm-hover hover:text-adm-critical">
+                  <button type="button" onClick={() => setConfirming(e.id)} aria-label={`Delete the ${date(e.date)} entry`} className="flex size-28 shrink-0 items-center justify-center rounded-8 text-adm-muted hover:bg-adm-hover hover:text-adm-critical-ink">
                     <Trash2 size={14} />
                   </button>
                 ))}

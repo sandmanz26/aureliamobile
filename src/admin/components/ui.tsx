@@ -5,11 +5,11 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 
 const TONES = {
   neutral: 'bg-adm-hover text-adm-ink-2',
-  good: 'bg-adm-good/12 text-adm-good',
+  good: 'bg-adm-good/12 text-adm-good-ink',
   warning: 'bg-adm-warning/18 text-adm-ink',
   serious: 'bg-adm-serious/18 text-adm-ink',
-  critical: 'bg-adm-critical/12 text-adm-critical',
-  info: 'bg-adm-s1/12 text-adm-s1',
+  critical: 'bg-adm-critical/12 text-adm-critical-ink',
+  info: 'bg-adm-s1/12 text-adm-info-ink',
 } as const
 
 export type Tone = keyof typeof TONES
@@ -60,7 +60,7 @@ export function StatCard({ label, value, delta, inverse, hint }: StatCardProps) 
       <span className="text-26 font-semibold tabular-nums leading-none text-adm-ink">{value}</span>
       <div className="flex items-center gap-6 text-12">
         {delta !== undefined && (
-          <span className={`inline-flex items-center gap-2 tabular-nums ${good ? 'text-adm-good' : 'text-adm-critical'}`}>
+          <span className={`inline-flex items-center gap-2 tabular-nums ${good ? 'text-adm-good-ink' : 'text-adm-critical-ink'}`}>
             {rising ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
             {Math.abs(delta).toFixed(1)}%
           </span>

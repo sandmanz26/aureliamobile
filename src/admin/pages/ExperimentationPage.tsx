@@ -323,12 +323,12 @@ function Participants({ week, participants }: { week: number; participants: Part
       header: 'Δ',
       numeric: true,
       sortable: true,
-      render: (r) => (r.who5Change === '' ? <span className="text-adm-muted">—</span> : <span className={r.who5Change >= WHO5_MCID ? 'text-adm-good' : r.who5Change <= -WHO5_MCID ? 'text-adm-critical' : ''}>{signed(r.who5Change)}</span>),
+      render: (r) => (r.who5Change === '' ? <span className="text-adm-muted">—</span> : <span className={r.who5Change >= WHO5_MCID ? 'text-adm-good-ink' : r.who5Change <= -WHO5_MCID ? 'text-adm-critical-ink' : ''}>{signed(r.who5Change)}</span>),
     },
     { key: 'condition', header: 'Own measure' },
     { key: 'conditionMet', header: 'Met', sortable: true },
     { key: 'adherence', header: 'Adherence', numeric: true, sortable: true, render: (r) => (r.adherence === '' ? '—' : `${r.adherence}%`) },
-    { key: 'completeness', header: 'Data', numeric: true, sortable: true, render: (r) => <span className={r.completeness < 85 ? 'text-adm-critical' : ''}>{r.completeness}%</span> },
+    { key: 'completeness', header: 'Data', numeric: true, sortable: true, render: (r) => <span className={r.completeness < 85 ? 'text-adm-critical-ink' : ''}>{r.completeness}%</span> },
     { key: 'followUp', header: 'Follow up', render: (r) => (r.followUp ? <Badge tone="warning">{r.followUp}</Badge> : null) },
     { key: 'lastActive', header: 'Last active', sortable: true, render: (r) => date(r.lastActive) },
   ]
@@ -543,8 +543,8 @@ export function ExperimentationParticipantPage() {
                   <tr key={w} className="border-b border-adm-line last:border-b-0">
                     <td className="px-10 py-8 tabular-nums">Wk {w}</td>
                     <td className="px-10 py-8 text-adm-ink-2">{date(weekDate(w))}</td>
-                    <td className="px-10 py-8 text-right tabular-nums">{future ? <span className="text-adm-muted">due</span> : (p.who5[i] ?? <span className="text-adm-critical">missed</span>)}</td>
-                    <td className="px-10 py-8 text-right tabular-nums">{ci < 0 ? '' : future ? <span className="text-adm-muted">due</span> : (p.condition[ci] ?? <span className="text-adm-critical">missed</span>)}</td>
+                    <td className="px-10 py-8 text-right tabular-nums">{future ? <span className="text-adm-muted">due</span> : (p.who5[i] ?? <span className="text-adm-critical-ink">missed</span>)}</td>
+                    <td className="px-10 py-8 text-right tabular-nums">{ci < 0 ? '' : future ? <span className="text-adm-muted">due</span> : (p.condition[ci] ?? <span className="text-adm-critical-ink">missed</span>)}</td>
                   </tr>
                 )
               })}

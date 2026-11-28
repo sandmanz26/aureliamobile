@@ -111,7 +111,7 @@ export function SessionsPage() {
       header: 'Mood Δ',
       numeric: true,
       render: (row) => (
-        <span className={row.moodDelta >= 0 ? 'text-adm-good' : 'text-adm-critical'}>
+        <span className={row.moodDelta >= 0 ? 'text-adm-good-ink' : 'text-adm-critical-ink'}>
           {row.moodDelta >= 0 ? '+' : ''}{row.moodDelta.toFixed(1)}%
         </span>
       ),

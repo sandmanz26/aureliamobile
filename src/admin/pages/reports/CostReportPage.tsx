@@ -158,11 +158,11 @@ function CostReport() {
                         </p>
                         <div className="grid grid-cols-2 gap-8 text-11">
                           <ul className="flex flex-col gap-2 text-adm-ink-2">
-                            <li className="font-semibold text-adm-good">Pros</li>
+                            <li className="font-semibold text-adm-good-ink">Pros</li>
                             {s.pros.map((p) => <li key={p}>+ {p}</li>)}
                           </ul>
                           <ul className="flex flex-col gap-2 text-adm-ink-2">
-                            <li className="font-semibold text-adm-critical">Cons</li>
+                            <li className="font-semibold text-adm-critical-ink">Cons</li>
                             {s.cons.map((p) => <li key={p}>− {p}</li>)}
                           </ul>
                         </div>
@@ -685,7 +685,7 @@ function MetricLines({ stages }: { stages: { st: Stage; r: ReturnType<typeof goa
                 <td className="py-8 pr-12 tabular-nums text-adm-ink">{r.now}</td>
                 <td className="py-8 pr-12 text-adm-ink-2">{r.target}</td>
                 <td className="py-8 pr-12 text-adm-ink-2">
-                  {r.measurable.startsWith('No') && <AlertTriangle size={11} className="mr-4 inline text-adm-serious" aria-hidden="true" />}
+                  {r.measurable.startsWith('No') && <AlertTriangle size={11} className="mr-4 inline text-adm-serious-ink" aria-hidden="true" />}
                   {r.measurable}
                 </td>
                 <td className="py-8"><NumBadge label={r.lab} /></td>

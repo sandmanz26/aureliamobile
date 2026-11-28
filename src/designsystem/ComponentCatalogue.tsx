@@ -174,7 +174,7 @@ function useDemos(): Record<string, ReactNode> {
 function PropsTable({ entry }: { entry: CatalogueEntry }) {
   const parsed = extractProps(SOURCES[`../components/${entry.file}`] ?? '')
   const withProps = parsed.filter((c) => c.props.length || c.extendsFrom)
-  if (!withProps.length) return <p className="text-style-caption text-text-secondary">No props.</p>
+  if (!withProps.length) return <p className="text-style-caption text-(color:--gd-muted)">No props.</p>
   return (
     <div className="space-y-12">
       {withProps.map((c) => (
@@ -183,7 +183,7 @@ function PropsTable({ entry }: { entry: CatalogueEntry }) {
           <div className="overflow-x-auto rounded-12 border border-border-subtle">
             <table className="w-full min-w-[520px] text-left">
               <thead>
-                <tr className="text-style-caption border-b border-border-subtle text-text-secondary uppercase tracking-wide">
+                <tr className="text-style-caption border-b border-border-subtle text-(color:--gd-muted) uppercase tracking-wide">
                   <th className="px-10 py-6">Prop</th>
                   <th className="px-10 py-6">Type</th>
                   <th className="px-10 py-6">Default</th>
@@ -199,19 +199,19 @@ function PropsTable({ entry }: { entry: CatalogueEntry }) {
                         {p.optional ? '?' : ''}
                       </code>
                     </td>
-                    <td className="max-w-[220px] px-10 py-6 break-words text-text-secondary">
+                    <td className="max-w-[220px] px-10 py-6 break-words text-(color:--gd-muted)">
                       <code>{p.type}</code>
                     </td>
-                    <td className="px-10 py-6 text-text-secondary">
+                    <td className="px-10 py-6 text-(color:--gd-muted)">
                       <code>{p.defaultValue ?? '–'}</code>
                     </td>
-                    <td className="max-w-[260px] px-10 py-6 text-text-secondary">{p.doc ?? ''}</td>
+                    <td className="max-w-[260px] px-10 py-6 text-(color:--gd-muted)">{p.doc ?? ''}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          {c.extendsFrom && <p className="text-style-caption mt-4 text-text-secondary">Also takes every attribute of <code>{c.extendsFrom}</code>.</p>}
+          {c.extendsFrom && <p className="text-style-caption mt-4 text-(color:--gd-muted)">Also takes every attribute of <code>{c.extendsFrom}</code>.</p>}
         </div>
       ))}
     </div>
@@ -223,23 +223,23 @@ function EntryCard({ entry, demo }: { entry: CatalogueEntry; demo?: ReactNode })
     <article id={`c-${entry.name.split(' ')[0].toLowerCase()}`} className="min-w-0 rounded-16 border border-border-subtle bg-surface-default p-16">
       <div className="flex flex-wrap items-baseline justify-between gap-8">
         <h4 className="text-style-title text-text-primary">{entry.name}</h4>
-        <code className="text-style-caption text-text-secondary">src/components/{entry.file}</code>
+        <code className="text-style-caption text-(color:--gd-muted)">src/components/{entry.file}</code>
       </div>
       <p className="text-style-body-small mt-6 text-text-primary">{entry.purpose}</p>
       <dl className="text-style-label-regular mt-12 grid gap-x-16 gap-y-6 sm:grid-cols-[110px_minmax(0,1fr)]">
-        <dt className="text-text-secondary">Use when</dt>
+        <dt className="text-(color:--gd-muted)">Use when</dt>
         <dd>{entry.useWhen}</dd>
-        <dt className="text-text-secondary">Where</dt>
+        <dt className="text-(color:--gd-muted)">Where</dt>
         <dd>{entry.where}</dd>
         {entry.figma && (
           <>
-            <dt className="text-text-secondary">Figma</dt>
+            <dt className="text-(color:--gd-muted)">Figma</dt>
             <dd>{entry.figma}</dd>
           </>
         )}
         {entry.states.length > 0 && (
           <>
-            <dt className="text-text-secondary">States</dt>
+            <dt className="text-(color:--gd-muted)">States</dt>
             <dd className="flex flex-wrap gap-6">
               {entry.states.map((s) => (
                 <span key={s} className="rounded-full bg-background-elevated px-8 py-2 text-[11px] leading-[16px]">
@@ -251,12 +251,12 @@ function EntryCard({ entry, demo }: { entry: CatalogueEntry; demo?: ReactNode })
         )}
       </dl>
       {demo ? (
-        <div className="mt-16 rounded-12 border border-dashed border-border-default bg-background-default p-16">{demo}</div>
+        <div data-qa-specimen className="mt-16 rounded-12 border border-dashed border-border-default bg-background-default p-16">{demo}</div>
       ) : (
-        <p className="text-style-caption mt-16 text-text-secondary">Shown in context only: it needs app state to render. See it on: {entry.where}.</p>
+        <p className="text-style-caption mt-16 text-(color:--gd-muted)">Shown in context only: it needs app state to render. See it on: {entry.where}.</p>
       )}
       <details className="mt-12">
-        <summary className="text-style-label cursor-pointer text-text-brand">Props (read from the source)</summary>
+        <summary className="text-style-label cursor-pointer text-(color:--gd-accent-ink)">Props (read from the source)</summary>
         <div className="mt-8">
           <PropsTable entry={entry} />
         </div>
@@ -281,7 +281,7 @@ export function ComponentCatalogue() {
         return (
           <div key={p.id} id={`p-${p.id}`} className="scroll-mt-[calc(var(--staging-bar,0px)+72px)]">
             <h3 className="text-style-title-large-regular text-text-primary">{p.name}</h3>
-            <p className="text-style-body-small mt-4 max-w-[640px] text-text-secondary">{p.guidance}</p>
+            <p className="text-style-body-small mt-4 max-w-[640px] text-(color:--gd-muted)">{p.guidance}</p>
             <ul className="text-style-body-small mt-8 max-w-[680px] list-disc space-y-2 pl-20 text-text-primary">
               {p.rules.map((r) => (
                 <li key={r}>{r}</li>

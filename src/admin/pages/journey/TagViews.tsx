@@ -153,7 +153,7 @@ export function TagsTable({
                           ))}
                         </span>
                       ) : (
-                        <span className="text-11 text-adm-critical">Not tagged</span>
+                        <span className="text-11 text-adm-critical-ink">Not tagged</span>
                       )}
                     </td>
                   )
@@ -192,7 +192,7 @@ export function CoverageView({ moments, groups }: { moments: TaggedMoment[]; gro
                 <li key={r.tag.id} className="flex flex-col gap-4">
                   <div className="flex items-center justify-between gap-8 text-12">
                     <span className="font-medium text-adm-ink">{r.tag.label}</span>
-                    <span className={`tabular-nums ${r.moments.length ? 'text-adm-ink-2' : 'text-adm-critical'}`}>{r.moments.length ? `${r.moments.length} of ${moments.length}` : 'No moment yet'}</span>
+                    <span className={`tabular-nums ${r.moments.length ? 'text-adm-ink-2' : 'text-adm-critical-ink'}`}>{r.moments.length ? `${r.moments.length} of ${moments.length}` : 'No moment yet'}</span>
                   </div>
                   <div className="h-6 overflow-hidden rounded-full bg-adm-hover">
                     <div className="h-full rounded-full bg-adm-s1" style={{ width: `${moments.length ? (r.moments.length / moments.length) * 100 : 0}%` }} />
@@ -327,7 +327,7 @@ export function GroupEditor({
           {group && (
             <Button
               variant="ghost"
-              className="ml-auto text-adm-critical"
+              className="ml-auto text-adm-critical-ink"
               onClick={() => {
                 if (window.confirm(`Delete the group “${group.name}” and its tags on every moment?`)) onDelete(group.id)
               }}

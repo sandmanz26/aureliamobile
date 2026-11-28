@@ -86,7 +86,7 @@ export function DashboardPage() {
                   <p className="text-12 text-adm-muted">{report.reason}</p>
                 </div>
                 <span
-                  className={`shrink-0 text-12 tabular-nums ${report.slaHoursLeft < 0 ? 'font-medium text-adm-critical' : 'text-adm-ink-2'}`}
+                  className={`shrink-0 text-12 tabular-nums ${report.slaHoursLeft < 0 ? 'font-medium text-adm-critical-ink' : 'text-adm-ink-2'}`}
                 >
                   {report.slaHoursLeft < 0
                     ? `${Math.abs(report.slaHoursLeft).toFixed(0)}h over`

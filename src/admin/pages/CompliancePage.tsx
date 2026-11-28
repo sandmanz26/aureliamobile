@@ -36,7 +36,7 @@ export function CompliancePage() {
         row.status === 'completed' || row.status === 'rejected' ? (
           <span className="text-adm-muted">—</span>
         ) : (
-          <span className={row.dueInDays < 0 ? 'font-medium text-adm-critical' : 'text-adm-ink'}>
+          <span className={row.dueInDays < 0 ? 'font-medium text-adm-critical-ink' : 'text-adm-ink'}>
             {row.dueInDays < 0 ? `${Math.abs(row.dueInDays)}d overdue` : `${row.dueInDays}d left`}
           </span>
         ),
@@ -54,7 +54,7 @@ export function CompliancePage() {
 
       {overdue.length > 0 && (
         <div className="flex items-start gap-10 rounded-12 border border-adm-critical/40 bg-adm-critical/8 p-14">
-          <ShieldAlert size={16} className="mt-1 shrink-0 text-adm-critical" />
+          <ShieldAlert size={16} className="mt-1 shrink-0 text-adm-critical-ink" />
           <div>
             <p className="text-13 font-medium text-adm-ink">
               {overdue.length} subject request{overdue.length > 1 ? 's' : ''} past the statutory deadline

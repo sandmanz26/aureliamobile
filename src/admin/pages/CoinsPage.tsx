@@ -21,7 +21,7 @@ export function CoinsPage() {
       header: 'Amount',
       numeric: true,
       render: (row) => (
-        <span className={`font-medium ${row.amount < 0 ? 'text-adm-critical' : 'text-adm-good'}`}>
+        <span className={`font-medium ${row.amount < 0 ? 'text-adm-critical-ink' : 'text-adm-good-ink'}`}>
           {row.amount > 0 ? '+' : ''}{row.amount.toLocaleString()}
         </span>
       ),

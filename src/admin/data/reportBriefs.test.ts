@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import appSource from '../../App.tsx?raw'
 import { markedIds, plainText, unmarkedJargon, isTermId } from './glossary'
-import { REPORT_BRIEF_ROUTES, briefSources, reportBrief, therapeuticFunnelBrief } from './reportBriefs'
+import { REPORT_BRIEF_ROUTES, TOOL_BRIEF_ROUTES, briefKind, briefSources, reportBrief, therapeuticFunnelBrief } from './reportBriefs'
 import { buyerSummary, costFunction } from './reportSummaries'
 import { funnelOptions } from './therapeuticFunnel'
 
@@ -9,8 +9,10 @@ import { funnelOptions } from './therapeuticFunnel'
 const reportRoutes = [...appSource.matchAll(/<Route path="(reports[^"]*)"/g)].map((m) => `/admin/${m[1]}`)
 const texts = (r: (typeof REPORT_BRIEF_ROUTES)[number]) => {
   const b = reportBrief(r)
-  return [b.purpose, b.answer, b.meaning, ...b.numbers.map((n) => n.label), ...b.next.map((s) => s.text)]
+  return [...(b.headline ? [b.headline] : []), b.purpose, b.answer, b.meaning, ...b.numbers.map((n) => n.label), ...b.next.map((s) => s.text)]
 }
+const sentences = (t: string) => plainText(t).split(/(?<=[.?!])\s+/).filter(Boolean)
+const wordCount = (t: string) => t.split(/\s+/).filter(Boolean).length
 
 describe('report briefs (U151)', () => {
   it('covers every report route', () => {
@@ -35,6 +37,18 @@ describe('report briefs (U151)', () => {
       expect(unmarkedJargon(t), t).toEqual([])
       for (const id of markedIds(t)) expect(isTermId(id), `${r}: ${id}`).toBe(true)
     }
+  })
+  // U161 (J216): reports keep the report wording; AI brain pages read as tools and open on a headline.
+  it('sorts pages into reports and tools', () => {
+    expect(briefKind('/admin/reports')).toBe('report')
+    expect(briefKind('/admin/reports/cost')).toBe('report')
+    expect(TOOL_BRIEF_ROUTES).toEqual(['/admin/ai-brain', '/admin/stateflips', '/admin/personas', '/admin/user-journey', '/admin/business-funnel', '/admin/therapeutic-funnel', '/admin/healing-map', '/admin/session-builder'])
+  })
+  it.each(TOOL_BRIEF_ROUTES)('%s opens on one plain headline, and no sentence runs past 20 words', (r) => {
+    const b = reportBrief(r)
+    expect(b.headline, r).toBeTruthy()
+    expect(sentences(b.headline!).length, b.headline).toBe(1)
+    for (const t of [b.headline!, b.purpose, b.answer, b.meaning]) for (const x of sentences(t)) expect(wordCount(x), x).toBeLessThanOrEqual(20)
   })
   it('works its numbers out from the data, not typed in', () => {
     expect(reportBrief('/admin/reports/buyer-agent').numbers.map((n) => n.value)).toEqual(buyerSummary().tiles.slice(0, 3).map((t) => t.value))

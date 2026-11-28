@@ -1,3 +1,4 @@
+import { BarChart3, Briefcase, FileText, Fingerprint, Image, Megaphone, Mic, Music, Package, Target, Video, type LucideIcon } from 'lucide-react'
 import type { AkpFamily } from '../../data/akps'
 
 /*
@@ -29,6 +30,28 @@ export const FAMILY_LOOK: Record<AkpFamily, Look> = {
   brand: { bg: 'bg-adm-accent', fill: 'fill-adm-accent', shape: 'diamond' },
   analysis: { bg: 'bg-adm-muted', fill: 'fill-adm-muted', shape: 'triangle-down' },
 }
+
+/**
+ * Each family's icon (U161, J216), for the graph legend and the AKPs page
+ * header: a third cue beside colour and shape, and the one a non-technical
+ * reader recognises first (a note for music, a microphone for voice).
+ */
+export const FAMILY_ICON: Record<AkpFamily, LucideIcon> = {
+  goal: Target,
+  identity: Fingerprint,
+  script: FileText,
+  music: Music,
+  image: Image,
+  video: Video,
+  product: Package,
+  voice: Mic,
+  business: Briefcase,
+  brand: Megaphone,
+  analysis: BarChart3,
+}
+
+/** A family's icon by its label ("Music"), for legends that list labels. */
+export const iconForLabel = (label: string): LucideIcon | undefined => FAMILY_ICON[label.toLowerCase() as AkpFamily]
 
 /** Sleep chapter 1's modalities, matched to the family looks. */
 export const MODALITY_LOOK: Record<string, Look> = {

@@ -8,6 +8,7 @@ import { NUM_LABEL_TEXT, type NumLabel } from '../../data/stateFlipSleep'
 import { DEFAULT_FLIP, HOLD_12_WEEKS, funnelOptions, therapeuticFunnel, type FunnelStage } from '../../data/therapeuticFunnel'
 import { DataSources } from '../reports/DataSources'
 import { FlipCombobox } from '../../components/FlipCombobox'
+import { FunnelVisual } from '../brain/BrainVisuals'
 
 /*
  * Admin → AI brain → Therapeutic funnel (U148, J206): per StateFlip, from
@@ -42,7 +43,7 @@ export function TherapeuticFunnelPage() {
         description="For one StateFlip at a time: how many simulated people get from having the problem to a good state that lasts, where they drop off, why, and what moves each stage."
         actions={picker}
       />
-      <PageTabs summary={<ReportHeaderCard route="/admin/therapeutic-funnel" brief={brief} />}>
+      <PageTabs summary={<ReportHeaderCard route="/admin/therapeutic-funnel" brief={brief} visual={<FunnelVisual flipId={flipId} />} />}>
       <PageSummary
               purpose="seeing where people drop off on the way from a bad state to a good one, and which levers move each stage."
               question={`For ${f.flip.title.toLowerCase()}, where do we lose the most people?`}

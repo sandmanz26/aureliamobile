@@ -51,7 +51,7 @@ function ChallengeForm({
   return (
     <div className="flex flex-col gap-16">
       {error && (
-        <p className="rounded-8 bg-adm-critical/10 px-10 py-8 text-12 text-adm-critical">{error}</p>
+        <p className="rounded-8 bg-adm-critical/10 px-10 py-8 text-12 text-adm-critical-ink">{error}</p>
       )}
 
       <FormField label="Title">

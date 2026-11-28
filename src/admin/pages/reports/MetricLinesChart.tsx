@@ -122,7 +122,7 @@ export function MetricLinesPanel() {
               </span>
               <span className="tabular-nums text-adm-ink-2">
                 {usd(d.costFrom)} → {usd(d.costTo)}{' '}
-                <span className={d.change < 0 ? 'text-adm-good' : 'text-adm-critical'}>
+                <span className={d.change < 0 ? 'text-adm-good-ink' : 'text-adm-critical-ink'}>
                   ({d.change < 0 ? '−' : '+'}
                   {Math.abs(Math.round(d.change * 100))}%)
                 </span>

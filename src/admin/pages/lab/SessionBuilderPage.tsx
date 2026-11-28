@@ -10,6 +10,7 @@ import {
   type BuildState, type CascadeStep, type Domain, type ValueSource,
 } from '../../data/sessionBuilder'
 import { DataSources } from '../reports/DataSources'
+import { BuildVisual } from '../brain/BrainVisuals'
 
 /*
  * Admin → AI brain → How a session is built (U148, J206): the business
@@ -35,7 +36,7 @@ export function SessionBuilderPage() {
         title="How a session is built"
         description="The business owner’s Meta → Path → Script cascade: 16 steps from “who is this for” to the finished script, what each needs, and what our app and API do today. With one worked example: chapter 1 of the sleep StateFlip."
       />
-      <PageTabs summary={<ReportHeaderCard route="/admin/session-builder" brief={brief} />}>
+      <PageTabs summary={<ReportHeaderCard route="/admin/session-builder" brief={brief} visual={<BuildVisual />} />}>
       <PageSummary
               purpose="understanding how one chapter is assembled from goals, people and building blocks (AKPs), step by step, and which steps we still have to build."
               question="How does Aurelia turn a StateFlip and a person into a 10-minute script, and how much of that exists?"

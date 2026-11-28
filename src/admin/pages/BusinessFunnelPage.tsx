@@ -36,6 +36,7 @@ import { InfoTip } from './funnel/InfoTip'
 import { RetreatFunnel } from './funnel/RetreatFunnel'
 import { Details } from './reports/ReportSummary'
 import { StageStrip } from './reports/SummaryCharts'
+import { BusinessVisual } from './brain/BrainVisuals'
 
 const GUIDE_KEY = 'aurelia.admin.funnelGuide'
 const pct = (v: number) => `${Math.round(v * 100)}%`
@@ -123,7 +124,7 @@ export function BusinessFunnelPage() {
         }
       />
 
-      <PageTabs summary={<ReportHeaderCard route="/admin/business-funnel" brief={brief} />}>
+      <PageTabs summary={<ReportHeaderCard route="/admin/business-funnel" brief={brief} visual={<BusinessVisual metrics={metrics} targets={targets} />} />}>
       <PageSummary
             purpose="seeing how many people get from a first visit to paying for Aurelia Plus, and which stage loses the most."
             question="Where does the funnel leak most, and what do we fix first?"
@@ -192,7 +193,7 @@ export function BusinessFunnelPage() {
               <ExternalLink size={14} aria-hidden="true" />
             </Link>
             {notice && (
-              <span role="status" className="text-12 text-adm-good">
+              <span role="status" className="text-12 text-adm-good-ink">
                 {notice}
               </span>
             )}
@@ -344,7 +345,7 @@ function Tile({ label, value, note, bad }: { label: string; value: string; note:
   return (
     <div className="flex min-w-0 flex-col gap-4 rounded-8 border border-adm-line bg-adm-bg p-12">
       <dt className="text-11 font-medium text-adm-muted">{label}</dt>
-      <dd className={`text-24 font-semibold leading-tight tabular-nums ${bad ? 'text-adm-critical' : 'text-adm-ink'}`}>{value}</dd>
+      <dd className={`text-24 font-semibold leading-tight tabular-nums ${bad ? 'text-adm-critical-ink' : 'text-adm-ink'}`}>{value}</dd>
       <dd className="text-12 text-adm-ink-2">{note}</dd>
     </div>
   )
@@ -355,7 +356,7 @@ function FixNext({ stage, decisions, leaveReasons, onAdd }: { stage: StageId; de
   const next = decisions.find((d) => d.stage === stage && d.status !== 'measured')
   return (
     <div aria-label="Fix next" role="group" className="flex flex-wrap items-center gap-x-10 gap-y-6 rounded-8 border border-adm-critical bg-adm-critical/6 px-12 py-10 text-13">
-      <span className="text-11 font-semibold uppercase tracking-wider text-adm-critical">Fix next</span>
+      <span className="text-11 font-semibold uppercase tracking-wider text-adm-critical-ink">Fix next</span>
       <Badge tone="neutral">{stageShort(stage)}</Badge>
       <span className="order-last min-w-0 basis-full text-adm-ink lg:order-none lg:basis-0 lg:flex-1">{next ? next.change : 'No change proposed yet.'}</span>
       {leaveReasons.length > 0 && (
@@ -401,7 +402,7 @@ function DecisionRow({ d, onStatus }: { d: Decision; onStatus: (s: Decision['sta
         </button>
         <select
           aria-label={`Status of “${d.change}”`}
-          className={`${inputClass} h-28 w-auto! shrink-0 text-12 ${d.status === 'shipped' || d.status === 'measured' ? 'text-adm-good' : ''}`}
+          className={`${inputClass} h-28 w-auto! shrink-0 text-12 ${d.status === 'shipped' || d.status === 'measured' ? 'text-adm-good-ink' : ''}`}
           value={d.status}
           onChange={(e) => onStatus(e.target.value as Decision['status'])}
         >

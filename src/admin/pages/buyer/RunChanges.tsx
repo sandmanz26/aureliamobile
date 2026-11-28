@@ -42,7 +42,7 @@ function HeadlineBreakdown({ h, c }: { h: HeadlineChange; c: RunChange }) {
   return (
     <div className="flex min-w-0 flex-col gap-14 text-13">
       {h.warning && (
-        <p className="flex items-start gap-6 rounded-8 bg-adm-critical/10 p-10 text-12 text-adm-critical">
+        <p className="flex items-start gap-6 rounded-8 bg-adm-critical/10 p-10 text-12 text-adm-critical-ink">
           <TriangleAlert size={14} aria-hidden="true" className="mt-2 shrink-0" />
           <span>{h.warning}</span>
         </p>
@@ -159,7 +159,7 @@ export function ChangeLine({ version, id }: { version: number; id: HeadlineId })
       <span className="tabular-nums">
         vs v{c.previous}: was {was}, <span className="font-semibold text-adm-ink">{formatChange(h.unit, h.delta)}</span>
       </span>
-      {!h.likeForLike && <span className="text-adm-critical">different offer</span>}
+      {!h.likeForLike && <span className="text-adm-critical-ink">different offer</span>}
       <span className="inline-flex items-center gap-2 font-medium underline decoration-adm-axis underline-offset-2">
         why <PanelRightOpen size={11} aria-hidden="true" />
       </span>
@@ -215,7 +215,7 @@ export function LatestChangeAside({ version }: { version: number }) {
       <h2 className="text-11 font-semibold uppercase tracking-wider text-adm-muted">
         What changed since test {c.previous}, and why
       </h2>
-      {c.notLikeForLike.length > 0 && <p className="text-12 text-adm-critical">{c.notLikeForLike[c.notLikeForLike.length - 1]}</p>}
+      {c.notLikeForLike.length > 0 && <p className="text-12 text-adm-critical-ink">{c.notLikeForLike[c.notLikeForLike.length - 1]}</p>}
       <ul className="flex flex-col gap-6">
         {lead.map((h) => (
           <li key={h.id} className="flex min-w-0 flex-col gap-2 lg:flex-row lg:items-baseline lg:justify-between lg:gap-12">
@@ -253,7 +253,7 @@ export function RunChangesSection({ version }: { version: number }) {
         ))}
       </ul>
       {c.notLikeForLike.length > 0 && (
-        <div className="flex flex-col gap-4 rounded-8 bg-adm-critical/10 p-10 text-12 text-adm-critical" data-not-like-for-like>
+        <div className="flex flex-col gap-4 rounded-8 bg-adm-critical/10 p-10 text-12 text-adm-critical-ink" data-not-like-for-like>
           <span className="inline-flex items-center gap-6 font-semibold">
             <TriangleAlert size={14} aria-hidden="true" />
             <RichText text="Not {{like-for-like}}" />

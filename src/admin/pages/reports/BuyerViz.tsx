@@ -193,9 +193,11 @@ export function PeopleGrid({ tests }: { tests: VizTest[] }) {
 
 /* ---------------------------------------------------------------- Heat map */
 
+// U161 (J216): the shade stops at 70% of the series colour and the number is
+// always the admin ink, so it reads in both themes (white on a mid blue was
+// 1.9:1 in light; a fixed white could not follow the dark theme at all).
 function cellStyle(share: number) {
-  const p = Math.round(share * 100)
-  return { background: `color-mix(in oklab, var(--color-adm-s1) ${Math.round(8 + share * 80)}%, var(--color-adm-surface))`, color: p >= 50 ? '#ffffff' : 'var(--color-adm-ink)' }
+  return { background: `color-mix(in oklab, var(--color-adm-s1) ${Math.round(8 + share * 62)}%, var(--color-adm-surface))`, color: 'var(--color-adm-ink)' }
 }
 
 /** Share who would try and who would pay (yes), by segment, darker = more. */

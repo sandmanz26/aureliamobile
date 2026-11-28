@@ -300,7 +300,7 @@ function BuyerResults() {
           {run.title}. {run.method}
         </span>
         {notice && (
-          <span role="status" className="text-adm-good">
+          <span role="status" className="text-adm-good-ink">
             {notice}
           </span>
         )}

@@ -18,11 +18,11 @@ export interface Counts {
 }
 
 const STEP = {
-  yes: 'var(--color-adm-s1)',
+  yes: 'var(--color-adm-s1-solid)',
   maybe: 'color-mix(in oklab, var(--color-adm-s1) 50%, var(--color-adm-surface))',
   no: 'color-mix(in oklab, var(--color-adm-s1) 16%, var(--color-adm-surface))',
 } as const
-const STEP_INK = { yes: 'text-white', maybe: 'text-adm-ink', no: 'text-adm-ink-2' } as const
+const STEP_INK = { yes: 'text-adm-on-solid', maybe: 'text-adm-ink', no: 'text-adm-ink-2' } as const
 const LABEL = { yes: 'Yes', maybe: 'Maybe', no: 'No' } as const
 const KEYS = ['yes', 'maybe', 'no'] as const
 
@@ -137,7 +137,7 @@ export function HeatTable({
               {r.values.map((v, i) => {
                 const s = shade(v)
                 return (
-                  <td key={cols[i]} className={`rounded-4 px-6 py-6 text-center font-medium ${s.dark ? 'text-white' : 'text-adm-ink'}`} style={{ background: s.background }} title={`${r.label} · ${cols[i]}: ${Math.round(v * 100)}%`}>
+                  <td key={cols[i]} className="rounded-4 px-6 py-6 text-center font-medium text-adm-ink" style={{ background: s.background }} title={`${r.label} · ${cols[i]}: ${Math.round(v * 100)}%`}>
                     {Math.round(v * 100)}%
                   </td>
                 )

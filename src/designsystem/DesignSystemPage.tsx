@@ -24,22 +24,22 @@ function Section({ id, title, lede, children }: { id: string; title: string; led
   return (
     <section id={id} className="scroll-mt-[calc(var(--staging-bar,0px)+72px)] border-t border-border-subtle pt-40 pb-24">
       <h2 className="text-style-title-large text-text-primary">{title}</h2>
-      <p className="text-style-body-small mt-8 max-w-[640px] text-text-secondary">{lede}</p>
+      <p className="text-style-body-small mt-8 max-w-[640px] text-(color:--gd-muted)">{lede}</p>
       <div className="mt-24">{children}</div>
     </section>
   )
 }
 
+// U161 (J216): the hex sits under the swatch, not on it. A mid-tone colour
+// (#7B7B7B, #4285F4) cannot carry readable text in either ink.
 function Swatch({ hex, name, sub }: { hex: string; name: string; sub?: string }) {
-  const light = isLight(hex)
   return (
     <div className="min-w-0 overflow-hidden rounded-12 border border-border-subtle bg-surface-default">
-      <div className="flex h-56 items-end p-8" style={{ background: hex }}>
-        <span className={`text-style-label ${light ? 'text-text-primary' : 'text-text-inverse'}`}>{hex}</span>
-      </div>
+      <div className="h-56" style={{ background: hex }} aria-hidden="true" />
       <div className="p-8">
         <p className="text-style-label truncate text-text-primary">{name}</p>
-        {sub && <p className="text-style-caption mt-2 text-text-secondary">{sub}</p>}
+        <p className="text-style-caption text-(color:--gd-muted)">{hex}</p>
+        {sub && <p className="text-style-caption mt-2 text-(color:--gd-muted)">{sub}</p>}
       </div>
     </div>
   )
@@ -49,9 +49,10 @@ function RampRow({ ramp }: { ramp: Ramp }) {
   return (
     <div className="min-w-0">
       <p className="text-style-label mb-8 text-text-primary">
-        {ramp.name} <span className="text-text-secondary">· {ramp.alias}</span>
+        {ramp.name} <span className="text-(color:--gd-muted)">· {ramp.alias}</span>
       </p>
-      <div className="grid grid-cols-11 overflow-hidden rounded-8 border border-border-subtle">
+      {/* A colour specimen: the step numbers ride on their own colour, as in Figma. */}
+      <div data-qa-specimen className="grid grid-cols-11 overflow-hidden rounded-8 border border-border-subtle">
         {ramp.steps.map(([step, hex]) => (
           <div key={step} className="h-48 min-w-0" style={{ background: hex }} title={`${ramp.name}/${step} ${hex}`}>
             <span className={`block px-2 pt-4 text-[9px] leading-[12px] ${isLight(hex) ? 'text-text-primary' : 'text-text-inverse'}`}>{step}</span>
@@ -75,9 +76,9 @@ export function DesignSystemContent({ onReady }: { onReady?: () => void }) {
     <div className="ds-embed min-w-0 pb-40 font-sans text-text-primary">
           <div className="relative overflow-hidden py-40">
             <img src={networkArt} alt="" aria-hidden="true" className="pointer-events-none absolute -top-16 right-0 hidden w-[220px] opacity-90 sm:block" />
-            <p className="text-style-label uppercase tracking-wide text-text-brand">Aurelia · design system</p>
+            <p className="text-style-label uppercase tracking-wide text-(color:--gd-accent-ink)">Aurelia · design system</p>
             <h1 className="text-style-headline mt-8 max-w-[560px] text-text-primary">The pieces every Aurelia screen is made of</h1>
-            <p className="text-style-body mt-12 max-w-[600px] text-text-secondary">
+            <p className="text-style-body mt-12 max-w-[600px] text-(color:--gd-muted)">
               Read straight from the Figma file’s variables and the app’s own components. {T.total} variables in {T.collections.length} collections,
               16 text styles, and all {CATALOGUE.length} components the app ships, in 10 patterns. If a value here changes, it changed in Figma first.
             </p>
@@ -88,7 +89,7 @@ export function DesignSystemContent({ onReady }: { onReady?: () => void }) {
                 </span>
               ))}
             </div>
-            <p className="text-style-caption mt-16 text-text-secondary">
+            <p className="text-style-caption mt-16 text-(color:--gd-muted)">
               Source: Figma “Aurelia AI” (variables) → design-tokens/figma-export.json → src/styles/tokens.css. {BUILD.label} · {BUILD.commit}
             </p>
           </div>
@@ -105,7 +106,7 @@ export function DesignSystemContent({ onReady }: { onReady?: () => void }) {
               ].map(([t, d]) => (
                 <li key={t} className="rounded-16 border border-border-subtle bg-surface-default p-16">
                   <p className="text-style-body font-semibold text-text-primary">{t}</p>
-                  <p className="text-style-body-small mt-4 text-text-secondary">{d}</p>
+                  <p className="text-style-body-small mt-4 text-(color:--gd-muted)">{d}</p>
                 </li>
               ))}
             </ul>
@@ -132,7 +133,7 @@ export function DesignSystemContent({ onReady }: { onReady?: () => void }) {
                 <div key={s.name} className="grid gap-8 border-b border-border-subtle p-16 last:border-b-0 sm:grid-cols-[190px_minmax(0,1fr)] sm:items-baseline">
                   <div>
                     <p className="text-style-label text-text-primary">Aurelia/{s.label}</p>
-                    <p className="text-style-caption mt-2 text-text-secondary">
+                    <p className="text-style-caption mt-2 text-(color:--gd-muted)">
                       {s.size}/{s.lineHeight} · {s.weight} {s.weightValue} · <code>text-style-{s.name}</code>
                     </p>
                   </div>
@@ -140,7 +141,7 @@ export function DesignSystemContent({ onReady }: { onReady?: () => void }) {
                 </div>
               ))}
             </div>
-            <p className="text-style-caption mt-12 text-text-secondary">
+            <p className="text-style-caption mt-12 text-(color:--gd-muted)">
               Letter spacing: tight {T.tracking.tight}px · normal {T.tracking.normal}px · wide {T.tracking.wide}px.
             </p>
           </Section>
@@ -150,13 +151,13 @@ export function DesignSystemContent({ onReady }: { onReady?: () => void }) {
             <div className="space-y-6 rounded-16 border border-border-subtle bg-surface-default p-16">
               {T.spacing.map(([k, v]) => (
                 <div key={k} className="flex items-center gap-12">
-                  <span className="text-style-label w-40 text-right text-text-secondary tabular-nums">{k}</span>
+                  <span className="text-style-label w-40 text-right text-(color:--gd-muted) tabular-nums">{k}</span>
                   <span className="h-12 rounded-2 bg-gold-400" style={{ width: v }} />
-                  <span className="text-style-caption text-text-secondary">{v}px</span>
+                  <span className="text-style-caption text-(color:--gd-muted)">{v}px</span>
                 </div>
               ))}
             </div>
-            <p className="text-style-caption mt-8 text-text-secondary">
+            <p className="text-style-caption mt-8 text-(color:--gd-muted)">
               Named aliases: padding and margin xs {T.padding.xs} · sm {T.padding.sm} · md {T.padding.md} · lg {T.padding.lg} · xl {T.padding.xl}.
             </p>
             <h3 className="text-style-title mt-32 mb-12">Radius</h3>
@@ -165,7 +166,7 @@ export function DesignSystemContent({ onReady }: { onReady?: () => void }) {
                 <div key={k} className="text-center">
                   <div className="size-64 border-2 border-espresso-900 bg-gold-100" style={{ borderRadius: v }} />
                   <p className="text-style-label mt-6">{k}</p>
-                  <p className="text-style-caption text-text-secondary">{k === 'full' ? 'pill' : `${v}px`}</p>
+                  <p className="text-style-caption text-(color:--gd-muted)">{k === 'full' ? 'pill' : `${v}px`}</p>
                 </div>
               ))}
             </div>
@@ -174,7 +175,7 @@ export function DesignSystemContent({ onReady }: { onReady?: () => void }) {
               {T.size.map(([k, v]) => (
                 <div key={k} className="text-center">
                   <div className="rounded-8 bg-espresso-200" style={{ width: v, height: v }} />
-                  <p className="text-style-caption mt-6 text-text-secondary">{k}</p>
+                  <p className="text-style-caption mt-6 text-(color:--gd-muted)">{k}</p>
                 </div>
               ))}
             </div>
@@ -184,7 +185,7 @@ export function DesignSystemContent({ onReady }: { onReady?: () => void }) {
             <div className="grid gap-16 sm:grid-cols-3">
               <div className={`rounded-16 bg-surface-default p-20 ${CARD_SHADOW}`}>
                 <p className="text-style-body font-semibold">Card shadow</p>
-                <p className="text-style-caption mt-4 text-text-secondary">0 5px 24px 4px · black 5% (Figma effect 16520:822)</p>
+                <p className="text-style-caption mt-4 text-(color:--gd-muted)">0 5px 24px 4px · black 5% (Figma effect 16520:822)</p>
               </div>
               <div className="rounded-16 p-20 text-text-on-brand" style={{ background: 'linear-gradient(135deg, #FF8514, #FFE270)' }}>
                 <p className="text-style-body font-semibold">Brand gradient (Figma)</p>
@@ -233,7 +234,7 @@ export function DesignSystemContent({ onReady }: { onReady?: () => void }) {
               ].map(([label, icon]) => (
                 <div key={label as string} className="flex flex-col items-center gap-6 rounded-12 border border-border-subtle bg-surface-default p-12 text-icon-default">
                   {icon}
-                  <span className="text-style-caption text-center text-text-secondary">{label}</span>
+                  <span className="text-style-caption text-center text-(color:--gd-muted)">{label}</span>
                 </div>
               ))}
             </div>
@@ -251,7 +252,7 @@ export function DesignSystemContent({ onReady }: { onReady?: () => void }) {
             <div className="overflow-x-auto rounded-16 border border-border-subtle bg-surface-default">
               <table className="w-full min-w-[560px] text-left">
                 <thead>
-                  <tr className="text-style-label border-b border-border-subtle text-text-secondary">
+                  <tr className="text-style-label border-b border-border-subtle text-(color:--gd-muted)">
                     <th className="p-12">Colour</th>
                     <th className="p-12">Where</th>
                     <th className="p-12">Nearest token</th>
@@ -264,14 +265,14 @@ export function DesignSystemContent({ onReady }: { onReady?: () => void }) {
                         <span className="mr-8 inline-block size-16 rounded-4 border border-border-subtle align-middle" style={{ background: g.hex }} />
                         <code>{g.hex}</code>
                       </td>
-                      <td className="p-12 text-text-secondary">{g.where}</td>
-                      <td className="p-12 text-text-secondary">{g.nearest}</td>
+                      <td className="p-12 text-(color:--gd-muted)">{g.where}</td>
+                      <td className="p-12 text-(color:--gd-muted)">{g.nearest}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <p className="text-style-caption mt-12 text-text-secondary">
+            <p className="text-style-caption mt-12 text-(color:--gd-muted)">
               Also open: strokes are not bound to variables yet (0 of 76 in the audited section), and radius 20, 36, 48 and 60 are raw values in Figma too, by
               design. Every change is logged in docs/DESIGN-SYSTEM-HISTORY.md.
             </p>
@@ -280,10 +281,19 @@ export function DesignSystemContent({ onReady }: { onReady?: () => void }) {
   )
 }
 
+/**
+ * Whether a swatch's label reads better in espresso than in white (U161,
+ * J216): the WCAG relative luminance, compared with the point where both inks
+ * give the same contrast. The old brightness cut-off put white on mid greys
+ * and ambers (#7B7B7B, #D69E02) at 4:1 or less.
+ */
 function isLight(hex: string) {
   const n = parseInt(hex.slice(1, 7), 16)
-  const r = (n >> 16) & 255
-  const g = (n >> 8) & 255
-  const b = n & 255
-  return 0.299 * r + 0.587 * g + 0.114 * b > 160
+  const lin = (v: number) => {
+    const c = v / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  }
+  const lum = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255)
+  // Espresso #3C2405 has a luminance of about 0.022; white 1.
+  return (lum + 0.05) / (0.022 + 0.05) > 1.05 / (lum + 0.05)
 }

@@ -511,9 +511,9 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 
   const link = (item: NavItem, Icon?: LucideIcon) =>
     item.coming ? (
-      <span key={item.to} className="flex items-center justify-between gap-10 rounded-8 px-10 py-6 text-13 text-white/40" title="Planned, not built yet">
+      <span key={item.to} aria-disabled="true" className="flex items-center justify-between gap-10 rounded-8 px-10 py-6 text-13 text-white/55" title="Planned, not built yet">
         {item.label}
-        <span className="rounded-full border border-white/15 px-6 text-12 text-white/45">coming</span>
+        <span className="rounded-full border border-white/15 px-6 text-12 text-white/55">coming</span>
       </span>
     ) : (
     <NavLink
@@ -551,7 +551,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
       const size = top ? `${row} h-36 px-12 text-14 font-semibold` : `${row} h-32 pl-12 pr-12 text-13`
       const ChildIcon = top ? undefined : ITEM_ICONS[item.to]
       return item.coming ? (
-        <span key={item.to} className={`${size} text-white/40`} title="Planned, not built yet">
+        <span key={item.to} aria-disabled="true" className={`${size} text-white/55`} title="Planned, not built yet">
           {ChildIcon && <ChildIcon size={16} aria-hidden="true" className="shrink-0" />}
           <span className="truncate">{item.label} · coming soon</span>
         </span>

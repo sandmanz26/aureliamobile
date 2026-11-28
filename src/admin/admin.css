@@ -12,7 +12,7 @@
   --color-adm-line: #e4e2dc;
   --color-adm-ink: #1c1a17;
   --color-adm-ink-2: #45443f;
-  --color-adm-muted: #6b6962;
+  --color-adm-muted: #63615a;
   --color-adm-accent: #3c2405;
   --color-adm-sidebar: #241503;
   /* adminNav2 rail: the active marker and focus ring (U143) */
@@ -33,6 +33,20 @@
   --color-adm-warning: #fab219;
   --color-adm-serious: #ec835a;
   --color-adm-critical: #d03b3b;
+
+  /* Text in a status or series hue (U161, J216). The status and series
+     colours above are for marks, bars and tints; as text they fail WCAG AA
+     (#0ca30c on its own tint is 2.9:1). These "-ink" tokens are the same hues
+     made dark enough in light mode and light enough in dark mode to reach
+     4.5:1 on the surface, the page and every tint up to 18%. Text in a status
+     colour uses these, never the mark colour. Checked by npm run qa:contrast. */
+  --color-adm-good-ink: #087008;
+  --color-adm-critical-ink: #a82828;
+  --color-adm-serious-ink: #9a4210;
+  --color-adm-info-ink: #1b5aa8;
+  /* A solid series-1 fill that carries text, and the text on it. */
+  --color-adm-s1-solid: #1f62b8;
+  --color-adm-on-solid: #ffffff;
 
   /* Chart chrome */
   --color-adm-grid: #ebe9e3;
@@ -55,9 +69,16 @@
     --color-adm-line: #302e29;
     --color-adm-ink: #f5f4f0;
     --color-adm-ink-2: #c3c2b7;
-    --color-adm-muted: #8a8880;
+    --color-adm-muted: #a3a097;
     --color-adm-accent: #ffd242;
     --color-adm-sidebar: #0e0d0c;
+
+    --color-adm-good-ink: #5acb5a;
+    --color-adm-critical-ink: #f28a8a;
+    --color-adm-serious-ink: #f2a27f;
+    --color-adm-info-ink: #7fb3f2;
+    --color-adm-s1-solid: #5b9cf0;
+    --color-adm-on-solid: #131211;
 
     --color-adm-s1: #3987e5;
     --color-adm-s2: #d95926;
@@ -78,9 +99,16 @@
   --color-adm-line: #302e29;
   --color-adm-ink: #f5f4f0;
   --color-adm-ink-2: #c3c2b7;
-  --color-adm-muted: #8a8880;
+  --color-adm-muted: #a3a097;
   --color-adm-accent: #ffd242;
   --color-adm-sidebar: #0e0d0c;
+
+  --color-adm-good-ink: #5acb5a;
+  --color-adm-critical-ink: #f28a8a;
+  --color-adm-serious-ink: #f2a27f;
+  --color-adm-info-ink: #7fb3f2;
+  --color-adm-s1-solid: #5b9cf0;
+  --color-adm-on-solid: #131211;
 
   --color-adm-s1: #3987e5;
   --color-adm-s2: #d95926;
@@ -97,6 +125,13 @@
    option list and checkboxes stayed light in dark mode: light text on a white
    list. .adm-root is on the admin shell and on the portaled Modal and
    SidePanel, which render outside it. The consumer app stays light-only. */
+/* The admin's own ink (U161, J216). Without it, any text with no colour
+   class inherited the consumer body colour, espresso #3c2405, which is 1.2:1
+   on the dark theme's surface: the "dark brown numbers on near-black" in the
+   Buyer agent tables. In the base layer so every text-* utility still wins. */
+@layer base {
+  .adm-root { color: var(--color-adm-ink); }
+}
 .adm-root { color-scheme: light; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .adm-root { color-scheme: dark; }

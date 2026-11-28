@@ -12,6 +12,7 @@ import { ReportHeaderCard } from './reports/ReportHeaderCard'
 import { personasBrief } from '../data/reportBriefs'
 import { PageSummary, PageTabs } from '../components/PageTabs'
 import { SCENARIOS, generatePersonasV4 } from '../data/personasV4'
+import { DimensionsVisual } from './brain/BrainVisuals'
 
 type SetId = 'v4' | 'v2' | 'v1'
 const SETS: { id: SetId; label: string }[] = [
@@ -82,7 +83,7 @@ export function PersonasPage() {
         title="Personas"
         description="Made-up people with different lives, goals and doubts, as candidates for research run by AI: interviews in role, concept and copy tests, pricing checks. Use them to form and sharpen ideas before real users are asked, not as evidence."
       />
-      <PageTabs summary={<ReportHeaderCard route="/admin/personas" brief={brief} />}>
+      <PageTabs summary={<ReportHeaderCard route="/admin/personas" brief={brief} visual={<DimensionsVisual />} />}>
       <PageSummary
             purpose="choosing made-up people to run AI research on (interviews in role, concept, copy and price tests) before real users are asked."
             question="Who do our tests run on, and who must never be sold to?"

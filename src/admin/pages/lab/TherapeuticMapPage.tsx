@@ -20,7 +20,10 @@ import { Term } from '../reports/Term'
  */
 
 const KIND_TONE: Record<ValueKind, Tone> = { measured: 'good', simulated: 'info', assumption: 'critical', 'not-measured': 'neutral' }
-const CORNER_FILL: Record<CornerId, string> = { product: 'fill-adm-s1', business: 'fill-adm-s2', wellness: 'fill-adm-s3' }
+// U161 (J216): a ring in the corner's colour around the surface, so the
+// label is admin ink on surface in both themes (white on the series fills was
+// 2.9–4.3:1).
+const CORNER_STROKE: Record<CornerId, string> = { product: 'stroke-adm-s1', business: 'stroke-adm-s2', wellness: 'stroke-adm-s3' }
 const CORNER_BG: Record<CornerId, string> = { product: 'bg-adm-s1', business: 'bg-adm-s2', wellness: 'bg-adm-s3' }
 const CORNER_XY: Record<CornerId, { x: number; y: number }> = { wellness: { x: 300, y: 50 }, product: { x: 90, y: 330 }, business: { x: 510, y: 330 } }
 
@@ -171,8 +174,8 @@ function TherapeuticMap() {
                     }
                   }}
                 >
-                  <circle cx={p.x} cy={p.y} r={40} className={CORNER_FILL[c.id]} />
-                  <text x={p.x} y={p.y} dy="0.35em" textAnchor="middle" className="fill-white text-[16px] font-semibold">
+                  <circle cx={p.x} cy={p.y} r={38} strokeWidth={5} className={`fill-adm-surface ${CORNER_STROKE[c.id]}`} />
+                  <text x={p.x} y={p.y} dy="0.35em" textAnchor="middle" className="fill-adm-ink text-[16px] font-semibold">
                     {c.title}
                   </text>
                 </g>

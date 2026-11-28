@@ -74,7 +74,7 @@ export function RevenuePage() {
                   </div>
                   <span
                     className={`w-[76px] shrink-0 text-right text-12 font-medium tabular-nums ${
-                      step.kind === 'down' ? 'text-adm-critical' : 'text-adm-ink'
+                      step.kind === 'down' ? 'text-adm-critical-ink' : 'text-adm-ink'
                     }`}
                   >
                     {step.value < 0 ? '−' : step.kind === 'up' ? '+' : ''}
@@ -118,8 +118,9 @@ export function RevenuePage() {
                         <span
                           className="inline-block w-full rounded-4 px-6 py-4 tabular-nums"
                           style={{
-                            background: `color-mix(in oklab, var(--color-adm-s1) ${Math.round(value * 0.9)}%, transparent)`,
-                            color: value > 55 ? '#ffffff' : 'var(--color-adm-ink)',
+                            // U161 (J216): capped at 70% and always the admin ink, readable in both themes.
+                            background: `color-mix(in oklab, var(--color-adm-s1) ${Math.round(value * 0.7)}%, transparent)`,
+                            color: 'var(--color-adm-ink)',
                           }}
                         >
                           {value}%

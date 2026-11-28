@@ -178,7 +178,7 @@ function BigPicture() {
   const pill = (d: DiagramBox, x: number, y: number, w: number, tone: 'good' | 'trust') => (
     <Hit id={d.id} label={`${d.title}: ${d.sub}`} onOpen={() => open(boxItem('How it works', d))}>
       <rect x={x} y={y} width={w} height={52} rx={26} strokeWidth={1.5} className={`fill-adm-surface ${tone === 'good' ? 'stroke-adm-good' : 'stroke-adm-s2'}`} />
-      <text x={x + w / 2} y={y + 22} textAnchor="middle" className={`font-semibold text-12 ${tone === 'good' ? 'fill-adm-good' : 'fill-adm-s2'}`}>
+      <text x={x + w / 2} y={y + 22} textAnchor="middle" className={`font-semibold text-12 ${tone === 'good' ? 'fill-adm-good-ink' : 'fill-adm-serious-ink'}`}>
         {d.title}
       </text>
       <text x={x + w / 2} y={y + 38} textAnchor="middle" className="fill-adm-ink-2 text-11">
@@ -212,7 +212,7 @@ function BigPicture() {
       {/* Money: the person pays Aurelia; Aurelia pays the creator. */}
       <path d={`M ${PD.x + PD.w / 2} ${PD.y + PD.h} C ${PD.x + PD.w / 2} ${H - 30}, ${A.x + A.w / 2} ${H - 30}, ${A.x + A.w / 2} ${A.y + A.h + 2}`} fill="none" strokeWidth={2} strokeDasharray="6 4" className="stroke-adm-good" markerEnd="url(#how-big-good)" />
       <path d={`M ${A.x + 40} ${A.y} C ${A.x + 40} ${20}, ${P.x + P.w - 24} ${14}, ${P.x + P.w - 24} ${P.ys[0] - 2}`} fill="none" strokeWidth={2} strokeDasharray="6 4" className="stroke-adm-good" markerEnd="url(#how-big-good)" />
-      <text x={A.x + 54} y={30} className="fill-adm-good text-11 font-semibold">70% of the ticket to the creator, plus a share of paid plans</text>
+      <text x={A.x + 54} y={30} className="fill-adm-good-ink text-11 font-semibold">70% of the ticket to the creator, plus a share of paid plans</text>
       {b.partners.map((d, i) => box(d, P.x, P.ys[i], P.w, P.h, 'They already have the people'))}
       {box(b.aurelia, A.x, A.y, A.w, A.h, 'What we add', true)}
       {box(b.people, PE.x, PE.y, PE.w, PE.h, 'Who it helps')}
@@ -284,7 +284,7 @@ function BeforeAfter() {
       <text x={x + 20} y={64} className="fill-adm-muted text-12">{s.sub}</text>
       {s.rows.map((r, i) => (
         <g key={r.label}>
-          <text x={x + 92} y={110 + i * 42} textAnchor="end" className={`text-24 font-semibold tabular-nums ${good ? 'fill-adm-good' : 'fill-adm-critical'}`}>{r.value}</text>
+          <text x={x + 92} y={110 + i * 42} textAnchor="end" className={`text-24 font-semibold tabular-nums ${good ? 'fill-adm-good-ink' : 'fill-adm-critical-ink'}`}>{r.value}</text>
           <text x={x + 104} y={110 + i * 42} className="fill-adm-ink-2 text-12">{r.label}</text>
         </g>
       ))}

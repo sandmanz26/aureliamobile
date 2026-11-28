@@ -16,6 +16,7 @@ import {
 import { DetailDrawerProvider, useDetail } from '../reports/DetailDrawer'
 import { Details, GoalLine } from '../reports/ReportSummary'
 import { Term } from '../reports/Term'
+import { WellnessMapVisual } from '../brain/BrainVisuals'
 
 /*
  * Admin → Product lab → Wellness Map (U131, J183). Rings like Insight Timer's
@@ -177,7 +178,7 @@ function HealingMap() {
       </p>
       {!RELEASES.adminNav2 && summaryBlock}
       <PageTabs
-        summary={<ReportHeaderCard route="/admin/healing-map" brief={healingMapBrief()} />}
+        summary={<ReportHeaderCard route="/admin/healing-map" brief={healingMapBrief()} visual={<WellnessMapVisual />} />}
       >
       {RELEASES.adminNav2 && summaryBlock}
       <p className="rounded-8 border border-adm-line bg-adm-surface px-12 py-8 text-13 text-adm-ink-2">

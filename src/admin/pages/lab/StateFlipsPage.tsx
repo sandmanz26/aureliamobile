@@ -19,6 +19,7 @@ import { Details, GoalLine } from '../reports/ReportSummary'
 import { RichText, Term } from '../reports/Term'
 import { AkpCatalogue, AllStateFlips } from './StateFlipsCatalogue'
 import { CHAPTER_PHASES, chapterNodeById } from '../../data/akpChapterGraph'
+import { FlipStepsVisual } from '../brain/BrainVisuals'
 
 /*
  * Admin → Product lab → StateFlips (U140, J202), for the business owner:
@@ -139,7 +140,7 @@ function StateFlips() {
       {!NAV2 && goal}
 
       <PageTabs
-        summary={<ReportHeaderCard route="/admin/stateflips" brief={stateFlipsBrief()} />}
+        summary={<ReportHeaderCard route="/admin/stateflips" brief={stateFlipsBrief()} visual={<FlipStepsVisual />} />}
       >
       {NAV2 && goal}
       {NAV2 && summarySection}

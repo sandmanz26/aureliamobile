@@ -15,7 +15,8 @@
     "test:watch": "vitest",
     "check": "npm run typecheck && npm run lint && npm run test",
     "preview": "vite preview",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "qa:contrast": "node scripts/qa/contrast-sweep.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.104.5",

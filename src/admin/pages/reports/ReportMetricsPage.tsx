@@ -53,7 +53,7 @@ function TrendCell({ r }: { r: MetricResult }) {
   if (!r.trend) return <span className="text-12 text-adm-muted">—</span>
   const { delta, better, previousStep } = r.trend
   const Icon = delta > 0 ? ArrowUpRight : delta < 0 ? ArrowDownRight : Minus
-  const cls = better === true ? 'text-adm-good' : better === false ? 'text-adm-critical' : 'text-adm-muted'
+  const cls = better === true ? 'text-adm-good-ink' : better === false ? 'text-adm-critical-ink' : 'text-adm-muted'
   const word = better === true ? 'better' : better === false ? 'worse' : 'no change'
   return (
     <span className={`inline-flex items-center gap-2 text-12 font-medium tabular-nums ${cls}`} title={`Against ${previousStep}: ${word}`}>
@@ -337,7 +337,7 @@ function MetricsView() {
                   <td className="py-8 pr-12 text-12 text-adm-ink-2">{REPORT_NAME[r.def.report]}</td>
                   <td className="py-8 pr-12 text-right font-semibold tabular-nums text-adm-ink">
                     {formatValue(r.def.unit, r.value)}
-                    {r.quality === 'mismatch' && <span className="block text-11 font-normal text-adm-critical">data: {formatValue(r.def.unit, r.recomputed)}</span>}
+                    {r.quality === 'mismatch' && <span className="block text-11 font-normal text-adm-critical-ink">data: {formatValue(r.def.unit, r.recomputed)}</span>}
                   </td>
                   <td className="py-8 pr-12">
                     <TrendCell r={r} />
@@ -368,7 +368,7 @@ function MetricsView() {
                   <QualityPill q={r.quality} />
                   {warnCount(r) > 0 && r.quality === 'consistent' && <Badge tone="warning">{warnCount(r)} check{warnCount(r) === 1 ? '' : 's'}</Badge>}
                 </span>
-                {r.quality === 'mismatch' && <span className="text-11 text-adm-critical">The data gives {formatValue(r.def.unit, r.recomputed)}</span>}
+                {r.quality === 'mismatch' && <span className="text-11 text-adm-critical-ink">The data gives {formatValue(r.def.unit, r.recomputed)}</span>}
               </button>
             </li>
           ))}

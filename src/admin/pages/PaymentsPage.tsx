@@ -43,7 +43,7 @@ export function PaymentsPage() {
       header: 'Net',
       numeric: true,
       render: (row) => (
-        <span className={`font-medium ${row.net < 0 ? 'text-adm-critical' : row.net === 0 ? 'text-adm-muted' : ''}`}>
+        <span className={`font-medium ${row.net < 0 ? 'text-adm-critical-ink' : row.net === 0 ? 'text-adm-muted' : ''}`}>
           {row.net === 0 ? '—' : money(row.net)}
         </span>
       ),
@@ -137,7 +137,7 @@ export function PaymentsPage() {
           <div className="flex items-center gap-14 text-12">
             <span className="text-adm-muted">
               Recovery rate{' '}
-              <span className="font-medium tabular-nums text-adm-good">
+              <span className="font-medium tabular-nums text-adm-good-ink">
                 {settled.length ? ((recovered.length / settled.length) * 100).toFixed(0) : 0}%
               </span>
             </span>

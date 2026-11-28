@@ -129,7 +129,7 @@ export function UserDetailPage() {
                   <p className="text-13 font-medium text-adm-ink">{tx.reason}</p>
                   <p className="text-12 text-adm-muted">{dateTime(tx.at)} · balance after: {tx.balanceAfter.toLocaleString()}</p>
                 </div>
-                <span className={`shrink-0 text-13 font-medium tabular-nums ${tx.amount >= 0 ? 'text-adm-good' : 'text-adm-critical'}`}>
+                <span className={`shrink-0 text-13 font-medium tabular-nums ${tx.amount >= 0 ? 'text-adm-good-ink' : 'text-adm-critical-ink'}`}>
                   {tx.amount >= 0 ? '+' : ''}{tx.amount.toLocaleString()}
                 </span>
               </div>

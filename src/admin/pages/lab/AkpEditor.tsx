@@ -146,13 +146,13 @@ export function AkpEditBar({ onNew }: { onNew: () => void }) {
       </div>
       <p className="text-12 text-adm-ink-2" aria-live="polite">
         {edits.length ? `${edits.length} ${edits.length === 1 ? 'edit' : 'edits'} to ${touched} ${touched === 1 ? 'AKP' : 'AKPs'}` : 'No edits yet: this is the generated draft.'}{' '}
-        <span className={`text-11 ${sync === 'error' ? 'text-adm-critical' : 'text-adm-muted'}`} data-akp-sync={sync}>
+        <span className={`text-11 ${sync === 'error' ? 'text-adm-critical-ink' : 'text-adm-muted'}`} data-akp-sync={sync}>
           · {syncText(sync, scope)}
         </span>
       </p>
       <p className="text-11 text-adm-muted">To change an AKP, open it in the list or click it in the graph. “Save edits to a file” downloads your edits (.json) so someone else can load them; the catalogue downloads below are separate.</p>
       {msg && (
-        <p role="status" className={`text-12 ${msg.ok ? 'text-adm-ink-2' : 'text-adm-critical'}`}>
+        <p role="status" className={`text-12 ${msg.ok ? 'text-adm-ink-2' : 'text-adm-critical-ink'}`}>
           {msg.text}
         </p>
       )}
@@ -240,7 +240,7 @@ export function AkpEditPanel({ a, onSaved, onOpenAkp }: { a: AkpView; onSaved: (
   return (
     <div className="flex flex-col gap-12" data-akp-editor>
       {a.deleted && (
-        <p className="rounded-8 border border-adm-critical p-8 text-12 text-adm-critical" role="status">
+        <p className="rounded-8 border border-adm-critical p-8 text-12 text-adm-critical-ink" role="status">
           Deleted: hidden from the catalogue, the graph and the counts. Restore it to bring it back.
         </p>
       )}
@@ -312,7 +312,7 @@ export function AkpEditPanel({ a, onSaved, onOpenAkp }: { a: AkpView; onSaved: (
           <input value={form.flips} onChange={(e) => set('flips', e.target.value)} className={inputClass} data-field="flips" />
         </Field>
         {error && (
-          <p role="alert" className="text-12 text-adm-critical">
+          <p role="alert" className="text-12 text-adm-critical-ink">
             {error}
           </p>
         )}
@@ -343,7 +343,7 @@ export function AkpEditPanel({ a, onSaved, onOpenAkp }: { a: AkpView; onSaved: (
                 </button>{' '}
                 {akpByIdAny(l.to)?.name}
               </span>
-              <button type="button" aria-label={`Remove link: ${LINK_TEXT[l.type]} ${l.to}`} className="shrink-0 rounded-8 p-4 text-adm-muted hover:bg-adm-hover hover:text-adm-critical" onClick={() => push(makeEdit('link-remove', a.id, who, { to: l.to, type: l.type }), `Link removed: ${LINK_TEXT[l.type]} ${l.to}.`)} data-link-remove>
+              <button type="button" aria-label={`Remove link: ${LINK_TEXT[l.type]} ${l.to}`} className="shrink-0 rounded-8 p-4 text-adm-muted hover:bg-adm-hover hover:text-adm-critical-ink" onClick={() => push(makeEdit('link-remove', a.id, who, { to: l.to, type: l.type }), `Link removed: ${LINK_TEXT[l.type]} ${l.to}.`)} data-link-remove>
                 <X size={14} aria-hidden="true" />
               </button>
             </li>
@@ -358,7 +358,7 @@ export function AkpEditPanel({ a, onSaved, onOpenAkp }: { a: AkpView; onSaved: (
                   </button>{' '}
                   {x.name} {LINK_TEXT[l.type]} this
                 </span>
-                <button type="button" aria-label={`Remove link: ${x.id} ${LINK_TEXT[l.type]} this`} className="shrink-0 rounded-8 p-4 text-adm-muted hover:bg-adm-hover hover:text-adm-critical" onClick={() => push(makeEdit('link-remove', x.id, who, { to: a.id, type: l.type }), `Link removed: ${x.id} ${LINK_TEXT[l.type]} this.`)}>
+                <button type="button" aria-label={`Remove link: ${x.id} ${LINK_TEXT[l.type]} this`} className="shrink-0 rounded-8 p-4 text-adm-muted hover:bg-adm-hover hover:text-adm-critical-ink" onClick={() => push(makeEdit('link-remove', x.id, who, { to: a.id, type: l.type }), `Link removed: ${x.id} ${LINK_TEXT[l.type]} this.`)}>
                   <X size={14} aria-hidden="true" />
                 </button>
               </li>
@@ -392,7 +392,7 @@ export function AkpEditPanel({ a, onSaved, onOpenAkp }: { a: AkpView; onSaved: (
           </button>
         </div>
         {linkError && (
-          <p role="alert" className="text-12 text-adm-critical">
+          <p role="alert" className="text-12 text-adm-critical-ink">
             {linkError}
           </p>
         )}

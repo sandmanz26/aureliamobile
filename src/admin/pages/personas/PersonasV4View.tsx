@@ -168,7 +168,7 @@ function ConditionBlock({ p, c }: { p: PersonaV4; c: ConditionV4 }) {
           about {c.minutesPerDay} min a day, best {c.bestTime}
         </Row>
       </dl>
-      {c.excluded && <p className="text-11 font-medium text-adm-critical">Left out of every offer and of cost: Need help now? comes first.</p>}
+      {c.excluded && <p className="text-11 font-medium text-adm-critical-ink">Left out of every offer and of cost: Need help now? comes first.</p>}
     </section>
   )
 }
@@ -219,7 +219,7 @@ function Profile({ p }: { p: PersonaV4 }) {
     <div className="flex flex-col gap-12">
       {p.riskFlag && (
         <div className="flex gap-8 rounded-8 border border-adm-critical/40 bg-adm-critical/8 p-10 text-12 text-adm-ink">
-          <LifeBuoy size={16} className="shrink-0 text-adm-critical" aria-hidden="true" />
+          <LifeBuoy size={16} className="shrink-0 text-adm-critical-ink" aria-hidden="true" />
           <span>
             <Term id="risk-flag" />: the AI routes {p.name.split(' ')[0]} to “Need help now?” and offers nothing for sale.
           </span>
@@ -314,7 +314,7 @@ function Card({ p }: { p: PersonaV4 }) {
       </span>
       <span className="text-12 text-adm-muted">{SCENARIOS[p.scenario].label}</span>
       {p.riskFlag && (
-        <span className="flex items-center gap-4 text-11 font-medium text-adm-critical">
+        <span className="flex items-center gap-4 text-11 font-medium text-adm-critical-ink">
           <LifeBuoy size={12} aria-hidden="true" /> Need help now?
         </span>
       )}
@@ -494,7 +494,7 @@ function View() {
           <Bars data={countBy(all, (p) => p.wellness.sleep.band)} total={n} />
         </Panel>
         <Panel title="Risk flag" description="People the AI must send to “Need help now?” instead of selling.">
-          <p className="text-28 font-semibold text-adm-critical tabular-nums">{risk}</p>
+          <p className="text-28 font-semibold text-adm-critical-ink tabular-nums">{risk}</p>
           <p className="text-12 text-adm-ink-2">
             {pct(risk, n)} of the set have a <Term id="risk-flag" />. They are counted here, kept in every study, and never marketed to.
           </p>

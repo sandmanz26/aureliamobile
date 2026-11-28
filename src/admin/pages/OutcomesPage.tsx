@@ -89,7 +89,7 @@ export function OutcomesPage() {
         row.who5Change === '' ? (
           <span className="text-adm-muted">—</span>
         ) : (
-          <span className={row.who5Change >= MEANINGFUL_CHANGE ? 'text-adm-good' : row.who5Change <= -MEANINGFUL_CHANGE ? 'text-adm-critical' : ''}>
+          <span className={row.who5Change >= MEANINGFUL_CHANGE ? 'text-adm-good-ink' : row.who5Change <= -MEANINGFUL_CHANGE ? 'text-adm-critical-ink' : ''}>
             {signed(row.who5Change)}
           </span>
         ),

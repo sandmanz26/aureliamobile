@@ -51,11 +51,11 @@ function Stage({ s, n }: { s: StageReading; n: number }) {
 
       <dl className="grid gap-10 md:grid-cols-2">
         <div className="rounded-8 bg-adm-bg p-12">
-          <dt className="text-11 font-semibold uppercase tracking-wider text-adm-good">Where they agree</dt>
+          <dt className="text-11 font-semibold uppercase tracking-wider text-adm-good-ink">Where they agree</dt>
           <dd className="mt-4 text-13 text-adm-ink">{s.agree}</dd>
         </div>
         <div className="rounded-8 bg-adm-bg p-12">
-          <dt className="text-11 font-semibold uppercase tracking-wider text-adm-critical">Where they conflict</dt>
+          <dt className="text-11 font-semibold uppercase tracking-wider text-adm-critical-ink">Where they conflict</dt>
           <dd className="mt-4 text-13 text-adm-ink">{s.conflict}</dd>
         </div>
         <div className="rounded-8 border border-adm-line p-12">
@@ -180,10 +180,10 @@ function CombinationReport() {
                   <tr key={`${r.offerId}-${r.agent}`} className="border-b border-adm-line last:border-0">
                     <td className="py-8 pr-12 font-medium text-adm-ink">{r.offer}</td>
                     <td className="py-8 pr-12 text-adm-ink-2">Agent v{r.agent}</td>
-                    <td className={`py-8 pr-12 text-right tabular-nums ${r.margin < 0 ? 'text-adm-critical' : 'text-adm-ink'}`}>{eur(r.margin)}</td>
+                    <td className={`py-8 pr-12 text-right tabular-nums ${r.margin < 0 ? 'text-adm-critical-ink' : 'text-adm-ink'}`}>{eur(r.margin)}</td>
                     {r.cells.map((c) => (
                       <td key={c.design} className="py-8 pr-12 text-right tabular-nums">
-                        <span className={c.total < 0 ? 'font-semibold text-adm-critical' : 'font-semibold text-adm-ink'}>{eur(c.total)}</span>
+                        <span className={c.total < 0 ? 'font-semibold text-adm-critical-ink' : 'font-semibold text-adm-ink'}>{eur(c.total)}</span>
                         <span className="block text-11 text-adm-muted">Plus {(c.plusRate * 100).toFixed(1)}%</span>
                       </td>
                     ))}

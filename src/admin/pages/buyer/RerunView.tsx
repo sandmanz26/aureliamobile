@@ -125,10 +125,10 @@ export function RerunView() {
                           aria-pressed={active}
                           onClick={() => select(a, d.id)}
                           style={{ background: tone.background }}
-                          className={`w-full rounded-8 px-10 py-8 text-left tabular-nums ring-offset-2 ring-offset-adm-surface ${active ? 'ring-2 ring-adm-ink' : 'hover:opacity-90'} ${tone.dark ? 'text-white' : 'text-adm-ink'}`}
+                          className={`w-full rounded-8 px-10 py-8 text-left tabular-nums ring-offset-2 ring-offset-adm-surface ${active ? 'ring-2 ring-adm-ink' : 'hover:opacity-90'} text-adm-ink`}
                         >
                           <span className="block text-15 font-semibold">{pct(c.activation)} hear one</span>
-                          <span className={tone.dark ? 'text-white/90' : 'text-adm-ink-2'}>
+                          <span className="text-adm-ink-2">
                             day 7 {pct(c.d7)} · day 30 {pct(c.d30)}
                           </span>
                         </button>
@@ -189,7 +189,7 @@ export function RerunView() {
                   </span>
                   <span className="text-right tabular-nums text-adm-muted">
                     {f.reached}
-                    {f.left > 0 && <span className="text-adm-critical"> −{f.left}</span>}
+                    {f.left > 0 && <span className="text-adm-critical-ink"> −{f.left}</span>}
                   </span>
                 </li>
               ))}

@@ -150,7 +150,7 @@ export function SummaryBlock({ s, aside, compact = false }: { s: ReportSummary; 
               </button>
             </dd>
             {t.delta && !compact && (
-              <dd className={`text-12 font-medium tabular-nums ${t.deltaGood ? 'text-adm-good' : 'text-adm-critical'}`}>
+              <dd className={`text-12 font-medium tabular-nums ${t.deltaGood ? 'text-adm-good-ink' : 'text-adm-critical-ink'}`}>
                 <RichText text={t.delta} />
               </dd>
             )}

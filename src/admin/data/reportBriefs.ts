@@ -44,6 +44,11 @@ export interface BriefStep {
 }
 
 export interface ReportBrief {
+  /**
+   * AI brain pages only (U161, J216): the one plain sentence the Summary opens
+   * on, 20 words or fewer. Reports open on their purpose instead.
+   */
+  headline?: string
   /** The question the page answers and the decision it informs, in one sentence. */
   purpose: string
   /** The answer, in one or two plain sentences. */
@@ -75,6 +80,16 @@ export const REPORT_BRIEF_ROUTES = [
 ] as const
 
 export type BriefRoute = (typeof REPORT_BRIEF_ROUTES)[number]
+
+/**
+ * Report or tool (U161, J216). Pages under Reports are reports and keep the
+ * report wording. The AI brain pages are tools and models: they read "What
+ * this page shows / What it tells us / Where the numbers come from" and open
+ * on a headline sentence.
+ */
+export type BriefKind = 'report' | 'tool'
+export const briefKind = (route: string): BriefKind => (route === '/admin/reports' || route.startsWith('/admin/reports/') ? 'report' : 'tool')
+export const TOOL_BRIEF_ROUTES = REPORT_BRIEF_ROUTES.filter((r) => briefKind(r) === 'tool')
 
 const pct = (x: number) => `${Math.round(x * 100)}%`
 const usd = (v: number) => `${v < 0 ? '−' : ''}$${Math.abs(v).toFixed(2)}`
@@ -219,8 +234,9 @@ export function aiBrainBrief(): ReportBrief {
   const weakest = [...CORE_FNS].sort((a, b) => functionChance(m, a) - functionChance(m, b))[0]
   const t3 = topThreeEffect()
   return {
-    purpose: 'Shows how likely we are to reach the {{mvp|MVP}} goals, and which features would raise that chance most, so we know what to build next.',
-    answer: `Unlikely today: the chance that all three core areas reach their {{target}} is ${brainPct(mvp)}. ${FUNCTION_LABEL[weakest]} is furthest away; the top 3 features would raise the chance to ${brainPct(t3.mvpAfter)}.`,
+    headline: `Today we have about a ${brainPct(mvp)} chance of reaching all three {{mvp|MVP}} goals.`,
+    purpose: 'Shows how close each part of the AI brain is to its goal, and which features would help most.',
+    answer: `${FUNCTION_LABEL[weakest]} is furthest from its goal. Building the top 3 features would lift the chance from ${brainPct(t3.mvpBefore)} to ${brainPct(t3.mvpAfter)}.`,
     numbers: [
       { label: 'Chance all three reach their goal', value: brainPct(mvp), confidence: 'simulated' },
       { label: `${FUNCTION_LABEL[weakest]}: chance to reach its goal`, value: brainPct(functionChance(m, weakest)), confidence: 'simulated' },
@@ -240,8 +256,9 @@ export function stateFlipsBrief(): ReportBrief {
   const spec = specFlat()
   const last = c.rows[c.rows.length - 1]
   return {
-    purpose: 'Explains how Aurelia turns bad sleep into good sleep and how likely it is to work, to test whether the plan’s promise holds.',
-    answer: `About half: ${pct(last.flipped)} of the ${who.cohort.length} {{simulated|simulated people}} with a sleep need reach good sleep, below the plan’s ${pct(spec.chance)}, because many start with severe sleep problems.`,
+    headline: `About ${pct(last.flipped)} of people with bad sleep reach good sleep in our model.`,
+    purpose: 'Shows how Aurelia turns bad sleep into good sleep, step by step, and how often it works.',
+    answer: `That is ${pct(last.flipped)} of ${who.cohort.length} {{simulated|simulated people}}, below the plan’s ${pct(spec.chance)}. Many start with severe sleep problems, so fewer get there.`,
     numbers: [
       { label: '{{chance-it-works|Chance it works}}, average', value: pct(c.meanChance), confidence: 'simulated' },
       { label: '{{chapter|Audio sessions}} to good sleep, middle person', value: String(c.medianChapters), confidence: 'simulated' },
@@ -263,8 +280,9 @@ export function personasBrief(): ReportBrief {
   const risk = ps.filter((p) => p.riskFlag).length
   const countries = new Set(ps.map((p) => p.country)).size
   return {
-    purpose: 'Shows who our AI tests run on and who must never be sold to, so we can choose made-up people for research before real users.',
-    answer: `${ps.length.toLocaleString('en-US')} made-up people from ${countries} countries. ${risk} carry a {{risk-flag}} and are sent to help, never to a sale.`,
+    headline: `${ps.length.toLocaleString('en-US')} made-up people stand in for real users until the pilot starts.`,
+    purpose: 'Shows who our AI tests run on, across the five areas of life, and who must never be sold to.',
+    answer: `They come from ${countries} countries. ${risk} carry a {{risk-flag}} and are sent to help, never to a sale.`,
     numbers: [
       { label: 'Made-up people', value: ps.length.toLocaleString('en-US'), confidence: 'simulated' },
       { label: 'Countries', value: String(countries), confidence: 'simulated' },
@@ -296,9 +314,10 @@ export function journeyFacts(map: JourneyMap = INITIAL_JOURNEY): JourneyFacts {
 
 export function userJourneyBrief(f: JourneyFacts = journeyFacts()): ReportBrief {
   return {
-    purpose: 'Maps when people reach for Aurelia and which of those moments has no screen yet, so we know what to design or build next.',
+    headline: f.topGap ? `“${f.topGap.title}” is the moment that most needs a screen.` : 'Every moment people reach for Aurelia has a screen behind it.',
+    purpose: 'Maps the moments people reach for Aurelia, and which of them has no screen yet.',
     answer: f.topGap
-      ? `“${f.topGap.title}” is the biggest gap: ${f.topGap.demand} of 300 {{persona|personas}} have this moment and no screen serves it. ${f.gaps} of ${f.moments} moments have no screen.`
+      ? `${f.topGap.demand} of 300 {{persona|made-up people}} have this moment and nothing serves it. ${f.gaps} of ${f.moments} moments have no screen.`
       : `Every one of the ${f.moments} moments has at least one screen behind it.`,
     numbers: [
       { label: 'Moments with no screen', value: `${f.gaps} of ${f.moments}`, confidence: 'assumed' },
@@ -332,9 +351,10 @@ export function businessFunnelBrief(f: FunnelFacts = { metrics: funnelMetrics(3,
     return m ? [{ label: `${label} (goal ${pct(targetOf(m))})`, value: pct(m.agent), confidence: 'simulated' }] : []
   }
   return {
-    purpose: 'Follows people from a first visit to paying for {{paid-plan|Aurelia Plus}} and finds the step that loses the most, so we know what to fix first.',
+    headline: leak ? `We lose the most people at “${stageShort(leak).toLowerCase()}”.` : `All ${FUNNEL_STAGES.length} steps from first visit to paying are on track.`,
+    purpose: 'Follows people from a first visit to paying for {{paid-plan|Aurelia Plus}}, step by step.',
     answer: leak && gap
-      ? `“${stageShort(leak)}” loses the most: ${lower(gap.label)} is ${pct(gap.agent)} against a {{target}} of ${pct(targetOf(gap))}. ${onTrack} of ${FUNNEL_STAGES.length} steps are on track.`
+      ? `${gap.label} is ${pct(gap.agent)}, against a {{target}} of ${pct(targetOf(gap))}. ${onTrack} of ${FUNNEL_STAGES.length} steps are on track.`
       : `All ${FUNNEL_STAGES.length} steps are on track.`,
     numbers: [{ label: 'Steps on track', value: `${onTrack} of ${FUNNEL_STAGES.length}`, confidence: 'simulated' }, ...kpi('plus', 'Choose to pay at the free limit'), ...kpi('d30', 'Still using after a month')],
     meaning: leak ? `Until “${stageShort(leak).toLowerCase()}” improves, more visitors mostly means more people who leave.` : 'The next gain comes from bringing in more people.',
@@ -350,8 +370,9 @@ export function therapeuticFunnelBrief(flipId: string = DEFAULT_FLIP): ReportBri
   const z = f.stages.find((s) => s.id === 'Z')!
   const hold = f.stages.find((s) => s.id === 'holds')!
   return {
-    purpose: 'Shows, for one bad-to-good change, where people drop off on the way, so we know which stage to improve first.',
-    answer: `For ${lower(f.flip.title)}, about ${pct(z.ofProblem)} of ${f.stages[0].people.toFixed(0)} {{simulated|simulated people}} reach the good state and ${pct(hold.ofProblem)} still feel good after 12 weeks. Most are lost before “${f.biggestDrop.title}”.`,
+    headline: `For ${lower(f.flip.title)}, about ${pct(z.ofProblem)} of people reach the good state.`,
+    purpose: 'Shows, for one bad-to-good change, where people drop off on the way.',
+    answer: `Of ${f.stages[0].people.toFixed(0)} {{simulated|simulated people}}, ${pct(hold.ofProblem)} still feel good after 12 weeks. Most are lost before “${f.biggestDrop.title}”.`,
     numbers: [
       { label: 'Reach the good state', value: pct(z.ofProblem), confidence: 'simulated' },
       { label: 'Lost at the biggest drop', value: n0(f.biggestDrop.lost), confidence: 'simulated' },
@@ -372,8 +393,9 @@ export function healingMapBrief(): ReportBrief {
   const sample = lc.sample ?? 0
   const learned = lc.learned ?? 0
   return {
-    purpose: 'Shows which building blocks of a session tend to help which bad state, and how sure we are, so we know which links need evidence first.',
-    answer: `The map links ${nc.bad} bad states to ${nc.good} good ones through ${nc.block} building blocks. ${research} of its ${LINKS.length} links are backed by published research; ${sample} are a {{sample|design sample}}, and none is learned from users yet.`,
+    headline: `Only ${research} of the map’s ${LINKS.length} links are backed by published research so far.`,
+    purpose: 'Shows which building blocks of a session help which bad state, and how sure we are.',
+    answer: `The map joins ${nc.bad} bad states to ${nc.good} good ones through ${nc.block} building blocks. ${sample} links are a {{sample|design sample}}; none is learned from users yet.`,
     numbers: [
       { label: 'Links backed by research', value: `${research} of ${LINKS.length}`, confidence: 'assumed' },
       { label: 'Design-sample links', value: String(sample), confidence: 'simulated' },
@@ -391,14 +413,15 @@ export function sessionBuilderBrief(): ReportBrief {
   const s = cascadeSummary()
   const ex = workedExample()
   return {
-    purpose: 'Explains how Aurelia turns a goal and a person into a 10-minute script and how much of that exists, so we know what to build next.',
-    answer: `It takes ${s.steps} steps in three stages: set the goal, plan the path, write the script. ${s.partial} steps exist in part, ${s.missing} are missing and none is complete.`,
+    headline: s.exists === 0 ? `None of the ${s.steps} steps that turn a goal into a script is finished yet.` : `${s.exists} of the ${s.steps} steps that turn a goal into a script are finished.`,
+    purpose: 'Shows how Aurelia turns a goal and a person into a 10-minute script, and how much of it exists.',
+    answer: `There are three stages: set the goal, plan the path, write the script. ${s.partial} steps exist in part and ${s.missing} are missing.`,
     numbers: [
       { label: 'Steps that exist in part', value: `${s.partial} of ${s.steps}`, confidence: 'assumed' },
       { label: 'Steps missing', value: String(s.missing), confidence: 'assumed' },
       { label: 'Worked example, our draft score', value: ex.alignment.score.toFixed(2), confidence: 'assumed' },
     ],
-    meaning: 'Most of the engine is still to be built, so a script made fully by the AI is some way off.',
+    meaning: 'Most of the engine is still to be built, so fully AI-written scripts are some way off.',
     next: [
       { text: 'Import the workbook’s bars, elements and frameworks as data: three steps depend on it.' },
       { text: 'Agree how a script is scored before any {{tournament}} runs.' },

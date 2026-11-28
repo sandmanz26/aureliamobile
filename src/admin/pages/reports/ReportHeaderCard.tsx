@@ -1,10 +1,10 @@
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Database, Eye, Lightbulb, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { usePageTab } from '../../components/pageTab'
 import { Badge, type Tone } from '../../components/ui'
 import type { TermId } from '../../data/glossary'
-import { briefSources, type BriefStep, type Confidence, type ReportBrief } from '../../data/reportBriefs'
+import { briefKind, briefSources, type BriefKind, type BriefStep, type Confidence, type ReportBrief } from '../../data/reportBriefs'
 import { DataSourceTypeBadge } from './DataSources'
 import { RichText, Term } from './Term'
 
@@ -15,7 +15,19 @@ import { RichText, Term } from './Term'
  * next steps), 3. where it comes from (a compact list of the sources, with a
  * link to the full Data sources block at the end of Detail). Copy and numbers
  * come from data/reportBriefs.ts; sources from data/dataSources.ts.
+ *
+ * U161 (J216): two wordings. Reports keep the report words and the numbered
+ * circles. AI brain pages are tools and models, not reports, so they read
+ * "What this page shows / What it tells us / Where the numbers come from",
+ * with an icon per block, open on one plain headline sentence and take a
+ * `visual` (a small diagram) between the headline and the detail.
  */
+
+const WORDS: Record<BriefKind, { purpose: string; conclusion: string; sources: string }> = {
+  report: { purpose: 'What this report is for', conclusion: 'Conclusion', sources: 'Where it comes from' },
+  tool: { purpose: 'What this page shows', conclusion: 'What it tells us', sources: 'Where the numbers come from' },
+}
+const TOOL_ICON = { purpose: Eye, conclusion: Lightbulb, sources: Database } satisfies Record<string, LucideIcon>
 
 const CONFIDENCE: Record<Confidence, { text: string; tone: Tone; term: TermId }> = {
   measured: { text: 'Measured', tone: 'good', term: 'measured' },
@@ -37,7 +49,15 @@ export function ConfidenceBadge({ c }: { c: Confidence }) {
   )
 }
 
-function BlockLabel({ n, children }: { n: number; children: ReactNode }) {
+function BlockLabel({ n, icon: Icon, children }: { n: number; icon?: LucideIcon; children: ReactNode }) {
+  if (Icon) {
+    return (
+      <h2 className="flex items-center gap-8 text-13 font-semibold text-adm-ink-2">
+        <Icon size={16} strokeWidth={2} aria-hidden="true" className="shrink-0 text-adm-ink-2" />
+        {children}
+      </h2>
+    )
+  }
   return (
     <h2 className="flex items-center gap-8 text-12 font-semibold uppercase tracking-wider text-adm-muted">
       <span aria-hidden="true" className="flex size-20 shrink-0 items-center justify-center rounded-full bg-adm-ink text-11 text-adm-surface tabular-nums">
@@ -65,8 +85,12 @@ function StepLink({ s }: { s: BriefStep }) {
   )
 }
 
-export function ReportHeaderCard({ route, brief }: { route: string; brief: ReportBrief }) {
+export function ReportHeaderCard({ route, brief, visual }: { route: string; brief: ReportBrief; visual?: ReactNode }) {
   const [, setTab] = usePageTab()
+  const kind = briefKind(route)
+  const tool = kind === 'tool'
+  const words = WORDS[kind]
+  const icon = (k: keyof typeof TOOL_ICON) => (tool ? TOOL_ICON[k] : undefined)
   const sources = briefSources(route)
   const shown = sources.slice(0, MAX_SOURCES)
   const more = sources.length - shown.length
@@ -85,18 +109,40 @@ export function ReportHeaderCard({ route, brief }: { route: string; brief: Repor
   }
 
   return (
-    <section aria-label="Summary" data-report-header={route} className="flex min-w-0 flex-col rounded-12 border border-adm-line bg-adm-surface">
-      <div data-block="purpose" className="flex flex-col gap-6 border-b border-adm-line p-16 lg:px-20">
-        <BlockLabel n={1}>What this report is for</BlockLabel>
-        <p className="max-w-[920px] text-15 font-medium leading-snug text-adm-ink">
-          <RichText text={brief.purpose} />
-        </p>
-      </div>
+    <section aria-label="Summary" data-report-header={route} data-brief-kind={kind} className="flex min-w-0 flex-col rounded-12 border border-adm-line bg-adm-surface">
+      {tool ? (
+        <div data-block="purpose" className="flex flex-col gap-10 border-b border-adm-line p-16 lg:px-20">
+          {brief.headline && (
+            <p data-headline className="max-w-[920px] text-19 font-semibold leading-snug text-adm-ink lg:text-[22px] lg:leading-[30px]">
+              <RichText text={brief.headline} />
+            </p>
+          )}
+          <div className="flex flex-col gap-4">
+            <BlockLabel n={1} icon={icon('purpose')}>{words.purpose}</BlockLabel>
+            <p className="max-w-[920px] text-14 leading-snug text-adm-ink-2">
+              <RichText text={brief.purpose} />
+            </p>
+          </div>
+        </div>
+      ) : (
+        <div data-block="purpose" className="flex flex-col gap-6 border-b border-adm-line p-16 lg:px-20">
+          <BlockLabel n={1}>{words.purpose}</BlockLabel>
+          <p className="max-w-[920px] text-15 font-medium leading-snug text-adm-ink">
+            <RichText text={brief.purpose} />
+          </p>
+        </div>
+      )}
+
+      {visual && (
+        <div data-block="visual" className="min-w-0 border-b border-adm-line p-16 lg:px-20">
+          {visual}
+        </div>
+      )}
 
       <div className="grid min-w-0 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div data-block="conclusion" className="flex min-w-0 flex-col gap-12 border-b border-adm-line p-16 lg:border-r lg:border-b-0 lg:px-20">
-          <BlockLabel n={2}>Conclusion</BlockLabel>
-          <p className="text-16 font-semibold leading-snug text-adm-ink">
+          <BlockLabel n={2} icon={icon('conclusion')}>{words.conclusion}</BlockLabel>
+          <p className={tool ? 'text-14 leading-snug text-adm-ink' : 'text-16 font-semibold leading-snug text-adm-ink'}>
             <RichText text={brief.answer} />
           </p>
           <dl className="grid gap-8 sm:grid-cols-3">
@@ -133,7 +179,7 @@ export function ReportHeaderCard({ route, brief }: { route: string; brief: Repor
         </div>
 
         <div data-block="sources" className="flex min-w-0 flex-col gap-10 p-16 lg:px-20">
-          <BlockLabel n={3}>Where it comes from</BlockLabel>
+          <BlockLabel n={3} icon={icon('sources')}>{words.sources}</BlockLabel>
           <ul className="flex flex-col">
             {shown.map((s) => (
               <li key={s.id} data-brief-source={s.id} className="flex min-w-0 flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-adm-line py-6 first:border-0 first:pt-0">
