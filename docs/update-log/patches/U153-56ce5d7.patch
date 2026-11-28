@@ -1,0 +1,1314 @@
+commit 56ce5d7732678aad6a64c7f579c84c6ba36feb79
+Author: Claude <noreply@anthropic.com>
+Date:   Sat Nov 28 17:08:56 2026 +0000
+
+    Admin UX recheck fixes: per StateFlip labels, On this page, link undo, searchable funnel picker, zoom focus, term tab stops, word-start AKP search (U153, J209)
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/docs/briefs/2026-11-28-ux-recheck.md b/docs/briefs/2026-11-28-ux-recheck.md
+index 5c5c92a..b03556f 100644
+--- a/docs/briefs/2026-11-28-ux-recheck.md
++++ b/docs/briefs/2026-11-28-ux-recheck.md
+@@ -74,3 +74,17 @@ The ask: "make sure the UX is clear; work as head of product and design; please
+ - 22-summary-link
+ 
+ Each comes in a `-1440` version, plus a `-402` version for the key tasks.
++
++## Fixed in U153
++
++Remaining items 2–8 are done. Item 1, the Healing Map rename, still waits for a decision.
++
++- **"per flip" (2).** Labels shown to users now say "per StateFlip", or "per person helped" where the price or the money per person is meant ($19.99, revenue). This covers the cost model, report metrics, AI brain, data sources, the sleep terms, the Cost report, the metric chart and the Healing map. Ids and field names (`costPerFlip`, `cost-sf-flip-avg`, `cost-per-flip`) are unchanged. The glossary no longer says that tables shorten the term.
++- **StateFlips Detail length (3).** The "Sleep, in full" view has an "On this page" table of contents. From lg up it is a sticky column of anchors that marks the section you are reading; below lg it is a single select. Jumps update `#hash`, open a folded DOJO links section, and land below the staging bar. A `#sf-…` link also opens Detail from Summary (PageTabs).
++- **Drag-to-link (4).** A link made by dragging or Connect now shows "Linked A → B (type). Saved as an edit. Undo". Undo removes that one edit.
++- **Funnel picker (5).** The picker is now a searchable combobox (`components/FlipCombobox.tsx`, WAI-ARIA combobox and listbox). It groups the StateFlips by dimension. Typing matches the start of a word in the title, id or dimension. ↑ ↓ Home End move through the list, Enter picks and Esc closes.
++- **Zoom nudging the scroll (6).** Clicking Zoom and Fit with the mouse no longer moves focus, so focus cannot scroll the page. The keyboard still reaches the buttons. Measured: 0px scroll change over 6 clicks at 1440. The original nudge was seen once and was not reproduced before the fix.
++- **402 tab order (7).** Only the first mark of each glossary word on a page is a tab stop. Repeats keep the underline, hover and tap, but the keyboard and screen readers treat them as plain text. On the Cost summary this cuts 13 term stops to 6. The definition is the same everywhere, so skipping repeats loses nothing.
++- **AKP search (8).** Every query word must match the start of a word, so "rain" no longer finds "Drain". Exact id or name matches rank first, then names that start with the query (`data/akpSearch.ts`, tested).
++
++Checked with Playwright at 1440 and 402 (scratchpad `uxfix2/`). No page scrolled sideways and there were no console errors.
+diff --git a/src/admin/components/FlipCombobox.tsx b/src/admin/components/FlipCombobox.tsx
+new file mode 100644
+index 0000000..6f83705
+--- /dev/null
++++ b/src/admin/components/FlipCombobox.tsx
+@@ -0,0 +1,155 @@
++import { ChevronDown } from 'lucide-react'
++import { useId, useMemo, useState, type KeyboardEvent } from 'react'
++import { queryWords, startsWord } from '../data/akpSearch'
++import { inputClass } from './ui'
++
++/*
++ * A searchable picker for one StateFlip (U153), following the WAI-ARIA
++ * combobox pattern: the input is the combobox, the list a listbox grouped by
++ * dimension. Type to filter (word starts of the title, id or dimension);
++ * ↑ ↓ Home End move, Enter picks, Esc closes and puts the current choice back.
++ * Focus stays in the input; the active option is aria-activedescendant.
++ */
++
++export interface FlipOption {
++  id: string
++  title: string
++  group: string
++}
++
++export function FlipCombobox({ label, value, options, onChange }: { label: string; value: string; options: FlipOption[]; onChange: (id: string) => void }) {
++  const uid = useId()
++  const current = options.find((o) => o.id === value)
++  const shownText = current ? `${current.title} · ${current.id}` : ''
++  const [open, setOpen] = useState(false)
++  const [text, setText] = useState<string | null>(null)
++  const [active, setActive] = useState(0)
++
++  const q = (text ?? '').trim().toLowerCase()
++  const hits = useMemo(() => {
++    const words = queryWords(q)
++    return words.length ? options.filter((o) => words.every((w) => startsWord(`${o.title} ${o.id} ${o.group}`, w))) : options
++  }, [options, q])
++  const groups = useMemo(() => {
++    const m = new Map<string, FlipOption[]>()
++    for (const o of hits) m.set(o.group, [...(m.get(o.group) ?? []), o])
++    return [...m.entries()]
++  }, [hits])
++  const flat = groups.flatMap(([, os]) => os)
++  const optId = (id: string) => `${uid}-o-${id}`
++
++  const move = (i: number) => {
++    const n = Math.max(0, Math.min(flat.length - 1, i))
++    setActive(n)
++    const el = flat[n] && document.getElementById(optId(flat[n].id))
++    el?.scrollIntoView({ block: 'nearest' })
++  }
++  const openList = () => {
++    setOpen(true)
++    const i = flat.findIndex((o) => o.id === value)
++    setActive(i < 0 ? 0 : i)
++  }
++  const close = () => {
++    setOpen(false)
++    setText(null)
++  }
++  const pick = (o: FlipOption | undefined) => {
++    if (o) onChange(o.id)
++    close()
++  }
++  const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
++    if (e.key === 'ArrowDown') {
++      e.preventDefault()
++      if (!open) openList()
++      else move(active + 1)
++    } else if (e.key === 'ArrowUp') {
++      e.preventDefault()
++      if (open) move(active - 1)
++    } else if (e.key === 'Home' && open) {
++      e.preventDefault()
++      move(0)
++    } else if (e.key === 'End' && open) {
++      e.preventDefault()
++      move(flat.length - 1)
++    } else if (e.key === 'Enter' && open) {
++      e.preventDefault()
++      pick(flat[active])
++    } else if (e.key === 'Escape' && open) {
++      e.preventDefault()
++      close()
++    }
++  }
++
++  return (
++    <div className="flex min-w-0 flex-col gap-4 text-12 font-medium text-adm-ink-2" data-flip-combobox>
++      <label htmlFor={`${uid}-in`}>{label}</label>
++      <div className="relative min-w-0">
++        <input
++          id={`${uid}-in`}
++          role="combobox"
++          aria-expanded={open}
++          aria-controls={`${uid}-list`}
++          aria-autocomplete="list"
++          aria-activedescendant={open && flat[active] ? optId(flat[active].id) : undefined}
++          aria-describedby={`${uid}-hint`}
++          autoComplete="off"
++          spellCheck={false}
++          value={text ?? shownText}
++          placeholder="Type to search 125 StateFlips"
++          onChange={(e) => {
++            setText(e.target.value)
++            setOpen(true)
++            setActive(0)
++          }}
++          onFocus={(e) => e.target.select()}
++          onClick={() => !open && openList()}
++          onKeyDown={onKey}
++          onBlur={close}
++          className={`${inputClass} min-w-0 pr-32`}
++          data-flip-select
++        />
++        <ChevronDown size={14} aria-hidden="true" className="pointer-events-none absolute top-1/2 right-10 -translate-y-1/2 text-adm-muted" />
++        <span id={`${uid}-hint`} className="sr-only">
++          Type to filter by title, id or dimension. Up and down arrows move, Enter picks, Escape closes.
++        </span>
++        {open && (
++          <ul
++            id={`${uid}-list`}
++            role="listbox"
++            aria-label={label}
++            className="absolute top-full right-0 left-0 z-30 mt-4 max-h-[320px] overflow-y-auto rounded-8 border border-adm-line bg-adm-surface py-4 shadow-lg"
++          >
++            {flat.length === 0 && <li className="px-10 py-8 text-12 font-normal text-adm-muted">No StateFlip matches “{text}”. Try a word from its title, such as sleep or worry.</li>}
++            {groups.map(([g, os], gi) => (
++              <li key={g} role="presentation">
++                <ul role="group" aria-labelledby={`${uid}-g-${gi}`}>
++                  <li role="presentation" id={`${uid}-g-${gi}`} className="px-10 pt-8 pb-2 text-11 font-semibold tracking-wider text-adm-muted uppercase">
++                    {g} ({os.length})
++                  </li>
++                  {os.map((o) => {
++                    const i = flat.indexOf(o)
++                    return (
++                      <li
++                        key={o.id}
++                        id={optId(o.id)}
++                        role="option"
++                        aria-selected={o.id === value}
++                        onMouseDown={(e) => e.preventDefault()}
++                        onClick={() => pick(o)}
++                        onMouseMove={() => i !== active && setActive(i)}
++                        className={`flex cursor-pointer items-baseline justify-between gap-8 px-10 py-6 text-13 font-normal text-adm-ink ${i === active ? 'bg-adm-hover' : ''} ${o.id === value ? 'font-semibold' : ''}`}
++                      >
++                        <span className="min-w-0">{o.title}</span>
++                        <span className="shrink-0 text-11 tabular-nums text-adm-muted">{o.id}</span>
++                      </li>
++                    )
++                  })}
++                </ul>
++              </li>
++            ))}
++          </ul>
++        )}
++      </div>
++    </div>
++  )
++}
+diff --git a/src/admin/components/OnThisPage.tsx b/src/admin/components/OnThisPage.tsx
+new file mode 100644
+index 0000000..72dfc99
+--- /dev/null
++++ b/src/admin/components/OnThisPage.tsx
+@@ -0,0 +1,92 @@
++import { useEffect, useState } from 'react'
++import { inputClass } from './ui'
++
++/*
++ * "On this page" (U153): a table of contents for a long Detail view. From lg
++ * up it is a sticky column of anchor links that marks the section being read;
++ * below lg it collapses to one select. Both jump with the same function: put
++ * the id in the address (so it can be shared, and PageTabs reopens Detail for
++ * it on load), open a folded <details> that holds it, and scroll it to the top.
++ * Targets carry `scroll-mt-*` so they land below the staging bar.
++ */
++
++export interface TocItem {
++  id: string
++  label: string
++  /** 1 = a section, 2 = a part of the one above. */
++  level?: 1 | 2
++}
++
++function jumpTo(id: string) {
++  const el = document.getElementById(id)
++  if (!el) return
++  window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}#${id}`)
++  const det = el instanceof HTMLDetailsElement ? el : el.closest('details')
++  if (det) det.open = true
++  el.scrollIntoView({ block: 'start' })
++}
++
++/** The id of the last section whose top has passed 120px from the viewport top. */
++function useCurrent(items: TocItem[]) {
++  const [cur, setCur] = useState(items[0]?.id ?? '')
++  useEffect(() => {
++    let raf = 0
++    const read = () => {
++      raf = 0
++      let best = items[0]?.id ?? ''
++      for (const it of items) {
++        const el = document.getElementById(it.id)
++        if (el && el.getBoundingClientRect().top <= 120) best = it.id
++      }
++      setCur(best)
++    }
++    const onScroll = () => {
++      if (!raf) raf = requestAnimationFrame(read)
++    }
++    read()
++    window.addEventListener('scroll', onScroll, { passive: true })
++    return () => {
++      window.removeEventListener('scroll', onScroll)
++      if (raf) cancelAnimationFrame(raf)
++    }
++  }, [items])
++  return cur
++}
++
++export function OnThisPage({ items }: { items: TocItem[] }) {
++  const cur = useCurrent(items)
++  return (
++    <nav aria-label="On this page" className="min-w-0 lg:col-start-2 lg:row-start-1 lg:sticky lg:top-[calc(var(--staging-bar,0px)+16px)] lg:max-h-[calc(100dvh-var(--staging-bar,0px)-32px)] lg:self-start lg:overflow-y-auto" data-on-this-page>
++      <label className="flex min-w-0 flex-col gap-4 text-12 font-medium text-adm-ink-2 lg:hidden">
++        On this page
++        <select value={cur} onChange={(e) => jumpTo(e.target.value)} className={`${inputClass} min-w-0`} data-toc-select>
++          {items.map((it) => (
++            <option key={it.id} value={it.id}>
++              {it.level === 2 ? `  · ${it.label}` : it.label}
++            </option>
++          ))}
++        </select>
++      </label>
++      <div className="hidden flex-col gap-6 rounded-12 border border-adm-line bg-adm-surface p-12 lg:flex">
++        <h2 className="text-11 font-semibold tracking-wider text-adm-muted uppercase">On this page</h2>
++        <ol className="flex flex-col gap-2">
++          {items.map((it) => (
++            <li key={it.id}>
++              <a
++                href={`#${it.id}`}
++                aria-current={cur === it.id ? 'location' : undefined}
++                onClick={(e) => {
++                  e.preventDefault()
++                  jumpTo(it.id)
++                }}
++                className={`block rounded-r-8 border-l-2 py-4 pr-6 text-12 leading-snug hover:bg-adm-hover ${it.level === 2 ? 'pl-20' : 'pl-8'} ${cur === it.id ? 'border-adm-accent font-semibold text-adm-ink' : 'border-transparent text-adm-ink-2'}`}
++              >
++                {it.label}
++              </a>
++            </li>
++          ))}
++        </ol>
++      </div>
++    </nav>
++  )
++}
+diff --git a/src/admin/components/ui.tsx b/src/admin/components/ui.tsx
+index 0729773..984fafa 100644
+--- a/src/admin/components/ui.tsx
++++ b/src/admin/components/ui.tsx
+@@ -78,18 +78,21 @@ export function Panel({
+   description,
+   actions,
+   children,
++  id,
+ }: {
+   title: string
+   description?: string
+   actions?: ReactNode
+   children: ReactNode
++  /** An anchor for "On this page" and #links; it lands below the staging bar. */
++  id?: string
+ }) {
+   return (
+     // min-w-0: a Panel is almost always a grid or flex item, and the default
+     // min-width:auto lets a wide child (a chart with a min-width, a table)
+     // push the whole column past the viewport instead of scrolling inside
+     // its own container.
+-    <section className="flex min-w-0 flex-col gap-14 rounded-12 border border-adm-line bg-adm-surface p-16">
++    <section id={id} className={`flex min-w-0 flex-col gap-14 rounded-12 border border-adm-line bg-adm-surface p-16 ${id ? SCROLL_MT : ''}`}>
+       <div className="flex flex-wrap items-start justify-between gap-8">
+         <div>
+           <h2 className="text-15 font-semibold text-adm-ink">{title}</h2>
+@@ -186,6 +189,9 @@ export function FormField({
+   )
+ }
+ 
++/** Offset for a jump target, so it lands below the staging bar. */
++export const SCROLL_MT = 'scroll-mt-[calc(var(--staging-bar,0px)+16px)]'
++
+ export const inputClass =
+   'h-34 w-full rounded-8 border border-adm-line bg-adm-surface px-10 text-13 text-adm-ink outline-none focus:border-adm-accent'
+ const FIELD_CLASS = inputClass
+diff --git a/src/admin/data/aiBrain.ts b/src/admin/data/aiBrain.ts
+index 7a8baf9..3cca377 100644
+--- a/src/admin/data/aiBrain.ts
++++ b/src/admin/data/aiBrain.ts
+@@ -62,7 +62,7 @@ export function brainMetrics(): BrainMetric[] {
+   const out: BrainMetric[] = [
+     { id: 'w-chance', fn: 'wellness', label: 'Chance a person reaches their StateFlip (sleep group)', target: 0.54, current: c.meanChance, unit: 'share', better: 'up', source: 'simulated', sourceNote: 'StateFlips formulas on persona set v4; target = the spec’s stage 1 success (54%)' },
+     { id: 'w-cover', fn: 'wellness', label: 'StateFlips with at least one strategy AKP', target: 1, current: ak.flips ? ak.flipsCovered / ak.flips : 0, unit: 'share', better: 'up', source: 'assumed', sourceNote: `akps.ts: ${ak.flipsCovered} of ${sf.total} StateFlips; target: every StateFlip can be built` },
+-    { id: 'w-cost', fn: 'wellness', label: 'Cost per flip (sleep, stage 1)', target: STAGES[1].specCostPerFlip, current: c.costPerFlip, unit: 'usd', better: 'down', source: 'assumed', sourceNote: `Cost model; target = the spec’s stage 1 cost per flip ($${STAGES[1].specCostPerFlip}); his $1 floor is a later-stage thesis` },
++    { id: 'w-cost', fn: 'wellness', label: 'Cost per StateFlip (sleep, stage 1)', target: STAGES[1].specCostPerFlip, current: c.costPerFlip, unit: 'usd', better: 'down', source: 'assumed', sourceNote: `Cost model; target = the spec’s stage 1 cost per StateFlip ($${STAGES[1].specCostPerFlip}); his $1 floor is a later-stage thesis` },
+   ]
+   for (const m of funnel()) out.push({ id: `f-${m.id}`, fn: FUNNEL_FN[m.id], label: m.label, target: m.target, current: m.agent, unit: 'share', better: 'up', source: 'simulated', sourceNote: 'Business funnel: buyer agent prediction against the funnel target' })
+   out.push({ id: 'b-paid', fn: 'business', label: 'Would pay after the free week (test 9, StateFlip journey with their first chapter shown)', target: 0.15, current: x9.payB.yes / x9.n, unit: 'share', better: 'up', source: 'simulated', sourceNote: `Buyer agent test 9: ${x9.payB.yes} of ${x9.n} (test 8’s journey alone: ${x9.payA.yes}); target = the funnel’s “chooses Plus” 15%` })
+diff --git a/src/admin/data/akpSearch.test.ts b/src/admin/data/akpSearch.test.ts
+new file mode 100644
+index 0000000..e240235
+--- /dev/null
++++ b/src/admin/data/akpSearch.test.ts
+@@ -0,0 +1,24 @@
++import { describe, expect, it } from 'vitest'
++import { searchAkps, startsWord } from './akpSearch'
++
++const list = [
++  { id: 'AKP-1', name: 'Drain the day', description: 'A wind-down script' },
++  { id: 'AKP-2', name: 'Soft rain bed', description: 'Ambient water' },
++  { id: 'AKP-3', name: 'Rain', description: 'Plain rain loop' },
++  { id: 'AKP-4', name: 'Training wheels', description: 'Brain warm-up' },
++]
++
++describe('AKP search', () => {
++  it('matches word starts only', () => {
++    expect(startsWord('Drain the day', 'rain')).toBe(false)
++    expect(startsWord('Soft rain bed', 'rain')).toBe(true)
++    expect(startsWord('wind-down', 'down')).toBe(true)
++  })
++  it('does not match "rain" inside Drain, Training or Brain, and ranks the exact name first', () => {
++    expect(searchAkps(list, 'rain').map((a) => a.id)).toEqual(['AKP-3', 'AKP-2'])
++  })
++  it('needs every word, and a blank query keeps the list', () => {
++    expect(searchAkps(list, 'soft bed').map((a) => a.id)).toEqual(['AKP-2'])
++    expect(searchAkps(list, '  ')).toBe(list)
++  })
++})
+diff --git a/src/admin/data/akpSearch.ts b/src/admin/data/akpSearch.ts
+new file mode 100644
+index 0000000..14d8ab2
+--- /dev/null
++++ b/src/admin/data/akpSearch.ts
+@@ -0,0 +1,47 @@
++/**
++ * AKP catalogue search (U153). Every word of the query must match the start of
++ * a word in the AKP's id, name or description, so "rain" finds "Rain sounds"
++ * but not "Drain". Results are ranked: exact id or name first, then names that
++ * start with the query, then names holding every word at a word start, then
++ * the rest, keeping the list's own order inside each rank.
++ */
++
++const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
++
++/** The query's words, lower-cased. Empty when the query is blank. */
++export const queryWords = (q: string): string[] => q.trim().toLowerCase().split(/\s+/).filter(Boolean)
++
++/** True when `word` starts a word in `text` (a word starts after any character that is not a letter or digit). */
++export const startsWord = (text: string, word: string): boolean => new RegExp(`(^|[^\\p{L}\\p{N}])${escape(word)}`, 'iu').test(text)
++
++export interface Searchable {
++  id: string
++  name: string
++  description: string
++}
++
++/** True when every query word starts a word in the id, name or description. */
++export const matchesAkp = (a: Searchable, words: string[]): boolean => {
++  const hay = `${a.id} ${a.name} ${a.description}`
++  return words.every((w) => startsWord(hay, w))
++}
++
++/** Lower is better: 0 exact id or name, 1 name starts with the query, 2 every word in the name, 3 elsewhere. */
++export const akpRank = (a: Searchable, q: string): number => {
++  const ql = q.trim().toLowerCase()
++  if (a.name.toLowerCase() === ql || a.id.toLowerCase() === ql) return 0
++  if (a.name.toLowerCase().startsWith(ql)) return 1
++  if (queryWords(ql).every((w) => startsWord(a.name, w))) return 2
++  return 3
++}
++
++/** Filter and rank; a blank query keeps the list and its order. */
++export function searchAkps<T extends Searchable>(list: T[], q: string): T[] {
++  const words = queryWords(q)
++  if (!words.length) return list
++  return list
++    .filter((a) => matchesAkp(a, words))
++    .map((a, i) => ({ a, i, r: akpRank(a, q) }))
++    .sort((x, y) => x.r - y.r || x.i - y.i)
++    .map((x) => x.a)
++}
+diff --git a/src/admin/data/costModel.test.ts b/src/admin/data/costModel.test.ts
+index 7771784..0edc063 100644
+--- a/src/admin/data/costModel.test.ts
++++ b/src/admin/data/costModel.test.ts
+@@ -43,7 +43,7 @@ describe('cost model', () => {
+     expect(([1, 2, 3] as Stage[]).map((stage) => goal({ ...DEFAULT_GOAL, stage }, tenMin).chapters)).toEqual([42, 32, 22])
+   })
+ 
+-  it('makes cost per flip fall and profit per flip rise across the stages', () => {
++  it('makes cost per StateFlip fall and profit per StateFlip rise across the stages', () => {
+     const r = ([1, 2, 3] as Stage[]).map((stage) => goal({ ...DEFAULT_GOAL, stage }, tenMin))
+     expect(r[0].costPerFlip).toBeGreaterThan(r[1].costPerFlip)
+     expect(r[1].costPerFlip).toBeGreaterThan(r[2].costPerFlip)
+diff --git a/src/admin/data/costModel.ts b/src/admin/data/costModel.ts
+index 4299dc4..7a0182f 100644
+--- a/src/admin/data/costModel.ts
++++ b/src/admin/data/costModel.ts
+@@ -2,7 +2,7 @@
+  * Admin → Reports → Cost report (U117, J172). Pure model: the supplier
+  * catalogue, the cost of one chapter by media, the report's presets, the
+  * 2025 measured baseline, and the bad-to-good journey (uplift, chapters to a
+- * flip, flip probability, cost and profit per flip) across the Causal AI
++ * flip, flip probability, cost and profit per StateFlip) across the Causal AI
+  * stages. No React here, so `costModel.test.ts` can pin every formula.
+  *
+  * Every number carries a label: measured (the 2025 old admin), company price
+@@ -344,7 +344,7 @@ export const STAGES: Record<Stage, { name: string; sessions: string; costFactor:
+ 
+ export type Anchor = 'flip' | 'plus-month' | 'plus-year' | 'retreat-low' | 'retreat-high'
+ export const ANCHORS: Record<Anchor, { label: string; note: string }> = {
+-  flip: { label: '$19.99 per flip (spec)', note: 'Paid only when the flip happens: revenue = $19.99 × flip probability.' },
++  flip: { label: '$19.99 per person helped (spec)', note: 'Paid only when the flip happens: revenue = $19.99 × flip probability.' },
+   'plus-month': { label: 'Plus $10 a month (app)', note: 'The Upgrade screen’s monthly price, paid for every month the journey lasts.' },
+   'plus-year': { label: 'Plus $100 a year (app)', note: 'The Upgrade screen’s yearly price; one year covers the journey.' },
+   'retreat-low': { label: 'Retreat ticket €19.99', note: 'The whole ticket, at $1.08 a euro; Aurelia’s share would be less.' },
+@@ -461,9 +461,9 @@ export const GRAPH_NODES: GraphNode[] = [
+   { id: 'weeks', label: 'Weeks to flip', col: 2, row: 1.75, input: false, label2: 'scenario', formula: 'Chapters to flip ÷ chapters a week.', source: 'Derived.' },
+   { id: 'costChapter', label: 'Cost per chapter', col: 1, row: 4, input: false, label2: 'estimate', formula: 'Σ media cost (catalogue price × words, characters, minutes or images) × personalisation or cache share × stage cost factor.', source: 'Supplier prices × our assumptions × spec cost factor.' },
+   { id: 'costJourney', label: 'Cost per journey', col: 2, row: 3, input: false, label2: 'estimate', formula: 'Cost per chapter × chapters to flip.', source: 'Derived.' },
+-  { id: 'costFlip', label: 'Cost per flip', col: 3, row: 3, input: false, label2: 'estimate', formula: 'Cost per journey ÷ flip probability: the journeys that fail are paid for too.', source: 'Derived.' },
+-  { id: 'anchor', label: 'Price anchor', col: 3, row: 4.5, input: true, label2: 'company-price', formula: '$19.99 per flip × P(flip); Plus $10 × months; Plus $100 a year; or a retreat ticket (€ at $1.08).', source: 'Spec PDF; the app’s Upgrade screen; the retreat funnel.' },
+-  { id: 'profit', label: 'Profit per flip', col: 4, row: 3, input: false, label2: 'scenario', formula: '(Revenue per journey − cost per journey) ÷ P(flip). Before fees, CAC and fixed costs.', source: 'Derived; spec §3 “net per flip” is the same idea per journey.' },
++  { id: 'costFlip', label: 'Cost per StateFlip', col: 3, row: 3, input: false, label2: 'estimate', formula: 'Cost per journey ÷ flip probability: the journeys that fail are paid for too.', source: 'Derived.' },
++  { id: 'anchor', label: 'Price anchor', col: 3, row: 4.5, input: true, label2: 'company-price', formula: '$19.99 per person helped × P(flip); Plus $10 × months; Plus $100 a year; or a retreat ticket (€ at $1.08).', source: 'Spec PDF; the app’s Upgrade screen; the retreat funnel.' },
++  { id: 'profit', label: 'Profit per StateFlip', col: 4, row: 3, input: false, label2: 'scenario', formula: '(Revenue per journey − cost per journey) ÷ P(flip). Before fees, CAC and fixed costs.', source: 'Derived; spec §3 “net per StateFlip” is the same idea per journey.' },
+ ]
+ 
+ export const GRAPH_EDGES: [NodeId, NodeId][] = [
+diff --git a/src/admin/data/dataSources.ts b/src/admin/data/dataSources.ts
+index 3aafae4..f460cba 100644
+--- a/src/admin/data/dataSources.ts
++++ b/src/admin/data/dataSources.ts
+@@ -82,7 +82,7 @@ export const REPORT_DATA_SOURCES: Record<string, ReportDataSources> = {
+   '/admin/reports': {
+     title: 'All reports overview',
+     uses: [
+-      { id: 'cost-model', feeds: 'Cost per flip by Causal AI stage, and the top drivers.' },
++      { id: 'cost-model', feeds: 'Cost per StateFlip by Causal AI stage, and the top drivers.' },
+       { id: 'spec-causal', feeds: 'The three stages: cost factor, uplift, success, density, velocity.' },
+       { id: 'supplier-prices', feeds: 'The price of each model in the chapter cost.' },
+       { id: 'sleep-cohort', feeds: 'The people and starting scores behind “share of the sleep cohort flipped”.' },
+@@ -154,14 +154,14 @@ export const REPORT_DATA_SOURCES: Record<string, ReportDataSources> = {
+   '/admin/ai-brain': {
+     title: 'AI brain',
+     uses: [
+-      { id: 'sleep-cohort', feeds: 'Wellness: chance to reach the StateFlip and cost per flip.' },
++      { id: 'sleep-cohort', feeds: 'Wellness: chance to reach the StateFlip and cost per StateFlip.' },
+       { id: 'akps', feeds: 'AKP counts per function and StateFlips covered; “ours” in the prototype map.' },
+       { id: 'app-funnel', feeds: 'Product and Business: the funnel metrics and their MVP targets.' },
+       { id: 'buyer-rerun', feeds: 'The predicted value of each funnel metric.' },
+       { id: 'buyer-v8', feeds: 'The StateFlip journey feature’s lift.' },
+       { id: 'buyer-v9', feeds: 'Would pay after the free week; the first-chapter preview’s lift and chance-to-target impact.' },
+-      { id: 'cost-model', feeds: 'Cost per flip.' },
+-      { id: 'spec-causal', feeds: 'Targets: 54% success and $4.98 per flip at stage 1.' },
++      { id: 'cost-model', feeds: 'Cost per StateFlip.' },
++      { id: 'spec-causal', feeds: 'Targets: 54% success and $4.98 per StateFlip at stage 1.' },
+       { id: 'b2b2c', feeds: 'The candidate features.' },
+       { id: 'owner-thesis', feeds: 'The prototype values (display only).' },
+     ],
+diff --git a/src/admin/data/glossary.ts b/src/admin/data/glossary.ts
+index 3f6f35e..b987540 100644
+--- a/src/admin/data/glossary.ts
++++ b/src/admin/data/glossary.ts
+@@ -61,7 +61,7 @@ export const GLOSSARY = {
+   'check-in': { term: 'Check-in', plain: 'Four short questions the morning after each chapter. The answers give the sleep score.' },
+   'sleep-score': { term: 'Sleep score', plain: 'Our 0–100 sleep measure from the check-in, higher is better. 25 is bad sleep, 85 is good sleep.' },
+   'chance-it-works': { term: 'Chance it works', plain: 'Our prediction of the share of people who reach the good state. It is calculated, not measured yet.' },
+-  'cost-per-flip': { term: 'Cost per StateFlip', plain: 'What it costs to make the chapters for one person who reaches the good state. It includes the people it does not help. Some tables shorten it to “cost per flip”.' },
++  'cost-per-flip': { term: 'Cost per StateFlip', plain: 'What it costs to make the chapters for one person who reaches the good state. It includes the people it does not help.' },
+   'causal-stage': { term: 'Causal AI stage', plain: 'How much the AI has learned from real use. Stage 1 is under 1,000 sessions; stage 3 is 100,000 or more.' },
+   'causal-layer': { term: 'Causal layer', plain: 'DOJO’s three speeds of change. Moods move in days, habits in weeks, skills in months.' },
+   // U151 (J208): the words of the report summaries' header card.
+diff --git a/src/admin/data/metricLines.test.ts b/src/admin/data/metricLines.test.ts
+index 224ae30..603c7d1 100644
+--- a/src/admin/data/metricLines.test.ts
++++ b/src/admin/data/metricLines.test.ts
+@@ -20,7 +20,7 @@ describe('metric lines (A31)', () => {
+     expect(l[2].costPerFlip).toBeLessThan(l[0].costPerFlip)
+     expect(l[2].flipped).toBeGreaterThanOrEqual(l[0].flipped)
+   })
+-  it('ranks the drivers by how far they move cost per flip', () => {
++  it('ranks the drivers by how far they move cost per StateFlip', () => {
+     const d = topDrivers()
+     expect(d).toHaveLength(6)
+     for (let i = 1; i < d.length; i++) expect(Math.abs(d[i - 1].change)).toBeGreaterThanOrEqual(Math.abs(d[i].change))
+diff --git a/src/admin/data/metricLines.ts b/src/admin/data/metricLines.ts
+index 328a303..8ab23aa 100644
+--- a/src/admin/data/metricLines.ts
++++ b/src/admin/data/metricLines.ts
+@@ -1,6 +1,6 @@
+ /**
+  * The three metric lines over time (A31; U146, J206), as the spec asks: compute
+- * cost (cost per flip), Causal AI (density and velocity) and therapeutic (the
++ * cost (cost per StateFlip), Causal AI (density and velocity) and therapeutic (the
+  * share of the sleep cohort that flips). "Time" is the spec's three Causal AI
+  * stages, from under 1,000 sessions to 100,000+: there is no calendar data yet.
+  *
+@@ -19,9 +19,9 @@ export const FLIP_WINDOW_WEEKS = 8
+ export interface MetricPoint {
+   stage: Stage
+   sessions: string
+-  /** Mean cost per flip over the sleep cohort, in US dollars. */
++  /** Mean cost per StateFlip over the sleep cohort, in US dollars. */
+   costPerFlip: number
+-  /** Cost per flip as a share of stage 1's, 0–1, so it shares the chart's axis. */
++  /** Cost per StateFlip as a share of stage 1's, 0–1, so it shares the chart's axis. */
+   costIndex: number
+   density: number
+   velocity: number
+@@ -54,14 +54,14 @@ export interface Driver {
+   /** The two settings compared, worst first. */
+   from: string
+   to: string
+-  /** Cost per flip at each, US dollars. */
++  /** Cost per StateFlip at each, US dollars. */
+   costFrom: number
+   costTo: number
+   /** Relative change, −1 to +∞; negative is cheaper. */
+   change: number
+ }
+ 
+-/** Top Causal AI drivers: how far each input of goal() moves cost per flip from the default journey, largest first. */
++/** Top Causal AI drivers: how far each input of goal() moves cost per StateFlip from the default journey, largest first. */
+ export function topDrivers(): Driver[] {
+   const base: GoalInputs = { ...DEFAULT_GOAL }
+   const c = balanced10()
+diff --git a/src/admin/data/reportMetrics.ts b/src/admin/data/reportMetrics.ts
+index 4ccd2eb..cacbfd4 100644
+--- a/src/admin/data/reportMetrics.ts
++++ b/src/admin/data/reportMetrics.ts
+@@ -1029,8 +1029,8 @@ function costMetrics(): MetricDef[] {
+     },
+     // U145 (J206): cost per StateFlip, per dimension, and the population-weighted cost per person.
+     {
+-      id: 'cost-sf-flip-avg', report: 'cost', label: 'Average cost per flip, all 125 StateFlips (people-weighted)', unit: 'usd', good: 'down',
+-      formula: 'Per StateFlip: cost per chapter × chapters played per person ÷ mean chance it works. Then Σ (group × cost per flip) ÷ Σ group over the 125.', shownAt: 'Cost report, Cost per StateFlip', source: 'src/admin/data/stateFlipCosts.ts',
++      id: 'cost-sf-flip-avg', report: 'cost', label: 'Average cost per StateFlip, all 125 StateFlips (people-weighted)', unit: 'usd', good: 'down',
++      formula: 'Per StateFlip: cost per chapter × chapters played per person ÷ mean chance it works. Then Σ (group × cost per StateFlip) ÷ Σ group over the 125.', shownAt: 'Cost report, Cost per StateFlip', source: 'src/admin/data/stateFlipCosts.ts',
+       displayed: () => stateFlipCosts().overallCostPerFlip,
+       compute: () => {
+         const c = stateFlipCosts()
+@@ -1039,14 +1039,14 @@ function costMetrics(): MetricDef[] {
+         return {
+           value: s / n, n: c.rows.length,
+           inputs: [{ label: 'Cost per chapter', value: usd(c.costPerChapter), source: 'costModel.ts (Balanced, 10 min, stage 1)' }, { label: 'StateFlips with a group', value: `${c.rows.length}`, source: 'stateFlips.ts flipNumbers' }, { label: 'People across groups', value: `${n}`, source: 'personasV4.ts + personaConditionV4.ts' }],
+-          steps: [`Σ group × cost per flip = ${usd(s)}; ÷ ${n} people = ${usd(s / n)}.`],
+-          breakdown: { title: 'Each StateFlip', columns: ['StateFlip', 'People', 'Played', 'Chance', 'Cost per flip'], rows: c.rows.map((r) => ({ id: r.flip.id, cells: [r.flip.id, `${r.group}`, r.chaptersPlayed.toFixed(1), pctText(r.meanChance), usd(r.costPerFlip)] })) },
++          steps: [`Σ group × cost per StateFlip = ${usd(s)}; ÷ ${n} people = ${usd(s / n)}.`],
++          breakdown: { title: 'Each StateFlip', columns: ['StateFlip', 'People', 'Played', 'Chance', 'Cost per StateFlip'], rows: c.rows.map((r) => ({ id: r.flip.id, cells: [r.flip.id, `${r.group}`, r.chaptersPlayed.toFixed(1), pctText(r.meanChance), usd(r.costPerFlip)] })) },
+         }
+       },
+     },
+     ...DIMENSIONS.map((d): MetricDef => ({
+-      id: `cost-sf-dim-${d}`, report: 'cost', label: `Cost per flip · ${DIMENSION_LABEL[d]} StateFlips (people-weighted)`, unit: 'usd', good: 'down',
+-      formula: 'Σ (group × cost per flip) ÷ Σ group over the dimension’s 25 StateFlips.', shownAt: 'Cost report, Cost per StateFlip by dimension', source: 'src/admin/data/stateFlipCosts.ts',
++      id: `cost-sf-dim-${d}`, report: 'cost', label: `Cost per StateFlip · ${DIMENSION_LABEL[d]} StateFlips (people-weighted)`, unit: 'usd', good: 'down',
++      formula: 'Σ (group × cost per StateFlip) ÷ Σ group over the dimension’s 25 StateFlips.', shownAt: 'Cost report, Cost per StateFlip by dimension', source: 'src/admin/data/stateFlipCosts.ts',
+       displayed: () => stateFlipCosts().byDimension.find((x) => x.dimension === d)!.costPerFlip,
+       compute: () => {
+         const rs = stateFlipCosts().rows.filter((r) => r.flip.dimension === d)
+@@ -1284,7 +1284,7 @@ function stateFlipMetrics(): MetricDef[] {
+       },
+     },
+     {
+-      id: 'sf-cost-flip', report: 'stateflips', label: 'Cost per flip, sleep group (stage 1)', unit: 'usd', good: 'down',
++      id: 'sf-cost-flip', report: 'stateflips', label: 'Cost per StateFlip, sleep group (stage 1)', unit: 'usd', good: 'down',
+       formula: 'Cost per chapter (middle option, 10 min) × chapters played per person on average ÷ average chance it works.', shownAt: 'StateFlips, under the cohort table', source: SRC,
+       displayed: () => sleepCohort().costPerFlip,
+       compute: () => {
+diff --git a/src/admin/data/reportSources.ts b/src/admin/data/reportSources.ts
+index 6d4af87..9fe1430 100644
+--- a/src/admin/data/reportSources.ts
++++ b/src/admin/data/reportSources.ts
+@@ -305,7 +305,7 @@ export const SOURCES: Record<SourceId, ReportSource> = {
+     name: 'MVP, Causal AI & Admin spec',
+     what: 'The business owner’s 9-page spec PDF: the bad-to-good sleep flip, the three Causal AI stages and the three metric lines.',
+     version: 'Spec PDF received 24 Nov 2026 (J171)',
+-    taken: 'Stage uplift, success rate and cost factor; 25 → 85 as the target; $19.99 per flip; density and velocity.',
++    taken: 'Stage uplift, success rate and cost factor; 25 → 85 as the target; $19.99 per person helped; density and velocity.',
+     link: '/admin/reports/cost#goal-stages',
+     label: 'scenario',
+   },
+@@ -341,7 +341,7 @@ export const SOURCES: Record<SourceId, ReportSource> = {
+     name: 'Cost model',
+     what: 'The chapter cost and the bad-to-good journey worked out from the supplier prices and the spec’s three Causal AI stages (cost factor, uplift, success, density, velocity).',
+     version: 'costModel.ts as of 27 Nov 2026 (U131 onwards)',
+-    taken: 'Cost per chapter and per flip by stage, and how much each driver moves it.',
++    taken: 'Cost per chapter and per StateFlip by stage, and how much each driver moves it.',
+     link: '/admin/reports/cost',
+     label: 'estimate',
+   },
+@@ -357,7 +357,7 @@ export const SOURCES: Record<SourceId, ReportSource> = {
+   'owner-thesis': {
+     id: 'owner-thesis',
+     name: 'The business owner’s thesis (deck)',
+-    what: 'His deck and chat: the meta-AI engine, 120,000 AKPs, 500 billion variations, 5 billion state-flips a year, a $1 per flip floor. His thesis, not measured.',
++    what: 'His deck and chat: the meta-AI engine, 120,000 AKPs, 500 billion variations, 5 billion state-flips a year, a $1 per StateFlip floor. His thesis, not measured.',
+     version: 'Chats of 24 and 27 Nov 2026',
+     taken: 'The scale claims, each with what would make it measurable.',
+     link: '/wiki/b2b2c/owner-thesis',
+diff --git a/src/admin/data/reportSummaries.ts b/src/admin/data/reportSummaries.ts
+index 86fca6e..08f3f59 100644
+--- a/src/admin/data/reportSummaries.ts
++++ b/src/admin/data/reportSummaries.ts
+@@ -379,7 +379,7 @@ export function costFunction(stage: Stage = 1): CostFunction {
+     { id: 'stage', label: 'Discount as the AI learns', value: `× ${COST_STAGES[stage].costFactor}`, source: 'spec', from: `Learning stage ${stage}, from the business owner’s plan` },
+     { id: 'chapters', label: 'Sessions until sleep is good', value: `${g.chapters}`, source: 'spec', from: `Sleep score ${DEFAULT_GOAL.baseline} → ${DEFAULT_GOAL.target} of 100, +${COST_STAGES[stage].uplift} a session` },
+     { id: 'flip', label: 'Chance it works', value: pct(g.flipProbability), source: 'spec', from: `${pct(COST_STAGES[stage].success)} success at this learning stage` },
+-    { id: 'price', label: 'Price', value: usd(g.revenuePerJourney), source: 'spec', from: `${ANCHORS[DEFAULT_GOAL.anchor].label.replace('per flip (spec)', 'per person helped')} × chance it works` },
++    { id: 'price', label: 'Price', value: usd(g.revenuePerJourney), source: 'spec', from: `${ANCHORS[DEFAULT_GOAL.anchor].label.replace(' (spec)', '')} × chance it works` },
+     { id: 'fees', label: 'Fees', value: '$0 (not modelled)', source: 'estimates', from: 'App store, payment and coach fees not counted yet' },
+     { id: 'r-chapter', label: 'Cost per session', value: usd(g.costPerChapter), source: 'estimates', from: 'Script + voice + music + picture − reuse', result: true },
+     { id: 'r-journey', label: 'Cost of all sessions, one person', value: usd(g.costPerJourney), source: 'estimates', from: 'Sessions × cost per session', result: true },
+diff --git a/src/admin/data/stateFlipCosts.ts b/src/admin/data/stateFlipCosts.ts
+index 1911d71..7f5f72d 100644
+--- a/src/admin/data/stateFlipCosts.ts
++++ b/src/admin/data/stateFlipCosts.ts
+@@ -1,9 +1,9 @@
+ /**
+  * Cost per StateFlip, for the Cost report (U145, J206). For each of the 125
+- * StateFlips: cost per flip = cost per chapter × chapters played per person
++ * StateFlips: cost per StateFlip = cost per chapter × chapters played per person
+  * on average ÷ the group's mean chance it works (stateFlipFormulas.summarise,
+  * the sleep formulas generalised). Per dimension: the people-weighted mean of
+- * its StateFlips' cost per flip (Σ group × cost ÷ Σ group). Beside it the
++ * its StateFlips' cost per StateFlip (Σ group × cost ÷ Σ group). Beside it the
+  * population-weighted average cost per person to reach the target, from
+  * personaConditionV4.populationCost (a different question: one person's whole
+  * journey across dimensions, not one flip). Stage 1, Balanced, 10 minutes.
+@@ -27,7 +27,7 @@ export interface DimensionCost {
+   flips: number
+   /** People counted across its StateFlips (a person in two groups counts twice). */
+   people: number
+-  /** Σ group × cost per flip ÷ Σ group. */
++  /** Σ group × cost per StateFlip ÷ Σ group. */
+   costPerFlip: number
+   cheapest: FlipCostRow
+   dearest: FlipCostRow
+@@ -36,7 +36,7 @@ export interface DimensionCost {
+ export interface StateFlipCosts {
+   rows: FlipCostRow[]
+   byDimension: DimensionCost[]
+-  /** People-weighted mean cost per flip over all 125. */
++  /** People-weighted mean cost per StateFlip over all 125. */
+   overallCostPerFlip: number
+   costPerChapter: number
+   population: ReturnType<typeof populationCost>
+diff --git a/src/admin/data/stateFlipFormulas.ts b/src/admin/data/stateFlipFormulas.ts
+index 3329de5..2fd4fa1 100644
+--- a/src/admin/data/stateFlipFormulas.ts
++++ b/src/admin/data/stateFlipFormulas.ts
+@@ -368,7 +368,7 @@ export interface FlipSummary {
+ /**
+  * The same formulas as `sleepCohort`, generalised to any StateFlip: the
+  * median of each person's chapters to 85, the mean chance, chapters played
+- * (Σ survival to each chapter) and cost per flip. On the sleep group it gives
++ * (Σ survival to each chapter) and cost per StateFlip. On the sleep group it gives
+  * sleepCohort's numbers exactly (pinned in stateFlips.test.ts).
+  */
+ export function summarise(people: PersonFlip[], stage: Stage = 1): FlipSummary {
+diff --git a/src/admin/data/stateFlipSleep.test.ts b/src/admin/data/stateFlipSleep.test.ts
+index c145ec6..b254a3b 100644
+--- a/src/admin/data/stateFlipSleep.test.ts
++++ b/src/admin/data/stateFlipSleep.test.ts
+@@ -43,6 +43,6 @@ describe('the sleep StateFlip', () => {
+ 
+   it('defines every key term the brief asks for', () => {
+     const names = KEY_TERMS.map((k) => k.term)
+-    for (const t of ['Dimension', 'StateFlip', 'Universal need', 'DOJO', 'AKP', 'Chapter', 'Session', 'Check-in', 'Chance it works', 'Cost per flip', 'Causal AI stage']) expect(names).toContain(t)
++    for (const t of ['Dimension', 'StateFlip', 'Universal need', 'DOJO', 'AKP', 'Chapter', 'Session', 'Check-in', 'Chance it works', 'Cost per StateFlip', 'Causal AI stage']) expect(names).toContain(t)
+   })
+ })
+diff --git a/src/admin/data/stateFlipSleep.ts b/src/admin/data/stateFlipSleep.ts
+index 5463cf4..7e2d152 100644
+--- a/src/admin/data/stateFlipSleep.ts
++++ b/src/admin/data/stateFlipSleep.ts
+@@ -287,6 +287,6 @@ export const KEY_TERMS: { term: string; plain: string }[] = [
+   { term: 'Session', plain: 'A programme of chapters towards one goal, like better sleep. In this page a sleep session has about 10 to 50 chapters.' },
+   { term: 'Check-in', plain: 'Four questions the morning after each chapter (how long to fall asleep, wakings, hours, morning energy). Their answers add up to the sleep score.' },
+   { term: 'Chance it works', plain: 'Our prediction of the share of people who reach the good state. It starts from the plan’s 54% and is adjusted per person for how often they use it, how ready they are, how bad their sleep is, and whether audio suits them.' },
+-  { term: 'Cost per flip', plain: 'The AI cost of the chapters for one person who reaches the good state, counting the chapters of the people it does not help: cost per chapter × chapters played ÷ chance it works.' },
++  { term: 'Cost per StateFlip', plain: 'The AI cost of the chapters for one person who reaches the good state, counting the chapters of the people it does not help: cost per chapter × chapters played ÷ chance it works.' },
+   { term: 'Causal AI stage', plain: 'How much the AI has learned from real use. Stage 1 is today (under 1,000 sessions), stage 2 after 10,000, stage 3 after 100,000. The plan expects chapters to work better and cost less at each stage.' },
+ ]
+diff --git a/src/admin/data/therapeuticFunnel.ts b/src/admin/data/therapeuticFunnel.ts
+index 58cf295..dcbc521 100644
+--- a/src/admin/data/therapeuticFunnel.ts
++++ b/src/admin/data/therapeuticFunnel.ts
+@@ -16,7 +16,7 @@
+  */
+ 
+ import { akpsForFlip, type Akp } from './akps'
+-import { conditionsV4 } from './personaConditionV4'
++import { DIMENSION_LABEL, conditionsV4 } from './personaConditionV4'
+ import { generatePersonasV4 } from './personasV4'
+ import { chapterReaching, personFlip, sleepCohort, type PersonFlip } from './stateFlipFormulas'
+ import { stateFlipById, stateFlips, type StateFlip } from './stateFlips'
+@@ -203,8 +203,8 @@ export function therapeuticFunnel(flipId: string = DEFAULT_FLIP): Funnel {
+ }
+ 
+ /** The StateFlips for the selector, sleep first. */
+-export function funnelOptions(): { id: string; label: string }[] {
++export function funnelOptions(): { id: string; label: string; title: string; group: string }[] {
+   const fs = stateFlips()
+   const sleep = fs.find((f) => f.id === DEFAULT_FLIP)
+-  return [sleep!, ...fs.filter((f) => f.id !== DEFAULT_FLIP)].map((f) => ({ id: f.id, label: `${f.id} · ${f.title}` }))
++  return [sleep!, ...fs.filter((f) => f.id !== DEFAULT_FLIP)].map((f) => ({ id: f.id, label: `${f.id} · ${f.title}`, title: f.title, group: DIMENSION_LABEL[f.dimension] }))
+ }
+diff --git a/src/admin/data/therapeuticMap.ts b/src/admin/data/therapeuticMap.ts
+index 6048c12..4a0dac8 100644
+--- a/src/admin/data/therapeuticMap.ts
++++ b/src/admin/data/therapeuticMap.ts
+@@ -89,7 +89,7 @@ export function triangle(): { corners: Corner[]; links: CornerLink[] } {
+         sim('plus', 'Chooses Plus at the limit'),
+         sim('d7', 'Back after a week'),
+         { label: 'Plus price', target: '$10 a month', value: '$10 a month · $100 a year', kind: 'measured', source: 'The app’s Upgrade screen (nothing can be bought yet)' },
+-        { label: 'Revenue per flip', target: '$19.99', value: `$${(19.99 * j.flipProbability).toFixed(2)} expected`, kind: 'assumption', source: 'The spec’s $19.99 per flip × the stage 1 flip chance' },
++        { label: 'Revenue per person helped', target: '$19.99', value: `$${(19.99 * j.flipProbability).toFixed(2)} expected`, kind: 'assumption', source: 'The spec’s $19.99 per person helped × the stage 1 flip chance' },
+       ],
+     },
+     {
+diff --git a/src/admin/pages/lab/AkpGraph.tsx b/src/admin/pages/lab/AkpGraph.tsx
+index b69034b..9e73bda 100644
+--- a/src/admin/pages/lab/AkpGraph.tsx
++++ b/src/admin/pages/lab/AkpGraph.tsx
+@@ -3,6 +3,14 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as
+ import { forceLayout } from '../../data/forceLayout'
+ import { shapePath, type Look } from './akpStyle'
+ 
++/**
++ * U153: a mouse press on a zoom or Fit button would focus it, and a focus can
++ * scroll the page to bring the button into view (and Chrome's scroll anchoring
++ * re-pins the page when the graph's labels re-layout). Keeping the mouse from
++ * moving focus leaves the scroll alone; keyboard users still Tab to and press them.
++ */
++const keepScroll = (e: { preventDefault: () => void }) => e.preventDefault()
++
+ /*
+  * The AKP relationship graph (U145, J206; an interactive map since U149,
+  * J207): an SVG force-directed graph, laid out by data/forceLayout.ts (no
+@@ -330,16 +338,16 @@ export function AkpGraph({ nodes, links, linkStyles, legend, onOpen, aria, editi
+ 
+       <div className="flex flex-wrap items-center gap-6" role="toolbar" aria-label="Graph tools" data-graph-tools>
+         <span className="hidden items-center gap-6 lg:inline-flex">
+-          <button type="button" className={btn} onClick={() => zoomAt(1 / 1.25)} aria-label="Zoom out">
++          <button type="button" className={btn} onMouseDown={keepScroll} onClick={() => zoomAt(1 / 1.25)} aria-label="Zoom out">
+             <Minus size={12} aria-hidden="true" />
+           </button>
+           <span className="w-36 text-center text-11 tabular-nums text-adm-muted" aria-live="polite">
+             {Math.round(view.k * 100)}%
+           </span>
+-          <button type="button" className={btn} onClick={() => zoomAt(1.25)} aria-label="Zoom in">
++          <button type="button" className={btn} onMouseDown={keepScroll} onClick={() => zoomAt(1.25)} aria-label="Zoom in">
+             <Plus size={12} aria-hidden="true" />
+           </button>
+-          <button type="button" className={btn} onClick={fit} data-fit>
++          <button type="button" className={btn} onMouseDown={keepScroll} onClick={fit} data-fit>
+             <Maximize size={12} aria-hidden="true" /> Fit
+           </button>
+           <span className="h-16 w-px bg-adm-line" aria-hidden="true" />
+diff --git a/src/admin/pages/lab/StateFlipsCatalogue.tsx b/src/admin/pages/lab/StateFlipsCatalogue.tsx
+index a8d904e..b6788f7 100644
+--- a/src/admin/pages/lab/StateFlipsCatalogue.tsx
++++ b/src/admin/pages/lab/StateFlipsCatalogue.tsx
+@@ -1,8 +1,9 @@
+ import { Download, PanelRightOpen } from 'lucide-react'
+ import { useMemo, useState, type ReactNode } from 'react'
+ import { Badge, Panel, inputClass } from '../../components/ui'
+-import { FAMILIES, FAMILY, akpById, akpByIdAny, akpSummary, akps, akpsForFlip, akpsWithDeleted, type Akp, type AkpFamily } from '../../data/akps'
++import { FAMILIES, FAMILY, LINK_TEXT, akpById, akpByIdAny, akpSummary, akps, akpsForFlip, akpsWithDeleted, type Akp, type AkpFamily } from '../../data/akps'
+ import { AKP_LINK_TYPES, makeEdit, nextAkpId, usedForLine } from '../../data/akpEdits'
++import { searchAkps } from '../../data/akpSearch'
+ import { akpLinksCsv, akpsCsv, downloadText } from '../../data/akpExport'
+ import { useAkpEdits } from '../../data/akpEditsSync'
+ import { AkpEditBar, AkpEditPanel, AkpExplainer } from './AkpEditor'
+@@ -488,6 +489,13 @@ function RelationshipGraph() {
+   const [focus, setFocus] = useState(CHAPTER_GOAL.flip)
+   const [mods, setMods] = useState<string[]>([])
+   const [layer, setLayer] = useState('all')
++  /* U153: a drag or Connect link says what it did, like the drawer's "Link added" line, with an undo. */
++  const [linked, setLinked] = useState<{ id: string; text: string; undone?: boolean } | null>(null)
++  const undoLink = () => {
++    if (!linked) return
++    store.commit(store.edits.filter((x) => x.id !== linked.id))
++    setLinked({ ...linked, undone: true })
++  }
+   const isChapter = focus === CHAPTER
+   const editsNow = store.edits
+   const base = useMemo(() => (isChapter ? chapterGraph() : flipGraph(focus, editsNow.length)), [focus, isChapter, editsNow])
+@@ -513,7 +521,9 @@ function RelationshipGraph() {
+           const a = akpById(from)
+           const t = AKP_LINK_TYPES.find((x) => x === type)
+           if (!a || !t || a.links.some((l) => l.to === to && l.type === t)) return
+-          store.commit([...store.edits, makeEdit('link-add', from, store.who, { to, type: t })])
++          const e = makeEdit('link-add', from, store.who, { to, type: t })
++          store.commit([...store.edits, e])
++          setLinked({ id: e.id, text: `Linked ${from} → ${to} (${LINK_TEXT[t]})` })
+         },
+         onNew: () => open(akpItem(addAkp(store, focus))),
+       }
+@@ -559,7 +569,19 @@ function RelationshipGraph() {
+           </>
+         )}
+       </p>
+-      <AkpGraph key={focus} nodes={data.nodes} links={data.links} linkStyles={LINK_STYLES} legend={legend} onOpen={onOpen} editing={editing} aria={`Network graph of ${data.nodes.length} AKPs and ${data.links.length} links for ${isChapter ? 'sleep chapter 1' : focus}`} />
++      <p role="status" className="min-h-16 text-12 font-medium text-adm-ink" data-graph-linked>
++        {linked && (
++          <>
++            {linked.undone ? `Undone: ${linked.text.replace('Linked ', '')}.` : `${linked.text}. Saved as an edit. `}
++            {!linked.undone && (
++              <button type="button" onClick={undoLink} className="u-tap font-semibold text-adm-accent underline underline-offset-2" data-graph-undo>
++                Undo
++              </button>
++            )}
++          </>
++        )}
++      </p>
++      <AkpGraph key={focus}nodes={data.nodes} links={data.links} linkStyles={LINK_STYLES} legend={legend} onOpen={onOpen} editing={editing} aria={`Network graph of ${data.nodes.length} AKPs and ${data.links.length} links for ${isChapter ? 'sleep chapter 1' : focus}`} />
+       {isChapter && (
+         <>
+           <h3 className="text-13 font-semibold text-adm-ink">Which AKPs drive each phase of the chapter</h3>
+@@ -613,14 +635,13 @@ export function AkpCatalogue() {
+     for (const a of all) if (a.kind === 'strategy') m.set(a.layer, (m.get(a.layer) ?? 0) + 1)
+     return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8)
+   }, [all])
+-  const ql = q.trim().toLowerCase()
+   const pool = status === 'deleted' ? akpsWithDeleted().filter((a) => a.deleted) : all
+-  const shown = pool.filter(
++  const shown = searchAkps(pool.filter(
+     (a) =>
+       (status === 'all' || status === 'deleted' || (status === 'edited' ? a.edited : a.status === status)) &&
+       (!families.length || families.includes(a.family)) && (layer === 'all' || a.layer === layer) && (modality === 'all' || a.modality === modality) &&
+-      (src === 'all' || (src === 'file') === a.fromFile) && (!ql || `${a.id} ${a.name} ${a.description}`.toLowerCase().includes(ql)),
+-  )
++      (src === 'all' || (src === 'file') === a.fromFile),
++  ), q)
+   const reset = <T,>(f: (v: T) => void) => (v: T) => {
+     f(v)
+     setLimit(PAGE)
+diff --git a/src/admin/pages/lab/StateFlipsPage.tsx b/src/admin/pages/lab/StateFlipsPage.tsx
+index f59c4fc..1a1e132 100644
+--- a/src/admin/pages/lab/StateFlipsPage.tsx
++++ b/src/admin/pages/lab/StateFlipsPage.tsx
+@@ -6,7 +6,8 @@ import { ReportHeaderCard } from '../reports/ReportHeaderCard'
+ import { RELEASES } from '../../../versions/releases'
+ import { DetailsCue } from '../reports/ReportParts'
+ import { useState, type ReactNode } from 'react'
+-import { Badge, PageHeader, Panel, type Tone } from '../../components/ui'
++import { Badge, PageHeader, Panel, SCROLL_MT, type Tone } from '../../components/ui'
++import { OnThisPage, type TocItem } from '../../components/OnThisPage'
+ import {
+   BAD_NIGHT, BAD_SCORE, CHECK_IN, DOJO_LAYER_SOURCE, DOJO_LINKS, GOOD_NIGHT, GOOD_SCORE, KEY_TERMS, LAYER_TEXT, MARKERS, MILESTONES,
+   NUM_LABEL_MEANING, NUM_LABEL_TEXT, SCALE_SOURCES, STATES, sleepScore, whoHasIt,
+@@ -54,6 +55,20 @@ export function StateFlipsPage() {
+ 
+ const NAV2 = RELEASES.adminNav2
+ 
++/** U153: the sleep Detail is about 7,300px at 1440, so it gets an "On this page". */
++const SLEEP_TOC: TocItem[] = [
++  { id: 'sf-terms', label: 'Key terms' },
++  { id: 'sf-sleep', label: 'The sleep StateFlip' },
++  { id: 'sf-path', label: 'The path: X → Y → Z', level: 2 },
++  { id: 'sf-measured', label: 'How it is measured', level: 2 },
++  { id: 'dojo', label: 'DOJO links', level: 2 },
++  { id: 'sf-worked-out', label: 'Chapters to flip and chance it works' },
++  { id: 'sf-cohort', label: 'The group over time' },
++  { id: 'sf-drivers', label: 'What drives each step', level: 2 },
++  { id: 'sf-people', label: 'Three people' },
++  { id: 'sf-sources', label: 'Data sources' },
++]
++
+ const TABS = [
+   { id: 'sleep', label: 'Sleep, in full' },
+   { id: 'all', label: 'All StateFlips' },
+@@ -139,10 +154,12 @@ function StateFlips() {
+       {tab === 'all' && <AllStateFlips />}
+       {tab === 'akps' && <AkpCatalogue />}
+       {tab === 'sleep' && (
+-      <>
++      <div className="grid min-w-0 gap-16 lg:grid-cols-[minmax(0,1fr)_208px] lg:items-start">
++      <OnThisPage items={SLEEP_TOC} />
++      <div className="flex min-w-0 flex-col gap-16 lg:col-start-1 lg:row-start-1">
+       {!NAV2 && summarySection}
+ 
+-      <Panel title="Key terms" description="The words this page and the wiki use, in plain English.">
++      <Panel id="sf-terms" title="Key terms" description="The words this page and the wiki use, in plain English.">
+         <dl className="grid gap-10 lg:grid-cols-2" data-key-terms>
+           {KEY_TERMS.map((k) => (
+             <div key={k.term} className="flex min-w-0 flex-col gap-2 rounded-8 border border-adm-line p-10">
+@@ -157,9 +174,13 @@ function StateFlips() {
+       <HowWorkedOut examples={ex} />
+       <CohortView />
+       <Trajectories examples={ex} />
+-      </>
++      <div id="sf-sources" className={SCROLL_MT}>
++        <DataSources route="/admin/stateflips" full />
++      </div>
++      </div>
++      </div>
+       )}
+-      <DataSources route="/admin/stateflips" full />
++      {tab !== 'sleep' && <DataSources route="/admin/stateflips" full />}
+       </PageTabs>
+     </div>
+   )
+@@ -173,7 +194,7 @@ function SleepFlip() {
+   const good = sleepScore(GOOD_NIGHT)
+   const ans = (n: typeof BAD_NIGHT, id: string) => ({ latency: `${n.latency} min`, wakings: `${n.wakings}`, hours: `${n.hours} h`, energy: `${n.energy} of 5` })[id]
+   return (
+-    <Panel title="The sleep StateFlip, complete" description={`Physical dimension · universal need: restful sleep · from ${BAD_SCORE} to ${GOOD_SCORE} on the 0–100 sleep score.`}>
++    <Panel id="sf-sleep" title="The sleep StateFlip, complete" description={`Physical dimension · universal need: restful sleep · from ${BAD_SCORE} to ${GOOD_SCORE} on the 0–100 sleep score.`}>
+       <div className="grid gap-10 lg:grid-cols-2">
+         {(['bad', 'good'] as const).map((k) => (
+           <div key={k} className={`flex min-w-0 flex-col gap-6 rounded-8 border p-12 ${k === 'bad' ? 'border-adm-critical/40 bg-adm-critical/6' : 'border-adm-good/40 bg-adm-good/8'}`}>
+@@ -234,7 +255,7 @@ function SleepFlip() {
+         ))}
+       </p>
+ 
+-      <h3 className="text-13 font-semibold text-adm-ink">The path: X → Y → Z</h3>
++      <h3 id="sf-path" className={`text-13 font-semibold text-adm-ink ${SCROLL_MT}`}>The path: X → Y → Z</h3>
+       <ol className="grid gap-8 lg:grid-cols-3" data-milestones>
+         {MILESTONES.map((m) => (
+           <li key={m.id} className="flex min-w-0 flex-col gap-4 rounded-8 border border-adm-line p-12">
+@@ -262,7 +283,7 @@ function SleepFlip() {
+ 
+       <div className="grid gap-10 lg:grid-cols-2">
+         <div className="flex min-w-0 flex-col gap-6 rounded-8 border border-adm-line p-12">
+-          <h3 className="text-13 font-semibold text-adm-ink">How it is measured</h3>
++          <h3 id="sf-measured" className={`text-13 font-semibold text-adm-ink ${SCROLL_MT}`}>How it is measured</h3>
+           <p className="text-12 text-adm-ink-2">{CHECK_IN.when}</p>
+           <p className="text-12 text-adm-ink-2">{CHECK_IN.how}</p>
+           <p className="text-12 text-adm-ink-2">{CHECK_IN.weekly}</p>
+@@ -332,7 +353,7 @@ function HowWorkedOut({ examples }: { examples: { severity: string; person: Pers
+     { label: 'Still going at the end', spec: '—', get: (p) => pct(p.survival) },
+   ]
+   return (
+-    <Panel title="How “chapters to flip” and “chance it works” are worked out" description="The spec gives everyone 42 chapters and 54%. Here both depend on the person, with every factor shown.">
++    <Panel id="sf-worked-out" title="How “chapters to flip” and “chance it works” are worked out" description="The spec gives everyone 42 chapters and 54%. Here both depend on the person, with every factor shown.">
+       <div className="grid gap-10 lg:grid-cols-2">
+         <div className="flex min-w-0 flex-col gap-6 rounded-8 bg-adm-bg p-12 text-12 leading-relaxed text-adm-ink" data-formulas>
+           <p className="font-semibold">Chapters to flip</p>
+@@ -577,7 +598,7 @@ function CohortView() {
+   }
+   const pick = [1, 5, 10, 20, 30, 42, c.horizon].filter((k, i, a) => k <= c.horizon && a.indexOf(k) === i)
+   return (
+-    <Panel title="The group over time: chapter by chapter" description={`${c.people.length} people whose main need is sleep (risk-flagged left out), followed through ${c.horizon} chapters with the formulas above. Each line is a share or an average of the whole group.`}>
++    <Panel id="sf-cohort" title="The group over time: chapter by chapter" description={`${c.people.length} people whose main need is sleep (risk-flagged left out), followed through ${c.horizon} chapters with the formulas above. Each line is a share or an average of the whole group.`}>
+       <h3 className="text-13 font-semibold text-adm-ink">Average sleep score</h3>
+       <Legend items={[{ label: 'Still going', cls: 'stroke-adm-s1' }, { label: 'Everyone who started (stopped people at their last score)', cls: 'stroke-adm-s2' }, { label: 'Spec: a straight 1.43 a chapter', cls: 'stroke-adm-muted', dash: true }]} />
+       <ChapterChart
+@@ -625,7 +646,7 @@ function CohortView() {
+         Reached X and Y include people who started above those scores (chapter 0). Flipped people leave the journey, so “still going” falls both as people stop and as people succeed. “Finished, not helped”: people who played all the chapters a responder would need without reaching good sleep; Aurelia would then offer them something else.
+       </p>
+ 
+-      <h3 className="text-13 font-semibold text-adm-ink">What drives each step</h3>
++      <h3 id="sf-drivers" className={`text-13 font-semibold text-adm-ink ${SCROLL_MT}`}>What drives each step</h3>
+       <ol className="grid gap-8 lg:grid-cols-3" data-phases>
+         {phases.map((p) => {
+           const d = driverOf(p.layer)
+@@ -700,7 +721,7 @@ function CohortView() {
+         </table>
+       </div>
+       <p className="text-12 text-adm-ink-2">
+-        <span className="font-semibold text-adm-ink">Cost per flip for this group: {usd(c.costPerFlip)}</span> <L l="computed" /> = {usd(c.costPerChapter)} a chapter (Cost report, middle option, 10 minutes, stage 1) × {r1(c.chaptersPlayed)} chapters played per person on average ÷ {pct(c.meanChance)}. The spec journey costs {usd(spec.costPerFlip)} per flip on the same prices (42 chapters ÷ 54%).
++        <span className="font-semibold text-adm-ink">Cost per StateFlip for this group: {usd(c.costPerFlip)}</span> <L l="computed" /> = {usd(c.costPerChapter)} a chapter (Cost report, middle option, 10 minutes, stage 1) × {r1(c.chaptersPlayed)} chapters played per person on average ÷ {pct(c.meanChance)}. The spec journey costs {usd(spec.costPerFlip)} per StateFlip on the same prices (42 chapters ÷ 54%).
+       </p>
+     </Panel>
+   )
+@@ -717,7 +738,7 @@ function Trajectories({ examples }: { examples: { severity: string; person: Pers
+   const x = (i: number) => PL + (i * (w - PL - PR)) / max
+   const y = (v: number) => PT + (1 - v / 100) * (h - PT - PB)
+   return (
+-    <Panel title="Three people, chapter by chapter" description="If it works for them: the score each check-in would show, from their own start to good sleep.">
++    <Panel id="sf-people" title="Three people, chapter by chapter" description="If it works for them: the score each check-in would show, from their own start to good sleep.">
+       <Legend items={examples.map((e, i) => ({ label: `${e.severity}: ${e.person.name} (${e.person.start} → 85 in ${e.person.chapters}, chance ${pct(e.person.chance.chance)})`, cls: PERSON_CLS[i] }))} />
+       <div className="overflow-x-auto">
+         <svg viewBox={`0 0 ${w} ${h}`} className="block w-full min-w-[640px]" role="img" aria-label="Line chart: sleep score by chapter for three example people">
+diff --git a/src/admin/pages/lab/TherapeuticFunnelPage.tsx b/src/admin/pages/lab/TherapeuticFunnelPage.tsx
+index aa77d11..394ec30 100644
+--- a/src/admin/pages/lab/TherapeuticFunnelPage.tsx
++++ b/src/admin/pages/lab/TherapeuticFunnelPage.tsx
+@@ -3,10 +3,11 @@ import { Link } from 'react-router-dom'
+ import { ReportHeaderCard } from '../reports/ReportHeaderCard'
+ import { therapeuticFunnelBrief } from '../../data/reportBriefs'
+ import { PageSummary, PageTabs } from '../../components/PageTabs'
+-import { Badge, PageHeader, Panel, inputClass, type Tone } from '../../components/ui'
++import { Badge, PageHeader, Panel, type Tone } from '../../components/ui'
+ import { NUM_LABEL_TEXT, type NumLabel } from '../../data/stateFlipSleep'
+ import { DEFAULT_FLIP, HOLD_12_WEEKS, funnelOptions, therapeuticFunnel, type FunnelStage } from '../../data/therapeuticFunnel'
+ import { DataSources } from '../reports/DataSources'
++import { FlipCombobox } from '../../components/FlipCombobox'
+ 
+ /*
+  * Admin → AI brain → Therapeutic funnel (U148, J206): per StateFlip, from
+@@ -29,14 +30,9 @@ export function TherapeuticFunnelPage() {
+   const options = funnelOptions()
+ 
+   const picker = (
+-    <label className="flex min-w-0 flex-col gap-4 text-12 font-medium text-adm-ink-2 lg:w-[420px]">
+-      StateFlip
+-      <select value={flipId} onChange={(e) => setFlipId(e.target.value)} className={`${inputClass} min-w-0`} data-flip-select>
+-        {options.map((o) => (
+-          <option key={o.id} value={o.id}>{o.label}</option>
+-        ))}
+-      </select>
+-    </label>
++    <div className="w-full min-w-0 lg:w-[420px]">
++      <FlipCombobox label="StateFlip" value={flipId} options={options} onChange={setFlipId} />
++    </div>
+   )
+ 
+   return (
+diff --git a/src/admin/pages/lab/TherapeuticMapPage.tsx b/src/admin/pages/lab/TherapeuticMapPage.tsx
+index 2c0212d..8b291cf 100644
+--- a/src/admin/pages/lab/TherapeuticMapPage.tsx
++++ b/src/admin/pages/lab/TherapeuticMapPage.tsx
+@@ -266,7 +266,7 @@ function TherapeuticMap() {
+               labels: ['scenario'],
+               numbers: [
+                 { label: 'Chapters to flip', value: `${w.chapters[0]} → ${w.chapters[1]}` },
+-                { label: 'Cost per flip', value: `$${w.costPerFlip[0].toFixed(2)} → $${w.costPerFlip[1].toFixed(2)}` },
++                { label: 'Cost per StateFlip', value: `$${w.costPerFlip[0].toFixed(2)} → $${w.costPerFlip[1].toFixed(2)}` },
+                 { label: 'Flip chance', value: `${Math.round(w.success[0] * 1000) / 10}% → ${Math.round(w.success[1] * 1000) / 10}%` },
+               ],
+             })
+@@ -280,7 +280,7 @@ function TherapeuticMap() {
+           <dl className="grid grid-cols-1 gap-8 sm:grid-cols-3">
+             {[
+               ['Chapters to flip', `${w.chapters[0]} → ${w.chapters[1]}`],
+-              ['Cost per flip', `$${w.costPerFlip[0].toFixed(2)} → $${w.costPerFlip[1].toFixed(2)}`],
++              ['Cost per StateFlip', `$${w.costPerFlip[0].toFixed(2)} → $${w.costPerFlip[1].toFixed(2)}`],
+               ['Flip chance', `${Math.round(w.success[0] * 1000) / 10}% → ${Math.round(w.success[1] * 1000) / 10}%`],
+             ].map(([k, v]) => (
+               <div key={k} className="flex flex-col gap-2 rounded-8 bg-adm-bg p-10">
+diff --git a/src/admin/pages/reports/CostReportPage.tsx b/src/admin/pages/reports/CostReportPage.tsx
+index 67feec9..9e70e15 100644
+--- a/src/admin/pages/reports/CostReportPage.tsx
++++ b/src/admin/pages/reports/CostReportPage.tsx
+@@ -268,8 +268,8 @@ function CostReport() {
+           <dl className="grid grid-cols-2 gap-8 md:grid-cols-4">
+             <Stat label="Chapters to flip" value={`${result.chapters}`} note={`${result.weeks.toFixed(1)} weeks`} lab="scenario" />
+             <Stat label="Flip probability" value={pct(result.flipProbability)} lab="scenario" />
+-            <Stat label="Cost per flip" value={usd(result.costPerFlip)} note={`journey ${usd(result.costPerJourney)}`} lab="estimate" />
+-            <Stat label="Profit per flip" value={usd(result.profitPerFlip)} note={`${ANCHORS[state.goal.anchor].label}; before fees, CAC, fixed costs`} lab="scenario" />
++            <Stat label="Cost per StateFlip" value={usd(result.costPerFlip)} note={`journey ${usd(result.costPerJourney)}`} lab="estimate" />
++            <Stat label="Profit per StateFlip" value={usd(result.profitPerFlip)} note={`${ANCHORS[state.goal.anchor].label}; before fees, CAC, fixed costs`} lab="scenario" />
+           </dl>
+         </Panel>
+       </section>
+@@ -306,7 +306,7 @@ function CostReport() {
+             </table>
+           </div>
+           <p className="text-12 text-adm-ink-2">
+-            The spec’s cost per flip is lower or higher than ours because its chapter cost is fixed at its own model mix ($0.059–0.178 a chapter); ours follows your selection. {ANCHORS[state.goal.anchor].note}
++            The spec’s cost per StateFlip is lower or higher than ours because its chapter cost is fixed at its own model mix ($0.059–0.178 a chapter); ours follows your selection. {ANCHORS[state.goal.anchor].note}
+           </p>
+         </Panel>
+       </section>
+@@ -351,7 +351,7 @@ function CostReport() {
+           'Cost covers model calls only: not hosting, storage, CDN, music licences, people, payment or store fees, or CAC.',
+           'The 2025 campaigns did not record their length, so the measured baseline is per session, not per minute.',
+           'The condition, length, personalisation and adherence factors are this report’s assumptions, chosen to be simple and visible.',
+-          'Profit per flip uses the whole price; a retreat ticket is shared with the creator.',
++          'Profit per StateFlip uses the whole price; a retreat ticket is shared with the creator.',
+         ]}
+       />
+       </Details>
+@@ -524,11 +524,11 @@ function ConnectedGraph({ values, changed, from, selected, onSelect }: { values:
+   const hot = (id: NodeId) => changed.has(id) || id === from
+   return (
+     <div className="overflow-x-auto rounded-8 border border-adm-line bg-adm-bg">
+-      <svg viewBox={`0 0 ${GW} ${H}`} width={GW} height={H} role="img" aria-label="Graph: the variables on the left feed uplift, chapters, flip probability and cost, then cost per flip, the price anchor and profit per flip." className="block min-w-[1100px] max-w-none">
++      <svg viewBox={`0 0 ${GW} ${H}`} width={GW} height={H} role="img" aria-label="Graph: the variables on the left feed uplift, chapters, flip probability and cost, then cost per StateFlip, the price anchor and profit per StateFlip." className="block min-w-[1100px] max-w-none">
+         <text x={8} y={22} className="fill-adm-muted text-11 font-semibold uppercase tracking-wider">Variables</text>
+         <text x={COLX[1]} y={22} className="fill-adm-muted text-11 font-semibold uppercase tracking-wider">Per chapter</text>
+         <text x={COLX[2]} y={22} className="fill-adm-muted text-11 font-semibold uppercase tracking-wider">Per journey</text>
+-        <text x={COLX[3]} y={22} className="fill-adm-muted text-11 font-semibold uppercase tracking-wider">Per flip</text>
++        <text x={COLX[3]} y={22} className="fill-adm-muted text-11 font-semibold uppercase tracking-wider">Per StateFlip</text>
+         <text x={COLX[4]} y={22} className="fill-adm-muted text-11 font-semibold uppercase tracking-wider">Outcome</text>
+         {GRAPH_EDGES.map(([a, b]) => {
+           const p = pos.get(a)!
+@@ -610,7 +610,7 @@ function StageChart({ stages }: { stages: { st: Stage; r: ReturnType<typeof goal
+   return (
+     <div className="flex flex-col gap-8">
+       <div className="overflow-x-auto">
+-        <svg viewBox={`0 0 ${W} ${H}`} className="block w-full max-w-[720px] min-w-[480px]" role="img" aria-label="Chart: cost per flip and profit per flip in dollars as bars, uplift per chapter as a line, for stages 1 to 3.">
++        <svg viewBox={`0 0 ${W} ${H}`} className="block w-full max-w-[720px] min-w-[480px]" role="img" aria-label="Chart: cost per StateFlip and profit per StateFlip in dollars as bars, uplift per chapter as a line, for stages 1 to 3.">
+           {[minV, 0, maxV / 2, maxV].map((v, i) => (
+             <g key={i}>
+               <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} className={v === 0 ? 'stroke-adm-axis' : 'stroke-adm-grid'} />
+@@ -645,8 +645,8 @@ function StageChart({ stages }: { stages: { st: Stage; r: ReturnType<typeof goal
+         </svg>
+       </div>
+       <div className="flex flex-wrap gap-x-14 gap-y-4 text-12 text-adm-ink-2">
+-        <span className="inline-flex items-center gap-6"><span className="size-8 rounded-2 bg-adm-s2" aria-hidden="true" />Cost per flip (estimate × scenario)</span>
+-        <span className="inline-flex items-center gap-6"><span className="size-8 rounded-2 bg-adm-s3" aria-hidden="true" />Profit per flip (scenario)</span>
++        <span className="inline-flex items-center gap-6"><span className="size-8 rounded-2 bg-adm-s2" aria-hidden="true" />Cost per StateFlip (estimate × scenario)</span>
++        <span className="inline-flex items-center gap-6"><span className="size-8 rounded-2 bg-adm-s3" aria-hidden="true" />Profit per StateFlip (scenario)</span>
+         <span className="inline-flex items-center gap-6"><span className="h-2 w-12 bg-adm-s1" aria-hidden="true" />Uplift per chapter, points (scenario)</span>
+       </div>
+     </div>
+@@ -659,7 +659,7 @@ function MetricLines({ stages }: { stages: { st: Stage; r: ReturnType<typeof goa
+   const s = (f: (x: (typeof stages)[number]) => string) => stages.map(f).join(' → ')
+   const rows: { line: string; metric: string; now: string; target: string; measurable: string; lab: NumberLabel }[] = [
+     { line: '1 · Compute cost', metric: 'Cost per chapter', now: s((x) => usd(x.r.costPerChapter)), target: 'Falls with the stage cost factor 1 → 0.58 → 0.26', measurable: 'Yes, once the backend logs supplier calls (2025 admin did: €40.27)', lab: 'estimate' },
+-    { line: '1 · Compute cost', metric: 'Cost per flip', now: s((x) => usd(x.r.costPerFlip)), target: 'Spec: $4.98 → $2.04 → $0.58', measurable: 'Cost yes; “per flip” needs real flips', lab: 'estimate' },
++    { line: '1 · Compute cost', metric: 'Cost per StateFlip', now: s((x) => usd(x.r.costPerFlip)), target: 'Spec: $4.98 → $2.04 → $0.58', measurable: 'Cost yes; “per StateFlip” needs real flips', lab: 'estimate' },
+     { line: '1 · Compute cost', metric: 'Cost per uplift point', now: s((x) => usd(x.r.costPerPoint)), target: 'Spec: $0.0829 → $0.0340 → $0.0097', measurable: 'No: needs real check-ins', lab: 'scenario' },
+     { line: '2 · Causal AI', metric: 'Chapters to flip', now: s((x) => `${x.r.chapters}`), target: 'Spec: 42 → 32 → 22', measurable: 'No: needs real journeys', lab: 'scenario' },
+     { line: '2 · Causal AI', metric: 'Density (DCI, 0–1)', now: s((x) => STAGES[x.st].density.toFixed(2)), target: 'Spec: 0.22 → 0.61 → 0.91 (assumed; no definition we can compute yet)', measurable: 'No: not defined', lab: 'scenario' },
+@@ -721,10 +721,10 @@ function StateFlipCostSection() {
+   return (
+     <Panel title="Cost per StateFlip" description="What it costs to flip one person, for each of the 125 StateFlips, by dimension, and the average cost per person across the population. Stage 1, Balanced, 10-minute chapters. Computed from the persona set; nothing measured.">
+       <dl className="grid grid-cols-2 gap-8 lg:grid-cols-4">
+-        <Stat label="Average cost per flip, all 125" value={usd(c.overallCostPerFlip)} note="Weighted by the people in each StateFlip’s group" lab="estimate" />
++        <Stat label="Average cost per StateFlip, all 125" value={usd(c.overallCostPerFlip)} note="Weighted by the people in each StateFlip’s group" lab="estimate" />
+         <Stat label="Average cost per person (population)" value={usd(p.averageCost)} note={`${p.people} people, ${p.excluded} risk-flagged left out`} lab="estimate" />
+         <Stat label="Cost per chapter" value={usd(c.costPerChapter)} note="Balanced, 10 minutes, stage 1" lab="estimate" />
+-        <Stat label="Cheapest → dearest StateFlip" value={`${usd(Math.min(...c.rows.map((r) => r.costPerFlip)))} → ${usd(max)}`} note="Per flip" lab="estimate" />
++        <Stat label="Cheapest → dearest StateFlip" value={`${usd(Math.min(...c.rows.map((r) => r.costPerFlip)))} → ${usd(max)}`} note="Per StateFlip" lab="estimate" />
+       </dl>
+ 
+       <h3 className="text-13 font-semibold text-adm-ink">By dimension</h3>
+@@ -732,7 +732,7 @@ function StateFlipCostSection() {
+         <table className="w-full min-w-[640px] text-left text-12" data-flip-cost-dims>
+           <thead className="text-11 uppercase tracking-wider text-adm-muted">
+             <tr className="border-b border-adm-line">
+-              {['Dimension', 'StateFlips', 'People in groups', 'Cost per flip (weighted)', 'Cheapest', 'Dearest', 'Population cost per person, main need here'].map((h) => (
++              {['Dimension', 'StateFlips', 'People in groups', 'Cost per StateFlip (weighted)', 'Cheapest', 'Dearest', 'Population cost per person, main need here'].map((h) => (
+                 <th key={h} className="py-6 pr-12 font-semibold">
+                   {h}
+                 </th>
+@@ -780,7 +780,7 @@ function StateFlipCostSection() {
+         <table className="w-full min-w-[680px] text-left text-12" data-flip-cost-table>
+           <thead className="sticky top-0 bg-adm-surface text-11 text-adm-muted">
+             <tr className="border-b border-adm-line">
+-              {['StateFlip', 'People', 'Chapters (middle)', 'Played', 'Chance', 'Cost per flip'].map((h) => (
++              {['StateFlip', 'People', 'Chapters (middle)', 'Played', 'Chance', 'Cost per StateFlip'].map((h) => (
+                 <th key={h} className="px-8 py-6 font-medium">
+                   {h}
+                 </th>
+@@ -812,13 +812,13 @@ function StateFlipCostSection() {
+       <div className="flex flex-col gap-6 rounded-8 border border-adm-line bg-adm-bg p-12 text-12 text-adm-ink-2" data-flip-cost-formulas>
+         <h3 className="text-13 font-semibold text-adm-ink">Formulas</h3>
+         <p>
+-          <span className="font-semibold text-adm-ink">Cost per flip</span> = cost per chapter ({usd(c.costPerChapter)}) × chapters played per person on average ÷ the group’s mean chance it works. Chapters played counts each chapter a person is still going at, so people who stop cost what they used.
++          <span className="font-semibold text-adm-ink">Cost per StateFlip</span> = cost per chapter ({usd(c.costPerChapter)}) × chapters played per person on average ÷ the group’s mean chance it works. Chapters played counts each chapter a person is still going at, so people who stop cost what they used.
+         </p>
+         <p>
+-          <span className="font-semibold text-adm-ink">Per dimension</span> = Σ (people in a StateFlip’s group × its cost per flip) ÷ Σ people, over its 25 StateFlips. A person in two groups counts in both.
++          <span className="font-semibold text-adm-ink">Per dimension</span> = Σ (people in a StateFlip’s group × its cost per StateFlip) ÷ Σ people, over its 25 StateFlips. A person in two groups counts in both.
+         </p>
+         <p>
+-          <span className="font-semibold text-adm-ink">Average cost per person (population)</span> = Σ each person’s cost to reach their target ÷ {p.people} people (risk-flagged left out). Each person’s cost = (their main need’s chapters + 0.5 × the other dimensions’) × the Balanced chapter cost. The persona set is drawn from population weights, so the plain mean is the population-weighted mean. It answers a different question from cost per flip: one person’s whole journey, without dividing by the chance it works.
++          <span className="font-semibold text-adm-ink">Average cost per person (population)</span> = Σ each person’s cost to reach their target ÷ {p.people} people (risk-flagged left out). Each person’s cost = (their main need’s chapters + 0.5 × the other dimensions’) × the Balanced chapter cost. The persona set is drawn from population weights, so the plain mean is the population-weighted mean. It answers a different question from cost per StateFlip: one person’s whole journey, without dividing by the chance it works.
+         </p>
+       </div>
+ 
+diff --git a/src/admin/pages/reports/MetricLinesChart.tsx b/src/admin/pages/reports/MetricLinesChart.tsx
+index 79f936a..915f3ef 100644
+--- a/src/admin/pages/reports/MetricLinesChart.tsx
++++ b/src/admin/pages/reports/MetricLinesChart.tsx
+@@ -5,7 +5,7 @@ import { SourceChip } from './ReportParts'
+ 
+ /*
+  * A31 (U146, J206): the spec's three metric lines on one chart, over the three
+- * Causal AI stages, and the drivers that move cost per flip most. All values
++ * Causal AI stages, and the drivers that move cost per StateFlip most. All values
+  * come from data/metricLines.ts; nothing is typed in.
+  */
+ 
+@@ -20,7 +20,7 @@ const usd = (v: number) => `$${v.toFixed(2)}`
+ 
+ type Key = 'costIndex' | 'density' | 'velocity' | 'flipped'
+ const SERIES: { key: Key; label: string; line: string; dot: string; dash?: string }[] = [
+-  { key: 'costIndex', label: 'Cost per flip (vs stage 1)', line: 'stroke-adm-s1', dot: 'fill-adm-s1' },
++  { key: 'costIndex', label: 'Cost per StateFlip (vs stage 1)', line: 'stroke-adm-s1', dot: 'fill-adm-s1' },
+   { key: 'density', label: 'Causal AI density', line: 'stroke-adm-s2', dot: 'fill-adm-s2' },
+   { key: 'velocity', label: 'Causal AI velocity', line: 'stroke-adm-s3', dot: 'fill-adm-s3', dash: '6 4' },
+   { key: 'flipped', label: 'Sleep cohort flipped', line: 'stroke-adm-good', dot: 'fill-adm-good' },
+@@ -48,7 +48,7 @@ export function MetricLinesPanel() {
+         <SourceChip id="sleep-cohort" />
+       </div>
+       <div className="min-w-0 overflow-x-auto">
+-        <svg viewBox={`0 0 ${W} ${H}`} className="block w-full min-w-[560px] max-w-[760px]" role="img" aria-label="Line chart: cost per flip as a share of stage 1, Causal AI density, Causal AI velocity and the share of the sleep cohort that flips, at Causal AI stages 1, 2 and 3">
++        <svg viewBox={`0 0 ${W} ${H}`} className="block w-full min-w-[560px] max-w-[760px]" role="img" aria-label="Line chart: cost per StateFlip as a share of stage 1, Causal AI density, Causal AI velocity and the share of the sleep cohort that flips, at Causal AI stages 1, 2 and 3">
+           {[0, 0.25, 0.5, 0.75, 1].map((v) => (
+             <g key={v}>
+               <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} className="stroke-adm-grid" strokeWidth={1} />
+@@ -87,7 +87,7 @@ export function MetricLinesPanel() {
+           <thead className="text-adm-muted">
+             <tr>
+               <th className="py-4 pr-12 font-medium">Stage</th>
+-              <th className="py-4 pr-12 font-medium">Cost per flip</th>
++              <th className="py-4 pr-12 font-medium">Cost per StateFlip</th>
+               <th className="py-4 pr-12 font-medium">Density</th>
+               <th className="py-4 pr-12 font-medium">Velocity</th>
+               <th className="py-4 font-medium">Sleep cohort flipped in {FLIP_WINDOW_WEEKS} weeks</th>
+@@ -109,10 +109,10 @@ export function MetricLinesPanel() {
+         </table>
+       </div>
+       <p className="text-12 text-adm-muted">
+-        Cost per flip is the mean over the sleep cohort, Balanced models at 10 minutes, 3 chapters a week. A person counts as flipped when the journey fits {FLIP_WINDOW_WEEKS} weeks, weighted by the stage’s chance it works.
++        Cost per StateFlip is the mean over the sleep cohort, Balanced models at 10 minutes, 3 chapters a week. A person counts as flipped when the journey fits {FLIP_WINDOW_WEEKS} weeks, weighted by the stage’s chance it works.
+       </p>
+       <div className="flex flex-col gap-6 border-t border-adm-line pt-12">
+-        <h3 className="text-13 font-semibold text-adm-ink">Top Causal AI drivers of cost per flip</h3>
++        <h3 className="text-13 font-semibold text-adm-ink">Top Causal AI drivers of cost per StateFlip</h3>
+         <ol className="flex flex-col gap-6">
+           {drivers.map((d, i) => (
+             <li key={d.id} data-driver={d.id} className="flex flex-col gap-2 text-13 lg:flex-row lg:items-baseline lg:justify-between lg:gap-12">
+diff --git a/src/admin/pages/reports/Term.tsx b/src/admin/pages/reports/Term.tsx
+index 480f95b..3462d36 100644
+--- a/src/admin/pages/reports/Term.tsx
++++ b/src/admin/pages/reports/Term.tsx
+@@ -1,4 +1,4 @@
+-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
++import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+ import { createPortal } from 'react-dom'
+ import { GLOSSARY, segments, type TermId } from '../../data/glossary'
+ 
+@@ -8,6 +8,12 @@ import { GLOSSARY, segments, type TermId } from '../../data/glossary'
+  * elsewhere, Escape or a scroll closes it). The tooltip goes
+  * through a portal (a transformed page would pin a fixed box to itself) and
+  * is clamped to the viewport, so it never adds a horizontal scroll at 402px.
++ *
++ * U153: only the first mark of each word on the page is a tab stop (a button
++ * with its definition). Repeats keep the underline, hover and tap, but are
++ * plain text to the keyboard and screen readers, so Tab reaches a summary's
++ * next-step links after one stop per word instead of one per mention. The
++ * definition is the same everywhere, so nothing is lost by skipping repeats.
+  */
+ 
+ const TIP_W = 260
+@@ -17,6 +23,10 @@ export function Term({ id, children }: { id: TermId; children?: ReactNode }) {
+   const ref = useRef<HTMLSpanElement>(null)
+   const tipId = useId()
+   const entry = GLOSSARY[id]
++  const [first, setFirst] = useState(true)
++  useLayoutEffect(() => {
++    setFirst(document.querySelector(`[data-term="${id}"]`) === ref.current)
++  }, [id])
+ 
+   const show = () => {
+     const r = ref.current?.getBoundingClientRect()
+@@ -48,9 +58,9 @@ export function Term({ id, children }: { id: TermId; children?: ReactNode }) {
+       <span
+         ref={ref}
+         data-term={id}
+-        tabIndex={0}
+-        role="button"
+-        aria-describedby={pos ? tipId : undefined}
++        tabIndex={first ? 0 : undefined}
++        role={first ? 'button' : undefined}
++        aria-describedby={first && pos ? tipId : undefined}
+         onPointerEnter={(e) => e.pointerType === 'mouse' && show()}
+         onPointerLeave={(e) => e.pointerType === 'mouse' && hide()}
+         onFocus={show}
+diff --git a/src/demo/modules.ts b/src/demo/modules.ts
+index 2cf2457..ee83fb6 100644
+--- a/src/demo/modules.ts
++++ b/src/demo/modules.ts
+@@ -255,7 +255,7 @@ export const DEMO_MODULES: DemoModule[] = [
+   { id: 'adminReportUxFeedback', kind: 'admin', label: 'UX feedback report', description: 'The latest feedback group view (was Feedback group · v2) with a summary-first top: goal, headline, key numbers, next steps. Sample data until the study runs.', route: '/admin/reports/ux-feedback', built: true },
+   { id: 'adminReportBuyerAgent', kind: 'admin', label: 'Buyer agent report', description: 'Every buyer agent iteration as a timeline: question, what changed, results, the change from the one before, and the decision it fed. With a source graph.', route: '/admin/reports/buyer-agent', built: true },
+   { id: 'adminReportCombination', kind: 'admin', label: 'Combination report', description: 'One reading of Aurelia stage by stage of the business funnel, joining the old backend, the product versions, user feedback, personas, the funnels and the PRD.', route: '/admin/reports/combination', built: true },
+-  { id: 'adminReportCost', kind: 'admin', label: 'Cost report', description: 'What a chapter costs by media and supplier (with pros and cons), in several variations and against the 2025 measured costs; then the bad-to-good sleep journey as a connected graph: uplift, chapters and cost per flip across the Causal AI stages (scenario).', route: '/admin/reports/cost', built: true },
++  { id: 'adminReportCost', kind: 'admin', label: 'Cost report', description: 'What a chapter costs by media and supplier (with pros and cons), in several variations and against the 2025 measured costs; then the bad-to-good sleep journey as a connected graph: uplift, chapters and cost per StateFlip across the Causal AI stages (scenario).', route: '/admin/reports/cost', built: true },
+   { id: 'adminReportB2b2c', kind: 'admin', label: 'B2B2C report', description: 'Which partner channel to build first (creator journey, team plan, codes and gifts), re-ranked with round 2 research and the buyer tests; the features to build as a board by channel and priority, each with problem, evidence, effort and success number; the phased plan.', route: '/admin/reports/b2b2c', built: true },
+   { id: 'adminReportMetrics', kind: 'admin', label: 'Report metrics', description: 'Every headline number in the reports with its formula, the data it comes from and the calculation step by step; whether the number shown matches the data, and whether it improved since the last test. Staging only.', route: '/admin/reports/metrics', built: true },
+   { id: 'adminRoles', kind: 'admin', label: 'Roles & permissions', description: 'Permission matrix.', route: '/admin/roles', built: true },

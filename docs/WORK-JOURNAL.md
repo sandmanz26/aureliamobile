@@ -134,7 +134,7 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 | J181 | 2026-11-25 | Review + code | Review whether the reports are understandable even to a layperson, and fix them | U128 |
 | J182 | 2026-11-25 | Code | UX feedback report from the latest feedback group; drop "what this report says"; a goal on every report; make "many sources → iterations → product" visible; drawers instead of page changes | U129 |
 | J183 | 2026-11-25 | Code + research | Better buyer agent visualisation; therapeutic map and interactive Healing Map; B2B2C research using everything known, with the features to build, in a report | U130, U131, U132 |
-| J209 | 2026-11-28 | Code | Make sure the UX is clear: recheck as head of product and design | U152 |
+| J209 | 2026-11-28 | Code | Make sure the UX is clear: recheck as head of product and design | U152, U153 |
 | J208 | 2026-11-28 | Code | Business owner away: give the AKP file, iterate and roast again, more AKPs, buyer report again; check cost after the wellness condition; AKP export; make every report readable (purpose, sources, conclusion) | U150, U151 |
 | J207 | 2026-11-28 | Code | After that, evaluate again against the business owner's needs; AKPs easy to understand and modifiable, with an interactive graph map | U149 |
 | J206 | 2026-11-27 | Code | Point C, AKP list and graph visualisation, clear data sources on every report, B1–B8, push to prod; review every business-owner ask for what else to do, then close the gaps | U145–U148 |
@@ -2261,7 +2261,7 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 - **Key finding of round 2:** lead with a free first week, then charge. Trust beats price as the barrier, and a self-serve team plan comes second.
 
 ### J209 — UX recheck
-- **Done (U152), on staging.** Remaining: Healing Map rename, "per flip" data labels, StateFlips Detail table of contents, drag-link toast, searchable funnel picker, zoom scroll nudge, 402 tab order, AKP whole-word search.
+- **Done (U152, U153), on staging.** All fixed except the Healing Map rename (decision). Previously remaining: Healing Map rename, "per flip" data labels, StateFlips Detail table of contents, drag-link toast, searchable funnel picker, zoom scroll nudge, 402 tab order, AKP whole-word search.
 
 ### J208 — AKP v2 and test 9
 - **Done (U150), on staging.** Cost answer: spec numbers unchanged by design; condition-based figures sit beside them ($15.13 per person, $16.33 avg per flip, sleep $26.46). Next: report readability standard on every report; production on request.

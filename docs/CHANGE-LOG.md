@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-11-28 — Remaining UX fixes (U153, J209)
+
+Clearer cost labels, a table of contents on StateFlips, a searchable StateFlip picker and better AKP search.
+
+Branches: `web_app`, `admin_cms`.
+
 ### 2026-11-28 — UX recheck (U152, J209)
 
 The admin confirms every AKP change, finds pages by what they hold, and opens with a reading order for first visits.
