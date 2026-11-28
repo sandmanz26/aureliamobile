@@ -1,0 +1,129 @@
+commit 176c0726df1871ab60cd816920215b0f07069d6d
+Author: Claude <noreply@anthropic.com>
+Date:   Sat Nov 28 22:50:43 2026 +0000
+
+    Admin rail: the four operations groups as their own folded sections under an Operations · sample data divider; Number checks label; no overlapping heading tooltips (U160, J216)
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index 8b2184f..0a2938c 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -96,6 +96,8 @@ interface NavGroup {
+   quiet?: boolean
+   /** adminNav2 (U143): a small chip beside the heading. */
+   chip?: string
++  /** adminNav2 (U160): a quiet label and rule above this section, starting a new block of the rail. */
++  divider?: string
+ }
+ 
+ /** Since U123 the icons sit on the top-level entries (groups and Dashboard); nested items have none. */
+@@ -313,7 +315,7 @@ const NAV2: NavGroup[] = [
+           { to: '/admin/reports/combination', label: 'Combination', flag: 'adminReportCombination', hint: 'Journey, personas and buyers read together' },
+           { to: '/admin/reports/cost', label: 'Cost', flag: 'adminReportCost', hint: 'What one user costs to serve, and the cost per StateFlip' },
+           { to: '/admin/reports/b2b2c', label: 'B2B2C', flag: 'adminReportB2b2c', hint: 'Which partner channels to test first' },
+-          ...(RELEASES.reportMetrics ? [{ to: '/admin/reports/metrics', label: 'How numbers are made', flag: 'adminReportMetrics', hint: 'Report metrics: each number traced to its data and formula' }] : []),
++          ...(RELEASES.reportMetrics ? [{ to: '/admin/reports/metrics', label: 'Number checks', flag: 'adminReportMetrics', hint: 'Report metrics: each number traced to its data and formula' }] : []),
+           ...(RELEASES.buyerAgent ? [{ to: '/admin/buyer-agent', label: 'Buyer agent runs (older version)', flag: 'adminBuyerAgent', hidden: true, hint: 'Every buyer agent run in full; the Buyer agent report summarises it' }] : []),
+         ]
+       : [],
+@@ -327,33 +329,55 @@ const NAV2: NavGroup[] = [
+       { to: '/wiki/b2b2c', label: 'B2B2C research', flag: 'admin', external: true, hint: 'Partner-channel research, in the wiki' },
+     ],
+   },
++  // U160 (J216): the product owner asked for the four Back office groups as
++  // rail sections of their own (folded by default, marked sample data),
++  // instead of one Back office entry. /admin/back-office stays as a page.
+   {
+-    // U158 (J213): the eighteen sample-data modules leave the rail. One entry
+-    // opens the Back office page, which groups them by job; search still finds
+-    // each module, and the current one shows while it is open.
+-    section: 'Back office',
+-    icon: Server,
+-    flat: true,
++    section: 'People and safety',
++    divider: 'Operations · sample data',
++    icon: ShieldCheck,
++    description: 'Accounts, roles, moderation, compliance and the audit log (sample data)',
++    items: [
++      { to: '/admin/users', label: 'Users', flag: 'adminUsers', hint: 'Every account and its activity' },
++      { to: '/admin/roles', label: 'Roles & permissions', flag: 'adminRoles', hint: 'What each staff role may see and change' },
++      { to: '/admin/moderation', label: 'Moderation', flag: 'adminModeration', hint: 'Reported sessions and comments waiting for a decision' },
++      { to: '/admin/compliance', label: 'Compliance', flag: 'adminCompliance', hint: 'Consent, data requests and policy checks' },
++      { to: '/admin/audit', label: 'Audit log', flag: 'adminAudit', hint: 'Who changed what, and when' },
++    ],
++  },
++  {
++    section: 'Content',
++    icon: ListChecks,
++    description: 'Sessions, challenges, notifications and check-in outcomes (sample data)',
++    items: [
++      { to: '/admin/sessions', label: 'Sessions', flag: 'adminSessions', hint: 'The published session catalogue' },
++      { to: '/admin/challenges', label: 'Challenges', flag: 'adminChallenges', hint: 'Group challenges and their rules' },
++      { to: '/admin/notifications', label: 'Notifications', flag: 'adminNotifications', hint: 'Reminders and messages sent to people' },
++      { to: '/admin/outcomes', label: 'Well-being outcomes', flag: 'adminOutcomes', hint: 'Check-in results across people' },
++    ],
++  },
++  {
++    section: 'Money',
++    icon: BadgeDollarSign,
++    description: 'Revenue, pricing, payments and coins (sample data)',
++    items: [
++      { to: '/admin/revenue', label: 'Revenue', flag: 'adminRevenue', hint: 'Income over time and by plan' },
++      { to: '/admin/pricing', label: 'Pricing', flag: 'adminPricing', hint: 'Plans and prices per market' },
++      { to: '/admin/payments', label: 'Payments', flag: 'adminPayments', hint: 'Charges, refunds and failures' },
++      { to: '/admin/coins', label: 'Coins & rewards', flag: 'adminCoins', hint: 'The coin balance and what it buys' },
++    ],
++  },
++  {
++    section: 'AI and platform',
++    icon: Bot,
++    description: 'AI monitoring, cockpit rules, signal sources, A/B experiments and settings (sample data)',
+     items: [
+-      { to: '/admin/back-office', label: 'Back office', flag: 'admin', hint: 'Accounts, content, money and AI settings. Sample data: the backend does not exist yet' },
+-      { to: '/admin/users', label: 'Users', flag: 'adminUsers', hidden: true },
+-      { to: '/admin/outcomes', label: 'Well-being outcomes', flag: 'adminOutcomes', hidden: true },
+-      { to: '/admin/roles', label: 'Roles & permissions', flag: 'adminRoles', hidden: true },
+-      { to: '/admin/sessions', label: 'Sessions', flag: 'adminSessions', hidden: true },
+-      { to: '/admin/challenges', label: 'Challenges', flag: 'adminChallenges', hidden: true },
+-      { to: '/admin/moderation', label: 'Moderation', flag: 'adminModeration', hidden: true },
+-      { to: '/admin/ai', label: 'AI monitoring', flag: 'adminAi', hidden: true },
+-      { to: '/admin/cockpit-rules', label: 'Cockpit rules', flag: 'adminCockpitRules', hidden: true },
+-      { to: '/admin/revenue', label: 'Revenue', flag: 'adminRevenue', hidden: true },
+-      { to: '/admin/pricing', label: 'Pricing', flag: 'adminPricing', hidden: true },
+-      { to: '/admin/payments', label: 'Payments', flag: 'adminPayments', hidden: true },
+-      { to: '/admin/coins', label: 'Coins & rewards', flag: 'adminCoins', hidden: true },
+-      { to: '/admin/experiments', label: 'A/B experiments', flag: 'adminExperiments', hidden: true },
+-      { to: '/admin/notifications', label: 'Notifications', flag: 'adminNotifications', hidden: true },
+-      { to: '/admin/compliance', label: 'Compliance', flag: 'adminCompliance', hidden: true },
+-      { to: '/admin/signal-sources', label: 'Signal sources', flag: 'adminSignalSources', hidden: true },
+-      { to: '/admin/audit', label: 'Audit log', flag: 'adminAudit', hidden: true },
+-      { to: '/admin/settings', label: 'Settings', flag: 'adminSettings', hidden: true },
++      { to: '/admin/ai', label: 'AI monitoring', flag: 'adminAi', hint: 'Requests, cost and errors of the AI suppliers' },
++      { to: '/admin/cockpit-rules', label: 'Cockpit rules', flag: 'adminCockpitRules', hint: 'The rules the session chat follows' },
++      { to: '/admin/signal-sources', label: 'Signal sources', flag: 'adminSignalSources', hint: 'Wearables and other data connected' },
++      { to: '/admin/experiments', label: 'A/B experiments', flag: 'adminExperiments', hint: 'Running tests and their results' },
++      { to: '/admin/settings', label: 'Settings', flag: 'adminSettings', hint: 'Admin-wide settings' },
++      { to: '/admin/back-office', label: 'All operations modules', flag: 'admin', hidden: true, hint: 'The operations modules on one page' },
+     ],
+   },
+   {
+@@ -591,12 +615,15 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+             const locked = q !== '' || current
+             return (
+               <section key={group.section} className="mt-12 flex flex-col" aria-label={group.section}>
++                {group.divider && (
++                  <p className="mb-8 mt-12 border-t border-white/10 px-12 pt-16 text-12 font-medium text-white/55">{group.divider}</p>
++                )}
+                 <button
+                   type="button"
+                   aria-expanded={isOpen}
+                   aria-disabled={locked || undefined}
+                   onClick={() => !locked && toggle(group.section, isOpen)}
+-                  title={group.description}
++                  aria-description={group.description}
+                   className={`flex h-36 items-center gap-10 rounded-8 px-12 text-left text-14 font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-adm-gold/70 ${locked ? 'cursor-default' : 'hover:bg-white/6'}`}
+                 >
+                   {group.icon && <group.icon size={18} aria-hidden="true" className="shrink-0 text-adm-gold" />}
