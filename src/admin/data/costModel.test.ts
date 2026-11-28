@@ -43,7 +43,7 @@ describe('cost model', () => {
     expect(([1, 2, 3] as Stage[]).map((stage) => goal({ ...DEFAULT_GOAL, stage }, tenMin).chapters)).toEqual([42, 32, 22])
   })
 
-  it('makes cost per flip fall and profit per flip rise across the stages', () => {
+  it('makes cost per StateFlip fall and profit per StateFlip rise across the stages', () => {
     const r = ([1, 2, 3] as Stage[]).map((stage) => goal({ ...DEFAULT_GOAL, stage }, tenMin))
     expect(r[0].costPerFlip).toBeGreaterThan(r[1].costPerFlip)
     expect(r[1].costPerFlip).toBeGreaterThan(r[2].costPerFlip)

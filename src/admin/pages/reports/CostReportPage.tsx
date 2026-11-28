@@ -268,8 +268,8 @@ function CostReport() {
           <dl className="grid grid-cols-2 gap-8 md:grid-cols-4">
             <Stat label="Chapters to flip" value={`${result.chapters}`} note={`${result.weeks.toFixed(1)} weeks`} lab="scenario" />
             <Stat label="Flip probability" value={pct(result.flipProbability)} lab="scenario" />
-            <Stat label="Cost per flip" value={usd(result.costPerFlip)} note={`journey ${usd(result.costPerJourney)}`} lab="estimate" />
-            <Stat label="Profit per flip" value={usd(result.profitPerFlip)} note={`${ANCHORS[state.goal.anchor].label}; before fees, CAC, fixed costs`} lab="scenario" />
+            <Stat label="Cost per StateFlip" value={usd(result.costPerFlip)} note={`journey ${usd(result.costPerJourney)}`} lab="estimate" />
+            <Stat label="Profit per StateFlip" value={usd(result.profitPerFlip)} note={`${ANCHORS[state.goal.anchor].label}; before fees, CAC, fixed costs`} lab="scenario" />
           </dl>
         </Panel>
       </section>
@@ -306,7 +306,7 @@ function CostReport() {
             </table>
           </div>
           <p className="text-12 text-adm-ink-2">
-            The spec’s cost per flip is lower or higher than ours because its chapter cost is fixed at its own model mix ($0.059–0.178 a chapter); ours follows your selection. {ANCHORS[state.goal.anchor].note}
+            The spec’s cost per StateFlip is lower or higher than ours because its chapter cost is fixed at its own model mix ($0.059–0.178 a chapter); ours follows your selection. {ANCHORS[state.goal.anchor].note}
           </p>
         </Panel>
       </section>
@@ -351,7 +351,7 @@ function CostReport() {
           'Cost covers model calls only: not hosting, storage, CDN, music licences, people, payment or store fees, or CAC.',
           'The 2025 campaigns did not record their length, so the measured baseline is per session, not per minute.',
           'The condition, length, personalisation and adherence factors are this report’s assumptions, chosen to be simple and visible.',
-          'Profit per flip uses the whole price; a retreat ticket is shared with the creator.',
+          'Profit per StateFlip uses the whole price; a retreat ticket is shared with the creator.',
         ]}
       />
       </Details>
@@ -524,11 +524,11 @@ function ConnectedGraph({ values, changed, from, selected, onSelect }: { values:
   const hot = (id: NodeId) => changed.has(id) || id === from
   return (
     <div className="overflow-x-auto rounded-8 border border-adm-line bg-adm-bg">
-      <svg viewBox={`0 0 ${GW} ${H}`} width={GW} height={H} role="img" aria-label="Graph: the variables on the left feed uplift, chapters, flip probability and cost, then cost per flip, the price anchor and profit per flip." className="block min-w-[1100px] max-w-none">
+      <svg viewBox={`0 0 ${GW} ${H}`} width={GW} height={H} role="img" aria-label="Graph: the variables on the left feed uplift, chapters, flip probability and cost, then cost per StateFlip, the price anchor and profit per StateFlip." className="block min-w-[1100px] max-w-none">
         <text x={8} y={22} className="fill-adm-muted text-11 font-semibold uppercase tracking-wider">Variables</text>
         <text x={COLX[1]} y={22} className="fill-adm-muted text-11 font-semibold uppercase tracking-wider">Per chapter</text>
         <text x={COLX[2]} y={22} className="fill-adm-muted text-11 font-semibold uppercase tracking-wider">Per journey</text>
-        <text x={COLX[3]} y={22} className="fill-adm-muted text-11 font-semibold uppercase tracking-wider">Per flip</text>
+        <text x={COLX[3]} y={22} className="fill-adm-muted text-11 font-semibold uppercase tracking-wider">Per StateFlip</text>
         <text x={COLX[4]} y={22} className="fill-adm-muted text-11 font-semibold uppercase tracking-wider">Outcome</text>
         {GRAPH_EDGES.map(([a, b]) => {
           const p = pos.get(a)!
@@ -610,7 +610,7 @@ function StageChart({ stages }: { stages: { st: Stage; r: ReturnType<typeof goal
   return (
     <div className="flex flex-col gap-8">
       <div className="overflow-x-auto">
-        <svg viewBox={`0 0 ${W} ${H}`} className="block w-full max-w-[720px] min-w-[480px]" role="img" aria-label="Chart: cost per flip and profit per flip in dollars as bars, uplift per chapter as a line, for stages 1 to 3.">
+        <svg viewBox={`0 0 ${W} ${H}`} className="block w-full max-w-[720px] min-w-[480px]" role="img" aria-label="Chart: cost per StateFlip and profit per StateFlip in dollars as bars, uplift per chapter as a line, for stages 1 to 3.">
           {[minV, 0, maxV / 2, maxV].map((v, i) => (
             <g key={i}>
               <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} className={v === 0 ? 'stroke-adm-axis' : 'stroke-adm-grid'} />
@@ -645,8 +645,8 @@ function StageChart({ stages }: { stages: { st: Stage; r: ReturnType<typeof goal
         </svg>
       </div>
       <div className="flex flex-wrap gap-x-14 gap-y-4 text-12 text-adm-ink-2">
-        <span className="inline-flex items-center gap-6"><span className="size-8 rounded-2 bg-adm-s2" aria-hidden="true" />Cost per flip (estimate × scenario)</span>
-        <span className="inline-flex items-center gap-6"><span className="size-8 rounded-2 bg-adm-s3" aria-hidden="true" />Profit per flip (scenario)</span>
+        <span className="inline-flex items-center gap-6"><span className="size-8 rounded-2 bg-adm-s2" aria-hidden="true" />Cost per StateFlip (estimate × scenario)</span>
+        <span className="inline-flex items-center gap-6"><span className="size-8 rounded-2 bg-adm-s3" aria-hidden="true" />Profit per StateFlip (scenario)</span>
         <span className="inline-flex items-center gap-6"><span className="h-2 w-12 bg-adm-s1" aria-hidden="true" />Uplift per chapter, points (scenario)</span>
       </div>
     </div>
@@ -659,7 +659,7 @@ function MetricLines({ stages }: { stages: { st: Stage; r: ReturnType<typeof goa
   const s = (f: (x: (typeof stages)[number]) => string) => stages.map(f).join(' → ')
   const rows: { line: string; metric: string; now: string; target: string; measurable: string; lab: NumberLabel }[] = [
     { line: '1 · Compute cost', metric: 'Cost per chapter', now: s((x) => usd(x.r.costPerChapter)), target: 'Falls with the stage cost factor 1 → 0.58 → 0.26', measurable: 'Yes, once the backend logs supplier calls (2025 admin did: €40.27)', lab: 'estimate' },
-    { line: '1 · Compute cost', metric: 'Cost per flip', now: s((x) => usd(x.r.costPerFlip)), target: 'Spec: $4.98 → $2.04 → $0.58', measurable: 'Cost yes; “per flip” needs real flips', lab: 'estimate' },
+    { line: '1 · Compute cost', metric: 'Cost per StateFlip', now: s((x) => usd(x.r.costPerFlip)), target: 'Spec: $4.98 → $2.04 → $0.58', measurable: 'Cost yes; “per StateFlip” needs real flips', lab: 'estimate' },
     { line: '1 · Compute cost', metric: 'Cost per uplift point', now: s((x) => usd(x.r.costPerPoint)), target: 'Spec: $0.0829 → $0.0340 → $0.0097', measurable: 'No: needs real check-ins', lab: 'scenario' },
     { line: '2 · Causal AI', metric: 'Chapters to flip', now: s((x) => `${x.r.chapters}`), target: 'Spec: 42 → 32 → 22', measurable: 'No: needs real journeys', lab: 'scenario' },
     { line: '2 · Causal AI', metric: 'Density (DCI, 0–1)', now: s((x) => STAGES[x.st].density.toFixed(2)), target: 'Spec: 0.22 → 0.61 → 0.91 (assumed; no definition we can compute yet)', measurable: 'No: not defined', lab: 'scenario' },
@@ -721,10 +721,10 @@ function StateFlipCostSection() {
   return (
     <Panel title="Cost per StateFlip" description="What it costs to flip one person, for each of the 125 StateFlips, by dimension, and the average cost per person across the population. Stage 1, Balanced, 10-minute chapters. Computed from the persona set; nothing measured.">
       <dl className="grid grid-cols-2 gap-8 lg:grid-cols-4">
-        <Stat label="Average cost per flip, all 125" value={usd(c.overallCostPerFlip)} note="Weighted by the people in each StateFlip’s group" lab="estimate" />
+        <Stat label="Average cost per StateFlip, all 125" value={usd(c.overallCostPerFlip)} note="Weighted by the people in each StateFlip’s group" lab="estimate" />
         <Stat label="Average cost per person (population)" value={usd(p.averageCost)} note={`${p.people} people, ${p.excluded} risk-flagged left out`} lab="estimate" />
         <Stat label="Cost per chapter" value={usd(c.costPerChapter)} note="Balanced, 10 minutes, stage 1" lab="estimate" />
-        <Stat label="Cheapest → dearest StateFlip" value={`${usd(Math.min(...c.rows.map((r) => r.costPerFlip)))} → ${usd(max)}`} note="Per flip" lab="estimate" />
+        <Stat label="Cheapest → dearest StateFlip" value={`${usd(Math.min(...c.rows.map((r) => r.costPerFlip)))} → ${usd(max)}`} note="Per StateFlip" lab="estimate" />
       </dl>
 
       <h3 className="text-13 font-semibold text-adm-ink">By dimension</h3>
@@ -732,7 +732,7 @@ function StateFlipCostSection() {
         <table className="w-full min-w-[640px] text-left text-12" data-flip-cost-dims>
           <thead className="text-11 uppercase tracking-wider text-adm-muted">
             <tr className="border-b border-adm-line">
-              {['Dimension', 'StateFlips', 'People in groups', 'Cost per flip (weighted)', 'Cheapest', 'Dearest', 'Population cost per person, main need here'].map((h) => (
+              {['Dimension', 'StateFlips', 'People in groups', 'Cost per StateFlip (weighted)', 'Cheapest', 'Dearest', 'Population cost per person, main need here'].map((h) => (
                 <th key={h} className="py-6 pr-12 font-semibold">
                   {h}
                 </th>
@@ -780,7 +780,7 @@ function StateFlipCostSection() {
         <table className="w-full min-w-[680px] text-left text-12" data-flip-cost-table>
           <thead className="sticky top-0 bg-adm-surface text-11 text-adm-muted">
             <tr className="border-b border-adm-line">
-              {['StateFlip', 'People', 'Chapters (middle)', 'Played', 'Chance', 'Cost per flip'].map((h) => (
+              {['StateFlip', 'People', 'Chapters (middle)', 'Played', 'Chance', 'Cost per StateFlip'].map((h) => (
                 <th key={h} className="px-8 py-6 font-medium">
                   {h}
                 </th>
@@ -812,13 +812,13 @@ function StateFlipCostSection() {
       <div className="flex flex-col gap-6 rounded-8 border border-adm-line bg-adm-bg p-12 text-12 text-adm-ink-2" data-flip-cost-formulas>
         <h3 className="text-13 font-semibold text-adm-ink">Formulas</h3>
         <p>
-          <span className="font-semibold text-adm-ink">Cost per flip</span> = cost per chapter ({usd(c.costPerChapter)}) × chapters played per person on average ÷ the group’s mean chance it works. Chapters played counts each chapter a person is still going at, so people who stop cost what they used.
+          <span className="font-semibold text-adm-ink">Cost per StateFlip</span> = cost per chapter ({usd(c.costPerChapter)}) × chapters played per person on average ÷ the group’s mean chance it works. Chapters played counts each chapter a person is still going at, so people who stop cost what they used.
         </p>
         <p>
-          <span className="font-semibold text-adm-ink">Per dimension</span> = Σ (people in a StateFlip’s group × its cost per flip) ÷ Σ people, over its 25 StateFlips. A person in two groups counts in both.
+          <span className="font-semibold text-adm-ink">Per dimension</span> = Σ (people in a StateFlip’s group × its cost per StateFlip) ÷ Σ people, over its 25 StateFlips. A person in two groups counts in both.
         </p>
         <p>
-          <span className="font-semibold text-adm-ink">Average cost per person (population)</span> = Σ each person’s cost to reach their target ÷ {p.people} people (risk-flagged left out). Each person’s cost = (their main need’s chapters + 0.5 × the other dimensions’) × the Balanced chapter cost. The persona set is drawn from population weights, so the plain mean is the population-weighted mean. It answers a different question from cost per flip: one person’s whole journey, without dividing by the chance it works.
+          <span className="font-semibold text-adm-ink">Average cost per person (population)</span> = Σ each person’s cost to reach their target ÷ {p.people} people (risk-flagged left out). Each person’s cost = (their main need’s chapters + 0.5 × the other dimensions’) × the Balanced chapter cost. The persona set is drawn from population weights, so the plain mean is the population-weighted mean. It answers a different question from cost per StateFlip: one person’s whole journey, without dividing by the chance it works.
         </p>
       </div>
 

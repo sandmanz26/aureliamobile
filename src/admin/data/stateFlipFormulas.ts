@@ -368,7 +368,7 @@ export interface FlipSummary {
 /**
  * The same formulas as `sleepCohort`, generalised to any StateFlip: the
  * median of each person's chapters to 85, the mean chance, chapters played
- * (Σ survival to each chapter) and cost per flip. On the sleep group it gives
+ * (Σ survival to each chapter) and cost per StateFlip. On the sleep group it gives
  * sleepCohort's numbers exactly (pinned in stateFlips.test.ts).
  */
 export function summarise(people: PersonFlip[], stage: Stage = 1): FlipSummary {

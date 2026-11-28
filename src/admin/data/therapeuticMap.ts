@@ -89,7 +89,7 @@ export function triangle(): { corners: Corner[]; links: CornerLink[] } {
         sim('plus', 'Chooses Plus at the limit'),
         sim('d7', 'Back after a week'),
         { label: 'Plus price', target: '$10 a month', value: '$10 a month · $100 a year', kind: 'measured', source: 'The app’s Upgrade screen (nothing can be bought yet)' },
-        { label: 'Revenue per flip', target: '$19.99', value: `$${(19.99 * j.flipProbability).toFixed(2)} expected`, kind: 'assumption', source: 'The spec’s $19.99 per flip × the stage 1 flip chance' },
+        { label: 'Revenue per person helped', target: '$19.99', value: `$${(19.99 * j.flipProbability).toFixed(2)} expected`, kind: 'assumption', source: 'The spec’s $19.99 per person helped × the stage 1 flip chance' },
       ],
     },
     {

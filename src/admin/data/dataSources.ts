@@ -82,7 +82,7 @@ export const REPORT_DATA_SOURCES: Record<string, ReportDataSources> = {
   '/admin/reports': {
     title: 'All reports overview',
     uses: [
-      { id: 'cost-model', feeds: 'Cost per flip by Causal AI stage, and the top drivers.' },
+      { id: 'cost-model', feeds: 'Cost per StateFlip by Causal AI stage, and the top drivers.' },
       { id: 'spec-causal', feeds: 'The three stages: cost factor, uplift, success, density, velocity.' },
       { id: 'supplier-prices', feeds: 'The price of each model in the chapter cost.' },
       { id: 'sleep-cohort', feeds: 'The people and starting scores behind “share of the sleep cohort flipped”.' },
@@ -154,14 +154,14 @@ export const REPORT_DATA_SOURCES: Record<string, ReportDataSources> = {
   '/admin/ai-brain': {
     title: 'AI brain',
     uses: [
-      { id: 'sleep-cohort', feeds: 'Wellness: chance to reach the StateFlip and cost per flip.' },
+      { id: 'sleep-cohort', feeds: 'Wellness: chance to reach the StateFlip and cost per StateFlip.' },
       { id: 'akps', feeds: 'AKP counts per function and StateFlips covered; “ours” in the prototype map.' },
       { id: 'app-funnel', feeds: 'Product and Business: the funnel metrics and their MVP targets.' },
       { id: 'buyer-rerun', feeds: 'The predicted value of each funnel metric.' },
       { id: 'buyer-v8', feeds: 'The StateFlip journey feature’s lift.' },
       { id: 'buyer-v9', feeds: 'Would pay after the free week; the first-chapter preview’s lift and chance-to-target impact.' },
-      { id: 'cost-model', feeds: 'Cost per flip.' },
-      { id: 'spec-causal', feeds: 'Targets: 54% success and $4.98 per flip at stage 1.' },
+      { id: 'cost-model', feeds: 'Cost per StateFlip.' },
+      { id: 'spec-causal', feeds: 'Targets: 54% success and $4.98 per StateFlip at stage 1.' },
       { id: 'b2b2c', feeds: 'The candidate features.' },
       { id: 'owner-thesis', feeds: 'The prototype values (display only).' },
     ],

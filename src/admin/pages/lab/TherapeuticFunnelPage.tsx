@@ -3,10 +3,11 @@ import { Link } from 'react-router-dom'
 import { ReportHeaderCard } from '../reports/ReportHeaderCard'
 import { therapeuticFunnelBrief } from '../../data/reportBriefs'
 import { PageSummary, PageTabs } from '../../components/PageTabs'
-import { Badge, PageHeader, Panel, inputClass, type Tone } from '../../components/ui'
+import { Badge, PageHeader, Panel, type Tone } from '../../components/ui'
 import { NUM_LABEL_TEXT, type NumLabel } from '../../data/stateFlipSleep'
 import { DEFAULT_FLIP, HOLD_12_WEEKS, funnelOptions, therapeuticFunnel, type FunnelStage } from '../../data/therapeuticFunnel'
 import { DataSources } from '../reports/DataSources'
+import { FlipCombobox } from '../../components/FlipCombobox'
 
 /*
  * Admin → AI brain → Therapeutic funnel (U148, J206): per StateFlip, from
@@ -29,14 +30,9 @@ export function TherapeuticFunnelPage() {
   const options = funnelOptions()
 
   const picker = (
-    <label className="flex min-w-0 flex-col gap-4 text-12 font-medium text-adm-ink-2 lg:w-[420px]">
-      StateFlip
-      <select value={flipId} onChange={(e) => setFlipId(e.target.value)} className={`${inputClass} min-w-0`} data-flip-select>
-        {options.map((o) => (
-          <option key={o.id} value={o.id}>{o.label}</option>
-        ))}
-      </select>
-    </label>
+    <div className="w-full min-w-0 lg:w-[420px]">
+      <FlipCombobox label="StateFlip" value={flipId} options={options} onChange={setFlipId} />
+    </div>
   )
 
   return (

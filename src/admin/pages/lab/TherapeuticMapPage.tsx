@@ -266,7 +266,7 @@ function TherapeuticMap() {
               labels: ['scenario'],
               numbers: [
                 { label: 'Chapters to flip', value: `${w.chapters[0]} → ${w.chapters[1]}` },
-                { label: 'Cost per flip', value: `$${w.costPerFlip[0].toFixed(2)} → $${w.costPerFlip[1].toFixed(2)}` },
+                { label: 'Cost per StateFlip', value: `$${w.costPerFlip[0].toFixed(2)} → $${w.costPerFlip[1].toFixed(2)}` },
                 { label: 'Flip chance', value: `${Math.round(w.success[0] * 1000) / 10}% → ${Math.round(w.success[1] * 1000) / 10}%` },
               ],
             })
@@ -280,7 +280,7 @@ function TherapeuticMap() {
           <dl className="grid grid-cols-1 gap-8 sm:grid-cols-3">
             {[
               ['Chapters to flip', `${w.chapters[0]} → ${w.chapters[1]}`],
-              ['Cost per flip', `$${w.costPerFlip[0].toFixed(2)} → $${w.costPerFlip[1].toFixed(2)}`],
+              ['Cost per StateFlip', `$${w.costPerFlip[0].toFixed(2)} → $${w.costPerFlip[1].toFixed(2)}`],
               ['Flip chance', `${Math.round(w.success[0] * 1000) / 10}% → ${Math.round(w.success[1] * 1000) / 10}%`],
             ].map(([k, v]) => (
               <div key={k} className="flex flex-col gap-2 rounded-8 bg-adm-bg p-10">

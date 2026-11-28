@@ -16,7 +16,7 @@
  */
 
 import { akpsForFlip, type Akp } from './akps'
-import { conditionsV4 } from './personaConditionV4'
+import { DIMENSION_LABEL, conditionsV4 } from './personaConditionV4'
 import { generatePersonasV4 } from './personasV4'
 import { chapterReaching, personFlip, sleepCohort, type PersonFlip } from './stateFlipFormulas'
 import { stateFlipById, stateFlips, type StateFlip } from './stateFlips'
@@ -203,8 +203,8 @@ export function therapeuticFunnel(flipId: string = DEFAULT_FLIP): Funnel {
 }
 
 /** The StateFlips for the selector, sleep first. */
-export function funnelOptions(): { id: string; label: string }[] {
+export function funnelOptions(): { id: string; label: string; title: string; group: string }[] {
   const fs = stateFlips()
   const sleep = fs.find((f) => f.id === DEFAULT_FLIP)
-  return [sleep!, ...fs.filter((f) => f.id !== DEFAULT_FLIP)].map((f) => ({ id: f.id, label: `${f.id} · ${f.title}` }))
+  return [sleep!, ...fs.filter((f) => f.id !== DEFAULT_FLIP)].map((f) => ({ id: f.id, label: `${f.id} · ${f.title}`, title: f.title, group: DIMENSION_LABEL[f.dimension] }))
 }

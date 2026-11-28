@@ -1029,8 +1029,8 @@ function costMetrics(): MetricDef[] {
     },
     // U145 (J206): cost per StateFlip, per dimension, and the population-weighted cost per person.
     {
-      id: 'cost-sf-flip-avg', report: 'cost', label: 'Average cost per flip, all 125 StateFlips (people-weighted)', unit: 'usd', good: 'down',
-      formula: 'Per StateFlip: cost per chapter × chapters played per person ÷ mean chance it works. Then Σ (group × cost per flip) ÷ Σ group over the 125.', shownAt: 'Cost report, Cost per StateFlip', source: 'src/admin/data/stateFlipCosts.ts',
+      id: 'cost-sf-flip-avg', report: 'cost', label: 'Average cost per StateFlip, all 125 StateFlips (people-weighted)', unit: 'usd', good: 'down',
+      formula: 'Per StateFlip: cost per chapter × chapters played per person ÷ mean chance it works. Then Σ (group × cost per StateFlip) ÷ Σ group over the 125.', shownAt: 'Cost report, Cost per StateFlip', source: 'src/admin/data/stateFlipCosts.ts',
       displayed: () => stateFlipCosts().overallCostPerFlip,
       compute: () => {
         const c = stateFlipCosts()
@@ -1039,14 +1039,14 @@ function costMetrics(): MetricDef[] {
         return {
           value: s / n, n: c.rows.length,
           inputs: [{ label: 'Cost per chapter', value: usd(c.costPerChapter), source: 'costModel.ts (Balanced, 10 min, stage 1)' }, { label: 'StateFlips with a group', value: `${c.rows.length}`, source: 'stateFlips.ts flipNumbers' }, { label: 'People across groups', value: `${n}`, source: 'personasV4.ts + personaConditionV4.ts' }],
-          steps: [`Σ group × cost per flip = ${usd(s)}; ÷ ${n} people = ${usd(s / n)}.`],
-          breakdown: { title: 'Each StateFlip', columns: ['StateFlip', 'People', 'Played', 'Chance', 'Cost per flip'], rows: c.rows.map((r) => ({ id: r.flip.id, cells: [r.flip.id, `${r.group}`, r.chaptersPlayed.toFixed(1), pctText(r.meanChance), usd(r.costPerFlip)] })) },
+          steps: [`Σ group × cost per StateFlip = ${usd(s)}; ÷ ${n} people = ${usd(s / n)}.`],
+          breakdown: { title: 'Each StateFlip', columns: ['StateFlip', 'People', 'Played', 'Chance', 'Cost per StateFlip'], rows: c.rows.map((r) => ({ id: r.flip.id, cells: [r.flip.id, `${r.group}`, r.chaptersPlayed.toFixed(1), pctText(r.meanChance), usd(r.costPerFlip)] })) },
         }
       },
     },
     ...DIMENSIONS.map((d): MetricDef => ({
-      id: `cost-sf-dim-${d}`, report: 'cost', label: `Cost per flip · ${DIMENSION_LABEL[d]} StateFlips (people-weighted)`, unit: 'usd', good: 'down',
-      formula: 'Σ (group × cost per flip) ÷ Σ group over the dimension’s 25 StateFlips.', shownAt: 'Cost report, Cost per StateFlip by dimension', source: 'src/admin/data/stateFlipCosts.ts',
+      id: `cost-sf-dim-${d}`, report: 'cost', label: `Cost per StateFlip · ${DIMENSION_LABEL[d]} StateFlips (people-weighted)`, unit: 'usd', good: 'down',
+      formula: 'Σ (group × cost per StateFlip) ÷ Σ group over the dimension’s 25 StateFlips.', shownAt: 'Cost report, Cost per StateFlip by dimension', source: 'src/admin/data/stateFlipCosts.ts',
       displayed: () => stateFlipCosts().byDimension.find((x) => x.dimension === d)!.costPerFlip,
       compute: () => {
         const rs = stateFlipCosts().rows.filter((r) => r.flip.dimension === d)
@@ -1284,7 +1284,7 @@ function stateFlipMetrics(): MetricDef[] {
       },
     },
     {
-      id: 'sf-cost-flip', report: 'stateflips', label: 'Cost per flip, sleep group (stage 1)', unit: 'usd', good: 'down',
+      id: 'sf-cost-flip', report: 'stateflips', label: 'Cost per StateFlip, sleep group (stage 1)', unit: 'usd', good: 'down',
       formula: 'Cost per chapter (middle option, 10 min) × chapters played per person on average ÷ average chance it works.', shownAt: 'StateFlips, under the cohort table', source: SRC,
       displayed: () => sleepCohort().costPerFlip,
       compute: () => {

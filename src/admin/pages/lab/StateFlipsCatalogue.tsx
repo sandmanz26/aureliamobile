@@ -1,8 +1,9 @@
 import { Download, PanelRightOpen } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { Badge, Panel, inputClass } from '../../components/ui'
-import { FAMILIES, FAMILY, akpById, akpByIdAny, akpSummary, akps, akpsForFlip, akpsWithDeleted, type Akp, type AkpFamily } from '../../data/akps'
+import { FAMILIES, FAMILY, LINK_TEXT, akpById, akpByIdAny, akpSummary, akps, akpsForFlip, akpsWithDeleted, type Akp, type AkpFamily } from '../../data/akps'
 import { AKP_LINK_TYPES, makeEdit, nextAkpId, usedForLine } from '../../data/akpEdits'
+import { searchAkps } from '../../data/akpSearch'
 import { akpLinksCsv, akpsCsv, downloadText } from '../../data/akpExport'
 import { useAkpEdits } from '../../data/akpEditsSync'
 import { AkpEditBar, AkpEditPanel, AkpExplainer } from './AkpEditor'
@@ -488,6 +489,13 @@ function RelationshipGraph() {
   const [focus, setFocus] = useState(CHAPTER_GOAL.flip)
   const [mods, setMods] = useState<string[]>([])
   const [layer, setLayer] = useState('all')
+  /* U153: a drag or Connect link says what it did, like the drawer's "Link added" line, with an undo. */
+  const [linked, setLinked] = useState<{ id: string; text: string; undone?: boolean } | null>(null)
+  const undoLink = () => {
+    if (!linked) return
+    store.commit(store.edits.filter((x) => x.id !== linked.id))
+    setLinked({ ...linked, undone: true })
+  }
   const isChapter = focus === CHAPTER
   const editsNow = store.edits
   const base = useMemo(() => (isChapter ? chapterGraph() : flipGraph(focus, editsNow.length)), [focus, isChapter, editsNow])
@@ -513,7 +521,9 @@ function RelationshipGraph() {
           const a = akpById(from)
           const t = AKP_LINK_TYPES.find((x) => x === type)
           if (!a || !t || a.links.some((l) => l.to === to && l.type === t)) return
-          store.commit([...store.edits, makeEdit('link-add', from, store.who, { to, type: t })])
+          const e = makeEdit('link-add', from, store.who, { to, type: t })
+          store.commit([...store.edits, e])
+          setLinked({ id: e.id, text: `Linked ${from} → ${to} (${LINK_TEXT[t]})` })
         },
         onNew: () => open(akpItem(addAkp(store, focus))),
       }
@@ -559,7 +569,19 @@ function RelationshipGraph() {
           </>
         )}
       </p>
-      <AkpGraph key={focus} nodes={data.nodes} links={data.links} linkStyles={LINK_STYLES} legend={legend} onOpen={onOpen} editing={editing} aria={`Network graph of ${data.nodes.length} AKPs and ${data.links.length} links for ${isChapter ? 'sleep chapter 1' : focus}`} />
+      <p role="status" className="min-h-16 text-12 font-medium text-adm-ink" data-graph-linked>
+        {linked && (
+          <>
+            {linked.undone ? `Undone: ${linked.text.replace('Linked ', '')}.` : `${linked.text}. Saved as an edit. `}
+            {!linked.undone && (
+              <button type="button" onClick={undoLink} className="u-tap font-semibold text-adm-accent underline underline-offset-2" data-graph-undo>
+                Undo
+              </button>
+            )}
+          </>
+        )}
+      </p>
+      <AkpGraph key={focus}nodes={data.nodes} links={data.links} linkStyles={LINK_STYLES} legend={legend} onOpen={onOpen} editing={editing} aria={`Network graph of ${data.nodes.length} AKPs and ${data.links.length} links for ${isChapter ? 'sleep chapter 1' : focus}`} />
       {isChapter && (
         <>
           <h3 className="text-13 font-semibold text-adm-ink">Which AKPs drive each phase of the chapter</h3>
@@ -613,14 +635,13 @@ export function AkpCatalogue() {
     for (const a of all) if (a.kind === 'strategy') m.set(a.layer, (m.get(a.layer) ?? 0) + 1)
     return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8)
   }, [all])
-  const ql = q.trim().toLowerCase()
   const pool = status === 'deleted' ? akpsWithDeleted().filter((a) => a.deleted) : all
-  const shown = pool.filter(
+  const shown = searchAkps(pool.filter(
     (a) =>
       (status === 'all' || status === 'deleted' || (status === 'edited' ? a.edited : a.status === status)) &&
       (!families.length || families.includes(a.family)) && (layer === 'all' || a.layer === layer) && (modality === 'all' || a.modality === modality) &&
-      (src === 'all' || (src === 'file') === a.fromFile) && (!ql || `${a.id} ${a.name} ${a.description}`.toLowerCase().includes(ql)),
-  )
+      (src === 'all' || (src === 'file') === a.fromFile),
+  ), q)
   const reset = <T,>(f: (v: T) => void) => (v: T) => {
     f(v)
     setLimit(PAGE)

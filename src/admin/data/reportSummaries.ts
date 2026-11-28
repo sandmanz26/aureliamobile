@@ -379,7 +379,7 @@ export function costFunction(stage: Stage = 1): CostFunction {
     { id: 'stage', label: 'Discount as the AI learns', value: `× ${COST_STAGES[stage].costFactor}`, source: 'spec', from: `Learning stage ${stage}, from the business owner’s plan` },
     { id: 'chapters', label: 'Sessions until sleep is good', value: `${g.chapters}`, source: 'spec', from: `Sleep score ${DEFAULT_GOAL.baseline} → ${DEFAULT_GOAL.target} of 100, +${COST_STAGES[stage].uplift} a session` },
     { id: 'flip', label: 'Chance it works', value: pct(g.flipProbability), source: 'spec', from: `${pct(COST_STAGES[stage].success)} success at this learning stage` },
-    { id: 'price', label: 'Price', value: usd(g.revenuePerJourney), source: 'spec', from: `${ANCHORS[DEFAULT_GOAL.anchor].label.replace('per flip (spec)', 'per person helped')} × chance it works` },
+    { id: 'price', label: 'Price', value: usd(g.revenuePerJourney), source: 'spec', from: `${ANCHORS[DEFAULT_GOAL.anchor].label.replace(' (spec)', '')} × chance it works` },
     { id: 'fees', label: 'Fees', value: '$0 (not modelled)', source: 'estimates', from: 'App store, payment and coach fees not counted yet' },
     { id: 'r-chapter', label: 'Cost per session', value: usd(g.costPerChapter), source: 'estimates', from: 'Script + voice + music + picture − reuse', result: true },
     { id: 'r-journey', label: 'Cost of all sessions, one person', value: usd(g.costPerJourney), source: 'estimates', from: 'Sessions × cost per session', result: true },

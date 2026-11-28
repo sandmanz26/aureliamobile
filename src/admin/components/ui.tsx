@@ -78,18 +78,21 @@ export function Panel({
   description,
   actions,
   children,
+  id,
 }: {
   title: string
   description?: string
   actions?: ReactNode
   children: ReactNode
+  /** An anchor for "On this page" and #links; it lands below the staging bar. */
+  id?: string
 }) {
   return (
     // min-w-0: a Panel is almost always a grid or flex item, and the default
     // min-width:auto lets a wide child (a chart with a min-width, a table)
     // push the whole column past the viewport instead of scrolling inside
     // its own container.
-    <section className="flex min-w-0 flex-col gap-14 rounded-12 border border-adm-line bg-adm-surface p-16">
+    <section id={id} className={`flex min-w-0 flex-col gap-14 rounded-12 border border-adm-line bg-adm-surface p-16 ${id ? SCROLL_MT : ''}`}>
       <div className="flex flex-wrap items-start justify-between gap-8">
         <div>
           <h2 className="text-15 font-semibold text-adm-ink">{title}</h2>
@@ -185,6 +188,9 @@ export function FormField({
     </label>
   )
 }
+
+/** Offset for a jump target, so it lands below the staging bar. */
+export const SCROLL_MT = 'scroll-mt-[calc(var(--staging-bar,0px)+16px)]'
 
 export const inputClass =
   'h-34 w-full rounded-8 border border-adm-line bg-adm-surface px-10 text-13 text-adm-ink outline-none focus:border-adm-accent'

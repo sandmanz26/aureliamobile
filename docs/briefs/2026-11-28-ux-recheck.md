@@ -74,3 +74,17 @@ The ask: "make sure the UX is clear; work as head of product and design; please 
 - 22-summary-link
 
 Each comes in a `-1440` version, plus a `-402` version for the key tasks.
+
+## Fixed in U153
+
+Remaining items 2–8 are done. Item 1, the Healing Map rename, still waits for a decision.
+
+- **"per flip" (2).** Labels shown to users now say "per StateFlip", or "per person helped" where the price or the money per person is meant ($19.99, revenue). This covers the cost model, report metrics, AI brain, data sources, the sleep terms, the Cost report, the metric chart and the Healing map. Ids and field names (`costPerFlip`, `cost-sf-flip-avg`, `cost-per-flip`) are unchanged. The glossary no longer says that tables shorten the term.
+- **StateFlips Detail length (3).** The "Sleep, in full" view has an "On this page" table of contents. From lg up it is a sticky column of anchors that marks the section you are reading; below lg it is a single select. Jumps update `#hash`, open a folded DOJO links section, and land below the staging bar. A `#sf-…` link also opens Detail from Summary (PageTabs).
+- **Drag-to-link (4).** A link made by dragging or Connect now shows "Linked A → B (type). Saved as an edit. Undo". Undo removes that one edit.
+- **Funnel picker (5).** The picker is now a searchable combobox (`components/FlipCombobox.tsx`, WAI-ARIA combobox and listbox). It groups the StateFlips by dimension. Typing matches the start of a word in the title, id or dimension. ↑ ↓ Home End move through the list, Enter picks and Esc closes.
+- **Zoom nudging the scroll (6).** Clicking Zoom and Fit with the mouse no longer moves focus, so focus cannot scroll the page. The keyboard still reaches the buttons. Measured: 0px scroll change over 6 clicks at 1440. The original nudge was seen once and was not reproduced before the fix.
+- **402 tab order (7).** Only the first mark of each glossary word on a page is a tab stop. Repeats keep the underline, hover and tap, but the keyboard and screen readers treat them as plain text. On the Cost summary this cuts 13 term stops to 6. The definition is the same everywhere, so skipping repeats loses nothing.
+- **AKP search (8).** Every query word must match the start of a word, so "rain" no longer finds "Drain". Exact id or name matches rank first, then names that start with the query (`data/akpSearch.ts`, tested).
+
+Checked with Playwright at 1440 and 402 (scratchpad `uxfix2/`). No page scrolled sideways and there were no console errors.

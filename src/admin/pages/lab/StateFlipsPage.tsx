@@ -6,7 +6,8 @@ import { ReportHeaderCard } from '../reports/ReportHeaderCard'
 import { RELEASES } from '../../../versions/releases'
 import { DetailsCue } from '../reports/ReportParts'
 import { useState, type ReactNode } from 'react'
-import { Badge, PageHeader, Panel, type Tone } from '../../components/ui'
+import { Badge, PageHeader, Panel, SCROLL_MT, type Tone } from '../../components/ui'
+import { OnThisPage, type TocItem } from '../../components/OnThisPage'
 import {
   BAD_NIGHT, BAD_SCORE, CHECK_IN, DOJO_LAYER_SOURCE, DOJO_LINKS, GOOD_NIGHT, GOOD_SCORE, KEY_TERMS, LAYER_TEXT, MARKERS, MILESTONES,
   NUM_LABEL_MEANING, NUM_LABEL_TEXT, SCALE_SOURCES, STATES, sleepScore, whoHasIt,
@@ -53,6 +54,20 @@ export function StateFlipsPage() {
 }
 
 const NAV2 = RELEASES.adminNav2
+
+/** U153: the sleep Detail is about 7,300px at 1440, so it gets an "On this page". */
+const SLEEP_TOC: TocItem[] = [
+  { id: 'sf-terms', label: 'Key terms' },
+  { id: 'sf-sleep', label: 'The sleep StateFlip' },
+  { id: 'sf-path', label: 'The path: X → Y → Z', level: 2 },
+  { id: 'sf-measured', label: 'How it is measured', level: 2 },
+  { id: 'dojo', label: 'DOJO links', level: 2 },
+  { id: 'sf-worked-out', label: 'Chapters to flip and chance it works' },
+  { id: 'sf-cohort', label: 'The group over time' },
+  { id: 'sf-drivers', label: 'What drives each step', level: 2 },
+  { id: 'sf-people', label: 'Three people' },
+  { id: 'sf-sources', label: 'Data sources' },
+]
 
 const TABS = [
   { id: 'sleep', label: 'Sleep, in full' },
@@ -139,10 +154,12 @@ function StateFlips() {
       {tab === 'all' && <AllStateFlips />}
       {tab === 'akps' && <AkpCatalogue />}
       {tab === 'sleep' && (
-      <>
+      <div className="grid min-w-0 gap-16 lg:grid-cols-[minmax(0,1fr)_208px] lg:items-start">
+      <OnThisPage items={SLEEP_TOC} />
+      <div className="flex min-w-0 flex-col gap-16 lg:col-start-1 lg:row-start-1">
       {!NAV2 && summarySection}
 
-      <Panel title="Key terms" description="The words this page and the wiki use, in plain English.">
+      <Panel id="sf-terms" title="Key terms" description="The words this page and the wiki use, in plain English.">
         <dl className="grid gap-10 lg:grid-cols-2" data-key-terms>
           {KEY_TERMS.map((k) => (
             <div key={k.term} className="flex min-w-0 flex-col gap-2 rounded-8 border border-adm-line p-10">
@@ -157,9 +174,13 @@ function StateFlips() {
       <HowWorkedOut examples={ex} />
       <CohortView />
       <Trajectories examples={ex} />
-      </>
+      <div id="sf-sources" className={SCROLL_MT}>
+        <DataSources route="/admin/stateflips" full />
+      </div>
+      </div>
+      </div>
       )}
-      <DataSources route="/admin/stateflips" full />
+      {tab !== 'sleep' && <DataSources route="/admin/stateflips" full />}
       </PageTabs>
     </div>
   )
@@ -173,7 +194,7 @@ function SleepFlip() {
   const good = sleepScore(GOOD_NIGHT)
   const ans = (n: typeof BAD_NIGHT, id: string) => ({ latency: `${n.latency} min`, wakings: `${n.wakings}`, hours: `${n.hours} h`, energy: `${n.energy} of 5` })[id]
   return (
-    <Panel title="The sleep StateFlip, complete" description={`Physical dimension · universal need: restful sleep · from ${BAD_SCORE} to ${GOOD_SCORE} on the 0–100 sleep score.`}>
+    <Panel id="sf-sleep" title="The sleep StateFlip, complete" description={`Physical dimension · universal need: restful sleep · from ${BAD_SCORE} to ${GOOD_SCORE} on the 0–100 sleep score.`}>
       <div className="grid gap-10 lg:grid-cols-2">
         {(['bad', 'good'] as const).map((k) => (
           <div key={k} className={`flex min-w-0 flex-col gap-6 rounded-8 border p-12 ${k === 'bad' ? 'border-adm-critical/40 bg-adm-critical/6' : 'border-adm-good/40 bg-adm-good/8'}`}>
@@ -234,7 +255,7 @@ function SleepFlip() {
         ))}
       </p>
 
-      <h3 className="text-13 font-semibold text-adm-ink">The path: X → Y → Z</h3>
+      <h3 id="sf-path" className={`text-13 font-semibold text-adm-ink ${SCROLL_MT}`}>The path: X → Y → Z</h3>
       <ol className="grid gap-8 lg:grid-cols-3" data-milestones>
         {MILESTONES.map((m) => (
           <li key={m.id} className="flex min-w-0 flex-col gap-4 rounded-8 border border-adm-line p-12">
@@ -262,7 +283,7 @@ function SleepFlip() {
 
       <div className="grid gap-10 lg:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-6 rounded-8 border border-adm-line p-12">
-          <h3 className="text-13 font-semibold text-adm-ink">How it is measured</h3>
+          <h3 id="sf-measured" className={`text-13 font-semibold text-adm-ink ${SCROLL_MT}`}>How it is measured</h3>
           <p className="text-12 text-adm-ink-2">{CHECK_IN.when}</p>
           <p className="text-12 text-adm-ink-2">{CHECK_IN.how}</p>
           <p className="text-12 text-adm-ink-2">{CHECK_IN.weekly}</p>
@@ -332,7 +353,7 @@ function HowWorkedOut({ examples }: { examples: { severity: string; person: Pers
     { label: 'Still going at the end', spec: '—', get: (p) => pct(p.survival) },
   ]
   return (
-    <Panel title="How “chapters to flip” and “chance it works” are worked out" description="The spec gives everyone 42 chapters and 54%. Here both depend on the person, with every factor shown.">
+    <Panel id="sf-worked-out" title="How “chapters to flip” and “chance it works” are worked out" description="The spec gives everyone 42 chapters and 54%. Here both depend on the person, with every factor shown.">
       <div className="grid gap-10 lg:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-6 rounded-8 bg-adm-bg p-12 text-12 leading-relaxed text-adm-ink" data-formulas>
           <p className="font-semibold">Chapters to flip</p>
@@ -577,7 +598,7 @@ function CohortView() {
   }
   const pick = [1, 5, 10, 20, 30, 42, c.horizon].filter((k, i, a) => k <= c.horizon && a.indexOf(k) === i)
   return (
-    <Panel title="The group over time: chapter by chapter" description={`${c.people.length} people whose main need is sleep (risk-flagged left out), followed through ${c.horizon} chapters with the formulas above. Each line is a share or an average of the whole group.`}>
+    <Panel id="sf-cohort" title="The group over time: chapter by chapter" description={`${c.people.length} people whose main need is sleep (risk-flagged left out), followed through ${c.horizon} chapters with the formulas above. Each line is a share or an average of the whole group.`}>
       <h3 className="text-13 font-semibold text-adm-ink">Average sleep score</h3>
       <Legend items={[{ label: 'Still going', cls: 'stroke-adm-s1' }, { label: 'Everyone who started (stopped people at their last score)', cls: 'stroke-adm-s2' }, { label: 'Spec: a straight 1.43 a chapter', cls: 'stroke-adm-muted', dash: true }]} />
       <ChapterChart
@@ -625,7 +646,7 @@ function CohortView() {
         Reached X and Y include people who started above those scores (chapter 0). Flipped people leave the journey, so “still going” falls both as people stop and as people succeed. “Finished, not helped”: people who played all the chapters a responder would need without reaching good sleep; Aurelia would then offer them something else.
       </p>
 
-      <h3 className="text-13 font-semibold text-adm-ink">What drives each step</h3>
+      <h3 id="sf-drivers" className={`text-13 font-semibold text-adm-ink ${SCROLL_MT}`}>What drives each step</h3>
       <ol className="grid gap-8 lg:grid-cols-3" data-phases>
         {phases.map((p) => {
           const d = driverOf(p.layer)
@@ -700,7 +721,7 @@ function CohortView() {
         </table>
       </div>
       <p className="text-12 text-adm-ink-2">
-        <span className="font-semibold text-adm-ink">Cost per flip for this group: {usd(c.costPerFlip)}</span> <L l="computed" /> = {usd(c.costPerChapter)} a chapter (Cost report, middle option, 10 minutes, stage 1) × {r1(c.chaptersPlayed)} chapters played per person on average ÷ {pct(c.meanChance)}. The spec journey costs {usd(spec.costPerFlip)} per flip on the same prices (42 chapters ÷ 54%).
+        <span className="font-semibold text-adm-ink">Cost per StateFlip for this group: {usd(c.costPerFlip)}</span> <L l="computed" /> = {usd(c.costPerChapter)} a chapter (Cost report, middle option, 10 minutes, stage 1) × {r1(c.chaptersPlayed)} chapters played per person on average ÷ {pct(c.meanChance)}. The spec journey costs {usd(spec.costPerFlip)} per StateFlip on the same prices (42 chapters ÷ 54%).
       </p>
     </Panel>
   )
@@ -717,7 +738,7 @@ function Trajectories({ examples }: { examples: { severity: string; person: Pers
   const x = (i: number) => PL + (i * (w - PL - PR)) / max
   const y = (v: number) => PT + (1 - v / 100) * (h - PT - PB)
   return (
-    <Panel title="Three people, chapter by chapter" description="If it works for them: the score each check-in would show, from their own start to good sleep.">
+    <Panel id="sf-people" title="Three people, chapter by chapter" description="If it works for them: the score each check-in would show, from their own start to good sleep.">
       <Legend items={examples.map((e, i) => ({ label: `${e.severity}: ${e.person.name} (${e.person.start} → 85 in ${e.person.chapters}, chance ${pct(e.person.chance.chance)})`, cls: PERSON_CLS[i] }))} />
       <div className="overflow-x-auto">
         <svg viewBox={`0 0 ${w} ${h}`} className="block w-full min-w-[640px]" role="img" aria-label="Line chart: sleep score by chapter for three example people">

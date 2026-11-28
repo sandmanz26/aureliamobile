@@ -287,6 +287,6 @@ export const KEY_TERMS: { term: string; plain: string }[] = [
   { term: 'Session', plain: 'A programme of chapters towards one goal, like better sleep. In this page a sleep session has about 10 to 50 chapters.' },
   { term: 'Check-in', plain: 'Four questions the morning after each chapter (how long to fall asleep, wakings, hours, morning energy). Their answers add up to the sleep score.' },
   { term: 'Chance it works', plain: 'Our prediction of the share of people who reach the good state. It starts from the plan’s 54% and is adjusted per person for how often they use it, how ready they are, how bad their sleep is, and whether audio suits them.' },
-  { term: 'Cost per flip', plain: 'The AI cost of the chapters for one person who reaches the good state, counting the chapters of the people it does not help: cost per chapter × chapters played ÷ chance it works.' },
+  { term: 'Cost per StateFlip', plain: 'The AI cost of the chapters for one person who reaches the good state, counting the chapters of the people it does not help: cost per chapter × chapters played ÷ chance it works.' },
   { term: 'Causal AI stage', plain: 'How much the AI has learned from real use. Stage 1 is today (under 1,000 sessions), stage 2 after 10,000, stage 3 after 100,000. The plan expects chapters to work better and cost less at each stage.' },
 ]

@@ -20,7 +20,7 @@ describe('metric lines (A31)', () => {
     expect(l[2].costPerFlip).toBeLessThan(l[0].costPerFlip)
     expect(l[2].flipped).toBeGreaterThanOrEqual(l[0].flipped)
   })
-  it('ranks the drivers by how far they move cost per flip', () => {
+  it('ranks the drivers by how far they move cost per StateFlip', () => {
     const d = topDrivers()
     expect(d).toHaveLength(6)
     for (let i = 1; i < d.length; i++) expect(Math.abs(d[i - 1].change)).toBeGreaterThanOrEqual(Math.abs(d[i].change))

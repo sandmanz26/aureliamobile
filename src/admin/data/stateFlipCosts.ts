@@ -1,9 +1,9 @@
 /**
  * Cost per StateFlip, for the Cost report (U145, J206). For each of the 125
- * StateFlips: cost per flip = cost per chapter × chapters played per person
+ * StateFlips: cost per StateFlip = cost per chapter × chapters played per person
  * on average ÷ the group's mean chance it works (stateFlipFormulas.summarise,
  * the sleep formulas generalised). Per dimension: the people-weighted mean of
- * its StateFlips' cost per flip (Σ group × cost ÷ Σ group). Beside it the
+ * its StateFlips' cost per StateFlip (Σ group × cost ÷ Σ group). Beside it the
  * population-weighted average cost per person to reach the target, from
  * personaConditionV4.populationCost (a different question: one person's whole
  * journey across dimensions, not one flip). Stage 1, Balanced, 10 minutes.
@@ -27,7 +27,7 @@ export interface DimensionCost {
   flips: number
   /** People counted across its StateFlips (a person in two groups counts twice). */
   people: number
-  /** Σ group × cost per flip ÷ Σ group. */
+  /** Σ group × cost per StateFlip ÷ Σ group. */
   costPerFlip: number
   cheapest: FlipCostRow
   dearest: FlipCostRow
@@ -36,7 +36,7 @@ export interface DimensionCost {
 export interface StateFlipCosts {
   rows: FlipCostRow[]
   byDimension: DimensionCost[]
-  /** People-weighted mean cost per flip over all 125. */
+  /** People-weighted mean cost per StateFlip over all 125. */
   overallCostPerFlip: number
   costPerChapter: number
   population: ReturnType<typeof populationCost>

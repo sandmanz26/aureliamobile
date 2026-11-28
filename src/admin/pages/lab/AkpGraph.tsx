@@ -3,6 +3,14 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as
 import { forceLayout } from '../../data/forceLayout'
 import { shapePath, type Look } from './akpStyle'
 
+/**
+ * U153: a mouse press on a zoom or Fit button would focus it, and a focus can
+ * scroll the page to bring the button into view (and Chrome's scroll anchoring
+ * re-pins the page when the graph's labels re-layout). Keeping the mouse from
+ * moving focus leaves the scroll alone; keyboard users still Tab to and press them.
+ */
+const keepScroll = (e: { preventDefault: () => void }) => e.preventDefault()
+
 /*
  * The AKP relationship graph (U145, J206; an interactive map since U149,
  * J207): an SVG force-directed graph, laid out by data/forceLayout.ts (no
@@ -330,16 +338,16 @@ export function AkpGraph({ nodes, links, linkStyles, legend, onOpen, aria, editi
 
       <div className="flex flex-wrap items-center gap-6" role="toolbar" aria-label="Graph tools" data-graph-tools>
         <span className="hidden items-center gap-6 lg:inline-flex">
-          <button type="button" className={btn} onClick={() => zoomAt(1 / 1.25)} aria-label="Zoom out">
+          <button type="button" className={btn} onMouseDown={keepScroll} onClick={() => zoomAt(1 / 1.25)} aria-label="Zoom out">
             <Minus size={12} aria-hidden="true" />
           </button>
           <span className="w-36 text-center text-11 tabular-nums text-adm-muted" aria-live="polite">
             {Math.round(view.k * 100)}%
           </span>
-          <button type="button" className={btn} onClick={() => zoomAt(1.25)} aria-label="Zoom in">
+          <button type="button" className={btn} onMouseDown={keepScroll} onClick={() => zoomAt(1.25)} aria-label="Zoom in">
             <Plus size={12} aria-hidden="true" />
           </button>
-          <button type="button" className={btn} onClick={fit} data-fit>
+          <button type="button" className={btn} onMouseDown={keepScroll} onClick={fit} data-fit>
             <Maximize size={12} aria-hidden="true" /> Fit
           </button>
           <span className="h-16 w-px bg-adm-line" aria-hidden="true" />

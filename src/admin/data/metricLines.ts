@@ -1,6 +1,6 @@
 /**
  * The three metric lines over time (A31; U146, J206), as the spec asks: compute
- * cost (cost per flip), Causal AI (density and velocity) and therapeutic (the
+ * cost (cost per StateFlip), Causal AI (density and velocity) and therapeutic (the
  * share of the sleep cohort that flips). "Time" is the spec's three Causal AI
  * stages, from under 1,000 sessions to 100,000+: there is no calendar data yet.
  *
@@ -19,9 +19,9 @@ export const FLIP_WINDOW_WEEKS = 8
 export interface MetricPoint {
   stage: Stage
   sessions: string
-  /** Mean cost per flip over the sleep cohort, in US dollars. */
+  /** Mean cost per StateFlip over the sleep cohort, in US dollars. */
   costPerFlip: number
-  /** Cost per flip as a share of stage 1's, 0–1, so it shares the chart's axis. */
+  /** Cost per StateFlip as a share of stage 1's, 0–1, so it shares the chart's axis. */
   costIndex: number
   density: number
   velocity: number
@@ -54,14 +54,14 @@ export interface Driver {
   /** The two settings compared, worst first. */
   from: string
   to: string
-  /** Cost per flip at each, US dollars. */
+  /** Cost per StateFlip at each, US dollars. */
   costFrom: number
   costTo: number
   /** Relative change, −1 to +∞; negative is cheaper. */
   change: number
 }
 
-/** Top Causal AI drivers: how far each input of goal() moves cost per flip from the default journey, largest first. */
+/** Top Causal AI drivers: how far each input of goal() moves cost per StateFlip from the default journey, largest first. */
 export function topDrivers(): Driver[] {
   const base: GoalInputs = { ...DEFAULT_GOAL }
   const c = balanced10()

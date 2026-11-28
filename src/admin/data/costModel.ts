@@ -2,7 +2,7 @@
  * Admin → Reports → Cost report (U117, J172). Pure model: the supplier
  * catalogue, the cost of one chapter by media, the report's presets, the
  * 2025 measured baseline, and the bad-to-good journey (uplift, chapters to a
- * flip, flip probability, cost and profit per flip) across the Causal AI
+ * flip, flip probability, cost and profit per StateFlip) across the Causal AI
  * stages. No React here, so `costModel.test.ts` can pin every formula.
  *
  * Every number carries a label: measured (the 2025 old admin), company price
@@ -344,7 +344,7 @@ export const STAGES: Record<Stage, { name: string; sessions: string; costFactor:
 
 export type Anchor = 'flip' | 'plus-month' | 'plus-year' | 'retreat-low' | 'retreat-high'
 export const ANCHORS: Record<Anchor, { label: string; note: string }> = {
-  flip: { label: '$19.99 per flip (spec)', note: 'Paid only when the flip happens: revenue = $19.99 × flip probability.' },
+  flip: { label: '$19.99 per person helped (spec)', note: 'Paid only when the flip happens: revenue = $19.99 × flip probability.' },
   'plus-month': { label: 'Plus $10 a month (app)', note: 'The Upgrade screen’s monthly price, paid for every month the journey lasts.' },
   'plus-year': { label: 'Plus $100 a year (app)', note: 'The Upgrade screen’s yearly price; one year covers the journey.' },
   'retreat-low': { label: 'Retreat ticket €19.99', note: 'The whole ticket, at $1.08 a euro; Aurelia’s share would be less.' },
@@ -461,9 +461,9 @@ export const GRAPH_NODES: GraphNode[] = [
   { id: 'weeks', label: 'Weeks to flip', col: 2, row: 1.75, input: false, label2: 'scenario', formula: 'Chapters to flip ÷ chapters a week.', source: 'Derived.' },
   { id: 'costChapter', label: 'Cost per chapter', col: 1, row: 4, input: false, label2: 'estimate', formula: 'Σ media cost (catalogue price × words, characters, minutes or images) × personalisation or cache share × stage cost factor.', source: 'Supplier prices × our assumptions × spec cost factor.' },
   { id: 'costJourney', label: 'Cost per journey', col: 2, row: 3, input: false, label2: 'estimate', formula: 'Cost per chapter × chapters to flip.', source: 'Derived.' },
-  { id: 'costFlip', label: 'Cost per flip', col: 3, row: 3, input: false, label2: 'estimate', formula: 'Cost per journey ÷ flip probability: the journeys that fail are paid for too.', source: 'Derived.' },
-  { id: 'anchor', label: 'Price anchor', col: 3, row: 4.5, input: true, label2: 'company-price', formula: '$19.99 per flip × P(flip); Plus $10 × months; Plus $100 a year; or a retreat ticket (€ at $1.08).', source: 'Spec PDF; the app’s Upgrade screen; the retreat funnel.' },
-  { id: 'profit', label: 'Profit per flip', col: 4, row: 3, input: false, label2: 'scenario', formula: '(Revenue per journey − cost per journey) ÷ P(flip). Before fees, CAC and fixed costs.', source: 'Derived; spec §3 “net per flip” is the same idea per journey.' },
+  { id: 'costFlip', label: 'Cost per StateFlip', col: 3, row: 3, input: false, label2: 'estimate', formula: 'Cost per journey ÷ flip probability: the journeys that fail are paid for too.', source: 'Derived.' },
+  { id: 'anchor', label: 'Price anchor', col: 3, row: 4.5, input: true, label2: 'company-price', formula: '$19.99 per person helped × P(flip); Plus $10 × months; Plus $100 a year; or a retreat ticket (€ at $1.08).', source: 'Spec PDF; the app’s Upgrade screen; the retreat funnel.' },
+  { id: 'profit', label: 'Profit per StateFlip', col: 4, row: 3, input: false, label2: 'scenario', formula: '(Revenue per journey − cost per journey) ÷ P(flip). Before fees, CAC and fixed costs.', source: 'Derived; spec §3 “net per StateFlip” is the same idea per journey.' },
 ]
 
 export const GRAPH_EDGES: [NodeId, NodeId][] = [
