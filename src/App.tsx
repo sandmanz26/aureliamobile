@@ -88,6 +88,7 @@ const AuditPage = lazy(() => import('./admin/pages/AuditPage').then((m) => ({ de
 const SettingsPage = lazy(() => import('./admin/pages/SettingsPage').then((m) => ({ default: m.SettingsPage })))
 const UserJourneyPage = lazy(() => import('./admin/pages/UserJourneyPage').then((m) => ({ default: m.UserJourneyPage })))
 const BusinessFunnelPage = lazy(() => import('./admin/pages/BusinessFunnelPage').then((m) => ({ default: m.BusinessFunnelPage })))
+const AkpsPage = lazy(() => import('./admin/pages/lab/AkpsPage').then((m) => ({ default: m.AkpsPage })))
 const BackOfficePage = lazy(() => import('./admin/pages/BackOfficePage').then((m) => ({ default: m.BackOfficePage })))
 const AiBrainPage = lazy(() => import('./admin/pages/AiBrainPage').then((m) => ({ default: m.AiBrainPage })))
 const BuyerResultsPage = lazy(() => import('./admin/pages/BuyerResultsPage').then((m) => ({ default: m.BuyerResultsPage })))
@@ -251,6 +252,8 @@ export default function App() {
             )}
             {/* U158 (J213): the sample-data operations modules, grouped. */}
             <Route path="back-office" element={<BackOfficePage />} />
+            {/* U159 (J215): the AKP catalogue on its own page. */}
+            <Route path="akps" element={<AkpsPage />} />
             {/* U147 (J206): the five functions of the AI brain as one model. */}
             <Route path="ai-brain" element={
               <ModuleGuard module="adminAiBrain">

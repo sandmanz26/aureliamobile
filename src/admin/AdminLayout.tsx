@@ -1,6 +1,7 @@
 import {
   ArrowRightLeft,
   BadgeDollarSign,
+  Blocks,
   BellRing,
   BookMarked,
   BookOpen,
@@ -135,6 +136,7 @@ const NAV: NavGroup[] = [
           ]
         : []),
       // U140 (J202): staging only (RELEASES).
+      { to: '/admin/akps', label: 'AKPs', flag: 'admin', hint: 'The building blocks: about 3,100 draft AKPs to read, edit, link, see in a graph and download (xlsx, CSV)' },
       ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips' }] : []),
       ...(RELEASES.stateFlips
         ? [
@@ -222,6 +224,7 @@ const NAV: NavGroup[] = [
 const ITEM_ICONS: Record<string, LucideIcon> = {
   '/admin/ai-brain': LayoutGrid,
   '/admin/stateflips': ArrowRightLeft,
+  '/admin/akps': Blocks,
   '/admin/session-builder': Workflow,
   '/admin/therapeutic-funnel': HeartPulse,
   '/admin/personas': UserRound,
@@ -276,6 +279,7 @@ const NAV2: NavGroup[] = [
     defaultOpen: true,
     items: [
       { to: '/admin/ai-brain', label: 'Overview', flag: 'adminAiBrain', hint: 'The five functions as one model: targets, chances, feature ranking' },
+      { to: '/admin/akps', label: 'AKPs', flag: 'admin', hint: 'The building blocks: about 3,100 draft AKPs to read, edit, link, see in a graph and download (xlsx, CSV)' },
       ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips', hint: 'The product: a bad state turned into a good one. Sleep in full, all 125 StateFlips, and the AKP catalogue (read, edit, link, export)' }] : []),
       // U148 (J206): the Meta → Path → Script cascade and the funnel per StateFlip.
       ...(RELEASES.stateFlips
