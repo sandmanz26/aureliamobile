@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-11-28 — Rail hierarchy (U155, J211)
+
+Section headings and their pages now read as two levels; no page shares its section's name.
+
+Branches: `web_app`, `admin_cms`.
+
 ### 2026-11-28 — Wellness Map rename; production release (U154, J210)
 
 Healing Map is now Wellness Map and How Aurelia heals is How Aurelia works. Production now carries U150–U154.
