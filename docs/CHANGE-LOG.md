@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-11-28 — Wellness Map rename; production release (U154, J210)
+
+Healing Map is now Wellness Map and How Aurelia heals is How Aurelia works. Production now carries U150–U154.
+
+Branches: `web_app`, `admin_cms`, `web_prod`.
+
 ### 2026-11-28 — Remaining UX fixes (U153, J209)
 
 Clearer cost labels, a table of contents on StateFlips, a searchable StateFlip picker and better AKP search.
