@@ -1,0 +1,516 @@
+commit 0479ed9bd537aee1b9b73f232dd8043d6ebe07e7
+Author: Claude <noreply@anthropic.com>
+Date:   Sat Nov 28 16:56:10 2026 +0000
+
+    Admin UX recheck: first-visit order, search by hint, AKP edit confirmations, graph labels (U152, J209)
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/docs/briefs/2026-11-28-ux-recheck.md b/docs/briefs/2026-11-28-ux-recheck.md
+new file mode 100644
+index 0000000..5c5c92a
+--- /dev/null
++++ b/docs/briefs/2026-11-28-ux-recheck.md
+@@ -0,0 +1,76 @@
++# Admin UX recheck, 2026-11-28 (U152, J209)
++
++The ask: "make sure the UX is clear; work as head of product and design; please recheck it." The reader is the business owner, who is not technical. He uses the admin to understand the AI brain, StateFlips, AKPs, the reports and the personas, and to edit AKPs. Admin "phase 2" (the component overhaul) was dropped, so this round makes targeted fixes only.
++
++**How it was checked.** A staging-like build (`VERCEL_ENV=preview`, branch `web_app`) was served with `vite preview`. Playwright walked each task end to end at 1440px, and the key tasks again at 402px. Every step was screenshotted and the screenshots were looked at. The before and after shots are in the session scratchpad under `uxrecheck/{before,after}/`. There was no horizontal scroll on any page at either width. The only console errors were `404 /api/clicks`. That comes from the click-insights endpoint, which `vite preview` does not serve (no serverless), so it is not an app error.
++
++## Per task
++
++| Task | Before | After | What changed |
++| --- | --- | --- | --- |
++| First visit: Start here | Some friction | Clear | Added "First visit? Read in this order" (AI brain → StateFlips and its AKP catalogue tab → All reports → Your asks) and a fold-out "Words used on every page" read from the shared glossary. Before, the page offered three equal cards and no starting point. |
++| Your asks tracker | Some friction | Clear | The heading said "19 not started" but no chip had that name. It now says done / not started yet, and the description explains that Open + Received means "not started". Added an empty row for a filter with no asks. |
++| AI brain (5 functions, chance, ranking) | Clear | Clear | No change. Summary → Detail links land on the right section. |
++| StateFlips: find sleep, bad→good, chapters, chance, cohort graph | Some friction | Some friction | Typing "sleep" into the sidebar search gave "No menu matches", a dead end. The search now also reads each page's hint, so "sleep", "AKP" and "cost per" find StateFlips and Cost. The drawer's "Cost per flip (stage 1)" now reads "Cost per StateFlip (learning stage 1)". The Detail page is still very long (see Remaining). |
++| All StateFlips list | Clear | Clear | No change. |
++| AKP catalogue: understand, find, read | Some friction | Clear | List chips said "3 goals" for the number of StateFlips served, which read like goal AKPs. They now say "3 StateFlips". "his briefs" / "his marketing ReadMe" now say "the business owner's". |
++| AKP: edit, link (drawer), revert | Confusing | Clear | Save, add link, remove link, delete, restore and revert gave **no visible confirmation**. The drawer remounts on each change and dropped the note. Each action now shows a status line ("Saved 1 change. It is in History below and can be undone with Revert to original.", "Link added: …", "Reverted: …"). "Export JSON / Import JSON" became "Save edits to a file / Load edits from a file", with one line saying what they do and how to start editing. |
++| AKP: link by dragging in the graph | Some friction | Some friction | The drag works (verified: 1 edit, the ring shows "edited"), but the only feedback is the edit counter. |
++| AKP: export xlsx/csv | Some friction | Clear | The buttons now say what they contain: "Workbook (.xlsx, generated draft)" and "AKPs / Links (.csv, with your edits)". The xlsx does not carry admin edits, and before this change that was easy to miss. |
++| AKP graph: zoom, follow the path, labels | Some friction | Clear | Labels used to scale with the zoom, so zooming in never pulled overlapping labels apart. They now stay at 11px on screen. Any label that would collide with one already placed is hidden, and comes back on hover, focus or when lit (the goal and the most-linked nodes win). The node's name stays in its tooltip and aria-label. |
++| How a session is built | Clear | Clear | No change. |
++| Therapeutic funnel | Some friction | Some friction | The StateFlip picker is a 125-option select with ids first. It works, but you cannot search it. Not changed. |
++| Personas (filters, drawer, identity) | Clear | Clear | No change. Filters narrow the count, and the card opens the profile drawer at both widths. |
++| Buyer agent report (tests 8 and 9) | Clear | Clear | Each test card states A versus B, the would-try and would-pay counts, and why it changed. No change. |
++| Cost (cost per StateFlip) | Some friction | Some friction | The glossary term is now "Cost per StateFlip" and says that tables shorten it to "cost per flip". The data labels in `costModel.ts` / `reportMetrics.ts` still read "per flip" (see Remaining). |
++| How numbers are made | Clear | Clear | No change. |
++| All reports | Clear | Clear | No change. |
++| Sidebar navigation and search | Some friction | Clear | Search now reads the hints. The no-match text says what to try. The drawer's search box gets the same gold focus ring as the sidebar's. |
++| Summary / Detail tabs and drawers | Clear | Clear | Esc closes the drawers, and links scroll to the right Detail section. |
++
++## Terminology (shared term list)
++
++`src/admin/data/glossary.ts` was already the shared term list: report tooltips use it, and tests enforce marking. Start here now renders nine of its entries (StateFlip, AKP, Audio session (chapter), Chance it works, Cost per StateFlip, Persona, Simulated, Assumption, Measured). The words a newcomer meets therefore have one definition across pages. Two entries were clarified:
++
++- **chapter:** "the StateFlip pages call it a chapter".
++- **cost per StateFlip:** "tables shorten it to cost per flip".
++
++## Remaining (not done, why, effort)
++
++1. **"Healing Map" / "How Aurelia heals" naming.** Not renamed because the decision is pending with the product owner. The sidebar shows "Healing map" (lower-case m) while the old nav and the page say "Healing Map". Once the name is decided, align the casing. Effort: 15 min.
++2. **"per flip" in data labels.** About 25 strings in `costModel.ts`, `reportMetrics.ts`, `aiBrain.ts`, `dataSources.ts` and `stateFlipSleep.ts`. Several of these are asserted by tests and are report-metric ids, so the brief kept data out of scope. Fix: one pass renaming the labels to "per StateFlip" and updating the tests. Effort: 1–2 h.
++3. **StateFlips Detail length.** The sleep tab alone is about 7,300px at 1440 before the "All StateFlips" and "AKP catalogue" tabs. A table of contents or folding the formula sections would help. That is a layout change, so it was left out of this targeted round. Effort: half a day.
++4. **Drag-to-link feedback.** Linking by drag updates the edit counter and the "edited" ring but shows no "Linked A → B" line. This needs the edit bar's message lifted into the edit store. Effort: 30 min.
++5. **Therapeutic funnel picker.** The picker is a 125-option select. A searchable combobox would match the StateFlips list. Effort: 1 h.
++6. **Graph zoom buttons can nudge the page scroll** at 1440 (seen once in the walk). Cosmetic. Effort: 30 min to investigate.
++7. **402 keyboard order on report summaries.** Glossary terms are focusable spans (for their tooltips), so Tab visits them before the next-step links. This is intended for tooltip access, but it is a long path. Consider `tabIndex` only on the first occurrence. Effort: 1 h.
++8. **AKP search matches inside words** ("rain" finds "Drain"). This is the existing substring search. A word-start match would be clearer. Effort: 30 min.
++
++## Screenshots
++
++`before/` and `after/` share the same names:
++
++- 01-start-here
++- 02-your-asks
++- 03-ai-brain (and 03b detail)
++- 04-stateflips (and 04b detail)
++- 05-sf-search-sleep
++- 06-session-builder
++- 07-ther-funnel
++- 08-personas
++- 09-buyer-agent (and 09b detail)
++- 10-cost (and 10b detail)
++- 11-metrics
++- 12-all-reports
++- 13-akp-catalogue
++- 14-search-{sleep,AKP,costper}
++- 15-all-stateflips-sleep, 15b-flip-drawer
++- 16-akp-search-rain, 16b-akp-drawer, 16c-akp-saved, 16d-akp-history, 16e-akp-reverted
++- 17-akp-downloads
++- 18-graph, 18b zoom, 18c follow the path, 18d–18g drag-link and zoomed labels
++- 19-personas detail, 19b filtered, 19c persona drawer
++- 20-buyer-test8, 20b test9
++- 21-cost-per-flip
++- 22-summary-link
++
++Each comes in a `-1440` version, plus a `-402` version for the key tasks.
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index 9dbbe2a..2889795 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -201,7 +201,7 @@ const NAV2: NavGroup[] = [
+     defaultOpen: true,
+     items: [
+       { to: '/admin/ai-brain', label: 'AI brain', flag: 'adminAiBrain', hint: 'The five functions as one model: targets, chances, feature ranking' },
+-      ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips', hint: 'The product: a bad state turned into a good one' }] : []),
++      ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips', hint: 'The product: a bad state turned into a good one. Sleep in full, all 125 StateFlips, and the AKP catalogue (read, edit, link, export)' }] : []),
+       // U148 (J206): the Meta → Path → Script cascade and the funnel per StateFlip.
+       ...(RELEASES.stateFlips
+         ? [
+@@ -232,7 +232,7 @@ const NAV2: NavGroup[] = [
+           { to: '/admin/reports/buyer-agent', label: 'Buyer agent', flag: 'adminReportBuyerAgent', hint: 'Would simulated buyers pay, and at what price' },
+           { to: '/admin/reports/ux-feedback', label: 'UX feedback', flag: 'adminReportUxFeedback', hint: 'What the feedback group says about the app' },
+           { to: '/admin/reports/combination', label: 'Combination', flag: 'adminReportCombination', hint: 'Journey, personas and buyers read together' },
+-          { to: '/admin/reports/cost', label: 'Cost', flag: 'adminReportCost', hint: 'What one user costs to serve' },
++          { to: '/admin/reports/cost', label: 'Cost', flag: 'adminReportCost', hint: 'What one user costs to serve, and the cost per StateFlip' },
+           { to: '/admin/reports/b2b2c', label: 'B2B2C', flag: 'adminReportB2b2c', hint: 'Which partner channels to test first' },
+           ...(RELEASES.reportMetrics ? [{ to: '/admin/reports/metrics', label: 'How numbers are made', flag: 'adminReportMetrics', hint: 'Report metrics: each number traced to its data and formula' }] : []),
+           ...(RELEASES.buyerAgent ? [{ to: '/admin/buyer-agent', label: 'Buyer agent runs (older version)', flag: 'adminBuyerAgent', hidden: true, hint: 'Every buyer agent run in full; the Buyer agent report summarises it' }] : []),
+@@ -339,7 +339,8 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+     const sectionHit = q !== '' && group.section.toLowerCase().includes(q)
+     return {
+       ...group,
+-      items: q === '' || sectionHit ? enabled : enabled.filter((item) => item.label.toLowerCase().includes(q)),
++      // U152: the hint is searched too, so “sleep”, “AKP” or “cost per” find the page that holds them.
++      items: q === '' || sectionHit ? enabled : enabled.filter((item) => item.label.toLowerCase().includes(q) || (item.hint ?? '').toLowerCase().includes(q)),
+     }
+   }).filter((group) => group.items.length > 0)
+ 
+@@ -493,7 +494,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+           </label>
+         </div>
+         <nav ref={navRef} onKeyDown={onNavKey} aria-label="Admin" className="flex flex-col px-12 pb-16 pt-12">
+-          {visible.length === 0 && <p className="px-12 py-8 text-13 text-white/55">No menu matches</p>}
++          {visible.length === 0 && <p className="px-12 py-8 text-13 text-white/70">No page matches “{query.trim()}”. Try a page name, like StateFlips, AKP or Cost.</p>}
+           {visible.map((group) => {
+             // A section folds open by default only while no section holds the page (Start here, the wiki).
+             const anyCurrent = visible.some((g) => !g.flat && g.items.some((item) => matches(item, pathname)))
+@@ -527,7 +528,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+   return (
+     <div className="flex flex-col">
+       <div className="px-12 pt-12">
+-        <label className="flex items-center gap-8 rounded-8 bg-white/6 px-10 py-6 text-white/50 focus-within:bg-white/10 focus-within:text-white/80">
++        <label className="flex items-center gap-8 rounded-8 bg-white/6 px-10 py-6 text-white/50 focus-within:bg-white/10 focus-within:text-white/80 focus-within:ring-2 focus-within:ring-adm-gold/70">
+           <Search size={14} aria-hidden="true" />
+           <input
+             ref={inputRef}
+@@ -549,7 +550,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+         </label>
+       </div>
+       <nav ref={navRef} onKeyDown={onNavKey} className="flex flex-col gap-2 px-12 py-12">
+-        {groups.length === 0 && <p className="px-10 py-6 text-13 text-white/45">No menu matches</p>}
++        {groups.length === 0 && <p className="px-10 py-6 text-13 text-white/70">No page matches “{query.trim()}”. Try a page name, like StateFlips, AKP or Cost.</p>}
+         {groups.map((group) => {
+           if (group.section === 'Overview' || group.flat)
+             return (
+diff --git a/src/admin/data/glossary.ts b/src/admin/data/glossary.ts
+index 2ba8e54..3f6f35e 100644
+--- a/src/admin/data/glossary.ts
++++ b/src/admin/data/glossary.ts
+@@ -23,7 +23,7 @@ export const GLOSSARY = {
+   test: { term: 'Test', plain: 'One round of asking the simulated people. We ran seven, changing the product, price or people between rounds.' },
+   target: { term: 'Target', plain: 'The share the team hopes for at this step. A goal we set, not a result.' },
+   journey: { term: 'Customer journey', plain: 'The five steps a person takes: arrives, enjoys a first session, uses up the free sessions, starts paying, keeps using.' },
+-  chapter: { term: 'Audio session', plain: 'One audio session made by AI for one person: words, voice, music and a picture. The data calls it a chapter.' },
++  chapter: { term: 'Audio session (chapter)', plain: 'One audio session made by AI for one person: words, voice, music and a picture. The StateFlip pages call it a chapter; a StateFlip takes many.' },
+   'person-helped': { term: 'Person helped', plain: 'One person whose sleep goes from bad to good: from 25 to 85 on a 0–100 scale.' },
+   'learning-stage': { term: 'Learning stage', plain: 'How much the AI has learned from use. Stage 1 is today; stage 3 is after 100,000+ sessions.' },
+   estimate: { term: 'Estimate', plain: 'A calculation from suppliers’ prices and our own guesses. It changes when the guesses do.' },
+@@ -61,7 +61,7 @@ export const GLOSSARY = {
+   'check-in': { term: 'Check-in', plain: 'Four short questions the morning after each chapter. The answers give the sleep score.' },
+   'sleep-score': { term: 'Sleep score', plain: 'Our 0–100 sleep measure from the check-in, higher is better. 25 is bad sleep, 85 is good sleep.' },
+   'chance-it-works': { term: 'Chance it works', plain: 'Our prediction of the share of people who reach the good state. It is calculated, not measured yet.' },
+-  'cost-per-flip': { term: 'Cost per flip', plain: 'What it costs to make the chapters for one person who reaches the good state. It includes the people it does not help.' },
++  'cost-per-flip': { term: 'Cost per StateFlip', plain: 'What it costs to make the chapters for one person who reaches the good state. It includes the people it does not help. Some tables shorten it to “cost per flip”.' },
+   'causal-stage': { term: 'Causal AI stage', plain: 'How much the AI has learned from real use. Stage 1 is under 1,000 sessions; stage 3 is 100,000 or more.' },
+   'causal-layer': { term: 'Causal layer', plain: 'DOJO’s three speeds of change. Moods move in days, habits in weeks, skills in months.' },
+   // U151 (J208): the words of the report summaries' header card.
+diff --git a/src/admin/pages/DashboardPage.tsx b/src/admin/pages/DashboardPage.tsx
+index 313bd91..da1a5a4 100644
+--- a/src/admin/pages/DashboardPage.tsx
++++ b/src/admin/pages/DashboardPage.tsx
+@@ -5,6 +5,7 @@ import { Legend, PageHeader, Panel, StatCard, StatusBadge } from '../components/
+ import { AI_TIMESERIES, AUDIT_LOG, REPORTS, ROLES, SESSIONS, USERS } from '../data/mock'
+ import { RELEASES } from '../../versions/releases'
+ import { YourAsks } from './YourAsks'
++import { GLOSSARY, type TermId } from '../data/glossary'
+ 
+ const TRAFFIC_SERIES = [{ key: 'requests', label: 'AI requests', color: 'var(--color-adm-s1)' }]
+ 
+@@ -136,8 +137,52 @@ const START: { title: string; text: string; to: string; link: string }[] = [
+   { title: 'Research', text: 'The desk research behind the reports, in the team wiki.', to: '/wiki/research', link: 'Open research' },
+ ]
+ 
++/*
++ * U152 (J209): a first visit needs an order to read in, and the handful of
++ * words every page leans on. The words come from the shared glossary
++ * (data/glossary.ts), the same list the report tooltips use, so a term means
++ * the same thing here as on every page.
++ */
++const FIRST_VISIT: { to: string; label: string; why: string }[] = [
++  { to: '/admin/ai-brain', label: 'AI brain', why: 'where we stand against the MVP goals, and what to build next' },
++  { to: '/admin/stateflips', label: 'StateFlips', why: 'the product: sleep in full, all 125 StateFlips, and the AKP catalogue tab, where AKPs are read and edited' },
++  { to: '/admin/reports', label: 'All reports', why: 'one report per decision, each with its answer and next steps' },
++  { to: '#your-asks', label: 'Your asks', why: 'below: everything you asked for, its status and the page that answers it' },
++]
++const WORDS: TermId[] = ['stateflip', 'akp', 'chapter', 'chance-it-works', 'cost-per-flip', 'persona', 'simulated', 'assumption', 'measured']
++
+ function StartHere() {
+   return (
++    <>
++    <section aria-label="First visit" className="flex min-w-0 flex-col gap-10 rounded-12 border border-adm-line bg-adm-surface p-16" data-first-visit>
++      <h2 className="text-15 font-semibold text-adm-ink">First visit? Read in this order</h2>
++      <ol className="grid gap-8 text-13 text-adm-ink-2 lg:grid-cols-4">
++        {FIRST_VISIT.map((s, i) => (
++          <li key={s.to} className="flex min-w-0 gap-8">
++            <span className="flex size-20 shrink-0 items-center justify-center rounded-full bg-adm-ink text-11 font-semibold text-adm-surface" aria-hidden="true">{i + 1}</span>
++            <span className="min-w-0">
++              {s.to.startsWith('#') ? (
++                <a href={s.to} className="font-semibold text-adm-ink underline decoration-adm-axis underline-offset-2 hover:decoration-adm-ink">{s.label}</a>
++              ) : (
++                <Link to={s.to} className="font-semibold text-adm-ink underline decoration-adm-axis underline-offset-2 hover:decoration-adm-ink">{s.label}</Link>
++              )}
++              : {s.why}.
++            </span>
++          </li>
++        ))}
++      </ol>
++      <details className="text-12 text-adm-ink-2">
++        <summary className="cursor-pointer font-medium text-adm-ink">Words used on every page</summary>
++        <dl className="mt-8 grid gap-x-16 gap-y-6 lg:grid-cols-3">
++          {WORDS.map((id) => (
++            <div key={id} className="min-w-0">
++              <dt className="font-semibold text-adm-ink">{GLOSSARY[id].term}</dt>
++              <dd>{GLOSSARY[id].plain}</dd>
++            </div>
++          ))}
++        </dl>
++      </details>
++    </section>
+     <section aria-label="Start here" className="grid gap-12 lg:grid-cols-3">
+       {START.map((c) => (
+         <Link key={c.title} to={c.to} className="group flex min-w-0 flex-col gap-6 rounded-12 border border-adm-line bg-adm-surface p-16 hover:border-adm-ink-2 focus-visible:outline-2 focus-visible:outline-adm-accent">
+@@ -149,5 +194,6 @@ function StartHere() {
+         </Link>
+       ))}
+     </section>
++    </>
+   )
+ }
+diff --git a/src/admin/pages/YourAsks.tsx b/src/admin/pages/YourAsks.tsx
+index 975f328..57db779 100644
+--- a/src/admin/pages/YourAsks.tsx
++++ b/src/admin/pages/YourAsks.tsx
+@@ -21,7 +21,7 @@ export function YourAsks() {
+ 
+   return (
+     <section id="your-asks" aria-label="Your asks" className="scroll-mt-16">
+-      <Panel title={`Your asks: ${OWNER_ASKS.length} from the business owner, ${counts.open + counts.received} not started`} description="Read from the business owner’s ask list (§0 of the context brief) when the admin is built, so it always matches the document. A link opens the page that answers the ask.">
++      <Panel title={`Your asks: ${OWNER_ASKS.length} from the business owner, ${counts.done + counts.live} done, ${counts.open + counts.received} not started yet`} description="Everything you asked for, with where it stands and the page that answers it. Filter by status with the buttons; “Open” and “Received” are the ones not started yet. The list is read from your ask list (§0 of the context brief) each time the admin is built.">
+         <div className="flex flex-wrap gap-6" role="group" aria-label="Filter by status">
+           <button type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')} className={chip(filter === 'all')}>
+             All {OWNER_ASKS.length}
+@@ -43,6 +43,11 @@ export function YourAsks() {
+               </tr>
+             </thead>
+             <tbody>
++              {rows.length === 0 && (
++                <tr>
++                  <td colSpan={4} className="py-8 text-adm-muted">No ask has this status.</td>
++                </tr>
++              )}
+               {rows.map((a) => (
+                 <tr key={a.id} className="border-b border-adm-line align-top last:border-0">
+                   <td className="py-8 pr-12 font-semibold tabular-nums text-adm-ink">{a.id}</td>
+diff --git a/src/admin/pages/lab/AkpEditor.tsx b/src/admin/pages/lab/AkpEditor.tsx
+index 2add26e..06c025d 100644
+--- a/src/admin/pages/lab/AkpEditor.tsx
++++ b/src/admin/pages/lab/AkpEditor.tsx
+@@ -106,10 +106,10 @@ export function AkpEditBar({ onNew }: { onNew: () => void }) {
+             <Plus size={14} aria-hidden="true" /> New AKP
+           </button>
+           <button type="button" className={btn} onClick={() => download(`akp-edits-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(akpEditsFile(edits), null, 2))} data-akp-export>
+-            <Download size={14} aria-hidden="true" /> Export JSON
++            <Download size={14} aria-hidden="true" /> Save edits to a file
+           </button>
+           <button type="button" className={btn} onClick={() => file.current?.click()} data-akp-import>
+-            <Upload size={14} aria-hidden="true" /> Import JSON
++            <Upload size={14} aria-hidden="true" /> Load edits from a file
+           </button>
+           <input
+             ref={file}
+@@ -150,6 +150,7 @@ export function AkpEditBar({ onNew }: { onNew: () => void }) {
+           · {syncText(sync, scope)}
+         </span>
+       </p>
++      <p className="text-11 text-adm-muted">To change an AKP, open it in the list or click it in the graph. “Save edits to a file” downloads your edits (.json) so someone else can load them; the catalogue downloads below are separate.</p>
+       {msg && (
+         <p role="status" className={`text-12 ${msg.ok ? 'text-adm-ink-2' : 'text-adm-critical'}`}>
+           {msg.text}
+@@ -180,12 +181,24 @@ function formOf(a: AkpView): Form {
+   }
+ }
+ 
++/*
++ * U152 (J209): every change remounts the panel (its drawer keys it on the
++ * AKP), which used to drop the "Saved" note before anyone saw it. The note is
++ * parked here for the next mount of the same AKP instead.
++ */
++let flash: { id: string; text: string; at: number } | null = null
++function takeFlash(id: string) {
++  const f = flash && flash.id === id && Date.now() - flash.at < 5000 ? flash.text : null
++  flash = null
++  return f
++}
++
+ /** The editable fields, the links and the history of one AKP; lives inside its drawer. */
+ export function AkpEditPanel({ a, onSaved, onOpenAkp }: { a: AkpView; onSaved: (id: string) => void; onOpenAkp: (id: string) => void }) {
+   const { edits, who, commit } = useAkpEdits()
+   const [form, setForm] = useState(() => formOf(a))
+   const [error, setError] = useState<string | null>(null)
+-  const [note, setNote] = useState<string | null>(null)
++  const [note, setNote] = useState<string | null>(() => takeFlash(a.id))
+   const [confirmRevert, setConfirmRevert] = useState(false)
+   const [linkTo, setLinkTo] = useState('')
+   const [linkType, setLinkType] = useState<LinkType>('supports')
+@@ -193,7 +206,10 @@ export function AkpEditPanel({ a, onSaved, onOpenAkp }: { a: AkpView; onSaved: (
+   const listId = useId()
+   const mine = editsFor(edits, a.id)
+   const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => ({ ...f, [k]: v }))
+-  const push = (e: AkpEdit) => commit([...edits, e])
++  const push = (e: AkpEdit, said?: string) => {
++    if (said) flash = { id: a.id, text: said, at: Date.now() }
++    commit([...edits, e])
++  }
+ 
+   const save = () => {
+     const flips = [...new Set(form.flips.toUpperCase().split(/[\s,;]+/).filter(Boolean))]
+@@ -204,8 +220,8 @@ export function AkpEditPanel({ a, onSaved, onOpenAkp }: { a: AkpView; onSaved: (
+     const d = diffFields(a, next)
+     setError(null)
+     if (!d) return setNote('Nothing changed.')
+-    push(makeEdit('update', a.id, who, d))
+-    setNote(`Saved ${Object.keys(d.set).length} ${Object.keys(d.set).length === 1 ? 'change' : 'changes'}.`)
++    const n = Object.keys(d.set).length
++    push(makeEdit('update', a.id, who, d), `Saved ${n} ${n === 1 ? 'change' : 'changes'}. It is in History below and can be undone with Revert to original.`)
+     onSaved(a.id)
+   }
+ 
+@@ -218,7 +234,7 @@ export function AkpEditPanel({ a, onSaved, onOpenAkp }: { a: AkpView; onSaved: (
+     if (out.some((l) => l.to === to && l.type === linkType)) return setLinkError('That link is already there.')
+     setLinkError(null)
+     setLinkTo('')
+-    push(makeEdit('link-add', a.id, who, { to, type: linkType }))
++    push(makeEdit('link-add', a.id, who, { to, type: linkType }), `Link added: this ${LINK_TEXT[linkType]} ${to}.`)
+   }
+ 
+   return (
+@@ -308,7 +324,7 @@ export function AkpEditPanel({ a, onSaved, onOpenAkp }: { a: AkpView; onSaved: (
+             Cancel
+           </button>
+           {note && (
+-            <span role="status" className="text-12 text-adm-muted">
++            <span role="status" className="text-12 font-medium text-adm-ink">
+               {note}
+             </span>
+           )}
+@@ -327,7 +343,7 @@ export function AkpEditPanel({ a, onSaved, onOpenAkp }: { a: AkpView; onSaved: (
+                 </button>{' '}
+                 {akpByIdAny(l.to)?.name}
+               </span>
+-              <button type="button" aria-label={`Remove link: ${LINK_TEXT[l.type]} ${l.to}`} className="shrink-0 rounded-8 p-4 text-adm-muted hover:bg-adm-hover hover:text-adm-critical" onClick={() => push(makeEdit('link-remove', a.id, who, { to: l.to, type: l.type }))} data-link-remove>
++              <button type="button" aria-label={`Remove link: ${LINK_TEXT[l.type]} ${l.to}`} className="shrink-0 rounded-8 p-4 text-adm-muted hover:bg-adm-hover hover:text-adm-critical" onClick={() => push(makeEdit('link-remove', a.id, who, { to: l.to, type: l.type }), `Link removed: ${LINK_TEXT[l.type]} ${l.to}.`)} data-link-remove>
+                 <X size={14} aria-hidden="true" />
+               </button>
+             </li>
+@@ -342,7 +358,7 @@ export function AkpEditPanel({ a, onSaved, onOpenAkp }: { a: AkpView; onSaved: (
+                   </button>{' '}
+                   {x.name} {LINK_TEXT[l.type]} this
+                 </span>
+-                <button type="button" aria-label={`Remove link: ${x.id} ${LINK_TEXT[l.type]} this`} className="shrink-0 rounded-8 p-4 text-adm-muted hover:bg-adm-hover hover:text-adm-critical" onClick={() => push(makeEdit('link-remove', x.id, who, { to: a.id, type: l.type }))}>
++                <button type="button" aria-label={`Remove link: ${x.id} ${LINK_TEXT[l.type]} this`} className="shrink-0 rounded-8 p-4 text-adm-muted hover:bg-adm-hover hover:text-adm-critical" onClick={() => push(makeEdit('link-remove', x.id, who, { to: a.id, type: l.type }), `Link removed: ${x.id} ${LINK_TEXT[l.type]} this.`)}>
+                   <X size={14} aria-hidden="true" />
+                 </button>
+               </li>
+@@ -399,11 +415,11 @@ export function AkpEditPanel({ a, onSaved, onOpenAkp }: { a: AkpView; onSaved: (
+         )}
+         <div className="flex flex-wrap items-center gap-6">
+           {a.deleted ? (
+-            <button type="button" className={btn} onClick={() => push(makeEdit('restore', a.id, who, {}))} data-akp-restore>
++            <button type="button" className={btn} onClick={() => push(makeEdit('restore', a.id, who, {}), 'Restored: it is back in the catalogue, the graph and the counts.')} data-akp-restore>
+               <Undo2 size={14} aria-hidden="true" /> Restore
+             </button>
+           ) : (
+-            <button type="button" className={btn} onClick={() => push(makeEdit('delete', a.id, who, {}))} data-akp-delete>
++            <button type="button" className={btn} onClick={() => push(makeEdit('delete', a.id, who, {}), 'Deleted. Restore brings it back.')} data-akp-delete>
+               <Trash2 size={14} aria-hidden="true" /> Delete
+             </button>
+           )}
+@@ -414,6 +430,7 @@ export function AkpEditPanel({ a, onSaved, onOpenAkp }: { a: AkpView; onSaved: (
+                 type="button"
+                 className={btn}
+                 onClick={() => {
++                  flash = { id: a.id, text: 'Reverted: this AKP is back to the generated draft.', at: Date.now() }
+                   commit(revertAkp(edits, a.id))
+                   setConfirmRevert(false)
+                   onSaved(a.id)
+diff --git a/src/admin/pages/lab/AkpGraph.tsx b/src/admin/pages/lab/AkpGraph.tsx
+index ae8113a..b69034b 100644
+--- a/src/admin/pages/lab/AkpGraph.tsx
++++ b/src/admin/pages/lab/AkpGraph.tsx
+@@ -141,6 +141,38 @@ export function AkpGraph({ nodes, links, linkStyles, legend, onOpen, aria, editi
+     }
+     return s
+   }, [hover, links, path, tier, nodes, drag, connect])
++  /*
++   * U152 (J209): labels keep a constant size on screen (11px) whatever the
++   * zoom, so zooming in pulls crowded labels apart. A label that would
++   * overlap one already placed (goal first, then the most linked) is left out
++   * until its node is hovered, focused or lit; its name stays in the tooltip.
++   */
++  const fs = 11 / view.k
++  const labelText = (n: GraphNode) => (n.goal || n.label.length <= 26 ? n.label : `${n.label.slice(0, 25)}…`)
++  const placed = useMemo(() => {
++    const deg = new Map<string, number>()
++    for (const l of links) {
++      deg.set(l.from, (deg.get(l.from) ?? 0) + 1)
++      deg.set(l.to, (deg.get(l.to) ?? 0) + 1)
++    }
++    const order = [...nodes].sort((a, b) => Number(!!b.goal) - Number(!!a.goal) || (deg.get(b.id) ?? 0) - (deg.get(a.id) ?? 0))
++    const boxes: { x0: number; x1: number; y0: number; y1: number }[] = []
++    const ok = new Set<string>()
++    for (const n of order) {
++      const p = pos.get(n.id)
++      if (!p) continue
++      const r = n.goal ? 18 : 9
++      const w = labelText(n).length * fs * 0.56
++      const right = p.x >= W / 2 ? p.x < W - 170 : p.x < 200
++      const x0 = n.goal ? p.x - w / 2 : right ? p.x + r + 6 : p.x - r - 6 - w
++      const y0 = n.goal ? p.y + r + 4 : p.y - fs * 0.6
++      const b = { x0, x1: x0 + w, y0, y1: y0 + fs * 1.2 }
++      if (boxes.some((o) => b.x0 < o.x1 && o.x0 < b.x1 && b.y0 < o.y1 && o.y0 < b.y1)) continue
++      boxes.push(b)
++      ok.add(n.id)
++    }
++    return ok
++  }, [nodes, links, pos, fs])
+   const byId = new Map(nodes.map((n) => [n.id, n]))
+   const usedTypes = [...new Set(links.map((l) => l.type))]
+   const degree = (id: string) => links.filter((l) => l.from === id || l.to === id).length
+@@ -429,9 +461,11 @@ export function AkpGraph({ nodes, links, linkStyles, legend, onOpen, aria, editi
+                   {n.draft && <circle cx={p.x} cy={p.y} r={r + 4} className="fill-none stroke-adm-muted" strokeWidth={1.25} strokeDasharray="2 2" />}
+                   {(n.edited || picked) && <circle cx={p.x} cy={p.y} r={r + 5} className="fill-none stroke-adm-accent" strokeWidth={picked ? 3 : 2} />}
+                   <path d={shapePath(n.goal ? 'circle' : n.look.shape, p.x, p.y, r)} className={`${n.goal ? 'fill-adm-ink' : n.look.fill} stroke-adm-surface`} strokeWidth={2} />
+-                  <text x={n.goal ? p.x : right ? p.x + r + 6 : p.x - r - 6} y={n.goal ? p.y + r + 16 : p.y + 4} textAnchor={n.goal ? 'middle' : right ? 'start' : 'end'} className={`pointer-events-none fill-adm-ink text-11 ${n.goal || hover === n.id || current ? 'font-semibold' : ''}`} paintOrder="stroke" stroke="var(--color-adm-bg)" strokeWidth={3}>
+-                    {n.goal || n.label.length <= 26 ? n.label : `${n.label.slice(0, 25)}…`}
+-                  </text>
++                  {(placed.has(n.id) || hover === n.id || current || picked || (near !== null && near.size <= 12 && near.has(n.id))) && (
++                    <text x={n.goal ? p.x : right ? p.x + r + 6 : p.x - r - 6} y={n.goal ? p.y + r + 4 + fs : p.y + fs * 0.36} fontSize={fs} textAnchor={n.goal ? 'middle' : right ? 'start' : 'end'} className={`pointer-events-none fill-adm-ink ${n.goal || hover === n.id || current ? 'font-semibold' : ''}`} paintOrder="stroke" stroke="var(--color-adm-bg)" strokeWidth={3 / view.k}>
++                      {labelText(n)}
++                    </text>
++                  )}
+                 </g>
+               )
+             })}
+diff --git a/src/admin/pages/lab/StateFlipsCatalogue.tsx b/src/admin/pages/lab/StateFlipsCatalogue.tsx
+index ef4e5a0..a8d904e 100644
+--- a/src/admin/pages/lab/StateFlipsCatalogue.tsx
++++ b/src/admin/pages/lab/StateFlipsCatalogue.tsx
+@@ -154,7 +154,7 @@ function flipItem(f: StateFlip) {
+       { label: 'People (group)', value: `${n.group}` },
+       { label: 'Chapters, middle person', value: num(n.medianChapters) },
+       { label: 'Chance it works', value: pct(n.meanChance) },
+-      { label: 'Cost per flip (stage 1)', value: usd(n.costPerFlip) },
++      { label: 'Cost per StateFlip (learning stage 1)', value: usd(n.costPerFlip) },
+     ],
+     extra: <FlipDetail f={f} />,
+   }
+@@ -582,13 +582,13 @@ function AkpDownloads() {
+       <p className="text-12 text-adm-ink-2">The workbook has four sheets: AKPs, Links, Summary per function, family and layer, and StateFlips × AKPs coverage; it is the generated v2 catalogue. The CSVs are made now, with every edit made in the admin applied.</p>
+       <div className="flex flex-wrap gap-8">
+         <a href="/akp/akp-v2.xlsx" download className={btn}>
+-          <Download size={13} aria-hidden="true" /> Workbook (.xlsx)
++          <Download size={13} aria-hidden="true" /> Workbook (.xlsx, generated draft)
+         </a>
+         <button type="button" className={btn} onClick={() => downloadText('akps.csv', akpsCsv(akps()))}>
+-          <Download size={13} aria-hidden="true" /> AKPs (.csv)
++          <Download size={13} aria-hidden="true" /> AKPs (.csv, with your edits)
+         </button>
+         <button type="button" className={btn} onClick={() => downloadText('akp-links.csv', akpLinksCsv(akps()))}>
+-          <Download size={13} aria-hidden="true" /> Links (.csv)
++          <Download size={13} aria-hidden="true" /> Links (.csv, with your edits)
+         </button>
+       </div>
+     </section>
+@@ -636,7 +636,7 @@ export function AkpCatalogue() {
+       <AkpEditBar onNew={() => open(akpItem(addAkp(store)))} />
+       <section aria-label="Summary" className="flex min-w-0 flex-col gap-12 rounded-12 border border-adm-line bg-adm-surface p-16 lg:p-20">
+         <p className="max-w-[860px] text-16 font-semibold leading-snug text-adm-ink">
+-          {s.total.toLocaleString('en')} AKPs (v2): {s.byKind.goal} goal AKPs (what to reach), {s.byKind.strategy.toLocaleString('en')} strategy and tactic AKPs (how) and {s.byKind.measure} measure AKPs (how an effect is read). {s.fromFile} come straight from the workbooks; {s.drafted.toLocaleString('en')} are drafted by us from his briefs. {s.flipsChapterReady} of {s.flips} StateFlips can assemble a chapter (a script, voice, music and image AKP each).
++          {s.total.toLocaleString('en')} AKPs (v2): {s.byKind.goal} goal AKPs (what to reach), {s.byKind.strategy.toLocaleString('en')} strategy and tactic AKPs (how) and {s.byKind.measure} measure AKPs (how an effect is read). {s.fromFile} come straight from the workbooks; {s.drafted.toLocaleString('en')} are drafted by us from the business owner’s briefs. {s.flipsChapterReady} of {s.flips} StateFlips can assemble a chapter (a script, voice, music and image AKP each).
+         </p>
+         <h3 className="text-12 font-semibold text-adm-ink">By family</h3>
+         <dl className="grid grid-cols-2 gap-8 lg:grid-cols-6">
+@@ -671,7 +671,7 @@ export function AkpCatalogue() {
+           </div>
+         </div>
+         <p className="text-12 text-adm-ink-2">
+-          By function: wellness {s.byFunction.wellness}, product {s.byFunction.product}, business {s.byFunction.business}, brand {s.byFunction.brand} (drafted from his marketing ReadMe types, pending his sheet), analysis {s.byFunction.analysis}, identity {s.byFunction.identity}. {s.links} typed links between AKPs. Status: {all.filter((a) => a.status === 'draft').length} draft, {all.filter((a) => a.status === 'reviewed').length} reviewed, {all.filter((a) => a.status === 'approved').length} approved. Every count here includes the edits made in the admin.
++          By function: wellness {s.byFunction.wellness}, product {s.byFunction.product}, business {s.byFunction.business}, brand {s.byFunction.brand} (drafted from the business owner’s marketing ReadMe types, pending his sheet), analysis {s.byFunction.analysis}, identity {s.byFunction.identity}. {s.links} typed links between AKPs. Status: {all.filter((a) => a.status === 'draft').length} draft, {all.filter((a) => a.status === 'reviewed').length} reviewed, {all.filter((a) => a.status === 'approved').length} approved. Every count here includes the edits made in the admin.
+         </p>
+       </section>
+ 
+@@ -725,7 +725,7 @@ export function AkpCatalogue() {
+                     {a.layer}
+                   </span>
+                   {a.modality !== '—' && <span className="rounded-full bg-adm-hover px-8 py-2 text-11 text-adm-ink-2">{a.modality}</span>}
+-                  {a.flips.length > 0 && <span className="rounded-full bg-adm-hover px-8 py-2 text-11 tabular-nums text-adm-ink-2">{a.flips.length} {a.flips.length === 1 ? 'goal' : 'goals'}</span>}
++                  {a.flips.length > 0 && <span className="rounded-full bg-adm-hover px-8 py-2 text-11 tabular-nums text-adm-ink-2">{a.flips.length} {a.flips.length === 1 ? 'StateFlip' : 'StateFlips'}</span>}
+                   {a.status !== 'draft' && <Badge tone="good">{a.status === 'approved' ? 'Approved' : 'Reviewed'}</Badge>}
+                   {a.deleted ? <Badge tone="critical">Deleted</Badge> : a.edited && <Badge tone="neutral">{a.added ? 'Added' : 'Edited'}</Badge>}
+                   <SourceBadge source={a.source} />
