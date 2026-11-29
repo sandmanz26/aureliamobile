@@ -13,7 +13,7 @@
 // A new one that should wait imports BUILD from '../lib/build' and uses
 // BUILD.environment !== 'production'. Since J153 nothing is waiting.
 
-
+import { BUILD } from '../lib/build'
 
 export const RELEASES = {
   /** Figma "Changes" (16906:4947) item 1: one Chapter card + a Review sheet instead of the fanned deck. */
@@ -53,4 +53,6 @@ export const RELEASES = {
    * stat labels, a 12px text floor, no automatic tour, labelled details buttons). On both sites since U144.
    */
   adminNav2: true, // released to production 27 Nov 2026 (U144)
+  /** Buyer agent report → Summary: every buyer test newest first, each opening a drawer (U164, J220). Staging only until asked. */
+  buyerTestList: BUILD.environment !== 'production',
 } as const

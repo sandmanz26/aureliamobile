@@ -19,6 +19,7 @@ import { Details, SummaryBlock } from './ReportSummary'
 import { DataSources } from './DataSources'
 import { BuyerTest8, Test8Line } from './BuyerTest8'
 import { BuyerTest9, Test9Line } from './BuyerTest9'
+import { BuyerTestList } from './BuyerTestList'
 import { LatestChangeAside } from '../buyer/RunChanges'
 import { BUYER_RUNS } from '../../data/buyerRuns'
 import { SuccessTrend, WhatMoves } from './SummaryCharts'
@@ -77,7 +78,14 @@ function BuyerAgentReport() {
         }
       />
 
-      <PageTabs summary={<ReportHeaderCard route="/admin/reports/buyer-agent" brief={brief} />}>
+      <PageTabs
+        summary={
+          <>
+            <ReportHeaderCard route="/admin/reports/buyer-agent" brief={brief} />
+            {RELEASES.buyerTestList && <BuyerTestList />}
+          </>
+        }
+      >
       {!RELEASES.adminNav2 && fullSummary}
       <Test9Line />
       <Test8Line />
