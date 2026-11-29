@@ -58,6 +58,7 @@
 | A44 | Each persona gets a mindspace across 4 functions (Wellness, Business, Product, Brand) via Wellness Identity AKPs | row 48 | done: mindspace across 4 functions per persona (U141) |
 | A45 | UI/UX Product AKPs sheet (13 dimensions, Aurelia OS somatic-causal architecture): product AKPs write high-precision features | row 48 | partial: 596 product AKPs (PR-) with logic layers 0–4, 312 applied to our 8 screens (U150); product AKPs do not write features yet |
 | A46 | Think of version updates in Admin and App the way he iterated 1,328 Figma Make versions; extract the Figma Make code and research and run it against our app to see what is useful | row 49 | parked (Figma on hold by the product owner) |
+| A59 | "Per 1,000" lens on all key operations (like CPM): cost, flips, value per 1,000 sessions and per 1,000 won StateFlips, to show whether Causal AI and AKP growth raise therapeutic output per dollar; read his Gemini chat (last 10 chats) | row 50 | received; not built yet |
 | A1 | AI brain: Product, Wellness, Business, each with metrics, MVP targets and a prediction model, connected | row 40 | partly done: AI brain page with 5 functions, share of each target reached (not a probability) and feature ranking (U147, U162); a real prediction needs real data |
 | A2 | 5 dimensions × top 10 issues, cost of bad to good each, baseline then real figures | rows 39–40 | done as draft: 125 StateFlips across 5 dimensions with cost per flip (U141, U145) |
 | A3 | Bad-to-good slider dynamics for every scenario, not only sleep | row 40 | partial: sliders on the Cost report graph, for sleep only; each of the 125 StateFlips has its numbers in its drawer but no chart yet (audit 28 Nov) |
@@ -192,7 +193,9 @@ Also: his "mathematical inevitability" thesis (meta-AI, momondo of AI, 5B state-
 | 48 | 2026-11-27 23.06–23.15 | Product AKP source sheet; the product owner's commitment (1k AKPs + 5 items by Monday, then invoice); MVP Market-Fit Command Center; personas with a 4-function mindspace; UI/UX Product AKPs 13 dimensions | `docs/briefs/2026-11-27-chat-ai-brain-prototype.md` (continued) + screenshots 19–23 | J200 | **received; commitment due Monday** |
 | 49 | 2026-11-27 23.16–23.18 | 1,328 Figma Make versions; version thinking for Admin and App; extract the Figma code and research. Files: UI/UX Product AKPs .xlsx (Grand 13, Logic layers 0–4, examples), Wellness Identity re-export | `docs/briefs/2026-11-27-chat-ai-brain-prototype.md` (last part), `2026-11-27-uiux-product-akps.xlsx` | J201 | **complete** |
 
-**49 rows.**
+| 50 | 2026-11-29 01.27–01.54 | "Per 1,000" metrics for every key operation (CPM-style), plus a Gemini link with his last 10 chats | `docs/briefs/2026-11-29-chat-per-1000.md` | J218 | **received** |
+
+**50 rows.**
 
 ---
 
