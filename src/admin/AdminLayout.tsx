@@ -1,6 +1,7 @@
 import {
   ArrowRightLeft,
   BadgeDollarSign,
+  BookA,
   Blocks,
   BellRing,
   BookMarked,
@@ -227,6 +228,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
   '/admin/ai-brain': LayoutGrid,
   '/admin/stateflips': ArrowRightLeft,
   '/admin/akps': Blocks,
+  '/admin/dictionary': BookA,
   '/admin/session-builder': Workflow,
   '/admin/therapeutic-funnel': HeartPulse,
   '/admin/personas': UserRound,
@@ -281,6 +283,7 @@ const NAV2: NavGroup[] = [
     description: 'What the AI knows: wellness, product, business and brand',
     defaultOpen: true,
     items: [
+      { to: '/admin/dictionary', label: 'Dictionary', flag: 'admin', hint: 'Plain meanings of AKP, StateFlip, chapter and the other words used here' },
       { to: '/admin/ai-brain', label: 'Overview', flag: 'adminAiBrain', hint: 'The five functions as one model: targets, share of each target reached, feature ranking' },
       { to: '/admin/akps', label: 'AKPs', flag: 'admin', hint: 'The building blocks, the Foundation 1,000 marked: read, edit, link, see in a graph and download (xlsx, CSV)' },
       ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips', hint: 'The product: a bad state turned into a good one. Sleep in full and all 125 StateFlips' }] : []),
