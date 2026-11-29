@@ -1,6 +1,6 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J220** · updated 25 Nov 2026
+**Covers up to J221** · updated 29 Nov 2026
 
 The working knowledge of the agent that has run this project, written so any
 other AI (or developer) can pick it up and act the same way. It is the short,
@@ -94,6 +94,7 @@ Further rules:
 - **No secrets anywhere**: not the site passwords, not tokens.
 - Commits end with the session's attribution trailer. Never put a model name in commits or docs.
 - `src/guides/records.test.ts` enforces the §17 ledger and this file's "Covers up to".
+- **Per-chapter view (U165, J221):** `sleepChapterPlan.ts` derives chapters 1–42 from `trajectory(25)` (the one model) and assigns five AKPs per chapter (our draft). If the model changes, the table follows; keep the AKP ids in the catalogue (the test checks). When answering the business owner: more AKPs is not automatically better; reviewed, linked and measured AKPs are. He compares Aurelia to Insight Timer: library vs. path, content vs. outcome. A61 (brand design system, Kayak/Momondo + app, for Claude at scale) is open.
 
 ## 5 · What exists now (state on 18 Nov 2026)
 

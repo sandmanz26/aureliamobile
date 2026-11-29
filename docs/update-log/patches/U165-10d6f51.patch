@@ -1,0 +1,261 @@
+From 10d6f51164b9ab81a6da9a004696aa7e686f00da Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 17:55:07 +0000
+Subject: [PATCH] StateFlips: every sleep chapter and its AKPs (U165)
+
+Chapters 1-42 for a start of 25: score before and after, uplift, way to
+85, steps X/Y/Z, and the five AKPs each chapter is built from.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/admin/data/sleepChapterPlan.test.ts | 28 ++++++++
+ src/admin/data/sleepChapterPlan.ts      | 87 +++++++++++++++++++++++++
+ src/admin/pages/lab/StateFlipsPage.tsx  | 77 +++++++++++++++++++++-
+ 3 files changed, 191 insertions(+), 1 deletion(-)
+ create mode 100644 src/admin/data/sleepChapterPlan.test.ts
+ create mode 100644 src/admin/data/sleepChapterPlan.ts
+
+diff --git a/src/admin/data/sleepChapterPlan.test.ts b/src/admin/data/sleepChapterPlan.test.ts
+new file mode 100644
+index 0000000..bb0a7f3
+--- /dev/null
++++ b/src/admin/data/sleepChapterPlan.test.ts
+@@ -0,0 +1,28 @@
++import { describe, expect, it } from 'vitest'
++import { baseAkpById } from './akps'
++import { PLAN_AKP_IDS, sleepChapterPlan } from './sleepChapterPlan'
++import { sleepFlip } from './flipModel'
++import { GOOD_SCORE } from './stateFlipSleep'
++
++describe('sleep chapter plan', () => {
++  const plan = sleepChapterPlan()
++  it('takes the same chapters as the one model for a start of 25', () => {
++    expect(plan.length).toBe(42)
++    expect(plan.at(-1)!.after).toBeGreaterThanOrEqual(GOOD_SCORE)
++    expect(plan.at(-2)!.after).toBeLessThan(GOOD_SCORE)
++    expect(sleepFlip().chapters).toBeGreaterThan(0)
++  })
++  it('chains scores and slows down by layer', () => {
++    plan.slice(1).forEach((r, i) => expect(r.before).toBeCloseTo(plan[i].after, 1))
++    const avg = (l: string) => { const x = plan.filter((r) => r.layer === l); return x.reduce((s, r) => s + r.uplift, 0) / x.length }
++    expect(avg('mood')).toBeGreaterThan(avg('habit'))
++    expect(avg('habit')).toBeGreaterThan(avg('skill'))
++  })
++  it('crosses X, Y and Z once each', () => {
++    expect(plan.filter((r) => r.reaches).map((r) => r.reaches)).toEqual(['X', 'Y', 'Z'])
++  })
++  it('uses only AKPs that are in the catalogue, five per chapter', () => {
++    for (const id of PLAN_AKP_IDS) expect(baseAkpById(id), id).toBeDefined()
++    for (const r of plan) expect(r.drivers).toHaveLength(5)
++  })
++})
+diff --git a/src/admin/data/sleepChapterPlan.ts b/src/admin/data/sleepChapterPlan.ts
+new file mode 100644
+index 0000000..527e00a
+--- /dev/null
++++ b/src/admin/data/sleepChapterPlan.ts
+@@ -0,0 +1,87 @@
++/**
++ * Sleep, chapter by chapter (U165, J221): the business owner asked "how each
++ * chapter makes the user close to target, and what AKPs drive it". For the
++ * calibration person (start 25, 3 chapters a week) this lists every chapter
++ * from 1 to the flip: the score before and after, the uplift, how far along
++ * the way to 85 it is, the layer and step, and the AKPs that drive it.
++ *
++ * The uplift comes from the one model (`trajectory` in stateFlipFormulas), so
++ * the chapter count here is the same 42 the rest of the admin shows. Which
++ * AKP leads which chapter is our draft (to review): the script AKPs follow
++ * the DOJO concepts for that step in order, and the voice, music and image
++ * AKPs are the ones chapter 1's graph uses, changed as the layer changes.
++ */
++import { baseAkpById } from './akps'
++import { BAD_SCORE, GOOD_SCORE, layerAt, milestoneOf, type Layer, type MilestoneId } from './stateFlipSleep'
++import { trajectory } from './stateFlipFormulas'
++
++export type DriverRole = 'Leads' | 'Supports' | 'Voice' | 'Music' | 'Image'
++
++export interface ChapterDriver {
++  id: string
++  name: string
++  role: DriverRole
++}
++
++export interface PlannedChapter {
++  chapter: number
++  layer: Layer
++  before: number
++  after: number
++  uplift: number
++  /** Share of the way from 25 to 85 reached after this chapter, 0–1. */
++  progress: number
++  /** The step this chapter reaches, if it crosses one. */
++  reaches: MilestoneId | null
++  drivers: ChapterDriver[]
++}
++
++/** Script AKPs that lead each layer's chapters, in teaching order (DOJO links). */
++const LEAD: Record<Layer, string[]> = {
++  mood: ['WS-LU-01', 'WS-LU-02', 'WS-BL-02'],
++  habit: ['WS-HT-03', 'WS-TQ030', 'WS-HT-06'],
++  skill: ['WS-HT-06', 'WS-HT-09', 'WS-SK9', 'WS-SK10'],
++}
++
++/** The AKP that supports the lead in every chapter of the layer. */
++const SUPPORT: Record<Layer, string> = { mood: 'WS-F11', habit: 'WS-BL-02', skill: 'WS-TQ016' }
++
++const MEDIA: Record<Layer, { voice: string; music: string; image: string }> = {
++  mood: { voice: 'WN-PC03', music: 'WM-MM4', image: 'WI-LFT1' },
++  habit: { voice: 'WN-PS05', music: 'WM-MO101', image: 'WI-VMS2' },
++  skill: { voice: 'WN-TB01', music: 'WM-SE3', image: 'WI-LFT115' },
++}
++
++const driver = (id: string, role: DriverRole): ChapterDriver => ({ id, role, name: baseAkpById(id)?.name ?? id })
++
++const r2 = (n: number) => Math.round(n * 100) / 100
++
++let PLAN: PlannedChapter[] | undefined
++
++export function sleepChapterPlan(): PlannedChapter[] {
++  if (PLAN) return PLAN
++  const t = trajectory(BAD_SCORE)
++  const rows: PlannedChapter[] = []
++  for (let k = 1; k < t.length; k++) {
++    const before = t[k - 1]
++    const after = Math.min(t[k], 100)
++    const layer = layerAt(before)
++    const m0 = milestoneOf(before)
++    const m1 = milestoneOf(after)
++    rows.push({ chapter: k, layer, before: r2(before), after: r2(after), uplift: r2(after - before), progress: Math.min(1, (after - BAD_SCORE) / (GOOD_SCORE - BAD_SCORE)), reaches: m1 !== m0 ? m1 : null, drivers: [] })
++  }
++  // Spread each layer's lead AKPs evenly over that layer's chapters, in order.
++  for (const layer of ['mood', 'habit', 'skill'] as Layer[]) {
++    const mine = rows.filter((r) => r.layer === layer)
++    const leads = LEAD[layer]
++    mine.forEach((r, i) => {
++      const lead = leads[Math.min(leads.length - 1, Math.floor((i * leads.length) / mine.length))]
++      const m = MEDIA[layer]
++      r.drivers = [driver(lead, 'Leads'), driver(SUPPORT[layer], 'Supports'), driver(m.voice, 'Voice'), driver(m.music, 'Music'), driver(m.image, 'Image')]
++    })
++  }
++  return (PLAN = rows)
++}
++
++/** Every AKP id the plan uses, for the test that they are all in the catalogue. */
++export const PLAN_AKP_IDS = [...new Set([...Object.values(LEAD).flat(), ...Object.values(SUPPORT), ...Object.values(MEDIA).flatMap((m) => [m.voice, m.music, m.image])])]
+diff --git a/src/admin/pages/lab/StateFlipsPage.tsx b/src/admin/pages/lab/StateFlipsPage.tsx
+index 70d410a..ed98478 100644
+--- a/src/admin/pages/lab/StateFlipsPage.tsx
++++ b/src/admin/pages/lab/StateFlipsPage.tsx
+@@ -5,7 +5,7 @@ import { DataSources } from '../reports/DataSources'
+ import { ReportHeaderCard } from '../reports/ReportHeaderCard'
+ import { RELEASES } from '../../../versions/releases'
+ import { DetailsCue } from '../reports/ReportParts'
+-import { useState, type ReactNode } from 'react'
++import { Fragment, useState, type ReactNode } from 'react'
+ import { Badge, PageHeader, Panel, SCROLL_MT, type Tone } from '../../components/ui'
+ import { OnThisPage, type TocItem } from '../../components/OnThisPage'
+ import {
+@@ -21,6 +21,7 @@ import { AllStateFlips } from './StateFlipsCatalogue'
+ import { Link } from 'react-router-dom'
+ import { CHAPTER_PHASES, chapterNodeById } from '../../data/akpChapterGraph'
+ import { FlipStepsVisual } from '../brain/BrainVisuals'
++import { sleepChapterPlan } from '../../data/sleepChapterPlan'
+ 
+ /*
+  * Admin → Product lab → StateFlips (U140, J202), for the business owner:
+@@ -67,6 +68,7 @@ const SLEEP_TOC: TocItem[] = [
+   { id: 'sf-worked-out', label: 'Chapters to flip and chance it works' },
+   { id: 'sf-cohort', label: 'The group over time' },
+   { id: 'sf-drivers', label: 'What drives each step', level: 2 },
++  { id: 'sf-chapters', label: 'Every chapter and its AKPs' },
+   { id: 'sf-people', label: 'Three people' },
+   { id: 'sf-sources', label: 'Data sources' },
+ ]
+@@ -177,6 +179,7 @@ function StateFlips() {
+       <SleepFlip />
+       <HowWorkedOut examples={ex} />
+       <CohortView />
++      <ChapterPlan />
+       <Trajectories examples={ex} />
+       <div id="sf-sources" className={SCROLL_MT}>
+         <DataSources route="/admin/stateflips" full />
+@@ -781,3 +784,75 @@ function Trajectories({ examples }: { examples: { severity: string; person: Pers
+     </Panel>
+   )
+ }
++
++/* ------------------------------------------- Every chapter (U165, J221) */
++
++const LAYER_BG: Record<Layer, string> = { mood: 'bg-adm-s3', habit: 'bg-adm-s4', skill: 'bg-adm-s1' }
++
++
++function ChapterPlan() {
++  const plan = sleepChapterPlan()
++  return (
++    <Panel
++      id="sf-chapters"
++      title="Every chapter: how close to good sleep, and which AKPs drive it"
++      description={`One person starting at ${BAD_SCORE} (bad sleep), 3 chapters a week, if it works for them. Each row is one chapter: the score before and after, what it adds, how far along the way to ${GOOD_SCORE} it is, and the five AKPs it is built from. Uplift is the same model as everywhere else (assumption until real check-ins); which AKP leads which chapter is our draft, to review.`}
++    >
++      <div className="min-w-0 overflow-x-auto" data-chapter-plan>
++        <table className="w-full min-w-[880px] border-collapse text-12">
++          <thead>
++            <tr className="border-b border-adm-line text-left text-11 uppercase tracking-wider text-adm-muted">
++              <th className="py-6 pr-8 font-semibold">Ch.</th>
++              <th className="py-6 pr-8 font-semibold">Score</th>
++              <th className="py-6 pr-8 font-semibold">Adds</th>
++              <th className="w-[180px] py-6 pr-12 font-semibold">Way to {GOOD_SCORE}</th>
++              <th className="py-6 pr-8 font-semibold">Leads (script)</th>
++              <th className="py-6 font-semibold">Supports · voice · music · image</th>
++            </tr>
++          </thead>
++          <tbody>
++            {plan.map((r, i) => (
++              <Fragment key={r.chapter}>
++                {(i === 0 || plan[i - 1].layer !== r.layer) && (
++                  <tr className="bg-adm-bg">
++                    <td colSpan={6} className="py-6 text-12 font-semibold text-adm-ink">
++                      <span className={`mr-6 inline-block size-8 rounded-2 ${LAYER_BG[r.layer]}`} aria-hidden="true" />
++                      {LAYER_TEXT[r.layer].name} layer · {LAYER_TEXT[r.layer].pace}
++                    </td>
++                  </tr>
++                )}
++                <tr className="border-b border-adm-line align-top" data-chapter-row={r.chapter}>
++                  <td className="py-6 pr-8 font-semibold tabular-nums text-adm-ink">{r.chapter}</td>
++                  <td className="whitespace-nowrap py-6 pr-8 tabular-nums text-adm-ink-2">
++                    {r.before.toFixed(1)} → <span className="font-semibold text-adm-ink">{r.after.toFixed(1)}</span>
++                    {r.reaches && <span className="ml-6 rounded-full bg-adm-hover px-6 py-2 text-11 font-semibold text-adm-ink">reaches {r.reaches}</span>}
++                  </td>
++                  <td className="py-6 pr-8 tabular-nums text-adm-ink">+{r.uplift.toFixed(2)}</td>
++                  <td className="py-6 pr-12">
++                    <div className="flex items-center gap-6">
++                      <div className="h-6 min-w-0 flex-1 overflow-hidden rounded-full bg-adm-hover" role="img" aria-label={`${Math.round(r.progress * 100)}% of the way`}>
++                        <div className={`h-full ${LAYER_BG[r.layer]}`} style={{ width: `${r.progress * 100}%` }} />
++                      </div>
++                      <span className="w-32 text-right tabular-nums text-adm-ink-2">{Math.round(r.progress * 100)}%</span>
++                    </div>
++                  </td>
++                  <td className="py-6 pr-8 font-semibold text-adm-ink" title={r.drivers[0].id}>{r.drivers[0].name}</td>
++                  <td className="py-6 text-adm-ink-2">
++                    {r.drivers.slice(1).map((d) => (
++                      <span key={d.id} title={`${d.role} · ${d.id}`} className="mr-10 inline-block">
++                        <span className="text-adm-muted">{d.role}:</span> {d.name}
++                      </span>
++                    ))}
++                  </td>
++                </tr>
++              </Fragment>
++            ))}
++          </tbody>
++        </table>
++      </div>
++      <p className="text-12 text-adm-ink-2">
++        Each AKP is in the catalogue on the <Link to="/admin/akps" className="font-semibold text-adm-ink underline decoration-adm-axis underline-offset-2">AKPs page</Link>; search its name to read or edit it.
++      </p>
++    </Panel>
++  )
++}
+-- 
+2.43.0
+

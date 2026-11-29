@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-11-29 — Every sleep chapter and its AKPs (U165, J221)
+
+StateFlips → Sleep lists chapters 1–42: score, uplift, way to 85 and the five AKPs behind each.
+
+Branches: `web_app`, `admin_cms`.
+
 ### 2026-11-29 — Buyer test list (U164, J220)
 
 The Buyer agent report lists every test with a drawer of what it was made of and what changed.

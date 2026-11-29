@@ -59,6 +59,9 @@
 | A45 | UI/UX Product AKPs sheet (13 dimensions, Aurelia OS somatic-causal architecture): product AKPs write high-precision features | row 48 | partial: 596 product AKPs (PR-) with logic layers 0–4, 312 applied to our 8 screens (U150); product AKPs do not write features yet |
 | A46 | Think of version updates in Admin and App the way he iterated 1,328 Figma Make versions; extract the Figma Make code and research and run it against our app to see what is useful | row 49 | parked (Figma on hold by the product owner) |
 | A59 | "Per 1,000" lens on all key operations (like CPM): cost, flips, value per 1,000 sessions and per 1,000 won StateFlips, to show whether Causal AI and AKP growth raise therapeutic output per dollar; read his Gemini chat (last 10 chats) | row 50 | received; not built yet |
+| A60 | Uplift per chapter for a scenario (bad to good sleep): how each chapter brings the user closer to the target, and which AKPs drive it | row 51 | done as draft: StateFlips → Sleep → "Every chapter and its AKPs" (U165); AKP-to-chapter assignment is ours, to review |
+| A61 | A brand section in the design system, based on Kayak and Momondo plus our app design, so brand principles can be applied in everything via Claude at scale | row 51 | received; not built yet |
+| A62 | How fast can design and brand quality be nailed (he is curious how Husein's assignments end up) | row 51 | received; who Husein is is not known to us |
 | A1 | AI brain: Product, Wellness, Business, each with metrics, MVP targets and a prediction model, connected | row 40 | partly done: AI brain page with 5 functions, share of each target reached (not a probability) and feature ranking (U147, U162); a real prediction needs real data |
 | A2 | 5 dimensions × top 10 issues, cost of bad to good each, baseline then real figures | rows 39–40 | done as draft: 125 StateFlips across 5 dimensions with cost per flip (U141, U145) |
 | A3 | Bad-to-good slider dynamics for every scenario, not only sleep | row 40 | partial: sliders on the Cost report graph, for sleep only; each of the 125 StateFlips has its numbers in its drawer but no chart yet (audit 28 Nov) |
@@ -194,6 +197,7 @@ Also: his "mathematical inevitability" thesis (meta-AI, momondo of AI, 5B state-
 | 49 | 2026-11-27 23.16–23.18 | 1,328 Figma Make versions; version thinking for Admin and App; extract the Figma code and research. Files: UI/UX Product AKPs .xlsx (Grand 13, Logic layers 0–4, examples), Wellness Identity re-export | `docs/briefs/2026-11-27-chat-ai-brain-prototype.md` (last part), `2026-11-27-uiux-product-akps.xlsx` | J201 | **complete** |
 
 | 50 | 2026-11-29 01.27–01.54 | "Per 1,000" metrics for every key operation (CPM-style), plus a Gemini link with his last 10 chats | `docs/briefs/2026-11-29-chat-per-1000.md` | J218 | **received** |
+| 51 | 2026-11-29 23.04–23.39 | Summary and takeaway; how he sees the AI system, functions and app vs. other AI projects and Insight Timer; uplift per chapter and the AKPs behind it; a brand design system (Kayak/Momondo + app) applied via Claude; Husein's assignments | `docs/briefs/2026-11-29-chat-summary-chapters-brand.md` | J221 | **received**; A60 built (U165) |
 
 **50 rows.**
 
