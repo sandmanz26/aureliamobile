@@ -44,7 +44,7 @@ function Overview() {
       { title: 'B2B2C report', to: '/admin/reports/b2b2c', s: b2b2cSummary() },
       { title: 'Combination report', to: '/admin/reports/combination', s: combinationSummary(week) },
       // U135 (J186): staging only (RELEASES).
-      ...(RELEASES.reportMetrics ? [{ title: 'Report metrics', to: '/admin/reports/metrics', s: metricsReportSummary(buildMetrics(week)) }] : []),
+      ...(RELEASES.reportMetrics ? [{ title: 'Number checks', to: '/admin/reports/metrics', s: metricsReportSummary(buildMetrics(week)) }] : []),
     ]
   }, [week])
   const brief = useMemo(() => overviewBrief(week), [week])

@@ -47,11 +47,11 @@ export function TherapeuticFunnelPage() {
       <PageSummary
               purpose="seeing where people drop off on the way from a bad state to a good one, and which levers move each stage."
               question={`For ${f.flip.title.toLowerCase()}, where do we lose the most people?`}
-              answer={`Of ${f.stages[0].people.toFixed(0)} simulated people with the problem, about ${n0(z.people)} (${pct(z.ofProblem)}) are expected to flip and ${n0(hold.people)} to stay good. The biggest loss is before “${f.biggestDrop.title}”: about ${n0(f.biggestDrop.lost)} people. ${f.biggestDrop.why}`}
+              answer={`Of ${f.stages[0].people.toFixed(0)} simulated people with the problem, ${f.riskFlagged} carry a risk flag and are sent to help; of the ${f.group} who start, about ${n0(z.people)} (${pct(z.ofStarts)}, the same chance it works as on StateFlips) are expected to flip and ${n0(hold.people)} to stay good. The biggest loss is before “${f.biggestDrop.title}”: about ${n0(f.biggestDrop.lost)} people. ${f.biggestDrop.why}`}
               stats={[
-                { label: 'Flip (reach Z)', value: pct(z.ofProblem), note: `${n0(z.people)} of ${f.stages[0].people.toFixed(0)}` },
+                { label: 'Flip (reach Z), of those who start', value: pct(z.ofStarts), note: `${n0(z.people)} of ${f.group}; ${f.riskFlagged} risk-flagged not started` },
                 { label: 'Biggest drop', value: n0(f.biggestDrop.lost), note: `before ${f.biggestDrop.title}` },
-                { label: 'Stays good, 12 weeks', value: pct(hold.ofProblem), note: `assumes ${pct(HOLD_12_WEEKS)} hold` },
+                { label: 'Stays good, 12 weeks', value: pct(hold.ofStarts), note: `of those who start; assumes ${pct(HOLD_12_WEEKS)} hold` },
               ]}
               next={[
                 { text: `Work on the levers of “${f.biggestDrop.title}” first (Detail).` },
@@ -70,7 +70,7 @@ export function TherapeuticFunnelPage() {
             ))}
           </ol>
           <p className="text-12 text-adm-muted">
-            Formulas and people: <Link to="/admin/stateflips" className="underline decoration-adm-axis underline-offset-2">StateFlips</Link>. AKP ids: the AKP catalogue there.
+            Formulas and people: <Link to="/admin/stateflips" className="underline decoration-adm-axis underline-offset-2">StateFlips</Link>. AKP ids: <Link to="/admin/akps" className="underline decoration-adm-axis underline-offset-2">AKPs</Link>.
           </p>
         </Panel>
         <DataSources route={ROUTE} full />
@@ -90,7 +90,7 @@ function FunnelBars({ stages }: { stages: FunnelStage[] }) {
               <div className={`h-20 rounded-4 ${s.label === 'assumption' ? 'bg-adm-s3' : 'bg-adm-s1'}`} style={{ width: `${Math.max(1, s.ofProblem * 100)}%` }} />
             </div>
             <span className="w-[120px] shrink-0 text-right text-12 tabular-nums text-adm-ink">
-              {n0(s.people)} · {pct(s.ofProblem)}
+              {n0(s.people)} · {s.id === 'problem' ? 'all' : pct(s.ofStarts)}
             </span>
           </div>
           <span className="text-12 tabular-nums text-adm-muted lg:w-[110px] lg:shrink-0">{i === 0 ? 'start' : `−${n0(s.lost)} (${pct(1 - s.ofPrevious)})`}</span>

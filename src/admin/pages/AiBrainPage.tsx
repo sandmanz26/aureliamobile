@@ -37,7 +37,7 @@ import { AiBrainVisual } from './brain/BrainVisuals'
 const fmt = (m: BrainMetric, v: number) => (m.unit === 'usd' ? `$${v.toFixed(2)}` : m.unit === 'count' ? `${Math.round(v)}` : `${Math.round(v * 100)}%`)
 
 const FN_TEXT: Record<FunctionId, string> = {
-  wellness: 'Solving bad to good: the StateFlips, the AKPs that build them, the cohort’s chance to flip and what a flip costs.',
+  wellness: 'Solving bad to good: the StateFlips, the AKPs that build them, the sleep group’s chance it works and what a StateFlip costs.',
   product: 'The experience that gets someone from first visit to feeling better: product AKPs (PR-), the user journey and the features to build next.',
   business: 'From the usage cap to paying and staying: the business funnel stages, their MVP targets and the buyer agents’ results.',
   brand: 'Placeholder: waiting for the marketing AKP sheet (campaign goals, audience states, voices, channels). Nothing is computed until it comes.',
@@ -52,31 +52,31 @@ export function AiBrainPage() {
   const report = useMemo(() => weeklyReport(), [])
   const x = useMemo(() => v8Tallies(), [])
   const brief = useMemo(() => aiBrainBrief(), [])
-  const mvp = mvpChance(metrics)
   const weakest = [...CORE_FNS].sort((a, b) => functionChance(metrics, a) - functionChance(metrics, b))[0]
 
   return (
     <div className="flex flex-col gap-16">
-      <PageHeader title="AI brain" description="Wellness, Product, Business, Brand and Analysis as one model: each function’s metrics, MVP targets, a transparent chance to reach them, and the features that would raise it most." />
+      <PageHeader title="AI brain" description="Wellness, Product, Business, Brand and Analysis as one model: each function’s metrics, MVP targets, how much of each target is reached, and the features that would raise it most." />
       <PageTabs summary={<ReportHeaderCard route="/admin/ai-brain" brief={brief} visual={<AiBrainVisual />} />}>
       <PageSummary
               purpose="seeing, in one place, how close each function of the AI brain is to its MVP target, and which features would move it most."
-              question="What is the chance we reach the MVP targets, and what should ship next to raise it?"
-              answer={`All three core functions together: ${pct(mvp)}. ${FUNCTION_LABEL[weakest]} is furthest from target (${pct(functionChance(metrics, weakest))}). If the top 3 features ship (${top3.top.map((f) => f.name.toLowerCase()).join('; ')}), the chance goes from ${pct(top3.mvpBefore)} to ${pct(top3.mvpAfter)}.`}
-              stats={CORE_FNS.map((f) => ({ label: `${FUNCTION_LABEL[f]}: chance to reach target`, value: pct(functionChance(metrics, f)), note: 'Product of stage chances' }))}
+              question="How far is each function from its MVP targets, and what should ship next to close the gap?"
+              answer={`${FUNCTION_LABEL[weakest]} is furthest from its targets: ${pct(functionChance(metrics, weakest))} of the way. If the top 3 features ship (${top3.top.map((f) => f.name.toLowerCase()).join('; ')}), ${FUNCTION_LABEL[weakest]} goes from ${pct(top3.before[weakest])} to ${pct(top3.after[weakest])} of the way.`}
+              stats={CORE_FNS.map((f) => ({ label: `${FUNCTION_LABEL[f]}: share of target reached`, value: pct(functionChance(metrics, f)), note: 'Its metrics’ shares multiplied; not a probability' }))}
               next={[
-                { text: 'Read how each chance is worked out, metric by metric.', to: '?tab=detail#functions', linkLabel: 'Functions' },
+                { text: 'Read how each share is worked out, metric by metric.', to: '?tab=detail#functions', linkLabel: 'Functions' },
                 { text: 'See the feature ranking and the top 3’s effect.', to: '?tab=detail#features', linkLabel: 'Feature ranking' },
                 { text: 'Copy this week’s plain-language report.', to: '?tab=detail#weekly', linkLabel: 'Weekly report' },
               ]}
-              note="Every number is simulated or assumed until real users exist; a stage chance is “how close to target”, not a measured probability."
+              note="Every number is simulated or assumed until real users exist. “Share of target reached” says how far a value is towards its target; it is not a probability."
             />
-        <Panel title="How the chance is worked out" description="Plain formulas, so every number on this page can be redone by hand.">
+        <Panel title="How the share of target reached is worked out" description="Plain formulas, so every number on this page can be redone by hand. None of them is a probability.">
           <ul className="flex flex-col gap-6 text-13 text-adm-ink-2">
-            <li><span className="font-semibold text-adm-ink">Stage chance</span> = min(1, current ÷ target); for a cost, min(1, target ÷ current).</li>
-            <li><span className="font-semibold text-adm-ink">Function chance</span> = the product of its stage chances.</li>
-            <li><span className="font-semibold text-adm-ink">MVP chance</span> = Wellness × Product × Business. Brand and Analysis have no target yet.</li>
-            <li><span className="font-semibold text-adm-ink">Feature score</span> = impact × confidence ÷ effort (S {EFFORT_COST.S}, M {EFFORT_COST.M}, L {EFFORT_COST.L}); impact = the rise in the three function chances when the feature’s assumed lift is applied.</li>
+            <li><span className="font-semibold text-adm-ink">Share of target reached, one metric</span> = min(1, current ÷ target); for a cost, min(1, target ÷ current). 100% means the target is met; a value above target still counts as 100%.</li>
+            <li><span className="font-semibold text-adm-ink">Share of target reached, one function</span> = its metrics’ shares multiplied, so one weak metric pulls the whole function down.</li>
+            <li><span className="font-semibold text-adm-ink">Not shown as a headline:</span> the three functions multiplied together ({pct(mvpChance(metrics))} today). A product of 12 shares is always small and reads like “the project fails”, which it does not mean. Brand and Analysis have no target yet.</li>
+            <li><span className="font-semibold text-adm-ink">The one real probability here</span> is Wellness’s first metric, the sleep group’s chance it works, from the same StateFlips model as the Cost report.</li>
+            <li><span className="font-semibold text-adm-ink">Feature score</span> = impact × confidence ÷ effort (S {EFFORT_COST.S}, M {EFFORT_COST.M}, L {EFFORT_COST.L}); impact = the rise in the three functions’ shares when the feature’s assumed lift is applied.</li>
           </ul>
         </Panel>
 
@@ -97,7 +97,7 @@ export function AiBrainPage() {
               </div>
               <div className="flex min-w-0 flex-col gap-6 rounded-8 border border-adm-line p-12">
                 <span className="text-13 font-semibold text-adm-ink">TheraGPS “Governor”: therapeutic precision</span>
-                <p className="text-12 text-adm-ink-2">Routes each person to their StateFlip and steers chapter by chapter, like a navigation system re-routing. In our terms: main need → StateFlip (used for {x.n} people in test 8, {x.flipsUsed} StateFlips), the chance and weeks to the flip, and the safety route (the {x.excluded} risk-flagged go to Need help now?).</p>
+                <p className="text-12 text-adm-ink-2">Routes each person to their StateFlip and steers chapter by chapter, like a navigation system re-routing. In our terms: main need → StateFlip (used for {x.n} people in test 8, {x.flipsUsed} StateFlips), the chance it works and weeks to the StateFlip, and the safety route (the {x.excluded} risk-flagged go to Need help now?).</p>
                 <p className="text-12 text-adm-muted">Prototype: 10,497 AKPs. Ours: the routing rule is live; no AKPs of its own yet.</p>
               </div>
             </div>
@@ -111,7 +111,7 @@ export function AiBrainPage() {
         </section>
 
         <section id="features" className="scroll-mt-16">
-          <Panel title={`Feature ranking: if the top 3 ship, the MVP chance goes from ${pct(top3.mvpBefore)} to ${pct(top3.mvpAfter)}`} description={`Candidate features from the B2B2C features list and the journey. Lifts are assumptions; test 8’s stated lift is multiplied by ${STATED_TO_REAL} to read as a real one. A feature that lifts a metric already on target scores 0.`}>
+          <Panel title={`Feature ranking: if the top 3 ship, ${FUNCTION_LABEL[weakest]} goes from ${pct(top3.before[weakest])} to ${pct(top3.after[weakest])} of its targets`} description={`Candidate features from the B2B2C features list and the journey. Lifts are assumptions; test 8’s stated lift is multiplied by ${STATED_TO_REAL} to read as a real one. A feature that lifts a metric already on target scores 0.`}>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[820px] text-left text-12">
                 <thead className="text-11 uppercase tracking-wider text-adm-muted">
@@ -198,7 +198,7 @@ function FunctionCard({ fn, metrics, extra }: { fn: FunctionId; metrics: BrainMe
     <section className="flex min-w-0 flex-col gap-12 rounded-12 border border-adm-line bg-adm-surface p-16">
       <header className="flex flex-wrap items-baseline justify-between gap-8">
         <h2 className="text-15 font-semibold text-adm-ink">{FUNCTION_LABEL[fn]}</h2>
-        <span className="text-13 text-adm-ink-2">Chance to reach target <span className="font-semibold tabular-nums text-adm-ink">{pct(p)}</span></span>
+        <span className="text-13 text-adm-ink-2">Share of target reached <span className="font-semibold tabular-nums text-adm-ink">{pct(p)}</span></span>
       </header>
       <p className="text-12 text-adm-ink-2">{FN_TEXT[fn]}</p>
       <ul className="flex flex-col">
@@ -211,7 +211,7 @@ function FunctionCard({ fn, metrics, extra }: { fn: FunctionId; metrics: BrainMe
             <div className="flex flex-wrap gap-x-12 gap-y-2 text-12 tabular-nums text-adm-ink-2">
               <span>Now <span className="font-semibold text-adm-ink">{fmt(m, m.current)}</span></span>
               <span>MVP target {fmt(m, m.target)}</span>
-              <span>Stage chance {pct(stageChance(m))}</span>
+              <span>Share of target {pct(stageChance(m))}</span>
             </div>
             <span className="text-11 text-adm-muted">{m.sourceNote}</span>
           </li>
@@ -240,7 +240,7 @@ function PlaceholderCard({ fn }: { fn: FunctionId }) {
         <Badge>Waiting for data</Badge>
       </header>
       <p className="text-12 text-adm-ink-2">{FN_TEXT[fn]}</p>
-      <p className="text-12 text-adm-muted">Prototype: 1,847 brand AKPs, 43 champions (display only). Ours: {akpSummary().byFunction.brand}. No MVP target and no chance until the sheet arrives.</p>
+      <p className="text-12 text-adm-muted">Prototype: 1,847 brand AKPs, 43 champions (display only). Ours: {akpSummary().byFunction.brand}. No MVP target, so no share of target, until the sheet arrives.</p>
     </section>
   )
 }

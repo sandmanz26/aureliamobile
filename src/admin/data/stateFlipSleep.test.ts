@@ -43,6 +43,6 @@ describe('the sleep StateFlip', () => {
 
   it('defines every key term the brief asks for', () => {
     const names = KEY_TERMS.map((k) => k.term)
-    for (const t of ['Dimension', 'StateFlip', 'Universal need', 'DOJO', 'AKP', 'Chapter', 'Session', 'Check-in', 'Chance it works', 'Cost per StateFlip', 'Causal AI stage']) expect(names).toContain(t)
+    for (const t of ['Dimension', 'StateFlip', 'Universal need', 'DOJO', 'AKP', 'Chapter', 'Journey', 'Check-in', 'Chance it works', 'Cost per StateFlip', 'Causal AI stage (learning stage)']) expect(names).toContain(t)
   })
 })

@@ -1,3 +1,4 @@
+import { plainText } from '../../data/glossary'
 import { PageTabs } from '../../components/PageTabs'
 import { combinationBrief } from '../../data/reportBriefs'
 import { ReportHeaderCard } from './ReportHeaderCard'
@@ -126,7 +127,7 @@ function CombinationReport() {
     <div className="flex flex-col gap-16">
       <PageHeader
         title="Combination report"
-        description={summary.intro ?? ''}
+        description={plainText(summary.intro ?? '')}
       />
 
       <PageTabs summary={<ReportHeaderCard route="/admin/reports/combination" brief={brief} />}>

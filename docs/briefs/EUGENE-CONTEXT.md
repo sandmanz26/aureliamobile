@@ -1,6 +1,6 @@
 # Eugene: everything known about him and his requests
 
-**Last updated 2026-11-24, part 1 of the cost chat received (J168)** (covers inputs up to the owner's 24 Nov approval of the B2B2C redesign, journal J159; retreat funnel U113, names cleaned U114).
+**Last updated 2026-11-29, §0 re-verified and the foundation audit's P0 fixes made (U162, J216)** (covers his inputs up to timeline row 49, J201; §0 statuses checked against the code and pages by `docs/briefs/2026-11-28-foundation-audit.md`, and the 12 asks found in the transcripts added as A47–A58).
 
 **Why this file exists.** The product owner asked on 24 Nov 2026: "tolong simpan semua context eugene yang sudah ada. jangan sampai terlewatkan, taruh dalam md file atau apapun itu." Eugene's material is spread across the work journal, four briefs, the B2B2C research, the handoff, AI-KNOWLEDGE and the session transcript. This is the single place to read it.
 
@@ -17,52 +17,64 @@
 
 ## 0. Everything he has asked, one list (keep this current)
 
-*Every ask from his chats and files, newest first, with where it stands. If a new chat adds an ask, add a line here and a row in §3 the same day. Statuses: done, on staging, planned, waiting on him, open.*
+*Every ask from his chats and files, newest first, with where it stands. If a new chat adds an ask, add a line here and a row in §3 the same day. Statuses: done (or done as draft), partial (says what is missing), on staging, planned, waiting on him, open. A status changes only with evidence (a route or a file), and the "Last updated" line moves with it.*
 
 | # | Ask | From | Status |
 | --- | --- | --- | --- |
-| A22 | Graph over time, cohort view: how each of the 42 chapters adds up to the sleep StateFlip (25 → 85) and what drives each step | row 42 | done: cohort graph over time per chapter (U140, U145) |
-| A23 | Explain how "chance it works" (54%) is calculated, as a transparent prediction | row 42 | done: transparent chance-it-works and chapters formulas with worked examples (U140) |
-| A24 | Understand AKPs (about 120,000 building blocks) and entities, the AKP and AI-model tournaments; read the "Grand 4 layers - APK - master knowledge" sheet | row 42 | done as draft: 3,106 AKPs across all five functions, editable, graph map, xlsx/csv export (U150) |
-| A25 | Expand personas into the 12 Wellness Identity dimensions (Grand tab): each persona as its own AI system | row 43 | done: personas with 12 Wellness Identity dimensions (U141) |
-| A26 | Five wellness worlds with more depth, using Deeksha pillars (4 + 11) and 151 universal needs | row 43 | done as draft: 125 StateFlips tied to Deeksha universal needs (U141, U145) |
+| A58 | Use the UI/UX sheet's "Example 2 Transition Logic" (10 nudge features, e.g. "The Probability Ghost" = DP8 + NM6) as the first product-AKP feature cards | transcript, UI/UX sheet (audit T12) | open |
+| A57 | His persona screenshots ("persona screenshots to come", the owner's point 5) | J197 (audit T11) | waiting on him: never arrived |
+| A56 | "Remind Claude to understand our Product too … grounded in HOW this is done with real world users" | chat 24 Nov 19.59 (audit T10) | open: a process rule to write down |
+| A55 | "Each update NEEDs to satisfy business targets" | chat 25 Nov 22.46 (audit T9) | open: a process rule to write down (every update names the MVP metric it targets) |
+| A54 | "We need to be great in using Claude on APP" | chat 25 Nov 22.46 (audit T8) | open: part of the AKP → agent contract (Monday item 4) |
+| A53 | "Final metric line must be medical therapeutic towards real world user" | chat 24 Nov 19.53 (audit T7) | open: the therapeutic line is simulated and labelled so; the pilot's check-ins replace it |
+| A52 | "Compute cost for each chapter/versions … and the predicted incremental move" | chat 24 Nov 19.22 (audit T6) | open: cost per chapter is one figure; uplift varies by layer only |
+| A51 | Product and Business need core metrics and a prediction model "in same manner as wellness" | chat 25 Nov 23.19 (audit T5) | partial: core metrics and share of target reached per function (A1); no prediction model for Product and Business |
+| A50 | Champions ("127 champions, 94% effectiveness") | prototype, 27 Nov (audit T4) | open: a champion would be an AKP that wins its tournament slot; 0 until real data |
+| A49 | MVP Market-Fit Command Center: "use 10,087 AKPs to identify the minimum viable feature set" | prototype, 27 Nov 23.10 (audit T3) | open: the feature ranking does not use AKPs yet |
+| A48 | API Hub: "all our AI model suppliers" per function | prototype, 27 Nov 23.03 (audit T2) | open: the Cost report has the supplier catalogue, not an API Hub view |
+| A47 | AI-model tournament: "AI models compete (optimal quality and cost)", separate from AKP tournaments | chat 27 Nov 21.16 (audit T1) | open: the Cost report has a supplier picker, not a tournament |
+| A22 | Graph over time, cohort view: how each of the 42 chapters adds up to the sleep StateFlip (25 → 85) and what drives each step | row 42 | done for sleep: cohort graph chapter by chapter (U140, U145); no weeks axis yet, other StateFlips have numbers only |
+| A23 | Explain how "chance it works" (54%) is calculated, as a transparent prediction | row 42 | done: one model for chance it works, chapters and cost per StateFlip on every page, the plan’s 54% / 42 / $4.98 shown beside it (U162); formulas with worked examples on StateFlips (U140) |
+| A24 | Understand AKPs (about 120,000 building blocks) and entities, the AKP and AI-model tournaments; read the "Grand 4 layers - APK - master knowledge" sheet | row 42 | partial: 3,106 AKPs (637 from his workbooks, 2,469 drafted by us, 0 reviewed), the Foundation 1,000 marked (U162), editable, graph, xlsx/csv (U150); entities not mapped (A38); AKP and AI-model tournaments not built |
+| A25 | Expand personas into the 12 Wellness Identity dimensions (Grand tab): each persona as its own AI system | row 43 | partial: 12 Wellness Identity dimensions and a mindspace per persona, shown on the Personas page itself since U162; "each persona as its own AI system" not modelled yet |
+| A26 | Five wellness worlds with more depth, using Deeksha pillars (4 + 11) and 151 universal needs | row 43 | partial: 125 StateFlips, 68 tied to one of the 151 Deeksha universal needs (U141, U145); the 4 + 11 pillar structure is not shown yet |
 | A27 | Objective Learning knowledge base: 5 dimensions → hundreds/thousands of universal needs → concrete bad-to-good StateFlips (goal AKPs), linked to strategy/tactic AKPs (Grand 4 layers) and to script building (BAR / ELEMENTS). "Everything I sent today is very important to get right" | row 44 | done as draft: goal and strategy AKPs linked to StateFlips (U141, U145) |
 | A28 | Admin shows the system logic right: the Meta → Path → Script cascade ("snapshots of our own Causal AI") | row 45 | done: How a session is built, Meta → Path → Script with a worked sleep example (U148) |
 | A29 | Start with 125 bad-to-good states (25 × 5); used to make sessions and chapters via AKPs and solve them on real humans | row 45 | done as draft: 125 StateFlips (U141, U145) |
-| A30 | Marketing AKPs sheet (ReadMe tab: campaign goals, levers, audience states, growth vectors, strategies, tactics, story arcs, voices, aesthetics, anchors, channels, adaptive knobs): read the whole doc to understand AKPs better; same logic for Business | row 46 | waiting for the .xlsx export |
-| A31 | Three metric lines over time (compute cost, Causal AI density and velocity, therapeutic) and top Causal AI drivers | gap check J198 (was missing here) | done: metric lines over Causal AI stages and top drivers (U146) |
+| A30 | Marketing AKPs sheet (ReadMe tab: campaign goals, levers, audience states, growth vectors, strategies, tactics, story arcs, voices, aesthetics, anchors, channels, adaptive knobs): read the whole doc to understand AKPs better; same logic for Business | row 46 | drafted, waiting for the .xlsx: 400 brand AKPs drafted from his ReadMe types; the sheet will replace them |
+| A31 | Three metric lines over time (compute cost, Causal AI density and velocity, therapeutic) and top Causal AI drivers | gap check J198 (was missing here) | partial: three metric lines over the Causal AI stages on the one StateFlips model, "flipped within 8 weeks" labelled (U146, U162); no calendar weeks axis yet |
 | A32 | AI speed and quality appendix (30–60 s, Spotify-level quality) (O25) | gap check J198 (was missing here) | open |
 | A33 | 2025 backend wiki: black logo, his diagram, the 2025 → 2026 story (O25) | gap check J198 (was missing here) | open: no natural place yet |
 | A34 | Feedback project rewritten as Digital Retreats in the wiki (O43 part 3) | gap check J198 (was missing here) | open: waits on the retreat decision |
 | A35 | Aurelia Pro, corporate wellness exploration (O32) | gap check J198 (was missing here) | open |
 | A36 | Cross-split dialogues as a standing rule | gap check J198 (was missing here) | open |
-| A37 | An admin version of the old AKP Graph Explorer | gap check J198 (was missing here) | open |
+| A37 | An admin version of the old AKP Graph Explorer | gap check J198 (was missing here) | partial: AKP graph on /admin/akps with zoom, follow path, drag-to-link and edits (U149); no modality or layer filters in the graph, no health monitor or version history |
 | A38 | Map his entities as gateways to AKPs and the Notion entity model | gap check J198 (was missing here) | open |
 | A39 | His deck's scale claims shown as his thesis, labelled | gap check J198 (was missing here) | done: thesis page in the wiki, labelled not measured (U146) |
 | A40 | One unified admin AI brain with 5 interconnected functions, each its own AKP universe and causal network: Wellness, Brand, Product (18 dimensions), Business, Analysis (MicroBite "Maxwell", TheraGPS "Governor"); move his Figma Make prototype (display only, no logic) into our admin | row 47 | partly done: AI brain page (U147); Brand AKPs drafted by us pending his sheet; Analysis placeholder |
 | A41 | Agreed: define predefined base values (AKPs as lego pieces) first, no media generation; AI improves them later | row 47 | agreed |
-| A42 | **Committed by the product owner, due Monday, then invoice:** define the first 1,000 AKPs as foundation (6h) + graph over time (1.5h), bad-to-good sleep detail (1h), how it is calculated (1h), AKPs in our agent (3h), persona system (2h) | row 48 | done for Monday: see docs/briefs/2026-11-30-delivery-sheet.md (AKPs draft, agent use partial) |
+| A42 | **Committed by the product owner, due Monday, then invoice:** define the first 1,000 AKPs as foundation (6h) + graph over time (1.5h), bad-to-good sleep detail (1h), how it is calculated (1h), AKPs in our agent (3h), persona system (2h) | row 48 | partial: see docs/briefs/2026-11-30-delivery-sheet.md: Foundation 1,000 defined (draft), sleep detail and how it is calculated complete; graph over time, AKPs in our agent and the persona system partial |
 | A43 | Product, Business, Wellness, Brand in the admin each need AKP depth like the prototype; our triangle = his 4 layers | row 48 | done as draft: AKPs for Wellness, Product, Business, Brand (ours, pending his sheet) and Analysis (U150) |
 | A44 | Each persona gets a mindspace across 4 functions (Wellness, Business, Product, Brand) via Wellness Identity AKPs | row 48 | done: mindspace across 4 functions per persona (U141) |
-| A45 | UI/UX Product AKPs sheet (13 dimensions, Aurelia OS somatic-causal architecture): product AKPs write high-precision features | row 48 | sheet saved (row 49) |
+| A45 | UI/UX Product AKPs sheet (13 dimensions, Aurelia OS somatic-causal architecture): product AKPs write high-precision features | row 48 | partial: 596 product AKPs (PR-) with logic layers 0–4, 312 applied to our 8 screens (U150); product AKPs do not write features yet |
 | A46 | Think of version updates in Admin and App the way he iterated 1,328 Figma Make versions; extract the Figma Make code and research and run it against our app to see what is useful | row 49 | parked (Figma on hold by the product owner) |
-| A1 | AI brain: Product, Wellness, Business, each with metrics, MVP targets and a prediction model, connected | row 40 | partly done: AI brain page with 5 functions, chance to target, feature ranking (U147); real prediction needs real data |
+| A1 | AI brain: Product, Wellness, Business, each with metrics, MVP targets and a prediction model, connected | row 40 | partly done: AI brain page with 5 functions, share of each target reached (not a probability) and feature ranking (U147, U162); a real prediction needs real data |
 | A2 | 5 dimensions × top 10 issues, cost of bad to good each, baseline then real figures | rows 39–40 | done as draft: 125 StateFlips across 5 dimensions with cost per flip (U141, U145) |
-| A3 | Bad-to-good slider dynamics for every scenario, not only sleep | row 40 | done: chapter-by-chapter cohort for every StateFlip; sleep with AKP drivers (U140, U145) |
-| A4 | Therapeutic funnel in Product lab (next to user journey and business funnel) | rows 39–40 | done: Therapeutic funnel per StateFlip (U148); Therapeutic map and Healing Map in production |
-| A5 | Every feature ranked against MVP targets; buyer agents populate the ranking; "x% chance to reach targets if x,y,z ship" | row 40 | done as model: feature ranking vs MVP targets with test 8 input (U147) |
+| A3 | Bad-to-good slider dynamics for every scenario, not only sleep | row 40 | partial: sliders on the Cost report graph, for sleep only; each of the 125 StateFlips has its numbers in its drawer but no chart yet (audit 28 Nov) |
+| A4 | Therapeutic funnel in Product lab (next to user journey and business funnel) | rows 39–40 | done: Therapeutic funnel per StateFlip (U148), on the same 90-person group as StateFlips since U162; Therapeutic map and Wellness map in production |
+| A5 | Every feature ranked against MVP targets; buyer agents populate the ranking; "x% chance to reach targets if x,y,z ship" | row 40 | partial: feature ranking against MVP targets (U147); 2 of 13 features take their lift from runs (tests 8, 9), 11 are assumed; no run writes to the ranking yet |
 | A6 | Backend follows product: endpoints derived from the flows | row 40 | partly done: API contract v2 healing model, 12 endpoints (U146); backend not built |
-| A7 | Weekly summary report to him | row 40 | done: weekly report with Copy on the AI brain page (U147) |
+| A7 | Weekly summary report to him | row 40 | done: weekly report with Copy on the AI brain page (U147); a line that cannot move now says why (U162); no weekly history kept yet |
 | A8 | AI retreat as an event: cost it | 26 Nov clarification | waiting on event details |
 | A9 | Cost of moving bad to good across text, voice, music, image, video; cost down vs impact up | row 37 | done (Cost report, cost per StateFlip U145) |
 | A10 | Reports with sources, summary first | rows 37–39 | done: every report ends with its data sources (U146) |
 | A11 | B2B2C features as an HTML draft with diagrams | J184 | done (artifact, shared by the owner) |
-| A12 | Healing Map ("the math of healing") | row 38 | in production (U131); citations still to verify |
+| A12 | Healing Map ("the math of healing") | row 38 | in production as the Wellness map (U131, U154); 9 of 45 links research-backed, citations still to verify |
 | A13 | Competitor research Calm, Headspace, Waking Up (G) | row 37 | open |
 | A14 | Google Analytics against our admin (H) | row 38 | open |
 | A15 | Wiki v2 unified knowledge base (I) | row 37 | open |
 | A16 | Make the icon correct (J) | row 38 | open, unclear which icon |
-| A17 | His thesis (meta-AI, $1 per flip floor) in the wiki (K) | row 37 | open |
+| A17 | His thesis (meta-AI, $1 per flip floor) in the wiki (K) | row 37 | done: his thesis page in the wiki, /wiki/b2b2c/owner-thesis, labelled not measured (U146) |
 | A18 | Insight Timer quick wins as an app version | row 38 | needs permission to change mobile |
 | A19 | Feature lock so the final API can be planned | J164 | open (O54) |
 | A20 | The 10 metrics approved and shown | row 31 | open (O46) |

@@ -7,7 +7,7 @@ import { RUN_V7 } from './buyerRunV7'
 import { report } from './buyerSim'
 import { CHANNELS, FEATURES as B2B_FEATURES, b2b2cSummary } from './b2b2cReport'
 import { DEFAULT_DECISIONS } from './businessFunnel'
-import { ASSUME, DEFAULT_GOAL, MEASURED_2025, PERSONAL_FACTOR, PRESETS, STAGES, adherenceFactor, chapterCost, conditionFactor, lengthFactor, presetInputs, type Media, type Stage } from './costModel'
+import { ASSUME, MEASURED_2025, PRESETS, STAGES, chapterCost, presetInputs, type Media, type Stage } from './costModel'
 import { generatePersonas, incoherence, type Persona } from './personas'
 import { TARGETS, generatePersonasV4, type PersonaV4 } from './personasV4'
 import { DIMENSIONS, DIMENSION_LABEL, DIMENSION_WEIGHT, conditionForBuyer, perWeekOf, conditionForCost, conditionIncoherence, conditionSummary, conditionsV4, populationCost, type Dimension } from './personaConditionV4'
@@ -23,9 +23,10 @@ import { V8_K, V8_PRICE, runV8, v8Tallies } from './buyerRunV8'
 import { V9_K, runV9, v9Tallies } from './buyerRunV9'
 import { chapterKit } from './akpAssembly'
 import { stateFlipCosts } from './stateFlipCosts'
+import { sleepFlip } from './flipModel'
 
 /**
- * Admin → Reports → Report metrics (U135, J186). Every headline number the
+ * Admin → Reports → Number checks (U135, J186; called Report metrics until U162). Every headline number the
  * reports show, with the formula that makes it, the data it is made from,
  * and an audit: the number the report displays is read from the report's
  * own output, then the number is worked out again here from the raw data
@@ -397,7 +398,7 @@ function buyerMetrics(): MetricDef[] {
       return m ? Number(m[1]) / runOf(3).answers.length : null
     },
     5: () => ofShare(headline('it-v5', 'Would pay $10 / $100 (prediction)')),
-    7: () => parsePct(buyerSummary().rows?.[2]?.figures.find((f) => f.label === 'Would pay, with the free library')?.value),
+    7: () => parsePct(buyerSummary().rows?.flatMap((r) => r.figures).find((f) => f.label === 'Would pay, with the free library')?.value),
   }
   const pays: MetricDef[] = [1, 2, 3, 5, 7].map((v) => ({
     id: `buyer-pay-v${v}`,
@@ -925,15 +926,15 @@ function costDerivation(stage: Stage) {
   const raw = parts.reduce((s, m) => s + media[m], 0)
   const s = STAGES[stage]
   const chapter = raw * s.costFactor
-  const gap = DEFAULT_GOAL.target - DEFAULT_GOAL.baseline
-  const uplift = s.uplift * conditionFactor(DEFAULT_GOAL.baseline) * lengthFactor(10) * PERSONAL_FACTOR[BALANCED.personalisation]
-  const chapters = Math.ceil(gap / uplift)
-  const flip = Math.min(0.97, s.success * adherenceFactor(DEFAULT_GOAL.chaptersPerWeek))
-  const journey = chapter * chapters
+  // U162 (J216): chapters and chance come from the one StateFlips model (the sleep group), not the plan's flat sum.
+  const model = sleepFlip(stage)
+  const played = model.chaptersPlayed
+  const flip = model.chance
+  const journey = chapter * played
   const costPerFlip = journey / flip
   const revenue = 19.99 * flip
   const profitPerFlip = (revenue - journey) / flip
-  return { media, parts, raw, chapter, gap, uplift, chapters, flip, journey, costPerFlip, revenue, profitPerFlip, s }
+  return { media, parts, raw, chapter, chapters: model.chapters, played, people: model.people, flip, journey, costPerFlip, revenue, profitPerFlip, s }
 }
 
 function costMetrics(): MetricDef[] {
@@ -941,22 +942,22 @@ function costMetrics(): MetricDef[] {
   const mediaInputs = (d: ReturnType<typeof costDerivation>): MetricInput[] => d.parts.map((m) => ({ label: m === 'script' ? 'Script (written by AI)' : m === 'voice' ? 'Voice' : m === 'music' ? 'Music' : m === 'image' ? 'Picture' : 'Video', value: usd(d.media[m]), source: `src/admin/data/costModel.ts (supplier ${BALANCED.models[m]})` }))
   const perFlip = (stage: Stage): MetricDef => ({
     id: `cost-flip-s${stage}`, report: 'cost', label: `Cost to help one person sleep well · Stage ${stage}`, unit: 'usd', good: 'down',
-    formula: 'Cost per session × sessions needed ÷ chance it works.',
+    formula: 'Cost per chapter × chapters played per person ÷ chance it works (the StateFlips model’s sleep group).',
     shownAt: stage === 2 ? 'Cost report, the three learning stages' : 'Cost report summary tile', source: 'src/admin/data/costModel.ts',
     displayed: () => (stage === 2 ? null : numbersIn(tile(sum(), 'Cost to help one person sleep well'))[stage === 1 ? 0 : 1] ?? null),
     compute: () => {
       const d = costDerivation(stage)
       return {
         value: d.costPerFlip,
-        inputs: [...mediaInputs(d), { label: 'Discount as the AI learns', value: `× ${d.s.costFactor}`, source: 'costModel.ts STAGES (business owner’s plan)' }, { label: 'Score gain per session', value: round(d.uplift, 3).toString(), source: 'costModel.ts STAGES (assumption)' }, { label: 'Chance it works', value: pctText(d.flip), source: 'costModel.ts STAGES (assumption)' }],
+        inputs: [...mediaInputs(d), { label: 'Discount as the AI learns', value: `× ${d.s.costFactor}`, source: 'costModel.ts STAGES (business owner’s plan)' }, { label: 'Chapters played per person', value: d.played.toFixed(2), source: 'stateFlipFormulas.ts sleepCohort (StateFlips model)' }, { label: 'Chance it works', value: pctText(d.flip), source: 'stateFlipFormulas.ts sleepCohort (StateFlips model)' }],
         steps: [
-          `Cost per session: ${d.parts.map((m) => usd(d.media[m])).join(' + ')} = ${usd(d.raw)}, × ${d.s.costFactor} = ${usd(d.chapter)}.`,
-          `Sessions needed: sleep score ${DEFAULT_GOAL.baseline} → ${DEFAULT_GOAL.target} is ${d.gap} points; ${d.gap} ÷ ${round(d.uplift, 3)} a session, rounded up = ${d.chapters}.`,
-          `All sessions for one person: ${usd(d.chapter)} × ${d.chapters} = ${usd(d.journey)}.`,
+          `Cost per chapter: ${d.parts.map((m) => usd(d.media[m])).join(' + ')} = ${usd(d.raw)}, × ${d.s.costFactor} = ${usd(d.chapter)}.`,
+          `Chapters played: the ${d.people} people of the sleep group play ${d.played.toFixed(1)} chapters on average (those who stop count what they played).`,
+          `Chapters one person plays: ${usd(d.chapter)} × ${d.played.toFixed(1)} = ${usd(d.journey)}.`,
           `Divide by the chance it works: ${usd(d.journey)} ÷ ${pctText(d.flip)} = ${usd(d.costPerFlip)}.`,
         ],
         checks: [
-          d.chapters === d.s.specChapters ? { level: 'ok', text: `Sessions needed (${d.chapters}) match the business owner’s plan.` } : { level: 'warn', text: `Sessions needed: ${d.chapters} here, ${d.s.specChapters} in the plan.` },
+          d.chapters === d.s.specChapters ? { level: 'ok', text: `Chapters for the middle person (${d.chapters}) match the business owner’s plan.` } : { level: 'warn', text: `Chapters for the middle person: ${d.chapters} in our model, ${d.s.specChapters} in the plan (everyone from 25).` },
           Math.abs(d.costPerFlip - d.s.specCostPerFlip) / d.s.specCostPerFlip > 0.25
             ? { level: 'warn', text: `The business owner’s plan says ${usd(d.s.specCostPerFlip)}; suppliers’ prices give ${usd(d.costPerFlip)} (${round(d.costPerFlip / d.s.specCostPerFlip, 1)}×). The plan’s figure has no cost breakdown behind it.` }
             : { level: 'ok', text: `Close to the plan’s ${usd(d.s.specCostPerFlip)}.` },
@@ -967,9 +968,9 @@ function costMetrics(): MetricDef[] {
   })
   return [
     {
-      id: 'cost-chapter', report: 'cost', label: 'Cost to make one 10-minute session', unit: 'usd', good: 'down',
+      id: 'cost-chapter', report: 'cost', label: 'Cost to make one 10-minute chapter', unit: 'usd', good: 'down',
       formula: 'Script + voice + music + picture, each from the supplier’s price page × our length and reuse estimates.', shownAt: 'Cost report summary tile', source: 'src/admin/data/costModel.ts',
-      displayed: () => numbersIn(tile(sum(), 'Cost to make one 10-minute session'))[0] ?? null,
+      displayed: () => numbersIn(tile(sum(), 'Cost to make one 10-minute {{chapter}}'))[0] ?? null,
       compute: () => {
         const d = costDerivation(1)
         return { value: d.chapter, inputs: [...mediaInputs(d), { label: 'Words a minute', value: '105', source: 'costModel.ts' }, { label: 'Reused across people', value: `${ASSUME.reuseAcross}`, source: 'costModel.ts ASSUME (estimate)' }, { label: 'Music and pictures reused', value: pctText(BALANCED.cacheHit), source: 'costModel.ts PRESETS (estimate)' }], steps: [`${d.parts.map((m) => `${m} ${usd(d.media[m])}`).join(' + ')} = ${usd(d.raw)}.`, `Stage 1 discount × ${d.s.costFactor} = ${usd(d.chapter)}.`] }
@@ -980,18 +981,18 @@ function costMetrics(): MetricDef[] {
     perFlip(3),
     {
       id: 'cost-profit-s1', report: 'cost', label: 'Profit per person helped, today', unit: 'usd', good: 'up',
-      formula: '($19.99 × chance it works − cost of all sessions) ÷ chance it works.', shownAt: 'Cost report summary tile', source: 'src/admin/data/costModel.ts',
+      formula: '($19.99 × chance it works − cost of the chapters one person plays) ÷ chance it works.', shownAt: 'Cost report summary tile', source: 'src/admin/data/costModel.ts',
       displayed: () => numbersIn(tile(sum(), 'Profit per person helped, today'))[0] ?? null,
       compute: () => {
         const d = costDerivation(1)
-        return { value: d.profitPerFlip, inputs: [{ label: 'Price per person helped', value: '$19.99', source: 'costModel.ts ANCHORS (business owner’s plan)' }, { label: 'Chance it works', value: pctText(d.flip), source: 'costModel.ts STAGES' }, { label: 'Cost of all sessions', value: usd(d.journey), source: 'costModel.ts' }], steps: [`Revenue per person who starts: $19.99 × ${pctText(d.flip)} = ${usd(d.revenue)}.`, `Minus cost of all sessions: ${usd(d.revenue)} − ${usd(d.journey)} = ${usd(d.revenue - d.journey)}.`, `Per person helped: ÷ ${pctText(d.flip)} = ${usd(d.profitPerFlip)}.`] }
+        return { value: d.profitPerFlip, inputs: [{ label: 'Price per person helped', value: '$19.99', source: 'costModel.ts ANCHORS (business owner’s plan)' }, { label: 'Chance it works', value: pctText(d.flip), source: 'stateFlipFormulas.ts (StateFlips model)' }, { label: 'Cost of the chapters one person plays', value: usd(d.journey), source: 'costModel.ts × stateFlipFormulas.ts' }], steps: [`Revenue per person who starts: $19.99 × ${pctText(d.flip)} = ${usd(d.revenue)}.`, `Minus the chapters they play: ${usd(d.revenue)} − ${usd(d.journey)} = ${usd(d.revenue - d.journey)}.`, `Per person helped: ÷ ${pctText(d.flip)} = ${usd(d.profitPerFlip)}.`] }
       },
     },
     {
       id: 'cost-measured-avg', report: 'cost', label: 'Last year’s real bills, per session', unit: 'eur', good: 'down',
       formula: 'The average of the ten biggest batches’ totals in the old system.', shownAt: 'Cost report summary tile note', source: 'src/admin/data/costModel.ts (MEASURED_2025)',
       displayed: () => {
-        const n = tile(sum(), 'Cost to make one 10-minute session') && sum().tiles[0].note
+        const n = tile(sum(), 'Cost to make one 10-minute {{chapter}}') && sum().tiles[0].note
         return Number(/€([\d.]+) a session/.exec(n || '')?.[1] ?? NaN)
       },
       compute: () => {
@@ -1311,7 +1312,7 @@ function stateFlipMetrics(): MetricDef[] {
     },
     {
       id: 'akp-total', report: 'stateflips', label: 'AKPs in the catalogue', unit: 'count', good: 'none',
-      formula: 'Goal AKPs (125 StateFlips, their 375 steps, the identity dimensions and their values) plus strategy and tactic AKPs (script, voice, music, image, video, product, business, brand) and measure AKPs (analysis), with the edits made in the admin applied (added counted, deleted left out).', shownAt: 'StateFlips, AKP catalogue summary', source: 'src/admin/data/akps.ts',
+      formula: 'Goal AKPs (125 StateFlips, their 375 steps, the identity dimensions and their values) plus strategy and tactic AKPs (script, voice, music, image, video, product, business, brand) and measure AKPs (analysis), with the edits made in the admin applied (added counted, deleted left out).', shownAt: 'AKPs page, summary', source: 'src/admin/data/akps.ts',
       displayed: () => akpSummary().total,
       compute: () => {
         const as = akps()
@@ -1322,7 +1323,7 @@ function stateFlipMetrics(): MetricDef[] {
     },
     {
       id: 'akp-coverage', report: 'stateflips', label: 'StateFlips served by a strategy AKP', unit: 'share', good: 'up',
-      formula: 'StateFlips that at least one strategy or tactic AKP lists among the goals it serves ÷ 125.', shownAt: 'StateFlips, AKP catalogue summary', source: 'src/admin/data/akps.ts',
+      formula: 'StateFlips that at least one strategy or tactic AKP lists among the goals it serves ÷ 125.', shownAt: 'AKPs page, summary', source: 'src/admin/data/akps.ts',
       displayed: () => akpSummary().flipsCovered / akpSummary().flips,
       compute: () => {
         const fs = stateFlips()
@@ -1333,7 +1334,7 @@ function stateFlipMetrics(): MetricDef[] {
     },
     {
       id: 'akp-chapter', report: 'stateflips', label: 'StateFlips that can assemble a chapter from AKPs', unit: 'count', good: 'up',
-      formula: 'StateFlips served by at least one script, one voice, one music and one image AKP (akpAssembly.ts chapterKit).', shownAt: 'StateFlips, AKP catalogue summary', source: 'src/admin/data/akpAssembly.ts',
+      formula: 'StateFlips served by at least one script, one voice, one music and one image AKP (akpAssembly.ts chapterKit).', shownAt: 'AKPs page, summary', source: 'src/admin/data/akpAssembly.ts',
       displayed: () => akpSummary().flipsChapterReady,
       compute: () => {
         const fs = stateFlips()
@@ -1477,7 +1478,7 @@ export function metricsReportSummary(rows: MetricResult[]): ReportSummary {
   return {
     intro: 'Every number our reports show, with the formula behind it and the data it comes from. Click a row to see the calculation.',
     goal: 'Helps the business owner trust the reports: every number has a formula and data behind it, and we can see whether it got better.',
-    detail: { to: '/admin/reports/metrics', label: 'Report metrics' },
+    detail: { to: '/admin/reports/metrics', label: 'Number checks' },
     question: 'Does every number in the reports come from the data, and are the results getting better?',
     headline: `${s.traceable} of ${s.total} numbers {{traceable|trace back to data}}; ${s.consistent} match the data exactly${s.mismatch ? `, ${s.mismatch} ${s.mismatch === 1 ? 'does' : 'do'} not` : ''} and ${s.untraceable} ${s.untraceable === 1 ? 'is an' : 'are'} assumption${s.untraceable === 1 ? '' : 's'}. ${s.improved} of ${s.withTrend} numbers we can compare improved since the last test, ${s.worse} got worse.`,
     status: s.mismatch ? 'at-risk' : 'on-track',

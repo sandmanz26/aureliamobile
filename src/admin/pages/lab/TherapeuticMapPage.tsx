@@ -299,7 +299,7 @@ function TherapeuticMap() {
         <ul className="flex list-disc flex-col gap-4 pl-18 text-13 text-adm-ink-2">
           <li><strong>Flip</strong>: one person going from a bad state (25 out of 100 on their own check-in) to a good one (85).</li>
           <li><strong>Uplift per chapter</strong>: how many points the check-in after a chapter rises over the one before.</li>
-          <li><strong>Chapter</strong>: one AI-made audio session in a person’s journey.</li>
+          <li><strong>Chapter</strong>: one AI-made audio sitting in a person’s journey (the app calls it a session).</li>
           <li>“Therapeutic” is only the internal name of this metric line. What the product says to people stays wellness: no claim that anything treats a condition.</li>
         </ul>
       </Details>

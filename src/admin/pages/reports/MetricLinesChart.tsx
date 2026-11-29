@@ -12,7 +12,7 @@ import { SourceChip } from './ReportParts'
 const W = 640
 const H = 260
 const L = 76
-const R = 150
+const R = 190
 const T = 16
 const B = 40
 const pct = (v: number) => `${Math.round(v * 100)}%`
@@ -23,7 +23,7 @@ const SERIES: { key: Key; label: string; line: string; dot: string; dash?: strin
   { key: 'costIndex', label: 'Cost per StateFlip (vs stage 1)', line: 'stroke-adm-s1', dot: 'fill-adm-s1' },
   { key: 'density', label: 'Causal AI density', line: 'stroke-adm-s2', dot: 'fill-adm-s2' },
   { key: 'velocity', label: 'Causal AI velocity', line: 'stroke-adm-s3', dot: 'fill-adm-s3', dash: '6 4' },
-  { key: 'flipped', label: 'Sleep cohort flipped', line: 'stroke-adm-good', dot: 'fill-adm-good' },
+  { key: 'flipped', label: `Sleep group flipped within ${FLIP_WINDOW_WEEKS} weeks`, line: 'stroke-adm-good', dot: 'fill-adm-good' },
 ]
 
 export function MetricLinesPanel() {
@@ -90,7 +90,9 @@ export function MetricLinesPanel() {
               <th className="py-4 pr-12 font-medium">Cost per StateFlip</th>
               <th className="py-4 pr-12 font-medium">Density</th>
               <th className="py-4 pr-12 font-medium">Velocity</th>
-              <th className="py-4 font-medium">Sleep cohort flipped in {FLIP_WINDOW_WEEKS} weeks</th>
+              <th className="py-4 pr-12 font-medium">Chapters, middle person</th>
+              <th className="py-4 pr-12 font-medium">Flipped within {FLIP_WINDOW_WEEKS} weeks</th>
+              <th className="py-4 font-medium">Flipped in the end</th>
             </tr>
           </thead>
           <tbody className="tabular-nums text-adm-ink">
@@ -102,14 +104,16 @@ export function MetricLinesPanel() {
                 <td className="py-4 pr-12">{usd(p.costPerFlip)}</td>
                 <td className="py-4 pr-12">{pct(p.density)}</td>
                 <td className="py-4 pr-12">{pct(p.velocity)}</td>
-                <td className="py-4">{pct(p.flipped)}</td>
+                <td className="py-4 pr-12">{p.chapters}</td>
+                <td className="py-4 pr-12">{pct(p.flipped)}</td>
+                <td className="py-4">{pct(p.flippedEnd)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       <p className="text-12 text-adm-muted">
-        Cost per StateFlip is the mean over the sleep cohort, Balanced models at 10 minutes, 3 chapters a week. A person counts as flipped when the journey fits {FLIP_WINDOW_WEEKS} weeks, weighted by the stage’s chance it works.
+        Cost per StateFlip, chapters and the flip shares come from the one StateFlips model (the {FLIP_WINDOW_WEEKS}-week window is the planned study’s length): the sleep group’s 90 people, each with their own start, pace and chance it works, Balanced models at 10 minutes. Stage 1 equals the StateFlips page and the AI brain. “Within {FLIP_WINDOW_WEEKS} weeks” counts a person with their chance if their journey fits {FLIP_WINDOW_WEEKS} weeks at their own pace; “in the end” is the group’s average chance it works.
       </p>
       <div className="flex flex-col gap-6 border-t border-adm-line pt-12">
         <h3 className="text-13 font-semibold text-adm-ink">Top Causal AI drivers of cost per StateFlip</h3>
@@ -121,7 +125,6 @@ export function MetricLinesPanel() {
                 {d.label}: {d.from} → {d.to}
               </span>
               <span className="tabular-nums text-adm-ink-2">
-                {usd(d.costFrom)} → {usd(d.costTo)}{' '}
                 <span className={d.change < 0 ? 'text-adm-good-ink' : 'text-adm-critical-ink'}>
                   ({d.change < 0 ? '−' : '+'}
                   {Math.abs(Math.round(d.change * 100))}%)
@@ -130,7 +133,7 @@ export function MetricLinesPanel() {
             </li>
           ))}
         </ol>
-        <p className="text-12 text-adm-muted">Each driver is changed alone from the default journey (score 25 to 85, stage 1, Balanced, 10 minutes, 3 a week). Worked out, not measured.</p>
+        <p className="text-12 text-adm-muted">Each driver is changed alone from the plan’s default journey (score 25 to 85, stage 1, Balanced, 10 minutes, 3 a week) and the change in cost per StateFlip is shown as a share. Worked out, not measured.</p>
       </div>
     </Panel>
   )

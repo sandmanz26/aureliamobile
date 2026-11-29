@@ -1,5 +1,8 @@
+import { ArrowRight } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Badge } from '../../components/ui'
+import { COHORT_CHART, HOW_CALCULATED } from '../../data/flipModel'
 import { COST_SOURCES, stageShort, type CostFunction, type CostSourceId, type Lever, type StageCell, type TrendPoint } from '../../data/reportSummaries'
 import { LabelBadge } from './ReportParts'
 
@@ -193,6 +196,7 @@ function TermRow({ t, on, onToggle }: { t: CostFunction['terms'][number]; on: bo
         <span className="min-w-0">
           <span className="block text-12 font-semibold text-adm-ink">{t.label}</span>
           <span className="block text-11 text-adm-muted">{t.from}</span>
+          {t.plan && <span className="mt-2 block text-11 text-adm-ink-2" data-plan>The plan’s assumption: {t.plan}</span>}
         </span>
         <span className="flex shrink-0 flex-col items-end gap-2">
           <span className="text-13 font-semibold tabular-nums text-adm-ink">{t.value}</span>
@@ -229,10 +233,20 @@ export function CostFunctionPanel({ f }: { f: CostFunction }) {
       <div className="flex min-w-0 flex-col gap-8">
         <h3 className="text-11 font-semibold uppercase tracking-wider text-adm-muted">2 · How we add it up (click a line to see its source)</h3>
         <div className="rounded-8 bg-adm-bg p-10 text-12 leading-relaxed text-adm-ink">
-          <p>Cost per session = (script + voice + music + picture − reuse) × learning discount</p>
-          <p>Cost for one person = sessions until sleep is good × cost per session</p>
+          <p>Cost per chapter = (script + voice + music + picture − reuse) × learning discount</p>
+          <p>Cost for one person = chapters they play × cost per chapter</p>
           <p>Cost per person helped = cost for one person ÷ chance it works</p>
           <p>Profit per person helped = (price − cost for one person − fees) ÷ chance it works</p>
+        </div>
+        <p className="text-11 text-adm-ink-2" data-plan-note>
+          Chapters and chance it works come from the same StateFlips model as the StateFlips page and the AI brain: each of the sleep group’s people has their own start, pace and chance. The business owner’s plan gives everyone {f.plan.chapters} chapters and {pct(f.plan.chance)}; it is shown beside ours as “the plan’s assumption”.
+        </p>
+        <div className="flex flex-wrap gap-x-14 gap-y-4">
+          {[HOW_CALCULATED, COHORT_CHART].map((l) => (
+            <Link key={l.to} to={l.to} className="inline-flex items-center gap-4 text-12 font-medium text-adm-ink underline decoration-adm-axis underline-offset-2 hover:decoration-adm-ink">
+              {l.label} <ArrowRight size={12} aria-hidden="true" />
+            </Link>
+          ))}
         </div>
         <ul className="flex flex-col gap-6">
           {inputs.map((t) => (
@@ -247,7 +261,7 @@ export function CostFunctionPanel({ f }: { f: CostFunction }) {
             <TermRow key={t.id} t={t} on={active === t.source} onToggle={() => setActive(active === t.source ? null : t.source)} />
           ))}
         </ul>
-        <p className="text-11 text-adm-muted">Middle choice of AI suppliers, 10-minute sessions, sleep score from 25 to 85 of 100, 3 sessions a week.</p>
+        <p className="text-11 text-adm-muted">Middle choice of AI suppliers, 10-minute chapters, the {f.chapters}-chapter middle person of the sleep group, {f.chaptersPlayed.toFixed(1)} chapters played on average.</p>
       </div>
     </div>
   )

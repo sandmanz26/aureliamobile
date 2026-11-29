@@ -1,7 +1,8 @@
 import { Download, PanelRightOpen } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Badge, Panel, inputClass } from '../../components/ui'
-import { FAMILIES, FAMILY, LINK_TEXT, akpById, akpByIdAny, akpSummary, akps, akpsForFlip, akpsWithDeleted, type Akp, type AkpFamily } from '../../data/akps'
+import { FAMILIES, FAMILY, FOUNDATION_REASON_TEXT, LINK_TEXT, akpById, akpByIdAny, akpSummary, akps, akpsForFlip, akpsWithDeleted, type Akp, type AkpFamily } from '../../data/akps'
 import { AKP_LINK_TYPES, makeEdit, nextAkpId, usedForLine } from '../../data/akpEdits'
 import { searchAkps } from '../../data/akpSearch'
 import { akpLinksCsv, akpsCsv, downloadText } from '../../data/akpExport'
@@ -623,10 +624,23 @@ export function AkpCatalogue() {
   const all = akps()
   const s = akpSummary()
   const [status, setStatus] = useState('all')
-  const [families, setFamilies] = useState<AkpFamily[]>([])
+  // U162: the address can open the list on one family (the rail's "Brand AKPs" link: ?family=brand).
+  const [params, setParams] = useSearchParams()
+  const [families, setFamilies] = useState<AkpFamily[]>(() => {
+    const f = params.get('family') as AkpFamily | null
+    return f && FAMILIES.includes(f) ? [f] : []
+  })
   const [layer, setLayer] = useState('all')
   const [modality, setModality] = useState('all')
   const [src, setSrc] = useState('all')
+  // U162: the Foundation 1,000 filter lives in the address (?set=foundation), so the AKPs page's tile can link to it.
+  const set = params.get('set') === 'foundation' || params.get('set') === 'outside' ? params.get('set')! : 'all'
+  const setSet = (v: string) => {
+    const next = new URLSearchParams(params)
+    if (v === 'all') next.delete('set')
+    else next.set('set', v)
+    setParams(next, { replace: true })
+  }
   const [q, setQ] = useState('')
   const [limit, setLimit] = useState(PAGE)
   const layers = useMemo(() => [...new Set(all.filter((a) => !families.length || families.includes(a.family)).map((a) => a.layer))].sort(), [all, families])
@@ -640,7 +654,8 @@ export function AkpCatalogue() {
     (a) =>
       (status === 'all' || status === 'deleted' || (status === 'edited' ? a.edited : a.status === status)) &&
       (!families.length || families.includes(a.family)) && (layer === 'all' || a.layer === layer) && (modality === 'all' || a.modality === modality) &&
-      (src === 'all' || (src === 'file') === a.fromFile),
+      (src === 'all' || (src === 'file') === a.fromFile) &&
+      (set === 'all' || (set === 'foundation') === Boolean(a.foundation)),
   ), q)
   const reset = <T,>(f: (v: T) => void) => (v: T) => {
     f(v)
@@ -657,7 +672,7 @@ export function AkpCatalogue() {
       <AkpEditBar onNew={() => open(akpItem(addAkp(store)))} />
       <section aria-label="Summary" className="flex min-w-0 flex-col gap-12 rounded-12 border border-adm-line bg-adm-surface p-16 lg:p-20">
         <p className="max-w-[860px] text-16 font-semibold leading-snug text-adm-ink">
-          {s.total.toLocaleString('en')} AKPs (v2): {s.byKind.goal} goal AKPs (what to reach), {s.byKind.strategy.toLocaleString('en')} strategy and tactic AKPs (how) and {s.byKind.measure} measure AKPs (how an effect is read). {s.fromFile} come straight from the workbooks; {s.drafted.toLocaleString('en')} are drafted by us from the business owner’s briefs. {s.flipsChapterReady} of {s.flips} StateFlips can assemble a chapter (a script, voice, music and image AKP each).
+          {s.total.toLocaleString('en')} AKPs (v2): {s.byKind.goal} goal AKPs (what to reach), {s.byKind.strategy.toLocaleString('en')} strategy and tactic AKPs (how) and {s.byKind.measure} measure AKPs (how an effect is read). {s.fromFile} come straight from the workbooks; {s.drafted.toLocaleString('en')} are drafted by us from the business owner’s briefs. {s.flipsChapterReady} of {s.flips} StateFlips can assemble a chapter (a script, voice, music and image AKP each). {s.foundation.toLocaleString('en')} form the Foundation 1,000 ({s.foundationReviewed} reviewed so far).
         </p>
         <h3 className="text-12 font-semibold text-adm-ink">By family</h3>
         <dl className="grid grid-cols-2 gap-8 lg:grid-cols-6">
@@ -700,7 +715,7 @@ export function AkpCatalogue() {
 
       <RelationshipGraph />
 
-      <Panel title="All AKPs" description="Search, or narrow by family, layer, modality and source. Open one for its definition, links, the StateFlips it serves and its source.">
+      <Panel id="akp-all" title="All AKPs" description="Search, or narrow by family, layer, modality, source and set (the Foundation 1,000). Open one for its definition, links, the StateFlips it serves and its source.">
         <label className="flex min-w-0 flex-col gap-4 text-11 font-medium text-adm-muted">
           Search
           <input value={q} onChange={(e) => reset(setQ)(e.target.value)} placeholder="e.g. breath, rain, calm" className={inputClass} />
@@ -715,7 +730,8 @@ export function AkpCatalogue() {
             </Chip>
           ))}
         </div>
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-5">
+          <Select label="Set" value={set} onChange={(v) => { setSet(v); setLimit(PAGE) }} options={[['all', 'All AKPs'], ['foundation', `Foundation 1,000 (${s.foundation.toLocaleString('en')})`], ['outside', 'Outside the foundation']]} />
           <Select label="Status" value={status} onChange={reset(setStatus)} options={[['all', 'All'], ['draft', 'Draft'], ['reviewed', 'Reviewed'], ['approved', 'Approved'], ['edited', 'Edited in the admin'], ['deleted', 'Deleted (restorable)']]} />
           <Select label="Layer" value={layer} onChange={reset(setLayer)} options={[['all', 'All'], ...layers.map((l) => [l, l] as [string, string])]} />
           <Select label="Modality" value={modality} onChange={reset(setModality)} options={[['all', 'All'], ...MODALITY_LIST.map((m) => [m, m === '—' ? 'None' : m] as [string, string])]} />
@@ -747,6 +763,7 @@ export function AkpCatalogue() {
                   </span>
                   {a.modality !== '—' && <span className="rounded-full bg-adm-hover px-8 py-2 text-11 text-adm-ink-2">{a.modality}</span>}
                   {a.flips.length > 0 && <span className="rounded-full bg-adm-hover px-8 py-2 text-11 tabular-nums text-adm-ink-2">{a.flips.length} {a.flips.length === 1 ? 'StateFlip' : 'StateFlips'}</span>}
+                  {a.foundation && <span className="rounded-full border border-adm-ink-2 px-8 py-2 text-11 font-medium text-adm-ink" title={FOUNDATION_REASON_TEXT[a.foundation]} data-foundation-chip>Foundation</span>}
                   {a.status !== 'draft' && <Badge tone="good">{a.status === 'approved' ? 'Approved' : 'Reviewed'}</Badge>}
                   {a.deleted ? <Badge tone="critical">Deleted</Badge> : a.edited && <Badge tone="neutral">{a.added ? 'Added' : 'Edited'}</Badge>}
                   <SourceBadge source={a.source} />

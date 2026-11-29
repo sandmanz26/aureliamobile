@@ -12,7 +12,7 @@
  * code gives the same chart on every machine.
  */
 
-import { DEFAULT_GOAL, PRESETS, STAGES, adherenceFactor, clamp, conditionFactor, goal, presetInputs, total, chapterCost, type Stage } from './costModel'
+import { CHANCE_CAP, CHANCE_FLOOR, DEFAULT_GOAL, PRESETS, STAGES, adherenceFactor, clamp, conditionFactor, goal, presetInputs, total, chapterCost, type Stage } from './costModel'
 import { conditionForBuyer, perWeekOf, type Acuity, type ConditionV4, type Helper } from './personaConditionV4'
 import type { PersonaV4 } from './personasV4'
 import { BAD_SCORE, GOOD_SCORE, MILESTONES, layerAt, whoHasIt, type Layer, type MilestoneId, type NumLabel, type Severity } from './stateFlipSleep'
@@ -31,9 +31,8 @@ export const FIT = { audio: 1.05, other: 0.95 }
 /** Readiness factor = READY_BASE + READY_SLOPE × readiness (0–1, from conditionForBuyer). */
 export const READY_BASE = 0.75
 export const READY_SLOPE = 0.5
-/** No prediction is allowed above 90% or below 5% (assumption). */
-export const CHANCE_CAP = 0.9
-export const CHANCE_FLOOR = 0.05
+/** No prediction is allowed above 90% or below 5% (assumption); one cap for every model, defined in costModel (U162). */
+export { CHANCE_CAP, CHANCE_FLOOR }
 /** Share of the people a journey fails who fail by stopping, not by staying without improving (assumption). */
 export const DROPOUT_SHARE = 0.6
 /** People who stay but do not respond improve at this share of the speed and stall below Y (assumption). */

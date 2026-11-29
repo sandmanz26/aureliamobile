@@ -1,4 +1,4 @@
-import { CORE_FNS, FUNCTION_LABEL, brainMetrics, functionChance, mvpChance, pct as brainPct, topThreeEffect } from './aiBrain'
+import { CORE_FNS, FUNCTION_LABEL, brainMetrics, functionChance, pct as brainPct, topThreeEffect } from './aiBrain'
 import { b2b2cSummary, CHANNELS, featuresBy } from './b2b2cReport'
 import { STAGES as FUNNEL_STAGES, biggestLeak, funnelMetrics, stageStatus, type FunnelMetric, type StageId } from './businessFunnel'
 import { dataSourcesFor } from './dataSources'
@@ -116,9 +116,9 @@ export function overviewBrief(week = defaultWeek()): ReportBrief {
   const on = strip.filter((s) => s.status === 'on-track').length
   return {
     purpose: 'Shows every report in one place, so you can see what each one answers and decide which to read first.',
-    answer: `Aurelia is not proven yet. ${buyer.tiles[1].value} of {{simulated|simulated people}} would pay $10 a month, helping one person sleep well costs ${usd(cost.costPerFlip)} today, and ${on} of ${strip.length} {{journey|customer journey}} steps reach their {{target}}.`,
+    answer: `Not proven yet: ${buyer.tiles[1].value} would pay in the latest {{test}}, one person helped costs ${usd(cost.costPerFlip)}, and ${on} of ${strip.length} {{journey|journey}} steps reach their {{target}}.`,
     numbers: [
-      fromTile(buyer.tiles[1]),
+      fromTile(buyer.tiles[1], 'Would pay $10 a month, latest test'),
       { label: 'Cost to help one person sleep well, today', value: usd(cost.costPerFlip), confidence: 'assumed' },
       { label: 'Journey steps that reach their goal', value: `${on} of ${strip.length}`, confidence: 'simulated' },
     ],
@@ -135,9 +135,9 @@ export function buyerBrief(): ReportBrief {
   const [tries, pays, fair] = s.tiles
   return {
     purpose: 'Answers whether people would pay for Aurelia and at what price, so we can set the price and the offer before real users arrive.',
-    answer: `Interest, yes; $10 a month, no. ${tries.value} of {{simulated|simulated people}} would try Aurelia, only ${pays.value} would pay $10 a month, and most call ${fair.value} a month fair.`,
+    answer: `In the latest {{test}}, ${pays.value} would pay $10 a month after a free week, and ${tries.value} would try. Most called ${fair.value} fair.`,
     numbers: [fromTile(tries), fromTile(pays), fromTile(fair)],
-    meaning: 'At $10 a month most people would not pay, so the price or what it includes has to change before launch.',
+    meaning: 'A quarter would pay, but $10 is above the fair price, so test the price before launch.',
     next: [s.actions[0], s.actions[s.actions.length - 1]].map((a) => ({ text: a.text, to: a.to, linkLabel: a.linkLabel })),
   }
 }
@@ -230,19 +230,14 @@ export function metricsBrief(week = defaultWeek()): ReportBrief {
 
 export function aiBrainBrief(): ReportBrief {
   const m = brainMetrics()
-  const mvp = mvpChance(m)
   const weakest = [...CORE_FNS].sort((a, b) => functionChance(m, a) - functionChance(m, b))[0]
   const t3 = topThreeEffect()
   return {
-    headline: `Today we have about a ${brainPct(mvp)} chance of reaching all three {{mvp|MVP}} goals.`,
-    purpose: 'Shows how close each part of the AI brain is to its goal, and which features would help most.',
-    answer: `${FUNCTION_LABEL[weakest]} is furthest from its goal. Building the top 3 features would lift the chance from ${brainPct(t3.mvpBefore)} to ${brainPct(t3.mvpAfter)}.`,
-    numbers: [
-      { label: 'Chance all three reach their goal', value: brainPct(mvp), confidence: 'simulated' },
-      { label: `${FUNCTION_LABEL[weakest]}: chance to reach its goal`, value: brainPct(functionChance(m, weakest)), confidence: 'simulated' },
-      { label: 'With the top 3 features', value: `${brainPct(t3.mvpBefore)} → ${brainPct(t3.mvpAfter)}`, confidence: 'assumed' },
-    ],
-    meaning: `${FUNCTION_LABEL[weakest]} holds the whole chance down, so features that help it come first.`,
+    headline: `${FUNCTION_LABEL[weakest]} is furthest from its {{mvp|MVP}} goals: ${brainPct(functionChance(m, weakest))} of the way there.`,
+    purpose: 'Shows how close each part of the AI brain is to its goals, and which features would help most.',
+    answer: `Each figure is the share of a goal reached so far, not a probability. Building the top 3 features would take ${FUNCTION_LABEL[weakest]} from ${brainPct(t3.before[weakest])} to ${brainPct(t3.after[weakest])} of the way.`,
+    numbers: CORE_FNS.map((f) => ({ label: `${FUNCTION_LABEL[f]}: share of goals reached`, value: brainPct(functionChance(m, f)), confidence: 'simulated' as const })),
+    meaning: `${FUNCTION_LABEL[weakest]} holds the brain back most, so features that help it come first.`,
     next: [
       { text: `Build the top 3 features first, starting with ${lower(t3.top[0].name)}.`, to: '#features', linkLabel: 'Feature ranking' },
       { text: 'Replace these numbers with real ones as soon as the pilot starts.' },
@@ -261,7 +256,7 @@ export function stateFlipsBrief(): ReportBrief {
     answer: `That is ${pct(last.flipped)} of ${who.cohort.length} {{simulated|simulated people}}, below the plan’s ${pct(spec.chance)}. Many start with severe sleep problems, so fewer get there.`,
     numbers: [
       { label: '{{chance-it-works|Chance it works}}, average', value: pct(c.meanChance), confidence: 'simulated' },
-      { label: '{{chapter|Audio sessions}} to good sleep, middle person', value: String(c.medianChapters), confidence: 'simulated' },
+      { label: '{{chapter|Chapters}} to good sleep, middle person', value: String(c.medianChapters), confidence: 'simulated' },
       { label: '{{dropout|Stopped}} before the end', value: pct(last.dropped), confidence: 'assumed' },
     ],
     meaning: 'Expect fewer people to succeed than the plan says, and set the price and the support around that.',
@@ -280,12 +275,12 @@ export function personasBrief(): ReportBrief {
   const risk = ps.filter((p) => p.riskFlag).length
   const countries = new Set(ps.map((p) => p.country)).size
   return {
-    headline: `${ps.length.toLocaleString('en-US')} made-up people stand in for real users until the pilot starts.`,
-    purpose: 'Shows who our AI tests run on, across the five areas of life, and who must never be sold to.',
-    answer: `They come from ${countries} countries. ${risk} carry a {{risk-flag}} and are sent to help, never to a sale.`,
+    headline: `${ps.length.toLocaleString('en-US')} made-up people, each with a 12-part wellness identity and a mindspace across four functions.`,
+    purpose: 'Shows who our AI tests run on, who they are inside, and who must never be sold to.',
+    answer: `They come from ${countries} countries. Each has a mindspace for wellness, product, business and brand. ${risk} carry a {{risk-flag}} and are sent to help.`,
     numbers: [
-      { label: 'Made-up people', value: ps.length.toLocaleString('en-US'), confidence: 'simulated' },
-      { label: 'Countries', value: String(countries), confidence: 'simulated' },
+      { label: 'Made-up people (the current set)', value: ps.length.toLocaleString('en-US'), confidence: 'simulated' },
+      { label: 'Wellness identity dimensions each', value: '12', confidence: 'assumed' },
       { label: 'Risk-flagged', value: String(risk), confidence: 'simulated' },
     ],
     meaning: 'They shape ideas quickly and cheaply, but they are not evidence: real people must confirm what we decide.',
@@ -370,13 +365,13 @@ export function therapeuticFunnelBrief(flipId: string = DEFAULT_FLIP): ReportBri
   const z = f.stages.find((s) => s.id === 'Z')!
   const hold = f.stages.find((s) => s.id === 'holds')!
   return {
-    headline: `For ${lower(f.flip.title)}, about ${pct(z.ofProblem)} of people reach the good state.`,
+    headline: `For ${lower(f.flip.title)}, about ${pct(z.ofStarts)} of the people who start reach the good state.`,
     purpose: 'Shows, for one bad-to-good change, where people drop off on the way.',
-    answer: `Of ${f.stages[0].people.toFixed(0)} {{simulated|simulated people}}, ${pct(hold.ofProblem)} still feel good after 12 weeks. Most are lost before “${f.biggestDrop.title}”.`,
+    answer: `${f.group} {{simulated|simulated people}} start; ${f.riskFlagged} more carry a {{risk-flag}} and are sent to help. Of those who start, ${pct(hold.ofStarts)} still feel good after 12 weeks. Most are lost before “${f.biggestDrop.title}”.`,
     numbers: [
-      { label: 'Reach the good state', value: pct(z.ofProblem), confidence: 'simulated' },
+      { label: `Reach the good state, of the ${f.group} who start`, value: pct(z.ofStarts), confidence: 'simulated' },
       { label: 'Lost at the biggest drop', value: n0(f.biggestDrop.lost), confidence: 'simulated' },
-      { label: `Still good after 12 weeks (assumes ${pct(HOLD_12_WEEKS)} hold)`, value: pct(hold.ofProblem), confidence: 'assumed' },
+      { label: `Still good after 12 weeks (assumes ${pct(HOLD_12_WEEKS)} hold)`, value: pct(hold.ofStarts), confidence: 'assumed' },
     ],
     meaning: `Improving “${f.biggestDrop.title}” would help more people than work on any other stage.`,
     next: [

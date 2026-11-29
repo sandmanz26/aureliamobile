@@ -39,8 +39,14 @@ export interface FunnelStage {
   title: string
   /** Expected number of people at this stage (sum of per-person probabilities). */
   people: number
-  /** Share of everyone with the problem. */
+  /** Share of everyone with the problem (risk-flagged included). */
   ofProblem: number
+  /**
+   * Share of the people who start (risk-flagged left out): the base the
+   * StateFlips page, the Cost report and the AI brain use, so "reach Z" here
+   * equals their chance it works (U162).
+   */
+  ofStarts: number
   /** Share of the stage before (1 for the first stage). */
   ofPrevious: number
   /** Expected number lost between the stage before and this one. */
@@ -141,7 +147,7 @@ export function therapeuticFunnel(flipId: string = DEFAULT_FLIP): Funnel {
   const Z = sum((p) => p.chance.chance)
   const holds = Z * HOLD_12_WEEKS
 
-  const raw: Omit<FunnelStage, 'ofProblem' | 'ofPrevious' | 'lost'>[] = [
+  const raw: Omit<FunnelStage, 'ofProblem' | 'ofStarts' | 'ofPrevious' | 'lost'>[] = [
     {
       id: 'problem', title: 'Has the problem', people: problem, label: 'computed',
       how: g.basis,
@@ -194,7 +200,7 @@ export function therapeuticFunnel(flipId: string = DEFAULT_FLIP): Funnel {
   ]
   const stages: FunnelStage[] = raw.map((s, i) => {
     const prev = i ? raw[i - 1].people : s.people
-    return { ...s, ofProblem: problem ? s.people / problem : 0, ofPrevious: prev ? s.people / prev : 0, lost: Math.max(0, prev - s.people) }
+    return { ...s, ofProblem: problem ? s.people / problem : 0, ofStarts: n ? s.people / n : 0, ofPrevious: prev ? s.people / prev : 0, lost: Math.max(0, prev - s.people) }
   })
   const biggestDrop = stages.slice(2).reduce((a, b) => (b.lost > a.lost ? b : a))
   const out: Funnel = { flip, stages, biggestDrop, group: n, riskFlagged: g.riskFlagged, basis: g.basis }

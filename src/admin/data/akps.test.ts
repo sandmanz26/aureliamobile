@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { AKP_SOURCE } from './generated/akpSource'
-import { CHAPTER_FAMILIES, FAMILIES, FAMILY, akpSummary, akps, akpsForFlip, examplesOf, norm } from './akps'
+import { CHAPTER_FAMILIES, FAMILIES, FAMILY, FOUNDATION_FUNCTION_MIN, FOUNDATION_REASONS, FOUNDATION_SIZE, FUNCTIONS, akpSummary, akps, akpsForFlip, baseAkps, examplesOf, norm } from './akps'
 import { chapterKit } from './akpAssembly'
 import { DRAFTED, stateFlips } from './stateFlips'
 
@@ -85,5 +85,39 @@ describe('the draft AKP catalogue (U141)', () => {
   it('reads example instances from a Grand 4 layers cell', () => {
     expect(examplesOf('Binaural, harmonic, ambient, etc.')).toEqual(['Binaural', 'Harmonic', 'Ambient'])
     expect(examplesOf('Therapeutic visual goals')).toEqual([])
+  })
+})
+
+// U162 (J216): the Foundation 1,000, a fixed selection the knowledge base stands on.
+describe('Foundation 1,000 (U162)', () => {
+  const base = baseAkps()
+  const found = base.filter((a) => a.foundation)
+
+  it('holds exactly 1,000 AKPs, and the same ones every time', () => {
+    expect(FOUNDATION_SIZE).toBe(1000)
+    expect(found).toHaveLength(FOUNDATION_SIZE)
+    expect(akpSummary().foundation).toBe(FOUNDATION_SIZE)
+    const s = akpSummary().foundationByReason
+    expect(FOUNDATION_REASONS.reduce((t, r) => t + s[r], 0)).toBe(FOUNDATION_SIZE)
+  })
+
+  it('takes every AKP from his workbooks first, the 125 StateFlip goals included', () => {
+    const fromFile = base.filter((a) => a.fromFile)
+    expect(fromFile.every((a) => a.foundation === 'workbook')).toBe(true)
+    expect(found.filter((a) => a.foundation === 'workbook')).toHaveLength(fromFile.length)
+    for (const f of stateFlips()) expect(base.find((a) => a.id === f.id.replace(/^SF-/, 'WG-'))!.foundation, f.id).toBeTruthy()
+  })
+
+  it('covers every function', () => {
+    for (const fn of FUNCTIONS) expect(found.filter((a) => a.fn === fn).length, fn).toBeGreaterThanOrEqual(FOUNDATION_FUNCTION_MIN)
+  })
+
+  it('lets every StateFlip assemble a chapter from foundation AKPs alone', () => {
+    for (const f of stateFlips()) for (const fam of CHAPTER_FAMILIES) expect(found.some((a) => a.family === fam && a.kind === 'strategy' && a.flips.includes(f.id)), `${f.id} ${fam}`).toBe(true)
+  })
+
+  it('fills the rest with drafted AKPs that serve a StateFlip, and never a goal step without its StateFlip', () => {
+    for (const a of found.filter((x) => x.foundation === 'most-linked')) expect(a.flips.length, a.id).toBeGreaterThan(0)
+    for (const a of found.filter((x) => x.family === 'goal' && x.layer.startsWith('Step '))) expect(base.find((g) => g.id === a.flips[0].replace(/^SF-/, 'WG-'))!.foundation, a.id).toBeTruthy()
   })
 })

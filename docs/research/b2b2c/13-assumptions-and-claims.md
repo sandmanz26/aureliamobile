@@ -36,7 +36,7 @@
 | 12 | Cost per flip | $4.98 → $2.04 → $0.58 by stage | Spec PDF | Spec | Real compute bills ÷ measured flips |
 | 13 | $1 per flip floor | $1 | His deck | Spec (thesis) | As 12, at scale |
 | 14 | Price per flip | $19.99 | Spec PDF | Spec | What paying pilot users pay, and refund rate |
-| 15 | 120,000 AKPs | 120,000 | His chats | Spec (thesis) | An exported AKP table; our catalogue holds 1,046 drafts, 409 written by us |
+| 15 | 120,000 AKPs | 120,000 | His chats | Spec (thesis) | An exported AKP table; our catalogue holds 3,106 drafts (637 from his workbooks, 2,469 written by us, 0 reviewed), the Foundation 1,000 marked (U162) |
 | 16 | 500 billion variations | 500B | His deck | Spec (thesis) | Variations actually generated and played |
 | 17 | 5 billion StateFlips a year | 500M people × 10 | His deck | Spec (thesis) | Counted flips |
 | 18 | 125 StateFlips | 25 per dimension | His plan; ours from the persona issues, Deeksha needs and DOJO duals | Spec (count); steps of all but sleep drafted by us | Review by the business owner; usage per StateFlip in the pilot |

@@ -1,3 +1,4 @@
+import { plainText } from '../../data/glossary'
 import { PageTabs } from '../../components/PageTabs'
 import { buyerBrief } from '../../data/reportBriefs'
 import { ReportHeaderCard } from './ReportHeaderCard'
@@ -68,7 +69,7 @@ function BuyerAgentReport() {
     <div className="flex flex-col gap-16">
       <PageHeader
         title="Buyer agent report"
-        description={summary.intro ?? ''}
+        description={plainText(summary.intro ?? '')}
         actions={
           <Link to="/admin/buyer-agent" className="inline-flex items-center gap-6 rounded-8 border border-adm-line bg-adm-surface px-12 py-6 text-12 font-medium text-adm-ink hover:bg-adm-hover">
             Every answer, in detail <ArrowRight size={13} aria-hidden="true" />
@@ -139,7 +140,7 @@ function BuyerAgentReport() {
       </section>
 
       <section id="across-tests" className="min-w-0 scroll-mt-16">
-        <Panel title="Across all seven tests, far fewer would pay than would try" description="Simulated. Oldest on the left. The people, offer and price changed between tests (written under each one), so read it as a story, not like for like. Hover or tap a test for details.">
+        <Panel title="Across tests 1 to 7, far fewer would pay than would try" description="Simulated. Oldest on the left. The people, offer and price changed between tests (written under each one), so read it as a story, not like for like. Hover or tap a test for details.">
           <SuccessTrend points={trend} />
         </Panel>
       </section>
@@ -267,7 +268,7 @@ function BuyerAgentReport() {
       </Details>
 
       <Details title="Sources used" hint="what each test learns from, and what came out of it">
-        <Panel title="Sources used" description="Left: the kinds of source the tests read. Middle: the seven tests. Right: the decisions and versions they led to. Click a box for details.">
+        <Panel title="Sources used" description="Left: the kinds of source the tests read. Middle: the tests. Right: the decisions and versions they led to. Click a box for details.">
           <IterationMapView map={map} label="Sources used by the buyer agent tests, and the decisions and versions they led to." />
         </Panel>
       </Details>

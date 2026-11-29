@@ -17,7 +17,8 @@ import { CHANCE_CAP, driverOf, examplePeople, factors, sleepCohort, specFlat, ty
 import { DetailDrawerProvider, useDetail } from '../reports/DetailDrawer'
 import { Details, GoalLine } from '../reports/ReportSummary'
 import { RichText, Term } from '../reports/Term'
-import { AkpCatalogue, AllStateFlips } from './StateFlipsCatalogue'
+import { AllStateFlips } from './StateFlipsCatalogue'
+import { Link } from 'react-router-dom'
 import { CHAPTER_PHASES, chapterNodeById } from '../../data/akpChapterGraph'
 import { FlipStepsVisual } from '../brain/BrainVisuals'
 
@@ -70,10 +71,10 @@ const SLEEP_TOC: TocItem[] = [
   { id: 'sf-sources', label: 'Data sources' },
 ]
 
+// U162 (J216): the AKP catalogue tab is gone; AKPs have their own page (/admin/akps), linked from the tab row.
 const TABS = [
   { id: 'sleep', label: 'Sleep, in full' },
   { id: 'all', label: 'All StateFlips' },
-  { id: 'akps', label: 'AKP catalogue' },
 ] as const
 
 function StateFlips() {
@@ -136,7 +137,7 @@ function StateFlips() {
 
   return (
     <div className="flex flex-col gap-16" data-stateflips>
-      <PageHeader title="StateFlips" description="How Aurelia moves a person from a bad state to a good one: sleep built out in full (what bad and good mean, the steps, how we measure them, who has it, how many chapters), all 125 StateFlips, and the draft catalogue of about 3,100 AKPs." />
+      <PageHeader title="StateFlips" description="How Aurelia moves a person from a bad state to a good one: sleep built out in full (what bad and good mean, the steps, how we measure them, who has it, how many chapters), and all 125 StateFlips. The AKPs they are built from have their own page." />
       {!NAV2 && goal}
 
       <PageTabs
@@ -150,10 +151,12 @@ function StateFlips() {
             {t.label}
           </button>
         ))}
+        <Link to="/admin/akps" className="rounded-8 px-12 py-6 text-12 font-medium text-adm-muted underline decoration-adm-axis underline-offset-2 hover:text-adm-ink">
+          AKPs (own page)
+        </Link>
       </div>
 
       {tab === 'all' && <AllStateFlips />}
-      {tab === 'akps' && <AkpCatalogue />}
       {tab === 'sleep' && (
       <div className="grid min-w-0 gap-16 lg:grid-cols-[minmax(0,1fr)_208px] lg:items-start">
       <OnThisPage items={SLEEP_TOC} />
@@ -671,7 +674,7 @@ function CohortView() {
                       <span className="font-medium text-adm-ink">{ph.name}</span> ({pct(ph.share)}): {ph.drivers.map((id) => chapterNodeById(id)!.name).join(', ')}
                     </span>
                   ))}
-                  <span className="text-11 text-adm-muted">The 20 AKPs and 30 links are in AKP catalogue → How AKPs relate. Shares per phase: assumption.</span>
+                  <span className="text-11 text-adm-muted">The 20 AKPs and 30 links are on the AKPs page → How AKPs relate. Shares per phase: assumption.</span>
                 </span>
               ) : (
                 <span className="text-11 text-adm-muted">
@@ -722,7 +725,7 @@ function CohortView() {
         </table>
       </div>
       <p className="text-12 text-adm-ink-2">
-        <span className="font-semibold text-adm-ink">Cost per StateFlip for this group: {usd(c.costPerFlip)}</span> <L l="computed" /> = {usd(c.costPerChapter)} a chapter (Cost report, middle option, 10 minutes, stage 1) × {r1(c.chaptersPlayed)} chapters played per person on average ÷ {pct(c.meanChance)}. The spec journey costs {usd(spec.costPerFlip)} per StateFlip on the same prices (42 chapters ÷ 54%).
+        <span className="font-semibold text-adm-ink">Cost per StateFlip for this group: {usd(c.costPerFlip)}</span> <L l="computed" /> = {usd(c.costPerChapter)} a chapter (Cost report, middle option, 10 minutes, stage 1) × {r1(c.chaptersPlayed)} chapters played per person on average ÷ {pct(c.meanChance)}. This is the one figure every page shows for sleep: the Cost report, the AI brain and the metric lines read it from here. The plan’s flat sum on the same prices would be {usd(spec.costPerFlip)} (42 chapters ÷ 54%); the plan’s own figure is $4.98, on a cheaper chapter.
       </p>
     </Panel>
   )

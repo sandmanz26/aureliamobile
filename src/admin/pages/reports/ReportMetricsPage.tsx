@@ -222,7 +222,7 @@ function MetricsView() {
 
   return (
     <div className="flex min-w-0 flex-col gap-16">
-      <PageHeader title="Report metrics" description={plainText(summary.intro ?? '')} />
+      <PageHeader title="Number checks" description={plainText(summary.intro ?? '')} />
       <PageTabs summary={<ReportHeaderCard route="/admin/reports/metrics" brief={brief} />}>
       {summaryBlock}
 

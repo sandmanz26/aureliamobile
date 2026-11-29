@@ -214,7 +214,7 @@ const goalLine = (n: FnNode) => FN_WAIT[n.fn] ?? `${n.met} of ${n.total} goals m
 function FunctionsDiagram({ nodes }: { nodes: FnNode[] }) {
   const aria = `Diagram of the five functions. ${FEEDS.map((f) => `${FUNCTION_LABEL[f.from]} to ${FUNCTION_LABEL[f.to]}: ${f.label}`).join('. ')}. ${nodes
     .filter((n) => n.chance !== null)
-    .map((n) => `${FUNCTION_LABEL[n.fn]}: ${brainPct(n.chance!)} chance, ${goalLine(n)}`)
+    .map((n) => `${FUNCTION_LABEL[n.fn]}: ${brainPct(n.chance!)} of target reached, ${goalLine(n)}`)
     .join('. ')}.`
   return (
     <>
@@ -277,7 +277,7 @@ function FunctionsDiagram({ nodes }: { nodes: FnNode[] }) {
                 <span className="text-12 text-adm-ink-2">{FN_ROLE[n.fn]}</span>
                 <span className="text-12 text-adm-ink-2">{goalLine(n)}</span>
               </span>
-              {n.chance !== null && <Ring value={n.chance} label={`${FUNCTION_LABEL[n.fn]}: ${brainPct(n.chance)} chance to reach its goals`} size={56} />}
+              {n.chance !== null && <Ring value={n.chance} label={`${FUNCTION_LABEL[n.fn]}: ${brainPct(n.chance)} of its targets reached`} size={56} />}
             </li>
           ))}
         </ul>
@@ -305,7 +305,7 @@ function ChanceExplainer({ metrics }: { metrics: BrainMetric[] }) {
   const s = stageChance(m)
   return (
     <section className="flex min-w-0 flex-col gap-10 self-start rounded-12 border border-adm-line bg-adm-bg p-14" data-chance-explainer>
-      <VisualTitle icon={Gauge}>What “chance to reach the goal” means</VisualTitle>
+      <VisualTitle icon={Gauge}>What “share of target reached” means</VisualTitle>
       <p className="text-13 text-adm-ink-2">
         Example from {FUNCTION_LABEL[weakest]}: <span className="font-semibold text-adm-ink">{m.label}</span>
       </p>
@@ -321,9 +321,9 @@ function ChanceExplainer({ metrics }: { metrics: BrainMetric[] }) {
         </div>
       </div>
       <p className="text-13 text-adm-ink">
-        That is {pct(s)} of the way, so we count this step as a {pct(s)} chance.
+        That is {pct(s)} of the way to the goal. It is not a probability: it says how far we are, not how likely we are to get there.
       </p>
-      <p className="text-13 text-adm-ink-2">An area’s chance multiplies its steps, so one weak step pulls the whole area down.</p>
+      <p className="text-13 text-adm-ink-2">An area’s share multiplies its steps, so one weak step pulls the whole area down.</p>
     </section>
   )
 }
@@ -337,7 +337,7 @@ function FeatureRanks() {
   const max = Math.max(...top.map((f) => f.score), 0.0001)
   return (
     <section className="flex min-w-0 flex-col gap-10" data-feature-ranks>
-      <VisualTitle icon={ListOrdered} aside={`Top 3 together: ${brainPct(t3.mvpBefore)} → ${brainPct(t3.mvpAfter)}`}>
+      <VisualTitle icon={ListOrdered} aside={`Top 3 together, ${FUNCTION_LABEL[weakestOf(t3.before)]}: ${brainPct(t3.before[weakestOf(t3.before)])} → ${brainPct(t3.after[weakestOf(t3.before)])} of target`}>
         What to build next, best value first
       </VisualTitle>
       <ol className="flex flex-col gap-8">
@@ -365,13 +365,16 @@ function FeatureRanks() {
   )
 }
 
-/** AI brain Overview: the five functions, what a chance means, and what to build next. */
+/** The core function furthest from its targets. */
+const weakestOf = (shares: Record<FunctionId, number>) => [...CORE_FNS].sort((a, b) => shares[a] - shares[b])[0]
+
+/** AI brain Overview: the five functions, what "share of target reached" means, and what to build next. */
 export function AiBrainVisual() {
   const metrics = useMemo(() => brainMetrics(), [])
   const nodes = useMemo(() => fnNodes(metrics), [metrics])
   return (
     <div className="flex min-w-0 flex-col gap-16" data-visual="ai-brain">
-      <VisualTitle icon={Share2} aside="Ring: chance to reach the goal · dashed: no goal yet">
+      <VisualTitle icon={Share2} aside="Ring: share of target reached · dashed: no goal yet">
         The five parts of the AI brain, and how they feed each other
       </VisualTitle>
       <FunctionsDiagram nodes={nodes} />
@@ -392,17 +395,17 @@ export function FlipStepsVisual() {
   const f = useMemo(() => therapeuticFunnel(DEFAULT_FLIP), [])
   const at = (id: string) => f.stages.find((s) => s.id === id)!
   const steps: { key: string; icon: LucideIcon; tag: string; title: string; score: string; share: number; note: string }[] = [
-    { key: 'bad', icon: CloudMoon, tag: 'Start', title: STATES.bad.title, score: `Score ${BAD_SCORE}`, share: 1, note: 'Everyone starts here' },
+    { key: 'bad', icon: CloudMoon, tag: 'Start', title: STATES.bad.title, score: `Score ${BAD_SCORE}`, share: 1, note: 'Everyone who starts (risk-flagged people are sent to help)' },
     ...MILESTONES.map((m) => ({
       key: m.id,
       icon: MILESTONE_ICON[m.id],
       tag: m.id === 'Z' ? 'Z · the flip' : m.id,
       title: m.title,
       score: `Score ${m.threshold}+`,
-      share: at(m.id).ofProblem,
+      share: at(m.id).ofStarts,
       note: `get here · ${LAYER_TEXT[m.layer].name}: ${LAYER_TEXT[m.layer].pace}`,
     })),
-    { key: 'good', icon: Sunrise, tag: 'Lasts', title: `${STATES.good.title}, 12 weeks on`, score: `Score ${GOOD_SCORE}+`, share: at('holds').ofProblem, note: 'still good · assumed until the pilot' },
+    { key: 'good', icon: Sunrise, tag: 'Lasts', title: `${STATES.good.title}, 12 weeks on`, score: `Score ${GOOD_SCORE}+`, share: at('holds').ofStarts, note: 'still good · assumed until the pilot' },
   ]
   return (
     <div className="flex min-w-0 flex-col gap-12" data-visual="stateflips">
@@ -479,7 +482,7 @@ function FunnelRow({ s, first, biggest }: { s: FunnelStage; first: boolean; bigg
           <span className={`h-24 rounded-4 ${s.label === 'assumption' ? 'bg-adm-s4' : 'bg-adm-s1'}`} style={{ width: `${Math.max(s.ofProblem * 100, 2)}%` }} aria-hidden="true" />
         </span>
         <span className="text-12 tabular-nums text-adm-ink-2 lg:text-right">
-          <span className="font-semibold text-adm-ink">{pct(s.ofProblem)}</span> · {n0(s.people)} people
+          <span className="font-semibold text-adm-ink">{s.id === 'problem' ? 'with the problem' : `${pct(s.ofStarts)} of starters`}</span> · {n0(s.people)} people
         </span>
       </span>
     </li>

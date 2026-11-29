@@ -1,3 +1,4 @@
+import { plainText } from '../../data/glossary'
 import { PageTabs } from '../../components/PageTabs'
 import { costBrief } from '../../data/reportBriefs'
 import { ReportHeaderCard } from './ReportHeaderCard'
@@ -8,7 +9,7 @@ import { Badge, PageHeader, Panel, inputClass, type Tone } from '../../component
 import {
   ANCHORS, ASSUME, DEFAULT_GOAL, DEFAULT_WPM, GRAPH_EDGES, GRAPH_NODES, LENGTHS, MEASURED_2025, MEDIA, MEDIA_LABEL,
   NUMBER_LABEL_TEXT, PERSONALISATION_LABEL, PRESETS, STAGES, SUPPLIERS, chapterCost, conditionName, dominant, downstream,
-  goal, measuredAverage, presetInputs, supplier, total,
+  goal, measuredAverage, presetInputs, revenue, supplier, total,
   type Anchor, type CostInputs, type GoalInputs, type Media, type MediaCost, type NodeId, type NumberLabel, type Personalisation, type Stage,
 } from '../../data/costModel'
 import { COST_FINDINGS } from '../../data/reportSources'
@@ -21,6 +22,9 @@ import { IterationMapView } from './IterationMapView'
 import { Details, SummaryBlock } from './ReportSummary'
 import { CostFunctionPanel } from './SummaryCharts'
 import { costFunction, costSummary } from '../../data/reportSummaries'
+import { COHORT_CHART, HOW_CALCULATED, planFlip, sleepFlip, type FlipNumbers } from '../../data/flipModel'
+import { FLIP_WINDOW_WEEKS, metricLines } from '../../data/metricLines'
+import { Link } from 'react-router-dom'
 
 /*
  * Admin → Reports → Cost report (U117, J172). Part 1: what a chapter costs,
@@ -103,6 +107,10 @@ function CostReport() {
   const result = goal(state.goal, state.cost)
   const values = nodeValues(state)
   const stages = ([1, 2, 3] as Stage[]).map((st) => ({ st, r: goal({ ...state.goal, stage: st }, state.cost) }))
+  const models = useMemo(() => ({ 1: sleepFlip(1), 2: sleepFlip(2), 3: sleepFlip(3) }) as Record<Stage, FlipNumbers>, [])
+  // Cost per StateFlip is linear in the cost per chapter, so the model follows your selection by that ratio.
+  const scale = (st: Stage) => stages.find((x) => x.st === st)!.r.costPerChapter / models[st].costPerChapter
+  const modelCost = (st: Stage) => models[st].costPerFlip * scale(st)
 
   const brief = useMemo(() => costBrief(), [])
   const summaryBlock = (
@@ -113,7 +121,7 @@ function CostReport() {
     <div className="flex flex-col gap-16">
       <PageHeader
         title="Cost report"
-        description={summary.intro ?? ''}
+        description={plainText(summary.intro ?? '')}
       />
 
       <PageTabs summary={<ReportHeaderCard route="/admin/reports/cost" brief={brief} />}>
@@ -235,7 +243,8 @@ function CostReport() {
       <Details title="Part 2 · From bad to good" hint="the connected graph, the three stages, the metric lines">
 
       <section id="goal-graph" className="scroll-mt-16">
-        <Panel title="Bad sleep to good sleep, as a connected graph" description="Use case: sleep on a 0–100 scale, default 25 → 85 (+60) from the spec. Change a variable: every node downstream updates and the changed path lights up. Click a node for its formula and source. Chapter length, personalisation and models come from Part 1.">
+        <Panel title="Bad sleep to good sleep: our model, and the plan’s flat sum as a connected graph" description="The first row is the answer: the StateFlips model for the sleep group, the same numbers as StateFlips and the AI brain, at your stage and chapter cost. Below it, the plan’s flat sum for one person at the sliders’ values: change a variable and every node downstream updates. Click a node for its formula and source.">
+          <ModelRow stage={state.goal.stage} model={models[state.goal.stage]} cost={modelCost(state.goal.stage)} />
           <div className="grid gap-12 md:grid-cols-2 xl:grid-cols-5">
             <Field label={`Starting level: ${state.goal.baseline} (${conditionName(state.goal.baseline)})`} hint="The user’s condition today, 0 = worst sleep.">
               <input type="range" min={0} max={80} step={5} value={state.goal.baseline} onChange={(e) => setGoal('condition', { baseline: Number(e.target.value) })} className="w-full accent-adm-ink" aria-label="Starting level" />
@@ -266,53 +275,53 @@ function CostReport() {
           <ConnectedGraph values={values} changed={changed.nodes} from={changed.from} selected={selected} onSelect={setSelected} />
           <NodeExplain id={selected} value={values[selected]} />
           <dl className="grid grid-cols-2 gap-8 md:grid-cols-4">
-            <Stat label="Chapters to flip" value={`${result.chapters}`} note={`${result.weeks.toFixed(1)} weeks`} lab="scenario" />
-            <Stat label="Flip probability" value={pct(result.flipProbability)} lab="scenario" />
-            <Stat label="Cost per StateFlip" value={usd(result.costPerFlip)} note={`journey ${usd(result.costPerJourney)}`} lab="estimate" />
-            <Stat label="Profit per StateFlip" value={usd(result.profitPerFlip)} note={`${ANCHORS[state.goal.anchor].label}; before fees, CAC, fixed costs`} lab="scenario" />
+            <Stat label="Chapters to flip, flat sum" value={`${result.chapters}`} note={`${result.weeks.toFixed(1)} weeks; one person at the sliders`} lab="scenario" />
+            <Stat label="Chance it works, flat sum" value={pct(result.flipProbability)} note="The plan’s stage success × adherence" lab="scenario" />
+            <Stat label="Cost per StateFlip, flat sum" value={usd(result.costPerFlip)} note={`journey ${usd(result.costPerJourney)}`} lab="estimate" />
+            <Stat label="Profit per StateFlip, flat sum" value={usd(result.profitPerFlip)} note={`${ANCHORS[state.goal.anchor].label}; before fees, CAC, fixed costs`} lab="scenario" />
           </dl>
         </Panel>
       </section>
 
       <section id="goal-stages" className="scroll-mt-16">
-        <Panel title="As the Causal AI learns: cost falls, uplift rises, profit appears" description="The same journey at the three stages of the spec (scenario: the business owner’s assumptions until real sessions exist), with your variables. The spec’s own figures are beside ours for comparison.">
+        <Panel title="As the Causal AI learns: cost falls, uplift rises, profit appears" description="The sleep group in our model at the three stages of the spec (scenario: the business owner’s assumptions until real sessions exist), at your chapter cost. The plan’s own figures are in brackets; the chart shows the flat sum at your sliders.">
           <StageChart stages={stages} />
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left text-12">
               <thead className="text-11 uppercase tracking-wider text-adm-muted">
                 <tr className="border-b border-adm-line">
                   <th className="py-6 pr-12 font-semibold">Stage</th>
-                  <th className="py-6 pr-12 font-semibold">Uplift / chapter</th>
-                  <th className="py-6 pr-12 font-semibold">Chapters (spec)</th>
-                  <th className="py-6 pr-12 font-semibold">Flip probability</th>
+                  <th className="py-6 pr-12 font-semibold">Uplift / chapter (plan)</th>
+                  <th className="py-6 pr-12 font-semibold">Chapters, middle person (plan)</th>
+                  <th className="py-6 pr-12 font-semibold">Chance it works (plan)</th>
                   <th className="py-6 pr-12 font-semibold">Cost / chapter</th>
-                  <th className="py-6 pr-12 font-semibold">Cost / flip (spec)</th>
-                  <th className="py-6 font-semibold">Profit / flip</th>
+                  <th className="py-6 pr-12 font-semibold">Cost / StateFlip (plan)</th>
+                  <th className="py-6 font-semibold">Profit / StateFlip</th>
                 </tr>
               </thead>
               <tbody>
                 {stages.map(({ st, r }) => (
                   <tr key={st} className="border-b border-adm-line last:border-0 tabular-nums">
                     <td className="py-8 pr-12 text-adm-ink">{STAGES[st].name} <span className="text-adm-muted">· {STAGES[st].sessions}</span></td>
-                    <td className="py-8 pr-12">+{r.uplift.toFixed(2)}</td>
-                    <td className="py-8 pr-12">{r.chapters} <span className="text-adm-muted">({STAGES[st].specChapters})</span></td>
-                    <td className="py-8 pr-12">{pct(r.flipProbability)}</td>
+                    <td className="py-8 pr-12">+{r.uplift.toFixed(2)} <span className="text-adm-muted">(+{STAGES[st].uplift})</span></td>
+                    <td className="py-8 pr-12">{models[st].chapters} <span className="text-adm-muted">({STAGES[st].specChapters})</span></td>
+                    <td className="py-8 pr-12">{pct(models[st].chance)} <span className="text-adm-muted">({pct(STAGES[st].success)})</span></td>
                     <td className="py-8 pr-12">{usd(r.costPerChapter)}</td>
-                    <td className="py-8 pr-12">{usd(r.costPerFlip)} <span className="text-adm-muted">({usd(STAGES[st].specCostPerFlip)})</span></td>
-                    <td className="py-8 font-semibold">{usd(r.profitPerFlip)}</td>
+                    <td className="py-8 pr-12">{usd(modelCost(st))} <span className="text-adm-muted">({usd(STAGES[st].specCostPerFlip)})</span></td>
+                    <td className="py-8 font-semibold">{usd(modelProfit(state.goal.anchor, models[st], modelCost(st)))}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           <p className="text-12 text-adm-ink-2">
-            The spec’s cost per StateFlip is lower or higher than ours because its chapter cost is fixed at its own model mix ($0.059–0.178 a chapter); ours follows your selection. {ANCHORS[state.goal.anchor].note}
+            The plan’s cost per StateFlip is lower than ours mainly because its chapter cost is fixed at its own model mix ($0.059–0.178 a chapter); ours follows your selection ({usd(result.costPerChapter)} a chapter). Profit per StateFlip uses our model’s chance and chapters played. {ANCHORS[state.goal.anchor].note}
           </p>
         </Panel>
       </section>
 
       <section id="metric-lines" className="scroll-mt-16">
-        <MetricLines stages={stages} />
+        <MetricLines stages={stages} scale={scale} />
       </section>
 
       <section id="cost-per-stateflip" className="scroll-mt-16">
@@ -655,21 +664,23 @@ function StageChart({ stages }: { stages: { st: Stage; r: ReturnType<typeof goal
 
 /* ------------------------------------------------------------ Metric lines */
 
-function MetricLines({ stages }: { stages: { st: Stage; r: ReturnType<typeof goal> }[] }) {
-  const s = (f: (x: (typeof stages)[number]) => string) => stages.map(f).join(' → ')
+function MetricLines({ stages, scale }: { stages: { st: Stage; r: ReturnType<typeof goal> }[]; scale: (st: Stage) => number }) {
+  const lines = metricLines()
+  const s = (f: (x: (typeof lines)[number]) => string) => lines.map(f).join(' → ')
+  const c = (f: (x: (typeof stages)[number]) => string) => stages.map(f).join(' → ')
   const rows: { line: string; metric: string; now: string; target: string; measurable: string; lab: NumberLabel }[] = [
-    { line: '1 · Compute cost', metric: 'Cost per chapter', now: s((x) => usd(x.r.costPerChapter)), target: 'Falls with the stage cost factor 1 → 0.58 → 0.26', measurable: 'Yes, once the backend logs supplier calls (2025 admin did: €40.27)', lab: 'estimate' },
-    { line: '1 · Compute cost', metric: 'Cost per StateFlip', now: s((x) => usd(x.r.costPerFlip)), target: 'Spec: $4.98 → $2.04 → $0.58', measurable: 'Cost yes; “per StateFlip” needs real flips', lab: 'estimate' },
-    { line: '1 · Compute cost', metric: 'Cost per uplift point', now: s((x) => usd(x.r.costPerPoint)), target: 'Spec: $0.0829 → $0.0340 → $0.0097', measurable: 'No: needs real check-ins', lab: 'scenario' },
-    { line: '2 · Causal AI', metric: 'Chapters to flip', now: s((x) => `${x.r.chapters}`), target: 'Spec: 42 → 32 → 22', measurable: 'No: needs real journeys', lab: 'scenario' },
-    { line: '2 · Causal AI', metric: 'Density (DCI, 0–1)', now: s((x) => STAGES[x.st].density.toFixed(2)), target: 'Spec: 0.22 → 0.61 → 0.91 (assumed; no definition we can compute yet)', measurable: 'No: not defined', lab: 'scenario' },
-    { line: '2 · Causal AI', metric: 'Velocity (VCI, 0–1)', now: s((x) => STAGES[x.st].velocity.toFixed(2)), target: 'Spec: 0.35 → 0.72 → 0.94 (assumed)', measurable: 'No: not defined', lab: 'scenario' },
-    { line: '3 · Therapeutic', metric: 'Flip rate', now: s((x) => pct(x.r.flipProbability)), target: 'Spec: 54% → 74.5% → 89%', measurable: 'No: no real users yet', lab: 'scenario' },
-    { line: '3 · Therapeutic', metric: 'Uplift per chapter', now: s((x) => `+${x.r.uplift.toFixed(2)}`), target: 'Spec: +1.43 → +1.88 → +2.73', measurable: 'No: needs pre- and post-session scores', lab: 'scenario' },
-    { line: '3 · Therapeutic', metric: 'Real-user outcome', now: '—', target: 'A measured flip in the feedback group', measurable: 'No: the study’s numbers are sample data', lab: 'scenario' },
+    { line: '1 · Compute cost', metric: 'Cost per chapter', now: c((x) => usd(x.r.costPerChapter)), target: 'Falls with the stage cost factor 1 → 0.58 → 0.26', measurable: 'Yes, once the backend logs supplier calls (2025 admin did: €40.27)', lab: 'estimate' },
+    { line: '1 · Compute cost', metric: 'Cost per StateFlip, sleep group', now: s((x) => usd(x.costPerFlip * scale(x.stage))), target: 'Plan: $4.98 → $2.04 → $0.58', measurable: 'Cost yes; “per StateFlip” needs real StateFlips', lab: 'estimate' },
+    { line: '2 · Causal AI', metric: 'Chapters to flip, middle person', now: s((x) => `${x.chapters}`), target: 'Plan: 42 → 32 → 22 (everyone from 25)', measurable: 'No: needs real journeys', lab: 'scenario' },
+    { line: '2 · Causal AI', metric: 'Density (DCI, 0–1)', now: s((x) => x.density.toFixed(2)), target: 'Plan: 0.22 → 0.61 → 0.91 (assumed; no definition we can compute yet)', measurable: 'No: not defined', lab: 'scenario' },
+    { line: '2 · Causal AI', metric: 'Velocity (VCI, 0–1)', now: s((x) => x.velocity.toFixed(2)), target: 'Plan: 0.35 → 0.72 → 0.94 (assumed)', measurable: 'No: not defined', lab: 'scenario' },
+    { line: '3 · Therapeutic', metric: `Flipped within ${FLIP_WINDOW_WEEKS} weeks`, now: s((x) => pct(x.flipped)), target: `The planned study lasts ${FLIP_WINDOW_WEEKS} weeks`, measurable: 'No: no real users yet', lab: 'scenario' },
+    { line: '3 · Therapeutic', metric: 'Chance it works (flipped in the end)', now: s((x) => pct(x.flippedEnd)), target: 'Plan: 54% → 74.5% → 89%', measurable: 'No: no real users yet', lab: 'scenario' },
+    { line: '3 · Therapeutic', metric: 'Uplift per chapter (plan, before each person’s pace)', now: c((x) => `+${x.r.uplift.toFixed(2)}`), target: 'Plan: +1.43 → +1.88 → +2.73', measurable: 'No: needs pre- and post-chapter scores', lab: 'scenario' },
+    { line: '3 · Therapeutic', metric: 'Real-user outcome', now: '—', target: 'A measured StateFlip in the feedback group', measurable: 'No: the study’s numbers are sample data', lab: 'scenario' },
   ]
   return (
-    <Panel title="Three metric lines, with targets" description="Compute cost, Causal AI and therapeutic, as the business owner asked. Values at stage 1 → 2 → 3 with your variables. None of the therapeutic line is measurable yet.">
+    <Panel title="Three metric lines, with targets" description={`Compute cost, Causal AI and therapeutic, as the business owner asked. Values at stage 1 → 2 → 3 from the one StateFlips model (stage 1 equals StateFlips and the AI brain), cost at your chapter cost. “Flipped within ${FLIP_WINDOW_WEEKS} weeks” is the planned study’s window; “in the end” is the chance it works. None of the therapeutic line is measurable yet.`}>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[820px] text-left text-12">
           <thead className="text-11 uppercase tracking-wider text-adm-muted">
@@ -694,7 +705,33 @@ function MetricLines({ stages }: { stages: { st: Stage; r: ReturnType<typeof goa
           </tbody>
         </table>
       </div>
+      <Link to={COHORT_CHART.to} className="self-start text-12 font-medium text-adm-ink underline decoration-adm-axis underline-offset-2 hover:decoration-adm-ink">{COHORT_CHART.label}: the same group over time</Link>
     </Panel>
+  )
+}
+
+/** Profit per StateFlip on our model: (revenue per person who starts − cost of the chapters they play) ÷ chance it works. */
+function modelProfit(anchor: Anchor, m: FlipNumbers, costPerFlip: number) {
+  const journey = costPerFlip * m.chance
+  return (revenue(anchor, m.chapters / 3, m.chance) - journey) / m.chance
+}
+
+/** The answer row: the StateFlips model's chapters, chance and cost per StateFlip, the plan's beside each. */
+function ModelRow({ stage, model, cost }: { stage: Stage; model: FlipNumbers; cost: number }) {
+  const plan = planFlip(stage)
+  return (
+    <div className="flex flex-col gap-8 rounded-8 border border-adm-line bg-adm-surface p-12" data-model-row>
+      <div className="flex flex-wrap items-center justify-between gap-8">
+        <h3 className="text-13 font-semibold text-adm-ink">Our model: the sleep group ({model.people} people), {STAGES[stage].name}</h3>
+        <Link to={HOW_CALCULATED.to} className="text-12 font-medium text-adm-ink underline decoration-adm-axis underline-offset-2 hover:decoration-adm-ink">{HOW_CALCULATED.label}</Link>
+      </div>
+      <dl className="grid grid-cols-2 gap-8 md:grid-cols-4">
+        <Stat label="Chapters to good sleep, middle person" value={`${model.chapters}`} note={`The plan’s assumption: ${plan.chapters} for everyone`} lab="estimate" />
+        <Stat label="Chapters played, on average" value={model.chaptersPlayed.toFixed(1)} note="People who stop cost what they played" lab="estimate" />
+        <Stat label="Chance it works" value={pct(model.chance)} note={`The plan’s assumption: ${pct(plan.chance)}`} lab="estimate" />
+        <Stat label="Cost per StateFlip" value={usd(cost)} note={`At your chapter cost. The plan’s assumption: ${usd(plan.costPerFlip)}`} lab="estimate" />
+      </dl>
+    </div>
   )
 }
 

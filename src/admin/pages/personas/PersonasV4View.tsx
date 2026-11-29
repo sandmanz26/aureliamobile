@@ -173,7 +173,7 @@ function ConditionBlock({ p, c }: { p: PersonaV4; c: ConditionV4 }) {
   )
 }
 
-/** The persona's Wellness Identity (Grand 12) and mindspace across four functions (U141, J203). Staging only. */
+/** The persona's Wellness Identity (Grand 12) and mindspace across four functions (U141, J203). On both sites. */
 function IdentityBlock({ p }: { p: PersonaV4 }) {
   const id = identitiesV4().get(p.id)!
   const fns = [

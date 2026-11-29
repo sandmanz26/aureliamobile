@@ -10,8 +10,8 @@ import { ASK_STATUS_LABEL, OWNER_ASKS, type AskStatus } from '../data/ownerAsks'
  * status and the page that answers it where one exists.
  */
 
-const TONE: Record<AskStatus, Tone> = { done: 'good', live: 'good', planned: 'info', waiting: 'serious', received: 'neutral', open: 'warning', parked: 'neutral' }
-const ORDER: AskStatus[] = ['open', 'received', 'planned', 'waiting', 'live', 'done', 'parked']
+const TONE: Record<AskStatus, Tone> = { done: 'good', live: 'good', partial: 'info', planned: 'info', waiting: 'serious', received: 'neutral', open: 'warning', parked: 'neutral' }
+const ORDER: AskStatus[] = ['open', 'received', 'partial', 'planned', 'waiting', 'live', 'done', 'parked']
 
 export function YourAsks() {
   const [filter, setFilter] = useState<AskStatus | 'all'>('all')
@@ -21,7 +21,7 @@ export function YourAsks() {
 
   return (
     <section id="your-asks" aria-label="Your asks" className="scroll-mt-16">
-      <Panel title={`Your asks: ${OWNER_ASKS.length} from the business owner, ${counts.done + counts.live} done, ${counts.open + counts.received} not started yet`} description="Everything you asked for, with where it stands and the page that answers it. Filter by status with the buttons; “Open” and “Received” are the ones not started yet. The list is read from your ask list (§0 of the context brief) each time the admin is built.">
+      <Panel title={`Your asks: ${OWNER_ASKS.length} from the business owner: ${counts.done} done, ${counts.live} live, ${counts.partial} partial, ${counts.open + counts.received} not started yet`} description="Everything you asked for, with where it stands and the page that answers it. Filter by status with the buttons; “Open” and “Received” are the ones not started yet, “Partial” means part is built and the status says what is missing. The list is read from your ask list (§0 of the context brief) each time the admin is built.">
         <div className="flex flex-wrap gap-6" role="group" aria-label="Filter by status">
           <button type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')} className={chip(filter === 'all')}>
             All {OWNER_ASKS.length}

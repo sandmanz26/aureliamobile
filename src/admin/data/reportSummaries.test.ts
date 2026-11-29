@@ -1,24 +1,28 @@
 import { describe, expect, it } from 'vitest'
+import { planFlip, sleepFlip } from './flipModel'
 import { funnelMetrics } from './businessFunnel'
 import { v5Tallies } from './buyerRunV5'
 import { v7Tallies } from './buyerRunV7'
 import { goal, presetInputs, PRESETS, DEFAULT_GOAL } from './costModel'
 import { plainText, unmarkedJargon } from './glossary'
 import { v6Tallies } from './buyerRunV6'
+import { v9Tallies } from './buyerRunV9'
+import { ALL_RUN_DECLARATIONS } from './runChanges'
 import { breakEvenStage, buyerLevers, buyerSummary, buyerTrend, combinationSummary, costFunction, costSummary, stageStrip, uxFeedbackSummary } from './reportSummaries'
 import { buildParticipants, winStatus } from './study'
 
 const pct = (x: number) => `${Math.round(x * 100)}%`
 
 describe('buyer summary', () => {
-  it('derives its tiles from run v5 and v7', () => {
+  it('leads with the latest test (9), then test 5’s fair price and test 7 (U162)', () => {
     const s = buyerSummary()
-    const x5 = v5Tallies()
+    const x9 = v9Tallies()
     const x7 = v7Tallies()
-    expect(s.tiles[0].value).toBe(pct(x5.t.tries.yes / x5.t.n))
-    expect(s.tiles[1].value).toBe(pct(x5.t.pays.yes / x5.t.n))
+    expect(s.tiles[0].value).toBe(pct(x9.tryB.yes / x9.n))
+    expect(s.tiles[1].value).toBe(pct(x9.payB.yes / x9.n))
     expect(s.tiles[3].value).toBe(`${pct(x7.A.tries.yes / x7.A.n)} → ${pct(x7.B.tries.yes / x7.B.n)}`)
-    expect(s.headline).toContain(`${x5.t.tries.yes} of ${x5.t.n}`)
+    expect(plainText(s.headline)).toContain(`latest test (9, ${x9.n.toLocaleString('en-US')} simulated people)`)
+    expect(ALL_RUN_DECLARATIONS[ALL_RUN_DECLARATIONS.length - 1].version).toBe(9)
     expect(s.tiles).toHaveLength(4)
   })
   it('has one trend point per report, v4 without try and pay', () => {
@@ -53,11 +57,15 @@ describe('combination summary', () => {
 })
 
 describe('cost summary', () => {
-  it('matches the cost model on the Balanced preset', () => {
+  it('reads the one StateFlips model, at the Balanced preset’s chapter cost (U162)', () => {
     const f = costFunction(1)
     const g = goal(DEFAULT_GOAL, presetInputs(PRESETS[1], 10))
+    const m = sleepFlip(1)
     expect(f.chapter).toBeCloseTo(g.costPerChapter)
-    expect(f.costPerFlip).toBeCloseTo(g.costPerFlip)
+    expect(f.costPerFlip).toBe(m.costPerFlip)
+    expect(f.flip).toBe(m.chance)
+    expect(f.chapters).toBe(m.chapters)
+    expect(f.plan).toEqual(planFlip(1))
     expect(f.costPerFlip).toBeCloseTo(f.journey / f.flip)
     expect(f.profitPerFlip).toBeCloseTo((f.revenue - f.journey) / f.flip)
   })
@@ -72,19 +80,21 @@ describe('cost summary', () => {
 const ux = () => uxFeedbackSummary(buildParticipants(3), 3)
 
 describe('buyer summary by test (U129)', () => {
-  it('splits the figures into test 5, test 6 and test 7, each with its own base', () => {
+  it('splits the figures into test 9, 5, 6 and 7, each with its own base', () => {
     const rows = buyerSummary().rows!
     const x5 = v5Tallies()
     const x6 = v6Tallies()
     const x7 = v7Tallies()
-    expect(rows.map((r) => plainText(r.label))).toEqual([`Today’s app (test 5, ${x5.t.n} people)`, `Retreat vs free plan (test 6, ${x6.A.n} people)`, `Latest test (test 7, ${x7.B.n} people)`])
-    expect(rows.map((r) => plainText(r.base))).toEqual([x5.t.n, x6.A.n, x7.B.n].map((n) => `${n} simulated people`))
-    expect(rows[0].figures[0].value).toBe(pct(x5.t.tries.yes / x5.t.n))
-    expect(rows[1].figures[0].value).toBe(pct(x6.A.tries.yes / x6.A.n))
-    expect(rows[2].figures[0].value).toBe(`${pct(x7.A.tries.yes / x7.A.n)} → ${pct(x7.B.tries.yes / x7.B.n)}`)
+    const x9 = v9Tallies()
+    expect(rows.map((r) => plainText(r.label))).toEqual([`Latest test (test 9, ${x9.n.toLocaleString('en-US')} people)`, `Today’s app (test 5, ${x5.t.n} people)`, `Retreat vs free plan (test 6, ${x6.A.n} people)`, `Free library (test 7, ${x7.B.n} people)`])
+    expect(rows.map((r) => plainText(r.base))).toEqual([x9.n, x5.t.n, x6.A.n, x7.B.n].map((n) => `${n} simulated people`))
+    expect(rows[0].figures[1].value).toBe(pct(x9.payB.yes / x9.n))
+    expect(rows[1].figures[0].value).toBe(pct(x5.t.tries.yes / x5.t.n))
+    expect(rows[2].figures[0].value).toBe(pct(x6.A.tries.yes / x6.A.n))
+    expect(rows[3].figures[0].value).toBe(`${pct(x7.A.tries.yes / x7.A.n)} → ${pct(x7.B.tries.yes / x7.B.n)}`)
   })
   it('names the test behind every tile', () => {
-    for (const t of buyerSummary().tiles) expect(plainText(t.note ?? '')).toMatch(/^Test [57]/)
+    for (const t of buyerSummary().tiles) expect(plainText(t.note ?? '')).toMatch(/^Test [579]/)
   })
 })
 
@@ -137,7 +147,7 @@ describe('plain language (U128)', () => {
         for (const sentence of plainText(t).split(/(?<=\.)\s+/)) expect(sentence.split(/\s+/).length, sentence).toBeLessThanOrEqual(20)
   })
   it('gives every number in the headline its base', () => {
-    expect(plainText(buyerSummary().headline)).toMatch(/^In today’s app \(test 5\), \d+ of \d+ simulated people/)
+    expect(plainText(buyerSummary().headline)).toMatch(/^In the latest test \(9, [\d,]+ simulated people\)/)
     expect(plainText(combinationSummary(1).headline)).toMatch(/^\d of 5 steps/)
   })
 })

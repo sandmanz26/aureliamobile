@@ -362,6 +362,9 @@ export interface GoalInputs {
 export const DEFAULT_GOAL: GoalInputs = { baseline: 25, target: 85, chaptersPerWeek: 3, stage: 1, anchor: 'flip' }
 
 export const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x))
+/** No chance it works above 90% or below 5%, in every model (U162: one cap; stateFlipFormulas re-exports these). */
+export const CHANCE_CAP = 0.9
+export const CHANCE_FLOOR = 0.05
 
 /** Condition: lower scores are worse. A worse start moves more slowly per chapter (scenario). */
 export function conditionFactor(baseline: number) {
@@ -419,7 +422,7 @@ export function goal(g: GoalInputs, c: CostInputs): GoalResult {
   const gap = Math.max(0, g.target - g.baseline)
   const uplift = s.uplift * conditionFactor(g.baseline) * lengthFactor(c.minutes) * PERSONAL_FACTOR[c.personalisation]
   const chapters = gap === 0 ? 0 : Math.ceil(gap / uplift)
-  const flipProbability = clamp(s.success * adherenceFactor(g.chaptersPerWeek), 0, 0.97)
+  const flipProbability = clamp(s.success * adherenceFactor(g.chaptersPerWeek), 0, CHANCE_CAP)
   const weeks = chapters / g.chaptersPerWeek
   const costPerChapter = total(chapterCost(c)) * s.costFactor
   const costPerJourney = costPerChapter * chapters
@@ -456,8 +459,8 @@ export const GRAPH_NODES: GraphNode[] = [
   { id: 'models', label: 'Model choice', col: 0, row: 4, input: true, label2: 'company-price', formula: 'Script, voice, music, image and video suppliers, priced from the catalogue above.', source: 'Supplier pages, read 24 Nov 2026 or the wiki notes.' },
   { id: 'stage', label: 'Causal AI stage', col: 0, row: 5, input: true, label2: 'scenario', formula: 'Stage 1 / 2 / 3: base uplift 1.43 / 1.88 / 2.73 points a chapter, success 54 / 74.5 / 89%, cost factor 1 / 0.58 / 0.26.', source: 'The spec PDF (the business owner’s assumptions, not measured).' },
   { id: 'uplift', label: 'Uplift per chapter', col: 1, row: 0.5, input: false, label2: 'scenario', formula: 'Stage uplift × condition × length × personalisation.', source: 'Spec stage uplift; factors assumed here.' },
-  { id: 'chapters', label: 'Chapters to flip', col: 2, row: 0.5, input: false, label2: 'scenario', formula: '⌈(target − start) ÷ uplift per chapter⌉.', source: 'Spec §6 equations.' },
-  { id: 'flip', label: 'Flip probability', col: 1, row: 1.75, input: false, label2: 'scenario', formula: 'Stage success × adherence factor, at most 97%.', source: 'Spec stage success rates.' },
+  { id: 'chapters', label: 'Chapters to flip', col: 2, row: 0.5, input: false, label2: 'scenario', formula: 'The plan’s flat sum: ⌈(target − start) ÷ uplift per chapter⌉. Our model steps through the mood, habit and skill layers per person (StateFlips → How it is calculated).', source: 'Spec §6 equations.' },
+  { id: 'flip', label: 'Chance it works', col: 1, row: 1.75, input: false, label2: 'scenario', formula: 'The plan’s flat sum: stage success × adherence factor, at most 90%. Our model gives each person their own chance (StateFlips → How it is calculated).', source: 'Spec stage success rates.' },
   { id: 'weeks', label: 'Weeks to flip', col: 2, row: 1.75, input: false, label2: 'scenario', formula: 'Chapters to flip ÷ chapters a week.', source: 'Derived.' },
   { id: 'costChapter', label: 'Cost per chapter', col: 1, row: 4, input: false, label2: 'estimate', formula: 'Σ media cost (catalogue price × words, characters, minutes or images) × personalisation or cache share × stage cost factor.', source: 'Supplier prices × our assumptions × spec cost factor.' },
   { id: 'costJourney', label: 'Cost per journey', col: 2, row: 3, input: false, label2: 'estimate', formula: 'Cost per chapter × chapters to flip.', source: 'Derived.' },

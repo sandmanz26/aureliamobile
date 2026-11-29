@@ -13,6 +13,7 @@ import { personasBrief } from '../data/reportBriefs'
 import { PageSummary, PageTabs } from '../components/PageTabs'
 import { SCENARIOS, generatePersonasV4 } from '../data/personasV4'
 import { DimensionsVisual } from './brain/BrainVisuals'
+import { PersonaIdentitySection, PersonaIdentityVisual } from './personas/PersonaIdentity'
 
 type SetId = 'v4' | 'v2' | 'v1'
 const SETS: { id: SetId; label: string }[] = [
@@ -81,16 +82,29 @@ export function PersonasPage() {
     <div className="flex flex-col gap-16">
       <PageHeader
         title="Personas"
-        description="Made-up people with different lives, goals and doubts, as candidates for research run by AI: interviews in role, concept and copy tests, pricing checks. Use them to form and sharpen ideas before real users are asked, not as evidence."
+        description="1,000 made-up people (persona set v4), each with a 12-part wellness identity and a mindspace across wellness, product, business and brand, as candidates for research run by AI. Use them to form and sharpen ideas before real users are asked, not as evidence. Tests 1–7 used the earlier 300 (sets v1 and v2)."
       />
-      <PageTabs summary={<ReportHeaderCard route="/admin/personas" brief={brief} visual={<DimensionsVisual />} />}>
+      <PageTabs
+        summary={
+          <ReportHeaderCard
+            route="/admin/personas"
+            brief={brief}
+            visual={
+              <div className="flex min-w-0 flex-col gap-20">
+                <PersonaIdentityVisual />
+                <DimensionsVisual />
+              </div>
+            }
+          />
+        }
+      >
       <PageSummary
             purpose="choosing made-up people to run AI research on (interviews in role, concept, copy and price tests) before real users are asked."
             question="Who do our tests run on, and who must never be sold to?"
-            answer={`${facts.count.toLocaleString('en-US')} made-up people from ${facts.countries} countries; ${facts.risk} carry a risk flag and go to the help screen, never a sale.`}
+            answer={`${facts.count.toLocaleString('en-US')} made-up people from ${facts.countries} countries, each with a 12-part wellness identity and a mindspace across wellness, product, business and brand; ${facts.risk} carry a risk flag and go to the help screen, never a sale.`}
             stats={[
               { label: 'People in set v4', value: facts.count.toLocaleString('en-US') },
-              { label: 'Countries', value: String(facts.countries) },
+              { label: 'Wellness identity dimensions each', value: '12', note: 'and a mindspace in 4 functions' },
               { label: 'Risk-flagged', value: String(facts.risk), note: 'routed to help, never sold to' },
             ]}
             next={[
@@ -100,6 +114,7 @@ export function PersonasPage() {
             ]}
             note="Synthetic people for forming ideas, not evidence. Sets v1 and v2 (300 each) stay for the runs pinned to them."
           />
+      <PersonaIdentitySection />
       <div role="tablist" aria-label="Persona set" className="flex w-fit max-w-full flex-wrap gap-4 rounded-8 border border-adm-line bg-adm-surface p-4">
         {SETS.map((x) => (
           <button

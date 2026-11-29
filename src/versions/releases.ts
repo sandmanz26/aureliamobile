@@ -32,19 +32,19 @@ export const RELEASES = {
   journeyTags: true,
   /** Desktop sidebar that folds to an icon rail and expands again (U091, Eugene). On both sites since J153. */
   sidebarRail: true,
-  /** Admin → Product lab → Personas (U096): 300 synthetic research personas. On both sites since J153. */
+  /** Admin → AI brain → Personas (U096): the made-up research people (1,000 in persona set v4 since U141; tests 1–7 used the earlier 300). On both sites since J153. */
   personas: true,
-  /** Admin → Product lab → Buyer agent results (U101): the first demo run on ten personas. On both sites since J153. */
+  /** Admin → Reports → Buyer agent runs, older version (U101): the first demo run on ten personas. On both sites since J153. */
   buyerAgent: true,
-  /** Admin → Product lab → Business funnel (U108): Eugene's stages as the market-fit scoreboard. On both sites (J153). */
+  /** Admin → AI brain → Business funnel (U108): Eugene's stages as the market-fit scoreboard. On both sites (J153). */
   businessFunnel: true,
   /** Admin → Reports (U116, J167): the Buyer agent report and the Combination report, each with a source graph. On both sites since J173. */
   reports: true,
-  /** Admin → Product lab → Therapeutic map and Wellness Map (U131, J183).. On both sites since U144. */
+  /** Admin → AI brain → Therapeutic map and Wellness map (U131, J183). On both sites since U144. */
   therapeuticMaps: true, // released to production 27 Nov 2026 (U144)
-  /** Admin → Reports → Report metrics (U135, J186): every report number traced to its data and formula.. On both sites since U144. */
+  /** Admin → Reports → Number checks (U135, J186): every report number traced to its data and formula. On both sites since U144. */
   reportMetrics: true, // released to production 27 Nov 2026 (U144)
-  /** Admin → Product lab → StateFlips (U140, J202): the sleep StateFlip, transparent chapters and chance, the cohort over time.. On both sites since U144. */
+  /** Admin → AI brain → StateFlips (U140, J202): the sleep StateFlip, transparent chapters and chance, the cohort over time. On both sites since U144. */
   stateFlips: true, // released to production 27 Nov 2026 (U144)
   /**
    * Admin menu review (U142, J203): the sidebar regrouped around the owners' work (Start here, AI brain,

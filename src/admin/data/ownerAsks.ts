@@ -6,11 +6,12 @@ import contextMd from '../../../docs/briefs/EUGENE-CONTEXT.md?raw'
  * disagree with the document. Personal names are replaced on screen.
  */
 
-export type AskStatus = 'done' | 'live' | 'planned' | 'waiting' | 'received' | 'open' | 'parked'
+export type AskStatus = 'done' | 'live' | 'partial' | 'planned' | 'waiting' | 'received' | 'open' | 'parked'
 
 export const ASK_STATUS_LABEL: Record<AskStatus, string> = {
   done: 'Done',
   live: 'On staging or production',
+  partial: 'Partial',
   planned: 'Planned',
   waiting: 'Waiting',
   received: 'Received',
@@ -34,19 +35,27 @@ export const ASK_LINKS: Record<string, { to: string; label: string }> = {
   A43: { to: '/admin/ai-brain', label: 'AI brain' },
   A5: { to: '/admin/ai-brain?tab=detail#features', label: 'Feature ranking' },
   A7: { to: '/admin/ai-brain?tab=detail#weekly', label: 'Weekly report' },
-  A44: { to: '/admin/reports/buyer-agent?tab=detail#test-8', label: 'Buyer agent test 8' },
-  A22: { to: '/admin/stateflips', label: 'StateFlips' },
-  A23: { to: '/admin/stateflips', label: 'StateFlips' },
+  A44: { to: '/admin/personas', label: 'Personas' },
+  A22: { to: '/admin/stateflips?tab=detail#sf-cohort', label: 'Sleep cohort graph' },
+  A23: { to: '/admin/stateflips?tab=detail#sf-worked-out', label: 'How it is calculated' },
   A29: { to: '/admin/stateflips', label: 'StateFlips' },
   A2: { to: '/admin/stateflips', label: 'StateFlips' },
-  A3: { to: '/admin/stateflips', label: 'StateFlips' },
-  A24: { to: '/admin/stateflips', label: 'StateFlips (AKPs)' },
+  A3: { to: '/admin/reports/cost?tab=detail#goal-graph', label: 'Cost report graph' },
+  A24: { to: '/admin/akps', label: 'AKPs' },
   A25: { to: '/admin/personas', label: 'Personas' },
+  A26: { to: '/admin/stateflips', label: 'StateFlips' },
+  A27: { to: '/admin/session-builder', label: 'How a session is built' },
+  A28: { to: '/admin/session-builder', label: 'How a session is built' },
+  A30: { to: '/admin/akps?family=brand#akp-all', label: 'Brand AKPs' },
+  A37: { to: '/admin/akps', label: 'AKPs (graph)' },
+  A42: { to: '/admin', label: 'Start here' },
+  A45: { to: '/admin/akps?family=product#akp-all', label: 'Product AKPs' },
   A9: { to: '/admin/reports/cost', label: 'Cost report' },
   A10: { to: '/admin/reports', label: 'Reports' },
   A12: { to: '/admin/healing-map', label: 'Wellness map' },
-  A4: { to: '/admin/healing-map', label: 'Wellness map' },
-  A31: { to: '/admin/reports/metrics', label: 'Report metrics' },
+  A4: { to: '/admin/therapeutic-funnel', label: 'Therapeutic funnel' },
+  A31: { to: '/admin/reports/cost?tab=detail#metric-lines', label: 'Metric lines' },
+  A6: { to: '/wiki/api', label: 'API v2 (wiki)' },
   A39: { to: '/wiki/b2b2c/owner-thesis', label: 'His thesis' },
   A17: { to: '/wiki/b2b2c/owner-thesis', label: 'His thesis' },
 }
@@ -54,6 +63,7 @@ export const ASK_LINKS: Record<string, { to: string; label: string }> = {
 export function statusOf(text: string): AskStatus {
   const t = text.toLowerCase()
   if (/^done/.test(t)) return 'done'
+  if (/^partial/.test(t)) return 'partial'
   if (/on staging|production/.test(t)) return 'live'
   if (/parked/.test(t)) return 'parked'
   if (/waiting|needs permission/.test(t)) return 'waiting'

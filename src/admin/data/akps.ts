@@ -1,6 +1,8 @@
 /**
- * Admin → Product lab → StateFlips → AKP catalogue (U141, J203): a first
- * draft of about 1,000 atomic knowledge points. Every one is status "draft".
+ * Admin → AI brain → AKPs (U141, J203; v2 U150; own page U159): 3,106
+ * atomic knowledge points, 637 from the business owner's workbooks and the
+ * rest drafted by us. Every one starts as status "draft". A fixed 1,000 of
+ * them are the Foundation 1,000 (U162, `foundation`, markFoundation below).
  *
  * Two kinds:
  * - Goal AKPs say what to reach: the 125 StateFlips (WG-), their X / Y / Z
@@ -14,7 +16,8 @@
  * Built from src/admin/data/generated/akpSource.ts (scripts/akp/extract.py
  * reads the workbooks) and stateFlips.ts; deterministic, no React. Each AKP's
  * `source` is "from <workbook / tab / ID>" or "drafted by us — to review".
- * Brand is a function with no AKPs yet: the marketing sheet has not arrived.
+ * Brand AKPs (BR-) are drafted from his marketing ReadMe types until the
+ * marketing sheet arrives.
  *
  * Since U149 admins can edit the catalogue: akpEdits.ts keeps an overlay of
  * edits and akps() returns the merged view (baseAkps() is the generated one).
@@ -73,6 +76,8 @@ export interface Akp {
   helps?: string
   /** How its effect would be measured (v2, U150). */
   signal?: string
+  /** In the Foundation 1,000, and why (U162); absent when not. */
+  foundation?: FoundationReason
 }
 
 const S = AKP_SOURCE
@@ -242,7 +247,71 @@ export function baseAkps(): Akp[] {
     })
   }
   finish(out, fs)
+  markFoundation(out, fs)
   return (CACHE = out)
+}
+
+/* ------------------------------------------- Foundation 1,000 (U162, J216) */
+
+/** How many AKPs the foundation holds: the Monday commitment "define the first 1k AKPs as foundation" (A42). */
+export const FOUNDATION_SIZE = 1000
+/** Every function keeps at least this many foundation AKPs, so none is left out (business, brand and analysis have no workbook rows yet). */
+export const FOUNDATION_FUNCTION_MIN = 20
+
+/** Why an AKP is in the foundation, in the order the rule fills it. */
+export type FoundationReason = 'workbook' | 'function' | 'chapter-kit' | 'most-linked'
+export const FOUNDATION_REASON_TEXT: Record<FoundationReason, string> = {
+  workbook: 'From his workbooks',
+  function: 'Keeps every function in',
+  'chapter-kit': 'Completes a StateFlip’s chapter kit',
+  'most-linked': 'Most-linked draft serving a StateFlip',
+}
+export const FOUNDATION_REASONS = Object.keys(FOUNDATION_REASON_TEXT) as FoundationReason[]
+
+/**
+ * The Foundation 1,000: a fixed, deterministic selection of the generated
+ * catalogue (admin edits do not move it), filled in four steps:
+ * 1. workbook: every AKP that comes from his workbooks (637, including the
+ *    125 StateFlip goals);
+ * 2. function: any function with fewer than FOUNDATION_FUNCTION_MIN gets its
+ *    most-linked drafted AKPs up to that number (business, brand, analysis);
+ * 3. chapter-kit: for script, voice, music and image in turn, while some
+ *    StateFlip has no foundation AKP of that family, add the drafted AKP of
+ *    that family that serves the most such StateFlips (ties: links, id), so
+ *    every StateFlip can assemble a chapter from foundation AKPs alone;
+ * 4. most-linked: the rest of the 1,000 are the drafted AKPs that serve at
+ *    least one StateFlip, by links (out + in) then StateFlips served, then id.
+ * Pinned by akps.test.ts; described in docs/akp/README.md.
+ */
+function markFoundation(out: Akp[], fs: StateFlip[]) {
+  const inbound = new Map<string, number>()
+  for (const a of out) for (const l of a.links) inbound.set(l.to, (inbound.get(l.to) ?? 0) + 1)
+  const degree = (a: Akp) => a.links.length + (inbound.get(a.id) ?? 0)
+  const rank = (a: Akp, b: Akp) => degree(b) - degree(a) || b.flips.length - a.flips.length || a.id.localeCompare(b.id)
+  let n = 0
+  const mark = (a: Akp, why: FoundationReason) => {
+    if (a.foundation || n >= FOUNDATION_SIZE) return
+    a.foundation = why
+    n++
+  }
+  for (const a of out) if (a.fromFile) mark(a, 'workbook')
+  const drafted = out.filter((a) => !a.fromFile)
+  for (const fn of FUNCTIONS) {
+    const have = out.filter((a) => a.foundation && a.fn === fn).length
+    drafted.filter((a) => a.fn === fn && !a.foundation).sort(rank).slice(0, Math.max(0, FOUNDATION_FUNCTION_MIN - have)).forEach((a) => mark(a, 'function'))
+  }
+  for (const fam of CHAPTER_FAMILIES) {
+    const pool = drafted.filter((a) => a.family === fam && a.kind === 'strategy')
+    const open = new Set(fs.map((f) => f.id).filter((id) => !out.some((a) => a.foundation && a.family === fam && a.kind === 'strategy' && a.flips.includes(id))))
+    while (open.size) {
+      const gain = (a: Akp) => a.flips.filter((id) => open.has(id)).length
+      const pick = pool.filter((a) => !a.foundation && gain(a) > 0).sort((a, b) => gain(b) - gain(a) || rank(a, b))[0]
+      if (!pick) break
+      for (const id of pick.flips) open.delete(id)
+      mark(pick, 'chapter-kit')
+    }
+  }
+  for (const a of drafted.filter((x) => x.flips.length && !x.foundation).sort(rank)) mark(a, 'most-linked')
 }
 
 /* ------------------------------------------------- v2 clean-up passes (U150) */
@@ -425,6 +494,11 @@ export interface AkpSummary {
   /** StateFlips with at least one script, voice, music and image AKP: a chapter can be assembled (v2, U150). */
   flipsChapterReady: number
   flips: number
+  /** The Foundation 1,000 (U162): how many are in it, how many of those are reviewed or approved, and why each is in. */
+  foundation: number
+  foundationReviewed: number
+  foundationByReason: Record<FoundationReason, number>
+  foundationByFunction: Record<AkpFunction, number>
 }
 
 export function akpSummary(): AkpSummary {
@@ -435,6 +509,7 @@ export function akpSummary(): AkpSummary {
   const measure = as.filter((a) => a.kind === 'measure').length
   const covered = new Set(strategy.flatMap((a) => a.flips))
   const beyond = new Set(strategy.filter((a) => a.layer !== 'Skills').flatMap((a) => a.flips))
+  const found = as.filter((a) => a.foundation)
   return {
     total: as.length, byFamily, byFunction,
     byKind: { goal: as.length - strategy.length - measure, strategy: strategy.length, measure },
@@ -445,6 +520,10 @@ export function akpSummary(): AkpSummary {
     flipsCoveredBeyondSkills: beyond.size,
     flipsChapterReady: stateFlips().filter((f) => CHAPTER_FAMILIES.every((fam) => strategy.some((a) => a.family === fam && a.flips.includes(f.id)))).length,
     flips: stateFlips().length,
+    foundation: found.length,
+    foundationReviewed: found.filter((a) => a.status !== 'draft').length,
+    foundationByReason: Object.fromEntries(FOUNDATION_REASONS.map((r) => [r, found.filter((a) => a.foundation === r).length])) as Record<FoundationReason, number>,
+    foundationByFunction: Object.fromEntries(FUNCTIONS.map((f) => [f, found.filter((a) => a.fn === f).length])) as Record<AkpFunction, number>,
   }
 }
 

@@ -139,7 +139,7 @@ export const REPORT_DATA_SOURCES: Record<string, ReportDataSources> = {
     ],
   },
   '/admin/reports/metrics': {
-    title: 'Report metrics',
+    title: 'Number checks',
     uses: [
       { id: 'buyer-v5', feeds: 'Buyer figures, worked out again.' },
       { id: 'buyer-v6', feeds: 'Retreat figures, worked out again.' },
@@ -205,7 +205,7 @@ export const REPORT_DATA_SOURCES: Record<string, ReportDataSources> = {
       { id: 'sleep-cohort', feeds: 'The people with a sleep need, their starting scores and chance it works.' },
       { id: 'spec-causal', feeds: 'The plan’s 54% chance, 42 chapters and uplift per chapter.' },
       { id: 'sleep-scales', feeds: 'What bad and good sleep mean.' },
-      { id: 'akps', feeds: 'The AKP catalogue tab.' },
+      { id: 'akps', feeds: 'The AKPs page (linked from here).' },
     ],
   },
   '/admin/healing-map': {

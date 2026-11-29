@@ -132,7 +132,7 @@ export function DashboardPage() {
  * of an operation that does not run yet. Those stay below, labelled sample.
  */
 const START: { title: string; text: string; to: string; link: string }[] = [
-  { title: 'AI brain', text: 'StateFlips, the healing map, the user journey, personas and the business funnel: what the AI knows.', to: '/admin/ai-brain', link: 'Open the AI brain' },
+  { title: 'AI brain', text: 'AKPs (the building blocks, the Foundation 1,000 marked), StateFlips, the Wellness map, the user journey, personas and the business funnel: what the AI knows.', to: '/admin/ai-brain', link: 'Open the AI brain' },
   { title: 'Reports & decisions', text: 'One report per decision, each with its answer, its next steps and its sources.', to: '/admin/reports', link: 'Open all reports' },
   { title: 'Research', text: 'The desk research behind the reports, in the team wiki.', to: '/wiki/research', link: 'Open research' },
 ]
@@ -144,8 +144,9 @@ const START: { title: string; text: string; to: string; link: string }[] = [
  * the same thing here as on every page.
  */
 const FIRST_VISIT: { to: string; label: string; why: string }[] = [
-  { to: '/admin/ai-brain', label: 'AI brain', why: 'where we stand against the MVP goals, and what to build next' },
-  { to: '/admin/stateflips', label: 'StateFlips', why: 'the product: sleep in full, all 125 StateFlips, and the AKP catalogue tab, where AKPs are read and edited' },
+  { to: '/admin/akps', label: 'AKPs', why: 'the main item: the building blocks, the Foundation 1,000 marked, to read, edit and download' },
+  { to: '/admin/ai-brain', label: 'AI brain', why: 'how far each function is towards its MVP goals, and what to build next' },
+  { to: '/admin/stateflips', label: 'StateFlips', why: 'the product: sleep in full, all 125 StateFlips, chapters and chance it works' },
   { to: '/admin/reports', label: 'All reports', why: 'one report per decision, each with its answer and next steps' },
   { to: '#your-asks', label: 'Your asks', why: 'below: everything you asked for, its status and the page that answers it' },
 ]

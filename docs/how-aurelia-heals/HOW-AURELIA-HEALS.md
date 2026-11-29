@@ -11,12 +11,12 @@ Nothing here is measured on real users yet. Every number is labelled: **Spec** (
 - **StateFlip.** One concrete change of a universal need from a bad state to a good one, with steps on the way: X, then Y, then Z. The plan starts with 125 of them, 25 in each dimension, and grows towards thousands.
 - **DOJO.** The business owner's knowledge workbook. *VES* lists body areas (7 chakras, 12 meridians). Each has *concepts* arranged by *evolutionary frame*, like belt levels (0-1, 0-2 … 2-3). *Duals* pair an issue with its wellness state (insomnia → restful sleep). *Causal layers* say how fast things change: moods in hours to days, habits in days to weeks, skills in weeks to months.
 - **AKP (atomic knowledge point).** One small building block of a chapter, like a breath pattern, a mood, a story or a music tempo. *Goal AKPs* say what to reach (the StateFlips). *Strategy and tactic AKPs* say how (concepts, skills, methods, techniques). In *tournaments* the blocks compete, and the ones that move people further are used more; AI models compete the same way on quality and cost.
-- **Chapter.** One sitting: a single audio of about 10 minutes, made for one person. (The Cost report calls it a session.)
-- **Session.** A programme of chapters towards one goal, like better sleep.
+- **Chapter.** One sitting: a single audio of about 10 minutes, made for one person. The app calls it a session; the admin says chapter everywhere.
+- **Journey.** The chapters one person plays towards one StateFlip, like better sleep.
 - **Check-in.** Four questions the morning after each chapter. Their answers add up to the sleep score.
 - **Chance it works.** Our prediction of the share of people who reach the good state.
-- **Cost per flip.** The AI cost of the chapters for one person who reaches the good state, counting the chapters of the people it does not help.
-- **Causal AI stage.** How much the AI has learned from real use: stage 1 today (under 1,000 sessions), stage 2 after 10,000, stage 3 after 100,000.
+- **Cost per StateFlip.** The AI cost of the chapters for one person who reaches the good state, counting the chapters of the people it does not help.
+- **Causal AI stage (learning stage).** How much the AI has learned from real use: stage 1 today (under 1,000 sessions), stage 2 after 10,000, stage 3 after 100,000.
 
 ## The sleep StateFlip
 

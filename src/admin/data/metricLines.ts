@@ -1,49 +1,47 @@
 /**
  * The three metric lines over time (A31; U146, J206), as the spec asks: compute
  * cost (cost per StateFlip), Causal AI (density and velocity) and therapeutic (the
- * share of the sleep cohort that flips). "Time" is the spec's three Causal AI
+ * share of the sleep group that flips). "Time" is the spec's three Causal AI
  * stages, from under 1,000 sessions to 100,000+: there is no calendar data yet.
  *
- * Everything is worked out from costModel.ts (STAGES, goal(), the Balanced
- * preset at 10 minutes, 3 chapters a week) and the sleep cohort in
- * stateFlipSleep.ts. Nothing here is measured: the stage figures are the
- * business owner's spec and the people are simulated.
+ * Since U162 (J216) cost per StateFlip, chapters and the flip share come from
+ * the one StateFlips model (flipModel.ts: the sleep group of stateFlipFormulas
+ * at each stage), so stage 1 here equals the StateFlips page, the AI brain and
+ * the Cost report exactly. "Flipped" is labelled with its window: the share
+ * that flips within 8 weeks, beside the share that flips in the end. Nothing
+ * here is measured: the stage figures are the business owner's spec and the
+ * people are simulated.
  */
 import { DEFAULT_GOAL, PRESETS, STAGES, goal, presetInputs, type GoalInputs, type Stage } from './costModel'
-import { GOOD_SCORE, whoHasIt } from './stateFlipSleep'
+import { sleepFlip, sleepFlippedWithin } from './flipModel'
 
 export const LINE_STAGES: Stage[] = [1, 2, 3]
-/** A cohort member counts as flipped when the journey fits the 8-week study; weighted by the chance it works. */
+/** The window of the flip share: the 8-week study (each person counts with their chance if their journey fits). */
 export const FLIP_WINDOW_WEEKS = 8
 
 export interface MetricPoint {
   stage: Stage
   sessions: string
-  /** Mean cost per StateFlip over the sleep cohort, in US dollars. */
+  /** Cost per StateFlip for the sleep group, US dollars (flipModel.sleepFlip). */
   costPerFlip: number
   /** Cost per StateFlip as a share of stage 1's, 0–1, so it shares the chart's axis. */
   costIndex: number
+  /** Chapters to flip for the middle person of the sleep group. */
+  chapters: number
   density: number
   velocity: number
-  /** Expected share of the sleep cohort that flips within the window, 0–1. */
+  /** Expected share of the sleep group that flips within FLIP_WINDOW_WEEKS, 0–1. */
   flipped: number
+  /** Expected share that flips in the end (the mean chance it works), 0–1. */
+  flippedEnd: number
 }
 
 const balanced10 = () => presetInputs(PRESETS.find((p) => p.id === 'balanced')!, 10)
 
 export function metricLines(): MetricPoint[] {
-  const cohort = whoHasIt().cohort
-  const c = balanced10()
   const raw = LINE_STAGES.map((stage) => {
-    let cost = 0
-    let flipped = 0
-    for (const m of cohort) {
-      const g = goal({ ...DEFAULT_GOAL, baseline: m.score, target: GOOD_SCORE, stage }, c)
-      cost += g.costPerFlip
-      if (g.weeks <= FLIP_WINDOW_WEEKS) flipped += g.flipProbability
-    }
-    const n = Math.max(1, cohort.length)
-    return { stage, sessions: STAGES[stage].sessions, costPerFlip: cost / n, density: STAGES[stage].density, velocity: STAGES[stage].velocity, flipped: flipped / n }
+    const f = sleepFlip(stage)
+    return { stage, sessions: STAGES[stage].sessions, costPerFlip: f.costPerFlip, chapters: f.chapters, density: STAGES[stage].density, velocity: STAGES[stage].velocity, flipped: sleepFlippedWithin(FLIP_WINDOW_WEEKS, stage), flippedEnd: f.chance }
   })
   return raw.map((p) => ({ ...p, costIndex: p.costPerFlip / raw[0].costPerFlip }))
 }
@@ -61,7 +59,12 @@ export interface Driver {
   change: number
 }
 
-/** Top Causal AI drivers: how far each input of goal() moves cost per StateFlip from the default journey, largest first. */
+/**
+ * Top Causal AI drivers: how far each input moves cost per StateFlip, largest
+ * first. A sensitivity on the plan's flat sum (costModel.goal(), one person
+ * from 25 to 85): read the relative change, not the dollar level, which the
+ * StateFlips model sets (metricLines above).
+ */
 export function topDrivers(): Driver[] {
   const base: GoalInputs = { ...DEFAULT_GOAL }
   const c = balanced10()

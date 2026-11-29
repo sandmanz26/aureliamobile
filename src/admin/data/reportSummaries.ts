@@ -5,9 +5,11 @@ import { V3_CHANGES } from './buyerRunV3'
 import { v5Tallies } from './buyerRunV5'
 import { V6_CHANGES, v6Tallies } from './buyerRunV6'
 import { v7Tallies } from './buyerRunV7'
+import { v9Tallies } from './buyerRunV9'
 import { report } from './buyerSim'
 import { evaluateCriteria, weekTasks, winStatus, type Participant } from './study'
-import { ANCHORS, ASSUME, DEFAULT_GOAL, MEASURED_2025, MEDIA, PRESETS, STAGES as COST_STAGES, chapterCost, goal, measuredAverage, presetInputs, supplier, total, type Media, type Stage } from './costModel'
+import { ANCHORS, ASSUME, DEFAULT_GOAL, MEASURED_2025, MEDIA, PRESETS, STAGES as COST_STAGES, chapterCost, measuredAverage, presetInputs, revenue as revenueOf, supplier, total, type Media, type Stage } from './costModel'
+import { planFlip, sleepFlip } from './flipModel'
 import type { SourceLabel } from './reportSources'
 
 /**
@@ -171,15 +173,28 @@ const PLAIN_MOVE: Record<string, string> = {
   d7: 'After each session, let people pick the time of the next one and set a reminder.',
 }
 
+/** The question each latest-test figure answers, in the words the label shows (U162). */
+export const V9_QUESTION = {
+  tries: 'Would try, first {{chapter}} shown',
+  pays: 'Would pay $10 a month after a free week, first {{chapter}} shown',
+  paysWithout: 'Same offer, no {{chapter}} shown',
+}
+
+/**
+ * The buyer agent summary (U126; U162, J216: it leads with the latest test,
+ * test 9 on 975 people, not test 5 on 36). Earlier tests stay as rows below.
+ */
 export function buyerSummary(): ReportSummary {
   const x5 = v5Tallies()
   const x6 = v6Tallies()
   const x7 = v7Tallies()
+  const x9 = v9Tallies()
   const n = x5.t.n
   const tryShare = share(x5.t.tries.yes, n)
   const payShare = share(x5.t.pays.yes, n)
-  const v3ATry = share(x5.v3A.tries.yes, x5.v3A.n)
-  const v3APay = share(x5.v3A.pays.yes, x5.v3A.n)
+  const try9 = share(x9.tryB.yes, x9.n)
+  const pay9 = share(x9.payB.yes, x9.n)
+  const pay9A = share(x9.payA.yes, x9.n)
   const tryA7 = share(x7.A.tries.yes, x7.A.n)
   const tryB7 = share(x7.B.tries.yes, x7.B.n)
   const lift = x7.moved[0]
@@ -187,20 +202,28 @@ export function buyerSummary(): ReportSummary {
   const objection = OBJECTION[x5.themes[0]?.[0] ?? ''] ?? x5.themes[0]?.[0] ?? 'none given'
   const lever = buyerLevers()[0]
   const fair = `${money(x5.band.low)}–${money(x5.band.high)}`
-  const status: SummaryStatus = payShare >= 0.15 && x5.band.high >= 10 ? 'on-track' : 'at-risk'
-  const points = (a: number, b: number) => `${pts(a, b).replace(' pts', '')} {{points}}`
+  const status: SummaryStatus = pay9 >= 0.15 && x5.band.high >= 10 ? 'on-track' : 'at-risk'
   const people = (k: number) => `${k} {{simulated|simulated people}}`
   return {
     intro: 'We asked made-up people, played by AI, whether they would use and pay for Aurelia. They are not real users.',
     goal: 'Helps the business owner decide whether people would pay for Aurelia, and at what price, before real users arrive.',
     detail: { to: '/admin/buyer-agent', label: 'Every answer, in detail' },
     question: 'Would people try Aurelia, and would they pay for it?',
-    headline: `In today’s app ({{test}} 5), ${x5.t.tries.yes} of ${n} {{simulated|simulated people}} would try Aurelia. Only ${x5.t.pays.yes} would pay $10 a month. Most called ${fair} a month {{fair-price|a fair price}}. In the latest {{test}} (7, ${x7.B.n} people), a ${liftLabel} raised trying from ${pct(tryA7)} to ${pct(tryB7)}.`,
-    shortHeadline: `In today’s app, ${x5.t.tries.yes} of ${n} {{simulated|simulated people}} would try Aurelia and ${x5.t.pays.yes} would pay $10 a month; most call ${fair} {{fair-price|fair}}.`,
+    headline: `In the latest {{test}} (9, ${x9.n.toLocaleString('en-US')} {{simulated|simulated people}}), each person saw their own first {{chapter}}. Then ${pct(pay9)} would pay $10 a month after a free week, against ${pct(pay9A)} without it. ${pct(try9)} would try it. In an earlier {{test}} on ${n} people, most called ${fair} a month {{fair-price|a fair price}}.`,
+    shortHeadline: `Latest {{test}} (9, ${x9.n.toLocaleString('en-US')} people): ${pct(pay9)} would pay $10 a month after a free week once shown their first {{chapter}}, ${pct(pay9A)} without.`,
     status,
-    statusNote: status === 'at-risk' ? 'Too few would pay, and $10 is above the fair price.' : 'Enough would pay, at a price they call fair.',
+    statusNote: status === 'at-risk' ? 'A quarter would pay in the latest test, but $10 is above the price most call fair.' : 'Enough would pay, at a price they call fair.',
     sure: 'Nothing here is measured on real users yet. Every figure is an AI simulation.',
     rows: [
+      {
+        label: `Latest {{test}} ({{test}} 9, ${x9.n.toLocaleString('en-US')} people)`,
+        base: people(x9.n),
+        figures: [
+          { label: V9_QUESTION.tries, value: pct(try9) },
+          { label: V9_QUESTION.pays, value: pct(pay9) },
+          { label: V9_QUESTION.paysWithout, value: pct(pay9A) },
+        ],
+      },
       {
         label: `Today’s app ({{test}} 5, ${n} people)`,
         base: people(n),
@@ -220,7 +243,7 @@ export function buyerSummary(): ReportSummary {
         ],
       },
       {
-        label: `Latest {{test}} ({{test}} 7, ${x7.B.n} people)`,
+        label: `Free library ({{test}} 7, ${x7.B.n} people)`,
         base: people(x7.B.n),
         figures: [
           { label: 'Would try, without → with a free library', value: `${pct(tryA7)} → ${pct(tryB7)}` },
@@ -230,14 +253,14 @@ export function buyerSummary(): ReportSummary {
       },
     ],
     tiles: [
-      { label: 'Would try Aurelia today', value: pct(tryShare), badge: 'prediction', delta: `${points(v3ATry, tryShare)} vs. the offer in {{test}} 3`, deltaGood: tryShare >= v3ATry, note: `{{test|Test}} 5: ${x5.t.tries.yes} of ${n} {{simulated|simulated people}}` },
-      { label: 'Would pay $10 a month', value: pct(payShare), badge: 'prediction', delta: `${points(v3APay, payShare)} vs. the offer in {{test}} 3`, deltaGood: payShare >= v3APay, note: `{{test|Test}} 5: ${x5.t.pays.yes} of ${n} {{simulated|simulated people}}. Main worry: ${objection}.` },
-      { label: 'Price they call fair, per month', value: fair, badge: 'prediction', note: '{{test|Test}} 5. Our planned $10 a month is above this range.' },
-      { label: 'Would try, if we add a free library', value: `${pct(tryA7)} → ${pct(tryB7)}`, badge: 'prediction', delta: `${points(tryA7, tryB7)}`, deltaGood: tryB7 >= tryA7, note: `{{test|Test}} 7: ${x7.B.n} {{simulated|simulated people}}, without → with the ${liftLabel}.` },
+      { label: V9_QUESTION.tries, value: pct(try9), badge: 'prediction', note: `{{test|Test}} 9: ${x9.tryB.yes} of ${x9.n.toLocaleString('en-US')} {{simulated|simulated people}}. {{test|Test}} 5, today’s app: ${pct(tryShare)} of ${n}.` },
+      { label: V9_QUESTION.pays, value: pct(pay9), badge: 'prediction', delta: `${pts(pay9A, pay9).replace(' pts', '')} {{points}} against the same offer without it`, deltaGood: pay9 >= pay9A, note: `{{test|Test}} 9: ${x9.payB.yes} of ${x9.n.toLocaleString('en-US')} {{simulated|simulated people}} (${x9.payA.yes} without the first {{chapter}}).` },
+      { label: 'Price they call fair, per month', value: fair, badge: 'prediction', note: `{{test|Test}} 5 (${n} people); later tests did not ask. Our planned $10 a month is above this range. Main worry then: ${objection}.` },
+      { label: 'Would try, if we add a free library', value: `${pct(tryA7)} → ${pct(tryB7)}`, badge: 'prediction', delta: `${pts(tryA7, tryB7).replace(' pts', '')} {{points}}`, deltaGood: tryB7 >= tryA7, note: `{{test|Test}} 7: ${x7.B.n} {{simulated|simulated people}}, without → with the ${liftLabel}.` },
     ],
     actions: [
+      { text: 'Show each person their own first {{chapter}} before the free week.', to: '#test-9', linkLabel: 'Test 9' },
       { text: `${PLAIN_MOVE.d1} It changed ${lever.moved} of ${lever.n} answers.`, to: '/admin/business-funnel', linkLabel: 'See the decision', decision: 'd1' },
-      { text: PLAIN_MOVE.d3, to: '/admin/business-funnel', linkLabel: 'See the decision', decision: 'd3' },
       { text: `Try a price between ${fair} a month, or prices per country, before charging $10.`, to: '#what-moves', linkLabel: 'What changes answers' },
     ],
     confidence: {
@@ -335,7 +358,7 @@ export function combinationSummary(week: number): ReportSummary {
 
 const BALANCED = PRESETS.find((p) => p.id === 'balanced')!
 
-export type CostSourceId = 'suppliers' | 'estimates' | 'measured-2025' | 'spec'
+export type CostSourceId = 'suppliers' | 'estimates' | 'model' | 'measured-2025' | 'spec'
 
 export interface CostTerm {
   id: string
@@ -344,6 +367,8 @@ export interface CostTerm {
   source: CostSourceId
   /** Where in that source, in a few words. */
   from: string
+  /** The business owner's plan for the same number, shown beside ours (U162). */
+  plan?: string
   /** A result term (right column) rather than an input (middle). */
   result?: boolean
 }
@@ -351,23 +376,40 @@ export interface CostTerm {
 export interface CostFunction {
   terms: CostTerm[]
   chapter: number
+  /** Chapters to good sleep for the middle person of the sleep group (the StateFlips model). */
   chapters: number
+  /** Chapters played per person who starts, on average (the cost basis). */
+  chaptersPlayed: number
   journey: number
   flip: number
   costPerFlip: number
   revenue: number
   profitPerFlip: number
   measuredPerSessionEur: number
+  /** The business owner's plan for chapters, chance and cost per StateFlip at this stage. */
+  plan: { chapters: number; chance: number; costPerFlip: number }
 }
 
 const usd = (x: number) => (!isFinite(x) ? '—' : `${x < 0 ? '−' : ''}$${Math.abs(x) < 0.1 && x !== 0 ? Math.abs(x).toFixed(3) : Math.abs(x).toFixed(2)}`)
 
-/** The cost function on the Balanced preset, 10-minute chapters, the spec's 25 → 85 journey at a stage. */
+/**
+ * The cost of helping one person sleep well at a stage (U162, J216): the cost
+ * per chapter from the supplier catalogue (Balanced, 10 minutes), and the
+ * chapters, chance and cost per StateFlip from the one StateFlips model
+ * (flipModel.sleepFlip: the 90 people of the sleep group, each with their own
+ * start, pace and chance). The plan's flat 42 chapters and 54% are shown
+ * beside ours, never instead of them.
+ */
 export function costFunction(stage: Stage = 1): CostFunction {
   const inputs = presetInputs(BALANCED, 10)
   const media = chapterCost(inputs)
   const noCache = chapterCost({ ...inputs, cacheHit: 0 })
-  const g = goal({ ...DEFAULT_GOAL, stage }, inputs)
+  const sf = sleepFlip(stage)
+  const plan = planFlip(stage)
+  const chapter = sf.costPerChapter
+  const journey = chapter * sf.chaptersPlayed
+  const revenue = revenueOf(DEFAULT_GOAL.anchor, sf.chapters / DEFAULT_GOAL.chaptersPerWeek, sf.chance)
+  const profitPerFlip = (revenue - journey) / sf.chance
   const term = (m: Media): CostTerm => {
     const s = supplier(BALANCED.models[m])
     return { id: m, label: m === 'script' ? 'Script (written by AI)' : m === 'voice' ? 'Voice' : m === 'music' ? 'Music' : 'Picture', value: usd(media[m]), source: s.label === 'estimate' ? 'estimates' : 'suppliers', from: `${s.name}, ${s.date.split(' (')[0]}` }
@@ -377,17 +419,18 @@ export function costFunction(stage: Stage = 1): CostFunction {
     ...(['script', 'voice', 'music', 'image'] as Media[]).map(term),
     { id: 'cache', label: 'Minus reused music and pictures', value: `−${usd(saving)}`, source: 'estimates', from: `${pct(BALANCED.cacheHit)} of music and pictures made once, used again` },
     { id: 'stage', label: 'Discount as the AI learns', value: `× ${COST_STAGES[stage].costFactor}`, source: 'spec', from: `Learning stage ${stage}, from the business owner’s plan` },
-    { id: 'chapters', label: 'Sessions until sleep is good', value: `${g.chapters}`, source: 'spec', from: `Sleep score ${DEFAULT_GOAL.baseline} → ${DEFAULT_GOAL.target} of 100, +${COST_STAGES[stage].uplift} a session` },
-    { id: 'flip', label: 'Chance it works', value: pct(g.flipProbability), source: 'spec', from: `${pct(COST_STAGES[stage].success)} success at this learning stage` },
-    { id: 'price', label: 'Price', value: usd(g.revenuePerJourney), source: 'spec', from: `${ANCHORS[DEFAULT_GOAL.anchor].label.replace(' (spec)', '')} × chance it works` },
+    { id: 'chapters', label: 'Chapters until sleep is good, middle person', value: `${sf.chapters}`, source: 'model', from: `${sf.people} people with bad sleep, each from their own start to 85 of 100`, plan: `${plan.chapters}, everyone from 25` },
+    { id: 'played', label: 'Chapters played per person, on average', value: sf.chaptersPlayed.toFixed(1), source: 'model', from: 'People who stop early cost only what they played' },
+    { id: 'flip', label: 'Chance it works', value: pct(sf.chance), source: 'model', from: `Average of the ${sf.people} people’s own chances: how often they listen, how ready, how bad, whether audio suits them`, plan: pct(plan.chance) },
+    { id: 'price', label: 'Price', value: usd(revenue), source: 'spec', from: `${ANCHORS[DEFAULT_GOAL.anchor].label.replace(' (spec)', '')} × chance it works` },
     { id: 'fees', label: 'Fees', value: '$0 (not modelled)', source: 'estimates', from: 'App store, payment and coach fees not counted yet' },
-    { id: 'r-chapter', label: 'Cost per session', value: usd(g.costPerChapter), source: 'estimates', from: 'Script + voice + music + picture − reuse', result: true },
-    { id: 'r-journey', label: 'Cost of all sessions, one person', value: usd(g.costPerJourney), source: 'estimates', from: 'Sessions × cost per session', result: true },
-    { id: 'r-flip', label: 'Cost per person helped', value: usd(g.costPerFlip), source: 'estimates', from: 'All sessions ÷ chance it works', result: true },
-    { id: 'r-profit', label: 'Profit per person helped', value: usd(g.profitPerFlip), source: 'spec', from: 'Price − cost − fees, per person helped', result: true },
+    { id: 'r-chapter', label: 'Cost per chapter', value: usd(chapter), source: 'estimates', from: 'Script + voice + music + picture − reuse', result: true },
+    { id: 'r-journey', label: 'Cost of the chapters one person plays', value: usd(journey), source: 'estimates', from: 'Chapters played × cost per chapter', result: true },
+    { id: 'r-flip', label: 'Cost per person helped (per StateFlip)', value: usd(sf.costPerFlip), source: 'model', from: 'Chapters played × cost per chapter ÷ chance it works', plan: usd(plan.costPerFlip), result: true },
+    { id: 'r-profit', label: 'Profit per person helped', value: usd(profitPerFlip), source: 'spec', from: 'Price − cost − fees, per person helped', result: true },
     { id: 'r-2025', label: 'Last year’s real bills, per session', value: `€${measuredAverage().toFixed(2)}`, source: 'measured-2025', from: `The ${MEASURED_2025.campaigns.length} biggest batches in the old system, video included`, result: true },
   ]
-  return { terms, chapter: g.costPerChapter, chapters: g.chapters, journey: g.costPerJourney, flip: g.flipProbability, costPerFlip: g.costPerFlip, revenue: g.revenuePerJourney, profitPerFlip: g.profitPerFlip, measuredPerSessionEur: measuredAverage() }
+  return { terms, chapter, chapters: sf.chapters, chaptersPlayed: sf.chaptersPlayed, journey, flip: sf.chance, costPerFlip: sf.costPerFlip, revenue, profitPerFlip, measuredPerSessionEur: measuredAverage(), plan }
 }
 
 export const COST_SOURCES: { id: CostSourceId; title: string; label: SourceLabel; lines: string[] }[] = [
@@ -400,9 +443,10 @@ export const COST_SOURCES: { id: CostSourceId; title: string; label: SourceLabel
       return `${s.name}: ${s.price} (${s.date.split(' (')[0]})`
     }),
   },
+  { id: 'model', title: 'The StateFlips model (simulated people)', label: 'prediction', lines: ['Chapters and chance it works per person: their start, pace, readiness, severity and fit', 'The same model as StateFlips, the AI brain and the therapeutic funnel'] },
   { id: 'estimates', title: 'Our estimates', label: 'estimate', lines: [`${ASSUME.charsPerWord} characters and ${ASSUME.tokensPerWord} AI text units a word; 105 words a minute`, `Reuse: one session shared by ${ASSUME.reuseAcross} people; some music and pictures made once`, 'Fees, hosting and advertising not counted'] },
   { id: 'measured-2025', title: 'Last year’s real bills (measured)', label: 'measured', lines: [`€${MEASURED_2025.total.toFixed(2)} paid to suppliers, Mar 2025 – Apr 2026`, `Of it: voice €${MEASURED_2025.byMedia.voice.toFixed(2)}, video €${MEASURED_2025.byMedia.video.toFixed(2)}`] },
-  { id: 'spec', title: 'The business owner’s plan (assumptions)', label: 'scenario', lines: ['Learning stages 1–3: how fast sleep improves, how often it works, the cost discount', `$19.99 per person helped; sleep score ${DEFAULT_GOAL.baseline} → ${DEFAULT_GOAL.target} of 100`] },
+  { id: 'spec', title: 'The business owner’s plan (assumptions)', label: 'scenario', lines: ['Learning stages 1–3: how fast sleep improves, how often it works, the cost discount', `$19.99 per person helped; sleep score ${DEFAULT_GOAL.baseline} → ${DEFAULT_GOAL.target} of 100`, `The plan’s assumption, shown beside ours: ${COST_STAGES[1].specChapters} chapters, ${pct(COST_STAGES[1].success)}, $${COST_STAGES[1].specCostPerFlip} per person helped`] },
 ]
 
 /** The first stage at which a flip makes money, or null. */
@@ -418,29 +462,29 @@ export function costSummary(): ReportSummary {
   const price = usd(s1.revenue / s1.flip)
   const pays = be === 1 ? 'We make money from the start.' : be ? `We lose money today and make money from {{learning-stage|learning stage}} ${be}.` : 'We never make money at this price.'
   return {
-    intro: 'What the AI suppliers charge us to make Aurelia’s audio sessions. And whether helping one person sleep well earns more than it costs.',
+    intro: 'What the AI suppliers charge us to make each {{chapter}} of Aurelia’s audio. And whether helping one person sleep well earns more than it costs.',
     goal: 'Helps the business owner choose AI suppliers and a price, by showing what helping one person sleep well costs.',
     detail: { to: '#cost-function', label: 'How the cost adds up' },
     question: 'What does it cost to help one person sleep well, and when do we make money?',
-    headline: `One 10-minute {{chapter|audio session}} costs us about ${usd(s1.chapter)} to make. Helping one person sleep well costs ${usd(s1.costPerFlip)} today. It falls to ${usd(s3.costPerFlip)} once the AI has learned. At ${price} per {{person-helped|person helped}}, ${pays.charAt(0).toLowerCase()}${pays.slice(1)}`,
+    headline: `One 10-minute {{chapter}} costs us about ${usd(s1.chapter)} to make. Helping one person sleep well costs ${usd(s1.costPerFlip)} today (the business owner’s plan assumed ${usd(s1.plan.costPerFlip)}). It falls to ${usd(s3.costPerFlip)} once the AI has learned. At ${price} per {{person-helped|person helped}}, ${pays.charAt(0).toLowerCase()}${pays.slice(1)}`,
     status,
     statusNote: status === 'on-track' ? 'Makes money from the start (business owner’s assumptions)' : 'Loses money today (business owner’s assumptions)',
     sure: 'Only last year’s supplier bills are measured. Everything else is an estimate or an assumption.',
     tiles: [
-      { label: 'Cost to make one 10-minute session', value: usd(s1.chapter), badge: 'estimate', note: `With the {{preset|middle option}} of AI suppliers. Last year’s real bills: €${s1.measuredPerSessionEur.toFixed(2)} a session.` },
-      { label: 'Cost to help one person sleep well', value: `${usd(s1.costPerFlip)} → ${usd(s3.costPerFlip)}`, badge: 'estimate', note: `Today → once the AI has learned. ${s1.chapters} → ${s3.chapters} sessions per person.` },
+      { label: 'Cost to make one 10-minute {{chapter}}', value: usd(s1.chapter), badge: 'estimate', note: `With the {{preset|middle option}} of AI suppliers. Last year’s real bills: €${s1.measuredPerSessionEur.toFixed(2)} a session.` },
+      { label: 'Cost to help one person sleep well', value: `${usd(s1.costPerFlip)} → ${usd(s3.costPerFlip)}`, badge: 'prediction', note: `Today → once the AI has learned. ${s1.chapters} → ${s3.chapters} {{chapter|chapters}} for the middle person (the plan’s assumption: ${s1.plan.chapters} → ${s3.plan.chapters}).` },
       { label: 'Profit per person helped, today', value: usd(s1.profitPerFlip), badge: 'scenario', delta: `Once the AI has learned: ${usd(s3.profitPerFlip)}`, deltaGood: s3.profitPerFlip >= s1.profitPerFlip, note: `If each {{person-helped|person helped}} pays ${price}.` },
       { label: 'When we start making money', value: be ? `{{learning-stage|Stage}} ${be} of 3` : 'Never', badge: 'scenario', note: be ? `{{learning-stage|Learning stage}} ${be}: after ${COST_STAGES[be].sessions.replace(/ sessions$/, '')} sessions` : 'Not at this price' },
     ],
     actions: [
-      { text: 'Choose the voice supplier first. The voice is the biggest cost in every session.', to: '#cost-function', linkLabel: 'How the cost adds up' },
+      { text: 'Choose the voice supplier first. The voice is the biggest cost in every {{chapter}}.', to: '#cost-function', linkLabel: 'How the cost adds up' },
       { text: 'Measure how many real people sleep better. Today every success rate here is assumed.', to: '#goal-graph', linkLabel: 'Bad-to-good sleep graph' },
       { text: 'Decide how people pay: per result, monthly, or a retreat ticket. Then compare profit.', to: '#goal-stages', linkLabel: 'The three learning stages' },
     ],
     confidence: {
       measured: `Only last year’s supplier bills (€${MEASURED_2025.total.toFixed(2)} in total).`,
-      predicted: 'The session cost: suppliers’ prices times our guesses about length and reuse.',
-      assumed: 'How fast sleep improves and how often it works: the business owner’s plan.',
+      predicted: 'How many {{chapter|chapters}} each person needs and how often it works: the StateFlips model on made-up people.',
+      assumed: 'The cost of a {{chapter}} (suppliers’ prices times our guesses about length and reuse) and the learning stages from the business owner’s plan.',
     },
   }
 }

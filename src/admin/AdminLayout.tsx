@@ -134,11 +134,11 @@ const NAV: NavGroup[] = [
       ...(RELEASES.therapeuticMaps
         ? [
             { to: '/admin/therapeutic-map', label: 'Therapeutic map', flag: 'adminTherapeuticMap' },
-            { to: '/admin/healing-map', label: 'Wellness Map', flag: 'adminHealingMap' },
+            { to: '/admin/healing-map', label: 'Wellness map', flag: 'adminHealingMap' },
           ]
         : []),
       // U140 (J202): staging only (RELEASES).
-      { to: '/admin/akps', label: 'AKPs', flag: 'admin', hint: 'The building blocks: about 3,100 draft AKPs to read, edit, link, see in a graph and download (xlsx, CSV)' },
+      { to: '/admin/akps', label: 'AKPs', flag: 'admin', hint: 'The building blocks, the Foundation 1,000 marked: read, edit, link, see in a graph and download (xlsx, CSV)' },
       ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips' }] : []),
       ...(RELEASES.stateFlips
         ? [
@@ -162,7 +162,7 @@ const NAV: NavGroup[] = [
           { to: '/admin/reports/cost', label: 'Cost report', flag: 'adminReportCost' },
           { to: '/admin/reports/b2b2c', label: 'B2B2C report', flag: 'adminReportB2b2c' },
           // U135 (J186): staging only (RELEASES).
-          ...(RELEASES.reportMetrics ? [{ to: '/admin/reports/metrics', label: 'Report metrics', flag: 'adminReportMetrics' }] : []),
+          ...(RELEASES.reportMetrics ? [{ to: '/admin/reports/metrics', label: 'Number checks', flag: 'adminReportMetrics' }] : []),
         ]
       : [],
   },
@@ -235,6 +235,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
   '/admin/healing-map': MapIcon,
   '/admin/therapeutic-map': MapIcon,
   '/admin/brand': Megaphone,
+  '/admin/akps?family=brand#akp-all': Megaphone,
   '/admin/reports': LayoutGrid,
   '/admin/reports/buyer-agent': ShoppingCart,
   '/admin/reports/ux-feedback': MessageSquare,
@@ -280,9 +281,9 @@ const NAV2: NavGroup[] = [
     description: 'What the AI knows: wellness, product, business and brand',
     defaultOpen: true,
     items: [
-      { to: '/admin/ai-brain', label: 'Overview', flag: 'adminAiBrain', hint: 'The five functions as one model: targets, chances, feature ranking' },
-      { to: '/admin/akps', label: 'AKPs', flag: 'admin', hint: 'The building blocks: about 3,100 draft AKPs to read, edit, link, see in a graph and download (xlsx, CSV)' },
-      ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips', hint: 'The product: a bad state turned into a good one. Sleep in full, all 125 StateFlips, and the AKP catalogue (read, edit, link, export)' }] : []),
+      { to: '/admin/ai-brain', label: 'Overview', flag: 'adminAiBrain', hint: 'The five functions as one model: targets, share of each target reached, feature ranking' },
+      { to: '/admin/akps', label: 'AKPs', flag: 'admin', hint: 'The building blocks, the Foundation 1,000 marked: read, edit, link, see in a graph and download (xlsx, CSV)' },
+      ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips', hint: 'The product: a bad state turned into a good one. Sleep in full and all 125 StateFlips' }] : []),
       // U148 (J206): the Meta → Path → Script cascade and the funnel per StateFlip.
       ...(RELEASES.stateFlips
         ? [
@@ -300,7 +301,8 @@ const NAV2: NavGroup[] = [
             { to: '/admin/therapeutic-map', label: 'Therapeutic map (older version)', flag: 'adminTherapeuticMap', hidden: true, hint: 'The first state-to-technique map; the Wellness map replaces it' },
           ]
         : []),
-      { to: '/admin/brand', label: 'Brand', flag: 'admin', coming: true },
+      // U162 (J216): Brand has 400 drafted AKPs, so the rail opens them instead of saying "coming soon".
+      { to: '/admin/akps?family=brand#akp-all', label: 'Brand AKPs (drafted)', flag: 'admin', hint: 'Brand AKPs drafted from his marketing ReadMe types; his marketing sheet will replace them. No brand targets yet' },
     ],
   },
   {
@@ -315,7 +317,7 @@ const NAV2: NavGroup[] = [
           { to: '/admin/reports/combination', label: 'Combination', flag: 'adminReportCombination', hint: 'Journey, personas and buyers read together' },
           { to: '/admin/reports/cost', label: 'Cost', flag: 'adminReportCost', hint: 'What one user costs to serve, and the cost per StateFlip' },
           { to: '/admin/reports/b2b2c', label: 'B2B2C', flag: 'adminReportB2b2c', hint: 'Which partner channels to test first' },
-          ...(RELEASES.reportMetrics ? [{ to: '/admin/reports/metrics', label: 'Number checks', flag: 'adminReportMetrics', hint: 'Report metrics: each number traced to its data and formula' }] : []),
+          ...(RELEASES.reportMetrics ? [{ to: '/admin/reports/metrics', label: 'Number checks', flag: 'adminReportMetrics', hint: 'Each report number traced to its data and formula' }] : []),
           ...(RELEASES.buyerAgent ? [{ to: '/admin/buyer-agent', label: 'Buyer agent runs (older version)', flag: 'adminBuyerAgent', hidden: true, hint: 'Every buyer agent run in full; the Buyer agent report summarises it' }] : []),
         ]
       : [],
