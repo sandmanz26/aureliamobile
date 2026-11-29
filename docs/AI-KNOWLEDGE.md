@@ -147,6 +147,7 @@ reach that repository yet (O33).
 - **Production (U144, 27 Nov):** everything through U143 is live; no flag is staging-only now. Admin design phase 2 was dropped by the product owner.
 - **Admin nav v2 (U142, flag adminNav2):** new pages use `PageTabs` (Summary default, `?tab=detail`). Production keeps the old nav until the flag is shipped.
 - **StateFlips and AKPs (U141):** `stateFlips.ts` (125), `akps.ts` + `generated/akpSource.ts` from `scripts/akp/extract.py` (1,046, all draft). Regenerate from the workbooks, never hand-edit the generated file.
+- **One model (U162):** read chance, chapters and cost per StateFlip only through `flipModel.ts`; `harmony.test.ts` fails if any page disagrees. Sleep 49% / 34 / $26.46; plan's 42 / 54% / $4.98 shown beside as an assumption.
 - **StateFlip formulas (U140, `stateFlipFormulas.ts`)** calibrate layer speeds so the average case reproduces the spec's 42 chapters; never change costModel outputs.
 - **Deadline (J200): Monday 30 Nov** — first 1,000 AKPs + graph over time, sleep detail, calculation, AKPs in the agent, persona. The product owner invoices after.
 - **AI brain = 5 functions (J199):** Wellness, Brand, Product, Business, Analysis (Maxwell, TheraGPS), each its own AKP universe, interconnected, all into our admin. His Figma Make prototype has no logic; its AKP counts are not data.

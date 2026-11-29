@@ -134,7 +134,7 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 | J181 | 2026-11-25 | Review + code | Review whether the reports are understandable even to a layperson, and fix them | U128 |
 | J182 | 2026-11-25 | Code | UX feedback report from the latest feedback group; drop "what this report says"; a goal on every report; make "many sources → iterations → product" visible; drawers instead of page changes | U129 |
 | J183 | 2026-11-25 | Code + research | Better buyer agent visualisation; therapeutic map and interactive Healing Map; B2B2C research using everything known, with the features to build, in a report | U130, U131, U132 |
-| J216 | 2026-11-28 | Code | As heads of design, product, wellness, engineering, UX and copy: "report" wording everywhere is wrong; re-read every business-owner ask; ensure the Monday list is complete and AI brain and reports work in harmony; content too heavy for the business owner (icons, diagrams); Back office groups as rail menus | U160, U161 |
+| J216 | 2026-11-28 | Code | As heads of design, product, wellness, engineering, UX and copy: "report" wording everywhere is wrong; re-read every business-owner ask; ensure the Monday list is complete and AI brain and reports work in harmony; content too heavy for the business owner (icons, diagrams); Back office groups as rail menus | U160–U162 |
 | J215 | 2026-11-28 | Code | Where can I access the AKPs? | U159 |
 | J214 | 2026-11-28 | Docs | Cross-check every conversation for anything missed; where AKPs will have impact; HANDOFF must always be done and never fall behind | — |
 | J213 | 2026-11-28 | Code | Sidebar structure still chaotic: too many menus under Operations; fix it | U158 |
