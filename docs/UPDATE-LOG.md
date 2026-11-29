@@ -169,6 +169,7 @@ Production (`web_prod`) is never touched by these updates unless asked.
 | U130 | `9a6c520` | 2026-11-25 | Buyer agent report made visual. It has funnels per test (5, 6, 7), a people grid (one mark per simulated person, which opens a drawer), a who-says-yes heat map, a price ladder against $10, ranked reasons for no with quotes, a slope chart of what moved people, and a cleaner trend across tests. | [patch](patches/U130-9a6c520.patch) |
 | U131 | `1634d0c` | 2026-11-25 | Product lab, staging only (`RELEASES.therapeuticMaps`). The **Therapeutic map** shows the Product, Business and Wellness triangle with targets, the 7-step sleep process and five worlds. The **Healing Map** has three rings (9 bad states, 14 building blocks, 9 good states) and 45 links: 36 design samples, 9 research-cited, 0 learned. It has filters, zoom and a drawer. | [patch](patches/U131-1634d0c.patch) |
 | U132 | `542ade2` | 2026-11-25 | B2B2C round 2. It adds 28 new web sources and the buyer tests, and re-ranks the channels: creator journey with a free first week, then a self-serve team plan, then codes and gifting. It lists 22 features (10 Now), on wiki pages round-2 and features and in Reports → B2B2C report (a feature board with a drawer). | [patch](patches/U132-542ade2.patch) |
+| U163 | `62cc1c4` | 2026-11-29 | Dictionary (/admin/dictionary), first under AI brain before Overview: 28 words in six groups (big idea, building blocks, measuring progress, people we test with, money and goals, how sure a number is), each with an icon, the shared glossary meaning, an everyday example and a link to where it appears; searchable. | [patch](patches/U163-62cc1c4.patch) |
 | U162 | `afaff45` | 2026-11-29 | Foundation audit P0: one model for chance, chapters and cost per StateFlip everywhere (`flipModel.ts`, `harmony.test.ts`): sleep 49%, 34 chapters, $26.46 (plan's 42 / 54% / $4.98 beside it); 125-average $16.33; Cost card reads the model; AI brain "share of target reached"; delivery sheet rewritten with live numbers; Foundation 1,000 (flag, filter, xlsx sheet); stale copy, links and ask statuses fixed, asks A47–A58 added; Buyer headline from test 9; one page name each; persona identity on the Personas page; one glossary definition per term. | [patch](patches/U162-afaff45.patch) |
 | U161 | `f119365` | 2026-11-28 | Readability in light and dark: contrast sweep (`npm run qa:contrast`) 2,254 / 2,216 failing text nodes → 0 / 0 (admin base ink, status ink tokens, wiki ink tokens); AI brain pages say "What this page shows / What it tells us / Where the numbers come from" (reports keep report wording); every AI brain page opens on a headline and a visual (five-function diagram with gauges, family tiles, bad→X→Y→Z→good steps, Meta→Path→Script columns, funnel chart, persona area tiles, journey stage cards, business step cards, wellness map flow). | [patch](patches/U161-f119365.patch) |
 | U160 | `176c072` | 2026-11-28 | Rail: Back office entry replaced by its four groups as folded rail sections (People and safety, Content, Money, AI and platform) under an "Operations · sample data" divider, each page with an icon; "How numbers are made" shortened to "Number checks"; heading tooltips removed (they covered the rail). | [patch](patches/U160-176c072.patch) |
@@ -201,6 +202,12 @@ Production (`web_prod`) is never touched by these updates unless asked.
 | U082 | `68d7b21` | 2026-11-16 | /guide typography for comfortable reading: no faked bold, larger body text and leading, a reading measure, one spacing rhythm, calmer headings, clearer links, lists and tables. Staging and production. | [patch](patches/U082-68d7b21.patch) |
 
 ## Entries
+
+### U163 — Dictionary
+
+- **Commit:** `62cc1c4` · 2026-11-29.
+- **Request:** a dictionary page before Overview explaining confusing words (AKP, StateFlip…), with icons.
+- **Revert:** `git revert --no-commit 62cc1c4`.
 
 ### U162 — Foundation P0 fixes
 

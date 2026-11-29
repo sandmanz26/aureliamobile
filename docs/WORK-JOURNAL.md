@@ -134,6 +134,7 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 | J181 | 2026-11-25 | Review + code | Review whether the reports are understandable even to a layperson, and fix them | U128 |
 | J182 | 2026-11-25 | Code | UX feedback report from the latest feedback group; drop "what this report says"; a goal on every report; make "many sources → iterations → product" visible; drawers instead of page changes | U129 |
 | J183 | 2026-11-25 | Code + research | Better buyer agent visualisation; therapeutic map and interactive Healing Map; B2B2C research using everything known, with the features to build, in a report | U130, U131, U132 |
+| J217 | 2026-11-29 | Code | A dictionary page before Overview with icons; what is the business owner's goal, still confused by his chats | U163 |
 | J216 | 2026-11-28 | Code | As heads of design, product, wellness, engineering, UX and copy: "report" wording everywhere is wrong; re-read every business-owner ask; ensure the Monday list is complete and AI brain and reports work in harmony; content too heavy for the business owner (icons, diagrams); Back office groups as rail menus | U160–U162 |
 | J215 | 2026-11-28 | Code | Where can I access the AKPs? | U159 |
 | J214 | 2026-11-28 | Docs | Cross-check every conversation for anything missed; where AKPs will have impact; HANDOFF must always be done and never fall behind | — |
@@ -2266,6 +2267,9 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 ### J183 — Visuals, maps, B2B2C round 2
 - **Done:** U130, U131, U132.
 - **Key finding of round 2:** lead with a free first week, then charge. Trust beats price as the barrier, and a self-serve team plan comes second.
+
+### J217 — Dictionary; the business owner's goal
+- **Done (U163).** Answered: his goal in plain words (see chat summary).
 
 ### J216 — Full recheck with the business owner's feedback
 - **Done (U160)** rail. In progress: dark/light readability, page-type wording, AI brain made visual (icons, diagrams), re-read of every ask and the Monday list, harmony check between AI brain and reports.

@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-11-29 — Dictionary (U163, J217)
+
+AI brain opens with a dictionary of its words, with icons and examples.
+
+Branches: `web_app`, `admin_cms`.
+
 ### 2026-11-29 — Foundation P0 fixes (U162, J216)
 
 Every page reads chance, chapters and cost from one model; Foundation 1,000 defined; delivery sheet rewritten.
