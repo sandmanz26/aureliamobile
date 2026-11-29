@@ -5,7 +5,7 @@ import { DataSources } from '../reports/DataSources'
 import { ReportHeaderCard } from '../reports/ReportHeaderCard'
 import { RELEASES } from '../../../versions/releases'
 import { DetailsCue } from '../reports/ReportParts'
-import { useState, type ReactNode } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import { Badge, PageHeader, Panel, SCROLL_MT, type Tone } from '../../components/ui'
 import { OnThisPage, type TocItem } from '../../components/OnThisPage'
 import {
@@ -21,6 +21,7 @@ import { AllStateFlips } from './StateFlipsCatalogue'
 import { Link } from 'react-router-dom'
 import { CHAPTER_PHASES, chapterNodeById } from '../../data/akpChapterGraph'
 import { FlipStepsVisual } from '../brain/BrainVisuals'
+import { sleepChapterPlan } from '../../data/sleepChapterPlan'
 
 /*
  * Admin → Product lab → StateFlips (U140, J202), for the business owner:
@@ -67,6 +68,7 @@ const SLEEP_TOC: TocItem[] = [
   { id: 'sf-worked-out', label: 'Chapters to flip and chance it works' },
   { id: 'sf-cohort', label: 'The group over time' },
   { id: 'sf-drivers', label: 'What drives each step', level: 2 },
+  { id: 'sf-chapters', label: 'Every chapter and its AKPs' },
   { id: 'sf-people', label: 'Three people' },
   { id: 'sf-sources', label: 'Data sources' },
 ]
@@ -177,6 +179,7 @@ function StateFlips() {
       <SleepFlip />
       <HowWorkedOut examples={ex} />
       <CohortView />
+      <ChapterPlan />
       <Trajectories examples={ex} />
       <div id="sf-sources" className={SCROLL_MT}>
         <DataSources route="/admin/stateflips" full />
@@ -777,6 +780,78 @@ function Trajectories({ examples }: { examples: { severity: string; person: Pers
       </div>
       <p className="text-12 text-adm-ink-2">
         <RichText text="Each line bends where the person moves from the mood stretch to the habit stretch (at 45) and to the skill stretch (at 65): the curve flattens because skills take longest. A person this does not help would improve at half the speed and stall below Y; that is part of {{chance-it-works|chance it works}}, not of this line." />
+      </p>
+    </Panel>
+  )
+}
+
+/* ------------------------------------------- Every chapter (U165, J221) */
+
+const LAYER_BG: Record<Layer, string> = { mood: 'bg-adm-s3', habit: 'bg-adm-s4', skill: 'bg-adm-s1' }
+
+
+function ChapterPlan() {
+  const plan = sleepChapterPlan()
+  return (
+    <Panel
+      id="sf-chapters"
+      title="Every chapter: how close to good sleep, and which AKPs drive it"
+      description={`One person starting at ${BAD_SCORE} (bad sleep), 3 chapters a week, if it works for them. Each row is one chapter: the score before and after, what it adds, how far along the way to ${GOOD_SCORE} it is, and the five AKPs it is built from. Uplift is the same model as everywhere else (assumption until real check-ins); which AKP leads which chapter is our draft, to review.`}
+    >
+      <div className="min-w-0 overflow-x-auto" data-chapter-plan>
+        <table className="w-full min-w-[880px] border-collapse text-12">
+          <thead>
+            <tr className="border-b border-adm-line text-left text-11 uppercase tracking-wider text-adm-muted">
+              <th className="py-6 pr-8 font-semibold">Ch.</th>
+              <th className="py-6 pr-8 font-semibold">Score</th>
+              <th className="py-6 pr-8 font-semibold">Adds</th>
+              <th className="w-[180px] py-6 pr-12 font-semibold">Way to {GOOD_SCORE}</th>
+              <th className="py-6 pr-8 font-semibold">Leads (script)</th>
+              <th className="py-6 font-semibold">Supports · voice · music · image</th>
+            </tr>
+          </thead>
+          <tbody>
+            {plan.map((r, i) => (
+              <Fragment key={r.chapter}>
+                {(i === 0 || plan[i - 1].layer !== r.layer) && (
+                  <tr className="bg-adm-bg">
+                    <td colSpan={6} className="py-6 text-12 font-semibold text-adm-ink">
+                      <span className={`mr-6 inline-block size-8 rounded-2 ${LAYER_BG[r.layer]}`} aria-hidden="true" />
+                      {LAYER_TEXT[r.layer].name} layer · {LAYER_TEXT[r.layer].pace}
+                    </td>
+                  </tr>
+                )}
+                <tr className="border-b border-adm-line align-top" data-chapter-row={r.chapter}>
+                  <td className="py-6 pr-8 font-semibold tabular-nums text-adm-ink">{r.chapter}</td>
+                  <td className="whitespace-nowrap py-6 pr-8 tabular-nums text-adm-ink-2">
+                    {r.before.toFixed(1)} → <span className="font-semibold text-adm-ink">{r.after.toFixed(1)}</span>
+                    {r.reaches && <span className="ml-6 rounded-full bg-adm-hover px-6 py-2 text-11 font-semibold text-adm-ink">reaches {r.reaches}</span>}
+                  </td>
+                  <td className="py-6 pr-8 tabular-nums text-adm-ink">+{r.uplift.toFixed(2)}</td>
+                  <td className="py-6 pr-12">
+                    <div className="flex items-center gap-6">
+                      <div className="h-6 min-w-0 flex-1 overflow-hidden rounded-full bg-adm-hover" role="img" aria-label={`${Math.round(r.progress * 100)}% of the way`}>
+                        <div className={`h-full ${LAYER_BG[r.layer]}`} style={{ width: `${r.progress * 100}%` }} />
+                      </div>
+                      <span className="w-32 text-right tabular-nums text-adm-ink-2">{Math.round(r.progress * 100)}%</span>
+                    </div>
+                  </td>
+                  <td className="py-6 pr-8 font-semibold text-adm-ink" title={r.drivers[0].id}>{r.drivers[0].name}</td>
+                  <td className="py-6 text-adm-ink-2">
+                    {r.drivers.slice(1).map((d) => (
+                      <span key={d.id} title={`${d.role} · ${d.id}`} className="mr-10 inline-block">
+                        <span className="text-adm-muted">{d.role}:</span> {d.name}
+                      </span>
+                    ))}
+                  </td>
+                </tr>
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-12 text-adm-ink-2">
+        Each AKP is in the catalogue on the <Link to="/admin/akps" className="font-semibold text-adm-ink underline decoration-adm-axis underline-offset-2">AKPs page</Link>; search its name to read or edit it.
       </p>
     </Panel>
   )
