@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-11-29 — Buyer test list (U164, J220)
+
+The Buyer agent report lists every test with a drawer of what it was made of and what changed.
+
+Branches: `web_app`, `admin_cms`.
+
 ### 2026-11-29 — Production release (J219)
 
 Production now carries U155–U163: rail, dark mode, visual AI brain, one model, Foundation 1,000, Dictionary.

@@ -189,11 +189,11 @@ Repository: **`sandmanz26/aureliamobile`** (GitHub). One app per branch:
 
 ## 4 · Where things stand right now
 
-**State as of J219 / U163** (28 Nov 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again").
+**State as of J220 / U164** (28 Nov 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again").
 
 ### Now (28 Nov 2026)
 
-**Branches.** `web_app` = `admin_cms` at the latest commit. `web_prod` = `web_app` at `e7b916d` (J219, 29 Nov): everything through U163 is live on production.
+**Branches.** `web_app` = `admin_cms` at the latest commit. `web_prod` = `web_app` at `e7b916d` (J219, 29 Nov): everything through U163 is live on production; U164 (buyer test list) is staging only behind `RELEASES.buyerTestList`.
 
 **The admin, as the owners use it.** The product owner views it in **dark mode**: every visual check runs in light and dark (J211). The rail holds only the owners' work (U158):
 - **Start here** (`/admin`): reading order for a first visit, the business owner's asks A1–A46 with status (parsed from `docs/briefs/EUGENE-CONTEXT.md` §0 at build time), words used on every page.
@@ -524,7 +524,7 @@ the work.
 | `HANDOFF.md` §17 | every request and every code change | Copy the J index row into §17.1 and the U index row into §17.2 (patch links as `update-log/patches/…`). Update §4 when the state moves. |
 | `CHANGE-LOG.md` | every change | Newest entry **at the top of the entries**. The entries sit inside the fenced block that starts under "## Entry format": an old quirk, so keep inserting there. Each ends with `Branches: …` saying which branches it reached. |
 
-**Numbering as of 17 Nov 2026:** last U = **U163**, last J = **J219**, last
+**Numbering as of 17 Nov 2026:** last U = **U164**, last J = **J220**, last
 O = **O56**. Before numbering, check the files for anything newer.
 
 **And this file:** every J row and every U row is copied into §17 in the same
@@ -1005,6 +1005,7 @@ history can be read without opening four documents.
 | U130 | `9a6c520` | 2026-11-25 | Buyer agent report made visual. It has funnels per test (5, 6, 7), a people grid (one mark per simulated person, which opens a drawer), a who-says-yes heat map, a price ladder against $10, ranked reasons for no with quotes, a slope chart of what moved people, and a cleaner trend across tests. | [patch](update-log/patches/U130-9a6c520.patch) |
 | U131 | `1634d0c` | 2026-11-25 | Product lab, staging only (`RELEASES.therapeuticMaps`). The **Therapeutic map** shows the Product, Business and Wellness triangle with targets, the 7-step sleep process and five worlds. The **Healing Map** has three rings (9 bad states, 14 building blocks, 9 good states) and 45 links: 36 design samples, 9 research-cited, 0 learned. It has filters, zoom and a drawer. | [patch](update-log/patches/U131-1634d0c.patch) |
 | U132 | `542ade2` | 2026-11-25 | B2B2C round 2. It adds 28 new web sources and the buyer tests, and re-ranks the channels: creator journey with a free first week, then a self-serve team plan, then codes and gifting. It lists 22 features (10 Now), on wiki pages round-2 and features and in Reports → B2B2C report (a feature board with a drawer). | [patch](update-log/patches/U132-542ade2.patch) |
+| U164 | `510de2c` | 2026-11-29 | Buyer agent report: every buyer test listed newest first on the Summary (try, pay, fair price, change vs the previous test); a row opens a drawer with what was tested, who was asked, results, objections, "What this test is made of" (persona set, variables, rules, offer, AKPs, price, sources) and "What changed from the previous test", then View full detail. Staging only (`RELEASES.buyerTestList`). | [patch](update-log/patches/U164-510de2c.patch) |
 | U163 | `62cc1c4` | 2026-11-29 | Dictionary (/admin/dictionary), first under AI brain before Overview: 28 words in six groups (big idea, building blocks, measuring progress, people we test with, money and goals, how sure a number is), each with an icon, the shared glossary meaning, an everyday example and a link to where it appears; searchable. | [patch](update-log/patches/U163-62cc1c4.patch) |
 | U162 | `afaff45` | 2026-11-29 | Foundation audit P0: one model for chance, chapters and cost per StateFlip everywhere (`flipModel.ts`, `harmony.test.ts`): sleep 49%, 34 chapters, $26.46 (plan's 42 / 54% / $4.98 beside it); 125-average $16.33; Cost card reads the model; AI brain "share of target reached"; delivery sheet rewritten with live numbers; Foundation 1,000 (flag, filter, xlsx sheet); stale copy, links and ask statuses fixed, asks A47–A58 added; Buyer headline from test 9; one page name each; persona identity on the Personas page; one glossary definition per term. | [patch](update-log/patches/U162-afaff45.patch) |
 | U161 | `f119365` | 2026-11-28 | Readability in light and dark: contrast sweep (`npm run qa:contrast`) 2,254 / 2,216 failing text nodes → 0 / 0 (admin base ink, status ink tokens, wiki ink tokens); AI brain pages say "What this page shows / What it tells us / Where the numbers come from" (reports keep report wording); every AI brain page opens on a headline and a visual (five-function diagram with gauges, family tiles, bad→X→Y→Z→good steps, Meta→Path→Script columns, funnel chart, persona area tiles, journey stage cards, business step cards, wellness map flow). | [patch](update-log/patches/U161-f119365.patch) |
@@ -1110,6 +1111,7 @@ history can be read without opening four documents.
 | J181 | 2026-11-25 | Review + code | Review whether the reports are understandable even to a layperson, and fix them | U128 |
 | J182 | 2026-11-25 | Code | UX feedback report from the latest feedback group; drop "what this report says"; a goal on every report; make "many sources → iterations → product" visible; drawers instead of page changes | U129 |
 | J183 | 2026-11-25 | Code + research | Better buyer agent visualisation; therapeutic map and interactive Healing Map; B2B2C research using everything known, with the features to build, in a report | U130, U131, U132 |
+| J220 | 2026-11-29 | Code | Buyer report UX: list of tests, drawer with summary, building blocks and changes; are AKPs already used in research, cost and StateFlips (yes); what the business owner said about personas | U164 |
 | J219 | 2026-11-29 | Ops | Push to production: web_prod fast-forwarded to e7b916d (U155–U163) | — |
 | J218 | 2026-11-29 | Received | Business owner: look at all key operations per 1,000 (CPM-style); what does "1000s" mean. Saved as A59 | — |
 | J217 | 2026-11-29 | Code | A dictionary page before Overview with icons; what is the business owner's goal, still confused by his chats | U163 |
