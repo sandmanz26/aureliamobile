@@ -1010,7 +1010,7 @@ export function ChatPage() {
         <VoiceRecorder onSend={sendVoice} onCancel={() => setListening(false)} />
       ) : (
         <div className="flex flex-col gap-8 pb-8 pt-8">
-          <div className="flex gap-8 overflow-x-auto px-20 pb-4">
+          <div className="flex gap-8 overflow-x-auto px-20 pb-4 lg:mx-auto lg:w-full lg:max-w-[840px]">
             {/* Not while paused: applying changes starts a build, which is the
                 one thing the limit exists to stop. Leaving it live would make
                 the notice a suggestion rather than a limit. */}

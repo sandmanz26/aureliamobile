@@ -265,7 +265,7 @@ export function ExplorePage() {
       <div ref={sentinel} aria-hidden="true" className="h-0" />
         <div
           ref={header}
-          className={`u-sticky-top flex items-center justify-between gap-12 px-20 py-16 lg:px-24 ${
+          className={`u-sticky-top flex items-center justify-between gap-12 px-20 py-16 lg:px-[max(24px,calc((100%-960px)/2+24px))] ${
             stuck ? '' : 'bg-transparent! backdrop-blur-none! [backdrop-filter:none]!'
           }`}
         >
@@ -385,7 +385,7 @@ export function ExplorePage() {
                 — cover shows it at exactly zero crop because the card and
                 the image share the same aspect ratio. */}
             <div
-              className="relative mx-auto mt-16 flex aspect-[362/320] w-full max-w-[440px] flex-col justify-end overflow-hidden rounded-24 bg-cover bg-center px-20 pb-20 pt-40"
+              className="relative mx-auto mt-16 flex aspect-[362/320] w-full max-w-[440px] lg:aspect-auto lg:h-[440px] lg:max-w-none lg:bg-[position:center_56%] flex-col justify-end overflow-hidden rounded-24 bg-cover bg-center px-20 pb-20 pt-40"
               style={{ backgroundImage: `url(${liveSessionsMap})` }}
             >
               <div className="relative z-10 flex gap-12">

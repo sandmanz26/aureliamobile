@@ -54,16 +54,16 @@ export function SessionReasoningCard({ title, status, to, by }: SessionReasoning
             aria-label={`Play ${title}`}
             className="u-press relative shrink-0"
           >
-            <img src={sessionThumb} alt="" className="size-54 rounded-full object-cover" />
+            <img src={sessionThumb} alt="" className="size-54 rounded-full object-cover lg:block" />
             <span className="absolute inset-0 flex items-center justify-center text-text-inverse">
-              <Play size={20} fill="currentColor" />
+              <Play size={20} fill="currentColor" className="lg:-translate-x-[0.833px]" />
             </span>
           </Link>
         ) : (
           <div className="relative shrink-0">
-            <img src={sessionThumb} alt="" className="size-54 rounded-full object-cover" />
+            <img src={sessionThumb} alt="" className="size-54 rounded-full object-cover lg:block" />
             <span className="absolute inset-0 flex items-center justify-center text-text-inverse">
-              <Play size={20} fill="currentColor" />
+              <Play size={20} fill="currentColor" className="lg:-translate-x-[0.833px]" />
             </span>
           </div>
         )}
