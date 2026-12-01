@@ -134,6 +134,7 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 | J181 | 2026-11-25 | Review + code | Review whether the reports are understandable even to a layperson, and fix them | U128 |
 | J182 | 2026-11-25 | Code | UX feedback report from the latest feedback group; drop "what this report says"; a goal on every report; make "many sources → iterations → product" visible; drawers instead of page changes | U129 |
 | J183 | 2026-11-25 | Code + research | Better buyer agent visualisation; therapeutic map and interactive Healing Map; B2B2C research using everything known, with the features to build, in a report | U130, U131, U132 |
+| J222 | 2026-12-01 | Code + release | Business owner's desktop feedback (three screenshots): Explore widths, play glyph centring, chat chips alignment; fix staging and production | U166 |
 | J221 | 2026-11-29 | Code + drafts | Business owner chat (23.04–23.39) saved as A60–A62: WhatsApp replies drafted (summary and takeaway, how we see the system vs. other AI projects and Insight Timer, AKP explained, workbook effects); uplift per chapter with its AKPs built | U165 |
 | J220 | 2026-11-29 | Code | Buyer report UX: list of tests, drawer with summary, building blocks and changes; are AKPs already used in research, cost and StateFlips (yes); what the business owner said about personas | U164 |
 | J219 | 2026-11-29 | Ops | Push to production: web_prod fast-forwarded to e7b916d (U155–U163) | — |
@@ -2271,6 +2272,9 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 ### J183 — Visuals, maps, B2B2C round 2
 - **Done:** U130, U131, U132.
 - **Key finding of round 2:** lead with a free first week, then charge. Trust beats price as the barrier, and a self-serve team plan comes second.
+
+### J222 — Desktop alignment; staging and production
+- **Done (U166), staging and production.** Explore one column, chips row in the composer column, play glyph centred; checked at 402px (unchanged) and at 1440px in light and dark, v1 and v5. web_prod fast-forwarded on request ("tolong perbaiki stag dan prod").
 
 ### J221 — Chapters and their AKPs; replies to the business owner
 - **Done (U165), staging.** Every sleep chapter 1–42 with uplift, way to 85 and five AKPs. Answered: more AKPs is not automatically better (reviewed, linked, measured is); what one AKP row holds; what each workbook does for the product. Saved `docs/briefs/2026-11-29-chat-summary-chapters-brand.md`, A60–A62. Open: brand design system (A61); who Husein is.

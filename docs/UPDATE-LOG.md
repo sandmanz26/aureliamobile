@@ -169,6 +169,7 @@ Production (`web_prod`) is never touched by these updates unless asked.
 | U130 | `9a6c520` | 2026-11-25 | Buyer agent report made visual. It has funnels per test (5, 6, 7), a people grid (one mark per simulated person, which opens a drawer), a who-says-yes heat map, a price ladder against $10, ranked reasons for no with quotes, a slope chart of what moved people, and a cleaner trend across tests. | [patch](patches/U130-9a6c520.patch) |
 | U131 | `1634d0c` | 2026-11-25 | Product lab, staging only (`RELEASES.therapeuticMaps`). The **Therapeutic map** shows the Product, Business and Wellness triangle with targets, the 7-step sleep process and five worlds. The **Healing Map** has three rings (9 bad states, 14 building blocks, 9 good states) and 45 links: 36 design samples, 9 research-cited, 0 learned. It has filters, zoom and a drawer. | [patch](patches/U131-1634d0c.patch) |
 | U132 | `542ade2` | 2026-11-25 | B2B2C round 2. It adds 28 new web sources and the buyer tests, and re-ranks the channels: creator journey with a free first week, then a self-serve team plan, then codes and gifting. It lists 22 features (10 Now), on wiki pages round-2 and features and in Reports → B2B2C report (a feature board with a drawer). | [patch](patches/U132-542ade2.patch) |
+| U166 | `e98d81f` | 2026-12-01 | Desktop alignment fixes (lg only, mobile unchanged): Explore title, section headings, live map card and See All share the 960px content column (title moved from x 96 to 300 at 1440; map card 440px centred → full column 912×440); the chat's suggestion chips row starts at the composer's left edge (x 92 → 356 at 1440); the play glyph on the session card thumbnail is centred exactly (was 0.83px right). Not behind a flag: bug fixes, on staging and production. | [patch](patches/U166-e98d81f.patch) |
 | U165 | `10d6f51` | 2026-11-29 | StateFlips → Sleep: "Every chapter and its AKPs": chapters 1–42 for a start of 25, score before → after, uplift (mood ~2.3, habit ~1.5, skill ~1.0), share of the way to 85, steps X/Y/Z marked, and the five AKPs each chapter is built from (lead script, support, voice, music, image). Uplift from the one model; the AKP assignment is our draft. Data in `sleepChapterPlan.ts` with tests. | [patch](patches/U165-10d6f51.patch) |
 | U164 | `510de2c` | 2026-11-29 | Buyer agent report: every buyer test listed newest first on the Summary (try, pay, fair price, change vs the previous test); a row opens a drawer with what was tested, who was asked, results, objections, "What this test is made of" (persona set, variables, rules, offer, AKPs, price, sources) and "What changed from the previous test", then View full detail. Staging only (`RELEASES.buyerTestList`). | [patch](patches/U164-510de2c.patch) |
 | U163 | `62cc1c4` | 2026-11-29 | Dictionary (/admin/dictionary), first under AI brain before Overview: 28 words in six groups (big idea, building blocks, measuring progress, people we test with, money and goals, how sure a number is), each with an icon, the shared glossary meaning, an everyday example and a link to where it appears; searchable. | [patch](patches/U163-62cc1c4.patch) |
@@ -204,6 +205,12 @@ Production (`web_prod`) is never touched by these updates unless asked.
 | U082 | `68d7b21` | 2026-11-16 | /guide typography for comfortable reading: no faked bold, larger body text and leading, a reading measure, one spacing rhythm, calmer headings, clearer links, lists and tables. Staging and production. | [patch](patches/U082-68d7b21.patch) |
 
 ## Entries
+
+### U166 — Desktop alignment: Explore column, chat chips, play glyph
+
+- **Commit:** `e98d81f` · 2026-12-01.
+- **Request:** the business owner's three desktop screenshots: Explore "Different width", play button not centred on the session card, chips row not aligned with the composer; fix on staging and production.
+- **Revert:** `git revert --no-commit e98d81f`.
 
 ### U165 — Every sleep chapter and its AKPs
 

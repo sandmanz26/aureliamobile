@@ -189,11 +189,11 @@ Repository: **`sandmanz26/aureliamobile`** (GitHub). One app per branch:
 
 ## 4 · Where things stand right now
 
-**State as of J221 / U165** (29 Nov 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again").
+**State as of J222 / U166** (1 Dec 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again").
 
 ### Now (28 Nov 2026)
 
-**Branches.** `web_app` = `admin_cms` at the latest commit. `web_prod` = `web_app` at `e7b916d` (J219, 29 Nov): everything through U163 is live on production; U164 (buyer test list, behind `RELEASES.buyerTestList`) and U165 (every sleep chapter and its AKPs) are staging only. Note: `aureliaprod.vercel.app` was seen serving the staging build (7c273cc); check the Vercel production branch.
+**Branches.** `web_app` = `admin_cms` = `web_prod` at the U166 logs commit (J222, 1 Dec, fast-forwarded on request): everything through U166 is on production; U164 (buyer test list) stays off there behind `RELEASES.buyerTestList`. Note: `aureliaprod.vercel.app` was seen serving the staging build (7c273cc); check the Vercel production branch.
 
 **The admin, as the owners use it.** The product owner views it in **dark mode**: every visual check runs in light and dark (J211). The rail holds only the owners' work (U158):
 - **Start here** (`/admin`): reading order for a first visit, the business owner's asks A1–A46 with status (parsed from `docs/briefs/EUGENE-CONTEXT.md` §0 at build time), words used on every page.
@@ -526,7 +526,7 @@ the work.
 | `HANDOFF.md` §17 | every request and every code change | Copy the J index row into §17.1 and the U index row into §17.2 (patch links as `update-log/patches/…`). Update §4 when the state moves. |
 | `CHANGE-LOG.md` | every change | Newest entry **at the top of the entries**. The entries sit inside the fenced block that starts under "## Entry format": an old quirk, so keep inserting there. Each ends with `Branches: …` saying which branches it reached. |
 
-**Numbering as of 17 Nov 2026:** last U = **U165**, last J = **J221**, last
+**Numbering as of 17 Nov 2026:** last U = **U166**, last J = **J222**, last
 O = **O56**. Before numbering, check the files for anything newer.
 
 **And this file:** every J row and every U row is copied into §17 in the same
@@ -1007,6 +1007,7 @@ history can be read without opening four documents.
 | U130 | `9a6c520` | 2026-11-25 | Buyer agent report made visual. It has funnels per test (5, 6, 7), a people grid (one mark per simulated person, which opens a drawer), a who-says-yes heat map, a price ladder against $10, ranked reasons for no with quotes, a slope chart of what moved people, and a cleaner trend across tests. | [patch](update-log/patches/U130-9a6c520.patch) |
 | U131 | `1634d0c` | 2026-11-25 | Product lab, staging only (`RELEASES.therapeuticMaps`). The **Therapeutic map** shows the Product, Business and Wellness triangle with targets, the 7-step sleep process and five worlds. The **Healing Map** has three rings (9 bad states, 14 building blocks, 9 good states) and 45 links: 36 design samples, 9 research-cited, 0 learned. It has filters, zoom and a drawer. | [patch](update-log/patches/U131-1634d0c.patch) |
 | U132 | `542ade2` | 2026-11-25 | B2B2C round 2. It adds 28 new web sources and the buyer tests, and re-ranks the channels: creator journey with a free first week, then a self-serve team plan, then codes and gifting. It lists 22 features (10 Now), on wiki pages round-2 and features and in Reports → B2B2C report (a feature board with a drawer). | [patch](update-log/patches/U132-542ade2.patch) |
+| U166 | `e98d81f` | 2026-12-01 | Desktop alignment fixes (lg only, mobile unchanged): Explore title, section headings, live map card and See All share the 960px content column (title moved from x 96 to 300 at 1440; map card 440px centred → full column 912×440); the chat's suggestion chips row starts at the composer's left edge (x 92 → 356 at 1440); the play glyph on the session card thumbnail is centred exactly (was 0.83px right). Not behind a flag: bug fixes, on staging and production. | [patch](update-log/patches/U166-e98d81f.patch) |
 | U165 | `10d6f51` | 2026-11-29 | StateFlips → Sleep: "Every chapter and its AKPs": chapters 1–42 for a start of 25, score before → after, uplift (mood ~2.3, habit ~1.5, skill ~1.0), share of the way to 85, steps X/Y/Z marked, and the five AKPs each chapter is built from (lead script, support, voice, music, image). Uplift from the one model; the AKP assignment is our draft. Data in `sleepChapterPlan.ts` with tests. | [patch](update-log/patches/U165-10d6f51.patch) |
 | U164 | `510de2c` | 2026-11-29 | Buyer agent report: every buyer test listed newest first on the Summary (try, pay, fair price, change vs the previous test); a row opens a drawer with what was tested, who was asked, results, objections, "What this test is made of" (persona set, variables, rules, offer, AKPs, price, sources) and "What changed from the previous test", then View full detail. Staging only (`RELEASES.buyerTestList`). | [patch](update-log/patches/U164-510de2c.patch) |
 | U163 | `62cc1c4` | 2026-11-29 | Dictionary (/admin/dictionary), first under AI brain before Overview: 28 words in six groups (big idea, building blocks, measuring progress, people we test with, money and goals, how sure a number is), each with an icon, the shared glossary meaning, an everyday example and a link to where it appears; searchable. | [patch](update-log/patches/U163-62cc1c4.patch) |
@@ -1114,6 +1115,7 @@ history can be read without opening four documents.
 | J181 | 2026-11-25 | Review + code | Review whether the reports are understandable even to a layperson, and fix them | U128 |
 | J182 | 2026-11-25 | Code | UX feedback report from the latest feedback group; drop "what this report says"; a goal on every report; make "many sources → iterations → product" visible; drawers instead of page changes | U129 |
 | J183 | 2026-11-25 | Code + research | Better buyer agent visualisation; therapeutic map and interactive Healing Map; B2B2C research using everything known, with the features to build, in a report | U130, U131, U132 |
+| J222 | 2026-12-01 | Code + release | Business owner's desktop feedback (three screenshots): Explore widths, play glyph centring, chat chips alignment; fix staging and production | U166 |
 | J221 | 2026-11-29 | Code + drafts | Business owner chat (23.04–23.39) saved as A60–A62: WhatsApp replies drafted (summary and takeaway, how we see the system vs. other AI projects and Insight Timer, AKP explained, workbook effects); uplift per chapter with its AKPs built | U165 |
 | J220 | 2026-11-29 | Code | Buyer report UX: list of tests, drawer with summary, building blocks and changes; are AKPs already used in research, cost and StateFlips (yes); what the business owner said about personas | U164 |
 | J219 | 2026-11-29 | Ops | Push to production: web_prod fast-forwarded to e7b916d (U155–U163) | — |
