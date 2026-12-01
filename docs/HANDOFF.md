@@ -189,11 +189,11 @@ Repository: **`sandmanz26/aureliamobile`** (GitHub). One app per branch:
 
 ## 4 · Where things stand right now
 
-**State as of J227 / U171** (1 Dec 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again").
+**State as of J228 / U171** (1 Dec 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again").
 
 ### Now (28 Nov 2026)
 
-**Branches.** `web_app` = `admin_cms` at the U171 logs commit (J227); U169–U171 are staging only; `web_prod` stays at the U168 logs commit (J224, 1 Dec, fast-forwarded on request): everything through U168 is on production, including the retreat landing wireframes /landing1–3; U164 (buyer test list) stays off there behind `RELEASES.buyerTestList`. Note: `aureliaprod.vercel.app` was seen serving the staging build (7c273cc); check the Vercel production branch.
+**Branches.** `web_app` = `admin_cms` = `web_prod` at the J228 logs commit (1 Dec, fast-forwarded on request): everything through U171 is on production, including the landing photos, the Recreate fix and challenges hidden; U164 (buyer test list) and U170 (/admin/chapters) stay off there behind `RELEASES.buyerTestList` and `RELEASES.chapters`.
 
 **Retreat landing photographs** (U171, J227): /landing1–3 now use 20 AI-generated images (Higgsfield, illustrative) in `public/landing/`, runtime-cached rather than precached; Justine stays a labelled placeholder (real person). The landings are on production already (flag on), but production stays at U168 until asked, so these images reach it only with the next requested push.
 
@@ -534,7 +534,7 @@ the work.
 | `HANDOFF.md` §17 | every request and every code change | Copy the J index row into §17.1 and the U index row into §17.2 (patch links as `update-log/patches/…`). Update §4 when the state moves. |
 | `CHANGE-LOG.md` | every change | Newest entry **at the top of the entries**. The entries sit inside the fenced block that starts under "## Entry format": an old quirk, so keep inserting there. Each ends with `Branches: …` saying which branches it reached. |
 
-**Numbering as of 1 Dec 2026:** last U = **U171**, last J = **J227**, last
+**Numbering as of 1 Dec 2026:** last U = **U171**, last J = **J228**, last
 O = **O56**. Before numbering, check the files for anything newer.
 
 **And this file:** every J row and every U row is copied into §17 in the same
@@ -1128,6 +1128,7 @@ history can be read without opening four documents.
 | J181 | 2026-11-25 | Review + code | Review whether the reports are understandable even to a layperson, and fix them | U128 |
 | J182 | 2026-11-25 | Code | UX feedback report from the latest feedback group; drop "what this report says"; a goal on every report; make "many sources → iterations → product" visible; drawers instead of page changes | U129 |
 | J183 | 2026-11-25 | Code + research | Better buyer agent visualisation; therapeutic map and interactive Healing Map; B2B2C research using everything known, with the features to build, in a report | U130, U131, U132 |
+| J228 | 2026-12-01 | Ops | Push to production on request ("naikan ke prod klo sudah"): web_prod fast-forwarded to the U171 logs commit, carrying U169 (Recreate above the tab bar, challenges hidden), U170 (Chapters, still flagged off on production) and U171 (landing photos) | — |
 | J227 | 2026-12-01 | Code | Use a 20-image Higgsfield quota (from the product owner) to make the retreat landings /landing1–3 feel alive and premium without AI slop; Justine stays a placeholder. | U171 |
 | J226 | 2026-12-01 | Code | Implement the chapter system the business owner wants (one unit for progress, learning, cost and habit; layers script → voice → music → image → video; Coach Planner game plan), with strong visuals in the admin | U170 |
 | J225 | 2026-12-01 | Code | Fix the Regenerate (Recreate) button hidden behind the tab bar on session details (mobile, v5); remove the Challenge section from the MVP | U169 |

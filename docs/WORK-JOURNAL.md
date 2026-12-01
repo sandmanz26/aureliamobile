@@ -134,6 +134,7 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 | J181 | 2026-11-25 | Review + code | Review whether the reports are understandable even to a layperson, and fix them | U128 |
 | J182 | 2026-11-25 | Code | UX feedback report from the latest feedback group; drop "what this report says"; a goal on every report; make "many sources → iterations → product" visible; drawers instead of page changes | U129 |
 | J183 | 2026-11-25 | Code + research | Better buyer agent visualisation; therapeutic map and interactive Healing Map; B2B2C research using everything known, with the features to build, in a report | U130, U131, U132 |
+| J228 | 2026-12-01 | Ops | Push to production on request ("naikan ke prod klo sudah"): web_prod fast-forwarded to the U171 logs commit, carrying U169 (Recreate above the tab bar, challenges hidden), U170 (Chapters, still flagged off on production) and U171 (landing photos) | — |
 | J227 | 2026-12-01 | Code | Use a 20-image Higgsfield quota (from the product owner) to make the retreat landings /landing1–3 feel alive and premium without AI slop; Justine stays a placeholder. | U171 |
 | J226 | 2026-12-01 | Code | Implement the chapter system the business owner wants (one unit for progress, learning, cost and habit; layers script → voice → music → image → video; Coach Planner game plan), with strong visuals in the admin | U170 |
 | J225 | 2026-12-01 | Code | Fix the Regenerate (Recreate) button hidden behind the tab bar on session details (mobile, v5); remove the Challenge section from the MVP | U169 |
@@ -2277,6 +2278,9 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 ### J183 — Visuals, maps, B2B2C round 2
 - **Done:** U130, U131, U132.
 - **Key finding of round 2:** lead with a free first week, then charge. Trust beats price as the barrier, and a self-serve team plan comes second.
+
+### J228 — Production
+- **Done.** Production build checked; web_prod fast-forwarded. /admin/chapters stays off on production (`RELEASES.chapters`).
 
 ### J227 — Retreat landings with real images
 - **Asked (product owner):** a 20-image quota on his Higgsfield account to enrich landing 1–3.
