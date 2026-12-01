@@ -1,0 +1,27 @@
+From eaeaf1f60312b7fba5e001e0833652a30ad9402c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 10:30:26 +0000
+Subject: [PATCH] Retreat landing wireframes on production (U168)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/versions/releases.ts | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 0fd3b78..6c2cdf3 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -55,6 +55,6 @@ export const RELEASES = {
+   adminNav2: true, // released to production 27 Nov 2026 (U144)
+   /** Buyer agent report → Summary: every buyer test newest first, each opening a drawer (U164, J220). Staging only until asked. */
+   buyerTestList: BUILD.environment !== 'production',
+-  /** Retreat landing wireframes /landing1, /landing2, /landing3 (U167, J223): three lo-fi directions for the free 8-week retreat. Staging only until asked. */
+-  retreatLanding: BUILD.environment !== 'production',
++  /** Retreat landing wireframes /landing1, /landing2, /landing3 (U167, J223): three lo-fi directions for the free 8-week retreat. On production since U168 (J224, on request). */
++  retreatLanding: true,
+ } as const
+-- 
+2.43.0
+

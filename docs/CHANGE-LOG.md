@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-01 — Retreat landing on production (U168, J224)
+
+/landing1–3 now on production too.
+
+Branches: `web_app`, `admin_cms`, `web_prod`.
+
 ### 2026-12-01 — Retreat landing wireframes (U167, J223)
 
 Three lo-fi landing directions for the free 8-week retreat at /landing1, /landing2, /landing3, staging only behind `RELEASES.retreatLanding`.

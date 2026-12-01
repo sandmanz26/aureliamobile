@@ -1,6 +1,6 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J223** · updated 1 Dec 2026
+**Covers up to J224** · updated 1 Dec 2026
 
 The working knowledge of the agent that has run this project, written so any
 other AI (or developer) can pick it up and act the same way. It is the short,
@@ -95,6 +95,7 @@ Further rules:
 - Commits end with the session's attribution trailer. Never put a model name in commits or docs.
 - `src/guides/records.test.ts` enforces the §17 ledger and this file's "Covers up to".
 - **Retreat landing wireframes (U167, J223):** `/landing1–3` in `src/landing/` (content in `content.ts`, pure helpers in `motion.ts`), staging only via `RELEASES.retreatLanding`. Lo-fi on purpose: placeholders, never invented quotes or names, illustrative numbers labelled; reduced motion must show the resting state. Ideation round 1, nothing chosen yet.
+- **Retreat landing (U167/U168):** /landing1–3 are live on staging and production (flag `retreatLanding` true); lo-fi, placeholders only.
 - **Per-chapter view (U165, J221):** `sleepChapterPlan.ts` derives chapters 1–42 from `trajectory(25)` (the one model) and assigns five AKPs per chapter (our draft). If the model changes, the table follows; keep the AKP ids in the catalogue (the test checks). When answering the business owner: more AKPs is not automatically better; reviewed, linked and measured AKPs are. He compares Aurelia to Insight Timer: library vs. path, content vs. outcome. A61 (brand design system, Kayak/Momondo + app, for Claude at scale) is open.
 - **Desktop alignment (U166, J222):** a page header outside the `max-w-[960px]` content wrapper must pad to that column (`lg:px-[max(24px,calc((100%-960px)/2+24px))]`) or the title drifts from the sections; Lucide `Play` sits 1/24 of its size right of centre (bbox 6–20), so a geometrically centred glyph needs that shift.
 
