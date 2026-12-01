@@ -1,6 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { APPLY_DONE, FAQ } from './content'
+import { PHOTOS, type PhotoName } from './photos'
+
+export type { PhotoName } from './photos'
 
 const VERSIONS = [
   { to: '/landing1', label: 'Wireframe v1' },
@@ -12,7 +15,9 @@ const VERSIONS = [
 export function WireframeBar({ current }: { current: 1 | 2 | 3 }) {
   return (
     <div className="lp-bar" role="navigation" aria-label="Wireframe versions">
-      <span className="lp-bar-note">Low-fidelity wireframe · placeholders only</span>
+      <span className="lp-bar-note" data-short="AI images, illustrative">
+        Wireframe v{current} · images AI-generated, illustrative
+      </span>
       <span className="lp-bar-links">
         {VERSIONS.map((v, i) => (
           <Link key={v.to} to={v.to} aria-current={current === i + 1 ? 'page' : undefined} className="lp-bar-link">
@@ -24,8 +29,29 @@ export function WireframeBar({ current }: { current: 1 | 2 | 3 }) {
   )
 }
 
+/**
+ * One landing image. Intrinsic width/height reserve the box (no layout shift);
+ * lazy unless it is the page's hero. `alt=""` marks a decorative one.
+ */
+export function Photo({ name, alt, className = '', hero = false }: { name: PhotoName; alt: string; className?: string; hero?: boolean }) {
+  const [w, h] = PHOTOS[name]
+  return (
+    <img
+      src={`/landing/${name}.webp`}
+      alt={alt}
+      width={w}
+      height={h}
+      className={`lp-img ${className}`}
+      loading={hero ? 'eager' : 'lazy'}
+      decoding="async"
+      fetchPriority={hero ? 'high' : 'auto'}
+      draggable={false}
+    />
+  )
+}
+
 /** A labelled box with a diagonal cross: where a real photo or video goes. */
-export function Placeholder({ kind, caption, className = '' }: { kind: 'IMAGE' | 'VIDEO'; caption: string; className?: string }) {
+export function Placeholder({ kind, caption, className = '' }: { kind: 'IMAGE' | 'VIDEO' | 'PHOTO'; caption: string; className?: string }) {
   return (
     <figure className={`lp-ph ${className}`} aria-label={`${kind} placeholder: ${caption}`}>
       <svg className="lp-ph-x" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">

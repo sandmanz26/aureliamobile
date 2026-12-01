@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { BLEND, DAY, GUIDE, HOW, INCLUDED, RETREAT, STORY_LABEL, WEEKS, WHY_30 } from './content'
 import { useReducedMotion, useReveal, useScrollFrame, useTitle } from './hooks'
 import { progressBetween } from './motion'
-import { ApplyForm, FaqList, Placeholder, WireframeBar } from './parts'
+import { ApplyForm, FaqList, Photo, Placeholder, WireframeBar, type PhotoName } from './parts'
 import './landing.css'
 
 /** Illustrative: the real count comes from applications once they open. */
@@ -10,12 +10,21 @@ const PLACES_LEFT = 8
 
 const WHO = ['You sleep, but you do not rest.', 'Stress has become the background noise.', 'You want balance back, and people to find it with.']
 
-function Band({ kind, caption, tall = false }: { kind: 'IMAGE' | 'VIDEO'; caption: string; tall?: boolean }) {
+/** The day's journal rows, each with a small photograph. */
+const DAY_PHOTOS: PhotoName[] = ['morning-tea', 'first-light', 'journal', 'hands-mat', 'rain-window', 'night-bedroom']
+
+/** A full-bleed photograph with parallax. `video` keeps the note that a real clip replaces it later. */
+function Band({ name, alt, video, tall = false, hero = false }: { name: PhotoName; alt: string; video?: string; tall?: boolean; hero?: boolean }) {
   return (
     <div className={`l3-band ${tall ? 'is-tall' : ''}`} data-parallax>
       <div className="l3-par">
-        <Placeholder kind={kind} caption={caption} className="l3-band-ph" />
+        <Photo name={name} alt={alt} hero={hero} className="l3-band-img" />
       </div>
+      {video && (
+        <p className="l3-band-note">
+          <b>VIDEO:</b> {video} (to come)
+        </p>
+      )}
     </div>
   )
 }
@@ -57,7 +66,7 @@ export function Landing3() {
       <WireframeBar current={3} />
 
       <header className="l3-hero">
-        <Band kind="VIDEO" caption="8s loop, a dark bedroom slowly turning to sunrise" tall />
+        <Band name="sunrise-room" alt="A dark bedroom as the first orange sunrise reaches the window" video="8s loop, a dark bedroom slowly turning to sunrise" tall hero />
         <div className="l3-hero-copy">
           <p className="l3-eyebrow" data-reveal>
             {RETREAT.name} · free · 8 weeks · 30 people · from anywhere
@@ -92,7 +101,11 @@ export function Landing3() {
       </div>
 
       <section className="l3-stack" aria-label="The retreat">
-        <article className="l3-card" style={{ ['--i' as string]: 0 }}>
+        <article className="l3-card has-img" style={{ ['--i' as string]: 0 }}>
+          <figure className="l3-card-img lp-zoom">
+            <Photo name="evening-listen" alt="Someone on a sofa under a blanket, listening with headphones" />
+          </figure>
+          <div>
           <p className="l3-card-k">01 · Who this is for</p>
           <h2 className="l3-h2">If nights feel long and days feel heavy.</h2>
           <ul className="l3-who">
@@ -101,9 +114,14 @@ export function Landing3() {
             ))}
           </ul>
           <p className="l3-small">Sleep, stress, balance, connection. Not therapy; guided wellness, with licensed therapists when needed.</p>
+          </div>
         </article>
 
-        <article className="l3-card" style={{ ['--i' as string]: 1 }}>
+        <article className="l3-card has-img" style={{ ['--i' as string]: 1 }}>
+          <figure className="l3-card-img lp-zoom">
+            <Photo name="hands-breath" alt="Hands resting on a chest during a slow breath" />
+          </figure>
+          <div>
           <p className="l3-card-k">02 · What you will do</p>
           <h2 className="l3-h2">Daily practice, held by people and by Aurelia.</h2>
           <ul className="l3-inc">
@@ -113,9 +131,11 @@ export function Landing3() {
               </li>
             ))}
           </ul>
+          </div>
         </article>
 
-        <article className="l3-card is-dark" style={{ ['--i' as string]: 2 }}>
+        <article className="l3-card is-dark is-photo" style={{ ['--i' as string]: 2 }}>
+          <Photo name="beach-dusk" alt="" className="l3-card-bg" />
           <p className="l3-card-k">03 · Manifesto</p>
           <p className="l3-manifesto">
             Bad to good is not a leap. It is a night that winds down a little earlier, then a night you fall asleep a little faster, then a
@@ -127,7 +147,7 @@ export function Landing3() {
         </article>
 
         <article className="l3-card l3-guide" style={{ ['--i' as string]: 3 }}>
-          <Placeholder kind="IMAGE" caption="Justine outdoors in Ibiza, late sun, mid-breath" className="l3-guide-ph" />
+          <Placeholder kind="PHOTO" caption="Justine, real portrait to come (outdoors in Ibiza, late sun)" className="l3-guide-ph" />
           <div>
             <p className="l3-card-k">04 · Your guide</p>
             <h2 className="l3-h2">{GUIDE.name}</h2>
@@ -140,7 +160,7 @@ export function Landing3() {
         </article>
       </section>
 
-      <Band kind="IMAGE" caption="Wide, a quiet terrace at dusk, linen and long shadows" />
+      <Band name="terrace-dusk" alt="A quiet Mediterranean terrace at dusk, linen and long shadows" />
 
       <section className="l3-sec">
         <p className="l3-card-k" data-reveal>05 · A day in the retreat</p>
@@ -148,6 +168,7 @@ export function Landing3() {
         <ol className="l3-day">
           {DAY.map((d, i) => (
             <li key={d.t} data-reveal style={{ transitionDelay: `${i * 70}ms` }}>
+              <Photo name={DAY_PHOTOS[i]} alt="" className="l3-day-img" />
               <time>{d.t}</time>
               <strong>{d.title}</strong>
               <span>{d.line}</span>
@@ -168,10 +189,13 @@ export function Landing3() {
         </ol>
       </section>
 
-      <Band kind="VIDEO" caption="6s, hands on a mat, slow breath, morning light" />
+      <Band name="hands-mat" alt="Hands resting palms up on a linen mat in morning light" video="6s, hands on a mat, slow breath, morning light" />
 
       <section className="l3-sec l3-scarce">
         <p className="l3-card-k" data-reveal>07 · The original 30</p>
+        <figure className="l3-scarce-img lp-zoom" data-reveal>
+          <Photo name="circle" alt="A small group seated in a circle under a tree, seen from behind" />
+        </figure>
         <h2 className="l3-h2" data-reveal>
           {PLACES_LEFT} of 30 places left <em>illustrative</em>
         </h2>
@@ -197,6 +221,8 @@ export function Landing3() {
         <FaqList />
       </section>
 
+      <div className="l3-apply-wrap">
+        <Photo name="coast" alt="" className="l3-apply-bg" />
       <section id="apply" className="l3-sec l3-apply">
         <div data-reveal>
           <p className="l3-card-k">{HOW.join(' → ')}</p>
@@ -205,6 +231,7 @@ export function Landing3() {
         </div>
         <ApplyForm cta="Join the waitlist" />
       </section>
+      </div>
     </div>
   )
 }

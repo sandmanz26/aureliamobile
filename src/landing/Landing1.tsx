@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { BLEND, GUIDE, HOW, INCLUDED, RETREAT, STATEFLIP, STORY_LABEL, WEEKS, WHY_30 } from './content'
 import { useReducedMotion, useReveal, useScrollFrame, useTitle } from './hooks'
 import { clamp, colourAt, filledCount, illustrativeScore, luminance, progressBetween, sectionProgress } from './motion'
-import { ApplyForm, FaqList, Placeholder, WireframeBar } from './parts'
+import { ApplyForm, FaqList, Photo, Placeholder, WireframeBar, type PhotoName } from './parts'
 import './landing.css'
 
 /** Night → dawn → morning, sampled by how far down the page you are. */
@@ -10,6 +10,33 @@ const SKY = ['#0d1120', '#141a30', '#2a2740', '#5b4352', '#b27a5c', '#e6c39c', '
 
 const MANIFESTO =
   'You are not broken. You are tired in a way that one good night has not fixed. For eight weeks, thirty people will practise together, a little every day, with a guide, a Wellness Manager and an AI that listens to how you feel. Not a library of content. A path, from bad to good.'
+
+/** The fixed backdrop: four photographs, crossfaded by the same scroll progress as the sky. */
+const BACKDROP: { name: PhotoName; alt: string; at: number }[] = [
+  { name: 'night-bedroom', alt: 'A dark bedroom at night, moonlight across an unmade bed', at: 0 },
+  { name: 'blue-hour', alt: '', at: 0.14 },
+  { name: 'sunrise-room', alt: '', at: 0.32 },
+  { name: 'first-light', alt: '', at: 0.5 },
+]
+
+/** One photograph per week, from evening wind-down to morning (illustrative, AI-generated). */
+const WEEK_PHOTOS: { name: PhotoName; alt: string }[] = [
+  { name: 'rain-window', alt: 'Rain on a window at night, a lamp still on' },
+  { name: 'hands-breath', alt: 'Hands resting on a chest, breathing slowly' },
+  { name: 'journal', alt: 'An open journal on a bed' },
+  { name: 'morning-tea', alt: 'A cup of tea on a sill at sunrise' },
+  { name: 'beach-dusk', alt: 'Someone walking along a beach at sunset' },
+  { name: 'circle', alt: 'A small group seated together under a tree' },
+  { name: 'hands-mat', alt: 'Hands resting palms up on a linen mat' },
+  { name: 'first-light', alt: 'A bedroom in golden morning light' },
+]
+
+/** Opacity of backdrop layer i at page progress p: each fades in over the layer below. */
+function layerOpacity(i: number, p: number): number {
+  if (i === 0) return 1
+  const at = BACKDROP[i].at
+  return clamp((p - at) / 0.1)
+}
 
 const SCORES = WEEKS.map((w) => illustrativeScore(w.n))
 
@@ -31,6 +58,7 @@ export function Landing1() {
   const readout = useRef<HTMLSpanElement>(null)
   const dots = useRef<HTMLDivElement>(null)
   const dotCount = useRef<HTMLSpanElement>(null)
+  const backdrop = useRef<HTMLDivElement>(null)
   useReveal(root, reduce)
 
   // The sky follows the scroll position, reduced motion or not: it is colour, not movement.
@@ -42,6 +70,15 @@ export function Landing1() {
     const bg = colourAt(SKY, p)
     el.style.setProperty('--sky', bg)
     el.dataset.light = luminance(bg) > 0.3 ? 'true' : 'false'
+    // The photographs follow the same progress: night, blue hour, sunrise, first light.
+    // The veil (the sky colour over them) lifts at the top and settles once text takes over.
+    const b = backdrop.current
+    if (b) {
+      b.querySelectorAll<HTMLElement>('.l1-bd-layer').forEach((layer, i) => {
+        layer.style.opacity = layerOpacity(i, p).toFixed(3)
+      })
+      b.style.setProperty('--veil', (0.3 + 0.52 * clamp(p / 0.12)).toFixed(3))
+    }
   }, false)
 
   useScrollFrame(() => {
@@ -61,6 +98,12 @@ export function Landing1() {
       const p = sectionProgress(r.top, r.height, vh)
       const travel = Math.max(0, t.scrollWidth - (t.parentElement?.clientWidth ?? 0))
       t.style.transform = `translate3d(${-travel * p}px,0,0)`
+      // Each week's photograph opens as its card slides into view.
+      const vw = window.innerWidth
+      t.querySelectorAll<HTMLElement>('.l1-week').forEach((card) => {
+        const left = card.getBoundingClientRect().left
+        card.style.setProperty('--open', clamp((vw - left) / (vw * 0.45)).toFixed(3))
+      })
       if (line.current) line.current.style.strokeDashoffset = String(1 - p)
       const week = 1 + p * (WEEKS.length - 1)
       if (readout.current) readout.current.textContent = String(illustrativeScore(week))
@@ -77,6 +120,14 @@ export function Landing1() {
   return (
     <div ref={root} className={`lp l1 ${reduce ? 'is-still' : ''}`} data-light="false">
       <WireframeBar current={1} />
+
+      <div ref={backdrop} className="l1-backdrop">
+        {BACKDROP.map((b, i) => (
+          <div key={b.name} className={`l1-bd-layer ${i === 0 ? 'is-night' : ''}`} style={{ opacity: i === 0 ? 1 : 0 }}>
+            <Photo name={b.name} alt={b.alt} hero={i === 0} />
+          </div>
+        ))}
+      </div>
 
       <header className="l1-hero">
         <p className="l1-time" data-reveal>2:47 a.m.</p>
@@ -136,6 +187,9 @@ export function Landing1() {
             <div ref={track} className="l1-track">
               {WEEKS.map((w, i) => (
                 <article key={w.n} className="l1-week">
+                  <figure className="l1-week-img lp-zoom">
+                    <Photo name={WEEK_PHOTOS[i].name} alt={WEEK_PHOTOS[i].alt} />
+                  </figure>
                   <p className="l1-week-n">Week {w.n}</p>
                   <h3>{w.title}</h3>
                   <p>{w.line}</p>
@@ -168,7 +222,7 @@ export function Landing1() {
       </section>
 
       <section className="l1-section l1-guide">
-        <Placeholder kind="IMAGE" caption="Justine, portrait at first light, warm and close" className="l1-guide-ph" />
+        <Placeholder kind="PHOTO" caption="Justine, real portrait to come (first light, warm and close)" className="l1-guide-ph" />
         <div data-reveal>
           <p className="l1-kicker">Your guide</p>
           <h2 className="l1-h2">{GUIDE.name}</h2>
@@ -211,11 +265,14 @@ export function Landing1() {
           </ul>
         </div>
         <div>
-          <div ref={dots} className="l1-dots" aria-hidden="true">
-            {Array.from({ length: 30 }, (_, i) => (
-              <span key={i} className="l1-dot" />
-            ))}
-          </div>
+          <figure className="l1-mats lp-zoom" data-reveal>
+            <Photo name="thirty-mats" alt="Thirty yoga mats laid in a circle in a sunlit studio, seen from above" />
+            <div ref={dots} className="l1-dots" aria-hidden="true">
+              {Array.from({ length: 30 }, (_, i) => (
+                <span key={i} className="l1-dot" />
+              ))}
+            </div>
+          </figure>
           <p className="l1-dots-cap">
             <span ref={dotCount}>{reduce ? 30 : 0}</span> of 30 founding places, filling as you read
           </p>
@@ -251,6 +308,9 @@ export function Landing1() {
           <p className="l1-time">7:02 a.m.</p>
           <h2 className="l1-h1">Good morning.</h2>
           <p>Apply for the founding cohort. Thirty places, eight weeks, free.</p>
+          <figure className="l1-morning lp-zoom">
+            <Photo name="morning-tea" alt="A cup of tea on a window sill in warm sunrise light" />
+          </figure>
         </div>
         <ApplyForm cta="Apply for a place" />
       </section>

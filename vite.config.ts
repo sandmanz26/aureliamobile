@@ -97,7 +97,9 @@ export default defineConfig({
         // three.js behind the off-by-default 3D network, and the /wiki team
         // documents (180 kB): fetched when first opened, not installed for everyone.
         // Mermaid (the wiki's flow charts, U098) likewise.
-        globIgnores: ['**/networkScene-*.js', '**/GuidePage-*', '**/mermaid-vendor-*'],
+        // The retreat landing photographs (public/landing, ~1.9 MB, U171) are for
+        // /landing1–3 visitors only: cached as seen (route below), not installed for everyone.
+        globIgnores: ['**/networkScene-*.js', '**/GuidePage-*', '**/mermaid-vendor-*', 'landing/**'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//, /^\/__/],
@@ -123,6 +125,15 @@ export default defineConfig({
               cacheName: 'cover-photos',
               expiration: { maxEntries: 300, maxAgeSeconds: 30 * 24 * 60 * 60 },
               cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/landing/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'landing-photos',
+              expiration: { maxEntries: 40, maxAgeSeconds: 30 * 24 * 60 * 60 },
+              cacheableResponse: { statuses: [200] },
             },
           },
           {
