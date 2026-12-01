@@ -8,6 +8,7 @@ import { CoinPill } from '../components/ui/CoinPill'
 import { PhotoCircle } from '../components/ui/PhotoCircle'
 import type { NotificationBucket, NotificationRecord } from '../lib/notifications'
 import { markNotificationsSeen } from '../lib/notificationsSeen'
+import { RELEASES } from '../versions/releases'
 import { BUCKET_TITLES, FILTER_BUCKETS, NOTIFICATIONS, NOTIFICATION_FILTERS } from '../lib/notifications'
 
 /**
@@ -29,6 +30,11 @@ import { BUCKET_TITLES, FILTER_BUCKETS, NOTIFICATIONS, NOTIFICATION_FILTERS } fr
  * - **Only one of the frame's three row types existed.** The account notice and
  *   the community notice had no data model to render from.
  */
+
+/** A notice that points at challenges, hidden while RELEASES.challenges is off (U169). */
+function isChallengeNotice(item: NotificationRecord) {
+  return item.kind === 'challenge' || /challenge/i.test(item.action)
+}
 
 /** The 40 disc at the head of a row. Which one depends on who is speaking. */
 function RowMark({ item }: { item: NotificationRecord }) {
@@ -86,7 +92,7 @@ export function NotificationsPage() {
 
   const buckets = FILTER_BUCKETS[filter]
   const groups = buckets
-    .map((bucket) => ({ bucket, items: NOTIFICATIONS.filter((item) => item.bucket === bucket) }))
+    .map((bucket) => ({ bucket, items: NOTIFICATIONS.filter((item) => item.bucket === bucket && (RELEASES.challenges || !isChallengeNotice(item))) }))
     .filter((group) => group.items.length > 0)
 
   return (

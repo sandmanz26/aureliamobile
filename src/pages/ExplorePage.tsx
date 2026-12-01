@@ -241,7 +241,11 @@ export function ExplorePage() {
     <div className="relative pb-48">
       <PageMeta
         title={name}
-        description="Browse sessions by category, discover trusted creators, and join a monthly challenge."
+        description={
+          RELEASES.challenges
+            ? 'Browse sessions by category, discover trusted creators, and join a monthly challenge.'
+            : 'Browse sessions by category and discover trusted creators.'
+        }
       />
       {/* Figma 16744:6839's "Top Header" is its own 122px band — status bar
           plus header row — filled with this gradient; everything below sits
@@ -470,7 +474,7 @@ export function ExplorePage() {
           </section>
         )}
 
-        {isEnabled('sessions.challenge') && (
+        {RELEASES.challenges && isEnabled('sessions.challenge') && (
           <section className="mt-32">
             {/* One challenge, one card — the frame has no shelf here, unlike
                 every other row on this page. "Monthly Challenge!" is always

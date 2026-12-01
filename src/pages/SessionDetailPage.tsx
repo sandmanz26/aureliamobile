@@ -82,7 +82,7 @@ export function SessionDetailPage() {
   if (!session) return <Navigate to="/home" replace />
 
   return (
-    <div className="min-h-screen bg-background-default pb-96">
+    <div data-above-tabbar-page className="min-h-screen bg-background-default pb-96">
       <PageMeta title={session.title} description={session.description} />
       {/* Cover: the artwork alone. Back, Share and Play float on it rather
           than a separate header bar — there is nowhere else on this screen
@@ -189,7 +189,12 @@ export function SessionDetailPage() {
         // it rather than under it (see SessionSettingsPage's Apply changes
         // button, which needs the same offset — AppLayout's own number, keep
         // the two in sync).
-        <div className="fixed inset-x-0 bottom-0 z-30 bg-background-default px-20 pb-20 pt-12 lg:left-(--app-sidebar) lg:px-24">
+        // data-above-tabbar: portalled, so versions.css's `.u-page … .fixed.bottom-0`
+        // rule never reached it and the v4/v5 tab bar covered it (U169).
+        <div
+          data-above-tabbar
+          className="fixed inset-x-0 bottom-0 z-30 bg-background-default px-20 pb-20 pt-12 lg:left-(--app-sidebar) lg:px-24"
+        >
           <div className="mx-auto w-full max-w-[402px] lg:max-w-[960px]">
             <Link
               to={recreate.to}

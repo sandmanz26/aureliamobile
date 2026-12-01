@@ -240,6 +240,20 @@
   :root[data-tabbar][data-floating-player] .u-page :is(.sticky, .fixed).bottom-0 {
     bottom: calc(152px + env(safe-area-inset-bottom));
   }
+  /* Bottom bars portalled to <body> (outside .u-page) opt in by attribute,
+     and their page grows by the tab bar so its last row can scroll clear (U169). */
+  :root[data-tabbar] [data-above-tabbar] {
+    bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+  :root[data-tabbar][data-floating-player] [data-above-tabbar] {
+    bottom: calc(152px + env(safe-area-inset-bottom));
+  }
+  :root[data-tabbar] [data-above-tabbar-page] {
+    padding-bottom: calc(96px + 64px + env(safe-area-inset-bottom));
+  }
+  :root[data-tabbar][data-floating-player] [data-above-tabbar-page] {
+    padding-bottom: calc(96px + 152px + env(safe-area-inset-bottom));
+  }
   :root[data-tabbar] [data-floating-card] {
     bottom: calc(76px + env(safe-area-inset-bottom));
   }

@@ -57,4 +57,11 @@ export const RELEASES = {
   buyerTestList: BUILD.environment !== 'production',
   /** Retreat landing wireframes /landing1, /landing2, /landing3 (U167, J223): three lo-fi directions for the free 8-week retreat. On production since U168 (J224, on request). */
   retreatLanding: true,
+  /**
+   * Challenges in the consumer app (U169, J225): the business owner asked to remove them from the MVP
+   * ("we wait with this feature"). Off on both sites: Explore's Monthly Challenge card and the challenge
+   * notifications are hidden in every design version. /challenge/:slug and Admin → Challenges stay
+   * reachable by URL. Set to `true` to bring every entry point back.
+   */
+  challenges: false,
 } as const
