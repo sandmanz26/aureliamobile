@@ -221,6 +221,148 @@ it must store the text the user consented to, versioned — not a boolean.
 
 ---
 
+### 1.10 Chapter (contract draft, U170)
+
+The business owner's one unit. A chapter is a short audio sitting (3–8
+minutes) and, at the same time, a step of progress towards a StateFlip, a
+learning event (the check-in after it tells the AI which AKPs worked), a unit
+of cost (cost per chapter → cost per StateFlip → per 1,000 won flips) and a
+habit. The shape lives in `src/admin/data/chapters.ts` (type `Chapter`,
+tests in `chapters.test.ts` and `harmony.test.ts`); the admin draws it at
+`/admin/chapters` (staging only). **Draft: nothing here is stored or sent yet.**
+
+| Field | Meaning |
+| --- | --- |
+| `id` | `CH-<stateFlipId>-<nnn>`, e.g. `CH-SF-PHY-01-007` |
+| `stateFlipId` | The StateFlip it works towards (only `SF-PHY-01`, sleep, has chapters today) |
+| `number` | 1-based position in the person's plan |
+| `step` | `X` / `Y` / `Z`: the step the chapter's stretch leads to |
+| `causalLayer` | `mood` / `habit` / `skill` (DOJO layers; set by the score before) |
+| `minutes` | 3–8. Assumption: chapter 1 = 3, mood 4, habit 6, skill 8 |
+| `scoreBefore`, `scoreAfter`, `uplift` | Sleep score 0–100 from the one model (`trajectory`); replaced by real check-ins |
+| `progressToTarget` | Share of the way from 25 to 85, 0–1 |
+| `reaches` | The step this chapter crosses into, or null |
+| `layers` | `script`, `voice`, `music`, `image`, `video`: each `{ media, akps: [{id, name, role}], cost, note? }`; cost in USD for one person (estimate, Balanced preset of the Cost report); video is 0 (audio-first MVP) |
+| `totalCost` | Sum of the five layer costs |
+| `prompt` | The assembled prompt text (deterministic from AKPs, step and minutes); labelled draft |
+| `checkIn` | `{ when, questions: [{id, question, unit}], signal }`: the four sleep markers (latency, wakings, hours, energy) |
+| `status` | `draft` → `generated` → `played` → `checked-in` |
+
+Example (chapter 7 of sleep, start score 25):
+
+```json
+{
+  "id": "CH-SF-PHY-01-007",
+  "stateFlipId": "SF-PHY-01",
+  "number": 7,
+  "step": "X",
+  "causalLayer": "mood",
+  "minutes": 4,
+  "scoreBefore": 38.73,
+  "layers": {
+    "script": {
+      "media": "script",
+      "akps": [
+        {
+          "id": "WS-BL-02",
+          "name": "Relaxation Routines",
+          "role": "Leads"
+        },
+        {
+          "id": "WS-F11",
+          "name": "Breathing Techniques",
+          "role": "Supports"
+        }
+      ],
+      "cost": 0.0134
+    },
+    "voice": {
+      "media": "voice",
+      "akps": [
+        {
+          "id": "WN-PC03",
+          "name": "110 words a minute",
+          "role": "Voice"
+        }
+      ],
+      "cost": 0.1008
+    },
+    "music": {
+      "media": "music",
+      "akps": [
+        {
+          "id": "WM-MM4",
+          "name": "Tempo slowing",
+          "role": "Music"
+        }
+      ],
+      "cost": 0.08
+    },
+    "image": {
+      "media": "image",
+      "akps": [
+        {
+          "id": "WI-LFT1",
+          "name": "Low-key lighting",
+          "role": "Image"
+        }
+      ],
+      "cost": 0.0335
+    },
+    "video": {
+      "media": "video",
+      "akps": [],
+      "cost": 0,
+      "note": "Audio-first: no video in the MVP."
+    }
+  },
+  "scoreAfter": 41.02,
+  "uplift": 2.29,
+  "progressToTarget": 0.267,
+  "reaches": null,
+  "totalCost": 0.2277,
+  "prompt": "DRAFT PROMPT, NOT SENT. Sleep StateFlip (SF-PHY-01), chapter 7.\nGoal: calm the evening and lower arousal before bed. Heading for step X. The listener's sleep score is 38.7 of 100.\nLength: 4 minutes, spoken slowly (about 105 words a minute).\n1. Script: write it around Relaxation Routines [WS-BL-02]; Breathing Techniques [WS-F11].\n2. Voice: read it as 110 words a minute [WN-PC03].\n3. Music: underscore with Tempo slowing [WM-MM4].\n4. Image: one cover in the style of Low-key lighting [WI-LFT1].\n5. Video: none (audio-first MVP).\nClose by inviting tomorrow morning's check-in.",
+  "checkIn": {
+    "when": "The morning after the chapter, before the next one (about 20 seconds).",
+    "questions": [
+      {
+        "id": "latency"
+      },
+      {
+        "id": "wakings"
+      },
+      {
+        "id": "hours"
+      },
+      {
+        "id": "energy"
+      }
+    ],
+    "signal": "Sleep score = the four answers, each out of 25. Worse, same or better than before tells the Coach Planner how to re-plan."
+  },
+  "status": "draft"
+}
+```
+
+**Pipeline.** AKPs (five layers) → one prompt → suppliers (script: LLM; voice:
+TTS; music; image; video off) → each returns a file → the backend assembles
+the files into one audio session (an "audiobook" chapter) → the app plays it →
+the morning check-in is stored against the chapter id and its AKP ids, which is
+how the AI learns which AKPs work.
+
+**Coach Planner.** `gamePlan({startScore, minutesPerDay, daysPerWeek, busyDays, stage})`
+returns the chapters, total minutes, the day-by-day schedule, cost and the
+model's chance; `replan(plan, 'worse'|'same'|'better', atChapter)` compresses
+(skip every 5th remaining), swaps (next 3 change lead script AKP) or extends
+(a repeat after every 4 remaining). The pacing and re-plan rules are
+assumptions until real check-ins; the backend should own them once it stores
+check-ins.
+
+**Totals.** 42 chapters, 273 minutes, $0.16–$0.38 a chapter, $13.16 for one
+person's whole journey; with the model's chapters played (27.5) and chance
+(49%) that is $17.65 per StateFlip. The one model prices 10-minute chapters
+($0.47) and gets $26.46; `harmony.test.ts` checks both use the same formula.
+
 ## 2 · Endpoints the clients imply
 
 Nothing here exists. This is the surface the screens already need.

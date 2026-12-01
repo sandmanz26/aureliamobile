@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-01 — Chapters in the admin (U170, J226)
+
+Admin → AI brain → Chapters (`/admin/chapters`): the chapter as the one unit (progress, learning, cost, habit). Shared contract `chapters.ts` (five layers with AKPs and cost, draft prompt, check-in) and the Coach Planner (`gamePlan`, `replan`); journey, anatomy, cost and simulator visuals; contract in FOR-BACKEND §1.10. Staging only (`RELEASES.chapters`).
+
+Branches: `web_app`, `admin_cms`.
+
 ### 2026-12-01 — Recreate above the tab bar; challenges hidden for the MVP (U169, J225)
 
 Session details' Recreate bar sits above the v4/v5 tab bar on phones (safe area included). Challenges are off for the MVP behind `RELEASES.challenges` (Explore card and challenge notifications hidden in every version; routes and admin stay). Staging only.

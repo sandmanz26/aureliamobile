@@ -134,6 +134,7 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 | J181 | 2026-11-25 | Review + code | Review whether the reports are understandable even to a layperson, and fix them | U128 |
 | J182 | 2026-11-25 | Code | UX feedback report from the latest feedback group; drop "what this report says"; a goal on every report; make "many sources → iterations → product" visible; drawers instead of page changes | U129 |
 | J183 | 2026-11-25 | Code + research | Better buyer agent visualisation; therapeutic map and interactive Healing Map; B2B2C research using everything known, with the features to build, in a report | U130, U131, U132 |
+| J226 | 2026-12-01 | Code | Implement the chapter system the business owner wants (one unit for progress, learning, cost and habit; layers script → voice → music → image → video; Coach Planner game plan), with strong visuals in the admin | U170 |
 | J225 | 2026-12-01 | Code | Fix the Regenerate (Recreate) button hidden behind the tab bar on session details (mobile, v5); remove the Challenge section from the MVP | U169 |
 | J224 | 2026-12-01 | Ops + code | Put the retreat landing wireframes on production; the business owner's bug (Regenerate button hidden behind the tab bar on session details, v5 mobile) and request (remove Monthly Challenge from the MVP); should the AKP count grow | U168 |
 | J223 | 2026-12-01 | Code | As head of design, brand and product: three low-fidelity landing pages for the business owner's free 8-week digital retreat (Justine, founding cohort of 30), each with its own scroll effects, compared via a Wireframe v1/v2/v3 bar | U167 |
@@ -2275,6 +2276,13 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 ### J183 — Visuals, maps, B2B2C round 2
 - **Done:** U130, U131, U132.
 - **Key finding of round 2:** lead with a free first week, then charge. Trust beats price as the barrier, and a self-serve team plan comes second.
+
+### J226 — Chapters: the one unit, drawn in the admin
+- **Asked (product owner):** implement chapters as the business owner wants them, with visuals in the admin. His reasons (briefs 27 Nov, 29 Nov, 1 Dec): the chapter is the one unit for (1) progress to a StateFlip, (2) the AI learning which AKPs work, via the check-in after each chapter, (3) cost: per chapter, per StateFlip, per 1,000 won flips, (4) habit and retention. Chapters are 3–8 minute micro-sessions built from AKPs in layers that become one prompt; a Coach Planner paces them across days and re-plans after each check-in.
+- **Done (U170), staging only.** `/admin/chapters` (rail: AI brain, after StateFlips): journey 1–42, one chapter taken apart, cost per chapter to cost per StateFlip, game plan simulator. Contract `chapters.ts`; backend section FOR-BACKEND §1.10 for the developer starting Monday.
+- **Numbers:** 42 chapters, 273 min, $0.16–$0.38 each, $13.16 for one journey, $17.65 per StateFlip at these lengths vs the model's $26.46 at 10 minutes. The sum of one person's chapters is not the cost per StateFlip: the flip cost also pays for people who stop and people it does not help (× 27.5 played ÷ 49%).
+- **Assumptions (labelled on the page):** minutes per layer, video 0, the planner's pacing and re-plan rules, the AKP per chapter (U165 draft). Only sleep has chapters.
+- web_prod not moved (production on request only).
 
 ### J225 — Recreate above the tab bar; challenges out of the MVP
 - **Done (U169), staging only.** Session details' bottom bar was portalled outside `.u-page`, so the tab-bar offset never applied; now lifted by 64px + safe area in v4/v5 below lg. Checked at 402×874 and 360×740 (v5, v4, v1) and desktop 1440 (unchanged).
