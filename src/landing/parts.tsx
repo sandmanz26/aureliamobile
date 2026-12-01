@@ -15,7 +15,7 @@ const VERSIONS = [
 export function WireframeBar({ current }: { current: 1 | 2 | 3 }) {
   return (
     <div className="lp-bar" role="navigation" aria-label="Wireframe versions">
-      <span className="lp-bar-note" data-short="AI images, illustrative">
+      <span className="lp-bar-note" data-short="AI, illustrative">
         Wireframe v{current} · images AI-generated, illustrative
       </span>
       <span className="lp-bar-links">
@@ -47,6 +47,19 @@ export function Photo({ name, alt, className = '', hero = false }: { name: Photo
       fetchPriority={hero ? 'high' : 'auto'}
       draggable={false}
     />
+  )
+}
+
+/**
+ * The guide's slot (U172): a stand-in photograph, never Justine, labelled on the image
+ * until her real portrait arrives.
+ */
+export function GuidePhoto({ name, alt, className = '' }: { name: PhotoName; alt: string; className?: string }) {
+  return (
+    <figure className={`lp-guide ${className}`}>
+      <Photo name={name} alt={alt} />
+      <figcaption className="lp-guide-cap">Illustrative · not Justine · real portrait to come</figcaption>
+    </figure>
   )
 }
 

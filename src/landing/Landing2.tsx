@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { BLEND, GUIDE, HOW, INCLUDED, RETREAT, STATEFLIP, STORY_LABEL, WEEKS, WHY_30 } from './content'
 import { useNow, useReducedMotion, useReveal, useScrollFrame, useTitle } from './hooks'
 import { clamp, clockIn, hourLine } from './motion'
-import { ApplyForm, FaqList, Photo, Placeholder, WireframeBar, type PhotoName } from './parts'
+import { ApplyForm, FaqList, GuidePhoto, Photo, WireframeBar, type PhotoName } from './parts'
 import './landing.css'
 
 const SECTIONS = [
@@ -173,7 +173,7 @@ export function Landing2() {
       <section id="guide" className="l2-sec">
         <Head i={2}>the guide</Head>
         <div className="l2-cols">
-          <Placeholder kind="PHOTO" caption="Justine, real portrait to come (black and white, seated, empty wall)" className="l2-portrait" />
+          <GuidePhoto name="bw-guide" alt="A woman meditating on a stool facing an empty wall, seen from behind, in black and white (illustrative)" className="l2-portrait" />
           <div data-reveal>
             <Rise lines={[GUIDE.name + '.']} />
             <p className="l2-small">{GUIDE.role}</p>
@@ -216,6 +216,7 @@ export function Landing2() {
             <li className="l2-small">Bad sleep to good sleep, a score from 25 to 85 over the chapters. Illustrative.</li>
           </ol>
         </div>
+        <Plate n={4} name="bw-profile" title="Sitting with it" alt="A figure in profile meditating beside a thread of incense smoke, in black and white" />
       </section>
 
       <section id="thirty" className="l2-sec">
@@ -226,7 +227,7 @@ export function Landing2() {
             <li key={w}>{w}</li>
           ))}
         </ul>
-        <Plate n={4} name="bw-chair" title="A chair, kept for you" alt="A single empty chair in a bare room, in black and white" />
+        <Plate n={5} name="bw-group" title="A few, together" alt="A small group meditating in a bare hall, in black and white" wide />
       </section>
 
       <section id="stories" className="l2-sec">
@@ -241,7 +242,8 @@ export function Landing2() {
         <p className="l2-how" data-reveal>
           {HOW.join(', then ').toLowerCase()}.
         </p>
-        <Plate n={5} name="bw-curtain" title="Morning, through a curtain" alt="Light and shadow on a curtain, in black and white" side="left" />
+        <Plate n={6} name="bw-chair" title="A chair, kept for you" alt="A single empty chair in a bare room, in black and white" />
+        <Plate n={7} name="bw-curtain" title="Morning, through a curtain" alt="Light and shadow on a curtain, in black and white" side="left" />
       </section>
 
       <section id="apply" className="l2-sec">

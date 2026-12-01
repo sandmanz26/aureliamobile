@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { BLEND, GUIDE, HOW, INCLUDED, RETREAT, STATEFLIP, STORY_LABEL, WEEKS, WHY_30 } from './content'
 import { useReducedMotion, useReveal, useScrollFrame, useTitle } from './hooks'
 import { clamp, colourAt, filledCount, illustrativeScore, luminance, progressBetween, sectionProgress } from './motion'
-import { ApplyForm, FaqList, Photo, Placeholder, WireframeBar, type PhotoName } from './parts'
+import { ApplyForm, FaqList, GuidePhoto, Photo, WireframeBar, type PhotoName } from './parts'
 import './landing.css'
 
 /** Night → dawn → morning, sampled by how far down the page you are. */
@@ -22,13 +22,13 @@ const BACKDROP: { name: PhotoName; alt: string; at: number }[] = [
 /** One photograph per week, from evening wind-down to morning (illustrative, AI-generated). */
 const WEEK_PHOTOS: { name: PhotoName; alt: string }[] = [
   { name: 'rain-window', alt: 'Rain on a window at night, a lamp still on' },
-  { name: 'hands-breath', alt: 'Hands resting on a chest, breathing slowly' },
+  { name: 'evening-listen', alt: 'Someone on a sofa under a blanket, listening with headphones' },
   { name: 'journal', alt: 'An open journal on a bed' },
   { name: 'morning-tea', alt: 'A cup of tea on a sill at sunrise' },
+  { name: 'hands-breath', alt: 'Hands resting on a chest, breathing slowly' },
   { name: 'beach-dusk', alt: 'Someone walking along a beach at sunset' },
-  { name: 'circle', alt: 'A small group seated together under a tree' },
   { name: 'hands-mat', alt: 'Hands resting palms up on a linen mat' },
-  { name: 'first-light', alt: 'A bedroom in golden morning light' },
+  { name: 'meditate-window', alt: 'Someone meditating on a cushion as the sun rises in a bedroom' },
 ]
 
 /** Opacity of backdrop layer i at page progress p: each fades in over the layer below. */
@@ -222,7 +222,7 @@ export function Landing1() {
       </section>
 
       <section className="l1-section l1-guide">
-        <Placeholder kind="PHOTO" caption="Justine, real portrait to come (first light, warm and close)" className="l1-guide-ph" />
+        <GuidePhoto name="guide-dawn" alt="A woman meditating by a window at first light, seen from behind (illustrative)" className="l1-guide-ph" />
         <div data-reveal>
           <p className="l1-kicker">Your guide</p>
           <h2 className="l1-h2">{GUIDE.name}</h2>
@@ -309,7 +309,7 @@ export function Landing1() {
           <h2 className="l1-h1">Good morning.</h2>
           <p>Apply for the founding cohort. Thirty places, eight weeks, free.</p>
           <figure className="l1-morning lp-zoom">
-            <Photo name="morning-tea" alt="A cup of tea on a window sill in warm sunrise light" />
+            <Photo name="cushion" alt="A linen meditation cushion, a blanket and a cup in morning sun" />
           </figure>
         </div>
         <ApplyForm cta="Apply for a place" />

@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { BLEND, DAY, GUIDE, HOW, INCLUDED, RETREAT, STORY_LABEL, WEEKS, WHY_30 } from './content'
 import { useReducedMotion, useReveal, useScrollFrame, useTitle } from './hooks'
 import { progressBetween } from './motion'
-import { ApplyForm, FaqList, Photo, Placeholder, WireframeBar, type PhotoName } from './parts'
+import { ApplyForm, FaqList, GuidePhoto, Photo, WireframeBar, type PhotoName } from './parts'
 import './landing.css'
 
 /** Illustrative: the real count comes from applications once they open. */
@@ -11,7 +11,7 @@ const PLACES_LEFT = 8
 const WHO = ['You sleep, but you do not rest.', 'Stress has become the background noise.', 'You want balance back, and people to find it with.']
 
 /** The day's journal rows, each with a small photograph. */
-const DAY_PHOTOS: PhotoName[] = ['morning-tea', 'first-light', 'journal', 'hands-mat', 'rain-window', 'night-bedroom']
+const DAY_PHOTOS: PhotoName[] = ['first-light', 'forest-walk', 'courtyard-journal', 'stretch', 'notebook-tea', 'sleep-listen']
 
 /** A full-bleed photograph with parallax. `video` keeps the note that a real clip replaces it later. */
 function Band({ name, alt, video, tall = false, hero = false }: { name: PhotoName; alt: string; video?: string; tall?: boolean; hero?: boolean }) {
@@ -66,7 +66,7 @@ export function Landing3() {
       <WireframeBar current={3} />
 
       <header className="l3-hero">
-        <Band name="sunrise-room" alt="A dark bedroom as the first orange sunrise reaches the window" video="8s loop, a dark bedroom slowly turning to sunrise" tall hero />
+        <Band name="terrace-dawn" alt="Someone meditating on a terrace above the sea at dawn" video="8s loop, a terrace above the sea as dawn comes up" tall hero />
         <div className="l3-hero-copy">
           <p className="l3-eyebrow" data-reveal>
             {RETREAT.name} · free · 8 weeks · 30 people · from anywhere
@@ -103,7 +103,7 @@ export function Landing3() {
       <section className="l3-stack" aria-label="The retreat">
         <article className="l3-card has-img" style={{ ['--i' as string]: 0 }}>
           <figure className="l3-card-img lp-zoom">
-            <Photo name="evening-listen" alt="Someone on a sofa under a blanket, listening with headphones" />
+            <Photo name="balcony-listen" alt="Someone on a balcony at dusk, eyes closed, listening with headphones" />
           </figure>
           <div>
           <p className="l3-card-k">01 · Who this is for</p>
@@ -119,7 +119,7 @@ export function Landing3() {
 
         <article className="l3-card has-img" style={{ ['--i' as string]: 1 }}>
           <figure className="l3-card-img lp-zoom">
-            <Photo name="hands-breath" alt="Hands resting on a chest during a slow breath" />
+            <Photo name="mudra" alt="Hands resting in a meditation mudra" />
           </figure>
           <div>
           <p className="l3-card-k">02 · What you will do</p>
@@ -135,7 +135,7 @@ export function Landing3() {
         </article>
 
         <article className="l3-card is-dark is-photo" style={{ ['--i' as string]: 2 }}>
-          <Photo name="beach-dusk" alt="" className="l3-card-bg" />
+          <Photo name="beach-group" alt="" className="l3-card-bg" />
           <p className="l3-card-k">03 · Manifesto</p>
           <p className="l3-manifesto">
             Bad to good is not a leap. It is a night that winds down a little earlier, then a night you fall asleep a little faster, then a
@@ -147,7 +147,7 @@ export function Landing3() {
         </article>
 
         <article className="l3-card l3-guide" style={{ ['--i' as string]: 3 }}>
-          <Placeholder kind="PHOTO" caption="Justine, real portrait to come (outdoors in Ibiza, late sun)" className="l3-guide-ph" />
+          <GuidePhoto name="guide-cliff" alt="A woman meditating on a cliff above a cove in late sun, seen from behind (illustrative)" className="l3-guide-ph" />
           <div>
             <p className="l3-card-k">04 · Your guide</p>
             <h2 className="l3-h2">{GUIDE.name}</h2>
@@ -189,7 +189,7 @@ export function Landing3() {
         </ol>
       </section>
 
-      <Band name="hands-mat" alt="Hands resting palms up on a linen mat in morning light" video="6s, hands on a mat, slow breath, morning light" />
+      <Band name="sunrise-room" alt="A dark bedroom as the first orange sunrise reaches the window" video="6s, a dark bedroom slowly turning to sunrise" />
 
       <section className="l3-sec l3-scarce">
         <p className="l3-card-k" data-reveal>07 · The original 30</p>
