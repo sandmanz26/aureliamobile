@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-01 — Retreat landings with AI-generated photographs (U171, J227)
+
+/landing1–3 use 20 AI-generated images (`public/landing`, illustrative): v1 night-to-dawn photo backdrop following the scroll, week-card photos, thirty mats, morning tea; v2 black-and-white plates; v3 photo bands, card photos, journal thumbnails, coast behind the waitlist. Justine stays a placeholder. Photos are runtime-cached, not precached. Production stays at U168 until asked.
+
+Branches: `web_app`, `admin_cms`.
+
 ### 2026-12-01 — Chapters in the admin (U170, J226)
 
 Admin → AI brain → Chapters (`/admin/chapters`): the chapter as the one unit (progress, learning, cost, habit). Shared contract `chapters.ts` (five layers with AKPs and cost, draft prompt, check-in) and the Coach Planner (`gamePlan`, `replan`); journey, anatomy, cost and simulator visuals; contract in FOR-BACKEND §1.10. Staging only (`RELEASES.chapters`).

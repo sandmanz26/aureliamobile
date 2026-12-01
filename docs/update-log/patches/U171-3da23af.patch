@@ -1,0 +1,624 @@
+From 3da23af806d90bd156c46733aca5346b64bd0bfc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 17:48:04 +0000
+Subject: [PATCH] Retreat landings 1-3: AI-generated photographs, night-to-dawn
+ backdrop, B&W plates, photo bands (U171)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/landing/Landing1.tsx | 74 ++++++++++++++++++++++++++++---
+ src/landing/Landing2.tsx | 24 +++++++++-
+ src/landing/Landing3.tsx | 47 +++++++++++++++-----
+ src/landing/landing.css  | 95 +++++++++++++++++++++++++++++++++++++++-
+ src/landing/parts.tsx    | 30 ++++++++++++-
+ src/landing/photos.ts    | 10 +++++
+ vite.config.ts           | 13 +++++-
+ 7 files changed, 269 insertions(+), 24 deletions(-)
+ create mode 100644 src/landing/photos.ts
+
+diff --git a/src/landing/Landing1.tsx b/src/landing/Landing1.tsx
+index eb2944f..2207873 100644
+--- a/src/landing/Landing1.tsx
++++ b/src/landing/Landing1.tsx
+@@ -2,7 +2,7 @@ import { useRef } from 'react'
+ import { BLEND, GUIDE, HOW, INCLUDED, RETREAT, STATEFLIP, STORY_LABEL, WEEKS, WHY_30 } from './content'
+ import { useReducedMotion, useReveal, useScrollFrame, useTitle } from './hooks'
+ import { clamp, colourAt, filledCount, illustrativeScore, luminance, progressBetween, sectionProgress } from './motion'
+-import { ApplyForm, FaqList, Placeholder, WireframeBar } from './parts'
++import { ApplyForm, FaqList, Photo, Placeholder, WireframeBar, type PhotoName } from './parts'
+ import './landing.css'
+ 
+ /** Night → dawn → morning, sampled by how far down the page you are. */
+@@ -11,6 +11,33 @@ const SKY = ['#0d1120', '#141a30', '#2a2740', '#5b4352', '#b27a5c', '#e6c39c', '
+ const MANIFESTO =
+   'You are not broken. You are tired in a way that one good night has not fixed. For eight weeks, thirty people will practise together, a little every day, with a guide, a Wellness Manager and an AI that listens to how you feel. Not a library of content. A path, from bad to good.'
+ 
++/** The fixed backdrop: four photographs, crossfaded by the same scroll progress as the sky. */
++const BACKDROP: { name: PhotoName; alt: string; at: number }[] = [
++  { name: 'night-bedroom', alt: 'A dark bedroom at night, moonlight across an unmade bed', at: 0 },
++  { name: 'blue-hour', alt: '', at: 0.14 },
++  { name: 'sunrise-room', alt: '', at: 0.32 },
++  { name: 'first-light', alt: '', at: 0.5 },
++]
++
++/** One photograph per week, from evening wind-down to morning (illustrative, AI-generated). */
++const WEEK_PHOTOS: { name: PhotoName; alt: string }[] = [
++  { name: 'rain-window', alt: 'Rain on a window at night, a lamp still on' },
++  { name: 'hands-breath', alt: 'Hands resting on a chest, breathing slowly' },
++  { name: 'journal', alt: 'An open journal on a bed' },
++  { name: 'morning-tea', alt: 'A cup of tea on a sill at sunrise' },
++  { name: 'beach-dusk', alt: 'Someone walking along a beach at sunset' },
++  { name: 'circle', alt: 'A small group seated together under a tree' },
++  { name: 'hands-mat', alt: 'Hands resting palms up on a linen mat' },
++  { name: 'first-light', alt: 'A bedroom in golden morning light' },
++]
++
++/** Opacity of backdrop layer i at page progress p: each fades in over the layer below. */
++function layerOpacity(i: number, p: number): number {
++  if (i === 0) return 1
++  const at = BACKDROP[i].at
++  return clamp((p - at) / 0.1)
++}
++
+ const SCORES = WEEKS.map((w) => illustrativeScore(w.n))
+ 
+ /** Chart geometry for the illustrative sleep-score line (viewBox 0 0 700 140). */
+@@ -31,6 +58,7 @@ export function Landing1() {
+   const readout = useRef<HTMLSpanElement>(null)
+   const dots = useRef<HTMLDivElement>(null)
+   const dotCount = useRef<HTMLSpanElement>(null)
++  const backdrop = useRef<HTMLDivElement>(null)
+   useReveal(root, reduce)
+ 
+   // The sky follows the scroll position, reduced motion or not: it is colour, not movement.
+@@ -42,6 +70,15 @@ export function Landing1() {
+     const bg = colourAt(SKY, p)
+     el.style.setProperty('--sky', bg)
+     el.dataset.light = luminance(bg) > 0.3 ? 'true' : 'false'
++    // The photographs follow the same progress: night, blue hour, sunrise, first light.
++    // The veil (the sky colour over them) lifts at the top and settles once text takes over.
++    const b = backdrop.current
++    if (b) {
++      b.querySelectorAll<HTMLElement>('.l1-bd-layer').forEach((layer, i) => {
++        layer.style.opacity = layerOpacity(i, p).toFixed(3)
++      })
++      b.style.setProperty('--veil', (0.3 + 0.52 * clamp(p / 0.12)).toFixed(3))
++    }
+   }, false)
+ 
+   useScrollFrame(() => {
+@@ -61,6 +98,12 @@ export function Landing1() {
+       const p = sectionProgress(r.top, r.height, vh)
+       const travel = Math.max(0, t.scrollWidth - (t.parentElement?.clientWidth ?? 0))
+       t.style.transform = `translate3d(${-travel * p}px,0,0)`
++      // Each week's photograph opens as its card slides into view.
++      const vw = window.innerWidth
++      t.querySelectorAll<HTMLElement>('.l1-week').forEach((card) => {
++        const left = card.getBoundingClientRect().left
++        card.style.setProperty('--open', clamp((vw - left) / (vw * 0.45)).toFixed(3))
++      })
+       if (line.current) line.current.style.strokeDashoffset = String(1 - p)
+       const week = 1 + p * (WEEKS.length - 1)
+       if (readout.current) readout.current.textContent = String(illustrativeScore(week))
+@@ -78,6 +121,14 @@ export function Landing1() {
+     <div ref={root} className={`lp l1 ${reduce ? 'is-still' : ''}`} data-light="false">
+       <WireframeBar current={1} />
+ 
++      <div ref={backdrop} className="l1-backdrop">
++        {BACKDROP.map((b, i) => (
++          <div key={b.name} className={`l1-bd-layer ${i === 0 ? 'is-night' : ''}`} style={{ opacity: i === 0 ? 1 : 0 }}>
++            <Photo name={b.name} alt={b.alt} hero={i === 0} />
++          </div>
++        ))}
++      </div>
++
+       <header className="l1-hero">
+         <p className="l1-time" data-reveal>2:47 a.m.</p>
+         <h1 className="l1-h1" data-reveal>Still awake.</h1>
+@@ -136,6 +187,9 @@ export function Landing1() {
+             <div ref={track} className="l1-track">
+               {WEEKS.map((w, i) => (
+                 <article key={w.n} className="l1-week">
++                  <figure className="l1-week-img lp-zoom">
++                    <Photo name={WEEK_PHOTOS[i].name} alt={WEEK_PHOTOS[i].alt} />
++                  </figure>
+                   <p className="l1-week-n">Week {w.n}</p>
+                   <h3>{w.title}</h3>
+                   <p>{w.line}</p>
+@@ -168,7 +222,7 @@ export function Landing1() {
+       </section>
+ 
+       <section className="l1-section l1-guide">
+-        <Placeholder kind="IMAGE" caption="Justine, portrait at first light, warm and close" className="l1-guide-ph" />
++        <Placeholder kind="PHOTO" caption="Justine, real portrait to come (first light, warm and close)" className="l1-guide-ph" />
+         <div data-reveal>
+           <p className="l1-kicker">Your guide</p>
+           <h2 className="l1-h2">{GUIDE.name}</h2>
+@@ -211,11 +265,14 @@ export function Landing1() {
+           </ul>
+         </div>
+         <div>
+-          <div ref={dots} className="l1-dots" aria-hidden="true">
+-            {Array.from({ length: 30 }, (_, i) => (
+-              <span key={i} className="l1-dot" />
+-            ))}
+-          </div>
++          <figure className="l1-mats lp-zoom" data-reveal>
++            <Photo name="thirty-mats" alt="Thirty yoga mats laid in a circle in a sunlit studio, seen from above" />
++            <div ref={dots} className="l1-dots" aria-hidden="true">
++              {Array.from({ length: 30 }, (_, i) => (
++                <span key={i} className="l1-dot" />
++              ))}
++            </div>
++          </figure>
+           <p className="l1-dots-cap">
+             <span ref={dotCount}>{reduce ? 30 : 0}</span> of 30 founding places, filling as you read
+           </p>
+@@ -251,6 +308,9 @@ export function Landing1() {
+           <p className="l1-time">7:02 a.m.</p>
+           <h2 className="l1-h1">Good morning.</h2>
+           <p>Apply for the founding cohort. Thirty places, eight weeks, free.</p>
++          <figure className="l1-morning lp-zoom">
++            <Photo name="morning-tea" alt="A cup of tea on a window sill in warm sunrise light" />
++          </figure>
+         </div>
+         <ApplyForm cta="Apply for a place" />
+       </section>
+diff --git a/src/landing/Landing2.tsx b/src/landing/Landing2.tsx
+index 3151d3d..6a777e4 100644
+--- a/src/landing/Landing2.tsx
++++ b/src/landing/Landing2.tsx
+@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
+ import { BLEND, GUIDE, HOW, INCLUDED, RETREAT, STATEFLIP, STORY_LABEL, WEEKS, WHY_30 } from './content'
+ import { useNow, useReducedMotion, useReveal, useScrollFrame, useTitle } from './hooks'
+ import { clamp, clockIn, hourLine } from './motion'
+-import { ApplyForm, FaqList, Placeholder, WireframeBar } from './parts'
++import { ApplyForm, FaqList, Photo, Placeholder, WireframeBar, type PhotoName } from './parts'
+ import './landing.css'
+ 
+ const SECTIONS = [
+@@ -31,6 +31,20 @@ function Rise({ lines, as: Tag = 'h2', className = '' }: { lines: string[]; as?:
+   )
+ }
+ 
++/** A magazine plate: one black-and-white image, a lot of paper around it, a small-caps caption. */
++function Plate({ n, name, title, alt, wide = false, side = 'right' }: { n: number; name: PhotoName; title: string; alt: string; wide?: boolean; side?: 'left' | 'right' }) {
++  return (
++    <figure className={`l2-plate ${wide ? 'is-wide' : ''} is-${side}`} data-reveal>
++      <div className="l2-plate-img lp-zoom">
++        <Photo name={name} alt={alt} />
++      </div>
++      <figcaption>
++        Plate {String(n).padStart(2, '0')} — {title}
++      </figcaption>
++    </figure>
++  )
++}
++
+ function Head({ i, children }: { i: number; children: string }) {
+   return (
+     <div className="l2-head">
+@@ -136,6 +150,7 @@ export function Landing2() {
+             ))}
+           </ul>
+         </div>
++        <Plate n={1} name="bw-lake" title="Stillness" alt="A still lake in morning mist, in black and white" />
+       </section>
+ 
+       <section id="weeks" className="l2-sec">
+@@ -153,10 +168,12 @@ export function Landing2() {
+         </ol>
+       </section>
+ 
++      <Plate n={2} name="bw-sea" title="Weather passing" alt="Low clouds moving over a calm sea, in black and white" wide />
++
+       <section id="guide" className="l2-sec">
+         <Head i={2}>the guide</Head>
+         <div className="l2-cols">
+-          <Placeholder kind="IMAGE" caption="Justine, black and white, seated, a lot of empty wall" className="l2-portrait" />
++          <Placeholder kind="PHOTO" caption="Justine, real portrait to come (black and white, seated, empty wall)" className="l2-portrait" />
+           <div data-reveal>
+             <Rise lines={[GUIDE.name + '.']} />
+             <p className="l2-small">{GUIDE.role}</p>
+@@ -179,6 +196,7 @@ export function Landing2() {
+             </div>
+           ))}
+         </dl>
++        <Plate n={3} name="bw-hand" title="An open hand" alt="An open hand resting on linen, in black and white" side="left" />
+       </section>
+ 
+       <section id="path" className="l2-sec">
+@@ -208,6 +226,7 @@ export function Landing2() {
+             <li key={w}>{w}</li>
+           ))}
+         </ul>
++        <Plate n={4} name="bw-chair" title="A chair, kept for you" alt="A single empty chair in a bare room, in black and white" />
+       </section>
+ 
+       <section id="stories" className="l2-sec">
+@@ -222,6 +241,7 @@ export function Landing2() {
+         <p className="l2-how" data-reveal>
+           {HOW.join(', then ').toLowerCase()}.
+         </p>
++        <Plate n={5} name="bw-curtain" title="Morning, through a curtain" alt="Light and shadow on a curtain, in black and white" side="left" />
+       </section>
+ 
+       <section id="apply" className="l2-sec">
+diff --git a/src/landing/Landing3.tsx b/src/landing/Landing3.tsx
+index d64c68d..3bde1b5 100644
+--- a/src/landing/Landing3.tsx
++++ b/src/landing/Landing3.tsx
+@@ -2,7 +2,7 @@ import { useRef } from 'react'
+ import { BLEND, DAY, GUIDE, HOW, INCLUDED, RETREAT, STORY_LABEL, WEEKS, WHY_30 } from './content'
+ import { useReducedMotion, useReveal, useScrollFrame, useTitle } from './hooks'
+ import { progressBetween } from './motion'
+-import { ApplyForm, FaqList, Placeholder, WireframeBar } from './parts'
++import { ApplyForm, FaqList, Photo, Placeholder, WireframeBar, type PhotoName } from './parts'
+ import './landing.css'
+ 
+ /** Illustrative: the real count comes from applications once they open. */
+@@ -10,12 +10,21 @@ const PLACES_LEFT = 8
+ 
+ const WHO = ['You sleep, but you do not rest.', 'Stress has become the background noise.', 'You want balance back, and people to find it with.']
+ 
+-function Band({ kind, caption, tall = false }: { kind: 'IMAGE' | 'VIDEO'; caption: string; tall?: boolean }) {
++/** The day's journal rows, each with a small photograph. */
++const DAY_PHOTOS: PhotoName[] = ['morning-tea', 'first-light', 'journal', 'hands-mat', 'rain-window', 'night-bedroom']
++
++/** A full-bleed photograph with parallax. `video` keeps the note that a real clip replaces it later. */
++function Band({ name, alt, video, tall = false, hero = false }: { name: PhotoName; alt: string; video?: string; tall?: boolean; hero?: boolean }) {
+   return (
+     <div className={`l3-band ${tall ? 'is-tall' : ''}`} data-parallax>
+       <div className="l3-par">
+-        <Placeholder kind={kind} caption={caption} className="l3-band-ph" />
++        <Photo name={name} alt={alt} hero={hero} className="l3-band-img" />
+       </div>
++      {video && (
++        <p className="l3-band-note">
++          <b>VIDEO:</b> {video} (to come)
++        </p>
++      )}
+     </div>
+   )
+ }
+@@ -57,7 +66,7 @@ export function Landing3() {
+       <WireframeBar current={3} />
+ 
+       <header className="l3-hero">
+-        <Band kind="VIDEO" caption="8s loop, a dark bedroom slowly turning to sunrise" tall />
++        <Band name="sunrise-room" alt="A dark bedroom as the first orange sunrise reaches the window" video="8s loop, a dark bedroom slowly turning to sunrise" tall hero />
+         <div className="l3-hero-copy">
+           <p className="l3-eyebrow" data-reveal>
+             {RETREAT.name} · free · 8 weeks · 30 people · from anywhere
+@@ -92,7 +101,11 @@ export function Landing3() {
+       </div>
+ 
+       <section className="l3-stack" aria-label="The retreat">
+-        <article className="l3-card" style={{ ['--i' as string]: 0 }}>
++        <article className="l3-card has-img" style={{ ['--i' as string]: 0 }}>
++          <figure className="l3-card-img lp-zoom">
++            <Photo name="evening-listen" alt="Someone on a sofa under a blanket, listening with headphones" />
++          </figure>
++          <div>
+           <p className="l3-card-k">01 · Who this is for</p>
+           <h2 className="l3-h2">If nights feel long and days feel heavy.</h2>
+           <ul className="l3-who">
+@@ -101,9 +114,14 @@ export function Landing3() {
+             ))}
+           </ul>
+           <p className="l3-small">Sleep, stress, balance, connection. Not therapy; guided wellness, with licensed therapists when needed.</p>
++          </div>
+         </article>
+ 
+-        <article className="l3-card" style={{ ['--i' as string]: 1 }}>
++        <article className="l3-card has-img" style={{ ['--i' as string]: 1 }}>
++          <figure className="l3-card-img lp-zoom">
++            <Photo name="hands-breath" alt="Hands resting on a chest during a slow breath" />
++          </figure>
++          <div>
+           <p className="l3-card-k">02 · What you will do</p>
+           <h2 className="l3-h2">Daily practice, held by people and by Aurelia.</h2>
+           <ul className="l3-inc">
+@@ -113,9 +131,11 @@ export function Landing3() {
+               </li>
+             ))}
+           </ul>
++          </div>
+         </article>
+ 
+-        <article className="l3-card is-dark" style={{ ['--i' as string]: 2 }}>
++        <article className="l3-card is-dark is-photo" style={{ ['--i' as string]: 2 }}>
++          <Photo name="beach-dusk" alt="" className="l3-card-bg" />
+           <p className="l3-card-k">03 · Manifesto</p>
+           <p className="l3-manifesto">
+             Bad to good is not a leap. It is a night that winds down a little earlier, then a night you fall asleep a little faster, then a
+@@ -127,7 +147,7 @@ export function Landing3() {
+         </article>
+ 
+         <article className="l3-card l3-guide" style={{ ['--i' as string]: 3 }}>
+-          <Placeholder kind="IMAGE" caption="Justine outdoors in Ibiza, late sun, mid-breath" className="l3-guide-ph" />
++          <Placeholder kind="PHOTO" caption="Justine, real portrait to come (outdoors in Ibiza, late sun)" className="l3-guide-ph" />
+           <div>
+             <p className="l3-card-k">04 · Your guide</p>
+             <h2 className="l3-h2">{GUIDE.name}</h2>
+@@ -140,7 +160,7 @@ export function Landing3() {
+         </article>
+       </section>
+ 
+-      <Band kind="IMAGE" caption="Wide, a quiet terrace at dusk, linen and long shadows" />
++      <Band name="terrace-dusk" alt="A quiet Mediterranean terrace at dusk, linen and long shadows" />
+ 
+       <section className="l3-sec">
+         <p className="l3-card-k" data-reveal>05 · A day in the retreat</p>
+@@ -148,6 +168,7 @@ export function Landing3() {
+         <ol className="l3-day">
+           {DAY.map((d, i) => (
+             <li key={d.t} data-reveal style={{ transitionDelay: `${i * 70}ms` }}>
++              <Photo name={DAY_PHOTOS[i]} alt="" className="l3-day-img" />
+               <time>{d.t}</time>
+               <strong>{d.title}</strong>
+               <span>{d.line}</span>
+@@ -168,10 +189,13 @@ export function Landing3() {
+         </ol>
+       </section>
+ 
+-      <Band kind="VIDEO" caption="6s, hands on a mat, slow breath, morning light" />
++      <Band name="hands-mat" alt="Hands resting palms up on a linen mat in morning light" video="6s, hands on a mat, slow breath, morning light" />
+ 
+       <section className="l3-sec l3-scarce">
+         <p className="l3-card-k" data-reveal>07 · The original 30</p>
++        <figure className="l3-scarce-img lp-zoom" data-reveal>
++          <Photo name="circle" alt="A small group seated in a circle under a tree, seen from behind" />
++        </figure>
+         <h2 className="l3-h2" data-reveal>
+           {PLACES_LEFT} of 30 places left <em>illustrative</em>
+         </h2>
+@@ -197,6 +221,8 @@ export function Landing3() {
+         <FaqList />
+       </section>
+ 
++      <div className="l3-apply-wrap">
++        <Photo name="coast" alt="" className="l3-apply-bg" />
+       <section id="apply" className="l3-sec l3-apply">
+         <div data-reveal>
+           <p className="l3-card-k">{HOW.join(' → ')}</p>
+@@ -205,6 +231,7 @@ export function Landing3() {
+         </div>
+         <ApplyForm cta="Join the waitlist" />
+       </section>
++      </div>
+     </div>
+   )
+ }
+diff --git a/src/landing/landing.css b/src/landing/landing.css
+index 9112157..0478275 100644
+--- a/src/landing/landing.css
++++ b/src/landing/landing.css
+@@ -1,7 +1,8 @@
+ /*
+  * Retreat landing wireframes (/landing1–3, U167). Imported only by those pages,
+  * and every rule is scoped under .lp so nothing reaches the app.
+- * Lo-fi: neutral palette, placeholders for every photo and video.
++ * Since U171 they carry AI-generated photographs (public/landing, illustrative);
++ * Justine stays a labelled placeholder because she is a real person.
+  */
+ 
+ .lp {
+@@ -30,7 +31,7 @@
+ .lp-bar-links { display: flex; gap: 4px; flex-shrink: 0; }
+ .lp-bar-link { padding: 4px 8px; border-radius: 999px; color: inherit; text-decoration: none; }
+ .lp-bar-link[aria-current='page'] { background: #f2ede4; color: #1c1b19; }
+-@media (max-width: 520px) { .lp-bar-note { font-size: 0; } .lp-bar-note::before { content: 'Lo-fi wireframe'; font-size: 11px; } }
++@media (max-width: 520px) { .lp-bar-note { font-size: 0; } .lp-bar-note::before { content: attr(data-short); font-size: 11px; } }
+ 
+ /* ---------- shared: placeholder ---------- */
+ .lp-ph {
+@@ -344,6 +345,93 @@
+ .l3-apply { display: grid; gap: 48px; padding-bottom: 160px; }
+ @media (min-width: 1024px) { .l3-apply { grid-template-columns: 1fr 1fr; gap: 96px; } }
+ 
++/* ======================================================================
++   U171 — photographs (AI-generated, illustrative)
++   ====================================================================== */
++.lp-img { display: block; width: 100%; height: 100%; object-fit: cover; }
++/* Film grain: a tiny inline SVG noise, over everything but under the bar. */
++.lp::after {
++  content: ''; position: fixed; inset: 0; z-index: 45; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
++  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
++}
++.lp-zoom { overflow: hidden; }
++.lp-zoom .lp-img { transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
++@media (hover: hover) and (min-width: 1024px) { .lp-zoom:hover .lp-img { transform: scale(1.035); } }
++.lp-ph { background-image: linear-gradient(135deg, color-mix(in srgb, currentColor 4%, transparent), color-mix(in srgb, currentColor 10%, transparent)); }
++
++/* v1: the fixed backdrop turns from night to morning under the sky's veil. */
++.l1 > :not(.l1-backdrop):not(.lp-bar) { position: relative; z-index: 1; }
++.l1-backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; --veil: .3; }
++.l1-bd-layer { position: absolute; inset: 0; will-change: opacity; }
++.l1-bd-layer.is-night .lp-img { animation: l1-kenburns 38s ease-in-out infinite alternate; transform-origin: 60% 40%; }
++@keyframes l1-kenburns { from { transform: scale(1); } to { transform: scale(1.1) translate3d(-1.5%, 1%, 0); } }
++.l1-backdrop::after { content: ''; position: absolute; inset: 0; background: var(--sky); opacity: var(--veil); }
++.l1-hero::before {
++  content: ''; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1; pointer-events: none;
++  background: linear-gradient(90deg, rgb(8 10 22 / .72) 0%, rgb(8 10 22 / .35) 55%, rgb(8 10 22 / 0) 100%),
++    linear-gradient(180deg, rgb(8 10 22 / 0) 55%, var(--sky) 100%);
++}
++@media (max-width: 1023px) { .l1-hero::before { background: linear-gradient(180deg, rgb(8 10 22 / .35) 0%, rgb(8 10 22 / .7) 55%, var(--sky) 100%); } }
++.l1-hero { text-shadow: 0 1px 24px rgb(0 0 0 / .35); }
++.l1-week-img {
++  margin: 0 0 14px; aspect-ratio: 16 / 10; max-height: 18vh; width: 100%; border-radius: 12px; --open: 1;
++  clip-path: inset(0 calc((1 - var(--open)) * 100%) 0 0 round 12px);
++}
++.l1-week-img .lp-img { transform: scale(calc(1.12 - var(--open) * .12)); }
++@media (min-width: 1024px) { .l1-week-img { max-height: 24vh; } }
++.l1-mats { position: relative; margin: 0; aspect-ratio: 16 / 10; border-radius: 16px; color: #faf6ef; max-width: 560px; }
++.l1-mats::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(20 16 12 / .05) 30%, rgb(20 16 12 / .72) 100%); }
++.l1-mats .l1-dots { position: absolute; z-index: 1; left: 20px; right: 20px; bottom: 20px; gap: 8px; max-width: 360px; }
++.l1-mats .l1-dot { border-color: #faf6ef; }
++.l1-morning { margin: 32px 0 0; aspect-ratio: 4 / 3; border-radius: 16px; max-width: 520px; box-shadow: 0 24px 60px -24px rgb(120 70 30 / .45); }
++
++/* v2: plates — slow fade with a settle from a slight scale. */
++.l2-plate { margin: 96px 0 0; max-width: 560px; }
++.l2-plate.is-right { margin-left: auto; }
++.l2-plate.is-wide { max-width: none; margin: 64px 0 0; }
++.l2-plate-img { aspect-ratio: 3 / 4; background: #dedad2; }
++.l2-plate.is-wide .l2-plate-img { aspect-ratio: 16 / 9; }
++@media (min-width: 1024px) { .l2-plate.is-wide .l2-plate-img { aspect-ratio: 21 / 9; } }
++.l2-plate .lp-img { filter: grayscale(1) contrast(1.02); transform: scale(1.06); transition: transform 2.6s cubic-bezier(.16,1,.3,1); }
++.l2-plate.is-in .lp-img { transform: none; }
++.l2-plate.is-in .lp-zoom:hover .lp-img { transform: scale(1.02); }
++.l2-plate figcaption { margin-top: 14px; font-size: 12px; font-variant: all-small-caps; letter-spacing: .16em; opacity: .7; padding: 0 var(--plate-pad, 0px); }
++.l2-plate.is-wide figcaption { --plate-pad: var(--gutter); }
++.l2-portrait { filter: grayscale(1); }
++
++/* v3: photographs in the bands, the cards and the journal. */
++.l3-band-img { height: 100%; }
++.l3-band::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgb(20 14 10 / .1), rgb(20 14 10 / .25)); }
++.l3-hero .l3-band::after { background: linear-gradient(180deg, rgb(20 14 10 / .25) 0%, rgb(20 14 10 / .2) 35%, rgb(20 14 10 / .82) 100%); }
++.l3-band-note {
++  position: absolute; z-index: 2; right: 12px; top: 12px; margin: 0; padding: 4px 8px; border-radius: 6px;
++  font: 11px/1.3 ui-monospace, Menlo, monospace; color: #f6f1e9; background: rgb(20 14 10 / .45); backdrop-filter: blur(4px);
++}
++.l3-hero-copy { z-index: 2; text-shadow: 0 1px 20px rgb(0 0 0 / .3); }
++.l3-card.has-img { display: grid; gap: 24px; align-content: start; }
++@media (min-width: 1024px) { .l3-card.has-img { grid-template-columns: .8fr 1.2fr; gap: 56px; align-items: start; } }
++.l3-card-img { margin: 0; border-radius: 14px; aspect-ratio: 16 / 10; }
++@media (min-width: 1024px) { .l3-card-img { aspect-ratio: 4 / 5; max-height: 480px; } }
++.l3-card.is-photo { overflow: hidden; isolation: isolate; }
++.l3-card-bg { position: absolute; inset: 0; z-index: -1; opacity: .42; }
++.l3-card.is-photo::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(35 29 23 / .35), rgb(35 29 23 / .85)); }
++.l3-day li { grid-template-columns: 64px minmax(0, 1fr) 64px; }
++.l3-day-img { grid-column: 3; grid-row: 1 / span 2; width: 64px; height: 64px; border-radius: 10px; align-self: center; }
++.l3-day time { grid-row: 1; grid-column: 1; }
++.l3-day strong { grid-column: 2; grid-row: 1; }
++.l3-day span { grid-row: 2; }
++@media (min-width: 1024px) {
++  .l3-day li { grid-template-columns: 120px minmax(0, 0.8fr) minmax(0, 1.2fr) 88px; align-items: center; }
++  .l3-day-img { grid-column: 4; grid-row: 1; width: 88px; height: 66px; }
++  .l3-day span { grid-row: 1; }
++}
++.l3-scarce-img { margin: 0 0 40px; aspect-ratio: 16 / 9; border-radius: 20px; }
++@media (min-width: 1024px) { .l3-scarce-img { aspect-ratio: 21 / 9; } }
++.l3-apply-wrap { position: relative; isolation: isolate; color: #f6f1e9; --submit-hover-ink: #231d17; overflow: hidden; }
++.l3-apply-bg { position: absolute; inset: 0; z-index: -2; }
++.l3-apply-wrap::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(20 24 28 / .55), rgb(20 18 16 / .78)); }
++.l3-apply-wrap .l3-apply { padding-top: 140px; }
++
+ /* ---------- reduced motion: the resting state ---------- */
+ @media (prefers-reduced-motion: reduce) {
+   .lp [data-reveal], .lp [data-reveal].is-in { opacity: 1 !important; transform: none !important; transition: none !important; }
+@@ -364,4 +452,7 @@
+   .l3-marquee-track { flex-wrap: wrap; width: auto; }
+   .l3-marquee-track > span[aria-hidden] { display: none; }
+   .l3-marquee-track > span { flex-wrap: wrap; }
++  .l1-week-img { clip-path: none; max-height: none; }
++  .l1-week-img .lp-img, .l2-plate .lp-img { transform: none !important; }
++  .l1-hero { min-height: calc(100svh - var(--top)); }
+ }
+diff --git a/src/landing/parts.tsx b/src/landing/parts.tsx
+index 5b8d553..6a5e76d 100644
+--- a/src/landing/parts.tsx
++++ b/src/landing/parts.tsx
+@@ -1,6 +1,9 @@
+ import { useState, type FormEvent } from 'react'
+ import { Link } from 'react-router-dom'
+ import { APPLY_DONE, FAQ } from './content'
++import { PHOTOS, type PhotoName } from './photos'
++
++export type { PhotoName } from './photos'
+ 
+ const VERSIONS = [
+   { to: '/landing1', label: 'Wireframe v1' },
+@@ -12,7 +15,9 @@ const VERSIONS = [
+ export function WireframeBar({ current }: { current: 1 | 2 | 3 }) {
+   return (
+     <div className="lp-bar" role="navigation" aria-label="Wireframe versions">
+-      <span className="lp-bar-note">Low-fidelity wireframe · placeholders only</span>
++      <span className="lp-bar-note" data-short="AI images, illustrative">
++        Wireframe v{current} · images AI-generated, illustrative
++      </span>
+       <span className="lp-bar-links">
+         {VERSIONS.map((v, i) => (
+           <Link key={v.to} to={v.to} aria-current={current === i + 1 ? 'page' : undefined} className="lp-bar-link">
+@@ -24,8 +29,29 @@ export function WireframeBar({ current }: { current: 1 | 2 | 3 }) {
+   )
+ }
+ 
++/**
++ * One landing image. Intrinsic width/height reserve the box (no layout shift);
++ * lazy unless it is the page's hero. `alt=""` marks a decorative one.
++ */
++export function Photo({ name, alt, className = '', hero = false }: { name: PhotoName; alt: string; className?: string; hero?: boolean }) {
++  const [w, h] = PHOTOS[name]
++  return (
++    <img
++      src={`/landing/${name}.webp`}
++      alt={alt}
++      width={w}
++      height={h}
++      className={`lp-img ${className}`}
++      loading={hero ? 'eager' : 'lazy'}
++      decoding="async"
++      fetchPriority={hero ? 'high' : 'auto'}
++      draggable={false}
++    />
++  )
++}
++
+ /** A labelled box with a diagonal cross: where a real photo or video goes. */
+-export function Placeholder({ kind, caption, className = '' }: { kind: 'IMAGE' | 'VIDEO'; caption: string; className?: string }) {
++export function Placeholder({ kind, caption, className = '' }: { kind: 'IMAGE' | 'VIDEO' | 'PHOTO'; caption: string; className?: string }) {
+   return (
+     <figure className={`lp-ph ${className}`} aria-label={`${kind} placeholder: ${caption}`}>
+       <svg className="lp-ph-x" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+diff --git a/src/landing/photos.ts b/src/landing/photos.ts
+new file mode 100644
+index 0000000..bb9bdb9
+--- /dev/null
++++ b/src/landing/photos.ts
+@@ -0,0 +1,10 @@
++/** The images in public/landing (U171): AI-generated, illustrative, never a real person. */
++export const PHOTOS = {
++  'night-bedroom': [1600, 905], 'blue-hour': [1600, 905], 'sunrise-room': [1600, 905], 'first-light': [1600, 905],
++  'morning-tea': [1600, 1195], 'rain-window': [1600, 1195], 'evening-listen': [1600, 1195], 'hands-breath': [1600, 1195],
++  journal: [1600, 1195], 'hands-mat': [1600, 905], 'beach-dusk': [1600, 1195], 'thirty-mats': [1600, 905],
++  circle: [1600, 1195], 'terrace-dusk': [1600, 905], coast: [1600, 905],
++  'bw-lake': [1195, 1600], 'bw-curtain': [1195, 1600], 'bw-chair': [1195, 1600], 'bw-sea': [1600, 905], 'bw-hand': [1195, 1600],
++} as const satisfies Record<string, readonly [number, number]>
++
++export type PhotoName = keyof typeof PHOTOS
+diff --git a/vite.config.ts b/vite.config.ts
+index 9cfce66..c09fd2d 100644
+--- a/vite.config.ts
++++ b/vite.config.ts
+@@ -97,7 +97,9 @@ export default defineConfig({
+         // three.js behind the off-by-default 3D network, and the /wiki team
+         // documents (180 kB): fetched when first opened, not installed for everyone.
+         // Mermaid (the wiki's flow charts, U098) likewise.
+-        globIgnores: ['**/networkScene-*.js', '**/GuidePage-*', '**/mermaid-vendor-*'],
++        // The retreat landing photographs (public/landing, ~1.9 MB, U171) are for
++        // /landing1–3 visitors only: cached as seen (route below), not installed for everyone.
++        globIgnores: ['**/networkScene-*.js', '**/GuidePage-*', '**/mermaid-vendor-*', 'landing/**'],
+         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+         navigateFallback: '/index.html',
+         navigateFallbackDenylist: [/^\/api\//, /^\/__/],
+@@ -125,6 +127,15 @@ export default defineConfig({
+               cacheableResponse: { statuses: [0, 200] },
+             },
+           },
++          {
++            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/landing/'),
++            handler: 'CacheFirst',
++            options: {
++              cacheName: 'landing-photos',
++              expiration: { maxEntries: 40, maxAgeSeconds: 30 * 24 * 60 * 60 },
++              cacheableResponse: { statuses: [200] },
++            },
++          },
+           {
+             urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/assets/'),
+             handler: 'CacheFirst',
+-- 
+2.43.0
+

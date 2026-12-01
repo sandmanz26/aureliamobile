@@ -134,6 +134,7 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 | J181 | 2026-11-25 | Review + code | Review whether the reports are understandable even to a layperson, and fix them | U128 |
 | J182 | 2026-11-25 | Code | UX feedback report from the latest feedback group; drop "what this report says"; a goal on every report; make "many sources → iterations → product" visible; drawers instead of page changes | U129 |
 | J183 | 2026-11-25 | Code + research | Better buyer agent visualisation; therapeutic map and interactive Healing Map; B2B2C research using everything known, with the features to build, in a report | U130, U131, U132 |
+| J227 | 2026-12-01 | Code | Use a 20-image Higgsfield quota (from the product owner) to make the retreat landings /landing1–3 feel alive and premium without AI slop; Justine stays a placeholder. | U171 |
 | J226 | 2026-12-01 | Code | Implement the chapter system the business owner wants (one unit for progress, learning, cost and habit; layers script → voice → music → image → video; Coach Planner game plan), with strong visuals in the admin | U170 |
 | J225 | 2026-12-01 | Code | Fix the Regenerate (Recreate) button hidden behind the tab bar on session details (mobile, v5); remove the Challenge section from the MVP | U169 |
 | J224 | 2026-12-01 | Ops + code | Put the retreat landing wireframes on production; the business owner's bug (Regenerate button hidden behind the tab bar on session details, v5 mobile) and request (remove Monthly Challenge from the MVP); should the AKP count grow | U168 |
@@ -2276,6 +2277,13 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 ### J183 — Visuals, maps, B2B2C round 2
 - **Done:** U130, U131, U132.
 - **Key finding of round 2:** lead with a free first week, then charge. Trust beats price as the barrier, and a self-serve team plan comes second.
+
+### J227 — Retreat landings with real images
+- **Asked (product owner):** a 20-image quota on his Higgsfield account to enrich landing 1–3.
+- **Done:** 20 images generated (≈35 credits) by the session with `gpt_image_2_6`: a warm night → dawn set of 15 and a black-and-white editorial set of 5, saved as webp ≤1600px in `public/landing/`. Placed by U171 (per-page art direction: v1 night to dawn, v2 B&W plates, v3 immersive bands).
+- **Justine is kept as a placeholder** because she is a real person: never a generated face in her place.
+- Images are labelled "AI-generated, illustrative" in each page's top bar. /landing1–3 are already on production (flag on), but production code is at U168, so this reaches production only with the next requested push.
+- web_prod not moved (production on request only).
 
 ### J226 — Chapters: the one unit, drawn in the admin
 - **Asked (product owner):** implement chapters as the business owner wants them, with visuals in the admin. His reasons (briefs 27 Nov, 29 Nov, 1 Dec): the chapter is the one unit for (1) progress to a StateFlip, (2) the AI learning which AKPs work, via the check-in after each chapter, (3) cost: per chapter, per StateFlip, per 1,000 won flips, (4) habit and retention. Chapters are 3–8 minute micro-sessions built from AKPs in layers that become one prompt; a Coach Planner paces them across days and re-plans after each check-in.

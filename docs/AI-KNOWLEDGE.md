@@ -1,6 +1,6 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J226** · updated 1 Dec 2026
+**Covers up to J227** · updated 1 Dec 2026
 
 The working knowledge of the agent that has run this project, written so any
 other AI (or developer) can pick it up and act the same way. It is the short,
@@ -10,6 +10,7 @@ current version. History and detail live elsewhere:
 - `docs/WORK-JOURNAL.md`: what was asked and answered; the Open items table (O1–O56).
 - `docs/UPDATE-LOG.md`: every code change, with how to revert it.
 - `CLAUDE.md`: engineering conventions.
+- Landing photographs (J227, U171): /landing1–3 use 20 AI-generated images in `public/landing/` (illustrative, labelled in the top bar; runtime-cached, not precached). Justine is a real person: keep her a placeholder, never a generated face. The Higgsfield connector "Higssfield 2.0" is connected and every generation spends the owner's credits: ask before generating.
 - Chapters (J226, U170): `src/admin/data/chapters.ts` is the Chapter contract for admin, app and backend (FOR-BACKEND §1.10): five layers with AKPs and cost, draft prompt, check-in, plus the Coach Planner (`gamePlan`, `replan`). It reads the one model; never add a second. One journey's chapter sum ($13.16) is not cost per StateFlip ($17.65 at 3–8 min; $26.46 in the model at 10 min). `/admin/chapters` is staging only (`RELEASES.chapters`).
 - Challenges are out of the MVP (J225): `RELEASES.challenges = false` hides every consumer entry point; a bottom bar portalled to <body> must carry `data-above-tabbar` or the v4/v5 tab bar covers it (U169).
 - `docs/briefs/EUGENE-CONTEXT.md`: everything about Eugene (the business owner): timeline, models, decisions, open items. Add a row for every new input (J159). When the owner feels lost, answer from it in three parts: what he wants, what is built, what waits on whom (J160). Proposed next (J161, O52): a Reports menu where the buyer agents act as the iteration engine. It has a Buyer agent report (every iteration: hypothesis → change → run → delta → decision) and a Combination report (offer × version × agent × segment); people get a column later. Every report must end with a Sources block saying what it was built on (J166): the data, the rules version, the app version, the research, the documents, the estimates and the limits. Built in U116: `/admin/reports/buyer-agent` and `/admin/reports/combination` (registry `reportSources.ts`). The Cost report waits for the owner's chat. Part 1 arrived (J168, `docs/briefs/2026-11-24-cost-causal-ai-chat-part1.md`). The ask:
