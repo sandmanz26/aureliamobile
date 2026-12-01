@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-01 — Recreate above the tab bar; challenges hidden for the MVP (U169, J225)
+
+Session details' Recreate bar sits above the v4/v5 tab bar on phones (safe area included). Challenges are off for the MVP behind `RELEASES.challenges` (Explore card and challenge notifications hidden in every version; routes and admin stay). Staging only.
+
+Branches: `web_app`, `admin_cms`.
+
 ### 2026-12-01 — Retreat landing on production (U168, J224)
 
 /landing1–3 now on production too.

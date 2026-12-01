@@ -134,6 +134,7 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 | J181 | 2026-11-25 | Review + code | Review whether the reports are understandable even to a layperson, and fix them | U128 |
 | J182 | 2026-11-25 | Code | UX feedback report from the latest feedback group; drop "what this report says"; a goal on every report; make "many sources → iterations → product" visible; drawers instead of page changes | U129 |
 | J183 | 2026-11-25 | Code + research | Better buyer agent visualisation; therapeutic map and interactive Healing Map; B2B2C research using everything known, with the features to build, in a report | U130, U131, U132 |
+| J225 | 2026-12-01 | Code | Fix the Regenerate (Recreate) button hidden behind the tab bar on session details (mobile, v5); remove the Challenge section from the MVP | U169 |
 | J224 | 2026-12-01 | Ops + code | Put the retreat landing wireframes on production; the business owner's bug (Regenerate button hidden behind the tab bar on session details, v5 mobile) and request (remove Monthly Challenge from the MVP); should the AKP count grow | U168 |
 | J223 | 2026-12-01 | Code | As head of design, brand and product: three low-fidelity landing pages for the business owner's free 8-week digital retreat (Justine, founding cohort of 30), each with its own scroll effects, compared via a Wireframe v1/v2/v3 bar | U167 |
 | J222 | 2026-12-01 | Code + release | Business owner's desktop feedback (three screenshots): Explore widths, play glyph centring, chat chips alignment; fix staging and production | U166 |
@@ -2274,6 +2275,11 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 ### J183 — Visuals, maps, B2B2C round 2
 - **Done:** U130, U131, U132.
 - **Key finding of round 2:** lead with a free first week, then charge. Trust beats price as the barrier, and a self-serve team plan comes second.
+
+### J225 — Recreate above the tab bar; challenges out of the MVP
+- **Done (U169), staging only.** Session details' bottom bar was portalled outside `.u-page`, so the tab-bar offset never applied; now lifted by 64px + safe area in v4/v5 below lg. Checked at 402×874 and 360×740 (v5, v4, v1) and desktop 1440 (unchanged).
+- **Done (U169).** Challenges hidden for the MVP: `RELEASES.challenges = false` (Explore card, challenge notifications). Turn back on by setting it to `true`. Routes and Admin → Challenges stay.
+- web_prod not moved (production on request only).
 
 ### J224 — Retreat landing on production; new asks
 - **Done (U168).** /landing1–3 on production; web_prod fast-forwarded.

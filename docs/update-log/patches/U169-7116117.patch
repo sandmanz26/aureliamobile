@@ -1,0 +1,153 @@
+From 7116117a47388cc787d3531100abd1997bfeac71 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 10:52:19 +0000
+Subject: [PATCH] U169: session details Recreate bar clears the v4/v5 tab bar;
+ challenges hidden for the MVP
+
+- SessionDetailPage's bottom bar is portalled to <body>, so versions.css's
+  `.u-page .fixed.bottom-0` tab-bar offset never matched it and the tab bar
+  covered Recreate below lg in v4/v5. Opt-in attributes data-above-tabbar /
+  data-above-tabbar-page lift the bar by 64px + safe-area and pad the page.
+- RELEASES.challenges = false: Explore's Monthly Challenge card and challenge
+  notifications are hidden in every version; /challenge/:slug and admin stay.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/pages/ExplorePage.tsx       |  8 ++++++--
+ src/pages/NotificationsPage.tsx |  8 +++++++-
+ src/pages/SessionDetailPage.tsx |  9 +++++++--
+ src/styles/versions.css         | 14 ++++++++++++++
+ src/versions/releases.ts        |  7 +++++++
+ 5 files changed, 41 insertions(+), 5 deletions(-)
+
+diff --git a/src/pages/ExplorePage.tsx b/src/pages/ExplorePage.tsx
+index 18b6a4e..cd7698e 100644
+--- a/src/pages/ExplorePage.tsx
++++ b/src/pages/ExplorePage.tsx
+@@ -241,7 +241,11 @@ export function ExplorePage() {
+     <div className="relative pb-48">
+       <PageMeta
+         title={name}
+-        description="Browse sessions by category, discover trusted creators, and join a monthly challenge."
++        description={
++          RELEASES.challenges
++            ? 'Browse sessions by category, discover trusted creators, and join a monthly challenge.'
++            : 'Browse sessions by category and discover trusted creators.'
++        }
+       />
+       {/* Figma 16744:6839's "Top Header" is its own 122px band — status bar
+           plus header row — filled with this gradient; everything below sits
+@@ -470,7 +474,7 @@ export function ExplorePage() {
+           </section>
+         )}
+ 
+-        {isEnabled('sessions.challenge') && (
++        {RELEASES.challenges && isEnabled('sessions.challenge') && (
+           <section className="mt-32">
+             {/* One challenge, one card — the frame has no shelf here, unlike
+                 every other row on this page. "Monthly Challenge!" is always
+diff --git a/src/pages/NotificationsPage.tsx b/src/pages/NotificationsPage.tsx
+index bc0c387..26d1ba9 100644
+--- a/src/pages/NotificationsPage.tsx
++++ b/src/pages/NotificationsPage.tsx
+@@ -8,6 +8,7 @@ import { CoinPill } from '../components/ui/CoinPill'
+ import { PhotoCircle } from '../components/ui/PhotoCircle'
+ import type { NotificationBucket, NotificationRecord } from '../lib/notifications'
+ import { markNotificationsSeen } from '../lib/notificationsSeen'
++import { RELEASES } from '../versions/releases'
+ import { BUCKET_TITLES, FILTER_BUCKETS, NOTIFICATIONS, NOTIFICATION_FILTERS } from '../lib/notifications'
+ 
+ /**
+@@ -30,6 +31,11 @@ import { BUCKET_TITLES, FILTER_BUCKETS, NOTIFICATIONS, NOTIFICATION_FILTERS } fr
+  *   the community notice had no data model to render from.
+  */
+ 
++/** A notice that points at challenges, hidden while RELEASES.challenges is off (U169). */
++function isChallengeNotice(item: NotificationRecord) {
++  return item.kind === 'challenge' || /challenge/i.test(item.action)
++}
++
+ /** The 40 disc at the head of a row. Which one depends on who is speaking. */
+ function RowMark({ item }: { item: NotificationRecord }) {
+   if (item.kind === 'account') {
+@@ -86,7 +92,7 @@ export function NotificationsPage() {
+ 
+   const buckets = FILTER_BUCKETS[filter]
+   const groups = buckets
+-    .map((bucket) => ({ bucket, items: NOTIFICATIONS.filter((item) => item.bucket === bucket) }))
++    .map((bucket) => ({ bucket, items: NOTIFICATIONS.filter((item) => item.bucket === bucket && (RELEASES.challenges || !isChallengeNotice(item))) }))
+     .filter((group) => group.items.length > 0)
+ 
+   return (
+diff --git a/src/pages/SessionDetailPage.tsx b/src/pages/SessionDetailPage.tsx
+index ffef1ef..c9184be 100644
+--- a/src/pages/SessionDetailPage.tsx
++++ b/src/pages/SessionDetailPage.tsx
+@@ -82,7 +82,7 @@ export function SessionDetailPage() {
+   if (!session) return <Navigate to="/home" replace />
+ 
+   return (
+-    <div className="min-h-screen bg-background-default pb-96">
++    <div data-above-tabbar-page className="min-h-screen bg-background-default pb-96">
+       <PageMeta title={session.title} description={session.description} />
+       {/* Cover: the artwork alone. Back, Share and Play float on it rather
+           than a separate header bar — there is nowhere else on this screen
+@@ -189,7 +189,12 @@ export function SessionDetailPage() {
+         // it rather than under it (see SessionSettingsPage's Apply changes
+         // button, which needs the same offset — AppLayout's own number, keep
+         // the two in sync).
+-        <div className="fixed inset-x-0 bottom-0 z-30 bg-background-default px-20 pb-20 pt-12 lg:left-(--app-sidebar) lg:px-24">
++        // data-above-tabbar: portalled, so versions.css's `.u-page … .fixed.bottom-0`
++        // rule never reached it and the v4/v5 tab bar covered it (U169).
++        <div
++          data-above-tabbar
++          className="fixed inset-x-0 bottom-0 z-30 bg-background-default px-20 pb-20 pt-12 lg:left-(--app-sidebar) lg:px-24"
++        >
+           <div className="mx-auto w-full max-w-[402px] lg:max-w-[960px]">
+             <Link
+               to={recreate.to}
+diff --git a/src/styles/versions.css b/src/styles/versions.css
+index 3507200..13a7bc4 100644
+--- a/src/styles/versions.css
++++ b/src/styles/versions.css
+@@ -240,6 +240,20 @@
+   :root[data-tabbar][data-floating-player] .u-page :is(.sticky, .fixed).bottom-0 {
+     bottom: calc(152px + env(safe-area-inset-bottom));
+   }
++  /* Bottom bars portalled to <body> (outside .u-page) opt in by attribute,
++     and their page grows by the tab bar so its last row can scroll clear (U169). */
++  :root[data-tabbar] [data-above-tabbar] {
++    bottom: calc(64px + env(safe-area-inset-bottom));
++  }
++  :root[data-tabbar][data-floating-player] [data-above-tabbar] {
++    bottom: calc(152px + env(safe-area-inset-bottom));
++  }
++  :root[data-tabbar] [data-above-tabbar-page] {
++    padding-bottom: calc(96px + 64px + env(safe-area-inset-bottom));
++  }
++  :root[data-tabbar][data-floating-player] [data-above-tabbar-page] {
++    padding-bottom: calc(96px + 152px + env(safe-area-inset-bottom));
++  }
+   :root[data-tabbar] [data-floating-card] {
+     bottom: calc(76px + env(safe-area-inset-bottom));
+   }
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 6c2cdf3..8e65a22 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -57,4 +57,11 @@ export const RELEASES = {
+   buyerTestList: BUILD.environment !== 'production',
+   /** Retreat landing wireframes /landing1, /landing2, /landing3 (U167, J223): three lo-fi directions for the free 8-week retreat. On production since U168 (J224, on request). */
+   retreatLanding: true,
++  /**
++   * Challenges in the consumer app (U169, J225): the business owner asked to remove them from the MVP
++   * ("we wait with this feature"). Off on both sites: Explore's Monthly Challenge card and the challenge
++   * notifications are hidden in every design version. /challenge/:slug and Admin → Challenges stay
++   * reachable by URL. Set to `true` to bring every entry point back.
++   */
++  challenges: false,
+ } as const
+-- 
+2.43.0
+

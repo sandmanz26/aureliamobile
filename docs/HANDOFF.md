@@ -189,11 +189,13 @@ Repository: **`sandmanz26/aureliamobile`** (GitHub). One app per branch:
 
 ## 4 · Where things stand right now
 
-**State as of J224 / U168** (1 Dec 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again").
+**State as of J225 / U169** (1 Dec 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again").
 
 ### Now (28 Nov 2026)
 
-**Branches.** `web_app` = `admin_cms` = `web_prod` at the U168 logs commit (J224, 1 Dec, fast-forwarded on request): everything through U168 is on production, including the retreat landing wireframes /landing1–3; U164 (buyer test list) stays off there behind `RELEASES.buyerTestList`. Note: `aureliaprod.vercel.app` was seen serving the staging build (7c273cc); check the Vercel production branch.
+**Branches.** `web_app` = `admin_cms` at the U169 logs commit (J225, staging only); `web_prod` stays at the U168 logs commit (J224, 1 Dec, fast-forwarded on request): everything through U168 is on production, including the retreat landing wireframes /landing1–3; U164 (buyer test list) stays off there behind `RELEASES.buyerTestList`. Note: `aureliaprod.vercel.app` was seen serving the staging build (7c273cc); check the Vercel production branch.
+
+**Challenges are hidden for the MVP** (U169, business owner: "we wait with this feature"): `RELEASES.challenges = false` in `src/versions/releases.ts` hides Explore's Monthly Challenge card and the challenge notifications in every version; set it to `true` to bring them back. /challenge/:slug and Admin → Challenges stay reachable by URL. U169 also lifts session details' Recreate bar above the v4/v5 tab bar.
 
 **The admin, as the owners use it.** The product owner views it in **dark mode**: every visual check runs in light and dark (J211). The rail holds only the owners' work (U158):
 - **Start here** (`/admin`): reading order for a first visit, the business owner's asks A1–A46 with status (parsed from `docs/briefs/EUGENE-CONTEXT.md` §0 at build time), words used on every page.
@@ -528,7 +530,7 @@ the work.
 | `HANDOFF.md` §17 | every request and every code change | Copy the J index row into §17.1 and the U index row into §17.2 (patch links as `update-log/patches/…`). Update §4 when the state moves. |
 | `CHANGE-LOG.md` | every change | Newest entry **at the top of the entries**. The entries sit inside the fenced block that starts under "## Entry format": an old quirk, so keep inserting there. Each ends with `Branches: …` saying which branches it reached. |
 
-**Numbering as of 1 Dec 2026:** last U = **U168**, last J = **J224**, last
+**Numbering as of 1 Dec 2026:** last U = **U169**, last J = **J225**, last
 O = **O56**. Before numbering, check the files for anything newer.
 
 **And this file:** every J row and every U row is copied into §17 in the same
@@ -1009,6 +1011,7 @@ history can be read without opening four documents.
 | U130 | `9a6c520` | 2026-11-25 | Buyer agent report made visual. It has funnels per test (5, 6, 7), a people grid (one mark per simulated person, which opens a drawer), a who-says-yes heat map, a price ladder against $10, ranked reasons for no with quotes, a slope chart of what moved people, and a cleaner trend across tests. | [patch](update-log/patches/U130-9a6c520.patch) |
 | U131 | `1634d0c` | 2026-11-25 | Product lab, staging only (`RELEASES.therapeuticMaps`). The **Therapeutic map** shows the Product, Business and Wellness triangle with targets, the 7-step sleep process and five worlds. The **Healing Map** has three rings (9 bad states, 14 building blocks, 9 good states) and 45 links: 36 design samples, 9 research-cited, 0 learned. It has filters, zoom and a drawer. | [patch](update-log/patches/U131-1634d0c.patch) |
 | U132 | `542ade2` | 2026-11-25 | B2B2C round 2. It adds 28 new web sources and the buyer tests, and re-ranks the channels: creator journey with a free first week, then a self-serve team plan, then codes and gifting. It lists 22 features (10 Now), on wiki pages round-2 and features and in Reports → B2B2C report (a feature board with a drawer). | [patch](update-log/patches/U132-542ade2.patch) |
+| U169 | `7116117` | 2026-12-01 | Session details: the Recreate bar no longer hides behind the v4/v5 tab bar on phones (portalled bar now offset by 64px + safe area, page padded). Challenges removed from the MVP: `RELEASES.challenges` = false hides Explore's Monthly Challenge card and challenge notifications in every version. Staging only. | [patch](update-log/patches/U169-7116117.patch) |
 | U168 | `eaeaf1f` | 2026-12-01 | Retreat landing wireframes /landing1–3 switched on for production (`RELEASES.retreatLanding` = true), on request. | [patch](update-log/patches/U168-eaeaf1f.patch) |
 | U167 | `098f533` | 2026-12-01 | Retreat landing wireframes, ideation round 1: three lo-fi directions for the free 8-week digital retreat at `/landing1` (Night to Dawn: the background moves night → morning with the scroll, manifesto lit word by word, the 8 weeks as a pinned horizontal track with an illustrative sleep score 25 → 85, 30 dots that fill), `/landing2` (Quiet Editorial: serif display, numbered 01–08, live Ibiza clock, text links, line-draw rules, running section index) and `/landing3` (Immersive Invitation: full-bleed placeholder bands with parallax, sticky stacking cards, week-theme marquee, a day's journal rows, "8 of 30 places left — illustrative", waitlist). Placeholders only, no network on submit, reduced motion shows the resting state. Outside every layout, inside the site lock. Staging only (`RELEASES.retreatLanding`). Code in `src/landing/`. | [patch](update-log/patches/U167-098f533.patch) |
 | U166 | `e98d81f` | 2026-12-01 | Desktop alignment fixes (lg only, mobile unchanged): Explore title, section headings, live map card and See All share the 960px content column (title moved from x 96 to 300 at 1440; map card 440px centred → full column 912×440); the chat's suggestion chips row starts at the composer's left edge (x 92 → 356 at 1440); the play glyph on the session card thumbnail is centred exactly (was 0.83px right). Not behind a flag: bug fixes, on staging and production. | [patch](update-log/patches/U166-e98d81f.patch) |
@@ -1119,6 +1122,7 @@ history can be read without opening four documents.
 | J181 | 2026-11-25 | Review + code | Review whether the reports are understandable even to a layperson, and fix them | U128 |
 | J182 | 2026-11-25 | Code | UX feedback report from the latest feedback group; drop "what this report says"; a goal on every report; make "many sources → iterations → product" visible; drawers instead of page changes | U129 |
 | J183 | 2026-11-25 | Code + research | Better buyer agent visualisation; therapeutic map and interactive Healing Map; B2B2C research using everything known, with the features to build, in a report | U130, U131, U132 |
+| J225 | 2026-12-01 | Code | Fix the Regenerate (Recreate) button hidden behind the tab bar on session details (mobile, v5); remove the Challenge section from the MVP | U169 |
 | J224 | 2026-12-01 | Ops + code | Put the retreat landing wireframes on production; the business owner's bug (Regenerate button hidden behind the tab bar on session details, v5 mobile) and request (remove Monthly Challenge from the MVP); should the AKP count grow | U168 |
 | J223 | 2026-12-01 | Code | As head of design, brand and product: three low-fidelity landing pages for the business owner's free 8-week digital retreat (Justine, founding cohort of 30), each with its own scroll effects, compared via a Wireframe v1/v2/v3 bar | U167 |
 | J222 | 2026-12-01 | Code + release | Business owner's desktop feedback (three screenshots): Explore widths, play glyph centring, chat chips alignment; fix staging and production | U166 |
