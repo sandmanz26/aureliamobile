@@ -1,0 +1,1610 @@
+From 8f970bc0148d807b635ece021d90c3d863b3f56e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 00:30:55 +0000
+Subject: [PATCH] Retreat landing wireframes /landing1-3 behind retreatLanding
+ (U167)
+
+Three low-fidelity directions for the free 8-week digital retreat:
+v1 Night to Dawn, v2 Quiet Editorial, v3 Immersive Invitation.
+Placeholders only, real copy, scroll effects without new dependencies,
+reduced motion shows the resting state. Staging only.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/App.tsx                |  12 ++
+ src/landing/Landing1.tsx   | 259 ++++++++++++++++++++++++++
+ src/landing/Landing2.tsx   | 246 +++++++++++++++++++++++++
+ src/landing/Landing3.tsx   | 210 +++++++++++++++++++++
+ src/landing/content.ts     |  88 +++++++++
+ src/landing/hooks.ts       |  99 ++++++++++
+ src/landing/landing.css    | 367 +++++++++++++++++++++++++++++++++++++
+ src/landing/motion.test.ts |  35 ++++
+ src/landing/motion.ts      |  83 +++++++++
+ src/landing/parts.tsx      |  89 +++++++++
+ src/versions/releases.ts   |   2 +
+ 11 files changed, 1490 insertions(+)
+ create mode 100644 src/landing/Landing1.tsx
+ create mode 100644 src/landing/Landing2.tsx
+ create mode 100644 src/landing/Landing3.tsx
+ create mode 100644 src/landing/content.ts
+ create mode 100644 src/landing/hooks.ts
+ create mode 100644 src/landing/landing.css
+ create mode 100644 src/landing/motion.test.ts
+ create mode 100644 src/landing/motion.ts
+ create mode 100644 src/landing/parts.tsx
+
+diff --git a/src/App.tsx b/src/App.tsx
+index 6d9b3be..182498a 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -105,6 +105,10 @@ const CostReportPage = lazy(() => import('./admin/pages/reports/CostReportPage')
+ const ReportsOverviewPage = lazy(() => import('./admin/pages/reports/ReportsOverviewPage').then((m) => ({ default: m.ReportsOverviewPage })))
+ const UxFeedbackReportPage = lazy(() => import('./admin/pages/reports/UxFeedbackReportPage').then((m) => ({ default: m.UxFeedbackReportPage })))
+ const CombinationReportPage = lazy(() => import('./admin/pages/reports/CombinationReportPage').then((m) => ({ default: m.CombinationReportPage })))
++// Retreat landing wireframes (U167): own chunks, outside every layout.
++const Landing1 = lazy(() => import('./landing/Landing1').then((m) => ({ default: m.Landing1 })))
++const Landing2 = lazy(() => import('./landing/Landing2').then((m) => ({ default: m.Landing2 })))
++const Landing3 = lazy(() => import('./landing/Landing3').then((m) => ({ default: m.Landing3 })))
+ const PersonasPage = lazy(() => import('./admin/pages/PersonasPage').then((m) => ({ default: m.PersonasPage })))
+ 
+ export default function App() {
+@@ -132,6 +136,14 @@ export default function App() {
+           <Route path="/wiki" element={<Suspense fallback={null}><GuideIndexPage /></Suspense>} />
+           <Route path="/wiki/:doc" element={<Suspense fallback={null}><GuidePage /></Suspense>} />
+           <Route path="/wiki/:doc/:page" element={<Suspense fallback={null}><GuidePage /></Suspense>} />
++          {/* Retreat landing wireframes (U167): full-bleed, no app chrome, inside the site lock. */}
++          {RELEASES.retreatLanding && (
++            <>
++              <Route path="/landing1" element={<Suspense fallback={null}><Landing1 /></Suspense>} />
++              <Route path="/landing2" element={<Suspense fallback={null}><Landing2 /></Suspense>} />
++              <Route path="/landing3" element={<Suspense fallback={null}><Landing3 /></Suspense>} />
++            </>
++          )}
+           {/* /guide was the wiki's address until U083; shared links keep working. */}
+           <Route path="/guide" element={<LegacyGuideRedirect />} />
+           <Route path="/guide/:doc" element={<LegacyGuideRedirect />} />
+diff --git a/src/landing/Landing1.tsx b/src/landing/Landing1.tsx
+new file mode 100644
+index 0000000..eb2944f
+--- /dev/null
++++ b/src/landing/Landing1.tsx
+@@ -0,0 +1,259 @@
++import { useRef } from 'react'
++import { BLEND, GUIDE, HOW, INCLUDED, RETREAT, STATEFLIP, STORY_LABEL, WEEKS, WHY_30 } from './content'
++import { useReducedMotion, useReveal, useScrollFrame, useTitle } from './hooks'
++import { clamp, colourAt, filledCount, illustrativeScore, luminance, progressBetween, sectionProgress } from './motion'
++import { ApplyForm, FaqList, Placeholder, WireframeBar } from './parts'
++import './landing.css'
++
++/** Night → dawn → morning, sampled by how far down the page you are. */
++const SKY = ['#0d1120', '#141a30', '#2a2740', '#5b4352', '#b27a5c', '#e6c39c', '#f4ece0', '#faf6ef'] as const
++
++const MANIFESTO =
++  'You are not broken. You are tired in a way that one good night has not fixed. For eight weeks, thirty people will practise together, a little every day, with a guide, a Wellness Manager and an AI that listens to how you feel. Not a library of content. A path, from bad to good.'
++
++const SCORES = WEEKS.map((w) => illustrativeScore(w.n))
++
++/** Chart geometry for the illustrative sleep-score line (viewBox 0 0 700 140). */
++const POINTS = SCORES.map((s, i) => [20 + (i * 660) / (SCORES.length - 1), 130 - ((s - 0) / 100) * 120] as const)
++
++/**
++ * Wireframe v1 — "Night to Dawn" (U167). The page itself makes the bad → good
++ * journey: the background moves from 2:47 a.m. to morning as you scroll.
++ */
++export function Landing1() {
++  useTitle('Retreat · Wireframe v1 · Night to Dawn')
++  const reduce = useReducedMotion()
++  const root = useRef<HTMLDivElement>(null)
++  const manifesto = useRef<HTMLElement>(null)
++  const pin = useRef<HTMLElement>(null)
++  const track = useRef<HTMLDivElement>(null)
++  const line = useRef<SVGPolylineElement>(null)
++  const readout = useRef<HTMLSpanElement>(null)
++  const dots = useRef<HTMLDivElement>(null)
++  const dotCount = useRef<HTMLSpanElement>(null)
++  useReveal(root, reduce)
++
++  // The sky follows the scroll position, reduced motion or not: it is colour, not movement.
++  useScrollFrame(() => {
++    const el = root.current
++    if (!el) return
++    const max = document.documentElement.scrollHeight - window.innerHeight
++    const p = max > 0 ? clamp(window.scrollY / max) : 0
++    const bg = colourAt(SKY, p)
++    el.style.setProperty('--sky', bg)
++    el.dataset.light = luminance(bg) > 0.3 ? 'true' : 'false'
++  }, false)
++
++  useScrollFrame(() => {
++    const vh = window.innerHeight
++    const m = manifesto.current
++    if (m) {
++      const r = m.getBoundingClientRect()
++      const p = sectionProgress(r.top, r.height, vh)
++      const words = m.querySelectorAll<HTMLElement>('.l1-word')
++      const lit = Math.round(p * 1.15 * words.length)
++      words.forEach((w, i) => w.classList.toggle('is-lit', i < lit))
++    }
++    const s = pin.current
++    const t = track.current
++    if (s && t) {
++      const r = s.getBoundingClientRect()
++      const p = sectionProgress(r.top, r.height, vh)
++      const travel = Math.max(0, t.scrollWidth - (t.parentElement?.clientWidth ?? 0))
++      t.style.transform = `translate3d(${-travel * p}px,0,0)`
++      if (line.current) line.current.style.strokeDashoffset = String(1 - p)
++      const week = 1 + p * (WEEKS.length - 1)
++      if (readout.current) readout.current.textContent = String(illustrativeScore(week))
++    }
++    const d = dots.current
++    if (d) {
++      const r = d.getBoundingClientRect()
++      const n = filledCount(progressBetween(vh - r.top, vh * 0.15, vh * 0.15 + r.height + vh * 0.35), 30)
++      d.querySelectorAll('.l1-dot').forEach((dot, i) => dot.classList.toggle('is-on', i < n))
++      if (dotCount.current) dotCount.current.textContent = String(n)
++    }
++  }, reduce)
++
++  return (
++    <div ref={root} className={`lp l1 ${reduce ? 'is-still' : ''}`} data-light="false">
++      <WireframeBar current={1} />
++
++      <header className="l1-hero">
++        <p className="l1-time" data-reveal>2:47 a.m.</p>
++        <h1 className="l1-h1" data-reveal>Still awake.</h1>
++        <p className="l1-sub" data-reveal>
++          {RETREAT.name} · {RETREAT.title}
++        </p>
++        <p className="l1-lede" data-reveal>{RETREAT.promise}</p>
++        <a href="#apply" className="l1-cta" data-reveal>
++          Apply for one of 30 places
++        </a>
++        <p className="l1-scroll" aria-hidden="true">Keep scrolling. Morning is further down.</p>
++      </header>
++
++      <section ref={manifesto} className="l1-manifesto" aria-label="Manifesto">
++        <div className="l1-stick">
++          <p className="l1-words">
++            {MANIFESTO.split(' ').map((w, i) => (
++              <span key={i} className="l1-word">
++                {w}{' '}
++              </span>
++            ))}
++          </p>
++        </div>
++      </section>
++
++      <section className="l1-section">
++        <dl className="l1-facts">
++          {RETREAT.facts.map((f) => (
++            <div key={f.k} data-reveal>
++              <dt>{f.k}</dt>
++              <dd>{f.v}</dd>
++            </div>
++          ))}
++        </dl>
++      </section>
++
++      <section ref={pin} className="l1-pin" aria-label="The eight weeks">
++        <div className="l1-stick l1-weeks">
++          <div className="l1-weeks-head">
++            <h2 className="l1-h2">Eight weeks, one night at a time.</h2>
++            <p className="l1-chart-label">
++              Sleep score <span ref={readout}>{reduce ? 85 : 25}</span> / 100 <em>illustrative, from the Aurelia model</em>
++            </p>
++          </div>
++          <svg className="l1-chart" viewBox="0 0 700 140" preserveAspectRatio="none" aria-hidden="true">
++            <line x1="20" y1="130" x2="680" y2="130" className="l1-axis" />
++            <polyline
++              ref={line}
++              points={POINTS.map((p) => p.join(',')).join(' ')}
++              pathLength={1}
++              className="l1-line"
++              style={{ strokeDashoffset: reduce ? 0 : 1 }}
++            />
++          </svg>
++          <div className="l1-viewport">
++            <div ref={track} className="l1-track">
++              {WEEKS.map((w, i) => (
++                <article key={w.n} className="l1-week">
++                  <p className="l1-week-n">Week {w.n}</p>
++                  <h3>{w.title}</h3>
++                  <p>{w.line}</p>
++                  <p className="l1-week-score">Score {SCORES[i]} <em>illustrative</em></p>
++                </article>
++              ))}
++            </div>
++          </div>
++        </div>
++      </section>
++
++      <section className="l1-section l1-split">
++        <div data-reveal>
++          <p className="l1-kicker">How sleep actually changes</p>
++          <h2 className="l1-h2">A path, not a library. An outcome, not more content.</h2>
++          <p>
++            Aurelia turns how you feel into a personal guided audio session: voice, music, visuals and a script, assembled by AI from
++            reviewed building blocks. Short check-ins after each chapter (minutes to fall asleep, wakings, hours, morning energy) show
++            whether it is working. The early chapters move fastest.
++          </p>
++        </div>
++        <ol className="l1-flip" data-reveal>
++          {STATEFLIP.map((s) => (
++            <li key={s.k}>
++              <span>{s.k}</span> {s.title} <em>{s.layer}</em>
++            </li>
++          ))}
++          <li className="l1-flip-note">Bad sleep → good sleep. Illustrative StateFlip.</li>
++        </ol>
++      </section>
++
++      <section className="l1-section l1-guide">
++        <Placeholder kind="IMAGE" caption="Justine, portrait at first light, warm and close" className="l1-guide-ph" />
++        <div data-reveal>
++          <p className="l1-kicker">Your guide</p>
++          <h2 className="l1-h2">{GUIDE.name}</h2>
++          <p className="l1-role">{GUIDE.role}</p>
++          <p>{GUIDE.line}</p>
++          <a href={GUIDE.instagram} target="_blank" rel="noreferrer" className="l1-link">
++            {GUIDE.handle} on Instagram
++          </a>
++        </div>
++      </section>
++
++      <section className="l1-section">
++        <p className="l1-kicker" data-reveal>Included, free</p>
++        <ul className="l1-included">
++          {INCLUDED.map((x, i) => (
++            <li key={x.title} data-reveal style={{ transitionDelay: `${i * 60}ms` }}>
++              <span className="l1-inc-n">{String(i + 1).padStart(2, '0')}</span>
++              <strong>{x.title}</strong>
++              <span>{x.line}</span>
++            </li>
++          ))}
++        </ul>
++        <div className="l1-blend" data-reveal>
++          <p>
++            <b>Human</b> {BLEND.human}
++          </p>
++          <p>
++            <b>AI</b> {BLEND.ai}
++          </p>
++        </div>
++      </section>
++
++      <section className="l1-section l1-thirty">
++        <div data-reveal>
++          <h2 className="l1-h2">Why only 30.</h2>
++          <ul className="l1-why">
++            {WHY_30.map((w) => (
++              <li key={w}>{w}</li>
++            ))}
++          </ul>
++        </div>
++        <div>
++          <div ref={dots} className="l1-dots" aria-hidden="true">
++            {Array.from({ length: 30 }, (_, i) => (
++              <span key={i} className="l1-dot" />
++            ))}
++          </div>
++          <p className="l1-dots-cap">
++            <span ref={dotCount}>{reduce ? 30 : 0}</span> of 30 founding places, filling as you read
++          </p>
++        </div>
++      </section>
++
++      <section className="l1-section">
++        <p className="l1-how" data-reveal>
++          {HOW.map((h, i) => (
++            <span key={h}>
++              {h}
++              {i < HOW.length - 1 && <span className="l1-arrow"> → </span>}
++            </span>
++          ))}
++          .
++        </p>
++        <div className="l1-stories">
++          {[1, 2].map((n) => (
++            <blockquote key={n} data-reveal>
++              <p>{STORY_LABEL}</p>
++            </blockquote>
++          ))}
++        </div>
++      </section>
++
++      <section className="l1-section">
++        <h2 className="l1-h2" data-reveal>Questions</h2>
++        <FaqList />
++      </section>
++
++      <section id="apply" className="l1-section l1-apply">
++        <div data-reveal>
++          <p className="l1-time">7:02 a.m.</p>
++          <h2 className="l1-h1">Good morning.</h2>
++          <p>Apply for the founding cohort. Thirty places, eight weeks, free.</p>
++        </div>
++        <ApplyForm cta="Apply for a place" />
++      </section>
++    </div>
++  )
++}
+diff --git a/src/landing/Landing2.tsx b/src/landing/Landing2.tsx
+new file mode 100644
+index 0000000..3151d3d
+--- /dev/null
++++ b/src/landing/Landing2.tsx
+@@ -0,0 +1,246 @@
++import { useEffect, useRef, useState } from 'react'
++import { BLEND, GUIDE, HOW, INCLUDED, RETREAT, STATEFLIP, STORY_LABEL, WEEKS, WHY_30 } from './content'
++import { useNow, useReducedMotion, useReveal, useScrollFrame, useTitle } from './hooks'
++import { clamp, clockIn, hourLine } from './motion'
++import { ApplyForm, FaqList, Placeholder, WireframeBar } from './parts'
++import './landing.css'
++
++const SECTIONS = [
++  { id: 'retreat', label: 'the retreat' },
++  { id: 'weeks', label: 'eight weeks' },
++  { id: 'guide', label: 'the guide' },
++  { id: 'included', label: 'included' },
++  { id: 'path', label: 'a path' },
++  { id: 'thirty', label: 'only thirty' },
++  { id: 'stories', label: 'stories' },
++  { id: 'apply', label: 'apply' },
++] as const
++
++const num = (i: number) => String(i + 1).padStart(2, '0')
++
++/** Display text that rises out of a mask, line by line. */
++function Rise({ lines, as: Tag = 'h2', className = '' }: { lines: string[]; as?: 'h1' | 'h2'; className?: string }) {
++  return (
++    <Tag className={`l2-display ${className}`} data-reveal>
++      {lines.map((l, i) => (
++        <span key={i} className="l2-mask">
++          <span style={{ transitionDelay: `${i * 140}ms` }}>{l}</span>
++        </span>
++      ))}
++    </Tag>
++  )
++}
++
++function Head({ i, children }: { i: number; children: string }) {
++  return (
++    <div className="l2-head">
++      <span className="l2-rule" data-reveal aria-hidden="true" />
++      <p className="l2-num" data-reveal>
++        {num(i)} — {children}
++      </p>
++    </div>
++  )
++}
++
++/**
++ * Wireframe v2 — "Quiet Editorial" (U167). Restraint: very large serif display,
++ * numbered sections, a live Ibiza clock, text links, slow fades, drawn rules.
++ */
++export function Landing2() {
++  useTitle('Retreat · Wireframe v2 · Quiet Editorial')
++  const reduce = useReducedMotion()
++  const root = useRef<HTMLDivElement>(null)
++  const hero = useRef<HTMLHeadingElement>(null)
++  const now = useNow()
++  const [active, setActive] = useState(-1)
++  useReveal(root, reduce)
++
++  const time = clockIn(now, 'Europe/Madrid')
++  const hour = Number(time.slice(0, 2))
++
++  // The hero title settles back and fades as you leave it.
++  useScrollFrame(() => {
++    const h = hero.current
++    if (!h) return
++    const p = clamp(window.scrollY / (window.innerHeight * 0.9))
++    h.style.transform = `translate3d(0, ${p * 60}px, 0)`
++    h.style.opacity = String(1 - p * 0.75)
++  }, reduce)
++
++  // The running index in the margin: which numbered section is on screen.
++  useEffect(() => {
++    if (typeof IntersectionObserver === 'undefined') return
++    const io = new IntersectionObserver(
++      (entries) => {
++        for (const e of entries) {
++          if (e.isIntersecting) setActive(SECTIONS.findIndex((s) => s.id === e.target.id))
++        }
++      },
++      { rootMargin: '-45% 0px -50% 0px' },
++    )
++    SECTIONS.forEach((s) => {
++      const el = document.getElementById(s.id)
++      if (el) io.observe(el)
++    })
++    return () => io.disconnect()
++  }, [])
++
++  return (
++    <div ref={root} className={`lp l2 ${reduce ? 'is-still' : ''}`}>
++      <WireframeBar current={2} />
++
++      <nav className="l2-nav" aria-label="Sections">
++        <span className="l2-brand">aurelia · digital retreat</span>
++        <span className="l2-nav-links">
++          {SECTIONS.slice(0, 4).map((s) => (
++            <a key={s.id} href={`#${s.id}`}>
++              {s.label}
++            </a>
++          ))}
++          <a href="#apply">apply</a>
++        </span>
++      </nav>
++
++      <p className="l2-index" aria-hidden="true" data-on={active >= 0 ? 'true' : 'false'}>
++        {active >= 0 ? `${num(active)} / 08 — ${SECTIONS[active].label}` : ''}
++      </p>
++
++      <header className="l2-hero">
++        <p className="l2-clock" data-reveal>
++          Now in Ibiza {time} — {hourLine(hour)}.
++        </p>
++        <h1 ref={hero} className="l2-display l2-hero-title">
++          <span className="l2-mask is-hero">
++            <span>Moving from</span>
++          </span>
++          <span className="l2-mask is-hero">
++            <span style={{ transitionDelay: '160ms' }}>
++              bad <i>to</i> good.
++            </span>
++          </span>
++        </h1>
++        <p className="l2-lede" data-reveal>
++          A private digital retreat. Eight weeks, thirty people, free.
++        </p>
++      </header>
++
++      <section id="retreat" className="l2-sec">
++        <Head i={0}>the retreat</Head>
++        <div className="l2-cols">
++          <p className="l2-big" data-reveal>{RETREAT.promise}</p>
++          <ul className="l2-facts" data-reveal>
++            {RETREAT.facts.map((f) => (
++              <li key={f.k}>
++                {f.k} <span>· {f.v}</span>
++              </li>
++            ))}
++          </ul>
++        </div>
++      </section>
++
++      <section id="weeks" className="l2-sec">
++        <Head i={1}>eight weeks</Head>
++        <Rise lines={['One theme', 'a week.']} />
++        <ol className="l2-weeks">
++          {WEEKS.map((w) => (
++            <li key={w.n} data-reveal>
++              <span className="l2-rule" aria-hidden="true" />
++              <span className="l2-w-n">week {w.n}</span>
++              <span className="l2-w-t">{w.title}</span>
++              <span className="l2-w-l">{w.line}</span>
++            </li>
++          ))}
++        </ol>
++      </section>
++
++      <section id="guide" className="l2-sec">
++        <Head i={2}>the guide</Head>
++        <div className="l2-cols">
++          <Placeholder kind="IMAGE" caption="Justine, black and white, seated, a lot of empty wall" className="l2-portrait" />
++          <div data-reveal>
++            <Rise lines={[GUIDE.name + '.']} />
++            <p className="l2-small">{GUIDE.role}</p>
++            <p>{GUIDE.line}</p>
++            <a className="l2-link" href={GUIDE.instagram} target="_blank" rel="noreferrer">
++              {GUIDE.handle} →
++            </a>
++          </div>
++        </div>
++      </section>
++
++      <section id="included" className="l2-sec">
++        <Head i={3}>included</Head>
++        <dl className="l2-included">
++          {INCLUDED.map((x) => (
++            <div key={x.title} data-reveal>
++              <span className="l2-rule" aria-hidden="true" />
++              <dt>{x.title}</dt>
++              <dd>{x.line}</dd>
++            </div>
++          ))}
++        </dl>
++      </section>
++
++      <section id="path" className="l2-sec">
++        <Head i={4}>a path</Head>
++        <Rise lines={['A path, not a library.', 'An outcome, not content.']} />
++        <div className="l2-cols">
++          <div data-reveal>
++            <p>{BLEND.human}</p>
++            <p>{BLEND.ai}</p>
++          </div>
++          <ol className="l2-flip" data-reveal>
++            {STATEFLIP.map((s) => (
++              <li key={s.k}>
++                <i>{s.k}</i> {s.title}
++              </li>
++            ))}
++            <li className="l2-small">Bad sleep to good sleep, a score from 25 to 85 over the chapters. Illustrative.</li>
++          </ol>
++        </div>
++      </section>
++
++      <section id="thirty" className="l2-sec">
++        <Head i={5}>only thirty</Head>
++        <Rise lines={['Thirty,', 'on purpose.']} />
++        <ul className="l2-why" data-reveal>
++          {WHY_30.map((w) => (
++            <li key={w}>{w}</li>
++          ))}
++        </ul>
++      </section>
++
++      <section id="stories" className="l2-sec">
++        <Head i={6}>stories</Head>
++        <div className="l2-cols">
++          {[1, 2].map((n) => (
++            <blockquote key={n} className="l2-quote" data-reveal>
++              “{STORY_LABEL}.”
++            </blockquote>
++          ))}
++        </div>
++        <p className="l2-how" data-reveal>
++          {HOW.join(', then ').toLowerCase()}.
++        </p>
++      </section>
++
++      <section id="apply" className="l2-sec">
++        <Head i={7}>apply</Head>
++        <div className="l2-cols">
++          <div>
++            <Rise lines={['Write to us.']} />
++            <FaqList className="l2-faq" />
++          </div>
++          <ApplyForm cta="send application →" className="l2-form" />
++        </div>
++      </section>
++
++      <footer className="l2-foot">
++        <span>aurelia · digital retreat · founding cohort</span>
++        <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }) }}>
++          back to the top
++        </a>
++      </footer>
++    </div>
++  )
++}
+diff --git a/src/landing/Landing3.tsx b/src/landing/Landing3.tsx
+new file mode 100644
+index 0000000..d64c68d
+--- /dev/null
++++ b/src/landing/Landing3.tsx
+@@ -0,0 +1,210 @@
++import { useRef } from 'react'
++import { BLEND, DAY, GUIDE, HOW, INCLUDED, RETREAT, STORY_LABEL, WEEKS, WHY_30 } from './content'
++import { useReducedMotion, useReveal, useScrollFrame, useTitle } from './hooks'
++import { progressBetween } from './motion'
++import { ApplyForm, FaqList, Placeholder, WireframeBar } from './parts'
++import './landing.css'
++
++/** Illustrative: the real count comes from applications once they open. */
++const PLACES_LEFT = 8
++
++const WHO = ['You sleep, but you do not rest.', 'Stress has become the background noise.', 'You want balance back, and people to find it with.']
++
++function Band({ kind, caption, tall = false }: { kind: 'IMAGE' | 'VIDEO'; caption: string; tall?: boolean }) {
++  return (
++    <div className={`l3-band ${tall ? 'is-tall' : ''}`} data-parallax>
++      <div className="l3-par">
++        <Placeholder kind={kind} caption={caption} className="l3-band-ph" />
++      </div>
++    </div>
++  )
++}
++
++/**
++ * Wireframe v3 — "Immersive Invitation" (U167). Full-bleed media bands with
++ * parallax, cards that stack as you scroll, a marquee of the week themes and
++ * a sales arc that ends in a short waitlist.
++ */
++export function Landing3() {
++  useTitle('Retreat · Wireframe v3 · Immersive Invitation')
++  const reduce = useReducedMotion()
++  const root = useRef<HTMLDivElement>(null)
++  useReveal(root, reduce)
++
++  useScrollFrame(() => {
++    const el = root.current
++    if (!el) return
++    const vh = window.innerHeight
++    el.querySelectorAll<HTMLElement>('[data-parallax]').forEach((band) => {
++      const r = band.getBoundingClientRect()
++      if (r.bottom < -200 || r.top > vh + 200) return
++      const off = (r.top + r.height / 2 - vh / 2) * -0.18
++      const inner = band.firstElementChild as HTMLElement | null
++      if (inner) inner.style.transform = `translate3d(0, ${off.toFixed(1)}px, 0)`
++    })
++    const cards = Array.from(el.querySelectorAll<HTMLElement>('.l3-card'))
++    cards.forEach((card, i) => {
++      const next = cards[i + 1]
++      if (!next) return
++      const top = card.getBoundingClientRect().top
++      const p = progressBetween(top + card.offsetHeight - next.getBoundingClientRect().top, 0, card.offsetHeight)
++      card.style.setProperty('--sink', p.toFixed(3))
++    })
++  }, reduce)
++
++  return (
++    <div ref={root} className={`lp l3 ${reduce ? 'is-still' : ''}`}>
++      <WireframeBar current={3} />
++
++      <header className="l3-hero">
++        <Band kind="VIDEO" caption="8s loop, a dark bedroom slowly turning to sunrise" tall />
++        <div className="l3-hero-copy">
++          <p className="l3-eyebrow" data-reveal>
++            {RETREAT.name} · free · 8 weeks · 30 people · from anywhere
++          </p>
++          <h1 className="l3-h1" data-reveal>
++            {RETREAT.title}.
++          </h1>
++          <p className="l3-lede" data-reveal>{RETREAT.promise}</p>
++          <p className="l3-ctas" data-reveal>
++            <a href="#apply" className="l3-pill is-solid">
++              Join the original 30
++            </a>
++            <a href="#faq" className="l3-pill">
++              Enquire
++            </a>
++          </p>
++        </div>
++      </header>
++
++      <div className="l3-marquee" aria-label="The eight week themes">
++        <div className="l3-marquee-track">
++          {[0, 1].map((copy) => (
++            <span key={copy} aria-hidden={copy === 1 ? 'true' : undefined}>
++              {WEEKS.map((w) => (
++                <span key={w.n} className="l3-mq-item">
++                  <b>W{w.n}</b> {w.title}
++                </span>
++              ))}
++            </span>
++          ))}
++        </div>
++      </div>
++
++      <section className="l3-stack" aria-label="The retreat">
++        <article className="l3-card" style={{ ['--i' as string]: 0 }}>
++          <p className="l3-card-k">01 · Who this is for</p>
++          <h2 className="l3-h2">If nights feel long and days feel heavy.</h2>
++          <ul className="l3-who">
++            {WHO.map((w) => (
++              <li key={w}>{w}</li>
++            ))}
++          </ul>
++          <p className="l3-small">Sleep, stress, balance, connection. Not therapy; guided wellness, with licensed therapists when needed.</p>
++        </article>
++
++        <article className="l3-card" style={{ ['--i' as string]: 1 }}>
++          <p className="l3-card-k">02 · What you will do</p>
++          <h2 className="l3-h2">Daily practice, held by people and by Aurelia.</h2>
++          <ul className="l3-inc">
++            {INCLUDED.map((x) => (
++              <li key={x.title}>
++                <strong>{x.title}.</strong> {x.line}
++              </li>
++            ))}
++          </ul>
++        </article>
++
++        <article className="l3-card is-dark" style={{ ['--i' as string]: 2 }}>
++          <p className="l3-card-k">03 · Manifesto</p>
++          <p className="l3-manifesto">
++            Bad to good is not a leap. It is a night that winds down a little earlier, then a night you fall asleep a little faster, then a
++            morning you wake up rested. A path, not a library. An outcome, not more content.
++          </p>
++          <p className="l3-small">
++            {BLEND.human} {BLEND.ai}
++          </p>
++        </article>
++
++        <article className="l3-card l3-guide" style={{ ['--i' as string]: 3 }}>
++          <Placeholder kind="IMAGE" caption="Justine outdoors in Ibiza, late sun, mid-breath" className="l3-guide-ph" />
++          <div>
++            <p className="l3-card-k">04 · Your guide</p>
++            <h2 className="l3-h2">{GUIDE.name}</h2>
++            <p className="l3-small">{GUIDE.role}</p>
++            <p>{GUIDE.line}</p>
++            <a className="l3-link" href={GUIDE.instagram} target="_blank" rel="noreferrer">
++              {GUIDE.handle}
++            </a>
++          </div>
++        </article>
++      </section>
++
++      <Band kind="IMAGE" caption="Wide, a quiet terrace at dusk, linen and long shadows" />
++
++      <section className="l3-sec">
++        <p className="l3-card-k" data-reveal>05 · A day in the retreat</p>
++        <h2 className="l3-h2" data-reveal>From the journal, any weekday in week 2.</h2>
++        <ol className="l3-day">
++          {DAY.map((d, i) => (
++            <li key={d.t} data-reveal style={{ transitionDelay: `${i * 70}ms` }}>
++              <time>{d.t}</time>
++              <strong>{d.title}</strong>
++              <span>{d.line}</span>
++            </li>
++          ))}
++        </ol>
++        <p className="l3-small" data-reveal>An example day, not a schedule. Time per week is to be confirmed before applications open.</p>
++      </section>
++
++      <section className="l3-sec l3-weeks">
++        <p className="l3-card-k" data-reveal>06 · The eight weeks</p>
++        <ol>
++          {WEEKS.map((w) => (
++            <li key={w.n} data-reveal>
++              <b>{w.n}</b> {w.title} <span>{w.line}</span>
++            </li>
++          ))}
++        </ol>
++      </section>
++
++      <Band kind="VIDEO" caption="6s, hands on a mat, slow breath, morning light" />
++
++      <section className="l3-sec l3-scarce">
++        <p className="l3-card-k" data-reveal>07 · The original 30</p>
++        <h2 className="l3-h2" data-reveal>
++          {PLACES_LEFT} of 30 places left <em>illustrative</em>
++        </h2>
++        <div className="l3-meter" data-reveal aria-hidden="true">
++          <span style={{ ['--fill' as string]: `${((30 - PLACES_LEFT) / 30) * 100}%` }} />
++        </div>
++        <ul className="l3-why" data-reveal>
++          {WHY_30.map((w) => (
++            <li key={w}>{w}</li>
++          ))}
++        </ul>
++        <div className="l3-stories">
++          {[1, 2, 3].map((n) => (
++            <blockquote key={n} data-reveal>
++              {STORY_LABEL}
++            </blockquote>
++          ))}
++        </div>
++      </section>
++
++      <section id="faq" className="l3-sec">
++        <p className="l3-card-k" data-reveal>08 · Questions</p>
++        <FaqList />
++      </section>
++
++      <section id="apply" className="l3-sec l3-apply">
++        <div data-reveal>
++          <p className="l3-card-k">{HOW.join(' → ')}</p>
++          <h2 className="l3-h2">Join the original 30.</h2>
++          <p>Free. Eight weeks. Founding member status for life.</p>
++        </div>
++        <ApplyForm cta="Join the waitlist" />
++      </section>
++    </div>
++  )
++}
+diff --git a/src/landing/content.ts b/src/landing/content.ts
+new file mode 100644
+index 0000000..8057eeb
+--- /dev/null
++++ b/src/landing/content.ts
+@@ -0,0 +1,88 @@
++/**
++ * The owner's retreat wireframe as data (U167). Every page renders from this,
++ * so the three directions say the same thing in three voices. Nothing here
++ * is a measurement: the sleep score and the places-left count are
++ * illustrative and say so where they are shown.
++ */
++
++export const RETREAT = {
++  name: 'Digital Retreat',
++  title: 'Moving from Bad to Good',
++  promise: 'A private, free 8-week digital retreat to improve sleep, stress and overall well-being through guided support, community and daily practice.',
++  facts: [
++    { k: 'Free', v: 'no cost to join' },
++    { k: '8 weeks', v: 'one theme a week' },
++    { k: '30 people', v: 'the founding cohort' },
++    { k: 'Digital', v: 'join from anywhere' },
++  ],
++} as const
++
++export const GUIDE = {
++  name: 'Justine',
++  role: 'Wellness guide · yoga · meditation · retreat experiences',
++  instagram: 'https://www.instagram.com/ibiza.with.justine',
++  handle: '@ibiza.with.justine',
++  line: 'Justine leads the cohort: the live meditations, the weekly themes and the space between them.',
++} as const
++
++export const WEEKS = [
++  { n: 1, title: 'Arrive & reset', line: 'Settle in, meet the cohort, set where you are starting from.' },
++  { n: 2, title: 'Sleep & recovery', line: 'An evening that winds down, a night that holds.' },
++  { n: 3, title: 'Stress awareness', line: 'Notice what tightens, and when, before it runs the day.' },
++  { n: 4, title: 'Daily rhythm', line: 'Small anchors: light, food, screens, a fixed wake time.' },
++  { n: 5, title: 'Movement & energy', line: 'Gentle yoga and breath to bring energy back up.' },
++  { n: 6, title: 'Connection', line: 'Practice with others; let the group carry some of it.' },
++  { n: 7, title: 'Integration', line: 'Keep what worked, let go of what did not.' },
++  { n: 8, title: 'Continue forward', line: 'A plan of your own for the weeks after the retreat.' },
++] as const
++
++export const INCLUDED = [
++  { title: 'The Aurelia AI platform', line: 'Personal guided audio sessions built from how you feel each day.' },
++  { title: 'A dedicated Wellness Manager', line: 'One person who knows your story, 1:1, for all eight weeks.' },
++  { title: 'Licensed therapists when needed', line: 'A route to professional support if something needs more than a retreat.' },
++  { title: 'Two live meditations with a special guest', line: 'Held together, in real time, with the whole cohort.' },
++  { title: 'Founding member status, for life', line: 'The first 30 keep their place for as long as Aurelia exists.' },
++  { title: 'An active community', line: 'People on the same path, who also help shape the product.' },
++] as const
++
++export const BLEND = {
++  human: 'People: Justine, your Wellness Manager, the cohort, a therapist if you need one.',
++  ai: 'Aurelia: a session for tonight, made from how you said you feel today.',
++} as const
++
++export const WHY_30 = [
++  'Small by design, so nobody is a number.',
++  'Personal, so your Wellness Manager can actually know you.',
++  'Founding, so what you tell us shapes what Aurelia becomes.',
++] as const
++
++export const HOW = ['Apply', 'Join the cohort', 'Begin'] as const
++
++/** Illustrative StateFlip path, from the Aurelia model. */
++export const STATEFLIP = [
++  { k: 'X', title: 'Winds down before bed', layer: 'mood' },
++  { k: 'Y', title: 'Falls asleep faster', layer: 'habit' },
++  { k: 'Z', title: 'Sleeps through and wakes rested', layer: 'skill' },
++] as const
++
++export const STORY_LABEL = 'Story placeholder — real participant quote after cohort 1'
++
++export const FAQ = [
++  { q: 'Is it free?', a: 'Yes. The founding cohort pays nothing.' },
++  { q: 'Who is it for?', a: 'Anyone who wants better sleep, less stress, more balance or more connection, and is willing to practise a little every day.' },
++  { q: 'How much time per week?', a: 'To be confirmed before applications open.' },
++  { q: 'Is this therapy?', a: 'No. It is guided wellness. Licensed therapists are available if you need them.' },
++  { q: 'Can I join from anywhere?', a: 'Yes, it is fully digital. Check the live-session times against your time zone.' },
++  { q: 'What happens after 8 weeks?', a: 'Founding members keep their access and help shape the experiences that come next.' },
++] as const
++
++export const DAY = [
++  { t: '07:10', title: 'Wake without the phone', line: 'A two-minute check-in: how did you sleep, how do you feel.' },
++  { t: '07:30', title: 'Breath and light', line: 'Ten minutes of guided breath by a window.' },
++  { t: '13:00', title: 'Midday pause', line: 'A short session when the stress usually peaks.' },
++  { t: '18:30', title: 'Move', line: 'Gentle yoga with Justine, recorded or live.' },
++  { t: '21:45', title: 'Wind down', line: 'Tonight’s Aurelia session, made from today’s check-in.' },
++  { t: '22:30', title: 'Lights out', line: 'The community thread goes quiet. So do you.' },
++] as const
++
++export const APPLY_DONE = 'Application received. This is a wireframe; nothing was sent.'
+diff --git a/src/landing/hooks.ts b/src/landing/hooks.ts
+new file mode 100644
+index 0000000..be61f62
+--- /dev/null
++++ b/src/landing/hooks.ts
+@@ -0,0 +1,99 @@
++import { useEffect, useRef, useState, type RefObject } from 'react'
++
++const REDUCE = '(prefers-reduced-motion: reduce)'
++
++/** True when the visitor asked for less motion; the pages then show their resting state. */
++export function useReducedMotion(): boolean {
++  const [reduce, setReduce] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(REDUCE).matches)
++  useEffect(() => {
++    const mq = window.matchMedia?.(REDUCE)
++    if (!mq) return
++    const on = () => setReduce(mq.matches)
++    mq.addEventListener?.('change', on)
++    return () => mq.removeEventListener?.('change', on)
++  }, [])
++  return reduce
++}
++
++/**
++ * Adds `is-in` to every `[data-reveal]` under `root` the first time it enters
++ * the viewport. Without IntersectionObserver (or with reduced motion) every
++ * element is shown at once.
++ */
++export function useReveal(root: RefObject<HTMLElement | null>, reduce: boolean): void {
++  useEffect(() => {
++    const el = root.current
++    if (!el) return
++    const items = Array.from(el.querySelectorAll<HTMLElement>('[data-reveal]'))
++    if (reduce || typeof IntersectionObserver === 'undefined') {
++      items.forEach((i) => i.classList.add('is-in'))
++      return
++    }
++    const io = new IntersectionObserver(
++      (entries) => {
++        for (const e of entries) {
++          if (e.isIntersecting) {
++            e.target.classList.add('is-in')
++            io.unobserve(e.target)
++          }
++        }
++      },
++      { rootMargin: '0px 0px -4% 0px', threshold: 0.05 },
++    )
++    items.forEach((i) => io.observe(i))
++    return () => io.disconnect()
++  }, [root, reduce])
++}
++
++/**
++ * Calls `onFrame` at most once per animation frame while the page scrolls or
++ * resizes (passive listeners + requestAnimationFrame). The callback writes to
++ * the DOM directly so scrolling never re-renders React. Skipped entirely when
++ * `reduce` is true.
++ */
++export function useScrollFrame(onFrame: () => void, reduce: boolean): void {
++  const cb = useRef(onFrame)
++  useEffect(() => {
++    cb.current = onFrame
++  })
++  useEffect(() => {
++    if (reduce) return
++    let raf = 0
++    const tick = () => {
++      raf = 0
++      cb.current()
++    }
++    const schedule = () => {
++      if (!raf) raf = requestAnimationFrame(tick)
++    }
++    schedule()
++    window.addEventListener('scroll', schedule, { passive: true })
++    window.addEventListener('resize', schedule, { passive: true })
++    return () => {
++      window.removeEventListener('scroll', schedule)
++      window.removeEventListener('resize', schedule)
++      if (raf) cancelAnimationFrame(raf)
++    }
++  }, [reduce])
++}
++
++/** The current time, refreshed every 20 seconds. */
++export function useNow(): Date {
++  const [now, setNow] = useState(() => new Date())
++  useEffect(() => {
++    const id = window.setInterval(() => setNow(new Date()), 20_000)
++    return () => window.clearInterval(id)
++  }, [])
++  return now
++}
++
++/** Sets the document title while a landing page is open. */
++export function useTitle(title: string): void {
++  useEffect(() => {
++    const prev = document.title
++    document.title = title
++    return () => {
++      document.title = prev
++    }
++  }, [title])
++}
+diff --git a/src/landing/landing.css b/src/landing/landing.css
+new file mode 100644
+index 0000000..9112157
+--- /dev/null
++++ b/src/landing/landing.css
+@@ -0,0 +1,367 @@
++/*
++ * Retreat landing wireframes (/landing1–3, U167). Imported only by those pages,
++ * and every rule is scoped under .lp so nothing reaches the app.
++ * Lo-fi: neutral palette, placeholders for every photo and video.
++ */
++
++.lp {
++  --bar: 32px;
++  --top: calc(var(--staging-bar, 0px) + var(--bar));
++  --serif: Georgia, 'Times New Roman', 'Iowan Old Style', serif;
++  --gutter: 20px;
++  position: relative;
++  min-height: 100vh;
++  padding-top: var(--bar);
++  overflow-x: clip;
++  font-family: 'Mulish', system-ui, sans-serif;
++  -webkit-font-smoothing: antialiased;
++}
++.lp *, .lp *::before, .lp *::after { box-sizing: border-box; }
++@media (min-width: 1024px) { .lp { --gutter: 64px; } }
++
++/* ---------- shared: wireframe bar ---------- */
++.lp-bar {
++  position: fixed; z-index: 50; left: 0; right: 0; top: var(--staging-bar, 0px);
++  height: var(--bar); display: flex; align-items: center; justify-content: space-between; gap: 12px;
++  padding: 0 12px; background: #1c1b19; color: #d9d4cb; font-size: 11px; letter-spacing: .02em;
++  border-bottom: 1px solid #3a3833;
++}
++.lp-bar-note { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
++.lp-bar-links { display: flex; gap: 4px; flex-shrink: 0; }
++.lp-bar-link { padding: 4px 8px; border-radius: 999px; color: inherit; text-decoration: none; }
++.lp-bar-link[aria-current='page'] { background: #f2ede4; color: #1c1b19; }
++@media (max-width: 520px) { .lp-bar-note { font-size: 0; } .lp-bar-note::before { content: 'Lo-fi wireframe'; font-size: 11px; } }
++
++/* ---------- shared: placeholder ---------- */
++.lp-ph {
++  position: relative; margin: 0; min-height: 160px; overflow: hidden;
++  background: color-mix(in srgb, currentColor 6%, transparent);
++  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
++}
++.lp-ph-x { position: absolute; inset: 0; width: 100%; height: 100%; }
++.lp-ph-x line { stroke: currentColor; stroke-opacity: .22; stroke-width: 1; }
++.lp-ph-cap {
++  position: absolute; left: 12px; bottom: 12px; right: 12px; font-size: 12px; line-height: 1.4;
++  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; opacity: .8;
++}
++.lp-ph-cap b { font-weight: 700; letter-spacing: .06em; }
++
++/* ---------- shared: reveal ---------- */
++.lp [data-reveal] {
++  opacity: 0; transform: translate3d(0, 24px, 0);
++  transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1);
++}
++.lp [data-reveal].is-in { opacity: 1; transform: none; }
++
++/* ---------- shared: form + faq ---------- */
++.lp-form { display: grid; gap: 16px; width: 100%; max-width: 520px; }
++.lp-form label { display: grid; gap: 6px; font-size: 13px; }
++.lp-form input, .lp-form textarea {
++  font: inherit; font-size: 16px; color: inherit; background: transparent; padding: 10px 0;
++  border: 0; border-bottom: 1px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: 0; outline: none;
++  transition: border-color .3s;
++}
++.lp-form input:focus, .lp-form textarea:focus { border-bottom-color: currentColor; }
++.lp-form textarea { resize: vertical; }
++.lp-submit {
++  justify-self: start; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer;
++  color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 999px; padding: 12px 24px;
++  transition: background .3s, color .3s;
++}
++.lp-submit:hover { background: currentColor; }
++.lp-submit:hover { color: var(--submit-hover-ink, #fff); }
++.lp-form-done { font-size: 18px; line-height: 1.5; max-width: 520px; padding: 16px 0; border-top: 1px solid currentColor; }
++.lp-faq { display: grid; max-width: 760px; }
++.lp-faq details { border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent); padding: 16px 0; }
++.lp-faq details:last-child { border-bottom: 1px solid color-mix(in srgb, currentColor 25%, transparent); }
++.lp-faq summary { cursor: pointer; font-weight: 700; font-size: 17px; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
++.lp-faq summary::-webkit-details-marker { display: none; }
++.lp-faq summary::after { content: '+'; font-weight: 400; transition: transform .3s; }
++.lp-faq details[open] summary::after { transform: rotate(45deg); }
++.lp-faq p { margin: 10px 0 0; opacity: .8; line-height: 1.55; }
++
++/* ======================================================================
++   v1 — Night to Dawn
++   ====================================================================== */
++.l1 { --sky: #0d1120; --ink: #efe9df; background: var(--sky); color: var(--ink); transition: color .8s; --submit-hover-ink: #0d1120; }
++.l1[data-light='true'] { --ink: #1f1c18; --submit-hover-ink: #faf6ef; }
++.l1-section { padding: 96px var(--gutter); max-width: 1280px; margin: 0 auto; }
++.l1-hero {
++  min-height: calc(100svh - var(--top)); display: flex; flex-direction: column; justify-content: center;
++  padding: 64px var(--gutter); max-width: 1280px; margin: 0 auto; position: relative;
++}
++.l1-time { font-family: ui-monospace, Menlo, monospace; font-size: 14px; letter-spacing: .1em; opacity: .7; margin: 0; }
++.l1-h1 { font-size: clamp(56px, 13vw, 176px); line-height: .92; letter-spacing: -.04em; font-weight: 300; margin: 12px 0 24px; }
++.l1-sub { font-weight: 700; margin: 0 0 8px; }
++.l1-lede { font-size: 18px; line-height: 1.55; max-width: 560px; opacity: .8; margin: 0 0 32px; }
++.l1-cta, .l1-link { color: inherit; font-weight: 700; text-underline-offset: 6px; align-self: flex-start; }
++.l1-cta { border: 1px solid currentColor; border-radius: 999px; padding: 12px 22px; text-decoration: none; }
++.l1-scroll { position: absolute; bottom: 24px; left: var(--gutter); font-size: 12px; opacity: .5; margin: 0; }
++
++.l1-manifesto { height: 260vh; position: relative; }
++.l1-stick {
++  position: sticky; top: var(--top); height: calc(100vh - var(--top));
++  display: flex; flex-direction: column; justify-content: center; overflow: hidden;
++}
++.l1-words {
++  max-width: 1100px; margin: 0 auto; padding: 0 var(--gutter);
++  font-size: clamp(28px, 4.6vw, 64px); line-height: 1.18; letter-spacing: -.02em; font-weight: 300;
++}
++.l1-word { opacity: .14; transition: opacity .35s; }
++.l1-word.is-lit { opacity: 1; }
++
++.l1-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; margin: 0; }
++@media (min-width: 1024px) { .l1-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
++.l1-facts div { border-top: 1px solid currentColor; padding-top: 12px; }
++.l1-facts dt { font-size: clamp(28px, 4vw, 48px); font-weight: 300; letter-spacing: -.02em; }
++.l1-facts dd { margin: 4px 0 0; opacity: .7; font-size: 14px; }
++
++.l1-pin { height: 420vh; position: relative; }
++.l1-weeks { justify-content: flex-start; padding-top: 40px; gap: 16px; }
++.l1-weeks-head { padding: 0 var(--gutter); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 32px; }
++.l1-h2 { font-size: clamp(30px, 4.4vw, 60px); line-height: 1.05; letter-spacing: -.03em; font-weight: 300; margin: 0 0 16px; }
++.l1-chart-label { margin: 0; font-size: 14px; }
++.l1-chart-label span { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
++.l1-chart-label em, .l1-week-score em, .l1-flip em { opacity: .6; font-size: 12px; font-style: normal; margin-left: 6px; }
++.l1-chart { width: calc(100% - 2 * var(--gutter)); margin: 0 var(--gutter); height: clamp(120px, 26vh, 240px); flex-shrink: 0; }
++.l1-axis { stroke: currentColor; stroke-opacity: .25; vector-effect: non-scaling-stroke; }
++.l1-line {
++  fill: none; stroke: #ff881b; stroke-width: 3;
++  stroke-dasharray: 1; stroke-linecap: round; stroke-linejoin: round;
++}
++.l1-viewport { overflow: hidden; flex: 1; min-height: 0; }
++.l1-track { display: flex; gap: 16px; padding: 0 var(--gutter); width: max-content; will-change: transform; height: 100%; }
++.l1-week {
++  width: min(76vw, 380px); flex-shrink: 0; border-top: 1px solid currentColor; padding: 16px 0 0;
++  display: flex; flex-direction: column;
++}
++.l1-week-n { font-family: ui-monospace, Menlo, monospace; font-size: 12px; letter-spacing: .1em; opacity: .7; margin: 0; }
++.l1-week h3 { font-size: clamp(26px, 3vw, 40px); font-weight: 300; letter-spacing: -.02em; margin: 8px 0; }
++.l1-week p { margin: 0; line-height: 1.5; opacity: .85; }
++.l1-week .l1-week-score { margin-top: 16px; font-weight: 700; }
++
++.l1-kicker { font-family: ui-monospace, Menlo, monospace; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; opacity: .7; margin: 0 0 16px; }
++.l1-split, .l1-guide, .l1-thirty, .l1-apply { display: grid; gap: 48px; }
++@media (min-width: 1024px) {
++  .l1-split, .l1-guide, .l1-thirty, .l1-apply { grid-template-columns: 1fr 1fr; align-items: center; gap: 96px; }
++}
++.l1-split p, .l1-guide p { line-height: 1.6; }
++.l1-flip { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
++.l1-flip li { padding: 16px 0; border-top: 1px solid currentColor; font-size: 20px; }
++.l1-flip li span { font-family: ui-monospace, Menlo, monospace; margin-right: 12px; color: #ff881b; }
++.l1-flip .l1-flip-note { font-size: 13px; opacity: .7; }
++.l1-guide-ph { aspect-ratio: 4 / 5; }
++.l1-role { font-weight: 700; }
++
++.l1-included { list-style: none; padding: 0; margin: 0; }
++.l1-included li {
++  display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px 16px; padding: 20px 0;
++  border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent);
++}
++@media (min-width: 1024px) { .l1-included li { grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1.2fr); align-items: baseline; } }
++.l1-included li > span:last-child { grid-column: 2 / -1; opacity: .75; }
++@media (min-width: 1024px) { .l1-included li > span:last-child { grid-column: auto; } }
++.l1-included strong { font-size: 20px; font-weight: 600; }
++.l1-inc-n { font-family: ui-monospace, Menlo, monospace; font-size: 12px; opacity: .6; }
++.l1-blend { margin-top: 48px; display: grid; gap: 16px; font-size: 18px; line-height: 1.5; max-width: 760px; }
++.l1-blend b { display: inline-block; min-width: 72px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
++
++.l1-why { padding-left: 18px; line-height: 1.7; font-size: 18px; }
++.l1-dots { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 10px; max-width: 420px; }
++.l1-dot {
++  aspect-ratio: 1; border-radius: 999px; border: 1.5px solid currentColor; opacity: .5;
++  transition: background .4s, opacity .4s, transform .4s;
++}
++.l1-dot.is-on { background: #ff881b; border-color: #ff881b; opacity: 1; transform: scale(1.06); }
++.l1-dots-cap { font-size: 14px; margin-top: 16px; opacity: .8; }
++
++.l1-how { font-size: clamp(32px, 6vw, 80px); font-weight: 300; letter-spacing: -.03em; line-height: 1.1; margin: 0 0 64px; }
++.l1-arrow { opacity: .4; }
++.l1-stories { display: grid; gap: 16px; }
++@media (min-width: 1024px) { .l1-stories { grid-template-columns: 1fr 1fr; } }
++.l1-stories blockquote {
++  margin: 0; padding: 32px 24px; border: 1px dashed color-mix(in srgb, currentColor 50%, transparent);
++  font-size: 15px; opacity: .75; min-height: 140px;
++}
++.l1-apply { padding-bottom: 160px; }
++.l1-apply .l1-h1 { font-size: clamp(48px, 9vw, 128px); }
++
++/* ======================================================================
++   v2 — Quiet Editorial
++   ====================================================================== */
++.l2 { background: #f3f0ea; color: #1b1915; --submit-hover-ink: #f3f0ea; }
++.l2 [data-reveal] { transition-duration: 1.6s; transform: translate3d(0, 12px, 0); }
++.l2 [data-reveal].is-in { transform: none; }
++.l2-display { font-family: var(--serif); font-weight: 400; letter-spacing: -.025em; line-height: .98; margin: 0 0 48px; font-size: clamp(48px, 9vw, 148px); }
++.l2-display[data-reveal] { opacity: 1; transform: none; }
++.l2-mask { display: block; overflow: hidden; padding-bottom: .08em; }
++.l2-mask > span { display: inline-block; transform: translate3d(0, 105%, 0); transition: transform 1.4s cubic-bezier(.16,1,.3,1); }
++.l2-display.is-in .l2-mask > span { transform: none; }
++.l2-mask.is-hero > span { animation: l2-rise 1.6s cubic-bezier(.16,1,.3,1) .2s both; transform: none; }
++@keyframes l2-rise { from { transform: translate3d(0, 105%, 0); } to { transform: none; } }
++
++.l2-nav { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; padding: 24px var(--gutter); font-size: 14px; }
++.l2-brand { font-weight: 700; }
++.l2-nav-links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
++.l2-nav a, .l2-link, .l2-foot a { color: inherit; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .6s; padding-bottom: 2px; }
++.l2-nav a:hover, .l2-link:hover, .l2-foot a:hover { background-size: 100% 1px; }
++.l2-link { font-weight: 700; background-size: 100% 1px; }
++
++.l2-index {
++  position: fixed; z-index: 10; right: var(--gutter); bottom: 20px; margin: 0; font-size: 12px;
++  font-family: var(--serif); font-style: italic; opacity: 0; transition: opacity 1s;
++}
++.l2-index[data-on='true'] { opacity: .7; }
++
++.l2-hero { min-height: calc(92svh - var(--top)); padding: 48px var(--gutter) 64px; display: flex; flex-direction: column; justify-content: flex-end; }
++.l2-hero-title { font-size: clamp(60px, 14vw, 232px); margin-bottom: 32px; will-change: transform; }
++.l2-hero-title i { font-style: italic; }
++.l2-clock { font-size: 14px; margin: 0 0 auto; padding-bottom: 48px; }
++.l2-lede { font-size: 18px; max-width: 460px; margin: 0; line-height: 1.5; }
++
++.l2-sec { padding: 112px var(--gutter) 64px; max-width: 1360px; margin: 0 auto; }
++@media (min-width: 1024px) { .l2-sec { padding-top: 176px; } }
++.l2-head { margin-bottom: 48px; }
++.l2-rule { display: block; height: 1px; background: currentColor; opacity: .5; transform: scaleX(0); transform-origin: left; transition: transform 1.8s cubic-bezier(.65,0,.35,1); }
++.l2 .l2-rule[data-reveal] { opacity: .5; transform: scaleX(0); }
++.l2 .is-in > .l2-rule, .l2 .l2-rule.is-in { transform: scaleX(1); }
++.l2-num { font-size: 13px; margin: 12px 0 0; letter-spacing: .04em; }
++.l2-cols { display: grid; gap: 48px; }
++@media (min-width: 1024px) { .l2-cols { grid-template-columns: 1fr 1fr; gap: 96px; align-items: start; } }
++.l2-big { font-family: var(--serif); font-size: clamp(26px, 3.2vw, 44px); line-height: 1.2; margin: 0; }
++.l2-facts { list-style: none; padding: 0; margin: 0; font-family: var(--serif); font-size: clamp(22px, 2.4vw, 32px); line-height: 1.5; }
++.l2-facts span { font-family: 'Mulish', sans-serif; font-size: 14px; opacity: .6; }
++.l2 p { line-height: 1.65; }
++.l2-small { font-size: 13px; opacity: .65; }
++
++.l2-weeks { list-style: none; padding: 0; margin: 0; }
++.l2-weeks li { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 4px 16px; padding: 0 0 24px; }
++.l2-weeks li .l2-rule { grid-column: 1 / -1; margin-bottom: 20px; }
++@media (min-width: 1024px) { .l2-weeks li { grid-template-columns: 120px minmax(0, 1fr) minmax(0, 1fr); align-items: baseline; } }
++.l2-w-n { font-size: 13px; opacity: .6; }
++.l2-w-t { font-family: var(--serif); font-size: clamp(26px, 3vw, 44px); line-height: 1.1; }
++.l2-w-l { grid-column: 2; opacity: .7; }
++@media (min-width: 1024px) { .l2-w-l { grid-column: 3; } }
++
++.l2-portrait { aspect-ratio: 3 / 4; max-width: 520px; color: #1b1915; }
++.l2-included { margin: 0; display: grid; gap: 0 64px; }
++@media (min-width: 1024px) { .l2-included { grid-template-columns: 1fr 1fr; } }
++.l2-included div { padding-bottom: 32px; }
++.l2-included .l2-rule { margin-bottom: 16px; }
++.l2-included dt { font-family: var(--serif); font-size: 26px; }
++.l2-included dd { margin: 6px 0 0; opacity: .7; line-height: 1.55; }
++.l2-flip { list-style: none; padding: 0; margin: 0; font-family: var(--serif); font-size: 26px; line-height: 1.6; }
++.l2-flip i { opacity: .5; margin-right: 12px; }
++.l2-flip .l2-small { font-family: 'Mulish', sans-serif; margin-top: 12px; }
++.l2-why { list-style: none; padding: 0; margin: 0; font-family: var(--serif); font-size: clamp(22px, 2.6vw, 34px); line-height: 1.5; max-width: 900px; }
++.l2-quote { margin: 0; font-family: var(--serif); font-style: italic; font-size: 24px; line-height: 1.4; opacity: .55; }
++.l2-how { font-family: var(--serif); font-size: clamp(28px, 4vw, 56px); margin: 96px 0 0; }
++.l2-faq { margin-top: 16px; }
++.l2-form { margin-top: 8px; }
++.l2-form .lp-submit { border: 0; padding: 0; border-radius: 0; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; padding-bottom: 4px; }
++.l2-form .lp-submit:hover { background-color: transparent; color: inherit; }
++.l2-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; padding: 96px var(--gutter) 48px; font-size: 13px; }
++
++/* ======================================================================
++   v3 — Immersive Invitation
++   ====================================================================== */
++.l3 { background: #efe8dd; color: #231d17; --submit-hover-ink: #efe8dd; }
++.l3-band { position: relative; overflow: hidden; height: 70vh; min-height: 360px; background: #d9d0c3; }
++.l3-band.is-tall { height: calc(100svh - var(--top)); }
++.l3-par { position: absolute; left: 0; right: 0; top: -15%; height: 130%; will-change: transform; }
++.l3-band-ph { height: 100%; border: 0; color: #231d17; }
++.l3-band-ph .lp-ph-cap { top: calc(12% + 16px); bottom: auto; }
++.l3-hero { position: relative; color: #f6f1e9; }
++.l3-hero .l3-band { background: #2a231d; }
++.l3-hero .l3-band-ph { color: #f6f1e9; }
++.l3-hero-copy { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px var(--gutter); max-width: 1100px; }
++.l3-eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 16px; }
++.l3-h1 { font-size: clamp(48px, 9vw, 136px); line-height: .95; letter-spacing: -.035em; font-weight: 300; margin: 0 0 24px; }
++.l3-lede { font-size: 17px; line-height: 1.55; max-width: 540px; margin: 0 0 28px; }
++.l3-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
++.l3-pill {
++  display: inline-block; padding: 11px 22px; border-radius: 999px; border: 1px solid currentColor;
++  color: inherit; text-decoration: none; font-weight: 700; font-size: 14px; transition: background .3s, color .3s;
++}
++.l3-pill.is-solid { background: #f6f1e9; color: #231d17; border-color: #f6f1e9; }
++.l3-pill:hover { background: #ff881b; border-color: #ff881b; color: #231d17; }
++
++.l3-marquee { overflow: hidden; border-block: 1px solid #231d17; background: #231d17; color: #efe8dd; padding: 14px 0; }
++.l3-marquee-track { display: flex; width: max-content; animation: l3-marquee 48s linear infinite; }
++.l3-marquee-track > span { display: flex; }
++.l3-mq-item { white-space: nowrap; padding: 0 28px; font-size: 18px; font-weight: 300; }
++.l3-mq-item b { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: #ff881b; margin-right: 8px; }
++@keyframes l3-marquee { to { transform: translate3d(-50%, 0, 0); } }
++
++.l3-stack { padding: 64px var(--gutter) 96px; display: grid; gap: 48px; max-width: 1200px; margin: 0 auto; }
++.l3-card {
++  --sink: 0; position: sticky; top: calc(var(--top) + 16px + var(--i) * 14px);
++  background: #f8f4ee; border: 1px solid #cfc4b4; border-radius: 24px; padding: 32px 24px;
++  min-height: min(72vh, 620px); transform-origin: 50% 0;
++  transform: scale(calc(1 - var(--sink) * .05)); filter: brightness(calc(1 - var(--sink) * .12));
++  box-shadow: 0 -8px 24px rgb(35 29 23 / .06);
++}
++@media (min-width: 1024px) { .l3-card { padding: 56px; } }
++.l3-card.is-dark { background: #231d17; color: #efe8dd; border-color: #231d17; }
++.l3-card-k { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 20px; opacity: .7; }
++.l3-h2 { font-size: clamp(32px, 4.6vw, 64px); line-height: 1.02; letter-spacing: -.03em; font-weight: 300; margin: 0 0 28px; max-width: 900px; }
++.l3-h2 em { font-size: 14px; font-style: normal; letter-spacing: 0; opacity: .6; }
++.l3-who { list-style: none; padding: 0; margin: 0 0 24px; font-size: clamp(20px, 2.2vw, 28px); line-height: 1.45; }
++.l3-who li { padding: 10px 0; border-top: 1px solid #cfc4b4; }
++.l3-inc { list-style: none; padding: 0; margin: 0; display: grid; gap: 0 48px; line-height: 1.5; }
++@media (min-width: 1024px) { .l3-inc { grid-template-columns: 1fr 1fr; } }
++.l3-inc li { padding: 12px 0; border-top: 1px solid #cfc4b4; }
++.l3-manifesto { font-size: clamp(24px, 3.2vw, 44px); line-height: 1.25; font-weight: 300; letter-spacing: -.015em; max-width: 960px; margin: 0 0 32px; }
++.l3-small { font-size: 14px; opacity: .7; line-height: 1.55; }
++.l3-guide { display: grid; gap: 32px; }
++@media (min-width: 1024px) { .l3-guide { grid-template-columns: 0.9fr 1.1fr; align-items: end; } }
++.l3-guide-ph { aspect-ratio: 4 / 5; max-height: 460px; border-radius: 12px; }
++.l3-link { color: inherit; font-weight: 700; text-underline-offset: 5px; }
++
++.l3-sec { padding: 112px var(--gutter); max-width: 1200px; margin: 0 auto; }
++.l3-day { list-style: none; padding: 0; margin: 0 0 24px; }
++.l3-day li {
++  display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 2px 20px; padding: 20px 0;
++  border-top: 1px solid #cfc4b4;
++}
++@media (min-width: 1024px) { .l3-day li { grid-template-columns: 120px minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: baseline; } }
++.l3-day time { font-family: ui-monospace, Menlo, monospace; font-size: 14px; color: #b3611a; }
++.l3-day strong { font-size: 20px; font-weight: 600; }
++.l3-day span { grid-column: 2; opacity: .75; }
++@media (min-width: 1024px) { .l3-day span { grid-column: 3; } }
++.l3-weeks ol { list-style: none; padding: 0; margin: 0; columns: 1; }
++@media (min-width: 1024px) { .l3-weeks ol { columns: 2; column-gap: 64px; } }
++.l3-weeks li { break-inside: avoid; padding: 14px 0; border-top: 1px solid #cfc4b4; font-size: 20px; }
++.l3-weeks li b { font-family: ui-monospace, Menlo, monospace; font-size: 12px; margin-right: 12px; color: #b3611a; }
++.l3-weeks li span { display: block; font-size: 14px; opacity: .7; margin-top: 4px; }
++.l3-meter { height: 6px; background: #d9d0c3; border-radius: 999px; overflow: hidden; max-width: 640px; margin-bottom: 40px; }
++.l3-meter span { display: block; height: 100%; width: 0; background: #231d17; transition: width 1.8s cubic-bezier(.2,.7,.2,1) .3s; }
++.l3-meter.is-in span { width: var(--fill); }
++.l3-why { padding-left: 18px; font-size: 18px; line-height: 1.7; margin-bottom: 56px; }
++.l3-stories { display: grid; gap: 16px; }
++@media (min-width: 1024px) { .l3-stories { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
++.l3-stories blockquote { margin: 0; padding: 28px 20px; border-radius: 16px; border: 1px dashed #a89a86; font-size: 14px; opacity: .8; min-height: 120px; }
++.l3-apply { display: grid; gap: 48px; padding-bottom: 160px; }
++@media (min-width: 1024px) { .l3-apply { grid-template-columns: 1fr 1fr; gap: 96px; } }
++
++/* ---------- reduced motion: the resting state ---------- */
++@media (prefers-reduced-motion: reduce) {
++  .lp [data-reveal], .lp [data-reveal].is-in { opacity: 1 !important; transform: none !important; transition: none !important; }
++  .lp *, .lp *::before, .lp *::after { transition-duration: 0s !important; animation: none !important; }
++  .l1-manifesto, .l1-pin { height: auto; }
++  .l1-stick { position: static; height: auto; padding: 96px 0; }
++  .l1-word { opacity: 1; }
++  .l1-track { width: auto; flex-wrap: wrap; transform: none !important; }
++  .l1-week { width: 100%; }
++  @media (min-width: 1024px) { .l1-week { width: calc(25% - 12px); } }
++  .l1-line { stroke-dashoffset: 0 !important; }
++  .l1-dot { background: #ff881b; border-color: #ff881b; opacity: 1; }
++  .l2-mask > span { transform: none !important; }
++  .l2-rule, .l2 .l2-rule[data-reveal] { transform: none !important; }
++  .l3-card { position: relative; top: auto; transform: none; filter: none; }
++  .l3-par { transform: none !important; }
++  .l3-meter span { width: var(--fill); }
++  .l3-marquee-track { flex-wrap: wrap; width: auto; }
++  .l3-marquee-track > span[aria-hidden] { display: none; }
++  .l3-marquee-track > span { flex-wrap: wrap; }
++}
+diff --git a/src/landing/motion.test.ts b/src/landing/motion.test.ts
+new file mode 100644
+index 0000000..78edca8
+--- /dev/null
++++ b/src/landing/motion.test.ts
+@@ -0,0 +1,35 @@
++import { describe, expect, it } from 'vitest'
++import { clamp, colourAt, filledCount, hourLine, illustrativeScore, luminance, mixHex, progressBetween, sectionProgress } from './motion'
++
++describe('landing motion helpers', () => {
++  it('clamps and maps progress', () => {
++    expect(clamp(2)).toBe(1)
++    expect(clamp(-1)).toBe(0)
++    expect(progressBetween(50, 0, 100)).toBe(0.5)
++    expect(progressBetween(5, 5, 5)).toBe(1)
++  })
++  it('measures a pinned section', () => {
++    expect(sectionProgress(0, 3000, 1000)).toBe(0)
++    expect(sectionProgress(-1000, 3000, 1000)).toBe(0.5)
++    expect(sectionProgress(-5000, 3000, 1000)).toBe(1)
++    expect(sectionProgress(10, 500, 1000)).toBe(0)
++  })
++  it('interpolates colours', () => {
++    expect(mixHex('#000000', '#ffffff', 0.5)).toBe('#808080')
++    expect(mixHex('#000', '#fff', 1)).toBe('#ffffff')
++    expect(colourAt(['#000000', '#ff0000', '#ffffff'], 0.5)).toBe('#ff0000')
++    expect(colourAt(['#000000', '#ff0000', '#ffffff'], 1)).toBe('#ffffff')
++    expect(luminance('#ffffff')).toBeCloseTo(1)
++    expect(luminance('#000000')).toBe(0)
++  })
++  it('draws the illustrative score 25 → 85, fastest early', () => {
++    expect(illustrativeScore(1)).toBe(25)
++    expect(illustrativeScore(8)).toBe(85)
++    expect(illustrativeScore(2) - illustrativeScore(1)).toBeGreaterThan(illustrativeScore(8) - illustrativeScore(7))
++  })
++  it('fills dots and names hours', () => {
++    expect(filledCount(0.5, 30)).toBe(15)
++    expect(hourLine(23)).toBe('a good hour to wind down')
++    expect(hourLine(7)).toBe('a good hour to rise slowly')
++  })
++})
+diff --git a/src/landing/motion.ts b/src/landing/motion.ts
+new file mode 100644
+index 0000000..62d52c4
+--- /dev/null
++++ b/src/landing/motion.ts
+@@ -0,0 +1,83 @@
++/**
++ * Pure helpers behind the retreat landing wireframes (/landing1–3, U167).
++ * No DOM here, so they can be tested and so Fast Refresh keeps working.
++ */
++
++export const clamp = (v: number, min = 0, max = 1): number => Math.min(max, Math.max(min, v))
++
++export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t
++
++/** Where `v` sits between `start` and `end`, clamped to 0..1. */
++export function progressBetween(v: number, start: number, end: number): number {
++  if (end === start) return v >= end ? 1 : 0
++  return clamp((v - start) / (end - start))
++}
++
++/**
++ * How far a section of height `height` whose top is `top` px from the
++ * viewport top has been scrolled through: 0 when its top reaches the top of
++ * the viewport, 1 when its bottom reaches the bottom.
++ */
++export function sectionProgress(top: number, height: number, viewport: number): number {
++  const travel = height - viewport
++  if (travel <= 0) return top <= 0 ? 1 : 0
++  return clamp(-top / travel)
++}
++
++function parseHex(hex: string): [number, number, number] {
++  const h = hex.replace('#', '')
++  const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h
++  const n = Number.parseInt(full, 16)
++  return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
++}
++
++const toHex = (n: number) => Math.round(clamp(n, 0, 255)).toString(16).padStart(2, '0')
++
++/** Mix two hex colours, t = 0 gives `a`, t = 1 gives `b`. */
++export function mixHex(a: string, b: string, t: number): string {
++  const [ar, ag, ab] = parseHex(a)
++  const [br, bg, bb] = parseHex(b)
++  const k = clamp(t)
++  return `#${toHex(lerp(ar, br, k))}${toHex(lerp(ag, bg, k))}${toHex(lerp(ab, bb, k))}`
++}
++
++/** Colour at `t` along evenly spaced stops (night → dawn → morning). */
++export function colourAt(stops: readonly string[], t: number): string {
++  if (stops.length === 0) return '#000000'
++  if (stops.length === 1) return stops[0]
++  const k = clamp(t) * (stops.length - 1)
++  const i = Math.min(Math.floor(k), stops.length - 2)
++  return mixHex(stops[i], stops[i + 1], k - i)
++}
++
++/** Relative luminance (0..1), to pick dark or light text over a mixed colour. */
++export function luminance(hex: string): number {
++  const [r, g, b] = parseHex(hex).map((c) => {
++    const s = c / 255
++    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
++  })
++  return 0.2126 * r + 0.7152 * g + 0.0722 * b
++}
++
++/** Illustrative sleep score for week `week` (1..8): 25 → 85, early weeks move fastest. */
++export function illustrativeScore(week: number, weeks = 8, from = 25, to = 85): number {
++  const t = clamp((week - 1) / (weeks - 1))
++  return Math.round(from + (to - from) * (1 - (1 - t) ** 2))
++}
++
++/** How many of `total` items are filled at progress `t` (0..1). */
++export const filledCount = (t: number, total: number): number => Math.round(clamp(t) * total)
++
++/** "23:14" in the given IANA time zone. */
++export function clockIn(date: Date, timeZone: string): string {
++  return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone }).format(date)
++}
++
++/** What this hour is good for, in a retreat day. */
++export function hourLine(hour: number): string {
++  if (hour >= 5 && hour < 9) return 'a good hour to rise slowly'
++  if (hour >= 9 && hour < 12) return 'a good hour to move'
++  if (hour >= 12 && hour < 17) return 'a good hour to pause'
++  if (hour >= 17 && hour < 21) return 'a good hour to soften the day'
++  return 'a good hour to wind down'
++}
+diff --git a/src/landing/parts.tsx b/src/landing/parts.tsx
+new file mode 100644
+index 0000000..5b8d553
+--- /dev/null
++++ b/src/landing/parts.tsx
+@@ -0,0 +1,89 @@
++import { useState, type FormEvent } from 'react'
++import { Link } from 'react-router-dom'
++import { APPLY_DONE, FAQ } from './content'
++
++const VERSIONS = [
++  { to: '/landing1', label: 'Wireframe v1' },
++  { to: '/landing2', label: 'Wireframe v2' },
++  { to: '/landing3', label: 'Wireframe v3' },
++] as const
++
++/** Fixed bar on every version so the owner can compare them. Sits under the staging bar. */
++export function WireframeBar({ current }: { current: 1 | 2 | 3 }) {
++  return (
++    <div className="lp-bar" role="navigation" aria-label="Wireframe versions">
++      <span className="lp-bar-note">Low-fidelity wireframe · placeholders only</span>
++      <span className="lp-bar-links">
++        {VERSIONS.map((v, i) => (
++          <Link key={v.to} to={v.to} aria-current={current === i + 1 ? 'page' : undefined} className="lp-bar-link">
++            {v.label}
++          </Link>
++        ))}
++      </span>
++    </div>
++  )
++}
++
++/** A labelled box with a diagonal cross: where a real photo or video goes. */
++export function Placeholder({ kind, caption, className = '' }: { kind: 'IMAGE' | 'VIDEO'; caption: string; className?: string }) {
++  return (
++    <figure className={`lp-ph ${className}`} aria-label={`${kind} placeholder: ${caption}`}>
++      <svg className="lp-ph-x" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
++        <line x1="0" y1="0" x2="100" y2="100" vectorEffect="non-scaling-stroke" />
++        <line x1="100" y1="0" x2="0" y2="100" vectorEffect="non-scaling-stroke" />
++      </svg>
++      <figcaption className="lp-ph-cap">
++        <b>{kind}:</b> {caption}
++      </figcaption>
++    </figure>
++  )
++}
++
++/** The apply form. Nothing leaves the browser: submit only shows a confirmation. */
++export function ApplyForm({ cta = 'Apply', className = '' }: { cta?: string; className?: string }) {
++  const [sent, setSent] = useState(false)
++  const submit = (e: FormEvent<HTMLFormElement>) => {
++    e.preventDefault()
++    setSent(true)
++  }
++  if (sent) {
++    return (
++      <p className={`lp-form-done ${className}`} role="status">
++        {APPLY_DONE}
++      </p>
++    )
++  }
++  return (
++    <form className={`lp-form ${className}`} onSubmit={submit}>
++      <label>
++        <span>Full name</span>
++        <input name="name" autoComplete="name" required />
++      </label>
++      <label>
++        <span>Email</span>
++        <input name="email" type="email" autoComplete="email" required />
++      </label>
++      <label>
++        <span>Why are you interested?</span>
++        <textarea name="why" rows={4} required />
++      </label>
++      <button type="submit" className="lp-submit">
++        {cta}
++      </button>
++    </form>
++  )
++}
++
++/** The six questions, as native disclosure rows. */
++export function FaqList({ className = '' }: { className?: string }) {
++  return (
++    <div className={`lp-faq ${className}`}>
++      {FAQ.map((f) => (
++        <details key={f.q} data-reveal>
++          <summary>{f.q}</summary>
++          <p>{f.a}</p>
++        </details>
++      ))}
++    </div>
++  )
++}
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 03761d2..0fd3b78 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -55,4 +55,6 @@ export const RELEASES = {
+   adminNav2: true, // released to production 27 Nov 2026 (U144)
+   /** Buyer agent report → Summary: every buyer test newest first, each opening a drawer (U164, J220). Staging only until asked. */
+   buyerTestList: BUILD.environment !== 'production',
++  /** Retreat landing wireframes /landing1, /landing2, /landing3 (U167, J223): three lo-fi directions for the free 8-week retreat. Staging only until asked. */
++  retreatLanding: BUILD.environment !== 'production',
+ } as const
+-- 
+2.43.0
+

@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-01 — Retreat landing wireframes (U167, J223)
+
+Three lo-fi landing directions for the free 8-week retreat at /landing1, /landing2, /landing3, staging only behind `RELEASES.retreatLanding`.
+
+Branches: `web_app`, `admin_cms`.
+
 ### 2026-12-01 — Desktop alignment fixes (U166, J222)
 
 Explore's title, headings, live map and See All share one 960px column; chat chips align with the composer; the session card's play glyph is centred. Desktop (lg) only. Production fast-forwarded on request, which also carries U164 (flagged off there) and U165.
