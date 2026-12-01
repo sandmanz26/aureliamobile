@@ -134,6 +134,7 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 | J181 | 2026-11-25 | Review + code | Review whether the reports are understandable even to a layperson, and fix them | U128 |
 | J182 | 2026-11-25 | Code | UX feedback report from the latest feedback group; drop "what this report says"; a goal on every report; make "many sources → iterations → product" visible; drawers instead of page changes | U129 |
 | J183 | 2026-11-25 | Code + research | Better buyer agent visualisation; therapeutic map and interactive Healing Map; B2B2C research using everything known, with the features to build, in a report | U130, U131, U132 |
+| J230 | 2026-12-01 | Ops | Push to production on request: web_prod fast-forwarded, carrying U172 (17 meditation photos, guide stand-ins, Apply contrast) | — |
 | J229 | 2026-12-01 | Code | Place 17 new high-quality meditation-led photos (35 more Higgsfield credits) on /landing1–3, each page its own set, guide slots filled with labelled stand-ins | U172 |
 | J228 | 2026-12-01 | Ops | Push to production on request ("naikan ke prod klo sudah"): web_prod fast-forwarded to the U171 logs commit, carrying U169 (Recreate above the tab bar, challenges hidden), U170 (Chapters, still flagged off on production) and U171 (landing photos) | — |
 | J227 | 2026-12-01 | Code | Use a 20-image Higgsfield quota (from the product owner) to make the retreat landings /landing1–3 feel alive and premium without AI slop; Justine stays a placeholder. | U171 |
@@ -2279,6 +2280,9 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 ### J183 — Visuals, maps, B2B2C round 2
 - **Done:** U130, U131, U132.
 - **Key finding of round 2:** lead with a free first week, then charge. Trust beats price as the barrier, and a self-serve team plan comes second.
+
+### J230 — Production
+- **Done.** Production build checked; web_prod fast-forwarded.
 
 ### J229 — Landing photographs, round 2
 - **Asked (product owner):** 35 more Higgsfield credits; use them for higher-quality landing photos with meditation as the lead theme, per the business owner's reference.
