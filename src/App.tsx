@@ -96,6 +96,7 @@ const BuyerResultsPage = lazy(() => import('./admin/pages/BuyerResultsPage').the
 const BuyerAgentReportPage = lazy(() => import('./admin/pages/reports/BuyerAgentReportPage').then((m) => ({ default: m.BuyerAgentReportPage })))
 const SessionBuilderPage = lazy(() => import('./admin/pages/lab/SessionBuilderPage').then((m) => ({ default: m.SessionBuilderPage })))
 const TherapeuticFunnelPage = lazy(() => import('./admin/pages/lab/TherapeuticFunnelPage').then((m) => ({ default: m.TherapeuticFunnelPage })))
+const ChaptersPage = lazy(() => import('./admin/pages/lab/ChaptersPage').then((m) => ({ default: m.ChaptersPage })))
 const StateFlipsPage = lazy(() => import('./admin/pages/lab/StateFlipsPage').then((m) => ({ default: m.StateFlipsPage })))
 const TherapeuticMapPage = lazy(() => import('./admin/pages/lab/TherapeuticMapPage').then((m) => ({ default: m.TherapeuticMapPage })))
 const HealingMapPage = lazy(() => import('./admin/pages/lab/HealingMapPage').then((m) => ({ default: m.HealingMapPage })))
@@ -279,6 +280,14 @@ export default function App() {
               <Route path="stateflips" element={
                 <ModuleGuard module="adminStateFlips">
                   <StateFlipsPage />
+                </ModuleGuard>
+              } />
+            )}
+            {/* U170 (J226): chapters as the one unit. Staging only (RELEASES). */}
+            {RELEASES.chapters && (
+              <Route path="chapters" element={
+                <ModuleGuard module="adminChapters">
+                  <ChaptersPage />
                 </ModuleGuard>
               } />
             )}

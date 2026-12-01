@@ -26,6 +26,7 @@ import {
 import type { LucideIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { RELEASES } from '../../versions/releases'
 import { PageHeader } from '../components/ui'
 import { GLOSSARY } from '../data/glossary'
 
@@ -65,7 +66,7 @@ const GROUPS: { title: string; intro: string; icon: LucideIcon; words: Word[] }[
     icon: Blocks,
     words: [
       { key: 'akp', icon: Blocks, example: 'One breathing pattern, one calm voice, one piece of music, one picture.', where: { to: '/admin/akps', label: 'AKPs' } },
-      { key: 'chapter', icon: Headphones, example: 'A 10-minute wind-down before bed.', where: { to: '/admin/session-builder', label: 'How a session is built' } },
+      { key: 'chapter', icon: Headphones, example: 'A 10-minute wind-down before bed.', where: RELEASES.chapters ? { to: '/admin/chapters', label: 'Chapters' } : { to: '/admin/session-builder', label: 'How a session is built' } },
       { key: 'session', icon: Headphones, example: 'What the app calls a chapter.' },
       { key: 'dojo', icon: Dumbbell, example: 'Grounding first, then balance, like belt levels.', where: { to: '/admin/session-builder', label: 'How a session is built' } },
       { key: 'causal-layer', icon: Layers, example: 'Mood changes in hours, a habit in weeks, a skill in months.', where: { to: '/admin/stateflips', label: 'StateFlips' } },

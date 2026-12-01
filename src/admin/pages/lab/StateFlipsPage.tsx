@@ -1,4 +1,4 @@
-import { PanelRightOpen } from 'lucide-react'
+import { ArrowRight, PanelRightOpen } from 'lucide-react'
 import { PageTabs } from '../../components/PageTabs'
 import { stateFlipsBrief } from '../../data/reportBriefs'
 import { DataSources } from '../reports/DataSources'
@@ -798,6 +798,11 @@ function ChapterPlan() {
       title="Every chapter: how close to good sleep, and which AKPs drive it"
       description={`One person starting at ${BAD_SCORE} (bad sleep), 3 chapters a week, if it works for them. Each row is one chapter: the score before and after, what it adds, how far along the way to ${GOOD_SCORE} it is, and the five AKPs it is built from. Uplift is the same model as everywhere else (assumption until real check-ins); which AKP leads which chapter is our draft, to review.`}
     >
+      {RELEASES.chapters && (
+        <Link to="/admin/chapters" className="inline-flex items-center gap-4 self-start text-13 font-semibold text-adm-ink underline decoration-adm-axis underline-offset-2 hover:decoration-adm-ink">
+          Open the Chapters view: each chapter taken apart, its cost, and the Coach Planner <ArrowRight size={14} aria-hidden="true" />
+        </Link>
+      )}
       <div className="min-w-0 overflow-x-auto" data-chapter-plan>
         <table className="w-full min-w-[880px] border-collapse text-12">
           <thead>

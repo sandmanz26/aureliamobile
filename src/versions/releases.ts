@@ -64,4 +64,6 @@ export const RELEASES = {
    * reachable by URL. Set to `true` to bring every entry point back.
    */
   challenges: false,
+  /** Admin → AI brain → Chapters (U170, J226): the chapter as the one unit (progress, learning, cost, habit), its five layers, cost per chapter and the Coach Planner simulator. Staging only until asked. */
+  chapters: BUILD.environment !== 'production',
 } as const

@@ -1,5 +1,6 @@
 import {
   ArrowRightLeft,
+  Clapperboard,
   BadgeDollarSign,
   BookA,
   Blocks,
@@ -227,6 +228,7 @@ const NAV: NavGroup[] = [
 const ITEM_ICONS: Record<string, LucideIcon> = {
   '/admin/ai-brain': LayoutGrid,
   '/admin/stateflips': ArrowRightLeft,
+  '/admin/chapters': Clapperboard,
   '/admin/akps': Blocks,
   '/admin/dictionary': BookA,
   '/admin/session-builder': Workflow,
@@ -287,6 +289,8 @@ const NAV2: NavGroup[] = [
       { to: '/admin/ai-brain', label: 'Overview', flag: 'adminAiBrain', hint: 'The five functions as one model: targets, share of each target reached, feature ranking' },
       { to: '/admin/akps', label: 'AKPs', flag: 'admin', hint: 'The building blocks, the Foundation 1,000 marked: read, edit, link, see in a graph and download (xlsx, CSV)' },
       ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips', hint: 'The product: a bad state turned into a good one. Sleep in full and all 125 StateFlips' }] : []),
+      // U170 (J226): chapters as the one unit. Staging only (RELEASES).
+      ...(RELEASES.chapters ? [{ to: '/admin/chapters', label: 'Chapters', flag: 'adminChapters', hint: 'One chapter = progress, learning, cost and habit: its five layers, cost per chapter, and the Coach Planner' }] : []),
       // U148 (J206): the Meta → Path → Script cascade and the funnel per StateFlip.
       ...(RELEASES.stateFlips
         ? [

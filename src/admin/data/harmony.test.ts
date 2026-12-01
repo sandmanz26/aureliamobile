@@ -5,6 +5,7 @@ import sheet from '../../../docs/briefs/2026-11-30-delivery-sheet.md?raw'
 import readme from '../../../docs/akp/README.md?raw'
 import ledger from '../../../docs/research/b2b2c/13-assumptions-and-claims.md?raw'
 import { STAGES } from './costModel'
+import { chapterTotals, costPerFlipAt } from './chapters'
 import { allFlipsAverage, planFlip, sleepFlip, sleepFlippedWithin } from './flipModel'
 import { plainText } from './glossary'
 import { FLIP_WINDOW_WEEKS, metricLines } from './metricLines'
@@ -167,5 +168,16 @@ describe('documents sent to the business owner read the live numbers (P0-4, P0-6
     expect(sheet).toContain(usd(allFlipsAverage().costPerFlip))
     expect(sheet).toContain(`${s.links.toLocaleString('en-US')} typed links`)
     expect(sheet).toContain(`**${s.foundationByReason['chapter-kit']}**`)
+  })
+})
+
+describe('Chapters (U170) read the one model', () => {
+  it('42 chapters for start 25, and the model’s cost per StateFlip at 10 minutes', () => {
+    const s = sleepFlip(1)
+    const t = chapterTotals()
+    expect(t.chapters).toBe(planFlip(1).chapters)
+    expect(t.model.costPerFlip).toBe(s.costPerFlip)
+    expect(usd(costPerFlipAt(s.costPerChapter))).toBe('$26.46')
+    expect(t.model.chance).toBe(s.chance)
   })
 })
