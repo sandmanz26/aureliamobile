@@ -1,6 +1,6 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J228** · updated 1 Dec 2026
+**Covers up to J229** · updated 1 Dec 2026
 
 The working knowledge of the agent that has run this project, written so any
 other AI (or developer) can pick it up and act the same way. It is the short,
@@ -10,6 +10,7 @@ current version. History and detail live elsewhere:
 - `docs/WORK-JOURNAL.md`: what was asked and answered; the Open items table (O1–O56).
 - `docs/UPDATE-LOG.md`: every code change, with how to revert it.
 - `CLAUDE.md`: engineering conventions.
+- Landing photos round 2 (J229, U172, staging only): each landing has its own set; guide slots use `GuidePhoto` stand-ins captioned "not Justine": never present one as her.
 - Landing photographs (J227, U171): /landing1–3 use 20 AI-generated images in `public/landing/` (illustrative, labelled in the top bar; runtime-cached, not precached). Justine is a real person: keep her a placeholder, never a generated face. The Higgsfield connector "Higssfield 2.0" is connected and every generation spends the owner's credits: ask before generating.
 - Chapters (J226, U170): `src/admin/data/chapters.ts` is the Chapter contract for admin, app and backend (FOR-BACKEND §1.10): five layers with AKPs and cost, draft prompt, check-in, plus the Coach Planner (`gamePlan`, `replan`). It reads the one model; never add a second. One journey's chapter sum ($13.16) is not cost per StateFlip ($17.65 at 3–8 min; $26.46 in the model at 10 min). `/admin/chapters` is staging only (`RELEASES.chapters`).
 - Challenges are out of the MVP (J225): `RELEASES.challenges = false` hides every consumer entry point; a bottom bar portalled to <body> must carry `data-above-tabbar` or the v4/v5 tab bar covers it (U169).

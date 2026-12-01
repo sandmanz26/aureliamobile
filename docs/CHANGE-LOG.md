@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-01 — Landings: meditation-led photographs, own set per page (U172, J229)
+
+17 new AI-generated photos on /landing1–3: each page its own set, Justine's three slots hold labelled stand-ins ("Illustrative · not Justine · real portrait to come"), stronger wash under v1's Apply. Staging only.
+
+Branches: `web_app`, `admin_cms`.
+
 ### 2026-12-01 — Production release (J228)
 
 Production now carries U169–U171: Recreate above the tab bar, challenges hidden, landing photos. Chapters stays staging only.
