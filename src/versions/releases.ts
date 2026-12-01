@@ -55,4 +55,6 @@ export const RELEASES = {
   adminNav2: true, // released to production 27 Nov 2026 (U144)
   /** Buyer agent report → Summary: every buyer test newest first, each opening a drawer (U164, J220). Staging only until asked. */
   buyerTestList: BUILD.environment !== 'production',
+  /** Retreat landing wireframes /landing1, /landing2, /landing3 (U167, J223): three lo-fi directions for the free 8-week retreat. Staging only until asked. */
+  retreatLanding: BUILD.environment !== 'production',
 } as const

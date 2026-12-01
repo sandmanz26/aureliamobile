@@ -105,6 +105,10 @@ const CostReportPage = lazy(() => import('./admin/pages/reports/CostReportPage')
 const ReportsOverviewPage = lazy(() => import('./admin/pages/reports/ReportsOverviewPage').then((m) => ({ default: m.ReportsOverviewPage })))
 const UxFeedbackReportPage = lazy(() => import('./admin/pages/reports/UxFeedbackReportPage').then((m) => ({ default: m.UxFeedbackReportPage })))
 const CombinationReportPage = lazy(() => import('./admin/pages/reports/CombinationReportPage').then((m) => ({ default: m.CombinationReportPage })))
+// Retreat landing wireframes (U167): own chunks, outside every layout.
+const Landing1 = lazy(() => import('./landing/Landing1').then((m) => ({ default: m.Landing1 })))
+const Landing2 = lazy(() => import('./landing/Landing2').then((m) => ({ default: m.Landing2 })))
+const Landing3 = lazy(() => import('./landing/Landing3').then((m) => ({ default: m.Landing3 })))
 const PersonasPage = lazy(() => import('./admin/pages/PersonasPage').then((m) => ({ default: m.PersonasPage })))
 
 export default function App() {
@@ -132,6 +136,14 @@ export default function App() {
           <Route path="/wiki" element={<Suspense fallback={null}><GuideIndexPage /></Suspense>} />
           <Route path="/wiki/:doc" element={<Suspense fallback={null}><GuidePage /></Suspense>} />
           <Route path="/wiki/:doc/:page" element={<Suspense fallback={null}><GuidePage /></Suspense>} />
+          {/* Retreat landing wireframes (U167): full-bleed, no app chrome, inside the site lock. */}
+          {RELEASES.retreatLanding && (
+            <>
+              <Route path="/landing1" element={<Suspense fallback={null}><Landing1 /></Suspense>} />
+              <Route path="/landing2" element={<Suspense fallback={null}><Landing2 /></Suspense>} />
+              <Route path="/landing3" element={<Suspense fallback={null}><Landing3 /></Suspense>} />
+            </>
+          )}
           {/* /guide was the wiki's address until U083; shared links keep working. */}
           <Route path="/guide" element={<LegacyGuideRedirect />} />
           <Route path="/guide/:doc" element={<LegacyGuideRedirect />} />
