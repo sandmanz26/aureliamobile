@@ -57,8 +57,8 @@ export const RELEASES = {
   buyerTestList: BUILD.environment !== 'production',
   /** Retreat landing wireframes /landing1, /landing2, /landing3 (U167, J223): three lo-fi directions for the free 8-week retreat. On production since U168 (J224, on request). */
   retreatLanding: true,
-  /** Retreat landing v4 /landing4 (U173, J231): v1's Night to Dawn with the Aurelia brand and Justine's real photo. Staging only until asked. */
-  retreatLandingV4: BUILD.environment !== 'production',
+  /** Retreat landing v4 /landing4 (U173, J231): v1's Night to Dawn with the Aurelia brand and Justine's real photo. On production since U175 (J233, on request). */
+  retreatLandingV4: true,
   /**
    * Challenges in the consumer app (U169, J225): the business owner asked to remove them from the MVP
    * ("we wait with this feature"). Off on both sites: Explore's Monthly Challenge card and the challenge
