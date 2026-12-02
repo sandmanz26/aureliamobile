@@ -68,6 +68,6 @@ export const RELEASES = {
   challenges: false,
   /** Admin → AI brain → Chapters (U170, J226): the chapter as the one unit (progress, learning, cost, habit), its five layers, cost per chapter and the Coach Planner simulator. Staging only until asked. */
   chapters: BUILD.environment !== 'production',
-  /** Admin → AI brain → AKP proposal (U174, J232): the business owner's ask to simplify AKPs, as a proposal for approval; changes nothing in the AKP system. Staging only until asked. */
-  akpProposal: BUILD.environment !== 'production',
+  /** Admin → AI brain → AKP proposal (U174, J232): the business owner's ask to simplify AKPs, as a proposal for approval; changes nothing in the AKP system. On production since U176 (J234, on request). */
+  akpProposal: true,
 } as const
