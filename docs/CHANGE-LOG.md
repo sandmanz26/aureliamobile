@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-02 — AKP proposal on production (U176, J234)
+
+/admin/akp-proposal is live on production for the business owner to review.
+
+Branches: `web_app`, `admin_cms`, `web_prod`.
+
 ### 2026-12-02 — Landing v4 on production (U175, J233)
 
 /landing4 is live on production.

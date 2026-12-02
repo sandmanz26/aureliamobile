@@ -189,11 +189,11 @@ Repository: **`sandmanz26/aureliamobile`** (GitHub). One app per branch:
 
 ## 4 · Where things stand right now
 
-**State as of J233 / U175** (2 Dec 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again").
+**State as of J234 / U176** (2 Dec 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again").
 
 ### Now (28 Nov 2026)
 
-**Branches.** `web_app` = `admin_cms` = `web_prod` at the J233 logs commit (2 Dec, fast-forwarded on request): everything through U175 is on production, including /landing4; U164 (buyer test list), U170 (/admin/chapters) and U174 (/admin/akp-proposal) stay off there behind their RELEASES flags.
+**Branches.** `web_app` = `admin_cms` = `web_prod` at the J234 logs commit (2 Dec, fast-forwarded on request): everything through U176 is on production, including /landing4 and /admin/akp-proposal; U164 (buyer test list) and U170 (/admin/chapters) stay off there behind their RELEASES flags.
 
 **Landing v4** (U173, J231, staging only): /landing4 = v1's Night to Dawn + the Aurelia brand (palette, mark, gradient CTA, HTML app glimpse) + Justine's real photo (`public/landing/justine.webp`, from the product owner; cropped by CSS so the bar shelf stays out). The business owner prefers v1; v1 stays unchanged.
 
@@ -540,7 +540,7 @@ the work.
 | `HANDOFF.md` §17 | every request and every code change | Copy the J index row into §17.1 and the U index row into §17.2 (patch links as `update-log/patches/…`). Update §4 when the state moves. |
 | `CHANGE-LOG.md` | every change | Newest entry **at the top of the entries**. The entries sit inside the fenced block that starts under "## Entry format": an old quirk, so keep inserting there. Each ends with `Branches: …` saying which branches it reached. |
 
-**Numbering as of 2 Dec 2026:** last U = **U175**, last J = **J233**, last
+**Numbering as of 2 Dec 2026:** last U = **U176**, last J = **J234**, last
 O = **O56**. Before numbering, check the files for anything newer.
 
 **And this file:** every J row and every U row is copied into §17 in the same
@@ -1021,6 +1021,7 @@ history can be read without opening four documents.
 | U130 | `9a6c520` | 2026-11-25 | Buyer agent report made visual. It has funnels per test (5, 6, 7), a people grid (one mark per simulated person, which opens a drawer), a who-says-yes heat map, a price ladder against $10, ranked reasons for no with quotes, a slope chart of what moved people, and a cleaner trend across tests. | [patch](update-log/patches/U130-9a6c520.patch) |
 | U131 | `1634d0c` | 2026-11-25 | Product lab, staging only (`RELEASES.therapeuticMaps`). The **Therapeutic map** shows the Product, Business and Wellness triangle with targets, the 7-step sleep process and five worlds. The **Healing Map** has three rings (9 bad states, 14 building blocks, 9 good states) and 45 links: 36 design samples, 9 research-cited, 0 learned. It has filters, zoom and a drawer. | [patch](update-log/patches/U131-1634d0c.patch) |
 | U132 | `542ade2` | 2026-11-25 | B2B2C round 2. It adds 28 new web sources and the buyer tests, and re-ranks the channels: creator journey with a free first week, then a self-serve team plan, then codes and gifting. It lists 22 features (10 Now), on wiki pages round-2 and features and in Reports → B2B2C report (a feature board with a drawer). | [patch](update-log/patches/U132-542ade2.patch) |
+| U176 | `b46ff8b` | 2026-12-02 | Admin AKP proposal (/admin/akp-proposal) switched on for production (`RELEASES.akpProposal` = true), on request, so the business owner can review it. | [patch](update-log/patches/U176-b46ff8b.patch) |
 | U175 | `f8bf2c7` | 2026-12-02 | Landing v4 (/landing4) switched on for production (`RELEASES.retreatLandingV4` = true), on request. | [patch](update-log/patches/U175-f8bf2c7.patch) |
 | U174 | `b382007` | 2026-12-02 | AKP proposal for the business owner: Admin → AI brain → AKP proposal (`/admin/akp-proposal`, rail item after AKPs, Lightbulb), staging only behind `RELEASES.akpProposal`. 4 functions (Wellness, Product, Business, Brand) + Analysis as shared maths; one 8-field AKP shape (id, function, layer, name, role, transition, signal, example; optional media, legacy_id); media as a tag; Identity as person context; 16 build steps → 8 (every old step mapped); knowledge base per function with real AKPs re-expressed; gain/risk/what stays; decisions D1–D7; plan ≈10–12 Claude hours. Counts read live (`data/akpProposal.ts`, tested). Changes nothing in the AKP system. | [patch](update-log/patches/U174-b382007.patch) |
 | U173 | `3a45e1d` | 2026-12-02 | Retreat landing v4 `/landing4`, "Night to Dawn, Aurelia brand": v1's concept and effects (night → dawn backdrop, word-by-word manifesto, pinned 8-week timeline with sleep score 25→85, 30 dots, morning Apply) in the Aurelia brand: the sky runs espresso → brand orange → gold-50, the mark and wordmark (`AureliaLogo`) top and footer, a "Generative Wellness Care" tag, the app's gold-to-orange CTA, the score line in the brand gradient, an HTML phone showing a chapter card ("Day 7 of 10 · Chapter 19 · 5 min") and the five check-in faces, a footer "Create the mind you imagine." Justine's real photo (`public/landing/justine.webp`, supplied by the product owner) in a large Meet Justine section cropped onto her and the singing bowl (bar shelf out of frame), plus a "Your guide, Justine" chip in the hero and at Apply. No "illustrative" label on her photo. Staging only behind `RELEASES.retreatLandingV4`; /landing1 unchanged (pixel diff 0% below the bar). | [patch](update-log/patches/U173-3a45e1d.patch) |
@@ -1138,6 +1139,7 @@ history can be read without opening four documents.
 | J181 | 2026-11-25 | Review + code | Review whether the reports are understandable even to a layperson, and fix them | U128 |
 | J182 | 2026-11-25 | Code | UX feedback report from the latest feedback group; drop "what this report says"; a goal on every report; make "many sources → iterations → product" visible; drawers instead of page changes | U129 |
 | J183 | 2026-11-25 | Code + research | Better buyer agent visualisation; therapeutic map and interactive Healing Map; B2B2C research using everything known, with the features to build, in a report | U130, U131, U132 |
+| J234 | 2026-12-02 | Ops + code | Put the AKP proposal page on production on request; web_prod fast-forwarded | U176 |
 | J233 | 2026-12-02 | Ops + code | Put landing v4 on production on request; web_prod fast-forwarded (carries U173–U175; /admin/akp-proposal and /admin/chapters stay off there) | U175 |
 | J232 | 2026-12-02 | Code + proposal | Business owner: simplify the year-old AKP system from an AI-engineering view (universal structure, fewer dimensions, 16 steps → 8, 4 functions + Analysis). Product owner: proposal page first, existing system unchanged | U174 |
 | J231 | 2026-12-02 | Code | Landing v4 at /landing4: v1 (the business owner's favourite) + a strong Aurelia brand + Justine's real photo supplied by the product owner; staging only | U173 |
