@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { APPLY_DONE, FAQ } from './content'
 import { PHOTOS, type PhotoName } from './photos'
+import { RELEASES } from '../versions/releases'
 
 export type { PhotoName } from './photos'
 
@@ -9,14 +10,16 @@ const VERSIONS = [
   { to: '/landing1', label: 'Wireframe v1' },
   { to: '/landing2', label: 'Wireframe v2' },
   { to: '/landing3', label: 'Wireframe v3' },
+  // U173: v1 + the Aurelia brand + Justine's real photo. Staging only until asked.
+  ...(RELEASES.retreatLandingV4 ? [{ to: '/landing4', label: 'v4 · Aurelia' }] : []),
 ] as const
 
 /** Fixed bar on every version so the owner can compare them. Sits under the staging bar. */
-export function WireframeBar({ current }: { current: 1 | 2 | 3 }) {
+export function WireframeBar({ current, note }: { current: 1 | 2 | 3 | 4; note?: string }) {
   return (
     <div className="lp-bar" role="navigation" aria-label="Wireframe versions">
       <span className="lp-bar-note" data-short="AI, illustrative">
-        Wireframe v{current} · images AI-generated, illustrative
+        {note ?? `Wireframe v${current} · images AI-generated, illustrative`}
       </span>
       <span className="lp-bar-links">
         {VERSIONS.map((v, i) => (

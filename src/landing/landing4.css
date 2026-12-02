@@ -1,0 +1,146 @@
+/*
+ * Retreat landing v4 (/landing4, U173): v1's Night to Dawn in the Aurelia brand.
+ * The page renders with `.lp .l1 .l4`, so v1's rules give it its structure and
+ * effects; everything here is scoped under .l4 and leaves /landing1 untouched.
+ * Colours are the Figma tokens: espresso-950 #241503, espresso-900 #3C2405,
+ * gold-50 #FFFBEB, gold-100 #FFF3C4, gold-500 #F2B705, and the brand orange
+ * #FF881B with the app's #FFE682 → #FF881B gradient. Radii from the closed scale.
+ */
+
+.l4 { --ink: #fffbeb; --submit-hover-ink: #241503; --brand: #ff881b; --brand-grad: linear-gradient(90deg, #ffe682, #ff881b); }
+.l4[data-light='true'] { --ink: #241503; --submit-hover-ink: #fffbeb; }
+.l4 .l1-backdrop::after { background: var(--sky); }
+
+/* Type: Mulish throughout, the scale's weights instead of v1's monospace labels. */
+.l4 .l1-time, .l4 .l1-week-n, .l4 .l1-kicker, .l4 .l1-inc-n, .l4 .l1-blend b, .l4 .l1-flip li span {
+  font-family: inherit; font-weight: 700; letter-spacing: .14em;
+}
+.l4 .l1-kicker { color: var(--kicker, #ffd242); opacity: 1; }
+.l4[data-light='true'] { --kicker: currentColor; }
+.l4 .l1-h1 { font-weight: 300; }
+.l4 .l1-h2 { font-weight: 400; letter-spacing: -.025em; }
+.l4 .l1-time { color: #ffd242; opacity: 1; }
+.l4[data-light='true'] .l1-time { color: inherit; }
+
+/* Top: the mark and wordmark, as in the app. */
+.l4-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  max-width: 1280px; margin: 0 auto; padding: 20px var(--gutter) 0;
+}
+.l4-top-cta {
+  font-size: 14px; font-weight: 700; color: inherit; text-decoration: none;
+  border: 1px solid rgb(255 136 27 / .55); border-radius: 12px; padding: 8px 16px;
+}
+.l4-hero { min-height: calc(100svh - var(--top) - 60px); }
+.l4-tag {
+  width: fit-content; margin: 0 0 24px; padding: 8px 12px; border-radius: 12px; font-size: 14px; font-weight: 400;
+  border: 1px solid rgb(255 136 27 / .55); background: var(--brand-grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.l4-hero-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+
+/* The app's CTA: the gold-to-orange gradient with espresso ink. */
+.l4-cta, .l4 .l4-form .lp-submit {
+  display: inline-flex; align-items: center; min-height: 48px; padding: 12px 24px; border-radius: 12px; border: 0;
+  background: var(--brand-grad); color: #241503; font-weight: 700; font-size: 16px; text-decoration: none;
+  box-shadow: 0 12px 32px -12px rgb(255 136 27 / .65); transition: transform .3s, box-shadow .3s;
+}
+.l4-cta:hover, .l4 .l4-form .lp-submit:hover { transform: translateY(-1px); box-shadow: 0 16px 40px -12px rgb(255 136 27 / .8); background: var(--brand-grad); color: #241503; }
+
+/* "Your guide, Justine": the personal touch near the hero and the apply form. */
+.l4-chip {
+  display: inline-flex; align-items: center; gap: 10px; padding: 4px 16px 4px 4px; border-radius: 999px;
+  color: inherit; text-decoration: none; font-size: 14px;
+  background: color-mix(in srgb, var(--sky) 55%, transparent); border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.l4-chip b { font-weight: 700; }
+.l4-avatar { width: 40px; height: 40px; border-radius: 999px; overflow: hidden; flex-shrink: 0; box-shadow: 0 0 0 2px #ff881b; }
+.l4-avatar .lp-img { object-position: 50% 35%; transform: scale(3.2); transform-origin: 76% 50%; }
+.l4-apply .l4-chip { margin-top: 8px; }
+
+.l4-facts dt { color: inherit; }
+.l4 .l1-facts div { border-top-color: rgb(255 136 27 / .7); }
+.l4 .l1-facts dt { font-weight: 300; }
+
+/* The score line in the brand gradient. */
+.l4 .l4-line { stroke: url(#l4-score); stroke-width: 4; }
+.l4 .l1-week { border-top-color: rgb(255 136 27 / .6); }
+.l4 .l1-week-img { border-radius: 16px; }
+.l4 .l1-week-n { color: #ffd242; opacity: 1; }
+.l4[data-light='true'] .l1-week-n { color: inherit; }
+
+/* Inside Aurelia: a phone drawn in HTML. */
+.l4-flip { margin-top: 32px; }
+.l4 .l1-flip li { border-top-color: rgb(255 136 27 / .5); }
+.l4 .l1-flip li span { color: #ff881b; }
+.l4-phone {
+  width: min(100%, 320px); margin: 0 auto; padding: 10px; border-radius: 48px;
+  background: #241503; box-shadow: 0 40px 80px -32px rgb(36 21 3 / .7), inset 0 0 0 1px rgb(255 230 130 / .18);
+}
+.l4-phone-screen {
+  border-radius: 40px; overflow: hidden; background: #fffbeb; color: #241503; padding: 12px 16px 24px;
+  display: grid; gap: 14px; font-family: 'Mulish', system-ui, sans-serif;
+}
+.l4-phone-status { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; padding: 2px 8px; }
+.l4-phone-status span:last-child { font-size: 8px; letter-spacing: 1px; }
+.l4-phone-notch { width: 84px; height: 22px; border-radius: 999px; background: #241503; }
+.l4-phone-top { display: flex; }
+.l4-phone-hi { margin: 0; }
+.l4-card {
+  position: relative; border-radius: 24px; padding: 18px 18px 20px; color: #fffbeb;
+  background: linear-gradient(160deg, #3c2405 10%, #ff881b 120%);
+}
+.l4-card p { margin: 0; }
+.l4-card-meta { font-size: 12px; font-weight: 700; opacity: .85; }
+.l4-card-title { font-size: 20px; line-height: 1.2; font-weight: 600; margin-top: 12px !important; max-width: 80%; }
+.l4-card-sub { font-size: 12px; opacity: .8; margin-top: 6px !important; }
+.l4-play {
+  position: absolute; right: 16px; bottom: 16px; width: 40px; height: 40px; border-radius: 999px;
+  display: grid; place-items: center; font-size: 13px; background: #fffbeb; color: #3c2405;
+}
+.l4-checkin { border-radius: 16px; padding: 14px; background: #fff3c4; }
+.l4-checkin-q { margin: 0 0 10px; font-size: 14px; font-weight: 700; }
+.l4-moods { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.l4-mood { display: grid; justify-items: center; gap: 4px; opacity: .45; }
+.l4-mood img { width: 36px; height: 36px; border-radius: 8px; }
+.l4-mood small { font-size: 10px; font-weight: 600; }
+.l4-mood.is-picked { opacity: 1; }
+.l4-mood.is-picked img { box-shadow: 0 0 0 2px #fffbeb, 0 0 0 4px #ff881b; }
+.l4-phone-flip { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; padding: 0 4px; }
+.l4-phone-flip i { flex: 1; height: 6px; border-radius: 999px; background: linear-gradient(90deg, #574e42, #ffe682, #ff881b); }
+
+/* Meet Justine: her real photograph, large. */
+.l4-justine { display: grid; gap: 40px; align-items: center; }
+@media (min-width: 1024px) { .l4-justine { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 96px; } }
+.l4-jphoto { position: relative; margin: 0; overflow: hidden; border-radius: 24px; aspect-ratio: 2 / 3; background: #3c2405; }
+/* Cropped onto Justine and the bowl: the bar shelf on the photo's left stays out of frame. */
+.l4-jphoto .lp-img { object-position: 50% 68%; transform: scale(1.7); transform-origin: 90% 50%; }
+.l4-jphoto-lg { max-width: 520px; width: 100%; box-shadow: 0 40px 80px -40px rgb(36 21 3 / .8); outline: 1px solid rgb(255 136 27 / .35); outline-offset: 8px; }
+.l4-name { font-size: clamp(56px, 9vw, 128px); line-height: .95; letter-spacing: -.04em; font-weight: 300; margin: 0 0 16px; }
+.l4-justine .l1-role { margin: 0 0 8px; }
+.l4-jline { font-size: 18px; line-height: 1.6; max-width: 520px; }
+.l4-insta {
+  display: inline-flex; margin-top: 16px; color: inherit; font-weight: 700; text-decoration: none;
+  padding: 10px 18px; border-radius: 12px; border: 1px solid rgb(255 136 27 / .6);
+}
+.l4-insta:hover { background: rgb(255 136 27 / .12); }
+
+.l4 .l1-included li { border-top-color: rgb(255 136 27 / .45); }
+.l4 .l1-inc-n { color: #ff881b; opacity: 1; }
+.l4 .l1-stories blockquote { border-radius: 16px; border-color: rgb(255 136 27 / .5); }
+.l4 .l1-mats { border-radius: 24px; }
+.l4 .l1-morning { border-radius: 24px; }
+.l4 .lp-faq summary::after { color: #ff881b; }
+
+/* Footer: the mark, the app's line, on espresso. */
+.l4-foot {
+  display: grid; justify-items: center; gap: 16px; text-align: center;
+  padding: 72px var(--gutter) 64px; background: #241503; color: #fffbeb;
+}
+.l4-foot-line { margin: 0; font-size: clamp(24px, 3vw, 36px); font-weight: 300; letter-spacing: -.02em; }
+.l4-foot-line em { font-style: italic; color: #e9a93a; }
+.l4-foot-small { margin: 0; font-size: 13px; opacity: .7; }
+
+@media (prefers-reduced-motion: reduce) {
+  .l4-cta:hover, .l4 .l4-form .lp-submit:hover { transform: none; }
+}

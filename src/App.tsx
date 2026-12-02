@@ -96,6 +96,7 @@ const BuyerResultsPage = lazy(() => import('./admin/pages/BuyerResultsPage').the
 const BuyerAgentReportPage = lazy(() => import('./admin/pages/reports/BuyerAgentReportPage').then((m) => ({ default: m.BuyerAgentReportPage })))
 const SessionBuilderPage = lazy(() => import('./admin/pages/lab/SessionBuilderPage').then((m) => ({ default: m.SessionBuilderPage })))
 const TherapeuticFunnelPage = lazy(() => import('./admin/pages/lab/TherapeuticFunnelPage').then((m) => ({ default: m.TherapeuticFunnelPage })))
+const AkpProposalPage = lazy(() => import('./admin/pages/lab/AkpProposalPage').then((m) => ({ default: m.AkpProposalPage })))
 const ChaptersPage = lazy(() => import('./admin/pages/lab/ChaptersPage').then((m) => ({ default: m.ChaptersPage })))
 const StateFlipsPage = lazy(() => import('./admin/pages/lab/StateFlipsPage').then((m) => ({ default: m.StateFlipsPage })))
 const TherapeuticMapPage = lazy(() => import('./admin/pages/lab/TherapeuticMapPage').then((m) => ({ default: m.TherapeuticMapPage })))
@@ -110,6 +111,7 @@ const CombinationReportPage = lazy(() => import('./admin/pages/reports/Combinati
 const Landing1 = lazy(() => import('./landing/Landing1').then((m) => ({ default: m.Landing1 })))
 const Landing2 = lazy(() => import('./landing/Landing2').then((m) => ({ default: m.Landing2 })))
 const Landing3 = lazy(() => import('./landing/Landing3').then((m) => ({ default: m.Landing3 })))
+const Landing4 = lazy(() => import('./landing/Landing4').then((m) => ({ default: m.Landing4 })))
 const PersonasPage = lazy(() => import('./admin/pages/PersonasPage').then((m) => ({ default: m.PersonasPage })))
 
 export default function App() {
@@ -143,6 +145,8 @@ export default function App() {
               <Route path="/landing1" element={<Suspense fallback={null}><Landing1 /></Suspense>} />
               <Route path="/landing2" element={<Suspense fallback={null}><Landing2 /></Suspense>} />
               <Route path="/landing3" element={<Suspense fallback={null}><Landing3 /></Suspense>} />
+              {/* v4 (U173): staging only until asked. */}
+              {RELEASES.retreatLandingV4 && <Route path="/landing4" element={<Suspense fallback={null}><Landing4 /></Suspense>} />}
             </>
           )}
           {/* /guide was the wiki's address until U083; shared links keep working. */}
@@ -280,6 +284,14 @@ export default function App() {
               <Route path="stateflips" element={
                 <ModuleGuard module="adminStateFlips">
                   <StateFlipsPage />
+                </ModuleGuard>
+              } />
+            )}
+            {/* U174 (J232): the AKP simplification proposal. Staging only (RELEASES). */}
+            {RELEASES.akpProposal && (
+              <Route path="akp-proposal" element={
+                <ModuleGuard module="adminAkpProposal">
+                  <AkpProposalPage />
                 </ModuleGuard>
               } />
             )}

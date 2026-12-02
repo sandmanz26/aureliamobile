@@ -57,6 +57,8 @@ export const RELEASES = {
   buyerTestList: BUILD.environment !== 'production',
   /** Retreat landing wireframes /landing1, /landing2, /landing3 (U167, J223): three lo-fi directions for the free 8-week retreat. On production since U168 (J224, on request). */
   retreatLanding: true,
+  /** Retreat landing v4 /landing4 (U173, J231): v1's Night to Dawn with the Aurelia brand and Justine's real photo. Staging only until asked. */
+  retreatLandingV4: BUILD.environment !== 'production',
   /**
    * Challenges in the consumer app (U169, J225): the business owner asked to remove them from the MVP
    * ("we wait with this feature"). Off on both sites: Explore's Monthly Challenge card and the challenge
@@ -66,4 +68,6 @@ export const RELEASES = {
   challenges: false,
   /** Admin → AI brain → Chapters (U170, J226): the chapter as the one unit (progress, learning, cost, habit), its five layers, cost per chapter and the Coach Planner simulator. Staging only until asked. */
   chapters: BUILD.environment !== 'production',
+  /** Admin → AI brain → AKP proposal (U174, J232): the business owner's ask to simplify AKPs, as a proposal for approval; changes nothing in the AKP system. Staging only until asked. */
+  akpProposal: BUILD.environment !== 'production',
 } as const
