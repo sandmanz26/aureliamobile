@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-02 — Landing v4 on production (U175, J233)
+
+/landing4 is live on production.
+
+Branches: `web_app`, `admin_cms`, `web_prod`.
+
 ### 2026-12-02 — AKP proposal page (U174, J232)
 
 Admin → AI brain → AKP proposal: the business owner's simplification ask as a proposal (4 functions + Analysis, one AKP shape, 16 steps → 8). Existing AKP system unchanged. Staging only (`RELEASES.akpProposal`).
