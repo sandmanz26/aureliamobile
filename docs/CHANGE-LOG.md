@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-02 — AKP proposal page (U174, J232)
+
+Admin → AI brain → AKP proposal: the business owner's simplification ask as a proposal (4 functions + Analysis, one AKP shape, 16 steps → 8). Existing AKP system unchanged. Staging only (`RELEASES.akpProposal`).
+
+Branches: `web_app`, `admin_cms`.
+
 ### 2026-12-02 — Retreat landing v4: Aurelia brand + Justine (U173, J231)
 
 /landing4: v1's Night to Dawn with the Aurelia palette, mark, gradient CTA and an app glimpse, plus Justine's real photo (Meet Justine section, guide chip). Staging only (`RELEASES.retreatLandingV4`); v1–v3 unchanged.
