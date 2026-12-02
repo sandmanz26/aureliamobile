@@ -1,0 +1,448 @@
+From cce64a7ba6c5b9c4af0e5def36c36007e0b8cd19 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 15:45:16 +0000
+Subject: [PATCH] =?UTF-8?q?AKP=20proposal:=20simple=20before=20=E2=86=92?=
+ =?UTF-8?q?=20after=20page=20(U177)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/admin/pages/lab/AkpProposalPage.tsx | 348 ++++++++++++++----------
+ 1 file changed, 197 insertions(+), 151 deletions(-)
+
+diff --git a/src/admin/pages/lab/AkpProposalPage.tsx b/src/admin/pages/lab/AkpProposalPage.tsx
+index 259a11a..db28903 100644
+--- a/src/admin/pages/lab/AkpProposalPage.tsx
++++ b/src/admin/pages/lab/AkpProposalPage.tsx
+@@ -1,8 +1,7 @@
+-import { ArrowRight, Check, Database, Eye, Lightbulb, TriangleAlert } from 'lucide-react'
++import { ArrowDown, ArrowRight, Check, ChevronRight, Database, ShieldCheck, Square, TriangleAlert } from 'lucide-react'
+ import type { ReactNode } from 'react'
+ import { Link } from 'react-router-dom'
+-import { OnThisPage, type TocItem } from '../../components/OnThisPage'
+-import { Badge, PageHeader, Panel, StatCard } from '../../components/ui'
++import { Badge, PageHeader, Panel } from '../../components/ui'
+ import {
+   EXAMPLES,
+   familyRows,
+@@ -39,78 +38,10 @@ const GROUP_FILL: Record<Group, string> = {
+ }
+ const GROUP_NAME: Record<Group, string> = { wellness: 'Wellness', product: 'Product', business: 'Business', brand: 'Brand', analysis: 'Analysis' }
+ 
+-const TOC: TocItem[] = [
+-  { id: 'pr-answer', label: 'The short answer' },
+-  { id: 'pr-before-after', label: 'Before and after' },
+-  { id: 'pr-shape', label: 'One AKP shape for all' },
+-  { id: 'pr-steps', label: 'Build steps: 16 → 8' },
+-  { id: 'pr-analysis', label: 'Analysis for everyone' },
+-  { id: 'pr-kb', label: 'Knowledge base per function' },
+-  { id: 'pr-gain-risk', label: 'Gain, risk, what stays' },
+-  { id: 'pr-decisions', label: 'Decisions for you' },
+-  { id: 'pr-plan', label: 'Plan after yes' },
+-]
+-
+-function Block({ icon: Icon, title, children }: { icon: typeof Eye; title: string; children: ReactNode }) {
+-  return (
+-    <div className="flex min-w-0 flex-col gap-6">
+-      <h2 className="flex items-center gap-8 text-13 font-semibold text-adm-ink-2">
+-        <Icon size={16} aria-hidden="true" className="shrink-0" />
+-        {title}
+-      </h2>
+-      <div className="text-13 leading-relaxed text-adm-ink">{children}</div>
+-    </div>
+-  )
+-}
+-
+ function Dot({ group }: { group: Group }) {
+   return <span className="inline-block size-10 shrink-0 rounded-full" style={{ background: GROUP_FILL[group] }} aria-hidden="true" />
+ }
+ 
+-/* ----------------------------------------------------- Before / after */
+-
+-function BeforeAfter({ rows }: { rows: FamilyRow[] }) {
+-  const groups: Group[] = ['wellness', 'product', 'business', 'brand']
+-  return (
+-    <div className="grid min-w-0 items-center gap-16 lg:grid-cols-[minmax(0,1fr)_32px_minmax(0,1fr)]">
+-      <div className="flex min-w-0 flex-col gap-8">
+-        <h3 className="text-12 font-semibold uppercase tracking-wider text-adm-muted">Today · 11 families</h3>
+-        <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
+-          {rows.map((r) => (
+-            <div key={r.family} className="flex min-w-0 items-center gap-6 rounded-8 border border-adm-line px-8 py-6 text-12">
+-              <Dot group={r.group} />
+-              <span className="min-w-0 truncate text-adm-ink">{r.label}</span>
+-              <span className="ml-auto tabular-nums text-adm-ink-2">{n(r.count)}</span>
+-            </div>
+-          ))}
+-        </div>
+-      </div>
+-      <ArrowRight className="mx-auto hidden text-adm-muted lg:block" aria-hidden="true" />
+-      <div className="flex min-w-0 flex-col gap-8">
+-        <h3 className="text-12 font-semibold uppercase tracking-wider text-adm-muted">Proposed · 4 functions + Analysis</h3>
+-        <div className="grid grid-cols-2 gap-6">
+-          {groups.map((g) => {
+-            const mine = rows.filter((r) => r.group === g)
+-            return (
+-              <div key={g} className="flex min-w-0 flex-col gap-4 rounded-8 border border-adm-line p-10">
+-                <span className="flex items-center gap-6 text-13 font-semibold text-adm-ink">
+-                  <Dot group={g} /> {GROUP_NAME[g]}
+-                  <span className="ml-auto text-12 font-normal tabular-nums text-adm-ink-2">{n(mine.reduce((s, r) => s + r.count, 0))}</span>
+-                </span>
+-                <span className="text-11 text-adm-ink-2">from {mine.map((r) => r.label).join(', ')}</span>
+-              </div>
+-            )
+-          })}
+-          <div className="col-span-2 flex min-w-0 items-center gap-6 rounded-8 border border-dashed border-adm-line p-10 text-12 text-adm-ink">
+-            <Dot group="analysis" />
+-            <span><strong className="font-semibold">Analysis</strong>: the maths under all four, not a family of AKPs</span>
+-          </div>
+-        </div>
+-      </div>
+-    </div>
+-  )
+-}
+-
+ /* ------------------------------------------------------- Hub diagram */
+ 
+ function AnalysisHub() {
+@@ -157,16 +88,62 @@ function Flow() {
+   )
+ }
+ 
+-/* -------------------------------------------------------------- Page */
++/* ------------------------------------------------- Before | After frame */
++
++type Side = { big: string; small: string; body: ReactNode }
++
++function Compare({ id, title, before, after, children }: { id: string; title: string; before: Side; after: Side; children?: ReactNode }) {
++  const side = (tag: string, { big, small, body }: Side, accent: boolean) => (
++    <div className={`flex min-w-0 flex-col gap-16 rounded-16 border p-20 ${accent ? 'border-adm-ink-2 bg-adm-surface' : 'border-adm-line bg-adm-hover'}`}>
++      <div className="flex flex-col gap-4">
++        <span className="text-11 font-semibold uppercase tracking-wider text-adm-muted">{tag}</span>
++        <span className="flex flex-wrap items-baseline gap-8">
++          <span className="text-32 leading-none font-semibold tabular-nums text-adm-ink">{big}</span>
++          <span className="text-14 text-adm-ink-2">{small}</span>
++        </span>
++      </div>
++      {body}
++    </div>
++  )
++  return (
++    <section id={id} aria-label={title} className="flex min-w-0 flex-col gap-12">
++      <h2 className="text-19 font-semibold text-adm-ink">{title}</h2>
++      <div className="grid min-w-0 items-stretch gap-12 lg:grid-cols-[minmax(0,1fr)_32px_minmax(0,1fr)]">
++        {side('Before', before, false)}
++        <ArrowRight className="mx-auto hidden self-center text-adm-muted lg:block" aria-hidden="true" />
++        <ArrowDown className="mx-auto text-adm-muted lg:hidden" size={20} aria-hidden="true" />
++        {side('After', after, true)}
++      </div>
++      {children}
++    </section>
++  )
++}
++
++/** "10, 11 … 16" → "10–16"; anything not contiguous stays a list. */
++function span(ns: number[]) {
++  if (ns.length > 2 && ns.every((x, i) => i === 0 || x === ns[i - 1] + 1)) return `${ns[0]}–${ns[ns.length - 1]}`
++  return ns.join(', ')
++}
++
++const STATE_DOT: Record<string, string> = { exists: 'var(--color-adm-good-ink)', partial: 'var(--color-adm-gold)', missing: 'var(--color-adm-axis)' }
++
++function Field({ k, v }: { k: string; v: ReactNode }) {
++  return (
++    <div className="grid min-w-0 grid-cols-[96px_minmax(0,1fr)] gap-8 border-b border-adm-line py-6 text-12 last:border-b-0">
++      <span className="font-mono text-adm-muted">{k}</span>
++      <span className="min-w-0 break-words text-adm-ink">{v}</span>
++    </div>
++  )
++}
+ 
+ const DECISIONS: { q: string; ours: string }[] = [
+-  { q: 'Four functions (Wellness, Product, Business, Brand) with Analysis as the shared maths?', ours: 'Yes. It matches your colours on the AKPs page.' },
+-  { q: 'Marketing inside Brand, as its own layer group (MK- ids), instead of a fifth function?', ours: 'Yes for now; on 1 Dec you suggested Marketing as its own function, so this is yours to confirm.' },
+-  { q: 'One universal AKP shape of eight fields for every function?', ours: 'Yes.' },
+-  { q: 'Script, voice, music, image and video as a media tag, not as separate families?', ours: 'Yes.' },
+-  { q: 'Identity as person context (profile fields), not as AKPs?', ours: 'Yes.' },
+-  { q: 'The 16 build steps merged into 8?', ours: 'Yes.' },
+-  { q: 'Migration by adding columns (function, layer, media, legacy_id) beside today’s data, nothing deleted, old pages kept until the new view is approved?', ours: 'Yes.' },
++  { q: 'Four functions + Analysis as the shared maths', ours: 'Yes' },
++  { q: 'Marketing inside Brand, not a fifth function', ours: 'Yes for now; your call' },
++  { q: 'One 8-field AKP shape for every function', ours: 'Yes' },
++  { q: 'Script, voice, music, image, video as a tag', ours: 'Yes' },
++  { q: 'Identity as person context, not AKPs', ours: 'Yes' },
++  { q: '16 build steps merged into 8', ours: 'Yes' },
++  { q: 'Add columns beside today’s data, delete nothing', ours: 'Yes' },
+ ]
+ 
+ const PLAN: { step: string; hours: string }[] = [
+@@ -178,49 +155,163 @@ const PLAN: { step: string; hours: string }[] = [
+   { step: 'Brand and Marketing from your marketing sheet, when it arrives', hours: '2' },
+ ]
+ 
++const EXAMPLE_ID = 'WS-C1-01'
++
+ export function AkpProposalPage() {
+   const rows = familyRows()
+   const t = today()
++  const groups: Group[] = ['wellness', 'product', 'business', 'brand']
+   const wellness = rows.filter((r) => r.group === 'wellness')
++  const ana = rows.filter((r) => r.group === 'analysis')
++  const a = baseAkpById(EXAMPLE_ID)
++  const ex = EXAMPLES.find((e) => e.legacyId === EXAMPLE_ID)!
++  const newId = `WL-${ex.layer.slice(0, 3).toUpperCase()}-001`
+ 
+   return (
+-    <div className="flex flex-col gap-20">
++    <div className="flex flex-col gap-40">
+       <PageHeader
+-        title="AKP proposal: simpler, one shape"
+-        description="A proposal for your approval. Nothing on the AKPs page or in How a session is built has changed; this page shows what we would change, and why, if you say yes."
++        title="AKP proposal"
++        description="A simpler AKP system: same knowledge, fewer boxes. Nothing changes until you approve."
+         actions={<Badge tone="warning">Proposal · not built</Badge>}
+       />
+ 
+-      <section className="grid min-w-0 gap-16 rounded-12 border border-adm-line bg-adm-surface p-16 lg:grid-cols-3" aria-label="About this page">
+-        <Block icon={Eye} title="What this page shows">
+-          A simpler AKP system from an AI-engineering point of view: four functions with Analysis under them, one AKP shape for everything, and {t.steps} build steps cut to 8.
+-        </Block>
+-        <Block icon={Lightbulb} title="What it tells us">
+-          Today’s models need goals, limits, good examples and feedback, not deep hand-built trees. {n(t.total)} AKPs in {t.families} families and {t.layers} layers can become 4 functions and 5 layers, keeping every AKP.
+-        </Block>
+-        <Block icon={Database} title="Where the numbers come from">
+-          AKP counts and layers: the <Link className={link} to="/admin/akps">AKPs</Link> catalogue. The 16 steps: <Link className={link} to="/admin/session-builder">How a session is built</Link>. Example AKPs are real; their new wording is our draft.
+-        </Block>
+-      </section>
++      <Compare
++        id="pr-structure"
++        title="1 · Structure"
++        before={{ big: String(t.families), small: 'families', body: (
++          <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
++            {rows.map((r) => (
++              <div key={r.family} className="flex min-w-0 items-center gap-6 rounded-8 border-l-4 bg-adm-surface px-8 py-6 text-12" style={{ borderLeftColor: GROUP_FILL[r.group] }}>
++                <span className="min-w-0 truncate text-adm-ink">{r.label}</span>
++                <span className="ml-auto tabular-nums text-adm-ink-2">{n(r.count)}</span>
++              </div>
++            ))}
++          </div>
++        )}}
++        after={{ big: '4', small: 'functions + Analysis', body: (
++          <div className="flex flex-col gap-8">
++            <div className="grid grid-cols-2 gap-8">
++              {groups.map((g) => {
++                const mine = rows.filter((r) => r.group === g)
++                return (
++                  <div key={g} className="flex min-w-0 flex-col gap-4 rounded-12 border-t-4 bg-adm-hover p-12" style={{ borderTopColor: GROUP_FILL[g] }}>
++                    <span className="text-14 font-semibold text-adm-ink">{GROUP_NAME[g]}</span>
++                    <span className="text-24 leading-none font-semibold tabular-nums text-adm-ink">{n(mine.reduce((s, r) => s + r.count, 0))}</span>
++                    <span className="text-11 text-adm-ink-2">← {mine.map((r) => r.label).join(', ')}</span>
++                  </div>
++                )
++              })}
++            </div>
++            <div className="flex min-w-0 flex-wrap items-center gap-8 rounded-12 border-l-4 bg-adm-hover px-12 py-10 text-12" style={{ borderLeftColor: GROUP_FILL.analysis }}>
++              <strong className="font-semibold text-adm-ink">Analysis</strong>
++              <span className="text-adm-ink-2">math for all four · ← {ana.map((r) => `${r.label} ${n(r.count)}`).join(', ')}</span>
++            </div>
++          </div>
++        )}}
++      >
++        <p className="text-12 text-adm-ink-2">Colours match: each old family moves into the block of its colour. All {n(t.total)} AKPs are kept.</p>
++      </Compare>
+ 
+-      <div className="grid min-w-0 grid-cols-2 gap-12 lg:grid-cols-4">
+-        <StatCard label="Families → functions" value={`${t.families} → 4`} hint="+ Analysis underneath" />
+-        <StatCard label="Layers → layers" value={`${t.layers} → 5`} hint="Outcome … Skill" />
+-        <StatCard label="Build steps" value={`${t.steps} → 8`} hint="every step kept, merged" />
+-        <StatCard label="AKPs kept" value={n(t.total)} hint="none deleted, old id kept" />
+-      </div>
++      <Compare
++        id="pr-steps"
++        title="2 · Build steps"
++        before={{ big: String(t.steps), small: 'steps', body: (
++          <ol className="grid grid-cols-1 gap-x-12 gap-y-4 sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-8">
++            {CASCADE.map((c) => (
++              <li key={c.n} className="flex min-w-0 items-center gap-8 text-12 text-adm-ink-2">
++                <span className="w-16 shrink-0 text-right tabular-nums text-adm-muted">{c.n}</span>
++                <span className="size-6 shrink-0 rounded-full" style={{ background: STATE_DOT[c.state] }} title={STATE_TEXT[c.state]} aria-label={STATE_TEXT[c.state]} />
++                <span className="min-w-0 truncate">{c.name}</span>
++              </li>
++            ))}
++          </ol>
++        )}}
++        after={{ big: String(NEW_STEPS.length), small: 'steps', body: (
++          <ol className="flex flex-col gap-6">
++            {NEW_STEPS.map((s) => (
++              <li key={s.n} className="flex min-w-0 items-center gap-10 rounded-8 bg-adm-hover px-10 py-8 text-13">
++                <span className="w-16 shrink-0 text-right font-semibold tabular-nums text-adm-ink">{s.n}</span>
++                <span className="min-w-0 flex-1 font-medium text-adm-ink">{s.name}</span>
++                <span className="shrink-0 text-12 tabular-nums text-adm-ink-2">{s.from.length ? `← ${span(s.from)}` : 'new'}</span>
++              </li>
++            ))}
++          </ol>
++        )}}
++      />
++
++      <Compare
++        id="pr-one"
++        title="3 · One AKP"
++        before={{ big: String(a ? 13 : 0), small: 'fields', body: a && (
++          <div className="flex flex-col rounded-12 bg-adm-surface px-12 py-4">
++            <Field k="id" v={a.id} />
++            <Field k="name" v={a.name} />
++            <Field k="family" v={a.family} />
++            <Field k="function" v={a.fn} />
++            <Field k="kind" v={a.kind} />
++            <Field k="layer" v={a.layer} />
++            <Field k="modality" v={a.modality} />
++            <Field k="description" v={a.description} />
++            <Field k="causal role" v={a.causalRole} />
++            <Field k="flips" v={a.flips.join(', ')} />
++            <Field k="links" v={a.links.map((l) => `${l.type} ${l.to}`).join(', ')} />
++            <Field k="source" v={a.source} />
++            <Field k="status" v={a.status} />
++          </div>
++        )}}
++        after={{ big: String(UNIVERSAL_FIELDS.length), small: 'fields, same for every function', body: (
++          <div className="flex flex-col gap-10">
++            <div className="flex flex-col rounded-12 bg-adm-hover px-12 py-4">
++              <Field k="id" v={newId} />
++              <Field k="function" v="Wellness" />
++              <Field k="layer" v={ex.layer} />
++              <Field k="name" v={a?.name ?? EXAMPLE_ID} />
++              <Field k="role" v={a?.causalRole ?? ''} />
++              <Field k="transition" v={ex.transition} />
++              <Field k="signal" v={a?.signal ?? 'Next check-in: steadier or not'} />
++              <Field k="example" v={ex.example} />
++            </div>
++            <div className="flex flex-wrap gap-6"><Badge tone="info">media: {ex.media}</Badge><Badge>legacy_id: {EXAMPLE_ID}</Badge></div>
++          </div>
++        )}}
++      >
++        <p className="text-12 text-adm-ink-2">A real AKP from the catalogue; the new wording is our draft.</p>
++      </Compare>
++
++      <p className="flex items-start gap-8 rounded-12 border border-adm-line bg-adm-surface p-16 text-14 text-adm-ink">
++        <ShieldCheck size={18} className="mt-2 shrink-0 text-adm-good-ink" aria-hidden="true" />
++        <span><strong className="font-semibold">What stays:</strong> nothing is deleted. Every AKP keeps its old id, and today’s <Link className={link} to="/admin/akps">AKPs</Link> and <Link className={link} to="/admin/session-builder">How a session is built</Link> pages stay until you approve.</span>
++      </p>
++
++      <section id="pr-decisions" aria-label="Decisions" className="flex min-w-0 flex-col gap-12">
++        <h2 className="text-19 font-semibold text-adm-ink">Your decisions</h2>
++        <ul className="flex flex-col divide-y divide-adm-line rounded-12 border border-adm-line bg-adm-surface">
++          {DECISIONS.map((d, i) => (
++            <li key={d.q} className="flex min-w-0 items-start gap-12 px-16 py-10 text-13">
++              <Square size={16} className="shrink-0 text-adm-muted" aria-hidden="true" />
++              <span className="w-24 shrink-0 font-semibold tabular-nums text-adm-ink">D{i + 1}</span>
++              <span className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-12">
++                <span className="min-w-0 flex-1 text-adm-ink">{d.q}</span>
++                <span className="text-12 text-adm-ink-2">Our view: {d.ours}</span>
++              </span>
++            </li>
++          ))}
++        </ul>
++        <p className="text-13 text-adm-ink-2">After your yes: about 10–12 Claude hours in six steps (mapping, the new AKP view, the 8-step view, the API contract, Brand and Marketing). Nothing starts before.</p>
++      </section>
+ 
+-      <div className="grid min-w-0 gap-16 lg:grid-cols-[minmax(0,1fr)_208px] lg:items-start">
+-        <OnThisPage items={TOC} />
+-        <div className="flex min-w-0 flex-col gap-20 lg:col-start-1 lg:row-start-1">
++      <details className="group min-w-0 rounded-12 border border-adm-line bg-adm-surface">
++        <summary className="flex cursor-pointer list-none items-center gap-8 p-16 text-14 font-semibold text-adm-ink">
++          <ChevronRight size={16} className="shrink-0 transition-transform group-open:rotate-90" aria-hidden="true" />
++          Details: why, the Analysis engine, each function’s knowledge base, gain and risk, the plan
++        </summary>
++        <div className="flex min-w-0 flex-col gap-20 border-t border-adm-line p-16">
+           <Panel id="pr-answer" title="1 · The short answer: yes, simplify">
+             <p className="text-13 leading-relaxed text-adm-ink">
+               The AKP system was designed a year ago, when a model had to be told almost everything: which dimension, which sub-type, which frame, in which order. Today’s models plan, write and judge well on their own if we give them four things: <strong>a clear goal</strong> (the StateFlip), <strong>limits</strong> (safety, length, cost), <strong>a few good examples</strong> (the right AKPs, found by search), and <strong>feedback</strong> (the check-in). Searching a library for the best matches, asking for answers in a fixed format, and scoring the result automatically now do much of the work the extra dimensions did by hand. So we keep the knowledge, flatten the structure, and let Analysis tell us what works.
+             </p>
+           </Panel>
+-
+-          <Panel id="pr-before-after" title="2 · Before and after at a glance" description="Your colours from the AKPs page: Wellness red (6 families), Product blue (2), Business and Brand one each, Analysis the maths for all.">
+-            <BeforeAfter rows={rows} />
++          <Panel id="pr-families" title="Where each family goes">
+             <div className="min-w-0 overflow-x-auto">
+               <table className="w-full min-w-[640px] text-left text-12">
+                 <thead className="text-adm-muted">
+@@ -255,7 +346,6 @@ export function AkpProposalPage() {
+               Wellness alone today: {wellness.length} families, {n(wellness.reduce((s, r) => s + r.count, 0))} AKPs and {wellness.reduce((s, r) => s + r.layers, 0)} layers, because music, image and video each repeat their own outcomes, mechanisms and methods. In the proposal they share one Wellness tree and differ only by the media tag.
+             </p>
+           </Panel>
+-
+           <Panel id="pr-shape" title="3 · One AKP shape for every function" description="Eight fields, the same meaning everywhere. Your agreed naming from 1 Dec: Function → Layer → AKP, ids FUNCTION-LAYER-NUMBER with the old id kept.">
+             <div className="grid min-w-0 gap-16 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+               <div className="min-w-0 overflow-x-auto">
+@@ -293,35 +383,6 @@ export function AkpProposalPage() {
+               </div>
+             </div>
+           </Panel>
+-
+-          <Panel id="pr-steps" title="4 · How a session is built: 16 steps → 8" description="Every one of today’s 16 steps lands in one new step; none is lost. The status dot is today’s, from How a session is built.">
+-            <ol className="grid min-w-0 gap-10 lg:grid-cols-2">
+-              {NEW_STEPS.map((s) => (
+-                <li key={s.n} className="flex min-w-0 flex-col gap-6 rounded-12 border border-adm-line p-12">
+-                  <div className="flex items-baseline gap-8">
+-                    <span className="text-19 font-semibold tabular-nums text-adm-ink">{s.n}</span>
+-                    <span className="text-14 font-semibold text-adm-ink">{s.name}</span>
+-                  </div>
+-                  <p className="text-12 text-adm-ink-2">{s.plain}</p>
+-                  <div className="flex flex-wrap gap-4">
+-                    {s.from.length === 0 ? (
+-                      <Badge tone="info">new as a step</Badge>
+-                    ) : (
+-                      s.from.map((k) => {
+-                        const c = CASCADE.find((x) => x.n === k)!
+-                        return <Badge key={k} tone={c.state === 'exists' ? 'good' : c.state === 'partial' ? 'warning' : 'neutral'}>{k} {c.name} · {STATE_TEXT[c.state]}</Badge>
+-                      })
+-                    )}
+-                  </div>
+-                  <p className="flex gap-6 text-12 text-adm-ink"><Check size={14} className="mt-2 shrink-0 text-adm-good-ink" aria-hidden="true" />{s.aiDoes}</p>
+-                </li>
+-              ))}
+-            </ol>
+-            <p className="text-12 text-adm-ink-2">
+-              The biggest cut is in Script: Foundations, Synopsis, Style, Outline, Characters and Worldbuilding (plus Creative insights) were six separate hand-offs because older models lost the thread between them. One structured call that returns all of them at once is now more consistent, and cheaper.
+-            </p>
+-          </Panel>
+-
+           <Panel id="pr-analysis" title="5 · Analysis: one engine for all four" description="Analysis is not a family of AKPs. It is the maths every function uses the same way.">
+             <div className="grid min-w-0 items-center gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+               <AnalysisHub />
+@@ -383,21 +444,6 @@ export function AkpProposalPage() {
+               </div>
+             </div>
+           </Panel>
+-
+-          <Panel id="pr-decisions" title="8 · Decisions for you" description="Yes or no for each. Our recommendation is beside it.">
+-            <ol className="flex flex-col gap-8">
+-              {DECISIONS.map((d, i) => (
+-                <li key={d.q} className="flex min-w-0 gap-10 rounded-8 border border-adm-line p-10 text-13">
+-                  <span className="font-semibold tabular-nums text-adm-ink">D{i + 1}</span>
+-                  <div className="flex min-w-0 flex-col gap-2">
+-                    <span className="text-adm-ink">{d.q}</span>
+-                    <span className="text-12 text-adm-ink-2">Our view: {d.ours}</span>
+-                  </div>
+-                </li>
+-              ))}
+-            </ol>
+-          </Panel>
+-
+           <Panel id="pr-plan" title="9 · Plan after your yes" description="Claude hours of work, honest and small; your review time is extra. Nothing starts before you approve.">
+             <div className="min-w-0 overflow-x-auto">
+               <table className="w-full min-w-[420px] text-left text-12">
+@@ -412,7 +458,7 @@ export function AkpProposalPage() {
+             </div>
+           </Panel>
+         </div>
+-      </div>
++      </details>
+     </div>
+   )
+ }
+-- 
+2.43.0
+

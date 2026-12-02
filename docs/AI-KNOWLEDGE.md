@@ -1,6 +1,6 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J234** · updated 2 Dec 2026
+**Covers up to J235** · updated 2 Dec 2026
 
 The working knowledge of the agent that has run this project, written so any
 other AI (or developer) can pick it up and act the same way. It is the short,
@@ -11,7 +11,8 @@ current version. History and detail live elsewhere:
 - `docs/UPDATE-LOG.md`: every code change, with how to revert it.
 - `CLAUDE.md`: engineering conventions.
 - Landing v4 (J231, U173, staging only, `RELEASES.retreatLandingV4`): /landing4 = v1 + Aurelia brand + Justine's REAL photo (`justine.webp`, supplied by the product owner; no "illustrative" label on it). The business owner prefers v1; keep v1 unchanged. Never invent quotes for Justine; her copy is `GUIDE` in `content.ts`.
-- AKP proposal (J232, U174, staging only): `/admin/akp-proposal` is a proposal, not a change: 4 functions + Analysis, one 8-field AKP shape, media as a tag, Identity as context, 16 steps → 8. Do not touch the AKP system until the business owner answers D1–D7 (Marketing inside Brand is D2).
+- AKP proposal simpler (J235, U177, staging only; web_prod at b23b48a): the page is Before → After at a glance for the business owner (structure, steps, one AKP), What stays, D1–D7; detail lives in one collapsed Details. Keep it short.
+- AKP proposal (J232, U174, now also on production via U176): `/admin/akp-proposal` is a proposal, not a change: 4 functions + Analysis, one 8-field AKP shape, media as a tag, Identity as context, 16 steps → 8. Do not touch the AKP system until the business owner answers D1–D7 (Marketing inside Brand is D2).
 - Landing photos round 2 (J229, U172, staging only): each landing has its own set; guide slots use `GuidePhoto` stand-ins captioned "not Justine": never present one as her.
 - Landing photographs (J227, U171): /landing1–3 use 20 AI-generated images in `public/landing/` (illustrative, labelled in the top bar; runtime-cached, not precached). Justine is a real person: keep her a placeholder, never a generated face. The Higgsfield connector "Higssfield 2.0" is connected and every generation spends the owner's credits: ask before generating.
 - Chapters (J226, U170): `src/admin/data/chapters.ts` is the Chapter contract for admin, app and backend (FOR-BACKEND §1.10): five layers with AKPs and cost, draft prompt, check-in, plus the Coach Planner (`gamePlan`, `replan`). It reads the one model; never add a second. One journey's chapter sum ($13.16) is not cost per StateFlip ($17.65 at 3–8 min; $26.46 in the model at 10 min). `/admin/chapters` is staging only (`RELEASES.chapters`).

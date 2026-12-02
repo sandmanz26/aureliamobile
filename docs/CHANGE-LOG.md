@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-02 — AKP proposal made simpler (U177, J235)
+
+/admin/akp-proposal now shows Before → After at a glance (structure, build steps, one AKP), what stays, and D1–D7; the detail sits in one collapsed Details.
+
+Branches: `web_app`, `admin_cms` (not `web_prod`: it stays at b23b48a until the next requested push).
+
 ### 2026-12-02 — AKP proposal on production (U176, J234)
 
 /admin/akp-proposal is live on production for the business owner to review.

@@ -169,6 +169,7 @@ Production (`web_prod`) is never touched by these updates unless asked.
 | U130 | `9a6c520` | 2026-11-25 | Buyer agent report made visual. It has funnels per test (5, 6, 7), a people grid (one mark per simulated person, which opens a drawer), a who-says-yes heat map, a price ladder against $10, ranked reasons for no with quotes, a slope chart of what moved people, and a cleaner trend across tests. | [patch](patches/U130-9a6c520.patch) |
 | U131 | `1634d0c` | 2026-11-25 | Product lab, staging only (`RELEASES.therapeuticMaps`). The **Therapeutic map** shows the Product, Business and Wellness triangle with targets, the 7-step sleep process and five worlds. The **Healing Map** has three rings (9 bad states, 14 building blocks, 9 good states) and 45 links: 36 design samples, 9 research-cited, 0 learned. It has filters, zoom and a drawer. | [patch](patches/U131-1634d0c.patch) |
 | U132 | `542ade2` | 2026-11-25 | B2B2C round 2. It adds 28 new web sources and the buyer tests, and re-ranks the channels: creator journey with a free first week, then a self-serve team plan, then codes and gifting. It lists 22 features (10 Now), on wiki pages round-2 and features and in Reports → B2B2C report (a feature board with a drawer). | [patch](patches/U132-542ade2.patch) |
+| U177 | `cce64a7` | 2026-12-02 | AKP proposal page made much simpler: header + Before → After blocks (structure, build steps, one AKP), what stays, D1–D7 checklist; the rest in one collapsed Details. Staging only (web_prod at b23b48a). | [patch](patches/U177-cce64a7.patch) |
 | U176 | `b46ff8b` | 2026-12-02 | Admin AKP proposal (/admin/akp-proposal) switched on for production (`RELEASES.akpProposal` = true), on request, so the business owner can review it. | [patch](patches/U176-b46ff8b.patch) |
 | U175 | `f8bf2c7` | 2026-12-02 | Landing v4 (/landing4) switched on for production (`RELEASES.retreatLandingV4` = true), on request. | [patch](patches/U175-f8bf2c7.patch) |
 | U174 | `b382007` | 2026-12-02 | AKP proposal for the business owner: Admin → AI brain → AKP proposal (`/admin/akp-proposal`, rail item after AKPs, Lightbulb), staging only behind `RELEASES.akpProposal`. 4 functions (Wellness, Product, Business, Brand) + Analysis as shared maths; one 8-field AKP shape (id, function, layer, name, role, transition, signal, example; optional media, legacy_id); media as a tag; Identity as person context; 16 build steps → 8 (every old step mapped); knowledge base per function with real AKPs re-expressed; gain/risk/what stays; decisions D1–D7; plan ≈10–12 Claude hours. Counts read live (`data/akpProposal.ts`, tested). Changes nothing in the AKP system. | [patch](patches/U174-b382007.patch) |
@@ -215,6 +216,14 @@ Production (`web_prod`) is never touched by these updates unless asked.
 | U082 | `68d7b21` | 2026-11-16 | /guide typography for comfortable reading: no faked bold, larger body text and leading, a reading measure, one spacing rhythm, calmer headings, clearer links, lists and tables. Staging and production. | [patch](patches/U082-68d7b21.patch) |
 
 ## Entries
+
+### U177 — AKP proposal, simpler (staging only)
+
+- **Commit:** `cce64a7` · 2026-12-02.
+- **Request (J235):** the page is too heavy; show BEFORE → AFTER at a glance for a non-technical business owner.
+- **Files:** `src/admin/pages/lab/AkpProposalPage.tsx` only (data module and its tests unchanged).
+- **Before → after:** nine panels + TOC + stat cards → header, three Before | After blocks (11 families → 4 functions + Analysis; 16 steps → 8 with "← 10–16"; WS-C1-01 in 13 fields → 8), one "What stays" line, D1–D7 checklist with the plan in one sentence, and one collapsed Details holding the rationale, family table, AKP shape, Analysis, knowledge bases, gain/risk and plan.
+- **Revert:** `git revert --no-commit cce64a7 && git checkout HEAD -- docs/`.
 
 ### U176 — AKP proposal on production
 
