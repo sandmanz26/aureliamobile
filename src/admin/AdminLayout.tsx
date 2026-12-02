@@ -18,6 +18,7 @@ import {
   HeartPulse,
   Layers,
   LayoutGrid,
+  Lightbulb,
   ListChecks,
   Map as MapIcon,
   Megaphone,
@@ -141,6 +142,8 @@ const NAV: NavGroup[] = [
         : []),
       // U140 (J202): staging only (RELEASES).
       { to: '/admin/akps', label: 'AKPs', flag: 'admin', hint: 'The building blocks, the Foundation 1,000 marked: read, edit, link, see in a graph and download (xlsx, CSV)' },
+      // U174 (J232): staging only (RELEASES).
+      ...(RELEASES.akpProposal ? [{ to: '/admin/akp-proposal', label: 'AKP proposal', flag: 'adminAkpProposal', hint: 'Proposal for approval: 4 functions + Analysis, one AKP shape, 16 build steps to 8' }] : []),
       ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips' }] : []),
       ...(RELEASES.stateFlips
         ? [
@@ -230,6 +233,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
   '/admin/stateflips': ArrowRightLeft,
   '/admin/chapters': Clapperboard,
   '/admin/akps': Blocks,
+  '/admin/akp-proposal': Lightbulb,
   '/admin/dictionary': BookA,
   '/admin/session-builder': Workflow,
   '/admin/therapeutic-funnel': HeartPulse,
@@ -288,6 +292,8 @@ const NAV2: NavGroup[] = [
       { to: '/admin/dictionary', label: 'Dictionary', flag: 'admin', hint: 'Plain meanings of AKP, StateFlip, chapter and the other words used here' },
       { to: '/admin/ai-brain', label: 'Overview', flag: 'adminAiBrain', hint: 'The five functions as one model: targets, share of each target reached, feature ranking' },
       { to: '/admin/akps', label: 'AKPs', flag: 'admin', hint: 'The building blocks, the Foundation 1,000 marked: read, edit, link, see in a graph and download (xlsx, CSV)' },
+      // U174 (J232): staging only (RELEASES).
+      ...(RELEASES.akpProposal ? [{ to: '/admin/akp-proposal', label: 'AKP proposal', flag: 'adminAkpProposal', hint: 'Proposal for approval: 4 functions + Analysis, one AKP shape, 16 build steps to 8' }] : []),
       ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips', hint: 'The product: a bad state turned into a good one. Sleep in full and all 125 StateFlips' }] : []),
       // U170 (J226): chapters as the one unit. Staging only (RELEASES).
       ...(RELEASES.chapters ? [{ to: '/admin/chapters', label: 'Chapters', flag: 'adminChapters', hint: 'One chapter = progress, learning, cost and habit: its five layers, cost per chapter, and the Coach Planner' }] : []),
