@@ -134,6 +134,7 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 | J181 | 2026-11-25 | Review + code | Review whether the reports are understandable even to a layperson, and fix them | U128 |
 | J182 | 2026-11-25 | Code | UX feedback report from the latest feedback group; drop "what this report says"; a goal on every report; make "many sources → iterations → product" visible; drawers instead of page changes | U129 |
 | J183 | 2026-11-25 | Code + research | Better buyer agent visualisation; therapeutic map and interactive Healing Map; B2B2C research using everything known, with the features to build, in a report | U130, U131, U132 |
+| J236 | 2026-12-02 | Ops | Push to production on request: web_prod fast-forwarded, carrying U177 (simpler AKP proposal page) | — |
 | J235 | 2026-12-02 | Code | Make the AKP proposal page much simpler: Before → After at a glance for the business owner; staging only | U177 |
 | J234 | 2026-12-02 | Ops + code | Put the AKP proposal page on production on request; web_prod fast-forwarded | U176 |
 | J233 | 2026-12-02 | Ops + code | Put landing v4 on production on request; web_prod fast-forwarded (carries U173–U175; /admin/akp-proposal and /admin/chapters stay off there) | U175 |
@@ -2285,6 +2286,9 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 ### J183 — Visuals, maps, B2B2C round 2
 - **Done:** U130, U131, U132.
 - **Key finding of round 2:** lead with a free first week, then charge. Trust beats price as the barrier, and a self-serve team plan comes second.
+
+### J236 — Production
+- **Done.** Production build checked; web_prod fast-forwarded.
 
 ### J235 — AKP proposal, simpler
 - **Done (U177).** Header + three Before | After blocks, What stays, D1–D7 checklist; everything else in one collapsed Details. Data module and tests unchanged; flag unchanged. Pushed to web_app and admin_cms only; production gets it on the next requested push.

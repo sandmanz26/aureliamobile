@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-02 — Production release (J236)
+
+Production now carries U177: the simpler before/after AKP proposal page.
+
+Branches: `web_prod`.
+
 ### 2026-12-02 — AKP proposal made simpler (U177, J235)
 
 /admin/akp-proposal now shows Before → After at a glance (structure, build steps, one AKP), what stays, and D1–D7; the detail sits in one collapsed Details.
