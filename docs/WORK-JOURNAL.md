@@ -134,6 +134,7 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 | J181 | 2026-11-25 | Review + code | Review whether the reports are understandable even to a layperson, and fix them | U128 |
 | J182 | 2026-11-25 | Code | UX feedback report from the latest feedback group; drop "what this report says"; a goal on every report; make "many sources → iterations → product" visible; drawers instead of page changes | U129 |
 | J183 | 2026-11-25 | Code + research | Better buyer agent visualisation; therapeutic map and interactive Healing Map; B2B2C research using everything known, with the features to build, in a report | U130, U131, U132 |
+| J231 | 2026-12-02 | Code | Landing v4 at /landing4: v1 (the business owner's favourite) + a strong Aurelia brand + Justine's real photo supplied by the product owner; staging only | U173 |
 | J230 | 2026-12-01 | Ops | Push to production on request: web_prod fast-forwarded, carrying U172 (17 meditation photos, guide stand-ins, Apply contrast) | — |
 | J229 | 2026-12-01 | Code | Place 17 new high-quality meditation-led photos (35 more Higgsfield credits) on /landing1–3, each page its own set, guide slots filled with labelled stand-ins | U172 |
 | J228 | 2026-12-01 | Ops | Push to production on request ("naikan ke prod klo sudah"): web_prod fast-forwarded to the U171 logs commit, carrying U169 (Recreate above the tab bar, challenges hidden), U170 (Chapters, still flagged off on production) and U171 (landing photos) | — |
@@ -2280,6 +2281,11 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 ### J183 — Visuals, maps, B2B2C round 2
 - **Done:** U130, U131, U132.
 - **Key finding of round 2:** lead with a free first week, then charge. Trust beats price as the barrier, and a self-serve team plan comes second.
+
+### J231 — Landing v4: Aurelia brand and Justine
+- **Asked (product owner):** the business owner prefers v1 and wrote that the pages miss "the personal touch.. like Justine for example". Justine's photo was supplied by the product owner. Build v4 = v1 + a much stronger Aurelia brand + Justine, keep v1, staging first.
+- **Done (U173), staging only:** `/landing4` behind `RELEASES.retreatLandingV4`; v1's effects unchanged, in the espresso/gold/orange palette with the Aurelia mark, gradient CTA, a phone glimpse of the app (chapter card, check-in faces), a Meet Justine section with her real photo and Instagram, and a guide chip in the hero and at Apply. Brief saved: `docs/briefs/2026-12-02-landing-v4-justine.md`.
+- web_prod not moved (production on request only; stays at 99f27fa).
 
 ### J230 — Production
 - **Done.** Production build checked; web_prod fast-forwarded.

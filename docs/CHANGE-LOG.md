@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-02 — Retreat landing v4: Aurelia brand + Justine (U173, J231)
+
+/landing4: v1's Night to Dawn with the Aurelia palette, mark, gradient CTA and an app glimpse, plus Justine's real photo (Meet Justine section, guide chip). Staging only (`RELEASES.retreatLandingV4`); v1–v3 unchanged.
+
+Branches: `web_app`, `admin_cms`.
+
 ### 2026-12-01 — Production release (J230)
 
 Production now carries U172: meditation photos on /landing1–3.

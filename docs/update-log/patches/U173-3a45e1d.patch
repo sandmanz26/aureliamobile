@@ -1,0 +1,711 @@
+commit 3a45e1d5af6301a913a561a187506005b2385f5d
+Author: Claude <noreply@anthropic.com>
+Date:   Wed Dec 2 14:51:05 2026 +0000
+
+    Landing v4: Night to Dawn in the Aurelia brand, with Justine's real photo (U173)
+    
+    /landing4 keeps v1's concept and effects and adds the Aurelia palette, mark,
+    gradient CTA, an HTML phone glimpse of the app, and a Meet Justine section.
+    Staging only behind RELEASES.retreatLandingV4. /landing1 unchanged.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/src/App.tsx b/src/App.tsx
+index 4e684fe..7bad703 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -96,6 +96,7 @@ const BuyerResultsPage = lazy(() => import('./admin/pages/BuyerResultsPage').the
+ const BuyerAgentReportPage = lazy(() => import('./admin/pages/reports/BuyerAgentReportPage').then((m) => ({ default: m.BuyerAgentReportPage })))
+ const SessionBuilderPage = lazy(() => import('./admin/pages/lab/SessionBuilderPage').then((m) => ({ default: m.SessionBuilderPage })))
+ const TherapeuticFunnelPage = lazy(() => import('./admin/pages/lab/TherapeuticFunnelPage').then((m) => ({ default: m.TherapeuticFunnelPage })))
++const AkpProposalPage = lazy(() => import('./admin/pages/lab/AkpProposalPage').then((m) => ({ default: m.AkpProposalPage })))
+ const ChaptersPage = lazy(() => import('./admin/pages/lab/ChaptersPage').then((m) => ({ default: m.ChaptersPage })))
+ const StateFlipsPage = lazy(() => import('./admin/pages/lab/StateFlipsPage').then((m) => ({ default: m.StateFlipsPage })))
+ const TherapeuticMapPage = lazy(() => import('./admin/pages/lab/TherapeuticMapPage').then((m) => ({ default: m.TherapeuticMapPage })))
+@@ -110,6 +111,7 @@ const CombinationReportPage = lazy(() => import('./admin/pages/reports/Combinati
+ const Landing1 = lazy(() => import('./landing/Landing1').then((m) => ({ default: m.Landing1 })))
+ const Landing2 = lazy(() => import('./landing/Landing2').then((m) => ({ default: m.Landing2 })))
+ const Landing3 = lazy(() => import('./landing/Landing3').then((m) => ({ default: m.Landing3 })))
++const Landing4 = lazy(() => import('./landing/Landing4').then((m) => ({ default: m.Landing4 })))
+ const PersonasPage = lazy(() => import('./admin/pages/PersonasPage').then((m) => ({ default: m.PersonasPage })))
+ 
+ export default function App() {
+@@ -143,6 +145,8 @@ export default function App() {
+               <Route path="/landing1" element={<Suspense fallback={null}><Landing1 /></Suspense>} />
+               <Route path="/landing2" element={<Suspense fallback={null}><Landing2 /></Suspense>} />
+               <Route path="/landing3" element={<Suspense fallback={null}><Landing3 /></Suspense>} />
++              {/* v4 (U173): staging only until asked. */}
++              {RELEASES.retreatLandingV4 && <Route path="/landing4" element={<Suspense fallback={null}><Landing4 /></Suspense>} />}
+             </>
+           )}
+           {/* /guide was the wiki's address until U083; shared links keep working. */}
+@@ -283,6 +287,14 @@ export default function App() {
+                 </ModuleGuard>
+               } />
+             )}
++            {/* U174 (J232): the AKP simplification proposal. Staging only (RELEASES). */}
++            {RELEASES.akpProposal && (
++              <Route path="akp-proposal" element={
++                <ModuleGuard module="adminAkpProposal">
++                  <AkpProposalPage />
++                </ModuleGuard>
++              } />
++            )}
+             {/* U170 (J226): chapters as the one unit. Staging only (RELEASES). */}
+             {RELEASES.chapters && (
+               <Route path="chapters" element={
+diff --git a/src/landing/Landing4.tsx b/src/landing/Landing4.tsx
+new file mode 100644
+index 0000000..febc25c
+--- /dev/null
++++ b/src/landing/Landing4.tsx
+@@ -0,0 +1,424 @@
++import { useRef } from 'react'
++import { AureliaLogo } from '../components/ui/AureliaLogo'
++import mood1 from '../assets/moods/mood-1.svg'
++import mood2 from '../assets/moods/mood-2.svg'
++import mood3 from '../assets/moods/mood-3.svg'
++import mood4 from '../assets/moods/mood-4.svg'
++import mood5 from '../assets/moods/mood-5.svg'
++import { BLEND, GUIDE, HOW, INCLUDED, RETREAT, STATEFLIP, STORY_LABEL, WEEKS, WHY_30 } from './content'
++import { useReducedMotion, useReveal, useScrollFrame, useTitle } from './hooks'
++import { clamp, colourAt, filledCount, illustrativeScore, luminance, progressBetween, sectionProgress } from './motion'
++import { ApplyForm, FaqList, Photo, WireframeBar, type PhotoName } from './parts'
++import './landing.css'
++import './landing4.css'
++
++/**
++ * Night → dawn in the Aurelia palette: espresso (#241503, #3C2405) at 2:47 a.m.,
++ * through the brand orange (#FF881B) at sunrise, to gold-50 (#FFFBEB) by morning.
++ * The same journey as v1's sky, in the app's own colours instead of a generic peach.
++ */
++const SKY = ['#140b02', '#1d1104', '#241503', '#3c2405', '#5e360c', '#8f5015', '#f7d79a', '#fff3c4', '#fffbeb'] as const
++
++const MANIFESTO =
++  'You are not broken. You are tired in a way that one good night has not fixed. For eight weeks, thirty people will practise together, a little every day, with a guide, a Wellness Manager and an AI that listens to how you feel. Not a library of content. A path, from bad to good.'
++
++const BACKDROP: { name: PhotoName; alt: string; at: number }[] = [
++  { name: 'night-bedroom', alt: 'A dark bedroom at night, moonlight across an unmade bed', at: 0 },
++  { name: 'blue-hour', alt: '', at: 0.14 },
++  { name: 'sunrise-room', alt: '', at: 0.32 },
++  { name: 'first-light', alt: '', at: 0.5 },
++]
++
++const WEEK_PHOTOS: { name: PhotoName; alt: string }[] = [
++  { name: 'rain-window', alt: 'Rain on a window at night, a lamp still on' },
++  { name: 'evening-listen', alt: 'Someone on a sofa under a blanket, listening with headphones' },
++  { name: 'journal', alt: 'An open journal on a bed' },
++  { name: 'morning-tea', alt: 'A cup of tea on a sill at sunrise' },
++  { name: 'hands-breath', alt: 'Hands resting on a chest, breathing slowly' },
++  { name: 'beach-dusk', alt: 'Someone walking along a beach at sunset' },
++  { name: 'hands-mat', alt: 'Hands resting palms up on a linen mat' },
++  { name: 'meditate-window', alt: 'Someone meditating on a cushion as the sun rises in a bedroom' },
++]
++
++/** The app's five check-in faces (src/assets/moods), worst to best. */
++const MOODS = [
++  { src: mood1, label: 'Awful' },
++  { src: mood2, label: 'Low' },
++  { src: mood3, label: 'Okay' },
++  { src: mood4, label: 'Good' },
++  { src: mood5, label: 'Great' },
++] as const
++
++function layerOpacity(i: number, p: number): number {
++  if (i === 0) return 1
++  return clamp((p - BACKDROP[i].at) / 0.1)
++}
++
++const SCORES = WEEKS.map((w) => illustrativeScore(w.n))
++const POINTS = SCORES.map((s, i) => [20 + (i * 660) / (SCORES.length - 1), 130 - (s / 100) * 120] as const)
++
++/** Justine, real photo (U173). The frame is cropped onto her and the singing bowl. */
++function JustinePhoto({ className = '', hero = false }: { className?: string; hero?: boolean }) {
++  return (
++    <figure className={`l4-jphoto ${className}`}>
++      <Photo name="justine" alt="Justine, smiling, sitting cross-legged with a singing bowl" hero={hero} />
++    </figure>
++  )
++}
++
++/** A round crop on Justine's face, for the "your guide" chip. */
++function JustineChip({ label }: { label: string }) {
++  return (
++    <a href="#justine" className="l4-chip">
++      <span className="l4-avatar">
++        <Photo name="justine" alt="" />
++      </span>
++      <span>
++        {label} <b>{GUIDE.name}</b>
++      </span>
++    </a>
++  )
++}
++
++/** The product inside the retreat: the app's chapter card and check-in, drawn in HTML. */
++function AppGlimpse() {
++  return (
++    <div className="l4-phone" role="img" aria-label="The Aurelia app: tonight's chapter and a morning check-in (illustrative)">
++      <div className="l4-phone-screen" aria-hidden="true">
++        <div className="l4-phone-status">
++          <span>7:02</span>
++          <span className="l4-phone-notch" />
++          <span>●●●</span>
++        </div>
++        <div className="l4-phone-top">
++          <AureliaLogo iconSize={22} />
++        </div>
++        <p className="l4-phone-hi text-style-title-large-regular">Good morning</p>
++        <div className="l4-card">
++          <p className="l4-card-meta">Day 7 of 10 · Chapter 19 · 5 min</p>
++          <p className="l4-card-title">{STATEFLIP[0].title}</p>
++          <p className="l4-card-sub">Made from last night's check-in</p>
++          <span className="l4-play">▶</span>
++        </div>
++        <div className="l4-checkin">
++          <p className="l4-checkin-q">How did you sleep?</p>
++          <div className="l4-moods">
++            {MOODS.map((m, i) => (
++              <span key={m.label} className={`l4-mood ${i === 3 ? 'is-picked' : ''}`}>
++                <img src={m.src} alt="" width={36} height={36} />
++                <small>{m.label}</small>
++              </span>
++            ))}
++          </div>
++        </div>
++        <div className="l4-phone-flip">
++          <span>Bad</span>
++          <i />
++          <span>Good</span>
++        </div>
++      </div>
++    </div>
++  )
++}
++
++/**
++ * Retreat landing v4 — "Night to Dawn, Aurelia brand" (U173). v1's concept and
++ * effects, kept: the scroll-driven night → dawn backdrop, the word-by-word
++ * manifesto, the pinned eight weeks with the sleep score, the thirty dots, the
++ * morning Apply. New: the Aurelia palette, mark and type, the app itself, and
++ * Justine, in her real photograph.
++ */
++export function Landing4() {
++  useTitle('Retreat · v4 · Night to Dawn, Aurelia')
++  const reduce = useReducedMotion()
++  const root = useRef<HTMLDivElement>(null)
++  const manifesto = useRef<HTMLElement>(null)
++  const pin = useRef<HTMLElement>(null)
++  const track = useRef<HTMLDivElement>(null)
++  const line = useRef<SVGPolylineElement>(null)
++  const readout = useRef<HTMLSpanElement>(null)
++  const dots = useRef<HTMLDivElement>(null)
++  const dotCount = useRef<HTMLSpanElement>(null)
++  const backdrop = useRef<HTMLDivElement>(null)
++  useReveal(root, reduce)
++
++  useScrollFrame(() => {
++    const el = root.current
++    if (!el) return
++    const max = document.documentElement.scrollHeight - window.innerHeight
++    const p = max > 0 ? clamp(window.scrollY / max) : 0
++    const bg = colourAt(SKY, p)
++    el.style.setProperty('--sky', bg)
++    // 0.2, not v1's 0.3: where cream and espresso ink give the same contrast, so neither drops far below 4.5:1 mid-dawn.
++    el.dataset.light = luminance(bg) > 0.2 ? 'true' : 'false'
++    const b = backdrop.current
++    if (b) {
++      b.querySelectorAll<HTMLElement>('.l1-bd-layer').forEach((layer, i) => {
++        layer.style.opacity = layerOpacity(i, p).toFixed(3)
++      })
++      b.style.setProperty('--veil', (0.34 + 0.52 * clamp(p / 0.12)).toFixed(3))
++    }
++  }, false)
++
++  useScrollFrame(() => {
++    const vh = window.innerHeight
++    const m = manifesto.current
++    if (m) {
++      const r = m.getBoundingClientRect()
++      const p = sectionProgress(r.top, r.height, vh)
++      const words = m.querySelectorAll<HTMLElement>('.l1-word')
++      const lit = Math.round(p * 1.15 * words.length)
++      words.forEach((w, i) => w.classList.toggle('is-lit', i < lit))
++    }
++    const s = pin.current
++    const t = track.current
++    if (s && t) {
++      const r = s.getBoundingClientRect()
++      const p = sectionProgress(r.top, r.height, vh)
++      const travel = Math.max(0, t.scrollWidth - (t.parentElement?.clientWidth ?? 0))
++      t.style.transform = `translate3d(${-travel * p}px,0,0)`
++      const vw = window.innerWidth
++      t.querySelectorAll<HTMLElement>('.l1-week').forEach((card) => {
++        const left = card.getBoundingClientRect().left
++        card.style.setProperty('--open', clamp((vw - left) / (vw * 0.45)).toFixed(3))
++      })
++      if (line.current) line.current.style.strokeDashoffset = String(1 - p)
++      const week = 1 + p * (WEEKS.length - 1)
++      if (readout.current) readout.current.textContent = String(illustrativeScore(week))
++    }
++    const d = dots.current
++    if (d) {
++      const r = d.getBoundingClientRect()
++      const n = filledCount(progressBetween(vh - r.top, vh * 0.15, vh * 0.15 + r.height + vh * 0.35), 30)
++      d.querySelectorAll('.l1-dot').forEach((dot, i) => dot.classList.toggle('is-on', i < n))
++      if (dotCount.current) dotCount.current.textContent = String(n)
++    }
++  }, reduce)
++
++  return (
++    <div ref={root} className={`lp l1 l4 ${reduce ? 'is-still' : ''}`} data-light="false">
++      <WireframeBar current={4} note="v4 · Aurelia · Justine's photo is real; other images AI-generated, illustrative" />
++
++      <div ref={backdrop} className="l1-backdrop">
++        {BACKDROP.map((b, i) => (
++          <div key={b.name} className={`l1-bd-layer ${i === 0 ? 'is-night' : ''}`} style={{ opacity: i === 0 ? 1 : 0 }}>
++            <Photo name={b.name} alt={b.alt} hero={i === 0} />
++          </div>
++        ))}
++      </div>
++
++      <nav className="l4-top" aria-label="Aurelia">
++        <AureliaLogo iconSize={32} />
++        <a href="#apply" className="l4-top-cta">Apply</a>
++      </nav>
++
++      <header className="l1-hero l4-hero">
++        <p className="l4-tag" data-reveal>Generative Wellness Care</p>
++        <p className="l1-time" data-reveal>2:47 a.m.</p>
++        <h1 className="l1-h1" data-reveal>Still awake.</h1>
++        <p className="l1-sub" data-reveal>
++          Aurelia {RETREAT.name} · {RETREAT.title}
++        </p>
++        <p className="l1-lede" data-reveal>{RETREAT.promise}</p>
++        <div className="l4-hero-row" data-reveal>
++          <a href="#apply" className="l4-cta">
++            Apply for one of 30 places
++          </a>
++          <JustineChip label="Your guide," />
++        </div>
++        <p className="l1-scroll" aria-hidden="true">Keep scrolling. Morning is further down.</p>
++      </header>
++
++      <section ref={manifesto} className="l1-manifesto" aria-label="Manifesto">
++        <div className="l1-stick">
++          <p className="l1-words">
++            {MANIFESTO.split(' ').map((w, i) => (
++              <span key={i} className="l1-word">
++                {w}{' '}
++              </span>
++            ))}
++          </p>
++        </div>
++      </section>
++
++      <section className="l1-section">
++        <dl className="l1-facts l4-facts">
++          {RETREAT.facts.map((f) => (
++            <div key={f.k} data-reveal>
++              <dt>{f.k}</dt>
++              <dd>{f.v}</dd>
++            </div>
++          ))}
++        </dl>
++      </section>
++
++      <section ref={pin} className="l1-pin" aria-label="The eight weeks">
++        <div className="l1-stick l1-weeks">
++          <div className="l1-weeks-head">
++            <h2 className="l1-h2">Eight weeks, one chapter at a time.</h2>
++            <p className="l1-chart-label">
++              Sleep score <span ref={readout}>{reduce ? 85 : 25}</span> / 100 <em>illustrative, from the Aurelia model</em>
++            </p>
++          </div>
++          <svg className="l1-chart" viewBox="0 0 700 140" preserveAspectRatio="none" aria-hidden="true">
++            <defs>
++              <linearGradient id="l4-score" x1="0" x2="1" y1="0" y2="0">
++                <stop offset="0" stopColor="#FFE682" />
++                <stop offset="1" stopColor="#FF881B" />
++              </linearGradient>
++            </defs>
++            <line x1="20" y1="130" x2="680" y2="130" className="l1-axis" />
++            <polyline
++              ref={line}
++              points={POINTS.map((p) => p.join(',')).join(' ')}
++              pathLength={1}
++              className="l1-line l4-line"
++              style={{ strokeDashoffset: reduce ? 0 : 1 }}
++            />
++          </svg>
++          <div className="l1-viewport">
++            <div ref={track} className="l1-track">
++              {WEEKS.map((w, i) => (
++                <article key={w.n} className="l1-week">
++                  <figure className="l1-week-img lp-zoom">
++                    <Photo name={WEEK_PHOTOS[i].name} alt={WEEK_PHOTOS[i].alt} />
++                  </figure>
++                  <p className="l1-week-n">Week {w.n}</p>
++                  <h3>{w.title}</h3>
++                  <p>{w.line}</p>
++                  <p className="l1-week-score">Score {SCORES[i]} <em>illustrative</em></p>
++                </article>
++              ))}
++            </div>
++          </div>
++        </div>
++      </section>
++
++      <section className="l1-section l1-split l4-app">
++        <div data-reveal>
++          <p className="l1-kicker">Inside Aurelia</p>
++          <h2 className="l1-h2">A path, not a library. An outcome, not more content.</h2>
++          <p>
++            Aurelia turns how you feel into a personal guided audio session: voice, music, visuals and a script, assembled by AI from
++            reviewed building blocks. Short check-ins after each chapter (minutes to fall asleep, wakings, hours, morning energy) show
++            whether it is working. The early chapters move fastest.
++          </p>
++          <ol className="l1-flip l4-flip">
++            {STATEFLIP.map((s) => (
++              <li key={s.k}>
++                <span>{s.k}</span> {s.title} <em>{s.layer}</em>
++              </li>
++            ))}
++            <li className="l1-flip-note">Bad sleep → good sleep. Illustrative StateFlip.</li>
++          </ol>
++        </div>
++        <div data-reveal>
++          <AppGlimpse />
++        </div>
++      </section>
++
++      <section id="justine" className="l1-section l4-justine">
++        <JustinePhoto className="l4-jphoto-lg" />
++        <div data-reveal>
++          <p className="l1-kicker">Meet your guide</p>
++          <h2 className="l4-name">{GUIDE.name}</h2>
++          <p className="l1-role">{GUIDE.role}</p>
++          <p className="l4-jline">{GUIDE.line}</p>
++          <a href={GUIDE.instagram} target="_blank" rel="noreferrer" className="l4-insta">
++            {GUIDE.handle} on Instagram
++          </a>
++        </div>
++      </section>
++
++      <section className="l1-section">
++        <p className="l1-kicker" data-reveal>Included, free</p>
++        <ul className="l1-included l4-included">
++          {INCLUDED.map((x, i) => (
++            <li key={x.title} data-reveal style={{ transitionDelay: `${i * 60}ms` }}>
++              <span className="l1-inc-n">{String(i + 1).padStart(2, '0')}</span>
++              <strong>{x.title}</strong>
++              <span>{x.line}</span>
++            </li>
++          ))}
++        </ul>
++        <div className="l1-blend" data-reveal>
++          <p>
++            <b>Human</b> {BLEND.human}
++          </p>
++          <p>
++            <b>AI</b> {BLEND.ai}
++          </p>
++        </div>
++      </section>
++
++      <section className="l1-section l1-thirty">
++        <div data-reveal>
++          <h2 className="l1-h2">Why only 30.</h2>
++          <ul className="l1-why">
++            {WHY_30.map((w) => (
++              <li key={w}>{w}</li>
++            ))}
++          </ul>
++        </div>
++        <div>
++          <figure className="l1-mats lp-zoom" data-reveal>
++            <Photo name="thirty-mats" alt="Thirty yoga mats laid in a circle in a sunlit studio, seen from above" />
++            <div ref={dots} className="l1-dots" aria-hidden="true">
++              {Array.from({ length: 30 }, (_, i) => (
++                <span key={i} className="l1-dot" />
++              ))}
++            </div>
++          </figure>
++          <p className="l1-dots-cap">
++            <span ref={dotCount}>{reduce ? 30 : 0}</span> of 30 founding places, filling as you read
++          </p>
++        </div>
++      </section>
++
++      <section className="l1-section">
++        <p className="l1-how" data-reveal>
++          {HOW.map((h, i) => (
++            <span key={h}>
++              {h}
++              {i < HOW.length - 1 && <span className="l1-arrow"> → </span>}
++            </span>
++          ))}
++          .
++        </p>
++        <div className="l1-stories">
++          {[1, 2].map((n) => (
++            <blockquote key={n} data-reveal>
++              <p>{STORY_LABEL}</p>
++            </blockquote>
++          ))}
++        </div>
++      </section>
++
++      <section className="l1-section">
++        <h2 className="l1-h2" data-reveal>Questions</h2>
++        <FaqList />
++      </section>
++
++      <section id="apply" className="l1-section l1-apply l4-apply">
++        <div data-reveal>
++          <p className="l1-time">7:02 a.m.</p>
++          <h2 className="l1-h1">Good morning.</h2>
++          <p>Apply for the founding cohort. Thirty places, eight weeks, free.</p>
++          <JustineChip label="Practise with" />
++          <figure className="l1-morning lp-zoom">
++            <Photo name="cushion" alt="A linen meditation cushion, a blanket and a cup in morning sun" />
++          </figure>
++        </div>
++        <ApplyForm cta="Apply for a place" className="l4-form" />
++      </section>
++
++      <footer className="l4-foot">
++        <AureliaLogo iconSize={36} />
++        <p className="l4-foot-line">
++          Create the <em>mind</em> you imagine.
++        </p>
++        <p className="l4-foot-small">Generative Wellness Care · {RETREAT.name} · founding cohort of 30</p>
++      </footer>
++    </div>
++  )
++}
+diff --git a/src/landing/landing4.css b/src/landing/landing4.css
+new file mode 100644
+index 0000000..38d3859
+--- /dev/null
++++ b/src/landing/landing4.css
+@@ -0,0 +1,146 @@
++/*
++ * Retreat landing v4 (/landing4, U173): v1's Night to Dawn in the Aurelia brand.
++ * The page renders with `.lp .l1 .l4`, so v1's rules give it its structure and
++ * effects; everything here is scoped under .l4 and leaves /landing1 untouched.
++ * Colours are the Figma tokens: espresso-950 #241503, espresso-900 #3C2405,
++ * gold-50 #FFFBEB, gold-100 #FFF3C4, gold-500 #F2B705, and the brand orange
++ * #FF881B with the app's #FFE682 → #FF881B gradient. Radii from the closed scale.
++ */
++
++.l4 { --ink: #fffbeb; --submit-hover-ink: #241503; --brand: #ff881b; --brand-grad: linear-gradient(90deg, #ffe682, #ff881b); }
++.l4[data-light='true'] { --ink: #241503; --submit-hover-ink: #fffbeb; }
++.l4 .l1-backdrop::after { background: var(--sky); }
++
++/* Type: Mulish throughout, the scale's weights instead of v1's monospace labels. */
++.l4 .l1-time, .l4 .l1-week-n, .l4 .l1-kicker, .l4 .l1-inc-n, .l4 .l1-blend b, .l4 .l1-flip li span {
++  font-family: inherit; font-weight: 700; letter-spacing: .14em;
++}
++.l4 .l1-kicker { color: var(--kicker, #ffd242); opacity: 1; }
++.l4[data-light='true'] { --kicker: currentColor; }
++.l4 .l1-h1 { font-weight: 300; }
++.l4 .l1-h2 { font-weight: 400; letter-spacing: -.025em; }
++.l4 .l1-time { color: #ffd242; opacity: 1; }
++.l4[data-light='true'] .l1-time { color: inherit; }
++
++/* Top: the mark and wordmark, as in the app. */
++.l4-top {
++  display: flex; align-items: center; justify-content: space-between; gap: 16px;
++  max-width: 1280px; margin: 0 auto; padding: 20px var(--gutter) 0;
++}
++.l4-top-cta {
++  font-size: 14px; font-weight: 700; color: inherit; text-decoration: none;
++  border: 1px solid rgb(255 136 27 / .55); border-radius: 12px; padding: 8px 16px;
++}
++.l4-hero { min-height: calc(100svh - var(--top) - 60px); }
++.l4-tag {
++  width: fit-content; margin: 0 0 24px; padding: 8px 12px; border-radius: 12px; font-size: 14px; font-weight: 400;
++  border: 1px solid rgb(255 136 27 / .55); background: var(--brand-grad); -webkit-background-clip: text; background-clip: text; color: transparent;
++}
++.l4-hero-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
++
++/* The app's CTA: the gold-to-orange gradient with espresso ink. */
++.l4-cta, .l4 .l4-form .lp-submit {
++  display: inline-flex; align-items: center; min-height: 48px; padding: 12px 24px; border-radius: 12px; border: 0;
++  background: var(--brand-grad); color: #241503; font-weight: 700; font-size: 16px; text-decoration: none;
++  box-shadow: 0 12px 32px -12px rgb(255 136 27 / .65); transition: transform .3s, box-shadow .3s;
++}
++.l4-cta:hover, .l4 .l4-form .lp-submit:hover { transform: translateY(-1px); box-shadow: 0 16px 40px -12px rgb(255 136 27 / .8); background: var(--brand-grad); color: #241503; }
++
++/* "Your guide, Justine": the personal touch near the hero and the apply form. */
++.l4-chip {
++  display: inline-flex; align-items: center; gap: 10px; padding: 4px 16px 4px 4px; border-radius: 999px;
++  color: inherit; text-decoration: none; font-size: 14px;
++  background: color-mix(in srgb, var(--sky) 55%, transparent); border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
++  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
++}
++.l4-chip b { font-weight: 700; }
++.l4-avatar { width: 40px; height: 40px; border-radius: 999px; overflow: hidden; flex-shrink: 0; box-shadow: 0 0 0 2px #ff881b; }
++.l4-avatar .lp-img { object-position: 50% 35%; transform: scale(3.2); transform-origin: 76% 50%; }
++.l4-apply .l4-chip { margin-top: 8px; }
++
++.l4-facts dt { color: inherit; }
++.l4 .l1-facts div { border-top-color: rgb(255 136 27 / .7); }
++.l4 .l1-facts dt { font-weight: 300; }
++
++/* The score line in the brand gradient. */
++.l4 .l4-line { stroke: url(#l4-score); stroke-width: 4; }
++.l4 .l1-week { border-top-color: rgb(255 136 27 / .6); }
++.l4 .l1-week-img { border-radius: 16px; }
++.l4 .l1-week-n { color: #ffd242; opacity: 1; }
++.l4[data-light='true'] .l1-week-n { color: inherit; }
++
++/* Inside Aurelia: a phone drawn in HTML. */
++.l4-flip { margin-top: 32px; }
++.l4 .l1-flip li { border-top-color: rgb(255 136 27 / .5); }
++.l4 .l1-flip li span { color: #ff881b; }
++.l4-phone {
++  width: min(100%, 320px); margin: 0 auto; padding: 10px; border-radius: 48px;
++  background: #241503; box-shadow: 0 40px 80px -32px rgb(36 21 3 / .7), inset 0 0 0 1px rgb(255 230 130 / .18);
++}
++.l4-phone-screen {
++  border-radius: 40px; overflow: hidden; background: #fffbeb; color: #241503; padding: 12px 16px 24px;
++  display: grid; gap: 14px; font-family: 'Mulish', system-ui, sans-serif;
++}
++.l4-phone-status { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; padding: 2px 8px; }
++.l4-phone-status span:last-child { font-size: 8px; letter-spacing: 1px; }
++.l4-phone-notch { width: 84px; height: 22px; border-radius: 999px; background: #241503; }
++.l4-phone-top { display: flex; }
++.l4-phone-hi { margin: 0; }
++.l4-card {
++  position: relative; border-radius: 24px; padding: 18px 18px 20px; color: #fffbeb;
++  background: linear-gradient(160deg, #3c2405 10%, #ff881b 120%);
++}
++.l4-card p { margin: 0; }
++.l4-card-meta { font-size: 12px; font-weight: 700; opacity: .85; }
++.l4-card-title { font-size: 20px; line-height: 1.2; font-weight: 600; margin-top: 12px !important; max-width: 80%; }
++.l4-card-sub { font-size: 12px; opacity: .8; margin-top: 6px !important; }
++.l4-play {
++  position: absolute; right: 16px; bottom: 16px; width: 40px; height: 40px; border-radius: 999px;
++  display: grid; place-items: center; font-size: 13px; background: #fffbeb; color: #3c2405;
++}
++.l4-checkin { border-radius: 16px; padding: 14px; background: #fff3c4; }
++.l4-checkin-q { margin: 0 0 10px; font-size: 14px; font-weight: 700; }
++.l4-moods { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
++.l4-mood { display: grid; justify-items: center; gap: 4px; opacity: .45; }
++.l4-mood img { width: 36px; height: 36px; border-radius: 8px; }
++.l4-mood small { font-size: 10px; font-weight: 600; }
++.l4-mood.is-picked { opacity: 1; }
++.l4-mood.is-picked img { box-shadow: 0 0 0 2px #fffbeb, 0 0 0 4px #ff881b; }
++.l4-phone-flip { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; padding: 0 4px; }
++.l4-phone-flip i { flex: 1; height: 6px; border-radius: 999px; background: linear-gradient(90deg, #574e42, #ffe682, #ff881b); }
++
++/* Meet Justine: her real photograph, large. */
++.l4-justine { display: grid; gap: 40px; align-items: center; }
++@media (min-width: 1024px) { .l4-justine { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 96px; } }
++.l4-jphoto { position: relative; margin: 0; overflow: hidden; border-radius: 24px; aspect-ratio: 2 / 3; background: #3c2405; }
++/* Cropped onto Justine and the bowl: the bar shelf on the photo's left stays out of frame. */
++.l4-jphoto .lp-img { object-position: 50% 68%; transform: scale(1.7); transform-origin: 90% 50%; }
++.l4-jphoto-lg { max-width: 520px; width: 100%; box-shadow: 0 40px 80px -40px rgb(36 21 3 / .8); outline: 1px solid rgb(255 136 27 / .35); outline-offset: 8px; }
++.l4-name { font-size: clamp(56px, 9vw, 128px); line-height: .95; letter-spacing: -.04em; font-weight: 300; margin: 0 0 16px; }
++.l4-justine .l1-role { margin: 0 0 8px; }
++.l4-jline { font-size: 18px; line-height: 1.6; max-width: 520px; }
++.l4-insta {
++  display: inline-flex; margin-top: 16px; color: inherit; font-weight: 700; text-decoration: none;
++  padding: 10px 18px; border-radius: 12px; border: 1px solid rgb(255 136 27 / .6);
++}
++.l4-insta:hover { background: rgb(255 136 27 / .12); }
++
++.l4 .l1-included li { border-top-color: rgb(255 136 27 / .45); }
++.l4 .l1-inc-n { color: #ff881b; opacity: 1; }
++.l4 .l1-stories blockquote { border-radius: 16px; border-color: rgb(255 136 27 / .5); }
++.l4 .l1-mats { border-radius: 24px; }
++.l4 .l1-morning { border-radius: 24px; }
++.l4 .lp-faq summary::after { color: #ff881b; }
++
++/* Footer: the mark, the app's line, on espresso. */
++.l4-foot {
++  display: grid; justify-items: center; gap: 16px; text-align: center;
++  padding: 72px var(--gutter) 64px; background: #241503; color: #fffbeb;
++}
++.l4-foot-line { margin: 0; font-size: clamp(24px, 3vw, 36px); font-weight: 300; letter-spacing: -.02em; }
++.l4-foot-line em { font-style: italic; color: #e9a93a; }
++.l4-foot-small { margin: 0; font-size: 13px; opacity: .7; }
++
++@media (prefers-reduced-motion: reduce) {
++  .l4-cta:hover, .l4 .l4-form .lp-submit:hover { transform: none; }
++}
+diff --git a/src/landing/parts.tsx b/src/landing/parts.tsx
+index 6710d04..7e3a42d 100644
+--- a/src/landing/parts.tsx
++++ b/src/landing/parts.tsx
+@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
+ import { Link } from 'react-router-dom'
+ import { APPLY_DONE, FAQ } from './content'
+ import { PHOTOS, type PhotoName } from './photos'
++import { RELEASES } from '../versions/releases'
+ 
+ export type { PhotoName } from './photos'
+ 
+@@ -9,14 +10,16 @@ const VERSIONS = [
+   { to: '/landing1', label: 'Wireframe v1' },
+   { to: '/landing2', label: 'Wireframe v2' },
+   { to: '/landing3', label: 'Wireframe v3' },
++  // U173: v1 + the Aurelia brand + Justine's real photo. Staging only until asked.
++  ...(RELEASES.retreatLandingV4 ? [{ to: '/landing4', label: 'v4 · Aurelia' }] : []),
+ ] as const
+ 
+ /** Fixed bar on every version so the owner can compare them. Sits under the staging bar. */
+-export function WireframeBar({ current }: { current: 1 | 2 | 3 }) {
++export function WireframeBar({ current, note }: { current: 1 | 2 | 3 | 4; note?: string }) {
+   return (
+     <div className="lp-bar" role="navigation" aria-label="Wireframe versions">
+       <span className="lp-bar-note" data-short="AI, illustrative">
+-        Wireframe v{current} · images AI-generated, illustrative
++        {note ?? `Wireframe v${current} · images AI-generated, illustrative`}
+       </span>
+       <span className="lp-bar-links">
+         {VERSIONS.map((v, i) => (
+diff --git a/src/landing/photos.ts b/src/landing/photos.ts
+index 092cf2b..6992511 100644
+--- a/src/landing/photos.ts
++++ b/src/landing/photos.ts
+@@ -1,4 +1,7 @@
+-/** The images in public/landing (U171, U172): AI-generated, illustrative, never a real person. */
++/**
++ * The images in public/landing (U171, U172): AI-generated, illustrative, never a real person,
++ * except `justine` (U173): her real photograph, supplied by the product owner.
++ */
+ export const PHOTOS = {
+   'night-bedroom': [1600, 905], 'blue-hour': [1600, 905], 'sunrise-room': [1600, 905], 'first-light': [1600, 905],
+   'morning-tea': [1600, 1195], 'rain-window': [1600, 1195], 'evening-listen': [1600, 1195], 'hands-breath': [1600, 1195],
+@@ -9,6 +12,7 @@ export const PHOTOS = {
+   'forest-walk': [1600, 1600], 'notebook-tea': [1600, 1600], 'sleep-listen': [1600, 1600], 'courtyard-journal': [1600, 1600],
+   'bw-guide': [1195, 1600], 'bw-profile': [1195, 1600], 'bw-cushion': [1195, 1600], 'bw-group': [1600, 905],
+   'bw-lake': [1195, 1600], 'bw-curtain': [1195, 1600], 'bw-chair': [1195, 1600], 'bw-sea': [1600, 905], 'bw-hand': [1195, 1600],
++  justine: [704, 1526],
+ } as const satisfies Record<string, readonly [number, number]>
+ 
+ export type PhotoName = keyof typeof PHOTOS
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 988a2b7..e28620d 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -57,6 +57,8 @@ export const RELEASES = {
+   buyerTestList: BUILD.environment !== 'production',
+   /** Retreat landing wireframes /landing1, /landing2, /landing3 (U167, J223): three lo-fi directions for the free 8-week retreat. On production since U168 (J224, on request). */
+   retreatLanding: true,
++  /** Retreat landing v4 /landing4 (U173, J231): v1's Night to Dawn with the Aurelia brand and Justine's real photo. Staging only until asked. */
++  retreatLandingV4: BUILD.environment !== 'production',
+   /**
+    * Challenges in the consumer app (U169, J225): the business owner asked to remove them from the MVP
+    * ("we wait with this feature"). Off on both sites: Explore's Monthly Challenge card and the challenge
+@@ -66,4 +68,6 @@ export const RELEASES = {
+   challenges: false,
+   /** Admin → AI brain → Chapters (U170, J226): the chapter as the one unit (progress, learning, cost, habit), its five layers, cost per chapter and the Coach Planner simulator. Staging only until asked. */
+   chapters: BUILD.environment !== 'production',
++  /** Admin → AI brain → AKP proposal (U174, J232): the business owner's ask to simplify AKPs, as a proposal for approval; changes nothing in the AKP system. Staging only until asked. */
++  akpProposal: BUILD.environment !== 'production',
+ } as const
