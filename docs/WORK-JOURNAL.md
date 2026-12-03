@@ -139,6 +139,7 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 | J241 | 2026-12-03 | Ops | Push the universal AKP naming (U181) to production on request; web_prod fast-forwarded. Everything else stays behind its staging flags | — |
 | J243 | 2026-12-03 | Code | Business owner: chapter model with time (minutes, listens, days per StateFlip) and the Coach Planner in the app (3 StateFlips in parallel, dynamic game plans from predictions vs check-ins); built as U182, design v7 staging only | U182 |
 | J242 | 2026-12-03 | Code | Product owner asked to update the AKPs per the business owner: import PathAtlas (Path steps 4–10), import the Brand & Marketing workbook, Brand media pipeline for marketing, knowledge tree on /admin/akps; staging only | U183 |
+| J244 | 2026-12-04 | Code | Product owner: proposal 2.0's BEFORE must equal 1.0's AFTER (bug); business owner: "Business is business. Inside its.. b2c..b2b etc" and "I like this structure" (2.0 tree canonical); AKP data to production, UI stays staging; final AKP approval audit; chapter repetitions research deferred to next | U184 |
 | J240 | 2026-12-03 | Code | Product owner asked to implement the universal AKP naming (proposal 2.0, approved in principle by the business owner) on staging and push it to production; the rest stays on staging | U181 |
 | J238 | 2026-12-03 | Code | Product owner asked for "proposal 2.0": the previous version (1.0) against today's update, from the business owner's newest AKP feedback (universal naming, knowledge tree, Brand media for marketing, before/after rule); staging only | U179 |
 | J236 | 2026-12-02 | Ops | Push to production on request: web_prod fast-forwarded, carrying U177 (simpler AKP proposal page) | — |
@@ -2297,6 +2298,12 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 ### J237 — Design v6: Data sources and Progress analytics
 - **Done (U178).** v6 on staging only; v1–v5 proven unchanged by pixel diff of v5 screens before/after (only the build-time text in the staging bar differs). Registered as A71–A72 in EUGENE-CONTEXT §0. Pushed to web_app and admin_cms only.
 - **Open:** show the PermissionCard inside the cockpit when a reply needs a source; real logos need rights; production on request after sign-off on /admin/versions/v6.
+
+### J244 — Proposal 2.0 before = 1.0 after; Business dimensions; AKP data to production
+- **Asked:** proposal 2.0's BEFORE did not match 1.0's AFTER; "Business is business. Inside its.. b2c..b2b etc"; "AKP matters must go to production, but anything UI stays as is".
+- **Then:** "I like this structure compared to yours" (the 2.0 tree): make it canonical, count every branch, audit the AKP asks for his approval. Product owner: defer the chapter repetitions research to next.
+- **Done (U184).** Shared 1.0 components on both pages from the 1.0 snapshot (3,106), tested equal; the 2.0 tree canonical (`uDimension`), every branch counted; B2C 99 / B2B 47 / B2B2C 83 / Shared 75 as `uSub` inside each Business branch (rule documented in `akpUniversal.ts`); approval audit on the page and in `docs/briefs/2026-12-04-akp-approval-checklist.md` (5 done, 4 partly, 1 open, 1 next; 8 mismatches listed honestly); `akpImportData` on both sites, `akpUpdate` UI staging only. Checked on a production build: /admin/akps 4,058, no Tree/Pipeline toggle; proposal 2.0 BEFORE = proposal 1.0 AFTER.
+- **Open:** chapter repetitions (A76) next: research drafted in `docs/research/chapter-repetitions.md`, not applied; web_prod push is the parent's; the business owner's yes on the B2C/B2B/B2B2C rule; the documents sent earlier (delivery sheet, AKP README) still say 3,106.
 
 ### J243 — Chapter time model and the Coach Planner (design v7)
 - **Asked:** time in the chapter model (AI-made minutes, listens per chapter, days to flip, per StateFlip); the Coach Planner in the app with 3 StateFlips in parallel whose game plans come from the AI brain and change with check-ins (predictions vs actuals).

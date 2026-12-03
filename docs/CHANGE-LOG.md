@@ -19,6 +19,10 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-04 — AKP proposal 2.0 fixed, Business dimensions, AKP data on production (U184, J244)
+
+Proposal 2.0's BEFORE is now exactly proposal 1.0's AFTER (same components, the 1.0 snapshot of 3,106). The 2.0 knowledge tree the business owner liked is the structure everywhere, every branch with a count; inside each Business branch sits B2C / B2B / B2B2C / Shared. A "Ready for your approval" audit tops the 2.0 page. The imported AKPs (PathAtlas, Brand workbook) move to their own flag `akpImportData`, on for production; the Tree / Media pipeline views stay staging only. Branches: `web_app`, `admin_cms`; reaches production with the next `web_prod` fast-forward (parent's push). `mobile_app` not affected.
+
 ### 2026-12-03 — Chapter time model and the Coach Planner, design v7 (U182, J243)
 
 Chapters get time: AI-made minutes, listens per chapter (mood 1, habit 2, skill 2–3), listening minutes and days to flip, on Admin → Chapters (Time) and as Minutes · Listens · Days on the StateFlips list (all 125, model estimates). New staging-only design v7 (= v6 +): Progress → Plan, the Coach Planner with up to 3 StateFlips in parallel, game plans from the model, a two-week calendar, a daily check-in and a re-plan from predicted vs actual. Admin → v7 before / after. v1–v6 unchanged; v7 not offered on production. Mobile (Flutter) not changed.
