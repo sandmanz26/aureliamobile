@@ -189,13 +189,13 @@ Repository: **`sandmanz26/aureliamobile`** (GitHub). One app per branch:
 
 ## 4 · Where things stand right now
 
-**State as of J240 / U181** (3 Dec 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again").
+**State as of J241 / U181** (3 Dec 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again").
 
 ### Now (28 Nov 2026)
 
 **Universal AKP naming** (U181, J240, no flag, goes to production): every AKP has `uId` (FUNCTION-LAYER-NNN, e.g. WL-MET-012), `uFunction`, `uDimension`, `uLayer`, `media` and `legacyId` from `src/admin/data/akpUniversal.ts`, old fields kept. /admin/akps and the export speak the universal names first; old names under "Old names". No AKP renamed (994 names over four words, reported only).
 
-**Branches.** `web_app` = `admin_cms` at the J240 logs commit (U181, universal AKP naming, approved to ship; the production fast-forward follows on request). `web_prod` was at the J239 logs commit: everything through U180 is on production, including /admin/akp-proposal-2; U164 (buyer test list), U170 (/admin/chapters) and U178 (design v6 + /admin/versions/v6) stay off there behind their RELEASES flags.
+**Branches.** `web_app` = `admin_cms` = `web_prod` at the J241 logs commit (3 Dec, fast-forwarded on request): everything through U181 is on production, including the universal AKP naming; U164 (buyer test list), U170 (/admin/chapters) and U178 (design v6 + /admin/versions/v6) stay off there behind their RELEASES flags.
 
 **Landing v4** (U173, J231, staging only): /landing4 = v1's Night to Dawn + the Aurelia brand (palette, mark, gradient CTA, HTML app glimpse) + Justine's real photo (`public/landing/justine.webp`, from the product owner; cropped by CSS so the bar shelf stays out). The business owner prefers v1; v1 stays unchanged.
 
@@ -546,7 +546,7 @@ the work.
 | `HANDOFF.md` §17 | every request and every code change | Copy the J index row into §17.1 and the U index row into §17.2 (patch links as `update-log/patches/…`). Update §4 when the state moves. |
 | `CHANGE-LOG.md` | every change | Newest entry **at the top of the entries**. The entries sit inside the fenced block that starts under "## Entry format": an old quirk, so keep inserting there. Each ends with `Branches: …` saying which branches it reached. |
 
-**Numbering as of 3 Dec 2026:** last U = **U181**, last J = **J240** (U181/J240: universal AKP naming), last
+**Numbering as of 3 Dec 2026:** last U = **U181**, last J = **J241** (U181/J240: universal AKP naming), last
 O = **O56**. Before numbering, check the files for anything newer.
 
 **And this file:** every J row and every U row is copied into §17 in the same
@@ -1152,6 +1152,7 @@ history can be read without opening four documents.
 | J183 | 2026-11-25 | Code + research | Better buyer agent visualisation; therapeutic map and interactive Healing Map; B2B2C research using everything known, with the features to build, in a report | U130, U131, U132 |
 | J237 | 2026-12-03 | Code | Business owner asked to redesign Data sources like ChatGPT Health with logos and a connect flow, and Progress analytics like the reference, run against the AI brain; product owner asked for mobile, staging first (new design version v6) | U178 |
 | J239 | 2026-12-03 | Ops + code | Put AKP proposal 2.0 on production on request; web_prod fast-forwarded (carries U178 v6 still flagged off, U179, U180) | U180 |
+| J241 | 2026-12-03 | Ops | Push the universal AKP naming (U181) to production on request; web_prod fast-forwarded. Everything else stays behind its staging flags | — |
 | J240 | 2026-12-03 | Code | Product owner asked to implement the universal AKP naming (proposal 2.0, approved in principle by the business owner) on staging and push it to production; the rest stays on staging | U181 |
 | J238 | 2026-12-03 | Code | Product owner asked for "proposal 2.0": the previous version (1.0) against today's update, from the business owner's newest AKP feedback (universal naming, knowledge tree, Brand media for marketing, before/after rule); staging only | U179 |
 | J236 | 2026-12-02 | Ops | Push to production on request: web_prod fast-forwarded, carrying U177 (simpler AKP proposal page) | — |

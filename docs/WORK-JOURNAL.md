@@ -136,6 +136,7 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 | J183 | 2026-11-25 | Code + research | Better buyer agent visualisation; therapeutic map and interactive Healing Map; B2B2C research using everything known, with the features to build, in a report | U130, U131, U132 |
 | J237 | 2026-12-03 | Code | Business owner asked to redesign Data sources like ChatGPT Health with logos and a connect flow, and Progress analytics like the reference, run against the AI brain; product owner asked for mobile, staging first (new design version v6) | U178 |
 | J239 | 2026-12-03 | Ops + code | Put AKP proposal 2.0 on production on request; web_prod fast-forwarded (carries U178 v6 still flagged off, U179, U180) | U180 |
+| J241 | 2026-12-03 | Ops | Push the universal AKP naming (U181) to production on request; web_prod fast-forwarded. Everything else stays behind its staging flags | — |
 | J240 | 2026-12-03 | Code | Product owner asked to implement the universal AKP naming (proposal 2.0, approved in principle by the business owner) on staging and push it to production; the rest stays on staging | U181 |
 | J238 | 2026-12-03 | Code | Product owner asked for "proposal 2.0": the previous version (1.0) against today's update, from the business owner's newest AKP feedback (universal naming, knowledge tree, Brand media for marketing, before/after rule); staging only | U179 |
 | J236 | 2026-12-02 | Ops | Push to production on request: web_prod fast-forwarded, carrying U177 (simpler AKP proposal page) | — |
@@ -2294,6 +2295,9 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 ### J237 — Design v6: Data sources and Progress analytics
 - **Done (U178).** v6 on staging only; v1–v5 proven unchanged by pixel diff of v5 screens before/after (only the build-time text in the staging bar differs). Registered as A71–A72 in EUGENE-CONTEXT §0. Pushed to web_app and admin_cms only.
 - **Open:** show the PermissionCard inside the cockpit when a reply needs a source; real logos need rights; production on request after sign-off on /admin/versions/v6.
+
+### J241 — Universal naming on production
+- **Done.** Production build checked; web_prod fast-forwarded. v6, Chapters, buyer test list stay off on production.
 
 ### J240 — Universal AKP naming
 - **Asked (product owner):** implement the universal naming the business owner approved in principle on staging and push it to production; everything else (v6, chapters, landing) stays on staging.

@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-03 — Universal AKP naming on production (J241)
+
+Production now carries U181: every AKP has a universal id, function, dimension and layer; /admin/akps uses them.
+
+Branches: `web_app`, `admin_cms`, `web_prod`.
+
 ### 2026-12-03 — Universal AKP naming (U181, J240)
 
 Every AKP now carries the universal naming beside its old fields: uId (like WL-MET-012), function, dimension, layer, media and its old id. /admin/akps, the graph, the sleep chapter, Chapters, the AI brain overview, the Dictionary and the CSV/xlsx export use the universal names; old names stay one click away. Nothing renamed or removed.
