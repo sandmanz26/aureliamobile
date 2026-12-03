@@ -97,6 +97,7 @@ const BuyerAgentReportPage = lazy(() => import('./admin/pages/reports/BuyerAgent
 const SessionBuilderPage = lazy(() => import('./admin/pages/lab/SessionBuilderPage').then((m) => ({ default: m.SessionBuilderPage })))
 const TherapeuticFunnelPage = lazy(() => import('./admin/pages/lab/TherapeuticFunnelPage').then((m) => ({ default: m.TherapeuticFunnelPage })))
 const AkpProposalPage = lazy(() => import('./admin/pages/lab/AkpProposalPage').then((m) => ({ default: m.AkpProposalPage })))
+const V6BeforeAfterPage = lazy(() => import('./admin/pages/V6BeforeAfterPage').then((m) => ({ default: m.V6BeforeAfterPage })))
 const AkpProposal2Page = lazy(() => import('./admin/pages/lab/AkpProposal2Page').then((m) => ({ default: m.AkpProposal2Page })))
 const ChaptersPage = lazy(() => import('./admin/pages/lab/ChaptersPage').then((m) => ({ default: m.ChaptersPage })))
 const StateFlipsPage = lazy(() => import('./admin/pages/lab/StateFlipsPage').then((m) => ({ default: m.StateFlipsPage })))
@@ -285,6 +286,14 @@ export default function App() {
               <Route path="stateflips" element={
                 <ModuleGuard module="adminStateFlips">
                   <StateFlipsPage />
+                </ModuleGuard>
+              } />
+            )}
+            {/* U178 (J237): design v6 before / after, for sign-off. Staging only (RELEASES). */}
+            {RELEASES.uiV6 && (
+              <Route path="versions/v6" element={
+                <ModuleGuard module="admin">
+                  <V6BeforeAfterPage />
                 </ModuleGuard>
               } />
             )}

@@ -70,6 +70,8 @@ export const RELEASES = {
   chapters: BUILD.environment !== 'production',
   /** Admin → AI brain → AKP proposal (U174, J232): the business owner's ask to simplify AKPs, as a proposal for approval; changes nothing in the AKP system. On production since U176 (J234, on request). */
   akpProposal: true,
+  /** Design v6 (U178, J237): Data sources as one list with a connect flow, Progress analytics from the AI brain, and Admin → v6 before / after. Staging only until asked. */
+  uiV6: BUILD.environment !== 'production',
   /** Admin → AI brain → AKP proposal 2.0 (U179, J238): proposal 1.0 before → 2.0 after, with the business owner's 2–3 Dec feedback (universal naming, knowledge trees, Brand media for marketing, before/after rule). Staging only until asked. */
   akpProposal2: BUILD.environment !== 'production',
 } as const

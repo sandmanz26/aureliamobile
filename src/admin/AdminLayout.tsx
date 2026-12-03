@@ -53,6 +53,7 @@ import {
   X,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { GitCompareArrows } from 'lucide-react'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -254,6 +255,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
   '/admin/reports/cost': BadgeDollarSign,
   '/admin/reports/b2b2c': Handshake,
   '/admin/reports/metrics': Calculator,
+  '/admin/versions/v6': GitCompareArrows,
   '/admin/buyer-agent': ShoppingCart,
   '/wiki/research': FlaskRound,
   '/wiki/b2b2c': Handshake,
@@ -336,6 +338,8 @@ const NAV2: NavGroup[] = [
           { to: '/admin/reports/cost', label: 'Cost', flag: 'adminReportCost', hint: 'What one user costs to serve, and the cost per StateFlip' },
           { to: '/admin/reports/b2b2c', label: 'B2B2C', flag: 'adminReportB2b2c', hint: 'Which partner channels to test first' },
           ...(RELEASES.reportMetrics ? [{ to: '/admin/reports/metrics', label: 'Number checks', flag: 'adminReportMetrics', hint: 'Each report number traced to its data and formula' }] : []),
+          // U178 (J237): every version update gets a before / after page to sign off. Staging only (RELEASES).
+          ...(RELEASES.uiV6 ? [{ to: '/admin/versions/v6', label: 'v6 before / after', flag: 'admin', hint: 'Design version 6: Data sources and Progress analytics, before → after, with your decisions' }] : []),
           ...(RELEASES.buyerAgent ? [{ to: '/admin/buyer-agent', label: 'Buyer agent runs (older version)', flag: 'adminBuyerAgent', hidden: true, hint: 'Every buyer agent run in full; the Buyer agent report summarises it' }] : []),
         ]
       : [],

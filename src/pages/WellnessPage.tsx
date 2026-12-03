@@ -1,7 +1,7 @@
 import { createPortal } from 'react-dom'
 import { ChartPie, ChevronRight, Link2, Menu, X } from 'lucide-react'
 import { RELEASES } from '../versions/releases'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PageMeta } from '../components/PageMeta'
 import { WellnessObjectiveCard } from '../components/wellness/WellnessObjectiveCard'
@@ -16,6 +16,10 @@ import { FeelingProgress } from '../components/wellness/FeelingProgress'
 import { CARD_SHADOW } from '../lib/shadows'
 import { WELLNESS_GOALS } from '../lib/wellnessGoals'
 import { CoinPill } from '../components/ui/CoinPill'
+import { DataSourcesV6 } from '../components/wellness/DataSourcesV6'
+
+// v6 (U178): read from the AI brain's chapter plan, so it loads only in v6.
+const ProgressAnalyticsV6 = lazy(() => import('../components/wellness/ProgressAnalyticsV6'))
 
 type WellnessTab = 'Analytics' | 'Connect'
 
@@ -145,6 +149,8 @@ export function WellnessPage() {
   // most to (a therapist-referred user, a skeptic).
   const v4 = useUiVersion() >= 4
   const v5 = useUiVersion() >= 5
+  // v6 (U178, staging only): Data sources as one list with a connect flow, and analytics from the AI brain.
+  const v6 = useUiVersion() >= 6 && RELEASES.uiV6
   // v5 (U053): the wearable chosen in onboarding is the one thing on.
   const [connections, setConnections] = useState(() =>
     v5 ? connectionsForWearable(onboardingAnswers()?.wearable) : defaultConnections(v4),
@@ -211,6 +217,12 @@ export function WellnessPage() {
 
 
         {/* v5 (U053): their own check-ins in words, not the sample analyses. */}
+        {tab === 'Analytics' && v6 && (
+          <Suspense fallback={<div className="mt-24 h-[420px] rounded-24 bg-surface-default" />}>
+            <ProgressAnalyticsV6 />
+          </Suspense>
+        )}
+        {tab === 'Analytics' && v6 && <h2 className="mt-32 text-[20px] font-medium leading-[26px] text-text-primary">In your words</h2>}
         {tab === 'Analytics' && v5 && <FeelingProgress />}
 
         {/* U071: every version below v5 opens the analyses, v1 included. */}
@@ -242,7 +254,9 @@ export function WellnessPage() {
           </div>
         )}
 
-        {tab === 'Connect' && (
+        {tab === 'Connect' && v6 && <DataSourcesV6 onRequest={() => setRequestOpen(true)} />}
+
+        {tab === 'Connect' && !v6 && (
           <>
         {/* Summary. Everything here is derived from the switches below. */}
         <section className="mt-24 rounded-24 bg-surface-default p-16 shadow-sm">

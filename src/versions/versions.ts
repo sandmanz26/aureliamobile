@@ -1,5 +1,6 @@
 import { BUILD } from '../lib/build'
 import { readString, writeString } from '../lib/storage'
+import { RELEASES } from './releases'
 
 /**
  * Design versions you can switch between on staging.
@@ -198,6 +199,41 @@ export const UI_VERSIONS: UiVersion[] = [
       },
     ],
   },
+  // v6 (U178, J237): staging only (RELEASES.uiV6); not in PRODUCTION_VERSIONS.
+  ...(RELEASES.uiV6
+    ? [
+        {
+          id: 6,
+          name: 'Version 6',
+          summary: 'Everything in v5, plus Data sources as one simple list you can connect from, and Progress that shows where you are on the way, read from Aurelia’s model.',
+          changes: [
+            {
+              group: 'Data sources',
+              items: [
+                'One compact list: each app or device with its mark, its name, when it last synced, and a check (connected) or + (connect).',
+                'Connect opens “Connect more accounts”: search, pick one or more, Next.',
+                'Then “Apple Watch synced”: what was pulled in (sleep, heart rate, steps). These are example readings until Aurelia has a backend.',
+                'How Aurelia will ask in a chat before it reads a source: Deny, Allow once or Always allow.',
+              ],
+            },
+            {
+              group: 'Progress',
+              items: [
+                'Your goals opens on one card: Chapter 3 of 42, your sleep score from 25 towards 85, a line with mood faces, solid for chapters done and dashed for what is projected.',
+                'This stretch: score, uplift per chapter and check-ins, each with a small bar strip.',
+                'Steps X, Y and Z with the chapter each is reached at; what moves first (mood, then habit, then skill); and what helped, with “+N others”.',
+                'Every number comes from Aurelia’s model of the sleep StateFlip (the same 42 chapters the team sees). Before your first check-in it says “Example until your first check-ins”.',
+                'Your check-ins in words stay underneath, as in v5.',
+              ],
+            },
+            {
+              group: 'Good to know',
+              items: ['Includes everything in Version 5.', 'Staging only. Switching to v5 restores it exactly.'],
+            },
+          ],
+        },
+      ]
+    : []),
 ]
 
 const KEY = 'aurelia.ui.version'
