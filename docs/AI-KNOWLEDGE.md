@@ -1,11 +1,12 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J248** · updated 4 Dec 2026
+**Covers up to J249** · updated 4 Dec 2026
 
 The working knowledge of the agent that has run this project, written so any
 other AI (or developer) can pick it up and act the same way. It is the short,
 current version. History and detail live elsewhere:
 
+- The business owner decides in chat, not by ticking boxes: approval/decision sections are hidden (U188, `RELEASES.approvalSections`); put decisions in the chat message instead.
 - Admin header "Updated <date>" chip (U187, J248) = build time of the deployment; the business owner checks it on a phone.
 - Media production frameworks (J246, U185; on production since U186/J247, `RELEASES.mediaFrameworks`): `mediaFrameworks.ts` frames Voice/Music/Image/Video like Script's cascade and the Assembly; AKP counts per step come from the catalogue (never typed in), statuses partly/missing only (nothing generates media yet). The "one big prompt" = `productionBrief(chapter)` built from chapters.ts: its cost must equal the chapter's (tested). Suppliers stay generic (vendors are examples only). Backend mirrors the exported types (FOR-BACKEND §1.11).
 - AKP release split (J244, U184): `RELEASES.akpImportData` (true everywhere) = imported AKP data (4,058 total); `RELEASES.akpUpdate` (staging) = Tree / Media pipeline UI only. Product owner's rule: "AKP matters must go to production, but anything UI stays as is". Proposal 1.0 reads `coreAkps()` (frozen 3,106); proposal 2.0's BEFORE draws 1.0's AFTER from `akpProposalParts.tsx`, never its own copy. The 2.0 knowledge tree is canonical ("I like this structure"): `uDimension` = its branch on every AKP, `uSub` the second level; inside each Business branch sit B2C / B2B / B2B2C / Shared (`businessModel()`): "Business is business". Approval audit: `APPROVAL` in akpProposal2.ts = docs/briefs/2026-12-04-akp-approval-checklist.md; keep both honest. Chapter repetitions research is next (draft note, not applied). Business owner wants an AI engineering and AI research expert stance: one model, composed, cited.
