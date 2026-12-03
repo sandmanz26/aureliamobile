@@ -189,7 +189,7 @@ Repository: **`sandmanz26/aureliamobile`** (GitHub). One app per branch:
 
 ## 4 · Where things stand right now
 
-**State as of J253 / U190** (4 Dec 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again").
+**State as of J254 / U190** (4 Dec 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again").
 
 ### Now (28 Nov 2026)
 
@@ -1184,6 +1184,7 @@ history can be read without opening four documents.
 | J251 | 2026-12-04 | Question | Product owner asked what the Brand AKPs are for. Answered: they are the AI brain's knowledge for marketing Aurelia itself (ads, posts, landing copy, emails, sales material) to buyers, through the script_to_marketing pipeline and the Brand toggle of the media frameworks; Wellness AKPs make the session, Brand AKPs sell it. No code. |
 | J252 | 2026-12-04 | Code | Product owner: minor improvements so a new user is not confused by admin elements, using a drawer for detail. Done as U189 on staging (Help drawer per page). Production waits for a request. |
 | J253 | 2026-12-04 | Code | Product owner: three bugs on /admin/akps (production 7830a01): long StateFlip list, crash when panning the graph, AKPs and Brand AKPs both active in the rail. Done as U190 (bug fixes, no flag; on staging, production waits for a request). Crash cause: the pan updater read a gesture ref that pointerup had already cleared. |
+| J254 | 2026-12-04 | Question | Product owner asked what a chapter is, what "layer" means on the AKP graph, and what the StateFlip score is based on. Answered: chapter = one short audio session, many per flip; two different "layers" (AKP depth Outcome→Skill vs chapter stage Mood/Habit/Skill), proposed renaming the chapter one to "Stage" (open); sleep score 0–100 = four 25-point check-in markers from ISI/PSQI/NSF, start 25, target 85, X/Y/Z 45/65/85, not measured on users. No code. |
 | J245 | 2026-12-04 | Ops + check | Re-check before the AKP approval (old 3,106 AKPs identical to production: 0 missing, 0 changed; proposal 1.0 intact; 2.0 BEFORE = 1.0 AFTER, tree as liked, approval block) and push AKP work to production on request; web_prod fast-forwarded (UI behind staging flags stays off) | — |
 | J244 | 2026-12-04 | Code | Product owner: proposal 2.0's BEFORE must equal 1.0's AFTER (bug); business owner: "Business is business. Inside its.. b2c..b2b etc" and "I like this structure" (2.0 tree canonical); AKP data to production, UI stays staging; final AKP approval audit; chapter repetitions research deferred to next | U184 |
 | J243 | 2026-12-03 | Code | Business owner: chapter model with time (minutes, listens, days per StateFlip) and the Coach Planner in the app (3 StateFlips in parallel, dynamic game plans from predictions vs check-ins); built as U182, design v7 staging only | U182 |
