@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom'
-import { ChartPie, ChevronRight, Link2, Menu, X } from 'lucide-react'
+import { CalendarDays, ChartPie, ChevronRight, Link2, Menu, X } from 'lucide-react'
 import { RELEASES } from '../versions/releases'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -21,7 +21,10 @@ import { DataSourcesV6 } from '../components/wellness/DataSourcesV6'
 // v6 (U178): read from the AI brain's chapter plan, so it loads only in v6.
 const ProgressAnalyticsV6 = lazy(() => import('../components/wellness/ProgressAnalyticsV6'))
 
-type WellnessTab = 'Analytics' | 'Connect'
+type WellnessTab = 'Analytics' | 'Connect' | 'Plan'
+
+// v7 (U182): the Coach Planner, read from the AI brain's chapter time model, so it loads only in v7.
+const CoachPlannerV7 = lazy(() => import('../components/wellness/CoachPlannerV7'))
 
 /** The tab pill above the tab content — a standalone button per option
  *  (dark fill when active, outline when not), not the shared
@@ -156,7 +159,9 @@ export function WellnessPage() {
     v5 ? connectionsForWearable(onboardingAnswers()?.wearable) : defaultConnections(v4),
   )
   const [requestOpen, setRequestOpen] = useState(false)
-  const [tab, setTab] = useState<WellnessTab>('Analytics')
+  // v7 (U182, staging only): the Coach Planner opens Progress, as its first tab.
+  const v7 = useUiVersion() >= 7 && RELEASES.uiV7
+  const [tab, setTab] = useState<WellnessTab>(v7 ? 'Plan' : 'Analytics')
   const [requestSent, setRequestSent] = useState(false)
   // v2+ (U039): Analytics is the Figma "My Wellness/Analytics" list — one
   // card per session with its progress, opening the full analysis. v1 keeps
@@ -200,7 +205,15 @@ export function WellnessPage() {
       </header>
 
       <div className="mx-auto w-full max-w-[402px] px-20 lg:max-w-[960px] lg:px-24">
-        <div className="flex gap-8">
+        <div className={v7 ? '-mx-20 flex gap-8 overflow-x-auto px-20 lg:mx-0 lg:px-0' : 'flex gap-8'}>
+          {v7 && (
+            <WellnessTabButton
+              active={tab === 'Plan'}
+              icon={<CalendarDays size={16} />}
+              label="Plan"
+              onClick={() => setTab('Plan')}
+            />
+          )}
           <WellnessTabButton
             active={tab === 'Analytics'}
             icon={<ChartPie size={16} />}
@@ -215,6 +228,11 @@ export function WellnessPage() {
           />
         </div>
 
+        {tab === 'Plan' && v7 && (
+          <Suspense fallback={<div className="mt-24 h-[420px] rounded-24 bg-surface-default" />}>
+            <CoachPlannerV7 />
+          </Suspense>
+        )}
 
         {/* v5 (U053): their own check-ins in words, not the sample analyses. */}
         {tab === 'Analytics' && v6 && (

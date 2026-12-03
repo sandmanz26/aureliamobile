@@ -72,6 +72,8 @@ export const RELEASES = {
   akpProposal: true,
   /** Design v6 (U178, J237): Data sources as one list with a connect flow, Progress analytics from the AI brain, and Admin → v6 before / after. Staging only until asked. */
   uiV6: BUILD.environment !== 'production',
+  /** Design v7 (U182, J241): v6 + the Coach Planner (up to 3 StateFlips in parallel, each with a game plan predicted by the AI brain and re-planned after every daily check-in), and Admin → v7 before / after. Staging only until asked. */
+  uiV7: BUILD.environment !== 'production',
   /** Admin → AI brain → AKP proposal 2.0 (U179, J238): proposal 1.0 before → 2.0 after, with the business owner's 2–3 Dec feedback (universal naming, knowledge trees, Brand media for marketing, before/after rule). On production since U180 (J239, on request). */
   akpProposal2: true,
   /** The AKP update (U183, J242): PathAtlas methods, techniques and frameworks plus the Brand & Marketing workbook's 215 rows as AKPs, the AKPs tree view and the Brand media pipeline on /admin/akps, and Path steps 5–7's new status. Staging only until the business owner approves D1–D11; off, production keeps today's catalogue and counts. */

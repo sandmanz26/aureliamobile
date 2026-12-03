@@ -234,6 +234,32 @@ export const UI_VERSIONS: UiVersion[] = [
         },
       ]
     : []),
+  // v7 (U182, J241): v6 + the Coach Planner. Staging only (RELEASES.uiV7); not in PRODUCTION_VERSIONS.
+  ...(RELEASES.uiV7
+    ? [
+        {
+          id: 7,
+          name: 'Version 7',
+          summary: 'Everything in v6, plus the Coach Planner: work on up to three changes at once, each with its own game plan from Aurelia’s model, re-planned after every daily check-in.',
+          changes: [
+            {
+              group: 'Coach Planner (Progress → Plan)',
+              items: [
+                'Pick up to three needs to work on in parallel, from all 125.',
+                'Each gets a Game Plan card: chapters, minutes and days, predicted by Aurelia’s model, and the next chapter to start.',
+                'A two-week calendar shows which chapter lands on which day, one colour per plan.',
+                'Daily check-in: how you feel (five faces), whether each session helped, and a note.',
+                'After each check-in every plan re-plans: predicted vs actual on a small chart, and “Updated after your check-in”.',
+              ],
+            },
+            {
+              group: 'Good to know',
+              items: ['Includes everything in Version 6.', 'Staging only. Switching to v6 restores it exactly.'],
+            },
+          ],
+        },
+      ]
+    : []),
 ]
 
 const KEY = 'aurelia.ui.version'

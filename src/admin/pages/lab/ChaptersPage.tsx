@@ -7,6 +7,11 @@ import {
   akpName,
   chaptersFor,
   chapterTotals,
+  DEFAULT_MINUTES_PER_DAY,
+  flipTime,
+  LISTENS_RULE,
+  PACE_RULE,
+  sleepTime,
   gamePlan,
   MINUTES_RULE,
   PACING,
@@ -21,6 +26,7 @@ import {
 import { akpByIdAny } from '../../data/akps'
 import { MEDIA, type Media } from '../../data/costModel'
 import { BAD_SCORE, GOOD_SCORE, LAYER_TEXT, MILESTONES, type Layer } from '../../data/stateFlipSleep'
+import { flipNumbers, stateFlipById, type StateFlip } from '../../data/stateFlips'
 
 /*
  * Admin → AI brain → Chapters (U170, J226). The business owner's one unit:
@@ -40,6 +46,7 @@ const TOC: TocItem[] = [
   { id: 'ch-journey', label: 'The journey, chapter by chapter' },
   { id: 'ch-anatomy', label: 'One chapter, taken apart' },
   { id: 'ch-cost', label: 'Cost per chapter' },
+  { id: 'ch-time', label: 'Time: minutes, listens, days' },
   { id: 'ch-planner', label: 'Game plan simulator' },
 ]
 
@@ -417,6 +424,144 @@ function Range({ label, value, min, max, step = 1, onChange, suffix }: { label: 
   )
 }
 
+/* ------------------------------------------------------------- Time (U182) */
+
+const TIME_EXAMPLES = ['SF-PHY-01', 'SF-MEN-01', 'SF-EMO-12', 'SF-REL-11', 'SF-SPI-10']
+
+function TimeSection() {
+  const [perDay, setPerDay] = useState(DEFAULT_MINUTES_PER_DAY)
+  const t = useMemo(() => sleepTime(perDay), [perDay])
+  const examples = useMemo(
+    () =>
+      TIME_EXAMPLES.map((id) => stateFlipById(id))
+        .filter((f): f is StateFlip => f != null)
+        .map((f) => {
+          const n = flipNumbers(f)
+          return { f, n, time: flipTime(n.medianChapters, perDay) }
+        }),
+    [perDay],
+  )
+  const max = Math.max(...t.rows.map((r) => r.listenMinutes))
+  const weeks = (d: number) => (d >= 14 ? ` (${(d / 7).toFixed(1)} weeks)` : '')
+  const span = (xs: number[]) => (Math.min(...xs) === Math.max(...xs) ? String(xs[0]) : `${Math.min(...xs)}–${Math.max(...xs)}`)
+  return (
+    <div className="flex min-w-0 flex-col gap-16" data-time-section>
+      <div className="grid min-w-0 grid-cols-2 gap-12 lg:grid-cols-4">
+        <StatCard label="AI-made minutes" value={String(t.aiMinutes)} hint={`${t.chapters} chapters, made once`} />
+        <StatCard label="Listens" value={String(t.listens)} hint={`${(t.listens / t.chapters).toFixed(1)} a chapter on average`} />
+        <StatCard label="Listening minutes" value={String(t.totalMinutes)} hint="Σ minutes × listens" />
+        <StatCard label="Days to flip" value={String(t.days)} hint={`at ${perDay} min a day${weeks(t.days)}`} />
+      </div>
+      <div className="max-w-[360px]">
+        <Range label="Listening a day" value={perDay} min={5} max={45} step={5} onChange={setPerDay} suffix=" min" />
+      </div>
+
+      <div className="flex min-w-0 flex-col gap-6">
+        <h3 className="text-13 font-semibold text-adm-ink">Listening minutes per chapter (minutes × listens)</h3>
+        <div className="flex h-96 min-w-0 items-end gap-2" role="img" aria-label={`Listening minutes for each of the ${t.chapters} chapters: mood chapters once, habit twice, skill two or three times`}>
+          {t.rows.map((r) => (
+            <div
+              key={r.chapter}
+              title={`Chapter ${r.chapter}: ${r.minutes} min × ${r.listens} = ${r.listenMinutes} min (${LAYER_TEXT[r.layer].name})`}
+              className={`min-w-0 flex-1 rounded-t-2 ${LAYER_BG[r.layer]}`}
+              style={{ height: `${(r.listenMinutes / max) * 100}%` }}
+            />
+          ))}
+        </div>
+        <div className="flex justify-between text-11 tabular-nums text-adm-muted">
+          <span>Chapter 1</span>
+          <span>Chapter {t.chapters}</span>
+        </div>
+        <LayerKey />
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[560px] text-left text-12" data-time-layers>
+          <thead>
+            <tr className="border-b border-adm-line text-adm-muted">
+              <th className="py-6 pr-10 font-medium">Causal layer</th>
+              <th className="py-6 pr-10 text-right font-medium">Chapters</th>
+              <th className="py-6 pr-10 text-right font-medium">Minutes each</th>
+              <th className="py-6 pr-10 text-right font-medium">Listens each</th>
+              <th className="py-6 pr-10 text-right font-medium">AI-made min</th>
+              <th className="py-6 text-right font-medium">Listening min</th>
+            </tr>
+          </thead>
+          <tbody className="text-adm-ink">
+            {(['mood', 'habit', 'skill'] as Layer[]).map((l) => {
+              const b = t.byLayer[l]
+              const rows = t.rows.filter((r) => r.layer === l)
+              return (
+                <tr key={l} className="border-b border-adm-line">
+                  <td className="py-6 pr-10">
+                    <span className={`mr-6 inline-block size-10 rounded-2 ${LAYER_BG[l]}`} aria-hidden="true" />
+                    {LAYER_TEXT[l].name}
+                  </td>
+                  <td className="py-6 pr-10 text-right tabular-nums">{b.chapters}</td>
+                  <td className="py-6 pr-10 text-right tabular-nums">{rows.length ? span(rows.map((r) => r.minutes)) : '–'}</td>
+                  <td className="py-6 pr-10 text-right tabular-nums">{rows.length ? span(rows.map((r) => r.listens)) : '–'}</td>
+                  <td className="py-6 pr-10 text-right tabular-nums">{b.aiMinutes}</td>
+                  <td className="py-6 text-right tabular-nums">{b.totalMinutes}</td>
+                </tr>
+              )
+            })}
+            <tr className="font-semibold">
+              <td className="py-6 pr-10">All</td>
+              <td className="py-6 pr-10 text-right tabular-nums">{t.chapters}</td>
+              <td className="py-6 pr-10 text-right tabular-nums">{span(t.rows.map((r) => r.minutes))}</td>
+              <td className="py-6 pr-10 text-right tabular-nums">{t.listens}</td>
+              <td className="py-6 pr-10 text-right tabular-nums">{t.aiMinutes}</td>
+              <td className="py-6 text-right tabular-nums">{t.totalMinutes}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div className="flex min-w-0 flex-col gap-6">
+        <h3 className="text-13 font-semibold text-adm-ink">Other StateFlips (model estimates)</h3>
+        <p className="text-12 text-adm-ink-2">
+          The other 124 StateFlips have only a chapter count in the model (the middle person of each group). Their time is the model’s own score path of that length, with the same minutes, listens and pace. Sleep in this table is its middle person too ({examples[0]?.n.medianChapters} chapters), not the {t.chapters} from the worst start above. All 125 are in the <Link className="underline underline-offset-2" to="/admin/stateflips?tab=all">StateFlips list</Link>.
+        </p>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[620px] text-left text-12" data-time-examples>
+            <thead>
+              <tr className="border-b border-adm-line text-adm-muted">
+                <th className="py-6 pr-10 font-medium">StateFlip</th>
+                <th className="py-6 pr-10 text-right font-medium">Chapters</th>
+                <th className="py-6 pr-10 text-right font-medium">AI-made min</th>
+                <th className="py-6 pr-10 text-right font-medium">Listens</th>
+                <th className="py-6 pr-10 text-right font-medium">Listening min</th>
+                <th className="py-6 text-right font-medium">Days</th>
+              </tr>
+            </thead>
+            <tbody className="text-adm-ink">
+              {examples.map(({ f, time }) => (
+                <tr key={f.id} className="border-b border-adm-line last:border-0">
+                  <td className="py-6 pr-10">
+                    <span className="font-mono text-adm-ink-2">{f.id}</span> {f.title}
+                  </td>
+                  <td className="py-6 pr-10 text-right tabular-nums">{time.chapters}</td>
+                  <td className="py-6 pr-10 text-right tabular-nums">{time.aiMinutes}</td>
+                  <td className="py-6 pr-10 text-right tabular-nums">{time.listens}</td>
+                  <td className="py-6 pr-10 text-right tabular-nums">{time.totalMinutes}</td>
+                  <td className="py-6 text-right tabular-nums">{time.days}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <ul className="flex flex-col gap-6 text-12 text-adm-ink-2">
+        <li className="flex items-start gap-8"><Badge tone="warning">Assumption</Badge><span>Minutes: {MINUTES_RULE}</span></li>
+        <li className="flex items-start gap-8"><Badge tone="warning">Assumption</Badge><span>Listens: {LISTENS_RULE}</span></li>
+        <li className="flex items-start gap-8"><Badge tone="warning">Assumption</Badge><span>{PACE_RULE}</span></li>
+        <li className="flex items-start gap-8"><Badge>Model</Badge><span>Chapters and the score before each come from the one model (trajectory in stateFlipFormulas.ts); a chapter’s causal layer is the layer of its score.</span></li>
+      </ul>
+    </div>
+  )
+}
+
 function Planner() {
   const [start, setStart] = useState(BAD_SCORE)
   const [mins, setMins] = useState(15)
@@ -605,6 +750,10 @@ export function ChaptersPage() {
                 <p className="text-12 text-adm-muted">Video is $0: audio-first, no video in the MVP. Prices are estimates from supplier pages (Cost report).</p>
               </div>
             </div>
+          </Panel>
+
+          <Panel id="ch-time" title="Time: minutes, listens and days to flip" description="How much content the AI makes, how often each chapter is listened to, and how many days the StateFlip takes at a daily pace. Sleep in full (42 chapters from 25); the other StateFlips are model estimates from their chapters to flip.">
+            <TimeSection />
           </Panel>
 
           <Panel id="ch-planner" title="Game plan simulator (the Coach Planner)" description="Give a start score and the time someone has; the planner lays the chapters across days, lighter on busy days. Then answer a check-in and see how it re-plans.">

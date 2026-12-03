@@ -400,6 +400,283 @@ export function replan(plan: GamePlan, checkIn: CheckInResult, atChapter: number
   return { plan: build([...done, ...next], plan.input, done.length), rule: REPLAN_RULES[checkIn], added, skipped, swapped }
 }
 
+/* ================================================== Time (U182) */
+
+/**
+ * Listens per chapter (assumption, labelled on the page). The business owner
+ * asked how many times to listen to each chapter. Ours, by causal layer, the
+ * same layers that set the minutes:
+ *   - mood 1: mood moves in hours, one listen lands it; a repeat adds little.
+ *   - habit 2: the second listen is the next night, when the routine is
+ *     practised again rather than heard for the first time.
+ *   - skill 2, and 3 from a score of 75: a skill is learnt by repetition, and
+ *     the last stretch before good is where a slipped skill costs most, so it
+ *     gets one more consolidation listen.
+ * Re-listens make no new content: they cost listening time, not AI time.
+ */
+export const CONSOLIDATE_FROM = 75
+export const LISTENS_RULE = `Mood chapters: 1 listen (mood moves in hours). Habit chapters: 2, the second the next night (a routine is practised, not heard once). Skill chapters: 2, and 3 from a score of ${CONSOLIDATE_FROM} (consolidation before good). A re-listen makes no new content. Assumption until real listening data.`
+
+export function listensFor(layer: Layer, scoreBefore: number): number {
+  if (layer === 'mood') return 1
+  if (layer === 'habit') return 2
+  return scoreBefore >= CONSOLIDATE_FROM ? 3 : 2
+}
+
+/** Listening minutes a day the plan assumes unless the person says otherwise (the business owner's mock-up: 150 min over 10 days). */
+export const DEFAULT_MINUTES_PER_DAY = 15
+export const PACE_RULE = `Days: each day takes listens up to the minutes a day (default ${DEFAULT_MINUTES_PER_DAY}), at most ${PACING.maxPerDay} sittings, always at least one; re-listens that are due go first, and a re-listen is always on a later day than the listen before it (habit: the next night). Days = the days that schedule needs.`
+
+export interface TimeChapter {
+  chapter: number
+  layer: Layer
+  scoreBefore: number
+  scoreAfter: number
+  minutes: number
+  listens: number
+  /** minutes × listens */
+  listenMinutes: number
+}
+
+export interface Sitting {
+  chapter: number
+  /** 1 = first listen. */
+  listen: number
+  layer: Layer
+  minutes: number
+}
+
+export interface TimeDay {
+  day: number
+  sittings: Sitting[]
+  minutes: number
+}
+
+type LayerTime = { chapters: number; aiMinutes: number; listens: number; totalMinutes: number }
+
+export interface FlipTime {
+  chapters: number
+  /** Σ minutes: content the AI makes, once per chapter. */
+  aiMinutes: number
+  /** Σ listens. */
+  listens: number
+  /** Σ minutes × listens: listening time for one person. */
+  totalMinutes: number
+  minutesPerDay: number
+  days: number
+  start: number
+  rows: TimeChapter[]
+  schedule: TimeDay[]
+  byLayer: Record<Layer, LayerTime>
+}
+
+/** Lay listens across days (see PACE_RULE). Pure. */
+export function scheduleListens(rows: TimeChapter[], minutesPerDay: number = DEFAULT_MINUTES_PER_DAY): TimeDay[] {
+  const cap = Math.max(3, minutesPerDay)
+  const listensOf = new Map(rows.map((r) => [r.chapter, r.listens]))
+  const due: { s: Sitting; from: number }[] = []
+  const days: TimeDay[] = []
+  let next = 0
+  for (let d = 1; (next < rows.length || due.length) && d < 2000; d++) {
+    const day: TimeDay = { day: d, sittings: [], minutes: 0 }
+    const fits = (m: number) => day.sittings.length < PACING.maxPerDay && (day.minutes + m <= cap || day.sittings.length === 0)
+    const later: { s: Sitting; from: number }[] = []
+    // Re-listens that are due first (they keep the habit), then the next new chapter.
+    for (let i = 0; i < due.length; ) {
+      const q = due[i]
+      if (q.from <= d && fits(q.s.minutes)) {
+        day.sittings.push(q.s)
+        day.minutes += q.s.minutes
+        due.splice(i, 1)
+        if (q.s.listen < (listensOf.get(q.s.chapter) ?? 1)) later.push({ s: { ...q.s, listen: q.s.listen + 1 }, from: d + 1 })
+      } else i++
+    }
+    while (next < rows.length && fits(rows[next].minutes)) {
+      const r = rows[next]
+      const s: Sitting = { chapter: r.chapter, listen: 1, layer: r.layer, minutes: r.minutes }
+      day.sittings.push(s)
+      day.minutes += s.minutes
+      if (r.listens > 1) later.push({ s: { ...s, listen: 2 }, from: d + 1 })
+      next++
+    }
+    due.push(...later)
+    days.push(day)
+  }
+  return days
+}
+
+function summed(rows: TimeChapter[], start: number, minutesPerDay: number): FlipTime {
+  const z = (): LayerTime => ({ chapters: 0, aiMinutes: 0, listens: 0, totalMinutes: 0 })
+  const byLayer: Record<Layer, LayerTime> = { mood: z(), habit: z(), skill: z() }
+  for (const r of rows) {
+    const b = byLayer[r.layer]
+    b.chapters += 1
+    b.aiMinutes += r.minutes
+    b.listens += r.listens
+    b.totalMinutes += r.listenMinutes
+  }
+  const schedule = rows.length ? scheduleListens(rows, minutesPerDay) : []
+  return {
+    chapters: rows.length,
+    aiMinutes: rows.reduce((t, r) => t + r.minutes, 0),
+    listens: rows.reduce((t, r) => t + r.listens, 0),
+    totalMinutes: rows.reduce((t, r) => t + r.listenMinutes, 0),
+    minutesPerDay,
+    days: schedule.length,
+    start,
+    rows,
+    schedule,
+    byLayer,
+  }
+}
+
+/** Time for a score path (index 0 = the start), chapters numbered from `first`. */
+export function timeOfPath(path: number[], minutesPerDay: number = DEFAULT_MINUTES_PER_DAY, first = 1): FlipTime {
+  const rows: TimeChapter[] = path.slice(1).map((after, i) => {
+    const before = path[i]
+    const layer = layerAt(before)
+    const chapter = first + i
+    const minutes = chapterMinutes(layer, chapter)
+    const listens = listensFor(layer, before)
+    return { chapter, layer, scoreBefore: before, scoreAfter: after, minutes, listens, listenMinutes: minutes * listens }
+  })
+  return summed(rows, path[0], minutesPerDay)
+}
+
+/** Sleep in full: the 42-chapter plan from the worst start (25). */
+export function sleepTime(minutesPerDay: number = DEFAULT_MINUTES_PER_DAY): FlipTime {
+  return timeOfPath([BAD_SCORE, ...sleepChapterPlan().map((r) => r.after)], minutesPerDay)
+}
+
+const START_CACHE = new Map<string, number>()
+
+/**
+ * The start score whose model path takes `chapters` chapters to good (the
+ * closest, searched in half points; the higher start on a tie). This is how a
+ * StateFlip with only a chapter count in the model gets a score path, and so
+ * a causal layer per chapter.
+ */
+export function startForChapters(chapters: number, stage: Stage = 1): number {
+  const n = Math.max(1, Math.round(chapters))
+  const key = `${n}:${stage}`
+  const hit = START_CACHE.get(key)
+  if (hit !== undefined) return hit
+  let best = BAD_SCORE
+  let gap = Infinity
+  for (let s = 0; s < GOOD_SCORE; s += 0.5) {
+    const g = Math.abs(trajectory(s, { stage }).length - 1 - n)
+    if (g <= gap) {
+      gap = g
+      best = s
+    }
+  }
+  START_CACHE.set(key, best)
+  return best
+}
+
+/**
+ * Model estimate for any StateFlip from its chapters to flip (the middle
+ * person's, stateFlips.flipNumbers): the model's path of that length, then the
+ * same per-layer minutes, listens and pace as sleep.
+ */
+export function flipTime(chapters: number, minutesPerDay: number = DEFAULT_MINUTES_PER_DAY, stage: Stage = 1): FlipTime {
+  return timeOfPath(trajectory(startForChapters(chapters, stage), { stage }), minutesPerDay)
+}
+
+/* ------------------------------------------- Predictions vs actuals (U182) */
+
+/** How a daily check-in moves the score, relative to the model's uplift (assumption). Faces 1–5, worst first. */
+export const FEELING_FACTOR = [0.3, 0.65, 1, 1.2, 1.4] as const
+export const NOT_HELPED_FACTOR = 0.5
+/** Chapters of evidence at which the measured pace counts half (assumption). */
+export const PACE_SHRINK = 6
+export const ACTUALS_RULE = `Actual uplift of a chapter = the model’s uplift × the face (${FEELING_FACTOR.join(', ')}, worst to best) × ${NOT_HELPED_FACTOR} if the session did not help. Your pace = actual progress ÷ predicted progress so far, shrunk towards 1 while there are few chapters (× done ÷ (done + 6)) and kept within 0.6–1.5. Behind (under 0.9): the rest is re-planned with the model at your pace and the next chapter gets one more listen. Ahead (over 1.1): re-planned at your pace, so it is shorter. In between: the plan holds. Assumption until real check-ins.`
+
+export interface PlanCheckIn {
+  feeling: number
+  helped: boolean
+}
+
+export interface PlanPoint {
+  chapter: number
+  /** The first prediction's score after this chapter (85 once it is reached). */
+  predicted: number
+  actual?: number
+}
+
+export interface LivePlan {
+  /** The plan as first predicted. */
+  original: FlipTime
+  /** The plan now: chapters done + the re-planned rest. */
+  now: FlipTime
+  chaptersDone: number
+  predicted: number
+  actual: number
+  /** actual progress ÷ predicted progress; 1 before any check-in. */
+  pace: number
+  status: CheckInResult | 'new'
+  rule: string
+  points: PlanPoint[]
+  daysLeft: number
+  chaptersLeft: number
+  extraListens: number
+}
+
+/**
+ * The plan after a run of daily check-ins: check-in i follows day i of the
+ * plan and covers the chapters that day started. The re-planned rest is the
+ * model's own trajectory from the actual score with its `speed` option set to
+ * the person's pace, so there is still one model.
+ */
+export function livePlan(chapters: number, checkIns: PlanCheckIn[], opts: { minutesPerDay?: number; stage?: Stage; sleep?: boolean } = {}): LivePlan {
+  const minutesPerDay = opts.minutesPerDay ?? DEFAULT_MINUTES_PER_DAY
+  const stage = opts.stage ?? 1
+  const original = opts.sleep ? sleepTime(minutesPerDay) : flipTime(chapters, minutesPerDay, stage)
+  const path = [original.start, ...original.rows.map((r) => r.scoreAfter)]
+  let done = 0
+  let actual = original.start
+  const actuals: number[] = [original.start]
+  for (let i = 0; i < checkIns.length && done < original.chapters; i++) {
+    const firsts = Math.max(1, original.schedule[i]?.sittings.filter((s) => s.listen === 1).length ?? 1)
+    const c = checkIns[i]
+    const f = FEELING_FACTOR[Math.max(1, Math.min(5, Math.round(c.feeling))) - 1] * (c.helped ? 1 : NOT_HELPED_FACTOR)
+    for (let k = 0; k < firsts && done < original.chapters; k++) {
+      actual = Math.min(100, actual + (path[done + 1] - path[done]) * f)
+      done++
+      actuals.push(Math.round(actual * 10) / 10)
+    }
+  }
+  const predicted = path[done]
+  // Few chapters say little: the measured pace is shrunk towards 1 by done ÷ (done + 6), then kept within 0.6–1.5 (assumption).
+  const raw = done ? (actual - original.start) / Math.max(0.01, predicted - original.start) : 1
+  const pace = Math.max(0.6, Math.min(1.5, 1 + (raw - 1) * (done / (done + PACE_SHRINK))))
+  const status: LivePlan['status'] = !checkIns.length ? 'new' : pace < 0.9 ? 'worse' : pace > 1.1 ? 'better' : 'same'
+  let now = original
+  let extraListens = 0
+  if ((status === 'worse' || status === 'better') && done < original.chapters) {
+    const rest = actual >= GOOD_SCORE ? [actual] : trajectory(actual, { stage, speed: pace })
+    const restRows = timeOfPath(rest, minutesPerDay, done + 1).rows
+    if (status === 'worse' && restRows.length) {
+      const r = restRows[0]
+      restRows[0] = { ...r, listens: r.listens + 1, listenMinutes: r.minutes * (r.listens + 1) }
+      extraListens = 1
+    }
+    now = summed([...original.rows.slice(0, done), ...restRows], original.start, minutesPerDay)
+  }
+  const len = Math.max(original.chapters, now.chapters)
+  const points: PlanPoint[] = Array.from({ length: len + 1 }, (_, i) => ({ chapter: i, predicted: path[Math.min(i, path.length - 1)], actual: actuals[i] }))
+  const left = now.rows.slice(done)
+  const rule =
+    status === 'new'
+      ? 'Predicted by Aurelia’s model; updates with your check-ins.'
+      : status === 'worse'
+        ? `Behind the prediction (pace ×${pace.toFixed(2)}): the rest is re-planned at your pace and chapter ${done + 1} gets one more listen.`
+        : status === 'better'
+          ? `Ahead of the prediction (pace ×${pace.toFixed(2)}): the rest is re-planned at your pace, so it is shorter.`
+          : `On track (pace ×${pace.toFixed(2)}): the plan holds.`
+  return { original, now, chaptersDone: done, predicted, actual: Math.round(actual * 10) / 10, pace, status, rule, points, daysLeft: left.length ? scheduleListens(left, minutesPerDay).length : 0, chaptersLeft: left.length, extraListens }
+}
+
 /** Plain label for an AKP id (for the planner's swap list). */
 export const akpName = (id: string) => baseAkpById(id)?.name ?? id
 

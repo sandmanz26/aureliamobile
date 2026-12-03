@@ -256,6 +256,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
   '/admin/reports/b2b2c': Handshake,
   '/admin/reports/metrics': Calculator,
   '/admin/versions/v6': GitCompareArrows,
+  '/admin/versions/v7': GitCompareArrows,
   '/admin/buyer-agent': ShoppingCart,
   '/wiki/research': FlaskRound,
   '/wiki/b2b2c': Handshake,
@@ -340,6 +341,7 @@ const NAV2: NavGroup[] = [
           ...(RELEASES.reportMetrics ? [{ to: '/admin/reports/metrics', label: 'Number checks', flag: 'adminReportMetrics', hint: 'Each report number traced to its data and formula' }] : []),
           // U178 (J237): every version update gets a before / after page to sign off. Staging only (RELEASES).
           ...(RELEASES.uiV6 ? [{ to: '/admin/versions/v6', label: 'v6 before / after', flag: 'admin', hint: 'Design version 6: Data sources and Progress analytics, before → after, with your decisions' }] : []),
+          ...(RELEASES.uiV7 ? [{ to: '/admin/versions/v7', label: 'v7 before / after', flag: 'admin', hint: 'Design version 7: the Coach Planner (3 game plans in parallel, re-planned after check-ins), before → after, with your decisions' }] : []),
           ...(RELEASES.buyerAgent ? [{ to: '/admin/buyer-agent', label: 'Buyer agent runs (older version)', flag: 'adminBuyerAgent', hidden: true, hint: 'Every buyer agent run in full; the Buyer agent report summarises it' }] : []),
         ]
       : [],

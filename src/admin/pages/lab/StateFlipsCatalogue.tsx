@@ -1,6 +1,6 @@
 import { Download, PanelRightOpen } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Badge, Panel, inputClass } from '../../components/ui'
 import { FAMILIES, FAMILY, FOUNDATION_REASON_TEXT, LINK_TEXT, akpById, akpByIdAny, akpSummary, akps, akpsForFlip, akpsWithDeleted, type Akp, type AkpFamily } from '../../data/akps'
 import { AKP_LINK_TYPES, makeEdit, nextAkpId, usedForLine } from '../../data/akpEdits'
@@ -14,6 +14,7 @@ import { DIMENSION_LABEL, type Dimension } from '../../data/personaConditionV4'
 import { generatePersonasV4 } from '../../data/personasV4'
 import { DRAFTED, STATEFLIP_DIMENSIONS, flipNumbers, stateFlipById, stateFlipSummary, stateFlips, type StateFlip } from '../../data/stateFlips'
 import { LAYER_TEXT, type Layer } from '../../data/stateFlipSleep'
+import { DEFAULT_MINUTES_PER_DAY, flipTime } from '../../data/chapters'
 import { useDetail } from '../reports/DetailDrawer'
 import { CHAPTER_GOAL, CHAPTER_LINKS, CHAPTER_LINK_TEXT, CHAPTER_MODALITIES, CHAPTER_PHASES, chapterNodeById, chapterNodes, type ChapterModality } from '../../data/akpChapterGraph'
 import { AkpGraph, Mark, type GraphEditing, type GraphLink, type GraphNode, type LinkStyle } from './AkpGraph'
@@ -256,7 +257,11 @@ export function AllStateFlips() {
   const [layer, setLayer] = useState('all')
   const [origin, setOrigin] = useState('all')
   const [q, setQ] = useState('')
-  const rows = useMemo(() => fs.map((f) => ({ f, n: flipNumbers(f) })), [fs])
+  // U182: time per StateFlip (model estimate from its chapters; data/chapters.ts flipTime).
+  const rows = useMemo(() => fs.map((f) => {
+    const n = flipNumbers(f)
+    return { f, n, t: flipTime(n.medianChapters) }
+  }), [fs])
   const shown = rows.filter(({ f }) => (dim === 'all' || f.dimension === dim) && (layer === 'all' || f.layer === layer) && (origin === 'all' || f.origin === origin) && (!q || `${f.id} ${f.title} ${f.need.label}`.toLowerCase().includes(q.toLowerCase())))
   return (
     <div className="flex min-w-0 flex-col gap-16" data-all-stateflips>
@@ -290,7 +295,7 @@ export function AllStateFlips() {
           {shown.length} of {fs.length}
         </p>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left text-12" data-flips-table>
+          <table className="w-full min-w-[900px] text-left text-12" data-flips-table>
             <thead>
               <tr className="border-b border-adm-line text-11 text-adm-muted">
                 <th className="py-6 pr-10 font-medium">StateFlip</th>
@@ -299,12 +304,15 @@ export function AllStateFlips() {
                 <th className="py-6 pr-10 font-medium">Need</th>
                 <th className="py-6 pr-10 text-right font-medium">People</th>
                 <th className="py-6 pr-10 text-right font-medium">Chapters</th>
+                <th className="py-6 pr-10 text-right font-medium" title="Minutes of content the AI makes, once per chapter (model estimate)">Minutes</th>
+                <th className="py-6 pr-10 text-right font-medium" title="Recommended listens over all chapters: mood 1, habit 2, skill 2–3">Listens</th>
+                <th className="py-6 pr-10 text-right font-medium" title={`Days to flip at ${DEFAULT_MINUTES_PER_DAY} listening minutes a day`}>Days</th>
                 <th className="py-6 pr-10 text-right font-medium">Chance</th>
                 <th className="py-6 text-right font-medium">Cost / flip</th>
               </tr>
             </thead>
             <tbody>
-              {shown.map(({ f, n }) => (
+              {shown.map(({ f, n, t }) => (
                 <tr key={f.id} className="border-b border-adm-line last:border-0">
                   <td className="py-6 pr-10">
                     <button type="button" onClick={() => open(flipItem(f))} className="group inline-flex items-start gap-6 text-left text-adm-ink hover:underline">
@@ -318,6 +326,9 @@ export function AllStateFlips() {
                   <td className="py-6 pr-10 text-adm-ink-2">{f.need.id || '–'}</td>
                   <td className="py-6 pr-10 text-right tabular-nums">{n.group}</td>
                   <td className="py-6 pr-10 text-right tabular-nums">{num(n.medianChapters)}</td>
+                  <td className="py-6 pr-10 text-right tabular-nums" title={`${t.totalMinutes} listening minutes`}>{t.aiMinutes}</td>
+                  <td className="py-6 pr-10 text-right tabular-nums">{t.listens}</td>
+                  <td className="py-6 pr-10 text-right tabular-nums">{t.days}</td>
                   <td className="py-6 pr-10 text-right tabular-nums">{pct(n.meanChance)}</td>
                   <td className="py-6 text-right tabular-nums">{usd(n.costPerFlip)}</td>
                 </tr>
@@ -325,6 +336,9 @@ export function AllStateFlips() {
             </tbody>
           </table>
         </div>
+        <p className="text-12 text-adm-muted">
+          Minutes · listens · days are model estimates (U182): the model’s score path for the row’s chapters, AI-made minutes by causal layer (3–8 a chapter), listens mood 1, habit 2, skill 2–3, and days at {DEFAULT_MINUTES_PER_DAY} listening minutes a day. Rules and sleep in full: <Link className="underline underline-offset-2" to="/admin/chapters#ch-time">Chapters → Time</Link>.
+        </p>
       </Panel>
     </div>
   )
