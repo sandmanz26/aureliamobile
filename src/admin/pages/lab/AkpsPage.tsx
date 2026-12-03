@@ -22,7 +22,7 @@ import { AkpPipelineView, AkpTreeView } from './AkpTreeView'
  */
 export function AkpsPage() {
   const s = useMemo(() => akpSummary(), [])
-  // U183 (staging only, RELEASES.akpUpdate): ?view=tree or ?view=pipeline; the list stays the default.
+  // U183 (staging only, RELEASES.akpUpdate; the imported data itself is on both sites since U184, akpImportData): ?view=tree or ?view=pipeline; the list stays the default.
   const [params] = useSearchParams()
   const view = RELEASES.akpUpdate ? params.get('view') : null
   // U181: the header speaks the universal language: four functions + Analysis, as proposal 2.0's "After".

@@ -8,7 +8,7 @@ import { useAkpEdits } from '../../data/akpEditsSync'
 import { useDetail, type DetailItem } from '../reports/DetailDrawer'
 
 /*
- * The AKP update (U183, J242), staging only behind RELEASES.akpUpdate: the
+ * The AKP update (U183, J242). This view stays staging only behind RELEASES.akpUpdate; the imported data is on both sites (RELEASES.akpImportData, U184): the
  * Tree view and the Media pipeline view of /admin/akps. Both read akps(), so
  * the imported PathAtlas and Brand workbook AKPs are in them; a click opens
  * the AKP in the page's detail drawer.
@@ -141,14 +141,14 @@ export function AkpTreeView() {
     <section aria-label="Knowledge tree" className="flex min-w-0 flex-col gap-12 rounded-12 border border-adm-line bg-adm-surface p-16 lg:px-20" data-akp-tree>
       <div className="flex flex-col gap-4">
         <h2 className="text-16 font-semibold text-adm-ink">Knowledge tree</h2>
-        <p className="max-w-[920px] text-13 text-adm-ink-2">Every AKP in its place: Function → Dimension → Layer → AKP, with the count at each branch. Open a branch to go down; open an AKP to read it. Staging only, with the business owner’s PathAtlas and Brand & Marketing workbooks imported (draft, U183).</p>
+        <p className="max-w-[920px] text-13 text-adm-ink-2">Every AKP in its place: Function → Dimension → Layer → AKP, with the count at each branch. Open a branch to go down; open an AKP to read it. The view is staging only; the business owner’s PathAtlas and Brand & Marketing workbooks are imported on both sites (draft, U183, U184). Business’s dimensions are its models: B2C, B2B, B2B2C and Shared.</p>
       </div>
       <ul className="flex min-w-0 flex-col gap-2">
         {tree.map((f) => (
           <Node key={f.name} depth={0} count={f.n} color={FN_FILL[f.name]} label={<>{f.name} <span className="font-mono text-11 font-normal text-adm-ink-2">{FUNCTION_CODE[f.name]}</span> <span className="text-12 font-normal text-adm-ink-2">· {FUNCTION_PLAIN[f.name]}</span></>}>
             {() =>
               f.dims.map((d) => (
-                <Node key={d.name} depth={1} count={d.n} label={d.name}>
+                <Node key={d.name} depth={1} count={d.n} label={d.subs.length ? <>{d.name} <span className="text-11 font-normal text-adm-ink-2">· {d.subs.slice(0, 4).map((x) => `${x.name} ${n(x.n)}`).join(' · ')}{d.subs.length > 4 ? ` · ${d.subs.length - 4} more` : ''}</span></> : d.name}>
                   {() =>
                     d.layers.map((l) => (
                       <Node key={l.layer} depth={2} count={l.ids.length} label={l.layer}>

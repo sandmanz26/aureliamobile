@@ -61,6 +61,80 @@ export const PRODUCT_BRANCHES: { name: string; layers: string[] }[] = [
   { name: 'Skills', layers: ['Product Usage Skills'] },
   { name: 'Platform', layers: ['Accessibility', 'Trust & Safety', 'Data & Privacy', 'Personalisation Engine', 'Monetisation Surfaces'] },
 ]
+/**
+ * Inside Business: B2C, B2B, B2B2C (U184, J244). The business owner: "Business is
+ * business. Inside its.. b2c..b2b etc", and of proposal 2.0's tree: "I like this
+ * structure". So the tree's branches stay (Goals, Channels, Pricing, Retention,
+ * Growth tests) and the business model is a second level, the AKP's `uSub`
+ * (segment), inside every branch. Why inside every branch and not only Channels:
+ * the data cuts across them (Channels holds all three models; Pricing has an
+ * employer seat and a retreat box; Growth tests holds the B2B features and the
+ * employer and clinician pilots).
+ *
+ *   B2C    the person finds Aurelia and pays for it themselves (stores, creators, podcasts, search)
+ *   B2B    an organisation buys Aurelia for its own people (employer, EAP, university, clinician licence)
+ *   B2B2C  a partner hands Aurelia to its own customers or members (insurer, clinic, gym, studio,
+ *          pharmacy, telehealth, retreat centre, hotel), the model of the B2B2C research
+ *   Shared what every model runs on (funnel stages, most pricing, retention, unit economics)
+ *
+ * The rule is deterministic, first match wins:
+ *   1. a channel (BZ-CHnn) and its eight channel × stage plays (BZ-CHnn-xx) take the channel's model (BUSINESS_CHANNEL_MODEL);
+ *   2. a name that names one model: employer / employee / clinician / seat → B2B, retreat → B2B2C, creator → B2C;
+ *   3. otherwise the layer: B2B feature → B2B; Objection handler and Experiment design → B2C
+ *      (a person deciding to buy, a consumer test); Funnel stage, Pricing, Retention lever and
+ *      Unit economics metric → Shared.
+ * Our draft rule; his to correct.
+ */
+export type BusinessModel = 'B2C' | 'B2B' | 'B2B2C' | 'Shared'
+export const BUSINESS_MODELS: BusinessModel[] = ['B2C', 'B2B', 'B2B2C', 'Shared']
+export const BUSINESS_MODEL_PLAIN: Record<BusinessModel, string> = {
+  B2C: 'The person finds us and pays',
+  B2B: 'An organisation buys for its people',
+  B2B2C: 'A partner offers us to its customers',
+  Shared: 'What every model runs on',
+}
+/** The 20 drafted channels (BZ-CH01–20) → their model. */
+export const BUSINESS_CHANNEL_MODEL: Record<string, BusinessModel> = {
+  'BZ-CH01': 'B2B', // Employer wellbeing benefit
+  'BZ-CH02': 'B2B2C', // Health insurer member perk
+  'BZ-CH03': 'B2B2C', // Therapist referral
+  'BZ-CH04': 'B2B2C', // Clinic waiting-room code
+  'BZ-CH05': 'B2B', // University student services
+  'BZ-CH06': 'B2B2C', // Gym membership add-on
+  'BZ-CH07': 'B2B2C', // Yoga studio partner
+  'BZ-CH08': 'B2B', // Employee assistance programme
+  'BZ-CH09': 'B2B2C', // Pharmacy partnership
+  'BZ-CH10': 'B2B2C', // Telehealth bundle
+  'BZ-CH11': 'B2C', // Wearable app marketplace
+  'BZ-CH12': 'B2C', // Apple Health listing
+  'BZ-CH13': 'B2C', // App Store organic
+  'BZ-CH14': 'B2C', // Google Play organic
+  'BZ-CH15': 'B2C', // Creator partnerships
+  'BZ-CH16': 'B2C', // Podcast sponsorship
+  'BZ-CH17': 'B2C', // Newsletter swaps
+  'BZ-CH18': 'B2C', // Search via the wiki
+  'BZ-CH19': 'B2B2C', // Retreat centres (retreat in a box)
+  'BZ-CH20': 'B2B2C', // Hotel in-room wellness
+}
+const BUSINESS_LAYER_MODEL: Record<string, BusinessModel> = {
+  'B2B feature': 'B2B',
+  'Objection handler': 'B2C',
+  'Experiment design': 'B2C',
+  'Funnel stage': 'Shared',
+  Pricing: 'Shared',
+  'Retention lever': 'Shared',
+  'Unit economics metric': 'Shared',
+}
+
+export function businessModel(a: { id: string; name: string; layer: string }): BusinessModel {
+  const ch = /^BZ-CH\d{2}/.exec(a.id)?.[0]
+  if (ch && BUSINESS_CHANNEL_MODEL[ch]) return BUSINESS_CHANNEL_MODEL[ch]
+  if (/employer|employee|clinician|\bseat/i.test(a.name)) return 'B2B'
+  if (/retreat/i.test(a.name)) return 'B2B2C'
+  if (/creator/i.test(a.name)) return 'B2C'
+  return BUSINESS_LAYER_MODEL[a.layer] ?? 'Shared'
+}
+
 export const BUSINESS_BRANCHES: { name: string; layers: string[] }[] = [
   { name: 'Goals', layers: ['Funnel stage'] },
   { name: 'Channels', layers: ['B2B2C channel', 'Channel × stage play'] },
@@ -84,6 +158,29 @@ export const BRAND_LAYER_BRANCH: Record<string, string> = {
   'Delivery ecosystems': 'Channels',
   'Long-term growth vectors': 'Skills',
 }
+
+/**
+ * His 13 workbook dimensions (the imported rows, U183) → the one Brand branch they count under in the
+ * canonical tree (U184). Exclusive, so every node has a count that adds up; BRAND_BRANCHES below still
+ * says which dimensions *feed* each media step (a dimension can feed several).
+ */
+export const BRAND_DIM_BRANCH: Record<string, string> = {
+  'Brand Outcomes': 'Goals',
+  'Buyer StateFlips': 'Goals',
+  'Brand Mechanisms': 'Script',
+  'Messaging Methods': 'Script',
+  'Messaging Techniques': 'Script',
+  'Narrative Frameworks': 'Script',
+  'Brand Archetypes': 'Voice',
+  'Brand Styles & Tones': 'Music',
+  'Dynamic Parameters': 'Video',
+  'Campaign Contexts': 'Channels',
+  'Channel Environments': 'Channels',
+  'Marketing Mechanics': 'Channels',
+  'Audience Development Skills': 'Skills',
+}
+/** The Brand tree's branches in order (proposal 2.0). */
+export const BRAND_BRANCH_ORDER = ['Goals', 'Script', 'Voice', 'Music', 'Image', 'Video', 'Channels', 'Skills'] as const
 
 /** His Brand & Marketing workbook: 13 dimensions, rows filled (from the .md summary; the import U183 reads the same 215 rows). */
 export const BRAND_WORKBOOK: { dimension: string; rows: number }[] = [
@@ -138,15 +235,18 @@ export function universalDimension(family: AkpFamily, layer: string): string {
 export interface Universal {
   uFunction: UniversalFunction
   uDimension: string
+  /** The second level inside a dimension: Business's segment (B2C / B2B / B2B2C / Shared), PathAtlas's category, a Brand workbook dimension. */
+  uSub?: string
   uLayer: UniversalLayer
   /** Script, voice, music, image or video, where the AKP makes one. */
   media?: Media
 }
 
-export function universalOf(a: Pick<Akp, 'family' | 'layer' | 'modality'>): Universal {
+export function universalOf(a: Pick<Akp, 'family' | 'layer' | 'modality'> & Partial<Pick<Akp, 'id' | 'name'>>): Universal {
   const uDimension = universalDimension(a.family, a.layer)
   const media = a.modality !== '—' ? (a.modality.toLowerCase() as Media) : BRANCH_MEDIA[uDimension]
-  return { uFunction: universalFunction(a.family), uDimension, uLayer: universalLayer(a.family, a.layer), ...(media && a.family !== 'goal' && a.family !== 'identity' ? { media } : {}) }
+  const uSub = a.family === 'business' ? businessModel({ id: a.id ?? '', name: a.name ?? '', layer: a.layer }) : undefined
+  return { uFunction: universalFunction(a.family), uDimension, ...(uSub ? { uSub } : {}), uLayer: universalLayer(a.family, a.layer), ...(media && a.family !== 'goal' && a.family !== 'identity' ? { media } : {}) }
 }
 
 export const uIdOf = (fn: UniversalFunction, layer: UniversalLayer, n: number) => `${FUNCTION_CODE[fn]}-${LAYER_CODE[layer]}-${String(n).padStart(3, '0')}`

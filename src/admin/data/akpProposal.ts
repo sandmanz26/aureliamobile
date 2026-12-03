@@ -3,13 +3,14 @@
  * simplify the AKP system (docs/briefs/2026-12-02-akp-simplification.md);
  * the product owner asked for a proposal first, with the existing system
  * unchanged. This file is that proposal as data: nothing here changes an
- * AKP, a family or a build step. Counts are read live from akps.ts and the
- * 16 steps from sessionBuilder.ts, so the page can never drift from them.
+ * AKP, a family or a build step. Counts are read from coreAkps() (the
+ * catalogue as of 1.0, 3,106, frozen since U184 so this history stays true
+ * when AKPs are imported) and the 16 steps from sessionBuilder.ts.
  *
  * Pure: no React, deterministic.
  */
 
-import { baseAkps, FAMILY, type AkpFamily } from './akps'
+import { coreAkps, FAMILY, type AkpFamily } from './akps'
 import { CASCADE } from './sessionBuilder'
 
 export type ProposedFunction = 'wellness' | 'product' | 'business' | 'brand'
@@ -30,6 +31,20 @@ export const PROPOSED_LAYERS: { id: ProposedLayer; plain: string }[] = [
   { id: 'Technique', plain: 'One concrete move, in one media' },
   { id: 'Skill', plain: 'What the person can do on their own after' },
 ]
+
+/** The 1.0 snapshot (U174): the catalogue proposal 1.0 was written against; coreAkps() is frozen there (U184). */
+export const SNAPSHOT_1_0_TOTAL = 3106
+
+export type ProposalGroup = 'wellness' | 'product' | 'business' | 'brand' | 'analysis'
+/** The business owner's colours on the AKPs screenshot: wellness red, product blue. */
+export const GROUP_FILL: Record<ProposalGroup, string> = {
+  wellness: 'var(--color-adm-critical)',
+  product: 'var(--color-adm-s1)',
+  business: 'var(--color-adm-s4)',
+  brand: 'var(--color-adm-s3)',
+  analysis: 'var(--color-adm-gold)',
+}
+export const GROUP_NAME: Record<ProposalGroup, string> = { wellness: 'Wellness', product: 'Product', business: 'Business', brand: 'Brand', analysis: 'Analysis' }
 
 export const MEDIA_TAGS: MediaTag[] = ['script', 'voice', 'music', 'image', 'video']
 
@@ -55,7 +70,7 @@ export const OPTIONAL_FIELDS: { field: string; plain: string }[] = [
 export interface FamilyHome {
   family: AkpFamily
   /** The business owner's colour grouping on the AKPs page (2 Dec). */
-  group: 'wellness' | 'product' | 'business' | 'brand' | 'analysis'
+  group: ProposalGroup
   home: string
   how: string
 }
@@ -82,7 +97,7 @@ export interface FamilyRow extends FamilyHome {
 }
 
 export function familyRows(): FamilyRow[] {
-  const as = baseAkps()
+  const as = coreAkps()
   return FAMILY_HOMES.map((h) => {
     const mine = as.filter((a) => a.family === h.family)
     return { ...h, label: FAMILY[h.family].label, count: mine.length, layers: new Set(mine.map((a) => a.layer)).size }
@@ -97,7 +112,7 @@ export interface Today {
 }
 
 export function today(): Today {
-  const as = baseAkps()
+  const as = coreAkps()
   return {
     total: as.length,
     families: Object.keys(FAMILY).length,
@@ -135,6 +150,15 @@ export interface Reexpressed {
   media?: MediaTag
   transition: string
   example: string
+}
+
+/** The AKP both proposal pages re-express field by field. */
+export const EXAMPLE_ID = 'WS-C1-01'
+
+/** "10, 11 … 16" → "10–16"; anything not contiguous stays a list. */
+export function spanOf(ns: number[]) {
+  if (ns.length > 2 && ns.every((x, i) => i === 0 || x === ns[i - 1] + 1)) return `${ns[0]}–${ns[ns.length - 1]}`
+  return ns.join(', ')
 }
 
 export const EXAMPLES: Reexpressed[] = [

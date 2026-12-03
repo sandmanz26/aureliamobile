@@ -1,23 +1,37 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
-// Production's view (flag off) is baseAkps(); the staging view is withImport(…, true).
-vi.mock('../../versions/releases', async (orig) => ({ RELEASES: { ...(await orig<typeof import('../../versions/releases')>()).RELEASES, akpUpdate: false } }))
+// Since U184 the imported data is on both sites (RELEASES.akpImportData): baseAkps() is what production shows.
+// coreAkps() is the catalogue without the import (proposal 1.0's 3,106); only the tree / pipeline UI stays staging (akpUpdate).
 
 import { AKP_SOURCE } from './generated/akpSource'
-import { BRAND_SHEET_MAP, SCRIPT_TO_MARKETING, brandPipeline, importAkps, wellnessPipeline } from './akpImport'
+import { BRAND_SHEET_MAP, SCRIPT_TO_MARKETING, brandPipeline, importAkps, isImported, wellnessPipeline } from './akpImport'
 import { applyAkpEdits } from './akpEdits'
-import { baseAkps, withImport } from './akps'
+import { baseAkps, coreAkps, withImport } from './akps'
+import { RELEASES } from '../../versions/releases'
 import { UNIVERSAL_FUNCTIONS } from './akpUniversal'
 import { CASCADE, cascadeFor } from './sessionBuilder'
 import { akpTree } from './akpTree'
 
 describe('the AKP update (U183): PathAtlas and the Brand & Marketing workbook', () => {
-  const off = baseAkps()
-  const on = withImport(off, true)
+  const off = coreAkps()
+  const on = baseAkps()
   const imp = importAkps(off)
   const byId = new Map(on.map((a) => [a.id, a]))
 
-  it('changes nothing with the flag off: the same list and counts production shows', () => {
+  it('shows the imported AKPs on both sites (U184): 4,058 in the catalogue production shows', () => {
+    expect(RELEASES.akpImportData).toBe(true)
+    expect(on.length).toBe(4058)
+    expect(on.filter((a) => isImported(a.id)).length).toBe(on.length - off.length)
+    expect(cascadeFor(RELEASES.akpImportData)).not.toBe(CASCADE)
+  })
+
+  it('keeps the List / Tree / Media pipeline views staging only (akpUpdate off in production)', async () => {
+    const src = (await import('../../versions/releases?raw')).default as string
+    expect(src).toMatch(/akpUpdate: BUILD\.environment !== 'production'/)
+    expect(src).toMatch(/akpImportData: true/)
+  })
+
+  it('keeps the core catalogue (proposal 1.0) unchanged: the same list and counts without the import', () => {
     expect(withImport(off, false)).toBe(off)
     expect(off.length).toBe(3106)
     expect(off.some((a) => a.id.startsWith('BR-WB-') || a.id.startsWith('WS-PA-'))).toBe(false)
@@ -40,7 +54,7 @@ describe('the AKP update (U183): PathAtlas and the Brand & Marketing workbook', 
     }
     expect(brand.filter((a) => a.uId?.startsWith('MK-MEC-')).length).toBe(30)
     expect(brand.filter((a) => a.flipDomain === 'buyer').length).toBe(30)
-    expect(new Set(brand.map((a) => a.uDimension))).toEqual(new Set(BRAND_SHEET_MAP.map((m) => m.dimension)))
+    expect(new Set(brand.map((a) => a.uSub))).toEqual(new Set(BRAND_SHEET_MAP.map((m) => m.dimension)))
   })
 
   it('gives every imported row a legacyId and a source naming its workbook, tab and id', () => {
@@ -60,7 +74,8 @@ describe('the AKP update (U183): PathAtlas and the Brand & Marketing workbook', 
     expect(pa.length).toBeGreaterThan(600)
     for (const a of pa) {
       expect(a.uFunction).toBe('Wellness')
-      expect(a.uDimension).toMatch(/^Path · /)
+      expect(a.uDimension).toBe('Script')
+      expect(a.uSub).toMatch(/^Path · /)
       expect(['Method', 'Technique']).toContain(a.uLayer)
     }
   })
@@ -99,7 +114,7 @@ describe('the AKP update (U183): PathAtlas and the Brand & Marketing workbook', 
   it('keeps the imported universal fields through the admin edits overlay (what the page reads)', () => {
     const view = applyAkpEdits(on, [])
     const a = view.find((x) => x.id === 'BR-WB-MMK1')!
-    expect([a.uId, a.uDimension, a.uLayer]).toEqual(['MK-MEC-001', 'Marketing Mechanics', 'Mechanism'])
+    expect([a.uId, a.uDimension, a.uSub, a.uLayer]).toEqual(['MK-MEC-001', 'Channels', 'Marketing Mechanics', 'Mechanism'])
     for (const s of brandPipeline(view)) expect(s.ids.length, s.media).toBeGreaterThan(0)
   })
 

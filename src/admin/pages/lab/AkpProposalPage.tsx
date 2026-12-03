@@ -1,18 +1,21 @@
-import { ArrowDown, ArrowRight, Check, ChevronRight, Database, ShieldCheck, Square, TriangleAlert } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { ArrowRight, Check, ChevronRight, Database, ShieldCheck, Square, TriangleAlert } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Badge, PageHeader, Panel } from '../../components/ui'
+import { Compare, Field, ProposalFunctions, ProposalOneAkp, ProposalSteps } from './akpProposalParts'
 import {
+  EXAMPLE_ID,
   EXAMPLES,
-  familyRows,
-  MEDIA_TAGS,
   NEW_STEPS,
+  familyRows,
+  GROUP_FILL,
+  GROUP_NAME,
+  MEDIA_TAGS,
   OPTIONAL_FIELDS,
   PROPOSED_FUNCTIONS,
   PROPOSED_LAYERS,
   today,
   UNIVERSAL_FIELDS,
-  type FamilyRow,
+  type ProposalGroup,
   type ProposedFunction,
 } from '../../data/akpProposal'
 import { baseAkpById } from '../../data/akps'
@@ -27,16 +30,7 @@ import { CASCADE, STATE_TEXT } from '../../data/sessionBuilder'
 const n = (x: number) => x.toLocaleString('en-US')
 const link = 'underline underline-offset-2'
 
-type Group = FamilyRow['group']
-/** The business owner's colours on the AKPs screenshot: wellness red, product blue. */
-const GROUP_FILL: Record<Group, string> = {
-  wellness: 'var(--color-adm-critical)',
-  product: 'var(--color-adm-s1)',
-  business: 'var(--color-adm-s4)',
-  brand: 'var(--color-adm-s3)',
-  analysis: 'var(--color-adm-gold)',
-}
-const GROUP_NAME: Record<Group, string> = { wellness: 'Wellness', product: 'Product', business: 'Business', brand: 'Brand', analysis: 'Analysis' }
+type Group = ProposalGroup
 
 function Dot({ group }: { group: Group }) {
   return <span className="inline-block size-10 shrink-0 rounded-full" style={{ background: GROUP_FILL[group] }} aria-hidden="true" />
@@ -88,53 +82,7 @@ function Flow() {
   )
 }
 
-/* ------------------------------------------------- Before | After frame */
-
-type Side = { big: string; small: string; body: ReactNode }
-
-function Compare({ id, title, before, after, children }: { id: string; title: string; before: Side; after: Side; children?: ReactNode }) {
-  const side = (tag: string, { big, small, body }: Side, accent: boolean) => (
-    <div className={`flex min-w-0 flex-col gap-16 rounded-16 border p-20 ${accent ? 'border-adm-ink-2 bg-adm-surface' : 'border-adm-line bg-adm-hover'}`}>
-      <div className="flex flex-col gap-4">
-        <span className="text-11 font-semibold uppercase tracking-wider text-adm-muted">{tag}</span>
-        <span className="flex flex-wrap items-baseline gap-8">
-          <span className="text-32 leading-none font-semibold tabular-nums text-adm-ink">{big}</span>
-          <span className="text-14 text-adm-ink-2">{small}</span>
-        </span>
-      </div>
-      {body}
-    </div>
-  )
-  return (
-    <section id={id} aria-label={title} className="flex min-w-0 flex-col gap-12">
-      <h2 className="text-19 font-semibold text-adm-ink">{title}</h2>
-      <div className="grid min-w-0 items-stretch gap-12 lg:grid-cols-[minmax(0,1fr)_32px_minmax(0,1fr)]">
-        {side('Before', before, false)}
-        <ArrowRight className="mx-auto hidden self-center text-adm-muted lg:block" aria-hidden="true" />
-        <ArrowDown className="mx-auto text-adm-muted lg:hidden" size={20} aria-hidden="true" />
-        {side('After', after, true)}
-      </div>
-      {children}
-    </section>
-  )
-}
-
-/** "10, 11 … 16" → "10–16"; anything not contiguous stays a list. */
-function span(ns: number[]) {
-  if (ns.length > 2 && ns.every((x, i) => i === 0 || x === ns[i - 1] + 1)) return `${ns[0]}–${ns[ns.length - 1]}`
-  return ns.join(', ')
-}
-
 const STATE_DOT: Record<string, string> = { exists: 'var(--color-adm-good-ink)', partial: 'var(--color-adm-gold)', missing: 'var(--color-adm-axis)' }
-
-function Field({ k, v }: { k: string; v: ReactNode }) {
-  return (
-    <div className="grid min-w-0 grid-cols-[96px_minmax(0,1fr)] gap-8 border-b border-adm-line py-6 text-12 last:border-b-0">
-      <span className="font-mono text-adm-muted">{k}</span>
-      <span className="min-w-0 break-words text-adm-ink">{v}</span>
-    </div>
-  )
-}
 
 const DECISIONS: { q: string; ours: string }[] = [
   { q: 'Four functions + Analysis as the shared maths', ours: 'Yes' },
@@ -155,17 +103,11 @@ const PLAN: { step: string; hours: string }[] = [
   { step: 'Brand and Marketing from your marketing sheet, when it arrives', hours: '2' },
 ]
 
-const EXAMPLE_ID = 'WS-C1-01'
-
 export function AkpProposalPage() {
   const rows = familyRows()
   const t = today()
-  const groups: Group[] = ['wellness', 'product', 'business', 'brand']
   const wellness = rows.filter((r) => r.group === 'wellness')
-  const ana = rows.filter((r) => r.group === 'analysis')
   const a = baseAkpById(EXAMPLE_ID)
-  const ex = EXAMPLES.find((e) => e.legacyId === EXAMPLE_ID)!
-  const newId = `WL-${ex.layer.slice(0, 3).toUpperCase()}-001`
 
   return (
     <div className="flex flex-col gap-40">
@@ -188,26 +130,7 @@ export function AkpProposalPage() {
             ))}
           </div>
         )}}
-        after={{ big: '4', small: 'functions + Analysis', body: (
-          <div className="flex flex-col gap-8">
-            <div className="grid grid-cols-2 gap-8">
-              {groups.map((g) => {
-                const mine = rows.filter((r) => r.group === g)
-                return (
-                  <div key={g} className="flex min-w-0 flex-col gap-4 rounded-12 border-t-4 bg-adm-hover p-12" style={{ borderTopColor: GROUP_FILL[g] }}>
-                    <span className="text-14 font-semibold text-adm-ink">{GROUP_NAME[g]}</span>
-                    <span className="text-24 leading-none font-semibold tabular-nums text-adm-ink">{n(mine.reduce((s, r) => s + r.count, 0))}</span>
-                    <span className="text-11 text-adm-ink-2">← {mine.map((r) => r.label).join(', ')}</span>
-                  </div>
-                )
-              })}
-            </div>
-            <div className="flex min-w-0 flex-wrap items-center gap-8 rounded-12 border-l-4 bg-adm-hover px-12 py-10 text-12" style={{ borderLeftColor: GROUP_FILL.analysis }}>
-              <strong className="font-semibold text-adm-ink">Analysis</strong>
-              <span className="text-adm-ink-2">math for all four · ← {ana.map((r) => `${r.label} ${n(r.count)}`).join(', ')}</span>
-            </div>
-          </div>
-        )}}
+        after={{ big: '4', small: 'functions + Analysis', body: <ProposalFunctions /> }}
       >
         <p className="text-12 text-adm-ink-2">Colours match: each old family moves into the block of its colour. All {n(t.total)} AKPs are kept.</p>
       </Compare>
@@ -226,17 +149,7 @@ export function AkpProposalPage() {
             ))}
           </ol>
         )}}
-        after={{ big: String(NEW_STEPS.length), small: 'steps', body: (
-          <ol className="flex flex-col gap-6">
-            {NEW_STEPS.map((s) => (
-              <li key={s.n} className="flex min-w-0 items-center gap-10 rounded-8 bg-adm-hover px-10 py-8 text-13">
-                <span className="w-16 shrink-0 text-right font-semibold tabular-nums text-adm-ink">{s.n}</span>
-                <span className="min-w-0 flex-1 font-medium text-adm-ink">{s.name}</span>
-                <span className="shrink-0 text-12 tabular-nums text-adm-ink-2">{s.from.length ? `← ${span(s.from)}` : 'new'}</span>
-              </li>
-            ))}
-          </ol>
-        )}}
+        after={{ big: String(NEW_STEPS.length), small: 'steps', body: <ProposalSteps /> }}
       />
 
       <Compare
@@ -259,21 +172,7 @@ export function AkpProposalPage() {
             <Field k="status" v={a.status} />
           </div>
         )}}
-        after={{ big: String(UNIVERSAL_FIELDS.length), small: 'fields, same for every function', body: (
-          <div className="flex flex-col gap-10">
-            <div className="flex flex-col rounded-12 bg-adm-hover px-12 py-4">
-              <Field k="id" v={newId} />
-              <Field k="function" v="Wellness" />
-              <Field k="layer" v={ex.layer} />
-              <Field k="name" v={a?.name ?? EXAMPLE_ID} />
-              <Field k="role" v={a?.causalRole ?? ''} />
-              <Field k="transition" v={ex.transition} />
-              <Field k="signal" v={a?.signal ?? 'Next check-in: steadier or not'} />
-              <Field k="example" v={ex.example} />
-            </div>
-            <div className="flex flex-wrap gap-6"><Badge tone="info">media: {ex.media}</Badge><Badge>legacy_id: {EXAMPLE_ID}</Badge></div>
-          </div>
-        )}}
+        after={{ big: String(UNIVERSAL_FIELDS.length), small: 'fields, same for every function', body: <ProposalOneAkp /> }}
       >
         <p className="text-12 text-adm-ink-2">A real AKP from the catalogue; the new wording is our draft.</p>
       </Compare>

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
-// These tests describe the catalogue production shows: the AKP update (U183) off. akpImport.test.ts covers it on.
-vi.mock('../../versions/releases', async (orig) => ({ RELEASES: { ...(await orig<typeof import('../../versions/releases')>()).RELEASES, akpUpdate: false } }))
+// These tests describe the core catalogue (proposal 1.0's 3,106, coreAkps()); the AKP update's imports (on both sites since U184) are tested in akpImport.test.ts.
+vi.mock('../../versions/releases', async (orig) => ({ RELEASES: { ...(await orig<typeof import('../../versions/releases')>()).RELEASES, akpImportData: false } }))
 import { brainMetrics, changeLine, weeklyReport } from './aiBrain'
 import { akpSummary } from './akps'
 import sheet from '../../../docs/briefs/2026-11-30-delivery-sheet.md?raw'

@@ -76,6 +76,8 @@ export const RELEASES = {
   uiV7: BUILD.environment !== 'production',
   /** Admin → AI brain → AKP proposal 2.0 (U179, J238): proposal 1.0 before → 2.0 after, with the business owner's 2–3 Dec feedback (universal naming, knowledge trees, Brand media for marketing, before/after rule). On production since U180 (J239, on request). */
   akpProposal2: true,
-  /** The AKP update (U183, J242): PathAtlas methods, techniques and frameworks plus the Brand & Marketing workbook's 215 rows as AKPs, the AKPs tree view and the Brand media pipeline on /admin/akps, and Path steps 5–7's new status. Staging only until the business owner approves D1–D11; off, production keeps today's catalogue and counts. */
+  /** The AKP update's DATA (U184, J244; split from akpUpdate): PathAtlas methods, techniques and frameworks plus the Brand & Marketing workbook's 215 rows as AKPs, the superseded-draft marks and Path steps 5–7's new status. On both sites: the product owner's "AKP matters must go to production, but anything UI stays as is". Off, the catalogue is proposal 1.0's 3,106. */
+  akpImportData: true,
+  /** The AKP update's UI (U183, J242; data split out in U184): the List / Tree / Media pipeline toggle and AkpTreeView on /admin/akps. Staging only until asked. */
   akpUpdate: BUILD.environment !== 'production',
 } as const

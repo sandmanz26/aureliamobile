@@ -85,11 +85,13 @@ export interface Akp {
   uId?: string
   uFunction?: UniversalFunction
   uDimension?: string
+  /** Second level inside the dimension (U184): Business segment, PathAtlas category, Brand workbook dimension. */
+  uSub?: string
   uLayer?: UniversalLayer
   media?: Media
   /** Today's id (WS-…, PR-…), kept beside the universal one. */
   legacyId?: string
-  /** The AKP update (U183, staging only): a drafted Brand AKP an imported workbook row covers; status is then "superseded draft". */
+  /** The AKP update (U183; data on both sites since U184): a drafted Brand AKP an imported workbook row covers; status is then "superseded draft". */
   supersededBy?: string[]
   /** Brand workbook rows: his "Emotional transition supported" (from → to). */
   transition?: string
@@ -167,10 +169,21 @@ function flipsByWords(fs: StateFlip[], text: string, k: number): string[] {
 }
 
 let CACHE: Akp[] | undefined
+let CORE: Akp[] | undefined
 
-/** The generated catalogue, before any admin edit. */
+/** The generated catalogue, before any admin edit (with the AKP update's imports when RELEASES.akpImportData is on, which it is on both sites since U184). */
 export function baseAkps(): Akp[] {
   if (CACHE) return CACHE
+  return (CACHE = withImport(coreAkps(), RELEASES.akpImportData))
+}
+
+/**
+ * The catalogue without the AKP update's imports: proposal 1.0's catalogue
+ * (3,106 AKPs, U174), frozen there so the proposal history stays true
+ * whatever is imported later. Drafted Brand AKPs carry no superseded mark here.
+ */
+export function coreAkps(): Akp[] {
+  if (CORE) return CORE
   const fs = stateFlips()
   const out: Akp[] = []
   const add = (a: Omit<Akp, 'fn' | 'kind' | 'status' | 'fromFile'> & { fn?: AkpFunction }) =>
@@ -270,7 +283,7 @@ export function baseAkps(): Akp[] {
   }
   finish(out, fs)
   markFoundation(out, fs)
-  return (CACHE = withImport(withUniversal(out), RELEASES.akpUpdate))
+  return (CORE = withUniversal(out))
 }
 
 /**

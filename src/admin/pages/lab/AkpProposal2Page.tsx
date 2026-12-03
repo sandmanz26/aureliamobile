@@ -1,17 +1,24 @@
-import { ArrowDown, ArrowRight, ChevronRight, Quote, Square } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { ArrowRight, ChevronRight, Quote, Square } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Badge, PageHeader } from '../../components/ui'
-import { familyRows, PROPOSED_LAYERS, today, type FamilyRow } from '../../data/akpProposal'
+import { GROUP_FILL, NEW_STEPS, PROPOSED_LAYERS, SNAPSHOT_1_0_TOTAL, today, UNIVERSAL_FIELDS } from '../../data/akpProposal'
+import { isImported } from '../../data/akpImport'
+import { baseAkps } from '../../data/akps'
+import { Compare, ProposalFunctions, ProposalOneAkp, ProposalSteps } from './akpProposalParts'
 import {
   BRAND_WORKBOOK,
+  APPROVAL,
+  BUSINESS_BRANCHES,
+  BUSINESS_MODELS,
+  businessSegments,
+  segmentsOf,
+  type AskStatus,
   CHANGES,
   DECISIONS_2,
   FILTERS,
   glossary,
   LEVELS,
   MEDIA_STEPS,
-  namingToday,
   PIPELINE,
   PIPELINE_ENDS,
   SCRIPT_SUBDIMENSIONS,
@@ -21,52 +28,20 @@ import {
 import { CASCADE } from '../../data/sessionBuilder'
 
 /*
- * Admin → AI brain → AKP proposal 2.0 (U179, J238). Before = proposal 1.0
- * (/admin/akp-proposal, unchanged); after = 1.0 with the business owner's
- * feedback of 2–3 Dec. Changes nothing in the AKP system; counts are read
- * from akps.ts through data/akpProposal2.ts.
+ * Admin → AI brain → AKP proposal 2.0 (U179, J238). BEFORE · 1.0 is exactly
+ * proposal 1.0's AFTER (/admin/akp-proposal): since U184 (J244) both pages draw
+ * it with the same components (akpProposalParts.tsx) from the same 1.0 snapshot
+ * (coreAkps(), 3,106), so they cannot drift. AFTER is what 2.0 changes on top,
+ * compared like with like (structure, naming, build steps and media); its counts
+ * are today's catalogue, the AKP update's imports included, and say so.
  */
 
 const n = (x: number) => x.toLocaleString('en-US')
 const link = 'underline underline-offset-2'
-
-type Group = FamilyRow['group']
-const GROUP_FILL: Record<Group, string> = {
-  wellness: 'var(--color-adm-critical)',
-  product: 'var(--color-adm-s1)',
-  business: 'var(--color-adm-s4)',
-  brand: 'var(--color-adm-s3)',
-  analysis: 'var(--color-adm-gold)',
-}
-
-type Side = { big: string; small: string; body: ReactNode }
-
-function Compare({ id, title, before, after, children }: { id: string; title: string; before: Side; after: Side; children?: ReactNode }) {
-  const side = (tag: string, { big, small, body }: Side, accent: boolean) => (
-    <div className={`flex min-w-0 flex-col gap-16 rounded-16 border p-20 ${accent ? 'border-adm-ink-2 bg-adm-surface' : 'border-adm-line bg-adm-hover'}`}>
-      <div className="flex flex-col gap-4">
-        <span className="text-11 font-semibold uppercase tracking-wider text-adm-muted">{tag}</span>
-        <span className="flex flex-wrap items-baseline gap-8">
-          <span className="text-32 leading-none font-semibold tabular-nums text-adm-ink">{big}</span>
-          <span className="text-14 text-adm-ink-2">{small}</span>
-        </span>
-      </div>
-      {body}
-    </div>
-  )
-  return (
-    <section id={id} aria-label={title} className="flex min-w-0 flex-col gap-12">
-      <h2 className="text-19 font-semibold text-adm-ink">{title}</h2>
-      <div className="grid min-w-0 items-stretch gap-12 lg:grid-cols-[minmax(0,1fr)_32px_minmax(0,1fr)]">
-        {side('Before · 1.0', before, false)}
-        <ArrowRight className="mx-auto hidden self-center text-adm-muted lg:block" aria-hidden="true" />
-        <ArrowDown className="mx-auto text-adm-muted lg:hidden" size={20} aria-hidden="true" />
-        {side('After · 2.0', after, true)}
-      </div>
-      {children}
-    </section>
-  )
-}
+const STATUS_TEXT: Record<AskStatus, string> = { done: 'Done', partly: 'Partly', open: 'Open', next: 'Next' }
+const STATUS_TONE: Record<AskStatus, 'good' | 'warning' | 'neutral' | 'info'> = { done: 'good', partly: 'warning', open: 'neutral', next: 'info' }
+const BEFORE = 'Before · 1.0'
+const AFTER = 'After · 2.0'
 
 function Chips({ items }: { items: string[] }) {
   return (
@@ -113,56 +88,102 @@ function TreeCard({ tree, compact = false }: { tree: Tree; compact?: boolean }) 
 }
 
 export function AkpProposal2Page() {
-  const rows = familyRows()
   const t = today()
-  const nt = namingToday()
   const gl = glossary()
   const ts = trees()
   const brand = ts.find((x) => x.fn === 'brand')!
   const wellness = ts.find((x) => x.fn === 'wellness')!
   const branchCount = ts.reduce((s, x) => s + x.branches.length, 0)
   const workbookRows = BRAND_WORKBOOK.reduce((s, w) => s + w.rows, 0)
-  const analysis = rows.filter((r) => r.group === 'analysis').reduce((s, r) => s + r.count, 0)
-  const identity = rows.filter((r) => r.family === 'identity').reduce((s, r) => s + r.count, 0)
+  const all = baseAkps()
+  const imported = all.filter((a) => isImported(a.id)).length
+  const signals = all.filter((a) => a.family === 'analysis').length
+  const identity = all.filter((a) => a.family === 'identity').length
+  const biz = businessSegments()
 
   return (
     <div className="flex flex-col gap-40">
       <PageHeader
         title="AKP proposal 2.0"
-        description="Proposal 1.0 updated with your feedback: one naming for all four functions, each as a knowledge tree. Nothing changes until you approve."
+        description="Left: proposal 1.0 exactly as it was approved for review. Right: what 2.0 changes on top of it. Nothing changes until you approve."
         actions={<Badge tone="warning">Proposal 2.0 · not built</Badge>}
       />
+
+      <section id="p2-approval" aria-label="Ready for your approval" className="flex min-w-0 flex-col gap-12" data-testid="p2-approval">
+        <h2 className="text-19 font-semibold text-adm-ink">Ready for your approval</h2>
+        <ul className="flex flex-col divide-y divide-adm-line rounded-12 border border-adm-line bg-adm-surface">
+          {APPROVAL.map((a) => (
+            <li key={a.ask} className="flex min-w-0 flex-col gap-4 px-16 py-10 text-13 sm:flex-row sm:items-baseline sm:gap-12">
+              <span className="w-72 shrink-0"><Badge tone={STATUS_TONE[a.status]}>{STATUS_TEXT[a.status]}</Badge></span>
+              <span className="flex min-w-0 flex-1 flex-col gap-2">
+                <span className="font-medium text-adm-ink">{a.ask} <span className="font-mono text-11 font-normal text-adm-ink-2">{a.ref}</span></span>
+                <span className="text-12 text-adm-ink-2">{a.note}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="text-13 text-adm-ink-2">{APPROVAL.filter((a) => a.status === 'done').length} done, {APPROVAL.filter((a) => a.status === 'partly').length} partly, {APPROVAL.filter((a) => a.status === 'open').length} open, {APPROVAL.filter((a) => a.status === 'next').length} next. Then tick D1–D11 under <a className={link} href="#p2-decisions">Your decisions</a>.</p>
+      </section>
+
+      <p className="rounded-12 border border-adm-line bg-adm-surface p-16 text-13 text-adm-ink-2">
+        <strong className="font-semibold text-adm-ink">How to read the numbers.</strong> Before · 1.0 counts the catalogue proposal 1.0 was written on: <span className="tabular-nums" data-testid="p2-snapshot">{n(t.total)}</span> AKPs, the same blocks as <Link className={link} to="/admin/akp-proposal">AKP proposal</Link>. After · 2.0 counts today’s catalogue: <span className="tabular-nums" data-testid="p2-today">{n(all.length)}</span> AKPs, the {n(all.length - SNAPSHOT_1_0_TOTAL)} more being the AKP update’s {n(imported)} imported rows (PathAtlas and your Brand & Marketing workbook).
+      </p>
 
       <Compare
         id="p2-structure"
         title="1 · Structure"
-        before={{ big: '3', small: 'levels: Function → Layer → AKP', body: (
-          <div className="flex flex-col gap-8">
-            <Steps items={['Function', 'Layer', 'AKP']} />
-            <p className="text-12 text-adm-ink-2">4 functions + Analysis. Media (script, voice …) only a tag on a Technique.</p>
-          </div>
-        )}}
-        after={{ big: String(LEVELS.length), small: 'levels, the same in every function', body: (
-          <div className="flex flex-col gap-8">
+        beforeTag={BEFORE}
+        afterTag={AFTER}
+        before={{ big: '4', small: 'functions + Analysis', body: <ProposalFunctions /> }}
+        after={{ big: String(LEVELS.length), small: `levels, ${branchCount} dimensions in 4 knowledge trees`, body: (
+          <div className="flex flex-col gap-10">
             <Steps items={LEVELS.map((l) => l.id)} />
-            <ul className="flex flex-col gap-4 text-12">
-              {LEVELS.map((l) => (
-                <li key={l.id} className="flex min-w-0 gap-8"><strong className="w-72 shrink-0 font-semibold text-adm-ink">{l.id}</strong><span className="min-w-0 text-adm-ink-2">{l.plain} · e.g. {l.example}</span></li>
-              ))}
-            </ul>
+            <div className="grid min-w-0 gap-8 sm:grid-cols-2">
+              {ts.map((tr) => <TreeCard key={tr.fn} tree={tr} compact />)}
+            </div>
+            <div className="flex min-w-0 flex-wrap items-center gap-8 rounded-12 border-l-4 bg-adm-hover px-12 py-10 text-12" style={{ borderLeftColor: GROUP_FILL.analysis }}>
+              <strong className="font-semibold text-adm-ink">Analysis</strong>
+              <span className="text-adm-ink-2">math for all four · signals {n(signals)} · person context {n(identity)}</span>
+            </div>
           </div>
         )}}
-      />
+      >
+        <div className="grid min-w-0 gap-12 lg:grid-cols-2">
+          <div className="flex min-w-0 flex-col gap-8 rounded-12 border border-adm-line bg-adm-surface p-16">
+            <h3 className="text-14 font-semibold text-adm-ink">Wellness · Script: the {SCRIPT_SUBDIMENSIONS.length} sub-dimensions you pointed at</h3>
+            <Steps items={SCRIPT_SUBDIMENSIONS} />
+            <p className="text-12 text-adm-ink-2">From <Link className={link} to="/admin/session-builder">How a session is built</Link>, steps {CASCADE.find((c) => c.name === SCRIPT_SUBDIMENSIONS[0])?.n}–{CASCADE.find((c) => c.name === SCRIPT_SUBDIMENSIONS[SCRIPT_SUBDIMENSIONS.length - 1])?.n}.</p>
+          </div>
+          <div className="flex min-w-0 flex-col gap-8 rounded-12 border border-adm-line bg-adm-surface p-16" data-testid="p2-business">
+            <h3 className="text-14 font-semibold text-adm-ink">Business is business: B2C, B2B and B2B2C inside every branch</h3>
+            <div className="min-w-0 overflow-x-auto">
+              <table className="w-full min-w-[360px] text-left text-12">
+                <thead className="text-adm-muted"><tr className="border-b border-adm-line"><th className="py-4 pr-8 font-medium">Branch</th>{BUSINESS_MODELS.map((m) => <th key={m} className="py-4 pr-8 text-right font-medium">{m}</th>)}</tr></thead>
+                <tbody>
+                  {BUSINESS_BRANCHES.map((b) => {
+                    const seg = segmentsOf(b.name)
+                    return (
+                      <tr key={b.name} className="border-b border-adm-line">
+                        <td className="py-4 pr-8 font-medium text-adm-ink">{b.name}</td>
+                        {BUSINESS_MODELS.map((m) => <td key={m} className="py-4 pr-8 text-right tabular-nums text-adm-ink-2">{seg.find((x) => x.segment === m)?.count ?? '–'}</td>)}
+                      </tr>
+                    )
+                  })}
+                  <tr><td className="py-4 pr-8 font-semibold text-adm-ink">All</td>{biz.map((d) => <td key={d.model} className="py-4 pr-8 text-right font-semibold tabular-nums text-adm-ink">{n(d.count)}</td>)}</tr>
+                </tbody>
+              </table>
+            </div>
+            <p className="text-12 text-adm-ink-2">The branches you liked stay; the model is the level inside them, because it cuts across them (Channels holds all three, Pricing has an employer seat and a retreat box). A channel and its 8 plays share one model; employer, clinician or seat → B2B, retreat → B2B2C; the rest by layer. Our draft rule, yours to correct.</p>
+          </div>
+        </div>
+      </Compare>
 
       <Compare
         id="p2-naming"
         title="2 · Naming"
-        before={{ big: String(nt.layerNames), small: 'different layer names today', body: (
-          <div className="flex flex-col gap-8">
-            <Chips items={FILTERS.map((f) => f.old)} />
-            <p className="text-12 text-adm-ink-2">1.0 agreed the five words but each sheet keeps its own: “Musical Mechanisms”, “Cognitive / emotional levers”, “Interaction Mechanics” all mean Mechanism.</p>
-          </div>
-        )}}
+        beforeTag={BEFORE}
+        afterTag={AFTER}
+        before={{ big: String(UNIVERSAL_FIELDS.length), small: 'fields, same for every function', body: <ProposalOneAkp /> }}
         after={{ big: String(PROPOSED_LAYERS.length), small: 'layer words + person context + signal', body: (
           <div className="flex flex-col gap-8">
             <Chips items={FILTERS.map((f) => f.universal)} />
@@ -175,55 +196,20 @@ export function AkpProposal2Page() {
                 </li>
               ))}
             </ul>
+            <p className="text-12 text-adm-ink-2">1.0 named the five layers; each sheet still kept its own words (“Musical Mechanisms”, “Interaction Mechanics” …). 2.0 maps every old name to one word, adds Dimension, and gives Identity and Analysis their own two words.</p>
           </div>
         )}}
       >
-        <p className="text-12 text-adm-ink-2">All {n(t.total)} AKPs, counted from today’s data. The full glossary is in Details.</p>
-      </Compare>
-
-      <Compare
-        id="p2-tree"
-        title="3 · Knowledge tree"
-        before={{ big: String(t.families), small: 'flat families', body: (
-          <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
-            {rows.map((r) => (
-              <div key={r.family} className="flex min-w-0 items-center gap-6 rounded-8 border-l-4 bg-adm-surface px-8 py-6 text-12" style={{ borderLeftColor: GROUP_FILL[r.group] }}>
-                <span className="min-w-0 truncate text-adm-ink">{r.label}</span>
-                <span className="ml-auto tabular-nums text-adm-ink-2">{n(r.count)}</span>
-              </div>
-            ))}
-          </div>
-        )}}
-        after={{ big: '4', small: `trees, ${branchCount} branches + Analysis`, body: (
-          <div className="flex flex-col gap-8">
-            <div className="grid min-w-0 gap-8 sm:grid-cols-2">
-              {ts.map((tr) => <TreeCard key={tr.fn} tree={tr} compact />)}
-            </div>
-            <div className="flex min-w-0 flex-wrap items-center gap-8 rounded-12 border-l-4 bg-adm-hover px-12 py-10 text-12" style={{ borderLeftColor: GROUP_FILL.analysis }}>
-              <strong className="font-semibold text-adm-ink">Analysis</strong>
-              <span className="text-adm-ink-2">the root all four read · signals {n(analysis)} · person context {n(identity)}</span>
-            </div>
-          </div>
-        )}}
-      >
-        <div className="flex min-w-0 flex-col gap-8 rounded-12 border border-adm-line bg-adm-surface p-16">
-          <h3 className="text-14 font-semibold text-adm-ink">Wellness · Script: the {SCRIPT_SUBDIMENSIONS.length} sub-dimensions you pointed at</h3>
-          <Steps items={SCRIPT_SUBDIMENSIONS} />
-          <p className="text-12 text-adm-ink-2">From <Link className={link} to="/admin/session-builder">How a session is built</Link>, steps {CASCADE.find((c) => c.name === SCRIPT_SUBDIMENSIONS[0])?.n}–{CASCADE.find((c) => c.name === SCRIPT_SUBDIMENSIONS[SCRIPT_SUBDIMENSIONS.length - 1])?.n}. Every branch gets its sub-dimensions the same way.</p>
-        </div>
+        <p className="text-12 text-adm-ink-2">After: all {n(all.length)} AKPs of today’s catalogue. The full glossary is in Details.</p>
       </Compare>
 
       <Compare
         id="p2-media"
-        title="4 · Media pipeline"
-        before={{ big: '1', small: 'function makes media', body: (
-          <div className="flex flex-col gap-8">
-            <span className="text-12 font-semibold text-adm-ink">Wellness</span>
-            <Steps items={MEDIA_STEPS} />
-            <p className="text-12 text-adm-ink-2">Brand had campaign goals, levers and story arcs, but no media steps.</p>
-          </div>
-        )}}
-        after={{ big: '2', small: 'functions, same 5 steps', body: (
+        title="3 · Build steps and media"
+        beforeTag={BEFORE}
+        afterTag={AFTER}
+        before={{ big: String(NEW_STEPS.length), small: 'steps; only Wellness makes media (step 6)', body: <ProposalSteps mark={6} /> }}
+        after={{ big: '2', small: 'functions make media, same 5 steps', body: (
           <div className="grid min-w-0 gap-8 sm:grid-cols-2">
             {(['wellness', 'brand'] as const).map((fn) => {
               const e = PIPELINE_ENDS[fn]
@@ -243,7 +229,7 @@ export function AkpProposal2Page() {
           </div>
         )}}
       >
-        <p className="text-12 text-adm-ink-2">Brand’s steps come from your Brand & Marketing workbook: {BRAND_WORKBOOK.length} dimensions, {workbookRows} rows filled. Your “copy paste” sheet stays the pipeline that turns a wellness script into marketing scripts.</p>
+        <p className="text-12 text-adm-ink-2">The 8 steps stay; step 6 now runs {MEDIA_STEPS.join(' → ')} for both. Brand’s steps come from your Brand & Marketing workbook: {BRAND_WORKBOOK.length} dimensions, {workbookRows} rows. Your “copy paste” sheet stays the pipeline that turns a wellness script into marketing scripts.</p>
       </Compare>
 
       <section id="p2-changes" aria-label="What changed from 1.0" className="flex min-w-0 flex-col gap-12">
@@ -322,7 +308,7 @@ export function AkpProposal2Page() {
             <div className="grid min-w-0 gap-8 lg:grid-cols-2">
               {[wellness, ...ts.filter((x) => x.fn !== 'wellness' && x.fn !== 'brand'), brand].map((tr) => <TreeCard key={tr.fn} tree={tr} />)}
             </div>
-            <p className="text-12 text-adm-ink-2">Wellness, Product and Business counts are today’s AKPs; Brand’s leaves are your workbook dimensions (not imported yet). Grouping is our draft.</p>
+            <p className="text-12 text-adm-ink-2">Wellness, Product and Business counts are today’s AKPs, the import included; Business’s leaves are the old layers under each model; Brand’s leaves are your workbook dimensions. Grouping is our draft.</p>
           </div>
           <div className="flex min-w-0 flex-col gap-8">
             <h3 className="text-14 font-semibold text-adm-ink">Your Brand & Marketing workbook</h3>

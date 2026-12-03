@@ -18,7 +18,7 @@
 import { baseAkps, type AkpFamily } from './akps'
 import { CASCADE } from './sessionBuilder'
 // The mapping itself lives in akpUniversal.ts since U181 (every AKP carries it now); re-exported so 2.0 reads the same source.
-import { BRAND_BRANCHES, BRAND_WORKBOOK, BUSINESS_BRANCHES, PRODUCT_BRANCHES, UNIVERSAL_LAYERS, universalLayer, type UniversalLayer } from './akpUniversal'
+import { BRAND_BRANCH_ORDER, BRAND_BRANCHES, BRAND_WORKBOOK, BUSINESS_BRANCHES, BUSINESS_MODEL_PLAIN, BUSINESS_MODELS, businessModel, PRODUCT_BRANCHES, UNIVERSAL_LAYERS, universalLayer, type BusinessModel, type UniversalLayer } from './akpUniversal'
 
 /** The four fixed levels, the same in every function (D8). */
 export const LEVELS: { id: string; plain: string; example: string }[] = [
@@ -28,7 +28,7 @@ export const LEVELS: { id: string; plain: string; example: string }[] = [
   { id: 'AKP', plain: 'One knowledge point, plain English, 4 words or fewer', example: 'Longer out-breath' },
 ]
 
-export { BUSINESS_BRANCHES, PRODUCT_BRANCHES, UNIVERSAL_LAYERS, universalLayer, type UniversalLayer }
+export { BUSINESS_BRANCHES, BUSINESS_MODELS, businessModel, PRODUCT_BRANCHES, UNIVERSAL_LAYERS, universalLayer, type BusinessModel, type UniversalLayer }
 
 export interface GlossaryRow {
   universal: UniversalLayer
@@ -97,25 +97,37 @@ export const SCRIPT_SUBDIMENSIONS: string[] = CASCADE.filter((c) => c.domain ===
 
 export const MEDIA_STEPS = ['Script', 'Voice', 'Music', 'Image', 'Video'] as const
 
-const countFamily = (f: AkpFamily) => baseAkps().filter((a) => a.family === f).length
 const countLayers = (f: AkpFamily, layers: string[]) => baseAkps().filter((a) => a.family === f && layers.includes(a.layer)).length
 const layersOf = (f: AkpFamily) => [...new Set(baseAkps().filter((a) => a.family === f).map((a) => a.layer))]
 
 // BRAND_WORKBOOK and BRAND_BRANCHES live in akpUniversal.ts since U183 (the import reads them too).
 export { BRAND_BRANCHES, BRAND_WORKBOOK }
 
+/** Count of a function's AKPs in one canonical dimension (uDimension, U184), today's catalogue. */
+const countDim = (fn: string, dim: string) => baseAkps().filter((a) => a.uFunction === fn && a.uDimension === dim).length
+
+/** Business segments (B2C / B2B / B2B2C / Shared) inside one Business branch, with counts. */
+export function segmentsOf(branch: string): { segment: BusinessModel; count: number }[] {
+  const mine = baseAkps().filter((a) => a.family === 'business' && a.uDimension === branch)
+  return BUSINESS_MODELS.map((m) => ({ segment: m, count: mine.filter((a) => a.uSub === m).length })).filter((x) => x.count)
+}
+
+/**
+ * The canonical knowledge tree (U184): the business owner, of this tree, "I like this structure".
+ * Every branch has a count from today's catalogue (uDimension); Business's leaves are its segments.
+ */
 export function trees(): Tree[] {
   const short = (f: AkpFamily, n = 3) => layersOf(f).slice(0, n)
   return [
     {
       fn: 'wellness', name: 'Wellness', purpose: 'Makes media for the product',
       branches: [
-        { name: 'Goals', leaves: ['StateFlip', 'Step X', 'Step Y', 'Step Z'], count: countFamily('goal') },
-        { name: 'Script', leaves: SCRIPT_SUBDIMENSIONS, count: countFamily('script') },
-        { name: 'Voice', leaves: short('voice'), count: countFamily('voice') },
-        { name: 'Music', leaves: short('music'), count: countFamily('music') },
-        { name: 'Image', leaves: short('image'), count: countFamily('image') },
-        { name: 'Video', leaves: short('video'), count: countFamily('video') },
+        { name: 'Goals', leaves: ['StateFlip', 'Step X', 'Step Y', 'Step Z'], count: countDim('Wellness', 'Goals') },
+        { name: 'Script', leaves: SCRIPT_SUBDIMENSIONS, count: countDim('Wellness', 'Script') },
+        { name: 'Voice', leaves: short('voice'), count: countDim('Wellness', 'Voice') },
+        { name: 'Music', leaves: short('music'), count: countDim('Wellness', 'Music') },
+        { name: 'Image', leaves: short('image'), count: countDim('Wellness', 'Image') },
+        { name: 'Video', leaves: short('video'), count: countDim('Wellness', 'Video') },
       ],
     },
     {
@@ -124,13 +136,25 @@ export function trees(): Tree[] {
     },
     {
       fn: 'business', name: 'Business', purpose: 'How the company earns',
-      branches: BUSINESS_BRANCHES.map((b) => ({ name: b.name, leaves: b.layers, count: countLayers('business', b.layers) })),
+      branches: BUSINESS_BRANCHES.map((b) => ({ name: b.name, leaves: segmentsOf(b.name).map((x) => `${x.segment} ${x.count}`), count: countLayers('business', b.layers) })),
     },
     {
       fn: 'brand', name: 'Brand', purpose: 'Makes media for marketing',
-      branches: BRAND_BRANCHES.map((b) => ({ name: b.name, leaves: b.feeds })),
+      branches: BRAND_BRANCH_ORDER.map((name) => ({ name, leaves: BRAND_BRANCHES.find((b) => b.name === name)?.feeds ?? [], count: countDim('Brand', name) })),
     },
   ]
+}
+
+export interface BusinessSegment {
+  model: BusinessModel
+  plain: string
+  count: number
+}
+
+/** Inside Business: B2C, B2B, B2B2C, Shared across all branches (U184), by businessModel(). */
+export function businessSegments(): BusinessSegment[] {
+  const biz = baseAkps().filter((a) => a.family === 'business')
+  return BUSINESS_MODELS.map((m) => ({ model: m, plain: BUSINESS_MODEL_PLAIN[m], count: biz.filter((a) => businessModel(a) === m).length }))
 }
 
 /** Same five steps, two purposes (D9). Our draft wording. */
@@ -180,4 +204,30 @@ export const CHANGES: { change: string; quote: string }[] = [
   { change: 'Brand gets Script → Voice → Music → Image → Video, from his workbook.', quote: 'brand needs to have as well below their logic ai sent you on excel sheet' },
   { change: 'Wellness keeps the same pipeline, for the product.', quote: 'Wellness will produce multi media but for product purposes' },
   { change: 'Before/after sign-off page for every version update.', quote: 'very easy to understand and sign off' },
+]
+
+/* ---------------------------------------------- Ready for approval (U184) */
+
+export type AskStatus = 'done' | 'partly' | 'open' | 'next'
+export interface ApprovalAsk {
+  ask: string
+  /** His ask id in docs/briefs/EUGENE-CONTEXT.md §0, or the decision it rests on. */
+  ref: string
+  status: AskStatus
+  note: string
+}
+
+/** The AKP audit for his sign-off (4 Dec): each of his AKP asks, honestly. Same list as docs/briefs/2026-12-04-akp-approval-checklist.md. */
+export const APPROVAL: ApprovalAsk[] = [
+  { ask: 'One universal naming in all four functions', ref: 'A67 · D8', status: 'partly', note: 'Every AKP has uId, function, dimension, layer (on production since 3 Dec). 994 names are still longer than 4 words: not renamed, waiting for your naming pass.' },
+  { ask: '4 functions + Analysis', ref: 'A66 · D1', status: 'done', note: 'Every AKP sits in Wellness, Product, Business, Brand or Analysis.' },
+  { ask: 'A knowledge tree per function', ref: 'A69 · D10', status: 'done', note: 'This tree (the one you liked) is the structure everywhere, every branch with a count. The Tree view on /admin/akps is still staging only.' },
+  { ask: 'Brand makes media for marketing', ref: 'A68 · D9', status: 'partly', note: 'Script → Voice → Music → Image → Video mapped from your workbook as data; no Brand media is generated yet.' },
+  { ask: 'Marketing inside Brand', ref: 'A30 · D2', status: 'done', note: 'Marketing mechanics are the MK- group inside Brand. Your call whether it becomes a fifth function.' },
+  { ask: 'PathAtlas imported', ref: 'A73', status: 'partly', note: '737 Wellness AKPs under Script, Path steps 5–7 restated. The script atlas Google Sheet is not imported yet.' },
+  { ask: 'Brand & Marketing workbook imported', ref: 'A68', status: 'done', note: 'All 215 rows, your ids kept; 34 of our drafts marked superseded.' },
+  { ask: '16 build steps → 8', ref: 'A66 · D6', status: 'open', note: 'Proposal only: How a session is built still shows 16 steps.' },
+  { ask: 'Before/after page for every version', ref: 'A70 · D11', status: 'done', note: 'This page, and /admin/versions/v6 and v7.' },
+  { ask: 'Business is business, b2c, b2b inside', ref: 'A77', status: 'done', note: 'B2C, B2B, B2B2C and Shared inside every Business branch.' },
+  { ask: 'Chapter repetitions from training models', ref: 'A76', status: 'next', note: 'Research drafted (fitness, martial arts, sport, habit, MBSR, CBT-I), not applied to the chapter model yet.' },
 ]

@@ -1,11 +1,13 @@
 /**
- * The AKP update (U183, J242), staging only behind RELEASES.akpUpdate: the
+ * The AKP update (U183, J242). Since U184 (J244) the data is on both sites
+ * behind RELEASES.akpImportData; only the tree / pipeline UI stays staging
+ * behind RELEASES.akpUpdate. The
  * business owner's two new workbooks as AKPs in the universal language
  * (akpUniversal.ts). Rows are extracted by scripts/akp/extract.py into
  * generated/akpSource.ts (`pathAtlas`, `brandMarketing`); this file turns
  * them into AKPs. Pure and deterministic: the same rows always get the same
- * ids. akps.ts appends them to the catalogue only when the flag is on, so
- * production (flag off) keeps exactly today's catalogue and counts.
+ * ids. akps.ts appends them to the catalogue when akpImportData is on;
+ * coreAkps() keeps the catalogue without them (proposal 1.0's 3,106).
  *
  * 1. PathAtlas CNN (Path steps 5–7 of "How a session is built"):
  *    - Methods (Category <> Methods, plus the methods named only in Methods
@@ -20,7 +22,7 @@
  *      the catalogue's other Frameworks layer is a Method already;
  *    - CategoryScriptEnhancements → one Technique per technique type (how its
  *      script is written: pauses, sentences, tone, closing).
- *    Every one sits under Wellness in a dimension "Path · <category>".
+ *    Every one sits under Wellness · Script (the canonical tree, U184), sub-dimension "Path · <category>".
  *    The workbook has no technique column next to frameworks, so Technique →
  *    Framework links are made where the framework's name or focus names the
  *    technique (stated on each link's AKP source). A name another Wellness
@@ -39,7 +41,7 @@
 
 import type { Akp, AkpStatusAny } from './akps'
 import { AKP_SOURCE } from './generated/akpSource'
-import { BRAND_BRANCHES, FUNCTION_CODE, LAYER_CODE, type Media, type UniversalLayer } from './akpUniversal'
+import { BRAND_BRANCHES, BRAND_DIM_BRANCH, FUNCTION_CODE, LAYER_CODE, type Media, type UniversalLayer } from './akpUniversal'
 
 const PA = AKP_SOURCE.pathAtlas
 const BM = AKP_SOURCE.brandMarketing
@@ -47,6 +49,9 @@ const pad3 = (n: number) => String(n).padStart(3, '0')
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 const PA_FROM = (tab: string, id: string) => `from PathAtlas CNN / ${tab} / ${id}`
 const BM_FROM = (sheet: string, id: string) => `from Brand & Marketing workbook / ${sheet} / ${id}`
+
+/** An AKP the update imported (PathAtlas or the Brand workbook), by its id. */
+export const isImported = (id: string) => id.startsWith('WS-PA-') || id.startsWith('BR-WB-')
 
 export const SUPERSEDED: AkpStatusAny = 'superseded draft'
 
@@ -137,7 +142,7 @@ export function importAkps(base: readonly Akp[]): ImportResult {
       id: p.id, name: p.name, family: 'script', fn: 'wellness', kind: 'strategy', layer: p.oldLayer, modality: 'Script',
       description: p.description, causalRole: p.causal, flips: [], links: [], source: p.source, fromFile: true, status: 'draft',
       ...(p.signal ? { signal: p.signal } : {}),
-      uId: nextUid(FUNCTION_CODE.Wellness, p.layer), uFunction: 'Wellness', uDimension: p.dimension, uLayer: p.layer, media: 'script', legacyId: p.legacyId, uFixed: true,
+      uId: nextUid(FUNCTION_CODE.Wellness, p.layer), uFunction: 'Wellness', uDimension: 'Script', uSub: p.dimension, uLayer: p.layer, media: 'script', legacyId: p.legacyId, uFixed: true,
     })
     index.set(p.id, added[added.length - 1])
     return p.id
@@ -229,7 +234,7 @@ export function importAkps(base: readonly Akp[]): ImportResult {
         signal: r.signal, flips: [], links: [], source: BM_FROM(s.sheet, r.id), fromFile: true, status: 'draft',
         usedFor: m.sheet === 'Audience Emotions & States' ? `a Buyer StateFlip: ${r.transition}` : undefined,
         helps: r.transition ? `move a buyer ${r.transition}` : undefined,
-        uId: nextUid(m.group, m.layer), uFunction: 'Brand', uDimension: m.dimension, uLayer: m.layer, ...(media ? { media } : {}), legacyId: r.id, uFixed: true,
+        uId: nextUid(m.group, m.layer), uFunction: 'Brand', uDimension: BRAND_DIM_BRANCH[m.dimension] ?? 'Script', uSub: m.dimension, uLayer: m.layer, ...(media ? { media } : {}), legacyId: r.id, uFixed: true,
         transition: r.transition, ...(m.sheet === 'Audience Emotions & States' ? { flipDomain: 'buyer' as const } : {}),
       })
       index.set(id, added[added.length - 1])
@@ -291,8 +296,8 @@ export interface PipelineStep {
 export function brandPipeline(list: readonly Akp[]): PipelineStep[] {
   const imported = list.filter((a) => a.family === 'brand' && a.id.startsWith('BR-WB-'))
   return MEDIA_ORDER.map((media) => {
-    const feeds = imported.filter((a) => brandMediaOf(a.uDimension ?? '').includes(media))
-    return { media, ids: feeds.map((a) => a.id), dimensions: countBy(feeds.map((a) => a.uDimension ?? '')) }
+    const feeds = imported.filter((a) => brandMediaOf(a.uSub ?? '').includes(media))
+    return { media, ids: feeds.map((a) => a.id), dimensions: countBy(feeds.map((a) => a.uSub ?? '')) }
   })
 }
 
