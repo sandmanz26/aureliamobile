@@ -19,6 +19,13 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-04 — Latest update date in the admin header (U187, J248)
+
+Admin header shows "Updated <date>" from the build time, also on phones.
+
+Branches: `web_app`, `admin_cms`, `web_prod`.
+
+
 ### 2026-12-04 — Media frameworks on production (U186, J247)
 
 `RELEASES.mediaFrameworks` switched on for production, on request.

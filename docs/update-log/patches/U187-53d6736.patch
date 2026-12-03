@@ -1,0 +1,58 @@
+From 53d67362a2711897e236c30fa792bd23ba25bc05 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 15:57:24 +0000
+Subject: [PATCH] Admin header shows the latest update date, on phones too
+ (U187)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/admin/AdminLayout.tsx | 19 ++++++++++++++++++-
+ 1 file changed, 18 insertions(+), 1 deletion(-)
+
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index bfac0c4..01c50d9 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -843,16 +843,19 @@ export function AdminLayout() {
+                   <span className="font-medium text-adm-ink">{trail?.item ?? 'Admin'}</span>
+                 )}
+               </span>
++              <span className="flex shrink-0 items-center gap-6">
++              <UpdatedChip />
+               <span
+                 className="shrink-0 rounded-full bg-adm-hover px-8 py-2 text-12 font-medium text-adm-ink-2"
+                 title={`${BUILD.label}: there is no backend yet, so every figure in the admin is mock or simulated unless a page says it was measured.`}
+               >
+                 Data is mock
+               </span>
++              </span>
+             </div>
+           ) : (
+             <span className="text-12 text-adm-muted">
+-              Environment: <span className="font-medium text-adm-ink">{BUILD.label}</span> · Data is mock
++              Environment: <span className="font-medium text-adm-ink">{BUILD.label}</span> · Data is mock · <UpdatedChip plain />
+             </span>
+           )}
+         </header>
+@@ -868,3 +871,17 @@ export function AdminLayout() {
+     </div>
+   )
+ }
++
++/** U187 (J248): when this deployment was last updated, in the header so it shows on a phone too (the sidebar badge is hidden below lg). */
++function UpdatedChip({ plain = false }: { plain?: boolean }) {
++  const d = new Date(BUILD.builtAt)
++  const text = Number.isNaN(d.getTime()) ? null : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
++  if (!text) return null
++  const title = `Last updated ${d.toLocaleString('en-GB')} · ${BUILD.label} · ${BUILD.commit}`
++  if (plain) return <span title={title}>Updated {text}</span>
++  return (
++    <span title={title} className="shrink-0 rounded-full bg-adm-hover px-8 py-2 text-12 font-medium text-adm-ink-2">
++      Updated {text}
++    </span>
++  )
++}
+-- 
+2.43.0
+
