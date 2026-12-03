@@ -515,6 +515,13 @@ function RelationshipGraph() {
     setLinked({ ...linked, undone: true })
   }
   const isChapter = focus === CHAPTER
+  const flipsIn = (dim: string) => stateFlips().filter((x) => x.dimension === dim)
+  const focusGroup = isChapter ? CHAPTER : (stateFlipById(focus)?.dimension ?? STATEFLIP_DIMENSIONS[0].id)
+  const pickFocus = (v: string) => {
+    setFocus(v)
+    setMods([])
+    setLayer('all')
+  }
   const editsNow = store.edits
   const base = useMemo(() => (isChapter ? chapterGraph() : flipGraph(focus, editsNow.length)), [focus, isChapter, editsNow])
   const modOf = (n: GraphNode) => n.group.split(' · ')[0]
@@ -551,17 +558,22 @@ function RelationshipGraph() {
       title="How AKPs relate"
       description="Pick a StateFlip to see its goal AKP in the middle and the strategy AKPs serving it around it, or sleep chapter 1 (read only). Zoom and pan; Follow the path walks StateFlip → goal AKPs → strategy AKPs. Click a node to edit it; drag from one node to another to link them."
     >
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,420px)_minmax(0,220px)]">
-        <Select
-          label="Focus"
-          value={focus}
-          onChange={(v) => {
-            setFocus(v)
-            setMods([])
-            setLayer('all')
-          }}
-          options={[...stateFlips().map((x) => [x.id, `${x.id} ${x.title}`] as [string, string]), [CHAPTER, 'Sleep · chapter 1 (AKP Graph Explorer, read only)']]}
-        />
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,560px)_minmax(0,220px)]">
+        {/* U190: two linked selects (dimension, then its StateFlips) instead of one list of all 125, which filled the screen. */}
+        <div className="grid min-w-0 grid-cols-1 gap-8 sm:grid-cols-[minmax(0,180px)_minmax(0,1fr)]">
+          <Select
+            label="StateFlip group"
+            value={focusGroup}
+            onChange={(g) => pickFocus(g === CHAPTER ? CHAPTER : (flipsIn(g)[0]?.id ?? focus))}
+            options={[...STATEFLIP_DIMENSIONS.map((d) => [d.id, `${d.label} (${d.code})`] as [string, string]), [CHAPTER, 'Sleep chapter 1']]}
+          />
+          <Select
+            label="Focus"
+            value={focus}
+            onChange={pickFocus}
+            options={isChapter ? [[CHAPTER, 'Sleep · chapter 1 (AKP Graph Explorer, read only)']] : flipsIn(focusGroup).map((x) => [x.id, `${x.id} ${x.title}`] as [string, string])}
+          />
+        </div>
         <Select label="Layer" value={layer} onChange={setLayer} options={[['all', 'All layers'], ...layers.map((l) => [l, l] as [string, string])]} />
       </div>
       <div className="flex flex-wrap items-center gap-6" role="group" aria-label="Modality">

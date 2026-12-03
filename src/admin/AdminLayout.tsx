@@ -56,7 +56,8 @@ import type { LucideIcon } from 'lucide-react'
 import { GitCompareArrows } from 'lucide-react'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { navActive } from './navMatch'
 import { z } from 'zod'
 import { AureliaLogo } from '../components/ui/AureliaLogo'
 import { BuildBadge } from '../components/ui/BuildBadge'
@@ -418,9 +419,9 @@ const NAV2: NavGroup[] = [
 const MENU: NavGroup[] = RELEASES.adminNav2 ? NAV2 : NAV
 
 /** The group and item for the current page (the compact header's trail). */
-function trailFor(pathname: string) {
+function trailFor(pathname: string, search: string) {
   for (const group of MENU)
-    for (const item of group.items) if (!item.coming && !item.external && matches(item, pathname)) return { group: group.section, item: item.label, hint: item.hint }
+    for (const item of group.items) if (!item.coming && !item.external && matches(item, pathname, search)) return { group: group.section, item: item.label, hint: item.hint }
   return null
 }
 
@@ -429,8 +430,11 @@ const FoldState = z.record(z.string(), z.boolean())
 const FOLD_KEY = 'aurelia.admin.nav2Open'
 const OPEN_KEY = 'aurelia.admin.navOpen'
 
-function matches(item: NavItem, pathname: string) {
-  return item.end ? pathname === item.to : pathname === item.to || pathname.startsWith(`${item.to}/`)
+const ALL_ITEMS: NavItem[] = MENU.flatMap((g) => g.items)
+
+/** U190: the query counts too (navMatch.ts), so Brand AKPs and AKPs are never both current. */
+function matches(item: NavItem, pathname: string, search = '') {
+  return navActive(item, pathname, search, ALL_ITEMS)
 }
 
 function isTypingTarget(el: EventTarget | null) {
@@ -450,7 +454,7 @@ function isTypingTarget(el: EventTarget | null) {
  */
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const { isEnabled } = useFeatureFlags()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const navigate = useNavigate()
   const [opened, setOpened] = useState<string[]>(() => readJson(OPEN_KEY, OpenSections, []))
   const [folds, setFolds] = useState<Record<string, boolean>>(() => readJson(FOLD_KEY, FoldState, {}))
@@ -460,7 +464,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const q = query.trim().toLowerCase()
   const groups = MENU.map((group) => {
     const enabled = group.items.filter(
-      (item) => isEnabled(item.flag) && (!item.coming || q === '') && (!item.hidden || q !== '' || matches(item, pathname)),
+      (item) => isEnabled(item.flag) && (!item.coming || q === '') && (!item.hidden || q !== '' || matches(item, pathname, search)),
     )
     const sectionHit = q !== '' && group.section.toLowerCase().includes(q)
     return {
@@ -543,23 +547,22 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
         <span className="rounded-full border border-white/15 px-6 text-12 text-white/55">coming</span>
       </span>
     ) : (
-    <NavLink
+    <Link
       key={item.to}
       to={item.to}
-      end={item.end}
+      aria-current={matches(item, pathname, search) ? 'page' : undefined}
       data-nav-item=""
       onClick={onPick}
       title={item.hint}
-      className={({ isActive }) =>
+      className={
         `flex items-center gap-10 rounded-8 px-10 py-6 text-13 transition-colors ${
-          isActive ? 'bg-white/12 font-medium text-white' : 'text-white/65 hover:bg-white/6 hover:text-white'
-        }`
-      }
+          matches(item, pathname, search) ? 'bg-white/12 font-medium text-white' : 'text-white/65 hover:bg-white/6 hover:text-white'
+        }`}
     >
       {Icon && <Icon size={15} aria-hidden="true" />}
       <span className="min-w-0 flex-1">{item.label}</span>
       {item.external && <ExternalLink size={12} aria-label="opens the wiki" className="shrink-0 text-white/40" />}
-    </NavLink>
+    </Link>
   )
 
   if (RELEASES.adminNav2) {
@@ -583,28 +586,27 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
           <span className="truncate">{item.label} · coming soon</span>
         </span>
       ) : (
-        <NavLink
+        <Link
           key={item.to}
           to={item.to}
-          end={item.end}
+          aria-current={matches(item, pathname, search) ? 'page' : undefined}
           data-nav-item=""
           onClick={onPick}
           title={item.hint ? `${item.label}: ${item.hint}` : item.label}
-          className={({ isActive }) =>
+          className={
             `${size} relative transition-colors ${
-              isActive
+              matches(item, pathname, search)
                 ? 'bg-white/10 font-semibold text-white before:absolute before:inset-y-8 before:left-0 before:w-2 before:rounded-full before:bg-adm-gold'
                 : top
                   ? 'text-white hover:bg-white/6'
                   : 'text-white/70 hover:bg-white/6 hover:text-white'
-            }`
-          }
+            }`}
         >
           {Icon && <Icon size={18} aria-hidden="true" className="shrink-0" />}
           {ChildIcon && <ChildIcon size={16} aria-hidden="true" className="shrink-0 opacity-80" />}
           <span className="min-w-0 flex-1 truncate">{item.label}</span>
           {item.external && <ExternalLink size={13} aria-label="opens the wiki" className="shrink-0 text-white/45" />}
-        </NavLink>
+        </Link>
       )
     }
     return (
@@ -635,9 +637,9 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
           {visible.length === 0 && <p className="px-12 py-8 text-13 text-white/70">No page matches “{query.trim()}”. Try a page name, like StateFlips, AKP or Cost.</p>}
           {visible.map((group) => {
             // A section folds open by default only while no section holds the page (Start here, the wiki).
-            const anyCurrent = visible.some((g) => !g.flat && g.items.some((item) => matches(item, pathname)))
+            const anyCurrent = visible.some((g) => !g.flat && g.items.some((item) => matches(item, pathname, search)))
             if (group.flat) return <div key={group.section} className="flex flex-col">{group.items.map((item) => item2(item, group.icon))}</div>
-            const current = group.items.some((item) => matches(item, pathname))
+            const current = group.items.some((item) => matches(item, pathname, search))
             const isOpen = q !== '' || current || (folds[group.section] ?? (!anyCurrent && !!group.defaultOpen))
             const locked = q !== '' || current
             return (
@@ -705,7 +707,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
               </div>
             )
           const Icon = group.icon
-          const current = group.items.some((item) => matches(item, pathname))
+          const current = group.items.some((item) => matches(item, pathname, search))
           const isOpen = q !== '' || current || (RELEASES.adminNav2 ? (folds[group.section] ?? !!group.defaultOpen) : opened.includes(group.section))
           const locked = q !== '' || current
           return (
@@ -775,9 +777,9 @@ function RailFooter({ onNavigate }: { onNavigate?: () => void }) {
 
 export function AdminLayout() {
   const [open, setOpen] = useState(false)
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const nav2 = RELEASES.adminNav2
-  const trail = nav2 ? trailFor(pathname) : null
+  const trail = nav2 ? trailFor(pathname, search) : null
 
   return (
     <div className="adm-root flex min-h-screen bg-adm-bg" data-nav2={nav2 ? '' : undefined}>

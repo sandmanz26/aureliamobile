@@ -1,6 +1,7 @@
 import { Cable, Footprints, Maximize, Minus, Plus } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { forceLayout } from '../../data/forceLayout'
+import { panView } from './akpGraphView'
 import { iconForLabel, shapePath, type Look } from './akpStyle'
 
 /**
@@ -275,7 +276,9 @@ export function AkpGraph({ nodes, links, linkStyles, legend, onOpen, aria, editi
         setDrag({ from: g.node.id, x: w.x, y: w.y, over: over !== g.node.id ? over : null })
       }
     } else if (g.pan) {
-      setView((v) => ({ ...v, x: g.pan!.vx + b.x - g.pan!.sx, y: g.pan!.vy + b.y - g.pan!.sy }))
+      // U190: capture the start now; the updater runs later, after a pointerup may have cleared g.pan.
+      const start = g.pan
+      setView((v) => panView(v, start, b))
     }
   }
   const onUp = (e: ReactPointerEvent<SVGSVGElement>) => {
