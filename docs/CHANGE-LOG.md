@@ -19,6 +19,13 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-04 — Admin Help drawer (U189, J252)
+
+Help button in the admin header opens a per-page explanation drawer (staging only, `RELEASES.adminHelp`).
+
+Branches: `web_app`, `admin_cms`.
+
+
 ### 2026-12-04 — Approval and decision sections hidden (U188, J249)
 
 Proposal 1.0/2.0 and v6/v7 before/after pages no longer show "Ready for your approval" or "Your decisions" (`RELEASES.approvalSections` = false).

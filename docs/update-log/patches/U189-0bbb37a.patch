@@ -1,0 +1,289 @@
+From 0bbb37a9a13c6a447bf37f5c35dcf904a2c1767e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 17:20:37 +0000
+Subject: [PATCH] Admin Help drawer explaining each page for a new user (U189,
+ staging)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/admin/AdminLayout.tsx         |   4 +-
+ src/admin/components/PageHelp.tsx |  67 ++++++++++++++++
+ src/admin/data/pageHelp.test.ts   |  13 +++
+ src/admin/data/pageHelp.ts        | 129 ++++++++++++++++++++++++++++++
+ src/versions/releases.ts          |   2 +
+ 5 files changed, 214 insertions(+), 1 deletion(-)
+ create mode 100644 src/admin/components/PageHelp.tsx
+ create mode 100644 src/admin/data/pageHelp.test.ts
+ create mode 100644 src/admin/data/pageHelp.ts
+
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index 01c50d9..707bd51 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -60,6 +60,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+ import { z } from 'zod'
+ import { AureliaLogo } from '../components/ui/AureliaLogo'
+ import { BuildBadge } from '../components/ui/BuildBadge'
++import { PageHelpButton } from './components/PageHelp'
+ import { BUILD } from '../lib/build'
+ import { PageSkeleton } from '../components/ui/PageSkeleton'
+ import { useFeatureFlags } from '../demo/FeatureFlags'
+@@ -419,7 +420,7 @@ const MENU: NavGroup[] = RELEASES.adminNav2 ? NAV2 : NAV
+ /** The group and item for the current page (the compact header's trail). */
+ function trailFor(pathname: string) {
+   for (const group of MENU)
+-    for (const item of group.items) if (!item.coming && !item.external && matches(item, pathname)) return { group: group.section, item: item.label }
++    for (const item of group.items) if (!item.coming && !item.external && matches(item, pathname)) return { group: group.section, item: item.label, hint: item.hint }
+   return null
+ }
+ 
+@@ -844,6 +845,7 @@ export function AdminLayout() {
+                 )}
+               </span>
+               <span className="flex shrink-0 items-center gap-6">
++              {RELEASES.adminHelp && <PageHelpButton pathname={pathname} title={trail?.item ?? 'Admin'} hint={trail?.hint} />}
+               <UpdatedChip />
+               <span
+                 className="shrink-0 rounded-full bg-adm-hover px-8 py-2 text-12 font-medium text-adm-ink-2"
+diff --git a/src/admin/components/PageHelp.tsx b/src/admin/components/PageHelp.tsx
+new file mode 100644
+index 0000000..a913c57
+--- /dev/null
++++ b/src/admin/components/PageHelp.tsx
+@@ -0,0 +1,67 @@
++import { CircleHelp } from 'lucide-react'
++import { useState } from 'react'
++import { Link } from 'react-router-dom'
++import { Drawer } from './Drawer'
++import { GENERAL_HELP, helpFor } from '../data/pageHelp'
++
++/**
++ * The header's Help button and its drawer (U189, J252): what this page is,
++ * how to read it, its words, and the admin's general furniture. A drawer so
++ * the page itself stays as it is; full width on a phone (Drawer's own rule).
++ */
++export function PageHelpButton({ pathname, title, hint }: { pathname: string; title: string; hint?: string }) {
++  const [open, setOpen] = useState(false)
++  const help = helpFor(pathname, hint)
++  return (
++    <>
++      <button
++        type="button"
++        onClick={() => setOpen(true)}
++        aria-label={`Help: ${title}`}
++        className="flex shrink-0 items-center gap-4 rounded-full bg-adm-hover px-8 py-2 text-12 font-medium text-adm-ink-2 hover:text-adm-ink focus-visible:outline-2 focus-visible:outline-adm-accent"
++      >
++        <CircleHelp size={14} aria-hidden="true" />
++        <span className="hidden sm:inline">Help</span>
++      </button>
++      <Drawer open={open} title={title} kicker="Help · this page" onClose={() => setOpen(false)}>
++        <div className="flex flex-col gap-20 text-13 text-adm-ink">
++          {help ? (
++            <>
++              <p className="text-14">{help.what}</p>
++              {help.how && (
++                <section className="flex flex-col gap-6">
++                  <h3 className="text-12 font-semibold uppercase tracking-wider text-adm-muted">How to use it</h3>
++                  <ol className="flex list-decimal flex-col gap-4 pl-18">
++                    {help.how.map((s) => <li key={s}>{s}</li>)}
++                  </ol>
++                </section>
++              )}
++              {help.terms && (
++                <section className="flex flex-col gap-6">
++                  <h3 className="text-12 font-semibold uppercase tracking-wider text-adm-muted">Words on this page</h3>
++                  <dl className="flex flex-col gap-8">
++                    {help.terms.map(([t, m]) => (
++                      <div key={t}><dt className="font-semibold">{t}</dt><dd className="text-adm-ink-2">{m}</dd></div>
++                    ))}
++                  </dl>
++                </section>
++              )}
++              {help.note && <p className="rounded-8 bg-adm-hover px-12 py-8 text-adm-ink-2">{help.note}</p>}
++            </>
++          ) : (
++            <p>No notes for this page yet.</p>
++          )}
++          <section className="flex flex-col gap-6 border-t border-adm-line pt-16">
++            <h3 className="text-12 font-semibold uppercase tracking-wider text-adm-muted">Everywhere in the admin</h3>
++            <dl className="flex flex-col gap-8">
++              {GENERAL_HELP.map(([t, m]) => (
++                <div key={t}><dt className="font-semibold">{t}</dt><dd className="text-adm-ink-2">{m}</dd></div>
++              ))}
++            </dl>
++            <p className="text-adm-ink-2">More words: <Link className="font-medium text-adm-accent underline" to="/admin/dictionary" onClick={() => setOpen(false)}>Dictionary</Link>.</p>
++          </section>
++        </div>
++      </Drawer>
++    </>
++  )
++}
+diff --git a/src/admin/data/pageHelp.test.ts b/src/admin/data/pageHelp.test.ts
+new file mode 100644
+index 0000000..f6e3d7c
+--- /dev/null
++++ b/src/admin/data/pageHelp.test.ts
+@@ -0,0 +1,13 @@
++import { describe, expect, it } from 'vitest'
++import { PAGE_HELP, helpFor } from './pageHelp'
++
++describe('admin page help', () => {
++  it('finds a page, ignores a trailing slash, falls back to the hint', () => {
++    expect(helpFor('/admin/akps/')?.what).toBe(PAGE_HELP['/admin/akps'].what)
++    expect(helpFor('/admin/somewhere', 'A hint')).toEqual({ what: 'A hint' })
++    expect(helpFor('/admin/somewhere')).toBeNull()
++  })
++  it('has no empty entries', () => {
++    for (const [k, h] of Object.entries(PAGE_HELP)) expect(h.what.length, k).toBeGreaterThan(10)
++  })
++})
+diff --git a/src/admin/data/pageHelp.ts b/src/admin/data/pageHelp.ts
+new file mode 100644
+index 0000000..fe73f13
+--- /dev/null
++++ b/src/admin/data/pageHelp.ts
+@@ -0,0 +1,129 @@
++/**
++ * Admin page help (U189, J252): the text behind the header's "Help" drawer.
++ * The product owner found many admin elements confusing for a new user, so
++ * every page gets a plain explanation one tap away instead of more text on
++ * the page itself. Pages without an entry fall back to their sidebar hint
++ * plus the general part, so nothing opens empty.
++ *
++ * Plain data, kept out of the component so it can be tested.
++ */
++export interface PageHelp {
++  /** One or two sentences: what the page is for. */
++  what: string
++  /** How to read or use it, step by step. */
++  how?: string[]
++  /** Words on the page that need a meaning. */
++  terms?: [term: string, meaning: string][]
++  /** What is real and what is sample, or a common trap. */
++  note?: string
++}
++
++/** Shared by every page: the admin's own furniture. */
++export const GENERAL_HELP: [string, string][] = [
++  ['Updated <date>', 'When this site was last deployed. If it is older than a change you expect, the deploy has not finished yet, or the app is waiting for you to tap Reload.'],
++  ['Data is mock', 'There is no backend yet. Every number is sample or simulated unless the page says it was measured.'],
++  ['Done · Partly · Missing', 'Green = works today, amber = exists in part, grey or red = not built yet.'],
++  ['AKP', 'A building block of knowledge the AI uses: a technique, a voice style, a music mood, a brand message.'],
++  ['StateFlip', 'The product promise: one bad state turned into a good one, e.g. "can’t sleep" → "sleeps well".'],
++  ['Chapter', 'One short audio session on the way to a StateFlip. Several chapters make one flip.'],
++  ['Staging / Production', 'Staging is the rehearsal site where new work lands first; production is what everyone sees.'],
++]
++
++export const PAGE_HELP: Record<string, PageHelp> = {
++  '/admin': {
++    what: 'The front door of the admin: where the work is and which figures are sample data.',
++    how: ['Open a section in the left menu (on a phone: the ☰ button).', 'Start with AI brain → Dictionary if a word is unfamiliar.'],
++  },
++  '/admin/dictionary': {
++    what: 'Plain meanings of every word used across the admin.',
++    how: ['Search or scroll for the word.', 'Each entry has an everyday example and a link to where it is used.'],
++  },
++  '/admin/ai-brain': {
++    what: 'Everything the AI knows, in one picture: the five functions (Wellness, Product, Business, Brand, Analysis), their targets, and how far each target is reached.',
++    how: ['Read the top line first: it says how many StateFlips and AKPs exist.', 'Each card links to the page with the detail.'],
++    note: 'The share of a target reached is a model estimate, not measured on users.',
++  },
++  '/admin/akps': {
++    what: 'The full AKP catalogue: every building block the AI can use, with search, filters and download.',
++    how: [
++      'Use the filters (Function, Dimension, Layer) to narrow the list; the count updates as you go.',
++      'Tap a row to see the AKP in full: what it is, where it came from, and what it links to.',
++      'Download gives the current filtered list as Excel or CSV.',
++    ],
++    terms: [
++      ['Universal ID', 'The new name, e.g. WL-MET-012 = Wellness · Method · number 12. Old IDs are kept beside it.'],
++      ['Function', 'Wellness (makes the session), Product, Business, Brand (sells Aurelia), Analysis (reads signals).'],
++      ['Layer', 'How deep the block sits: Outcome → Mechanism → Method → Technique → Skill, plus Person context and Signal.'],
++      ['Foundation 1,000', 'The first thousand AKPs to build with, marked with a star.'],
++    ],
++    note: 'Nothing old was deleted: 3,106 original AKPs plus 952 imported (PathAtlas and the Brand workbook).',
++  },
++  '/admin/akp-proposal': {
++    what: 'Proposal 1.0 for how AKPs should be organised: before on the left, after on the right.',
++    how: ['Read each row left to right: today → proposed.', 'Answer or comment in chat; nothing changes until it is agreed.'],
++  },
++  '/admin/akp-proposal-2': {
++    what: 'Proposal 2.0: what changes on top of 1.0. The left side is exactly 1.0, the right side is 2.0.',
++    how: ['Read before → after per row.', 'The tree shows each function as branches with their AKPs.', '"Details" at the bottom holds the full glossary and every tree.'],
++    terms: [['B2C / B2B / B2B2C', 'Who buys: a person, a company, or a person through a partner (clinic, insurer). They sit inside Business.']],
++  },
++  '/admin/stateflips': {
++    what: 'All 125 StateFlips: the bad state, the good state, and how a person moves between them. Sleep is worked out in full.',
++    how: ['Pick a StateFlip to open it.', 'The score line shows the start (bad) and the target (good); X, Y and Z are the steps on the way.'],
++    terms: [['Mood · Habit · Skill', 'The three stages a person passes: feel better now, do it regularly, then do it on their own.']],
++  },
++  '/admin/chapters': {
++    what: 'What one chapter is: its layers, how long it takes, what it costs, and the Coach Planner that schedules chapters.',
++    how: ['Read the time model: minutes per chapter, how often it is repeated, days to the flip.', 'The planner shows up to three StateFlips in parallel and re-plans after each check-in.'],
++    note: 'Days and costs are model estimates.',
++  },
++  '/admin/session-builder': {
++    what: 'How one session is made, step by step: Meta → Path → Script, then Voice → Music → Image → Video → Assembly.',
++    how: [
++      'Summary shows how many steps are finished; Detail lists each step with its status.',
++      'The worked example is chapter 1 (or 7) of the sleep StateFlip.',
++      'Wellness / Brand switches between a healing session and marketing content.',
++    ],
++    terms: [['Production Brief', 'The one instruction the backend will receive to produce a session: script, voice, music, image and timing together.']],
++    note: 'Most media steps are Partly or Missing because there is no backend yet.',
++  },
++  '/admin/therapeutic-funnel': {
++    what: 'Per StateFlip: how many people have the problem, reach the flip, and stay well, with where they drop off.',
++    how: ['Read top to bottom; the biggest drop is the first thing to fix.'],
++    note: 'Simulated numbers.',
++  },
++  '/admin/personas': { what: 'Made-up research people the simulated tests run on. Not real users.' },
++  '/admin/user-journey': {
++    what: 'The moments in a day when people reach for Aurelia, and what serves each moment.',
++    how: ['Use "Guide" on the page for a short tour.'],
++  },
++  '/admin/business-funnel': {
++    what: 'How many people get from first visit to paying, step by step.',
++    how: ['Use "Guide" on the page for a short tour.'],
++    note: 'Simulated numbers.',
++  },
++  '/admin/healing-map': { what: 'Which building blocks help which state, and how the map learns from check-ins.' },
++  '/admin/reports': { what: 'Every report in one place, and the loop from sources to decisions.', how: ['Tap a report card to open it; tap any number to see where it comes from.'] },
++  '/admin/reports/buyer-agent': { what: 'Would simulated buyers pay, and at what price.', note: 'AI-simulated buyers, not real customers.' },
++  '/admin/reports/ux-feedback': { what: 'What the feedback group says about the app, grouped by theme.' },
++  '/admin/reports/combination': { what: 'Journey, personas and buyer results read together, to find where they agree.' },
++  '/admin/reports/cost': { what: 'What one user costs to serve (AI, voice, music, image), and the cost per StateFlip.', note: 'Supplier prices are list prices; usage is modelled.' },
++  '/admin/reports/b2b2c': { what: 'Which partner channels (clinics, insurers, employers) to test first, and why.' },
++  '/admin/reports/metrics': { what: 'Every number used in the reports, traced to its data and formula, so any figure can be checked.' },
++  '/admin/versions/v6': {
++    what: 'Design version 6 of the app, before → after: Data sources as one list, and Progress analytics.',
++    how: ['Compare each pair of screens; reply in chat with what to keep or change.'],
++    note: 'v6 is on staging only.',
++  },
++  '/admin/versions/v7': {
++    what: 'Design version 7 of the app, before → after: the Coach Planner.',
++    how: ['Compare each pair of screens; reply in chat with what to keep or change.'],
++    note: 'v7 is on staging only.',
++  },
++}
++
++/** The help for a path: its own entry, else the sidebar hint. */
++export function helpFor(pathname: string, hint?: string): PageHelp | null {
++  const path = pathname.replace(/\/+$/, '') || '/admin'
++  return PAGE_HELP[path] ?? (hint ? { what: hint } : null)
++}
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 0e6492b..690d84b 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -84,4 +84,6 @@ export const RELEASES = {
+   mediaFrameworks: true, // released to production 4 Dec 2026 (U186, J247)
+   /** "Ready for your approval" and "Your decisions" on the proposal and before/after pages (U188, J249): hidden on both sites; the business owner answers in chat. */
+   approvalSections: false,
++  /** Admin header "Help" button: a drawer explaining the current page for a new user (U189, J252). Staging only until asked. */
++  adminHelp: BUILD.environment !== 'production',
+ } as const
+-- 
+2.43.0
+

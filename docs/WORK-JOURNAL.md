@@ -145,6 +145,7 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 | J249 | 2026-12-04 | Code | Product owner: hide the decision and ready-for-approval sections, the business owner rarely ticks them and prefers chat. Done as U188 on staging; production waits for an explicit request. Decisions D1–D11 are now asked in chat. |
 | J250 | 2026-12-04 | Ops | Product owner: "naikan ke prod". web_prod fast-forwarded to `a4c8325`: U188 (approval and decision sections hidden) is on production. |
 | J251 | 2026-12-04 | Question | Product owner asked what the Brand AKPs are for. Answered: they are the AI brain's knowledge for marketing Aurelia itself (ads, posts, landing copy, emails, sales material) to buyers, through the script_to_marketing pipeline and the Brand toggle of the media frameworks; Wellness AKPs make the session, Brand AKPs sell it. No code. |
+| J252 | 2026-12-04 | Code | Product owner: minor improvements so a new user is not confused by admin elements, using a drawer for detail. Done as U189 on staging (Help drawer per page). Production waits for a request. |
 | J245 | 2026-12-04 | Ops + check | Re-check before the AKP approval (old 3,106 AKPs identical to production: 0 missing, 0 changed; proposal 1.0 intact; 2.0 BEFORE = 1.0 AFTER, tree as liked, approval block) and push AKP work to production on request; web_prod fast-forwarded (UI behind staging flags stays off) | — |
 | J244 | 2026-12-04 | Code | Product owner: proposal 2.0's BEFORE must equal 1.0's AFTER (bug); business owner: "Business is business. Inside its.. b2c..b2b etc" and "I like this structure" (2.0 tree canonical); AKP data to production, UI stays staging; final AKP approval audit; chapter repetitions research deferred to next | U184 |
 | J240 | 2026-12-03 | Code | Product owner asked to implement the universal AKP naming (proposal 2.0, approved in principle by the business owner) on staging and push it to production; the rest stays on staging | U181 |
@@ -2305,6 +2306,10 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 ### J237 — Design v6: Data sources and Progress analytics
 - **Done (U178).** v6 on staging only; v1–v5 proven unchanged by pixel diff of v5 screens before/after (only the build-time text in the staging bar differs). Registered as A71–A72 in EUGENE-CONTEXT §0. Pushed to web_app and admin_cms only.
 - **Open:** show the PermissionCard inside the cockpit when a reply needs a source; real logos need rights; production on request after sign-off on /admin/versions/v6.
+
+### J252 — Admin Help drawer for new users
+
+- **Done (U189, staging).** Help text lives in `pageHelp.ts`; add an entry there when a page is added or changed.
 
 ### J250 — U188 to production
 
