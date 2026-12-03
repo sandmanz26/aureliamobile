@@ -137,6 +137,7 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 | J237 | 2026-12-03 | Code | Business owner asked to redesign Data sources like ChatGPT Health with logos and a connect flow, and Progress analytics like the reference, run against the AI brain; product owner asked for mobile, staging first (new design version v6) | U178 |
 | J239 | 2026-12-03 | Ops + code | Put AKP proposal 2.0 on production on request; web_prod fast-forwarded (carries U178 v6 still flagged off, U179, U180) | U180 |
 | J241 | 2026-12-03 | Ops | Push the universal AKP naming (U181) to production on request; web_prod fast-forwarded. Everything else stays behind its staging flags | — |
+| J243 | 2026-12-03 | Code | Business owner: chapter model with time (minutes, listens, days per StateFlip) and the Coach Planner in the app (3 StateFlips in parallel, dynamic game plans from predictions vs check-ins); built as U182, design v7 staging only | U182 |
 | J242 | 2026-12-03 | Code | Product owner asked to update the AKPs per the business owner: import PathAtlas (Path steps 4–10), import the Brand & Marketing workbook, Brand media pipeline for marketing, knowledge tree on /admin/akps; staging only | U183 |
 | J240 | 2026-12-03 | Code | Product owner asked to implement the universal AKP naming (proposal 2.0, approved in principle by the business owner) on staging and push it to production; the rest stays on staging | U181 |
 | J238 | 2026-12-03 | Code | Product owner asked for "proposal 2.0": the previous version (1.0) against today's update, from the business owner's newest AKP feedback (universal naming, knowledge tree, Brand media for marketing, before/after rule); staging only | U179 |
@@ -2296,6 +2297,11 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 ### J237 — Design v6: Data sources and Progress analytics
 - **Done (U178).** v6 on staging only; v1–v5 proven unchanged by pixel diff of v5 screens before/after (only the build-time text in the staging bar differs). Registered as A71–A72 in EUGENE-CONTEXT §0. Pushed to web_app and admin_cms only.
 - **Open:** show the PermissionCard inside the cockpit when a reply needs a source; real logos need rights; production on request after sign-off on /admin/versions/v6.
+
+### J243 — Chapter time model and the Coach Planner (design v7)
+- **Asked:** time in the chapter model (AI-made minutes, listens per chapter, days to flip, per StateFlip); the Coach Planner in the app with 3 StateFlips in parallel whose game plans come from the AI brain and change with check-ins (predictions vs actuals).
+- **Done (U182).** Rules and numbers: sleep in full 42 chapters, 273 AI-made minutes, 85 listens, 591 listening minutes, 65 days at 15 min a day; for the middle person sleep 34 ch / 519 min / 58 days, anxiety → calm 20 / 362 / 42, feeling stuck → adaptability 14 / 278 / 34. These are far above the mock-up's "28 chapters · 150 min · 10 days" because of the listens; say so to the business owner. v7 on staging only; v6 proven unchanged by pixel diff (only the build SHA differs).
+- **Open:** listens and the check-in → score factors are assumptions; merge the planner check-in with the Daily check-in; calendar context (busy days) needs calendar access; production on request after sign-off on /admin/versions/v7.
 
 ### J242 — AKP update per the business owner
 - **Asked (product owner):** update the AKPs as the business owner asked: PathAtlas import (Path steps 4–10), Brand & Marketing workbook import, Brand media pipeline for marketing, knowledge tree; staging only.

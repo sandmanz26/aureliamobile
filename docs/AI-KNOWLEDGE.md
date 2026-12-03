@@ -1,11 +1,12 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J242** · updated 3 Dec 2026
+**Covers up to J243** · updated 3 Dec 2026
 
 The working knowledge of the agent that has run this project, written so any
 other AI (or developer) can pick it up and act the same way. It is the short,
 current version. History and detail live elsewhere:
 
+- Chapter time + Coach Planner (J243, U182, staging only, `RELEASES.uiV7`, not in PRODUCTION_VERSIONS): time lives in `chapters.ts` (`listensFor`, `timeOfPath`, `sleepTime`, `flipTime`, `livePlan`); one model, never a second. Listens (mood 1, habit 2, skill 2–3), the 15 min/day pace and the check-in → score factors are labelled assumptions. The app's v7 Progress → Plan reads them through `lib/coachPlanner.ts`; label numbers "Predicted by Aurelia's model". Our days (sleep 65) are far above the owner's mock-up (10): say so, do not tune to match. Sign-off at /admin/versions/v7.
 - `docs/HANDOFF.md`: the full handover, including §17, every request (J) and change (U).
 - `docs/WORK-JOURNAL.md`: what was asked and answered; the Open items table (O1–O56).
 - `docs/UPDATE-LOG.md`: every code change, with how to revert it.

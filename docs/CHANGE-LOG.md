@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-03 — Chapter time model and the Coach Planner, design v7 (U182, J243)
+
+Chapters get time: AI-made minutes, listens per chapter (mood 1, habit 2, skill 2–3), listening minutes and days to flip, on Admin → Chapters (Time) and as Minutes · Listens · Days on the StateFlips list (all 125, model estimates). New staging-only design v7 (= v6 +): Progress → Plan, the Coach Planner with up to 3 StateFlips in parallel, game plans from the model, a two-week calendar, a daily check-in and a re-plan from predicted vs actual. Admin → v7 before / after. v1–v6 unchanged; v7 not offered on production. Mobile (Flutter) not changed.
+
+Branches: `web_app`, `admin_cms`.
+
 ### 2026-12-03 — AKP update: PathAtlas, Brand workbook, knowledge tree, media pipelines (U183, J242)
 
 Staging only (`RELEASES.akpUpdate`): 952 imported AKPs (PathAtlas 737 under Wellness, Brand workbook 215), 34 drafted Brand AKPs marked superseded, /admin/akps Tree and Media pipeline views, Path steps 5–7 restated. Branches: `web_app`, `admin_cms`. Not `web_prod` (stays at 500b2f6); `mobile_app` not affected (admin only).
