@@ -19,6 +19,13 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-04 — Media production frameworks (U185, J246)
+
+/admin/session-builder (staging only): Voice → Music → Image → Video → Assembly after Script, a Production Brief per chapter (sleep ch7), supplier fan-out, assembly timeline, Wellness/Brand toggle; FOR-BACKEND §1.11 contract draft.
+
+Branches: `web_app`, `admin_cms`.
+
+
 ### 2026-12-04 — AKP work on production (J245)
 
 Production now carries U182–U184 AKP data: 4,058 AKPs (PathAtlas + Brand workbook), canonical 2.0 tree with B2C/B2B inside Business, fixed proposal 2.0 with the approval block. UI views (Tree/Pipeline, v6, v7, Chapters) stay off on production.

@@ -1,0 +1,974 @@
+From 6097be60633f937fd9f464ad72a0692694444f99 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 13:17:32 +0000
+Subject: [PATCH] Media production frameworks: Voice, Music, Image, Video and
+ Assembly after Script (U185, staging)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Production Brief per chapter, supplier fan-out, assembly timeline, Wellness/Brand toggle on /admin/session-builder behind RELEASES.mediaFrameworks; FOR-BACKEND §1.11 contract draft.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ docs/FOR-BACKEND.md                          |  64 +++
+ src/admin/data/mediaFrameworks.test.ts       |  52 ++
+ src/admin/data/mediaFrameworks.ts            | 535 +++++++++++++++++++
+ src/admin/pages/lab/MediaFrameworksPanel.tsx | 234 ++++++++
+ src/admin/pages/lab/SessionBuilderPage.tsx   |   3 +
+ src/versions/releases.ts                     |   2 +
+ 6 files changed, 890 insertions(+)
+ create mode 100644 src/admin/data/mediaFrameworks.test.ts
+ create mode 100644 src/admin/data/mediaFrameworks.ts
+ create mode 100644 src/admin/pages/lab/MediaFrameworksPanel.tsx
+
+diff --git a/docs/FOR-BACKEND.md b/docs/FOR-BACKEND.md
+index 90d97ca..afc09fd 100644
+--- a/docs/FOR-BACKEND.md
++++ b/docs/FOR-BACKEND.md
+@@ -363,6 +363,70 @@ person's whole journey; with the model's chapters played (27.5) and chance
+ (49%) that is $17.65 per StateFlip. The one model prices 10-minute chapters
+ ($0.47) and gets $26.46; `harmony.test.ts` checks both use the same formula.
+ 
++### 1.11 Media production framework (contract draft, U185)
++
++The business owner's 1 Dec ask: the script is only the foundation; voice,
++music, image and video need "a similar process", it all "becomes a big
++prompt", goes to API suppliers, and "our backend assembl[es] then files into
++audiobook session". Staging shows it at `/admin/session-builder` (flag
++`RELEASES.mediaFrameworks`); the data and the **TypeScript types to mirror**
++are in `src/admin/data/mediaFrameworks.ts` (`ProductionBrief`, `BriefLayer`,
++`BriefSegment`, `SupplierRequest`, `SupplierResponse`, `TimelineClip`). Draft:
++nothing is generated today.
++
++**Frameworks.** After Script's 16 steps: Voice (6: persona and casting →
++prosody and pacing → pauses/silence map → pronunciation and emphasis → TTS
++render spec → QA), Music (6: outcome → tempo/key/arc per phase → instrumentation
++→ ducking under voice → render spec → QA), Image (5: visual outcome → palette,
++lighting, framing → composition per phase → render spec → QA), Video (5:
++narrative (yes/no) → motion synced to breath → loops and transitions → render
++spec → QA). Each step names its inputs, the AKP layers it reads (counted from
++the catalogue), output, quality check and status. Wellness: 22 steps, 17
++partly (AKPs exist), 5 missing, 0 exist; Brand: 9 partly, 13 missing.
++
++**Production Brief (one per chapter).** Fields:
++
++| Field | Type | Notes |
++| --- | --- | --- |
++| `briefVersion` | `"pb-0.1"` | bump on breaking change |
++| `purpose` | `"wellness" \| "brand"` | brand = ads/posts per channel |
++| `chapterId`, `stateFlipId`, `chapterNumber` | string, string, int | as §1.10 |
++| `step`, `causalLayer` | `X\|Y\|Z`, `mood\|habit\|skill` | |
++| `durationS` | int | chapter minutes × 60 |
++| `listener` | `{scoreBefore, expectedScoreAfter, locale, context}` | context = only consented profile fields |
++| `layers` | `Record<script\|voice\|music\|image\|video, {media, enabled, supplier, akps[{id,uId,name,role}], spec{…}, costUsd}>` | `spec` is per media |
++| `timeline` | `[{phase, startS, endS, words, wpm, musicBpm, duckDb, image}]` | phases arrive / practise / settle / close |
++| `safety` | `{contentRules[], stopIf[], ageMin}` | |
++| `cost` | `{byMedia, totalUsd}` | equals the §1.10 chapter cost (tested) |
++| `checkIn` | `{when, questionIds[]}` | |
++| `prompt` | string | the readable "one big prompt" |
++
++Example (sleep chapter 7, abridged): `{"briefVersion":"pb-0.1","chapterId":"CH-SF-PHY-01-007","step":"X","causalLayer":"mood","durationS":240,"layers":{"voice":{"enabled":true,"supplier":"tts","akps":[{"id":"WN-PC03","uId":"WL-TEC-108","name":"110 words a minute","role":"Voice"}],"spec":{"wpm":105,"silenceS":112,"format":"wav 48 kHz mono","loudnessLufs":-19},"costUsd":0.1008},"music":{"supplier":"music-generation","akps":[{"uId":"WL-MEC-024","name":"Tempo slowing"}],"spec":{"bpmStart":66,"bpmEnd":52,"vocals":false,"duckUnderSpeechDb":-18}},"video":{"enabled":false}},"cost":{"totalUsd":0.22765}}`.
++The full JSON is on the page (Readable / JSON toggle).
++
++**Supplier request / response (generic, no vendor in the contract).**
++`SupplierRequest {requestId, briefId, chapterId, media, supplier: llm|tts|music-generation|image-generation|video-generation, input (layer spec + AKP uIds), idempotencyKey, maxCostUsd}` →
++`SupplierResponse {requestId, status: ok|failed|rejected-by-safety, asset?{assetId, url, mime, durationS?, width?, height?}, costActualUsd, supplierRef, error?{code, retryable}}`.
++Order: script (LLM) first; voice, music, image in parallel on the script; video only when `enabled`.
++
++**Assembly timeline.** Tracks `voice`, `music`, `visual`, `markers`, each a
++`TimelineClip {track, startS, endS, ref, gainDb?, note?}`. Music bed runs the
++whole chapter, −18 dB under speech, −8 dB in silences, 3 s fade; a marker and
++an image per phase. Output: one mixed file (−16 LUFS stereo) + a manifest of
++asset ids and markers for the player.
++
++**Errors, retries, QA gates.** Each media has a QA step that must pass before
++assembly (voice: speech-to-text WER < 3%, length ±5%; music: tempo/loudness in
++plan, no vocals; image: safety, no text/faces; video: photosensitivity, loop
++seams). Retryable errors (timeout, 429, 5xx): two retries with backoff, same
++`idempotencyKey`. `rejected-by-safety`: no retry with the same prompt; flag for
++review. Total actual cost over `maxCostUsd` stops the chapter.
++
++**Results flow back.** Store per chapter: asset ids, durations, `costActualUsd`
++per media and supplier, QA results. The morning check-in is stored against the
++chapter id and the brief's AKP uIds; Analysis compares actual to estimated cost
++and credits AKPs, and the AKP tournament ranks them.
++
+ ## 2 · Endpoints the clients imply
+ 
+ Nothing here exists. This is the surface the screens already need.
+diff --git a/src/admin/data/mediaFrameworks.test.ts b/src/admin/data/mediaFrameworks.test.ts
+new file mode 100644
+index 0000000..c383c26
+--- /dev/null
++++ b/src/admin/data/mediaFrameworks.test.ts
+@@ -0,0 +1,52 @@
++import { describe, expect, it } from 'vitest'
++import { baseAkps } from './akps'
++import { chaptersFor, SLEEP_FLIP_ID } from './chapters'
++import { CASCADE } from './sessionBuilder'
++import {
++  ASSEMBLY, PRODUCED_MEDIA, assemblyTimeline, builderStages, exampleBrief, frameworkSummary, mediaFramework, supplierRequests,
++} from './mediaFrameworks'
++
++describe('Media production frameworks (U185)', () => {
++  it('every media framework has at least 5 steps, each with inputs, output and a quality check', () => {
++    for (const purpose of ['wellness', 'brand'] as const)
++      for (const m of PRODUCED_MEDIA) {
++        const f = mediaFramework(m, purpose)
++        expect(f.steps.length, m).toBeGreaterThanOrEqual(5)
++        for (const s of f.steps) {
++          expect(s.inputs.length, s.id).toBeGreaterThan(0)
++          expect(s.output, s.id).not.toBe('')
++          expect(s.qualityCheck, s.id).not.toBe('')
++        }
++        expect(f.steps.filter((s) => s.callsSupplier).length).toBe(1)
++      }
++  })
++  it('is honest: nothing exists, partial only where AKPs or app pieces exist', () => {
++    const s = frameworkSummary()
++    expect(s.exists).toBe(0)
++    for (const m of PRODUCED_MEDIA) for (const st of mediaFramework(m).steps) if (st.state === 'partial') expect(st.akps > 0 || !!st.today).toBe(true)
++    expect(s.akps).toBeGreaterThan(0)
++  })
++  it('the sleep chapter 7 brief references existing AKP uIds and costs what chapters.ts says', () => {
++    const b = exampleBrief()
++    const ch = chaptersFor(SLEEP_FLIP_ID)[6]
++    expect(b.chapterId).toBe(ch.id)
++    const uIds = new Set(baseAkps().map((a) => a.uId))
++    const ids = Object.values(b.layers).flatMap((l) => l.akps.map((a) => a.uId))
++    expect(ids.length).toBeGreaterThan(0)
++    for (const u of ids) expect(uIds.has(u), u).toBe(true)
++    expect(b.cost.totalUsd).toBeCloseTo(ch.totalCost, 10)
++    expect(b.timeline.at(-1)!.endS).toBe(ch.minutes * 60)
++  })
++  it('fans out one request per enabled media and assembles a full-length timeline', () => {
++    const b = exampleBrief()
++    expect(supplierRequests(b).map((r) => r.media)).toEqual(['script', 'voice', 'music', 'image'])
++    const t = assemblyTimeline(b)
++    expect(Math.max(...t.map((c) => c.endS))).toBe(b.durationS)
++    expect(ASSEMBLY.length).toBeGreaterThanOrEqual(5)
++  })
++  it('flag off leaves the session builder at its 16 steps in three stages', () => {
++    expect(builderStages(false)).toEqual(['META', 'PATH', 'SCRIPT'])
++    expect(builderStages(true)).toHaveLength(8)
++    expect(CASCADE).toHaveLength(16)
++  })
++})
+diff --git a/src/admin/data/mediaFrameworks.ts b/src/admin/data/mediaFrameworks.ts
+new file mode 100644
+index 0000000..16c41ae
+--- /dev/null
++++ b/src/admin/data/mediaFrameworks.ts
+@@ -0,0 +1,535 @@
++/**
++ * Media production frameworks (U185, J246). The business owner (1 Dec):
++ * "This is only building the foundation script.. then we have similar process
++ * to build voice, music, image and videos - for a given session in the app …
++ * Becomes a big prompt … And then after sending to API suppliers our backend
++ * assembling then files into audiobook session". The product owner: set up the
++ * AI brain so the framework is there before the backend generates media.
++ *
++ * So: Voice, Music, Image and Video each get the shape the Script cascade has
++ * (sessionBuilder.ts): ordered steps, each with inputs, the AKPs it reads, its
++ * output, a quality check, an honest status and the supplier interface. Then
++ * ASSEMBLY: the "one big prompt" is a per-chapter Production Brief, fanned out
++ * to generic suppliers, whose files the backend assembles into one audiobook
++ * chapter, and whose check-in feeds the AKP tournament.
++ *
++ * AKP counts are computed from the live catalogue (baseAkps, universal fields).
++ * A step is "partial" only where AKPs or something in the app already exist;
++ * nothing here is "exists": no medium is generated today.
++ *
++ * Pure, no React. The types are exported for the backend to mirror
++ * (docs/FOR-BACKEND.md, "Media production framework (contract draft)").
++ */
++
++import { RELEASES } from '../../versions/releases'
++import { baseAkps, type Akp } from './akps'
++import { chaptersFor, SLEEP_FLIP_ID, type Chapter } from './chapters'
++import { MEDIA, type Media } from './costModel'
++import type { BuildState } from './sessionBuilder'
++
++/* ================================================================ Types */
++
++/** The four media this file frames; Script is the existing 16-step cascade. */
++export type ProducedMedia = Exclude<Media, 'script'>
++export const PRODUCED_MEDIA: ProducedMedia[] = ['voice', 'music', 'image', 'video']
++export const MEDIA_TITLE: Record<Media, string> = { script: 'Script', voice: 'Voice', music: 'Music', image: 'Image', video: 'Video' }
++
++/** What the framework is making: a wellness session in the app, or Brand marketing. */
++export type Purpose = 'wellness' | 'brand'
++export const PURPOSE_TEXT: Record<Purpose, string> = { wellness: 'Wellness (product)', brand: 'Brand (marketing)' }
++
++/** Generic supplier kinds. No vendor is part of the contract. */
++export type SupplierKind = 'llm' | 'tts' | 'music-generation' | 'image-generation' | 'video-generation'
++export const SUPPLIER_OF: Record<Media, SupplierKind> = { script: 'llm', voice: 'tts', music: 'music-generation', image: 'image-generation', video: 'video-generation' }
++export const SUPPLIER_TEXT: Record<SupplierKind, { name: string; examples: string }> = {
++  llm: { name: 'Language model', examples: 'any LLM with JSON output' },
++  tts: { name: 'Text to speech', examples: 'e.g. ElevenLabs, Azure TTS, Google TTS (examples only)' },
++  'music-generation': { name: 'Music generation', examples: 'e.g. Suno, Udio, Stable Audio, or a licensed stem library (examples only)' },
++  'image-generation': { name: 'Image generation', examples: 'e.g. Imagen, FLUX, DALL·E (examples only)' },
++  'video-generation': { name: 'Video generation', examples: 'e.g. Veo, Runway, Kling (examples only)' },
++}
++
++export interface MediaStep {
++  /** e.g. "voice-2". */
++  id: string
++  media: ProducedMedia
++  n: number
++  name: string
++  purpose: string
++  /** Earlier outputs and context this step reads. */
++  inputs: string[]
++  /** The AKP layers it reads (the catalogue's `layer`), Wellness and Brand. */
++  reads: { wellness: string[]; brand: string[] }
++  output: string
++  qualityCheck: string
++  /** What exists today beyond AKPs, if anything. */
++  today?: string
++  missing: string
++  /** True for the step that calls the supplier. */
++  callsSupplier?: boolean
++}
++
++export interface MediaStepView extends MediaStep {
++  /** AKPs in the catalogue for this purpose that this step reads. */
++  akps: number
++  state: BuildState
++}
++
++export interface MediaFramework {
++  media: ProducedMedia
++  purpose: Purpose
++  title: string
++  plain: string
++  supplier: SupplierKind
++  steps: MediaStepView[]
++}
++
++/* ============================================================ Frameworks */
++
++const W_VOICE = { persona: ['Persona', 'Preset', 'Gender and age presentation', 'Language and accent', 'Timbre', 'Warmth'] }
++
++const STEPS: Omit<MediaStep, 'id'>[] = [
++  /* ---- Voice */
++  {
++    media: 'voice', n: 1, name: 'Voice persona and casting',
++    purpose: 'Choose who speaks: persona, gender and age presentation, accent, timbre and warmth that fit the person and the StateFlip.',
++    inputs: ['Script step 15 (voices)', 'Person context (language, preferences)', 'StateFlip step X / Y / Z'],
++    reads: { wellness: W_VOICE.persona, brand: ['Persona voices', 'Brand Archetypes'] },
++    output: 'A voice casting card: persona, voice id class, language, warmth', qualityCheck: 'Same voice across the chapters of one journey unless the person changes it',
++    today: 'The app’s “Change this session” offers a voice bite; voice AKPs exist.', missing: 'A casting rule from person and step to voice, and a voice catalogue with ids.',
++  },
++  {
++    media: 'voice', n: 2, name: 'Prosody and pacing',
++    purpose: 'Set words a minute, pitch and intonation, and volume per phase: slower and lower towards sleep.',
++    inputs: ['Script text with phases', 'Chapter minutes', 'Causal layer (mood, habit, skill)'],
++    reads: { wellness: ['Pace', 'Pitch and intonation', 'Prosody style', 'Volume and dynamics', 'Delivery structure'], brand: [] },
++    output: 'Pace curve (words a minute per phase) and prosody marks', qualityCheck: 'Spoken length within ±5% of the time budget',
++    missing: 'The pace curve rule per phase and layer.',
++  },
++  {
++    media: 'voice', n: 3, name: 'Pauses and silence map',
++    purpose: 'Place breaths and silences: where the listener practises, the voice stops.',
++    inputs: ['Script outline (bars and elements, step 8)', 'Technique timing (e.g. breath counts)'],
++    reads: { wellness: ['Pause', 'Breath'], brand: [] },
++    output: 'A silence map: [start s, length s, reason]', qualityCheck: 'Total silence matches the technique; no pause over 20 s without a cue',
++    missing: 'Technique timings as data (Path step 6) to derive the pauses from.',
++  },
++  {
++    media: 'voice', n: 4, name: 'Pronunciation and emphasis',
++    purpose: 'Mark the words to stress, names and terms to pronounce, as SSML-like marks.',
++    inputs: ['Script text', 'Language and accent of step 1'],
++    reads: { wellness: ['TTS control'], brand: [] },
++    output: 'Marked-up script (emphasis, phonemes, breaks)', qualityCheck: 'Every mark is valid for the supplier; a lexicon covers product words',
++    missing: 'A pronunciation lexicon and the mark-up format.',
++  },
++  {
++    media: 'voice', n: 5, name: 'TTS render spec',
++    purpose: 'Turn the above into one supplier request: text with marks, voice, speed, format.',
++    inputs: ['Steps 1–4', 'Cost model voice price'],
++    reads: { wellness: [], brand: [] },
++    output: 'TTS request (generic) and the returned voice track', qualityCheck: 'Format 48 kHz mono, loudness −19 LUFS (spoken word)',
++    today: 'The cost model prices TTS per character (Cost report).', missing: 'The request builder and a supplier adapter.', callsSupplier: true,
++  },
++  {
++    media: 'voice', n: 6, name: 'Voice QA',
++    purpose: 'Check the returned audio before anyone hears it.',
++    inputs: ['Voice track', 'Script text', 'Silence map'],
++    reads: { wellness: [], brand: [] },
++    output: 'Pass, or a retry with the reason', qualityCheck: 'Speech-to-text matches the script (word error rate under 3%), length, clipping, silence where planned',
++    missing: 'All of it.',
++  },
++  /* ---- Music */
++  {
++    media: 'music', n: 1, name: 'Musical outcome',
++    purpose: 'Say what the music must do for this chapter: lower arousal, hold focus, lift mood.',
++    inputs: ['StateFlip step X / Y / Z', 'Causal layer', 'Person context (music liked or disliked)'],
++    reads: { wellness: ['Musical Outcomes', 'Musical Emotions & States', 'Musical Mechanisms'], brand: ['Brand Styles & Tones'] },
++    output: 'Music outcome and the mechanism it relies on', qualityCheck: 'One outcome per chapter, tied to the step',
++    missing: 'The rule from step and layer to musical outcome.',
++  },
++  {
++    media: 'music', n: 2, name: 'Tempo, key and arc',
++    purpose: 'Match tempo, key and an energy arc to the chapter’s phases: settle, practise, close.',
++    inputs: ['Script phases and their seconds', 'Chapter minutes', 'Pace curve (voice step 2)'],
++    reads: { wellness: ['Compositional Methods', 'Compositional Frameworks', 'Musical Techniques'], brand: [] },
++    output: 'Tempo curve (BPM per phase), key, arc', qualityCheck: 'Tempo never rises in a sleep chapter; arc ends with the voice',
++    missing: 'Phase-to-tempo table.',
++  },
++  {
++    media: 'music', n: 3, name: 'Instrumentation and texture',
++    purpose: 'Choose instruments, harmony, sonic environment and persona.',
++    inputs: ['Musical outcome', 'Voice timbre (so music does not mask it)'],
++    reads: { wellness: ['Rhythm, Instrumentation, Harmony', 'Sonic Environments', 'Sonic Personas (Archetypes)', 'Sonic Styles & Tones'], brand: [] },
++    output: 'Instrumentation and texture brief', qualityCheck: 'No instrument in the voice’s main band (about 1–4 kHz) above the duck level',
++    missing: 'A rule that checks music against the voice.',
++  },
++  {
++    media: 'music', n: 4, name: 'Mix with voice (ducking)',
++    purpose: 'Decide how loud the music sits under speech and in the silences.',
++    inputs: ['Voice track timings', 'Silence map'],
++    reads: { wellness: [], brand: [] },
++    output: 'Ducking envelope: −18 dB under speech, −8 dB in silences (draft)', qualityCheck: 'Speech intelligibility; no pumping',
++    missing: 'All of it.',
++  },
++  {
++    media: 'music', n: 5, name: 'Music render spec',
++    purpose: 'One request for a bed of the chapter’s length, loopable, without vocals.',
++    inputs: ['Steps 1–4', 'Chapter seconds'],
++    reads: { wellness: [], brand: [] },
++    output: 'Music request (generic) and the returned bed', qualityCheck: 'Length ≥ chapter + 5 s, loop points, licence recorded',
++    today: 'The cost model prices music per generation.', missing: 'The request builder, a licence record per file.', callsSupplier: true,
++  },
++  {
++    media: 'music', n: 6, name: 'Music QA',
++    purpose: 'Check the bed against the plan.',
++    inputs: ['Music bed', 'Tempo curve'],
++    reads: { wellness: [], brand: [] },
++    output: 'Pass, or a retry', qualityCheck: 'Measured tempo and loudness within plan, no vocals, no sudden peaks',
++    missing: 'All of it.',
++  },
++  /* ---- Image */
++  {
++    media: 'image', n: 1, name: 'Visual outcome',
++    purpose: 'Say what the picture must make the person feel, and which symbol carries it.',
++    inputs: ['StateFlip step', 'Script theme (Path step 4)', 'Person context'],
++    reads: { wellness: ['Visual Outcomes', 'Visual Mechanisms', 'Visual Mood & Symbolism'], brand: ['Emotional aesthetics'] },
++    output: 'Visual outcome and symbol', qualityCheck: 'One outcome, consistent with the script’s theme',
++    missing: 'The rule from theme to visual outcome.',
++  },
++  {
++    media: 'image', n: 2, name: 'Palette, lighting, framing',
++    purpose: 'Fix colour, light, framing and style so the cover and in-chapter images belong together.',
++    inputs: ['Visual outcome', 'Brand tokens (the app’s palette)'],
++    reads: { wellness: ['Colour palettes', 'Lighting, Framing, Texture, Motion, Symbolism', 'Visual Styles & Tones', 'Visual Archetypes'], brand: [] },
++    output: 'A style card: palette, light, framing, style', qualityCheck: 'Contrast leaves room for the title; palette within brand',
++    missing: 'A style card format.',
++  },
++  {
++    media: 'image', n: 3, name: 'Composition per phase',
++    purpose: 'One image per phase of the chapter (or one cover for audio-only), with environment and subject.',
++    inputs: ['Script phases', 'Style card'],
++    reads: { wellness: ['Visual Environments', 'Visual Techniques', 'Visual Methods', 'Visual Frameworks'], brand: [] },
++    output: 'A shot list: phase → prompt', qualityCheck: 'No faces of real people, no text in the image, no clinical imagery',
++    missing: 'All of it.',
++  },
++  {
++    media: 'image', n: 4, name: 'Image render spec',
++    purpose: 'Requests with size, aspect and the style card.',
++    inputs: ['Shot list', 'Target surfaces (cover 3:4, player 9:16)'],
++    reads: { wellness: [], brand: [] },
++    output: 'Image requests (generic) and returned images', qualityCheck: 'Sizes per surface; a safety classifier pass',
++    today: 'Cards today use Unsplash covers under a token gradient; the cost model prices images.', missing: 'The request builder.', callsSupplier: true,
++  },
++  {
++    media: 'image', n: 5, name: 'Image QA',
++    purpose: 'Check every image before it is attached.',
++    inputs: ['Images', 'Style card'],
++    reads: { wellness: [], brand: [] },
++    output: 'Pass, or a retry', qualityCheck: 'Safety, palette distance from the style card, artefacts (hands, text)',
++    missing: 'All of it.',
++  },
++  /* ---- Video */
++  {
++    media: 'video', n: 1, name: 'Visual narrative',
++    purpose: 'Decide whether this chapter has video at all, and what story it shows.',
++    inputs: ['Script synopsis', 'StateFlip step', 'Device and setting (bedtime: off)'],
++    reads: { wellness: ['Video Outcomes', 'Narrative Dynamics', 'Emotional Tone', 'Cinematic Methods', 'Cinematic Frameworks'], brand: [] },
++    output: 'Video yes/no and a narrative line', qualityCheck: 'Sleep chapters are audio-only (the screen keeps people awake)',
++    today: 'The MVP is audio-first: video is priced at 0.', missing: 'The yes/no rule beyond sleep.',
++  },
++  {
++    media: 'video', n: 2, name: 'Motion and pacing',
++    purpose: 'Sync motion to breath and voice: slow drift on the out-breath, cuts only on phase changes.',
++    inputs: ['Silence map', 'Pace curve', 'Breath counts'],
++    reads: { wellness: ['Camera, Sound, Aspect, Edits', 'Cinematic Techniques'], brand: ['Real-time adaptive knobs', 'Dynamic Parameters'] },
++    output: 'A motion curve per phase', qualityCheck: 'No cut faster than 4 s; motion follows the breath',
++    missing: 'All of it.',
++  },
++  {
++    media: 'video', n: 3, name: 'Loops and transitions',
++    purpose: 'Short loopable clips per phase and how they join.',
++    inputs: ['Shot list (image step 3)', 'Motion curve'],
++    reads: { wellness: ['Cinematic Environments', 'Cinematic Styles & Tones', 'Visual Archetypes'], brand: [] },
++    output: 'Clip list with loop points and transitions', qualityCheck: 'Seamless loops; transitions on phase boundaries',
++    missing: 'All of it.',
++  },
++  {
++    media: 'video', n: 4, name: 'Video render spec',
++    purpose: 'Requests per clip: seconds, aspect, start frame (often the phase image).',
++    inputs: ['Clip list', 'Images of image step 4'],
++    reads: { wellness: [], brand: [] },
++    output: 'Video requests (generic) and returned clips', qualityCheck: 'Length, aspect, no flicker',
++    today: 'The cost model prices video per second.', missing: 'The request builder.', callsSupplier: true,
++  },
++  {
++    media: 'video', n: 5, name: 'Video QA',
++    purpose: 'Check clips before they are attached.',
++    inputs: ['Clips'],
++    reads: { wellness: [], brand: [] },
++    output: 'Pass, or a retry', qualityCheck: 'Safety, flashing-light check (photosensitivity), loop seams',
++    missing: 'All of it.',
++  },
++]
++
++export const MEDIA_PLAIN: Record<ProducedMedia, string> = {
++  voice: 'Who speaks the script, how fast, where it pauses, and the TTS request.',
++  music: 'What the music does, its tempo arc across the phases, its texture, how it ducks under the voice.',
++  image: 'What the picture makes the person feel, its style, a shot per phase, and the image request.',
++  video: 'Whether there is video at all, how it moves with the breath, its loops, and the video request.',
++}
++
++const BRAND_DIMENSION: Record<ProducedMedia, string> = { voice: 'Voice', music: 'Music', image: 'Image', video: 'Video' }
++
++/** AKPs a step reads: Wellness by media + layer; Brand by its workbook dimension + layer. */
++function countFor(list: readonly Akp[], step: MediaStep, purpose: Purpose): number {
++  const layers = step.reads[purpose]
++  if (!layers.length) return 0
++  if (purpose === 'wellness') return list.filter((a) => a.uFunction === 'Wellness' && a.media === step.media && layers.includes(a.layer)).length
++  return list.filter((a) => a.uFunction === 'Brand' && a.uDimension === BRAND_DIMENSION[step.media] && layers.includes(a.layer)).length
++}
++
++export function mediaFramework(media: ProducedMedia, purpose: Purpose = 'wellness', list: readonly Akp[] = baseAkps()): MediaFramework {
++  const steps = STEPS.filter((s) => s.media === media).map((s) => {
++    const step = { ...s, id: `${s.media}-${s.n}` }
++    const akps = countFor(list, step, purpose)
++    const state: BuildState = akps > 0 || step.today ? 'partial' : 'missing'
++    return { ...step, akps, state }
++  })
++  return { media, purpose, title: MEDIA_TITLE[media], plain: MEDIA_PLAIN[media], supplier: SUPPLIER_OF[media], steps }
++}
++
++export const mediaFrameworks = (purpose: Purpose = 'wellness') => PRODUCED_MEDIA.map((m) => mediaFramework(m, purpose))
++
++export function frameworkSummary(purpose: Purpose = 'wellness') {
++  const steps = mediaFrameworks(purpose).flatMap((f) => f.steps)
++  const n = (s: BuildState) => steps.filter((x) => x.state === s).length
++  return { steps: steps.length, exists: n('exists'), partial: n('partial'), missing: n('missing'), akps: steps.reduce((t, s) => t + s.akps, 0) }
++}
++
++/** The session builder's stages: Meta → Path → Script, and with the flag Voice → Music → Image → Video → Assembly. */
++export function builderStages(on: boolean = RELEASES.mediaFrameworks): string[] {
++  const base = ['META', 'PATH', 'SCRIPT']
++  return on ? [...base, 'VOICE', 'MUSIC', 'IMAGE', 'VIDEO', 'ASSEMBLY'] : base
++}
++
++/* ===================================================== Production Brief */
++
++export interface BriefAkp {
++  /** Today's id (WS-…, WN-…). */
++  id: string
++  /** Universal id (WL-TEC-108). */
++  uId: string
++  name: string
++  role: string
++}
++
++export interface BriefSegment {
++  phase: 'arrive' | 'practise' | 'settle' | 'close'
++  startS: number
++  endS: number
++  /** Words the voice speaks in it (0 = silence). */
++  words: number
++  wpm: number
++  musicBpm: number
++  /** Music gain under speech, dB. */
++  duckDb: number
++  image?: string
++}
++
++export interface BriefLayer {
++  media: Media
++  enabled: boolean
++  supplier: SupplierKind
++  akps: BriefAkp[]
++  spec: Record<string, string | number | boolean>
++  costUsd: number
++}
++
++export interface ProductionBrief {
++  briefVersion: 'pb-0.1'
++  purpose: Purpose
++  chapterId: string
++  stateFlipId: string
++  chapterNumber: number
++  step: 'X' | 'Y' | 'Z'
++  causalLayer: 'mood' | 'habit' | 'skill'
++  durationS: number
++  listener: { scoreBefore: number; expectedScoreAfter: number; locale: string; context: string }
++  layers: Record<Media, BriefLayer>
++  timeline: BriefSegment[]
++  safety: { contentRules: string[]; stopIf: string[]; ageMin: number }
++  cost: { byMedia: Record<Media, number>; totalUsd: number }
++  checkIn: { when: string; questionIds: string[] }
++  /** The readable "one big prompt" the LLM step expands. */
++  prompt: string
++}
++
++const WPM = 105
++
++/** Phases of a chapter as shares of its length (draft), with tempo and image per phase. */
++const PHASES: { phase: BriefSegment['phase']; share: number; speak: number; bpm: number; image: string }[] = [
++  { phase: 'arrive', share: 0.15, speak: 0.85, bpm: 66, image: 'Dim room, warm lamp low in frame' },
++  { phase: 'practise', share: 0.5, speak: 0.55, bpm: 60, image: 'Slow tide at dusk, low-key light' },
++  { phase: 'settle', share: 0.25, speak: 0.4, bpm: 56, image: 'Moonlit water, almost dark' },
++  { phase: 'close', share: 0.1, speak: 0.3, bpm: 52, image: 'Near black, one soft light' },
++]
++
++function timelineFor(durationS: number): BriefSegment[] {
++  let t = 0
++  return PHASES.map((p, i) => {
++    const len = i === PHASES.length - 1 ? durationS - t : Math.round(durationS * p.share)
++    const seg = { phase: p.phase, startS: t, endS: t + len, words: Math.round((len * p.speak * WPM) / 60), wpm: WPM, musicBpm: p.bpm, duckDb: -18, image: p.image }
++    t += len
++    return seg
++  })
++}
++
++function briefAkp(list: readonly Akp[], a: { id: string; name: string; role: string }): BriefAkp {
++  const found = list.find((x) => x.id === a.id)
++  return { id: a.id, uId: found?.uId ?? a.id, name: a.name, role: a.role }
++}
++
++export const SAFETY = {
++  contentRules: ['No medical claims or diagnosis', 'No instructions that conflict with a clinician’s', 'Invite, never command; the listener may stop at any time', 'No real people’s faces or voices cloned without consent'],
++  stopIf: ['Person reports crisis or self-harm → stop generation and show support resources', 'Supplier safety filter flags output → no retry with the same prompt'],
++  ageMin: 18,
++}
++
++/** The Production Brief for one chapter, from chapters.ts. */
++export function productionBrief(chapter: Chapter, list: readonly Akp[] = baseAkps()): ProductionBrief {
++  const durationS = chapter.minutes * 60
++  const timeline = timelineFor(durationS)
++  const words = timeline.reduce((t, s) => t + s.words, 0)
++  const spec: Record<Media, BriefLayer['spec']> = {
++    script: { words, wpm: WPM, phases: timeline.length, format: 'plain text with phase markers', tone: 'warm, invitational, second person' },
++    voice: { persona: 'calm female, 40s, neutral accent (draft)', wpm: WPM, pitch: 'low', silenceS: timeline.reduce((t, s) => t + (s.endS - s.startS) - Math.round((s.words * 60) / WPM), 0), format: 'wav 48 kHz mono', loudnessLufs: -19 },
++    music: { outcome: 'lower arousal', bpmStart: PHASES[0].bpm, bpmEnd: PHASES[PHASES.length - 1].bpm, key: 'D major, drones', instrumentation: 'soft pads, low piano, no percussion', vocals: false, lengthS: durationS + 5, duckUnderSpeechDb: -18, gainInSilenceDb: -8 },
++    image: { images: timeline.length, aspect: '3:4 cover, 9:16 player', palette: 'deep blue, warm amber', text: false, faces: false },
++    video: { reason: 'audio-first MVP; sleep chapters never have video' },
++  }
++  const layers = {} as Record<Media, BriefLayer>
++  for (const m of MEDIA) {
++    const part = chapter.layers[m]
++    layers[m] = { media: m, enabled: m !== 'video', supplier: SUPPLIER_OF[m], akps: part.akps.map((a) => briefAkp(list, a)), spec: spec[m], costUsd: part.cost }
++  }
++  const byMedia = {} as Record<Media, number>
++  for (const m of MEDIA) byMedia[m] = layers[m].costUsd
++  return {
++    briefVersion: 'pb-0.1',
++    purpose: 'wellness',
++    chapterId: chapter.id,
++    stateFlipId: chapter.stateFlipId,
++    chapterNumber: chapter.number,
++    step: chapter.step,
++    causalLayer: chapter.causalLayer,
++    durationS,
++    listener: { scoreBefore: chapter.scoreBefore, expectedScoreAfter: chapter.scoreAfter, locale: 'en', context: 'Sleep cohort persona; minutes a day and top helper from the person’s profile (synthetic until real accounts)' },
++    layers,
++    timeline,
++    safety: SAFETY,
++    cost: { byMedia, totalUsd: MEDIA.reduce((t, m) => t + byMedia[m], 0) },
++    checkIn: { when: chapter.checkIn.when, questionIds: chapter.checkIn.questions.map((q) => q.id) },
++    prompt: chapter.prompt,
++  }
++}
++
++export const EXAMPLE_CHAPTER = 7
++export const exampleBrief = () => productionBrief(chaptersFor(SLEEP_FLIP_ID)[EXAMPLE_CHAPTER - 1])
++
++/** The brief in plain English, one line per layer (for the page). */
++export function briefLines(b: ProductionBrief): { label: string; text: string }[] {
++  const akps = (m: Media) => b.layers[m].akps.map((a) => `${a.name} (${a.uId})`).join(', ') || 'none'
++  return [
++    { label: 'Chapter', text: `${b.chapterId}: ${b.durationS / 60} minutes, step ${b.step}, ${b.causalLayer} layer, score ${b.listener.scoreBefore.toFixed(1)} → ${b.listener.expectedScoreAfter.toFixed(1)} expected.` },
++    { label: 'Script', text: `${b.layers.script.spec.words} words at ${WPM} a minute across ${b.timeline.length} phases, built on ${akps('script')}.` },
++    { label: 'Voice', text: `${b.layers.voice.spec.persona}, ${b.layers.voice.spec.silenceS} s of planned silence, from ${akps('voice')}.` },
++    { label: 'Music', text: `${b.layers.music.spec.bpmStart} → ${b.layers.music.spec.bpmEnd} BPM, ${b.layers.music.spec.instrumentation}, ducked ${b.layers.music.spec.duckUnderSpeechDb} dB under speech, from ${akps('music')}.` },
++    { label: 'Image', text: `${b.layers.image.spec.images} images, one per phase, ${b.layers.image.spec.palette}, from ${akps('image')}.` },
++    { label: 'Video', text: 'None: audio-first MVP.' },
++    { label: 'Cost', text: `$${b.cost.totalUsd.toFixed(4)} for this chapter (same as the Chapters page).` },
++  ]
++}
++
++/* =================================================== Suppliers and files */
++
++export interface SupplierRequest {
++  requestId: string
++  briefId: string
++  chapterId: string
++  media: Media
++  supplier: SupplierKind
++  /** The layer's spec plus the text or prompt the supplier needs. */
++  input: Record<string, unknown>
++  idempotencyKey: string
++  maxCostUsd: number
++}
++
++export interface SupplierResponse {
++  requestId: string
++  status: 'ok' | 'failed' | 'rejected-by-safety'
++  asset?: { assetId: string; url: string; mime: string; durationS?: number; width?: number; height?: number }
++  costActualUsd: number
++  supplierRef: string
++  error?: { code: string; retryable: boolean }
++}
++
++export function supplierRequests(b: ProductionBrief): SupplierRequest[] {
++  return MEDIA.filter((m) => b.layers[m].enabled).map((m) => ({
++    requestId: `${b.chapterId}:${m}`,
++    briefId: `PB-${b.chapterId}`,
++    chapterId: b.chapterId,
++    media: m,
++    supplier: b.layers[m].supplier,
++    input: { ...b.layers[m].spec, akps: b.layers[m].akps.map((a) => a.uId) },
++    idempotencyKey: `${b.chapterId}:${m}:${b.briefVersion}`,
++    maxCostUsd: Number((b.layers[m].costUsd * 2).toFixed(4)),
++  }))
++}
++
++/* ============================================================== Assembly */
++
++export interface TimelineClip {
++  track: 'voice' | 'music' | 'visual' | 'markers'
++  startS: number
++  endS: number
++  ref: string
++  gainDb?: number
++  note?: string
++}
++
++/** The audiobook chapter as the backend would assemble it. */
++export function assemblyTimeline(b: ProductionBrief): TimelineClip[] {
++  const out: TimelineClip[] = []
++  for (const s of b.timeline) {
++    out.push({ track: 'markers', startS: s.startS, endS: s.startS, ref: s.phase, note: 'chapter marker' })
++    out.push({ track: 'voice', startS: s.startS, endS: s.startS + Math.round((s.words * 60) / s.wpm), ref: 'voice-track', note: `${s.words} words` })
++    out.push({ track: 'visual', startS: s.startS, endS: s.endS, ref: `image-${s.phase}`, note: s.image })
++  }
++  out.push({ track: 'music', startS: 0, endS: b.durationS, ref: 'music-bed', gainDb: b.layers.music.spec.duckUnderSpeechDb as number, note: 'ducked under speech, −8 dB in silences, 3 s fade out' })
++  return out
++}
++
++export interface AssemblyStep { n: number; name: string; detail: string; state: BuildState }
++
++export const ASSEMBLY: AssemblyStep[] = [
++  { n: 1, name: 'Production Brief', detail: 'The one big prompt: script + voice + music + image + video specs, timings, safety and cost cap for one chapter, as JSON.', state: 'partial' },
++  { n: 2, name: 'Supplier fan-out', detail: 'Script first (LLM); then voice, music and image in parallel; video only if enabled. Each call idempotent, with a cost cap.', state: 'missing' },
++  { n: 3, name: 'Returned files', detail: 'Asset ids, durations, actual cost and supplier reference per file; each passes its media QA.', state: 'missing' },
++  { n: 4, name: 'Assembly', detail: 'Voice track, music bed with ducking, image/video track and chapter markers mixed to one file (loudness −16 LUFS stereo) plus a manifest.', state: 'missing' },
++  { n: 5, name: 'In the app', detail: 'The player streams the chapter and shows the images per marker; offline cache as today’s session audio.', state: 'partial' },
++  { n: 6, name: 'Check-in → Analysis → tournament', detail: 'The morning check-in scores the chapter; Analysis credits the AKPs in the brief; the AKP tournament keeps winners and retires losers.', state: 'partial' },
++]
++
++export const PIPELINE = ['AKPs', 'Production Brief', 'Suppliers', 'Files', 'Assembly', 'App', 'Check-in', 'Learn'] as const
++
++/* ================================================== Wellness vs Brand */
++
++export const PURPOSE_DIFFERENCES: { aspect: string; wellness: string; brand: string }[] = [
++  { aspect: 'What it makes', wellness: 'A chapter of a session in the app (3–8 minutes of audio)', brand: 'Ads and posts for a channel' },
++  { aspect: 'AKPs it reads', wellness: 'Wellness AKPs by media (voice, music, image, video layers)', brand: 'Brand AKPs from the Brand & Marketing workbook (Persona voices, Brand Archetypes, Emotional aesthetics, Real-time adaptive knobs)' },
++  { aspect: 'Script input', wellness: 'The 16-step Meta → Path → Script cascade', brand: 'The script_to_marketing adaptation pipeline (his “copy paste” sheet)' },
++  { aspect: 'Output formats', wellness: 'One mixed audio file + images per phase + manifest', brand: 'Per channel: 9:16 video 15–30 s (Reels, TikTok), 1:1 and 4:5 images (Instagram, Facebook), 16:9 video (YouTube), audio 30 s (podcast ads)' },
++  { aspect: 'Video', wellness: 'Off in the MVP; never for sleep', brand: 'The main medium' },
++  { aspect: 'Success signal', wellness: 'Morning check-in (sleep score), the StateFlip', brand: 'Funnel metrics (view, click, sign-up), the Buyer StateFlip' },
++  { aspect: 'Safety', wellness: 'No medical claims; invitational', brand: 'Advertising rules: no health claims, honest pricing, disclosure' },
++]
+diff --git a/src/admin/pages/lab/MediaFrameworksPanel.tsx b/src/admin/pages/lab/MediaFrameworksPanel.tsx
+new file mode 100644
+index 0000000..c56d899
+--- /dev/null
++++ b/src/admin/pages/lab/MediaFrameworksPanel.tsx
+@@ -0,0 +1,234 @@
++import { ArrowRight } from 'lucide-react'
++import { useState } from 'react'
++import { Badge, Panel, type Tone } from '../../components/ui'
++import { STATE_TEXT, type BuildState } from '../../data/sessionBuilder'
++import {
++  ASSEMBLY, EXAMPLE_CHAPTER, PIPELINE, PRODUCED_MEDIA, PURPOSE_DIFFERENCES, PURPOSE_TEXT, SUPPLIER_OF, SUPPLIER_TEXT,
++  assemblyTimeline, briefLines, exampleBrief, frameworkSummary, mediaFramework, type ProducedMedia, type Purpose,
++} from '../../data/mediaFrameworks'
++
++/*
++ * How a session is built → Voice → Music → Image → Video → Assembly (U185,
++ * J246), behind RELEASES.mediaFrameworks. Same card, step and status visuals
++ * as the Meta / Path / Script cascade above it. All content from
++ * data/mediaFrameworks.ts.
++ */
++
++const STATE_TONE: Record<BuildState, Tone> = { exists: 'good', partial: 'warning', missing: 'critical' }
++const DOT: Record<BuildState, string> = { exists: 'bg-adm-good', partial: 'bg-adm-warning', missing: 'bg-adm-critical' }
++const MEDIA_BAR: Record<ProducedMedia, string> = { voice: 'bg-adm-s1', music: 'bg-adm-s2', image: 'bg-adm-s3', video: 'bg-adm-s4' }
++
++function Toggle({ value, onChange }: { value: Purpose; onChange: (p: Purpose) => void }) {
++  return (
++    <div role="group" aria-label="Purpose" className="flex flex-wrap gap-6">
++      {(['wellness', 'brand'] as Purpose[]).map((p) => (
++        <button
++          key={p}
++          type="button"
++          aria-pressed={value === p}
++          onClick={() => onChange(p)}
++          className={`rounded-full border px-12 py-6 text-12 font-medium focus-visible:outline-2 focus-visible:outline-adm-accent ${
++            value === p ? 'border-adm-ink bg-adm-ink text-adm-surface' : 'border-adm-line bg-adm-surface text-adm-ink hover:bg-adm-hover'
++          }`}
++        >
++          {PURPOSE_TEXT[p]}
++        </button>
++      ))}
++    </div>
++  )
++}
++
++export function MediaFrameworksPanel() {
++  const [purpose, setPurpose] = useState<Purpose>('wellness')
++  const [sel, setSel] = useState('voice-1')
++  const s = frameworkSummary(purpose)
++  const frameworks = PRODUCED_MEDIA.map((m) => mediaFramework(m, purpose))
++  const step = frameworks.flatMap((f) => f.steps).find((x) => x.id === sel) ?? frameworks[0].steps[0]
++  return (
++    <>
++      <Panel
++        title="After the script: Voice → Music → Image → Video → Assembly"
++        description={`Draft framework for the media the backend will generate, the same shape as the script cascade. ${s.steps} steps: ${s.partial} partly, ${s.missing} missing, none exists. ${s.akps} AKPs feed them (${purpose === 'wellness' ? 'Wellness' : 'Brand'}).`}
++        actions={<Toggle value={purpose} onChange={setPurpose} />}
++      >
++        <div className="grid min-w-0 gap-12 lg:grid-cols-4">
++          {frameworks.map((f) => (
++            <section key={f.media} className="flex min-w-0 flex-col gap-8" aria-label={f.title}>
++              <div className="flex flex-col gap-2">
++                <span className="flex items-center gap-6 text-13 font-semibold uppercase tracking-wide text-adm-ink">
++                  <span className={`h-10 w-10 rounded-full ${MEDIA_BAR[f.media]}`} aria-hidden="true" />
++                  {f.title}
++                </span>
++                <span className="text-12 text-adm-muted">{f.plain}</span>
++                <span className="text-11 text-adm-muted">Supplier: {SUPPLIER_TEXT[f.supplier].name}</span>
++              </div>
++              <ol className="flex flex-col gap-6">
++                {f.steps.map((c) => (
++                  <li key={c.id}>
++                    <button
++                      type="button"
++                      onClick={() => setSel(c.id)}
++                      aria-pressed={step.id === c.id}
++                      data-media-step={c.id}
++                      className={`flex w-full min-w-0 items-center gap-8 rounded-8 border px-10 py-8 text-left text-13 transition-colors focus-visible:outline-2 focus-visible:outline-adm-accent ${
++                        step.id === c.id ? 'border-adm-ink bg-adm-hover' : 'border-adm-line bg-adm-surface hover:bg-adm-hover'
++                      }`}
++                    >
++                      <span className="w-16 shrink-0 font-semibold tabular-nums text-adm-muted">{c.n}</span>
++                      <span className="min-w-0 flex-1 font-medium text-adm-ink">{c.name}</span>
++                      <span className="flex shrink-0 items-center gap-4 text-11 text-adm-muted">
++                        <span className={`h-8 w-8 rounded-full ${DOT[c.state]}`} aria-hidden="true" />
++                        {c.akps > 0 ? c.akps : STATE_TEXT[c.state]}
++                      </span>
++                    </button>
++                  </li>
++                ))}
++              </ol>
++            </section>
++          ))}
++        </div>
++        <article className="flex min-w-0 flex-col gap-10 rounded-8 border border-adm-line p-12" aria-live="polite" data-media-detail={step.id}>
++          <div className="flex flex-wrap items-center gap-8">
++            <h3 className="text-14 font-semibold text-adm-ink">{step.n}. {step.name}</h3>
++            <Badge tone="neutral">{step.media[0].toUpperCase() + step.media.slice(1)}</Badge>
++            <Badge tone={STATE_TONE[step.state]}>{STATE_TEXT[step.state]}</Badge>
++            {step.callsSupplier && <Badge tone="info">Calls the supplier</Badge>}
++          </div>
++          <p className="text-13 text-adm-ink">{step.purpose}</p>
++          <dl className="grid min-w-0 gap-x-12 gap-y-6 text-12 lg:grid-cols-[140px_1fr]">
++            <Row k="Inputs" v={step.inputs.join('; ')} />
++            <Row k="AKPs it reads" v={step.reads[purpose].length ? `${step.akps} AKPs in ${step.reads[purpose].join(', ')}` : 'None: this step works on earlier outputs'} />
++            <Row k="Output" v={step.output} />
++            <Row k="Quality check" v={step.qualityCheck} />
++            {step.today && <Row k="Today" v={step.today} />}
++            <Row k="Missing" v={step.missing} />
++            {step.callsSupplier && <Row k="Supplier (generic)" v={`${SUPPLIER_TEXT[SUPPLIER_OF[step.media]].name}: ${SUPPLIER_TEXT[SUPPLIER_OF[step.media]].examples}`} />}
++          </dl>
++        </article>
++        <p className="flex flex-wrap gap-12 text-12 text-adm-muted">
++          <span className="flex items-center gap-4"><span className={`h-8 w-8 rounded-full ${DOT.partial}`} aria-hidden="true" />Partly: AKPs (count shown) or an app piece exist</span>
++          <span className="flex items-center gap-4"><span className={`h-8 w-8 rounded-full ${DOT.missing}`} aria-hidden="true" />Missing: nothing does it yet</span>
++        </p>
++      </Panel>
++      <AssemblyPanel />
++      <PurposePanel />
++    </>
++  )
++}
++
++function Row({ k, v }: { k: string; v: string }) {
++  return (
++    <>
++      <dt className="text-adm-muted">{k}</dt>
++      <dd className="min-w-0 text-adm-ink-2">{v}</dd>
++    </>
++  )
++}
++
++function AssemblyPanel() {
++  const b = exampleBrief()
++  const [view, setView] = useState<'readable' | 'json'>('readable')
++  const timeline = assemblyTimeline(b)
++  return (
++    <Panel
++      title="Assembly: the one big prompt"
++      description={`One Production Brief per chapter goes to the suppliers; the backend assembles the files into the audiobook chapter. Example: sleep chapter ${EXAMPLE_CHAPTER}, built from the Chapters data. Draft, not sent anywhere.`}
++    >
++      <ol className="flex min-w-0 flex-wrap items-center gap-6" aria-label="Pipeline">
++        {PIPELINE.map((p, i) => (
++          <li key={p} className="flex items-center gap-6 text-12">
++            <span className="rounded-8 border border-adm-line bg-adm-surface px-10 py-6 font-medium text-adm-ink">{p}</span>
++            {i < PIPELINE.length - 1 ? <ArrowRight size={14} aria-hidden="true" className="text-adm-muted" /> : <span className="text-adm-muted">↺ back to AKPs</span>}
++          </li>
++        ))}
++      </ol>
++      <ol className="grid min-w-0 gap-8 lg:grid-cols-3">
++        {ASSEMBLY.map((a) => (
++          <li key={a.n} className="flex min-w-0 flex-col gap-4 rounded-8 border border-adm-line p-10 text-12">
++            <span className="flex flex-wrap items-center gap-6 font-semibold text-adm-ink">
++              <span className="tabular-nums text-adm-muted">{a.n}</span> {a.name} <Badge tone={STATE_TONE[a.state]}>{STATE_TEXT[a.state]}</Badge>
++            </span>
++            <span className="text-adm-ink-2">{a.detail}</span>
++          </li>
++        ))}
++      </ol>
++      <div className="flex flex-wrap items-center justify-between gap-8">
++        <h3 className="text-14 font-semibold text-adm-ink">Production Brief, {b.chapterId}</h3>
++        <div role="group" aria-label="Brief view" className="flex gap-6">
++          {(['readable', 'json'] as const).map((v) => (
++            <button
++              key={v}
++              type="button"
++              aria-pressed={view === v}
++              onClick={() => setView(v)}
++              className={`rounded-full border px-12 py-6 text-12 font-medium ${view === v ? 'border-adm-ink bg-adm-ink text-adm-surface' : 'border-adm-line bg-adm-surface text-adm-ink hover:bg-adm-hover'}`}
++            >
++              {v === 'json' ? 'JSON' : 'Readable'}
++            </button>
++          ))}
++        </div>
++      </div>
++      {view === 'readable' ? (
++        <dl className="grid min-w-0 gap-x-12 gap-y-6 text-12 lg:grid-cols-[140px_1fr]">
++          {briefLines(b).map((l) => <Row key={l.label} k={l.label} v={l.text} />)}
++        </dl>
++      ) : (
++        <pre className="max-h-[480px] min-w-0 overflow-auto rounded-8 border border-adm-line bg-adm-bg p-12 font-mono text-11 text-adm-ink" data-brief-json>
++          {JSON.stringify(b, null, 2)}
++        </pre>
++      )}
++      <h3 className="text-14 font-semibold text-adm-ink">Assembled timeline ({b.durationS} s)</h3>
++      <div className="min-w-0 overflow-x-auto">
++        <table className="w-full min-w-[640px] text-left text-12">
++          <thead className="text-adm-muted">
++            <tr className="border-b border-adm-line">
++              <th className="py-6 pr-8 font-medium">Track</th>
++              <th className="py-6 pr-8 text-right font-medium">From s</th>
++              <th className="py-6 pr-8 text-right font-medium">To s</th>
++              <th className="py-6 pr-8 font-medium">File</th>
++              <th className="py-6 font-medium">Note</th>
++            </tr>
++          </thead>
++          <tbody>
++            {timeline.map((c, i) => (
++              <tr key={i} className="border-b border-adm-line align-top">
++                <td className="py-6 pr-8 text-adm-ink">{c.track}</td>
++                <td className="py-6 pr-8 text-right tabular-nums text-adm-ink-2">{c.startS}</td>
++                <td className="py-6 pr-8 text-right tabular-nums text-adm-ink-2">{c.endS}</td>
++                <td className="py-6 pr-8"><code className="font-mono text-11 text-adm-ink">{c.ref}</code></td>
++                <td className="py-6 text-adm-ink-2">{c.note}</td>
++              </tr>
++            ))}
++          </tbody>
++        </table>
++      </div>
++    </Panel>
++  )
++}
++
++function PurposePanel() {
++  return (
++    <Panel title="Same framework, two purposes" description="Wellness makes sessions in the app; Brand makes ads and posts. The steps are the same; inputs, outputs and the success signal differ.">
++      <div className="min-w-0 overflow-x-auto">
++        <table className="w-full min-w-[640px] text-left text-12">
++          <thead className="text-adm-muted">
++            <tr className="border-b border-adm-line">
++              <th className="py-6 pr-8 font-medium">Aspect</th>
++              <th className="py-6 pr-8 font-medium">Wellness (product)</th>
++              <th className="py-6 font-medium">Brand (marketing)</th>
++            </tr>
++          </thead>
++          <tbody>
++            {PURPOSE_DIFFERENCES.map((d) => (
++              <tr key={d.aspect} className="border-b border-adm-line align-top">
++                <td className="py-6 pr-8 font-medium text-adm-ink">{d.aspect}</td>
++                <td className="py-6 pr-8 text-adm-ink-2">{d.wellness}</td>
++                <td className="py-6 text-adm-ink-2">{d.brand}</td>
++              </tr>
++            ))}
++          </tbody>
++        </table>
++      </div>
++    </Panel>
++  )
++}
+diff --git a/src/admin/pages/lab/SessionBuilderPage.tsx b/src/admin/pages/lab/SessionBuilderPage.tsx
+index af86b8a..160dc42 100644
+--- a/src/admin/pages/lab/SessionBuilderPage.tsx
++++ b/src/admin/pages/lab/SessionBuilderPage.tsx
+@@ -11,6 +11,8 @@ import {
+ } from '../../data/sessionBuilder'
+ import { DataSources } from '../reports/DataSources'
+ import { BuildVisual } from '../brain/BrainVisuals'
++import { RELEASES } from '../../../versions/releases'
++import { MediaFrameworksPanel } from './MediaFrameworksPanel'
+ 
+ /*
+  * Admin → AI brain → How a session is built (U148, J206): the business
+@@ -54,6 +56,7 @@ export function SessionBuilderPage() {
+               note="Step names, inputs and databases are the workbook’s. Example values are labelled: from the workbook, computed from the sleep cohort, or our draft."
+             />
+         <CascadeDiagram />
++        {RELEASES.mediaFrameworks && <MediaFrameworksPanel />}
+         <WorkedExampleView />
+         <StepTable />
+         <DataSources route={ROUTE} full />
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 7d3b347..598f54b 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -80,4 +80,6 @@ export const RELEASES = {
+   akpImportData: true,
+   /** The AKP update's UI (U183, J242; data split out in U184): the List / Tree / Media pipeline toggle and AkpTreeView on /admin/akps. Staging only until asked. */
+   akpUpdate: BUILD.environment !== 'production',
++  /** Admin → How a session is built → Voice, Music, Image, Video and Assembly stages, the Production Brief and the media pipeline (U185, J246). Staging only until asked. */
++  mediaFrameworks: BUILD.environment !== 'production',
+ } as const
+-- 
+2.43.0
+
