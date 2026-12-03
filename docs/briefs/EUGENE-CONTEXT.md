@@ -41,7 +41,7 @@
 | A27 | Objective Learning knowledge base: 5 dimensions → hundreds/thousands of universal needs → concrete bad-to-good StateFlips (goal AKPs), linked to strategy/tactic AKPs (Grand 4 layers) and to script building (BAR / ELEMENTS). "Everything I sent today is very important to get right" | row 44 | done as draft: goal and strategy AKPs linked to StateFlips (U141, U145) |
 | A28 | Admin shows the system logic right: the Meta → Path → Script cascade ("snapshots of our own Causal AI") | row 45 | done: How a session is built, Meta → Path → Script with a worked sleep example (U148) |
 | A29 | Start with 125 bad-to-good states (25 × 5); used to make sessions and chapters via AKPs and solve them on real humans | row 45 | done as draft: 125 StateFlips (U141, U145) |
-| A30 | Marketing AKPs sheet (ReadMe tab: campaign goals, levers, audience states, growth vectors, strategies, tactics, story arcs, voices, aesthetics, anchors, channels, adaptive knobs): read the whole doc to understand AKPs better; same logic for Business | row 46 | drafted, waiting for the .xlsx: 400 brand AKPs drafted from his ReadMe types; the sheet will replace them |
+| A30 | Marketing AKPs sheet (ReadMe tab: campaign goals, levers, audience states, growth vectors, strategies, tactics, story arcs, voices, aesthetics, anchors, channels, adaptive knobs): read the whole doc to understand AKPs better; same logic for Business | row 46 | draft on staging (U183): his 215 rows imported as Brand AKPs; 34 of our drafts marked superseded |
 | A31 | Three metric lines over time (compute cost, Causal AI density and velocity, therapeutic) and top Causal AI drivers | gap check J198 (was missing here) | partial: three metric lines over the Causal AI stages on the one StateFlips model, "flipped within 8 weeks" labelled (U146, U162); no calendar weeks axis yet |
 | A32 | AI speed and quality appendix (30–60 s, Spotify-level quality) (O25) | gap check J198 (was missing here) | open |
 | A33 | 2025 backend wiki: black logo, his diagram, the 2025 → 2026 story (O25) | gap check J198 (was missing here) | open: no natural place yet |
@@ -67,11 +67,12 @@
 | A65 | Landings miss "the personal touch.. like Justine for example" (he likes v1 best) | row 53 | done as draft: /landing4 = v1 + Aurelia brand + Justine's real photo, staging only (U173) |
 | A66 | Simplify the AKP system from an AI-engineering view: one universal structure, fewer dimensions, 16 build steps → 8, 4 functions + Analysis | row 54 | proposal ready for review (U174) |
 | A67 | One universal naming convention within the 4 functions, one language across all AKP sections | row 55 | done on staging (U181): uId, function, dimension, layer on every AKP |
-| A68 | Brand gets the same media pipeline (script, voice, music, image, video) from his workbook's logic, for marketing; Wellness makes media for the product | row 55 | proposed in 2.0 (U179) |
+| A68 | Brand gets the same media pipeline (script, voice, music, image, video) from his workbook's logic, for marketing; Wellness makes media for the product | row 55 | draft on staging (U183): /admin/akps → Media pipeline |
 | A69 | Each function as sub-dimensions in a knowledge tree (like Script's 6) | row 55 | done on staging (U181): every AKP has its dimension (tree branch) |
-| A70 | Every version update gets a simple before/after page for sign-off | row 55 | proposed in 2.0 (U179) |
+| A70 | Every version update gets a simple before/after page for sign-off | row 55 | proposed in 2.0 (U179); knowledge tree: draft on staging (U183), /admin/akps → Tree |
 | A71 | Data sources like ChatGPT Health: logos, compact list, connect flow | row 56 | draft on staging (U178) |
 | A72 | Progress analytics like the reference, run against the AI brain | row 56 | draft on staging (U178) |
+| A73 | Import PathAtlas (methods, techniques, frameworks, categories, links) and the PATH layer differentiation into Path steps 4–10 and the AKPs | row 57 | draft on staging (U183): 737 Wellness AKPs; Path steps 5–7 restated |
 | A1 | AI brain: Product, Wellness, Business, each with metrics, MVP targets and a prediction model, connected | row 40 | partly done: AI brain page with 5 functions, share of each target reached (not a probability) and feature ranking (U147, U162); a real prediction needs real data |
 | A2 | 5 dimensions × top 10 issues, cost of bad to good each, baseline then real figures | rows 39–40 | done as draft: 125 StateFlips across 5 dimensions with cost per flip (U141, U145) |
 | A3 | Bad-to-good slider dynamics for every scenario, not only sleep | row 40 | partial: sliders on the Cost report graph, for sleep only; each of the 125 StateFlips has its numbers in its drawer but no chart yet (audit 28 Nov) |
@@ -213,8 +214,9 @@ Also: his "mathematical inevitability" thesis (meta-AI, momondo of AI, 5B state-
 | 54 | 2026-12-02 20.07 | "I see it better that Claude does a deep research analysis from AI engineering point of view and try to simplify it"; "16 here maybe can shrink to 8"; "4 functions (wellness + product + business + brand) with Analysis that runs mathematics" | `docs/briefs/2026-12-02-akp-simplification.md` | J232, U174 | **proposal ready** (D1–D7 open) |
 | 55 | 2026-12-02/03 23.32–00.26 | On the AKP proposal: "within the 4 functions.. there has to be a universal naming convention"; Brand "will produce multi media as well.. but for marketing purpose"; "Each function as under dimensions.. as a knowledge tree"; "You should do this for every version update going forward.. very easy to understand and sign off" | `docs/briefs/2026-12-03-akp-naming-feedback.md` | J238 / U179 | **proposed** in AKP proposal 2.0 (staging) |
 | 56 | 2026-12-03 18.44–18.58 | "Pls update this UI screen.. to look more like this" (Data sources vs ChatGPT Health); "to try to reach this kind of analytcis design"; "pls run it against AI brain and other important sources" | screenshots 307/308/309 | J237 / U178 | **draft on staging** (design v6) |
+| 57 | 2026-12-03 | PathAtlas CNN + PATH layer differentiation workbooks; "It's this one" (How a session is built → Path) | `2026-12-03-pathatlas-cnn.xlsx`, `2026-12-03-wellness-script-layer-differentiation-path.xlsx`, `2026-12-03-pathatlas-coach-planner.md` | J242 / U183 | **draft on staging** (import) |
 
-**56 rows.**
+**57 rows.**
 
 ---
 

@@ -19,6 +19,10 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-03 — AKP update: PathAtlas, Brand workbook, knowledge tree, media pipelines (U183, J242)
+
+Staging only (`RELEASES.akpUpdate`): 952 imported AKPs (PathAtlas 737 under Wellness, Brand workbook 215), 34 drafted Brand AKPs marked superseded, /admin/akps Tree and Media pipeline views, Path steps 5–7 restated. Branches: `web_app`, `admin_cms`. Not `web_prod` (stays at 500b2f6); `mobile_app` not affected (admin only).
+
 ### 2026-12-03 — Universal AKP naming on production (J241)
 
 Production now carries U181: every AKP has a universal id, function, dimension and layer; /admin/akps uses them.
