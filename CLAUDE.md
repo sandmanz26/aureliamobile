@@ -551,3 +551,4 @@ progress told in words from the person's own check-ins (`FeelingProgress`,
 change; the wearable asked for in onboarding (`aurelia.onboarding.wearable`,
 example readings until a backend exists); a journal in `aurelia.journey`;
 community without ranks. Production stays on v4 until asked.
+**v6 = v5 + Data sources as one list with a connect flow, and Progress analytics read from the AI brain (U178), staging only** (`RELEASES.uiV6`; not in `PRODUCTION_VERSIONS`).

@@ -70,6 +70,8 @@
 | A68 | Brand gets the same media pipeline (script, voice, music, image, video) from his workbook's logic, for marketing; Wellness makes media for the product | row 55 | proposed in 2.0 (U179) |
 | A69 | Each function as sub-dimensions in a knowledge tree (like Script's 6) | row 55 | proposed in 2.0 (U179) |
 | A70 | Every version update gets a simple before/after page for sign-off | row 55 | proposed in 2.0 (U179) |
+| A71 | Data sources like ChatGPT Health: logos, compact list, connect flow | row 56 | draft on staging (U178) |
+| A72 | Progress analytics like the reference, run against the AI brain | row 56 | draft on staging (U178) |
 | A1 | AI brain: Product, Wellness, Business, each with metrics, MVP targets and a prediction model, connected | row 40 | partly done: AI brain page with 5 functions, share of each target reached (not a probability) and feature ranking (U147, U162); a real prediction needs real data |
 | A2 | 5 dimensions × top 10 issues, cost of bad to good each, baseline then real figures | rows 39–40 | done as draft: 125 StateFlips across 5 dimensions with cost per flip (U141, U145) |
 | A3 | Bad-to-good slider dynamics for every scenario, not only sleep | row 40 | partial: sliders on the Cost report graph, for sleep only; each of the 125 StateFlips has its numbers in its drawer but no chart yet (audit 28 Nov) |
@@ -210,8 +212,9 @@ Also: his "mathematical inevitability" thesis (meta-AI, momondo of AI, 5B state-
 | 53 | 2026-12-02 | On the retreat landings: "But missing the personal touch.. like Justine for example"; prefers v1. Justine's photo supplied by the product owner | `docs/briefs/2026-12-02-landing-v4-justine.md` | J231 / U173 | **done** as draft (staging) |
 | 54 | 2026-12-02 20.07 | "I see it better that Claude does a deep research analysis from AI engineering point of view and try to simplify it"; "16 here maybe can shrink to 8"; "4 functions (wellness + product + business + brand) with Analysis that runs mathematics" | `docs/briefs/2026-12-02-akp-simplification.md` | J232, U174 | **proposal ready** (D1–D7 open) |
 | 55 | 2026-12-02/03 23.32–00.26 | On the AKP proposal: "within the 4 functions.. there has to be a universal naming convention"; Brand "will produce multi media as well.. but for marketing purpose"; "Each function as under dimensions.. as a knowledge tree"; "You should do this for every version update going forward.. very easy to understand and sign off" | `docs/briefs/2026-12-03-akp-naming-feedback.md` | J238 / U179 | **proposed** in AKP proposal 2.0 (staging) |
+| 56 | 2026-12-03 18.44–18.58 | "Pls update this UI screen.. to look more like this" (Data sources vs ChatGPT Health); "to try to reach this kind of analytcis design"; "pls run it against AI brain and other important sources" | screenshots 307/308/309 | J237 / U178 | **draft on staging** (design v6) |
 
-**55 rows.**
+**56 rows.**
 
 ---
 

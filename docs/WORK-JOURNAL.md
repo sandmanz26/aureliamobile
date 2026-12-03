@@ -134,6 +134,7 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 | J181 | 2026-11-25 | Review + code | Review whether the reports are understandable even to a layperson, and fix them | U128 |
 | J182 | 2026-11-25 | Code | UX feedback report from the latest feedback group; drop "what this report says"; a goal on every report; make "many sources → iterations → product" visible; drawers instead of page changes | U129 |
 | J183 | 2026-11-25 | Code + research | Better buyer agent visualisation; therapeutic map and interactive Healing Map; B2B2C research using everything known, with the features to build, in a report | U130, U131, U132 |
+| J237 | 2026-12-03 | Code | Business owner asked to redesign Data sources like ChatGPT Health with logos and a connect flow, and Progress analytics like the reference, run against the AI brain; product owner asked for mobile, staging first (new design version v6) | U178 |
 | J238 | 2026-12-03 | Code | Product owner asked for "proposal 2.0": the previous version (1.0) against today's update, from the business owner's newest AKP feedback (universal naming, knowledge tree, Brand media for marketing, before/after rule); staging only | U179 |
 | J236 | 2026-12-02 | Ops | Push to production on request: web_prod fast-forwarded, carrying U177 (simpler AKP proposal page) | — |
 | J235 | 2026-12-02 | Code | Make the AKP proposal page much simpler: Before → After at a glance for the business owner; staging only | U177 |
@@ -2287,6 +2288,10 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 ### J183 — Visuals, maps, B2B2C round 2
 - **Done:** U130, U131, U132.
 - **Key finding of round 2:** lead with a free first week, then charge. Trust beats price as the barrier, and a self-serve team plan comes second.
+
+### J237 — Design v6: Data sources and Progress analytics
+- **Done (U178).** v6 on staging only; v1–v5 proven unchanged by pixel diff of v5 screens before/after (only the build-time text in the staging bar differs). Registered as A71–A72 in EUGENE-CONTEXT §0. Pushed to web_app and admin_cms only.
+- **Open:** show the PermissionCard inside the cockpit when a reply needs a source; real logos need rights; production on request after sign-off on /admin/versions/v6.
 
 ### J238 — AKP proposal 2.0
 - **Done (U179).** New page /admin/akp-proposal-2 (staging only): 1.0 before → 2.0 after for Structure, Naming, Knowledge tree and Media pipeline; What changed, each tied to his words; D1–D7 carried as open, D8–D11 new. Business owner's asks registered as A67–A70 in EUGENE-CONTEXT §0. Pushed to web_app and admin_cms only. Built alongside the v6 work (U178/J237) in the same tree; only own hunks staged.
