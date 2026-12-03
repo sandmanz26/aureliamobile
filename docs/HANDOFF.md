@@ -189,7 +189,7 @@ Repository: **`sandmanz26/aureliamobile`** (GitHub). One app per branch:
 
 ## 4 · Where things stand right now
 
-**State as of J249 / U188** (4 Dec 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again").
+**State as of J250 / U188** (4 Dec 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again").
 
 ### Now (28 Nov 2026)
 
@@ -558,7 +558,7 @@ the work.
 | `HANDOFF.md` §17 | every request and every code change | Copy the J index row into §17.1 and the U index row into §17.2 (patch links as `update-log/patches/…`). Update §4 when the state moves. |
 | `CHANGE-LOG.md` | every change | Newest entry **at the top of the entries**. The entries sit inside the fenced block that starts under "## Entry format": an old quirk, so keep inserting there. Each ends with `Branches: …` saying which branches it reached. |
 
-**Numbering as of 4 Dec 2026:** last U = **U188**, last J = **J249** (U188/J249: approval and decision sections hidden, staging; U187/J248: admin header "Updated <date>" chip; U186/J247: media frameworks released to production; U185/J246: media production frameworks, staging only; U184/J244: proposal 2.0 fix, canonical tree with Business segments, approval audit, AKP data split; chapter repetitions deferred), last
+**Numbering as of 4 Dec 2026:** last U = **U188**, last J = **J250** (J250: U188 on production; U188/J249: approval and decision sections hidden, staging; U187/J248: admin header "Updated <date>" chip; U186/J247: media frameworks released to production; U185/J246: media production frameworks, staging only; U184/J244: proposal 2.0 fix, canonical tree with Business segments, approval audit, AKP data split; chapter repetitions deferred), last
 O = **O56**. Before numbering, check the files for anything newer.
 
 **And this file:** every J row and every U row is copied into §17 in the same
@@ -1176,6 +1176,7 @@ history can be read without opening four documents.
 | J247 | 2026-12-04 | Ops + code | Product owner: "kerangka media bisa dinaikan ke prod". Flag flipped (U186), web_prod fast-forwarded. Chapters, AKP Tree/Pipeline UI, buyer test list, v6 and v7 stay staging only. |
 | J248 | 2026-12-04 | Code + ops | Product owner: show the latest update date on prod and staging, visible on mobile because the business owner opens it on a phone. Done as U187 (admin header chip, checked at 402px); all three branches pushed. |
 | J249 | 2026-12-04 | Code | Product owner: hide the decision and ready-for-approval sections, the business owner rarely ticks them and prefers chat. Done as U188 on staging; production waits for an explicit request. Decisions D1–D11 are now asked in chat. |
+| J250 | 2026-12-04 | Ops | Product owner: "naikan ke prod". web_prod fast-forwarded to `a4c8325`: U188 (approval and decision sections hidden) is on production. |
 | J245 | 2026-12-04 | Ops + check | Re-check before the AKP approval (old 3,106 AKPs identical to production: 0 missing, 0 changed; proposal 1.0 intact; 2.0 BEFORE = 1.0 AFTER, tree as liked, approval block) and push AKP work to production on request; web_prod fast-forwarded (UI behind staging flags stays off) | — |
 | J244 | 2026-12-04 | Code | Product owner: proposal 2.0's BEFORE must equal 1.0's AFTER (bug); business owner: "Business is business. Inside its.. b2c..b2b etc" and "I like this structure" (2.0 tree canonical); AKP data to production, UI stays staging; final AKP approval audit; chapter repetitions research deferred to next | U184 |
 | J243 | 2026-12-03 | Code | Business owner: chapter model with time (minutes, listens, days per StateFlip) and the Coach Planner in the app (3 StateFlips in parallel, dynamic game plans from predictions vs check-ins); built as U182, design v7 staging only | U182 |

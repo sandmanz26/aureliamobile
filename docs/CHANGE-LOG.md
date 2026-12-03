@@ -23,7 +23,7 @@ every time — that is the whole point of it existing.
 
 Proposal 1.0/2.0 and v6/v7 before/after pages no longer show "Ready for your approval" or "Your decisions" (`RELEASES.approvalSections` = false).
 
-Branches: `web_app`, `admin_cms`.
+Branches: `web_app`, `admin_cms`, `web_prod` (J250).
 
 
 ### 2026-12-04 — Latest update date in the admin header (U187, J248)
