@@ -189,11 +189,13 @@ Repository: **`sandmanz26/aureliamobile`** (GitHub). One app per branch:
 
 ## 4 · Where things stand right now
 
-**State as of J239 / U180** (3 Dec 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again").
+**State as of J240 / U181** (3 Dec 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again").
 
 ### Now (28 Nov 2026)
 
-**Branches.** `web_app` = `admin_cms` = `web_prod` at the J239 logs commit (3 Dec, fast-forwarded on request): everything through U180 is on production, including /admin/akp-proposal-2; U164 (buyer test list), U170 (/admin/chapters) and U178 (design v6 + /admin/versions/v6) stay off there behind their RELEASES flags.
+**Universal AKP naming** (U181, J240, no flag, goes to production): every AKP has `uId` (FUNCTION-LAYER-NNN, e.g. WL-MET-012), `uFunction`, `uDimension`, `uLayer`, `media` and `legacyId` from `src/admin/data/akpUniversal.ts`, old fields kept. /admin/akps and the export speak the universal names first; old names under "Old names". No AKP renamed (994 names over four words, reported only).
+
+**Branches.** `web_app` = `admin_cms` at the J240 logs commit (U181, universal AKP naming, approved to ship; the production fast-forward follows on request). `web_prod` was at the J239 logs commit: everything through U180 is on production, including /admin/akp-proposal-2; U164 (buyer test list), U170 (/admin/chapters) and U178 (design v6 + /admin/versions/v6) stay off there behind their RELEASES flags.
 
 **Landing v4** (U173, J231, staging only): /landing4 = v1's Night to Dawn + the Aurelia brand (palette, mark, gradient CTA, HTML app glimpse) + Justine's real photo (`public/landing/justine.webp`, from the product owner; cropped by CSS so the bar shelf stays out). The business owner prefers v1; v1 stays unchanged.
 
@@ -544,7 +546,7 @@ the work.
 | `HANDOFF.md` §17 | every request and every code change | Copy the J index row into §17.1 and the U index row into §17.2 (patch links as `update-log/patches/…`). Update §4 when the state moves. |
 | `CHANGE-LOG.md` | every change | Newest entry **at the top of the entries**. The entries sit inside the fenced block that starts under "## Entry format": an old quirk, so keep inserting there. Each ends with `Branches: …` saying which branches it reached. |
 
-**Numbering as of 2 Dec 2026:** last U = **U180**, last J = **J239** (U178/J237: the v6 work), last
+**Numbering as of 3 Dec 2026:** last U = **U181**, last J = **J240** (U181/J240: universal AKP naming), last
 O = **O56**. Before numbering, check the files for anything newer.
 
 **And this file:** every J row and every U row is copied into §17 in the same
@@ -1027,6 +1029,7 @@ history can be read without opening four documents.
 | U132 | `542ade2` | 2026-11-25 | B2B2C round 2. It adds 28 new web sources and the buyer tests, and re-ranks the channels: creator journey with a free first week, then a self-serve team plan, then codes and gifting. It lists 22 features (10 Now), on wiki pages round-2 and features and in Reports → B2B2C report (a feature board with a drawer). | [patch](update-log/patches/U132-542ade2.patch) |
 | U178 | `6e2f4bc` | 2026-12-03 | Design v6, staging only (`RELEASES.uiV6`, not in PRODUCTION_VERSIONS): Progress → Data sources as one compact list (brand-neutral mark, name, sync status, check or +) with a portal sheet "Connect more accounts" (search, pick, Next) → "<Source> synced" (example readings, labelled) and a reusable PermissionCard (Deny / Allow once / Always allow); Progress → Your goals analytics read from the AI brain (`lib/progressModel.ts` over `sleepChapterPlan`: Chapter N of 42, score 25 → 85, mood-face chart solid/dashed, This stretch with bar strips, steps X/Y/Z, layers, What helped +N others), labelled "Example until your first check-ins"; Admin → Reports → v6 before / after (`/admin/versions/v6`). v1–v5 unchanged (screenshot diff). | [patch](update-log/patches/U178-6e2f4bc.patch) |
 | U180 | `2e5dba1` | 2026-12-03 | Admin AKP proposal 2.0 (/admin/akp-proposal-2) switched on for production (`RELEASES.akpProposal2` = true), on request, so the business owner can review it. | [patch](update-log/patches/U180-2e5dba1.patch) |
+| U181 | `ac9edf2` | 2026-12-03 | Universal AKP naming on every AKP (approved in principle by the business owner, goes to production): new fields `uId` (FUNCTION-LAYER-NNN, e.g. WL-MET-012), `uFunction` (Wellness/Product/Business/Brand + Analysis as signals), `uDimension` (knowledge-tree branch), `uLayer` (Outcome/Mechanism/Method/Technique/Skill/Person context/Signal), `media` and `legacyId`, old fields kept (`akpUniversal.ts`, the mapping proposal 2.0 used, now its single source). /admin/akps defaults to the universal names: 4 functions + Analysis tiles, Function/Dimension/Layer/Media/Source/Set/Status filters, old family/layer/modality under "Old names", uId with "was <old id>", search on both ids; CSV/xlsx lead with u_id, u_function, u_dimension, u_layer, media, legacy_id. Graph, sleep chapter, Chapters, AI brain overview and the Dictionary (4 new words) follow. No names rewritten; `nameOk` reports 994 names over four words. | [patch](update-log/patches/U181-ac9edf2.patch) |
 | U179 | `78a51c0` | 2026-12-03 | AKP proposal 2.0 (`/admin/akp-proposal-2`, AI brain rail after AKP proposal, staging only behind `RELEASES.akpProposal2`): before = proposal 1.0, after = 2.0 with the business owner's 2–3 Dec feedback: four universal levels Function → Dimension → Layer → AKP, glossary of 140 old layer names → 5 layers + person context + signal (counted from akps.ts), each function as a knowledge tree (Script's 6 sub-dimensions), Brand media pipeline for marketing, before/after rule; decisions D1–D11. Proposal 1.0 unchanged. | [patch](update-log/patches/U179-78a51c0.patch) |
 | U177 | `cce64a7` | 2026-12-02 | AKP proposal page made much simpler: header + Before → After blocks (structure, build steps, one AKP), what stays, D1–D7 checklist; the rest in one collapsed Details. Staging only (web_prod at b23b48a). | [patch](update-log/patches/U177-cce64a7.patch) |
 | U176 | `b46ff8b` | 2026-12-02 | Admin AKP proposal (/admin/akp-proposal) switched on for production (`RELEASES.akpProposal` = true), on request, so the business owner can review it. | [patch](update-log/patches/U176-b46ff8b.patch) |
@@ -1149,6 +1152,7 @@ history can be read without opening four documents.
 | J183 | 2026-11-25 | Code + research | Better buyer agent visualisation; therapeutic map and interactive Healing Map; B2B2C research using everything known, with the features to build, in a report | U130, U131, U132 |
 | J237 | 2026-12-03 | Code | Business owner asked to redesign Data sources like ChatGPT Health with logos and a connect flow, and Progress analytics like the reference, run against the AI brain; product owner asked for mobile, staging first (new design version v6) | U178 |
 | J239 | 2026-12-03 | Ops + code | Put AKP proposal 2.0 on production on request; web_prod fast-forwarded (carries U178 v6 still flagged off, U179, U180) | U180 |
+| J240 | 2026-12-03 | Code | Product owner asked to implement the universal AKP naming (proposal 2.0, approved in principle by the business owner) on staging and push it to production; the rest stays on staging | U181 |
 | J238 | 2026-12-03 | Code | Product owner asked for "proposal 2.0": the previous version (1.0) against today's update, from the business owner's newest AKP feedback (universal naming, knowledge tree, Brand media for marketing, before/after rule); staging only | U179 |
 | J236 | 2026-12-02 | Ops | Push to production on request: web_prod fast-forwarded, carrying U177 (simpler AKP proposal page) | — |
 | J235 | 2026-12-02 | Code | Make the AKP proposal page much simpler: Before → After at a glance for the business owner; staging only | U177 |

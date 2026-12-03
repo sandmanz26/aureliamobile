@@ -66,9 +66,9 @@
 | A64 | Remove the Challenge section from the MVP; wait with this feature | row 52 | done (U169) |
 | A65 | Landings miss "the personal touch.. like Justine for example" (he likes v1 best) | row 53 | done as draft: /landing4 = v1 + Aurelia brand + Justine's real photo, staging only (U173) |
 | A66 | Simplify the AKP system from an AI-engineering view: one universal structure, fewer dimensions, 16 build steps → 8, 4 functions + Analysis | row 54 | proposal ready for review (U174) |
-| A67 | One universal naming convention within the 4 functions, one language across all AKP sections | row 55 | proposed in 2.0 (U179) |
+| A67 | One universal naming convention within the 4 functions, one language across all AKP sections | row 55 | done on staging (U181): uId, function, dimension, layer on every AKP |
 | A68 | Brand gets the same media pipeline (script, voice, music, image, video) from his workbook's logic, for marketing; Wellness makes media for the product | row 55 | proposed in 2.0 (U179) |
-| A69 | Each function as sub-dimensions in a knowledge tree (like Script's 6) | row 55 | proposed in 2.0 (U179) |
+| A69 | Each function as sub-dimensions in a knowledge tree (like Script's 6) | row 55 | done on staging (U181): every AKP has its dimension (tree branch) |
 | A70 | Every version update gets a simple before/after page for sign-off | row 55 | proposed in 2.0 (U179) |
 | A71 | Data sources like ChatGPT Health: logos, compact list, connect flow | row 56 | draft on staging (U178) |
 | A72 | Progress analytics like the reference, run against the AI brain | row 56 | draft on staging (U178) |

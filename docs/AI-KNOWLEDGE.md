@@ -1,6 +1,6 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J239** · updated 3 Dec 2026
+**Covers up to J240** · updated 3 Dec 2026
 
 The working knowledge of the agent that has run this project, written so any
 other AI (or developer) can pick it up and act the same way. It is the short,
@@ -12,6 +12,7 @@ current version. History and detail live elsewhere:
 - `CLAUDE.md`: engineering conventions.
 - Landing v4 (J231, U173, staging only, `RELEASES.retreatLandingV4`): /landing4 = v1 + Aurelia brand + Justine's REAL photo (`justine.webp`, supplied by the product owner; no "illustrative" label on it). The business owner prefers v1; keep v1 unchanged. Never invent quotes for Justine; her copy is `GUIDE` in `content.ts`.
 - Design v6 (J237, U178, staging only, `RELEASES.uiV6`, not in PRODUCTION_VERSIONS): Data sources list + connect flow (example readings, brand-neutral marks) and Progress analytics whose numbers come only from `lib/progressModel.ts` (sleep chapter plan); always label model numbers "Example"/"Projected". v1–v5 must stay pixel-identical; sign-off at /admin/versions/v6.
+- Universal AKP naming (J240, U181, no flag, goes to production): the universal fields `uId`/`uFunction`/`uDimension`/`uLayer`/`legacyId` (+ `media`) are the language now; say WL-MET-012 (was WS-C1-12), Function → Dimension → Layer. One source: `src/admin/data/akpUniversal.ts` (proposal 2.0 re-exports it). Old fields stay; never rename AKPs without the business owner (994 names over four words, report only). Edited AKPs keep their uId; added ones get the next number.
 - AKP proposal 2.0 (J238, U179, staging only; web_prod at ee734c5): `/admin/akp-proposal-2` = 1.0 before → 2.0 after; the business owner's rule is now standing: every version update gets a simple before/after sign-off page. 2.0's universal levels are Function → Dimension → Layer → AKP; glossary, trees and Brand grouping are our draft, counts from akps.ts. Leave 1.0 untouched.
 - AKP proposal simpler (J235, U177, staging only; web_prod at b23b48a): the page is Before → After at a glance for the business owner (structure, steps, one AKP), What stays, D1–D7; detail lives in one collapsed Details. Keep it short.
 - AKP proposal (J232, U174, now also on production via U176): `/admin/akp-proposal` is a proposal, not a change: 4 functions + Analysis, one 8-field AKP shape, media as a tag, Identity as context, 16 steps → 8. Do not touch the AKP system until the business owner answers D1–D7 (Marketing inside Brand is D2).

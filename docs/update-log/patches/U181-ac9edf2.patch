@@ -1,0 +1,914 @@
+From ac9edf28b5ece54cac833f791e50de050f944803 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 08:48:49 +0000
+Subject: [PATCH] Universal AKP naming: uId, function, dimension, layer, media
+ on every AKP (U181)
+
+Every AKP gets uId (FUNCTION-LAYER-NNN), uFunction, uDimension, uLayer,
+media and legacyId beside its old fields (akpUniversal.ts, the mapping
+proposal 2.0 used, now its single source). /admin/akps speaks the
+universal names by default (function tiles, Function/Dimension/Layer/Media/
+Source/Set/Status filters, old names under a toggle, uId with "was <old>"),
+search finds either id, and the CSV/xlsx export leads with the u-columns.
+Graph, sleep chapter, Chapters, AI brain overview and the Dictionary
+follow. No names rewritten; nameOk reports names over four words.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ scripts/akp/export.py                       |   4 +-
+ src/admin/data/akpEdits.ts                  |   3 +-
+ src/admin/data/akpExport.ts                 |   3 +-
+ src/admin/data/akpProposal2.ts              |  42 +-----
+ src/admin/data/akpSearch.ts                 |   7 +-
+ src/admin/data/akpUniversal.test.ts         |  46 ++++++
+ src/admin/data/akpUniversal.ts              | 153 ++++++++++++++++++++
+ src/admin/data/akps.ts                      |  11 +-
+ src/admin/data/glossary.ts                  |   5 +
+ src/admin/pages/AiBrainPage.tsx             |   2 +
+ src/admin/pages/DictionaryPage.tsx          |   4 +
+ src/admin/pages/lab/AkpsPage.tsx            |  35 +++--
+ src/admin/pages/lab/ChaptersPage.tsx        |   5 +-
+ src/admin/pages/lab/StateFlipsCatalogue.tsx | 126 ++++++++++------
+ src/admin/pages/lab/akpStyle.ts             |  16 +-
+ 15 files changed, 357 insertions(+), 105 deletions(-)
+ create mode 100644 src/admin/data/akpUniversal.test.ts
+ create mode 100644 src/admin/data/akpUniversal.ts
+
+diff --git a/scripts/akp/export.py b/scripts/akp/export.py
+index 72ba410..bc31dd6 100644
+--- a/scripts/akp/export.py
++++ b/scripts/akp/export.py
+@@ -24,7 +24,7 @@ from xml.sax.saxutils import escape
+ 
+ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ DOCS = os.path.join(ROOT, 'docs', 'akp')
+-COLS = ['id', 'name', 'function', 'family', 'kind', 'layer', 'modality', 'definition', 'used_for', 'helps', 'causal_role', 'signal', 'stateflips', 'links', 'source', 'status', 'foundation']
++COLS = ['u_id', 'u_function', 'u_dimension', 'u_layer', 'media', 'legacy_id', 'id', 'name', 'function', 'family', 'kind', 'layer', 'modality', 'definition', 'used_for', 'helps', 'causal_role', 'signal', 'stateflips', 'links', 'source', 'status', 'foundation']
+ # Why an AKP is in the Foundation 1,000 (U162); src/admin/data/akps.ts markFoundation holds the rule.
+ FOUNDATION_REASON = {'workbook': 'From his workbooks', 'function': 'Keeps every function in', 'chapter-kit': "Completes a StateFlip's chapter kit", 'most-linked': 'Most-linked draft serving a StateFlip'}
+ 
+@@ -155,7 +155,7 @@ def main():
+ 
+     out = os.path.join(DOCS, 'akp-v2.xlsx')
+     write_xlsx(out, [
+-        ('AKPs', akp_rows, [14, 34, 11, 11, 9, 26, 9, 60, 30, 30, 40, 50, 30, 40, 50, 8, 12]),
++        ('AKPs', akp_rows, [12, 11, 14, 14, 8, 14, 14, 34, 11, 11, 9, 26, 9, 60, 30, 30, 40, 50, 30, 40, 50, 8, 12]),
+         ('Foundation 1000', foundation, [14, 34, 11, 11, 9, 26, 36, 30, 50, 8]),
+         ('Links', link_rows, [16, 10, 16, 34, 34]),
+         ('Summary', summary, [10, 44, 8, 14, 14, 16, 10]),
+diff --git a/src/admin/data/akpEdits.ts b/src/admin/data/akpEdits.ts
+index b6ea4c3..280023d 100644
+--- a/src/admin/data/akpEdits.ts
++++ b/src/admin/data/akpEdits.ts
+@@ -13,6 +13,7 @@
+  */
+ 
+ import { z } from 'zod'
++import { withUniversal } from './akpUniversal'
+ import type { Akp, AkpFamily, AkpFunction, AkpKind, LinkType, Modality } from './akps'
+ 
+ export const AKP_FAMILY_IDS = ['goal', 'identity', 'script', 'music', 'image', 'video', 'product', 'voice', 'business', 'brand', 'analysis'] as const satisfies readonly AkpFamily[]
+@@ -175,7 +176,7 @@ export function applyAkpEdits(base: readonly Akp[], edits: readonly AkpEdit[]):
+         break
+     }
+   }
+-  return order.map((id) => map.get(id)!)
++  return withUniversal(order.map((id) => map.get(id)!))
+ }
+ 
+ /* --------------------------------------------------------- Edit helpers */
+diff --git a/src/admin/data/akpExport.ts b/src/admin/data/akpExport.ts
+index 28b5b16..403260c 100644
+--- a/src/admin/data/akpExport.ts
++++ b/src/admin/data/akpExport.ts
+@@ -7,12 +7,13 @@
+ 
+ import type { Akp } from './akps'
+ 
+-export const AKP_COLUMNS = ['id', 'name', 'function', 'family', 'kind', 'layer', 'modality', 'definition', 'used_for', 'helps', 'causal_role', 'signal', 'stateflips', 'links', 'source', 'status', 'foundation'] as const
++export const AKP_COLUMNS = ['u_id', 'u_function', 'u_dimension', 'u_layer', 'media', 'legacy_id', 'id', 'name', 'function', 'family', 'kind', 'layer', 'modality', 'definition', 'used_for', 'helps', 'causal_role', 'signal', 'stateflips', 'links', 'source', 'status', 'foundation'] as const
+ export const LINK_COLUMNS = ['from', 'type', 'to', 'from_name', 'to_name'] as const
+ 
+ /** One AKP as a flat record, in AKP_COLUMNS order. */
+ export function akpRecord(a: Akp): Record<(typeof AKP_COLUMNS)[number], string> {
+   return {
++    u_id: a.uId ?? '', u_function: a.uFunction ?? '', u_dimension: a.uDimension ?? '', u_layer: a.uLayer ?? '', media: a.media ?? '', legacy_id: a.legacyId ?? a.id,
+     id: a.id, name: a.name, function: a.fn, family: a.family, kind: a.kind, layer: a.layer, modality: a.modality === '—' ? '' : a.modality,
+     definition: a.description, used_for: a.usedFor ?? '', helps: a.helps ?? '', causal_role: a.causalRole, signal: a.signal ?? '',
+     stateflips: a.flips.join(' '), links: a.links.map((l) => `${l.type}:${l.to}`).join(' '), source: a.source, status: a.status, foundation: a.foundation ?? '',
+diff --git a/src/admin/data/akpProposal2.ts b/src/admin/data/akpProposal2.ts
+index 77b147e..8a37e33 100644
+--- a/src/admin/data/akpProposal2.ts
++++ b/src/admin/data/akpProposal2.ts
+@@ -17,6 +17,8 @@
+ 
+ import { baseAkps, type AkpFamily } from './akps'
+ import { CASCADE } from './sessionBuilder'
++// The mapping itself lives in akpUniversal.ts since U181 (every AKP carries it now); re-exported so 2.0 reads the same source.
++import { BUSINESS_BRANCHES, PRODUCT_BRANCHES, UNIVERSAL_LAYERS, universalLayer, type UniversalLayer } from './akpUniversal'
+ 
+ /** The four fixed levels, the same in every function (D8). */
+ export const LEVELS: { id: string; plain: string; example: string }[] = [
+@@ -26,27 +28,7 @@ export const LEVELS: { id: string; plain: string; example: string }[] = [
+   { id: 'AKP', plain: 'One knowledge point, plain English, 4 words or fewer', example: 'Longer out-breath' },
+ ]
+ 
+-export type UniversalLayer = 'Outcome' | 'Mechanism' | 'Method' | 'Technique' | 'Skill' | 'Person context' | 'Signal'
+-export const UNIVERSAL_LAYERS: UniversalLayer[] = ['Outcome', 'Mechanism', 'Method', 'Technique', 'Skill', 'Person context', 'Signal']
+-
+-/**
+- * Today's layer name → its universal layer. First matching rule wins; the
+- * family decides the two non-AKP buckets (identity → person context,
+- * analysis → signal). Our draft: every row is open to the business owner's review.
+- */
+-const RULES: [RegExp, UniversalLayer][] = [
+-  [/outcome|campaign goal|stateflip|funnel stage|^step [xyz]/i, 'Outcome'],
+-  [/skill|growth vector/i, 'Skill'],
+-  [/mechanis|mechanic|lever|emotion|state|mood|affect|narrative dynamics|emotional tone/i, 'Mechanism'],
+-  [/method|framework|strateg|planner|story arc|concept|retention|experiment|objection/i, 'Method'],
+-]
+-
+-export function universalLayer(family: AkpFamily, layer: string): UniversalLayer {
+-  if (family === 'identity') return 'Person context'
+-  if (family === 'analysis') return 'Signal'
+-  for (const [re, u] of RULES) if (re.test(layer)) return u
+-  return 'Technique'
+-}
++export { BUSINESS_BRANCHES, PRODUCT_BRANCHES, UNIVERSAL_LAYERS, universalLayer, type UniversalLayer }
+ 
+ export interface GlossaryRow {
+   universal: UniversalLayer
+@@ -119,24 +101,6 @@ const countFamily = (f: AkpFamily) => baseAkps().filter((a) => a.family === f).l
+ const countLayers = (f: AkpFamily, layers: string[]) => baseAkps().filter((a) => a.family === f && layers.includes(a.layer)).length
+ const layersOf = (f: AkpFamily) => [...new Set(baseAkps().filter((a) => a.family === f).map((a) => a.layer))]
+ 
+-/** Product and Business branches: each of today's layers in exactly one (our draft grouping). */
+-export const PRODUCT_BRANCHES: { name: string; layers: string[] }[] = [
+-  { name: 'Goals', layers: ['UX Outcomes'] },
+-  { name: 'Experience', layers: ['UX Mechanisms', 'Interaction Mechanics', 'Cognitive User States'] },
+-  { name: 'Flows', layers: ['Navigation Methods', 'Flow Frameworks', 'Interaction Techniques'] },
+-  { name: 'Look and feel', layers: ['System Archetypes', 'UI Styles & Tones'] },
+-  { name: 'Context', layers: ['Session Contexts', 'Platform Environments', 'Dynamic Parameters'] },
+-  { name: 'Skills', layers: ['Product Usage Skills'] },
+-  { name: 'Platform', layers: ['Accessibility', 'Trust & Safety', 'Data & Privacy', 'Personalisation Engine', 'Monetisation Surfaces'] },
+-]
+-export const BUSINESS_BRANCHES: { name: string; layers: string[] }[] = [
+-  { name: 'Goals', layers: ['Funnel stage'] },
+-  { name: 'Channels', layers: ['B2B2C channel', 'Channel × stage play'] },
+-  { name: 'Pricing', layers: ['Pricing', 'Unit economics metric'] },
+-  { name: 'Retention', layers: ['Retention lever', 'Objection handler'] },
+-  { name: 'Growth tests', layers: ['Experiment design', 'B2B feature'] },
+-]
+-
+ /** His Brand & Marketing workbook: 13 dimensions, rows filled (from the .md summary). */
+ export const BRAND_WORKBOOK: { dimension: string; rows: number }[] = [
+   { dimension: 'Brand Outcomes', rows: 20 },
+diff --git a/src/admin/data/akpSearch.ts b/src/admin/data/akpSearch.ts
+index 14d8ab2..02161e7 100644
+--- a/src/admin/data/akpSearch.ts
++++ b/src/admin/data/akpSearch.ts
+@@ -18,18 +18,21 @@ export interface Searchable {
+   id: string
+   name: string
+   description: string
++  /** The universal id (U181) and the old one; either finds the AKP. */
++  uId?: string
++  legacyId?: string
+ }
+ 
+ /** True when every query word starts a word in the id, name or description. */
+ export const matchesAkp = (a: Searchable, words: string[]): boolean => {
+-  const hay = `${a.id} ${a.name} ${a.description}`
++  const hay = `${a.uId ?? ''} ${a.id} ${a.legacyId ?? ''} ${a.name} ${a.description}`
+   return words.every((w) => startsWord(hay, w))
+ }
+ 
+ /** Lower is better: 0 exact id or name, 1 name starts with the query, 2 every word in the name, 3 elsewhere. */
+ export const akpRank = (a: Searchable, q: string): number => {
+   const ql = q.trim().toLowerCase()
+-  if (a.name.toLowerCase() === ql || a.id.toLowerCase() === ql) return 0
++  if (a.name.toLowerCase() === ql || a.id.toLowerCase() === ql || a.uId?.toLowerCase() === ql) return 0
+   if (a.name.toLowerCase().startsWith(ql)) return 1
+   if (queryWords(ql).every((w) => startsWord(a.name, w))) return 2
+   return 3
+diff --git a/src/admin/data/akpUniversal.test.ts b/src/admin/data/akpUniversal.test.ts
+new file mode 100644
+index 0000000..c35eb14
+--- /dev/null
++++ b/src/admin/data/akpUniversal.test.ts
+@@ -0,0 +1,46 @@
++import { describe, expect, it } from 'vitest'
++import { applyAkpEdits } from './akpEdits'
++import { glossary } from './akpProposal2'
++import { baseAkps } from './akps'
++import { NAME_MAX_WORDS, UNIVERSAL_FUNCTIONS, UNIVERSAL_LAYERS, nameOk } from './akpUniversal'
++
++describe('universal AKP naming (U181)', () => {
++  const as = baseAkps()
++  it('gives every AKP all universal fields and keeps its old id', () => {
++    for (const a of as) {
++      expect(a.uId).toMatch(/^(WL|PR|BZ|BR|AN)-(OUT|MEC|MET|TEC|SKL|CTX|SIG)-\d{3,}$/)
++      expect(UNIVERSAL_FUNCTIONS).toContain(a.uFunction)
++      expect(UNIVERSAL_LAYERS).toContain(a.uLayer)
++      expect(a.uDimension).toBeTruthy()
++      expect(a.legacyId).toBe(a.id)
++    }
++  })
++  it('has unique universal ids, numbered from 001 in each function and layer', () => {
++    expect(new Set(as.map((a) => a.uId)).size).toBe(as.length)
++    expect(as.some((a) => a.uId === 'WL-OUT-001')).toBe(true)
++  })
++  it('counts per layer match proposal 2.0', () => {
++    for (const row of glossary()) expect(as.filter((a) => a.uLayer === row.universal).length).toBe(row.count)
++  })
++  it('puts Analysis in its own function as signals, identity as person context', () => {
++    for (const a of as.filter((x) => x.family === 'analysis')) expect([a.uFunction, a.uLayer]).toEqual(['Analysis', 'Signal'])
++    for (const a of as.filter((x) => x.family === 'identity')) expect([a.uFunction, a.uLayer]).toEqual(['Wellness', 'Person context'])
++  })
++  it('tags media on the five media families', () => {
++    for (const a of as.filter((x) => ['script', 'voice', 'music', 'image', 'video'].includes(x.family))) expect(a.media).toBe(a.family)
++  })
++  it('keeps ids through admin edits and numbers added AKPs after the rest', () => {
++    const v = applyAkpEdits(as, [{ op: 'add', id: 'e1', at: '2026-12-03T00:00:00Z', by: 't', akp: 'WS-NEW-1', value: { name: 'New one', family: 'script', layer: 'Skills' } }])
++    expect(v[0].uId).toBe(as[0].uId)
++    const added = v.find((a) => a.id === 'WS-NEW-1')!
++    expect(added.uId).toMatch(/^WL-SKL-\d{3}$/)
++    expect(new Set(v.map((a) => a.uId)).size).toBe(v.length)
++  })
++  it('reports names over four words (no renames)', () => {
++    expect(nameOk('Longer out-breath')).toBe(true)
++    expect(nameOk('one two three four five')).toBe(false)
++    const long = as.filter((a) => !nameOk(a.name)).length
++    expect(NAME_MAX_WORDS).toBe(4)
++    expect(long).toBeGreaterThanOrEqual(0)
++  })
++})
+diff --git a/src/admin/data/akpUniversal.ts b/src/admin/data/akpUniversal.ts
+new file mode 100644
+index 0000000..9f34d58
+--- /dev/null
++++ b/src/admin/data/akpUniversal.ts
+@@ -0,0 +1,153 @@
++/**
++ * The universal AKP naming (U181, J240): proposal 2.0's taxonomy
++ * (akpProposal2.ts, /admin/akp-proposal-2) applied to every AKP as extra
++ * fields beside the old ones. Approved in principle by the business owner
++ * (docs/briefs/2026-12-03-akp-naming-feedback.md); nothing old is removed:
++ * `legacyId` keeps today's id, and family, layer and modality stay.
++ *
++ * Function → Dimension → Layer → AKP. Universal id = FUNCTION-LAYER-NUMBER,
++ * e.g. WL-MET-012, numbered in catalogue order inside each function+layer,
++ * so the same catalogue always gets the same ids.
++ *
++ * Pure: only types from akps.ts (akps.ts imports this, not the other way).
++ */
++
++import type { Akp, AkpFamily } from './akps'
++
++export type UniversalFunction = 'Wellness' | 'Product' | 'Business' | 'Brand' | 'Analysis'
++export const UNIVERSAL_FUNCTIONS: UniversalFunction[] = ['Wellness', 'Product', 'Business', 'Brand', 'Analysis']
++export const FUNCTION_CODE: Record<UniversalFunction, string> = { Wellness: 'WL', Product: 'PR', Business: 'BZ', Brand: 'BR', Analysis: 'AN' }
++export const FUNCTION_PLAIN: Record<UniversalFunction, string> = {
++  Wellness: 'Makes media for the product',
++  Product: 'How the app helps',
++  Business: 'How the company earns',
++  Brand: 'Makes media for marketing',
++  Analysis: 'Signals: how an effect is read',
++}
++
++export type UniversalLayer = 'Outcome' | 'Mechanism' | 'Method' | 'Technique' | 'Skill' | 'Person context' | 'Signal'
++export const UNIVERSAL_LAYERS: UniversalLayer[] = ['Outcome', 'Mechanism', 'Method', 'Technique', 'Skill', 'Person context', 'Signal']
++export const LAYER_CODE: Record<UniversalLayer, string> = { Outcome: 'OUT', Mechanism: 'MEC', Method: 'MET', Technique: 'TEC', Skill: 'SKL', 'Person context': 'CTX', Signal: 'SIG' }
++
++export type Media = 'script' | 'voice' | 'music' | 'image' | 'video'
++export const MEDIA: Media[] = ['script', 'voice', 'music', 'image', 'video']
++
++/**
++ * Today's layer name → its universal layer. First matching rule wins; the
++ * family decides the two non-AKP buckets (identity → person context,
++ * analysis → signal).
++ */
++const RULES: [RegExp, UniversalLayer][] = [
++  [/outcome|campaign goal|stateflip|funnel stage|^step [xyz]/i, 'Outcome'],
++  [/skill|growth vector/i, 'Skill'],
++  [/mechanis|mechanic|lever|emotion|state|mood|affect|narrative dynamics|emotional tone/i, 'Mechanism'],
++  [/method|framework|strateg|planner|story arc|concept|retention|experiment|objection/i, 'Method'],
++]
++
++export function universalLayer(family: AkpFamily, layer: string): UniversalLayer {
++  if (family === 'identity') return 'Person context'
++  if (family === 'analysis') return 'Signal'
++  for (const [re, u] of RULES) if (re.test(layer)) return u
++  return 'Technique'
++}
++
++/** Product and Business branches: each of today's layers in exactly one (our draft grouping). */
++export const PRODUCT_BRANCHES: { name: string; layers: string[] }[] = [
++  { name: 'Goals', layers: ['UX Outcomes'] },
++  { name: 'Experience', layers: ['UX Mechanisms', 'Interaction Mechanics', 'Cognitive User States'] },
++  { name: 'Flows', layers: ['Navigation Methods', 'Flow Frameworks', 'Interaction Techniques'] },
++  { name: 'Look and feel', layers: ['System Archetypes', 'UI Styles & Tones'] },
++  { name: 'Context', layers: ['Session Contexts', 'Platform Environments', 'Dynamic Parameters'] },
++  { name: 'Skills', layers: ['Product Usage Skills'] },
++  { name: 'Platform', layers: ['Accessibility', 'Trust & Safety', 'Data & Privacy', 'Personalisation Engine', 'Monetisation Surfaces'] },
++]
++export const BUSINESS_BRANCHES: { name: string; layers: string[] }[] = [
++  { name: 'Goals', layers: ['Funnel stage'] },
++  { name: 'Channels', layers: ['B2B2C channel', 'Channel × stage play'] },
++  { name: 'Pricing', layers: ['Pricing', 'Unit economics metric'] },
++  { name: 'Retention', layers: ['Retention lever', 'Objection handler'] },
++  { name: 'Growth tests', layers: ['Experiment design', 'B2B feature'] },
++]
++/** Today's drafted Brand layers → the Brand tree's branches (same media pipeline as Wellness, D9). */
++export const BRAND_LAYER_BRANCH: Record<string, string> = {
++  'Campaign goals': 'Goals',
++  'Audience affect / cognitive states': 'Goals',
++  'Cognitive / emotional levers': 'Script',
++  'Macro strategies': 'Script',
++  'Tactical units': 'Script',
++  'Story arcs': 'Script',
++  'Persona voices': 'Voice',
++  'Emotional aesthetics': 'Image',
++  'Real-time adaptive knobs': 'Video',
++  'Functional causal levers': 'Channels',
++  'Situational anchors': 'Channels',
++  'Delivery ecosystems': 'Channels',
++  'Long-term growth vectors': 'Skills',
++}
++
++const WELLNESS_DIM: Partial<Record<AkpFamily, string>> = { goal: 'Goals', script: 'Script', voice: 'Voice', music: 'Music', image: 'Image', video: 'Video', identity: 'Person context' }
++const BRANCH_MEDIA: Record<string, Media> = { Script: 'script', Voice: 'voice', Music: 'music', Image: 'image', Video: 'video' }
++
++export function universalFunction(family: AkpFamily): UniversalFunction {
++  if (family === 'product') return 'Product'
++  if (family === 'business') return 'Business'
++  if (family === 'brand') return 'Brand'
++  if (family === 'analysis') return 'Analysis'
++  return 'Wellness'
++}
++
++export function universalDimension(family: AkpFamily, layer: string): string {
++  if (WELLNESS_DIM[family]) return WELLNESS_DIM[family]!
++  const find = (bs: { name: string; layers: string[] }[], fallback: string) => bs.find((b) => b.layers.includes(layer))?.name ?? fallback
++  if (family === 'product') return find(PRODUCT_BRANCHES, 'Platform')
++  if (family === 'business') return find(BUSINESS_BRANCHES, 'Growth tests')
++  if (family === 'brand') return BRAND_LAYER_BRANCH[layer] ?? 'Script'
++  // Analysis: the engine that reads the signal ("TheraGPS “Governor” · Route position" → "TheraGPS").
++  return layer.split(/[ ·“]/)[0] || 'Signals'
++}
++
++export interface Universal {
++  uFunction: UniversalFunction
++  uDimension: string
++  uLayer: UniversalLayer
++  /** Script, voice, music, image or video, where the AKP makes one. */
++  media?: Media
++}
++
++export function universalOf(a: Pick<Akp, 'family' | 'layer' | 'modality'>): Universal {
++  const uDimension = universalDimension(a.family, a.layer)
++  const media = a.modality !== '—' ? (a.modality.toLowerCase() as Media) : BRANCH_MEDIA[uDimension]
++  return { uFunction: universalFunction(a.family), uDimension, uLayer: universalLayer(a.family, a.layer), ...(media && a.family !== 'goal' && a.family !== 'identity' ? { media } : {}) }
++}
++
++export const uIdOf = (fn: UniversalFunction, layer: UniversalLayer, n: number) => `${FUNCTION_CODE[fn]}-${LAYER_CODE[layer]}-${String(n).padStart(3, '0')}`
++
++/**
++ * Gives every AKP its universal fields. An AKP that already has a `uId`
++ * keeps it (ids are stable); the rest are numbered after the highest number
++ * in their function+layer, in list order.
++ */
++export function withUniversal<T extends Akp>(list: readonly T[]): T[] {
++  const top = new Map<string, number>()
++  for (const a of list) {
++    const m = a.uId && /^([A-Z]{2}-[A-Z]{3})-(\d+)$/.exec(a.uId)
++    if (m) top.set(m[1], Math.max(top.get(m[1]) ?? 0, Number(m[2])))
++  }
++  return list.map((a) => {
++    const u = universalOf(a)
++    let uId = a.uId
++    if (!uId) {
++      const key = `${FUNCTION_CODE[u.uFunction]}-${LAYER_CODE[u.uLayer]}`
++      const n = (top.get(key) ?? 0) + 1
++      top.set(key, n)
++      uId = uIdOf(u.uFunction, u.uLayer, n)
++    }
++    const { media: _old, ...rest } = a
++    void _old
++    return { ...rest, ...u, uId, legacyId: a.legacyId ?? a.id } as T
++  })
++}
++
++/** The naming rule: plain English, 4 words or fewer. A report only; names are not rewritten (U181). */
++export const NAME_MAX_WORDS = 4
++export const nameOk = (name: string) => name.trim().split(/\s+/).filter(Boolean).length <= NAME_MAX_WORDS
+diff --git a/src/admin/data/akps.ts b/src/admin/data/akps.ts
+index afe4601..f04bcc5 100644
+--- a/src/admin/data/akps.ts
++++ b/src/admin/data/akps.ts
+@@ -26,6 +26,7 @@
+ import { readJson } from '../../lib/storage'
+ import { applyAkpEdits, akpEditsSchema, type AkpEdit, type AkpStatus, type AkpView } from './akpEdits'
+ import { AKP_SOURCE } from './generated/akpSource'
++import { withUniversal, type Media, type UniversalFunction, type UniversalLayer } from './akpUniversal'
+ import { DRAFTED, conceptId, from, stateFlips, tokens, type StateFlip } from './stateFlips'
+ 
+ export type AkpFamily = 'goal' | 'identity' | 'product' | 'script' | 'music' | 'image' | 'video' | 'voice' | 'business' | 'brand' | 'analysis'
+@@ -78,6 +79,14 @@ export interface Akp {
+   signal?: string
+   /** In the Foundation 1,000, and why (U162); absent when not. */
+   foundation?: FoundationReason
++  /** The universal naming (U181, akpUniversal.ts): set on every AKP by baseAkps() and applyAkpEdits(); the old fields stay. */
++  uId?: string
++  uFunction?: UniversalFunction
++  uDimension?: string
++  uLayer?: UniversalLayer
++  media?: Media
++  /** Today's id (WS-…, PR-…), kept beside the universal one. */
++  legacyId?: string
+ }
+ 
+ const S = AKP_SOURCE
+@@ -248,7 +257,7 @@ export function baseAkps(): Akp[] {
+   }
+   finish(out, fs)
+   markFoundation(out, fs)
+-  return (CACHE = out)
++  return (CACHE = withUniversal(out))
+ }
+ 
+ /* ------------------------------------------- Foundation 1,000 (U162, J216) */
+diff --git a/src/admin/data/glossary.ts b/src/admin/data/glossary.ts
+index 1509875..6bfb4b2 100644
+--- a/src/admin/data/glossary.ts
++++ b/src/admin/data/glossary.ts
+@@ -57,6 +57,11 @@ export const GLOSSARY = {
+   'universal-need': { term: 'Universal need', plain: 'Something every person needs, like restful sleep or feeling connected. Each of the five dimensions holds many.' },
+   dojo: { term: 'DOJO', plain: 'The business owner’s knowledge workbook. It links body areas to concepts, issue-to-wellness pairs, skills, habits and moods.' },
+   akp: { term: 'AKP', plain: 'Atomic knowledge point: one small building block of a session, like a breath pattern, a mood or a story. Goal AKPs say what to reach; strategy AKPs say how.' },
++  // U181 (J240): the universal AKP naming, the same four levels in every function.
++  'akp-function': { term: 'Function', plain: 'Which part of Aurelia an AKP serves: Wellness, Product, Business or Brand. Analysis holds the signals that read an effect.' },
++  'akp-dimension': { term: 'Dimension (AKP)', plain: 'A branch of a function’s knowledge tree, like Script, Voice or Music in Wellness.' },
++  'akp-layer': { term: 'Layer (Outcome, Mechanism, Method, Technique, Skill)', plain: 'How an AKP works: the outcome it aims at, the mechanism, the method, the technique or the skill it builds.' },
++  'universal-id': { term: 'Universal ID', plain: 'An AKP’s id in the shared language: function, layer and number, like WL-MET-012. The old id stays beside it.' },
+   tournament: { term: 'Tournament', plain: 'Building blocks compete for a place in a session. The ones that move people further win and are used more.' },
+   session: { term: 'Session', plain: 'The app’s word for one chapter: a single audio sitting. Many chapters towards one StateFlip make a journey.' },
+   'check-in': { term: 'Check-in', plain: 'Four short questions the morning after each chapter. The answers give the sleep score.' },
+diff --git a/src/admin/pages/AiBrainPage.tsx b/src/admin/pages/AiBrainPage.tsx
+index 30e7d5b..cef1d3d 100644
+--- a/src/admin/pages/AiBrainPage.tsx
++++ b/src/admin/pages/AiBrainPage.tsx
+@@ -24,6 +24,7 @@ import {
+   type FunctionId,
+ } from '../data/aiBrain'
+ import { akpSummary, akps } from '../data/akps'
++import { FUNCTION_CODE, UNIVERSAL_FUNCTIONS } from '../data/akpUniversal'
+ import { STAGES } from '../data/businessFunnel'
+ import { v8Tallies } from '../data/buyerRunV8'
+ import { stateFlipSummary } from '../data/stateFlips'
+@@ -180,6 +181,7 @@ export function AiBrainPage() {
+               </table>
+             </div>
+             <p className="text-12 text-adm-muted">Prototype Command Center total: 10,087 AKPs (4,590 + 1,847 + 1,970 + 1,680). Ours: {akpSummary().total.toLocaleString('en-US')} AKPs, all draft.</p>
++            <p className="text-12 text-adm-muted" data-universal-functions>In the universal naming: {UNIVERSAL_FUNCTIONS.map((f) => `${f} ${akps().filter((a) => a.uFunction === f).length.toLocaleString('en-US')} (${FUNCTION_CODE[f]}-)`).join(' · ')}.</p>
+           </Panel>
+         </section>
+ 
+diff --git a/src/admin/pages/DictionaryPage.tsx b/src/admin/pages/DictionaryPage.tsx
+index 50b76e1..28e3e71 100644
+--- a/src/admin/pages/DictionaryPage.tsx
++++ b/src/admin/pages/DictionaryPage.tsx
+@@ -66,6 +66,10 @@ const GROUPS: { title: string; intro: string; icon: LucideIcon; words: Word[] }[
+     icon: Blocks,
+     words: [
+       { key: 'akp', icon: Blocks, example: 'One breathing pattern, one calm voice, one piece of music, one picture.', where: { to: '/admin/akps', label: 'AKPs' } },
++      { key: 'akp-function', icon: Blocks, example: 'Wellness makes media for the product; Brand makes it for marketing.', where: { to: '/admin/akps', label: 'AKPs' } },
++      { key: 'akp-dimension', icon: Layers, example: 'Script, Voice, Music, Image and Video are dimensions of Wellness.', where: { to: '/admin/akps', label: 'AKPs' } },
++      { key: 'akp-layer', icon: Layers, example: '“Longer out-breath” is a Method; “Fall asleep easily” is an Outcome.', where: { to: '/admin/akps', label: 'AKPs' } },
++      { key: 'universal-id', icon: Search, example: 'WL-MET-012: Wellness, Method, number 12 (was WS-C1-12).', where: { to: '/admin/akps', label: 'AKPs' } },
+       { key: 'chapter', icon: Headphones, example: 'A 10-minute wind-down before bed.', where: RELEASES.chapters ? { to: '/admin/chapters', label: 'Chapters' } : { to: '/admin/session-builder', label: 'How a session is built' } },
+       { key: 'session', icon: Headphones, example: 'What the app calls a chapter.' },
+       { key: 'dojo', icon: Dumbbell, example: 'Grounding first, then balance, like belt levels.', where: { to: '/admin/session-builder', label: 'How a session is built' } },
+diff --git a/src/admin/pages/lab/AkpsPage.tsx b/src/admin/pages/lab/AkpsPage.tsx
+index 8a7aaac..bc71df3 100644
+--- a/src/admin/pages/lab/AkpsPage.tsx
++++ b/src/admin/pages/lab/AkpsPage.tsx
+@@ -1,11 +1,12 @@
+-import { ArrowRight } from 'lucide-react'
++import { ArrowRight, Heart } from 'lucide-react'
+ import { useMemo } from 'react'
+ import { Link } from 'react-router-dom'
+ import { PageHeader } from '../../components/ui'
+-import { FAMILIES, FAMILY, FOUNDATION_REASONS, FOUNDATION_REASON_TEXT, FOUNDATION_SIZE, FUNCTIONS, akpSummary, type FoundationReason } from '../../data/akps'
++import { FOUNDATION_REASONS, FOUNDATION_REASON_TEXT, FOUNDATION_SIZE, FUNCTIONS, akpSummary, akps, type FoundationReason } from '../../data/akps'
++import { FUNCTION_CODE, FUNCTION_PLAIN, UNIVERSAL_FUNCTIONS } from '../../data/akpUniversal'
+ import { DetailDrawerProvider } from '../reports/DetailDrawer'
+ import { Mark } from './AkpGraph'
+-import { FAMILY_ICON, FAMILY_LOOK } from './akpStyle'
++import { FAMILY_ICON, FAMILY_LOOK, FUNCTION_FAMILY } from './akpStyle'
+ import { AkpCatalogue } from './StateFlipsCatalogue'
+ 
+ /**
+@@ -19,7 +20,11 @@ import { AkpCatalogue } from './StateFlipsCatalogue'
+  */
+ export function AkpsPage() {
+   const s = useMemo(() => akpSummary(), [])
+-  const families = FAMILIES.filter((f) => s.byFamily[f] > 0)
++  // U181: the header speaks the universal language: four functions + Analysis, as proposal 2.0's "After".
++  const byFn = useMemo(() => {
++    const all = akps()
++    return UNIVERSAL_FUNCTIONS.map((f) => ({ f, n: all.filter((a) => a.uFunction === f).length }))
++  }, [])
+   return (
+     <DetailDrawerProvider>
+       <div className="flex flex-col gap-20">
+@@ -27,30 +32,32 @@ export function AkpsPage() {
+           title="AKPs"
+           description={`The building blocks chapters are made from (atomic knowledge points): ${s.total.toLocaleString('en-US')} AKPs across wellness, product, business, brand and analysis, ${s.fromFile} from the business owner’s workbooks and ${s.drafted.toLocaleString('en-US')} drafted by us for review. Read one, edit it, link it, see how they relate in the graph, and download the catalogue as xlsx or CSV.`}
+         />
+-        <section aria-label="The AKP families" className="flex min-w-0 flex-col gap-12 rounded-12 border border-adm-line bg-adm-surface p-16 lg:px-20" data-akp-intro>
++        <section aria-label="The AKP functions" className="flex min-w-0 flex-col gap-12 rounded-12 border border-adm-line bg-adm-surface p-16 lg:px-20" data-akp-intro>
+           <p className="max-w-[920px] text-19 font-semibold leading-snug text-adm-ink lg:text-[22px] lg:leading-[30px]">
+-            {s.total.toLocaleString('en-US')} building blocks in {families.length} families: {s.fromFile} from your sheets, {s.drafted.toLocaleString('en-US')} drafted for your review, and the Foundation {FOUNDATION_SIZE.toLocaleString('en-US')} marked.
++            {s.total.toLocaleString('en-US')} building blocks in 4 functions plus Analysis: {s.fromFile} from your sheets, {s.drafted.toLocaleString('en-US')} drafted for your review, and the Foundation {FOUNDATION_SIZE.toLocaleString('en-US')} marked.
+           </p>
+-          <ul className="grid min-w-0 grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-6">
+-            {families.map((f) => {
+-              const Icon = FAMILY_ICON[f]
++          <ul className="grid min-w-0 grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
++            {byFn.map(({ f, n }) => {
++              const Icon = f === 'Wellness' ? Heart : FAMILY_ICON[FUNCTION_FAMILY[f]]
+               return (
+-                <li key={f} className="flex min-w-0 items-center gap-10 rounded-8 border border-adm-line bg-adm-bg p-10" data-family={f}>
++                <li key={f} className="flex min-w-0 items-center gap-10 rounded-8 border border-adm-line bg-adm-bg p-10" data-function={f}>
+                   <span className="flex size-32 shrink-0 items-center justify-center rounded-full border border-adm-line bg-adm-surface text-adm-ink" aria-hidden="true">
+                     <Icon size={16} strokeWidth={1.75} />
+                   </span>
+                   <span className="flex min-w-0 flex-col">
+                     <span className="flex items-center gap-4 text-13 font-semibold text-adm-ink">
+-                      <Mark look={FAMILY_LOOK[f]} size={10} />
+-                      {FAMILY[f].label}
++                      <Mark look={FAMILY_LOOK[FUNCTION_FAMILY[f]]} size={10} />
++                      {f} <span className="font-mono text-11 font-normal text-adm-ink-2">{FUNCTION_CODE[f]}</span>
++                    </span>
++                    <span className="text-12 tabular-nums text-adm-ink-2">
++                      {n.toLocaleString('en-US')} · {FUNCTION_PLAIN[f]}
+                     </span>
+-                    <span className="text-12 tabular-nums text-adm-ink-2">{s.byFamily[f].toLocaleString('en-US')}</span>
+                   </span>
+                 </li>
+               )
+             })}
+           </ul>
+-          <p className="text-13 text-adm-ink-2">Goal blocks say what to reach. The others say how: the words, music, pictures and voice. Open any block below to read, edit or link it.</p>
++          <p className="text-13 text-adm-ink-2">Every block has a universal id: function, layer and number, like WL-MET-012 (Wellness, Method, 12th), with its old id shown beside it. Each sits in a dimension (a branch of its function, like Script or Music) and one layer: Outcome, Mechanism, Method, Technique or Skill; Analysis blocks are signals. Open any block below to read, edit or link it.</p>
+         </section>
+         <FoundationTile s={s} />
+         <AkpCatalogue />
+diff --git a/src/admin/pages/lab/ChaptersPage.tsx b/src/admin/pages/lab/ChaptersPage.tsx
+index 731131d..e45e233 100644
+--- a/src/admin/pages/lab/ChaptersPage.tsx
++++ b/src/admin/pages/lab/ChaptersPage.tsx
+@@ -18,6 +18,7 @@ import {
+   type GamePlan,
+   type Replan,
+ } from '../../data/chapters'
++import { akpByIdAny } from '../../data/akps'
+ import { MEDIA, type Media } from '../../data/costModel'
+ import { BAD_SCORE, GOOD_SCORE, LAYER_TEXT, MILESTONES, type Layer } from '../../data/stateFlipSleep'
+ 
+@@ -172,7 +173,7 @@ function CopyButton({ text }: { text: string }) {
+   )
+ }
+ 
+-const PIPE = ['AKPs (5 layers)', 'One prompt', 'Suppliers (LLM, TTS, music, image)', 'Backend assembles the files', 'Audiobook session in the app']
++const PIPE = ['AKPs (5 media)', 'One prompt', 'Suppliers (LLM, TTS, music, image)', 'Backend assembles the files', 'Audiobook session in the app']
+ 
+ function Pipeline() {
+   return (
+@@ -225,7 +226,7 @@ function Anatomy({ c }: { c: Chapter }) {
+                 {part.akps.length ? (
+                   part.akps.map((a) => (
+                     <span key={a.id} className="inline-flex items-center gap-4 rounded-full border border-adm-line bg-adm-bg px-8 py-2 text-12 text-adm-ink">
+-                      <span className="font-mono text-11 text-adm-muted">{a.id}</span> {a.name}
++                      <span className="font-mono text-11 text-adm-muted" title={`was ${a.id}`}>{akpByIdAny(a.id)?.uId ?? a.id}</span> {a.name}
+                       <span className="text-11 text-adm-muted">· {a.role.toLowerCase()}</span>
+                     </span>
+                   ))
+diff --git a/src/admin/pages/lab/StateFlipsCatalogue.tsx b/src/admin/pages/lab/StateFlipsCatalogue.tsx
+index 54fcdad..69ade99 100644
+--- a/src/admin/pages/lab/StateFlipsCatalogue.tsx
++++ b/src/admin/pages/lab/StateFlipsCatalogue.tsx
+@@ -8,7 +8,8 @@ import { searchAkps } from '../../data/akpSearch'
+ import { akpLinksCsv, akpsCsv, downloadText } from '../../data/akpExport'
+ import { useAkpEdits } from '../../data/akpEditsSync'
+ import { AkpEditBar, AkpEditPanel, AkpExplainer } from './AkpEditor'
+-import { FAMILY_LOOK, GOAL_LOOK, MODALITY_LOOK } from './akpStyle'
++import { FAMILY_LOOK, FUNCTION_FAMILY, GOAL_LOOK, MODALITY_LOOK, lookForLabel, universalGroup } from './akpStyle'
++import { FUNCTION_CODE, FUNCTION_PLAIN, MEDIA, UNIVERSAL_FUNCTIONS, UNIVERSAL_LAYERS, type UniversalFunction } from '../../data/akpUniversal'
+ import { DIMENSION_LABEL, type Dimension } from '../../data/personaConditionV4'
+ import { generatePersonasV4 } from '../../data/personasV4'
+ import { DRAFTED, STATEFLIP_DIMENSIONS, flipNumbers, stateFlipById, stateFlipSummary, stateFlips, type StateFlip } from '../../data/stateFlips'
+@@ -224,13 +225,14 @@ function akpItem(id: string) {
+   const a = akpByIdAny(id)
+   if (!a) return { title: id, extra: <AkpDetail id={id} /> }
+   return {
+-    kicker: `${a.id} · ${FAMILY[a.family].label} · ${a.kind === 'goal' ? 'Goal AKP' : a.kind === 'measure' ? 'Measure AKP' : 'Strategy / tactic AKP'}${a.deleted ? ' · deleted' : ''}`,
++    kicker: `${a.uId ?? a.id} · was ${a.legacyId ?? a.id} · ${a.uFunction ?? FAMILY[a.family].label} · ${a.uDimension ?? ''}${a.deleted ? ' · deleted' : ''}`,
+     title: a.name,
+     numbers: [
+-      { label: 'Layer', value: a.layer || '–' },
+-      { label: 'Modality', value: a.modality },
+-      { label: 'Function', value: a.fn },
++      { label: 'Layer', value: a.uLayer ?? (a.layer || '–') },
++      { label: 'Media', value: a.media ? cap(a.media) : '–' },
++      { label: 'Dimension', value: a.uDimension ?? '–' },
+       { label: 'Source', value: a.added ? 'Added in the admin' : a.fromFile ? 'From file' : 'Drafted' },
++      { label: 'Old names', value: `${FAMILY[a.family].label} · ${a.layer || '–'}` },
+     ],
+     extra: <AkpDetail id={id} />,
+   }
+@@ -369,11 +371,12 @@ function chapterItem(id: string) {
+   const inc = CHAPTER_LINKS.filter((l) => l.to === id)
+   const phases = CHAPTER_PHASES.filter((p) => p.drivers.includes(id))
+   const name = (x: string) => (x === CHAPTER_GOAL.id ? CHAPTER_GOAL.name : chapterNodeById(x)?.name ?? x)
++  const u = akpByIdAny(n.id)
+   return {
+-    kicker: `${n.id} · ${n.modality} · Sleep, chapter 1`,
++    kicker: `${u?.uId ? `${u.uId} · was ${n.id}` : n.id} · ${n.modality} · Sleep, chapter 1`,
+     title: n.name,
+     numbers: [
+-      { label: 'Layer', value: n.layer },
++      { label: 'Layer', value: u?.uLayer ?? n.layer },
+       { label: 'Modality', value: n.modality },
+       { label: 'Links', value: `${out.length + inc.length}` },
+       { label: 'Source', value: n.inCatalogue ? 'Catalogue' : 'Drafted' },
+@@ -408,7 +411,7 @@ function chapterGraph(): { nodes: GraphNode[]; links: GraphLink[] } {
+   return {
+     nodes: [
+       { id: CHAPTER_GOAL.id, label: CHAPTER_GOAL.name, group: 'Goal', look: GOAL_LOOK, goal: true },
+-      ...chapterNodes().map((n) => ({ id: n.id, label: n.name, group: `${n.modality} · ${n.layer}`, look: MOD_LOOK[n.modality], draft: !n.inCatalogue })),
++      ...chapterNodes().map((n) => ({ id: n.id, label: n.name, group: `${n.modality} · ${akpByIdAny(n.id)?.uLayer ?? n.layer}`, look: MOD_LOOK[n.modality], draft: !n.inCatalogue })),
+     ],
+     links: CHAPTER_LINKS.map((l) => ({ ...l })),
+   }
+@@ -423,7 +426,7 @@ function flipGraph(flipId: string, _version = 0): { nodes: GraphNode[]; links: G
+   const steps = ['X', 'Y', 'Z'].map((m) => akpById(`${goalId}-${m}`)).filter((a) => a !== undefined)
+   const strategy = capByFamily(akps().filter((a) => a.kind === 'strategy' && a.flips.includes(flipId)), MAX_FLIP_NODES)
+   const set = new Set([goalId, ...steps.map((a) => a.id), ...strategy.map((a) => a.id)])
+-  const node = (a: Akp & { edited?: boolean; added?: boolean }, tier: number): GraphNode => ({ id: a.id, label: tier === 0 ? a.id.replace('WG-', '') : a.name, group: `${FAMILY[a.family].label} · ${a.layer || 'no layer'}`, look: FAMILY_LOOK[a.family], goal: tier === 0, draft: !a.fromFile && !a.added, edited: a.edited, tier })
++  const node = (a: Akp & { edited?: boolean; added?: boolean }, tier: number): GraphNode => ({ id: a.id, label: tier === 0 ? a.id.replace('WG-', '') : a.name, group: universalGroup(a), look: FAMILY_LOOK[a.family], goal: tier === 0, draft: !a.fromFile && !a.added, edited: a.edited, tier })
+   const links: GraphLink[] = [
+     ...steps.map((a) => ({ from: a.id, to: goalId, type: 'step-of' })),
+     ...strategy.map((a) => ({ from: a.id, to: goalId, type: 'serves' })),
+@@ -509,7 +512,7 @@ function RelationshipGraph() {
+     const ids = new Set(nodes.map((n) => n.id))
+     return { nodes, links: base.links.filter((l) => ids.has(l.from) && ids.has(l.to)) }
+   }, [base, mods, layer])
+-  const legend = isChapter ? CHAPTER_MODALITIES.map((m) => ({ label: m, look: MOD_LOOK[m] })) : modalities.map((m) => ({ label: m, look: FAMILY_LOOK[FAMILIES.find((f) => FAMILY[f].label === m) ?? 'script'] }))
++  const legend = isChapter ? CHAPTER_MODALITIES.map((m) => ({ label: m, look: MOD_LOOK[m] })) : modalities.map((m) => ({ label: m, look: lookForLabel(m) }))
+   const onOpen = (id: string) => {
+     if (isChapter && id !== CHAPTER_GOAL.id) return open(chapterItem(id))
+     if (akpByIdAny(id)) open(akpItem(id))
+@@ -548,7 +551,7 @@ function RelationshipGraph() {
+         <Select label="Layer" value={layer} onChange={setLayer} options={[['all', 'All layers'], ...layers.map((l) => [l, l] as [string, string])]} />
+       </div>
+       <div className="flex flex-wrap items-center gap-6" role="group" aria-label="Modality">
+-        <span className="text-11 font-medium text-adm-muted">{isChapter ? 'Modality' : 'Family'}</span>
++        <span className="text-11 font-medium text-adm-muted">{isChapter ? 'Modality' : 'Dimension'}</span>
+         <Chip on={!mods.length} onClick={() => setMods([])}>
+           All
+         </Chip>
+@@ -594,6 +597,7 @@ function RelationshipGraph() {
+ }
+ 
+ const PAGE = 40
++const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1)
+ const MODALITY_LIST = ['Script', 'Voice', 'Music', 'Image', 'Video', '—'] as const
+ 
+ /** The catalogue as files (U150): the exported workbook from public/, and CSVs made in the browser with the edits applied. */
+@@ -633,6 +637,12 @@ export function AkpCatalogue() {
+   const [layer, setLayer] = useState('all')
+   const [modality, setModality] = useState('all')
+   const [src, setSrc] = useState('all')
++  // U181: the universal names are the default filters; the old family / layer / modality ones sit under "Old names".
++  const [fns, setFns] = useState<UniversalFunction[]>([])
++  const [dim, setDim] = useState('all')
++  const [uLayer, setULayer] = useState('all')
++  const [media, setMedia] = useState('all')
++  const [oldNames, setOldNames] = useState(() => families.length > 0)
+   // U162: the Foundation 1,000 filter lives in the address (?set=foundation), so the AKPs page's tile can link to it.
+   const set = params.get('set') === 'foundation' || params.get('set') === 'outside' ? params.get('set')! : 'all'
+   const setSet = (v: string) => {
+@@ -643,16 +653,15 @@ export function AkpCatalogue() {
+   }
+   const [q, setQ] = useState('')
+   const [limit, setLimit] = useState(PAGE)
++  const dims = useMemo(() => [...new Set(all.filter((a) => !fns.length || fns.includes(a.uFunction!)).map((a) => a.uDimension ?? ''))].filter(Boolean).sort(), [all, fns])
+   const layers = useMemo(() => [...new Set(all.filter((a) => !families.length || families.includes(a.family)).map((a) => a.layer))].sort(), [all, families])
+-  const topLayers = useMemo(() => {
+-    const m = new Map<string, number>()
+-    for (const a of all) if (a.kind === 'strategy') m.set(a.layer, (m.get(a.layer) ?? 0) + 1)
+-    return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8)
+-  }, [all])
++  const topLayers = useMemo(() => UNIVERSAL_LAYERS.map((l) => [l, all.filter((a) => a.uLayer === l).length] as [string, number]).filter(([, n]) => n > 0), [all])
++  const topMax = Math.max(1, ...topLayers.map(([, n]) => n))
+   const pool = status === 'deleted' ? akpsWithDeleted().filter((a) => a.deleted) : all
+   const shown = searchAkps(pool.filter(
+     (a) =>
+       (status === 'all' || status === 'deleted' || (status === 'edited' ? a.edited : a.status === status)) &&
++      (!fns.length || fns.includes(a.uFunction!)) && (dim === 'all' || a.uDimension === dim) && (uLayer === 'all' || a.uLayer === uLayer) && (media === 'all' || (media === 'none' ? !a.media : a.media === media)) &&
+       (!families.length || families.includes(a.family)) && (layer === 'all' || a.layer === layer) && (modality === 'all' || a.modality === modality) &&
+       (src === 'all' || (src === 'file') === a.fromFile) &&
+       (set === 'all' || (set === 'foundation') === Boolean(a.foundation)),
+@@ -661,6 +670,11 @@ export function AkpCatalogue() {
+     f(v)
+     setLimit(PAGE)
+   }
++  const toggleFn = (f: UniversalFunction) => {
++    setFns(fns.includes(f) ? fns.filter((x) => x !== f) : [...fns, f])
++    setDim('all')
++    setLimit(PAGE)
++  }
+   const toggleFamily = (f: AkpFamily) => {
+     setFamilies(families.includes(f) ? families.filter((x) => x !== f) : [...families, f])
+     setLayer('all')
+@@ -674,23 +688,23 @@ export function AkpCatalogue() {
+         <p className="max-w-[860px] text-16 font-semibold leading-snug text-adm-ink">
+           {s.total.toLocaleString('en')} AKPs (v2): {s.byKind.goal} goal AKPs (what to reach), {s.byKind.strategy.toLocaleString('en')} strategy and tactic AKPs (how) and {s.byKind.measure} measure AKPs (how an effect is read). {s.fromFile} come straight from the workbooks; {s.drafted.toLocaleString('en')} are drafted by us from the business owner’s briefs. {s.flipsChapterReady} of {s.flips} StateFlips can assemble a chapter (a script, voice, music and image AKP each). {s.foundation.toLocaleString('en')} form the Foundation 1,000 ({s.foundationReviewed} reviewed so far).
+         </p>
+-        <h3 className="text-12 font-semibold text-adm-ink">By family</h3>
+-        <dl className="grid grid-cols-2 gap-8 lg:grid-cols-6">
+-          {FAMILIES.map((f) => (
+-            <StatCard key={f} dot={<Mark look={FAMILY_LOOK[f]} />} label={`${FAMILY[f].label} (${FAMILY[f].prefix}-)`} value={s.byFamily[f]} sub={FAMILY[f].kind} />
++        <h3 className="text-12 font-semibold text-adm-ink">By function</h3>
++        <dl className="grid grid-cols-2 gap-8 lg:grid-cols-5">
++          {UNIVERSAL_FUNCTIONS.map((f) => (
++            <StatCard key={f} dot={<Mark look={FAMILY_LOOK[FUNCTION_FAMILY[f]]} />} label={`${f} (${FUNCTION_CODE[f]}-)`} value={all.filter((a) => a.uFunction === f).length} sub={FUNCTION_PLAIN[f]} />
+           ))}
+         </dl>
+         <div className="grid min-w-0 gap-12 lg:grid-cols-2">
+           <div className="flex min-w-0 flex-col gap-8">
+-            <h3 className="text-12 font-semibold text-adm-ink">By modality (strategy AKPs)</h3>
++            <h3 className="text-12 font-semibold text-adm-ink">By media</h3>
+             <dl className="grid grid-cols-2 gap-8 lg:grid-cols-5">
+-              {(['Script', 'Voice', 'Music', 'Image', 'Video'] as const).map((m) => (
+-                <StatCard key={m} label={m} value={all.filter((a) => a.modality === m).length} />
++              {MEDIA.map((m) => (
++                <StatCard key={m} label={cap(m)} value={all.filter((a) => a.media === m).length} />
+               ))}
+             </dl>
+           </div>
+           <div className="flex min-w-0 flex-col gap-8">
+-            <h3 className="text-12 font-semibold text-adm-ink">Biggest strategy layers</h3>
++            <h3 className="text-12 font-semibold text-adm-ink">By layer</h3>
+             <ul className="flex flex-col gap-4" data-layer-bars>
+               {topLayers.map(([l, n]) => (
+                 <li key={l} className="grid grid-cols-[minmax(0,140px)_minmax(0,1fr)_36px] items-center gap-8 text-11 text-adm-ink-2">
+@@ -698,7 +712,7 @@ export function AkpCatalogue() {
+                     {l}
+                   </span>
+                   <span className="h-8 rounded-full bg-adm-hover">
+-                    <span className="block h-8 rounded-full bg-adm-s1" style={{ width: `${(n / topLayers[0][1]) * 100}%` }} />
++                    <span className="block h-8 rounded-full bg-adm-s1" style={{ width: `${(n / topMax) * 100}%` }} />
+                   </span>
+                   <span className="text-right tabular-nums">{n}</span>
+                 </li>
+@@ -715,28 +729,50 @@ export function AkpCatalogue() {
+ 
+       <RelationshipGraph />
+ 
+-      <Panel id="akp-all" title="All AKPs" description="Search, or narrow by family, layer, modality, source and set (the Foundation 1,000). Open one for its definition, links, the StateFlips it serves and its source.">
++      <Panel id="akp-all" title="All AKPs" description="Search by name or by either id (the universal one, like WL-MET-012, or the old one, like WS-C1-12), or narrow by function, dimension, layer, media, source, set and status. Open one for its definition, links, the StateFlips it serves and its source.">
+         <label className="flex min-w-0 flex-col gap-4 text-11 font-medium text-adm-muted">
+           Search
+-          <input value={q} onChange={(e) => reset(setQ)(e.target.value)} placeholder="e.g. breath, rain, calm" className={inputClass} />
++          <input value={q} onChange={(e) => reset(setQ)(e.target.value)} placeholder="e.g. breath, rain, WL-MET-012" className={inputClass} />
+         </label>
+-        <div className="flex flex-wrap items-center gap-6" role="group" aria-label="Family">
+-          <Chip on={!families.length} onClick={() => reset(setFamilies)([])}>
+-            All families
++        <div className="flex flex-wrap items-center gap-6" role="group" aria-label="Function" data-akp-functions>
++          <Chip on={!fns.length} onClick={() => { setFns([]); setDim('all'); setLimit(PAGE) }}>
++            All functions
+           </Chip>
+-          {FAMILIES.map((f) => (
+-            <Chip key={f} on={families.includes(f)} dot={<Mark look={FAMILY_LOOK[f]} />} onClick={() => toggleFamily(f)}>
+-              {FAMILY[f].label}
++          {UNIVERSAL_FUNCTIONS.map((f) => (
++            <Chip key={f} on={fns.includes(f)} dot={<Mark look={FAMILY_LOOK[FUNCTION_FAMILY[f]]} />} onClick={() => toggleFn(f)}>
++              {f}
+             </Chip>
+           ))}
+         </div>
+-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-5">
++        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-6" data-akp-filters>
++          <Select label="Dimension" value={dim} onChange={reset(setDim)} options={[['all', 'All'], ...dims.map((d) => [d, d] as [string, string])]} />
++          <Select label="Layer" value={uLayer} onChange={reset(setULayer)} options={[['all', 'All'], ...UNIVERSAL_LAYERS.map((l) => [l, l] as [string, string])]} />
++          <Select label="Media" value={media} onChange={reset(setMedia)} options={[['all', 'All'], ...MEDIA.map((m) => [m, cap(m)] as [string, string]), ['none', 'None']]} />
++          <Select label="Source" value={src} onChange={reset(setSrc)} options={[['all', 'All'], ['file', 'From file'], ['drafted', 'Drafted by us']]} />
+           <Select label="Set" value={set} onChange={(v) => { setSet(v); setLimit(PAGE) }} options={[['all', 'All AKPs'], ['foundation', `Foundation 1,000 (${s.foundation.toLocaleString('en')})`], ['outside', 'Outside the foundation']]} />
+           <Select label="Status" value={status} onChange={reset(setStatus)} options={[['all', 'All'], ['draft', 'Draft'], ['reviewed', 'Reviewed'], ['approved', 'Approved'], ['edited', 'Edited in the admin'], ['deleted', 'Deleted (restorable)']]} />
+-          <Select label="Layer" value={layer} onChange={reset(setLayer)} options={[['all', 'All'], ...layers.map((l) => [l, l] as [string, string])]} />
+-          <Select label="Modality" value={modality} onChange={reset(setModality)} options={[['all', 'All'], ...MODALITY_LIST.map((m) => [m, m === '—' ? 'None' : m] as [string, string])]} />
+-          <Select label="Source" value={src} onChange={reset(setSrc)} options={[['all', 'All'], ['file', 'From file'], ['drafted', 'Drafted by us']]} />
+         </div>
++        <button type="button" aria-expanded={oldNames} onClick={() => setOldNames(!oldNames)} className="self-start text-12 font-medium text-adm-ink underline decoration-adm-axis underline-offset-2 hover:decoration-adm-ink" data-akp-old-names>
++          {oldNames ? 'Hide old names' : 'Old names (family, old layer, modality)'}
++        </button>
++        {oldNames && (
++          <div className="flex min-w-0 flex-col gap-8 rounded-8 border border-adm-line p-10" data-akp-old-filters>
++            <div className="flex flex-wrap items-center gap-6" role="group" aria-label="Family (old name)">
++              <Chip on={!families.length} onClick={() => reset(setFamilies)([])}>
++                All families
++              </Chip>
++              {FAMILIES.map((f) => (
++                <Chip key={f} on={families.includes(f)} dot={<Mark look={FAMILY_LOOK[f]} />} onClick={() => toggleFamily(f)}>
++                  {FAMILY[f].label}
++                </Chip>
++              ))}
++            </div>
++            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
++              <Select label="Old layer" value={layer} onChange={reset(setLayer)} options={[['all', 'All'], ...layers.map((l) => [l, l] as [string, string])]} />
++              <Select label="Modality" value={modality} onChange={reset(setModality)} options={[['all', 'All'], ...MODALITY_LIST.map((m) => [m, m === '—' ? 'None' : m] as [string, string])]} />
++            </div>
++          </div>
++        )}
+         <p className="text-12 text-adm-muted" aria-live="polite">
+           {shown.length.toLocaleString('en')} of {pool.length.toLocaleString('en')}
+         </p>
+@@ -745,6 +781,10 @@ export function AkpCatalogue() {
+             <li key={a.id}>
+               <button type="button" onClick={() => open(akpItem(a.id))} className="flex w-full min-w-0 flex-col gap-6 px-12 py-10 text-left hover:bg-adm-hover lg:flex-row lg:items-center lg:gap-12">
+                 <span className="flex min-w-0 flex-1 flex-col gap-2">
++                  <span className="inline-flex min-w-0 flex-wrap items-baseline gap-x-6 gap-y-2">
++                    <span className="font-mono text-12 font-semibold text-adm-ink" data-akp-uid>{a.uId ?? a.id}</span>
++                    <span className="text-11 text-adm-muted">was {a.legacyId ?? a.id}</span>
++                  </span>
+                   <span className="inline-flex min-w-0 items-center gap-6 text-13 font-semibold text-adm-ink">
+                     <Mark look={FAMILY_LOOK[a.family]} size={12} />
+                     <span className="min-w-0 truncate">{a.name}</span>
+@@ -753,15 +793,17 @@ export function AkpCatalogue() {
+                     {usedForLine(a, flipTitle)}
+                   </span>
+                   <span className="truncate text-11 text-adm-muted">
+-                    {a.id} · {a.description}
++                    {a.description}
+                   </span>
+                 </span>
+                 <span className="flex flex-wrap items-center gap-4 lg:justify-end">
+-                  <span className="rounded-full bg-adm-hover px-8 py-2 text-11 text-adm-ink-2">{FAMILY[a.family].label}</span>
+-                  <span className="max-w-[200px] truncate rounded-full bg-adm-hover px-8 py-2 text-11 text-adm-ink-2" title={a.layer}>
+-                    {a.layer}
++                  <span className="rounded-full bg-adm-hover px-8 py-2 text-11 text-adm-ink-2" title={`Old family: ${FAMILY[a.family].label}`}>
++                    {a.uFunction} · {a.uDimension}
++                  </span>
++                  <span className="max-w-[200px] truncate rounded-full bg-adm-hover px-8 py-2 text-11 text-adm-ink-2" title={`Old layer: ${a.layer}`}>
++                    {a.uLayer}
+                   </span>
+-                  {a.modality !== '—' && <span className="rounded-full bg-adm-hover px-8 py-2 text-11 text-adm-ink-2">{a.modality}</span>}
++                  {a.media && <span className="rounded-full bg-adm-hover px-8 py-2 text-11 text-adm-ink-2">{cap(a.media)}</span>}
+                   {a.flips.length > 0 && <span className="rounded-full bg-adm-hover px-8 py-2 text-11 tabular-nums text-adm-ink-2">{a.flips.length} {a.flips.length === 1 ? 'StateFlip' : 'StateFlips'}</span>}
+                   {a.foundation && <span className="rounded-full border border-adm-ink-2 px-8 py-2 text-11 font-medium text-adm-ink" title={FOUNDATION_REASON_TEXT[a.foundation]} data-foundation-chip>Foundation</span>}
+                   {a.status !== 'draft' && <Badge tone="good">{a.status === 'approved' ? 'Approved' : 'Reviewed'}</Badge>}
+diff --git a/src/admin/pages/lab/akpStyle.ts b/src/admin/pages/lab/akpStyle.ts
+index 9564f41..f11f39d 100644
+--- a/src/admin/pages/lab/akpStyle.ts
++++ b/src/admin/pages/lab/akpStyle.ts
+@@ -1,5 +1,6 @@
+ import { BarChart3, Briefcase, FileText, Fingerprint, Image, Megaphone, Mic, Music, Package, Target, Video, type LucideIcon } from 'lucide-react'
+ import type { AkpFamily } from '../../data/akps'
++import type { UniversalFunction } from '../../data/akpUniversal'
+ 
+ /*
+  * How each AKP family looks (U149): its own hue from the admin series tokens
+@@ -51,7 +52,7 @@ export const FAMILY_ICON: Record<AkpFamily, LucideIcon> = {
+ }
+ 
+ /** A family's icon by its label ("Music"), for legends that list labels. */
+-export const iconForLabel = (label: string): LucideIcon | undefined => FAMILY_ICON[label.toLowerCase() as AkpFamily]
++export const iconForLabel = (label: string): LucideIcon | undefined => FAMILY_ICON[LABEL_FAMILY[label] ?? (label.toLowerCase() as AkpFamily)]
+ 
+ /** Sleep chapter 1's modalities, matched to the family looks. */
+ export const MODALITY_LOOK: Record<string, Look> = {
+@@ -95,3 +96,16 @@ export function shapePath(shape: Shape, cx: number, cy: number, r: number): stri
+       return `M${ring(cx, cy, r * 1.3, 10, up, r * 0.55)}z`
+   }
+ }
++
++/**
++ * Universal naming (U181): each function and dimension borrows the look of
++ * the family it grew from, so the graph, the legend and the tiles keep the
++ * colours and shapes people already know.
++ */
++export const FUNCTION_FAMILY: Record<UniversalFunction, AkpFamily> = { Wellness: 'goal', Product: 'product', Business: 'business', Brand: 'brand', Analysis: 'analysis' }
++const LABEL_FAMILY: Record<string, AkpFamily> = { Goals: 'goal', 'Person context': 'identity', Script: 'script', Voice: 'voice', Music: 'music', Image: 'image', Video: 'video', Product: 'product', Business: 'business', Brand: 'brand', Analysis: 'analysis' }
++/** The graph's group for an AKP: the Wellness dimension, or the function for the other four. */
++export const universalGroup = (a: { uFunction?: UniversalFunction; uDimension?: string; uLayer?: string; family: AkpFamily; layer: string }) =>
++  `${a.uFunction === 'Wellness' ? a.uDimension : a.uFunction ?? a.family} · ${a.uLayer ?? a.layer}`
++export const lookForLabel = (label: string): Look => FAMILY_LOOK[LABEL_FAMILY[label] ?? 'script']
++export const familyForLabel = (label: string): AkpFamily | undefined => LABEL_FAMILY[label]
+-- 
+2.43.0
+
