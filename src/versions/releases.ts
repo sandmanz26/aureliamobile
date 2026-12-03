@@ -82,4 +82,6 @@ export const RELEASES = {
   akpUpdate: BUILD.environment !== 'production',
   /** Admin → How a session is built → Voice, Music, Image, Video and Assembly stages, the Production Brief and the media pipeline (U185, J246). Staging only until asked. */
   mediaFrameworks: true, // released to production 4 Dec 2026 (U186, J247)
+  /** "Ready for your approval" and "Your decisions" on the proposal and before/after pages (U188, J249): hidden on both sites; the business owner answers in chat. */
+  approvalSections: false,
 } as const

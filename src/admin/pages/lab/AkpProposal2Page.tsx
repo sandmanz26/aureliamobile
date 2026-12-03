@@ -26,6 +26,7 @@ import {
   type Tree,
 } from '../../data/akpProposal2'
 import { CASCADE } from '../../data/sessionBuilder'
+import { RELEASES } from '../../../versions/releases'
 
 /*
  * Admin → AI brain → AKP proposal 2.0 (U179, J238). BEFORE · 1.0 is exactly
@@ -109,6 +110,7 @@ export function AkpProposal2Page() {
         actions={<Badge tone="warning">Proposal 2.0 · not built</Badge>}
       />
 
+      {RELEASES.approvalSections && (
       <section id="p2-approval" aria-label="Ready for your approval" className="flex min-w-0 flex-col gap-12" data-testid="p2-approval">
         <h2 className="text-19 font-semibold text-adm-ink">Ready for your approval</h2>
         <ul className="flex flex-col divide-y divide-adm-line rounded-12 border border-adm-line bg-adm-surface">
@@ -124,6 +126,7 @@ export function AkpProposal2Page() {
         </ul>
         <p className="text-13 text-adm-ink-2">{APPROVAL.filter((a) => a.status === 'done').length} done, {APPROVAL.filter((a) => a.status === 'partly').length} partly, {APPROVAL.filter((a) => a.status === 'open').length} open, {APPROVAL.filter((a) => a.status === 'next').length} next. Then tick D1–D11 under <a className={link} href="#p2-decisions">Your decisions</a>.</p>
       </section>
+      )}
 
       <p className="rounded-12 border border-adm-line bg-adm-surface p-16 text-13 text-adm-ink-2">
         <strong className="font-semibold text-adm-ink">How to read the numbers.</strong> Before · 1.0 counts the catalogue proposal 1.0 was written on: <span className="tabular-nums" data-testid="p2-snapshot">{n(t.total)}</span> AKPs, the same blocks as <Link className={link} to="/admin/akp-proposal">AKP proposal</Link>. After · 2.0 counts today’s catalogue: <span className="tabular-nums" data-testid="p2-today">{n(all.length)}</span> AKPs, the {n(all.length - SNAPSHOT_1_0_TOTAL)} more being the AKP update’s {n(imported)} imported rows (PathAtlas and your Brand & Marketing workbook).
@@ -244,6 +247,7 @@ export function AkpProposal2Page() {
         </ul>
       </section>
 
+      {RELEASES.approvalSections && (
       <section id="p2-decisions" aria-label="Decisions" className="flex min-w-0 flex-col gap-12">
         <h2 className="text-19 font-semibold text-adm-ink">Your decisions</h2>
         <ul className="flex flex-col divide-y divide-adm-line rounded-12 border border-adm-line bg-adm-surface">
@@ -265,6 +269,7 @@ export function AkpProposal2Page() {
           D11 starts here: this page is the first before/after sign-off (<Link className={link} to="/admin/akp-proposal-2">/admin/akp-proposal-2</Link>), and the next version page (<span className="font-mono text-12">/admin/versions/v6</span>) follows the same pattern. Proposal 1.0 stays at <Link className={link} to="/admin/akp-proposal">AKP proposal</Link>.
         </p>
       </section>
+      )}
 
       <details className="group min-w-0 rounded-12 border border-adm-line bg-adm-surface">
         <summary className="flex cursor-pointer list-none items-center gap-8 p-16 text-14 font-semibold text-adm-ink">

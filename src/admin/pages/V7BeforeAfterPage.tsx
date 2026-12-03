@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { Badge, PageHeader } from '../components/ui'
 import { ACTUALS_RULE, LISTENS_RULE, flipTime, sleepTime } from '../data/chapters'
 import { flipNumbers, stateFlipById } from '../data/stateFlips'
+import { RELEASES } from '../../versions/releases'
 
 /*
  * Admin → Reports → v7 before / after (U182, J241). The business owner's
@@ -139,6 +140,7 @@ export function V7BeforeAfterPage() {
         </span>
       </p>
 
+      {RELEASES.approvalSections && (
       <section id="v7-decisions" aria-label="Decisions" className="flex min-w-0 flex-col gap-12">
         <h2 className="text-19 font-semibold text-adm-ink">Your decisions</h2>
         <ul className="flex flex-col divide-y divide-adm-line rounded-12 border border-adm-line bg-adm-surface">
@@ -154,6 +156,7 @@ export function V7BeforeAfterPage() {
           ))}
         </ul>
       </section>
+      )}
     </div>
   )
 }

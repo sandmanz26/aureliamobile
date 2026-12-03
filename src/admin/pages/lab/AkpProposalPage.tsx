@@ -20,6 +20,7 @@ import {
 } from '../../data/akpProposal'
 import { baseAkpById } from '../../data/akps'
 import { CASCADE, STATE_TEXT } from '../../data/sessionBuilder'
+import { RELEASES } from '../../../versions/releases'
 
 /*
  * Admin → AI brain → AKP proposal (U174, J232). A proposal for the business
@@ -182,6 +183,7 @@ export function AkpProposalPage() {
         <span><strong className="font-semibold">What stays:</strong> nothing is deleted. Every AKP keeps its old id, and today’s <Link className={link} to="/admin/akps">AKPs</Link> and <Link className={link} to="/admin/session-builder">How a session is built</Link> pages stay until you approve.</span>
       </p>
 
+      {RELEASES.approvalSections && (
       <section id="pr-decisions" aria-label="Decisions" className="flex min-w-0 flex-col gap-12">
         <h2 className="text-19 font-semibold text-adm-ink">Your decisions</h2>
         <ul className="flex flex-col divide-y divide-adm-line rounded-12 border border-adm-line bg-adm-surface">
@@ -198,6 +200,7 @@ export function AkpProposalPage() {
         </ul>
         <p className="text-13 text-adm-ink-2">After your yes: about 10–12 Claude hours in six steps (mapping, the new AKP view, the 8-step view, the API contract, Brand and Marketing). Nothing starts before.</p>
       </section>
+      )}
 
       <details className="group min-w-0 rounded-12 border border-adm-line bg-adm-surface">
         <summary className="flex cursor-pointer list-none items-center gap-8 p-16 text-14 font-semibold text-adm-ink">

@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowRight, ShieldCheck, Square } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Badge, PageHeader } from '../components/ui'
+import { RELEASES } from '../../versions/releases'
 
 /*
  * Admin → Reports → v6 before / after (U178, J237). The business owner's
@@ -139,6 +140,7 @@ export function V6BeforeAfterPage() {
         <span><strong className="font-semibold">What stays:</strong> versions 1–5 are unchanged; v6 is picked from the Design menu on staging and is not offered on production.</span>
       </p>
 
+      {RELEASES.approvalSections && (
       <section id="v6-decisions" aria-label="Decisions" className="flex min-w-0 flex-col gap-12">
         <h2 className="text-19 font-semibold text-adm-ink">Your decisions</h2>
         <ul className="flex flex-col divide-y divide-adm-line rounded-12 border border-adm-line bg-adm-surface">
@@ -154,6 +156,7 @@ export function V6BeforeAfterPage() {
           ))}
         </ul>
       </section>
+      )}
     </div>
   )
 }
