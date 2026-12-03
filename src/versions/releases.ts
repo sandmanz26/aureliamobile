@@ -80,4 +80,6 @@ export const RELEASES = {
   akpImportData: true,
   /** The AKP update's UI (U183, J242; data split out in U184): the List / Tree / Media pipeline toggle and AkpTreeView on /admin/akps. Staging only until asked. */
   akpUpdate: BUILD.environment !== 'production',
+  /** Admin → How a session is built → Voice, Music, Image, Video and Assembly stages, the Production Brief and the media pipeline (U185, J246). Staging only until asked. */
+  mediaFrameworks: BUILD.environment !== 'production',
 } as const

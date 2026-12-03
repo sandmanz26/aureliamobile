@@ -11,6 +11,8 @@ import {
 } from '../../data/sessionBuilder'
 import { DataSources } from '../reports/DataSources'
 import { BuildVisual } from '../brain/BrainVisuals'
+import { RELEASES } from '../../../versions/releases'
+import { MediaFrameworksPanel } from './MediaFrameworksPanel'
 
 /*
  * Admin → AI brain → How a session is built (U148, J206): the business
@@ -54,6 +56,7 @@ export function SessionBuilderPage() {
               note="Step names, inputs and databases are the workbook’s. Example values are labelled: from the workbook, computed from the sleep cohort, or our draft."
             />
         <CascadeDiagram />
+        {RELEASES.mediaFrameworks && <MediaFrameworksPanel />}
         <WorkedExampleView />
         <StepTable />
         <DataSources route={ROUTE} full />

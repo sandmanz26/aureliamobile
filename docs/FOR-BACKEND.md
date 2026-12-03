@@ -363,6 +363,70 @@ person's whole journey; with the model's chapters played (27.5) and chance
 (49%) that is $17.65 per StateFlip. The one model prices 10-minute chapters
 ($0.47) and gets $26.46; `harmony.test.ts` checks both use the same formula.
 
+### 1.11 Media production framework (contract draft, U185)
+
+The business owner's 1 Dec ask: the script is only the foundation; voice,
+music, image and video need "a similar process", it all "becomes a big
+prompt", goes to API suppliers, and "our backend assembl[es] then files into
+audiobook session". Staging shows it at `/admin/session-builder` (flag
+`RELEASES.mediaFrameworks`); the data and the **TypeScript types to mirror**
+are in `src/admin/data/mediaFrameworks.ts` (`ProductionBrief`, `BriefLayer`,
+`BriefSegment`, `SupplierRequest`, `SupplierResponse`, `TimelineClip`). Draft:
+nothing is generated today.
+
+**Frameworks.** After Script's 16 steps: Voice (6: persona and casting →
+prosody and pacing → pauses/silence map → pronunciation and emphasis → TTS
+render spec → QA), Music (6: outcome → tempo/key/arc per phase → instrumentation
+→ ducking under voice → render spec → QA), Image (5: visual outcome → palette,
+lighting, framing → composition per phase → render spec → QA), Video (5:
+narrative (yes/no) → motion synced to breath → loops and transitions → render
+spec → QA). Each step names its inputs, the AKP layers it reads (counted from
+the catalogue), output, quality check and status. Wellness: 22 steps, 17
+partly (AKPs exist), 5 missing, 0 exist; Brand: 9 partly, 13 missing.
+
+**Production Brief (one per chapter).** Fields:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `briefVersion` | `"pb-0.1"` | bump on breaking change |
+| `purpose` | `"wellness" \| "brand"` | brand = ads/posts per channel |
+| `chapterId`, `stateFlipId`, `chapterNumber` | string, string, int | as §1.10 |
+| `step`, `causalLayer` | `X\|Y\|Z`, `mood\|habit\|skill` | |
+| `durationS` | int | chapter minutes × 60 |
+| `listener` | `{scoreBefore, expectedScoreAfter, locale, context}` | context = only consented profile fields |
+| `layers` | `Record<script\|voice\|music\|image\|video, {media, enabled, supplier, akps[{id,uId,name,role}], spec{…}, costUsd}>` | `spec` is per media |
+| `timeline` | `[{phase, startS, endS, words, wpm, musicBpm, duckDb, image}]` | phases arrive / practise / settle / close |
+| `safety` | `{contentRules[], stopIf[], ageMin}` | |
+| `cost` | `{byMedia, totalUsd}` | equals the §1.10 chapter cost (tested) |
+| `checkIn` | `{when, questionIds[]}` | |
+| `prompt` | string | the readable "one big prompt" |
+
+Example (sleep chapter 7, abridged): `{"briefVersion":"pb-0.1","chapterId":"CH-SF-PHY-01-007","step":"X","causalLayer":"mood","durationS":240,"layers":{"voice":{"enabled":true,"supplier":"tts","akps":[{"id":"WN-PC03","uId":"WL-TEC-108","name":"110 words a minute","role":"Voice"}],"spec":{"wpm":105,"silenceS":112,"format":"wav 48 kHz mono","loudnessLufs":-19},"costUsd":0.1008},"music":{"supplier":"music-generation","akps":[{"uId":"WL-MEC-024","name":"Tempo slowing"}],"spec":{"bpmStart":66,"bpmEnd":52,"vocals":false,"duckUnderSpeechDb":-18}},"video":{"enabled":false}},"cost":{"totalUsd":0.22765}}`.
+The full JSON is on the page (Readable / JSON toggle).
+
+**Supplier request / response (generic, no vendor in the contract).**
+`SupplierRequest {requestId, briefId, chapterId, media, supplier: llm|tts|music-generation|image-generation|video-generation, input (layer spec + AKP uIds), idempotencyKey, maxCostUsd}` →
+`SupplierResponse {requestId, status: ok|failed|rejected-by-safety, asset?{assetId, url, mime, durationS?, width?, height?}, costActualUsd, supplierRef, error?{code, retryable}}`.
+Order: script (LLM) first; voice, music, image in parallel on the script; video only when `enabled`.
+
+**Assembly timeline.** Tracks `voice`, `music`, `visual`, `markers`, each a
+`TimelineClip {track, startS, endS, ref, gainDb?, note?}`. Music bed runs the
+whole chapter, −18 dB under speech, −8 dB in silences, 3 s fade; a marker and
+an image per phase. Output: one mixed file (−16 LUFS stereo) + a manifest of
+asset ids and markers for the player.
+
+**Errors, retries, QA gates.** Each media has a QA step that must pass before
+assembly (voice: speech-to-text WER < 3%, length ±5%; music: tempo/loudness in
+plan, no vocals; image: safety, no text/faces; video: photosensitivity, loop
+seams). Retryable errors (timeout, 429, 5xx): two retries with backoff, same
+`idempotencyKey`. `rejected-by-safety`: no retry with the same prompt; flag for
+review. Total actual cost over `maxCostUsd` stops the chapter.
+
+**Results flow back.** Store per chapter: asset ids, durations, `costActualUsd`
+per media and supplier, QA results. The morning check-in is stored against the
+chapter id and the brief's AKP uIds; Analysis compares actual to estimated cost
+and credits AKPs, and the AKP tournament ranks them.
+
 ## 2 · Endpoints the clients imply
 
 Nothing here exists. This is the surface the screens already need.
