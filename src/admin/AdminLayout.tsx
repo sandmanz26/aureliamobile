@@ -843,16 +843,19 @@ export function AdminLayout() {
                   <span className="font-medium text-adm-ink">{trail?.item ?? 'Admin'}</span>
                 )}
               </span>
+              <span className="flex shrink-0 items-center gap-6">
+              <UpdatedChip />
               <span
                 className="shrink-0 rounded-full bg-adm-hover px-8 py-2 text-12 font-medium text-adm-ink-2"
                 title={`${BUILD.label}: there is no backend yet, so every figure in the admin is mock or simulated unless a page says it was measured.`}
               >
                 Data is mock
               </span>
+              </span>
             </div>
           ) : (
             <span className="text-12 text-adm-muted">
-              Environment: <span className="font-medium text-adm-ink">{BUILD.label}</span> · Data is mock
+              Environment: <span className="font-medium text-adm-ink">{BUILD.label}</span> · Data is mock · <UpdatedChip plain />
             </span>
           )}
         </header>
@@ -866,5 +869,19 @@ export function AdminLayout() {
         </main>
       </div>
     </div>
+  )
+}
+
+/** U187 (J248): when this deployment was last updated, in the header so it shows on a phone too (the sidebar badge is hidden below lg). */
+function UpdatedChip({ plain = false }: { plain?: boolean }) {
+  const d = new Date(BUILD.builtAt)
+  const text = Number.isNaN(d.getTime()) ? null : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+  if (!text) return null
+  const title = `Last updated ${d.toLocaleString('en-GB')} · ${BUILD.label} · ${BUILD.commit}`
+  if (plain) return <span title={title}>Updated {text}</span>
+  return (
+    <span title={title} className="shrink-0 rounded-full bg-adm-hover px-8 py-2 text-12 font-medium text-adm-ink-2">
+      Updated {text}
+    </span>
   )
 }
