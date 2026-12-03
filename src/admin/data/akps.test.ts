@@ -1,4 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+
+// These tests describe the catalogue production shows: the AKP update (U183) off. akpImport.test.ts covers it on.
+vi.mock('../../versions/releases', async (orig) => ({ RELEASES: { ...(await orig<typeof import('../../versions/releases')>()).RELEASES, akpUpdate: false } }))
 import { AKP_SOURCE } from './generated/akpSource'
 import { CHAPTER_FAMILIES, FAMILIES, FAMILY, FOUNDATION_FUNCTION_MIN, FOUNDATION_REASONS, FOUNDATION_SIZE, FUNCTIONS, akpSummary, akps, akpsForFlip, baseAkps, examplesOf, norm } from './akps'
 import { chapterKit } from './akpAssembly'

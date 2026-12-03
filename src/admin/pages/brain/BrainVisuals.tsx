@@ -60,7 +60,7 @@ import { LINKS, linkCounts, nodeCounts } from '../../data/healingMap'
 import { conditionsV4 } from '../../data/personaConditionV4'
 import { generatePersonasV4 } from '../../data/personasV4'
 import { stageShort } from '../../data/reportSummaries'
-import { CASCADE, type BuildState, type Domain } from '../../data/sessionBuilder'
+import { cascade, type BuildState, type Domain } from '../../data/sessionBuilder'
 import { BAD_SCORE, GOOD_SCORE, LAYER_TEXT, MILESTONES, STATES, type MilestoneId } from '../../data/stateFlipSleep'
 import { DEFAULT_FLIP, therapeuticFunnel, type FunnelStage } from '../../data/therapeuticFunnel'
 import { screensFor, type JourneyMap } from '../../data/userJourney'
@@ -513,7 +513,7 @@ export function BuildVisual() {
       </VisualTitle>
       <div className="flex min-w-0 flex-col gap-6 lg:flex-row lg:items-stretch">
         {domains.map((d, i) => {
-          const steps = CASCADE.filter((c) => c.domain === d)
+          const steps = cascade().filter((c) => c.domain === d)
           const partial = steps.filter((c) => c.state === 'partial').length
           const missing = steps.filter((c) => c.state === 'missing').length
           return (

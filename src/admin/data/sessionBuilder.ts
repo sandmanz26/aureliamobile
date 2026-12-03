@@ -15,7 +15,9 @@
  * Pure: no React, deterministic.
  */
 
-import { akpsForFlip } from './akps'
+import { RELEASES } from '../../versions/releases'
+import { importAkps } from './akpImport'
+import { akpsForFlip, baseAkps } from './akps'
 import { examplePeople, sleepCohort, type PersonFlip } from './stateFlipFormulas'
 import { MARKERS, MILESTONES, layerAt } from './stateFlipSleep'
 
@@ -312,7 +314,53 @@ export function workedExample(): WorkedExample {
   return cache
 }
 
+/**
+ * The AKP update (U183, J242, staging only): with the business owner's
+ * PathAtlas CNN workbook imported as AKPs, Path steps 5–7 have their tables.
+ * - 5 Methods library, Partly → Exists: every method with its category,
+ *   description, principle, evidence and skills, and the techniques it hosts
+ *   linked. Instructions sit one level down, in the techniques.
+ * - 6 Techniques library, Missing → Partly: the techniques exist, each part of
+ *   its method, but only a few have an outline (steps) and none has timing or
+ *   contraindications yet.
+ * - 7 Frameworks library, Missing → Exists: the frameworks table is imported
+ *   (focus, key concepts, application per framework category), beside the 50
+ *   from the BAR workbook's Frameworks KB.
+ * Off (production), CASCADE is returned unchanged.
+ */
+let CASCADE_ON: CascadeStep[] | undefined
+export function cascadeFor(on: boolean): CascadeStep[] {
+  if (!on) return CASCADE
+  if (CASCADE_ON) return CASCADE_ON
+  const added = importAkps(baseAkps().filter((a) => !a.id.startsWith('WS-PA-') && !a.id.startsWith('BR-WB-'))).added
+  const n = (layer: string) => added.filter((a) => a.layer === layer).length
+  const outlined = added.filter((a) => a.layer === 'PathAtlas techniques' && !/: a technique of /.test(a.description)).length
+  const cats = new Set(added.filter((a) => a.layer === 'PathAtlas methods').map((a) => a.uDimension)).size
+  const next: Partial<Record<number, Pick<CascadeStep, 'today' | 'missing' | 'state' | 'feeds'>>> = {
+    5: {
+      feeds: 'PathAtlas methods (Wellness · Method AKPs, dimension “Path · <category>”), linked to their techniques; the StateFlip’s script AKPs',
+      today: `${n('PathAtlas methods')} method AKPs from the PathAtlas CNN workbook in ${cats} categories, each with description, principle, evidence and skills, and the techniques it hosts linked (U183, staging).`,
+      missing: 'Step-by-step instructions live in the techniques (step 6); the choice of method per person is not scored yet (step 9).', state: 'exists',
+    },
+    6: {
+      feeds: 'PathAtlas techniques (Wellness · Technique AKPs), each part of its method; script guidance per technique type',
+      today: `${n('PathAtlas techniques')} technique AKPs from PathAtlas, each part of its method, ${outlined} with an outline; ${n('PathAtlas script guidance')} script guides (pauses, sentences, tone, closing) per technique type (U183, staging).`,
+      missing: 'Steps for most techniques, timing and contraindications.', state: 'partial',
+    },
+    7: {
+      feeds: 'PathAtlas frameworks (Wellness · Method AKPs) and the BAR workbook’s Frameworks KB',
+      today: `${n('PathAtlas frameworks')} framework AKPs from PathAtlas (focus, key concepts, application, in 10 framework categories), linked to the techniques they name, beside the 50 Frameworks KB rows (U183, staging).`,
+      missing: 'Which framework fits which StateFlip is not scored yet (step 9).', state: 'exists',
+    },
+  }
+  return (CASCADE_ON = CASCADE.map((c) => (next[c.n] ? { ...c, ...next[c.n] } : c)))
+}
+
+/** The steps as this site shows them. */
+export const cascade = () => cascadeFor(RELEASES.akpUpdate)
+
 export function cascadeSummary() {
-  const count = (s: BuildState) => CASCADE.filter((c) => c.state === s).length
-  return { steps: CASCADE.length, exists: count('exists'), partial: count('partial'), missing: count('missing') }
+  const steps = cascade()
+  const count = (s: BuildState) => steps.filter((c) => c.state === s).length
+  return { steps: steps.length, exists: count('exists'), partial: count('partial'), missing: count('missing') }
 }

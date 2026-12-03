@@ -6,7 +6,7 @@ import { sessionBuilderBrief } from '../../data/reportBriefs'
 import { PageSummary, PageTabs } from '../../components/PageTabs'
 import { Badge, PageHeader, Panel, type Tone } from '../../components/ui'
 import {
-  CASCADE, CFAM_TARGETS, CONTEXT_LOOP, DOMAIN_TEXT, PLANNER, STATE_TEXT, VALUE_TEXT, cascadeSummary, workedExample,
+  CFAM_TARGETS, CONTEXT_LOOP, DOMAIN_TEXT, PLANNER, STATE_TEXT, VALUE_TEXT, cascade, cascadeSummary, workedExample,
   type BuildState, type CascadeStep, type Domain, type ValueSource,
 } from '../../data/sessionBuilder'
 import { DataSources } from '../reports/DataSources'
@@ -66,7 +66,7 @@ export function SessionBuilderPage() {
 
 function CascadeDiagram() {
   const [sel, setSel] = useState<number>(8)
-  const step = CASCADE.find((c) => c.n === sel)!
+  const step = cascade().find((c) => c.n === sel)!
   return (
     <Panel title="The cascade" description="Select a step. Colours show what exists today in our app and API contract v2.">
       <div className="grid min-w-0 gap-12 lg:grid-cols-[1fr_auto_1.4fr_auto_1.2fr] lg:items-start">
@@ -99,7 +99,7 @@ function CascadeDiagram() {
 }
 
 function DomainColumn({ domain, sel, onSel }: { domain: Domain; sel: number; onSel: (n: number) => void; arrow: boolean }) {
-  const steps = CASCADE.filter((c) => c.domain === domain)
+  const steps = cascade().filter((c) => c.domain === domain)
   return (
     <section className="flex min-w-0 flex-col gap-8" aria-label={DOMAIN_TEXT[domain].title}>
       <div className="flex flex-col gap-2">
@@ -212,7 +212,7 @@ function WorkedExampleView() {
       </p>
       <ol className="flex flex-col">
         {ex.values.map((v) => {
-          const step = CASCADE.find((c) => c.n === v.n)!
+          const step = cascade().find((c) => c.n === v.n)!
           return (
             <li key={v.n} className="flex min-w-0 flex-col gap-4 border-t border-adm-line py-8 first:border-0 lg:flex-row lg:gap-12">
               <span className="flex shrink-0 items-center gap-6 text-13 font-semibold text-adm-ink lg:w-[240px]">
@@ -322,7 +322,7 @@ function StepTable() {
             </tr>
           </thead>
           <tbody>
-            {CASCADE.map((c) => (
+            {cascade().map((c) => (
               <tr key={c.n} className="border-b border-adm-line align-top">
                 <td className="py-6 pr-8 font-medium text-adm-ink"><span className="tabular-nums text-adm-muted">{c.n}</span> {c.name}<br /><span className="text-11 font-normal text-adm-muted">{c.domain}</span></td>
                 <td className="py-6 pr-8 text-adm-ink-2">{c.purpose}</td>

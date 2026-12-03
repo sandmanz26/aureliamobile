@@ -1,6 +1,7 @@
 import { ArrowRight, Heart } from 'lucide-react'
 import { useMemo } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
+import { RELEASES } from '../../../versions/releases'
 import { PageHeader } from '../../components/ui'
 import { FOUNDATION_REASONS, FOUNDATION_REASON_TEXT, FOUNDATION_SIZE, FUNCTIONS, akpSummary, akps, type FoundationReason } from '../../data/akps'
 import { FUNCTION_CODE, FUNCTION_PLAIN, UNIVERSAL_FUNCTIONS } from '../../data/akpUniversal'
@@ -8,6 +9,7 @@ import { DetailDrawerProvider } from '../reports/DetailDrawer'
 import { Mark } from './AkpGraph'
 import { FAMILY_ICON, FAMILY_LOOK, FUNCTION_FAMILY } from './akpStyle'
 import { AkpCatalogue } from './StateFlipsCatalogue'
+import { AkpPipelineView, AkpTreeView } from './AkpTreeView'
 
 /**
  * AKPs (U159, J215): the AKP catalogue on its own page. It used to sit as
@@ -20,6 +22,9 @@ import { AkpCatalogue } from './StateFlipsCatalogue'
  */
 export function AkpsPage() {
   const s = useMemo(() => akpSummary(), [])
+  // U183 (staging only, RELEASES.akpUpdate): ?view=tree or ?view=pipeline; the list stays the default.
+  const [params] = useSearchParams()
+  const view = RELEASES.akpUpdate ? params.get('view') : null
   // U181: the header speaks the universal language: four functions + Analysis, as proposal 2.0's "After".
   const byFn = useMemo(() => {
     const all = akps()
@@ -59,10 +64,47 @@ export function AkpsPage() {
           </ul>
           <p className="text-13 text-adm-ink-2">Every block has a universal id: function, layer and number, like WL-MET-012 (Wellness, Method, 12th), with its old id shown beside it. Each sits in a dimension (a branch of its function, like Script or Music) and one layer: Outcome, Mechanism, Method, Technique or Skill; Analysis blocks are signals. Open any block below to read, edit or link it.</p>
         </section>
-        <FoundationTile s={s} />
-        <AkpCatalogue />
+        {RELEASES.akpUpdate && <ViewToggle />}
+        {view === 'tree' ? (
+          <AkpTreeView />
+        ) : view === 'pipeline' ? (
+          <AkpPipelineView />
+        ) : (
+          <>
+            <FoundationTile s={s} />
+            <AkpCatalogue />
+          </>
+        )}
       </div>
     </DetailDrawerProvider>
+  )
+}
+
+const VIEWS: [string, string][] = [['list', 'List'], ['tree', 'Tree'], ['pipeline', 'Media pipeline']]
+
+/** List (default), Tree or Media pipeline (U183). */
+function ViewToggle() {
+  const [params, setParams] = useSearchParams()
+  const current = params.get('view') ?? 'list'
+  return (
+    <div role="group" aria-label="View" className="flex w-fit max-w-full flex-wrap gap-4 rounded-12 border border-adm-line bg-adm-surface p-4" data-akp-view>
+      {VIEWS.map(([v, label]) => (
+        <button
+          key={v}
+          type="button"
+          aria-pressed={current === v}
+          onClick={() => {
+            const next = new URLSearchParams(params)
+            if (v === 'list') next.delete('view')
+            else next.set('view', v)
+            setParams(next, { replace: true })
+          }}
+          className={`rounded-8 px-12 py-6 text-13 font-medium ${current === v ? 'bg-adm-ink text-adm-surface' : 'text-adm-ink hover:bg-adm-hover'}`}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
   )
 }
 

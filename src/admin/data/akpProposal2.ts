@@ -18,7 +18,7 @@
 import { baseAkps, type AkpFamily } from './akps'
 import { CASCADE } from './sessionBuilder'
 // The mapping itself lives in akpUniversal.ts since U181 (every AKP carries it now); re-exported so 2.0 reads the same source.
-import { BUSINESS_BRANCHES, PRODUCT_BRANCHES, UNIVERSAL_LAYERS, universalLayer, type UniversalLayer } from './akpUniversal'
+import { BRAND_BRANCHES, BRAND_WORKBOOK, BUSINESS_BRANCHES, PRODUCT_BRANCHES, UNIVERSAL_LAYERS, universalLayer, type UniversalLayer } from './akpUniversal'
 
 /** The four fixed levels, the same in every function (D8). */
 export const LEVELS: { id: string; plain: string; example: string }[] = [
@@ -101,34 +101,8 @@ const countFamily = (f: AkpFamily) => baseAkps().filter((a) => a.family === f).l
 const countLayers = (f: AkpFamily, layers: string[]) => baseAkps().filter((a) => a.family === f && layers.includes(a.layer)).length
 const layersOf = (f: AkpFamily) => [...new Set(baseAkps().filter((a) => a.family === f).map((a) => a.layer))]
 
-/** His Brand & Marketing workbook: 13 dimensions, rows filled (from the .md summary). */
-export const BRAND_WORKBOOK: { dimension: string; rows: number }[] = [
-  { dimension: 'Brand Outcomes', rows: 20 },
-  { dimension: 'Brand Mechanisms', rows: 20 },
-  { dimension: 'Marketing Mechanics', rows: 30 },
-  { dimension: 'Audience Emotions & States', rows: 30 },
-  { dimension: 'Audience Development Skills', rows: 19 },
-  { dimension: 'Messaging Methods', rows: 10 },
-  { dimension: 'Messaging Techniques', rows: 10 },
-  { dimension: 'Narrative Frameworks', rows: 10 },
-  { dimension: 'Brand Archetypes', rows: 10 },
-  { dimension: 'Brand Styles & Tones', rows: 10 },
-  { dimension: 'Campaign Contexts', rows: 10 },
-  { dimension: 'Channel Environments', rows: 26 },
-  { dimension: 'Dynamic Parameters', rows: 10 },
-]
-
-/** Brand branches: the same media pipeline as Wellness, fed by his workbook dimensions (our draft grouping). */
-export const BRAND_BRANCHES: { name: string; feeds: string[] }[] = [
-  { name: 'Goals', feeds: ['Brand Outcomes', 'Audience Emotions & States'] },
-  { name: 'Script', feeds: ['Brand Mechanisms', 'Messaging Methods', 'Messaging Techniques', 'Narrative Frameworks'] },
-  { name: 'Voice', feeds: ['Brand Archetypes', 'Brand Styles & Tones'] },
-  { name: 'Music', feeds: ['Brand Styles & Tones'] },
-  { name: 'Image', feeds: ['Brand Styles & Tones', 'Brand Archetypes'] },
-  { name: 'Video', feeds: ['Brand Styles & Tones', 'Dynamic Parameters'] },
-  { name: 'Channels', feeds: ['Campaign Contexts', 'Channel Environments', 'Marketing Mechanics'] },
-  { name: 'Skills', feeds: ['Audience Development Skills'] },
-]
+// BRAND_WORKBOOK and BRAND_BRANCHES live in akpUniversal.ts since U183 (the import reads them too).
+export { BRAND_BRANCHES, BRAND_WORKBOOK }
 
 export function trees(): Tree[] {
   const short = (f: AkpFamily, n = 3) => layersOf(f).slice(0, n)

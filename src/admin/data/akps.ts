@@ -26,6 +26,8 @@
 import { readJson } from '../../lib/storage'
 import { applyAkpEdits, akpEditsSchema, type AkpEdit, type AkpStatus, type AkpView } from './akpEdits'
 import { AKP_SOURCE } from './generated/akpSource'
+import { RELEASES } from '../../versions/releases'
+import { importAkps } from './akpImport'
 import { withUniversal, type Media, type UniversalFunction, type UniversalLayer } from './akpUniversal'
 import { DRAFTED, conceptId, from, stateFlips, tokens, type StateFlip } from './stateFlips'
 
@@ -71,7 +73,7 @@ export interface Akp {
   source: string
   fromFile: boolean
   /** Draft from the generator; an admin can mark it reviewed or approved (U149). */
-  status: AkpStatus
+  status: AkpStatusAny
   /** Plain-language "used for" and "helps", written by an admin; generated from the fields when absent (akpEdits.ts usedForLine). */
   usedFor?: string
   helps?: string
@@ -87,7 +89,18 @@ export interface Akp {
   media?: Media
   /** Today's id (WS-…, PR-…), kept beside the universal one. */
   legacyId?: string
+  /** The AKP update (U183, staging only): a drafted Brand AKP an imported workbook row covers; status is then "superseded draft". */
+  supersededBy?: string[]
+  /** Brand workbook rows: his "Emotional transition supported" (from → to). */
+  transition?: string
+  /** Audience Emotions & States: the states a Buyer StateFlip moves between. */
+  flipDomain?: 'buyer'
+  /** Universal fields set by the import (U183): withUniversal keeps them as they are. */
+  uFixed?: true
 }
+
+/** "superseded draft" is set by the import only (U183); an admin edit still chooses from AKP_STATUSES. */
+export type AkpStatusAny = AkpStatus | 'superseded draft'
 
 const S = AKP_SOURCE
 const pad = (n: number, w = 2) => String(n).padStart(w, '0')
@@ -257,7 +270,20 @@ export function baseAkps(): Akp[] {
   }
   finish(out, fs)
   markFoundation(out, fs)
-  return (CACHE = withUniversal(out))
+  return (CACHE = withImport(withUniversal(out), RELEASES.akpUpdate))
+}
+
+/**
+ * The AKP update (U183, J242): with the flag on, the PathAtlas and Brand
+ * workbook AKPs are appended (akpImport.ts) and the drafted Brand AKPs they
+ * cover become "superseded draft". With it off, the list is returned as is:
+ * production keeps exactly today's catalogue and counts.
+ */
+export function withImport(list: Akp[], on: boolean): Akp[] {
+  if (!on) return list
+  const { added, superseded } = importAkps(list)
+  const marked = list.map((a) => (superseded.has(a.id) ? { ...a, status: 'superseded draft' as const, supersededBy: superseded.get(a.id) } : a))
+  return [...marked, ...added]
 }
 
 /* ------------------------------------------- Foundation 1,000 (U162, J216) */

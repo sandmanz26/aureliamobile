@@ -429,6 +429,92 @@ def build_v2(src):
     return rows
 
 
+# --------------------------------------------------------------------------
+# U183 (J242): the business owner's PathAtlas CNN workbook (Path steps 4–10 of
+# "How a session is built") and his Brand & Marketing workbook, extracted as
+# rows only. akpImport.ts turns them into AKPs (staging only, RELEASES.akpUpdate).
+# Every row keeps the sheet's id where it has one, otherwise its row number.
+# --------------------------------------------------------------------------
+
+def num(v):
+    try:
+        return round(float(v), 3)
+    except (TypeError, ValueError):
+        return None
+
+
+def path_atlas(pa, diff):
+    out = {}
+    out['layers'] = [{'id': r['A'], 'name': r.get('B', ''), 'scope': clean(r.get('C', ''), 120), 'role': clean(r.get('F', ''), 160), 'inScript': clean(r.get('H', ''), 160), 'notes': clean(r.get('I', ''), 200)}
+                     for r in diff['Sheet1'] if re.match(r'^P\d$', r.get('A', ''))]
+    out['categories'] = [{'id': frame(r['A']), 'name': r.get('B', ''), 'description': clean(r.get('C', ''), 200), 'entropy': num(r.get('D')), 'utility': num(r.get('E'))}
+                         for r in pa['Category'] if num(r.get('A')) is not None]
+    methods, cat = [], ''
+    for i, r in enumerate(pa['Category <> Methods']):
+        if i == 0:
+            continue
+        cat = r.get('A') or cat
+        if not r.get('B'):
+            continue
+        methods.append({'row': i + 1, 'sheetId': r.get('E', ''), 'category': cat, 'name': clean(r['B'], 80), 'description': clean(r.get('N', ''), 200),
+                        'origin': clean(r.get('F', ''), 40), 'principle': clean(r.get('I', ''), 160), 'science': clean(r.get('M', ''), 120), 'skills': clean(r.get('R', ''), 120),
+                        'entropy': num(r.get('C')), 'utility': num(r.get('D'))})
+    out['methods'] = methods
+    out['techniques'] = [{'row': i + 1, 'category': r.get('A', ''), 'method': clean(r.get('B', ''), 80), 'name': clean(r.get('C', ''), 80), 'outline': clean(r.get('F', ''), 200),
+                          'entropy': num(r.get('D')), 'utility': num(r.get('E'))}
+                         for i, r in enumerate(pa['Methods <> Techniques']) if i > 0 and r.get('C')]
+    out['frameworkCategories'] = [{'id': frame(r['A']), 'name': r.get('B', ''), 'description': clean(r.get('C', ''), 200), 'entropy': num(r.get('D')), 'utility': num(r.get('E'))}
+                                  for r in pa['Techniques <> CategoryFramework'] if num(r.get('A')) is not None]
+    fws, cat = [], ''
+    for i, r in enumerate(pa['Cat <> Frameworks']):
+        if i == 0:
+            continue
+        cat = r.get('A') or cat
+        if r.get('B'):
+            fws.append({'row': i + 1, 'tab': 'Cat <> Frameworks', 'category': cat, 'name': clean(r['B'], 80), 'focus': clean(r.get('C', ''), 200), 'concepts': clean(r.get('D', ''), 120),
+                        'application': clean(r.get('E', ''), 200), 'entropy': num(r.get('F')), 'utility': num(r.get('G'))})
+    cat = ''
+    for i, r in enumerate(pa['SubCategoryView']):
+        if i == 0:
+            continue
+        cat = r.get('B') or cat
+        if r.get('C'):
+            fws.append({'row': i + 1, 'tab': 'SubCategoryView', 'category': cat, 'name': clean(r['C'], 80), 'focus': clean(r.get('D', ''), 200), 'concepts': '', 'application': '',
+                        'entropy': num(r.get('E')), 'utility': num(r.get('F'))})
+    out['frameworks'] = fws
+    out['scriptGuides'] = [{'id': r['A'], 'type': r.get('B', ''), 'pauses': clean(r.get('C', ''), 140), 'sentences': clean(r.get('E', ''), 140), 'tone': clean(r.get('G', ''), 140),
+                            'guiding': clean(r.get('I', ''), 140), 'closing': clean(r.get('M', ''), 140), 'example': clean(r.get('D', ''), 200)}
+                           for r in pa['CategoryScriptEnhancements'] if re.match(r'^TT\d+$', r.get('A', ''))]
+    return out
+
+
+BRAND_SHEETS = ['Brand outcomes', 'Brand mechanics', 'Marketing mechanics', 'Audience Emotions & States', 'Audience Development Skills', 'Messaging Methods',
+                'Messaging Techniques', 'Narrative Frameworks', 'Brand Archetypes', 'Brand Styles & Tones', 'Campaign Contexts', 'Channel Environments', 'Dynamic Parameters']
+
+
+def brand_marketing(bm):
+    sheets = []
+    for name in BRAND_SHEETS:
+        rows = [{'id': r['A'], 'name': clean(r.get('B', ''), 80), 'role': clean(r.get('C', ''), 200), 'transition': clean(r.get('D', ''), 80), 'signal': clean(r.get('E', ''), 160),
+                 'principle': clean(r.get('F', ''), 160), 'example': clean(r.get('G', ''), 160), 'notes': clean(r.get('H', ''), 200)}
+                for r in bm[name] if re.match(r'^[A-Z]{2,4}\d+$', r.get('A', '')) and r.get('B')]
+        sheets.append({'sheet': name, 'rows': rows})
+    cp = bm['copy  paste']
+    steps, cods, types = [], [], []
+    for i, r in enumerate(cp[:150]):
+        a = r.get('A', '')
+        if a.startswith('✅ Step'):
+            title = re.sub(r'^✅ Step (\d+) — ', '', a)
+            lines = [clean(x.get('A', ''), 140) for x in cp[i + 1:i + 6] if x.get('A') and not x['A'].startswith('✅')][:4]
+            steps.append({'n': len(steps) + 1, 'title': title, 'lines': lines})
+        elif a.startswith('🚀 COD'):
+            purpose = next((clean(x.get('A', ''), 140) for x in cp[i + 2:i + 4] if x.get('A') and x['A'] != 'Purpose:'), '')
+            cods.append({'name': clean(re.sub(r'^🚀 ', '', a), 80), 'purpose': purpose})
+        elif ' | ' not in a and r.get('B') and r.get('C') and 12 < i < 24:
+            types.append({'type': a, 'example': clean(r['B'], 80), 'needs': clean(r['C'], 120)})
+    return {'sheets': sheets, 'pipeline': {'type': 'script_to_marketing', 'source': 'Brand & Marketing workbook / copy  paste', 'rows': len(cp), 'steps': steps, 'cods': cods, 'contentTypes': types}}
+
+
 def main():
     dojo = load('2026-11-26-dojo-objective-learning.xlsx')
     deek = load('2026-11-27-deeksha-objective-learning.xlsx')
@@ -553,13 +639,15 @@ def main():
                          for r in bar['Frameworks KB ( improve Element'] if re.match(r'^F\d+$', r.get('A', ''))]
 
     src['v2'] = build_v2(src)
+    src['pathAtlas'] = path_atlas(load('2026-12-03-pathatlas-cnn.xlsx'), load('2026-12-03-wellness-script-layer-differentiation-path.xlsx'))
+    src['brandMarketing'] = brand_marketing(load('2026-12-01-akp-brand-marketing.xlsx'))
 
     with open(OUT, 'w', encoding='utf-8') as f:
         f.write('// GENERATED by scripts/akp/extract.py from docs/briefs/*.xlsx (U141, J203; v2 rows U150, J208). Do not edit by hand: re-run the script.\n')
         f.write('export const AKP_SOURCE = ')
         json.dump(src, f, ensure_ascii=False, indent=0)
         f.write('\n')
-    print({k: len(v) for k, v in src.items() if isinstance(v, list)}, file=sys.stderr)
+    print({k: len(v) for k, v in src.items() if isinstance(v, list)}, {k: len(v) for k, v in src['pathAtlas'].items()}, [len(x['rows']) for x in src['brandMarketing']['sheets']], file=sys.stderr)
 
 
 if __name__ == '__main__':

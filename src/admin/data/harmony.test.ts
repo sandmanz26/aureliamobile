@@ -1,4 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+
+// These tests describe the catalogue production shows: the AKP update (U183) off. akpImport.test.ts covers it on.
+vi.mock('../../versions/releases', async (orig) => ({ RELEASES: { ...(await orig<typeof import('../../versions/releases')>()).RELEASES, akpUpdate: false } }))
 import { brainMetrics, changeLine, weeklyReport } from './aiBrain'
 import { akpSummary } from './akps'
 import sheet from '../../../docs/briefs/2026-11-30-delivery-sheet.md?raw'

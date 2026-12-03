@@ -176,7 +176,7 @@ type Form = Required<Omit<AkpFields, 'flips'>> & { flips: string }
 
 function formOf(a: AkpView): Form {
   return {
-    name: a.name, family: a.family, fn: a.fn, layer: a.layer, modality: a.modality, status: a.status, description: a.description,
+    name: a.name, family: a.family, fn: a.fn, layer: a.layer, modality: a.modality, status: a.status === 'superseded draft' ? 'draft' : a.status, description: a.description,
     usedFor: a.usedFor ?? '', helps: a.helps ?? '', causalRole: a.causalRole, flips: a.flips.join(', '),
   }
 }

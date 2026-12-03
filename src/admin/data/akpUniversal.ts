@@ -85,6 +85,35 @@ export const BRAND_LAYER_BRANCH: Record<string, string> = {
   'Long-term growth vectors': 'Skills',
 }
 
+/** His Brand & Marketing workbook: 13 dimensions, rows filled (from the .md summary; the import U183 reads the same 215 rows). */
+export const BRAND_WORKBOOK: { dimension: string; rows: number }[] = [
+  { dimension: 'Brand Outcomes', rows: 20 },
+  { dimension: 'Brand Mechanisms', rows: 20 },
+  { dimension: 'Marketing Mechanics', rows: 30 },
+  { dimension: 'Audience Emotions & States', rows: 30 },
+  { dimension: 'Audience Development Skills', rows: 19 },
+  { dimension: 'Messaging Methods', rows: 10 },
+  { dimension: 'Messaging Techniques', rows: 10 },
+  { dimension: 'Narrative Frameworks', rows: 10 },
+  { dimension: 'Brand Archetypes', rows: 10 },
+  { dimension: 'Brand Styles & Tones', rows: 10 },
+  { dimension: 'Campaign Contexts', rows: 10 },
+  { dimension: 'Channel Environments', rows: 26 },
+  { dimension: 'Dynamic Parameters', rows: 10 },
+]
+
+/** Brand branches: the same media pipeline as Wellness, fed by his workbook dimensions (our draft grouping). */
+export const BRAND_BRANCHES: { name: string; feeds: string[] }[] = [
+  { name: 'Goals', feeds: ['Brand Outcomes', 'Audience Emotions & States'] },
+  { name: 'Script', feeds: ['Brand Mechanisms', 'Messaging Methods', 'Messaging Techniques', 'Narrative Frameworks'] },
+  { name: 'Voice', feeds: ['Brand Archetypes', 'Brand Styles & Tones'] },
+  { name: 'Music', feeds: ['Brand Styles & Tones'] },
+  { name: 'Image', feeds: ['Brand Styles & Tones', 'Brand Archetypes'] },
+  { name: 'Video', feeds: ['Brand Styles & Tones', 'Dynamic Parameters'] },
+  { name: 'Channels', feeds: ['Campaign Contexts', 'Channel Environments', 'Marketing Mechanics'] },
+  { name: 'Skills', feeds: ['Audience Development Skills'] },
+]
+
 const WELLNESS_DIM: Partial<Record<AkpFamily, string>> = { goal: 'Goals', script: 'Script', voice: 'Voice', music: 'Music', image: 'Image', video: 'Video', identity: 'Person context' }
 const BRANCH_MEDIA: Record<string, Media> = { Script: 'script', Voice: 'voice', Music: 'music', Image: 'image', Video: 'video' }
 
@@ -134,6 +163,8 @@ export function withUniversal<T extends Akp>(list: readonly T[]): T[] {
     if (m) top.set(m[1], Math.max(top.get(m[1]) ?? 0, Number(m[2])))
   }
   return list.map((a) => {
+    // Imported rows (U183) carry their universal fields from the workbook; keep them.
+    if (a.uFixed) return a
     const u = universalOf(a)
     let uId = a.uId
     if (!uId) {
