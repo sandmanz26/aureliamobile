@@ -140,6 +140,7 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 | J243 | 2026-12-03 | Code | Business owner: chapter model with time (minutes, listens, days per StateFlip) and the Coach Planner in the app (3 StateFlips in parallel, dynamic game plans from predictions vs check-ins); built as U182, design v7 staging only | U182 |
 | J242 | 2026-12-03 | Code | Product owner asked to update the AKPs per the business owner: import PathAtlas (Path steps 4–10), import the Brand & Marketing workbook, Brand media pipeline for marketing, knowledge tree on /admin/akps; staging only | U183 |
 | J246 | 2026-12-04 | Code | Product owner asked to set up the AI brain framework for voice, music, image and video before the backend generates them, per the business owner's 1 Dec ask ("similar process to build voice, music, image and videos", "becomes a big prompt", backend assembles files into an audiobook session) | U185 |
+| J247 | 2026-12-04 | Ops + code | Product owner: "kerangka media bisa dinaikan ke prod". Flag flipped (U186), web_prod fast-forwarded. Chapters, AKP Tree/Pipeline UI, buyer test list, v6 and v7 stay staging only. |
 | J245 | 2026-12-04 | Ops + check | Re-check before the AKP approval (old 3,106 AKPs identical to production: 0 missing, 0 changed; proposal 1.0 intact; 2.0 BEFORE = 1.0 AFTER, tree as liked, approval block) and push AKP work to production on request; web_prod fast-forwarded (UI behind staging flags stays off) | — |
 | J244 | 2026-12-04 | Code | Product owner: proposal 2.0's BEFORE must equal 1.0's AFTER (bug); business owner: "Business is business. Inside its.. b2c..b2b etc" and "I like this structure" (2.0 tree canonical); AKP data to production, UI stays staging; final AKP approval audit; chapter repetitions research deferred to next | U184 |
 | J240 | 2026-12-03 | Code | Product owner asked to implement the universal AKP naming (proposal 2.0, approved in principle by the business owner) on staging and push it to production; the rest stays on staging | U181 |
@@ -2300,6 +2301,10 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 ### J237 — Design v6: Data sources and Progress analytics
 - **Done (U178).** v6 on staging only; v1–v5 proven unchanged by pixel diff of v5 screens before/after (only the build-time text in the staging bar differs). Registered as A71–A72 in EUGENE-CONTEXT §0. Pushed to web_app and admin_cms only.
 - **Open:** show the PermissionCard inside the cockpit when a reply needs a source; real logos need rights; production on request after sign-off on /admin/versions/v6.
+
+### J247 — Media frameworks to production
+
+- **Done (U186).** Flag on for production; web_prod fast-forwarded. Other admin items (Chapters, AKP Tree/Pipeline, buyer test list) stay staging only until asked.
 
 ### J246 — Media production frameworks (voice, music, image, video)
 - **Asked:** product owner: set up the AI brain framework for voice, music, image and video before the backend generates them, per the business owner's 1 Dec ask ("similar process to build voice, music, image and videos - for a given session in the app", "Becomes a big prompt", backend assembles the files "into audiobook session").

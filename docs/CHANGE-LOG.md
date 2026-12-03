@@ -19,6 +19,13 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-04 — Media frameworks on production (U186, J247)
+
+`RELEASES.mediaFrameworks` switched on for production, on request.
+
+Branches: `web_app`, `admin_cms`, `web_prod`.
+
+
 ### 2026-12-04 — Media production frameworks (U185, J246)
 
 /admin/session-builder (staging only): Voice → Music → Image → Video → Assembly after Script, a Production Brief per chapter (sleep ch7), supplier fan-out, assembly timeline, Wellness/Brand toggle; FOR-BACKEND §1.11 contract draft.
