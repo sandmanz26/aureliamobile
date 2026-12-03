@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-04 — AKP work on production (J245)
+
+Production now carries U182–U184 AKP data: 4,058 AKPs (PathAtlas + Brand workbook), canonical 2.0 tree with B2C/B2B inside Business, fixed proposal 2.0 with the approval block. UI views (Tree/Pipeline, v6, v7, Chapters) stay off on production.
+
+Branches: `web_app`, `admin_cms`, `web_prod`.
+
 ### 2026-12-04 — AKP proposal 2.0 fixed, Business dimensions, AKP data on production (U184, J244)
 
 Proposal 2.0's BEFORE is now exactly proposal 1.0's AFTER (same components, the 1.0 snapshot of 3,106). The 2.0 knowledge tree the business owner liked is the structure everywhere, every branch with a count; inside each Business branch sits B2C / B2B / B2B2C / Shared. A "Ready for your approval" audit tops the 2.0 page. The imported AKPs (PathAtlas, Brand workbook) move to their own flag `akpImportData`, on for production; the Tree / Media pipeline views stay staging only. Branches: `web_app`, `admin_cms`; reaches production with the next `web_prod` fast-forward (parent's push). `mobile_app` not affected.

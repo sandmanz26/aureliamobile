@@ -189,7 +189,7 @@ Repository: **`sandmanz26/aureliamobile`** (GitHub). One app per branch:
 
 ## 4 · Where things stand right now
 
-**State as of J244 / U184** (4 Dec 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again").
+**State as of J245 / U184** (4 Dec 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again").
 
 ### Now (28 Nov 2026)
 
@@ -203,7 +203,7 @@ Repository: **`sandmanz26/aureliamobile`** (GitHub). One app per branch:
 
 **Universal AKP naming** (U181, J240, no flag, goes to production): every AKP has `uId` (FUNCTION-LAYER-NNN, e.g. WL-MET-012), `uFunction`, `uDimension`, `uLayer`, `media` and `legacyId` from `src/admin/data/akpUniversal.ts`, old fields kept. /admin/akps and the export speak the universal names first; old names under "Old names". No AKP renamed (994 names over four words, reported only).
 
-**Branches.** `web_app` = `admin_cms` = `web_prod` at the J241 logs commit (3 Dec, fast-forwarded on request): everything through U181 is on production, including the universal AKP naming; U164 (buyer test list), U170 (/admin/chapters) and U178 (design v6 + /admin/versions/v6) stay off there behind their RELEASES flags.
+**Branches.** `web_app` = `admin_cms` = `web_prod` at the J245 logs commit (4 Dec, fast-forwarded on request): everything through U184 is on production, including the 4,058 AKPs, the canonical tree and proposal 2.0 with the approval block; U164 (buyer test list), U170 (/admin/chapters), U178 (v6), U182 (v7) and the AKP Tree/Pipeline views (`akpUpdate`) stay off there behind their RELEASES flags.
 
 **Coach Planner, design v7** (U182, J243, staging only, `RELEASES.uiV7`): v6 + Progress → Plan: up to 3 StateFlips in parallel, Game Plan cards (chapters · listening minutes · days) from `chapters.ts` (`livePlan`, `flipTime`, `sleepTime`) via `lib/coachPlanner.ts`, a two-week calendar, a daily check-in and a re-plan from predicted vs actual. The chapter time model (minutes, listens, days) is on Admin → Chapters (Time) and the StateFlips list. Sign-off: /admin/versions/v7. Built on branch `chapters-planner` for the parent session to merge (U181/J240 are another agent's).
 
@@ -556,7 +556,7 @@ the work.
 | `HANDOFF.md` §17 | every request and every code change | Copy the J index row into §17.1 and the U index row into §17.2 (patch links as `update-log/patches/…`). Update §4 when the state moves. |
 | `CHANGE-LOG.md` | every change | Newest entry **at the top of the entries**. The entries sit inside the fenced block that starts under "## Entry format": an old quirk, so keep inserting there. Each ends with `Branches: …` saying which branches it reached. |
 
-**Numbering as of 4 Dec 2026:** last U = **U184**, last J = **J244** (U184/J244: proposal 2.0 fix, canonical tree with Business segments, approval audit, AKP data split; chapter repetitions deferred), last
+**Numbering as of 4 Dec 2026:** last U = **U184**, last J = **J245** (U184/J244: proposal 2.0 fix, canonical tree with Business segments, approval audit, AKP data split; chapter repetitions deferred), last
 O = **O56**. Before numbering, check the files for anything newer.
 
 **And this file:** every J row and every U row is copied into §17 in the same
@@ -1166,6 +1166,7 @@ history can be read without opening four documents.
 | J237 | 2026-12-03 | Code | Business owner asked to redesign Data sources like ChatGPT Health with logos and a connect flow, and Progress analytics like the reference, run against the AI brain; product owner asked for mobile, staging first (new design version v6) | U178 |
 | J239 | 2026-12-03 | Ops + code | Put AKP proposal 2.0 on production on request; web_prod fast-forwarded (carries U178 v6 still flagged off, U179, U180) | U180 |
 | J241 | 2026-12-03 | Ops | Push the universal AKP naming (U181) to production on request; web_prod fast-forwarded. Everything else stays behind its staging flags | — |
+| J245 | 2026-12-04 | Ops + check | Re-check before the AKP approval (old 3,106 AKPs identical to production: 0 missing, 0 changed; proposal 1.0 intact; 2.0 BEFORE = 1.0 AFTER, tree as liked, approval block) and push AKP work to production on request; web_prod fast-forwarded (UI behind staging flags stays off) | — |
 | J244 | 2026-12-04 | Code | Product owner: proposal 2.0's BEFORE must equal 1.0's AFTER (bug); business owner: "Business is business. Inside its.. b2c..b2b etc" and "I like this structure" (2.0 tree canonical); AKP data to production, UI stays staging; final AKP approval audit; chapter repetitions research deferred to next | U184 |
 | J243 | 2026-12-03 | Code | Business owner: chapter model with time (minutes, listens, days per StateFlip) and the Coach Planner in the app (3 StateFlips in parallel, dynamic game plans from predictions vs check-ins); built as U182, design v7 staging only | U182 |
 | J242 | 2026-12-03 | Code | Product owner asked to update the AKPs per the business owner: import PathAtlas (Path steps 4–10), import the Brand & Marketing workbook, Brand media pipeline for marketing, knowledge tree on /admin/akps; staging only | U183 |
