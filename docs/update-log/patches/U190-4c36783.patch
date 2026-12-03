@@ -1,0 +1,387 @@
+From 4c36783d440d2ebc11f94ebfd9c7c53cf076ec00 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 17:26:49 +0000
+Subject: [PATCH] Admin AKPs: two-step StateFlip picker, graph pan crash fix,
+ Brand AKPs nav active state (U190)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/admin/AdminLayout.tsx                   | 54 +++++++++++----------
+ src/admin/navMatch.test.ts                  | 24 +++++++++
+ src/admin/navMatch.ts                       | 38 +++++++++++++++
+ src/admin/pages/lab/AkpGraph.tsx            |  5 +-
+ src/admin/pages/lab/StateFlipsCatalogue.tsx | 34 ++++++++-----
+ src/admin/pages/lab/akpGraphView.test.ts    | 19 ++++++++
+ src/admin/pages/lab/akpGraphView.ts         | 26 ++++++++++
+ 7 files changed, 162 insertions(+), 38 deletions(-)
+ create mode 100644 src/admin/navMatch.test.ts
+ create mode 100644 src/admin/navMatch.ts
+ create mode 100644 src/admin/pages/lab/akpGraphView.test.ts
+ create mode 100644 src/admin/pages/lab/akpGraphView.ts
+
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index 707bd51..139e4f8 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -56,7 +56,8 @@ import type { LucideIcon } from 'lucide-react'
+ import { GitCompareArrows } from 'lucide-react'
+ import { Suspense, useEffect, useRef, useState } from 'react'
+ import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
+-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
++import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
++import { navActive } from './navMatch'
+ import { z } from 'zod'
+ import { AureliaLogo } from '../components/ui/AureliaLogo'
+ import { BuildBadge } from '../components/ui/BuildBadge'
+@@ -418,9 +419,9 @@ const NAV2: NavGroup[] = [
+ const MENU: NavGroup[] = RELEASES.adminNav2 ? NAV2 : NAV
+ 
+ /** The group and item for the current page (the compact header's trail). */
+-function trailFor(pathname: string) {
++function trailFor(pathname: string, search: string) {
+   for (const group of MENU)
+-    for (const item of group.items) if (!item.coming && !item.external && matches(item, pathname)) return { group: group.section, item: item.label, hint: item.hint }
++    for (const item of group.items) if (!item.coming && !item.external && matches(item, pathname, search)) return { group: group.section, item: item.label, hint: item.hint }
+   return null
+ }
+ 
+@@ -429,8 +430,11 @@ const FoldState = z.record(z.string(), z.boolean())
+ const FOLD_KEY = 'aurelia.admin.nav2Open'
+ const OPEN_KEY = 'aurelia.admin.navOpen'
+ 
+-function matches(item: NavItem, pathname: string) {
+-  return item.end ? pathname === item.to : pathname === item.to || pathname.startsWith(`${item.to}/`)
++const ALL_ITEMS: NavItem[] = MENU.flatMap((g) => g.items)
++
++/** U190: the query counts too (navMatch.ts), so Brand AKPs and AKPs are never both current. */
++function matches(item: NavItem, pathname: string, search = '') {
++  return navActive(item, pathname, search, ALL_ITEMS)
+ }
+ 
+ function isTypingTarget(el: EventTarget | null) {
+@@ -450,7 +454,7 @@ function isTypingTarget(el: EventTarget | null) {
+  */
+ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+   const { isEnabled } = useFeatureFlags()
+-  const { pathname } = useLocation()
++  const { pathname, search } = useLocation()
+   const navigate = useNavigate()
+   const [opened, setOpened] = useState<string[]>(() => readJson(OPEN_KEY, OpenSections, []))
+   const [folds, setFolds] = useState<Record<string, boolean>>(() => readJson(FOLD_KEY, FoldState, {}))
+@@ -460,7 +464,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+   const q = query.trim().toLowerCase()
+   const groups = MENU.map((group) => {
+     const enabled = group.items.filter(
+-      (item) => isEnabled(item.flag) && (!item.coming || q === '') && (!item.hidden || q !== '' || matches(item, pathname)),
++      (item) => isEnabled(item.flag) && (!item.coming || q === '') && (!item.hidden || q !== '' || matches(item, pathname, search)),
+     )
+     const sectionHit = q !== '' && group.section.toLowerCase().includes(q)
+     return {
+@@ -543,23 +547,22 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+         <span className="rounded-full border border-white/15 px-6 text-12 text-white/55">coming</span>
+       </span>
+     ) : (
+-    <NavLink
++    <Link
+       key={item.to}
+       to={item.to}
+-      end={item.end}
++      aria-current={matches(item, pathname, search) ? 'page' : undefined}
+       data-nav-item=""
+       onClick={onPick}
+       title={item.hint}
+-      className={({ isActive }) =>
++      className={
+         `flex items-center gap-10 rounded-8 px-10 py-6 text-13 transition-colors ${
+-          isActive ? 'bg-white/12 font-medium text-white' : 'text-white/65 hover:bg-white/6 hover:text-white'
+-        }`
+-      }
++          matches(item, pathname, search) ? 'bg-white/12 font-medium text-white' : 'text-white/65 hover:bg-white/6 hover:text-white'
++        }`}
+     >
+       {Icon && <Icon size={15} aria-hidden="true" />}
+       <span className="min-w-0 flex-1">{item.label}</span>
+       {item.external && <ExternalLink size={12} aria-label="opens the wiki" className="shrink-0 text-white/40" />}
+-    </NavLink>
++    </Link>
+   )
+ 
+   if (RELEASES.adminNav2) {
+@@ -583,28 +586,27 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+           <span className="truncate">{item.label} · coming soon</span>
+         </span>
+       ) : (
+-        <NavLink
++        <Link
+           key={item.to}
+           to={item.to}
+-          end={item.end}
++          aria-current={matches(item, pathname, search) ? 'page' : undefined}
+           data-nav-item=""
+           onClick={onPick}
+           title={item.hint ? `${item.label}: ${item.hint}` : item.label}
+-          className={({ isActive }) =>
++          className={
+             `${size} relative transition-colors ${
+-              isActive
++              matches(item, pathname, search)
+                 ? 'bg-white/10 font-semibold text-white before:absolute before:inset-y-8 before:left-0 before:w-2 before:rounded-full before:bg-adm-gold'
+                 : top
+                   ? 'text-white hover:bg-white/6'
+                   : 'text-white/70 hover:bg-white/6 hover:text-white'
+-            }`
+-          }
++            }`}
+         >
+           {Icon && <Icon size={18} aria-hidden="true" className="shrink-0" />}
+           {ChildIcon && <ChildIcon size={16} aria-hidden="true" className="shrink-0 opacity-80" />}
+           <span className="min-w-0 flex-1 truncate">{item.label}</span>
+           {item.external && <ExternalLink size={13} aria-label="opens the wiki" className="shrink-0 text-white/45" />}
+-        </NavLink>
++        </Link>
+       )
+     }
+     return (
+@@ -635,9 +637,9 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+           {visible.length === 0 && <p className="px-12 py-8 text-13 text-white/70">No page matches “{query.trim()}”. Try a page name, like StateFlips, AKP or Cost.</p>}
+           {visible.map((group) => {
+             // A section folds open by default only while no section holds the page (Start here, the wiki).
+-            const anyCurrent = visible.some((g) => !g.flat && g.items.some((item) => matches(item, pathname)))
++            const anyCurrent = visible.some((g) => !g.flat && g.items.some((item) => matches(item, pathname, search)))
+             if (group.flat) return <div key={group.section} className="flex flex-col">{group.items.map((item) => item2(item, group.icon))}</div>
+-            const current = group.items.some((item) => matches(item, pathname))
++            const current = group.items.some((item) => matches(item, pathname, search))
+             const isOpen = q !== '' || current || (folds[group.section] ?? (!anyCurrent && !!group.defaultOpen))
+             const locked = q !== '' || current
+             return (
+@@ -705,7 +707,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+               </div>
+             )
+           const Icon = group.icon
+-          const current = group.items.some((item) => matches(item, pathname))
++          const current = group.items.some((item) => matches(item, pathname, search))
+           const isOpen = q !== '' || current || (RELEASES.adminNav2 ? (folds[group.section] ?? !!group.defaultOpen) : opened.includes(group.section))
+           const locked = q !== '' || current
+           return (
+@@ -775,9 +777,9 @@ function RailFooter({ onNavigate }: { onNavigate?: () => void }) {
+ 
+ export function AdminLayout() {
+   const [open, setOpen] = useState(false)
+-  const { pathname } = useLocation()
++  const { pathname, search } = useLocation()
+   const nav2 = RELEASES.adminNav2
+-  const trail = nav2 ? trailFor(pathname) : null
++  const trail = nav2 ? trailFor(pathname, search) : null
+ 
+   return (
+     <div className="adm-root flex min-h-screen bg-adm-bg" data-nav2={nav2 ? '' : undefined}>
+diff --git a/src/admin/navMatch.test.ts b/src/admin/navMatch.test.ts
+new file mode 100644
+index 0000000..761de69
+--- /dev/null
++++ b/src/admin/navMatch.test.ts
+@@ -0,0 +1,24 @@
++import { describe, expect, it } from 'vitest'
++import { navActive } from './navMatch'
++
++const akps = { to: '/admin/akps' }
++const brand = { to: '/admin/akps?family=brand#akp-all' }
++const all = [{ to: '/admin', end: true }, akps, brand, { to: '/admin/state-flips' }]
++
++describe('navActive', () => {
++  it('lights only Brand AKPs on /admin/akps?family=brand', () => {
++    expect(navActive(brand, '/admin/akps', '?family=brand', all)).toBe(true)
++    expect(navActive(akps, '/admin/akps', '?family=brand', all)).toBe(false)
++  })
++  it('lights only AKPs on /admin/akps without family=brand', () => {
++    expect(navActive(akps, '/admin/akps', '', all)).toBe(true)
++    expect(navActive(brand, '/admin/akps', '', all)).toBe(false)
++    expect(navActive(akps, '/admin/akps', '?family=wellness', all)).toBe(true)
++    expect(navActive(brand, '/admin/akps', '?family=wellness', all)).toBe(false)
++  })
++  it('keeps path matching as before', () => {
++    expect(navActive(all[0], '/admin', '', all)).toBe(true)
++    expect(navActive(all[0], '/admin/akps', '', all)).toBe(false)
++    expect(navActive(all[3], '/admin/state-flips/SF-EMO-01', '', all)).toBe(true)
++  })
++})
+diff --git a/src/admin/navMatch.ts b/src/admin/navMatch.ts
+new file mode 100644
+index 0000000..dd6daee
+--- /dev/null
++++ b/src/admin/navMatch.ts
+@@ -0,0 +1,38 @@
++/**
++ * Which admin menu item is the current page (U190). Paths match as before
++ * (exact for `end`, else the path or anything under it). An item whose `to`
++ * carries a query (Brand AKPs: /admin/akps?family=brand) also needs every
++ * one of those parameters in the address; an item without one is not current
++ * while a sibling on the same path with a matching query is. So
++ * /admin/akps?family=brand lights only Brand AKPs, /admin/akps only AKPs.
++ */
++export interface NavTarget {
++  to: string
++  end?: boolean
++}
++
++const split = (to: string) => {
++  const noHash = to.split('#')[0]
++  const i = noHash.indexOf('?')
++  return i < 0 ? { path: noHash, query: '' } : { path: noHash.slice(0, i), query: noHash.slice(i + 1) }
++}
++
++function pathMatches(path: string, end: boolean | undefined, pathname: string) {
++  return end ? pathname === path : pathname === path || pathname.startsWith(`${path}/`)
++}
++
++function queryMatches(query: string, search: string) {
++  if (!query) return true
++  const have = new URLSearchParams(search)
++  return [...new URLSearchParams(query)].every(([k, v]) => have.get(k) === v)
++}
++
++export function navActive(item: NavTarget, pathname: string, search: string, all: readonly NavTarget[]): boolean {
++  const { path, query } = split(item.to)
++  if (!pathMatches(path, item.end, pathname)) return false
++  if (query) return queryMatches(query, search)
++  return !all.some((o) => {
++    const s = split(o.to)
++    return s.query !== '' && s.path === path && pathMatches(s.path, o.end, pathname) && queryMatches(s.query, search)
++  })
++}
+diff --git a/src/admin/pages/lab/AkpGraph.tsx b/src/admin/pages/lab/AkpGraph.tsx
+index 1580eab..7565692 100644
+--- a/src/admin/pages/lab/AkpGraph.tsx
++++ b/src/admin/pages/lab/AkpGraph.tsx
+@@ -1,6 +1,7 @@
+ import { Cable, Footprints, Maximize, Minus, Plus } from 'lucide-react'
+ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+ import { forceLayout } from '../../data/forceLayout'
++import { panView } from './akpGraphView'
+ import { iconForLabel, shapePath, type Look } from './akpStyle'
+ 
+ /**
+@@ -275,7 +276,9 @@ export function AkpGraph({ nodes, links, linkStyles, legend, onOpen, aria, editi
+         setDrag({ from: g.node.id, x: w.x, y: w.y, over: over !== g.node.id ? over : null })
+       }
+     } else if (g.pan) {
+-      setView((v) => ({ ...v, x: g.pan!.vx + b.x - g.pan!.sx, y: g.pan!.vy + b.y - g.pan!.sy }))
++      // U190: capture the start now; the updater runs later, after a pointerup may have cleared g.pan.
++      const start = g.pan
++      setView((v) => panView(v, start, b))
+     }
+   }
+   const onUp = (e: ReactPointerEvent<SVGSVGElement>) => {
+diff --git a/src/admin/pages/lab/StateFlipsCatalogue.tsx b/src/admin/pages/lab/StateFlipsCatalogue.tsx
+index 027d2f8..5c9509b 100644
+--- a/src/admin/pages/lab/StateFlipsCatalogue.tsx
++++ b/src/admin/pages/lab/StateFlipsCatalogue.tsx
+@@ -515,6 +515,13 @@ function RelationshipGraph() {
+     setLinked({ ...linked, undone: true })
+   }
+   const isChapter = focus === CHAPTER
++  const flipsIn = (dim: string) => stateFlips().filter((x) => x.dimension === dim)
++  const focusGroup = isChapter ? CHAPTER : (stateFlipById(focus)?.dimension ?? STATEFLIP_DIMENSIONS[0].id)
++  const pickFocus = (v: string) => {
++    setFocus(v)
++    setMods([])
++    setLayer('all')
++  }
+   const editsNow = store.edits
+   const base = useMemo(() => (isChapter ? chapterGraph() : flipGraph(focus, editsNow.length)), [focus, isChapter, editsNow])
+   const modOf = (n: GraphNode) => n.group.split(' · ')[0]
+@@ -551,17 +558,22 @@ function RelationshipGraph() {
+       title="How AKPs relate"
+       description="Pick a StateFlip to see its goal AKP in the middle and the strategy AKPs serving it around it, or sleep chapter 1 (read only). Zoom and pan; Follow the path walks StateFlip → goal AKPs → strategy AKPs. Click a node to edit it; drag from one node to another to link them."
+     >
+-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,420px)_minmax(0,220px)]">
+-        <Select
+-          label="Focus"
+-          value={focus}
+-          onChange={(v) => {
+-            setFocus(v)
+-            setMods([])
+-            setLayer('all')
+-          }}
+-          options={[...stateFlips().map((x) => [x.id, `${x.id} ${x.title}`] as [string, string]), [CHAPTER, 'Sleep · chapter 1 (AKP Graph Explorer, read only)']]}
+-        />
++      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,560px)_minmax(0,220px)]">
++        {/* U190: two linked selects (dimension, then its StateFlips) instead of one list of all 125, which filled the screen. */}
++        <div className="grid min-w-0 grid-cols-1 gap-8 sm:grid-cols-[minmax(0,180px)_minmax(0,1fr)]">
++          <Select
++            label="StateFlip group"
++            value={focusGroup}
++            onChange={(g) => pickFocus(g === CHAPTER ? CHAPTER : (flipsIn(g)[0]?.id ?? focus))}
++            options={[...STATEFLIP_DIMENSIONS.map((d) => [d.id, `${d.label} (${d.code})`] as [string, string]), [CHAPTER, 'Sleep chapter 1']]}
++          />
++          <Select
++            label="Focus"
++            value={focus}
++            onChange={pickFocus}
++            options={isChapter ? [[CHAPTER, 'Sleep · chapter 1 (AKP Graph Explorer, read only)']] : flipsIn(focusGroup).map((x) => [x.id, `${x.id} ${x.title}`] as [string, string])}
++          />
++        </div>
+         <Select label="Layer" value={layer} onChange={setLayer} options={[['all', 'All layers'], ...layers.map((l) => [l, l] as [string, string])]} />
+       </div>
+       <div className="flex flex-wrap items-center gap-6" role="group" aria-label="Modality">
+diff --git a/src/admin/pages/lab/akpGraphView.test.ts b/src/admin/pages/lab/akpGraphView.test.ts
+new file mode 100644
+index 0000000..2de0d53
+--- /dev/null
++++ b/src/admin/pages/lab/akpGraphView.test.ts
+@@ -0,0 +1,19 @@
++import { describe, expect, it } from 'vitest'
++import { panView } from './akpGraphView'
++
++describe('panView', () => {
++  it('moves the view by the pointer travel from the pan start and keeps the zoom', () => {
++    expect(panView({ x: 5, y: 5, k: 2 }, { sx: 10, sy: 10, vx: 0, vy: 0 }, { x: 40, y: 25 })).toEqual({ x: 30, y: 15, k: 2 })
++  })
++  it('works from a captured start, so the gesture ending before React applies it cannot break it', () => {
++    const g: { pan?: { sx: number; sy: number; vx: number; vy: number } } = { pan: { sx: 0, sy: 0, vx: 1, vy: 1 } }
++    const start = g.pan!
++    const update = (v: { x: number; y: number; k: number }) => panView(v, start, { x: 4, y: 4 })
++    g.pan = undefined // pointerup before the queued updater runs
++    expect(update({ x: 0, y: 0, k: 1 })).toEqual({ x: 5, y: 5, k: 1 })
++  })
++  it('ignores a non-finite point', () => {
++    const v = { x: 1, y: 2, k: 1 }
++    expect(panView(v, { sx: 0, sy: 0, vx: 0, vy: 0 }, { x: NaN, y: 3 })).toBe(v)
++  })
++})
+diff --git a/src/admin/pages/lab/akpGraphView.ts b/src/admin/pages/lab/akpGraphView.ts
+new file mode 100644
+index 0000000..f7cf1a3
+--- /dev/null
++++ b/src/admin/pages/lab/akpGraphView.ts
+@@ -0,0 +1,26 @@
++/**
++ * Pure view maths for AkpGraph (U190). The pan used to be a state updater that
++ * read the live gesture ref (`g.pan!.vx`) when React ran it — later than the
++ * pointermove. A pointerup in between cleared `g.pan`, the updater threw, and
++ * the route error boundary took the page. The pan start is now captured at
++ * the event and the new view computed from it here.
++ */
++export interface View {
++  x: number
++  y: number
++  k: number
++}
++export interface PanStart {
++  sx: number
++  sy: number
++  vx: number
++  vy: number
++}
++
++/** The view after panning from `start` to the box point `b`; the zoom is kept, and a non-finite point leaves the view as it was. */
++export function panView(view: View, start: PanStart, b: { x: number; y: number }): View {
++  const x = start.vx + b.x - start.sx
++  const y = start.vy + b.y - start.sy
++  if (!Number.isFinite(x) || !Number.isFinite(y)) return view
++  return { ...view, x, y }
++}
+-- 
+2.43.0
+
