@@ -170,6 +170,7 @@ Production (`web_prod`) is never touched by these updates unless asked.
 | U131 | `1634d0c` | 2026-11-25 | Product lab, staging only (`RELEASES.therapeuticMaps`). The **Therapeutic map** shows the Product, Business and Wellness triangle with targets, the 7-step sleep process and five worlds. The **Healing Map** has three rings (9 bad states, 14 building blocks, 9 good states) and 45 links: 36 design samples, 9 research-cited, 0 learned. It has filters, zoom and a drawer. | [patch](patches/U131-1634d0c.patch) |
 | U132 | `542ade2` | 2026-11-25 | B2B2C round 2. It adds 28 new web sources and the buyer tests, and re-ranks the channels: creator journey with a free first week, then a self-serve team plan, then codes and gifting. It lists 22 features (10 Now), on wiki pages round-2 and features and in Reports → B2B2C report (a feature board with a drawer). | [patch](patches/U132-542ade2.patch) |
 | U178 | `6e2f4bc` | 2026-12-03 | Design v6, staging only (`RELEASES.uiV6`, not in PRODUCTION_VERSIONS): Progress → Data sources as one compact list (brand-neutral mark, name, sync status, check or +) with a portal sheet "Connect more accounts" (search, pick, Next) → "<Source> synced" (example readings, labelled) and a reusable PermissionCard (Deny / Allow once / Always allow); Progress → Your goals analytics read from the AI brain (`lib/progressModel.ts` over `sleepChapterPlan`: Chapter N of 42, score 25 → 85, mood-face chart solid/dashed, This stretch with bar strips, steps X/Y/Z, layers, What helped +N others), labelled "Example until your first check-ins"; Admin → Reports → v6 before / after (`/admin/versions/v6`). v1–v5 unchanged (screenshot diff). | [patch](patches/U178-6e2f4bc.patch) |
+| U180 | `2e5dba1` | 2026-12-03 | Admin AKP proposal 2.0 (/admin/akp-proposal-2) switched on for production (`RELEASES.akpProposal2` = true), on request, so the business owner can review it. | [patch](patches/U180-2e5dba1.patch) |
 | U179 | `78a51c0` | 2026-12-03 | AKP proposal 2.0 (`/admin/akp-proposal-2`, AI brain rail after AKP proposal, staging only behind `RELEASES.akpProposal2`): before = proposal 1.0, after = 2.0 with the business owner's 2–3 Dec feedback: four universal levels Function → Dimension → Layer → AKP, glossary of 140 old layer names → 5 layers + person context + signal (counted from akps.ts), each function as a knowledge tree (Script's 6 sub-dimensions), Brand media pipeline for marketing, before/after rule; decisions D1–D11. Proposal 1.0 unchanged. | [patch](patches/U179-78a51c0.patch) |
 | U177 | `cce64a7` | 2026-12-02 | AKP proposal page made much simpler: header + Before → After blocks (structure, build steps, one AKP), what stays, D1–D7 checklist; the rest in one collapsed Details. Staging only (web_prod at b23b48a). | [patch](patches/U177-cce64a7.patch) |
 | U176 | `b46ff8b` | 2026-12-02 | Admin AKP proposal (/admin/akp-proposal) switched on for production (`RELEASES.akpProposal` = true), on request, so the business owner can review it. | [patch](patches/U176-b46ff8b.patch) |
@@ -227,6 +228,12 @@ Production (`web_prod`) is never touched by these updates unless asked.
 - **Files:** new `src/lib/progressModel.ts`, `src/lib/sourceSync.ts` (+ tests), `src/components/wellness/{DataSourcesV6,ProgressAnalyticsV6,PermissionCard,SourceTile}.tsx`, `src/admin/pages/V6BeforeAfterPage.tsx`, `public/admin/versions/v6/*.webp`; edits in `src/pages/WellnessPage.tsx`, `src/versions/{versions,releases}.ts`, `src/styles/versions.css` (tab-bar rule widened to 6), `src/App.tsx`, `src/admin/AdminLayout.tsx`, `src/designsystem/catalogue.ts`.
 - **Before → after:** v5 toggle cards + meters → v6 one list with status and check/+, connect sheet, synced summary; v5 words-only Your goals → v6 analytics from the model, with the v5 words underneath ("In your words").
 - **Revert:** `git revert --no-commit 6e2f4bc && git checkout HEAD -- docs/`.
+
+### U180 — AKP proposal 2.0 on production
+
+- **Commit:** `2e5dba1` · 2026-12-03.
+- **Request:** "Yang akp proposal push ke prod ya".
+- **Revert:** `git revert --no-commit 2e5dba1`.
 
 ### U179 — AKP proposal 2.0 (staging only)
 

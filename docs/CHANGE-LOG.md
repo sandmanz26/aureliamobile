@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-03 — AKP proposal 2.0 on production (U180, J239)
+
+/admin/akp-proposal-2 is live on production for the business owner to review.
+
+Branches: `web_app`, `admin_cms`, `web_prod`.
+
 ### 2026-12-03 — Design v6: Data sources and Progress analytics (U178, J237)
 
 New staging-only design version v6 (= v5 +): Data sources as one compact list with a connect sheet, a synced summary (example readings) and an in-chat permission card pattern; Progress analytics read from the AI brain's sleep StateFlip plan, labelled as an example until the first check-ins. Admin → Reports → v6 before / after for sign-off. v1–v5 unchanged; v6 not offered on production.
