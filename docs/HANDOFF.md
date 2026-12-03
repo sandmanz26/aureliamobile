@@ -189,13 +189,15 @@ Repository: **`sandmanz26/aureliamobile`** (GitHub). One app per branch:
 
 ## 4 · Where things stand right now
 
-**State as of J236 / U177** (2 Dec 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again").
+**State as of J238 / U179** (3 Dec 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again").
 
 ### Now (28 Nov 2026)
 
 **Branches.** `web_app` = `admin_cms` = `web_prod` at the J236 logs commit (2 Dec, fast-forwarded on request): everything through U177 is on production; U164 (buyer test list) and U170 (/admin/chapters) stay off there behind their RELEASES flags.
 
 **Landing v4** (U173, J231, staging only): /landing4 = v1's Night to Dawn + the Aurelia brand (palette, mark, gradient CTA, HTML app glimpse) + Justine's real photo (`public/landing/justine.webp`, from the product owner; cropped by CSS so the bar shelf stays out). The business owner prefers v1; v1 stays unchanged.
+
+**AKP proposal 2.0** (U179, J238, staging only, `RELEASES.akpProposal2`): `/admin/akp-proposal-2`, rail item after AKP proposal: 1.0 before → 2.0 after with the business owner's 2–3 Dec feedback (universal levels Function → Dimension → Layer → AKP, a knowledge tree per function, Brand media pipeline for marketing, before/after rule for every version update). Decisions D1–D11 wait on him; 1.0 is unchanged. `web_prod` stays at ee734c5 (J236).
 
 **AKP proposal** (U174, J232, staging only, `RELEASES.akpProposal`): Admin → AI brain → AKP proposal (`/admin/akp-proposal`, rail item after AKPs) answers the business owner's simplification ask: 4 functions + Analysis, one 8-field AKP shape, media as a tag, Identity as person context, 16 build steps → 8. Nothing in the AKP system changed; decisions D1–D7 wait on him (brief `docs/briefs/2026-12-02-akp-simplification.md`).
 
@@ -209,7 +211,7 @@ Repository: **`sandmanz26/aureliamobile`** (GitHub). One app per branch:
 
 **The admin, as the owners use it.** The product owner views it in **dark mode**: every visual check runs in light and dark (J211). The rail holds only the owners' work (U158):
 - **Start here** (`/admin`): reading order for a first visit, the business owner's asks A1–A46 with status (parsed from `docs/briefs/EUGENE-CONTEXT.md` §0 at build time), words used on every page.
-- **AI brain**: Dictionary (`/admin/dictionary`, U163: the words in plain language, read from `glossary.ts`), AKPs (`/admin/akps`, U159: the catalogue on its own page), AKP proposal (`/admin/akp-proposal`, U174, staging only), Overview (`/admin/ai-brain`: 5 functions Wellness, Product, Business, Brand, Analysis; chance to reach MVP targets = closeness to target multiplied, not a measured probability; feature ranking; weekly report), StateFlips (sleep in full, with every chapter 1–42 and the AKPs it is built from (U165); all 125; AKP catalogue: 3,106 draft AKPs, editable with history, graph map, xlsx/csv export), Chapters (U170, staging only: the chapter as the one unit, its layers and cost, the Coach Planner), How a session is built (Meta → Path → Script), Therapeutic funnel, Personas (set v4, 1,000; condition in 5 dimensions; 12 identity dimensions), User journey, Business funnel, Wellness map (was Healing Map; route unchanged), Brand (coming).
+- **AI brain**: Dictionary (`/admin/dictionary`, U163: the words in plain language, read from `glossary.ts`), AKPs (`/admin/akps`, U159: the catalogue on its own page), AKP proposal (`/admin/akp-proposal`, U174), AKP proposal 2.0 (`/admin/akp-proposal-2`, U179, staging only), Overview (`/admin/ai-brain`: 5 functions Wellness, Product, Business, Brand, Analysis; chance to reach MVP targets = closeness to target multiplied, not a measured probability; feature ranking; weekly report), StateFlips (sleep in full, with every chapter 1–42 and the AKPs it is built from (U165); all 125; AKP catalogue: 3,106 draft AKPs, editable with history, graph map, xlsx/csv export), Chapters (U170, staging only: the chapter as the one unit, its layers and cost, the Coach Planner), How a session is built (Meta → Path → Script), Therapeutic funnel, Personas (set v4, 1,000; condition in 5 dimensions; 12 identity dimensions), User journey, Business funnel, Wellness map (was Healing Map; route unchanged), Brand (coming).
 - **Reports**: Overview, Buyer agent (tests 1–9; every run declares what changed), UX feedback, Combination, Cost (spec numbers unchanged; cost per StateFlip beside them), B2B2C, How numbers are made (every number recomputed from data).
 - **Research** (wiki links), then under an "Operations · sample data" divider four folded sections: People and safety, Content, Money, AI and platform (U160; /admin/back-office remains as a page).
 - Every report and analysis page opens on one card: what it is for, conclusion (≤3 numbers labelled Measured / Simulated / Assumed), where it comes from; Detail holds the rest (U151).
@@ -540,7 +542,7 @@ the work.
 | `HANDOFF.md` §17 | every request and every code change | Copy the J index row into §17.1 and the U index row into §17.2 (patch links as `update-log/patches/…`). Update §4 when the state moves. |
 | `CHANGE-LOG.md` | every change | Newest entry **at the top of the entries**. The entries sit inside the fenced block that starts under "## Entry format": an old quirk, so keep inserting there. Each ends with `Branches: …` saying which branches it reached. |
 
-**Numbering as of 2 Dec 2026:** last U = **U177**, last J = **J236**, last
+**Numbering as of 2 Dec 2026:** last U = **U179**, last J = **J238** (U178/J237: the v6 work), last
 O = **O56**. Before numbering, check the files for anything newer.
 
 **And this file:** every J row and every U row is copied into §17 in the same
@@ -1021,6 +1023,7 @@ history can be read without opening four documents.
 | U130 | `9a6c520` | 2026-11-25 | Buyer agent report made visual. It has funnels per test (5, 6, 7), a people grid (one mark per simulated person, which opens a drawer), a who-says-yes heat map, a price ladder against $10, ranked reasons for no with quotes, a slope chart of what moved people, and a cleaner trend across tests. | [patch](update-log/patches/U130-9a6c520.patch) |
 | U131 | `1634d0c` | 2026-11-25 | Product lab, staging only (`RELEASES.therapeuticMaps`). The **Therapeutic map** shows the Product, Business and Wellness triangle with targets, the 7-step sleep process and five worlds. The **Healing Map** has three rings (9 bad states, 14 building blocks, 9 good states) and 45 links: 36 design samples, 9 research-cited, 0 learned. It has filters, zoom and a drawer. | [patch](update-log/patches/U131-1634d0c.patch) |
 | U132 | `542ade2` | 2026-11-25 | B2B2C round 2. It adds 28 new web sources and the buyer tests, and re-ranks the channels: creator journey with a free first week, then a self-serve team plan, then codes and gifting. It lists 22 features (10 Now), on wiki pages round-2 and features and in Reports → B2B2C report (a feature board with a drawer). | [patch](update-log/patches/U132-542ade2.patch) |
+| U179 | `78a51c0` | 2026-12-03 | AKP proposal 2.0 (`/admin/akp-proposal-2`, AI brain rail after AKP proposal, staging only behind `RELEASES.akpProposal2`): before = proposal 1.0, after = 2.0 with the business owner's 2–3 Dec feedback: four universal levels Function → Dimension → Layer → AKP, glossary of 140 old layer names → 5 layers + person context + signal (counted from akps.ts), each function as a knowledge tree (Script's 6 sub-dimensions), Brand media pipeline for marketing, before/after rule; decisions D1–D11. Proposal 1.0 unchanged. | [patch](update-log/patches/U179-78a51c0.patch) |
 | U177 | `cce64a7` | 2026-12-02 | AKP proposal page made much simpler: header + Before → After blocks (structure, build steps, one AKP), what stays, D1–D7 checklist; the rest in one collapsed Details. Staging only (web_prod at b23b48a). | [patch](update-log/patches/U177-cce64a7.patch) |
 | U176 | `b46ff8b` | 2026-12-02 | Admin AKP proposal (/admin/akp-proposal) switched on for production (`RELEASES.akpProposal` = true), on request, so the business owner can review it. | [patch](update-log/patches/U176-b46ff8b.patch) |
 | U175 | `f8bf2c7` | 2026-12-02 | Landing v4 (/landing4) switched on for production (`RELEASES.retreatLandingV4` = true), on request. | [patch](update-log/patches/U175-f8bf2c7.patch) |
@@ -1140,6 +1143,7 @@ history can be read without opening four documents.
 | J181 | 2026-11-25 | Review + code | Review whether the reports are understandable even to a layperson, and fix them | U128 |
 | J182 | 2026-11-25 | Code | UX feedback report from the latest feedback group; drop "what this report says"; a goal on every report; make "many sources → iterations → product" visible; drawers instead of page changes | U129 |
 | J183 | 2026-11-25 | Code + research | Better buyer agent visualisation; therapeutic map and interactive Healing Map; B2B2C research using everything known, with the features to build, in a report | U130, U131, U132 |
+| J238 | 2026-12-03 | Code | Product owner asked for "proposal 2.0": the previous version (1.0) against today's update, from the business owner's newest AKP feedback (universal naming, knowledge tree, Brand media for marketing, before/after rule); staging only | U179 |
 | J236 | 2026-12-02 | Ops | Push to production on request: web_prod fast-forwarded, carrying U177 (simpler AKP proposal page) | — |
 | J235 | 2026-12-02 | Code | Make the AKP proposal page much simpler: Before → After at a glance for the business owner; staging only | U177 |
 | J234 | 2026-12-02 | Ops + code | Put the AKP proposal page on production on request; web_prod fast-forwarded | U176 |

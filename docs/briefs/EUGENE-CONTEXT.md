@@ -66,6 +66,10 @@
 | A64 | Remove the Challenge section from the MVP; wait with this feature | row 52 | done (U169) |
 | A65 | Landings miss "the personal touch.. like Justine for example" (he likes v1 best) | row 53 | done as draft: /landing4 = v1 + Aurelia brand + Justine's real photo, staging only (U173) |
 | A66 | Simplify the AKP system from an AI-engineering view: one universal structure, fewer dimensions, 16 build steps → 8, 4 functions + Analysis | row 54 | proposal ready for review (U174) |
+| A67 | One universal naming convention within the 4 functions, one language across all AKP sections | row 55 | proposed in 2.0 (U179) |
+| A68 | Brand gets the same media pipeline (script, voice, music, image, video) from his workbook's logic, for marketing; Wellness makes media for the product | row 55 | proposed in 2.0 (U179) |
+| A69 | Each function as sub-dimensions in a knowledge tree (like Script's 6) | row 55 | proposed in 2.0 (U179) |
+| A70 | Every version update gets a simple before/after page for sign-off | row 55 | proposed in 2.0 (U179) |
 | A1 | AI brain: Product, Wellness, Business, each with metrics, MVP targets and a prediction model, connected | row 40 | partly done: AI brain page with 5 functions, share of each target reached (not a probability) and feature ranking (U147, U162); a real prediction needs real data |
 | A2 | 5 dimensions × top 10 issues, cost of bad to good each, baseline then real figures | rows 39–40 | done as draft: 125 StateFlips across 5 dimensions with cost per flip (U141, U145) |
 | A3 | Bad-to-good slider dynamics for every scenario, not only sleep | row 40 | partial: sliders on the Cost report graph, for sleep only; each of the 125 StateFlips has its numbers in its drawer but no chart yet (audit 28 Nov) |
@@ -205,8 +209,9 @@ Also: his "mathematical inevitability" thesis (meta-AI, momondo of AI, 5B state-
 | 52 | 2026-11-30/12-01 | Bug: Regenerate hidden; request: remove Challenges from MVP | — | J224, J225 | **done** (U169) |
 | 53 | 2026-12-02 | On the retreat landings: "But missing the personal touch.. like Justine for example"; prefers v1. Justine's photo supplied by the product owner | `docs/briefs/2026-12-02-landing-v4-justine.md` | J231 / U173 | **done** as draft (staging) |
 | 54 | 2026-12-02 20.07 | "I see it better that Claude does a deep research analysis from AI engineering point of view and try to simplify it"; "16 here maybe can shrink to 8"; "4 functions (wellness + product + business + brand) with Analysis that runs mathematics" | `docs/briefs/2026-12-02-akp-simplification.md` | J232, U174 | **proposal ready** (D1–D7 open) |
+| 55 | 2026-12-02/03 23.32–00.26 | On the AKP proposal: "within the 4 functions.. there has to be a universal naming convention"; Brand "will produce multi media as well.. but for marketing purpose"; "Each function as under dimensions.. as a knowledge tree"; "You should do this for every version update going forward.. very easy to understand and sign off" | `docs/briefs/2026-12-03-akp-naming-feedback.md` | J238 / U179 | **proposed** in AKP proposal 2.0 (staging) |
 
-**52 rows.**
+**55 rows.**
 
 ---
 

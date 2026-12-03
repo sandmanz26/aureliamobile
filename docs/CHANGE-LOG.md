@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-03 — AKP proposal 2.0 (U179, J238)
+
+New /admin/akp-proposal-2: proposal 1.0 before → 2.0 after, with the business owner's feedback (universal naming Function → Dimension → Layer → AKP, a knowledge tree per function, Brand media for marketing, before/after rule) and decisions D1–D11. Proposal 1.0 unchanged.
+
+Branches: `web_app`, `admin_cms` (not `web_prod`: it stays at ee734c5 until the next requested push).
+
 ### 2026-12-02 — Production release (J236)
 
 Production now carries U177: the simpler before/after AKP proposal page.

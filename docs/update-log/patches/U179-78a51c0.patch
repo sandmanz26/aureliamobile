@@ -1,0 +1,754 @@
+From 78a51c05688365f7eb7995248fd36854bf6191fb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 07:14:34 +0000
+Subject: [PATCH] =?UTF-8?q?AKP=20proposal=202.0:=20before=201.0=20?=
+ =?UTF-8?q?=E2=86=92=20after=202.0=20with=20the=20business=20owner's=20fee?=
+ =?UTF-8?q?dback=20(U179)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+New admin page /admin/akp-proposal-2 (AI brain rail, after AKP proposal):
+universal naming (Function → Dimension → Layer → AKP, glossary from akps.ts),
+each function as a knowledge tree (Script's 6 sub-dimensions), Brand media
+pipeline for marketing, before/after rule; decisions D1–D11. Staging only
+(RELEASES.akpProposal2). Proposal 1.0 untouched.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/App.tsx                              |   9 +
+ src/admin/AdminLayout.tsx                |   5 +
+ src/admin/data/akpProposal2.test.ts      |  37 +++
+ src/admin/data/akpProposal2.ts           | 245 ++++++++++++++++
+ src/admin/pages/lab/AkpProposal2Page.tsx | 340 +++++++++++++++++++++++
+ src/demo/modules.ts                      |   1 +
+ src/versions/releases.ts                 |   2 +
+ 7 files changed, 639 insertions(+)
+ create mode 100644 src/admin/data/akpProposal2.test.ts
+ create mode 100644 src/admin/data/akpProposal2.ts
+ create mode 100644 src/admin/pages/lab/AkpProposal2Page.tsx
+
+diff --git a/src/App.tsx b/src/App.tsx
+index 7bad703..070ec13 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -97,6 +97,7 @@ const BuyerAgentReportPage = lazy(() => import('./admin/pages/reports/BuyerAgent
+ const SessionBuilderPage = lazy(() => import('./admin/pages/lab/SessionBuilderPage').then((m) => ({ default: m.SessionBuilderPage })))
+ const TherapeuticFunnelPage = lazy(() => import('./admin/pages/lab/TherapeuticFunnelPage').then((m) => ({ default: m.TherapeuticFunnelPage })))
+ const AkpProposalPage = lazy(() => import('./admin/pages/lab/AkpProposalPage').then((m) => ({ default: m.AkpProposalPage })))
++const AkpProposal2Page = lazy(() => import('./admin/pages/lab/AkpProposal2Page').then((m) => ({ default: m.AkpProposal2Page })))
+ const ChaptersPage = lazy(() => import('./admin/pages/lab/ChaptersPage').then((m) => ({ default: m.ChaptersPage })))
+ const StateFlipsPage = lazy(() => import('./admin/pages/lab/StateFlipsPage').then((m) => ({ default: m.StateFlipsPage })))
+ const TherapeuticMapPage = lazy(() => import('./admin/pages/lab/TherapeuticMapPage').then((m) => ({ default: m.TherapeuticMapPage })))
+@@ -295,6 +296,14 @@ export default function App() {
+                 </ModuleGuard>
+               } />
+             )}
++            {/* U179 (J238): AKP proposal 2.0, 1.0 before → 2.0 after. Staging only (RELEASES). */}
++            {RELEASES.akpProposal2 && (
++              <Route path="akp-proposal-2" element={
++                <ModuleGuard module="adminAkpProposal2">
++                  <AkpProposal2Page />
++                </ModuleGuard>
++              } />
++            )}
+             {/* U170 (J226): chapters as the one unit. Staging only (RELEASES). */}
+             {RELEASES.chapters && (
+               <Route path="chapters" element={
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index b0634c7..de1d7c9 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -144,6 +144,8 @@ const NAV: NavGroup[] = [
+       { to: '/admin/akps', label: 'AKPs', flag: 'admin', hint: 'The building blocks, the Foundation 1,000 marked: read, edit, link, see in a graph and download (xlsx, CSV)' },
+       // U174 (J232): staging only (RELEASES).
+       ...(RELEASES.akpProposal ? [{ to: '/admin/akp-proposal', label: 'AKP proposal', flag: 'adminAkpProposal', hint: 'Proposal for approval: 4 functions + Analysis, one AKP shape, 16 build steps to 8' }] : []),
++      // U179 (J238): staging only (RELEASES).
++      ...(RELEASES.akpProposal2 ? [{ to: '/admin/akp-proposal-2', label: 'AKP proposal 2.0', flag: 'adminAkpProposal2', hint: 'Before 1.0 → after 2.0: one naming for all four functions, each as a knowledge tree, Brand media for marketing' }] : []),
+       ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips' }] : []),
+       ...(RELEASES.stateFlips
+         ? [
+@@ -234,6 +236,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
+   '/admin/chapters': Clapperboard,
+   '/admin/akps': Blocks,
+   '/admin/akp-proposal': Lightbulb,
++  '/admin/akp-proposal-2': Lightbulb,
+   '/admin/dictionary': BookA,
+   '/admin/session-builder': Workflow,
+   '/admin/therapeutic-funnel': HeartPulse,
+@@ -294,6 +297,8 @@ const NAV2: NavGroup[] = [
+       { to: '/admin/akps', label: 'AKPs', flag: 'admin', hint: 'The building blocks, the Foundation 1,000 marked: read, edit, link, see in a graph and download (xlsx, CSV)' },
+       // U174 (J232): staging only (RELEASES).
+       ...(RELEASES.akpProposal ? [{ to: '/admin/akp-proposal', label: 'AKP proposal', flag: 'adminAkpProposal', hint: 'Proposal for approval: 4 functions + Analysis, one AKP shape, 16 build steps to 8' }] : []),
++      // U179 (J238): staging only (RELEASES).
++      ...(RELEASES.akpProposal2 ? [{ to: '/admin/akp-proposal-2', label: 'AKP proposal 2.0', flag: 'adminAkpProposal2', hint: 'Before 1.0 → after 2.0: one naming for all four functions, each as a knowledge tree, Brand media for marketing' }] : []),
+       ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips', hint: 'The product: a bad state turned into a good one. Sleep in full and all 125 StateFlips' }] : []),
+       // U170 (J226): chapters as the one unit. Staging only (RELEASES).
+       ...(RELEASES.chapters ? [{ to: '/admin/chapters', label: 'Chapters', flag: 'adminChapters', hint: 'One chapter = progress, learning, cost and habit: its five layers, cost per chapter, and the Coach Planner' }] : []),
+diff --git a/src/admin/data/akpProposal2.test.ts b/src/admin/data/akpProposal2.test.ts
+new file mode 100644
+index 0000000..3e1f6d0
+--- /dev/null
++++ b/src/admin/data/akpProposal2.test.ts
+@@ -0,0 +1,37 @@
++import { describe, expect, it } from 'vitest'
++import { baseAkps } from './akps'
++import { BRAND_BRANCHES, BRAND_WORKBOOK, BUSINESS_BRANCHES, DECISIONS_2, glossary, PRODUCT_BRANCHES, SCRIPT_SUBDIMENSIONS, trees, UNIVERSAL_LAYERS, universalLayer } from './akpProposal2'
++
++describe('AKP proposal 2.0 (U179)', () => {
++  it('maps every old layer name to one universal name and counts every AKP', () => {
++    const as = baseAkps()
++    const g = glossary()
++    expect(g.reduce((s, r) => s + r.count, 0)).toBe(as.length)
++    for (const a of as) expect(UNIVERSAL_LAYERS).toContain(universalLayer(a.family, a.layer))
++    const old = g.flatMap((r) => r.oldNames)
++    expect(new Set(old).size).toBe(old.length)
++    expect(new Set(old)).toEqual(new Set(as.map((a) => a.layer)))
++  })
++  it('has Script’s 6 sub-dimensions', () => {
++    expect(SCRIPT_SUBDIMENSIONS).toEqual(['Foundations', 'Synopsis', 'Style', 'Outline', 'Characters', 'Worldbuilding'])
++    expect(trees()[0].branches.find((b) => b.name === 'Script')?.leaves).toEqual(SCRIPT_SUBDIMENSIONS)
++  })
++  it('puts every Product and Business AKP in exactly one branch', () => {
++    for (const [fam, branches] of [['product', PRODUCT_BRANCHES], ['business', BUSINESS_BRANCHES]] as const) {
++      const layers = branches.flatMap((b) => b.layers)
++      expect(new Set(layers).size).toBe(layers.length)
++      expect(new Set(layers)).toEqual(new Set(baseAkps().filter((a) => a.family === fam).map((a) => a.layer)))
++      const t = trees().find((x) => x.fn === fam)!
++      expect(t.branches.reduce((s, b) => s + (b.count ?? 0), 0)).toBe(baseAkps().filter((a) => a.family === fam).length)
++    }
++  })
++  it('uses all 13 Brand workbook dimensions and the five media steps', () => {
++    expect(BRAND_WORKBOOK).toHaveLength(13)
++    expect(new Set(BRAND_BRANCHES.flatMap((b) => b.feeds))).toEqual(new Set(BRAND_WORKBOOK.map((w) => w.dimension)))
++    for (const m of ['Script', 'Voice', 'Music', 'Image', 'Video']) expect(BRAND_BRANCHES.some((b) => b.name === m)).toBe(true)
++    expect(BRAND_WORKBOOK.reduce((s, w) => s + w.rows, 0)).toBe(215)
++  })
++  it('carries D1–D7 and adds D8–D11', () => {
++    expect(DECISIONS_2.map((d) => d.id)).toEqual(['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11'])
++  })
++})
+diff --git a/src/admin/data/akpProposal2.ts b/src/admin/data/akpProposal2.ts
+new file mode 100644
+index 0000000..77b147e
+--- /dev/null
++++ b/src/admin/data/akpProposal2.ts
+@@ -0,0 +1,245 @@
++/**
++ * Admin → AI brain → AKP proposal 2.0 (U179, J238). Proposal 1.0
++ * (akpProposal.ts, U174/U177) updated with the business owner's feedback of
++ * 2–3 Dec (docs/briefs/2026-12-03-akp-naming-feedback.md): one universal
++ * naming taxonomy across all four functions, each function as a knowledge
++ * tree, Brand making media for marketing the way Wellness makes it for the
++ * product, and a before/after page for every version update.
++ *
++ * Like 1.0 it changes nothing in the AKP system. Every count is read from
++ * akps.ts (baseAkps) and the Script sub-dimensions from sessionBuilder.ts.
++ * The Brand workbook's row counts are the ones recorded in
++ * docs/briefs/2026-12-01-akp-brand-marketing.md (rows filled, not targets).
++ * The groupings and the wording are our draft.
++ *
++ * Pure: no React, deterministic.
++ */
++
++import { baseAkps, type AkpFamily } from './akps'
++import { CASCADE } from './sessionBuilder'
++
++/** The four fixed levels, the same in every function (D8). */
++export const LEVELS: { id: string; plain: string; example: string }[] = [
++  { id: 'Function', plain: 'Which part of Aurelia it serves', example: 'Wellness' },
++  { id: 'Dimension', plain: 'A branch of that function’s knowledge tree', example: 'Script' },
++  { id: 'Layer', plain: 'Outcome, Mechanism, Method, Technique or Skill', example: 'Method' },
++  { id: 'AKP', plain: 'One knowledge point, plain English, 4 words or fewer', example: 'Longer out-breath' },
++]
++
++export type UniversalLayer = 'Outcome' | 'Mechanism' | 'Method' | 'Technique' | 'Skill' | 'Person context' | 'Signal'
++export const UNIVERSAL_LAYERS: UniversalLayer[] = ['Outcome', 'Mechanism', 'Method', 'Technique', 'Skill', 'Person context', 'Signal']
++
++/**
++ * Today's layer name → its universal layer. First matching rule wins; the
++ * family decides the two non-AKP buckets (identity → person context,
++ * analysis → signal). Our draft: every row is open to the business owner's review.
++ */
++const RULES: [RegExp, UniversalLayer][] = [
++  [/outcome|campaign goal|stateflip|funnel stage|^step [xyz]/i, 'Outcome'],
++  [/skill|growth vector/i, 'Skill'],
++  [/mechanis|mechanic|lever|emotion|state|mood|affect|narrative dynamics|emotional tone/i, 'Mechanism'],
++  [/method|framework|strateg|planner|story arc|concept|retention|experiment|objection/i, 'Method'],
++]
++
++export function universalLayer(family: AkpFamily, layer: string): UniversalLayer {
++  if (family === 'identity') return 'Person context'
++  if (family === 'analysis') return 'Signal'
++  for (const [re, u] of RULES) if (re.test(layer)) return u
++  return 'Technique'
++}
++
++export interface GlossaryRow {
++  universal: UniversalLayer
++  /** Distinct old layer names that become this one word. */
++  oldNames: string[]
++  count: number
++}
++
++/** "Old names → universal name", built from the real layer strings in akps.ts. */
++export function glossary(): GlossaryRow[] {
++  const by = new Map<UniversalLayer, { names: Set<string>; count: number }>()
++  for (const a of baseAkps()) {
++    const u = universalLayer(a.family, a.layer)
++    const row = by.get(u) ?? { names: new Set<string>(), count: 0 }
++    row.names.add(a.layer)
++    row.count++
++    by.set(u, row)
++  }
++  return UNIVERSAL_LAYERS.filter((u) => by.has(u)).map((u) => ({ universal: u, oldNames: [...by.get(u)!.names].sort(), count: by.get(u)!.count }))
++}
++
++export interface NamingToday {
++  layerNames: number
++  modalities: number
++  families: number
++}
++
++export function namingToday(): NamingToday {
++  const as = baseAkps()
++  return {
++    layerNames: new Set(as.map((a) => a.layer)).size,
++    modalities: new Set(as.map((a) => a.modality)).size,
++    families: new Set(as.map((a) => a.family)).size,
++  }
++}
++
++/** The All AKPs filters today (the business owner's screenshot) → the fixed filters. */
++export const FILTERS: { old: string; universal: string; note: string }[] = [
++  { old: 'family', universal: 'Function + Dimension', note: '11 families split into 4 functions and their branches' },
++  { old: 'layer', universal: 'Layer', note: 'one of 5 words, not one name per sheet' },
++  { old: 'modality', universal: 'Media', note: 'script, voice, music, image, video' },
++  { old: 'source', universal: 'Source', note: 'workbook or our draft' },
++  { old: 'set', universal: 'Set', note: 'Foundation 1,000 or all' },
++  { old: 'status', universal: 'Status', note: 'draft, reviewed, approved' },
++]
++
++/* ---------------------------------------------------- Knowledge trees */
++
++export type TreeFunction = 'wellness' | 'product' | 'business' | 'brand'
++export interface Branch {
++  name: string
++  /** Sub-dimensions (leaves) shown under the branch. */
++  leaves: string[]
++  /** AKPs in akps.ts behind it; undefined where there are none yet (Brand media). */
++  count?: number
++}
++export interface Tree {
++  fn: TreeFunction
++  name: string
++  purpose: string
++  branches: Branch[]
++}
++
++/** Script: write it — the six sub-dimensions the business owner pointed at. */
++export const SCRIPT_SUBDIMENSIONS: string[] = CASCADE.filter((c) => c.domain === 'SCRIPT').map((c) => c.name)
++
++export const MEDIA_STEPS = ['Script', 'Voice', 'Music', 'Image', 'Video'] as const
++
++const countFamily = (f: AkpFamily) => baseAkps().filter((a) => a.family === f).length
++const countLayers = (f: AkpFamily, layers: string[]) => baseAkps().filter((a) => a.family === f && layers.includes(a.layer)).length
++const layersOf = (f: AkpFamily) => [...new Set(baseAkps().filter((a) => a.family === f).map((a) => a.layer))]
++
++/** Product and Business branches: each of today's layers in exactly one (our draft grouping). */
++export const PRODUCT_BRANCHES: { name: string; layers: string[] }[] = [
++  { name: 'Goals', layers: ['UX Outcomes'] },
++  { name: 'Experience', layers: ['UX Mechanisms', 'Interaction Mechanics', 'Cognitive User States'] },
++  { name: 'Flows', layers: ['Navigation Methods', 'Flow Frameworks', 'Interaction Techniques'] },
++  { name: 'Look and feel', layers: ['System Archetypes', 'UI Styles & Tones'] },
++  { name: 'Context', layers: ['Session Contexts', 'Platform Environments', 'Dynamic Parameters'] },
++  { name: 'Skills', layers: ['Product Usage Skills'] },
++  { name: 'Platform', layers: ['Accessibility', 'Trust & Safety', 'Data & Privacy', 'Personalisation Engine', 'Monetisation Surfaces'] },
++]
++export const BUSINESS_BRANCHES: { name: string; layers: string[] }[] = [
++  { name: 'Goals', layers: ['Funnel stage'] },
++  { name: 'Channels', layers: ['B2B2C channel', 'Channel × stage play'] },
++  { name: 'Pricing', layers: ['Pricing', 'Unit economics metric'] },
++  { name: 'Retention', layers: ['Retention lever', 'Objection handler'] },
++  { name: 'Growth tests', layers: ['Experiment design', 'B2B feature'] },
++]
++
++/** His Brand & Marketing workbook: 13 dimensions, rows filled (from the .md summary). */
++export const BRAND_WORKBOOK: { dimension: string; rows: number }[] = [
++  { dimension: 'Brand Outcomes', rows: 20 },
++  { dimension: 'Brand Mechanisms', rows: 20 },
++  { dimension: 'Marketing Mechanics', rows: 30 },
++  { dimension: 'Audience Emotions & States', rows: 30 },
++  { dimension: 'Audience Development Skills', rows: 19 },
++  { dimension: 'Messaging Methods', rows: 10 },
++  { dimension: 'Messaging Techniques', rows: 10 },
++  { dimension: 'Narrative Frameworks', rows: 10 },
++  { dimension: 'Brand Archetypes', rows: 10 },
++  { dimension: 'Brand Styles & Tones', rows: 10 },
++  { dimension: 'Campaign Contexts', rows: 10 },
++  { dimension: 'Channel Environments', rows: 26 },
++  { dimension: 'Dynamic Parameters', rows: 10 },
++]
++
++/** Brand branches: the same media pipeline as Wellness, fed by his workbook dimensions (our draft grouping). */
++export const BRAND_BRANCHES: { name: string; feeds: string[] }[] = [
++  { name: 'Goals', feeds: ['Brand Outcomes', 'Audience Emotions & States'] },
++  { name: 'Script', feeds: ['Brand Mechanisms', 'Messaging Methods', 'Messaging Techniques', 'Narrative Frameworks'] },
++  { name: 'Voice', feeds: ['Brand Archetypes', 'Brand Styles & Tones'] },
++  { name: 'Music', feeds: ['Brand Styles & Tones'] },
++  { name: 'Image', feeds: ['Brand Styles & Tones', 'Brand Archetypes'] },
++  { name: 'Video', feeds: ['Brand Styles & Tones', 'Dynamic Parameters'] },
++  { name: 'Channels', feeds: ['Campaign Contexts', 'Channel Environments', 'Marketing Mechanics'] },
++  { name: 'Skills', feeds: ['Audience Development Skills'] },
++]
++
++export function trees(): Tree[] {
++  const short = (f: AkpFamily, n = 3) => layersOf(f).slice(0, n)
++  return [
++    {
++      fn: 'wellness', name: 'Wellness', purpose: 'Makes media for the product',
++      branches: [
++        { name: 'Goals', leaves: ['StateFlip', 'Step X', 'Step Y', 'Step Z'], count: countFamily('goal') },
++        { name: 'Script', leaves: SCRIPT_SUBDIMENSIONS, count: countFamily('script') },
++        { name: 'Voice', leaves: short('voice'), count: countFamily('voice') },
++        { name: 'Music', leaves: short('music'), count: countFamily('music') },
++        { name: 'Image', leaves: short('image'), count: countFamily('image') },
++        { name: 'Video', leaves: short('video'), count: countFamily('video') },
++      ],
++    },
++    {
++      fn: 'product', name: 'Product', purpose: 'How the app helps',
++      branches: PRODUCT_BRANCHES.map((b) => ({ name: b.name, leaves: b.layers, count: countLayers('product', b.layers) })),
++    },
++    {
++      fn: 'business', name: 'Business', purpose: 'How the company earns',
++      branches: BUSINESS_BRANCHES.map((b) => ({ name: b.name, leaves: b.layers, count: countLayers('business', b.layers) })),
++    },
++    {
++      fn: 'brand', name: 'Brand', purpose: 'Makes media for marketing',
++      branches: BRAND_BRANCHES.map((b) => ({ name: b.name, leaves: b.feeds })),
++    },
++  ]
++}
++
++/** Same five steps, two purposes (D9). Our draft wording. */
++export const PIPELINE: { step: (typeof MEDIA_STEPS)[number]; wellness: string; brand: string }[] = [
++  { step: 'Script', wellness: 'A chapter for one person', brand: 'An ad, post or page' },
++  { step: 'Voice', wellness: 'The guide’s calm voice', brand: 'The brand’s voice' },
++  { step: 'Music', wellness: 'Music that slows the body', brand: 'A sound people remember' },
++  { step: 'Image', wellness: 'A cover that feels safe', brand: 'A visual that stops the scroll' },
++  { step: 'Video', wellness: 'Optional chapter video', brand: 'A short clip for a channel' },
++]
++
++export const PIPELINE_ENDS = {
++  wellness: { input: 'A person + a StateFlip', output: 'A chapter they play', signal: 'Their check-in' },
++  brand: { input: 'An audience + a Buyer StateFlip', output: 'A campaign piece', signal: 'Clicks, sign-ups, sales' },
++}
++
++/* -------------------------------------------------------- Decisions */
++
++export type DecisionStatus = 'open' | 'new'
++export interface Decision {
++  id: string
++  q: string
++  ours: string
++  status: DecisionStatus
++  /** The business owner's words that led to it (new decisions only). */
++  quote?: string
++}
++
++export const DECISIONS_2: Decision[] = [
++  { id: 'D1', q: 'Four functions + Analysis as the shared maths', ours: 'Yes', status: 'open' },
++  { id: 'D2', q: 'Marketing inside Brand, not a fifth function', ours: 'Yes for now; your call', status: 'open' },
++  { id: 'D3', q: 'One 8-field AKP shape for every function', ours: 'Yes', status: 'open' },
++  { id: 'D4', q: 'Script, voice, music, image, video as a tag', ours: 'Yes, now also a Dimension', status: 'open' },
++  { id: 'D5', q: 'Identity as person context, not AKPs', ours: 'Yes', status: 'open' },
++  { id: 'D6', q: '16 build steps merged into 8', ours: 'Yes', status: 'open' },
++  { id: 'D7', q: 'Add columns beside today’s data, delete nothing', ours: 'Yes', status: 'open' },
++  { id: 'D8', q: 'Four fixed levels: Function → Dimension → Layer → AKP', ours: 'Yes', status: 'new', quote: 'Find 1 universal language across all AKP sections' },
++  { id: 'D9', q: 'Brand gets the same media pipeline, for marketing', ours: 'Yes', status: 'new', quote: 'Brand will produce multi media as well.. but for marketing purpose' },
++  { id: 'D10', q: 'Each function shown as a knowledge tree', ours: 'Yes', status: 'new', quote: 'Each function as under dimensions.. as a knowledge tree' },
++  { id: 'D11', q: 'Every version update gets a before/after page', ours: 'Yes', status: 'new', quote: 'You should do this for every version update going forward' },
++]
++
++export const CHANGES: { change: string; quote: string }[] = [
++  { change: 'One vocabulary in all four functions: four levels, five layers, six filters.', quote: 'within the 4 functions.. there has to be a universal naming convention' },
++  { change: 'Every old layer name maps to one universal word (glossary below).', quote: 'the background data you got get many different names so it might become confused' },
++  { change: 'Each function is a tree of branches; Script shows its 6 sub-dimensions.', quote: 'Here you see 6 under dimensions' },
++  { change: 'Brand gets Script → Voice → Music → Image → Video, from his workbook.', quote: 'brand needs to have as well below their logic ai sent you on excel sheet' },
++  { change: 'Wellness keeps the same pipeline, for the product.', quote: 'Wellness will produce multi media but for product purposes' },
++  { change: 'Before/after sign-off page for every version update.', quote: 'very easy to understand and sign off' },
++]
+diff --git a/src/admin/pages/lab/AkpProposal2Page.tsx b/src/admin/pages/lab/AkpProposal2Page.tsx
+new file mode 100644
+index 0000000..1ecbfdf
+--- /dev/null
++++ b/src/admin/pages/lab/AkpProposal2Page.tsx
+@@ -0,0 +1,340 @@
++import { ArrowDown, ArrowRight, ChevronRight, Quote, Square } from 'lucide-react'
++import type { ReactNode } from 'react'
++import { Link } from 'react-router-dom'
++import { Badge, PageHeader } from '../../components/ui'
++import { familyRows, PROPOSED_LAYERS, today, type FamilyRow } from '../../data/akpProposal'
++import {
++  BRAND_WORKBOOK,
++  CHANGES,
++  DECISIONS_2,
++  FILTERS,
++  glossary,
++  LEVELS,
++  MEDIA_STEPS,
++  namingToday,
++  PIPELINE,
++  PIPELINE_ENDS,
++  SCRIPT_SUBDIMENSIONS,
++  trees,
++  type Tree,
++} from '../../data/akpProposal2'
++import { CASCADE } from '../../data/sessionBuilder'
++
++/*
++ * Admin → AI brain → AKP proposal 2.0 (U179, J238). Before = proposal 1.0
++ * (/admin/akp-proposal, unchanged); after = 1.0 with the business owner's
++ * feedback of 2–3 Dec. Changes nothing in the AKP system; counts are read
++ * from akps.ts through data/akpProposal2.ts.
++ */
++
++const n = (x: number) => x.toLocaleString('en-US')
++const link = 'underline underline-offset-2'
++
++type Group = FamilyRow['group']
++const GROUP_FILL: Record<Group, string> = {
++  wellness: 'var(--color-adm-critical)',
++  product: 'var(--color-adm-s1)',
++  business: 'var(--color-adm-s4)',
++  brand: 'var(--color-adm-s3)',
++  analysis: 'var(--color-adm-gold)',
++}
++
++type Side = { big: string; small: string; body: ReactNode }
++
++function Compare({ id, title, before, after, children }: { id: string; title: string; before: Side; after: Side; children?: ReactNode }) {
++  const side = (tag: string, { big, small, body }: Side, accent: boolean) => (
++    <div className={`flex min-w-0 flex-col gap-16 rounded-16 border p-20 ${accent ? 'border-adm-ink-2 bg-adm-surface' : 'border-adm-line bg-adm-hover'}`}>
++      <div className="flex flex-col gap-4">
++        <span className="text-11 font-semibold uppercase tracking-wider text-adm-muted">{tag}</span>
++        <span className="flex flex-wrap items-baseline gap-8">
++          <span className="text-32 leading-none font-semibold tabular-nums text-adm-ink">{big}</span>
++          <span className="text-14 text-adm-ink-2">{small}</span>
++        </span>
++      </div>
++      {body}
++    </div>
++  )
++  return (
++    <section id={id} aria-label={title} className="flex min-w-0 flex-col gap-12">
++      <h2 className="text-19 font-semibold text-adm-ink">{title}</h2>
++      <div className="grid min-w-0 items-stretch gap-12 lg:grid-cols-[minmax(0,1fr)_32px_minmax(0,1fr)]">
++        {side('Before · 1.0', before, false)}
++        <ArrowRight className="mx-auto hidden self-center text-adm-muted lg:block" aria-hidden="true" />
++        <ArrowDown className="mx-auto text-adm-muted lg:hidden" size={20} aria-hidden="true" />
++        {side('After · 2.0', after, true)}
++      </div>
++      {children}
++    </section>
++  )
++}
++
++function Chips({ items }: { items: string[] }) {
++  return (
++    <div className="flex flex-wrap gap-6">
++      {items.map((s) => <span key={s} className="rounded-full border border-adm-line bg-adm-surface px-8 py-2 text-11 text-adm-ink">{s}</span>)}
++    </div>
++  )
++}
++
++function Steps({ items }: { items: readonly string[] }) {
++  return (
++    <ol className="flex flex-wrap items-center gap-6 text-12">
++      {items.map((s, i) => (
++        <li key={s} className="flex items-center gap-6">
++          <span className="rounded-full border border-adm-line bg-adm-hover px-10 py-4 text-adm-ink">{s}</span>
++          {i < items.length - 1 && <ArrowRight size={14} className="text-adm-muted" aria-hidden="true" />}
++        </li>
++      ))}
++    </ol>
++  )
++}
++
++/** One function as a tree: root on the left, branches, leaves under each. Plain HTML so it wraps on a phone. */
++function TreeCard({ tree, compact = false }: { tree: Tree; compact?: boolean }) {
++  return (
++    <div className="flex min-w-0 flex-col gap-8 rounded-12 border-t-4 bg-adm-hover p-12" style={{ borderTopColor: GROUP_FILL[tree.fn] }}>
++      <div className="flex flex-wrap items-baseline gap-8">
++        <span className="text-14 font-semibold text-adm-ink">{tree.name}</span>
++        <span className="text-11 text-adm-ink-2">{tree.purpose}</span>
++      </div>
++      <ul className="flex flex-col gap-4 border-l-2 border-adm-line pl-10">
++        {tree.branches.map((b) => (
++          <li key={b.name} className="relative flex min-w-0 flex-col gap-2 text-12 before:absolute before:top-9 before:-left-10 before:h-0 before:w-8 before:border-t-2 before:border-adm-line">
++            <span className="flex items-baseline gap-6">
++              <span className="font-medium text-adm-ink">{b.name}</span>
++              {b.count !== undefined && <span className="tabular-nums text-adm-ink-2">{n(b.count)}</span>}
++            </span>
++            {!compact && <span className="text-11 text-adm-ink-2">{b.leaves.join(' · ')}</span>}
++          </li>
++        ))}
++      </ul>
++    </div>
++  )
++}
++
++export function AkpProposal2Page() {
++  const rows = familyRows()
++  const t = today()
++  const nt = namingToday()
++  const gl = glossary()
++  const ts = trees()
++  const brand = ts.find((x) => x.fn === 'brand')!
++  const wellness = ts.find((x) => x.fn === 'wellness')!
++  const branchCount = ts.reduce((s, x) => s + x.branches.length, 0)
++  const workbookRows = BRAND_WORKBOOK.reduce((s, w) => s + w.rows, 0)
++  const analysis = rows.filter((r) => r.group === 'analysis').reduce((s, r) => s + r.count, 0)
++  const identity = rows.filter((r) => r.family === 'identity').reduce((s, r) => s + r.count, 0)
++
++  return (
++    <div className="flex flex-col gap-40">
++      <PageHeader
++        title="AKP proposal 2.0"
++        description="Proposal 1.0 updated with your feedback: one naming for all four functions, each as a knowledge tree. Nothing changes until you approve."
++        actions={<Badge tone="warning">Proposal 2.0 · not built</Badge>}
++      />
++
++      <Compare
++        id="p2-structure"
++        title="1 · Structure"
++        before={{ big: '3', small: 'levels: Function → Layer → AKP', body: (
++          <div className="flex flex-col gap-8">
++            <Steps items={['Function', 'Layer', 'AKP']} />
++            <p className="text-12 text-adm-ink-2">4 functions + Analysis. Media (script, voice …) only a tag on a Technique.</p>
++          </div>
++        )}}
++        after={{ big: String(LEVELS.length), small: 'levels, the same in every function', body: (
++          <div className="flex flex-col gap-8">
++            <Steps items={LEVELS.map((l) => l.id)} />
++            <ul className="flex flex-col gap-4 text-12">
++              {LEVELS.map((l) => (
++                <li key={l.id} className="flex min-w-0 gap-8"><strong className="w-72 shrink-0 font-semibold text-adm-ink">{l.id}</strong><span className="min-w-0 text-adm-ink-2">{l.plain} · e.g. {l.example}</span></li>
++              ))}
++            </ul>
++          </div>
++        )}}
++      />
++
++      <Compare
++        id="p2-naming"
++        title="2 · Naming"
++        before={{ big: String(nt.layerNames), small: 'different layer names today', body: (
++          <div className="flex flex-col gap-8">
++            <Chips items={FILTERS.map((f) => f.old)} />
++            <p className="text-12 text-adm-ink-2">1.0 agreed the five words but each sheet keeps its own: “Musical Mechanisms”, “Cognitive / emotional levers”, “Interaction Mechanics” all mean Mechanism.</p>
++          </div>
++        )}}
++        after={{ big: String(PROPOSED_LAYERS.length), small: 'layer words + person context + signal', body: (
++          <div className="flex flex-col gap-8">
++            <Chips items={FILTERS.map((f) => f.universal)} />
++            <ul className="flex flex-col gap-4">
++              {gl.map((g) => (
++                <li key={g.universal} className="flex min-w-0 items-baseline gap-8 text-12">
++                  <strong className="w-104 shrink-0 font-semibold text-adm-ink">{g.universal}</strong>
++                  <span className="w-48 shrink-0 text-right tabular-nums text-adm-ink">{n(g.count)}</span>
++                  <span className="min-w-0 text-adm-ink-2">← {g.oldNames.length} old names</span>
++                </li>
++              ))}
++            </ul>
++          </div>
++        )}}
++      >
++        <p className="text-12 text-adm-ink-2">All {n(t.total)} AKPs, counted from today’s data. The full glossary is in Details.</p>
++      </Compare>
++
++      <Compare
++        id="p2-tree"
++        title="3 · Knowledge tree"
++        before={{ big: String(t.families), small: 'flat families', body: (
++          <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
++            {rows.map((r) => (
++              <div key={r.family} className="flex min-w-0 items-center gap-6 rounded-8 border-l-4 bg-adm-surface px-8 py-6 text-12" style={{ borderLeftColor: GROUP_FILL[r.group] }}>
++                <span className="min-w-0 truncate text-adm-ink">{r.label}</span>
++                <span className="ml-auto tabular-nums text-adm-ink-2">{n(r.count)}</span>
++              </div>
++            ))}
++          </div>
++        )}}
++        after={{ big: '4', small: `trees, ${branchCount} branches + Analysis`, body: (
++          <div className="flex flex-col gap-8">
++            <div className="grid min-w-0 gap-8 sm:grid-cols-2">
++              {ts.map((tr) => <TreeCard key={tr.fn} tree={tr} compact />)}
++            </div>
++            <div className="flex min-w-0 flex-wrap items-center gap-8 rounded-12 border-l-4 bg-adm-hover px-12 py-10 text-12" style={{ borderLeftColor: GROUP_FILL.analysis }}>
++              <strong className="font-semibold text-adm-ink">Analysis</strong>
++              <span className="text-adm-ink-2">the root all four read · signals {n(analysis)} · person context {n(identity)}</span>
++            </div>
++          </div>
++        )}}
++      >
++        <div className="flex min-w-0 flex-col gap-8 rounded-12 border border-adm-line bg-adm-surface p-16">
++          <h3 className="text-14 font-semibold text-adm-ink">Wellness · Script: the {SCRIPT_SUBDIMENSIONS.length} sub-dimensions you pointed at</h3>
++          <Steps items={SCRIPT_SUBDIMENSIONS} />
++          <p className="text-12 text-adm-ink-2">From <Link className={link} to="/admin/session-builder">How a session is built</Link>, steps {CASCADE.find((c) => c.name === SCRIPT_SUBDIMENSIONS[0])?.n}–{CASCADE.find((c) => c.name === SCRIPT_SUBDIMENSIONS[SCRIPT_SUBDIMENSIONS.length - 1])?.n}. Every branch gets its sub-dimensions the same way.</p>
++        </div>
++      </Compare>
++
++      <Compare
++        id="p2-media"
++        title="4 · Media pipeline"
++        before={{ big: '1', small: 'function makes media', body: (
++          <div className="flex flex-col gap-8">
++            <span className="text-12 font-semibold text-adm-ink">Wellness</span>
++            <Steps items={MEDIA_STEPS} />
++            <p className="text-12 text-adm-ink-2">Brand had campaign goals, levers and story arcs, but no media steps.</p>
++          </div>
++        )}}
++        after={{ big: '2', small: 'functions, same 5 steps', body: (
++          <div className="grid min-w-0 gap-8 sm:grid-cols-2">
++            {(['wellness', 'brand'] as const).map((fn) => {
++              const e = PIPELINE_ENDS[fn]
++              return (
++                <div key={fn} className="flex min-w-0 flex-col gap-6 rounded-12 border-t-4 bg-adm-hover p-12" style={{ borderTopColor: GROUP_FILL[fn] }}>
++                  <span className="text-14 font-semibold text-adm-ink">{fn === 'wellness' ? 'Wellness · for the product' : 'Brand · for marketing'}</span>
++                  <span className="text-11 text-adm-ink-2">In: {e.input}</span>
++                  <ol className="flex flex-col gap-2 text-12">
++                    {PIPELINE.map((p, i) => (
++                      <li key={p.step} className="flex min-w-0 gap-6"><span className="w-12 shrink-0 tabular-nums text-adm-muted">{i + 1}</span><strong className="w-48 shrink-0 font-semibold text-adm-ink">{p.step}</strong><span className="min-w-0 text-adm-ink-2">{p[fn]}</span></li>
++                    ))}
++                  </ol>
++                  <span className="text-11 text-adm-ink-2">Out: {e.output} · read by: {e.signal}</span>
++                </div>
++              )
++            })}
++          </div>
++        )}}
++      >
++        <p className="text-12 text-adm-ink-2">Brand’s steps come from your Brand & Marketing workbook: {BRAND_WORKBOOK.length} dimensions, {workbookRows} rows filled. Your “copy paste” sheet stays the pipeline that turns a wellness script into marketing scripts.</p>
++      </Compare>
++
++      <section id="p2-changes" aria-label="What changed from 1.0" className="flex min-w-0 flex-col gap-12">
++        <h2 className="text-19 font-semibold text-adm-ink">What changed from 1.0</h2>
++        <ul className="flex flex-col divide-y divide-adm-line rounded-12 border border-adm-line bg-adm-surface">
++          {CHANGES.map((c) => (
++            <li key={c.change} className="flex min-w-0 flex-col gap-4 px-16 py-10 text-13 sm:flex-row sm:items-baseline sm:gap-16">
++              <span className="min-w-0 flex-1 text-adm-ink">{c.change}</span>
++              <span className="flex min-w-0 items-start gap-6 text-12 text-adm-ink-2 sm:w-[44%]"><Quote size={12} className="mt-2 shrink-0" aria-hidden="true" /><em>{c.quote}</em></span>
++            </li>
++          ))}
++        </ul>
++      </section>
++
++      <section id="p2-decisions" aria-label="Decisions" className="flex min-w-0 flex-col gap-12">
++        <h2 className="text-19 font-semibold text-adm-ink">Your decisions</h2>
++        <ul className="flex flex-col divide-y divide-adm-line rounded-12 border border-adm-line bg-adm-surface">
++          {DECISIONS_2.map((d) => (
++            <li key={d.id} className="flex min-w-0 items-start gap-12 px-16 py-10 text-13">
++              <Square size={16} className="mt-2 shrink-0 text-adm-muted" aria-hidden="true" />
++              <span className="w-32 shrink-0 font-semibold tabular-nums text-adm-ink">{d.id}</span>
++              <span className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-12">
++                <span className="min-w-0 flex-1 text-adm-ink">{d.q}</span>
++                <span className="flex shrink-0 flex-wrap items-center gap-8 sm:w-[340px]">
++                  {d.status === 'new' ? <Badge tone="info">New in 2.0</Badge> : <Badge>From 1.0 · open</Badge>}
++                  <span className="text-12 text-adm-ink-2">Our view: {d.ours}</span>
++                </span>
++              </span>
++            </li>
++          ))}
++        </ul>
++        <p className="text-13 text-adm-ink-2">
++          D11 starts here: this page is the first before/after sign-off (<Link className={link} to="/admin/akp-proposal-2">/admin/akp-proposal-2</Link>), and the next version page (<span className="font-mono text-12">/admin/versions/v6</span>) follows the same pattern. Proposal 1.0 stays at <Link className={link} to="/admin/akp-proposal">AKP proposal</Link>.
++        </p>
++      </section>
++
++      <details className="group min-w-0 rounded-12 border border-adm-line bg-adm-surface">
++        <summary className="flex cursor-pointer list-none items-center gap-8 p-16 text-14 font-semibold text-adm-ink">
++          <ChevronRight size={16} className="shrink-0 transition-transform group-open:rotate-90" aria-hidden="true" />
++          Details: full glossary, filters, every tree, Brand workbook
++        </summary>
++        <div className="flex min-w-0 flex-col gap-20 border-t border-adm-line p-16">
++          <div className="flex min-w-0 flex-col gap-8">
++            <h3 className="text-14 font-semibold text-adm-ink">Glossary: old names → universal name</h3>
++            <div className="min-w-0 overflow-x-auto">
++              <table className="w-full min-w-[560px] text-left text-12">
++                <thead className="text-adm-muted"><tr className="border-b border-adm-line"><th className="py-6 pr-12 font-medium">Universal</th><th className="py-6 pr-12 text-right font-medium">AKPs</th><th className="py-6 font-medium">Old names in today’s data</th></tr></thead>
++                <tbody>
++                  {gl.map((g) => (
++                    <tr key={g.universal} className="border-b border-adm-line align-top">
++                      <td className="py-6 pr-12 font-semibold text-adm-ink">{g.universal}</td>
++                      <td className="py-6 pr-12 text-right tabular-nums text-adm-ink">{n(g.count)}</td>
++                      <td className="py-6 text-adm-ink-2">{g.oldNames.join(', ')}</td>
++                    </tr>
++                  ))}
++                </tbody>
++              </table>
++            </div>
++            <p className="text-12 text-adm-ink-2">Our draft mapping, by keyword; every row is yours to correct.</p>
++          </div>
++          <div className="flex min-w-0 flex-col gap-8">
++            <h3 className="text-14 font-semibold text-adm-ink">AKPs page filters</h3>
++            <div className="min-w-0 overflow-x-auto">
++              <table className="w-full min-w-[420px] text-left text-12">
++                <thead className="text-adm-muted"><tr className="border-b border-adm-line"><th className="py-6 pr-12 font-medium">Today</th><th className="py-6 pr-12 font-medium">Universal</th><th className="py-6 font-medium">Means</th></tr></thead>
++                <tbody>
++                  {FILTERS.map((f) => (
++                    <tr key={f.old} className="border-b border-adm-line"><td className="py-6 pr-12 font-mono text-adm-ink-2">{f.old}</td><td className="py-6 pr-12 font-semibold text-adm-ink">{f.universal}</td><td className="py-6 text-adm-ink-2">{f.note}</td></tr>
++                  ))}
++                </tbody>
++              </table>
++            </div>
++          </div>
++          <div className="flex min-w-0 flex-col gap-8">
++            <h3 className="text-14 font-semibold text-adm-ink">Every tree with its sub-dimensions</h3>
++            <div className="grid min-w-0 gap-8 lg:grid-cols-2">
++              {[wellness, ...ts.filter((x) => x.fn !== 'wellness' && x.fn !== 'brand'), brand].map((tr) => <TreeCard key={tr.fn} tree={tr} />)}
++            </div>
++            <p className="text-12 text-adm-ink-2">Wellness, Product and Business counts are today’s AKPs; Brand’s leaves are your workbook dimensions (not imported yet). Grouping is our draft.</p>
++          </div>
++          <div className="flex min-w-0 flex-col gap-8">
++            <h3 className="text-14 font-semibold text-adm-ink">Your Brand & Marketing workbook</h3>
++            <div className="grid min-w-0 grid-cols-1 gap-x-16 gap-y-2 text-12 sm:grid-cols-2">
++              {BRAND_WORKBOOK.map((w) => (
++                <div key={w.dimension} className="flex min-w-0 justify-between gap-8 border-b border-adm-line py-4"><span className="min-w-0 text-adm-ink">{w.dimension}</span><span className="tabular-nums text-adm-ink-2">{w.rows} rows</span></div>
++              ))}
++            </div>
++            <p className="text-12 text-adm-ink-2">Marketing Mechanics sits under Channels until D2 decides whether Marketing is its own function.</p>
++          </div>
++        </div>
++      </details>
++    </div>
++  )
++}
+diff --git a/src/demo/modules.ts b/src/demo/modules.ts
+index feb2426..139dd51 100644
+--- a/src/demo/modules.ts
++++ b/src/demo/modules.ts
+@@ -250,6 +250,7 @@ export const DEMO_MODULES: DemoModule[] = [
+   { id: 'adminStateFlips', kind: 'admin', label: 'StateFlips', description: 'The sleep StateFlip from bad (25) to good (85): markers, the path X → Y → Z, how it is measured, who has it, the DOJO links; chapters to flip and chance it works as transparent formulas; the cohort over time. Staging only.', route: '/admin/stateflips', built: true },
+   { id: 'adminChapters', kind: 'admin', label: 'Chapters', description: 'The chapter as the one unit for progress, learning, cost and habit: sleep chapters 1–42 as a journey, each taken apart into five layers (script, voice, music, image, video) with AKPs and cost, cost per chapter up to cost per StateFlip, and the Coach Planner simulator. Staging only.', route: '/admin/chapters', built: true },
+   { id: 'adminAkpProposal', kind: 'admin', label: 'AKP proposal', description: 'A proposal for the business owner: 4 functions plus Analysis, one 8-field AKP shape, media as a tag, identity as person context, and the 16 build steps cut to 8. Changes nothing in the AKP system. Staging only.', route: '/admin/akp-proposal', built: true },
++  { id: 'adminAkpProposal2', kind: 'admin', label: 'AKP proposal 2.0', description: 'Proposal 1.0 before → 2.0 after, from the business owner’s feedback: one universal naming (Function → Dimension → Layer → AKP), each function as a knowledge tree, Brand making media for marketing, and a before/after page for every version update. Changes nothing in the AKP system. Staging only.', route: '/admin/akp-proposal-2', built: true },
+   { id: 'adminSessionBuilder', kind: 'admin', label: 'How a session is built', description: 'The business owner’s Meta → Path → Script cascade (16 steps, BAR / ELEMENTS workbook): purpose, inputs, what feeds each step, what exists today and what is missing; one worked example, sleep chapter 1 (wind-down), labelled draft.', route: '/admin/session-builder', built: true },
+   { id: 'adminTherapeuticFunnel', kind: 'admin', label: 'Therapeutic funnel', description: 'Per StateFlip: has the problem → starts → chapter 1 → X → Y → Z (the flip) → stays good, with counts and drop-off from the simulated cohort, the reason for each drop and the levers (AKPs, features).', route: '/admin/therapeutic-funnel', built: true },
+   { id: 'adminBuyerAgent', kind: 'admin', label: 'Buyer agent results', description: 'What a buyer agent answered as each persona in a panel: try, pay, price, objections, test cases. Runs v1–v3 and the re-run by production version.', route: '/admin/buyer-agent', built: true },
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 4352bbd..5dc15b9 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -70,4 +70,6 @@ export const RELEASES = {
+   chapters: BUILD.environment !== 'production',
+   /** Admin → AI brain → AKP proposal (U174, J232): the business owner's ask to simplify AKPs, as a proposal for approval; changes nothing in the AKP system. On production since U176 (J234, on request). */
+   akpProposal: true,
++  /** Admin → AI brain → AKP proposal 2.0 (U179, J238): proposal 1.0 before → 2.0 after, with the business owner's 2–3 Dec feedback (universal naming, knowledge trees, Brand media for marketing, before/after rule). Staging only until asked. */
++  akpProposal2: BUILD.environment !== 'production',
+ } as const
+-- 
+2.43.0
+

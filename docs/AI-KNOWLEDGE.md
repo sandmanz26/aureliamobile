@@ -1,6 +1,6 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J236** · updated 2 Dec 2026
+**Covers up to J238** · updated 3 Dec 2026
 
 The working knowledge of the agent that has run this project, written so any
 other AI (or developer) can pick it up and act the same way. It is the short,
@@ -11,6 +11,7 @@ current version. History and detail live elsewhere:
 - `docs/UPDATE-LOG.md`: every code change, with how to revert it.
 - `CLAUDE.md`: engineering conventions.
 - Landing v4 (J231, U173, staging only, `RELEASES.retreatLandingV4`): /landing4 = v1 + Aurelia brand + Justine's REAL photo (`justine.webp`, supplied by the product owner; no "illustrative" label on it). The business owner prefers v1; keep v1 unchanged. Never invent quotes for Justine; her copy is `GUIDE` in `content.ts`.
+- AKP proposal 2.0 (J238, U179, staging only; web_prod at ee734c5): `/admin/akp-proposal-2` = 1.0 before → 2.0 after; the business owner's rule is now standing: every version update gets a simple before/after sign-off page. 2.0's universal levels are Function → Dimension → Layer → AKP; glossary, trees and Brand grouping are our draft, counts from akps.ts. Leave 1.0 untouched.
 - AKP proposal simpler (J235, U177, staging only; web_prod at b23b48a): the page is Before → After at a glance for the business owner (structure, steps, one AKP), What stays, D1–D7; detail lives in one collapsed Details. Keep it short.
 - AKP proposal (J232, U174, now also on production via U176): `/admin/akp-proposal` is a proposal, not a change: 4 functions + Analysis, one 8-field AKP shape, media as a tag, Identity as context, 16 steps → 8. Do not touch the AKP system until the business owner answers D1–D7 (Marketing inside Brand is D2).
 - Landing photos round 2 (J229, U172, staging only): each landing has its own set; guide slots use `GuidePhoto` stand-ins captioned "not Justine": never present one as her.
