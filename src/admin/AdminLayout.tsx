@@ -60,6 +60,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 import { AureliaLogo } from '../components/ui/AureliaLogo'
 import { BuildBadge } from '../components/ui/BuildBadge'
+import { PageHelpButton } from './components/PageHelp'
 import { BUILD } from '../lib/build'
 import { PageSkeleton } from '../components/ui/PageSkeleton'
 import { useFeatureFlags } from '../demo/FeatureFlags'
@@ -419,7 +420,7 @@ const MENU: NavGroup[] = RELEASES.adminNav2 ? NAV2 : NAV
 /** The group and item for the current page (the compact header's trail). */
 function trailFor(pathname: string) {
   for (const group of MENU)
-    for (const item of group.items) if (!item.coming && !item.external && matches(item, pathname)) return { group: group.section, item: item.label }
+    for (const item of group.items) if (!item.coming && !item.external && matches(item, pathname)) return { group: group.section, item: item.label, hint: item.hint }
   return null
 }
 
@@ -844,6 +845,7 @@ export function AdminLayout() {
                 )}
               </span>
               <span className="flex shrink-0 items-center gap-6">
+              {RELEASES.adminHelp && <PageHelpButton pathname={pathname} title={trail?.item ?? 'Admin'} hint={trail?.hint} />}
               <UpdatedChip />
               <span
                 className="shrink-0 rounded-full bg-adm-hover px-8 py-2 text-12 font-medium text-adm-ink-2"

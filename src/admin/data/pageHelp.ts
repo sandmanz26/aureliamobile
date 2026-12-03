@@ -1,0 +1,129 @@
+/**
+ * Admin page help (U189, J252): the text behind the header's "Help" drawer.
+ * The product owner found many admin elements confusing for a new user, so
+ * every page gets a plain explanation one tap away instead of more text on
+ * the page itself. Pages without an entry fall back to their sidebar hint
+ * plus the general part, so nothing opens empty.
+ *
+ * Plain data, kept out of the component so it can be tested.
+ */
+export interface PageHelp {
+  /** One or two sentences: what the page is for. */
+  what: string
+  /** How to read or use it, step by step. */
+  how?: string[]
+  /** Words on the page that need a meaning. */
+  terms?: [term: string, meaning: string][]
+  /** What is real and what is sample, or a common trap. */
+  note?: string
+}
+
+/** Shared by every page: the admin's own furniture. */
+export const GENERAL_HELP: [string, string][] = [
+  ['Updated <date>', 'When this site was last deployed. If it is older than a change you expect, the deploy has not finished yet, or the app is waiting for you to tap Reload.'],
+  ['Data is mock', 'There is no backend yet. Every number is sample or simulated unless the page says it was measured.'],
+  ['Done · Partly · Missing', 'Green = works today, amber = exists in part, grey or red = not built yet.'],
+  ['AKP', 'A building block of knowledge the AI uses: a technique, a voice style, a music mood, a brand message.'],
+  ['StateFlip', 'The product promise: one bad state turned into a good one, e.g. "can’t sleep" → "sleeps well".'],
+  ['Chapter', 'One short audio session on the way to a StateFlip. Several chapters make one flip.'],
+  ['Staging / Production', 'Staging is the rehearsal site where new work lands first; production is what everyone sees.'],
+]
+
+export const PAGE_HELP: Record<string, PageHelp> = {
+  '/admin': {
+    what: 'The front door of the admin: where the work is and which figures are sample data.',
+    how: ['Open a section in the left menu (on a phone: the ☰ button).', 'Start with AI brain → Dictionary if a word is unfamiliar.'],
+  },
+  '/admin/dictionary': {
+    what: 'Plain meanings of every word used across the admin.',
+    how: ['Search or scroll for the word.', 'Each entry has an everyday example and a link to where it is used.'],
+  },
+  '/admin/ai-brain': {
+    what: 'Everything the AI knows, in one picture: the five functions (Wellness, Product, Business, Brand, Analysis), their targets, and how far each target is reached.',
+    how: ['Read the top line first: it says how many StateFlips and AKPs exist.', 'Each card links to the page with the detail.'],
+    note: 'The share of a target reached is a model estimate, not measured on users.',
+  },
+  '/admin/akps': {
+    what: 'The full AKP catalogue: every building block the AI can use, with search, filters and download.',
+    how: [
+      'Use the filters (Function, Dimension, Layer) to narrow the list; the count updates as you go.',
+      'Tap a row to see the AKP in full: what it is, where it came from, and what it links to.',
+      'Download gives the current filtered list as Excel or CSV.',
+    ],
+    terms: [
+      ['Universal ID', 'The new name, e.g. WL-MET-012 = Wellness · Method · number 12. Old IDs are kept beside it.'],
+      ['Function', 'Wellness (makes the session), Product, Business, Brand (sells Aurelia), Analysis (reads signals).'],
+      ['Layer', 'How deep the block sits: Outcome → Mechanism → Method → Technique → Skill, plus Person context and Signal.'],
+      ['Foundation 1,000', 'The first thousand AKPs to build with, marked with a star.'],
+    ],
+    note: 'Nothing old was deleted: 3,106 original AKPs plus 952 imported (PathAtlas and the Brand workbook).',
+  },
+  '/admin/akp-proposal': {
+    what: 'Proposal 1.0 for how AKPs should be organised: before on the left, after on the right.',
+    how: ['Read each row left to right: today → proposed.', 'Answer or comment in chat; nothing changes until it is agreed.'],
+  },
+  '/admin/akp-proposal-2': {
+    what: 'Proposal 2.0: what changes on top of 1.0. The left side is exactly 1.0, the right side is 2.0.',
+    how: ['Read before → after per row.', 'The tree shows each function as branches with their AKPs.', '"Details" at the bottom holds the full glossary and every tree.'],
+    terms: [['B2C / B2B / B2B2C', 'Who buys: a person, a company, or a person through a partner (clinic, insurer). They sit inside Business.']],
+  },
+  '/admin/stateflips': {
+    what: 'All 125 StateFlips: the bad state, the good state, and how a person moves between them. Sleep is worked out in full.',
+    how: ['Pick a StateFlip to open it.', 'The score line shows the start (bad) and the target (good); X, Y and Z are the steps on the way.'],
+    terms: [['Mood · Habit · Skill', 'The three stages a person passes: feel better now, do it regularly, then do it on their own.']],
+  },
+  '/admin/chapters': {
+    what: 'What one chapter is: its layers, how long it takes, what it costs, and the Coach Planner that schedules chapters.',
+    how: ['Read the time model: minutes per chapter, how often it is repeated, days to the flip.', 'The planner shows up to three StateFlips in parallel and re-plans after each check-in.'],
+    note: 'Days and costs are model estimates.',
+  },
+  '/admin/session-builder': {
+    what: 'How one session is made, step by step: Meta → Path → Script, then Voice → Music → Image → Video → Assembly.',
+    how: [
+      'Summary shows how many steps are finished; Detail lists each step with its status.',
+      'The worked example is chapter 1 (or 7) of the sleep StateFlip.',
+      'Wellness / Brand switches between a healing session and marketing content.',
+    ],
+    terms: [['Production Brief', 'The one instruction the backend will receive to produce a session: script, voice, music, image and timing together.']],
+    note: 'Most media steps are Partly or Missing because there is no backend yet.',
+  },
+  '/admin/therapeutic-funnel': {
+    what: 'Per StateFlip: how many people have the problem, reach the flip, and stay well, with where they drop off.',
+    how: ['Read top to bottom; the biggest drop is the first thing to fix.'],
+    note: 'Simulated numbers.',
+  },
+  '/admin/personas': { what: 'Made-up research people the simulated tests run on. Not real users.' },
+  '/admin/user-journey': {
+    what: 'The moments in a day when people reach for Aurelia, and what serves each moment.',
+    how: ['Use "Guide" on the page for a short tour.'],
+  },
+  '/admin/business-funnel': {
+    what: 'How many people get from first visit to paying, step by step.',
+    how: ['Use "Guide" on the page for a short tour.'],
+    note: 'Simulated numbers.',
+  },
+  '/admin/healing-map': { what: 'Which building blocks help which state, and how the map learns from check-ins.' },
+  '/admin/reports': { what: 'Every report in one place, and the loop from sources to decisions.', how: ['Tap a report card to open it; tap any number to see where it comes from.'] },
+  '/admin/reports/buyer-agent': { what: 'Would simulated buyers pay, and at what price.', note: 'AI-simulated buyers, not real customers.' },
+  '/admin/reports/ux-feedback': { what: 'What the feedback group says about the app, grouped by theme.' },
+  '/admin/reports/combination': { what: 'Journey, personas and buyer results read together, to find where they agree.' },
+  '/admin/reports/cost': { what: 'What one user costs to serve (AI, voice, music, image), and the cost per StateFlip.', note: 'Supplier prices are list prices; usage is modelled.' },
+  '/admin/reports/b2b2c': { what: 'Which partner channels (clinics, insurers, employers) to test first, and why.' },
+  '/admin/reports/metrics': { what: 'Every number used in the reports, traced to its data and formula, so any figure can be checked.' },
+  '/admin/versions/v6': {
+    what: 'Design version 6 of the app, before → after: Data sources as one list, and Progress analytics.',
+    how: ['Compare each pair of screens; reply in chat with what to keep or change.'],
+    note: 'v6 is on staging only.',
+  },
+  '/admin/versions/v7': {
+    what: 'Design version 7 of the app, before → after: the Coach Planner.',
+    how: ['Compare each pair of screens; reply in chat with what to keep or change.'],
+    note: 'v7 is on staging only.',
+  },
+}
+
+/** The help for a path: its own entry, else the sidebar hint. */
+export function helpFor(pathname: string, hint?: string): PageHelp | null {
+  const path = pathname.replace(/\/+$/, '') || '/admin'
+  return PAGE_HELP[path] ?? (hint ? { what: hint } : null)
+}

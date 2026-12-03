@@ -84,4 +84,6 @@ export const RELEASES = {
   mediaFrameworks: true, // released to production 4 Dec 2026 (U186, J247)
   /** "Ready for your approval" and "Your decisions" on the proposal and before/after pages (U188, J249): hidden on both sites; the business owner answers in chat. */
   approvalSections: false,
+  /** Admin header "Help" button: a drawer explaining the current page for a new user (U189, J252). Staging only until asked. */
+  adminHelp: BUILD.environment !== 'production',
 } as const
