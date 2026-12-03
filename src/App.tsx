@@ -97,6 +97,7 @@ const BuyerAgentReportPage = lazy(() => import('./admin/pages/reports/BuyerAgent
 const SessionBuilderPage = lazy(() => import('./admin/pages/lab/SessionBuilderPage').then((m) => ({ default: m.SessionBuilderPage })))
 const TherapeuticFunnelPage = lazy(() => import('./admin/pages/lab/TherapeuticFunnelPage').then((m) => ({ default: m.TherapeuticFunnelPage })))
 const AkpProposalPage = lazy(() => import('./admin/pages/lab/AkpProposalPage').then((m) => ({ default: m.AkpProposalPage })))
+const AkpProposal2Page = lazy(() => import('./admin/pages/lab/AkpProposal2Page').then((m) => ({ default: m.AkpProposal2Page })))
 const ChaptersPage = lazy(() => import('./admin/pages/lab/ChaptersPage').then((m) => ({ default: m.ChaptersPage })))
 const StateFlipsPage = lazy(() => import('./admin/pages/lab/StateFlipsPage').then((m) => ({ default: m.StateFlipsPage })))
 const TherapeuticMapPage = lazy(() => import('./admin/pages/lab/TherapeuticMapPage').then((m) => ({ default: m.TherapeuticMapPage })))
@@ -292,6 +293,14 @@ export default function App() {
               <Route path="akp-proposal" element={
                 <ModuleGuard module="adminAkpProposal">
                   <AkpProposalPage />
+                </ModuleGuard>
+              } />
+            )}
+            {/* U179 (J238): AKP proposal 2.0, 1.0 before → 2.0 after. Staging only (RELEASES). */}
+            {RELEASES.akpProposal2 && (
+              <Route path="akp-proposal-2" element={
+                <ModuleGuard module="adminAkpProposal2">
+                  <AkpProposal2Page />
                 </ModuleGuard>
               } />
             )}

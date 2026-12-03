@@ -144,6 +144,8 @@ const NAV: NavGroup[] = [
       { to: '/admin/akps', label: 'AKPs', flag: 'admin', hint: 'The building blocks, the Foundation 1,000 marked: read, edit, link, see in a graph and download (xlsx, CSV)' },
       // U174 (J232): staging only (RELEASES).
       ...(RELEASES.akpProposal ? [{ to: '/admin/akp-proposal', label: 'AKP proposal', flag: 'adminAkpProposal', hint: 'Proposal for approval: 4 functions + Analysis, one AKP shape, 16 build steps to 8' }] : []),
+      // U179 (J238): staging only (RELEASES).
+      ...(RELEASES.akpProposal2 ? [{ to: '/admin/akp-proposal-2', label: 'AKP proposal 2.0', flag: 'adminAkpProposal2', hint: 'Before 1.0 → after 2.0: one naming for all four functions, each as a knowledge tree, Brand media for marketing' }] : []),
       ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips' }] : []),
       ...(RELEASES.stateFlips
         ? [
@@ -234,6 +236,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
   '/admin/chapters': Clapperboard,
   '/admin/akps': Blocks,
   '/admin/akp-proposal': Lightbulb,
+  '/admin/akp-proposal-2': Lightbulb,
   '/admin/dictionary': BookA,
   '/admin/session-builder': Workflow,
   '/admin/therapeutic-funnel': HeartPulse,
@@ -294,6 +297,8 @@ const NAV2: NavGroup[] = [
       { to: '/admin/akps', label: 'AKPs', flag: 'admin', hint: 'The building blocks, the Foundation 1,000 marked: read, edit, link, see in a graph and download (xlsx, CSV)' },
       // U174 (J232): staging only (RELEASES).
       ...(RELEASES.akpProposal ? [{ to: '/admin/akp-proposal', label: 'AKP proposal', flag: 'adminAkpProposal', hint: 'Proposal for approval: 4 functions + Analysis, one AKP shape, 16 build steps to 8' }] : []),
+      // U179 (J238): staging only (RELEASES).
+      ...(RELEASES.akpProposal2 ? [{ to: '/admin/akp-proposal-2', label: 'AKP proposal 2.0', flag: 'adminAkpProposal2', hint: 'Before 1.0 → after 2.0: one naming for all four functions, each as a knowledge tree, Brand media for marketing' }] : []),
       ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips', hint: 'The product: a bad state turned into a good one. Sleep in full and all 125 StateFlips' }] : []),
       // U170 (J226): chapters as the one unit. Staging only (RELEASES).
       ...(RELEASES.chapters ? [{ to: '/admin/chapters', label: 'Chapters', flag: 'adminChapters', hint: 'One chapter = progress, learning, cost and habit: its five layers, cost per chapter, and the Coach Planner' }] : []),
