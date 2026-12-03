@@ -1,5 +1,6 @@
 import { BarChart3, Briefcase, FileText, Fingerprint, Image, Megaphone, Mic, Music, Package, Target, Video, type LucideIcon } from 'lucide-react'
 import type { AkpFamily } from '../../data/akps'
+import type { UniversalFunction } from '../../data/akpUniversal'
 
 /*
  * How each AKP family looks (U149): its own hue from the admin series tokens
@@ -51,7 +52,7 @@ export const FAMILY_ICON: Record<AkpFamily, LucideIcon> = {
 }
 
 /** A family's icon by its label ("Music"), for legends that list labels. */
-export const iconForLabel = (label: string): LucideIcon | undefined => FAMILY_ICON[label.toLowerCase() as AkpFamily]
+export const iconForLabel = (label: string): LucideIcon | undefined => FAMILY_ICON[LABEL_FAMILY[label] ?? (label.toLowerCase() as AkpFamily)]
 
 /** Sleep chapter 1's modalities, matched to the family looks. */
 export const MODALITY_LOOK: Record<string, Look> = {
@@ -95,3 +96,16 @@ export function shapePath(shape: Shape, cx: number, cy: number, r: number): stri
       return `M${ring(cx, cy, r * 1.3, 10, up, r * 0.55)}z`
   }
 }
+
+/**
+ * Universal naming (U181): each function and dimension borrows the look of
+ * the family it grew from, so the graph, the legend and the tiles keep the
+ * colours and shapes people already know.
+ */
+export const FUNCTION_FAMILY: Record<UniversalFunction, AkpFamily> = { Wellness: 'goal', Product: 'product', Business: 'business', Brand: 'brand', Analysis: 'analysis' }
+const LABEL_FAMILY: Record<string, AkpFamily> = { Goals: 'goal', 'Person context': 'identity', Script: 'script', Voice: 'voice', Music: 'music', Image: 'image', Video: 'video', Product: 'product', Business: 'business', Brand: 'brand', Analysis: 'analysis' }
+/** The graph's group for an AKP: the Wellness dimension, or the function for the other four. */
+export const universalGroup = (a: { uFunction?: UniversalFunction; uDimension?: string; uLayer?: string; family: AkpFamily; layer: string }) =>
+  `${a.uFunction === 'Wellness' ? a.uDimension : a.uFunction ?? a.family} · ${a.uLayer ?? a.layer}`
+export const lookForLabel = (label: string): Look => FAMILY_LOOK[LABEL_FAMILY[label] ?? 'script']
+export const familyForLabel = (label: string): AkpFamily | undefined => LABEL_FAMILY[label]

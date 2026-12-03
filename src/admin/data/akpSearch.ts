@@ -18,18 +18,21 @@ export interface Searchable {
   id: string
   name: string
   description: string
+  /** The universal id (U181) and the old one; either finds the AKP. */
+  uId?: string
+  legacyId?: string
 }
 
 /** True when every query word starts a word in the id, name or description. */
 export const matchesAkp = (a: Searchable, words: string[]): boolean => {
-  const hay = `${a.id} ${a.name} ${a.description}`
+  const hay = `${a.uId ?? ''} ${a.id} ${a.legacyId ?? ''} ${a.name} ${a.description}`
   return words.every((w) => startsWord(hay, w))
 }
 
 /** Lower is better: 0 exact id or name, 1 name starts with the query, 2 every word in the name, 3 elsewhere. */
 export const akpRank = (a: Searchable, q: string): number => {
   const ql = q.trim().toLowerCase()
-  if (a.name.toLowerCase() === ql || a.id.toLowerCase() === ql) return 0
+  if (a.name.toLowerCase() === ql || a.id.toLowerCase() === ql || a.uId?.toLowerCase() === ql) return 0
   if (a.name.toLowerCase().startsWith(ql)) return 1
   if (queryWords(ql).every((w) => startsWord(a.name, w))) return 2
   return 3

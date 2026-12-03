@@ -24,6 +24,7 @@ import {
   type FunctionId,
 } from '../data/aiBrain'
 import { akpSummary, akps } from '../data/akps'
+import { FUNCTION_CODE, UNIVERSAL_FUNCTIONS } from '../data/akpUniversal'
 import { STAGES } from '../data/businessFunnel'
 import { v8Tallies } from '../data/buyerRunV8'
 import { stateFlipSummary } from '../data/stateFlips'
@@ -180,6 +181,7 @@ export function AiBrainPage() {
               </table>
             </div>
             <p className="text-12 text-adm-muted">Prototype Command Center total: 10,087 AKPs (4,590 + 1,847 + 1,970 + 1,680). Ours: {akpSummary().total.toLocaleString('en-US')} AKPs, all draft.</p>
+            <p className="text-12 text-adm-muted" data-universal-functions>In the universal naming: {UNIVERSAL_FUNCTIONS.map((f) => `${f} ${akps().filter((a) => a.uFunction === f).length.toLocaleString('en-US')} (${FUNCTION_CODE[f]}-)`).join(' · ')}.</p>
           </Panel>
         </section>
 

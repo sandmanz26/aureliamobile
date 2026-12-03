@@ -24,7 +24,7 @@ from xml.sax.saxutils import escape
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DOCS = os.path.join(ROOT, 'docs', 'akp')
-COLS = ['id', 'name', 'function', 'family', 'kind', 'layer', 'modality', 'definition', 'used_for', 'helps', 'causal_role', 'signal', 'stateflips', 'links', 'source', 'status', 'foundation']
+COLS = ['u_id', 'u_function', 'u_dimension', 'u_layer', 'media', 'legacy_id', 'id', 'name', 'function', 'family', 'kind', 'layer', 'modality', 'definition', 'used_for', 'helps', 'causal_role', 'signal', 'stateflips', 'links', 'source', 'status', 'foundation']
 # Why an AKP is in the Foundation 1,000 (U162); src/admin/data/akps.ts markFoundation holds the rule.
 FOUNDATION_REASON = {'workbook': 'From his workbooks', 'function': 'Keeps every function in', 'chapter-kit': "Completes a StateFlip's chapter kit", 'most-linked': 'Most-linked draft serving a StateFlip'}
 
@@ -155,7 +155,7 @@ def main():
 
     out = os.path.join(DOCS, 'akp-v2.xlsx')
     write_xlsx(out, [
-        ('AKPs', akp_rows, [14, 34, 11, 11, 9, 26, 9, 60, 30, 30, 40, 50, 30, 40, 50, 8, 12]),
+        ('AKPs', akp_rows, [12, 11, 14, 14, 8, 14, 14, 34, 11, 11, 9, 26, 9, 60, 30, 30, 40, 50, 30, 40, 50, 8, 12]),
         ('Foundation 1000', foundation, [14, 34, 11, 11, 9, 26, 36, 30, 50, 8]),
         ('Links', link_rows, [16, 10, 16, 34, 34]),
         ('Summary', summary, [10, 44, 8, 14, 14, 16, 10]),

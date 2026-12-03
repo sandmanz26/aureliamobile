@@ -66,6 +66,10 @@ const GROUPS: { title: string; intro: string; icon: LucideIcon; words: Word[] }[
     icon: Blocks,
     words: [
       { key: 'akp', icon: Blocks, example: 'One breathing pattern, one calm voice, one piece of music, one picture.', where: { to: '/admin/akps', label: 'AKPs' } },
+      { key: 'akp-function', icon: Blocks, example: 'Wellness makes media for the product; Brand makes it for marketing.', where: { to: '/admin/akps', label: 'AKPs' } },
+      { key: 'akp-dimension', icon: Layers, example: 'Script, Voice, Music, Image and Video are dimensions of Wellness.', where: { to: '/admin/akps', label: 'AKPs' } },
+      { key: 'akp-layer', icon: Layers, example: '“Longer out-breath” is a Method; “Fall asleep easily” is an Outcome.', where: { to: '/admin/akps', label: 'AKPs' } },
+      { key: 'universal-id', icon: Search, example: 'WL-MET-012: Wellness, Method, number 12 (was WS-C1-12).', where: { to: '/admin/akps', label: 'AKPs' } },
       { key: 'chapter', icon: Headphones, example: 'A 10-minute wind-down before bed.', where: RELEASES.chapters ? { to: '/admin/chapters', label: 'Chapters' } : { to: '/admin/session-builder', label: 'How a session is built' } },
       { key: 'session', icon: Headphones, example: 'What the app calls a chapter.' },
       { key: 'dojo', icon: Dumbbell, example: 'Grounding first, then balance, like belt levels.', where: { to: '/admin/session-builder', label: 'How a session is built' } },

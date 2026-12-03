@@ -18,6 +18,7 @@ import {
   type GamePlan,
   type Replan,
 } from '../../data/chapters'
+import { akpByIdAny } from '../../data/akps'
 import { MEDIA, type Media } from '../../data/costModel'
 import { BAD_SCORE, GOOD_SCORE, LAYER_TEXT, MILESTONES, type Layer } from '../../data/stateFlipSleep'
 
@@ -172,7 +173,7 @@ function CopyButton({ text }: { text: string }) {
   )
 }
 
-const PIPE = ['AKPs (5 layers)', 'One prompt', 'Suppliers (LLM, TTS, music, image)', 'Backend assembles the files', 'Audiobook session in the app']
+const PIPE = ['AKPs (5 media)', 'One prompt', 'Suppliers (LLM, TTS, music, image)', 'Backend assembles the files', 'Audiobook session in the app']
 
 function Pipeline() {
   return (
@@ -225,7 +226,7 @@ function Anatomy({ c }: { c: Chapter }) {
                 {part.akps.length ? (
                   part.akps.map((a) => (
                     <span key={a.id} className="inline-flex items-center gap-4 rounded-full border border-adm-line bg-adm-bg px-8 py-2 text-12 text-adm-ink">
-                      <span className="font-mono text-11 text-adm-muted">{a.id}</span> {a.name}
+                      <span className="font-mono text-11 text-adm-muted" title={`was ${a.id}`}>{akpByIdAny(a.id)?.uId ?? a.id}</span> {a.name}
                       <span className="text-11 text-adm-muted">· {a.role.toLowerCase()}</span>
                     </span>
                   ))

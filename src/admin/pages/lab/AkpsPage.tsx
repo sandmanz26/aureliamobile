@@ -1,11 +1,12 @@
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Heart } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { PageHeader } from '../../components/ui'
-import { FAMILIES, FAMILY, FOUNDATION_REASONS, FOUNDATION_REASON_TEXT, FOUNDATION_SIZE, FUNCTIONS, akpSummary, type FoundationReason } from '../../data/akps'
+import { FOUNDATION_REASONS, FOUNDATION_REASON_TEXT, FOUNDATION_SIZE, FUNCTIONS, akpSummary, akps, type FoundationReason } from '../../data/akps'
+import { FUNCTION_CODE, FUNCTION_PLAIN, UNIVERSAL_FUNCTIONS } from '../../data/akpUniversal'
 import { DetailDrawerProvider } from '../reports/DetailDrawer'
 import { Mark } from './AkpGraph'
-import { FAMILY_ICON, FAMILY_LOOK } from './akpStyle'
+import { FAMILY_ICON, FAMILY_LOOK, FUNCTION_FAMILY } from './akpStyle'
 import { AkpCatalogue } from './StateFlipsCatalogue'
 
 /**
@@ -19,7 +20,11 @@ import { AkpCatalogue } from './StateFlipsCatalogue'
  */
 export function AkpsPage() {
   const s = useMemo(() => akpSummary(), [])
-  const families = FAMILIES.filter((f) => s.byFamily[f] > 0)
+  // U181: the header speaks the universal language: four functions + Analysis, as proposal 2.0's "After".
+  const byFn = useMemo(() => {
+    const all = akps()
+    return UNIVERSAL_FUNCTIONS.map((f) => ({ f, n: all.filter((a) => a.uFunction === f).length }))
+  }, [])
   return (
     <DetailDrawerProvider>
       <div className="flex flex-col gap-20">
@@ -27,30 +32,32 @@ export function AkpsPage() {
           title="AKPs"
           description={`The building blocks chapters are made from (atomic knowledge points): ${s.total.toLocaleString('en-US')} AKPs across wellness, product, business, brand and analysis, ${s.fromFile} from the business owner’s workbooks and ${s.drafted.toLocaleString('en-US')} drafted by us for review. Read one, edit it, link it, see how they relate in the graph, and download the catalogue as xlsx or CSV.`}
         />
-        <section aria-label="The AKP families" className="flex min-w-0 flex-col gap-12 rounded-12 border border-adm-line bg-adm-surface p-16 lg:px-20" data-akp-intro>
+        <section aria-label="The AKP functions" className="flex min-w-0 flex-col gap-12 rounded-12 border border-adm-line bg-adm-surface p-16 lg:px-20" data-akp-intro>
           <p className="max-w-[920px] text-19 font-semibold leading-snug text-adm-ink lg:text-[22px] lg:leading-[30px]">
-            {s.total.toLocaleString('en-US')} building blocks in {families.length} families: {s.fromFile} from your sheets, {s.drafted.toLocaleString('en-US')} drafted for your review, and the Foundation {FOUNDATION_SIZE.toLocaleString('en-US')} marked.
+            {s.total.toLocaleString('en-US')} building blocks in 4 functions plus Analysis: {s.fromFile} from your sheets, {s.drafted.toLocaleString('en-US')} drafted for your review, and the Foundation {FOUNDATION_SIZE.toLocaleString('en-US')} marked.
           </p>
-          <ul className="grid min-w-0 grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-6">
-            {families.map((f) => {
-              const Icon = FAMILY_ICON[f]
+          <ul className="grid min-w-0 grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
+            {byFn.map(({ f, n }) => {
+              const Icon = f === 'Wellness' ? Heart : FAMILY_ICON[FUNCTION_FAMILY[f]]
               return (
-                <li key={f} className="flex min-w-0 items-center gap-10 rounded-8 border border-adm-line bg-adm-bg p-10" data-family={f}>
+                <li key={f} className="flex min-w-0 items-center gap-10 rounded-8 border border-adm-line bg-adm-bg p-10" data-function={f}>
                   <span className="flex size-32 shrink-0 items-center justify-center rounded-full border border-adm-line bg-adm-surface text-adm-ink" aria-hidden="true">
                     <Icon size={16} strokeWidth={1.75} />
                   </span>
                   <span className="flex min-w-0 flex-col">
                     <span className="flex items-center gap-4 text-13 font-semibold text-adm-ink">
-                      <Mark look={FAMILY_LOOK[f]} size={10} />
-                      {FAMILY[f].label}
+                      <Mark look={FAMILY_LOOK[FUNCTION_FAMILY[f]]} size={10} />
+                      {f} <span className="font-mono text-11 font-normal text-adm-ink-2">{FUNCTION_CODE[f]}</span>
                     </span>
-                    <span className="text-12 tabular-nums text-adm-ink-2">{s.byFamily[f].toLocaleString('en-US')}</span>
+                    <span className="text-12 tabular-nums text-adm-ink-2">
+                      {n.toLocaleString('en-US')} · {FUNCTION_PLAIN[f]}
+                    </span>
                   </span>
                 </li>
               )
             })}
           </ul>
-          <p className="text-13 text-adm-ink-2">Goal blocks say what to reach. The others say how: the words, music, pictures and voice. Open any block below to read, edit or link it.</p>
+          <p className="text-13 text-adm-ink-2">Every block has a universal id: function, layer and number, like WL-MET-012 (Wellness, Method, 12th), with its old id shown beside it. Each sits in a dimension (a branch of its function, like Script or Music) and one layer: Outcome, Mechanism, Method, Technique or Skill; Analysis blocks are signals. Open any block below to read, edit or link it.</p>
         </section>
         <FoundationTile s={s} />
         <AkpCatalogue />

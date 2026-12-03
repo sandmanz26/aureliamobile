@@ -7,12 +7,13 @@
 
 import type { Akp } from './akps'
 
-export const AKP_COLUMNS = ['id', 'name', 'function', 'family', 'kind', 'layer', 'modality', 'definition', 'used_for', 'helps', 'causal_role', 'signal', 'stateflips', 'links', 'source', 'status', 'foundation'] as const
+export const AKP_COLUMNS = ['u_id', 'u_function', 'u_dimension', 'u_layer', 'media', 'legacy_id', 'id', 'name', 'function', 'family', 'kind', 'layer', 'modality', 'definition', 'used_for', 'helps', 'causal_role', 'signal', 'stateflips', 'links', 'source', 'status', 'foundation'] as const
 export const LINK_COLUMNS = ['from', 'type', 'to', 'from_name', 'to_name'] as const
 
 /** One AKP as a flat record, in AKP_COLUMNS order. */
 export function akpRecord(a: Akp): Record<(typeof AKP_COLUMNS)[number], string> {
   return {
+    u_id: a.uId ?? '', u_function: a.uFunction ?? '', u_dimension: a.uDimension ?? '', u_layer: a.uLayer ?? '', media: a.media ?? '', legacy_id: a.legacyId ?? a.id,
     id: a.id, name: a.name, function: a.fn, family: a.family, kind: a.kind, layer: a.layer, modality: a.modality === '—' ? '' : a.modality,
     definition: a.description, used_for: a.usedFor ?? '', helps: a.helps ?? '', causal_role: a.causalRole, signal: a.signal ?? '',
     stateflips: a.flips.join(' '), links: a.links.map((l) => `${l.type}:${l.to}`).join(' '), source: a.source, status: a.status, foundation: a.foundation ?? '',

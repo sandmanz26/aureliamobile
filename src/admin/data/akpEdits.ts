@@ -13,6 +13,7 @@
  */
 
 import { z } from 'zod'
+import { withUniversal } from './akpUniversal'
 import type { Akp, AkpFamily, AkpFunction, AkpKind, LinkType, Modality } from './akps'
 
 export const AKP_FAMILY_IDS = ['goal', 'identity', 'script', 'music', 'image', 'video', 'product', 'voice', 'business', 'brand', 'analysis'] as const satisfies readonly AkpFamily[]
@@ -175,7 +176,7 @@ export function applyAkpEdits(base: readonly Akp[], edits: readonly AkpEdit[]): 
         break
     }
   }
-  return order.map((id) => map.get(id)!)
+  return withUniversal(order.map((id) => map.get(id)!))
 }
 
 /* --------------------------------------------------------- Edit helpers */

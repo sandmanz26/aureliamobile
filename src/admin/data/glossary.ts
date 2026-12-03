@@ -57,6 +57,11 @@ export const GLOSSARY = {
   'universal-need': { term: 'Universal need', plain: 'Something every person needs, like restful sleep or feeling connected. Each of the five dimensions holds many.' },
   dojo: { term: 'DOJO', plain: 'The business owner’s knowledge workbook. It links body areas to concepts, issue-to-wellness pairs, skills, habits and moods.' },
   akp: { term: 'AKP', plain: 'Atomic knowledge point: one small building block of a session, like a breath pattern, a mood or a story. Goal AKPs say what to reach; strategy AKPs say how.' },
+  // U181 (J240): the universal AKP naming, the same four levels in every function.
+  'akp-function': { term: 'Function', plain: 'Which part of Aurelia an AKP serves: Wellness, Product, Business or Brand. Analysis holds the signals that read an effect.' },
+  'akp-dimension': { term: 'Dimension (AKP)', plain: 'A branch of a function’s knowledge tree, like Script, Voice or Music in Wellness.' },
+  'akp-layer': { term: 'Layer (Outcome, Mechanism, Method, Technique, Skill)', plain: 'How an AKP works: the outcome it aims at, the mechanism, the method, the technique or the skill it builds.' },
+  'universal-id': { term: 'Universal ID', plain: 'An AKP’s id in the shared language: function, layer and number, like WL-MET-012. The old id stays beside it.' },
   tournament: { term: 'Tournament', plain: 'Building blocks compete for a place in a session. The ones that move people further win and are used more.' },
   session: { term: 'Session', plain: 'The app’s word for one chapter: a single audio sitting. Many chapters towards one StateFlip make a journey.' },
   'check-in': { term: 'Check-in', plain: 'Four short questions the morning after each chapter. The answers give the sleep score.' },

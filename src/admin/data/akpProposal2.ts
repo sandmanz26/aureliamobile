@@ -17,6 +17,8 @@
 
 import { baseAkps, type AkpFamily } from './akps'
 import { CASCADE } from './sessionBuilder'
+// The mapping itself lives in akpUniversal.ts since U181 (every AKP carries it now); re-exported so 2.0 reads the same source.
+import { BUSINESS_BRANCHES, PRODUCT_BRANCHES, UNIVERSAL_LAYERS, universalLayer, type UniversalLayer } from './akpUniversal'
 
 /** The four fixed levels, the same in every function (D8). */
 export const LEVELS: { id: string; plain: string; example: string }[] = [
@@ -26,27 +28,7 @@ export const LEVELS: { id: string; plain: string; example: string }[] = [
   { id: 'AKP', plain: 'One knowledge point, plain English, 4 words or fewer', example: 'Longer out-breath' },
 ]
 
-export type UniversalLayer = 'Outcome' | 'Mechanism' | 'Method' | 'Technique' | 'Skill' | 'Person context' | 'Signal'
-export const UNIVERSAL_LAYERS: UniversalLayer[] = ['Outcome', 'Mechanism', 'Method', 'Technique', 'Skill', 'Person context', 'Signal']
-
-/**
- * Today's layer name → its universal layer. First matching rule wins; the
- * family decides the two non-AKP buckets (identity → person context,
- * analysis → signal). Our draft: every row is open to the business owner's review.
- */
-const RULES: [RegExp, UniversalLayer][] = [
-  [/outcome|campaign goal|stateflip|funnel stage|^step [xyz]/i, 'Outcome'],
-  [/skill|growth vector/i, 'Skill'],
-  [/mechanis|mechanic|lever|emotion|state|mood|affect|narrative dynamics|emotional tone/i, 'Mechanism'],
-  [/method|framework|strateg|planner|story arc|concept|retention|experiment|objection/i, 'Method'],
-]
-
-export function universalLayer(family: AkpFamily, layer: string): UniversalLayer {
-  if (family === 'identity') return 'Person context'
-  if (family === 'analysis') return 'Signal'
-  for (const [re, u] of RULES) if (re.test(layer)) return u
-  return 'Technique'
-}
+export { BUSINESS_BRANCHES, PRODUCT_BRANCHES, UNIVERSAL_LAYERS, universalLayer, type UniversalLayer }
 
 export interface GlossaryRow {
   universal: UniversalLayer
@@ -118,24 +100,6 @@ export const MEDIA_STEPS = ['Script', 'Voice', 'Music', 'Image', 'Video'] as con
 const countFamily = (f: AkpFamily) => baseAkps().filter((a) => a.family === f).length
 const countLayers = (f: AkpFamily, layers: string[]) => baseAkps().filter((a) => a.family === f && layers.includes(a.layer)).length
 const layersOf = (f: AkpFamily) => [...new Set(baseAkps().filter((a) => a.family === f).map((a) => a.layer))]
-
-/** Product and Business branches: each of today's layers in exactly one (our draft grouping). */
-export const PRODUCT_BRANCHES: { name: string; layers: string[] }[] = [
-  { name: 'Goals', layers: ['UX Outcomes'] },
-  { name: 'Experience', layers: ['UX Mechanisms', 'Interaction Mechanics', 'Cognitive User States'] },
-  { name: 'Flows', layers: ['Navigation Methods', 'Flow Frameworks', 'Interaction Techniques'] },
-  { name: 'Look and feel', layers: ['System Archetypes', 'UI Styles & Tones'] },
-  { name: 'Context', layers: ['Session Contexts', 'Platform Environments', 'Dynamic Parameters'] },
-  { name: 'Skills', layers: ['Product Usage Skills'] },
-  { name: 'Platform', layers: ['Accessibility', 'Trust & Safety', 'Data & Privacy', 'Personalisation Engine', 'Monetisation Surfaces'] },
-]
-export const BUSINESS_BRANCHES: { name: string; layers: string[] }[] = [
-  { name: 'Goals', layers: ['Funnel stage'] },
-  { name: 'Channels', layers: ['B2B2C channel', 'Channel × stage play'] },
-  { name: 'Pricing', layers: ['Pricing', 'Unit economics metric'] },
-  { name: 'Retention', layers: ['Retention lever', 'Objection handler'] },
-  { name: 'Growth tests', layers: ['Experiment design', 'B2B feature'] },
-]
 
 /** His Brand & Marketing workbook: 13 dimensions, rows filled (from the .md summary). */
 export const BRAND_WORKBOOK: { dimension: string; rows: number }[] = [

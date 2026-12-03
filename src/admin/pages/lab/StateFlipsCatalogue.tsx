@@ -8,7 +8,8 @@ import { searchAkps } from '../../data/akpSearch'
 import { akpLinksCsv, akpsCsv, downloadText } from '../../data/akpExport'
 import { useAkpEdits } from '../../data/akpEditsSync'
 import { AkpEditBar, AkpEditPanel, AkpExplainer } from './AkpEditor'
-import { FAMILY_LOOK, GOAL_LOOK, MODALITY_LOOK } from './akpStyle'
+import { FAMILY_LOOK, FUNCTION_FAMILY, GOAL_LOOK, MODALITY_LOOK, lookForLabel, universalGroup } from './akpStyle'
+import { FUNCTION_CODE, FUNCTION_PLAIN, MEDIA, UNIVERSAL_FUNCTIONS, UNIVERSAL_LAYERS, type UniversalFunction } from '../../data/akpUniversal'
 import { DIMENSION_LABEL, type Dimension } from '../../data/personaConditionV4'
 import { generatePersonasV4 } from '../../data/personasV4'
 import { DRAFTED, STATEFLIP_DIMENSIONS, flipNumbers, stateFlipById, stateFlipSummary, stateFlips, type StateFlip } from '../../data/stateFlips'
@@ -224,13 +225,14 @@ function akpItem(id: string) {
   const a = akpByIdAny(id)
   if (!a) return { title: id, extra: <AkpDetail id={id} /> }
   return {
-    kicker: `${a.id} · ${FAMILY[a.family].label} · ${a.kind === 'goal' ? 'Goal AKP' : a.kind === 'measure' ? 'Measure AKP' : 'Strategy / tactic AKP'}${a.deleted ? ' · deleted' : ''}`,
+    kicker: `${a.uId ?? a.id} · was ${a.legacyId ?? a.id} · ${a.uFunction ?? FAMILY[a.family].label} · ${a.uDimension ?? ''}${a.deleted ? ' · deleted' : ''}`,
     title: a.name,
     numbers: [
-      { label: 'Layer', value: a.layer || '–' },
-      { label: 'Modality', value: a.modality },
-      { label: 'Function', value: a.fn },
+      { label: 'Layer', value: a.uLayer ?? (a.layer || '–') },
+      { label: 'Media', value: a.media ? cap(a.media) : '–' },
+      { label: 'Dimension', value: a.uDimension ?? '–' },
       { label: 'Source', value: a.added ? 'Added in the admin' : a.fromFile ? 'From file' : 'Drafted' },
+      { label: 'Old names', value: `${FAMILY[a.family].label} · ${a.layer || '–'}` },
     ],
     extra: <AkpDetail id={id} />,
   }
@@ -369,11 +371,12 @@ function chapterItem(id: string) {
   const inc = CHAPTER_LINKS.filter((l) => l.to === id)
   const phases = CHAPTER_PHASES.filter((p) => p.drivers.includes(id))
   const name = (x: string) => (x === CHAPTER_GOAL.id ? CHAPTER_GOAL.name : chapterNodeById(x)?.name ?? x)
+  const u = akpByIdAny(n.id)
   return {
-    kicker: `${n.id} · ${n.modality} · Sleep, chapter 1`,
+    kicker: `${u?.uId ? `${u.uId} · was ${n.id}` : n.id} · ${n.modality} · Sleep, chapter 1`,
     title: n.name,
     numbers: [
-      { label: 'Layer', value: n.layer },
+      { label: 'Layer', value: u?.uLayer ?? n.layer },
       { label: 'Modality', value: n.modality },
       { label: 'Links', value: `${out.length + inc.length}` },
       { label: 'Source', value: n.inCatalogue ? 'Catalogue' : 'Drafted' },
@@ -408,7 +411,7 @@ function chapterGraph(): { nodes: GraphNode[]; links: GraphLink[] } {
   return {
     nodes: [
       { id: CHAPTER_GOAL.id, label: CHAPTER_GOAL.name, group: 'Goal', look: GOAL_LOOK, goal: true },
-      ...chapterNodes().map((n) => ({ id: n.id, label: n.name, group: `${n.modality} · ${n.layer}`, look: MOD_LOOK[n.modality], draft: !n.inCatalogue })),
+      ...chapterNodes().map((n) => ({ id: n.id, label: n.name, group: `${n.modality} · ${akpByIdAny(n.id)?.uLayer ?? n.layer}`, look: MOD_LOOK[n.modality], draft: !n.inCatalogue })),
     ],
     links: CHAPTER_LINKS.map((l) => ({ ...l })),
   }
@@ -423,7 +426,7 @@ function flipGraph(flipId: string, _version = 0): { nodes: GraphNode[]; links: G
   const steps = ['X', 'Y', 'Z'].map((m) => akpById(`${goalId}-${m}`)).filter((a) => a !== undefined)
   const strategy = capByFamily(akps().filter((a) => a.kind === 'strategy' && a.flips.includes(flipId)), MAX_FLIP_NODES)
   const set = new Set([goalId, ...steps.map((a) => a.id), ...strategy.map((a) => a.id)])
-  const node = (a: Akp & { edited?: boolean; added?: boolean }, tier: number): GraphNode => ({ id: a.id, label: tier === 0 ? a.id.replace('WG-', '') : a.name, group: `${FAMILY[a.family].label} · ${a.layer || 'no layer'}`, look: FAMILY_LOOK[a.family], goal: tier === 0, draft: !a.fromFile && !a.added, edited: a.edited, tier })
+  const node = (a: Akp & { edited?: boolean; added?: boolean }, tier: number): GraphNode => ({ id: a.id, label: tier === 0 ? a.id.replace('WG-', '') : a.name, group: universalGroup(a), look: FAMILY_LOOK[a.family], goal: tier === 0, draft: !a.fromFile && !a.added, edited: a.edited, tier })
   const links: GraphLink[] = [
     ...steps.map((a) => ({ from: a.id, to: goalId, type: 'step-of' })),
     ...strategy.map((a) => ({ from: a.id, to: goalId, type: 'serves' })),
@@ -509,7 +512,7 @@ function RelationshipGraph() {
     const ids = new Set(nodes.map((n) => n.id))
     return { nodes, links: base.links.filter((l) => ids.has(l.from) && ids.has(l.to)) }
   }, [base, mods, layer])
-  const legend = isChapter ? CHAPTER_MODALITIES.map((m) => ({ label: m, look: MOD_LOOK[m] })) : modalities.map((m) => ({ label: m, look: FAMILY_LOOK[FAMILIES.find((f) => FAMILY[f].label === m) ?? 'script'] }))
+  const legend = isChapter ? CHAPTER_MODALITIES.map((m) => ({ label: m, look: MOD_LOOK[m] })) : modalities.map((m) => ({ label: m, look: lookForLabel(m) }))
   const onOpen = (id: string) => {
     if (isChapter && id !== CHAPTER_GOAL.id) return open(chapterItem(id))
     if (akpByIdAny(id)) open(akpItem(id))
@@ -548,7 +551,7 @@ function RelationshipGraph() {
         <Select label="Layer" value={layer} onChange={setLayer} options={[['all', 'All layers'], ...layers.map((l) => [l, l] as [string, string])]} />
       </div>
       <div className="flex flex-wrap items-center gap-6" role="group" aria-label="Modality">
-        <span className="text-11 font-medium text-adm-muted">{isChapter ? 'Modality' : 'Family'}</span>
+        <span className="text-11 font-medium text-adm-muted">{isChapter ? 'Modality' : 'Dimension'}</span>
         <Chip on={!mods.length} onClick={() => setMods([])}>
           All
         </Chip>
@@ -594,6 +597,7 @@ function RelationshipGraph() {
 }
 
 const PAGE = 40
+const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1)
 const MODALITY_LIST = ['Script', 'Voice', 'Music', 'Image', 'Video', '—'] as const
 
 /** The catalogue as files (U150): the exported workbook from public/, and CSVs made in the browser with the edits applied. */
@@ -633,6 +637,12 @@ export function AkpCatalogue() {
   const [layer, setLayer] = useState('all')
   const [modality, setModality] = useState('all')
   const [src, setSrc] = useState('all')
+  // U181: the universal names are the default filters; the old family / layer / modality ones sit under "Old names".
+  const [fns, setFns] = useState<UniversalFunction[]>([])
+  const [dim, setDim] = useState('all')
+  const [uLayer, setULayer] = useState('all')
+  const [media, setMedia] = useState('all')
+  const [oldNames, setOldNames] = useState(() => families.length > 0)
   // U162: the Foundation 1,000 filter lives in the address (?set=foundation), so the AKPs page's tile can link to it.
   const set = params.get('set') === 'foundation' || params.get('set') === 'outside' ? params.get('set')! : 'all'
   const setSet = (v: string) => {
@@ -643,22 +653,26 @@ export function AkpCatalogue() {
   }
   const [q, setQ] = useState('')
   const [limit, setLimit] = useState(PAGE)
+  const dims = useMemo(() => [...new Set(all.filter((a) => !fns.length || fns.includes(a.uFunction!)).map((a) => a.uDimension ?? ''))].filter(Boolean).sort(), [all, fns])
   const layers = useMemo(() => [...new Set(all.filter((a) => !families.length || families.includes(a.family)).map((a) => a.layer))].sort(), [all, families])
-  const topLayers = useMemo(() => {
-    const m = new Map<string, number>()
-    for (const a of all) if (a.kind === 'strategy') m.set(a.layer, (m.get(a.layer) ?? 0) + 1)
-    return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8)
-  }, [all])
+  const topLayers = useMemo(() => UNIVERSAL_LAYERS.map((l) => [l, all.filter((a) => a.uLayer === l).length] as [string, number]).filter(([, n]) => n > 0), [all])
+  const topMax = Math.max(1, ...topLayers.map(([, n]) => n))
   const pool = status === 'deleted' ? akpsWithDeleted().filter((a) => a.deleted) : all
   const shown = searchAkps(pool.filter(
     (a) =>
       (status === 'all' || status === 'deleted' || (status === 'edited' ? a.edited : a.status === status)) &&
+      (!fns.length || fns.includes(a.uFunction!)) && (dim === 'all' || a.uDimension === dim) && (uLayer === 'all' || a.uLayer === uLayer) && (media === 'all' || (media === 'none' ? !a.media : a.media === media)) &&
       (!families.length || families.includes(a.family)) && (layer === 'all' || a.layer === layer) && (modality === 'all' || a.modality === modality) &&
       (src === 'all' || (src === 'file') === a.fromFile) &&
       (set === 'all' || (set === 'foundation') === Boolean(a.foundation)),
   ), q)
   const reset = <T,>(f: (v: T) => void) => (v: T) => {
     f(v)
+    setLimit(PAGE)
+  }
+  const toggleFn = (f: UniversalFunction) => {
+    setFns(fns.includes(f) ? fns.filter((x) => x !== f) : [...fns, f])
+    setDim('all')
     setLimit(PAGE)
   }
   const toggleFamily = (f: AkpFamily) => {
@@ -674,23 +688,23 @@ export function AkpCatalogue() {
         <p className="max-w-[860px] text-16 font-semibold leading-snug text-adm-ink">
           {s.total.toLocaleString('en')} AKPs (v2): {s.byKind.goal} goal AKPs (what to reach), {s.byKind.strategy.toLocaleString('en')} strategy and tactic AKPs (how) and {s.byKind.measure} measure AKPs (how an effect is read). {s.fromFile} come straight from the workbooks; {s.drafted.toLocaleString('en')} are drafted by us from the business owner’s briefs. {s.flipsChapterReady} of {s.flips} StateFlips can assemble a chapter (a script, voice, music and image AKP each). {s.foundation.toLocaleString('en')} form the Foundation 1,000 ({s.foundationReviewed} reviewed so far).
         </p>
-        <h3 className="text-12 font-semibold text-adm-ink">By family</h3>
-        <dl className="grid grid-cols-2 gap-8 lg:grid-cols-6">
-          {FAMILIES.map((f) => (
-            <StatCard key={f} dot={<Mark look={FAMILY_LOOK[f]} />} label={`${FAMILY[f].label} (${FAMILY[f].prefix}-)`} value={s.byFamily[f]} sub={FAMILY[f].kind} />
+        <h3 className="text-12 font-semibold text-adm-ink">By function</h3>
+        <dl className="grid grid-cols-2 gap-8 lg:grid-cols-5">
+          {UNIVERSAL_FUNCTIONS.map((f) => (
+            <StatCard key={f} dot={<Mark look={FAMILY_LOOK[FUNCTION_FAMILY[f]]} />} label={`${f} (${FUNCTION_CODE[f]}-)`} value={all.filter((a) => a.uFunction === f).length} sub={FUNCTION_PLAIN[f]} />
           ))}
         </dl>
         <div className="grid min-w-0 gap-12 lg:grid-cols-2">
           <div className="flex min-w-0 flex-col gap-8">
-            <h3 className="text-12 font-semibold text-adm-ink">By modality (strategy AKPs)</h3>
+            <h3 className="text-12 font-semibold text-adm-ink">By media</h3>
             <dl className="grid grid-cols-2 gap-8 lg:grid-cols-5">
-              {(['Script', 'Voice', 'Music', 'Image', 'Video'] as const).map((m) => (
-                <StatCard key={m} label={m} value={all.filter((a) => a.modality === m).length} />
+              {MEDIA.map((m) => (
+                <StatCard key={m} label={cap(m)} value={all.filter((a) => a.media === m).length} />
               ))}
             </dl>
           </div>
           <div className="flex min-w-0 flex-col gap-8">
-            <h3 className="text-12 font-semibold text-adm-ink">Biggest strategy layers</h3>
+            <h3 className="text-12 font-semibold text-adm-ink">By layer</h3>
             <ul className="flex flex-col gap-4" data-layer-bars>
               {topLayers.map(([l, n]) => (
                 <li key={l} className="grid grid-cols-[minmax(0,140px)_minmax(0,1fr)_36px] items-center gap-8 text-11 text-adm-ink-2">
@@ -698,7 +712,7 @@ export function AkpCatalogue() {
                     {l}
                   </span>
                   <span className="h-8 rounded-full bg-adm-hover">
-                    <span className="block h-8 rounded-full bg-adm-s1" style={{ width: `${(n / topLayers[0][1]) * 100}%` }} />
+                    <span className="block h-8 rounded-full bg-adm-s1" style={{ width: `${(n / topMax) * 100}%` }} />
                   </span>
                   <span className="text-right tabular-nums">{n}</span>
                 </li>
@@ -715,28 +729,50 @@ export function AkpCatalogue() {
 
       <RelationshipGraph />
 
-      <Panel id="akp-all" title="All AKPs" description="Search, or narrow by family, layer, modality, source and set (the Foundation 1,000). Open one for its definition, links, the StateFlips it serves and its source.">
+      <Panel id="akp-all" title="All AKPs" description="Search by name or by either id (the universal one, like WL-MET-012, or the old one, like WS-C1-12), or narrow by function, dimension, layer, media, source, set and status. Open one for its definition, links, the StateFlips it serves and its source.">
         <label className="flex min-w-0 flex-col gap-4 text-11 font-medium text-adm-muted">
           Search
-          <input value={q} onChange={(e) => reset(setQ)(e.target.value)} placeholder="e.g. breath, rain, calm" className={inputClass} />
+          <input value={q} onChange={(e) => reset(setQ)(e.target.value)} placeholder="e.g. breath, rain, WL-MET-012" className={inputClass} />
         </label>
-        <div className="flex flex-wrap items-center gap-6" role="group" aria-label="Family">
-          <Chip on={!families.length} onClick={() => reset(setFamilies)([])}>
-            All families
+        <div className="flex flex-wrap items-center gap-6" role="group" aria-label="Function" data-akp-functions>
+          <Chip on={!fns.length} onClick={() => { setFns([]); setDim('all'); setLimit(PAGE) }}>
+            All functions
           </Chip>
-          {FAMILIES.map((f) => (
-            <Chip key={f} on={families.includes(f)} dot={<Mark look={FAMILY_LOOK[f]} />} onClick={() => toggleFamily(f)}>
-              {FAMILY[f].label}
+          {UNIVERSAL_FUNCTIONS.map((f) => (
+            <Chip key={f} on={fns.includes(f)} dot={<Mark look={FAMILY_LOOK[FUNCTION_FAMILY[f]]} />} onClick={() => toggleFn(f)}>
+              {f}
             </Chip>
           ))}
         </div>
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-6" data-akp-filters>
+          <Select label="Dimension" value={dim} onChange={reset(setDim)} options={[['all', 'All'], ...dims.map((d) => [d, d] as [string, string])]} />
+          <Select label="Layer" value={uLayer} onChange={reset(setULayer)} options={[['all', 'All'], ...UNIVERSAL_LAYERS.map((l) => [l, l] as [string, string])]} />
+          <Select label="Media" value={media} onChange={reset(setMedia)} options={[['all', 'All'], ...MEDIA.map((m) => [m, cap(m)] as [string, string]), ['none', 'None']]} />
+          <Select label="Source" value={src} onChange={reset(setSrc)} options={[['all', 'All'], ['file', 'From file'], ['drafted', 'Drafted by us']]} />
           <Select label="Set" value={set} onChange={(v) => { setSet(v); setLimit(PAGE) }} options={[['all', 'All AKPs'], ['foundation', `Foundation 1,000 (${s.foundation.toLocaleString('en')})`], ['outside', 'Outside the foundation']]} />
           <Select label="Status" value={status} onChange={reset(setStatus)} options={[['all', 'All'], ['draft', 'Draft'], ['reviewed', 'Reviewed'], ['approved', 'Approved'], ['edited', 'Edited in the admin'], ['deleted', 'Deleted (restorable)']]} />
-          <Select label="Layer" value={layer} onChange={reset(setLayer)} options={[['all', 'All'], ...layers.map((l) => [l, l] as [string, string])]} />
-          <Select label="Modality" value={modality} onChange={reset(setModality)} options={[['all', 'All'], ...MODALITY_LIST.map((m) => [m, m === '—' ? 'None' : m] as [string, string])]} />
-          <Select label="Source" value={src} onChange={reset(setSrc)} options={[['all', 'All'], ['file', 'From file'], ['drafted', 'Drafted by us']]} />
         </div>
+        <button type="button" aria-expanded={oldNames} onClick={() => setOldNames(!oldNames)} className="self-start text-12 font-medium text-adm-ink underline decoration-adm-axis underline-offset-2 hover:decoration-adm-ink" data-akp-old-names>
+          {oldNames ? 'Hide old names' : 'Old names (family, old layer, modality)'}
+        </button>
+        {oldNames && (
+          <div className="flex min-w-0 flex-col gap-8 rounded-8 border border-adm-line p-10" data-akp-old-filters>
+            <div className="flex flex-wrap items-center gap-6" role="group" aria-label="Family (old name)">
+              <Chip on={!families.length} onClick={() => reset(setFamilies)([])}>
+                All families
+              </Chip>
+              {FAMILIES.map((f) => (
+                <Chip key={f} on={families.includes(f)} dot={<Mark look={FAMILY_LOOK[f]} />} onClick={() => toggleFamily(f)}>
+                  {FAMILY[f].label}
+                </Chip>
+              ))}
+            </div>
+            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+              <Select label="Old layer" value={layer} onChange={reset(setLayer)} options={[['all', 'All'], ...layers.map((l) => [l, l] as [string, string])]} />
+              <Select label="Modality" value={modality} onChange={reset(setModality)} options={[['all', 'All'], ...MODALITY_LIST.map((m) => [m, m === '—' ? 'None' : m] as [string, string])]} />
+            </div>
+          </div>
+        )}
         <p className="text-12 text-adm-muted" aria-live="polite">
           {shown.length.toLocaleString('en')} of {pool.length.toLocaleString('en')}
         </p>
@@ -745,6 +781,10 @@ export function AkpCatalogue() {
             <li key={a.id}>
               <button type="button" onClick={() => open(akpItem(a.id))} className="flex w-full min-w-0 flex-col gap-6 px-12 py-10 text-left hover:bg-adm-hover lg:flex-row lg:items-center lg:gap-12">
                 <span className="flex min-w-0 flex-1 flex-col gap-2">
+                  <span className="inline-flex min-w-0 flex-wrap items-baseline gap-x-6 gap-y-2">
+                    <span className="font-mono text-12 font-semibold text-adm-ink" data-akp-uid>{a.uId ?? a.id}</span>
+                    <span className="text-11 text-adm-muted">was {a.legacyId ?? a.id}</span>
+                  </span>
                   <span className="inline-flex min-w-0 items-center gap-6 text-13 font-semibold text-adm-ink">
                     <Mark look={FAMILY_LOOK[a.family]} size={12} />
                     <span className="min-w-0 truncate">{a.name}</span>
@@ -753,15 +793,17 @@ export function AkpCatalogue() {
                     {usedForLine(a, flipTitle)}
                   </span>
                   <span className="truncate text-11 text-adm-muted">
-                    {a.id} · {a.description}
+                    {a.description}
                   </span>
                 </span>
                 <span className="flex flex-wrap items-center gap-4 lg:justify-end">
-                  <span className="rounded-full bg-adm-hover px-8 py-2 text-11 text-adm-ink-2">{FAMILY[a.family].label}</span>
-                  <span className="max-w-[200px] truncate rounded-full bg-adm-hover px-8 py-2 text-11 text-adm-ink-2" title={a.layer}>
-                    {a.layer}
+                  <span className="rounded-full bg-adm-hover px-8 py-2 text-11 text-adm-ink-2" title={`Old family: ${FAMILY[a.family].label}`}>
+                    {a.uFunction} · {a.uDimension}
                   </span>
-                  {a.modality !== '—' && <span className="rounded-full bg-adm-hover px-8 py-2 text-11 text-adm-ink-2">{a.modality}</span>}
+                  <span className="max-w-[200px] truncate rounded-full bg-adm-hover px-8 py-2 text-11 text-adm-ink-2" title={`Old layer: ${a.layer}`}>
+                    {a.uLayer}
+                  </span>
+                  {a.media && <span className="rounded-full bg-adm-hover px-8 py-2 text-11 text-adm-ink-2">{cap(a.media)}</span>}
                   {a.flips.length > 0 && <span className="rounded-full bg-adm-hover px-8 py-2 text-11 tabular-nums text-adm-ink-2">{a.flips.length} {a.flips.length === 1 ? 'StateFlip' : 'StateFlips'}</span>}
                   {a.foundation && <span className="rounded-full border border-adm-ink-2 px-8 py-2 text-11 font-medium text-adm-ink" title={FOUNDATION_REASON_TEXT[a.foundation]} data-foundation-chip>Foundation</span>}
                   {a.status !== 'draft' && <Badge tone="good">{a.status === 'approved' ? 'Approved' : 'Reviewed'}</Badge>}

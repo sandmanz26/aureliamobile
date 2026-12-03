@@ -26,6 +26,7 @@
 import { readJson } from '../../lib/storage'
 import { applyAkpEdits, akpEditsSchema, type AkpEdit, type AkpStatus, type AkpView } from './akpEdits'
 import { AKP_SOURCE } from './generated/akpSource'
+import { withUniversal, type Media, type UniversalFunction, type UniversalLayer } from './akpUniversal'
 import { DRAFTED, conceptId, from, stateFlips, tokens, type StateFlip } from './stateFlips'
 
 export type AkpFamily = 'goal' | 'identity' | 'product' | 'script' | 'music' | 'image' | 'video' | 'voice' | 'business' | 'brand' | 'analysis'
@@ -78,6 +79,14 @@ export interface Akp {
   signal?: string
   /** In the Foundation 1,000, and why (U162); absent when not. */
   foundation?: FoundationReason
+  /** The universal naming (U181, akpUniversal.ts): set on every AKP by baseAkps() and applyAkpEdits(); the old fields stay. */
+  uId?: string
+  uFunction?: UniversalFunction
+  uDimension?: string
+  uLayer?: UniversalLayer
+  media?: Media
+  /** Today's id (WS-…, PR-…), kept beside the universal one. */
+  legacyId?: string
 }
 
 const S = AKP_SOURCE
@@ -248,7 +257,7 @@ export function baseAkps(): Akp[] {
   }
   finish(out, fs)
   markFoundation(out, fs)
-  return (CACHE = out)
+  return (CACHE = withUniversal(out))
 }
 
 /* ------------------------------------------- Foundation 1,000 (U162, J216) */
