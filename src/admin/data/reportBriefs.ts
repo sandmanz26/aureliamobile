@@ -6,6 +6,7 @@ import { LINKS, linkCounts, nodeCounts } from './healingMap'
 import { generatePersonas } from './personas'
 import { SCENARIOS, generatePersonasV4 } from './personasV4'
 import { buildMetrics, metricsReportSummary } from './reportMetrics'
+import { COMPETITORS } from './competitorsReport'
 import { buyerSummary, costFunction, costSummary, stageShort, stageStrip, uxFeedbackSummary, type Tile } from './reportSummaries'
 import type { SourceLabel } from './reportSources'
 import { cascadeSummary, workedExample } from './sessionBuilder'
@@ -69,6 +70,7 @@ export const REPORT_BRIEF_ROUTES = [
   '/admin/reports/cost',
   '/admin/reports/b2b2c',
   '/admin/reports/metrics',
+  '/admin/reports/competitors',
   '/admin/ai-brain',
   '/admin/stateflips',
   '/admin/personas',
@@ -211,6 +213,21 @@ export function b2b2cBrief(): ReportBrief {
     ],
     meaning: 'Creators can bring buyers we cannot reach alone, but only if their followers can try it before they pay.',
     next: s.actions.slice(0, 2).map((a) => ({ text: a.text, to: a.to, linkLabel: a.linkLabel })),
+  }
+}
+
+/** U195 (J265, A13): Calm, Headspace and Waking Up against Aurelia. Figures are their public claims. */
+export function competitorsBrief(): ReportBrief {
+  return {
+    purpose: `Compares ${COMPETITORS.length} meditation apps with Aurelia to decide what to copy and where to stand apart.`,
+    answer: 'All three sell a library of sessions, not a promised change from a bad state to a good one. None makes the session itself for each person.',
+    numbers: [
+      { label: 'Yearly price, Calm and Headspace', value: '$69.99', confidence: 'measured' },
+      { label: 'Organisations on Headspace', value: '4,500+', confidence: 'measured' },
+      { label: 'Apps that generate the session', value: '0 of 3', confidence: 'measured' },
+    ],
+    meaning: 'Our promise and personal audio are new, but we are behind on content, evidence and trust.',
+    next: [{ text: 'Pick which of the six ideas to borrow first.', to: '/admin/reports/competitors' }],
   }
 }
 
@@ -433,6 +450,7 @@ export const REPORT_BRIEFS: Record<BriefRoute, () => ReportBrief> = {
   '/admin/reports/cost': costBrief,
   '/admin/reports/b2b2c': b2b2cBrief,
   '/admin/reports/metrics': () => metricsBrief(),
+  '/admin/reports/competitors': competitorsBrief,
   '/admin/ai-brain': aiBrainBrief,
   '/admin/stateflips': stateFlipsBrief,
   '/admin/personas': personasBrief,

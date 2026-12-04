@@ -114,6 +114,7 @@ export const PAGE_HELP: Record<string, PageHelp> = {
   '/admin/reports/combination': { what: 'Journey, personas and buyer results read together, to find where they agree.' },
   '/admin/reports/cost': { what: 'What one user costs to serve (AI, voice, music, image), and the cost per StateFlip.', note: 'Supplier prices are list prices; usage is modelled.' },
   '/admin/reports/b2b2c': { what: 'Which partner channels (clinics, insurers, employers) to test first, and why.' },
+  '/admin/reports/competitors': { what: 'Calm, Headspace and Waking Up compared with Aurelia: where we differ, where we are behind, what to borrow.', how: ['Read the summary first; scroll the table sideways on a phone.'], note: 'Public information; company figures are their own claims or estimates.' },
   '/admin/reports/metrics': { what: 'Every number used in the reports, traced to its data and formula, so any figure can be checked.' },
   '/admin/versions/v6': {
     what: 'Design version 6 of the app, before → after: Data sources as one list, and Progress analytics.',

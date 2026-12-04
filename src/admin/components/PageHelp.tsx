@@ -3,6 +3,10 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Drawer } from './Drawer'
 import { GENERAL_HELP, helpFor } from '../data/pageHelp'
+import { tagLabel, versionOf } from '../data/elementVersions'
+import { RELEASES } from '../../versions/releases'
+
+const helpVersion = versionOf('admin.help')
 
 /**
  * The header's Help button and its drawer (U189, J252): what this page is,
@@ -58,6 +62,9 @@ export function PageHelpButton({ pathname, title, hint }: { pathname: string; ti
                 <div key={t}><dt className="font-semibold">{t}</dt><dd className="text-adm-ink-2">{m}</dd></div>
               ))}
             </dl>
+            {RELEASES.elementVersions && helpVersion && (
+              <p className="text-11 text-adm-muted">This Help drawer: {tagLabel(helpVersion)} ({helpVersion.history[0].uid}).</p>
+            )}
             <p className="text-adm-ink-2">More words: <Link className="font-medium text-adm-accent underline" to="/admin/dictionary" onClick={() => setOpen(false)}>Dictionary</Link>.</p>
           </section>
         </div>

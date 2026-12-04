@@ -14,6 +14,8 @@ import { PageSummary, PageTabs } from '../components/PageTabs'
 import { SCENARIOS, generatePersonasV4 } from '../data/personasV4'
 import { DimensionsVisual } from './brain/BrainVisuals'
 import { PersonaIdentitySection, PersonaIdentityVisual } from './personas/PersonaIdentity'
+import { AudienceCnnSection } from './personas/AudienceCnn'
+import { RELEASES } from '../../versions/releases'
 
 type SetId = 'v4' | 'v2' | 'v1'
 const SETS: { id: SetId; label: string }[] = [
@@ -84,6 +86,8 @@ export function PersonasPage() {
         title="Personas"
         description="1,000 made-up people (persona set v4), each with a 12-part wellness identity and a mindspace across wellness, product, business and brand, as candidates for research run by AI. Use them to form and sharpen ideas before real users are asked, not as evidence. Tests 1–7 used the earlier 300 (sets v1 and v2)."
       />
+      {/* U194 (J264): the business owner's Audience CNN on top, staging only. */}
+      {RELEASES.audienceCnn && <AudienceCnnSection />}
       <PageTabs
         summary={
           <ReportHeaderCard
@@ -202,6 +206,7 @@ function LegacyPersonas({ gen }: { gen: Generator }) {
     <div className="flex flex-col gap-16">
       <PageHeader
         title={`Set v${gen}`}
+        version={false}
         description={`${PERSONA_COUNT} synthetic people with different lives, goals and doubts, as candidates for research run by AI: interviews in role, concept and copy tests, pricing checks. Use them to form and sharpen hypotheses before real users are asked, not as evidence.`}
         actions={
           <div className="flex flex-wrap gap-8">

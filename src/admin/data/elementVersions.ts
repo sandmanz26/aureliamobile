@@ -1,0 +1,161 @@
+// Element versions (U194, J264): one registry of what version each main admin
+// page or section is on, when it changed, which update did it, and what came
+// before, so the business owner can see "what was the previous one, what is
+// the newest" on the element itself. Filled from docs/UPDATE-LOG.md; a new
+// update to a listed page adds a line at the top of its history here.
+//
+// Version numbers are ours: v1 is the page as first shipped, each later
+// update that changed what the page shows is the next number. Where a page
+// has its own named versions (AKP proposal 1.0 / 2.0, design v6 / v7) the
+// entry links to the other one instead of inventing numbers.
+
+export interface VersionStep {
+  version: string
+  /** ISO date of the update (YYYY-MM-DD). */
+  date: string
+  /** The update-log id, e.g. U193. */
+  uid: string
+  /** One line: what changed. */
+  change: string
+}
+
+export interface ElementVersion {
+  /** A route (/admin/personas) or a section id (personas.audience). */
+  key: string
+  name: string
+  /** Newest first; [0] is the current version. */
+  history: VersionStep[]
+  /** Another page that holds the previous (or next) version, where one exists. */
+  related?: { label: string; to: string }[]
+}
+
+export const ELEMENT_VERSIONS: ElementVersion[] = [
+  {
+    key: '/admin/personas',
+    name: 'Personas',
+    history: [
+      { version: 'v4', date: '2026-12-04', uid: 'U194', change: 'Audience CNN on top: his segments → persona clusters → behavioural states, onboarding and scripts, with our draft mapping.' },
+      { version: 'v3', date: '2026-11-29', uid: 'U162', change: 'The 12 Wellness Identity dimensions and a mindspace per persona shown on the page itself.' },
+      { version: 'v2', date: '2026-11-25', uid: 'U134', change: 'Persona set v4: 1,000 seeded people from cited figures (sets v1 and v2 kept).' },
+      { version: 'v1', date: '2026-11-18', uid: 'U096', change: 'First Personas page: 300 synthetic personas, role-play prompts and panels.' },
+    ],
+  },
+  {
+    key: 'personas.audience',
+    name: 'Audience CNN',
+    history: [
+      { version: 'v1', date: '2026-12-04', uid: 'U194', change: 'His workbook imported: 33 segment types, 195 clusters (215 rows), 139 behavioural states, 15 onboarding questions, 11 script examples.' },
+    ],
+  },
+  {
+    key: '/admin/akps',
+    name: 'AKPs',
+    history: [
+      { version: 'v6', date: '2026-12-04', uid: 'U190', change: 'Graph StateFlip picker as group → StateFlip; panning no longer crashes; the rail matches ?family.' },
+      { version: 'v5', date: '2026-12-04', uid: 'U184', change: 'PathAtlas and Brand workbook rows as AKPs on both sites (4,058 in all); Tree view on staging.' },
+      { version: 'v4', date: '2026-12-03', uid: 'U181', change: 'One universal naming on every AKP (e.g. WL-MET-012), Function → Dimension → Layer.' },
+      { version: 'v3', date: '2026-11-28', uid: 'U150', change: 'Catalogue 1,046 → 3,106 across Wellness, Product, Business and Brand.' },
+      { version: 'v2', date: '2026-11-28', uid: 'U149', change: 'Editable AKPs and the AKP graph (add, edit, link, revert).' },
+      { version: 'v1', date: '2026-11-27', uid: 'U141', change: 'First draft catalogue of 1,046 AKPs (637 from his workbooks).' },
+    ],
+    related: [{ label: 'AKP proposal 2.0', to: '/admin/akp-proposal-2' }],
+  },
+  {
+    key: '/admin/akp-proposal',
+    name: 'AKP proposal 1.0',
+    history: [
+      { version: '1.0 (simpler)', date: '2026-12-02', uid: 'U177', change: 'Made short: Before → After at a glance, what stays, D1–D7; the rest in one Details.' },
+      { version: '1.0', date: '2026-12-02', uid: 'U174', change: 'The proposal: 4 functions + Analysis, one 8-field AKP, 16 build steps → 8.' },
+    ],
+    related: [{ label: 'Newer: AKP proposal 2.0', to: '/admin/akp-proposal-2' }],
+  },
+  {
+    key: '/admin/akp-proposal-2',
+    name: 'AKP proposal 2.0',
+    history: [
+      { version: '2.0', date: '2026-12-04', uid: 'U184', change: "BEFORE is exactly 1.0's AFTER; Business segments inside every Business branch." },
+      { version: '2.0', date: '2026-12-03', uid: 'U179', change: 'Before = 1.0, after = 2.0 with his 2–3 Dec feedback (naming, knowledge trees, Brand media).' },
+    ],
+    related: [{ label: 'Previous: AKP proposal 1.0', to: '/admin/akp-proposal' }],
+  },
+  {
+    key: '/admin/stateflips',
+    name: 'StateFlips',
+    history: [
+      { version: 'v5', date: '2026-12-03', uid: 'U182', change: 'Time per StateFlip in the list (minutes, listens, days to flip).' },
+      { version: 'v4', date: '2026-11-29', uid: 'U165', change: 'Sleep: every chapter and its AKPs, score before → after per chapter.' },
+      { version: 'v3', date: '2026-11-29', uid: 'U162', change: 'One model for chance, chapters and cost per StateFlip everywhere.' },
+      { version: 'v2', date: '2026-11-27', uid: 'U141', change: '125 StateFlips (25 per dimension).' },
+      { version: 'v1', date: '2026-11-27', uid: 'U140', change: 'First page: the sleep StateFlip, chapters, chance and the cohort over time.' },
+    ],
+  },
+  {
+    key: '/admin/chapters',
+    name: 'Chapters',
+    history: [
+      { version: 'v2', date: '2026-12-03', uid: 'U182', change: 'Chapter time model and the Coach Planner game plan (3 StateFlips, re-plan after check-ins).' },
+      { version: 'v1', date: '2026-12-01', uid: 'U170', change: 'The chapter as the one unit: five layers, cost per chapter, the Coach Planner simulator.' },
+    ],
+    related: [{ label: 'v7 before / after (Coach Planner in the app)', to: '/admin/versions/v7' }],
+  },
+  {
+    key: '/admin/session-builder',
+    name: 'How a session is built',
+    history: [
+      { version: 'v2', date: '2026-12-04', uid: 'U185', change: 'Voice, Music, Image, Video and Assembly after Script, with the Production Brief.' },
+      { version: 'v1', date: '2026-11-28', uid: 'U148', change: 'Meta → Path → Script, 16 steps, with a worked sleep example.' },
+    ],
+  },
+  {
+    key: '/admin/big-picture',
+    name: 'Big picture',
+    history: [
+      { version: 'v3', date: '2026-12-04', uid: 'U193', change: 'Level labels and groups on every tree; One chapter, DOJO and Other words added.' },
+      { version: 'v2', date: '2026-12-04', uid: 'U192', change: 'Node-and-branch trees: the whole system, one StateFlip, the dimensions.' },
+      { version: 'v1', date: '2026-12-04', uid: 'U191', change: 'His vocabulary as diagrams: AKP → Chapter → StateFlip → Tournament.' },
+    ],
+  },
+  {
+    key: 'admin.help',
+    name: 'Help drawer',
+    history: [
+      { version: 'v1', date: '2026-12-04', uid: 'U189', change: 'A Help button in the header explains the current page for a new user.' },
+    ],
+  },
+  {
+    key: '/admin/versions/v6',
+    name: 'Design v6 before / after',
+    history: [
+      { version: 'v6', date: '2026-12-04', uid: 'U188', change: 'Decision boxes hidden: he decides in chat.' },
+      { version: 'v6', date: '2026-12-03', uid: 'U178', change: 'Data sources as one list with a connect flow; Progress analytics from the AI brain.' },
+    ],
+    related: [{ label: 'Next: v7 before / after', to: '/admin/versions/v7' }],
+  },
+  {
+    key: '/admin/versions/v7',
+    name: 'Design v7 before / after',
+    history: [
+      { version: 'v7', date: '2026-12-04', uid: 'U188', change: 'Decision boxes hidden: he decides in chat.' },
+      { version: 'v7', date: '2026-12-03', uid: 'U182', change: 'v6 + the Coach Planner: up to 3 StateFlips with game plans.' },
+    ],
+    related: [{ label: 'Previous: v6 before / after', to: '/admin/versions/v6' }],
+  },
+]
+
+export const versionOf = (key: string): ElementVersion | undefined => {
+  const k = key.length > 1 ? key.replace(/\/$/, '') : key
+  return ELEMENT_VERSIONS.find((e) => e.key === k)
+}
+
+/** "4 Dec" from "2026-12-04". */
+export function shortDate(iso: string): string {
+  const [, m, d] = iso.split('-').map(Number)
+  return `${d} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]}`
+}
+
+/** The chip's text: "v4 · 4 Dec · was v3". */
+export function tagLabel(e: ElementVersion): string {
+  const [now, prev] = e.history
+  const was = prev && prev.version !== now.version ? ` · was ${prev.version}` : ''
+  return `${now.version} · ${shortDate(now.date)}${was}`
+}

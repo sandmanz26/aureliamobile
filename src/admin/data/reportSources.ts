@@ -67,6 +67,7 @@ export type SourceId =
   | 'bar-elements'
   | 'healing-map'
   | 'sleep-scales'
+  | 'competitors'
 
 export interface ReportSource {
   id: SourceId
@@ -381,6 +382,15 @@ export const SOURCES: Record<SourceId, ReportSource> = {
     link: '/admin/healing-map',
     label: 'sample',
   },
+  competitors: {
+    id: 'competitors',
+    name: 'Competitor research',
+    what: 'Calm, Headspace and Waking Up from public 2025–2026 sources: product, price, onboarding, B2B, evidence, scale and reviews.',
+    version: 'A13, read 4 Dec 2026',
+    taken: 'The comparison, the cards and what it means for Aurelia.',
+    link: '/admin/reports/competitors',
+    label: 'third-party',
+  },
   'sleep-scales': {
     id: 'sleep-scales',
     name: 'Published sleep scales',
@@ -431,6 +441,7 @@ export const SOURCE_KIND: Record<SourceId, SourceKind> = {
   'bar-elements': 'The business owner',
   'healing-map': 'Product',
   'sleep-scales': 'Real people',
+  competitors: 'Product',
 }
 
 export interface Finding {

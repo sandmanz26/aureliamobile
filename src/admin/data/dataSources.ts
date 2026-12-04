@@ -62,6 +62,7 @@ export const SOURCE_META: Record<SourceId, { type: DataSourceType; file: string;
   'sleep-cohort': { type: 'simulated', file: 'src/admin/data/stateFlipSleep.ts', date: 'U140 (J202)' },
   'owner-thesis': { type: 'owner', file: 'His deck; chats of 24 and 27 Nov 2026', date: '27 Nov 2026' },
   'healing-map': { type: 'simulated', file: 'src/admin/data/healingMap.ts', date: 'Design sample (U131 onwards)' },
+  competitors: { type: 'research', file: 'docs/research/competitors-calm-headspace-wakingup.md', date: '4 Dec 2026' },
   'sleep-scales': { type: 'research', file: 'src/admin/data/stateFlipSleep.ts (SCALE_SOURCES)', date: 'Read for U140' },
   'bar-elements': { type: 'owner', file: 'docs/briefs/2026-11-27-bar-elements-operating-model.xlsx', date: '27 Nov 2026' },
 }
@@ -137,6 +138,10 @@ export const REPORT_DATA_SOURCES: Record<string, ReportDataSources> = {
       { id: 'retreat', feeds: 'Aurelia’s share and margin per ticket.' },
       { id: 'owner-chat', feeds: 'The retreat brief.' },
     ],
+  },
+  '/admin/reports/competitors': {
+    title: 'Competitors report',
+    uses: [{ id: 'competitors', feeds: 'Every competitor fact, price and figure, and the comparison.' }],
   },
   '/admin/reports/metrics': {
     title: 'Number checks',

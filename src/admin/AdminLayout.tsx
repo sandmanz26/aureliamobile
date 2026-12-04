@@ -53,7 +53,7 @@ import {
   X,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { GitCompareArrows } from 'lucide-react'
+import { GitCompareArrows, Swords } from 'lucide-react'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -171,6 +171,8 @@ const NAV: NavGroup[] = [
           { to: '/admin/reports/combination', label: 'Combination report', flag: 'adminReportCombination' },
           { to: '/admin/reports/cost', label: 'Cost report', flag: 'adminReportCost' },
           { to: '/admin/reports/b2b2c', label: 'B2B2C report', flag: 'adminReportB2b2c' },
+          // U195 (J265, A13): staging only (RELEASES).
+          ...(RELEASES.competitorsReport ? [{ to: '/admin/reports/competitors', label: 'Competitors', flag: 'adminReportCompetitors' }] : []),
           // U135 (J186): staging only (RELEASES).
           ...(RELEASES.reportMetrics ? [{ to: '/admin/reports/metrics', label: 'Number checks', flag: 'adminReportMetrics' }] : []),
         ]
@@ -256,6 +258,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
   '/admin/reports/combination': Layers,
   '/admin/reports/cost': BadgeDollarSign,
   '/admin/reports/b2b2c': Handshake,
+  '/admin/reports/competitors': Swords,
   '/admin/reports/metrics': Calculator,
   '/admin/versions/v6': GitCompareArrows,
   '/admin/versions/v7': GitCompareArrows,

@@ -1,5 +1,6 @@
 import { ArrowDownRight, ArrowUpRight, Loader2 } from 'lucide-react'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { RouteVersionTag, VersionTag } from './VersionTag'
 
 /* ------------------------------------------------------------------ Badge */
 
@@ -109,15 +110,22 @@ export function PageHeader({
   title,
   description,
   actions,
+  version,
 }: {
   title: string
   description: string
   actions?: ReactNode
+  /** U194: the version tag's registry key; default the current route, false for none. */
+  version?: string | false
 }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-12 border-b border-adm-line pb-16">
       <div>
-        <h1 className="text-19 font-semibold text-adm-ink">{title}</h1>
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
+          <h1 className="text-19 font-semibold text-adm-ink">{title}</h1>
+          {/* U194: the page's version label, from elementVersions.ts (staging only). */}
+          {version === false ? null : version ? <VersionTag id={version} /> : <RouteVersionTag />}
+        </div>
         <p className="mt-4 max-w-[640px] text-13 text-adm-ink-2">{description}</p>
       </div>
       {actions}
