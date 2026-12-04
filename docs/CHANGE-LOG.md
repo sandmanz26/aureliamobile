@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-04 — API Hub status wording (U203, J282)
+
+"In use (model default)" → "Planned default · not connected".
+
+Branches: `web_app`, `admin_cms`.
+
 ### 2026-12-04 — AKP proposal 2.1 reads on a phone; example script (U201, J278)
 
 The AFTER · 2.1 card shows Wellness, Business, the build flow and the defaults inline; BEFORE folds to one line on a phone. New example script for sleep chapter 7 (`exampleScript.ts`), also on How a session is built.
