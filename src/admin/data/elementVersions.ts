@@ -84,7 +84,16 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
       { version: '2.0', date: '2026-12-04', uid: 'U184', change: "BEFORE is exactly 1.0's AFTER; Business segments inside every Business branch." },
       { version: '2.0', date: '2026-12-03', uid: 'U179', change: 'Before = 1.0, after = 2.0 with his 2–3 Dec feedback (naming, knowledge trees, Brand media).' },
     ],
-    related: [{ label: 'Previous: AKP proposal 1.0', to: '/admin/akp-proposal' }],
+    related: [{ label: 'Newer: AKP proposal 2.1', to: '/admin/akp-proposal-2-1' }, { label: 'Previous: AKP proposal 1.0', to: '/admin/akp-proposal' }],
+  },
+  {
+    key: '/admin/akp-proposal-2-1',
+    name: 'AKP proposal 2.1',
+    history: [
+      { version: 'v2.1', date: '2026-12-04', uid: 'U199', change: 'His four questions answered: Wellness third level, 18 drafted Business dimensions, how a session is built, our defaults.' },
+      { version: '2.0', date: '2026-12-04', uid: 'U184', change: "Was AKP proposal 2.0: BEFORE is 1.0's AFTER; Business segments inside every Business branch." },
+    ],
+    related: [{ label: 'Previous: AKP proposal 2.0', to: '/admin/akp-proposal-2' }, { label: 'AKP proposal 1.0', to: '/admin/akp-proposal' }],
   },
   {
     key: '/admin/stateflips',

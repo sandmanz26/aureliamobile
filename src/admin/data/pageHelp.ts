@@ -82,6 +82,11 @@ export const PAGE_HELP: Record<string, PageHelp> = {
     how: ['Read before → after per row.', 'The tree shows each function as branches with their AKPs.', '"Details" at the bottom holds the full glossary and every tree.'],
     terms: [['B2C / B2B / B2B2C', 'Who buys: a person, a company, or a person through a partner (clinic, insurer). They sit inside Business.']],
   },
+  '/admin/akp-proposal-2-1': {
+    what: 'Proposal 2.1: the business owner’s four questions on 2.0 answered. Before is exactly 2.0, after is 2.1.',
+    how: ['Start with “Your questions, answered”; each answer links to the section that shows it.', 'Wellness: tap a dimension or a layer to fold it; each sub-branch shows 3 real AKPs.', 'Business: 18 dimensions we drafted until his own list arrives; counts are today’s Business AKPs.', 'The last section holds a message ready to copy.'],
+    terms: [['Slot', 'A gap in the prompt template ({score}, {lead_akp}…) refilled for every person and chapter.']],
+  },
   '/admin/stateflips': {
     what: 'All 125 StateFlips: the bad state, the good state, and how a person moves between them. Sleep is worked out in full.',
     how: ['Pick a StateFlip to open it.', 'The score line shows the start (bad) and the target (good); X, Y and Z are the steps on the way.'],

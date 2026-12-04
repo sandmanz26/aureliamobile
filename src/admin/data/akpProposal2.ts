@@ -151,6 +151,12 @@ export interface BusinessSegment {
   count: number
 }
 
+/** 2.0's structure headline (big number + small line), shared by the 2.0 and 2.1 pages (U199). */
+export function structureHeadline(): { big: string; small: string } {
+  const branchCount = trees().reduce((s, x) => s + x.branches.length, 0)
+  return { big: String(LEVELS.length), small: `levels, ${branchCount} dimensions in 4 knowledge trees` }
+}
+
 /** Inside Business: B2C, B2B, B2B2C, Shared across all branches (U184), by businessModel(). */
 export function businessSegments(): BusinessSegment[] {
   const biz = baseAkps().filter((a) => a.family === 'business')
