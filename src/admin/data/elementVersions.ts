@@ -90,6 +90,7 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
     key: '/admin/akp-proposal-2-1',
     name: 'AKP proposal 2.1',
     history: [
+      { version: 'v2.3', date: '2026-12-04', uid: 'U205', change: 'The page is the proposal: Q&A block removed; before → after like-for-like (26 → 39 dimensions, + Sub-branch level, each tree marked deeper / changed / unchanged); Build and Defaults moved below as reference.' },
       { version: 'v2.2', date: '2026-12-04', uid: 'U201', change: 'Reads on a phone: the AFTER card shows each answer inline (Wellness accordion, Business chips, build flow, defaults), BEFORE folds to one line; example script for sleep chapter 7.' },
       { version: 'v2.1', date: '2026-12-04', uid: 'U199', change: 'His four questions answered: Wellness third level, 18 drafted Business dimensions, how a session is built, our defaults.' },
       { version: '2.0', date: '2026-12-04', uid: 'U184', change: "Was AKP proposal 2.0: BEFORE is 1.0's AFTER; Business segments inside every Business branch." },

@@ -1,12 +1,13 @@
 import { ArrowDown, ArrowRight, Check, ChevronDown, ChevronRight, Copy } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Badge, PageHeader } from '../../components/ui'
 import { GROUP_FILL } from '../../data/akpProposal'
-import { structureHeadline } from '../../data/akpProposal2'
-import { business18, DEFAULTS, PROTOTYPE_BUSINESS, sessionBuild, wellnessDepth, whatsappMessage } from '../../data/akpProposal21'
+import { LEVELS, structureHeadline, trees, type Tree } from '../../data/akpProposal2'
+import { baseAkps } from '../../data/akps'
+import { business18, DEFAULTS, LEVELS_21, sessionBuild, structure21, wellnessDepth, whatsappMessage, type DiffMark, type Tree21 } from '../../data/akpProposal21'
 import { Proposal2Structure } from './akpProposalParts'
-import { ExampleScript, ExampleScriptPreview } from './ExampleScriptView'
+import { ExampleScript } from './ExampleScriptView'
 
 /*
  * Admin → AI brain → AKP proposal 2.1 (U199, J275). The business owner's four
@@ -14,9 +15,10 @@ import { ExampleScript, ExampleScriptPreview } from './ExampleScriptView'
  * 18 drafted Business dimensions, how a session (and its prompt, script and
  * video) is built, and the defaults we follow unless he says otherwise.
  * BEFORE · 2.0 is 2.0's own AFTER, drawn by the shared part. Changes no data.
- * U201 (J278): phone-first. The AFTER card shows each answer inline (Wellness
- * accordion, Business chips, the build flow with the example script, the
- * defaults); BEFORE folds to one line below lg; 13px body, stacked slots.
+ * U201 (J278): phone-first; BEFORE folds to one line below lg.
+ * U205 (J284): the page is the proposal. No Q&A block; before → after is
+ * like-for-like (same headline, level chain, four trees + Analysis, row against
+ * row on desktop, from structure21()); Build and Defaults sit below it.
  */
 
 const n = (x: number) => x.toLocaleString('en-US')
@@ -24,38 +26,12 @@ const link = 'underline underline-offset-2'
 const card = 'flex min-w-0 flex-col gap-8 rounded-12 border border-adm-line bg-adm-surface p-16'
 const H2 = ({ children }: { children: string }) => <h2 className="text-19 font-semibold text-adm-ink">{children}</h2>
 
-function Answers() {
-  const w = wellnessDepth()
-  const c = (name: string) => n(w.find((d) => d.name === name)?.count ?? 0)
-  const items: { q: string; a: string; to: string; label: string }[] = [
-    { q: 'Why does Business not have the 18 dimensions?', a: 'The 18 in your Figma Make prototype are Product’s. Business’s were never shared with us, so we drafted 18 from your Marketing ReadMe, Brand workbook and funnel.', to: '#p21-business', label: 'See the 18' },
-    { q: 'Wellness looks too simple.', a: '2.0 showed only the branches. 2.1 opens each one: Outcome → Mechanism → Method → Technique → Skill, with real AKP counts and names.', to: '#p21-wellness', label: 'See the tree' },
-    { q: 'What is inside Script, Music, Image?', a: `Script is ${c('Script')} AKPs (PathAtlas methods, frameworks, DOJO concepts, techniques…); Music ${c('Music')}, Image ${c('Image')}, Voice ${c('Voice')}, Video ${c('Video')}.`, to: '#p21-wellness', label: 'Open Script' },
-    { q: 'How do we build the dynamic prompts?', a: 'One template with slots. Each slot is refilled per person and per chapter from the check-in score, preferences and time.', to: '#p21-build', label: 'See the slots' },
-    { q: 'How do we build the script or a video?', a: 'Meta → Path → Script → Production Brief → Voice, Music, Image, Video → Assembly. Sleep chapter 7 is filled in below.', to: '#p21-build', label: 'See the diagram' },
-  ]
-  return (
-    <section id="p21-answers" aria-label="Your questions, answered" className="flex min-w-0 flex-col gap-12" data-testid="p21-answers">
-      <H2>Your questions, answered</H2>
-      <ol className="grid min-w-0 gap-8 lg:grid-cols-2">
-        {items.map((x, i) => (
-          <li key={x.q} className={`${card} ${i === items.length - 1 ? 'lg:col-span-2' : ''}`}>
-            <span className="text-14 font-semibold text-adm-ink">{i + 1}. {x.q}</span>
-            <span className="text-13 text-adm-ink-2">{x.a}</span>
-            <a className={`${link} text-13 font-medium text-adm-ink`} href={x.to}>{x.label} →</a>
-          </li>
-        ))}
-      </ol>
-    </section>
-  )
-}
-
 function WellnessTree() {
   const dims = wellnessDepth()
   const subs = dims.reduce((s, d) => s + d.layers.reduce((t, l) => t + l.subs.length, 0), 0)
   return (
     <section id="p21-wellness" aria-label="Wellness with depth" className="flex min-w-0 flex-col gap-12" data-testid="p21-wellness">
-      <H2>Wellness with depth</H2>
+      <H2>Wellness: the new level</H2>
       <p className="text-13 text-adm-ink-2">Three levels: dimension → layer → sub-branch. {n(dims.reduce((s, d) => s + d.count, 0))} Wellness AKPs in {dims.length} dimensions and {subs} sub-branches, counted from today’s catalogue. Tap a layer to see its sub-branches and 3 real AKP names each.</p>
       <figure aria-label="Wellness tree" className="flex min-w-0 flex-col gap-12 rounded-16 border-t-4 border-adm-line bg-adm-surface p-12 lg:p-20" style={{ borderTopColor: GROUP_FILL.wellness }}>
         <span className="flex items-baseline gap-8"><span className="size-8 rounded-full bg-adm-ink-2" aria-hidden /><strong className="text-14 font-semibold text-adm-ink">Wellness</strong><span className="text-13 text-adm-ink-2">makes media for the product</span></span>
@@ -108,9 +84,9 @@ function Business() {
   const [all, setAll] = useState(false)
   return (
     <section id="p21-business" aria-label="Business: 18 dimensions" className="flex min-w-0 flex-col gap-12" data-testid="p21-business">
-      <div className="flex flex-wrap items-center gap-8"><H2>Business: 18 dimensions</H2><Badge tone="warning">Draft, ours, to review</Badge></div>
+      <div className="flex flex-wrap items-center gap-8"><H2>Business: the 18 drafted dimensions</H2><Badge tone="warning">Draft, ours, to review</Badge></div>
       <p className="rounded-12 border-l-4 bg-adm-hover px-12 py-10 text-13 text-adm-ink" style={{ borderLeftColor: GROUP_FILL.business }}>
-        <strong className="font-semibold">Your Figma Make Business dimensions were never shared with us; send them and we replace this draft.</strong> The prototype’s 18 are Product’s (Product now has 13 from your UI/UX sheet + 5 we drafted). Your prototype’s figure for Business: {n(PROTOTYPE_BUSINESS.akps)} AKPs and {PROTOTYPE_BUSINESS.champions} champions (your prototype figure, not ours).
+        <strong className="font-semibold">Your Figma Make Business dimensions were never shared with us; send them and we replace this draft.</strong> The prototype’s 18 are Product’s.
       </p>
       <p className="text-13 text-adm-ink-2">Built on the same logic you gave for Marketing (“same logic for Business”): campaign goals, levers, audience states, growth vectors, strategies, tactics, story arcs, voices, aesthetics, anchors, channels, adaptive knobs; plus your Brand workbook, the business funnel, the B2B2C report and our five branches. {fromHis} of 18 come from your materials. All {n(total)} Business AKPs land in exactly one, by our draft rule. Nothing in the live data or the 2.0 tree changes.</p>
       <ol className="grid min-w-0 gap-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -128,7 +104,6 @@ function Business() {
             {d.examples.length > 0 && <span className="text-12 break-words text-adm-muted">e.g. {d.examples.join(' · ')}</span>}
             <span className="mt-auto flex flex-wrap items-center gap-6 border-t border-adm-line pt-6 text-12 text-adm-ink-2">
               <span>Source: <strong className="font-semibold text-adm-ink">{d.source === 'ours' ? 'ours' : `your ${d.source.replace(/^his /, '')}`}</strong>{d.echoes ? ` (${d.echoes})` : ''}</span>
-              <span>· {d.status}</span>
             </span>
           </li>
         ))}
@@ -143,7 +118,7 @@ function Build() {
   const s = sessionBuild()
   return (
     <section id="p21-build" aria-label="How a session is built" className="flex min-w-0 flex-col gap-12" data-testid="p21-build">
-      <H2>How a session is built</H2>
+      <H2>How a session is built (unchanged in 2.1, shown for reference)</H2>
       <p className="text-13 text-adm-ink-2">One chain, filled in for sleep chapter {s.brief.chapterNumber}. Each box: what it does, then what it holds for this chapter.</p>
       <ol className="flex min-w-0 flex-col items-stretch gap-4 lg:grid lg:grid-cols-6 lg:gap-8">
         {s.stages.map((st, i) => (
@@ -220,147 +195,128 @@ function Message() {
   )
 }
 
-/* ------------------------------------------------ AFTER card: inline previews (U201) */
+/* ------------------------------------------------ Before → after, like-for-like (U205) */
 
-const seeAll = (href: string) => <a className={`${link} inline-flex min-h-32 shrink-0 items-center text-13 font-medium text-adm-ink`} href={href}>See all →</a>
+type Mark = DiffMark | Tree21['mark']
+const MARK_LABEL: Record<Mark, string> = { unchanged: 'unchanged', deeper: 'deeper', changed: 'changed', added: '+ added', draft: 'draft', empty: 'empty' }
+const MARK_CLS: Record<Mark, string> = {
+  unchanged: 'border-adm-line text-adm-muted',
+  deeper: 'border-adm-good text-adm-good-ink',
+  added: 'border-adm-good text-adm-good-ink',
+  changed: 'border-adm-warning text-adm-serious-ink',
+  draft: 'border-adm-warning text-adm-serious-ink',
+  empty: 'border-dashed border-adm-ink-2 text-adm-muted',
+}
+const MarkTag = ({ m }: { m: Mark }) => <span className={`shrink-0 rounded-full border px-6 py-1 text-11 leading-none font-medium ${MARK_CLS[m]}`}>{MARK_LABEL[m]}</span>
 
-function PreviewBlock({ title, href, testId, children }: { title: string; href: string; testId: string; children: ReactNode }) {
+const colHead = 'text-12 font-semibold tracking-wider text-adm-muted uppercase'
+const cell = 'flex min-w-0 flex-col gap-8 rounded-12 border-t-4 bg-adm-hover p-12'
+
+function Headline({ label, big, small }: { label: string; big: string; small: string }) {
   return (
-    <div className="flex min-w-0 flex-col gap-8 border-t border-adm-line pt-12 first:border-t-0 first:pt-0" data-testid={testId}>
-      <div className="flex items-center justify-between gap-8">
-        <h3 className="text-14 font-semibold text-adm-ink">{title}</h3>
-        {seeAll(href)}
-      </div>
-      {children}
+    <div className="flex min-w-0 flex-col gap-4">
+      <span className={colHead}>{label}</span>
+      <span className="flex flex-wrap items-baseline gap-8"><span className="text-32 leading-none font-semibold tabular-nums text-adm-ink">{big}</span><span className="text-14 text-adm-ink-2">{small}</span></span>
     </div>
   )
 }
 
-function WellnessPreview() {
-  const dims = wellnessDepth()
-  const [open, setOpen] = useState<string | null>('Script')
-  const max = Math.max(...dims.map((d) => d.count))
-  const cur = dims.find((d) => d.name === open)
-  const top = cur ? cur.layers.flatMap((l) => l.subs.map((s) => ({ ...s, layer: l.layer }))).sort((a, b) => b.count - a.count).slice(0, 3) : []
+function Chain({ items }: { items: { id: string; added: boolean }[] }) {
   return (
-    <PreviewBlock title={`Wellness · ${dims.length} dimensions, ${n(dims.reduce((s, d) => s + d.count, 0))} AKPs`} href="#p21-wellness" testId="p21-prev-wellness">
-      <ul className="grid min-w-0 grid-cols-2 gap-6 sm:grid-cols-3">
-        {dims.map((d) => (
-          <li key={d.name} className="min-w-0">
-            <button
-              type="button"
-              aria-expanded={open === d.name}
-              onClick={() => setOpen(open === d.name ? null : d.name)}
-              className={`flex min-h-44 w-full min-w-0 flex-col justify-center gap-4 rounded-8 border px-10 py-6 text-left ${open === d.name ? 'border-adm-ink-2 bg-adm-surface' : 'border-adm-line bg-adm-hover'}`}
-            >
-              <span className="flex items-baseline justify-between gap-6 text-13">
-                <span className="truncate font-semibold text-adm-ink">{d.name}</span>
-                <span className="shrink-0 tabular-nums text-adm-ink-2">{n(d.count)}</span>
-              </span>
-              <span className="h-4 w-full rounded-full bg-adm-line" aria-hidden="true"><span className="block h-4 rounded-full" style={{ width: `${Math.max(4, (d.count / max) * 100)}%`, background: GROUP_FILL.wellness }} /></span>
-            </button>
+    <ol className="flex flex-wrap items-center gap-6 text-12">
+      {items.map((s, i) => (
+        <li key={s.id} className="flex items-center gap-6">
+          <span className={`rounded-full border px-10 py-4 text-adm-ink ${s.added ? 'border-adm-good bg-adm-surface font-semibold' : 'border-adm-line bg-adm-hover'}`}>{s.added ? `+ ${s.id}` : s.id}</span>
+          {i < items.length - 1 && <ArrowRight size={14} className="text-adm-muted" aria-hidden="true" />}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+function BeforeTree({ t }: { t: Tree }) {
+  return (
+    <div className={cell} style={{ borderTopColor: GROUP_FILL[t.fn] }}>
+      <span className="flex flex-wrap items-baseline gap-8"><span className="text-14 font-semibold text-adm-ink">{t.name}</span><span className="text-12 text-adm-ink-2">{t.branches.length} branches</span></span>
+      <ul className="flex flex-col gap-4 border-l-2 border-adm-line pl-10 text-12">
+        {t.branches.map((b) => <li key={b.name} className="flex items-baseline gap-6"><span className="font-medium text-adm-ink">{b.name}</span><span className="tabular-nums text-adm-ink-2">{n(b.count ?? 0)}</span></li>)}
+      </ul>
+    </div>
+  )
+}
+
+function AfterTree({ t }: { t: Tree21 }) {
+  return (
+    <div className={cell} style={{ borderTopColor: GROUP_FILL[t.fn] }} data-testid={`p21-after-${t.fn}`}>
+      <span className="flex flex-wrap items-center gap-8"><span className="text-14 font-semibold text-adm-ink">{t.name}</span><span className="text-12 text-adm-ink-2">{t.branches.length} {t.fn === 'business' ? 'dimensions' : 'branches'}</span><MarkTag m={t.mark} />{t.fn === 'business' && <MarkTag m="draft" />}</span>
+      {t.mark !== 'unchanged' && <span className="text-12 text-adm-ink-2">{t.note}</span>}
+      <ul className={`flex flex-col gap-4 border-l-2 border-adm-line pl-10 text-12 ${t.fn === 'business' ? 'lg:grid lg:grid-cols-2 lg:gap-x-12' : ''}`}>
+        {t.branches.map((b) => (
+          <li key={b.name} className="flex min-w-0 flex-wrap items-baseline gap-x-6 gap-y-2">
+            <span className="font-medium text-adm-ink">{b.name}</span>
+            <span className="tabular-nums text-adm-ink-2">{n(b.count)}</span>
+            {b.mark === 'empty' && <MarkTag m="empty" />}
+            {b.detail && <span className="text-adm-ink-2">· {b.detail}</span>}
           </li>
         ))}
       </ul>
-      {cur && (
-        <div className="flex min-w-0 flex-col gap-6 rounded-8 bg-adm-hover p-10" data-testid="p21-prev-layers">
-          <p className="text-13 text-adm-ink"><strong className="font-semibold">{cur.name}</strong>: {cur.layers.map((l) => `${l.layer} ${n(l.count)}`).join(' · ')}</p>
-          {top.length > 0 && (
-            <ol className="flex flex-col gap-2 text-13 text-adm-ink-2">
-              {top.map((s, i) => <li key={`${s.layer}-${s.name}`}>{i + 1}. <span className="text-adm-ink">{s.name}</span> {n(s.count)} <span className="text-adm-muted">· {s.layer}</span></li>)}
-            </ol>
-          )}
-        </div>
-      )}
-    </PreviewBlock>
+    </div>
   )
 }
 
-function BusinessPreview() {
-  const dims = business18()
-  const empty = dims.filter((d) => d.count === 0).length
+function Analysis({ signals, identity, after }: { signals: number; identity: number; after?: boolean }) {
   return (
-    <PreviewBlock title={`Business · ${dims.length} dimensions`} href="#p21-business" testId="p21-prev-business">
-      <p className="flex flex-wrap items-center gap-6 text-13 text-adm-ink-2"><Badge tone="warning">Draft, to review</Badge> {empty} still empty (dashed): fed by your Brand rows, no Business AKP yet.</p>
-      <ul className="flex min-w-0 flex-wrap gap-6">
-        {dims.map((d) => (
-          <li key={d.id} className={`rounded-full border px-10 py-4 text-13 ${d.count === 0 ? 'border-dashed border-adm-ink-2 text-adm-muted' : 'border-adm-line bg-adm-hover text-adm-ink'}`}>
-            {d.name} <span className="tabular-nums text-adm-ink-2">{d.count === 0 ? 'empty' : d.count}</span>
-          </li>
-        ))}
-      </ul>
-    </PreviewBlock>
+    <div className="flex min-w-0 flex-wrap items-center gap-8 rounded-12 border-l-4 bg-adm-hover px-12 py-10 text-12" style={{ borderLeftColor: GROUP_FILL.analysis }}>
+      <strong className="font-semibold text-adm-ink">Analysis</strong>
+      <span className="text-adm-ink-2">math for all four · signals {n(signals)} · person context {n(identity)}</span>
+      {after && <MarkTag m="unchanged" />}
+    </div>
   )
 }
 
-function BuildPreview() {
-  const s = sessionBuild()
-  return (
-    <PreviewBlock title={`Build · sleep chapter ${s.brief.chapterNumber}`} href="#p21-build" testId="p21-prev-build">
-      <ol className="flex min-w-0 flex-col">
-        {s.stages.map((st, i) => (
-          <li key={st.id} className="relative flex min-w-0 gap-10 pb-10 last:pb-0">
-            <span className="flex flex-col items-center" aria-hidden="true">
-              <span className="flex size-20 shrink-0 items-center justify-center rounded-full bg-adm-ink text-12 font-semibold text-adm-surface">{i + 1}</span>
-              {i < s.stages.length - 1 && <span className="mt-2 w-px flex-1 bg-adm-line" />}
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col gap-2">
-              <strong className="text-13 font-semibold text-adm-ink">{st.name}</strong>
-              <span className="line-clamp-2 text-13 text-adm-ink-2">{st.filled}</span>
-              {st.id === 'script' && <div className="mt-4 rounded-8 border border-adm-line bg-adm-surface p-10"><ExampleScriptPreview /></div>}
-            </span>
-          </li>
-        ))}
-      </ol>
-    </PreviewBlock>
-  )
-}
-
-function DefaultsPreview() {
-  return (
-    <PreviewBlock title={`Defaults · ${DEFAULTS.length} we follow unless you say otherwise`} href="#p21-defaults" testId="p21-prev-defaults">
-      <ol className="grid min-w-0 gap-x-16 gap-y-4 text-13 lg:grid-cols-2">
-        {DEFAULTS.map((d, i) => <li key={d.id} className="flex min-w-0 gap-6"><span className="w-20 shrink-0 tabular-nums text-adm-muted">{i + 1}.</span><span className="min-w-0 text-adm-ink">{d.short}</span></li>)}
-      </ol>
-    </PreviewBlock>
-  )
-}
-
-/** Before → after for 2.1 only: AFTER shows the content; BEFORE folds to one line below lg. The shared Compare (1.0, 2.0) is untouched. */
+/** Before → after in one frame: the same headline, level chain, four trees and Analysis, row against row. */
 function Compare21() {
   const before = structureHeadline()
+  const bt = trees()
+  const after = structure21()
+  const all = baseAkps()
+  const signals = all.filter((a) => a.family === 'analysis').length
+  const identity = all.filter((a) => a.family === 'identity').length
+  const beforeChain = LEVELS.map((l) => ({ id: l.id, added: false }))
+  const afterTree = (fn: string) => after.trees.find((t) => t.fn === fn)!
   return (
     <section id="p21-compare" aria-label="Before → after" className="flex min-w-0 flex-col gap-12" data-testid="p21-compare">
       <H2>Before → after</H2>
-      <div className="grid min-w-0 items-start gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <details className="group/b min-w-0 rounded-16 border border-adm-line bg-adm-hover lg:hidden" data-testid="p21-before-mobile">
-          <summary className="flex min-h-48 cursor-pointer list-none items-center gap-8 px-16 py-10 text-13">
-            <span className="text-12 font-semibold tracking-wider text-adm-muted uppercase">Before · 2.0</span>
-            <span className="min-w-0 flex-1 truncate text-adm-ink-2">{before.big} {before.small}</span>
-            <span className="shrink-0 font-medium text-adm-ink underline underline-offset-2 group-open/b:hidden">show</span>
-            <span className="hidden shrink-0 font-medium text-adm-ink underline underline-offset-2 group-open/b:inline">hide</span>
-          </summary>
-          <div className="px-16 pb-16"><Proposal2Structure /></div>
-        </details>
-        <div className="hidden min-w-0 flex-col gap-16 rounded-16 border border-adm-line bg-adm-hover p-20 lg:sticky lg:top-48 lg:flex">
-          <div className="flex flex-col gap-4">
-            <span className="text-12 font-semibold tracking-wider text-adm-muted uppercase">Before · 2.0</span>
-            <span className="flex flex-wrap items-baseline gap-8"><span className="text-32 leading-none font-semibold tabular-nums text-adm-ink">{before.big}</span><span className="text-14 text-adm-ink-2">{before.small}</span></span>
-          </div>
-          <Proposal2Structure />
-        </div>
-        <div className="flex min-w-0 flex-col gap-16 rounded-16 border border-adm-ink-2 bg-adm-surface p-16 lg:p-20" data-testid="p21-after">
-          <div className="flex flex-col gap-4">
-            <span className="text-12 font-semibold tracking-wider text-adm-muted uppercase">After · 2.1</span>
-            <span className="flex flex-wrap items-baseline gap-8"><span className="text-32 leading-none font-semibold tabular-nums text-adm-ink">3</span><span className="text-14 text-adm-ink-2">levels deep, 18 Business dimensions</span></span>
-          </div>
-          <WellnessPreview />
-          <BusinessPreview />
-          <BuildPreview />
-          <DefaultsPreview />
-        </div>
+      <p className="text-13 text-adm-ink-2">
+        {after.sum.beforeDims} dimensions − Business’s {after.sum.bizBefore} branches + {after.sum.bizAfter} drafted Business dimensions = {after.sum.dims}. Wellness gains a level; Product, Brand and Analysis are unchanged.
+      </p>
+      {/* Phone: BEFORE folds to its one line, AFTER in full. */}
+      <details className="group/b min-w-0 rounded-16 border border-adm-line bg-adm-hover lg:hidden" data-testid="p21-before-mobile">
+        <summary className="flex min-h-48 cursor-pointer list-none items-center gap-8 px-16 py-10 text-13">
+          <span className={`${colHead} shrink-0`}>Before · 2.0</span>
+          <span className="min-w-0 flex-1 truncate text-adm-ink-2">{before.big} {before.small}</span>
+          <span className="shrink-0 font-medium text-adm-ink underline underline-offset-2 group-open/b:hidden">show</span>
+          <span className="hidden shrink-0 font-medium text-adm-ink underline underline-offset-2 group-open/b:inline">hide</span>
+        </summary>
+        <div className="px-16 pb-16"><Proposal2Structure /></div>
+      </details>
+      <div className="flex min-w-0 flex-col gap-10 rounded-16 border border-adm-ink-2 bg-adm-surface p-16 lg:hidden" data-testid="p21-after">
+        <Headline label="After · 2.1" big={after.headline.big} small={after.headline.small} />
+        <Chain items={LEVELS_21} />
+        {after.trees.map((t) => <AfterTree key={t.fn} t={t} />)}
+        <Analysis signals={signals} identity={identity} after />
       </div>
-      <p className="text-13 text-adm-ink-2">Before is 2.0’s after, drawn by the same part as <Link className={link} to="/admin/akp-proposal-2">AKP proposal 2.0</Link>. Product, Brand and Analysis are unchanged.</p>
+      {/* Desktop: one grid, so each BEFORE row sits level with its AFTER row. */}
+      <div className="hidden min-w-0 grid-cols-2 gap-x-16 gap-y-10 rounded-16 border border-adm-line bg-adm-surface p-20 lg:grid" data-testid="p21-compare-desktop">
+        <Headline label="Before · 2.0" big={before.big} small={before.small} />
+        <Headline label="After · 2.1" big={after.headline.big} small={after.headline.small} />
+        <Chain items={beforeChain} />
+        <Chain items={LEVELS_21} />
+        {bt.map((t) => [<BeforeTree key={`b-${t.fn}`} t={t} />, <AfterTree key={`a-${t.fn}`} t={afterTree(t.fn)} />])}
+        <Analysis signals={signals} identity={identity} />
+        <Analysis signals={signals} identity={identity} after />
+      </div>
+      <p className="text-13 text-adm-ink-2">Before is 2.0’s after (<Link className={link} to="/admin/akp-proposal-2">AKP proposal 2.0</Link>). Person context stays under Analysis, as in 2.0. The detail of each change is below.</p>
     </section>
   )
 }
@@ -370,16 +326,15 @@ export function AkpProposal21Page() {
     <div className="flex flex-col gap-32 lg:gap-40">
       <PageHeader
         title="AKP proposal 2.1"
-        description="Your four questions on 2.0, answered on one page. Nothing in the AKP data changes until you approve."
+        description="Proposal 2.1: what changes on top of 2.0. Nothing in the AKP data changes until you approve."
         actions={<Badge tone="warning">Proposal 2.1 · not built</Badge>}
       />
-      <Answers />
       <Compare21 />
       <WellnessTree />
       <Business />
       <Build />
       <section id="p21-defaults" aria-label="Defaults" className="flex min-w-0 flex-col gap-12">
-        <H2>Defaults we will use unless you say otherwise</H2>
+        <H2>Defaults we follow unless you say otherwise</H2>
         <ul className="flex flex-col divide-y divide-adm-line rounded-12 border border-adm-line bg-adm-surface">
           {DEFAULTS.map((d) => (
             <li key={d.id} className="flex min-w-0 flex-col gap-2 px-16 py-10 text-13 sm:flex-row sm:items-baseline sm:gap-10">

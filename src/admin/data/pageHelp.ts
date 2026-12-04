@@ -83,8 +83,8 @@ export const PAGE_HELP: Record<string, PageHelp> = {
     terms: [['B2C / B2B / B2B2C', 'Who buys: a person, a company, or a person through a partner (clinic, insurer). They sit inside Business.']],
   },
   '/admin/akp-proposal-2-1': {
-    what: 'Proposal 2.1: the business owner’s four questions on 2.0 answered. Before is exactly 2.0, after is 2.1.',
-    how: ['Start with “Your questions, answered”; each answer links to the section that shows it.', 'Wellness: tap a dimension or a layer to fold it; each sub-branch shows 3 real AKPs.', 'Business: 18 dimensions we drafted until his own list arrives; counts are today’s Business AKPs.', 'The last section holds a message ready to copy.'],
+    what: 'Proposal 2.1: what changes on top of 2.0. Before is exactly 2.0, after is 2.1, in the same frame.',
+    how: ['Before → after: same headline, level chain, four trees and Analysis; each tree says deeper, changed or unchanged.', 'Wellness: tap a dimension or a layer to fold it; each sub-branch shows 3 real AKPs.', 'Business: 18 dimensions we drafted until his own list arrives; counts are today’s Business AKPs.', 'The last section holds a message ready to copy.'],
     terms: [['Slot', 'A gap in the prompt template ({score}, {lead_akp}…) refilled for every person and chapter.']],
   },
   '/admin/stateflips': {

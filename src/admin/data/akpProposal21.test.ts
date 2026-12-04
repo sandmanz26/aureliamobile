@@ -62,3 +62,23 @@ describe('2.0 structure headline (shared with 2.1)', async () => {
     expect(structureHeadline().small).toMatch(/^levels, \d+ dimensions in 4 knowledge trees$/)
   })
 })
+
+describe('2.1 structure, like-for-like with 2.0 (U205)', async () => {
+  const { structure21, LEVELS_21 } = await import('./akpProposal21')
+  const { trees, LEVELS } = await import('./akpProposal2')
+  it('keeps the 2.0 frame and computes the headline from the data', () => {
+    const s = structure21()
+    const before = trees()
+    expect(s.trees.map((t) => t.fn)).toEqual(before.map((t) => t.fn))
+    const biz = before.find((t) => t.fn === 'business')!.branches.length
+    expect(s.sum.dims).toBe(s.sum.beforeDims - biz + 18)
+    expect(s.headline.small).toContain(`${s.sum.dims} dimensions in 4 knowledge trees`)
+    expect(LEVELS_21.map((l) => l.id)).toEqual([...LEVELS.slice(0, 3).map((l) => l.id), 'Sub-branch', 'AKP'])
+    for (const fn of ['product', 'brand'] as const) {
+      expect(s.trees.find((t) => t.fn === fn)!.branches.map((b) => b.count)).toEqual(before.find((t) => t.fn === fn)!.branches.map((b) => b.count))
+    }
+    const w = s.trees.find((t) => t.fn === 'wellness')!
+    expect(w.branches.map((b) => b.name)).toEqual(before.find((t) => t.fn === 'wellness')!.branches.map((b) => b.name))
+    expect(s.trees.find((t) => t.fn === 'business')!.branches.filter((b) => b.mark === 'empty')).toHaveLength(2)
+  })
+})

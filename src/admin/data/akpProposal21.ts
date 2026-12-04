@@ -13,6 +13,7 @@
  * - sessionBuild(): the build chain with sleep chapter 7 filled in, read from
  *   exampleBrief() and sleepChapterPlan().
  */
+import { LEVELS, trees, type TreeFunction } from './akpProposal2'
 import { baseAkps, type Akp } from './akps'
 import { BRAND_WORKBOOK, BUSINESS_MODELS, businessModel, universalOf, type BusinessModel, type UniversalLayer } from './akpUniversal'
 import { briefLines, exampleBrief, EXAMPLE_CHAPTER, SUPPLIER_TEXT } from './mediaFrameworks'
@@ -142,6 +143,60 @@ export function business18(list: readonly Akp[] = baseAkps()): BusinessDim[] {
 /** His Figma Make prototype's own figures for Business (display only, his numbers, not ours). */
 export const PROTOTYPE_BUSINESS = { akps: 1680, champions: 18 }
 
+/* ============================================ 2b · Structure, like-for-like with 2.0 (U205) */
+
+export type DiffMark = 'unchanged' | 'deeper' | 'added' | 'draft' | 'empty'
+export interface Branch21 { name: string; count: number; detail?: string; mark: DiffMark }
+export interface Tree21 { fn: TreeFunction; name: string; purpose: string; mark: 'unchanged' | 'deeper' | 'changed'; note: string; branches: Branch21[] }
+
+/** 2.1's level chain: 2.0's four levels with Sub-branch added between Layer and AKP (Wellness only). */
+export const LEVELS_21: { id: string; added: boolean }[] = [
+  ...LEVELS.slice(0, 3).map((l) => ({ id: l.id, added: false })),
+  { id: 'Sub-branch', added: true },
+  { id: LEVELS[3].id, added: false },
+]
+
+/**
+ * The AFTER side of the comparison, in the same frame as 2.0's structure (trees()):
+ * same four trees in the same order, every count from the catalogue. Wellness keeps
+ * its six branches (Person context stays under Analysis, as in 2.0) and gains layers
+ * and sub-branches; Business's five branches become the 18 drafted dimensions.
+ */
+export function structure21(list: readonly Akp[] = baseAkps()) {
+  const depth = wellnessDepth(list)
+  const biz = business18(list)
+  const out: Tree21[] = trees().map((t) => {
+    if (t.fn === 'wellness') {
+      return {
+        fn: t.fn, name: t.name, purpose: t.purpose, mark: 'deeper', note: 'same branches, one level deeper',
+        branches: t.branches.map((b) => {
+          const d = depth.find((x) => x.name === b.name)
+          const subs = d ? d.layers.reduce((s, l) => s + l.subs.length, 0) : 0
+          const layers = d?.layers.length ?? 0
+          return { name: b.name, count: b.count ?? 0, mark: 'deeper' as const, detail: `${layers} layer${layers === 1 ? '' : 's'} · ${subs} sub-branches` }
+        }),
+      }
+    }
+    if (t.fn === 'business') {
+      return {
+        fn: t.fn, name: t.name, purpose: t.purpose, mark: 'changed', note: `${t.branches.length} branches → ${biz.length} dimensions, our draft`,
+        branches: biz.map((d) => ({ name: d.name, count: d.count, mark: d.count === 0 ? ('empty' as const) : ('draft' as const), detail: d.count === 0 ? `fed by ${d.brandRows} rows of your ${d.brandFeed}` : undefined })),
+      }
+    }
+    return { fn: t.fn, name: t.name, purpose: t.purpose, mark: 'unchanged', note: 'unchanged', branches: t.branches.map((b) => ({ name: b.name, count: b.count ?? 0, mark: 'unchanged' as const })) }
+  })
+  const before = trees()
+  const beforeDims = before.reduce((s, t) => s + t.branches.length, 0)
+  const dims = out.reduce((s, t) => s + t.branches.length, 0)
+  const bizBefore = before.find((t) => t.fn === 'business')!.branches.length
+  return {
+    trees: out,
+    /** Same frame as structureHeadline(): levels, then dimensions in 4 trees. */
+    headline: { big: String(LEVELS.length), small: `levels + sub-branches, ${dims} dimensions in ${out.length} knowledge trees` },
+    sum: { beforeDims, bizBefore, bizAfter: biz.length, dims },
+  }
+}
+
 /* ======================================================= 3 · How a session is built */
 
 export interface BuildStage { id: string; name: string; what: string; filled: string }
@@ -199,9 +254,9 @@ export const PAGE_PATH = '/admin/akp-proposal-2-1'
 
 export function whatsappMessage(origin = 'https://aurelia') {
   return [
-    'Proposal 2.1 answers your four questions on one page:',
-    'Wellness now shows what is inside Script, Music, Image and the rest (third level with real AKPs); Business has 18 drafted dimensions until you send yours; and one diagram shows how a session, its dynamic prompt and a video are built.',
-    'Last section: our defaults, which we follow unless you say otherwise.',
+    'Proposal 2.1: what changes on top of 2.0.',
+    'Wellness keeps its 6 branches and goes one level deeper (layers and sub-branches with real AKPs); Business’s 5 branches become 18 drafted dimensions until you send yours; Product, Brand and Analysis are unchanged.',
+    'Below it: how a session is built (unchanged, for reference) and the defaults we follow unless you say otherwise.',
     `${origin}${PAGE_PATH}`,
   ].join('\n')
 }
