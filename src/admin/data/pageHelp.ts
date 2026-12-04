@@ -44,6 +44,11 @@ export const PAGE_HELP: Record<string, PageHelp> = {
     how: ['Read top to bottom: one sentence first, then each word, then the whole system.', 'Each colour stands for one idea and stays the same in every section.'],
     note: 'The sleep score’s start (25), target (85) and pace are planning assumptions, not measured.',
   },
+  '/admin/api-hub': {
+    what: 'Every AI model supplier we price, per task (script, voice, music, image, video, analysis, embeddings): model, list price and source, pipeline step, status, integration checklist, and what each function uses it for. Then the AI-model tournament (A47) as a simulation.',
+    how: ['Read the summary, then the function table, then the supplier cards per task.', 'In the tournament, move the quality vs cost slider: the champions and the cost per chapter and per StateFlip change.'],
+    note: 'No supplier is connected yet. Quality scores are assumptions; prices are list prices; costs are computed with the Cost report’s model.',
+  },
   '/admin/dictionary': {
     what: 'Plain meanings of every word used across the admin.',
     how: ['Search or scroll for the word.', 'Each entry has an everyday example and a link to where it is used.'],

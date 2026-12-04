@@ -31,6 +31,13 @@ export interface ElementVersion {
 
 export const ELEMENT_VERSIONS: ElementVersion[] = [
   {
+    key: '/admin/command-center',
+    name: 'Command Center',
+    history: [
+      { version: 'v1', date: '2026-12-04', uid: 'U198', change: 'MVP targets, minimum viable feature set over the AKPs, AKP readiness, levers, launch blockers.' },
+    ],
+  },
+  {
     key: '/admin/reports/buyer-agent',
     name: 'Buyer agent report',
     history: [
@@ -115,10 +122,10 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
     ],
   },
   {
-    key: '/admin/command-center',
-    name: 'Command Center',
+    key: '/admin/api-hub',
+    name: 'API Hub',
     history: [
-      { version: 'v1', date: '2026-12-04', uid: 'U198', change: 'MVP targets, minimum viable feature set over the AKPs, AKP readiness, levers, launch blockers.' },
+      { version: 'v1', date: '2026-12-04', uid: 'U196', change: 'Every AI model supplier per task, with the AI-model tournament simulation (A47).' },
     ],
   },
   {
