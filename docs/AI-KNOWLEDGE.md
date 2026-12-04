@@ -1,11 +1,13 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J282** · updated 4 Dec 2026
+**Covers up to J284** · updated 4 Dec 2026
 
 The working knowledge of the agent that has run this project, written so any
 other AI (or developer) can pick it up and act the same way. It is the short,
 current version. History and detail live elsewhere:
 
+- Standing rule (product owner, J284): when acting on the business owner's feedback, do not just place things: reconsider each element as head of product, design, wellness, marketing, analysis and AI engineering. Every element must earn its place, comparisons must be like-for-like, and numbers must match their labels.
+- AKP proposal 2.1 since U205 (J284): no Q&A block; before → after is drawn from `structure21()` in 2.0's own frame (26 → 39 dimensions = 26 − Business 5 + 18; + Sub-branch level; Person context stays under Analysis as in 2.0). Build and Defaults are reference sections below, not part of the diff.
 - AKP proposal 2.1 (U199, J275, staging, `RELEASES.akpProposal21`): /admin/akp-proposal-2-1, data in `akpProposal21.ts`. Version pages stay side by side (1.0, 2.0, 2.1); 2.1's BEFORE is 2.0's AFTER via `Proposal2Structure` in `akpProposalParts.tsx`, so never fork it. The 18 Business dimensions are OUR draft (his prototype's 18 are Product's); replace them when he sends his list. Defaults on the page must come from OPEN-QUESTIONS.md and drop out once decided.
 - Buyer agent versions (U197, J270, staging, `RELEASES.buyerAgentV2`): v1 = tests 1–9 (`buyerRunV9.ts` and earlier), frozen and pinned in `buyerAgentV2.test.ts`; v2 = `buyerAgentV2.ts`, cluster × persona buyers on the one StateFlip model, chapter time, Buyer StateFlip states (AE rows), competitor anchors. A new model is v3: add a row to `BUYER_AGENT_VERSIONS`, a new module, keep v1/v2 runnable, and label every constant ours or source. Simulated v2: 30% buy, $70/yr best, B2B2C best offer; "not in my language" is the top objection (the app is English only).
 - Shared branch ref trap (J270): several agent worktrees and the main checkout share the `web_app` ref, so a commit made from an index based on an older HEAD silently reverts others' commits. Work on your own branch and merge origin before pushing.
