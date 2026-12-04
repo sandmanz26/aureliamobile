@@ -355,6 +355,8 @@ const NAV2: NavGroup[] = [
           { to: '/admin/reports/combination', label: 'Combination', flag: 'adminReportCombination', hint: 'Journey, personas and buyers read together' },
           { to: '/admin/reports/cost', label: 'Cost', flag: 'adminReportCost', hint: 'What one user costs to serve, and the cost per StateFlip' },
           { to: '/admin/reports/b2b2c', label: 'B2B2C', flag: 'adminReportB2b2c', hint: 'Which partner channels to test first' },
+          // U204 (J283): was only in the old menu, so the new rail never reached it.
+          ...(RELEASES.competitorsReport ? [{ to: '/admin/reports/competitors', label: 'Competitors', flag: 'adminReportCompetitors', hint: 'Calm, Headspace and Waking Up compared with Aurelia' }] : []),
           ...(RELEASES.reportMetrics ? [{ to: '/admin/reports/metrics', label: 'Number checks', flag: 'adminReportMetrics', hint: 'Each report number traced to its data and formula' }] : []),
           // U178 (J237): every version update gets a before / after page to sign off. Staging only (RELEASES).
           ...(RELEASES.uiV6 ? [{ to: '/admin/versions/v6', label: 'v6 before / after', flag: 'admin', hint: 'Design version 6: Data sources and Progress analytics, before → after, with your decisions' }] : []),

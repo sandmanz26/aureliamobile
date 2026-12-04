@@ -118,9 +118,9 @@ export function overviewBrief(week = defaultWeek()): ReportBrief {
   const on = strip.filter((s) => s.status === 'on-track').length
   return {
     purpose: 'Shows every report in one place, so you can see what each one answers and decide which to read first.',
-    answer: `Not proven yet: ${buyer.tiles[1].value} would pay in the latest {{test}}, one person helped costs ${usd(cost.costPerFlip)}, and ${on} of ${strip.length} {{journey|journey}} steps reach their {{target}}.`,
+    answer: `Not proven yet: ${buyer.tiles[1].value} would pay $10 a month in the one-offer {{test}}, one person helped costs ${usd(cost.costPerFlip)}, and ${on} of ${strip.length} {{journey|journey}} steps reach their {{target}}.`,
     numbers: [
-      fromTile(buyer.tiles[1], 'Would pay $10 a month, latest test'),
+      fromTile(buyer.tiles[1], 'Would pay $10 a month, one-offer test'),
       { label: 'Cost to help one person sleep well, today', value: usd(cost.costPerFlip), confidence: 'assumed' },
       { label: 'Journey steps that reach their goal', value: `${on} of ${strip.length}`, confidence: 'simulated' },
     ],
@@ -137,7 +137,7 @@ export function buyerBrief(): ReportBrief {
   const [tries, pays, fair] = s.tiles
   return {
     purpose: 'Answers whether people would pay for Aurelia and at what price, so we can set the price and the offer before real users arrive.',
-    answer: `In the latest {{test}}, ${pays.value} would pay $10 a month after a free week, and ${tries.value} would try. Most called ${fair.value} fair.`,
+    answer: `In the one-offer {{test}}, ${pays.value} would pay $10 a month after a free week, and ${tries.value} would try. Most called ${fair.value} fair.`,
     numbers: [fromTile(tries), fromTile(pays), fromTile(fair)],
     meaning: 'A quarter would pay, but $10 is above the fair price, so test the price before launch.',
     next: [s.actions[0], s.actions[s.actions.length - 1]].map((a) => ({ text: a.text, to: a.to, linkLabel: a.linkLabel })),

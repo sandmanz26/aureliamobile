@@ -132,7 +132,7 @@ export function V6BeforeAfterPage() {
             />
           </>
         }
-        note="Source: lib/progressModel.ts reads admin/data/sleepChapterPlan.ts (trajectory in stateFlipFormulas.ts), the same plan as Admin → Chapters. The words from v5 stay underneath."
+        note="Source: the sleep chapter plan and the StateFlips score curve, the same plan as Admin → Chapters. The words from v5 stay underneath."
       />
 
       <p className="flex items-start gap-8 rounded-12 border border-adm-line bg-adm-surface p-16 text-14 text-adm-ink">

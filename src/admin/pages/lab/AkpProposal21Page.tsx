@@ -109,7 +109,7 @@ function Business() {
         ))}
       </ol>
       {!all && <button type="button" onClick={() => setAll(true)} className="min-h-44 rounded-8 border border-adm-line bg-adm-surface px-12 text-13 font-medium text-adm-ink sm:hidden">Show all {dims.length} dimensions</button>}
-      <p className="text-13 text-adm-ink-2">Segments: B2C, B2B, B2B2C or Shared, by the same rule as 2.0. Mapping rule: plays by funnel step, prices by kind of offer, metrics by what they measure; written in <span className="font-mono">akpProposal21.ts</span>, yours to correct.</p>
+      <p className="text-13 text-adm-ink-2">Segments: B2C, B2B, B2B2C or Shared, by the same rule as 2.0. Mapping rule: plays by funnel step, prices by kind of offer, metrics by what they measure; our draft, yours to correct.</p>
     </section>
   )
 }

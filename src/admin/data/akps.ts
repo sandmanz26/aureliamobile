@@ -569,7 +569,7 @@ export function akpSummary(): AkpSummary {
     flipsChapterReady: stateFlips().filter((f) => CHAPTER_FAMILIES.every((fam) => strategy.some((a) => a.family === fam && a.flips.includes(f.id)))).length,
     flips: stateFlips().length,
     foundation: found.length,
-    foundationReviewed: found.filter((a) => a.status !== 'draft').length,
+    foundationReviewed: found.filter((a) => a.status === 'reviewed' || a.status === 'approved').length,
     foundationByReason: Object.fromEntries(FOUNDATION_REASONS.map((r) => [r, found.filter((a) => a.foundation === r).length])) as Record<FoundationReason, number>,
     foundationByFunction: Object.fromEntries(FUNCTIONS.map((f) => [f, found.filter((a) => a.fn === f).length])) as Record<AkpFunction, number>,
   }

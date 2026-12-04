@@ -556,7 +556,7 @@ function TimeSection() {
         <li className="flex items-start gap-8"><Badge tone="warning">Assumption</Badge><span>Minutes: {MINUTES_RULE}</span></li>
         <li className="flex items-start gap-8"><Badge tone="warning">Assumption</Badge><span>Listens: {LISTENS_RULE}</span></li>
         <li className="flex items-start gap-8"><Badge tone="warning">Assumption</Badge><span>{PACE_RULE}</span></li>
-        <li className="flex items-start gap-8"><Badge>Model</Badge><span>Chapters and the score before each come from the one model (trajectory in stateFlipFormulas.ts); a chapter’s causal layer is the layer of its score.</span></li>
+        <li className="flex items-start gap-8"><Badge>Model</Badge><span>Chapters and the score before each come from the one model (the StateFlips score curve); a chapter’s causal layer is the layer of its score.</span></li>
       </ul>
     </div>
   )
@@ -685,7 +685,7 @@ export function ChaptersPage() {
           {t.chapters} short chapters ({t.minutes} minutes in all) take one person to good sleep for {usd(t.oneJourney)}. Counting the people who stop and the ones it does not help, that is {usd(t.costPerFlip)} per StateFlip, against {usd(t.model.costPerFlip)} when the model prices 10-minute chapters.
         </Block>
         <Block icon={Database} title="Where the numbers come from">
-          Score and uplift: the one model (<Link className="underline underline-offset-2" to="/admin/stateflips?tab=detail#sf-chapters">StateFlips</Link>). Price per media: the <Link className="underline underline-offset-2" to="/admin/reports/cost">Cost report</Link>’s Balanced preset. AKPs: our draft plan. Minutes and the planner’s rules: assumptions.
+          Score and uplift: the one model (<Link className="underline underline-offset-2" to="/admin/stateflips?tab=detail#sf-chapters">StateFlips</Link>). Price per media: the <Link className="underline underline-offset-2" to="/admin/reports/cost">Cost report</Link>’s “Balanced” price option (the middle of its three). AKPs: our draft plan. Minutes and the planner’s rules: assumptions.
         </Block>
       </section>
 

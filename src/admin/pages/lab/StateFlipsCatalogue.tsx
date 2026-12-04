@@ -712,7 +712,7 @@ export function AkpCatalogue() {
       <AkpEditBar onNew={() => open(akpItem(addAkp(store)))} />
       <section aria-label="Summary" className="flex min-w-0 flex-col gap-12 rounded-12 border border-adm-line bg-adm-surface p-16 lg:p-20">
         <p className="max-w-[860px] text-16 font-semibold leading-snug text-adm-ink">
-          {s.total.toLocaleString('en')} AKPs (v2): {s.byKind.goal} goal AKPs (what to reach), {s.byKind.strategy.toLocaleString('en')} strategy and tactic AKPs (how) and {s.byKind.measure} measure AKPs (how an effect is read). {s.fromFile} come straight from the workbooks; {s.drafted.toLocaleString('en')} are drafted by us from the business owner’s briefs. {s.flipsChapterReady} of {s.flips} StateFlips can assemble a chapter (a script, voice, music and image AKP each). {s.foundation.toLocaleString('en')} form the Foundation 1,000 ({s.foundationReviewed} reviewed so far).
+          {s.total.toLocaleString('en')} AKPs (v2): {s.byKind.goal} goal AKPs (what to reach), {s.byKind.strategy.toLocaleString('en')} strategy and tactic AKPs (how) and {s.byKind.measure} measure AKPs (how an effect is read). {s.fromFile.toLocaleString('en')} come straight from the workbooks; {s.drafted.toLocaleString('en')} are drafted by us from the business owner’s briefs. {s.flipsChapterReady} of {s.flips} StateFlips can assemble a chapter (a script, voice, music and image AKP each). {s.foundation.toLocaleString('en')} form the Foundation 1,000 ({s.foundationReviewed} reviewed so far).
         </p>
         <h3 className="text-12 font-semibold text-adm-ink">By function</h3>
         <dl className="grid grid-cols-2 gap-8 lg:grid-cols-5">
@@ -747,7 +747,7 @@ export function AkpCatalogue() {
           </div>
         </div>
         <p className="text-12 text-adm-ink-2">
-          By function: wellness {s.byFunction.wellness}, product {s.byFunction.product}, business {s.byFunction.business}, brand {s.byFunction.brand} (drafted from the business owner’s marketing ReadMe types, pending his sheet), analysis {s.byFunction.analysis}, identity {s.byFunction.identity}. {s.links} typed links between AKPs. Status: {all.filter((a) => a.status === 'draft').length} draft, {all.filter((a) => a.status === 'reviewed').length} reviewed, {all.filter((a) => a.status === 'approved').length} approved. Every count here includes the edits made in the admin.
+          By function: wellness {s.byFunction.wellness}, product {s.byFunction.product}, business {s.byFunction.business}, brand {s.byFunction.brand} (drafted from the business owner’s marketing ReadMe types, pending his sheet), analysis {s.byFunction.analysis}, identity {s.byFunction.identity} (the universal naming counts identity under Wellness: {s.byFunction.wellness + s.byFunction.identity}). {s.links.toLocaleString('en')} typed links between AKPs. Status: {all.filter((a) => a.status === 'draft').length.toLocaleString('en')} draft, {all.filter((a) => a.status === 'superseded draft').length} replaced by a newer draft, {all.filter((a) => a.status === 'reviewed').length} reviewed, {all.filter((a) => a.status === 'approved').length} approved. Every count here includes the edits made in the admin.
         </p>
       </section>
 

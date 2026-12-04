@@ -673,7 +673,8 @@ function systemTree(s: ReturnType<typeof akpSummary>): TNode {
   return {
     id: 'brain', label: 'Aurelia AI brain', sub: `${n(s.total)} AKPs`, c: 'definition',
     children: [
-      { id: 'wellness', label: 'Wellness', sub: n(s.byFunction.wellness), c: 'akp', group: 'Wellness dimensions (what a session is made of)', children: wellness },
+      // U204: Identity AKPs sit under Wellness in the universal naming, so the five add up to the total (2,338, as on AKPs).
+      { id: 'wellness', label: 'Wellness', sub: n(s.byFunction.wellness + s.byFunction.identity), c: 'akp', group: 'Wellness dimensions (what a session is made of)', children: wellness },
       { id: 'product', label: 'Product', sub: n(s.byFunction.product), c: 'akp' },
       {
         id: 'business', label: 'Business', sub: n(s.byFunction.business), c: 'akp',

@@ -58,12 +58,31 @@ export const ASK_LINKS: Record<string, { to: string; label: string }> = {
   A6: { to: '/wiki/api', label: 'API v2 (wiki)' },
   A39: { to: '/wiki/b2b2c/owner-thesis', label: 'His thesis' },
   A17: { to: '/wiki/b2b2c/owner-thesis', label: 'His thesis' },
+  // U204 (J283): pages that existed but were not linked from the tracker.
+  A13: { to: '/admin/reports/competitors', label: 'Competitors report' },
+  A47: { to: '/admin/api-hub', label: 'API Hub' },
+  A48: { to: '/admin/api-hub', label: 'API Hub' },
+  A49: { to: '/admin/command-center', label: 'Command Center' },
+  A60: { to: '/admin/stateflips', label: 'StateFlips' },
+  A66: { to: '/admin/akp-proposal-2-1', label: 'AKP proposal 2.1' },
+  A67: { to: '/admin/akps', label: 'AKPs' },
+  A68: { to: '/admin/akps?view=pipeline', label: 'Media pipeline' },
+  A69: { to: '/admin/akp-proposal-2', label: 'AKP proposal 2.0' },
+  A73: { to: '/admin/akps?view=tree', label: 'AKP tree' },
+  A74: { to: '/admin/chapters', label: 'Chapters' },
+  A75: { to: '/admin/chapters', label: 'Chapters' },
+  A79: { to: '/admin/session-builder', label: 'How a session is built' },
+  A80: { to: '/admin/personas', label: 'Personas' },
+  A81: { to: '/admin/akp-proposal-2-1', label: 'AKP proposal 2.1' },
+  A82: { to: '/admin/akp-proposal-2-1', label: 'AKP proposal 2.1' },
+  A83: { to: '/admin/akp-proposal-2-1', label: 'AKP proposal 2.1' },
 }
 
 export function statusOf(text: string): AskStatus {
   const t = text.toLowerCase()
   if (/^done/.test(t)) return 'done'
-  if (/^partial/.test(t)) return 'partial'
+  // U204: "partly done" and "drafted" are partial, not "not started yet".
+  if (/^(partial|partly|drafted)/.test(t)) return 'partial'
   if (/on staging|production/.test(t)) return 'live'
   if (/parked/.test(t)) return 'parked'
   if (/waiting|needs permission/.test(t)) return 'waiting'
@@ -80,6 +99,27 @@ export const plain = (s: string) =>
     .replace(/Eugene/g, 'the business owner')
     .replace(/Hussein['’]s/g, 'a designer’s')
 
+/**
+ * U204: the status lines in the brief carry our internal update ids (U###,
+ * J###, O##) and repository paths. The business owner cannot open either, so
+ * they are dropped on screen; the brief keeps them for us.
+ */
+export const withoutIds = (s: string) =>
+  s
+    .replace(/`[^`]*\/[^`]*`/g, 'a note in the team documents')
+    .replace(/`/g, '')
+    .replace(/\bdocs\/[\w./-]+\.md\b/g, 'a note in the team documents')
+    .replace(/\s+since [UJ]\d{2,3}\b/g, '')
+    .replace(/\b[UJO]\d{2,3}\b/g, '')
+    .replace(/\(\s*(?:[,;]\s*)*\)/g, '')
+    .replace(/\(\s*(?:[,;]\s*)+/g, '(')
+    .replace(/(?:\s*[,;])+\s*\)/g, ')')
+    .replace(/\(\s*(?:and\s*)?\)/g, '')
+    .replace(/,\s*(?:,\s*)+/g, ', ')
+    .replace(/\s+([,;:)])/g, '$1')
+    .replace(/\s{2,}/g, ' ')
+    .trim()
+
 export function parseAsks(md: string): Ask[] {
   const start = md.indexOf('## 0.')
   if (start < 0) return []
@@ -89,8 +129,8 @@ export function parseAsks(md: string): Ask[] {
   for (const line of section.split('\n')) {
     const m = /^\|\s*(A\d+)\s*\|(.*)\|(.*)\|(.*)\|\s*$/.exec(line)
     if (!m) continue
-    const statusText = plain(m[4].trim())
-    out.push({ id: m[1], ask: plain(m[2].trim()), from: plain(m[3].trim()), statusText, status: statusOf(statusText), link: ASK_LINKS[m[1]] })
+    const statusText = withoutIds(plain(m[4].trim()))
+    out.push({ id: m[1], ask: withoutIds(plain(m[2].trim())), from: plain(m[3].trim()), statusText, status: statusOf(statusText), link: ASK_LINKS[m[1]] })
   }
   return out.sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)))
 }

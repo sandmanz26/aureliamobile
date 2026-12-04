@@ -11,3 +11,12 @@ describe('admin page help', () => {
     for (const [k, h] of Object.entries(PAGE_HELP)) expect(h.what.length, k).toBeGreaterThan(10)
   })
 })
+
+describe('sample-data note on operations pages (U204)', () => {
+  it('says the operations modules are sample data', async () => {
+    const { helpFor, SAMPLE_NOTE } = await import('./pageHelp')
+    expect(helpFor('/admin/users', 'Every account and its activity')?.note).toBe(SAMPLE_NOTE)
+    expect(helpFor('/admin/revenue/', 'Income')?.note).toBe(SAMPLE_NOTE)
+    expect(helpFor('/admin/nowhere', 'x')?.note).toBeUndefined()
+  })
+})

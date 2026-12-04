@@ -105,7 +105,7 @@ function TherapeuticMap() {
     <div className="flex flex-col gap-16">
       <PageHeader title="Therapeutic map" description="Product, business and wellness as one triangle, and the steps from a bad state to a good one." />
       <p className="text-12 text-adm-muted" data-dimension-mapping>
-        Worlds on the shared five dimensions (dimensions.ts): {worldMappingLine(WORLDS.map((w) => ({ id: w.id, label: w.title })))}. All five sit under the wellness corner.
+        Worlds on the five shared dimensions (the same five as StateFlips): {worldMappingLine(WORLDS.map((w) => ({ id: w.id, label: w.title })))}. All five sit under the wellness corner.
       </p>
       {!RELEASES.adminNav2 && summaryBlock}
       <PageTabs

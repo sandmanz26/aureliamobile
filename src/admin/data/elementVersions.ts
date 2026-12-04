@@ -59,8 +59,9 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
     key: '/admin/akps',
     name: 'AKPs',
     history: [
+      { version: 'v7', date: '2026-12-04', uid: 'U204', change: 'Foundation 1,000 review count no longer counts a replaced draft as reviewed (0, not 1); the Tree view text drops "staging only".' },
       { version: 'v6', date: '2026-12-04', uid: 'U190', change: 'Graph StateFlip picker as group → StateFlip; panning no longer crashes; the rail matches ?family.' },
-      { version: 'v5', date: '2026-12-04', uid: 'U184', change: 'PathAtlas and Brand workbook rows as AKPs on both sites (4,058 in all); Tree view on staging.' },
+      { version: 'v5', date: '2026-12-04', uid: 'U184', change: 'PathAtlas and Brand workbook rows as AKPs on both sites (4,058 in all); Tree view on staging, on production since U200.' },
       { version: 'v4', date: '2026-12-03', uid: 'U181', change: 'One universal naming on every AKP (e.g. WL-MET-012), Function → Dimension → Layer.' },
       { version: 'v3', date: '2026-11-28', uid: 'U150', change: 'Catalogue 1,046 → 3,106 across Wellness, Product, Business and Brand.' },
       { version: 'v2', date: '2026-11-28', uid: 'U149', change: 'Editable AKPs and the AKP graph (add, edit, link, revert).' },
@@ -90,6 +91,7 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
     key: '/admin/akp-proposal-2-1',
     name: 'AKP proposal 2.1',
     history: [
+      { version: 'v2.4', date: '2026-12-04', uid: 'U204', change: 'No file name in the Business mapping note.' },
       { version: 'v2.3', date: '2026-12-04', uid: 'U205', change: 'The page is the proposal: Q&A block removed; before → after like-for-like (26 → 39 dimensions, + Sub-branch level, each tree marked deeper / changed / unchanged); Build and Defaults moved below as reference.' },
       { version: 'v2.2', date: '2026-12-04', uid: 'U201', change: 'Reads on a phone: the AFTER card shows each answer inline (Wellness accordion, Business chips, build flow, defaults), BEFORE folds to one line; example script for sleep chapter 7.' },
       { version: 'v2.1', date: '2026-12-04', uid: 'U199', change: 'His four questions answered: Wellness third level, 18 drafted Business dimensions, how a session is built, our defaults.' },
@@ -101,6 +103,7 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
     key: '/admin/stateflips',
     name: 'StateFlips',
     history: [
+      { version: 'v6', date: '2026-12-04', uid: 'U204', change: 'AKP status line adds the replaced drafts, so it sums to the total.' },
       { version: 'v5', date: '2026-12-03', uid: 'U182', change: 'Time per StateFlip in the list (minutes, listens, days to flip).' },
       { version: 'v4', date: '2026-11-29', uid: 'U165', change: 'Sleep: every chapter and its AKPs, score before → after per chapter.' },
       { version: 'v3', date: '2026-11-29', uid: 'U162', change: 'One model for chance, chapters and cost per StateFlip everywhere.' },
@@ -112,6 +115,7 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
     key: '/admin/chapters',
     name: 'Chapters',
     history: [
+      { version: 'v3', date: '2026-12-04', uid: 'U204', change: 'Plain wording for the price option and the score curve; no file names in the text.' },
       { version: 'v2', date: '2026-12-03', uid: 'U182', change: 'Chapter time model and the Coach Planner game plan (3 StateFlips, re-plan after check-ins).' },
       { version: 'v1', date: '2026-12-01', uid: 'U170', change: 'The chapter as the one unit: five layers, cost per chapter, the Coach Planner simulator.' },
     ],
@@ -121,6 +125,7 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
     key: '/admin/session-builder',
     name: 'How a session is built',
     history: [
+      { version: 'v3', date: '2026-12-04', uid: 'U204', change: 'Internal update ids removed from the PathAtlas lines.' },
       { version: 'v2', date: '2026-12-04', uid: 'U185', change: 'Voice, Music, Image, Video and Assembly after Script, with the Production Brief.' },
       { version: 'v1', date: '2026-11-28', uid: 'U148', change: 'Meta → Path → Script, 16 steps, with a worked sleep example.' },
     ],
@@ -136,6 +141,8 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
     key: '/admin/api-hub',
     name: 'API Hub',
     history: [
+      { version: 'v3', date: '2026-12-04', uid: 'U204', change: '"Balanced preset" explained as the Cost report\'s middle price option.' },
+      { version: 'v2', date: '2026-12-04', uid: 'U203', change: '"In use (model default)" renamed "Planned default · not connected": no supplier is connected.' },
       { version: 'v1', date: '2026-12-04', uid: 'U196', change: 'Every AI model supplier per task, with the AI-model tournament simulation (A47).' },
     ],
   },
@@ -143,6 +150,7 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
     key: '/admin/big-picture',
     name: 'Big picture',
     history: [
+      { version: 'v4', date: '2026-12-04', uid: 'U204', change: 'Wellness counts its Identity AKPs (2,338, as on AKPs), so the five functions add up to the total.' },
       { version: 'v3', date: '2026-12-04', uid: 'U193', change: 'Level labels and groups on every tree; One chapter, DOJO and Other words added.' },
       { version: 'v2', date: '2026-12-04', uid: 'U192', change: 'Node-and-branch trees: the whole system, one StateFlip, the dimensions.' },
       { version: 'v1', date: '2026-12-04', uid: 'U191', change: 'His vocabulary as diagrams: AKP → Chapter → StateFlip → Tournament.' },
@@ -152,6 +160,7 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
     key: 'admin.help',
     name: 'Help drawer',
     history: [
+      { version: 'v2', date: '2026-12-04', uid: 'U204', change: 'Operations pages say they are sample data.' },
       { version: 'v1', date: '2026-12-04', uid: 'U189', change: 'A Help button in the header explains the current page for a new user.' },
     ],
   },

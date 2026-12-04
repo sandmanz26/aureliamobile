@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import appSrc from '../../App.tsx?raw'
 import contextMd from '../../../docs/briefs/EUGENE-CONTEXT.md?raw'
-import { ASK_LINKS, OWNER_ASKS, parseAsks, statusOf } from './ownerAsks'
+import { ASK_LINKS, OWNER_ASKS, parseAsks, statusOf, withoutIds } from './ownerAsks'
 
 /* U162 (J216): the ask tracker's links point at the page that answers each ask (foundation audit §3.3). */
 
@@ -37,5 +37,21 @@ describe('ask tracker (U162)', () => {
     expect(contextMd).not.toMatch(/Last updated 2026-11-24/)
     expect(statusOf('Partial: x')).toBe('partial')
     expect(statusOf('done as draft')).toBe('done')
+  })
+})
+
+describe('ask tracker reads plainly (U204)', () => {
+  it('shows no internal update ids or repository paths', () => {
+    for (const a of OWNER_ASKS) {
+      expect(a.statusText, a.id).not.toMatch(/\b[UJO]\d{2,3}\b|`|docs\//)
+      expect(a.statusText, a.id).not.toMatch(/\(\s*\)|\(\s*[,;]|[,;]\s*\)/)
+    }
+    expect(withoutIds('partial (U196, J269; on production since U200): API Hub')).toBe('partial (on production): API Hub')
+    expect(withoutIds('open (O54)')).toBe('open')
+  })
+
+  it('counts "partly done" as partial, not as not started', () => {
+    expect(statusOf('partly done: AI brain page')).toBe('partial')
+    expect(statusOf('drafted: 18 dimensions')).toBe('partial')
   })
 })

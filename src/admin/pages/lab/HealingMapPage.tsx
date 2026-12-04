@@ -174,7 +174,7 @@ function HealingMap() {
     <div className="flex flex-col gap-16">
       <PageHeader title="Wellness map" description="Which building blocks of a session tend to help which bad state, and where each link comes from." />
       <p className="text-12 text-adm-muted" data-dimension-mapping>
-        Worlds on the shared five dimensions (dimensions.ts): {worldMappingLine(WORLDS.map((w) => ({ id: w.id, label: w.short })))}.
+        Worlds on the five shared dimensions (the same five as StateFlips): {worldMappingLine(WORLDS.map((w) => ({ id: w.id, label: w.short })))}.
       </p>
       {!RELEASES.adminNav2 && summaryBlock}
       <PageTabs

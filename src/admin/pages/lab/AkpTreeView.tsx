@@ -141,7 +141,7 @@ export function AkpTreeView() {
     <section aria-label="Knowledge tree" className="flex min-w-0 flex-col gap-12 rounded-12 border border-adm-line bg-adm-surface p-16 lg:px-20" data-akp-tree>
       <div className="flex flex-col gap-4">
         <h2 className="text-16 font-semibold text-adm-ink">Knowledge tree</h2>
-        <p className="max-w-[920px] text-13 text-adm-ink-2">Every AKP in its place: Function → Dimension → Layer → AKP, with the count at each branch. Open a branch to go down; open an AKP to read it. The view is staging only; the business owner’s PathAtlas and Brand & Marketing workbooks are imported on both sites (draft, U183, U184). Business’s dimensions are its models: B2C, B2B, B2B2C and Shared.</p>
+        <p className="max-w-[920px] text-13 text-adm-ink-2">Every AKP in its place: Function → Dimension → Layer → AKP, with the count at each branch. Open a branch to go down; open an AKP to read it. The business owner’s PathAtlas and Brand & Marketing workbooks are imported (draft). Business’s dimensions are its models: B2C, B2B, B2B2C and Shared.</p>
       </div>
       <ul className="flex min-w-0 flex-col gap-2">
         {tree.map((f) => (

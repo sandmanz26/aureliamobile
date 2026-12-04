@@ -339,17 +339,17 @@ export function cascadeFor(on: boolean): CascadeStep[] {
   const next: Partial<Record<number, Pick<CascadeStep, 'today' | 'missing' | 'state' | 'feeds'>>> = {
     5: {
       feeds: 'PathAtlas methods (Wellness · Method AKPs, dimension “Path · <category>”), linked to their techniques; the StateFlip’s script AKPs',
-      today: `${n('PathAtlas methods')} method AKPs from the PathAtlas CNN workbook in ${cats} categories, each with description, principle, evidence and skills, and the techniques it hosts linked (U183).`,
+      today: `${n('PathAtlas methods')} method AKPs from the PathAtlas CNN workbook in ${cats} categories, each with description, principle, evidence and skills, and the techniques it hosts linked.`,
       missing: 'Step-by-step instructions live in the techniques (step 6); the choice of method per person is not scored yet (step 9).', state: 'exists',
     },
     6: {
       feeds: 'PathAtlas techniques (Wellness · Technique AKPs), each part of its method; script guidance per technique type',
-      today: `${n('PathAtlas techniques')} technique AKPs from PathAtlas, each part of its method, ${outlined} with an outline; ${n('PathAtlas script guidance')} script guides (pauses, sentences, tone, closing) per technique type (U183).`,
+      today: `${n('PathAtlas techniques')} technique AKPs from PathAtlas, each part of its method, ${outlined} with an outline; ${n('PathAtlas script guidance')} script guides (pauses, sentences, tone, closing) per technique type.`,
       missing: 'Steps for most techniques, timing and contraindications.', state: 'partial',
     },
     7: {
       feeds: 'PathAtlas frameworks (Wellness · Method AKPs) and the BAR workbook’s Frameworks KB',
-      today: `${n('PathAtlas frameworks')} framework AKPs from PathAtlas (focus, key concepts, application, in 10 framework categories), linked to the techniques they name, beside the 50 Frameworks KB rows (U183).`,
+      today: `${n('PathAtlas frameworks')} framework AKPs from PathAtlas (focus, key concepts, application, in 10 framework categories), linked to the techniques they name, beside the 50 Frameworks KB rows.`,
       missing: 'Which framework fits which StateFlip is not scored yet (step 9).', state: 'exists',
     },
   }

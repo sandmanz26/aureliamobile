@@ -229,7 +229,7 @@ function FunctionCard({ fn, metrics, extra }: { fn: FunctionId; metrics: BrainMe
 function FunctionExtra({ fn, paid }: { fn: FunctionId; paid: string }) {
   if (fn === 'wellness') {
     const s = stateFlipSummary()
-    return <p className="text-12 text-adm-ink-2">{s.total} StateFlips across 5 dimensions; {akpSummary().byFunction.wellness} wellness AKPs. <Link className="font-medium underline" to="/admin/stateflips">Open StateFlips</Link>{RELEASES.chapters && <> · <Link className="font-medium underline" to="/admin/chapters">Open Chapters</Link></>}</p>
+    return <p className="text-12 text-adm-ink-2">{s.total} StateFlips across 5 dimensions; {akpSummary().byFunction.wellness + akpSummary().byFunction.identity} wellness AKPs. <Link className="font-medium underline" to="/admin/stateflips">Open StateFlips</Link>{RELEASES.chapters && <> · <Link className="font-medium underline" to="/admin/chapters">Open Chapters</Link></>}</p>
   }
   if (fn === 'product') return <p className="text-12 text-adm-ink-2">{akps().filter((a) => a.id.startsWith('PR-')).length} product AKPs (PR-). <Link className="font-medium underline" to="/admin/user-journey">Open the user journey</Link></p>
   return <p className="text-12 text-adm-ink-2">Stages: {STAGES.map((s) => s.title).join(' → ')}. Test 8 would pay: {paid}. <Link className="font-medium underline" to="/admin/business-funnel">Open the business funnel</Link></p>

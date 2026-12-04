@@ -186,12 +186,12 @@ function Tournament() {
         <div className="rounded-12 border border-adm-s3/45 bg-adm-s3/10 p-12">
           <p className="text-12 text-adm-good-ink">Cost per chapter (10 min) <Tag l="computed" /></p>
           <p className="mt-4 text-21 font-semibold tabular-nums text-adm-ink">{usd(effect.perChapter)}</p>
-          <p className="text-12 text-adm-ink-2">Balanced preset {usd(effect.balancedPerChapter)} · {delta(effect.perChapter, effect.balancedPerChapter)}</p>
+          <p className="text-12 text-adm-ink-2">Today's estimate (Balanced option) {usd(effect.balancedPerChapter)} · {delta(effect.perChapter, effect.balancedPerChapter)}</p>
         </div>
         <div className="rounded-12 border border-adm-s5/40 bg-adm-s5/10 p-12">
           <p className="text-12 text-adm-s5">Cost per StateFlip (sleep model) <Tag l="computed" /></p>
           <p className="mt-4 text-21 font-semibold tabular-nums text-adm-ink">{usd(effect.perFlip)}</p>
-          <p className="text-12 text-adm-ink-2">Balanced preset {usd(effect.balancedPerFlip)} · {delta(effect.perFlip, effect.balancedPerFlip)}</p>
+          <p className="text-12 text-adm-ink-2">Today's estimate (Balanced option) {usd(effect.balancedPerFlip)} · {delta(effect.perFlip, effect.balancedPerFlip)}</p>
         </div>
       </div>
 

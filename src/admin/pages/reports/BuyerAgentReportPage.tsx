@@ -85,7 +85,7 @@ function BuyerAgentReport() {
       {RELEASES.buyerAgentV2 && (
         <div className="flex flex-wrap items-center gap-8">
           <BuyerVersionSwitch version={version} onChange={setVersion} />
-          <span className="text-12 text-adm-muted">{version === 2 ? 'v2: cluster × persona buyers on today’s variables (U197). v1 is every test up to test 9, unchanged.' : 'v1: every buyer test up to test 9, as it was.'}</span>
+          <span className="text-12 text-adm-muted">{version === 2 ? 'v2: cluster × persona buyers on today’s variables. v1 is every test up to test 9, unchanged.' : 'v1: every buyer test up to test 9, as it was.'}</span>
         </div>
       )}
       {version === 2 ? <BuyerAgentV2 /> : (

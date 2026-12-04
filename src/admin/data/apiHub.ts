@@ -77,7 +77,7 @@ export const STATUS_TEXT: Record<Status, string> = {
   candidate: 'Candidate',
   'not-integrated': 'Not integrated',
 }
-export const STATUS_NOTE = 'No supplier API is called yet: "planned default" means the cost model uses it for its estimates (the Balanced preset); nothing is connected, "candidate" that it is priced in the catalogue, "not integrated" that it is listed only.'
+export const STATUS_NOTE = 'No supplier API is called yet: "planned default" means the cost model uses it for its estimates ("Balanced", the middle of the Cost report’s price options); nothing is connected, "candidate" that it is priced in the catalogue, "not integrated" that it is listed only.'
 
 const BALANCED = PRESETS.find((p) => p.id === 'balanced')!
 

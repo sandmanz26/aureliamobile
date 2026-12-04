@@ -127,7 +127,7 @@ export const PAGE_HELP: Record<string, PageHelp> = {
   '/admin/reports/buyer-agent': {
     what: 'Would simulated buyers pay, and at what price.',
     how: [
-      'On staging, the v1 / v2 switch at the top picks the model. v1 is every buyer test up to test 9, unchanged; ?v=1 opens it.',
+      'The v1 / v2 switch at the top picks the model. v1 is every buyer test up to test 9, unchanged; ?v=1 opens it.',
       'v2 makes 975 buyers (195 Audience CNN clusters × 5 personas) with a problem StateFlip, time a day, an emotional state from doubtful to trusting and a price anchored on Calm, Headspace and Waking Up.',
       'Read “What changed from v1” first, then the price test, offers, objections and the ranking by margin × likelihood. Every assumption is labelled ours or source.',
     ],
@@ -152,8 +152,24 @@ export const PAGE_HELP: Record<string, PageHelp> = {
   },
 }
 
-/** The help for a path: its own entry, else the sidebar hint. */
+/**
+ * U204 (J283): the operations modules (People and safety, Content, Money, AI
+ * and platform) are sample data for a backend that does not exist. Their help
+ * fell back to the sidebar hint alone ("Every account and its activity"),
+ * which read as if the accounts were real; it now says so.
+ */
+export const SAMPLE_PAGES = new Set([
+  '/admin/users', '/admin/roles', '/admin/moderation', '/admin/compliance', '/admin/audit',
+  '/admin/sessions', '/admin/challenges', '/admin/notifications', '/admin/outcomes',
+  '/admin/revenue', '/admin/pricing', '/admin/payments', '/admin/coins',
+  '/admin/ai', '/admin/cockpit-rules', '/admin/signal-sources', '/admin/experiments', '/admin/settings', '/admin/back-office',
+])
+export const SAMPLE_NOTE = 'Sample data: there is no backend yet, so no account, payment, request or result on this page is real.'
+
+/** The help for a path: its own entry, else the sidebar hint (with the sample-data note on operations pages). */
 export function helpFor(pathname: string, hint?: string): PageHelp | null {
   const path = pathname.replace(/\/+$/, '') || '/admin'
-  return PAGE_HELP[path] ?? (hint ? { what: hint } : null)
+  if (PAGE_HELP[path]) return PAGE_HELP[path]
+  if (!hint) return null
+  return SAMPLE_PAGES.has(path) ? { what: hint, note: SAMPLE_NOTE } : { what: hint }
 }
