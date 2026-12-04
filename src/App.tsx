@@ -88,6 +88,7 @@ const AuditPage = lazy(() => import('./admin/pages/AuditPage').then((m) => ({ de
 const SettingsPage = lazy(() => import('./admin/pages/SettingsPage').then((m) => ({ default: m.SettingsPage })))
 const UserJourneyPage = lazy(() => import('./admin/pages/UserJourneyPage').then((m) => ({ default: m.UserJourneyPage })))
 const BusinessFunnelPage = lazy(() => import('./admin/pages/BusinessFunnelPage').then((m) => ({ default: m.BusinessFunnelPage })))
+const ApiHubPage = lazy(() => import('./admin/pages/ApiHubPage').then((m) => ({ default: m.ApiHubPage })))
 const BigPicturePage = lazy(() => import('./admin/pages/BigPicturePage').then((m) => ({ default: m.BigPicturePage })))
 const DictionaryPage = lazy(() => import('./admin/pages/DictionaryPage').then((m) => ({ default: m.DictionaryPage })))
 const AkpsPage = lazy(() => import('./admin/pages/lab/AkpsPage').then((m) => ({ default: m.AkpsPage })))
@@ -279,6 +280,8 @@ export default function App() {
             <Route path="akps" element={<AkpsPage />} />
             {/* U163 (J217): plain meanings of the words, before the Overview. */}
             {RELEASES.bigPicture && <Route path="big-picture" element={<BigPicturePage />} />}
+            {/* U196 (J269, A48 + A47): staging only (RELEASES). */}
+            {RELEASES.apiHub && <Route path="api-hub" element={<ApiHubPage />} />}
             <Route path="dictionary" element={<DictionaryPage />} />
             {/* U147 (J206): the five functions of the AI brain as one model. */}
             <Route path="ai-brain" element={

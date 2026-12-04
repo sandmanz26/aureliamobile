@@ -53,7 +53,7 @@ import {
   X,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { GitCompareArrows, Swords } from 'lucide-react'
+import { GitCompareArrows, Plug, Swords } from 'lucide-react'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -257,6 +257,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
   '/admin/reports/ux-feedback': MessageSquare,
   '/admin/reports/combination': Layers,
   '/admin/reports/cost': BadgeDollarSign,
+  '/admin/api-hub': Plug,
   '/admin/reports/b2b2c': Handshake,
   '/admin/reports/competitors': Swords,
   '/admin/reports/metrics': Calculator,
@@ -301,6 +302,8 @@ const NAV2: NavGroup[] = [
     defaultOpen: true,
     items: [
       // U191 (J259): staging only (RELEASES).
+      // U196 (J269): staging only (RELEASES).
+      ...(RELEASES.apiHub ? [{ to: '/admin/api-hub', label: 'API Hub', flag: 'admin', hint: 'All our AI model suppliers per task, and the AI-model tournament that picks between them' }] : []),
       ...(RELEASES.bigPicture ? [{ to: '/admin/big-picture', label: 'Big picture', flag: 'admin', hint: 'The vocabulary as diagrams: AKP, chapter, StateFlip, tournament, score, layer, dimension' }] : []),
       { to: '/admin/dictionary', label: 'Dictionary', flag: 'admin', hint: 'Plain meanings of AKP, StateFlip, chapter and the other words used here' },
       { to: '/admin/ai-brain', label: 'Overview', flag: 'adminAiBrain', hint: 'The five functions as one model: targets, share of each target reached, feature ranking' },

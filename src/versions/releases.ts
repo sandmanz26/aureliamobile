@@ -90,6 +90,8 @@ export const RELEASES = {
   bigPicture: BUILD.environment !== 'production',
   /** Admin → Reports → Competitors (U195, J265; A13): Calm, Headspace and Waking Up against Aurelia, with a Google Analytics note (A14). Staging only until asked. */
   competitorsReport: BUILD.environment !== 'production',
+  /** Admin → AI brain → API Hub (U196, J269; A48 + A47): every AI model supplier per task, and the AI-model tournament simulation. Staging only until asked. */
+  apiHub: BUILD.environment !== 'production',
   /** Version label on admin pages and sections (U194, J264): a "v4 · 4 Dec · was v3" chip that opens the element's version history, from `src/admin/data/elementVersions.ts`. Staging only until asked. */
   elementVersions: BUILD.environment !== 'production',
   /** Admin → Personas → Audience CNN (U194, J264): the business owner's segments → persona clusters → behavioural states, with our draft mapping. Staging only until asked. */
