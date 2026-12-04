@@ -891,10 +891,10 @@ export function AdminLayout() {
   )
 }
 
-/** U187 (J248): when this deployment was last updated, in the header so it shows on a phone too (the sidebar badge is hidden below lg). */
+/** U187 (J248), time added in U202 (J279): when this deployment was last built, in the viewer's local time, in the header so it shows on a phone too (the sidebar badge is hidden below lg). */
 function UpdatedChip({ plain = false }: { plain?: boolean }) {
   const d = new Date(BUILD.builtAt)
-  const text = Number.isNaN(d.getTime()) ? null : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+  const text = Number.isNaN(d.getTime()) ? null : `${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}, ${d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`
   if (!text) return null
   const title = `Last updated ${d.toLocaleString('en-GB')} · ${BUILD.label} · ${BUILD.commit}`
   if (plain) return <span title={title}>Updated {text}</span>
