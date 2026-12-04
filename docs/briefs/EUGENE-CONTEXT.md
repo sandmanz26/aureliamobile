@@ -101,6 +101,9 @@
 | A19 | Feature lock so the final API can be planned | J164 | open (O54) |
 | A20 | The 10 metrics approved and shown | row 31 | open (O46) |
 | A21 | Retreat-in-a-Box questions; B2B2C Phase 0 decisions | rows 30, 35 | waiting on him (O45, O49) |
+| A81 | Business should have the 18 AKP dimensions from the Figma Make prototype | 2026-12-04 brief (18.58) | open: the 18 in the prototype are Product's; Business's were never sent; asked him for the list (J274) |
+| A82 | Wellness looks too simple in 2.0: show what is inside Script, Music, Image… | 2026-12-04 brief (18.59) | answered with counts (J274); showing the third level in the 2.0 tree proposed |
+| A83 | How we build the dynamic contextual prompts, and the script or video | 2026-12-04 brief (19.00) | answered (J274): Meta → Path → Script, Production Brief, media steps |
 
 ---
 
