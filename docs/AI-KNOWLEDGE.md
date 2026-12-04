@@ -1,6 +1,6 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J270** · updated 4 Dec 2026
+**Covers up to J271** · updated 4 Dec 2026
 
 The working knowledge of the agent that has run this project, written so any
 other AI (or developer) can pick it up and act the same way. It is the short,
@@ -8,6 +8,8 @@ current version. History and detail live elsewhere:
 
 - Buyer agent versions (U197, J270, staging, `RELEASES.buyerAgentV2`): v1 = tests 1–9 (`buyerRunV9.ts` and earlier), frozen and pinned in `buyerAgentV2.test.ts`; v2 = `buyerAgentV2.ts`, cluster × persona buyers on the one StateFlip model, chapter time, Buyer StateFlip states (AE rows), competitor anchors. A new model is v3: add a row to `BUYER_AGENT_VERSIONS`, a new module, keep v1/v2 runnable, and label every constant ours or source. Simulated v2: 30% buy, $70/yr best, B2B2C best offer; "not in my language" is the top objection (the app is English only).
 - Shared branch ref trap (J270): several agent worktrees and the main checkout share the `web_app` ref, so a commit made from an index based on an older HEAD silently reverts others' commits. Work on your own branch and merge origin before pushing.
+- Command Center (U198, J271, staging, `RELEASES.commandCenter`; A49): /admin/command-center, logic in `commandCenter.ts`. Exact subset search over the AI brain's 13 features (not greedy, so it is monotonic in budget from 2 up; the safety floor is taken first). AKP link = PR- screen AKPs (8 screens, suffix -ONB/-CRT/-PLY/-LIB/-PRG/-ME/-PAY/-CHK) + the sheet AKP each applies + chapter or goal AKPs per StateFlip. Always say "simulated"; state his 10,087 beside our 4,058. Review is the bottleneck.
+- The `web_app` branch ref can move under a worktree (another agent commits to it): work on your own branch name and check `git show --stat` before logging.
 - API Hub (U196, J269, staging, `RELEASES.apiHub`): /admin/api-hub reads the Cost report's `SUPPLIERS` (never copy them) plus analysis/embeddings in `apiHub.ts`. "In use" = the Balanced preset's default; no supplier API is integrated anywhere. The AI-model tournament (A47) there is a simulation: quality scores are assumptions, cost score uses a 1¢ floor so a free arm does not zero paid ones; a real tournament needs the backend and users. Label every figure list price / assumption / computed.
 - Competitors (U195, J265, staging, `RELEASES.competitorsReport`): /admin/reports/competitors reads `competitorsReport.ts`, which must match `docs/research/competitors-calm-headspace-wakingup.md`; competitor figures are their claims or analyst estimates, label them so. Headline: they sell a library, we sell a StateFlip; they are ahead on content, evidence and B2B.
 - Google Analytics (A14, J265): none in the app. Recommendation is GA4 only on landing pages for acquisition, behind consent; therapeutic data never goes to Google. The CSP is in static `vercel.json` shared by both sites, so a GA tag cannot be "enabled only when set" without splitting it: do not add a loader until the business owner decides property, consent and pages.

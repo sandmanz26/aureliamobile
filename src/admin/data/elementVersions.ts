@@ -31,13 +31,6 @@ export interface ElementVersion {
 
 export const ELEMENT_VERSIONS: ElementVersion[] = [
   {
-    key: '/admin/command-center',
-    name: 'Command Center',
-    history: [
-      { version: 'v1', date: '2026-12-04', uid: 'U198', change: 'MVP targets, minimum viable feature set over the AKPs, AKP readiness, levers, launch blockers.' },
-    ],
-  },
-  {
     key: '/admin/reports/buyer-agent',
     name: 'Buyer agent report',
     history: [
@@ -119,6 +112,13 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
     history: [
       { version: 'v2', date: '2026-12-04', uid: 'U185', change: 'Voice, Music, Image, Video and Assembly after Script, with the Production Brief.' },
       { version: 'v1', date: '2026-11-28', uid: 'U148', change: 'Meta → Path → Script, 16 steps, with a worked sleep example.' },
+    ],
+  },
+  {
+    key: '/admin/command-center',
+    name: 'Command Center',
+    history: [
+      { version: 'v1', date: '2026-12-04', uid: 'U198', change: 'MVP targets, minimum viable feature set over the AKPs, AKP readiness, levers, launch blockers.' },
     ],
   },
   {

@@ -23,7 +23,10 @@ every time — that is the whole point of it existing.
 
 /admin/reports/buyer-agent gets a v1 ↔ v2 switch. v2 simulates 975 buyers (195 Audience CNN clusters × 5 v4 personas) with a problem StateFlip, time to flip, a buyer emotional state and a competitor-anchored price; it answers buy/price, offer (B2C, B2B seat, B2B2C), objection and margin, and ranks clusters and segments by margin × likelihood. "What changed from v1" panel; v1 unchanged. Staging only, `RELEASES.buyerAgentV2`.
 ### 2026-12-04 — API Hub and AI-model tournament (U196, J269)
+### 2026-12-04 — Command Center (U198, J271)
 
+Admin → AI brain → Command Center: MVP targets, the minimum viable feature set chosen over the AKP-backed features with budget and weight sliders, AKP readiness and launch blockers. Simulated. Staging only, `RELEASES.commandCenter`.
+### 2026-12-04 — API Hub and AI-model tournament (U196, J269)
 Admin → AI brain → API Hub: every AI model supplier per task (list price with source, pipeline step, status, integration checklist, per-function usage), then the AI-model tournament as a labelled simulation with a quality vs cost slider and its effect on cost per chapter and per StateFlip. Staging only, `RELEASES.apiHub`.
 
 Branches: `web_app`, `admin_cms`. Not `web_prod` (on request).
