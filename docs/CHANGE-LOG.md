@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-04 — Audience CNN on Personas, version tags (U194, J264)
+
+/admin/personas opens with the business owner's Audience CNN workbook (5 segments, 195 persona clusters, 139 behavioural states, 15 onboarding questions, 11 script examples) as a node tree, cluster list and drawers; our mapping to dimensions, identity traits, business segments, v4 situations and StateFlips is marked "ours, to review". Admin page headers get a version chip (VersionTag) with history from `elementVersions.ts`. Staging only, `RELEASES.audienceCnn` and `RELEASES.elementVersions`.
+
+Branches: `web_app`, `admin_cms`. Not `web_prod` (on request).
+
 ### 2026-12-04 — Big picture level labels, chapter, DOJO, term map (U193, J262)
 
 /admin/big-picture: every tree names its levels (column heads on desktop, small caps on mobile) and groups siblings on tinted bands; new trees for one chapter and for DOJO (the business owner's knowledge workbook → SF-PHY-01 steps → lead AKPs); a term map of 12 more words linked to their admin pages. Staging only, `RELEASES.bigPicture`.

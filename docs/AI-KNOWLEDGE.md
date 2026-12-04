@@ -1,11 +1,13 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J263** · updated 4 Dec 2026
+**Covers up to J264** · updated 4 Dec 2026
 
 The working knowledge of the agent that has run this project, written so any
 other AI (or developer) can pick it up and act the same way. It is the short,
 current version. History and detail live elsewhere:
 
+- Audience CNN (U194, staging, `RELEASES.audienceCnn`): the business owner's persona hierarchy (segment → type → cluster → behavioural states → onboarding/scripts) sits on top of /admin/personas. His rows come only from `scripts/audience/extract.py` (re-run it, never hand-edit `generated/audienceSource.ts`); every mapping we add lives in `audienceCnn.ts` and must stay labelled "ours, to review". His sheet repeats 20 cluster names and its onboarding ids do not match its Segments tab: asked, not fixed.
+- VersionTag (U194, staging, `RELEASES.elementVersions`): PageHeader shows the route's version chip from `src/admin/data/elementVersions.ts` automatically (`version={false}` hides it, `version="key"` picks a section). When an update changes a listed page, add a line at the top of its history in the same commit.
 - /admin/big-picture (U191, staging, `RELEASES.bigPicture`) is the visual answer to the business owner's vocabulary; keep its concept colours (Definition s4, AKP s1, Chapter s3, StateFlip s5, Tournament s2, Score s6) if you extend it. Its node trees (U192) share one `Tree` component (U193: pass `levels` for depth names, `group`/`tag` on nodes; desktop columns are a fixed 196px so the heads align). DOJO = the business owner's knowledge workbook (`docs/briefs/2026-11-26-dojo-objective-learning.xlsx`: VES body areas, DOJO_C/DOJO_M concepts by frame, duals, causal layering, skills); its sleep rows are `DOJO_LINKS` and they pick each layer's lead AKPs in `sleepChapterPlan.ts`. The tree component: left → right from `lg:`, indented below it.
 - Never read a gesture ref inside a React state updater: it runs later, after pointerup may clear it. That crashed /admin/akps on pan (U190); capture values at the event (`akpGraphView.ts`). Admin rail active state matches the query too (`navMatch.ts`): Brand AKPs vs AKPs.
 - "Layer" means two things (AKP depth vs chapter stage Mood/Habit/Skill) and confuses the product owner; renaming the chapter one to "Stage" is proposed (J254, open).

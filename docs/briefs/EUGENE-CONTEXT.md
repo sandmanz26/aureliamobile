@@ -79,6 +79,7 @@
 | A77 | Business is one function; B2C, B2B etc. are inside it | 2026-12-04 brief | done (U184): B2C / B2B / B2B2C / Shared inside every Business branch of the 2.0 tree |
 | A78 | Work as an AI engineering and AI research expert when redesigning AKPs: "AI that builds AI", everything composed the right way | 2026-12-04 brief | standing (J244) |
 | A79 | Voice, music, image and video pipelines like Script's (Meta → Path → Script), solidified; one big prompt; suppliers' files assembled by the backend into an audiobook session in the app | 2026-12-01 brief (ask 1) | done, on production (U186): /admin/session-builder → Voice … Assembly |
+| A80 | "a high level view of Our Personas.. check tab PersonalCluster here": his Audience CNN sheet (segments → persona clusters → behavioural states → onboarding and scripts) as the top of Personas | 2026-12-04 WhatsApp + `2026-12-04-audience-cnn.xlsx` (row 60) | draft on staging (U194): /admin/personas → Audience CNN; our mapping marked "ours, to review"; 8 questions open (`docs/briefs/2026-12-04-audience-cnn.md`) |
 | A1 | AI brain: Product, Wellness, Business, each with metrics, MVP targets and a prediction model, connected | row 40 | partly done: AI brain page with 5 functions, share of each target reached (not a probability) and feature ranking (U147, U162); a real prediction needs real data |
 | A2 | 5 dimensions × top 10 issues, cost of bad to good each, baseline then real figures | rows 39–40 | done as draft: 125 StateFlips across 5 dimensions with cost per flip (U141, U145) |
 | A3 | Bad-to-good slider dynamics for every scenario, not only sleep | row 40 | partial: sliders on the Cost report graph, for sleep only; each of the 125 StateFlips has its numbers in its drawer but no chart yet (audit 28 Nov) |
@@ -223,8 +224,9 @@ Also: his "mathematical inevitability" thesis (meta-AI, momondo of AI, 5B state-
 | 57 | 2026-12-03 | PathAtlas CNN + PATH layer differentiation workbooks; "It's this one" (How a session is built → Path) | `2026-12-03-pathatlas-cnn.xlsx`, `2026-12-03-wellness-script-layer-differentiation-path.xlsx`, `2026-12-03-pathatlas-coach-planner.md` | J242 / U183 | **draft on staging** (import) |
 | 58 | 2026-12-04 | "Also Chapter model needs mechanics for existing training process models.. like fitness world, martial arts or sport world" / "The repetitions - amounts of doing something for getting effect" / "Pls research this into this chapter model" / "Business is business" / "Inside its.. b2c..b2b etc" / "Make sure you ask Claude to be AI engineering and AI research expert" / "When redesigning AKPs" / "AI that builds AI" / "All needs to be compose in the right way" | `2026-12-04-chapter-reps-business-dimensions.md` | J244 / U184 | **done** (U184; Business, AKP fix), **next** (chapter repetitions) |
 | 59 | 2026-12-01 01.13–01.14 | "This is only building the foundation script.. then we have similar process to build voice, music, image and videos - for a given session in the app" / "Becomes a big prompt" / backend assembles files "into audiobook session" | `2026-12-01-chat-script-redteam-progress.md` | J246 / U185 | **draft on staging** |
+| 60 | 2026-12-04 | "Damn forgot to include this one to a high level view of Our Personas.. check tab PersonalCluster here" (Google Sheet "Audience CNN") | `2026-12-04-audience-cnn.xlsx`, `2026-12-04-audience-cnn.md` | J264 / U194 | **draft on staging** (Audience CNN on Personas) |
 
-**57 rows.**
+**58 rows.**
 
 ---
 
