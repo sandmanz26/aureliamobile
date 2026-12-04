@@ -423,6 +423,18 @@ Hi! Five quick questions so we can keep moving:
 
 ---
 
+## 11 · API Hub, tournament, Command Center and buyer agent (added J272)
+
+| ID | Question to paste | Context | Why we ask | Our default | Priority |
+| --- | --- | --- | --- | --- | --- |
+| HUB-1 | Which AI suppliers do you actually want accounts with (script, voice, music, image, video)? | /admin/api-hub lists 22 suppliers; none is called yet. | Integration checklists stay "to confirm" until real accounts exist; the backend needs keys. | Claude for script, ElevenLabs or OpenAI for voice, a licensed music library, FLUX for image, no video. | Important |
+| HUB-2 | For the model tournament, is quality 70 : cost 30 the right weight, and may an AI judge count as an early quality signal? | Tournament section on /admin/api-hub, weights are ours. | Decides which supplier wins each task and the cost per StateFlip. | 70/30, AI judge 20% until real users exist. | Nice to know |
+| HUB-3 | Music: licensed library or AI-generated? Is video out of the MVP chapters? | Media frameworks + API Hub. | Licence terms and cost per chapter depend on it. | Licensed library; no video in wellness chapters. | Important |
+| CC-1 | Who reviews AKPs, and should we start with the 104 Foundation AKPs behind the Command Center's MVP set? | /admin/command-center: 339 AKPs needed, 0 reviewed. | Review is the main launch blocker. | Start with those 104. | Blocking |
+| CC-2 | Your 10,087 AKPs: which families are in it that our 4,058 do not have? | Command Center states both numbers. | We may be missing whole groups. | Keep 4,058 until the data arrives. | Important |
+| CC-3 | Should buyer-agent runs feed the feature ranking (11 of 13 lifts are assumptions today)? | AI brain feature ranking, Command Center. | Turns assumed lifts into simulated evidence. | Yes, from buyer agent v2. | Nice to know |
+| BUY-1 | Buyer agent v2 says the top objection is "not in my language". Which languages first? | /admin/reports/buyer-agent → v2 (simulated). | Localisation could be the biggest conversion lever. | Indonesian after English. | Important |
+
 ## Appendix · Coverage of his data (J268 check)
 
 Every file in `docs/briefs/`: 53 entries (11 .xlsx, 5 .pdf, 32 .md, 1 .webp, 4 screenshot folders with 56 images). No .txt. All .xlsx read with zipfile + XML (shared and inline strings). Used = read by `scripts/akp/extract.py`, `scripts/audience/extract.py` or cited in `src/admin/data/`.
