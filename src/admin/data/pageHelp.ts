@@ -34,6 +34,11 @@ export const PAGE_HELP: Record<string, PageHelp> = {
     what: 'The front door of the admin: where the work is and which figures are sample data.',
     how: ['Open a section in the left menu (on a phone: the ☰ button).', 'Start with AI brain → Dictionary if a word is unfamiliar.'],
   },
+  '/admin/command-center': {
+    what: 'The one screen for “what is the smallest set of features that reaches the MVP targets, and how close are we?”, with the AKPs each feature needs.',
+    how: ['Read the summary first, then the targets.', 'Move the effort budget and the weights: the set, the curve and the AKP counts recompute.', 'Each chosen feature shows how many AKPs are behind it, how many are in the Foundation 1,000 and how many are reviewed.'],
+    note: 'Simulated: lifts are the AI brain’s assumptions and buyer-agent runs. The business owner’s figure is 10,087 AKPs; the catalogue holds 4,058.',
+  },
   '/admin/big-picture': {
     what: 'The business owner’s vocabulary drawn as one system: AKP, Definition, chapter, StateFlip, tournament, score, layer and dimension.',
     how: ['Read top to bottom: one sentence first, then each word, then the whole system.', 'Each colour stands for one idea and stays the same in every section.'],

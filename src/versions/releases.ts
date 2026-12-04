@@ -88,6 +88,8 @@ export const RELEASES = {
   adminHelp: BUILD.environment !== 'production',
   /** Admin → AI brain → Big picture (U191, J259): the business owner's vocabulary as diagrams (AKP → chapter → StateFlip → tournament, score, layer, dimension). Staging only until asked. */
   bigPicture: BUILD.environment !== 'production',
+  /** Admin → AI brain → Command Center (U198, J271; A49): MVP targets, the minimum viable feature set over the AKPs, AKP readiness and launch blockers. Staging only until asked. */
+  commandCenter: BUILD.environment !== 'production',
   /** Admin → Reports → Competitors (U195, J265; A13): Calm, Headspace and Waking Up against Aurelia, with a Google Analytics note (A14). Staging only until asked. */
   competitorsReport: BUILD.environment !== 'production',
   /** Version label on admin pages and sections (U194, J264): a "v4 · 4 Dec · was v3" chip that opens the element's version history, from `src/admin/data/elementVersions.ts`. Staging only until asked. */

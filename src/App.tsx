@@ -88,6 +88,7 @@ const AuditPage = lazy(() => import('./admin/pages/AuditPage').then((m) => ({ de
 const SettingsPage = lazy(() => import('./admin/pages/SettingsPage').then((m) => ({ default: m.SettingsPage })))
 const UserJourneyPage = lazy(() => import('./admin/pages/UserJourneyPage').then((m) => ({ default: m.UserJourneyPage })))
 const BusinessFunnelPage = lazy(() => import('./admin/pages/BusinessFunnelPage').then((m) => ({ default: m.BusinessFunnelPage })))
+const CommandCenterPage = lazy(() => import('./admin/pages/CommandCenterPage').then((m) => ({ default: m.CommandCenterPage })))
 const BigPicturePage = lazy(() => import('./admin/pages/BigPicturePage').then((m) => ({ default: m.BigPicturePage })))
 const DictionaryPage = lazy(() => import('./admin/pages/DictionaryPage').then((m) => ({ default: m.DictionaryPage })))
 const AkpsPage = lazy(() => import('./admin/pages/lab/AkpsPage').then((m) => ({ default: m.AkpsPage })))
@@ -278,6 +279,8 @@ export default function App() {
             {/* U159 (J215): the AKP catalogue on its own page. */}
             <Route path="akps" element={<AkpsPage />} />
             {/* U163 (J217): plain meanings of the words, before the Overview. */}
+            {/* U198 (J271, A49): staging only (RELEASES). */}
+            {RELEASES.commandCenter && <Route path="command-center" element={<CommandCenterPage />} />}
             {RELEASES.bigPicture && <Route path="big-picture" element={<BigPicturePage />} />}
             <Route path="dictionary" element={<DictionaryPage />} />
             {/* U147 (J206): the five functions of the AI brain as one model. */}
