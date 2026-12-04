@@ -189,7 +189,7 @@ Repository: **`sandmanz26/aureliamobile`** (GitHub). One app per branch:
 
 ## 4 · Where things stand right now
 
-**State as of J280 / U202** (4 Dec 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again").
+**State as of J281 / U202** (4 Dec 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again").
 
 ### Now (28 Nov 2026)
 
@@ -1235,6 +1235,7 @@ history can be read without opening four documents.
 | J278 | 2026-12-04 | Code | Product owner (head of design/UX ask): the business owner reads the admin on his phone; make proposal 2.1 readable there, show the AFTER card's content inline instead of links, and add the missing example script ("how do we build the script… for example?"). Done as U201 (staging and production share the page flag; web_prod not moved, on request). | [U201](UPDATE-LOG.md) |
 | J279 | 2026-12-04 | Code | Product owner: add the build time next to the date so it is clear which build is live. Done as U202 (staging; production on request). |
 | J280 | 2026-12-04 | Release | Product owner: "naikan ke prod". web_prod fast-forwarded: U201 (proposal 2.1 phone pass + example script) and U202 (build time in the admin header) are on production. |
+| J281 | 2026-12-04 | Question | Product owner asked whether the business owner's AI-model comparison (A47, "AI models compete (optimal quality and cost)", 27 Nov) is done. Answered: partly: /admin/api-hub (on production since U200) has supplier comparison per task and the tournament simulation with a quality/cost slider; quality scores are assumptions, no real runs until the backend. A47/A48 statuses updated. No code. |
 | J269 | 2026-12-04 | Code | Product owner: build the API Hub (A48) from the business owner's prototype and add the AI-model tournament framework (A47) to it, since the product owner asked what it is. Done as U196, /admin/api-hub, staging only. | [U196](UPDATE-LOG.md) |
 | J270 | 2026-12-04 | Code | Product owner: "we built the buyer agent before; with the data variables we have now it should get better. Iterate on it again, and there must be versioning." Built Buyer agent v2 beside v1 (kept intact, switch on the page): cluster × persona buyers on Audience CNN, the 125 StateFlips model, chapter time, Buyer StateFlip states, competitor anchors, v4 personas and identity. Simulated result: 30% buy (v1 test 9: 25% would pay), best tested price $70/yr (v1: $10/month only), B2B2C partner best offer by margin × likelihood, Lifestyle top segment, top objection "not in my language". | [U197](UPDATE-LOG.md) |
 | J259 | 2026-12-04 | Code | Product owner confused by the business owner's vocabulary: build one visual admin page. Done as U191, /admin/big-picture, staging only (`RELEASES.bigPicture`); production waits for a request. |
