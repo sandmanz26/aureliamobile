@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-04 — Big picture node trees (U192, J260)
+
+/admin/big-picture gains node-and-branch trees: the whole system, one StateFlip (stages → chapters → driver AKPs) and Dimension. Staging only, `RELEASES.bigPicture`.
+
+Branches: `web_app`, `admin_cms`. Not `web_prod` (on request).
+
 ### 2026-12-04 — Admin Big picture page (U191, J259)
 
 New /admin/big-picture: the vocabulary as diagrams (chain, word cards, score bar, layer, dimension, whole system). Staging only, `RELEASES.bigPicture`.
