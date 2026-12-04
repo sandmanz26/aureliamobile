@@ -114,7 +114,16 @@ export const PAGE_HELP: Record<string, PageHelp> = {
   },
   '/admin/healing-map': { what: 'Which building blocks help which state, and how the map learns from check-ins.' },
   '/admin/reports': { what: 'Every report in one place, and the loop from sources to decisions.', how: ['Tap a report card to open it; tap any number to see where it comes from.'] },
-  '/admin/reports/buyer-agent': { what: 'Would simulated buyers pay, and at what price.', note: 'AI-simulated buyers, not real customers.' },
+  '/admin/reports/buyer-agent': {
+    what: 'Would simulated buyers pay, and at what price.',
+    how: [
+      'On staging, the v1 / v2 switch at the top picks the model. v1 is every buyer test up to test 9, unchanged; ?v=1 opens it.',
+      'v2 makes 975 buyers (195 Audience CNN clusters × 5 personas) with a problem StateFlip, time a day, an emotional state from doubtful to trusting and a price anchored on Calm, Headspace and Waking Up.',
+      'Read “What changed from v1” first, then the price test, offers, objections and the ranking by margin × likelihood. Every assumption is labelled ours or source.',
+    ],
+    terms: [['Margin × likelihood', 'Chance to buy × (a year of revenue − the cost of serving one StateFlip), averaged over the buyers.']],
+    note: 'AI-simulated buyers, not real customers.',
+  },
   '/admin/reports/ux-feedback': { what: 'What the feedback group says about the app, grouped by theme.' },
   '/admin/reports/combination': { what: 'Journey, personas and buyer results read together, to find where they agree.' },
   '/admin/reports/cost': { what: 'What one user costs to serve (AI, voice, music, image), and the cost per StateFlip.', note: 'Supplier prices are list prices; usage is modelled.' },
