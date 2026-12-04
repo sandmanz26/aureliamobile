@@ -189,7 +189,7 @@ Repository: **`sandmanz26/aureliamobile`** (GitHub). One app per branch:
 
 ## 4 · Where things stand right now
 
-**State as of J285 / U205** (4 Dec 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again").
+**State as of J286 / U205** (4 Dec 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again").
 
 ### Now (28 Nov 2026)
 
@@ -1244,6 +1244,7 @@ history can be read without opening four documents.
 | J282 | 2026-12-04 | Question + code | Product owner asked why API Hub says "In use". It meant only the cost model's Balanced-preset default; nothing is connected. Renamed (U203), staging; production on request. |
 | J284 | 2026-12-04 | Code + standing rule | Product owner's feedback on /admin/akp-proposal-2-1: drop the Q&A block, make before → after compare like with like, move Build and Defaults out of it, remove anything decorative; standing rule: reconsider every element as head of product, design, wellness, marketing, analysis and AI engineering (in AI-KNOWLEDGE). Done as U205, staging and production share the page flag; web_prod not moved. | [U205](UPDATE-LOG.md) |
 | J285 | 2026-12-04 | Release | Product owner: "naikan ke prod". web_prod fast-forwarded: U203 (API Hub wording), U204 (admin audit fixes) and U205 (proposal 2.1 like-for-like compare, Q&A removed) are on production. Audit decisions 1–4 (O57) still open. |
+| J286 | 2026-12-04 | Question | Product owner asked whether personas were improved based on Audience CNN. Answered: partly: U194 added his 195 clusters above the 1,000 v4 personas with a mapping (ours, to review; on production since U200) and buyer agent v2 uses cluster × persona; the personas themselves were not regenerated. Persona v5 from the clusters proposed, blocked on AUD-1 (replace or sit above). No code. |
 | J283 | 2026-12-04 | Audit + code | Product owner: "check every menu again, in case there is something we put there that has no meaning or that actually confuses" (after the API Hub "In use" fix). Audited every admin page, header chips, Help and version tags at 1280px and 402px: 31 issues, 22 fixed (U204), 9 left: 4 decisions in O57. Report: `docs/research/admin-audit-2026-12-04.md`. | U204 |
 | J269 | 2026-12-04 | Code | Product owner: build the API Hub (A48) from the business owner's prototype and add the AI-model tournament framework (A47) to it, since the product owner asked what it is. Done as U196, /admin/api-hub, staging only. | [U196](UPDATE-LOG.md) |
 | J270 | 2026-12-04 | Code | Product owner: "we built the buyer agent before; with the data variables we have now it should get better. Iterate on it again, and there must be versioning." Built Buyer agent v2 beside v1 (kept intact, switch on the page): cluster × persona buyers on Audience CNN, the 125 StateFlips model, chapter time, Buyer StateFlip states, competitor anchors, v4 personas and identity. Simulated result: 30% buy (v1 test 9: 25% would pay), best tested price $70/yr (v1: $10/month only), B2B2C partner best offer by margin × likelihood, Lifestyle top segment, top objection "not in my language". | [U197](UPDATE-LOG.md) |
