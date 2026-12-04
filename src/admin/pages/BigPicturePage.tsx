@@ -1,0 +1,539 @@
+import {
+  ArrowDown,
+  ArrowRight,
+  BookCheck,
+  Blocks,
+  ChefHat,
+  Gauge,
+  Headphones,
+  Layers,
+  Megaphone,
+  RefreshCw,
+  Repeat,
+  Swords,
+  Trophy,
+  UserRound,
+} from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { PageHeader } from '../components/ui'
+import { akpSummary } from '../data/akps'
+import { sleepChapterPlan } from '../data/sleepChapterPlan'
+import { BAD_SCORE, GOOD_SCORE, LAYER_TEXT, MARKERS, MILESTONES } from '../data/stateFlipSleep'
+import { STATEFLIP_DIMENSIONS } from '../data/stateFlips'
+
+/**
+ * Big picture (U191, J259): the business owner's vocabulary on one page, as
+ * diagrams. One colour per concept, used the same way in every section:
+ * Definition amber, AKP blue, Chapter green, StateFlip violet, Tournament
+ * orange, Score pink. Numbers are read from the data modules.
+ */
+
+type Concept = 'definition' | 'akp' | 'chapter' | 'stateflip' | 'tournament' | 'score'
+
+const C: Record<Concept, { label: string; icon: LucideIcon; dot: string; tint: string; ink: string; line: string }> = {
+  definition: { label: 'Definition', icon: BookCheck, dot: 'bg-adm-s4', tint: 'bg-adm-s4/10', ink: 'text-adm-ink', line: 'border-adm-s4/50' },
+  akp: { label: 'AKP', icon: Blocks, dot: 'bg-adm-s1', tint: 'bg-adm-s1/10', ink: 'text-adm-info-ink', line: 'border-adm-s1/40' },
+  chapter: { label: 'Chapter', icon: Headphones, dot: 'bg-adm-s3', tint: 'bg-adm-s3/10', ink: 'text-adm-good-ink', line: 'border-adm-s3/45' },
+  stateflip: { label: 'StateFlip', icon: RefreshCw, dot: 'bg-adm-s5', tint: 'bg-adm-s5/10', ink: 'text-adm-s5', line: 'border-adm-s5/40' },
+  tournament: { label: 'Tournament', icon: Swords, dot: 'bg-adm-s2', tint: 'bg-adm-s2/10', ink: 'text-adm-serious-ink', line: 'border-adm-s2/45' },
+  score: { label: 'Score', icon: Gauge, dot: 'bg-adm-s6', tint: 'bg-adm-s6/10', ink: 'text-adm-s6', line: 'border-adm-s6/40' },
+}
+
+const n = (x: number) => x.toLocaleString('en-GB')
+
+function Chip({ c, children }: { c: Concept; children?: ReactNode }) {
+  const k = C[c]
+  const Icon = k.icon
+  return (
+    <span className={`inline-flex items-center gap-4 whitespace-nowrap rounded-full border px-8 py-2 text-12 font-semibold ${k.tint} ${k.line} ${k.ink}`}>
+      <Icon size={13} aria-hidden />
+      {children ?? k.label}
+    </span>
+  )
+}
+
+function Proposal({ children }: { children: ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-6 rounded-full border border-dashed border-adm-ink-2/50 bg-adm-surface px-10 py-4 text-12 text-adm-ink">
+      <span className="font-semibold">Proposed:</span> {children}
+    </span>
+  )
+}
+
+function Section({ num, title, lead, children }: { num: number; title: string; lead: string; children: ReactNode }) {
+  return (
+    <section className="mt-32 lg:mt-48" aria-labelledby={`bp-${num}`}>
+      <div className="flex items-baseline gap-10">
+        <span className="text-12 font-semibold tabular-nums text-adm-muted">{String(num).padStart(2, '0')}</span>
+        <h2 id={`bp-${num}`} className="text-17 font-semibold text-adm-ink">{title}</h2>
+      </div>
+      <p className="mt-4 max-w-[640px] text-13 text-adm-ink-2">{lead}</p>
+      <div className="mt-16">{children}</div>
+    </section>
+  )
+}
+
+function Arrow({ down }: { down?: boolean }) {
+  const Icon = down ? ArrowDown : ArrowRight
+  return <Icon size={16} className="shrink-0 text-adm-muted" aria-hidden />
+}
+
+/* ------------------------------------------------------------------ 1 Hero */
+
+const CHAIN: { c: Concept; plain: string }[] = [
+  { c: 'akp', plain: 'the ingredients' },
+  { c: 'chapter', plain: 'one meal' },
+  { c: 'stateflip', plain: 'the whole programme' },
+  { c: 'tournament', plain: 'finds the best recipe' },
+]
+
+const KITCHEN: { c: Concept; is: string }[] = [
+  { c: 'akp', is: 'Ingredients and base recipes' },
+  { c: 'definition', is: 'The official ingredient list, with measures' },
+  { c: 'chapter', is: 'One meal' },
+  { c: 'stateflip', is: 'An 8-week diet programme' },
+  { c: 'tournament', is: 'A cook-off judged by customers' },
+]
+
+function Hero() {
+  return (
+    <div className="rounded-16 border border-adm-line bg-adm-surface p-16 lg:p-24">
+      <p className="text-17 font-semibold leading-snug text-adm-ink lg:text-21">
+        AKPs are the ingredients, a chapter is one meal, a StateFlip is the whole programme, a tournament finds the best recipe.
+      </p>
+      <ol className="mt-20 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] lg:items-stretch">
+        {CHAIN.map((s, i) => {
+          const k = C[s.c]
+          const Icon = k.icon
+          return (
+            <li key={s.c} className="contents">
+              <div className={`flex items-center gap-10 rounded-12 border p-12 ${k.tint} ${k.line}`}>
+                <span className={`flex size-32 shrink-0 items-center justify-center rounded-full text-white ${k.dot}`}>
+                  <Icon size={16} aria-hidden />
+                </span>
+                <span>
+                  <span className={`block text-15 font-semibold ${k.ink}`}>{k.label}</span>
+                  <span className="block text-12 text-adm-ink-2">{s.plain}</span>
+                </span>
+              </div>
+              {i < CHAIN.length - 1 && (
+                <span className="flex justify-center lg:items-center">
+                  <span className="lg:hidden"><Arrow down /></span>
+                  <span className="hidden lg:inline"><Arrow /></span>
+                </span>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+      <div className="mt-20 rounded-12 bg-adm-hover p-12">
+        <p className="flex items-center gap-6 text-12 font-semibold uppercase tracking-wide text-adm-muted">
+          <ChefHat size={14} aria-hidden /> If Aurelia were a restaurant
+        </p>
+        <ul className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-5">
+          {KITCHEN.map((r) => (
+            <li key={r.c} className="flex flex-col gap-6 rounded-8 bg-adm-surface p-10">
+              <Chip c={r.c} />
+              <span className="text-13 text-adm-ink">{r.is}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )
+}
+
+/* ---------------------------------------------------------------- 2 Words */
+
+function WordCard({ c, quote, plain, example, where, status, children }: {
+  c: Concept
+  quote?: string
+  plain: string
+  example: ReactNode
+  where?: { to: string; label: string }
+  status: ReactNode
+  children?: ReactNode
+}) {
+  const k = C[c]
+  return (
+    <article className={`flex min-w-0 flex-col rounded-12 border-t-4 border-x border-b border-adm-line bg-adm-surface p-16 ${k.line.replace('border-', 'border-t-')}`}>
+      <div className="flex flex-wrap items-center gap-8">
+        <Chip c={c} />
+        {quote && <span className="text-12 italic text-adm-muted">“{quote}”</span>}
+      </div>
+      <p className="mt-10 text-14 font-semibold text-adm-ink">{plain}</p>
+      <div className="mt-8 text-13 text-adm-ink-2"><span className="font-semibold text-adm-ink">Example: </span>{example}</div>
+      {children}
+      <dl className="mt-12 grid grid-cols-[auto_1fr] gap-x-10 gap-y-4 border-t border-adm-line pt-10 text-12">
+        <dt className="text-adm-muted">Status</dt>
+        <dd className="text-adm-ink">{status}</dd>
+        {where && (
+          <>
+            <dt className="text-adm-muted">See it</dt>
+            <dd><Link to={where.to} className="font-semibold text-adm-info-ink underline underline-offset-2">{where.label} →</Link></dd>
+          </>
+        )}
+      </dl>
+    </article>
+  )
+}
+
+const CH_SEQ = [
+  { ch: 'ch 1', what: 'Calm the mind' },
+  { ch: 'ch 2', what: 'Go a bit deeper' },
+  { ch: 'ch 10', what: 'Build the routine' },
+  { ch: 'ch 30+', what: 'On your own' },
+]
+
+function Words({ s, chapters }: { s: ReturnType<typeof akpSummary>; chapters: number }) {
+  return (
+    <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
+      <WordCard
+        c="definition"
+        quote="define the first 1,000 AKPs"
+        plain="Fix the official building blocks before the AI builds anything from them."
+        example={<>WL-TEC-045 “4-7-8 breathing”: breathe in for 4, hold for 7, out for 8.</>}
+        where={{ to: '/admin/akps', label: 'AKPs (Foundation filter)' }}
+        status={<>{n(s.total)} AKPs · Foundation {n(s.foundation)} marked · <strong>{n(s.foundationReviewed)} reviewed</strong> by the business owner</>}
+      />
+      <WordCard
+        c="akp"
+        plain="One building block the AI can use: a technique, a voice, a piece of music, an image."
+        example="4-7-8 breathing (a technique), a warm female voice, a slow piano track, a dusk lake photo."
+        where={{ to: '/admin/akps', label: 'AKPs' }}
+        status={<>{n(s.total)} in the catalogue, all drafts until the Definition is reviewed</>}
+      />
+      <WordCard
+        c="chapter"
+        plain="One 3–8 minute audio session, made of about 5 AKPs, with a check-in after it."
+        example="Lead technique + support + voice + music + image = one wind-down chapter."
+        where={{ to: '/admin/chapters', label: 'Chapters' }}
+        status={<>Planned, not produced. The sleep plan needs about {chapters} chapters.</>}
+      >
+        <div className="mt-12 flex flex-wrap gap-4" aria-label="The five parts of a chapter">
+          {['Lead technique', 'Support', 'Voice', 'Music', 'Image'].map((p) => (
+            <span key={p} className="rounded-4 bg-adm-s1/10 px-6 py-2 text-11 font-medium text-adm-info-ink">{p}</span>
+          ))}
+        </div>
+        <ol className="mt-10 grid grid-cols-2 gap-6 sm:grid-cols-4">
+          {CH_SEQ.map((x) => (
+            <li key={x.ch} className="rounded-8 bg-adm-s3/10 p-8">
+              <span className="block text-11 font-semibold text-adm-good-ink">{x.ch}</span>
+              <span className="block text-12 text-adm-ink">{x.what}</span>
+            </li>
+          ))}
+        </ol>
+      </WordCard>
+      <WordCard
+        c="stateflip"
+        plain="Moving a person from a bad state to a good state."
+        example={<>Bad sleep ({BAD_SCORE} of 100) → good sleep ({GOOD_SCORE} of 100).</>}
+        where={{ to: '/admin/stateflips', label: 'StateFlips' }}
+        status={<>{n(s.flips)} defined (5 areas × 25). Sleep is worked out in full.</>}
+      />
+      <div className="lg:col-span-2">
+        <WordCard
+          c="tournament"
+          plain="A fair contest that finds what works best. There are two kinds."
+          example="See the two kinds below."
+          status={<>Cannot run until there are real users. “127 champions, 94%” in the prototype is an example, not a result.</>}
+        >
+          <div className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2">
+            <div className="rounded-8 bg-adm-s2/10 p-10">
+              <p className="text-12 font-semibold text-adm-serious-ink">AKP tournament</p>
+              <div className="mt-6 flex items-center gap-6">
+                {['A', 'B', 'C'].map((x) => (
+                  <span key={x} className="flex size-24 items-center justify-center rounded-full bg-adm-surface text-11 font-semibold text-adm-ink">{x}</span>
+                ))}
+                <Arrow />
+                <span className="inline-flex items-center gap-4 rounded-full bg-adm-s2 px-8 py-2 text-11 font-semibold text-white"><Trophy size={12} aria-hidden /> Champion</span>
+              </div>
+              <p className="mt-6 text-12 text-adm-ink-2">3 breathing techniques, each tried on a different group. The one that helps most wins.</p>
+            </div>
+            <div className="rounded-8 bg-adm-s2/10 p-10">
+              <p className="text-12 font-semibold text-adm-serious-ink">AI-model tournament</p>
+              <div className="mt-6 grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-4 text-11 text-adm-ink">
+                <span>Quality</span><span className="h-6 rounded-full bg-adm-s2/70" style={{ width: '80%' }} />
+                <span>Cost</span><span className="h-6 rounded-full bg-adm-s2/35" style={{ width: '45%' }} />
+              </div>
+              <p className="mt-6 text-12 text-adm-ink-2">Voice suppliers compared on quality against cost.</p>
+            </div>
+          </div>
+        </WordCard>
+      </div>
+    </div>
+  )
+}
+
+/* ---------------------------------------------------------------- 3 Score */
+
+const STAGE_TONE: Record<string, string> = { mood: 'bg-adm-s6/25', habit: 'bg-adm-s6/45', skill: 'bg-adm-s6/70' }
+
+function Score({ chapters }: { chapters: number }) {
+  const pct = (x: number) => `${x}%`
+  return (
+    <div className="rounded-16 border border-adm-line bg-adm-surface p-16 lg:p-24">
+      {/* the bar */}
+      <div className="relative pt-24 pb-8">
+        <div className="relative h-16 overflow-hidden rounded-full bg-adm-hover">
+          <div className="absolute inset-y-0 bg-adm-s6/15" style={{ left: pct(BAD_SCORE), width: pct(GOOD_SCORE - BAD_SCORE) }} />
+          {MILESTONES.map((m, i) => {
+            const from = i === 0 ? BAD_SCORE : MILESTONES[i - 1].threshold
+            return <div key={m.id} className={`absolute inset-y-0 ${STAGE_TONE[m.layer]}`} style={{ left: pct(from), width: pct(m.threshold - from) }} />
+          })}
+        </div>
+        {/* start marker */}
+        <div className="absolute top-0 -translate-x-1/2 text-center" style={{ left: pct(BAD_SCORE) }}>
+          <span className="block rounded-4 bg-adm-ink px-4 text-11 font-semibold text-adm-surface">{BAD_SCORE}</span>
+        </div>
+        {MILESTONES.map((m) => (
+          <div key={m.id} className="absolute top-0 -translate-x-1/2" style={{ left: pct(m.threshold) }}>
+            <span className="block rounded-4 bg-adm-s6 px-4 text-11 font-semibold text-white">{m.id}</span>
+          </div>
+        ))}
+        <div className="mt-4 flex justify-between text-11 tabular-nums text-adm-muted"><span>0</span><span>50</span><span>100</span></div>
+      </div>
+
+      <ol className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <li className="rounded-8 border border-adm-line p-10">
+          <span className="text-11 font-semibold text-adm-muted">Start · {BAD_SCORE}</span>
+          <span className="block text-13 font-semibold text-adm-ink">Bad sleep</span>
+          <span className="block text-12 text-adm-ink-2">Where a typical person begins.</span>
+        </li>
+        {MILESTONES.map((m) => (
+          <li key={m.id} className="rounded-8 bg-adm-s6/10 p-10">
+            <span className="text-11 font-semibold text-adm-s6">{m.id} · {m.threshold} · {LAYER_TEXT[m.layer].name}</span>
+            <span className="block text-13 font-semibold text-adm-ink">{m.title}</span>
+          </li>
+        ))}
+      </ol>
+
+      <p className="mt-20 text-12 font-semibold uppercase tracking-wide text-adm-muted">The daily check-in: 4 questions × 25 points</p>
+      <ul className="mt-8 grid grid-cols-2 gap-8 lg:grid-cols-4">
+        {MARKERS.map((m) => (
+          <li key={m.id} className="rounded-8 bg-adm-hover p-10">
+            <span className="block text-13 font-semibold text-adm-ink">{m.label}</span>
+            <span className="mt-6 flex h-6 overflow-hidden rounded-full bg-adm-surface"><span className="w-1/4 bg-adm-s6" /></span>
+            <span className="mt-4 block text-11 text-adm-muted">up to 25 points</span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-16 flex flex-wrap items-center gap-8 text-12 text-adm-ink-2">
+        <span className="rounded-full bg-adm-hover px-8 py-2">Based on ISI, PSQI and the National Sleep Foundation (Ohayon 2017)</span>
+        <span className="rounded-full bg-adm-s3/10 px-8 py-2 text-adm-good-ink">About {chapters} chapters from a start of {BAD_SCORE}</span>
+      </div>
+      <p className="mt-12 rounded-8 border border-adm-warning/60 bg-adm-warning/10 p-10 text-12 text-adm-ink">
+        <strong>Assumption, not measured:</strong> the start of {BAD_SCORE}, the target of {GOOD_SCORE} and how fast a person climbs are chosen for planning. Real check-ins will replace them.
+      </p>
+    </div>
+  )
+}
+
+/* ---------------------------------------------------------------- 4 Layer */
+
+const TREE: { name: string; ex?: string }[] = [
+  { name: 'Outcome', ex: 'sleeps well' },
+  { name: 'Mechanism', ex: 'the body calms down' },
+  { name: 'Method', ex: 'relaxation routines' },
+  { name: 'Technique', ex: '4-7-8 breathing' },
+  { name: 'Skill', ex: 'settles back after waking' },
+]
+
+function LayerTwo() {
+  return (
+    <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
+      <div className="rounded-12 border border-adm-line bg-adm-surface p-16">
+        <div className="flex items-center gap-8"><Chip c="akp">AKP layer</Chip><span className="text-12 text-adm-muted">depth in the knowledge tree</span></div>
+        <ol className="mt-12 flex flex-col gap-4">
+          {TREE.map((t, i) => (
+            <li key={t.name} className="flex items-center gap-8" style={{ paddingLeft: i * 14 }}>
+              <span className="rounded-4 bg-adm-s1/10 px-8 py-4 text-12 font-semibold text-adm-info-ink">{t.name}</span>
+              <span className="min-w-0 text-12 text-adm-ink-2">{t.ex}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-10 text-12 text-adm-muted">Plus two side branches: Person context and Signal.</p>
+      </div>
+      <div className="rounded-12 border border-adm-line bg-adm-surface p-16">
+        <div className="flex items-center gap-8"><Chip c="chapter">Chapter stage</Chip><span className="text-12 text-adm-muted">the person’s journey</span></div>
+        <ol className="mt-12 flex items-end gap-6">
+          {(['mood', 'habit', 'skill'] as const).map((l, i) => (
+            <li key={l} className="flex flex-1 flex-col">
+              <span className="rounded-t-8 bg-adm-s3/20" style={{ height: 28 + i * 28 }} />
+              <span className="mt-6 text-13 font-semibold text-adm-ink">{LAYER_TEXT[l].name}</span>
+              <span className="text-11 text-adm-muted">{LAYER_TEXT[l].pace}</span>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-12"><Proposal>call the chapter one <strong>Stage</strong></Proposal></div>
+      </div>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------ 5 Dimension */
+
+const AREA_EXAMPLE: Record<string, string> = {
+  PHY: 'bad sleep → good sleep',
+  EMO: 'anxious → secure',
+  MEN: 'overthinking → clear mind',
+  REL: 'lonely → connected',
+  SPI: 'lost → purpose',
+}
+
+const BRANCHES = ['Goals', 'Script', 'Voice', 'Music', 'Image', 'Video']
+
+function DimPanel({ num, title, tone, children }: { num: number; title: string; tone: string; children: ReactNode }) {
+  return (
+    <div className={`min-w-0 rounded-12 border border-adm-line bg-adm-surface p-16 border-l-4 ${tone}`}>
+      <p className="text-12 font-semibold text-adm-muted">#{num}</p>
+      <p className="text-15 font-semibold text-adm-ink">{title}</p>
+      <div className="mt-10">{children}</div>
+    </div>
+  )
+}
+
+const LOOKUP: [string, string][] = [
+  ['“the physical dimension”, “emotional”, “125 StateFlips”', '#1 Wellness area'],
+  ['“Wellness → Script”, “the Voice dimension”', '#2 AKP branch'],
+  ['“her dimensions”, “the persona’s traits”', '#3 Wellness Identity trait'],
+  ['“the 13 / 18 dimensions”, “UI dimension”', '#4 Product dimension'],
+]
+
+function Dimension({ flips }: { flips: number }) {
+  return (
+    <>
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
+        <DimPanel num={1} title="Wellness area" tone="border-l-adm-s5">
+          <p className="text-12 text-adm-ink-2">5 areas × 25 = {flips} StateFlips.</p>
+          <ul className="mt-8 flex flex-col gap-4">
+            {STATEFLIP_DIMENSIONS.map((d) => (
+              <li key={d.code} className="flex items-center gap-8 text-12">
+                <span className="w-36 shrink-0 rounded-4 bg-adm-s5/10 py-2 text-center font-semibold text-adm-s5">{d.code}</span>
+                <span className="w-80 shrink-0 text-adm-ink">{d.label}</span>
+                <span className="min-w-0 text-adm-ink-2">{AREA_EXAMPLE[d.code] ?? ''}</span>
+              </li>
+            ))}
+          </ul>
+        </DimPanel>
+        <DimPanel num={2} title="AKP branch" tone="border-l-adm-s1">
+          <div className="flex flex-wrap items-center gap-6 text-12">
+            <span className="rounded-4 bg-adm-s1/10 px-6 py-2 font-semibold text-adm-info-ink">Function</span><Arrow />
+            <span className="rounded-4 bg-adm-s1/20 px-6 py-2 font-semibold text-adm-info-ink">Branch</span><Arrow />
+            <span className="rounded-4 bg-adm-s1/30 px-6 py-2 font-semibold text-adm-info-ink">Layer</span>
+          </div>
+          <p className="mt-6 text-12 text-adm-ink-2">e.g. Wellness → Script → Technique</p>
+          <p className="mt-10 text-12 font-semibold text-adm-ink">Wellness branches</p>
+          <div className="mt-4 flex flex-wrap gap-4">
+            {BRANCHES.map((b) => <span key={b} className="rounded-full border border-adm-s1/40 px-8 py-2 text-11 text-adm-info-ink">{b}</span>)}
+          </div>
+          <p className="mt-8 text-12 text-adm-ink-2">Business has B2C, B2B and B2B2C inside.</p>
+        </DimPanel>
+        <DimPanel num={3} title="Wellness Identity" tone="border-l-adm-s6">
+          <p className="text-12 text-adm-ink-2">12 traits that describe a person or a persona.</p>
+          <div className="mt-8 flex flex-wrap gap-6" aria-hidden>
+            {Array.from({ length: 12 }, (_, i) => <span key={i} className="flex size-28 items-center justify-center rounded-full bg-adm-s6/12 text-adm-s6"><UserRound size={12} /></span>)}
+          </div>
+          <Link to="/admin/personas" className="mt-8 inline-block text-12 font-semibold text-adm-info-ink underline underline-offset-2">Personas →</Link>
+        </DimPanel>
+        <DimPanel num={4} title="Product dimensions" tone="border-l-adm-s4">
+          <p className="text-12 text-adm-ink-2">The aspects of app design that Product AKPs use.</p>
+          <div className="mt-8 flex items-end gap-12">
+            <span><span className="block text-24 font-semibold tabular-nums text-adm-ink">13</span><span className="text-11 text-adm-muted">UI/UX sheet</span></span>
+            <span><span className="block text-24 font-semibold tabular-nums text-adm-ink">18</span><span className="text-11 text-adm-muted">prototype</span></span>
+          </div>
+        </DimPanel>
+      </div>
+      <div className="mt-12"><Proposal>Area · Branch · Identity trait · Product dimension</Proposal></div>
+      <div className="mt-16 overflow-hidden rounded-12 border border-adm-line bg-adm-surface">
+        <div className="grid grid-cols-[1fr_auto] gap-8 bg-adm-hover px-12 py-8 text-11 font-semibold uppercase tracking-wide text-adm-muted">
+          <span>If he says “dimension” and…</span><span>he means</span>
+        </div>
+        <ul>
+          {LOOKUP.map(([say, mean]) => (
+            <li key={mean} className="grid grid-cols-[1fr_auto] items-center gap-8 border-t border-adm-line px-12 py-8 text-12">
+              <span className="min-w-0 text-adm-ink-2">{say}</span>
+              <span className="whitespace-nowrap font-semibold text-adm-ink">{mean}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </>
+  )
+}
+
+/* ---------------------------------------------------------------- 6 Canvas */
+
+function Node({ c, icon: Icon, title, sub, className = '' }: { c?: Concept; icon?: LucideIcon; title: string; sub: string; className?: string }) {
+  const k = c ? C[c] : null
+  const I = Icon ?? k?.icon ?? UserRound
+  return (
+    <div className={`min-w-0 rounded-12 border p-10 ${k ? `${k.tint} ${k.line}` : 'border-adm-line bg-adm-hover'} ${className}`}>
+      <p className={`flex items-center gap-6 text-13 font-semibold ${k ? k.ink : 'text-adm-ink'}`}><I size={14} aria-hidden /> {title}</p>
+      <p className="mt-2 text-12 text-adm-ink-2">{sub}</p>
+    </div>
+  )
+}
+
+function Canvas() {
+  return (
+    <div className="rounded-16 border border-adm-line bg-adm-surface p-16 lg:p-24">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_auto_1fr_auto_1fr] lg:items-center">
+        <Node title="Person" sub="Described by 12 identity traits, has a problem in an Area" />
+        <span className="flex justify-center"><span className="lg:hidden"><Arrow down /></span><span className="hidden lg:inline"><Arrow /></span></span>
+        <Node c="stateflip" title="StateFlip" sub="The problem as bad → good, e.g. bad sleep → good sleep" />
+        <span className="flex justify-center"><span className="lg:hidden"><Arrow down /></span><span className="hidden lg:inline"><Arrow /></span></span>
+        <Node c="chapter" title="Chapters" sub="Solved one 3–8 min session at a time" />
+      </div>
+      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_auto_1fr_auto_1fr] lg:items-center">
+        <Node c="akp" icon={Layers} title="AKP tree" sub="Function → Branch → Layer" />
+        <span className="flex justify-center"><span className="lg:hidden"><Arrow down /></span><span className="hidden lg:inline"><Arrow /></span></span>
+        <Node c="akp" title="AKPs" sub="About 5 per chapter" />
+        <span className="flex justify-center"><span className="lg:hidden"><Arrow down /></span><span className="hidden lg:inline"><Arrow /></span></span>
+        <Node c="score" icon={Repeat} title="Check-ins → Score" sub="After each chapter, the 0–100 score moves" />
+      </div>
+      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-3">
+        <Node c="tournament" title="Tournament" sub="Compares results and picks the winning AKPs" />
+        <Node icon={Megaphone} title="Brand AKPs sell it" sub="Ads, landing pages, posts" />
+        <Node icon={Blocks} title="Wellness AKPs make it" sub="Script, voice, music, image, video" />
+      </div>
+      <p className="mt-12 text-12 text-adm-muted">The loop: the score shows what worked, the tournament keeps it, the next chapters use it.</p>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------- Page */
+
+export function BigPicturePage() {
+  const s = akpSummary()
+  const chapters = sleepChapterPlan().length
+  return (
+    <div className="min-w-0">
+      <PageHeader title="Big picture" description="The words used across the AI brain, drawn as one system. Same colour, same idea, in every section." />
+      <div className="mt-16 flex flex-wrap gap-6" aria-label="Colour key">
+        {(Object.keys(C) as Concept[]).map((c) => <Chip key={c} c={c} />)}
+      </div>
+      <Section num={1} title="In one sentence" lead="Four words carry the whole idea, from the smallest piece to the contest that improves it.">
+        <Hero />
+      </Section>
+      <Section num={2} title="The words" lead="Each with a plain meaning, an example, where it lives in the admin and where it stands today.">
+        <Words s={s} chapters={chapters} />
+      </Section>
+      <Section num={3} title="“Score”" lead="One number from 0 to 100 for how a person is doing, read from the daily check-in. Sleep shown here.">
+        <Score chapters={chapters} />
+      </Section>
+      <Section num={4} title="“Layer” means two things" lead="Same word, two different ladders: one in the knowledge, one in the person.">
+        <LayerTwo />
+      </Section>
+      <Section num={5} title="“Dimension” means four things" lead="The most overloaded word. Tell them apart by what comes after it.">
+        <Dimension flips={s.flips} />
+      </Section>
+      <Section num={6} title="The whole system on one canvas" lead="How every word connects, from a person’s problem to the AI getting better at solving it.">
+        <Canvas />
+      </Section>
+    </div>
+  )
+}

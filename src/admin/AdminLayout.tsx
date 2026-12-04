@@ -297,6 +297,8 @@ const NAV2: NavGroup[] = [
     description: 'What the AI knows: wellness, product, business and brand',
     defaultOpen: true,
     items: [
+      // U191 (J259): staging only (RELEASES).
+      ...(RELEASES.bigPicture ? [{ to: '/admin/big-picture', label: 'Big picture', flag: 'admin', hint: 'The vocabulary as diagrams: AKP, chapter, StateFlip, tournament, score, layer, dimension' }] : []),
       { to: '/admin/dictionary', label: 'Dictionary', flag: 'admin', hint: 'Plain meanings of AKP, StateFlip, chapter and the other words used here' },
       { to: '/admin/ai-brain', label: 'Overview', flag: 'adminAiBrain', hint: 'The five functions as one model: targets, share of each target reached, feature ranking' },
       { to: '/admin/akps', label: 'AKPs', flag: 'admin', hint: 'The building blocks, the Foundation 1,000 marked: read, edit, link, see in a graph and download (xlsx, CSV)' },

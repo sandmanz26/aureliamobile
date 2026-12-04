@@ -86,4 +86,6 @@ export const RELEASES = {
   approvalSections: false,
   /** Admin header "Help" button: a drawer explaining the current page for a new user (U189, J252). Staging only until asked. */
   adminHelp: BUILD.environment !== 'production',
+  /** Admin → AI brain → Big picture (U191, J259): the business owner's vocabulary as diagrams (AKP → chapter → StateFlip → tournament, score, layer, dimension). Staging only until asked. */
+  bigPicture: BUILD.environment !== 'production',
 } as const
