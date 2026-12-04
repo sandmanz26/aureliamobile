@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-04 — API Hub and AI-model tournament (U196, J269)
+
+Admin → AI brain → API Hub: every AI model supplier per task (list price with source, pipeline step, status, integration checklist, per-function usage), then the AI-model tournament as a labelled simulation with a quality vs cost slider and its effect on cost per chapter and per StateFlip. Staging only, `RELEASES.apiHub`.
+
+Branches: `web_app`, `admin_cms`. Not `web_prod` (on request).
+
 ### 2026-12-04 — Competitors report and Google Analytics research (U195, J265)
 
 Admin → Reports → Competitors: Calm, Headspace and Waking Up against Aurelia (summary, table, cards, what it means), with a Google Analytics note; research docs in `docs/research/`. No analytics tag added. Staging only, `RELEASES.competitorsReport`.

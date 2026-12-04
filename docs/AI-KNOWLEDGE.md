@@ -1,11 +1,12 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J268** · updated 4 Dec 2026
+**Covers up to J269** · updated 4 Dec 2026
 
 The working knowledge of the agent that has run this project, written so any
 other AI (or developer) can pick it up and act the same way. It is the short,
 current version. History and detail live elsewhere:
 
+- API Hub (U196, J269, staging, `RELEASES.apiHub`): /admin/api-hub reads the Cost report's `SUPPLIERS` (never copy them) plus analysis/embeddings in `apiHub.ts`. "In use" = the Balanced preset's default; no supplier API is integrated anywhere. The AI-model tournament (A47) there is a simulation: quality scores are assumptions, cost score uses a 1¢ floor so a free arm does not zero paid ones; a real tournament needs the backend and users. Label every figure list price / assumption / computed.
 - Competitors (U195, J265, staging, `RELEASES.competitorsReport`): /admin/reports/competitors reads `competitorsReport.ts`, which must match `docs/research/competitors-calm-headspace-wakingup.md`; competitor figures are their claims or analyst estimates, label them so. Headline: they sell a library, we sell a StateFlip; they are ahead on content, evidence and B2B.
 - Google Analytics (A14, J265): none in the app. Recommendation is GA4 only on landing pages for acquisition, behind consent; therapeutic data never goes to Google. The CSP is in static `vercel.json` shared by both sites, so a GA tag cannot be "enabled only when set" without splitting it: do not add a loader until the business owner decides property, consent and pages.
 - Open questions for the business owner (J268): one file, `docs/OPEN-QUESTIONS.md` (58 questions, top 5, WhatsApp block, coverage of his workbooks). Add new questions there and drop answered ones; do not scatter them. His 1 Dec naming answers reserve "Stage" for compute stages 1–3 and put Marketing in its own function, which conflicts with later asks: ask, do not assume.
