@@ -1,6 +1,6 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J290** · updated 4 Dec 2026
+**Covers up to J291** · updated 4 Dec 2026
 
 The working knowledge of the agent that has run this project, written so any
 other AI (or developer) can pick it up and act the same way. It is the short,
@@ -29,6 +29,7 @@ current version. History and detail live elsewhere:
 - Proposal 2.1 phone pass (U201, J278): the business owner reads the admin on his phone; 2.1 has its own Compare21 (shared Compare untouched), AFTER shows content inline. The example script (`src/admin/data/exampleScript.ts`) is ours, labelled; its phases/timings come from exampleBrief(), its AKPs from sleepChapterPlan(); markup `[pause Ns]` and `{cue}`.
 - Vercel deploy limit (J287): too many pushes in 24 h get "Deployment rate limited"; the site silently stays on the old build. Batch commits, push once per request, check commit statuses (`gh api repos/.../commits/<sha>/statuses`) after a release.
 - Production (U200, J276): every admin page is now on production; only the mobile app versions v6/v7 stay staging.
+- Standing rule (product owner, J291): the admin is read by the business owner, so every page is production-level. Never put internal memos, notes to us, draft messages, copy-to-WhatsApp blocks or working comments on a page. Messages for him go in chat, not on the site.
 - Standing rule (product owner, J267): if something already done is asked for again, defer it and say so; do not redo it.
 - People: the product owner has a lead who is, not always hands-on; the product owner runs vibe coding and wellness logic (J266).
 - Admin Help drawer (U189, staging, `RELEASES.adminHelp`): per-page text in `src/admin/data/pageHelp.ts`; keep it current when a page changes.

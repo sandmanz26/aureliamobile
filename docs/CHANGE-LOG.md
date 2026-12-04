@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-04 — No internal notes on reader pages (U208, J291)
+
+Proposal 2.1 no longer shows the "Message to send" draft.
+
+Branches: `web_app`, `admin_cms`.
+
 ### 2026-12-04 — Persona set v5, made from the Audience CNN clusters (U206, J289)
 
 1,000 people generated from the business owner's 195 clusters (allocated by segment share and his Entropy Gain / Utility Index, 4–7 each), with onboarding answers that place each back in its type, his or drafted states, two StateFlips, a buyer side and his/ours/computed per field. /admin/personas gets a v4 ↔ v5 switch (v5 default on staging) and "What changed from v4". Set v4 untouched. Staging only (`RELEASES.personasV5`).
