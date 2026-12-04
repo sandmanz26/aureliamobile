@@ -112,7 +112,19 @@ export const PAGE_HELP: Record<string, PageHelp> = {
     how: ['Read top to bottom; the biggest drop is the first thing to fix.'],
     note: 'Simulated numbers.',
   },
-  '/admin/personas': { what: 'Made-up research people the simulated tests run on. Not real users.' },
+  '/admin/personas': {
+    what: 'Made-up research people the simulated tests run on. Not real users.',
+    how: [
+      'The set switch picks the people. On staging it opens on set v5: 1,000 people made from the business owner\'s Audience CNN clusters. Set v4 (1,000 from our life situations) is unchanged.',
+      'Read “What changed from v4” first: the same six measures for both sets.',
+      'Filter people by segment, cluster or area; tap one for every field, each marked his, ours or computed. “Clusters → people” shows how many people each cluster got.',
+    ],
+    terms: [
+      ['Fallback', 'No word in the cluster matched a StateFlip, so the person gets the most common StateFlip of the cluster\'s area.'],
+      ['Placed in', 'The type his 15 onboarding questions put the person in, by our rule; it must equal the cluster\'s own type.'],
+    ],
+    note: 'Assumption until the business owner answers: his clusters are the targeting layer and people are made from them.',
+  },
   '/admin/user-journey': {
     what: 'The moments in a day when people reach for Aurelia, and what serves each moment.',
     how: ['Use "Guide" on the page for a short tour.'],

@@ -42,10 +42,18 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
     key: '/admin/personas',
     name: 'Personas',
     history: [
+      { version: 'v5', date: '2026-12-04', uid: 'U206', change: 'Persona set v5 (staging, the default there): 1,000 people made from his 195 Audience CNN clusters, with onboarding answers that place each back in its type, states, StateFlips and a buyer side; a v4 ↔ v5 switch and “What changed from v4”.' },
       { version: 'v4', date: '2026-12-04', uid: 'U194', change: 'Audience CNN on top: his segments → persona clusters → behavioural states, onboarding and scripts, with our draft mapping.' },
       { version: 'v3', date: '2026-11-29', uid: 'U162', change: 'The 12 Wellness Identity dimensions and a mindspace per persona shown on the page itself.' },
       { version: 'v2', date: '2026-11-25', uid: 'U134', change: 'Persona set v4: 1,000 seeded people from cited figures (sets v1 and v2 kept).' },
       { version: 'v1', date: '2026-11-18', uid: 'U096', change: 'First Personas page: 300 synthetic personas, role-play prompts and panels.' },
+    ],
+  },
+  {
+    key: 'personas.v5',
+    name: 'Persona set v5',
+    history: [
+      { version: 'v1', date: '2026-12-04', uid: 'U206', change: 'First version: 1,000 people allocated over his 195 clusters by segment share, Entropy Gain and Utility Index; his states for 21 clusters, drafted ones (ours) for the rest.' },
     ],
   },
   {

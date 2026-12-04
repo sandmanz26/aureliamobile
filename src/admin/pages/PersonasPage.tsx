@@ -8,6 +8,7 @@ import { Badge, Button, PageHeader, Panel, inputClass } from '../components/ui'
 import { GOAL_LABEL, PERSONA_COUNT, SEED, distribution, drawPanel, generatePersonas, personaPrompt, type Generator, type Persona } from '../data/personas'
 import { PersonaProfile } from '../components/PersonaProfile'
 import { PersonasV4View } from './personas/PersonasV4View'
+import { PersonasV5View } from './personas/PersonasV5View'
 import { ReportHeaderCard } from './reports/ReportHeaderCard'
 import { personasBrief } from '../data/reportBriefs'
 import { PageSummary, PageTabs } from '../components/PageTabs'
@@ -17,8 +18,10 @@ import { PersonaIdentitySection, PersonaIdentityVisual } from './personas/Person
 import { AudienceCnnSection } from './personas/AudienceCnn'
 import { RELEASES } from '../../versions/releases'
 
-type SetId = 'v4' | 'v2' | 'v1'
+type SetId = 'v5' | 'v4' | 'v2' | 'v1'
 const SETS: { id: SetId; label: string }[] = [
+  // U206 (J289): set v5, made from the Audience CNN clusters; staging only, and the default there.
+  ...(RELEASES.personasV5 ? [{ id: 'v5' as const, label: 'Set v5 · 1,000' }] : []),
   { id: 'v4', label: 'Set v4 · 1,000' },
   { id: 'v2', label: 'Set v2 · 300' },
   { id: 'v1', label: 'Set v1 · 300' },
@@ -65,7 +68,7 @@ function download(name: string, text: string, type: string) {
  * 300 from generators 1 and 2, kept as they were for the runs pinned to them.
  */
 export function PersonasPage() {
-  const [set, setSet] = useState<SetId>('v4')
+  const [set, setSet] = useState<SetId>(RELEASES.personasV5 ? 'v5' : 'v4')
   const brief = useMemo(() => personasBrief(), [])
   // Summary (U142): the facts of set v4, the default.
   const facts = useMemo(() => {
@@ -112,6 +115,7 @@ export function PersonasPage() {
               { label: 'Risk-flagged', value: String(facts.risk), note: 'routed to help, never sold to' },
             ]}
             next={[
+              ...(RELEASES.personasV5 ? [{ text: 'New on staging: set v5, 1,000 people made from the business owner\'s 195 Audience CNN clusters. Open Detail and read “What changed from v4”.' }] : []),
               { text: `Most common life situation: ${facts.top}. Check it matches who we want to reach.` },
               { text: 'Pick a panel in Detail and copy its role-play prompts into a test.' },
               { text: 'See what simulated buyers said in the Buyer agent report.', to: '/admin/reports/buyer-agent', linkLabel: 'Buyer agent report' },
@@ -133,7 +137,7 @@ export function PersonasPage() {
           </button>
         ))}
       </div>
-      {set === 'v4' ? <PersonasV4View /> : <LegacyPersonas key={set} gen={set === 'v1' ? 1 : 2} />}
+      {set === 'v5' ? <PersonasV5View /> : set === 'v4' ? <PersonasV4View /> : <LegacyPersonas key={set} gen={set === 'v1' ? 1 : 2} />}
       <DataSources route="/admin/personas" full />
       </PageTabs>
     </div>

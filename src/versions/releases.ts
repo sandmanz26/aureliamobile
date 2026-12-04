@@ -102,4 +102,6 @@ export const RELEASES = {
   elementVersions: true, // released to production 4 Dec 2026 (U200, J276)
   /** Admin → Personas → Audience CNN (U194, J264): the business owner's segments → persona clusters → behavioural states, with our draft mapping. Staging only until asked. */
   audienceCnn: true, // released to production 4 Dec 2026 (U200, J276)
+  /** Admin → Personas → persona set v5 (U206, J289): 1,000 people generated from the business owner's Audience CNN clusters, with a v4 ↔ v5 switch and "What changed from v4". Staging only until asked. */
+  personasV5: BUILD.environment !== 'production',
 } as const

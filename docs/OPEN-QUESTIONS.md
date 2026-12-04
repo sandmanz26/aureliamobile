@@ -269,25 +269,26 @@ Hi! Five quick questions so we can keep moving:
 - **Today:** /admin/personas → Audience CNN: 215 rows merged into 195 clusters; 20 names repeat with two ids.
 - **Why:** decides the Personas structure and what buyer agents are built from.
 - **Default:** clusters sit above life situations as the targeting layer; duplicates merged (both ids kept).
+- **In use since 4 Dec (persona set v5, staging):** 1,000 people generated FROM his 195 clusters, each borrowing a v4 person as its body; the 20 repeated names are one cluster with both ids kept, its people alternating ids. If he says "replace", the v4 life situation drops out of each person; see `docs/briefs/2026-12-04-persona-v5-assumptions.md`.
 - **Priority:** Blocking.
 
 ### AUD-2 · Entropy Gain and Utility Index
 - **Ask:** "What do Entropy Gain and Utility Index mean, how were they computed, and should they rank clusters (and PathAtlas methods)?"
-- **Today:** shown as numbers, unused. They appear in PathAtlas too.
+- **Today:** shown as numbers; since persona set v5 (staging) they weight how many people each cluster gets: 0.5 + 0.5 × their mean, scaled 0–1 over the 195 clusters, times the segment's share of his rows (4–7 people per cluster). They appear in PathAtlas too.
 - **Why:** if they are a ranking, the tournament and planner should use them.
-- **Default:** display only.
+- **Default:** display only, except the v5 allocation above (labelled an assumption).
 - **Priority:** Important.
 
 ### AUD-3 · Onboarding ids that do not match
 - **Ask:** "OnUsers links to A021 Stress Levels and A028 Life Goals; in Segments those are A022 and A031, and B024/B025 are missing. Which is right?"
 - **Today:** shown as in the sheet.
 - **Why:** onboarding must place a user in the right type.
-- **Default:** trust the Segments tab.
+- **Default:** trust the Segments tab. Persona set v5 links questions to types by name, so the ids do not matter there; the placement rule (three answers per type, ties by a priority list) is ours, because his sheet says which type a question fills but not how a person is placed. Can he send his placement logic?
 - **Priority:** Important.
 
 ### AUD-4 · BS 2 categories
 - **Ask:** "Are BS 2's 50 behaviour categories a second axis for every cluster (how they behave in a session)?"
-- **Default:** treat as a session-behaviour axis, unused until confirmed. **Priority:** Nice.
+- **Default:** treat as a session-behaviour axis. Since persona set v5 it is also the vocabulary for drafted behavioural states (ours, a fixed template) for the 174 clusters his Behavioral States tab does not cover. **Priority:** Nice.
 
 ### AUD-5 · Our mapping
 - **Ask:** "We mapped each cluster to a wellness dimension and B2C/B2B/B2B2C. Can you correct any that are wrong on the page?"
