@@ -54,9 +54,9 @@ export const RELEASES = {
    */
   adminNav2: true, // released to production 27 Nov 2026 (U144)
   /** Buyer agent report → Summary: every buyer test newest first, each opening a drawer (U164, J220). Staging only until asked. */
-  buyerTestList: BUILD.environment !== 'production',
+  buyerTestList: true, // released to production 4 Dec 2026 (U200, J276)
   /** Buyer agent report → a v1 ↔ v2 switch and Buyer agent v2 (U197, J270): cluster × persona buyers on today's variables. Staging only until asked. */
-  buyerAgentV2: BUILD.environment !== 'production',
+  buyerAgentV2: true, // released to production 4 Dec 2026 (U200, J276)
   /** Retreat landing wireframes /landing1, /landing2, /landing3 (U167, J223): three lo-fi directions for the free 8-week retreat. On production since U168 (J224, on request). */
   retreatLanding: true,
   /** Retreat landing v4 /landing4 (U173, J231): v1's Night to Dawn with the Aurelia brand and Justine's real photo. On production since U175 (J233, on request). */
@@ -69,7 +69,7 @@ export const RELEASES = {
    */
   challenges: false,
   /** Admin → AI brain → Chapters (U170, J226): the chapter as the one unit (progress, learning, cost, habit), its five layers, cost per chapter and the Coach Planner simulator. Staging only until asked. */
-  chapters: BUILD.environment !== 'production',
+  chapters: true, // released to production 4 Dec 2026 (U200, J276)
   /** Admin → AI brain → AKP proposal (U174, J232): the business owner's ask to simplify AKPs, as a proposal for approval; changes nothing in the AKP system. On production since U176 (J234, on request). */
   akpProposal: true,
   /** Design v6 (U178, J237): Data sources as one list with a connect flow, Progress analytics from the AI brain, and Admin → v6 before / after. Staging only until asked. */
@@ -79,27 +79,27 @@ export const RELEASES = {
   /** Admin → AI brain → AKP proposal 2.0 (U179, J238): proposal 1.0 before → 2.0 after, with the business owner's 2–3 Dec feedback (universal naming, knowledge trees, Brand media for marketing, before/after rule). On production since U180 (J239, on request). */
   akpProposal2: true,
   /** Admin → AI brain → AKP proposal 2.1 (U199, J275): the business owner's four questions on 2.0 answered on the page (Wellness third level, 18 drafted Business dimensions, how a session and its prompt are built, our defaults). Staging only until asked. */
-  akpProposal21: BUILD.environment !== 'production',
+  akpProposal21: true, // released to production 4 Dec 2026 (U200, J276)
   /** The AKP update's DATA (U184, J244; split from akpUpdate): PathAtlas methods, techniques and frameworks plus the Brand & Marketing workbook's 215 rows as AKPs, the superseded-draft marks and Path steps 5–7's new status. On both sites: the product owner's "AKP matters must go to production, but anything UI stays as is". Off, the catalogue is proposal 1.0's 3,106. */
   akpImportData: true,
   /** The AKP update's UI (U183, J242; data split out in U184): the List / Tree / Media pipeline toggle and AkpTreeView on /admin/akps. Staging only until asked. */
-  akpUpdate: BUILD.environment !== 'production',
+  akpUpdate: true, // released to production 4 Dec 2026 (U200, J276)
   /** Admin → How a session is built → Voice, Music, Image, Video and Assembly stages, the Production Brief and the media pipeline (U185, J246). Staging only until asked. */
   mediaFrameworks: true, // released to production 4 Dec 2026 (U186, J247)
   /** "Ready for your approval" and "Your decisions" on the proposal and before/after pages (U188, J249): hidden on both sites; the business owner answers in chat. */
   approvalSections: false,
   /** Admin header "Help" button: a drawer explaining the current page for a new user (U189, J252). Staging only until asked. */
-  adminHelp: BUILD.environment !== 'production',
+  adminHelp: true, // released to production 4 Dec 2026 (U200, J276)
   /** Admin → AI brain → Big picture (U191, J259): the business owner's vocabulary as diagrams (AKP → chapter → StateFlip → tournament, score, layer, dimension). Staging only until asked. */
-  bigPicture: BUILD.environment !== 'production',
+  bigPicture: true, // released to production 4 Dec 2026 (U200, J276)
   /** Admin → AI brain → Command Center (U198, J271; A49): MVP targets, the minimum viable feature set over the AKPs, AKP readiness and launch blockers. Staging only until asked. */
-  commandCenter: BUILD.environment !== 'production',
+  commandCenter: true, // released to production 4 Dec 2026 (U200, J276)
   /** Admin → Reports → Competitors (U195, J265; A13): Calm, Headspace and Waking Up against Aurelia, with a Google Analytics note (A14). Staging only until asked. */
-  competitorsReport: BUILD.environment !== 'production',
+  competitorsReport: true, // released to production 4 Dec 2026 (U200, J276)
   /** Admin → AI brain → API Hub (U196, J269; A48 + A47): every AI model supplier per task, and the AI-model tournament simulation. Staging only until asked. */
-  apiHub: BUILD.environment !== 'production',
+  apiHub: true, // released to production 4 Dec 2026 (U200, J276)
   /** Version label on admin pages and sections (U194, J264): a "v4 · 4 Dec · was v3" chip that opens the element's version history, from `src/admin/data/elementVersions.ts`. Staging only until asked. */
-  elementVersions: BUILD.environment !== 'production',
+  elementVersions: true, // released to production 4 Dec 2026 (U200, J276)
   /** Admin → Personas → Audience CNN (U194, J264): the business owner's segments → persona clusters → behavioural states, with our draft mapping. Staging only until asked. */
-  audienceCnn: BUILD.environment !== 'production',
+  audienceCnn: true, // released to production 4 Dec 2026 (U200, J276)
 } as const

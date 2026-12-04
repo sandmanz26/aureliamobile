@@ -25,9 +25,9 @@ describe('the AKP update (U183): PathAtlas and the Brand & Marketing workbook', 
     expect(cascadeFor(RELEASES.akpImportData)).not.toBe(CASCADE)
   })
 
-  it('keeps the List / Tree / Media pipeline views staging only (akpUpdate off in production)', async () => {
+  it('ships the List / Tree / Media pipeline views to production since U200 (J276, on request)', async () => {
     const src = (await import('../../versions/releases?raw')).default as string
-    expect(src).toMatch(/akpUpdate: BUILD\.environment !== 'production'/)
+    expect(src).toMatch(/akpUpdate: true/)
     expect(src).toMatch(/akpImportData: true/)
   })
 
