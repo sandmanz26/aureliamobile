@@ -22,6 +22,8 @@ every time — that is the whole point of it existing.
 ### 2026-12-04 — Command Center (U198, J271)
 
 Admin → AI brain → Command Center: MVP targets, the minimum viable feature set chosen over the AKP-backed features with budget and weight sliders, AKP readiness and launch blockers. Simulated. Staging only, `RELEASES.commandCenter`.
+### 2026-12-04 — API Hub and AI-model tournament (U196, J269)
+Admin → AI brain → API Hub: every AI model supplier per task (list price with source, pipeline step, status, integration checklist, per-function usage), then the AI-model tournament as a labelled simulation with a quality vs cost slider and its effect on cost per chapter and per StateFlip. Staging only, `RELEASES.apiHub`.
 
 Branches: `web_app`, `admin_cms`. Not `web_prod` (on request).
 

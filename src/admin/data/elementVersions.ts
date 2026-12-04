@@ -114,6 +114,13 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
     ],
   },
   {
+    key: '/admin/api-hub',
+    name: 'API Hub',
+    history: [
+      { version: 'v1', date: '2026-12-04', uid: 'U196', change: 'Every AI model supplier per task, with the AI-model tournament simulation (A47).' },
+    ],
+  },
+  {
     key: '/admin/big-picture',
     name: 'Big picture',
     history: [
