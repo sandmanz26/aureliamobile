@@ -189,7 +189,7 @@ Repository: **`sandmanz26/aureliamobile`** (GitHub). One app per branch:
 
 ## 4 · Where things stand right now
 
-**State as of J257 / U190** (4 Dec 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again").
+**State as of J258 / U190** (4 Dec 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again").
 
 ### Now (28 Nov 2026)
 
@@ -1188,6 +1188,7 @@ history can be read without opening four documents.
 | J255 | 2026-12-04 | Question | Product owner asked how the new AKPs (per the business owner's direction) differ from the old ones. Answered: 3,106 → 4,058 (+737 PathAtlas, +215 Brand workbook, nothing deleted, 34 drafts superseded); universal ID FUNCTION-LAYER-NNN with the old ID kept; one tree Function → Dimension (B2C/B2B inside Business) → Layer; Brand split from Business as its own function with media for marketing; media pipeline; data on production, Tree/Pipeline UI staging. No code. |
 | J256 | 2026-12-04 | Analysis | Product owner asked which of the business owner's asks are still open, with explanations, and whether each ask makes sense. Answered from EUGENE-CONTEXT §0 (A1–A79): open/partial/waiting grouped, sense check per group (sound / sound but premature / needs reframing). Stale statuses A30, A66, A67, A69, A70, A73, A79 corrected. No code. |
 | J257 | 2026-12-04 | Question | Product owner confused by "definition" (define/predefined base values), "chapter" and "tournament". Explained in plain terms with examples. No code. |
+| J258 | 2026-12-04 | Question | Product owner asked what the business owner means by "dimension". Explained the four uses: 5 wellness dimensions of StateFlips (MEN/EMO/REL/SPI/PHY), AKP dimension = branch of a function in the tree, 12 Wellness Identity dimensions of a persona, and the 13/18 product dimensions of his UI/UX sheet. No code. |
 | J245 | 2026-12-04 | Ops + check | Re-check before the AKP approval (old 3,106 AKPs identical to production: 0 missing, 0 changed; proposal 1.0 intact; 2.0 BEFORE = 1.0 AFTER, tree as liked, approval block) and push AKP work to production on request; web_prod fast-forwarded (UI behind staging flags stays off) | — |
 | J244 | 2026-12-04 | Code | Product owner: proposal 2.0's BEFORE must equal 1.0's AFTER (bug); business owner: "Business is business. Inside its.. b2c..b2b etc" and "I like this structure" (2.0 tree canonical); AKP data to production, UI stays staging; final AKP approval audit; chapter repetitions research deferred to next | U184 |
 | J243 | 2026-12-03 | Code | Business owner: chapter model with time (minutes, listens, days per StateFlip) and the Coach Planner in the app (3 StateFlips in parallel, dynamic game plans from predictions vs check-ins); built as U182, design v7 staging only | U182 |
