@@ -23,6 +23,10 @@ every time — that is the whole point of it existing.
 
 /admin/reports/buyer-agent gets a v1 ↔ v2 switch. v2 simulates 975 buyers (195 Audience CNN clusters × 5 v4 personas) with a problem StateFlip, time to flip, a buyer emotional state and a competitor-anchored price; it answers buy/price, offer (B2C, B2B seat, B2B2C), objection and margin, and ranks clusters and segments by margin × likelihood. "What changed from v1" panel; v1 unchanged. Staging only, `RELEASES.buyerAgentV2`.
 ### 2026-12-04 — API Hub and AI-model tournament (U196, J269)
+### 2026-12-04 — AKP proposal 2.1 (U199, J275)
+
+/admin/akp-proposal-2-1: the business owner's four questions answered (Wellness third level, 18 drafted Business dimensions, how a session is built, defaults, WhatsApp message). Reached `web_app` and `admin_cms` (staging only, `RELEASES.akpProposal21`); not `web_prod`, not `mobile_app` (admin only).
+
 ### 2026-12-04 — Command Center (U198, J271)
 
 Admin → AI brain → Command Center: MVP targets, the minimum viable feature set chosen over the AKP-backed features with budget and weight sliders, AKP readiness and launch blockers. Simulated. Staging only, `RELEASES.commandCenter`.
