@@ -150,7 +150,7 @@ const NAV: NavGroup[] = [
       // U179 (J238): staging only (RELEASES).
       ...(RELEASES.akpProposal2 ? [{ to: '/admin/akp-proposal-2', label: 'AKP proposal 2.0', flag: 'adminAkpProposal2', hint: 'Before 1.0 → after 2.0: one naming for all four functions, each as a knowledge tree, Brand media for marketing' }] : []),
       // U199 (J275): staging only (RELEASES).
-      ...(RELEASES.akpProposal21 ? [{ to: '/admin/akp-proposal-2-1', label: 'AKP proposal 2.1', flag: 'adminAkpProposal21', hint: 'Before 2.0 → after 2.1: your questions answered, Wellness one level deeper, 18 Business dimensions (draft), how a session is built' }] : []),
+      ...(RELEASES.akpProposal21 ? [{ to: '/admin/akp-proposal-2-1', label: 'AKP proposal 2.1', flag: 'adminAkpProposal21', hint: 'Before 2.0 → after 2.1: Business 18 dimensions (draft), Wellness one level deeper, inside the media, the dynamic prompt, how a script and video are built' }] : []),
       ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips' }] : []),
       ...(RELEASES.stateFlips
         ? [
@@ -318,7 +318,7 @@ const NAV2: NavGroup[] = [
       // U179 (J238): staging only (RELEASES).
       ...(RELEASES.akpProposal2 ? [{ to: '/admin/akp-proposal-2', label: 'AKP proposal 2.0', flag: 'adminAkpProposal2', hint: 'Before 1.0 → after 2.0: one naming for all four functions, each as a knowledge tree, Brand media for marketing' }] : []),
       // U199 (J275): staging only (RELEASES).
-      ...(RELEASES.akpProposal21 ? [{ to: '/admin/akp-proposal-2-1', label: 'AKP proposal 2.1', flag: 'adminAkpProposal21', hint: 'Before 2.0 → after 2.1: your questions answered, Wellness one level deeper, 18 Business dimensions (draft), how a session is built' }] : []),
+      ...(RELEASES.akpProposal21 ? [{ to: '/admin/akp-proposal-2-1', label: 'AKP proposal 2.1', flag: 'adminAkpProposal21', hint: 'Before 2.0 → after 2.1: Business 18 dimensions (draft), Wellness one level deeper, inside the media, the dynamic prompt, how a script and video are built' }] : []),
       ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips', hint: 'The product: a bad state turned into a good one. Sleep in full and all 125 StateFlips' }] : []),
       // U170 (J226): chapters as the one unit. Staging only (RELEASES).
       ...(RELEASES.chapters ? [{ to: '/admin/chapters', label: 'Chapters', flag: 'adminChapters', hint: 'One chapter = progress, learning, cost and habit: its five layers, cost per chapter, and the Coach Planner' }] : []),
