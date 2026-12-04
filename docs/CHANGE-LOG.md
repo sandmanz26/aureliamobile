@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-04 — Admin work released to production (U200, J276)
+
+Help drawer, Big picture, AKP Tree/Pipeline, proposal 2.1, Chapters and Coach Planner (admin), personas with Audience CNN, version tags, Competitors, API Hub, buyer agent v2, Command Center: on for production. v6/v7 (mobile) stay staging.
+
+Branches: `web_app`, `admin_cms`, `web_prod`.
+
 ### 2026-12-04 — Buyer agent v2 with versioning (U197, J270)
 
 /admin/reports/buyer-agent gets a v1 ↔ v2 switch. v2 simulates 975 buyers (195 Audience CNN clusters × 5 v4 personas) with a problem StateFlip, time to flip, a buyer emotional state and a competitor-anchored price; it answers buy/price, offer (B2C, B2B seat, B2B2C), objection and margin, and ranks clusters and segments by margin × likelihood. "What changed from v1" panel; v1 unchanged. Staging only, `RELEASES.buyerAgentV2`.
