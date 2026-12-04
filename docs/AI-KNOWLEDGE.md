@@ -1,6 +1,6 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J286** · updated 4 Dec 2026
+**Covers up to J287** · updated 4 Dec 2026
 
 The working knowledge of the agent that has run this project, written so any
 other AI (or developer) can pick it up and act the same way. It is the short,
@@ -25,6 +25,7 @@ current version. History and detail live elsewhere:
 - Never read a gesture ref inside a React state updater: it runs later, after pointerup may clear it. That crashed /admin/akps on pan (U190); capture values at the event (`akpGraphView.ts`). Admin rail active state matches the query too (`navMatch.ts`): Brand AKPs vs AKPs.
 - "Layer" means two things (AKP depth vs chapter stage Mood/Habit/Skill) and confuses the product owner; renaming the chapter one to "Stage" is proposed (J254, open).
 - Proposal 2.1 phone pass (U201, J278): the business owner reads the admin on his phone; 2.1 has its own Compare21 (shared Compare untouched), AFTER shows content inline. The example script (`src/admin/data/exampleScript.ts`) is ours, labelled; its phases/timings come from exampleBrief(), its AKPs from sleepChapterPlan(); markup `[pause Ns]` and `{cue}`.
+- Vercel deploy limit (J287): too many pushes in 24 h get "Deployment rate limited"; the site silently stays on the old build. Batch commits, push once per request, check commit statuses (`gh api repos/.../commits/<sha>/statuses`) after a release.
 - Production (U200, J276): every admin page is now on production; only the mobile app versions v6/v7 stay staging.
 - Standing rule (product owner, J267): if something already done is asked for again, defer it and say so; do not redo it.
 - People: the product owner has a lead who is, not always hands-on; the product owner runs vibe coding and wellness logic (J266).
