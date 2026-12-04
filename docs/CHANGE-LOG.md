@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-04 — Admin audit: nothing that has no meaning or confuses (U204, J283)
+
+31 issues across the admin, 22 fixed: no internal ids or file names in reader text, stale "staging only" lines, counts that disagreed (Wellness 2,180/2,338, reviewed 1/0), Competitors in the Reports rail, sample-data note in the operations Help. Report: `docs/research/admin-audit-2026-12-04.md`.
+
+Branches: `web_app`, `admin_cms`.
+
 ### 2026-12-04 — AKP proposal 2.1: like-for-like before → after (U205, J284)
 
 Q&A block removed. Before → after now uses 2.0's frame on both sides: 4 levels, 26 dimensions → 4 levels + sub-branches, 39 dimensions (26 − 5 + 18), + Sub-branch in the level chain, the four trees + Analysis marked deeper / changed / unchanged. Build and Defaults sit below as reference.
