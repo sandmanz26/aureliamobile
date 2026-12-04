@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-04 — AKP proposal 2.1: titles answer his five questions, colour and icons (U207, J290)
+
+Section titles are the answers (Business 18 dimensions; Script 1,147 AKPs in 4 layers; inside Music, Image, Video and Voice; 9 prompt slots; script and video build for sleep chapter 7). One colour per function, layer, diff mark and script phase; Lucide icons per section, function, media and build step; long text behind More. Before → after unchanged.
+
+Branches: `p21-visual` (to merge into `web_app`, `admin_cms`; not pushed).
+
 ### 2026-12-04 — Admin audit: nothing that has no meaning or confuses (U204, J283)
 
 31 issues across the admin, 22 fixed: no internal ids or file names in reader text, stale "staging only" lines, counts that disagreed (Wellness 2,180/2,338, reviewed 1/0), Competitors in the Reports rail, sample-data note in the operations Help. Report: `docs/research/admin-audit-2026-12-04.md`.

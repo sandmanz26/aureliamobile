@@ -1,12 +1,13 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J288** · updated 4 Dec 2026
+**Covers up to J290** · updated 4 Dec 2026
 
 The working knowledge of the agent that has run this project, written so any
 other AI (or developer) can pick it up and act the same way. It is the short,
 current version. History and detail live elsewhere:
 
 - Standing rule (product owner, J284): when acting on the business owner's feedback, do not just place things: reconsider each element as head of product, design, wellness, marketing, analysis and AI engineering. Every element must earn its place, comparisons must be like-for-like, and numbers must match their labels.
+- AKP proposal 2.1 since U207 (J290): the section titles ARE the answers to the business owner's five questions (no Q&A cards), every number in a title read from the data; one colour per concept (GROUP_FILL for functions, LAYER_COLOR per universal layer, diff pills, phase colours in the example script) and a Lucide icon per section, function, media type and build step; long text goes behind More. Keep that when editing it.
 - AKP proposal 2.1 since U205 (J284): no Q&A block; before → after is drawn from `structure21()` in 2.0's own frame (26 → 39 dimensions = 26 − Business 5 + 18; + Sub-branch level; Person context stays under Analysis as in 2.0). Build and Defaults are reference sections below, not part of the diff.
 - Admin audit (U204, J283, `docs/research/admin-audit-2026-12-04.md`): reader text carries no U/J/O ids or file names (the asks tracker strips them with `withoutIds`; the brief keeps them); "reviewed" means status reviewed/approved, never a superseded draft; Wellness counts include Identity (2,338) wherever the universal naming is meant; operations pages say sample data in Help (`SAMPLE_PAGES`); a new report goes in NAV2, not only the old NAV. Open: O57.
 - AKP proposal 2.1 (U199, J275, staging, `RELEASES.akpProposal21`): /admin/akp-proposal-2-1, data in `akpProposal21.ts`. Version pages stay side by side (1.0, 2.0, 2.1); 2.1's BEFORE is 2.0's AFTER via `Proposal2Structure` in `akpProposalParts.tsx`, so never fork it. The 18 Business dimensions are OUR draft (his prototype's 18 are Product's); replace them when he sends his list. Defaults on the page must come from OPEN-QUESTIONS.md and drop out once decided.
