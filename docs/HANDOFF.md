@@ -189,7 +189,7 @@ Repository: **`sandmanz26/aureliamobile`** (GitHub). One app per branch:
 
 ## 4 · Where things stand right now
 
-**State as of J262 / U193** (4 Dec 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again").
+**State as of J263 / U193** (4 Dec 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again").
 
 ### Now (28 Nov 2026)
 
@@ -1197,6 +1197,7 @@ history can be read without opening four documents.
 | J260 | 2026-12-04 | Code | Product owner: "add a visualisation in the form of node branches so it's clearer" on /admin/big-picture. Done as U192, staging only; production waits for a request. |
 | J261 | 2026-12-04 | Question | Product owner wants to share the full business-owner chat (~240 MB). Advised: WhatsApp export "Without media" (.txt, a few MB) and upload that; send only key images/files separately; do not commit media to the repo. No code. |
 | J262 | 2026-12-04 | Code | Product owner on the Big picture AI brain tree: "I want grouping, or some label saying what this is" and "also visualise chapter and DOJO, or add other terms". Done as U193, staging only; production waits for a request. DOJO = the business owner's knowledge workbook (docs/briefs/2026-11-26-dojo-objective-learning.xlsx). |
+| J263 | 2026-12-04 | Question | Product owner did not understand the Game plan simulator (Coach Planner) on /admin/chapters. Explained the inputs, the game-plan summary, the check-in re-plan (worse = repeats added, green ↻), and the calendar legend (stripe colour = stage mood/habit/skill, ✓ played, ↻ repeat, busy day lighter, weekend rest). Suggested a legend on the page. No code. |
 | J259 | 2026-12-04 | Code | Product owner confused by the business owner's vocabulary: build one visual admin page. Done as U191, /admin/big-picture, staging only (`RELEASES.bigPicture`); production waits for a request. |
 | J245 | 2026-12-04 | Ops + check | Re-check before the AKP approval (old 3,106 AKPs identical to production: 0 missing, 0 changed; proposal 1.0 intact; 2.0 BEFORE = 1.0 AFTER, tree as liked, approval block) and push AKP work to production on request; web_prod fast-forwarded (UI behind staging flags stays off) | — |
 | J244 | 2026-12-04 | Code | Product owner: proposal 2.0's BEFORE must equal 1.0's AFTER (bug); business owner: "Business is business. Inside its.. b2c..b2b etc" and "I like this structure" (2.0 tree canonical); AKP data to production, UI stays staging; final AKP approval audit; chapter repetitions research deferred to next | U184 |
