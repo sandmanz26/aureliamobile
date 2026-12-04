@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-04 — Persona set v5, made from the Audience CNN clusters (U206, J289)
+
+1,000 people generated from the business owner's 195 clusters (allocated by segment share and his Entropy Gain / Utility Index, 4–7 each), with onboarding answers that place each back in its type, his or drafted states, two StateFlips, a buyer side and his/ours/computed per field. /admin/personas gets a v4 ↔ v5 switch (v5 default on staging) and "What changed from v4". Set v4 untouched. Staging only (`RELEASES.personasV5`).
+
+Branches: `web_app` (committed locally, not pushed yet: Vercel deploy limit).
+
 ### 2026-12-04 — Admin audit: nothing that has no meaning or confuses (U204, J283)
 
 31 issues across the admin, 22 fixed: no internal ids or file names in reader text, stale "staging only" lines, counts that disagreed (Wellness 2,180/2,338, reviewed 1/0), Competitors in the Reports rail, sample-data note in the operations Help. Report: `docs/research/admin-audit-2026-12-04.md`.
