@@ -41,7 +41,7 @@
 | A27 | Objective Learning knowledge base: 5 dimensions → hundreds/thousands of universal needs → concrete bad-to-good StateFlips (goal AKPs), linked to strategy/tactic AKPs (Grand 4 layers) and to script building (BAR / ELEMENTS). "Everything I sent today is very important to get right" | row 44 | done as draft: goal and strategy AKPs linked to StateFlips (U141, U145) |
 | A28 | Admin shows the system logic right: the Meta → Path → Script cascade ("snapshots of our own Causal AI") | row 45 | done: How a session is built, Meta → Path → Script with a worked sleep example (U148) |
 | A29 | Start with 125 bad-to-good states (25 × 5); used to make sessions and chapters via AKPs and solve them on real humans | row 45 | done as draft: 125 StateFlips (U141, U145) |
-| A30 | Marketing AKPs sheet (ReadMe tab: campaign goals, levers, audience states, growth vectors, strategies, tactics, story arcs, voices, aesthetics, anchors, channels, adaptive knobs): read the whole doc to understand AKPs better; same logic for Business | row 46 | draft on staging (U183): his 215 rows imported as Brand AKPs; 34 of our drafts marked superseded |
+| A30 | Marketing AKPs sheet (ReadMe tab: campaign goals, levers, audience states, growth vectors, strategies, tactics, story arcs, voices, aesthetics, anchors, channels, adaptive knobs): read the whole doc to understand AKPs better; same logic for Business | row 46 | done as data on production (U184): his 215 rows as Brand AKPs; Tree view staging |
 | A31 | Three metric lines over time (compute cost, Causal AI density and velocity, therapeutic) and top Causal AI drivers | gap check J198 (was missing here) | partial: three metric lines over the Causal AI stages on the one StateFlips model, "flipped within 8 weeks" labelled (U146, U162); no calendar weeks axis yet |
 | A32 | AI speed and quality appendix (30–60 s, Spotify-level quality) (O25) | gap check J198 (was missing here) | open |
 | A33 | 2025 backend wiki: black logo, his diagram, the 2025 → 2026 story (O25) | gap check J198 (was missing here) | open: no natural place yet |
@@ -65,20 +65,20 @@
 | A63 | Regenerate button hidden behind the tab bar on session details (mobile) | row 52 | done (U169) |
 | A64 | Remove the Challenge section from the MVP; wait with this feature | row 52 | done (U169) |
 | A65 | Landings miss "the personal touch.. like Justine for example" (he likes v1 best) | row 53 | done as draft: /landing4 = v1 + Aurelia brand + Justine's real photo, staging only (U173) |
-| A66 | Simplify the AKP system from an AI-engineering view: one universal structure, fewer dimensions, 16 build steps → 8, 4 functions + Analysis | row 54 | proposal ready for review (U174) |
-| A67 | One universal naming convention within the 4 functions, one language across all AKP sections | row 55 | done on staging (U181): uId, function, dimension, layer on every AKP |
+| A66 | Simplify the AKP system from an AI-engineering view: one universal structure, fewer dimensions, 16 build steps → 8, 4 functions + Analysis | row 54 | done: proposal 1.0 and 2.0 on production (U176, U180, U184) |
+| A67 | One universal naming convention within the 4 functions, one language across all AKP sections | row 55 | done, on production (U181) |
 | A68 | Brand gets the same media pipeline (script, voice, music, image, video) from his workbook's logic, for marketing; Wellness makes media for the product | row 55 | draft on staging (U183): /admin/akps → Media pipeline |
-| A69 | Each function as sub-dimensions in a knowledge tree (like Script's 6) | row 55 | done on staging (U181): every AKP has its dimension (tree branch) |
-| A70 | Every version update gets a simple before/after page for sign-off | row 55 | proposed in 2.0 (U179); knowledge tree: draft on staging (U183), /admin/akps → Tree |
+| A69 | Each function as sub-dimensions in a knowledge tree (like Script's 6) | row 55 | done, on production (U181, U184 tree) |
+| A70 | Every version update gets a simple before/after page for sign-off | row 55 | done: before/after pages for 2.0, v6, v7; approval boxes hidden, he decides in chat (U188) |
 | A71 | Data sources like ChatGPT Health: logos, compact list, connect flow | row 56 | draft on staging (U178) |
 | A72 | Progress analytics like the reference, run against the AI brain | row 56 | draft on staging (U178) |
-| A73 | Import PathAtlas (methods, techniques, frameworks, categories, links) and the PATH layer differentiation into Path steps 4–10 and the AKPs | row 57 | draft on staging (U183): 737 Wellness AKPs; Path steps 5–7 restated |
+| A73 | Import PathAtlas (methods, techniques, frameworks, categories, links) and the PATH layer differentiation into Path steps 4–10 and the AKPs | row 57 | data on production (U184): 737 Wellness AKPs; Tree/Pipeline UI staging |
 | A74 | Chapter model with time: AI-made minutes, listens per chapter, days to flip, per StateFlip | 2026-12-03 brief | draft on staging (U182) |
 | A75 | Coach Planner: 3 StateFlips in parallel with dynamic game plans (predictions vs check-ins) | 2026-12-03 brief | draft on staging (U182) |
 | A76 | Chapter model with the repetition mechanics of training models (fitness, martial arts, sport): amounts of doing for an effect | 2026-12-04 brief | next: research drafted, not applied (`docs/research/chapter-repetitions.md`) |
 | A77 | Business is one function; B2C, B2B etc. are inside it | 2026-12-04 brief | done (U184): B2C / B2B / B2B2C / Shared inside every Business branch of the 2.0 tree |
 | A78 | Work as an AI engineering and AI research expert when redesigning AKPs: "AI that builds AI", everything composed the right way | 2026-12-04 brief | standing (J244) |
-| A79 | Voice, music, image and video pipelines like Script's (Meta → Path → Script), solidified; one big prompt; suppliers' files assembled by the backend into an audiobook session in the app | 2026-12-01 brief (ask 1) | draft on staging (U185): /admin/session-builder → Voice … Assembly |
+| A79 | Voice, music, image and video pipelines like Script's (Meta → Path → Script), solidified; one big prompt; suppliers' files assembled by the backend into an audiobook session in the app | 2026-12-01 brief (ask 1) | done, on production (U186): /admin/session-builder → Voice … Assembly |
 | A1 | AI brain: Product, Wellness, Business, each with metrics, MVP targets and a prediction model, connected | row 40 | partly done: AI brain page with 5 functions, share of each target reached (not a probability) and feature ranking (U147, U162); a real prediction needs real data |
 | A2 | 5 dimensions × top 10 issues, cost of bad to good each, baseline then real figures | rows 39–40 | done as draft: 125 StateFlips across 5 dimensions with cost per flip (U141, U145) |
 | A3 | Bad-to-good slider dynamics for every scenario, not only sleep | row 40 | partial: sliders on the Cost report graph, for sleep only; each of the 125 StateFlips has its numbers in its drawer but no chart yet (audit 28 Nov) |
