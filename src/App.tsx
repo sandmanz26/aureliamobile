@@ -110,6 +110,7 @@ const ReportMetricsPage = lazy(() => import('./admin/pages/reports/ReportMetrics
 const CostReportPage = lazy(() => import('./admin/pages/reports/CostReportPage').then((m) => ({ default: m.CostReportPage })))
 const ReportsOverviewPage = lazy(() => import('./admin/pages/reports/ReportsOverviewPage').then((m) => ({ default: m.ReportsOverviewPage })))
 const UxFeedbackReportPage = lazy(() => import('./admin/pages/reports/UxFeedbackReportPage').then((m) => ({ default: m.UxFeedbackReportPage })))
+const CompetitorsReportPage = lazy(() => import('./admin/pages/reports/CompetitorsReportPage').then((m) => ({ default: m.CompetitorsReportPage })))
 const CombinationReportPage = lazy(() => import('./admin/pages/reports/CombinationReportPage').then((m) => ({ default: m.CombinationReportPage })))
 // Retreat landing wireframes (U167): own chunks, outside every layout.
 const Landing1 = lazy(() => import('./landing/Landing1').then((m) => ({ default: m.Landing1 })))
@@ -371,6 +372,14 @@ export default function App() {
                     <B2b2cReportPage />
                   </ModuleGuard>
                 } />
+                {/* U195 (J265, A13): staging only (RELEASES). */}
+                {RELEASES.competitorsReport && (
+                  <Route path="reports/competitors" element={
+                    <ModuleGuard module="adminReportCompetitors">
+                      <CompetitorsReportPage />
+                    </ModuleGuard>
+                  } />
+                )}
                 {/* U135 (J186): staging only (RELEASES). */}
                 {RELEASES.reportMetrics && (
                   <Route path="reports/metrics" element={

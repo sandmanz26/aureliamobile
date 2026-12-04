@@ -98,8 +98,6 @@ export function CompetitorsReportPage() {
           </div>
         }
       >
-
-
       <Panel title="Side by side" description="Scroll sideways on a phone.">
         <div className="-mx-16 overflow-x-auto px-16">
           <table className="w-full min-w-[640px] border-collapse text-left text-12">
