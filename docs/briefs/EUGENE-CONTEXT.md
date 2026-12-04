@@ -61,7 +61,7 @@
 | A59 | "Per 1,000" lens on all key operations (like CPM): cost, flips, value per 1,000 sessions and per 1,000 won StateFlips, to show whether Causal AI and AKP growth raise therapeutic output per dollar; read his Gemini chat (last 10 chats) | row 50 | received; not built yet |
 | A60 | Uplift per chapter for a scenario (bad to good sleep): how each chapter brings the user closer to the target, and which AKPs drive it | row 51 | done as draft: StateFlips → Sleep → "Every chapter and its AKPs" (U165); AKP-to-chapter assignment is ours, to review |
 | A61 | A brand section in the design system, based on Kayak and Momondo plus our app design, so brand principles can be applied in everything via Claude at scale | row 51 | received; not built yet |
-| A62 | How fast can design and brand quality be nailed (he is curious how Husein's assignments end up) | row 51 | answered (J266): Hussein is the product owner's lead, not always hands-on; the product owner runs the vibe coding and wellness logic. Open part: how fast design/brand quality can be nailed |
+| A62 | How fast can design and brand quality be nailed (he is curious how the lead's assignments end up) | row 51 | answered (J266): the lead is the product owner's lead, not always hands-on; the product owner runs the vibe coding and wellness logic. Open part: how fast design/brand quality can be nailed |
 | A63 | Regenerate button hidden behind the tab bar on session details (mobile) | row 52 | done (U169) |
 | A64 | Remove the Challenge section from the MVP; wait with this feature | row 52 | done (U169) |
 | A65 | Landings miss "the personal touch.. like Justine for example" (he likes v1 best) | row 53 | done as draft: /landing4 = v1 + Aurelia brand + Justine's real photo, staging only (U173) |
