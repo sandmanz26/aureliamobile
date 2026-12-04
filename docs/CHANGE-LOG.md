@@ -23,13 +23,13 @@ every time — that is the whole point of it existing.
 
 The AFTER · 2.1 card shows Wellness, Business, the build flow and the defaults inline; BEFORE folds to one line on a phone. New example script for sleep chapter 7 (`exampleScript.ts`), also on How a session is built.
 
-Branches: `web_app`, `admin_cms`.
+Branches: `web_app`, `admin_cms`, `web_prod` (J280).
 
 ### 2026-12-04 — Build time in the admin header (U202, J279)
 
 The "Updated" chip shows date and time.
 
-Branches: `web_app`, `admin_cms`.
+Branches: `web_app`, `admin_cms`, `web_prod` (J280).
 
 ### 2026-12-04 — Admin work released to production (U200, J276)
 
