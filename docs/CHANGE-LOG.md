@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-04 — Build time in the admin header (U202, J279)
+
+The "Updated" chip shows date and time.
+
+Branches: `web_app`, `admin_cms`.
+
 ### 2026-12-04 — Admin work released to production (U200, J276)
 
 Help drawer, Big picture, AKP Tree/Pipeline, proposal 2.1, Chapters and Coach Planner (admin), personas with Audience CNN, version tags, Competitors, API Hub, buyer agent v2, Command Center: on for production. v6/v7 (mobile) stay staging.
