@@ -30,7 +30,7 @@
 | A52 | "Compute cost for each chapter/versions … and the predicted incremental move" | chat 24 Nov 19.22 (audit T6) | open: cost per chapter is one figure; uplift varies by layer only |
 | A51 | Product and Business need core metrics and a prediction model "in same manner as wellness" | chat 25 Nov 23.19 (audit T5) | partial: core metrics and share of target reached per function (A1); no prediction model for Product and Business |
 | A50 | Champions ("127 champions, 94% effectiveness") | prototype, 27 Nov (audit T4) | open: a champion would be an AKP that wins its tournament slot; 0 until real data |
-| A49 | MVP Market-Fit Command Center: "use 10,087 AKPs to identify the minimum viable feature set" | prototype, 27 Nov 23.10 (audit T3) | open: the feature ranking does not use AKPs yet |
+| A49 | MVP Market-Fit Command Center: "use 10,087 AKPs to identify the minimum viable feature set" | prototype, 27 Nov 23.10 (audit T3) | done on staging (U198, J271): /admin/command-center picks the minimum viable set and shows the AKPs behind each feature; simulated, 0 of the needed AKPs reviewed |
 | A48 | API Hub: "all our AI model suppliers" per function | prototype, 27 Nov 23.03 (audit T2) | open: the Cost report has the supplier catalogue, not an API Hub view |
 | A47 | AI-model tournament: "AI models compete (optimal quality and cost)", separate from AKP tournaments | chat 27 Nov 21.16 (audit T1) | open: the Cost report has a supplier picker, not a tournament |
 | A22 | Graph over time, cohort view: how each of the 42 chapters adds up to the sleep StateFlip (25 → 85) and what drives each step | row 42 | done for sleep: cohort graph chapter by chapter (U140, U145); no weeks axis yet, other StateFlips have numbers only |

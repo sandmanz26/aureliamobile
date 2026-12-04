@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-04 — Command Center (U198, J271)
+
+Admin → AI brain → Command Center: MVP targets, the minimum viable feature set chosen over the AKP-backed features with budget and weight sliders, AKP readiness and launch blockers. Simulated. Staging only, `RELEASES.commandCenter`.
+
+Branches: `web_app`, `admin_cms`. Not `web_prod` (on request).
+
 ### 2026-12-04 — Competitors report and Google Analytics research (U195, J265)
 
 Admin → Reports → Competitors: Calm, Headspace and Waking Up against Aurelia (summary, table, cards, what it means), with a Google Analytics note; research docs in `docs/research/`. No analytics tag added. Staging only, `RELEASES.competitorsReport`.
