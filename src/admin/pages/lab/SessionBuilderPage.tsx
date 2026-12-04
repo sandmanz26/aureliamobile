@@ -13,6 +13,7 @@ import { DataSources } from '../reports/DataSources'
 import { BuildVisual } from '../brain/BrainVisuals'
 import { RELEASES } from '../../../versions/releases'
 import { MediaFrameworksPanel } from './MediaFrameworksPanel'
+import { ExampleScript } from './ExampleScriptView'
 
 /*
  * Admin → AI brain → How a session is built (U148, J206): the business
@@ -58,6 +59,8 @@ export function SessionBuilderPage() {
         <CascadeDiagram />
         {RELEASES.mediaFrameworks && <MediaFrameworksPanel />}
         <WorkedExampleView />
+        {/* U201 (J278): the example script for sleep chapter 7, under the worked example. */}
+        <Panel title="Example script"><ExampleScript /></Panel>
         <StepTable />
         <DataSources route={ROUTE} full />
       </PageTabs>

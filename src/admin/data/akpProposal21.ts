@@ -182,17 +182,17 @@ const list = (vs: Akp[]) => ({ count: vs.length, examples: vs.slice(0, 3).map((a
 /* ===================================================== 4 · Defaults and answers */
 
 /** From docs/OPEN-QUESTIONS.md's undecided items, each with our default. */
-export const DEFAULTS: { id: string; text: string }[] = [
-  { id: 'AKP-1', text: 'We will keep Marketing inside Brand (MK- ids) unless you say otherwise.' },
-  { id: 'AKP-4', text: 'We will keep PathAtlas frameworks under Method unless you say otherwise.' },
-  { id: 'AKP-5', text: 'We will match techniques to frameworks by shared words unless you send the real links.' },
-  { id: 'AKP-7', text: 'We will recompute the Foundation 1,000 over all 4,058 AKPs, your rows first, unless you say otherwise.' },
-  { id: 'VOC-1', text: 'We will say Phase (Mood / Habit / Skill) for a chapter’s stage instead of “layer” unless you say otherwise.' },
-  { id: 'MED-1', text: 'We will write scripts at 105 words a minute (the chapter prompt; the voice AKP says 110) unless you say otherwise.' },
-  { id: 'MED-2', text: 'We will give a person one voice for the whole journey, changeable by them, unless you say otherwise.' },
-  { id: 'MED-3', text: 'We will use generated music with a commercial licence unless you say otherwise.' },
-  { id: 'MED-4', text: 'We will make wellness audio + still images, and keep video for Brand only, unless you say otherwise.' },
-  { id: 'BIZ-18', text: 'We will use the 18 Business dimensions drafted here until you send your Figma Make list.' },
+export const DEFAULTS: { id: string; text: string; short: string }[] = [
+  { id: 'AKP-1', short: 'Marketing stays inside Brand (MK- ids)', text: 'We will keep Marketing inside Brand (MK- ids) unless you say otherwise.' },
+  { id: 'AKP-4', short: 'PathAtlas frameworks sit under Method', text: 'We will keep PathAtlas frameworks under Method unless you say otherwise.' },
+  { id: 'AKP-5', short: 'Techniques match frameworks by shared words', text: 'We will match techniques to frameworks by shared words unless you send the real links.' },
+  { id: 'AKP-7', short: 'Foundation 1,000 recomputed over all 4,058, yours first', text: 'We will recompute the Foundation 1,000 over all 4,058 AKPs, your rows first, unless you say otherwise.' },
+  { id: 'VOC-1', short: '“Phase” (Mood / Habit / Skill), not “layer”', text: 'We will say Phase (Mood / Habit / Skill) for a chapter’s stage instead of “layer” unless you say otherwise.' },
+  { id: 'MED-1', short: 'Scripts at 105 words a minute', text: 'We will write scripts at 105 words a minute (the chapter prompt; the voice AKP says 110) unless you say otherwise.' },
+  { id: 'MED-2', short: 'One voice per journey, changeable', text: 'We will give a person one voice for the whole journey, changeable by them, unless you say otherwise.' },
+  { id: 'MED-3', short: 'Generated music, commercial licence', text: 'We will use generated music with a commercial licence unless you say otherwise.' },
+  { id: 'MED-4', short: 'Wellness is audio + stills; video for Brand', text: 'We will make wellness audio + still images, and keep video for Brand only, unless you say otherwise.' },
+  { id: 'BIZ-18', short: 'These 18 Business dimensions until yours arrive', text: 'We will use the 18 Business dimensions drafted here until you send your Figma Make list.' },
 ]
 
 export const PAGE_PATH = '/admin/akp-proposal-2-1'
