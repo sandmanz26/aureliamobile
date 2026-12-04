@@ -1,11 +1,12 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J258** · updated 4 Dec 2026
+**Covers up to J259** · updated 4 Dec 2026
 
 The working knowledge of the agent that has run this project, written so any
 other AI (or developer) can pick it up and act the same way. It is the short,
 current version. History and detail live elsewhere:
 
+- /admin/big-picture (U191, staging, `RELEASES.bigPicture`) is the visual answer to the business owner's vocabulary; keep its concept colours (Definition s4, AKP s1, Chapter s3, StateFlip s5, Tournament s2, Score s6) if you extend it.
 - Never read a gesture ref inside a React state updater: it runs later, after pointerup may clear it. That crashed /admin/akps on pan (U190); capture values at the event (`akpGraphView.ts`). Admin rail active state matches the query too (`navMatch.ts`): Brand AKPs vs AKPs.
 - "Layer" means two things (AKP depth vs chapter stage Mood/Habit/Skill) and confuses the product owner; renaming the chapter one to "Stage" is proposed (J254, open).
 - Admin Help drawer (U189, staging, `RELEASES.adminHelp`): per-page text in `src/admin/data/pageHelp.ts`; keep it current when a page changes.

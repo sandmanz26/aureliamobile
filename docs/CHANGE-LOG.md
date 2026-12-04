@@ -19,6 +19,13 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-04 — Admin Big picture page (U191, J259)
+
+New /admin/big-picture: the vocabulary as diagrams (chain, word cards, score bar, layer, dimension, whole system). Staging only, `RELEASES.bigPicture`.
+
+Branches: `web_app`, `admin_cms`. Not `web_prod` (on request).
+
+
 ### 2026-12-04 — /admin/akps fixes (U190, J253)
 
 StateFlip picker split into group then StateFlip; panning the AKP graph no longer crashes the page; the rail lights only Brand AKPs or only AKPs depending on `?family=brand`. Bug fixes, no flag.
