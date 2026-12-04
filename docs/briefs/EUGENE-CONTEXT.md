@@ -92,8 +92,8 @@
 | A10 | Reports with sources, summary first | rows 37–39 | done: every report ends with its data sources (U146) |
 | A11 | B2B2C features as an HTML draft with diagrams | J184 | done (artifact, shared by the owner) |
 | A12 | Healing Map ("the math of healing") | row 38 | in production as the Wellness map (U131, U154); 9 of 45 links research-backed, citations still to verify |
-| A13 | Competitor research Calm, Headspace, Waking Up (G) | row 37 | open |
-| A14 | Google Analytics against our admin (H) | row 38 | open |
+| A13 | Competitor research Calm, Headspace, Waking Up (G) | row 37 | done (U195, staging): /admin/reports/competitors + `docs/research/competitors-calm-headspace-wakingup.md` |
+| A14 | Google Analytics against our admin (H) | row 38 | researched (J265): `docs/research/google-analytics-vs-admin.md` (gap list, GA4 event ↔ metric ↔ page map, consent); no tag added; waiting on his decisions: GA4 or cookieless, property ID, consent banner, which pages |
 | A15 | Wiki v2 unified knowledge base (I) | row 37 | open |
 | A16 | Make the icon correct (J) | row 38 | open, unclear which icon |
 | A17 | His thesis (meta-AI, $1 per flip floor) in the wiki (K) | row 37 | done: his thesis page in the wiki, /wiki/b2b2c/owner-thesis, labelled not measured (U146) |

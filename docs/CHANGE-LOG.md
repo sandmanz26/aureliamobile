@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-04 — Competitors report and Google Analytics research (U195, J265)
+
+Admin → Reports → Competitors: Calm, Headspace and Waking Up against Aurelia (summary, table, cards, what it means), with a Google Analytics note; research docs in `docs/research/`. No analytics tag added. Staging only, `RELEASES.competitorsReport`.
+
+Branches: `web_app`, `admin_cms`. Not `web_prod` (on request).
+
 ### 2026-12-04 — Audience CNN on Personas, version tags (U194, J264)
 
 /admin/personas opens with the business owner's Audience CNN workbook (5 segments, 195 persona clusters, 139 behavioural states, 15 onboarding questions, 11 script examples) as a node tree, cluster list and drawers; our mapping to dimensions, identity traits, business segments, v4 situations and StateFlips is marked "ours, to review". Admin page headers get a version chip (VersionTag) with history from `elementVersions.ts`. Staging only, `RELEASES.audienceCnn` and `RELEASES.elementVersions`.
