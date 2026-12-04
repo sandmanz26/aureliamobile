@@ -24,6 +24,9 @@ every time — that is the whole point of it existing.
 1,000 people generated from the business owner's 195 clusters (allocated by segment share and his Entropy Gain / Utility Index, 4–7 each), with onboarding answers that place each back in its type, his or drafted states, two StateFlips, a buyer side and his/ours/computed per field. /admin/personas gets a v4 ↔ v5 switch (v5 default on staging) and "What changed from v4". Set v4 untouched. Staging only (`RELEASES.personasV5`).
 
 Branches: `web_app` (committed locally, not pushed yet: Vercel deploy limit).
+### 2026-12-04 — AKP proposal 2.1: titles answer his five questions, colour and icons (U207, J290)
+Section titles are the answers (Business 18 dimensions; Script 1,147 AKPs in 4 layers; inside Music, Image, Video and Voice; 9 prompt slots; script and video build for sleep chapter 7). One colour per function, layer, diff mark and script phase; Lucide icons per section, function, media and build step; long text behind More. Before → after unchanged.
+Branches: `web_app`, `admin_cms`.
 
 ### 2026-12-04 — Admin audit: nothing that has no meaning or confuses (U204, J283)
 

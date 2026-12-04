@@ -99,6 +99,7 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
     key: '/admin/akp-proposal-2-1',
     name: 'AKP proposal 2.1',
     history: [
+      { version: 'v2.5', date: '2026-12-04', uid: 'U207', change: 'Visual pass: section titles answer his five questions (Business 18, Script 1,147 in 4 layers, inside Music/Image/Video/Voice, 9 prompt slots, script and video build); one colour per function, layer and diff mark; icons per section, function, media and build step; long text behind More.' },
       { version: 'v2.4', date: '2026-12-04', uid: 'U204', change: 'No file name in the Business mapping note.' },
       { version: 'v2.3', date: '2026-12-04', uid: 'U205', change: 'The page is the proposal: Q&A block removed; before → after like-for-like (26 → 39 dimensions, + Sub-branch level, each tree marked deeper / changed / unchanged); Build and Defaults moved below as reference.' },
       { version: 'v2.2', date: '2026-12-04', uid: 'U201', change: 'Reads on a phone: the AFTER card shows each answer inline (Wellness accordion, Business chips, build flow, defaults), BEFORE folds to one line; example script for sleep chapter 7.' },
