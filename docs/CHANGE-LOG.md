@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-04 — Big picture level labels, chapter, DOJO, term map (U193, J262)
+
+/admin/big-picture: every tree names its levels (column heads on desktop, small caps on mobile) and groups siblings on tinted bands; new trees for one chapter and for DOJO (the business owner's knowledge workbook → SF-PHY-01 steps → lead AKPs); a term map of 12 more words linked to their admin pages. Staging only, `RELEASES.bigPicture`.
+
+Branches: `web_app`, `admin_cms`. Not `web_prod` (on request).
+
 ### 2026-12-04 — Big picture node trees (U192, J260)
 
 /admin/big-picture gains node-and-branch trees: the whole system, one StateFlip (stages → chapters → driver AKPs) and Dimension. Staging only, `RELEASES.bigPicture`.

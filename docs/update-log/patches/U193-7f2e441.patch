@@ -1,0 +1,371 @@
+From 7f2e4419698139eac1206aad255887ba73b761c5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 06:32:59 +0000
+Subject: [PATCH] Admin: Big picture level labels, chapter, DOJO and term map
+ (U193, staging)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/admin/pages/BigPicturePage.tsx | 224 ++++++++++++++++++++++++-----
+ 1 file changed, 191 insertions(+), 33 deletions(-)
+
+diff --git a/src/admin/pages/BigPicturePage.tsx b/src/admin/pages/BigPicturePage.tsx
+index 7662cca..86e058e 100644
+--- a/src/admin/pages/BigPicturePage.tsx
++++ b/src/admin/pages/BigPicturePage.tsx
+@@ -21,7 +21,7 @@ import { Link } from 'react-router-dom'
+ import { PageHeader } from '../components/ui'
+ import { akps, akpSummary } from '../data/akps'
+ import { sleepChapterPlan } from '../data/sleepChapterPlan'
+-import { BAD_SCORE, GOOD_SCORE, LAYER_TEXT, MARKERS, MILESTONES } from '../data/stateFlipSleep'
++import { BAD_SCORE, DOJO_LINKS, GOOD_SCORE, LAYER_TEXT, MARKERS, MILESTONES } from '../data/stateFlipSleep'
+ import { STATEFLIP_DIMENSIONS } from '../data/stateFlips'
+ 
+ /**
+@@ -407,7 +407,7 @@ const LOOKUP: [string, string][] = [
+ function Dimension({ flips }: { flips: number }) {
+   return (
+     <>
+-      <div className="mb-12"><Tree root={dimensionTree()} label="Dimension as a tree" /></div>
++      <div className="mb-12"><Tree root={dimensionTree()} label="Dimension as a tree" levels={['The word', 'Meaning', 'Its values']} /></div>
+       <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
+         <DimPanel num={1} title="Wellness area" tone="border-l-adm-s5">
+           <p className="text-12 text-adm-ink-2">5 areas × 25 = {flips} StateFlips.</p>
+@@ -515,7 +515,16 @@ function Canvas() {
+  * vertical connectors below it, so the 402px frame never scrolls sideways.
+  * Every node starts expanded; tapping one with children folds them.
+  */
+-interface TNode { id: string; label: string; sub?: string; c?: Concept; children?: TNode[] }
++interface TNode {
++  id: string; label: string; sub?: string; c?: Concept; children?: TNode[]
++  /** A tiny type tag on the node, where the label alone does not say what it is (U193). */
++  tag?: string
++  /** A name for this node's children as a group, drawn as a tinted band (U193). */
++  group?: string
++}
++
++/** Level labels (U193): one name per depth, root first; desktop column width per depth. */
++const COL = 196
+ 
+ function count(t: TNode): number {
+   return (t.children ?? []).reduce((k, ch) => k + 1 + count(ch), 0)
+@@ -525,13 +534,14 @@ function Pill({ t, open, onToggle, stack }: { t: TNode; open: boolean; onToggle:
+   const k = t.c ? C[t.c] : null
+   const has = !!t.children?.length
+   const full = t.sub ? `${t.label} · ${t.sub}` : t.label
+-  const cls = `inline-flex max-w-full items-center gap-6 border ${stack && t.sub ? 'rounded-12' : 'rounded-full'} px-10 py-4 text-left text-12 ${k ? `${k.tint} ${k.line}` : 'border-adm-line bg-adm-surface'}`
++  const cls = `inline-flex max-w-full items-center gap-6 border ${t.sub && (stack || t.sub.length > 28) ? 'rounded-12' : 'rounded-full'} px-10 py-4 text-left text-12 ${k ? `${k.tint} ${k.line}` : 'border-adm-line bg-adm-surface'}`
+   const body = (
+     <>
+       <span className={`size-8 shrink-0 rounded-full ${k ? k.dot : 'bg-adm-ink-2'}`} aria-hidden />
+       <span className="min-w-0">
+         <span className={`font-semibold ${k ? k.ink : 'text-adm-ink'}`}>{t.label}</span>
+         {t.sub && (stack ? <span className="block text-11 text-adm-ink-2">{t.sub}</span> : <span className="text-adm-ink-2"> · {t.sub}</span>)}
++        {t.tag && <span className="ml-4 rounded-4 bg-adm-hover px-4 align-middle text-10 font-semibold tracking-wide text-adm-muted uppercase">{t.tag}</span>}
+         {has && !open && <span className="ml-4 rounded-full bg-adm-hover px-6 text-11 text-adm-muted">+{count(t)}</span>}
+       </span>
+     </>
+@@ -549,55 +559,90 @@ function useFold() {
+ 
+ type Fold = ReturnType<typeof useFold>
+ 
+-/** Desktop: the node, a stub, then its children stacked with a spine. */
++/** Desktop: the node in a fixed-width column, a stub, then its children stacked with a spine. */
+ function Wide({ t, f }: { t: TNode; f: Fold }) {
+   const open = f.isOpen(t.id)
+   const kids = open ? t.children ?? [] : []
++  const list = (
++    <ul className="flex flex-col">
++      {kids.map((ch) => (
++        <li key={ch.id} className="relative py-3 pl-20 before:absolute before:top-1/2 before:left-0 before:h-px before:w-20 before:bg-adm-ink-2/40 after:absolute after:top-0 after:bottom-0 after:left-0 after:w-px after:bg-adm-ink-2/40 first:after:top-1/2 last:after:bottom-1/2 only:after:hidden">
++          <Wide t={ch} f={f} />
++        </li>
++      ))}
++    </ul>
++  )
+   return (
+     <div className="flex items-center">
+-      <div className="shrink-0 whitespace-nowrap"><Pill t={t} open={open} onToggle={() => f.toggle(t.id)} stack /></div>
++      <div className="flex shrink-0 items-center" style={{ width: COL }}>
++        <Pill t={t} open={open} onToggle={() => f.toggle(t.id)} stack />
++        {kids.length > 0 && <span className="h-px min-w-0 flex-1 bg-adm-ink-2/40" aria-hidden />}
++      </div>
+       {kids.length > 0 && (
+         <>
+           <span className="h-px w-20 shrink-0 bg-adm-ink-2/40" aria-hidden />
+-          <ul className="flex flex-col">
+-            {kids.map((ch) => (
+-              <li key={ch.id} className="relative py-3 pl-20 before:absolute before:top-1/2 before:left-0 before:h-px before:w-20 before:bg-adm-ink-2/40 after:absolute after:top-0 after:bottom-0 after:left-0 after:w-px after:bg-adm-ink-2/40 first:after:top-1/2 last:after:bottom-1/2 only:after:hidden">
+-                <Wide t={ch} f={f} />
+-              </li>
+-            ))}
+-          </ul>
++          {t.group
++            ? (
++              <div className="rounded-12 bg-adm-hover/60 py-4 pr-8">
++                <p className="pb-2 pl-20 text-10 font-semibold tracking-wide text-adm-muted uppercase">{t.group}</p>
++                {list}
++              </div>
++            )
++            : list}
+         </>
+       )}
+     </div>
+   )
+ }
+ 
+-/** Mobile: an indented tree, a vertical spine per level, a tick per child. */
+-function Tall({ t, f }: { t: TNode; f: Fold }) {
++/** Small caps level name, used inline on mobile and as column heads on desktop. */
++function LevelLabel({ children, className = '' }: { children: ReactNode; className?: string }) {
++  return <span className={`block text-10 font-semibold tracking-wide text-adm-muted uppercase ${className}`}>{children}</span>
++}
++
++/** Mobile: an indented tree, a vertical spine per level, a tick per child, the level named above each list. */
++function Tall({ t, f, levels, depth }: { t: TNode; f: Fold; levels?: string[]; depth: number }) {
+   const open = f.isOpen(t.id)
+   const kids = open ? t.children ?? [] : []
++  const next = levels?.[depth + 1]
+   return (
+     <>
++      {depth === 0 && levels?.[0] && <LevelLabel className="mb-4">{levels[0]}</LevelLabel>}
+       <Pill t={t} open={open} onToggle={() => f.toggle(t.id)} />
+       {kids.length > 0 && (
+-        <ul className="ml-8 flex flex-col">
+-          {kids.map((ch) => (
+-            <li key={ch.id} className="relative pt-6 pl-16 before:absolute before:top-[18px] before:left-0 before:h-px before:w-12 before:bg-adm-ink-2/40 after:absolute after:top-0 after:bottom-0 after:left-0 after:w-px after:bg-adm-ink-2/40 last:after:bottom-auto last:after:h-[18px]">
+-              <Tall t={ch} f={f} />
+-            </li>
+-          ))}
+-        </ul>
++        <div className={`ml-8 ${t.group ? 'mt-6 rounded-12 bg-adm-hover/60 pr-6 pb-4' : ''}`}>
++          {(next || t.group) && (
++            <p className="pt-6 pl-16">
++              {next && <LevelLabel>{next}</LevelLabel>}
++              {t.group && <span className="block text-11 text-adm-ink-2">{t.group}</span>}
++            </p>
++          )}
++          <ul className="flex flex-col">
++            {kids.map((ch) => (
++              <li key={ch.id} className="relative pt-6 pl-16 before:absolute before:top-[18px] before:left-0 before:h-px before:w-12 before:bg-adm-ink-2/40 after:absolute after:top-0 after:bottom-0 after:left-0 after:w-px after:bg-adm-ink-2/40 last:after:bottom-auto last:after:h-[18px]">
++                <Tall t={ch} f={f} levels={levels} depth={depth + 1} />
++              </li>
++            ))}
++          </ul>
++        </div>
+       )}
+     </>
+   )
+ }
+ 
+-function Tree({ root, label }: { root: TNode; label: string }) {
++function Tree({ root, label, levels }: { root: TNode; label: string; levels?: string[] }) {
+   const f = useFold()
+   return (
+     <figure aria-label={label} className="rounded-16 border border-adm-line bg-adm-surface p-12 lg:p-20">
+-      <div className="lg:hidden"><Tall t={root} f={f} /></div>
+-      <div className="hidden overflow-x-auto lg:block"><Wide t={root} f={f} /></div>
++      <div className="lg:hidden"><Tall t={root} f={f} levels={levels} depth={0} /></div>
++      <div className="hidden overflow-x-auto lg:block">
++        {levels && (
++          <div className="mb-10 flex gap-40 border-b border-adm-line pb-6" aria-hidden>
++            {levels.map((l) => <div key={l} className="shrink-0" style={{ width: COL }}><LevelLabel>{l}</LevelLabel></div>)}
++          </div>
++        )}
++        <Wide t={root} f={f} />
++      </div>
+       <figcaption className="mt-10 text-11 text-adm-muted">Tap a node with branches to fold or unfold it.</figcaption>
+     </figure>
+   )
+@@ -609,13 +654,13 @@ const firstIn = (family: string, layer: string) => akps().find((a) => a.family =
+ function systemTree(s: ReturnType<typeof akpSummary>): TNode {
+   const fam = s.byFamily
+   const wellness: TNode[] = [
+-    { id: 'goal', label: 'Goals', sub: n(fam.goal), c: 'stateflip' },
++    { id: 'goal', label: 'Goals', sub: n(fam.goal), c: 'stateflip', tag: 'what to reach' },
+     { id: 'script', label: 'Script', sub: n(fam.script), c: 'akp' },
+     { id: 'voice', label: 'Voice', sub: n(fam.voice), c: 'akp' },
+     {
+       id: 'music', label: 'Music', sub: n(fam.music), c: 'akp',
+       children: [{
+-        id: 'm-out', label: 'Outcome', sub: firstIn('music', 'Musical Outcomes'), c: 'akp',
++        id: 'm-out', label: 'Outcome', sub: firstIn('music', 'Musical Outcomes'), c: 'akp', tag: 'e.g.',
+         children: [{
+           id: 'm-met', label: 'Method', sub: firstIn('music', 'Compositional Methods'), c: 'akp',
+           children: [{ id: 'm-tec', label: 'Technique', sub: firstIn('music', 'Musical Techniques'), c: 'akp' }],
+@@ -628,18 +673,21 @@ function systemTree(s: ReturnType<typeof akpSummary>): TNode {
+   return {
+     id: 'brain', label: 'Aurelia AI brain', sub: `${n(s.total)} AKPs`, c: 'definition',
+     children: [
+-      { id: 'wellness', label: 'Wellness', sub: n(s.byFunction.wellness), c: 'akp', children: wellness },
++      { id: 'wellness', label: 'Wellness', sub: n(s.byFunction.wellness), c: 'akp', group: 'Wellness dimensions (what a session is made of)', children: wellness },
+       { id: 'product', label: 'Product', sub: n(s.byFunction.product), c: 'akp' },
+       {
+         id: 'business', label: 'Business', sub: n(s.byFunction.business), c: 'akp',
+-        children: ['B2C', 'B2B', 'B2B2C'].map((b) => ({ id: b, label: b })),
++        group: 'Business segments (who buys)',
++        children: ['B2C', 'B2B', 'B2B2C'].map((b) => ({ id: b, label: b, tag: 'segment' })),
+       },
+       { id: 'brand', label: 'Brand', sub: n(s.byFunction.brand), c: 'akp' },
+-      { id: 'analysis', label: 'Analysis', sub: n(s.byFunction.analysis), c: 'score' },
++      { id: 'analysis', label: 'Analysis', sub: n(s.byFunction.analysis), c: 'score', tag: 'signals' },
+     ],
+   }
+ }
+ 
++const SYSTEM_LEVELS = ['AI brain', 'Function', 'Dimension / segment', 'Layer · Outcome', 'Layer · Method', 'Layer · Technique']
++
+ const ROLE_LABEL: Record<string, string> = { Leads: 'Lead', Supports: 'Support', Voice: 'Voice', Music: 'Music', Image: 'Image' }
+ 
+ function flipTree(): TNode {
+@@ -651,6 +699,7 @@ function flipTree(): TNode {
+     const last = mine[mine.length - 1]
+     const chapter = (r: PlanRow): TNode => ({
+       id: `ch-${r.chapter}`, label: `Chapter ${r.chapter}`, sub: `${Math.round(r.before)} → ${Math.round(r.after)}`, c: 'chapter',
++      group: r === sample ? 'What drives this chapter' : undefined,
+       children: r === sample ? r.drivers.map((d) => ({ id: `d-${d.id}-${d.role}`, label: ROLE_LABEL[d.role] ?? d.role, sub: d.name, c: 'akp' as Concept })) : undefined,
+     })
+     const kids: TNode[] = first ? [chapter(first)] : []
+@@ -658,7 +707,7 @@ function flipTree(): TNode {
+     if (last && last !== first) kids.push(chapter(last))
+     return { id: `st-${m.id}`, label: `${LAYER_TEXT[m.layer].name} · ${m.id}`, sub: `${m.title} (≥ ${m.threshold})`, c: 'score', children: kids }
+   })
+-  return { id: 'sf', label: 'SF-PHY-01', sub: `Bad sleep → good sleep · ${plan.length} chapters`, c: 'stateflip', children: stages }
++  return { id: 'sf', label: 'SF-PHY-01', sub: `Bad sleep → good sleep · ${plan.length} chapters`, c: 'stateflip', group: 'Stages X → Y → Z (score thresholds)', children: stages }
+ }
+ 
+ type PlanRow = ReturnType<typeof sleepChapterPlan>[number]
+@@ -675,6 +724,106 @@ function dimensionTree(): TNode {
+   }
+ }
+ 
++function chapterTree(): TNode {
++  const plan = sleepChapterPlan()
++  const first = plan[0]
++  return {
++    id: 'cx', label: 'Chapter', sub: 'one ~10-minute audio for one person', c: 'chapter',
++    children: [
++      {
++        id: 'cx-made', label: 'Made of', tag: 'ingredients', c: 'akp', group: 'AKPs chapter 1 uses (draft, to review)',
++        children: first.drivers.map((d) => ({ id: `cx-${d.id}-${d.role}`, label: ROLE_LABEL[d.role] ?? d.role, sub: d.name, c: 'akp' as Concept })),
++      },
++      {
++        id: 'cx-in', label: 'Sits in', tag: 'place', c: 'stateflip',
++        children: [{
++          id: 'cx-sf', label: 'SF-PHY-01', sub: 'bad sleep → good sleep', c: 'stateflip',
++          children: [{ id: 'cx-st', label: `Stage ${MILESTONES[0].id}`, sub: `${LAYER_TEXT[MILESTONES[0].layer].name} chapters`, c: 'score', children: [{ id: 'cx-n', label: `Chapter 1 of ${plan.length}`, sub: `${Math.round(first.before)} → ${Math.round(first.after)}`, c: 'chapter' }] }],
++        }],
++      },
++      {
++        id: 'cx-build', label: 'Built by', tag: 'pipeline', c: 'definition', group: 'Session builder stages',
++        children: [
++          { id: 'cx-b1', label: 'Meta → Path → Script', sub: 'the script cascade', c: 'akp' },
++          { id: 'cx-b2', label: 'Production Brief', sub: 'one prompt per chapter', c: 'definition' },
++          { id: 'cx-b3', label: 'Voice, music, image', sub: 'suppliers, then assembled', c: 'chapter' },
++        ],
++      },
++      {
++        id: 'cx-read', label: 'Read by', tag: 'feedback', c: 'score',
++        children: [{ id: 'cx-r1', label: 'Check-in', sub: 'next morning', c: 'score', children: [{ id: 'cx-r2', label: 'Score', sub: `0–100, ${BAD_SCORE} → ${GOOD_SCORE}`, c: 'score', children: [{ id: 'cx-r3', label: 'Tournament', sub: 'AKPs that moved it win', c: 'tournament' }] }] }],
++      },
++    ],
++  }
++}
++
++const DOJO_SHEETS: TNode[] = [
++  { id: 'dj-ves', label: 'VES', sub: 'body areas: 7 chakras, 12 meridians' },
++  { id: 'dj-c', label: 'DOJO_C / DOJO_M', sub: 'concepts per area, by evolutionary frame 0-1 … 2-3', c: 'akp' },
++  { id: 'dj-d', label: 'DOJO_C_Duals', sub: 'issue → wellness pairs (insomnia → restful sleep)', c: 'stateflip' },
++  { id: 'dj-l', label: 'Causal layering', sub: 'speeds: states, moods (days), habits (weeks), skills (months)', c: 'score' },
++  { id: 'dj-s', label: 'DB-skills', sub: 'skills SK1 … SK10', c: 'akp' },
++]
++
++function dojoTree(): TNode {
++  const plan = sleepChapterPlan()
++  const steps: TNode[] = MILESTONES.map((m) => {
++    const rows = plan.filter((r) => r.layer === m.layer)
++    const leads = [...new Map(rows.flatMap((r) => r.drivers.filter((d) => d.role === 'Leads')).map((d) => [d.id, d])).values()]
++    const links = DOJO_LINKS.filter((l) => l.milestone === m.id)
++    return {
++      id: `dj-${m.id}`, label: `Step ${m.id} · ${LAYER_TEXT[m.layer].name}`, sub: `${links.length} DOJO rows`, c: 'stateflip', group: 'DOJO rows, then the AKPs that lead',
++      children: [
++        ...links.map((l) => ({ id: `dl-${l.id}`, label: l.id, sub: l.says, c: 'definition' as Concept, tag: 'row' })),
++        {
++          id: `dk-${m.id}`, label: 'Lead AKPs', sub: rows.length ? `chapters ${rows[0].chapter}–${rows[rows.length - 1].chapter}` : '', c: 'chapter',
++          children: leads.map((d) => ({ id: `dla-${m.id}-${d.id}`, label: d.id, sub: d.name, c: 'akp' as Concept })),
++        },
++      ],
++    }
++  })
++  return {
++    id: 'dj', label: 'DOJO workbook', sub: 'the business owner’s knowledge base', c: 'definition',
++    children: [
++      { id: 'dj-sh', label: 'What it holds', tag: 'sheets', c: 'definition', group: 'Workbook sheets', children: DOJO_SHEETS },
++      { id: 'dj-sf', label: 'SF-PHY-01 (sleep)', sub: `${DOJO_LINKS.length} rows cited`, c: 'stateflip', group: 'StateFlip steps', children: steps },
++    ],
++  }
++}
++
++/** Other words the business owner uses (U193), each with where it lives in the admin. */
++const TERMS: { term: string; c: Concept; plain: string; to: string; where: string }[] = [
++  { term: 'Meta → Path → Script', c: 'akp', plain: 'The 16-step cascade that writes a chapter’s script: the meta goal, then a path of methods, then the words.', to: '/admin/session-builder', where: 'Session builder' },
++  { term: 'PathAtlas', c: 'akp', plain: 'The business owner’s methods-and-techniques sheet. It feeds the Path steps and becomes Method and Technique AKPs.', to: '/admin/akps', where: 'AKPs' },
++  { term: 'Production Brief', c: 'chapter', plain: 'The “one big prompt” for one chapter: script, voice, music, image and video asks, sent to suppliers and assembled into audio.', to: '/admin/session-builder', where: 'Session builder' },
++  { term: 'Foundation 1,000', c: 'akp', plain: 'A fixed 1,000 of the AKPs chosen to start with, each with the reason it is in.', to: '/admin/akps', where: 'AKPs' },
++  { term: 'Champion', c: 'tournament', plain: 'The AKP that wins a tournament: it moved people further, so later chapters use it more.', to: '/admin/big-picture', where: 'Big picture §2' },
++  { term: 'Causal AI', c: 'score', plain: 'The AI learning what causes change from real check-ins. Its stage grows with use: stage 1 under 1,000 sessions, stage 3 at 100,000+.', to: '/admin/reports/metrics', where: 'Reports → Metrics' },
++  { term: 'Wellness Identity / mindspace', c: 'score', plain: 'Who a person is across twelve “Grand” traits (ID- AKPs); the mindspace is that identity across the four functions.', to: '/admin/personas', where: 'Personas' },
++  { term: 'Buyer StateFlip', c: 'stateflip', plain: 'A StateFlip for the buyer, not the sleeper: a funnel stage from one buying state to the next (Business function).', to: '/admin/akps', where: 'AKPs → Business' },
++  { term: 'Deeksha universal needs', c: 'stateflip', plain: 'The UN… rows of the business owner’s needs list; StateFlips 11–25 in each dimension come from them.', to: '/admin/stateflips', where: 'StateFlips' },
++  { term: 'Check-in', c: 'score', plain: 'Four short questions the morning after each chapter. The answers add up to the score.', to: '/admin/chapters', where: 'Chapters' },
++  { term: 'X / Y / Z milestones', c: 'score', plain: `The steps of a StateFlip on the 0–100 score: X at ${MILESTONES[0]?.threshold}, Y at ${MILESTONES[1]?.threshold}, Z (the flip) at ${MILESTONES[2]?.threshold}.`, to: '/admin/stateflips', where: 'StateFlips' },
++  { term: 'DOJO', c: 'definition', plain: 'The business owner’s knowledge workbook: body areas, concepts by frame, issue → wellness duals, causal speeds and skills.', to: '/admin/stateflips', where: 'StateFlips → DOJO links' },
++]
++
++function TermMap() {
++  return (
++    <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
++      {TERMS.map((t) => {
++        const k = C[t.c]
++        return (
++          <li key={t.term} className={`min-w-0 rounded-12 border p-12 ${k.tint} ${k.line}`}>
++            <p className="flex items-center gap-6"><span className={`size-8 shrink-0 rounded-full ${k.dot}`} aria-hidden /><span className={`text-13 font-semibold ${k.ink}`}>{t.term}</span></p>
++            <p className="mt-4 text-12 text-adm-ink-2">{t.plain}</p>
++            <Link to={t.to} className="mt-6 inline-block text-11 font-semibold text-adm-ink underline decoration-adm-line underline-offset-2">{t.where} →</Link>
++          </li>
++        )
++      })}
++    </ul>
++  )
++}
++
+ /* ------------------------------------------------------------------- Page */
+ 
+ export function BigPicturePage() {
+@@ -702,11 +851,20 @@ export function BigPicturePage() {
+         <Dimension flips={s.flips} />
+       </Section>
+       <Section num={6} title="The whole system on one canvas" lead="How every word connects, from a person’s problem to the AI getting better at solving it.">
+-        <Tree root={systemTree(s)} label="The whole system as a tree" />
++        <Tree root={systemTree(s)} label="The whole system as a tree" levels={SYSTEM_LEVELS} />
+         <div className="mt-16"><Canvas /></div>
+       </Section>
+       <Section num={7} title="One StateFlip as a tree" lead="SF-PHY-01 branches into its three stages, each stage into its chapters, and one chapter into the five AKPs that drive it.">
+-        <Tree root={flipTree()} label="One StateFlip as a tree" />
++        <Tree root={flipTree()} label="One StateFlip as a tree" levels={['StateFlip', 'Stage', 'Chapter', 'Driver AKP']} />
++      </Section>
++      <Section num={8} title="One chapter as a tree" lead="What a chapter is made of, where it sits, how it is built and what reads it afterwards.">
++        <Tree root={chapterTree()} label="One chapter as a tree" levels={['Chapter', 'Aspect', 'Part', 'Detail', 'Detail']} />
++      </Section>
++      <Section num={9} title="DOJO" lead="The business owner’s knowledge workbook. Its rows for each StateFlip step become the AKPs that lead those chapters.">
++        <Tree root={dojoTree()} label="DOJO as a tree" levels={['DOJO', 'Part', 'Sheet · step', 'Row · lead', 'Lead AKP']} />
++      </Section>
++      <Section num={10} title="Other words you will meet" lead="The rest of the business owner’s vocabulary, each with where it lives in the admin.">
++        <TermMap />
+       </Section>
+     </div>
+   )
+-- 
+2.43.0
+
