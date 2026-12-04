@@ -300,8 +300,6 @@ const NAV2: NavGroup[] = [
     description: 'What the AI knows: wellness, product, business and brand',
     defaultOpen: true,
     items: [
-      // U198 (J271, A49): staging only (RELEASES).
-      ...(RELEASES.commandCenter ? [{ to: '/admin/command-center', label: 'Command Center', flag: 'admin', hint: 'The smallest feature set that reaches the MVP targets, and the AKPs behind it' }] : []),
       // U191 (J259): staging only (RELEASES).
       ...(RELEASES.bigPicture ? [{ to: '/admin/big-picture', label: 'Big picture', flag: 'admin', hint: 'The vocabulary as diagrams: AKP, chapter, StateFlip, tournament, score, layer, dimension' }] : []),
       { to: '/admin/dictionary', label: 'Dictionary', flag: 'admin', hint: 'Plain meanings of AKP, StateFlip, chapter and the other words used here' },

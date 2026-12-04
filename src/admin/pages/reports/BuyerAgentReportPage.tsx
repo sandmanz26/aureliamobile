@@ -5,7 +5,8 @@ import { ReportHeaderCard } from './ReportHeaderCard'
 import { RELEASES } from '../../../versions/releases'
 import { ArrowRight, PanelRightOpen } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
+import { BuyerAgentV2, BuyerVersionSwitch } from './BuyerAgentV2'
 import { PageHeader, Panel } from '../../components/ui'
 import { APP_PRICE, INPUT_KINDS, INPUT_LABEL, buildIterations, changedFrom } from '../../data/buyerAgentReport'
 import { BUYER_REPORT_FINDINGS } from '../../data/reportSources'
@@ -64,6 +65,9 @@ function BuyerAgentReport() {
   const pc = (k: number, n: number) => `${Math.round((k / n) * 100)}%`
 
   const [brief] = useState(buyerBrief)
+  const [params, setParams] = useSearchParams()
+  const version: 1 | 2 = RELEASES.buyerAgentV2 && params.get('v') !== '1' ? 2 : 1
+  const setVersion = (v: 1 | 2) => setParams((p) => { const n = new URLSearchParams(p); if (v === 2) n.delete('v'); else n.set('v', '1'); return n }, { replace: true })
   const fullSummary = <SummaryBlock s={summary} aside={<LatestChangeAside version={BUYER_RUNS[BUYER_RUNS.length - 1].version} />} />
 
   return (
@@ -78,6 +82,13 @@ function BuyerAgentReport() {
         }
       />
 
+      {RELEASES.buyerAgentV2 && (
+        <div className="flex flex-wrap items-center gap-8">
+          <BuyerVersionSwitch version={version} onChange={setVersion} />
+          <span className="text-12 text-adm-muted">{version === 2 ? 'v2: cluster × persona buyers on today’s variables (U197). v1 is every test up to test 9, unchanged.' : 'v1: every buyer test up to test 9, as it was.'}</span>
+        </div>
+      )}
+      {version === 2 ? <BuyerAgentV2 /> : (
       <PageTabs
         summary={
           <>
@@ -297,6 +308,7 @@ function BuyerAgentReport() {
       </Details>
       <DataSources route="/admin/reports/buyer-agent" full />
       </PageTabs>
+      )}
     </div>
   )
 }
