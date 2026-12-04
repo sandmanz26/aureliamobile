@@ -244,7 +244,7 @@ export function ApiHubPage() {
         <div className="grid grid-cols-2 gap-8 lg:grid-cols-4">
           <Stat value={sum.suppliers} label={`suppliers across ${sum.tasks} tasks`} />
           <Stat value={sum.vendors} label="vendors" />
-          <Stat value={sum.inUse} label="in use as the model default" />
+          <Stat value={sum.inUse} label="planned defaults (cost model, not connected)" />
           <Stat value={sum.candidates + sum.notIntegrated} label="candidates or not integrated" />
         </div>
         <p className="mt-10 text-12 text-adm-ink-2">{STATUS_NOTE}</p>

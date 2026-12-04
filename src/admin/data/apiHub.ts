@@ -73,11 +73,11 @@ export const TASK_USAGE: Record<Task, Partial<Record<Fn, string>>> = {
 
 export type Status = 'in-use' | 'candidate' | 'not-integrated'
 export const STATUS_TEXT: Record<Status, string> = {
-  'in-use': 'In use (model default)',
+  'in-use': 'Planned default · not connected',
   candidate: 'Candidate',
   'not-integrated': 'Not integrated',
 }
-export const STATUS_NOTE = 'No supplier API is called yet: "in use" means it is the cost model’s default (the Balanced preset), "candidate" that it is priced in the catalogue, "not integrated" that it is listed only.'
+export const STATUS_NOTE = 'No supplier API is called yet: "planned default" means the cost model uses it for its estimates (the Balanced preset); nothing is connected, "candidate" that it is priced in the catalogue, "not integrated" that it is listed only.'
 
 const BALANCED = PRESETS.find((p) => p.id === 'balanced')!
 
