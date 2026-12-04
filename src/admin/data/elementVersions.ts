@@ -31,14 +31,6 @@ export interface ElementVersion {
 
 export const ELEMENT_VERSIONS: ElementVersion[] = [
   {
-    key: '/admin/reports/buyer-agent',
-    name: 'Buyer agent report',
-    history: [
-      { version: 'v2', date: '2026-12-04', uid: 'U197', change: 'Buyer agent v2: 195 clusters × 5 personas with a StateFlip, time, emotional state, anchored price, three offers and margin; a v1 ↔ v2 switch and “What changed from v1”.' },
-      { version: 'v1', date: '2026-11-24', uid: 'U116', change: 'Buyer agent report: every buyer test (1 to 9 by U164) with inputs, results and decisions.' },
-    ],
-  },
-  {
     key: '/admin/personas',
     name: 'Personas',
     history: [

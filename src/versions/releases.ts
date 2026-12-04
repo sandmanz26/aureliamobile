@@ -55,8 +55,6 @@ export const RELEASES = {
   adminNav2: true, // released to production 27 Nov 2026 (U144)
   /** Buyer agent report → Summary: every buyer test newest first, each opening a drawer (U164, J220). Staging only until asked. */
   buyerTestList: BUILD.environment !== 'production',
-  /** Buyer agent report → a v1 ↔ v2 switch and Buyer agent v2 (U197, J270): cluster × persona buyers on today's variables. Staging only until asked. */
-  buyerAgentV2: BUILD.environment !== 'production',
   /** Retreat landing wireframes /landing1, /landing2, /landing3 (U167, J223): three lo-fi directions for the free 8-week retreat. On production since U168 (J224, on request). */
   retreatLanding: true,
   /** Retreat landing v4 /landing4 (U173, J231): v1's Night to Dawn with the Aurelia brand and Justine's real photo. On production since U175 (J233, on request). */
