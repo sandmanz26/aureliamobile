@@ -1,6 +1,6 @@
 import {
-  ArrowDown, ArrowRight, BarChart3, Briefcase, Check, ChevronDown, ChevronRight, Clapperboard, ClipboardList, Copy, FileText, FlaskConical,
-  GitCompareArrows, GitMerge, Heart, Image as ImageIcon, MessageCircle, Mic, Music, Package, Route, SlidersHorizontal, Sparkles, Target, User, Wand2,
+  ArrowDown, ArrowRight, BarChart3, Briefcase, Check, ChevronDown, ChevronRight, Clapperboard, ClipboardList, FileText, FlaskConical,
+  GitCompareArrows, GitMerge, Heart, Image as ImageIcon, Mic, Music, Package, Route, SlidersHorizontal, Sparkles, Target, User, Wand2,
   type LucideIcon,
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
@@ -9,7 +9,7 @@ import { Badge, PageHeader } from '../../components/ui'
 import { GROUP_FILL } from '../../data/akpProposal'
 import { LEVELS, structureHeadline, trees, type Tree } from '../../data/akpProposal2'
 import { baseAkps } from '../../data/akps'
-import { business18, DEFAULTS, LEVELS_21, sessionBuild, structure21, wellnessDepth, whatsappMessage, type DepthDim, type DiffMark, type Tree21 } from '../../data/akpProposal21'
+import { business18, DEFAULTS, LEVELS_21, sessionBuild, structure21, wellnessDepth, type DepthDim, type DiffMark, type Tree21 } from '../../data/akpProposal21'
 import { Proposal2Structure } from './akpProposalParts'
 import { ExampleScript } from './ExampleScriptView'
 
@@ -542,26 +542,6 @@ function Defaults() {
   )
 }
 
-function Message() {
-  const [done, setDone] = useState(false)
-  const text = whatsappMessage(typeof window === 'undefined' ? undefined : window.location.origin)
-  return (
-    <Section id="p21-message" icon={MessageCircle} color="var(--color-adm-ink-2)" kicker="Send" title="Message to send">
-      <div className={card}>
-        <pre className="min-w-0 text-13 break-words whitespace-pre-wrap text-adm-ink">{text}</pre>
-        <button
-          type="button"
-          onClick={() => void navigator.clipboard?.writeText(text).then(() => setDone(true), () => setDone(false))}
-          className="inline-flex min-h-44 w-fit items-center gap-6 rounded-12 border border-adm-line bg-adm-hover px-12 text-13 font-medium text-adm-ink hover:border-adm-ink-2"
-        >
-          {done ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-          {done ? 'Copied' : 'Copy message'}
-        </button>
-      </div>
-    </Section>
-  )
-}
-
 /** Title index: the five answers in one glance, each jumping to its section. */
 function Answers() {
   const items: { to: string; icon: LucideIcon; color: string; label: string }[] = [
@@ -601,7 +581,6 @@ export function AkpProposal21Page() {
       <Prompt />
       <Build />
       <Defaults />
-      <Message />
       <p className="text-13 text-adm-ink-2">Earlier versions stay: <Link className={link} to="/admin/akp-proposal-2">AKP proposal 2.0</Link> · <Link className={link} to="/admin/akp-proposal">AKP proposal 1.0</Link>.</p>
     </div>
   )

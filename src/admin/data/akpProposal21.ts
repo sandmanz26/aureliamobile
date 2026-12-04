@@ -252,11 +252,3 @@ export const DEFAULTS: { id: string; text: string; short: string }[] = [
 
 export const PAGE_PATH = '/admin/akp-proposal-2-1'
 
-export function whatsappMessage(origin = 'https://aurelia') {
-  return [
-    'Proposal 2.1: what changes on top of 2.0.',
-    'Wellness keeps its 6 branches and goes one level deeper (layers and sub-branches with real AKPs); Business’s 5 branches become 18 drafted dimensions until you send yours; Product, Brand and Analysis are unchanged.',
-    'Below it: how a session is built (unchanged, for reference) and the defaults we follow unless you say otherwise.',
-    `${origin}${PAGE_PATH}`,
-  ].join('\n')
-}

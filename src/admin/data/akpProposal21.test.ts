@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { baseAkps } from './akps'
 import { universalOf } from './akpUniversal'
-import { business18, BUSINESS_18, businessDimOf, DEFAULTS, sessionBuild, wellnessDepth, whatsappMessage } from './akpProposal21'
+import { business18, BUSINESS_18, businessDimOf, DEFAULTS, sessionBuild, wellnessDepth } from './akpProposal21'
 
 describe('AKP proposal 2.1 (U199)', () => {
   it('counts every Wellness AKP once in the third level', () => {
@@ -48,11 +48,8 @@ describe('AKP proposal 2.1 (U199)', () => {
     expect(s.slots.every((x) => x.value.length > 0)).toBe(true)
     expect(s.video.count).toBeGreaterThan(0)
   })
-  it('phrases every default as “unless you say otherwise” or a send-us ask, and the message is 3 lines + link', () => {
+  it('phrases every default as “unless you say otherwise” or a send-us ask', () => {
     for (const d of DEFAULTS) expect(d.text).toMatch(/unless you|until you/)
-    const m = whatsappMessage('https://x').split('\n')
-    expect(m).toHaveLength(4)
-    expect(m[3]).toBe('https://x/admin/akp-proposal-2-1')
   })
 })
 
