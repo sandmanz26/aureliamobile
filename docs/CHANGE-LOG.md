@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-05 — v6 Data sources: real brand logos (U209, J293)
+
+Design v6 (staging only): Apple Watch and Google Calendar show their real logos (Simple Icons, CC0); Oura Ring and Whoop, not in Simple Icons, keep a glyph on a black tile. v1–v5 unchanged.
+
+Branches: `v6-logos` (to be merged into `web_app`, `admin_cms` by the main session).
+
 ### 2026-12-04 — No internal notes on reader pages (U208, J291)
 
 Proposal 2.1 no longer shows the "Message to send" draft.
