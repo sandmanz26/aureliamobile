@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-05 — StateFlip depth: slider dynamics for every StateFlip, cost per chapter, metric lines by week (U217, J304)
+
+Staging only (`RELEASES.stateFlipDepth`): a trajectory chart with sliders for any of the 125 StateFlips (StateFlips → Any StateFlip and each drawer), each chapter's cost and predicted uplift with today vs the repetitions proposal, and the Cost report's three metric lines by chapter or calendar week. Views only; the live model's numbers are unchanged and pinned by a snapshot test.
+
+Branches: `web_app`, `admin_cms`.
+
 ### 2026-12-05 — Next steps for the AI brain and Admin; report rebuilt (U216, J301)
 
 Docs only: research on the next steps toward MVP market-fit validation (12-week, 3-phase plan to a real pilot) and the AKP 2.1 report rebuilt from the latest data with an AI-suppliers page and a closing section on what comes next (24 pages). Nothing in the app changes.
