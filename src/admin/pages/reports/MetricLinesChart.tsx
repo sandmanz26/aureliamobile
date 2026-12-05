@@ -2,6 +2,8 @@ import { useMemo } from 'react'
 import { Badge, Panel } from '../../components/ui'
 import { FLIP_WINDOW_WEEKS, metricLines, topDrivers } from '../../data/metricLines'
 import { SourceChip } from './ReportParts'
+import { RELEASES } from '../../../versions/releases'
+import { MetricLinesOverTime } from '../lab/FlipDepth'
 
 /*
  * A31 (U146, J206): the spec's three metric lines on one chart, over the three
@@ -115,6 +117,12 @@ export function MetricLinesPanel() {
       <p className="text-12 text-adm-muted">
         Cost per StateFlip, chapters and the flip shares come from the one StateFlips model (the {FLIP_WINDOW_WEEKS}-week window is the planned study’s length): the sleep group’s 90 people, each with their own start, pace and chance it works, Balanced models at 10 minutes. Stage 1 equals the StateFlips page and the AI brain. “Within {FLIP_WINDOW_WEEKS} weeks” counts a person with their chance if their journey fits {FLIP_WINDOW_WEEKS} weeks at their own pace; “in the end” is the group’s average chance it works.
       </p>
+      {RELEASES.stateFlipDepth && (
+        <div className="flex flex-col gap-8 border-t border-adm-line pt-12">
+          <h3 className="text-13 font-semibold text-adm-ink">Over time: by chapter or calendar week</h3>
+          <MetricLinesOverTime />
+        </div>
+      )}
       <div className="flex flex-col gap-6 border-t border-adm-line pt-12">
         <h3 className="text-13 font-semibold text-adm-ink">Top Causal AI drivers of cost per StateFlip</h3>
         <ol className="flex flex-col gap-6">

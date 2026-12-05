@@ -110,4 +110,6 @@ export const RELEASES = {
   simulator: true,
   /** Admin → AI brain → AKP Insights (U213, J298): which AKPs drive the sleep StateFlip's uplift (modelled attribution), AKPs per chapter across the five media, the AKP journey, the causal network by chapter, and how the AI Judge picks and finds synergies. Staging only until asked. */
   akpInsights: BUILD.environment !== 'production',
+  /** StateFlip depth (U217, J304; asks A3, A52, A31): a trajectory with sliders for every StateFlip (StateFlips → Any StateFlip and each drawer), cost and predicted uplift for each chapter with today vs the repetitions proposal, and the Cost report's three metric lines over chapters or calendar weeks. Views over the one model only; no live number changes. Staging only until asked. */
+  stateFlipDepth: BUILD.environment !== 'production',
 } as const
