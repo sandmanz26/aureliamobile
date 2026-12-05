@@ -108,6 +108,7 @@
 | A85 | AI Judge: human feedback first, developed by the team over time; show how it selects AKPs per chapter and composes new AKP combinations (causal synergies) | 2026-12-05 brief | draft on staging (U213) |
 | A86 | Interconnected causal network visual (his Vimeo "The State-Flip"): AKP nodes and links shifting as chapters move | 2026-12-05 brief | draft on staging (U213) |
 | A87 | A PDF on the newest AKP (2.1, naming v2) and everything asked before: its impact, the changes in every aspect, before → after, simulation examples, colour charts | 2026-12-05, relayed by the product owner | done (U214, J299): `docs/reports/2026-12-05-akp-2-1-report.pdf`, 20 pages; to be sent by the product owner |
+| A88 | Brand needs analysis too: brand awareness across organic channels, marketing analysis, CAC + LTV | 2026-12-05 brief (22.01) | done in the API Hub plan (U215, staging) |
 
 ---
 

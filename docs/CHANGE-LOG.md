@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-05 — Brand analysis in the API Hub (U215, J300)
+
+Brand × Analysis and Embeddings filled; Business analysis adds CAC/LTV.
+
+Branches: `web_app`, `admin_cms`.
+
 ### 2026-12-04 — Handoff made complete and current (J292)
 
 Docs only: HANDOFF gets a "Start here for a new agent" checklist and a rewritten §4 (branches, what is live, every RELEASES flag, admin page inventory, open work, waiting on whom); AI-KNOWLEDGE rewritten around the standing rules, people, vocabulary, key numbers and traps. Branch lines below corrected to what reached `web_prod`.
