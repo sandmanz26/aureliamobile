@@ -1,0 +1,1772 @@
+From fd6af779b07fdd0f0591c81ed6dc2abcd6c08eec Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 5 Dec 2026 21:13:39 +0000
+Subject: [PATCH] AKP Explorer (A37): graph filters, snapshots, health monitor,
+ version history (staging only)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/App.tsx                                 |   2 +
+ src/admin/AdminLayout.tsx                   |   7 +-
+ src/admin/data/akpExplorer.test.ts          | 177 +++++
+ src/admin/data/akpExplorer.ts               | 524 ++++++++++++++
+ src/admin/data/elementVersions.ts           |   7 +
+ src/admin/data/pageHelp.ts                  |   6 +
+ src/admin/pages/brain/AkpExplorerPage.tsx   | 722 ++++++++++++++++++++
+ src/admin/pages/lab/AkpGraph.tsx            |  60 +-
+ src/admin/pages/lab/StateFlipsCatalogue.tsx |  20 +-
+ src/admin/pages/lab/akpStyle.ts             |  17 +
+ src/versions/releases.ts                    |   2 +
+ 11 files changed, 1519 insertions(+), 25 deletions(-)
+ create mode 100644 src/admin/data/akpExplorer.test.ts
+ create mode 100644 src/admin/data/akpExplorer.ts
+ create mode 100644 src/admin/pages/brain/AkpExplorerPage.tsx
+
+diff --git a/src/App.tsx b/src/App.tsx
+index bc66e96..743444e 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -90,6 +90,7 @@ const UserJourneyPage = lazy(() => import('./admin/pages/UserJourneyPage').then(
+ const BusinessFunnelPage = lazy(() => import('./admin/pages/BusinessFunnelPage').then((m) => ({ default: m.BusinessFunnelPage })))
+ const CommandCenterPage = lazy(() => import('./admin/pages/CommandCenterPage').then((m) => ({ default: m.CommandCenterPage })))
+ const ApiHubPage = lazy(() => import('./admin/pages/ApiHubPage').then((m) => ({ default: m.ApiHubPage })))
++const AkpExplorerPage = lazy(() => import('./admin/pages/brain/AkpExplorerPage').then((m) => ({ default: m.AkpExplorerPage })))
+ const AkpInsightsPage = lazy(() => import('./admin/pages/brain/AkpInsightsPage').then((m) => ({ default: m.AkpInsightsPage })))
+ const BigPicturePage = lazy(() => import('./admin/pages/BigPicturePage').then((m) => ({ default: m.BigPicturePage })))
+ const DictionaryPage = lazy(() => import('./admin/pages/DictionaryPage').then((m) => ({ default: m.DictionaryPage })))
+@@ -296,6 +297,7 @@ export default function App() {
+             {RELEASES.bigPicture && <Route path="big-picture" element={<BigPicturePage />} />}
+             {/* U213 (J298): staging only (RELEASES). */}
+             {RELEASES.akpInsights && <Route path="akp-insights" element={<AkpInsightsPage />} />}
++            {RELEASES.akpExplorer && <Route path="akp-explorer" element={<AkpExplorerPage />} />}
+             {/* U196 (J269, A48 + A47): staging only (RELEASES). */}
+             {RELEASES.apiHub && <Route path="api-hub" element={<ApiHubPage />} />}
+             <Route path="dictionary" element={<DictionaryPage />} />
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index 53e7c0a..7bf1f48 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -54,7 +54,7 @@ import {
+   X,
+ } from 'lucide-react'
+ import type { LucideIcon } from 'lucide-react'
+-import { GitCompareArrows, Plug, Swords } from 'lucide-react'
++import { GitCompareArrows, Plug, Share2, Swords } from 'lucide-react'
+ import { Suspense, useEffect, useRef, useState } from 'react'
+ import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
+ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+@@ -148,6 +148,8 @@ const NAV: NavGroup[] = [
+       { to: '/admin/akps', label: 'AKPs', flag: 'admin', hint: 'The building blocks, the Foundation 1,000 marked: read, edit, link, see in a graph and download (xlsx, CSV)' },
+       // U213 (J298): staging only (RELEASES).
+       ...(RELEASES.akpInsights ? [{ to: '/admin/akp-insights', label: 'AKP Insights', flag: 'admin', hint: 'Which AKPs drive the sleep StateFlip: what each adds, AKPs per chapter across the five media, the AKP journey and the causal network' }] : []),
++      // U218 (J305): staging only (RELEASES).
++      ...(RELEASES.akpExplorer ? [{ to: '/admin/akp-explorer', label: 'AKP Explorer', flag: 'admin', hint: 'Every AKP as a graph with filters and snapshots, the catalogue health monitor and its version history' }] : []),
+       // U174 (J232): staging only (RELEASES).
+       ...(RELEASES.akpProposal ? [{ to: '/admin/akp-proposal', label: 'AKP proposal', flag: 'adminAkpProposal', hint: 'Proposal for approval: 4 functions + Analysis, one AKP shape, 16 build steps to 8' }] : []),
+       // U179 (J238): staging only (RELEASES).
+@@ -246,6 +248,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
+   '/admin/chapters': Clapperboard,
+   '/admin/akps': Blocks,
+   '/admin/akp-insights': Waypoints,
++  '/admin/akp-explorer': Share2,
+   '/admin/akp-proposal': Lightbulb,
+   '/admin/akp-proposal-2': Lightbulb,
+   '/admin/akp-proposal-2-1': Lightbulb,
+@@ -319,6 +322,8 @@ const NAV2: NavGroup[] = [
+       { to: '/admin/akps', label: 'AKPs', flag: 'admin', hint: 'The building blocks, the Foundation 1,000 marked: read, edit, link, see in a graph and download (xlsx, CSV)' },
+       // U213 (J298): staging only (RELEASES).
+       ...(RELEASES.akpInsights ? [{ to: '/admin/akp-insights', label: 'AKP Insights', flag: 'admin', hint: 'Which AKPs drive the sleep StateFlip: what each adds, AKPs per chapter across the five media, the AKP journey and the causal network' }] : []),
++      // U218 (J305): staging only (RELEASES).
++      ...(RELEASES.akpExplorer ? [{ to: '/admin/akp-explorer', label: 'AKP Explorer', flag: 'admin', hint: 'Every AKP as a graph with filters and snapshots, the catalogue health monitor and its version history' }] : []),
+       // U174 (J232): staging only (RELEASES).
+       ...(RELEASES.akpProposal ? [{ to: '/admin/akp-proposal', label: 'AKP proposal', flag: 'adminAkpProposal', hint: 'Proposal for approval: 4 functions + Analysis, one AKP shape, 16 build steps to 8' }] : []),
+       // U179 (J238): staging only (RELEASES).
+diff --git a/src/admin/data/akpExplorer.test.ts b/src/admin/data/akpExplorer.test.ts
+new file mode 100644
+index 0000000..51b0f0a
+--- /dev/null
++++ b/src/admin/data/akpExplorer.test.ts
+@@ -0,0 +1,177 @@
++import { describe, expect, it } from 'vitest'
++import {
++  EMPTY_FILTER, EXPLORER_MEDIA, FIRST_DRAFT_TOTAL, GRAPH_MAX, USAGE_BANDS, VERSIONS, applyFilter, catalogueDiff, catalogueHistory, duplicateGroups, explorerGraph,
++  facetCounts, foundationCoverage, graphSlice, healthChecks, healthScore, importSplit, isCross, mediaOf, newSnapshot, readSnapshots, statusCounts, writeSnapshots,
++  type ExplorerFilter,
++} from './akpExplorer'
++import { akps, baseAkps } from './akps'
++import { UNIVERSAL_FUNCTIONS, UNIVERSAL_LAYERS, nameOk } from './akpUniversal'
++import { makeEdit, type AkpEdit } from './akpEdits'
++
++const all = akps()
++const sum = (xs: number[]) => xs.reduce((t, x) => t + x, 0)
++/** A digest of every field the explorer reads, to prove it changes none. */
++const digest = () => JSON.stringify(baseAkps().map((a) => [a.id, a.uId, a.legacyId, a.name, a.uFunction, a.uDimension, a.uLayer, a.media ?? '', a.status, a.flips, a.links, a.source, a.foundation ?? '']))
++
++describe('AKP Explorer filters', () => {
++  it('lets the whole catalogue through when nothing is chosen', () => {
++    const r = applyFilter(EMPTY_FILTER)
++    expect(r.nodes.length).toBe(all.length)
++    expect(r.nodes.length).toBe(4058)
++    const ids = new Set(all.map((a) => a.id))
++    expect(r.links.length).toBe(sum(all.map((a) => a.links.filter((l) => ids.has(l.to) && l.to !== a.id).length)))
++  })
++
++  it('puts every AKP in exactly one bucket of each facet', () => {
++    const f = facetCounts(EMPTY_FILTER)
++    expect(sum(Object.values(f.media))).toBe(all.length)
++    expect(sum(Object.values(f.layers))).toBe(all.length)
++    expect(sum(Object.values(f.functions))).toBe(all.length)
++    expect(f.source.sheet + f.source.drafted).toBe(f.source.all)
++    expect(sum(Object.values(f.usage))).toBe(all.length)
++  })
++
++  it('counts each choice against the catalogue', () => {
++    for (const m of EXPLORER_MEDIA) expect(applyFilter({ ...EMPTY_FILTER, media: [m] }).nodes.length, m).toBe(all.filter((a) => mediaOf(a) === m).length)
++    for (const l of UNIVERSAL_LAYERS) expect(applyFilter({ ...EMPTY_FILTER, layers: [l] }).nodes.length, l).toBe(all.filter((a) => a.uLayer === l).length)
++    for (const x of UNIVERSAL_FUNCTIONS) expect(applyFilter({ ...EMPTY_FILTER, functions: [x] }).nodes.length, x).toBe(all.filter((a) => a.uFunction === x).length)
++    expect(applyFilter({ ...EMPTY_FILTER, source: 'sheet' }).nodes.length).toBe(all.filter((a) => a.fromFile).length)
++    for (const b of USAGE_BANDS) expect(applyFilter({ ...EMPTY_FILTER, usage: [b.id] }).nodes.length, b.id).toBe(all.filter((a) => a.flips.length >= b.min && a.flips.length <= b.max).length)
++  })
++
++  it('combines filters as an intersection and the facet counts follow', () => {
++    const f: ExplorerFilter = { ...EMPTY_FILTER, media: ['script', 'music'], layers: ['Method'], source: 'drafted' }
++    const want = all.filter((a) => (a.media === 'script' || a.media === 'music') && a.uLayer === 'Method' && !a.fromFile)
++    const r = applyFilter(f)
++    expect(r.nodes.map((n) => n.id)).toEqual(want.map((a) => a.id))
++    expect(facetCounts(f).media.script).toBe(want.filter((a) => a.media === 'script').length)
++    for (const l of r.links) expect(new Set(want.map((a) => a.id)).has(l.from) && new Set(want.map((a) => a.id)).has(l.to)).toBe(true)
++  })
++
++  it('keeps only the chosen connection types and recounts cross-modality links', () => {
++    const r = applyFilter({ ...EMPTY_FILTER, linkTypes: ['drives', 'supports'] })
++    expect(r.links.every((l) => l.type === 'drives' || l.type === 'supports')).toBe(true)
++    const by = new Map(explorerGraph().nodes.map((n) => [n.id, n]))
++    expect(r.crossLinks).toBe(r.links.filter((l) => isCross(by.get(l.from)!.media, by.get(l.to)!.media)).length)
++    const full = applyFilter(EMPTY_FILTER)
++    expect(full.crossLinks).toBeGreaterThan(0)
++    expect(full.crossLinks).toBeLessThan(full.links.length)
++  })
++
++  it('draws at most the cap, most linked first, and the same graph every time', () => {
++    const r = applyFilter(EMPTY_FILTER)
++    const a = graphSlice(r)
++    expect(a.nodes.length).toBe(GRAPH_MAX)
++    expect(graphSlice(r)).toEqual(a)
++    const ids = new Set(a.nodes.map((n) => n.id))
++    expect(a.links.every((l) => ids.has(l.from) && ids.has(l.to))).toBe(true)
++  })
++
++  it('saves, lists and restores a snapshot through storage', () => {
++    const f: ExplorerFilter = { ...EMPTY_FILTER, media: ['voice'], usage: ['1'] }
++    const s = newSnapshot(f, new Date('2026-12-05T10:00:00Z'))
++    expect(s.name).toBe('Voice · StateFlips served: 1')
++    writeSnapshots([s])
++    expect(readSnapshots()).toEqual([s])
++    expect(applyFilter(readSnapshots()[0].filter).nodes.length).toBe(applyFilter(f).nodes.length)
++    writeSnapshots([])
++  })
++})
++
++describe('AKP Health Monitor', () => {
++  it('is deterministic', () => {
++    expect(healthChecks([...all])).toEqual(healthChecks(all))
++  })
++
++  it('sums: per-function counts to the total, failing ids to the count, levels to the checks', () => {
++    const cs = healthChecks()
++    for (const c of cs) {
++      expect(sum(Object.values(c.byFunction)), c.id).toBe(c.count)
++      expect(c.ids.length, c.id).toBe(c.count)
++      expect(new Set(c.ids).size, c.id).toBe(c.count)
++      expect(c.count, c.id).toBeLessThanOrEqual(c.scope)
++    }
++    const s = healthScore(cs)
++    expect(s.good + s.warning + s.critical).toBe(cs.length)
++  })
++
++  it('reads each check from the data', () => {
++    const c = Object.fromEntries(healthChecks().map((x) => [x.id, x]))
++    expect(c.naming.count).toBe(all.filter((a) => !nameOk(a.name)).length)
++    expect(c.orphan.count).toBe(explorerGraph().nodes.filter((n) => n.degree === 0).length)
++    expect(c.duplicate.count).toBe(duplicateGroups().flat().length)
++    expect(c.description.count).toBe(all.filter((a) => !a.description.trim()).length)
++    expect(c.unused.scope).toBe(all.filter((a) => a.media).length)
++  })
++
++  it('says nothing is reviewed yet, and the status counts add up', () => {
++    const st = statusCounts()
++    expect(st.reviewed + st.approved).toBe(0)
++    expect(st.draft + st.reviewed + st.approved + st.superseded).toBe(all.length)
++    const review = healthChecks().find((x) => x.id === 'review')!
++    expect(review.count).toBe(review.scope)
++    expect(review.level).toBe('critical')
++  })
++
++  it('covers the Foundation 1,000 by function and layer', () => {
++    const fc = foundationCoverage()
++    expect(fc.total).toBe(1000)
++    expect(sum(fc.byFunction.map((x) => x.count))).toBe(fc.total)
++    expect(sum(fc.byLayer.map((x) => x.count))).toBe(fc.total)
++    expect(sum(UNIVERSAL_FUNCTIONS.flatMap((f) => Object.values(fc.grid[f])))).toBe(fc.total)
++    expect(fc.byFunction.every((x) => x.ok)).toBe(true)
++  })
++})
++
++describe('AKP Version History', () => {
++  it('reconciles to 4,058: 1,046 + 2,060 + 737 + 215', () => {
++    const s = importSplit()
++    expect([s.core, s.pathAtlas, s.brand, s.superseded]).toEqual([3106, 737, 215, 34])
++    const ev = catalogueHistory(undefined, [])
++    expect(sum(ev.map((e) => e.added))).toBe(4058)
++    expect(ev[ev.length - 1].total).toBe(4058)
++    expect(ev[0].total).toBe(FIRST_DRAFT_TOTAL)
++    for (let i = 1; i < ev.length; i++) expect(ev[i].total, ev[i].title).toBe(ev[i - 1].total + ev[i].added)
++  })
++
++  it('adds admin edits by day and marks the prepared naming as not live', () => {
++    const e1 = makeEdit('add', 'WS-NEW1', 'test', { value: { name: 'New AKP', family: 'script' } }, new Date('2026-12-06T09:00:00Z'))
++    const e2 = makeEdit('link-add', 'WS-NEW1', 'test', { to: 'WG-PHY-01', type: 'drives' }, new Date('2026-12-06T09:05:00Z'))
++    const ev = catalogueHistory({ idsChanged: 10, namesFixed: 5 }, [e1, e2] as AkpEdit[])
++    const edit = ev.find((e) => e.title === 'Edits in the admin')!
++    expect(edit).toMatchObject({ date: '2026-12-06', added: 1, total: 4059 })
++    const prep = ev.filter((e) => e.state === 'prepared')
++    expect(prep).toHaveLength(1)
++    expect(prep[0].added).toBe(0)
++  })
++
++  it('diffs two versions by function and layer, and the rows add up', () => {
++    const d = catalogueDiff('nov28', 'dec04')
++    expect([d.totalA, d.totalB, d.added, d.removed]).toEqual([3106, 4058, 952, 0])
++    expect(sum(d.byFunction.map((r) => r.a))).toBe(d.totalA)
++    expect(sum(d.byFunction.map((r) => r.b))).toBe(d.totalB)
++    expect(sum(d.byLayer.map((r) => r.b - r.a))).toBe(d.totalB - d.totalA)
++    expect(d.byFunction.find((r) => r.key === 'Wellness')!.b - d.byFunction.find((r) => r.key === 'Wellness')!.a).toBe(737)
++    expect(d.byFunction.find((r) => r.key === 'Brand')!.b - d.byFunction.find((r) => r.key === 'Brand')!.a).toBe(215)
++    expect(VERSIONS.map((v) => v.id)).toEqual(['nov28', 'dec04', 'today'])
++  })
++})
++
++describe('live data', () => {
++  it('is unchanged by everything the explorer computes', () => {
++    const before = digest()
++    const first = baseAkps()[0]
++    applyFilter({ ...EMPTY_FILTER, media: ['script'], linkTypes: ['drives'] })
++    facetCounts(EMPTY_FILTER)
++    healthChecks()
++    foundationCoverage()
++    catalogueHistory({ idsChanged: 1, namesFixed: 1 })
++    catalogueDiff('nov28', 'today')
++    writeSnapshots([newSnapshot(EMPTY_FILTER)])
++    writeSnapshots([])
++    expect(digest()).toBe(before)
++    expect(baseAkps()[0]).toBe(first)
++    expect(baseAkps().length).toBe(4058)
++    expect(baseAkps().filter((a) => a.status === 'reviewed' || a.status === 'approved').length).toBe(0)
++  })
++})
+diff --git a/src/admin/data/akpExplorer.ts b/src/admin/data/akpExplorer.ts
+new file mode 100644
+index 0000000..3763782
+--- /dev/null
++++ b/src/admin/data/akpExplorer.ts
+@@ -0,0 +1,524 @@
++/**
++ * Admin → AI brain → AKP Explorer (U218, J305; A37): the admin version of the
++ * business owner's prototype "AKP Graph Explorer". Three views over the one
++ * catalogue, all computed here from akps.ts, never typed in:
++ *
++ * - Graph explorer: filters by media, universal layer, function, source,
++ *   usage (how many StateFlips an AKP serves) and connection type, with the
++ *   prototype's stat tiles and saved snapshots of a filter set.
++ * - Health monitor: per-AKP checks (orphans, unused, naming, duplicates,
++ *   missing fields, review state) and Foundation 1,000 coverage.
++ * - Version history: how the catalogue reached its size, per-AKP ids
++ *   (legacy → universal → the prepared v2), and a diff between versions.
++ *
++ * Reads only. Nothing here changes an AKP, an id or a name.
++ */
++import { z } from 'zod'
++import { readJson, writeJson } from '../../lib/storage'
++import { FOUNDATION_FUNCTION_MIN, akps, baseAkps, coreAkps, getAkpEdits, norm, type Akp, type LinkType } from './akps'
++import { AKP_LINK_TYPES, type AkpEdit, type AkpView } from './akpEdits'
++import { isImported } from './akpImport'
++import { MEDIA, UNIVERSAL_FUNCTIONS, UNIVERSAL_LAYERS, nameOk, type Media, type UniversalFunction, type UniversalLayer } from './akpUniversal'
++import { sleepChapterPlan } from './sleepChapterPlan'
++
++/* =============================================================== Nodes */
++
++/** The five media an AKP can make, plus the two kinds that make none but feed a chapter (identity, analysis), plus none. */
++export type ExplorerMedia = Media | 'identity' | 'analysis' | 'none'
++export const EXPLORER_MEDIA: ExplorerMedia[] = [...MEDIA, 'identity', 'analysis', 'none']
++export const EXPLORER_MEDIA_LABEL: Record<ExplorerMedia, string> = {
++  script: 'Script', voice: 'Voice', music: 'Music', image: 'Image', video: 'Video', identity: 'Identity', analysis: 'Analysis', none: 'No media',
++}
++export type SourceKind = 'sheet' | 'drafted'
++export const SOURCE_LABEL: Record<SourceKind, string> = { sheet: 'From his sheets', drafted: 'Drafted by us' }
++
++export interface ExplorerNode {
++  id: string
++  uId: string
++  name: string
++  fn: UniversalFunction
++  layer: UniversalLayer
++  dimension: string
++  media: ExplorerMedia
++  source: SourceKind
++  /** StateFlips this AKP serves (its `flips`). The usage frequency. */
++  flips: number
++  /** Sleep chapters (of the planned 42) that use it. */
++  chapters: number
++  /** Live links in and out. */
++  degree: number
++  status: string
++  foundation: boolean
++}
++
++export interface ExplorerLink {
++  from: string
++  to: string
++  type: LinkType
++}
++
++export function mediaOf(a: Pick<Akp, 'media' | 'family'>): ExplorerMedia {
++  if (a.media) return a.media
++  if (a.family === 'identity') return 'identity'
++  if (a.family === 'analysis') return 'analysis'
++  return 'none'
++}
++
++/** How many planned sleep chapters use each AKP. */
++export function chapterUse(): Map<string, number> {
++  const m = new Map<string, number>()
++  for (const c of sleepChapterPlan()) for (const id of new Set(c.drivers.map((d) => d.id))) m.set(id, (m.get(id) ?? 0) + 1)
++  return m
++}
++
++let GRAPH: { list: readonly Akp[]; nodes: ExplorerNode[]; links: ExplorerLink[] } | undefined
++
++/** Every live AKP as a node and every live link (both ends in the catalogue) as an edge. */
++export function explorerGraph(list: readonly Akp[] = akps()): { nodes: ExplorerNode[]; links: ExplorerLink[] } {
++  if (GRAPH?.list === list) return GRAPH
++  const ids = new Set(list.map((a) => a.id))
++  const links: ExplorerLink[] = []
++  for (const a of list) for (const l of a.links) if (ids.has(l.to) && l.to !== a.id) links.push({ from: a.id, to: l.to, type: l.type })
++  const deg = new Map<string, number>()
++  for (const l of links) {
++    deg.set(l.from, (deg.get(l.from) ?? 0) + 1)
++    deg.set(l.to, (deg.get(l.to) ?? 0) + 1)
++  }
++  const ch = chapterUse()
++  const nodes = list.map((a) => ({
++    id: a.id,
++    uId: a.uId ?? a.id,
++    name: a.name,
++    fn: a.uFunction ?? 'Wellness',
++    layer: a.uLayer ?? 'Technique',
++    dimension: a.uDimension ?? '',
++    media: mediaOf(a),
++    source: (a.fromFile ? 'sheet' : 'drafted') as SourceKind,
++    flips: a.flips.length,
++    chapters: ch.get(a.id) ?? 0,
++    degree: deg.get(a.id) ?? 0,
++    status: a.status,
++    foundation: !!a.foundation,
++  }))
++  GRAPH = { list, nodes, links }
++  return GRAPH
++}
++
++/* ============================================================= Filters */
++
++/** Usage bands: how many StateFlips an AKP serves. */
++export const USAGE_BANDS: { id: string; label: string; min: number; max: number }[] = [
++  { id: '0', label: 'None', min: 0, max: 0 },
++  { id: '1', label: '1', min: 1, max: 1 },
++  { id: '2-4', label: '2–4', min: 2, max: 4 },
++  { id: '5-19', label: '5–19', min: 5, max: 19 },
++  { id: '20+', label: '20 or more', min: 20, max: Infinity },
++]
++
++export const explorerFilterSchema = z.object({
++  media: z.array(z.enum(EXPLORER_MEDIA as [ExplorerMedia, ...ExplorerMedia[]])).max(8).catch([]),
++  layers: z.array(z.enum(UNIVERSAL_LAYERS as [UniversalLayer, ...UniversalLayer[]])).max(7).catch([]),
++  functions: z.array(z.enum(UNIVERSAL_FUNCTIONS as [UniversalFunction, ...UniversalFunction[]])).max(5).catch([]),
++  source: z.enum(['all', 'sheet', 'drafted']).catch('all'),
++  usage: z.array(z.string().max(8)).max(5).catch([]),
++  linkTypes: z.array(z.enum(AKP_LINK_TYPES)).max(8).catch([]),
++})
++export type ExplorerFilter = z.infer<typeof explorerFilterSchema>
++export const EMPTY_FILTER: ExplorerFilter = { media: [], layers: [], functions: [], source: 'all', usage: [], linkTypes: [] }
++
++/** An empty list lets everything through, as in every other admin filter. */
++export function nodePasses(n: ExplorerNode, f: ExplorerFilter): boolean {
++  if (f.media.length && !f.media.includes(n.media)) return false
++  if (f.layers.length && !f.layers.includes(n.layer)) return false
++  if (f.functions.length && !f.functions.includes(n.fn)) return false
++  if (f.source !== 'all' && n.source !== f.source) return false
++  if (f.usage.length && !USAGE_BANDS.some((b) => f.usage.includes(b.id) && n.flips >= b.min && n.flips <= b.max)) return false
++  return true
++}
++
++/** A media AKP (script, voice, music, image, video) serving at most this many StateFlips and in no planned chapter counts as underused. */
++export const UNDERUSED_MAX = 1
++
++export const isCross = (a: ExplorerMedia, b: ExplorerMedia) => (MEDIA as string[]).includes(a) && (MEDIA as string[]).includes(b) && a !== b
++export const isUnderused = (n: ExplorerNode) => (MEDIA as string[]).includes(n.media) && n.flips <= UNDERUSED_MAX && n.chapters === 0
++
++export interface FilterResult {
++  nodes: ExplorerNode[]
++  links: ExplorerLink[]
++  crossLinks: number
++  underused: number
++}
++
++/** The AKPs that pass a filter and the links among them (only the chosen connection types, when any are chosen). */
++export function applyFilter(f: ExplorerFilter, list: readonly Akp[] = akps()): FilterResult {
++  const g = explorerGraph(list)
++  const nodes = g.nodes.filter((n) => nodePasses(n, f))
++  const by = new Map(nodes.map((n) => [n.id, n]))
++  const links = g.links.filter((l) => by.has(l.from) && by.has(l.to) && (!f.linkTypes.length || f.linkTypes.includes(l.type)))
++  return {
++    nodes,
++    links,
++    crossLinks: links.filter((l) => isCross(by.get(l.from)!.media, by.get(l.to)!.media)).length,
++    underused: nodes.filter(isUnderused).length,
++  }
++}
++
++/** How many AKPs each filter value would leave, with the other filters held (the counts beside each chip). */
++export function facetCounts(f: ExplorerFilter, list: readonly Akp[] = akps()) {
++  const g = explorerGraph(list)
++  const count = <K extends keyof ExplorerFilter>(key: K, value: ExplorerFilter[K]) => g.nodes.filter((n) => nodePasses(n, { ...f, [key]: value })).length
++  return {
++    media: Object.fromEntries(EXPLORER_MEDIA.map((m) => [m, count('media', [m])])) as Record<ExplorerMedia, number>,
++    layers: Object.fromEntries(UNIVERSAL_LAYERS.map((l) => [l, count('layers', [l])])) as Record<UniversalLayer, number>,
++    functions: Object.fromEntries(UNIVERSAL_FUNCTIONS.map((x) => [x, count('functions', [x])])) as Record<UniversalFunction, number>,
++    source: { all: count('source', 'all'), sheet: count('source', 'sheet'), drafted: count('source', 'drafted') },
++    usage: Object.fromEntries(USAGE_BANDS.map((b) => [b.id, count('usage', [b.id])])) as Record<string, number>,
++  }
++}
++
++/** The graph draws at most this many AKPs: the most linked inside the filter. */
++export const GRAPH_MAX = 60
++
++/** A drawn AKP pulls in at most this many neighbours, so one hub (a StateFlip, Wellness Outcomes) cannot fill the picture with its leaves. */
++export const SLICE_FANOUT = 6
++
++/**
++ * The AKPs drawn, so that what is drawn hangs together and reaches more than
++ * one level: start from the most linked AKP inside the filter, then keep
++ * adding a neighbour of what is drawn (the one with the most links into the
++ * drawing, then the most linked), each drawn AKP pulling in at most
++ * SLICE_FANOUT; when nothing more can be added, start again from the next
++ * most linked. Ties go by universal id, so the same filter always draws the
++ * same graph.
++ */
++export function graphSlice(r: FilterResult, max = GRAPH_MAX): { nodes: ExplorerNode[]; links: ExplorerLink[] } {
++  const deg = new Map<string, number>()
++  const adj = new Map<string, string[]>()
++  for (const l of r.links) {
++    deg.set(l.from, (deg.get(l.from) ?? 0) + 1)
++    deg.set(l.to, (deg.get(l.to) ?? 0) + 1)
++    adj.set(l.from, [...(adj.get(l.from) ?? []), l.to])
++    adj.set(l.to, [...(adj.get(l.to) ?? []), l.from])
++  }
++  const rank = (a: ExplorerNode, b: ExplorerNode) => (deg.get(b.id) ?? 0) - (deg.get(a.id) ?? 0) || b.degree - a.degree || a.uId.localeCompare(b.uId)
++  const order = [...r.nodes].sort(rank)
++  const by = new Map(r.nodes.map((n) => [n.id, n]))
++  const picked = new Set<string>()
++  const pulled = new Map<string, number>()
++  const out: ExplorerNode[] = []
++  const take = (n: ExplorerNode, from?: string) => {
++    picked.add(n.id)
++    out.push(n)
++    if (from) pulled.set(from, (pulled.get(from) ?? 0) + 1)
++  }
++  const into = (id: string) => (adj.get(id) ?? []).filter((m) => picked.has(m)).length
++  let next = 0
++  const want = Math.min(max, order.length)
++  while (out.length < want) {
++    let best: { n: ExplorerNode; from: string; into: number } | undefined
++    for (const p of out) {
++      if ((pulled.get(p.id) ?? 0) >= SLICE_FANOUT) continue
++      for (const m of adj.get(p.id) ?? []) {
++        if (picked.has(m)) continue
++        const n = by.get(m)!
++        const k = into(m)
++        if (!best || k > best.into || (k === best.into && rank(n, best.n) < 0)) best = { n, from: p.id, into: k }
++      }
++    }
++    if (best) {
++      take(best.n, best.from)
++      continue
++    }
++    while (picked.has(order[next].id)) next++
++    take(order[next])
++  }
++  return { nodes: out, links: r.links.filter((l) => picked.has(l.from) && picked.has(l.to)) }
++}
++
++/* =========================================================== Snapshots */
++
++export const SNAPSHOTS_KEY = 'aurelia.admin.akpExplorer.snapshots'
++export const SNAPSHOTS_MAX = 20
++export const snapshotSchema = z.object({ id: z.string().max(40), name: z.string().max(80), at: z.string().max(40), filter: explorerFilterSchema })
++export type Snapshot = z.infer<typeof snapshotSchema>
++const snapshotsSchema = z.array(snapshotSchema).max(SNAPSHOTS_MAX)
++
++export const readSnapshots = (): Snapshot[] => readJson(SNAPSHOTS_KEY, snapshotsSchema, [])
++export const writeSnapshots = (list: Snapshot[]) => writeJson(SNAPSHOTS_KEY, list.slice(0, SNAPSHOTS_MAX))
++
++/** A plain name for a filter set, e.g. "Script, Music · Method · drafted". */
++export function filterName(f: ExplorerFilter): string {
++  const parts = [
++    f.media.map((m) => EXPLORER_MEDIA_LABEL[m]).join(', '),
++    f.layers.join(', '),
++    f.functions.join(', '),
++    f.source === 'all' ? '' : SOURCE_LABEL[f.source].toLowerCase(),
++    f.usage.length ? `StateFlips served: ${f.usage.map((u) => USAGE_BANDS.find((b) => b.id === u)?.label ?? u).join(', ')}` : '',
++    f.linkTypes.join(', '),
++  ].filter(Boolean)
++  return parts.length ? parts.join(' · ') : 'Whole catalogue'
++}
++
++export function newSnapshot(f: ExplorerFilter, now = new Date()): Snapshot {
++  return { id: `s${now.getTime().toString(36)}`, name: filterName(f), at: now.toISOString(), filter: f }
++}
++
++/* ============================================================== Health */
++
++export type HealthLevel = 'good' | 'warning' | 'critical'
++export interface HealthCheck {
++  id: 'orphan' | 'unused' | 'naming' | 'duplicate' | 'description' | 'evidence' | 'source' | 'review'
++  title: string
++  /** What the check reads, in one line. */
++  rule: string
++  /** AKPs the check looks at. */
++  scope: number
++  /** AKPs failing it (for review: not yet reviewed). */
++  count: number
++  level: HealthLevel
++  /** The failing AKPs, catalogue order. */
++  ids: string[]
++  /** Failing AKPs per function; sums to `count`. */
++  byFunction: Record<UniversalFunction, number>
++}
++
++/** Good at 0; a warning up to 5% of the AKPs checked; critical above. */
++export const WARN_SHARE = 0.05
++export const levelOf = (count: number, scope: number): HealthLevel => (count === 0 ? 'good' : count / Math.max(1, scope) <= WARN_SHARE ? 'warning' : 'critical')
++
++const blank = (s?: string) => !s || !s.trim()
++const hasMedia = (a: Akp) => !!a.media
++const reviewed = (a: Akp) => a.status === 'reviewed' || a.status === 'approved'
++
++/** Duplicate names inside one dimension (same function and branch, ignoring case and spacing): every AKP of a clash. Superseded drafts are left out: his row replaced them on purpose. */
++export function duplicateGroups(list: readonly Akp[] = akps()): Akp[][] {
++  const m = new Map<string, Akp[]>()
++  for (const a of list) {
++    if (a.status === 'superseded draft') continue
++    const k = `${a.uFunction}|${a.uDimension}|${norm(a.name)}`
++    m.set(k, [...(m.get(k) ?? []), a])
++  }
++  return [...m.values()].filter((g) => g.length > 1)
++}
++
++let HEALTH: { list: readonly Akp[]; checks: HealthCheck[] } | undefined
++
++export function healthChecks(list: readonly Akp[] = akps()): HealthCheck[] {
++  if (HEALTH?.list === list) return HEALTH.checks
++  const g = explorerGraph(list)
++  const node = new Map(g.nodes.map((n) => [n.id, n]))
++  const dup = new Set(duplicateGroups(list).flat().map((a) => a.id))
++  const live = list.filter((a) => a.status !== 'superseded draft')
++  const make = (id: HealthCheck['id'], title: string, rule: string, scope: readonly Akp[], fails: (a: Akp) => boolean, level?: (n: number, s: number) => HealthLevel): HealthCheck => {
++    const bad = scope.filter(fails)
++    const byFunction = Object.fromEntries(UNIVERSAL_FUNCTIONS.map((f) => [f, bad.filter((a) => a.uFunction === f).length])) as Record<UniversalFunction, number>
++    return { id, title, rule, scope: scope.length, count: bad.length, level: (level ?? levelOf)(bad.length, scope.length), ids: bad.map((a) => a.id), byFunction }
++  }
++  const media = list.filter(hasMedia)
++  const checks: HealthCheck[] = [
++    make('orphan', 'Orphan AKPs', 'No link in or out to another AKP in the catalogue.', list, (a) => (node.get(a.id)?.degree ?? 0) === 0),
++    make('unused', 'Media AKPs no StateFlip or chapter uses', 'An AKP that makes script, voice, music, image or video, serving no StateFlip and in no planned sleep chapter.', media, (a) => a.flips.length === 0 && (node.get(a.id)?.chapters ?? 0) === 0),
++    make('naming', 'Names over four words', 'The naming rule: plain English, four words or fewer.', list, (a) => !nameOk(a.name)),
++    make('duplicate', 'Duplicate names in a dimension', 'The same name twice inside one function and dimension, ignoring case; superseded drafts left out.', live, (a) => dup.has(a.id)),
++    make('description', 'No description', 'The description field is empty.', list, (a) => blank(a.description)),
++    make('evidence', 'No evidence or measure', 'No signal: neither the science named in the sheet nor how its effect would be read.', list, (a) => blank(a.signal)),
++    make('source', 'No source', 'The source field (which sheet, or drafted by us) is empty.', list, (a) => blank(a.source)),
++    // Nobody has reviewed an AKP yet: critical until the first review, whatever the share.
++    make('review', 'Not yet reviewed', 'Status is draft (superseded drafts left out); reviewed or approved passes.', live, (a) => !reviewed(a), (n, s) => (n === 0 ? 'good' : n === s ? 'critical' : levelOf(n, s))),
++  ]
++  HEALTH = { list, checks }
++  return checks
++}
++
++export function healthScore(checks: HealthCheck[] = healthChecks()): Record<HealthLevel, number> {
++  const out: Record<HealthLevel, number> = { good: 0, warning: 0, critical: 0 }
++  for (const c of checks) out[c.level] += 1
++  return out
++}
++
++/** Per AKP: which checks it fails (for the drill-down and the per-AKP line). */
++export function healthOf(id: string, checks: HealthCheck[] = healthChecks()): HealthCheck['id'][] {
++  return checks.filter((c) => c.ids.includes(id)).map((c) => c.id)
++}
++
++/** Status counts; every AKP is in exactly one. */
++export function statusCounts(list: readonly Akp[] = akps()): { draft: number; reviewed: number; approved: number; superseded: number } {
++  const out = { draft: 0, reviewed: 0, approved: 0, superseded: 0 }
++  for (const a of list) {
++    if (a.status === 'superseded draft') out.superseded += 1
++    else if (a.status === 'reviewed') out.reviewed += 1
++    else if (a.status === 'approved') out.approved += 1
++    else out.draft += 1
++  }
++  return out
++}
++
++export interface FoundationCoverage {
++  total: number
++  reviewed: number
++  byFunction: { fn: UniversalFunction; count: number; all: number; ok: boolean }[]
++  byLayer: { layer: UniversalLayer; count: number; all: number }[]
++  /** function × layer, Foundation AKPs. */
++  grid: Record<UniversalFunction, Record<UniversalLayer, number>>
++}
++
++export function foundationCoverage(list: readonly Akp[] = akps()): FoundationCoverage {
++  const f = list.filter((a) => a.foundation)
++  const grid = Object.fromEntries(UNIVERSAL_FUNCTIONS.map((fn) => [fn, Object.fromEntries(UNIVERSAL_LAYERS.map((l) => [l, 0]))])) as Record<UniversalFunction, Record<UniversalLayer, number>>
++  for (const a of f) if (a.uFunction && a.uLayer) grid[a.uFunction][a.uLayer] += 1
++  return {
++    total: f.length,
++    reviewed: f.filter(reviewed).length,
++    byFunction: UNIVERSAL_FUNCTIONS.map((fn) => {
++      const count = f.filter((a) => a.uFunction === fn).length
++      return { fn, count, all: list.filter((a) => a.uFunction === fn).length, ok: count >= FOUNDATION_FUNCTION_MIN }
++    }),
++    byLayer: UNIVERSAL_LAYERS.map((layer) => ({ layer, count: f.filter((a) => a.uLayer === layer).length, all: list.filter((a) => a.uLayer === layer).length })),
++    grid,
++  }
++}
++
++/* ============================================================= History */
++
++/** The first draft catalogue (27 Nov 2026), from the update log: it was rebuilt, not kept, so only its total is known. */
++export const FIRST_DRAFT_TOTAL = 1046
++export const FIRST_DRAFT_FROM_SHEETS = 637
++
++export interface CatalogueEvent {
++  date: string
++  title: string
++  what: string
++  /** AKPs added (negative: removed); 0 for a change that adds none. */
++  added: number
++  /** The catalogue's total after the event. */
++  total: number
++  /** AKPs whose fields changed, where it applies. */
++  changed?: number
++  state: 'live' | 'prepared'
++}
++
++export interface ImportSplit {
++  core: number
++  pathAtlas: number
++  brand: number
++  superseded: number
++  foundation: number
++}
++
++export function importSplit(): ImportSplit {
++  const base = baseAkps()
++  return {
++    core: coreAkps().length,
++    pathAtlas: base.filter((a) => a.id.startsWith('WS-PA-')).length,
++    brand: base.filter((a) => a.id.startsWith('BR-WB-')).length,
++    superseded: base.filter((a) => a.status === 'superseded draft').length,
++    foundation: base.filter((a) => a.foundation).length,
++  }
++}
++
++const day = (iso: string) => iso.slice(0, 10)
++
++/** Admin edits grouped by day: what each day changed. */
++export function editDays(edits: readonly AkpEdit[] = getAkpEdits()): { date: string; edits: number; added: number; deleted: number; links: number; updated: number; akps: number }[] {
++  const m = new Map<string, AkpEdit[]>()
++  for (const e of edits) m.set(day(e.at), [...(m.get(day(e.at)) ?? []), e])
++  return [...m.entries()]
++    .sort(([a], [b]) => a.localeCompare(b))
++    .map(([date, es]) => ({
++      date,
++      edits: es.length,
++      added: es.filter((e) => e.op === 'add').length,
++      deleted: es.filter((e) => e.op === 'delete').length - es.filter((e) => e.op === 'restore').length,
++      links: es.filter((e) => e.op === 'link-add').length - es.filter((e) => e.op === 'link-remove').length,
++      updated: es.filter((e) => e.op === 'update').length,
++      akps: new Set(es.map((e) => e.akp)).size,
++    }))
++}
++
++export interface PreparedNaming {
++  idsChanged: number
++  namesFixed: number
++}
++
++/** The catalogue's history, oldest first. Totals chain: each total is the one before plus what was added. */
++export function catalogueHistory(prepared?: PreparedNaming, edits: readonly AkpEdit[] = getAkpEdits()): CatalogueEvent[] {
++  const s = importSplit()
++  const rebuilt = s.core - FIRST_DRAFT_TOTAL
++  const events: CatalogueEvent[] = [
++    { date: '2026-11-27', title: 'First draft catalogue', what: `${FIRST_DRAFT_TOTAL.toLocaleString('en-US')} AKPs: ${FIRST_DRAFT_FROM_SHEETS} read from the business owner’s workbooks, the rest drafted by us. StateFlip goals, identity, script, music, image, video and product blocks.`, added: FIRST_DRAFT_TOTAL, total: FIRST_DRAFT_TOTAL, state: 'live' },
++    { date: '2026-11-28', title: 'Second build: every StateFlip can assemble a chapter', what: `Rebuilt to ${s.core.toLocaleString('en-US')}: a new voice family, Business and Brand blocks drafted from his marketing types, Analysis signals, every AKP linked and every StateFlip given a script, voice, music and image block.`, added: rebuilt, total: s.core, state: 'live' },
++    { date: '2026-11-28', title: 'Editing opened in the admin', what: 'Any AKP can be edited, linked, added or deleted here; every change is kept as a dated edit over the generated catalogue, so it can be undone.', added: 0, total: s.core, state: 'live' },
++    { date: '2026-11-29', title: 'Foundation 1,000 marked', what: `A fixed first ${s.foundation.toLocaleString('en-US')} chosen by rule: every workbook AKP, every function kept in, a chapter kit per StateFlip, then the most linked.`, added: 0, total: s.core, changed: s.foundation, state: 'live' },
++    { date: '2026-12-03', title: 'Universal naming', what: 'Every AKP given a universal id (function, layer, number, like WL-MET-012), a function, a dimension and a layer; the old id kept beside it. No name was changed.', added: 0, total: s.core, changed: s.core, state: 'live' },
++    { date: '2026-12-04', title: 'PathAtlas imported', what: `${s.pathAtlas} methods, techniques, frameworks and script guides from the PathAtlas workbook, under Wellness · Script.`, added: s.pathAtlas, total: s.core + s.pathAtlas, state: 'live' },
++    { date: '2026-12-04', title: 'Brand & Marketing workbook imported', what: `${s.brand} rows from his Brand & Marketing workbook, his ids kept. ${s.superseded} Brand AKPs we had drafted are now covered by his rows and marked superseded; they stay in the count, so nothing linked to them breaks.`, added: s.brand, total: s.core + s.pathAtlas + s.brand, changed: s.superseded, state: 'live' },
++  ]
++  let total = s.core + s.pathAtlas + s.brand
++  for (const d of editDays(edits)) {
++    const added = d.added - d.deleted
++    total += added
++    const parts = [d.added && `${d.added} added`, d.deleted && `${d.deleted} deleted`, d.updated && `${d.updated} field changes`, d.links && `${d.links} links added`].filter(Boolean)
++    events.push({ date: d.date, title: 'Edits in the admin', what: `${d.edits} edits to ${d.akps} AKPs${parts.length ? `: ${parts.join(', ')}` : ''}.`, added, total, changed: d.akps, state: 'live' })
++  }
++  if (prepared)
++    events.push({ date: '2026-12-05', title: 'Universal naming v2', what: `Prepared for your approval, not live: ${prepared.idsChanged.toLocaleString('en-US')} ids move to the 2.1 structure and ${prepared.namesFixed.toLocaleString('en-US')} names are rewritten to the naming rules.`, added: 0, total, changed: prepared.idsChanged, state: 'prepared' })
++  return events.sort((a, b) => a.date.localeCompare(b.date) || Number(a.state === 'prepared') - Number(b.state === 'prepared'))
++}
++
++/* ---------------------------------------------------------------- Diff */
++
++export type VersionId = 'nov28' | 'dec04' | 'today'
++export const VERSIONS: { id: VersionId; label: string }[] = [
++  { id: 'nov28', label: '28 Nov · second build' },
++  { id: 'dec04', label: '4 Dec · with the imports' },
++  { id: 'today', label: 'Today · with admin edits' },
++]
++
++export function versionList(v: VersionId): readonly Akp[] {
++  if (v === 'nov28') return coreAkps()
++  if (v === 'dec04') return baseAkps()
++  return akps()
++}
++
++export interface DiffRow {
++  key: string
++  a: number
++  b: number
++}
++export interface CatalogueDiff {
++  totalA: number
++  totalB: number
++  byFunction: DiffRow[]
++  byLayer: DiffRow[]
++  added: number
++  removed: number
++}
++
++export function catalogueDiff(a: VersionId, b: VersionId): CatalogueDiff {
++  const la = versionList(a)
++  const lb = versionList(b)
++  const ia = new Set(la.map((x) => x.id))
++  const ib = new Set(lb.map((x) => x.id))
++  const rows = <K extends string>(keys: readonly K[], get: (x: Akp) => K | undefined) => keys.map((key) => ({ key, a: la.filter((x) => get(x) === key).length, b: lb.filter((x) => get(x) === key).length }))
++  return {
++    totalA: la.length,
++    totalB: lb.length,
++    byFunction: rows(UNIVERSAL_FUNCTIONS, (x) => x.uFunction),
++    byLayer: rows(UNIVERSAL_LAYERS, (x) => x.uLayer),
++    added: lb.filter((x) => !ia.has(x.id)).length,
++    removed: la.filter((x) => !ib.has(x.id)).length,
++  }
++}
++
++/* --------------------------------------------------------- Per AKP ids */
++
++export interface AkpIds {
++  legacyId: string
++  uId: string
++  imported: boolean
++  added: boolean
++}
++
++export function idsOf(a: AkpView): AkpIds {
++  return { legacyId: a.legacyId ?? a.id, uId: a.uId ?? a.id, imported: isImported(a.id), added: !!a.added }
++}
+diff --git a/src/admin/data/elementVersions.ts b/src/admin/data/elementVersions.ts
+index d6d7b5c..af3b216 100644
+--- a/src/admin/data/elementVersions.ts
++++ b/src/admin/data/elementVersions.ts
+@@ -155,6 +155,13 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
+       { version: 'v1', date: '2026-12-04', uid: 'U196', change: 'Every AI model supplier per task, with the AI-model tournament simulation (A47).' },
+     ],
+   },
++  {
++    key: '/admin/akp-explorer',
++    name: 'AKP Explorer',
++    history: [
++      { version: 'v1', date: '2026-12-05', uid: 'U218', change: 'Graph explorer with media, layer, function, source, usage and connection filters, stat tiles, minimap and snapshots; AKP Health Monitor; AKP Version History with a version diff and per-AKP ids.' },
++    ],
++  },
+   {
+     key: '/admin/akp-insights',
+     name: 'AKP Insights',
+diff --git a/src/admin/data/pageHelp.ts b/src/admin/data/pageHelp.ts
+index 5deeeea..802cfc5 100644
+--- a/src/admin/data/pageHelp.ts
++++ b/src/admin/data/pageHelp.ts
+@@ -45,6 +45,12 @@ export const PAGE_HELP: Record<string, PageHelp> = {
+     terms: [['Points', 'Sleep-score points a chapter adds (its uplift), shared among that chapter’s AKPs by role.'], ['Phase', 'The chapter stage: Mood, Habit or Skill (proposed name; other pages say causal layer).'], ['Underused', 'An AKP used in fewer than 5 chapters.'], ['AI Judge', 'The future backend part that picks AKPs per slot and learns from check-ins.']],
+     note: 'Modelled: the split of each chapter’s uplift among its AKPs is an assumption until real check-ins exist. Only sleep has AKPs planned per chapter. Video is 0 because sleep chapters are audio-first.',
+   },
++  '/admin/akp-explorer': {
++    what: 'Every AKP in one place, three ways: a graph you can filter (Graph explorer), a health check of the whole catalogue (Health monitor), and how the catalogue grew to its size (Version history).',
++    how: ['Graph explorer: pick media, layers, functions, source, how many StateFlips an AKP serves, and connection types; the tiles and the graph follow. Save snapshot keeps the filter set in this browser; Restore brings it back.', 'In the graph (computer), colour is the media and shape the layer; drag from one AKP to another to link them, click one to read or edit it. On a phone the graph is a list with the same filters.', 'Health monitor: each check says how many AKPs fail it, good / warning / critical; Show the AKPs lists them.', 'Version history: the dated steps, a comparison of two versions by function and layer, and one AKP’s ids from old to new.'],
++    terms: [['Cross-modality link', 'A link between two AKPs of different media, e.g. a script block that drives a music block.'], ['Underused', 'A media AKP serving one StateFlip or none and used in no planned chapter.'], ['Orphan', 'An AKP with no link in or out.'], ['Evidence', 'The AKP’s signal: the science named in the sheet or how its effect would be read.'], ['Prepared · not live', 'Work waiting for your approval; nothing in the catalogue has changed.']],
++    note: 'Every count is computed from the catalogue as it is now, with the admin’s edits. The graph draws at most 60 AKPs, the most linked inside the filters. No AKP has been reviewed yet.',
++  },
+   '/admin/big-picture': {
+     what: 'The business owner’s vocabulary drawn as one system: AKP, Definition, chapter, StateFlip, tournament, score, layer and dimension.',
+     how: ['Read top to bottom: one sentence first, then each word, then the whole system.', 'Each colour stands for one idea and stays the same in every section.'],
+diff --git a/src/admin/pages/brain/AkpExplorerPage.tsx b/src/admin/pages/brain/AkpExplorerPage.tsx
+new file mode 100644
+index 0000000..78220a2
+--- /dev/null
++++ b/src/admin/pages/brain/AkpExplorerPage.tsx
+@@ -0,0 +1,722 @@
++import {
++  Activity, Bookmark, BookmarkPlus, CircleAlert, CircleCheck, FileText, GitCompare, History, Image as ImageIcon, Mic, Music, Network, RotateCcw, Search, Trash2,
++  TriangleAlert, Video, type LucideIcon,
++} from 'lucide-react'
++import { useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
++import { useSearchParams } from 'react-router-dom'
++import { PageHeader, inputClass } from '../../components/ui'
++import { FOUNDATION_FUNCTION_MIN, LINK_TEXT, akpByIdAny, akps, getAkpEdits, subscribeAkpEdits } from '../../data/akps'
++import { AKP_LINK_TYPES, makeEdit } from '../../data/akpEdits'
++import { useAkpEdits } from '../../data/akpEditsSync'
++import {
++  EMPTY_FILTER, EXPLORER_MEDIA, EXPLORER_MEDIA_LABEL, GRAPH_MAX, SOURCE_LABEL, UNDERUSED_MAX, USAGE_BANDS, VERSIONS, WARN_SHARE, applyFilter, catalogueDiff,
++  catalogueHistory, facetCounts, filterName, foundationCoverage, graphSlice, healthChecks, healthScore, newSnapshot, readSnapshots, statusCounts, writeSnapshots,
++  type ExplorerFilter, type ExplorerMedia, type ExplorerNode, type HealthCheck, type HealthLevel, type Snapshot, type VersionId,
++} from '../../data/akpExplorer'
++import { UNIVERSAL_FUNCTIONS, UNIVERSAL_LAYERS, type UniversalLayer } from '../../data/akpUniversal'
++import { namingSummary, namingV2 } from '../../next/naming/namingV2'
++import { DetailDrawerProvider, useDetail } from '../reports/DetailDrawer'
++import { AkpGraph, Mark, type GraphEditing, type GraphNode } from '../lab/AkpGraph'
++import { AkpDetail } from '../lab/StateFlipsCatalogue'
++import { LINK_STYLES, type Look, type Shape } from '../lab/akpStyle'
++
++/*
++ * Admin → AI brain → AKP Explorer (U218, J305; A37, staging only behind
++ * RELEASES.akpExplorer): the admin version of the business owner's prototype
++ * "AKP Graph Explorer". Graph explorer, Health monitor and Version history
++ * over the one catalogue; every number comes from data/akpExplorer.ts. The
++ * graph is the shared AkpGraph, so drag-to-link, the edit drawer and the pan
++ * fix behave as on AKPs; below lg it is the same list with the same filters.
++ */
++
++/* Colours: media as on AKP Insights, layers as on AKP proposal 2.1. */
++const MEDIA_FILL: Record<ExplorerMedia, string> = {
++  script: 'fill-adm-s5', voice: 'fill-adm-s1', music: 'fill-adm-s3', image: 'fill-adm-s4', video: 'fill-adm-axis', identity: 'fill-adm-gold', analysis: 'fill-adm-muted', none: 'fill-adm-ink-2',
++}
++const MEDIA_BG: Record<ExplorerMedia, string> = {
++  script: 'bg-adm-s5', voice: 'bg-adm-s1', music: 'bg-adm-s3', image: 'bg-adm-s4', video: 'bg-adm-axis', identity: 'bg-adm-gold', analysis: 'bg-adm-muted', none: 'bg-adm-ink-2',
++}
++const MEDIA_ICON: Partial<Record<ExplorerMedia, LucideIcon>> = { script: FileText, voice: Mic, music: Music, image: ImageIcon, video: Video }
++const LAYER_BG: Record<UniversalLayer, string> = {
++  Outcome: 'bg-adm-s5', Mechanism: 'bg-adm-s6', Method: 'bg-adm-s1', Technique: 'bg-adm-s2', Skill: 'bg-adm-s3', 'Person context': 'bg-adm-gold', Signal: 'bg-adm-muted',
++}
++/** Shape per layer in the graph, so a node reads media (colour) and layer (shape) at once. */
++const LAYER_SHAPE: Record<UniversalLayer, Shape> = {
++  Outcome: 'circle', Mechanism: 'diamond', Method: 'square', Technique: 'triangle', Skill: 'star', 'Person context': 'hexagon', Signal: 'triangle-down',
++}
++const lookOf = (n: Pick<ExplorerNode, 'media' | 'layer'>): Look => ({ bg: MEDIA_BG[n.media], fill: MEDIA_FILL[n.media], shape: LAYER_SHAPE[n.layer] })
++
++const fmt = (n: number) => n.toLocaleString('en-US')
++const pct = (n: number, d: number) => (!d || !n ? '0%' : n / d < 0.01 ? 'under 1%' : `${Math.round((n / d) * 100)}%`)
++const fmtDate = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
++
++type Tab = 'graph' | 'health' | 'history'
++const TABS: { id: Tab; label: string; short: string; icon: LucideIcon }[] = [
++  { id: 'graph', label: 'Graph explorer', short: 'Graph', icon: Network },
++  { id: 'health', label: 'Health monitor', short: 'Health', icon: Activity },
++  { id: 'history', label: 'Version history', short: 'History', icon: History },
++]
++
++/** Re-renders when an admin edit lands (here, on AKPs, or from the shared store). */
++function useEditsVersion() {
++  return useSyncExternalStore(subscribeAkpEdits, getAkpEdits, getAkpEdits)
++}
++
++export function AkpExplorerPage() {
++  const [params, setParams] = useSearchParams()
++  const tab = (TABS.find((t) => t.id === params.get('tab'))?.id ?? 'graph') as Tab
++  const total = akps().length
++  return (
++    <DetailDrawerProvider>
++      <div className="flex flex-col gap-20">
++        <PageHeader
++          title="AKP Explorer"
++          description={`All ${fmt(total)} AKPs as one graph you can filter by media, layer, function, source, usage and connection type; a health check of the whole catalogue; and how it grew to this size, version by version.`}
++        />
++        <div role="tablist" aria-label="AKP Explorer views" className="grid w-full max-w-full grid-cols-3 gap-4 rounded-12 border border-adm-line bg-adm-surface p-4 sm:flex sm:w-fit" data-explorer-tabs>
++          {TABS.map((t) => (
++            <button
++              key={t.id}
++              type="button"
++              role="tab"
++              aria-selected={tab === t.id}
++              onClick={() => {
++                const next = new URLSearchParams(params)
++                if (t.id === 'graph') next.delete('tab')
++                else next.set('tab', t.id)
++                setParams(next, { replace: true })
++              }}
++              className={`inline-flex min-w-0 items-center justify-center gap-6 rounded-8 px-10 py-6 text-13 font-medium ${tab === t.id ? 'bg-adm-ink text-adm-surface' : 'text-adm-ink hover:bg-adm-hover'}`}
++            >
++              <t.icon size={14} aria-hidden="true" className="shrink-0" />
++              <span className="sm:hidden">{t.short}</span>
++              <span className="hidden sm:inline">{t.label}</span>
++            </button>
++          ))}
++        </div>
++        {tab === 'graph' ? <GraphTab /> : tab === 'health' ? <HealthTab /> : <HistoryTab />}
++      </div>
++    </DetailDrawerProvider>
++  )
++}
++
++/* ============================================================ Shared bits */
++
++function useOpenAkp() {
++  const open = useDetail()
++  return (id: string) => {
++    const a = akpByIdAny(id)
++    if (!a) return
++    open({
++      kicker: `${a.uId ?? a.id} · was ${a.legacyId ?? a.id} · ${a.uFunction ?? ''} · ${a.uDimension ?? ''}`,
++      title: a.name,
++      numbers: [
++        { label: 'Layer', value: a.uLayer ?? '–' },
++        { label: 'Media', value: a.media ? EXPLORER_MEDIA_LABEL[a.media] : '–' },
++        { label: 'StateFlips', value: fmt(a.flips.length) },
++        { label: 'Source', value: a.added ? 'Added in the admin' : a.fromFile ? 'From his sheets' : 'Drafted by us' },
++      ],
++      extra: <AkpDetail id={id} />,
++    })
++  }
++}
++
++function Section({ title, lead, icon: Icon, children, id }: { title: string; lead?: string; icon: LucideIcon; children: ReactNode; id?: string }) {
++  return (
++    <section id={id} className="flex min-w-0 flex-col gap-12 rounded-12 border border-adm-line bg-adm-surface p-16 lg:px-20">
++      <div className="flex min-w-0 items-start gap-10">
++        <span className="flex size-32 shrink-0 items-center justify-center rounded-full border border-adm-line bg-adm-bg text-adm-ink" aria-hidden="true">
++          <Icon size={16} strokeWidth={1.75} />
++        </span>
++        <div className="min-w-0">
++          <h2 className="text-15 font-semibold text-adm-ink">{title}</h2>
++          {lead && <p className="mt-2 max-w-[760px] text-12 text-adm-ink-2">{lead}</p>}
++        </div>
++      </div>
++      {children}
++    </section>
++  )
++}
++
++function Tile({ label, value, sub, icon: Icon }: { label: string; value: string; sub: string; icon: LucideIcon }) {
++  return (
++    <div className="flex min-w-0 flex-col gap-4 rounded-12 border border-adm-line bg-adm-surface p-12 lg:p-16">
++      <dt className="flex items-center gap-6 text-11 font-medium text-adm-muted">
++        <Icon size={13} aria-hidden="true" />
++        {label}
++      </dt>
++      <dd className="text-24 font-semibold tabular-nums text-adm-ink">{value}</dd>
++      <dd className="text-11 text-adm-ink-2">{sub}</dd>
++    </div>
++  )
++}
++
++function Chip({ on, onClick, children, count, dot }: { on: boolean; onClick: () => void; children: ReactNode; count?: number; dot?: ReactNode }) {
++  return (
++    <button
++      type="button"
++      aria-pressed={on}
++      onClick={onClick}
++      className={`inline-flex items-center gap-6 rounded-full border px-10 py-4 text-12 font-medium ${on ? 'border-adm-ink bg-adm-ink text-adm-surface' : 'border-adm-line text-adm-ink hover:bg-adm-hover'}`}
++    >
++      {dot}
++      {children}
++      {count !== undefined && <span className={`tabular-nums ${on ? 'text-adm-surface/80' : 'text-adm-muted'}`}>{fmt(count)}</span>}
++    </button>
++  )
++}
++
++const Dot = ({ cls }: { cls: string }) => <span aria-hidden="true" className={`inline-block size-8 shrink-0 rounded-full ${cls}`} />
++
++function FilterGroup({ label, children }: { label: string; children: ReactNode }) {
++  return (
++    <div role="group" aria-label={label} className="flex min-w-0 flex-col gap-6 lg:flex-row lg:items-start lg:gap-12">
++      <span className="shrink-0 pt-4 text-11 font-semibold text-adm-muted lg:w-112">{label}</span>
++      <div className="flex min-w-0 flex-wrap gap-6">{children}</div>
++    </div>
++  )
++}
++
++const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
++
++/* ============================================================ Graph tab */
++
++function GraphTab() {
++  useEditsVersion()
++  const store = useAkpEdits()
++  const openAkp = useOpenAkp()
++  const [f, setF] = useState<ExplorerFilter>(EMPTY_FILTER)
++  const [snaps, setSnaps] = useState<Snapshot[]>(() => readSnapshots())
++  /* A drag or Connect link says what it did, with an undo, as on AKPs. */
++  const [linked, setLinked] = useState<{ id: string; text: string; undone?: boolean } | null>(null)
++  const list = akps()
++  const r = useMemo(() => applyFilter(f, list), [f, list])
++  const facets = useMemo(() => facetCounts(f, list), [f, list])
++  const slice = useMemo(() => graphSlice(r), [r])
++  const set = (patch: Partial<ExplorerFilter>) => setF((x) => ({ ...x, ...patch }))
++  const any = JSON.stringify(f) !== JSON.stringify(EMPTY_FILTER)
++
++  const saveSnaps = (next: Snapshot[]) => {
++    setSnaps(next)
++    writeSnapshots(next)
++  }
++  const nodes: GraphNode[] = slice.nodes.map((n) => {
++    const a = akpByIdAny(n.id)
++    return { id: n.id, label: n.name, group: `${EXPLORER_MEDIA_LABEL[n.media]} · ${n.layer}`, look: lookOf(n), draft: n.source === 'drafted', edited: !!a?.edited, tier: 2 }
++  })
++  const usedMedia = EXPLORER_MEDIA.filter((m) => slice.nodes.some((n) => n.media === m))
++  const usedLayers = UNIVERSAL_LAYERS.filter((l) => slice.nodes.some((n) => n.layer === l))
++  const legend = usedMedia.map((m) => ({ label: EXPLORER_MEDIA_LABEL[m], look: { bg: MEDIA_BG[m], fill: MEDIA_FILL[m], shape: 'circle' as Shape } }))
++  const editing: GraphEditing = {
++    linkTypes: AKP_LINK_TYPES.map((t) => [t, LINK_STYLES[t]?.label ?? t]),
++    onLink: (from, to, type) => {
++      const a = akpByIdAny(from)
++      const t = AKP_LINK_TYPES.find((x) => x === type)
++      if (!a || !t || a.links.some((l) => l.to === to && l.type === t)) return
++      const e = makeEdit('link-add', from, store.who, { to, type: t })
++      store.commit([...store.edits, e])
++      setLinked({ id: e.id, text: `${a.name} ${LINK_TEXT[t]} ${akpByIdAny(to)?.name ?? to}` })
++    },
++  }
++  const shown = slice.nodes.length
++  const caption = r.nodes.length > shown ? `${fmt(shown)} of ${fmt(r.nodes.length)} AKPs drawn (the most linked) · ${fmt(slice.links.length)} links among them` : `${fmt(shown)} AKPs · ${fmt(slice.links.length)} links`
++
++  return (
++    <div className="flex min-w-0 flex-col gap-16" data-explorer-graph>
++      <dl className="grid min-w-0 grid-cols-2 gap-8 lg:grid-cols-4" data-explorer-stats>
++        <Tile icon={Network} label="AKPs in the graph" value={fmt(r.nodes.length)} sub={`${fmt(r.links.length)} links among them`} />
++        <Tile icon={GitCompare} label="Cross-modality links" value={fmt(r.crossLinks)} sub="Links between two different media" />
++        <Tile icon={TriangleAlert} label="Underused AKPs" value={fmt(r.underused)} sub={`Media AKPs serving ${UNDERUSED_MAX} StateFlip or none, in no chapter`} />
++        <Tile icon={Bookmark} label="Saved snapshots" value={fmt(snaps.length)} sub="Filter sets saved in this browser" />
++      </dl>
++
++      <section aria-label="Filters" className="flex min-w-0 flex-col gap-12 rounded-12 border border-adm-line bg-adm-surface p-16 lg:px-20" data-explorer-filters>
++        <div className="flex flex-wrap items-center justify-between gap-8">
++          <h2 className="text-15 font-semibold text-adm-ink">Filters</h2>
++          <div className="flex flex-wrap gap-6">
++            <button type="button" disabled={!any} onClick={() => setF(EMPTY_FILTER)} className="inline-flex items-center gap-4 rounded-8 border border-adm-line px-10 py-4 text-12 font-medium text-adm-ink hover:bg-adm-hover disabled:opacity-40" data-explorer-reset>
++              <RotateCcw size={12} aria-hidden="true" /> Reset
++            </button>
++            <button type="button" disabled={snaps.length >= 20} onClick={() => saveSnaps([newSnapshot(f), ...snaps])} className="inline-flex items-center gap-4 rounded-8 border border-adm-ink bg-adm-ink px-10 py-4 text-12 font-medium text-adm-surface disabled:opacity-40" data-explorer-save>
++              <BookmarkPlus size={12} aria-hidden="true" /> Save snapshot
++            </button>
++          </div>
++        </div>
++        <FilterGroup label="Media">
++          {EXPLORER_MEDIA.map((m) => {
++            const Icon = MEDIA_ICON[m]
++            return (
++              <Chip key={m} on={f.media.includes(m)} onClick={() => set({ media: toggle(f.media, m) })} count={facets.media[m]} dot={<Dot cls={MEDIA_BG[m]} />}>
++                {Icon && <Icon size={12} aria-hidden="true" />}
++                {EXPLORER_MEDIA_LABEL[m]}
++              </Chip>
++            )
++          })}
++        </FilterGroup>
++        <FilterGroup label="Layer">
++          {UNIVERSAL_LAYERS.map((l) => (
++            <Chip key={l} on={f.layers.includes(l)} onClick={() => set({ layers: toggle(f.layers, l) })} count={facets.layers[l]} dot={<Mark look={{ bg: '', fill: 'fill-current', shape: LAYER_SHAPE[l] }} size={10} />}>
++              {l}
++            </Chip>
++          ))}
++        </FilterGroup>
++        <FilterGroup label="Function">
++          {UNIVERSAL_FUNCTIONS.map((x) => (
++            <Chip key={x} on={f.functions.includes(x)} onClick={() => set({ functions: toggle(f.functions, x) })} count={facets.functions[x]}>
++              {x}
++            </Chip>
++          ))}
++        </FilterGroup>
++        <FilterGroup label="Source">
++          {(['all', 'sheet', 'drafted'] as const).map((s) => (
++            <Chip key={s} on={f.source === s} onClick={() => set({ source: s })} count={facets.source[s]}>
++              {s === 'all' ? 'All' : SOURCE_LABEL[s]}
++            </Chip>
++          ))}
++        </FilterGroup>
++        <FilterGroup label="StateFlips served">
++          {USAGE_BANDS.map((b) => (
++            <Chip key={b.id} on={f.usage.includes(b.id)} onClick={() => set({ usage: toggle(f.usage, b.id) })} count={facets.usage[b.id]}>
++              {b.label}
++            </Chip>
++          ))}
++        </FilterGroup>
++        <FilterGroup label="Connections">
++          {AKP_LINK_TYPES.map((t) => (
++            <Chip key={t} on={f.linkTypes.includes(t)} onClick={() => set({ linkTypes: toggle(f.linkTypes, t) })} count={r.nodes.length ? applyLinksOfType(r, t) : 0}>
++              {LINK_STYLES[t]?.label ?? t}
++            </Chip>
++          ))}
++        </FilterGroup>
++        <p className="text-12 text-adm-ink-2" aria-live="polite" data-explorer-showing>
++          Showing: <span className="font-semibold text-adm-ink">{filterName(f)}</span>. Counts beside each choice are the AKPs it would leave with the other filters kept; beside a connection type, the links of that type among them.
++        </p>
++      </section>
++
++      {snaps.length > 0 && (
++        <section aria-label="Saved snapshots" className="flex min-w-0 flex-col gap-8 rounded-12 border border-adm-line bg-adm-surface p-16 lg:px-20" data-explorer-snapshots>
++          <h2 className="text-15 font-semibold text-adm-ink">Saved snapshots</h2>
++          <ul className="flex flex-col divide-y divide-adm-line">
++            {snaps.map((s) => (
++              <li key={s.id} className="flex min-w-0 flex-wrap items-center gap-8 py-8">
++                <span className="min-w-0 flex-1">
++                  <span className="block truncate text-13 font-medium text-adm-ink">{s.name}</span>
++                  <span className="text-11 text-adm-muted">{new Date(s.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · {fmt(applyFilter(s.filter, list).nodes.length)} AKPs now</span>
++                </span>
++                <button type="button" onClick={() => setF(s.filter)} className="inline-flex items-center gap-4 rounded-8 border border-adm-line px-10 py-4 text-12 font-medium text-adm-ink hover:bg-adm-hover" data-snapshot-restore>
++                  <RotateCcw size={12} aria-hidden="true" /> Restore
++                </button>
++                <button type="button" onClick={() => saveSnaps(snaps.filter((x) => x.id !== s.id))} aria-label={`Delete snapshot ${s.name}`} className="inline-flex items-center rounded-8 border border-adm-line p-6 text-adm-ink-2 hover:bg-adm-hover">
++                  <Trash2 size={12} aria-hidden="true" />
++                </button>
++              </li>
++            ))}
++          </ul>
++        </section>
++      )}
++
++      <section aria-label="AKP relationship graph" className="flex min-w-0 flex-col gap-10 rounded-12 border border-adm-line bg-adm-surface p-16 lg:px-20">
++        <div>
++          <h2 className="text-15 font-semibold text-adm-ink">AKP relationship graph</h2>
++          <p className="mt-2 text-12 text-adm-ink-2">
++            Colour is the media, shape is the layer. The graph draws up to {GRAPH_MAX} AKPs, the most linked inside your filters first; narrow the filters to see others. <span className="hidden lg:inline">Click a node to read or edit it; drag from one node to another to link them; the overview in the corner moves the view.</span>
++            <span className="lg:hidden">On a phone the graph is a list: tap an AKP to read or edit it.</span>
++          </p>
++        </div>
++        {usedLayers.length > 0 && (
++          <p className="flex flex-wrap items-center gap-x-12 gap-y-4 text-11 text-adm-ink-2" aria-label="Shapes: the layer" data-explorer-shapes>
++            <span className="font-semibold text-adm-muted">Shape = layer</span>
++            {usedLayers.map((l) => (
++              <span key={l} className="inline-flex items-center gap-4">
++                <Mark look={{ bg: '', fill: 'fill-none stroke-adm-ink-2 [stroke-width:1.5]', shape: LAYER_SHAPE[l] }} size={12} />
++                {l}
++              </span>
++            ))}
++          </p>
++        )}
++        <p role="status" className="min-h-16 text-12 font-medium text-adm-ink" data-explorer-linked>
++          {linked && (
++            <>
++              {linked.undone ? `Undone: ${linked.text}.` : `Linked: ${linked.text}. Saved as an edit. `}
++              {!linked.undone && (
++                <button
++                  type="button"
++                  onClick={() => {
++                    store.commit(store.edits.filter((x) => x.id !== linked.id))
++                    setLinked({ ...linked, undone: true })
++                  }}
++                  className="u-tap font-semibold text-adm-accent underline underline-offset-2"
++                  data-explorer-undo
++                >
++                  Undo
++                </button>
++              )}
++            </>
++          )}
++        </p>
++        {r.nodes.length === 0 ? (
++          <p className="rounded-8 border border-dashed border-adm-line p-16 text-13 text-adm-ink-2">No AKP passes these filters. Remove one to see the graph again.</p>
++        ) : (
++          <AkpGraph
++            key={JSON.stringify(f)}
++            nodes={nodes}
++            links={slice.links.map((l) => ({ ...l }))}
++            linkStyles={LINK_STYLES}
++            legend={legend}
++            onOpen={openAkp}
++            editing={editing}
++            followPath={false}
++            minimap
++            listLimit={12}
++            caption={caption}
++            aria={`Network graph of ${shown} AKPs and ${slice.links.length} links`}
++          />
++        )}
++      </section>
++    </div>
++  )
++}
++
++const applyLinksOfType = (r: { links: { type: string }[] }, t: string) => r.links.filter((l) => l.type === t).length
++
++/* =========================================================== Health tab */
++
++const LEVEL: Record<HealthLevel, { label: string; cls: string; icon: LucideIcon; bar: string }> = {
++  good: { label: 'Good', cls: 'bg-adm-good/12 text-adm-good-ink', icon: CircleCheck, bar: 'bg-adm-good' },
++  warning: { label: 'Warning', cls: 'bg-adm-warning/18 text-adm-ink', icon: TriangleAlert, bar: 'bg-adm-warning' },
++  critical: { label: 'Critical', cls: 'bg-adm-critical/12 text-adm-critical-ink', icon: CircleAlert, bar: 'bg-adm-critical' },
++}
++
++function LevelChip({ level, children }: { level: HealthLevel; children?: ReactNode }) {
++  const L = LEVEL[level]
++  return (
++    <span className={`inline-flex items-center gap-4 whitespace-nowrap rounded-full px-8 py-2 text-11 font-semibold ${L.cls}`} data-level={level}>
++      <L.icon size={12} aria-hidden="true" />
++      {children ?? L.label}
++    </span>
++  )
++}
++
++function HealthTab() {
++  useEditsVersion()
++  const list = akps()
++  const checks = useMemo(() => healthChecks(list), [list])
++  const score = healthScore(checks)
++  const st = useMemo(() => statusCounts(list), [list])
++  const fc = useMemo(() => foundationCoverage(list), [list])
++  const naming = useMemo(() => namingSummary(), [])
++  const get = (id: HealthCheck['id']) => checks.find((c) => c.id === id)!
++  return (
++    <div className="flex min-w-0 flex-col gap-16" data-explorer-health>
++      <section aria-label="Health scorecard" className="flex min-w-0 flex-col gap-12 rounded-12 border border-adm-line bg-adm-surface p-16 lg:px-20" data-health-score>
++        <p className="max-w-[920px] text-18 font-semibold leading-snug text-adm-ink lg:text-19">
++          {checks.length} checks on {fmt(list.length)} AKPs: {score.good} good, {score.warning} {score.warning === 1 ? 'warning' : 'warnings'}, {score.critical} critical. No AKP has been reviewed yet ({fmt(st.reviewed + st.approved)} of {fmt(list.length - st.superseded)}), so every block is still a draft.
++        </p>
++        <div className="flex flex-wrap gap-6">
++          <LevelChip level="good">{score.good} good</LevelChip>
++          <LevelChip level="warning">{score.warning} warning</LevelChip>
++          <LevelChip level="critical">{score.critical} critical</LevelChip>
++        </div>
++        <dl className="grid min-w-0 grid-cols-2 gap-8 sm:grid-cols-4" data-health-status>
++          {([['Draft', st.draft], ['Reviewed', st.reviewed], ['Approved', st.approved], ['Superseded drafts', st.superseded]] as const).map(([l, n]) => (
++            <div key={l} className="flex min-w-0 flex-col rounded-8 border border-adm-line bg-adm-bg p-10">
++              <dt className="text-11 text-adm-muted">{l}</dt>
++              <dd className="text-18 font-semibold tabular-nums text-adm-ink">{fmt(n)}</dd>
++            </div>
++          ))}
++        </dl>
++        <p className="text-12 text-adm-ink-2">Good means none fail. A warning means up to {Math.round(WARN_SHARE * 100)}% of the AKPs checked fail; critical, more than that. Review is critical while no AKP has been reviewed. The four status counts add up to the {fmt(list.length)}.</p>
++      </section>
++
++      <ul className="grid min-w-0 grid-cols-1 gap-12 lg:grid-cols-2" data-health-checks>
++        {checks.map((c) => (
++          <li key={c.id} className="min-w-0">
++            <CheckCard c={c} extra={c.id === 'naming' ? <p className="text-12 text-adm-ink-2">The prepared naming update would rewrite {fmt(naming.namesFixed)} names to all five naming rules (four words, plain English, sentence case, no abbreviations, unique in the dimension). <span className="font-semibold text-adm-ink">Prepared · not live</span>: no name has changed.</p> : c.id === 'unused' ? <p className="text-12 text-adm-ink-2">{fmt(get('unused').byFunction.Wellness)} of them are Wellness, {fmt(get('unused').byFunction.Brand)} Brand. Product, Business and Analysis blocks make no media, so they are not counted here.</p> : undefined} />
++          </li>
++        ))}
++      </ul>
++
++      <Section icon={Bookmark} title={`Foundation ${fmt(fc.total)}: ${fmt(fc.reviewed)} reviewed, every function at ${FOUNDATION_FUNCTION_MIN} or more`} lead="The fixed first thousand the knowledge base stands on, by function and by layer. An empty cell is a layer of a function with no Foundation AKP.">
++        <div className="grid min-w-0 grid-cols-2 gap-8 sm:grid-cols-5">
++          {fc.byFunction.map((x) => (
++            <div key={x.fn} className="flex min-w-0 flex-col gap-4 rounded-8 border border-adm-line bg-adm-bg p-10" data-foundation-fn={x.fn}>
++              <span className="flex items-center justify-between gap-6 text-12 font-semibold text-adm-ink">
++                {x.fn}
++                <LevelChip level={x.ok ? 'good' : 'critical'}>{x.ok ? 'Covered' : 'Short'}</LevelChip>
++              </span>
++              <span className="text-18 font-semibold tabular-nums text-adm-ink">{fmt(x.count)}</span>
++              <span className="text-11 text-adm-muted">of {fmt(x.all)} in the function ({pct(x.count, x.all)})</span>
++            </div>
++          ))}
++        </div>
++        <div className="min-w-0 overflow-x-auto">
++          <table className="w-full min-w-[620px] border-collapse text-12" data-foundation-grid>
++            <thead>
++              <tr className="text-left text-11 text-adm-muted">
++                <th className="py-6 pr-8 font-medium">Function</th>
++                {UNIVERSAL_LAYERS.map((l) => (
++                  <th key={l} className="px-6 py-6 text-right font-medium">
++                    <span className="inline-flex items-center gap-4">
++                      <Dot cls={LAYER_BG[l]} />
++                      {l}
++                    </span>
++                  </th>
++                ))}
++                <th className="py-6 pl-6 text-right font-medium">Total</th>
++              </tr>
++            </thead>
++            <tbody>
++              {UNIVERSAL_FUNCTIONS.map((fn) => (
++                <tr key={fn} className="border-t border-adm-line">
++                  <th className="py-6 pr-8 text-left font-medium text-adm-ink">{fn}</th>
++                  {UNIVERSAL_LAYERS.map((l) => {
++                    const n = fc.grid[fn][l]
++                    return (
++                      <td key={l} className={`px-6 py-6 text-right tabular-nums ${n ? 'text-adm-ink' : 'text-adm-muted'}`}>
++                        {n ? fmt(n) : '–'}
++                      </td>
++                    )
++                  })}
++                  <td className="py-6 pl-6 text-right font-semibold tabular-nums text-adm-ink">{fmt(fc.byFunction.find((x) => x.fn === fn)!.count)}</td>
++                </tr>
++              ))}
++              <tr className="border-t border-adm-line font-semibold">
++                <th className="py-6 pr-8 text-left text-adm-ink">All</th>
++                {fc.byLayer.map((x) => (
++                  <td key={x.layer} className="px-6 py-6 text-right tabular-nums text-adm-ink">
++                    {fmt(x.count)}
++                  </td>
++                ))}
++                <td className="py-6 pl-6 text-right tabular-nums text-adm-ink">{fmt(fc.total)}</td>
++              </tr>
++            </tbody>
++          </table>
++        </div>
++      </Section>
++    </div>
++  )
++}
++
++const PAGE = 25
++
++function CheckCard({ c, extra }: { c: HealthCheck; extra?: ReactNode }) {
++  const openAkp = useOpenAkp()
++  const [n, setN] = useState(0)
++  const L = LEVEL[c.level]
++  const fns = UNIVERSAL_FUNCTIONS.filter((f) => c.byFunction[f] > 0)
++  return (
++    <article className="flex h-full min-w-0 flex-col gap-8 rounded-12 border border-adm-line bg-adm-surface p-16" data-check={c.id}>
++      <div className="flex flex-wrap items-start justify-between gap-8">
++        <h3 className="text-14 font-semibold text-adm-ink">{c.title}</h3>
++        <LevelChip level={c.level} />
++      </div>
++      <p className="flex items-baseline gap-6">
++        <span className="text-24 font-semibold tabular-nums text-adm-ink">{fmt(c.count)}</span>
++        <span className="text-12 text-adm-muted">
++          of {fmt(c.scope)} checked · {pct(c.count, c.scope)}
++        </span>
++      </p>
++      <span className="block h-6 w-full overflow-hidden rounded-full bg-adm-hover" aria-hidden="true">
++        <span className={`block h-full rounded-full ${L.bar}`} style={{ width: `${c.scope ? Math.max(c.count ? 1 : 0, (c.count / c.scope) * 100) : 0}%` }} />
++      </span>
++      <p className="text-12 text-adm-ink-2">{c.rule}</p>
++      {fns.length > 0 && <p className="text-11 text-adm-muted">{fns.map((f) => `${f} ${fmt(c.byFunction[f])}`).join(' · ')}</p>}
++      {extra}
++      {c.count > 0 && c.id !== 'review' && (
++        <details className="group mt-auto" onToggle={(e) => setN((e.currentTarget as HTMLDetailsElement).open ? PAGE : 0)}>
++          <summary className="cursor-pointer text-12 font-semibold text-adm-accent">Show the AKPs</summary>
++          <ul className="mt-6 flex flex-col divide-y divide-adm-line">
++            {c.ids.slice(0, n).map((id) => {
++              const a = akpByIdAny(id)
++              return (
++                <li key={id}>
++                  <button type="button" onClick={() => openAkp(id)} className="flex w-full min-w-0 items-baseline gap-8 py-6 text-left hover:bg-adm-hover">
++                    <span className="shrink-0 font-mono text-11 text-adm-muted">{a?.uId ?? id}</span>
++                    <span className="min-w-0 truncate text-12 text-adm-ink">{a?.name ?? id}</span>
++                  </button>
++                </li>
++              )
++            })}
++          </ul>
++          {n < c.ids.length && (
++            <button type="button" onClick={() => setN(n + PAGE)} className="mt-6 text-12 font-semibold text-adm-accent">
++              Show {fmt(Math.min(PAGE, c.ids.length - n))} more of {fmt(c.ids.length - n)}
++            </button>
++          )}
++        </details>
++      )}
++    </article>
++  )
++}
++
++/* ========================================================== History tab */
++
++function HistoryTab() {
++  const edits = useEditsVersion()
++  const naming = useMemo(() => namingSummary(), [])
++  const events = useMemo(() => catalogueHistory({ idsChanged: naming.idsChanged, namesFixed: naming.namesFixed }, edits), [naming, edits])
++  const live = events.filter((e) => e.state === 'live')
++  const sum = live.filter((e) => e.added !== 0)
++  const [a, setA] = useState<VersionId>('nov28')
++  const [b, setB] = useState<VersionId>('dec04')
++  const diff = catalogueDiff(a, b)
++  return (
++    <div className="flex min-w-0 flex-col gap-16" data-explorer-history>
++      <Section icon={History} title={`How the catalogue reached ${fmt(live[live.length - 1].total)} AKPs`} lead={`Each step with its date and what it changed. ${sum.map((e) => fmt(e.added)).join(' + ')} = ${fmt(live[live.length - 1].total)}.`}>
++        <ol className="flex flex-col" data-history-events>
++          {events.map((e, i) => (
++            <li key={`${e.date}-${i}`} className="relative flex min-w-0 gap-12 pb-16 last:pb-0">
++              <span className="relative flex w-12 shrink-0 justify-center" aria-hidden="true">
++                <span className={`mt-4 size-10 rounded-full ${e.state === 'prepared' ? 'border-2 border-dashed border-adm-muted bg-adm-surface' : e.added > 0 ? 'bg-adm-s1' : 'bg-adm-ink-2'}`} />
++                {i < events.length - 1 && <span className="absolute top-16 bottom-0 w-px bg-adm-line" />}
++              </span>
++              <div className="flex min-w-0 flex-1 flex-col gap-2">
++                <span className="flex flex-wrap items-center gap-6 text-11 text-adm-muted">
++                  {fmtDate(e.date)}
++                  {e.state === 'prepared' && <span className="rounded-full border border-dashed border-adm-muted px-6 py-0 font-semibold text-adm-ink-2">Prepared · not live</span>}
++                </span>
++                <span className="flex flex-wrap items-baseline justify-between gap-x-12 gap-y-2">
++                  <span className="text-13 font-semibold text-adm-ink">{e.title}</span>
++                  <span className="text-12 tabular-nums text-adm-ink-2">
++                    {e.added > 0 ? <span className="font-semibold text-adm-good-ink">+{fmt(e.added)}</span> : e.added < 0 ? <span className="font-semibold text-adm-critical-ink">{fmt(e.added)}</span> : 'no AKPs added'} · {fmt(e.total)} total
++                  </span>
++                </span>
++                <p className="text-12 text-adm-ink-2">{e.what}</p>
++              </div>
++            </li>
++          ))}
++        </ol>
++      </Section>
++
++      <Section icon={GitCompare} title={`Compare two versions: ${fmt(diff.totalA)} → ${fmt(diff.totalB)}`} lead="AKPs by function and by layer in each version, and the difference. Superseded drafts are counted in both, as in the catalogue.">
++        <div className="grid min-w-0 grid-cols-1 gap-8 sm:grid-cols-2 lg:max-w-[560px]">
++          <VersionSelect label="From" value={a} onChange={setA} />
++          <VersionSelect label="To" value={b} onChange={setB} />
++        </div>
++        <p className="text-12 text-adm-ink-2" data-diff-summary>
++          {fmt(diff.added)} AKPs added, {fmt(diff.removed)} removed; {fmt(diff.totalB - diff.totalA)} net.
++        </p>
++        <div className="grid min-w-0 grid-cols-1 gap-12 lg:grid-cols-2">
++          <DiffTable title="By function" rows={diff.byFunction} totalA={diff.totalA} totalB={diff.totalB} />
++          <DiffTable title="By layer" rows={diff.byLayer} totalA={diff.totalA} totalB={diff.totalB} dots />
++        </div>
++      </Section>
++
++      <IdLookup />
++    </div>
++  )
++}
++
++function VersionSelect({ label, value, onChange }: { label: string; value: VersionId; onChange: (v: VersionId) => void }) {
++  return (
++    <label className="flex min-w-0 flex-col gap-4 text-11 font-medium text-adm-muted">
++      {label}
++      <select value={value} onChange={(e) => onChange(e.target.value as VersionId)} className={inputClass}>
++        {VERSIONS.map((v) => (
++          <option key={v.id} value={v.id}>
++            {v.label}
++          </option>
++        ))}
++      </select>
++    </label>
++  )
++}
++
++function DiffTable({ title, rows, totalA, totalB, dots }: { title: string; rows: { key: string; a: number; b: number }[]; totalA: number; totalB: number; dots?: boolean }) {
++  const delta = (d: number) => (d > 0 ? <span className="font-semibold text-adm-good-ink">+{fmt(d)}</span> : d < 0 ? <span className="font-semibold text-adm-critical-ink">{fmt(d)}</span> : <span className="text-adm-muted">0</span>)
++  return (
++    <table className="w-full border-collapse text-12" data-diff-table={title}>
++      <caption className="pb-6 text-left text-12 font-semibold text-adm-ink">{title}</caption>
++      <thead>
++        <tr className="text-left text-11 text-adm-muted">
++          <th className="py-4 pr-8 font-medium" />
++          <th className="px-6 py-4 text-right font-medium">From</th>
++          <th className="px-6 py-4 text-right font-medium">To</th>
++          <th className="py-4 pl-6 text-right font-medium">Change</th>
++        </tr>
++      </thead>
++      <tbody>
++        {rows.map((r) => (
++          <tr key={r.key} className="border-t border-adm-line">
++            <th className="py-6 pr-8 text-left font-medium text-adm-ink">
++              <span className="inline-flex items-center gap-6">
++                {dots && <Dot cls={LAYER_BG[r.key as UniversalLayer] ?? 'bg-adm-muted'} />}
++                {r.key}
++              </span>
++            </th>
++            <td className="px-6 py-6 text-right tabular-nums text-adm-ink-2">{fmt(r.a)}</td>
++            <td className="px-6 py-6 text-right tabular-nums text-adm-ink">{fmt(r.b)}</td>
++            <td className="py-6 pl-6 text-right tabular-nums">{delta(r.b - r.a)}</td>
++          </tr>
++        ))}
++        <tr className="border-t border-adm-line font-semibold">
++          <th className="py-6 pr-8 text-left text-adm-ink">All</th>
++          <td className="px-6 py-6 text-right tabular-nums text-adm-ink-2">{fmt(totalA)}</td>
++          <td className="px-6 py-6 text-right tabular-nums text-adm-ink">{fmt(totalB)}</td>
++          <td className="py-6 pl-6 text-right tabular-nums">{delta(totalB - totalA)}</td>
++        </tr>
++      </tbody>
++    </table>
++  )
++}
++
++/** Per AKP: its old id, its universal id today and the prepared v2 id and name. */
++function IdLookup() {
++  const [q, setQ] = useState('')
++  const openAkp = useOpenAkp()
++  const rows = useMemo(() => new Map(namingV2().map((r) => [r.id, r])), [])
++  const found = useMemo(() => {
++    const s = q.trim().toLowerCase()
++    if (s.length < 2) return []
++    return akps()
++      .filter((a) => a.name.toLowerCase().includes(s) || a.id.toLowerCase().includes(s) || (a.uId ?? '').toLowerCase().includes(s))
++      .slice(0, 8)
++  }, [q])
++  return (
++    <Section icon={Search} title="One AKP’s ids, old to new" lead="Find an AKP by name or id: its first id, its universal id today, and the id and name the prepared naming update would give it.">
++      <label className="flex min-w-0 flex-col gap-4 text-11 font-medium text-adm-muted lg:max-w-[420px]">
++        Name or id
++        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. sleep, WL-MET-012" className={inputClass} data-id-search />
++      </label>
++      {q.trim().length >= 2 && found.length === 0 && <p className="text-12 text-adm-ink-2">No AKP matches “{q.trim()}”.</p>}
++      {found.length > 0 && (
++        <ul className="flex flex-col gap-8" data-id-results>
++          {found.map((a) => {
++            const v2 = rows.get(a.id)
++            return (
++              <li key={a.id} className="flex min-w-0 flex-col gap-6 rounded-8 border border-adm-line bg-adm-bg p-10">
++                <button type="button" onClick={() => openAkp(a.id)} className="min-w-0 truncate text-left text-13 font-semibold text-adm-ink hover:underline">
++                  {a.name}
++                </button>
++                <ol className="flex min-w-0 flex-wrap items-center gap-x-8 gap-y-4 text-12">
++                  <li className="flex flex-col">
++                    <span className="text-11 text-adm-muted">First id</span>
++                    <span className="font-mono text-adm-ink-2">{a.legacyId ?? a.id}</span>
++                  </li>
++                  <li aria-hidden="true" className="text-adm-muted">→</li>
++                  <li className="flex flex-col">
++                    <span className="text-11 text-adm-muted">Universal id · live</span>
++                    <span className="font-mono font-semibold text-adm-ink">{a.uId ?? a.id}</span>
++                  </li>
++                  <li aria-hidden="true" className="text-adm-muted">→</li>
++                  <li className="flex min-w-0 flex-col">
++                    <span className="text-11 text-adm-muted">v2 · prepared · not live</span>
++                    {v2 ? (
++                      <span className="min-w-0 text-adm-ink-2">
++                        <span className="font-mono">{v2.v2Id}</span>
++                        {v2.nameFixed && <span> · “{v2.v2Name}”</span>}
++                        {!v2.idChanged && !v2.nameFixed && <span> · unchanged</span>}
++                      </span>
++                    ) : (
++                      <span className="text-adm-muted">Added in the admin after the update was prepared</span>
++                    )}
++                  </li>
++                </ol>
++              </li>
++            )
++          })}
++        </ul>
++      )}
++    </Section>
++  )
++}
+diff --git a/src/admin/pages/lab/AkpGraph.tsx b/src/admin/pages/lab/AkpGraph.tsx
+index 7565692..61cba4f 100644
+--- a/src/admin/pages/lab/AkpGraph.tsx
++++ b/src/admin/pages/lab/AkpGraph.tsx
+@@ -105,7 +105,7 @@ function tiers(nodes: GraphNode[], links: GraphLink[]): Map<string, number> {
+   return t
+ }
+ 
+-export function AkpGraph({ nodes, links, linkStyles, legend, onOpen, aria, editing }: {
++export function AkpGraph({ nodes, links, linkStyles, legend, onOpen, aria, editing, followPath = true, caption, minimap = false, listLimit }: {
+   nodes: GraphNode[]
+   links: GraphLink[]
+   linkStyles: Record<string, LinkStyle>
+@@ -113,7 +113,16 @@ export function AkpGraph({ nodes, links, linkStyles, legend, onOpen, aria, editi
+   onOpen: (id: string) => void
+   aria: string
+   editing?: GraphEditing
++  /** U218: false hides "Follow the path" (a graph with no StateFlip in the middle has no path to follow). */
++  followPath?: boolean
++  /** U218: replaces the "N AKPs around the goal" count line. */
++  caption?: string
++  /** U218: a small overview of the whole graph with the visible area marked; click it to move there. */
++  minimap?: boolean
++  /** U218: below lg, list this many first with a Show more (all when absent). */
++  listLimit?: number
+ }) {
++  const [listN, setListN] = useState(listLimit ?? Infinity)
+   const [hover, setHover] = useState<string | null>(null)
+   const [view, setView] = useState({ x: 0, y: 0, k: 1 })
+   const [path, setPath] = useState<number | null>(null)
+@@ -357,10 +366,10 @@ export function AkpGraph({ nodes, links, linkStyles, legend, onOpen, aria, editi
+           <button type="button" className={btn} onMouseDown={keepScroll} onClick={fit} data-fit>
+             <Maximize size={12} aria-hidden="true" /> Fit
+           </button>
+-          <span className="h-16 w-px bg-adm-line" aria-hidden="true" />
+-          <button type="button" aria-pressed={path !== null} className={`${btn} ${path !== null ? on : ''}`} onClick={() => setPath(path === null ? 0 : null)} data-follow-path>
++          {followPath && <span className="h-16 w-px bg-adm-line" aria-hidden="true" />}
++          {followPath && <button type="button" aria-pressed={path !== null} className={`${btn} ${path !== null ? on : ''}`} onClick={() => setPath(path === null ? 0 : null)} data-follow-path>
+             <Footprints size={12} aria-hidden="true" /> Follow the path
+-          </button>
++          </button>}
+         </span>
+         {editing && (
+           <>
+@@ -404,11 +413,11 @@ export function AkpGraph({ nodes, links, linkStyles, legend, onOpen, aria, editi
+       )}
+ 
+       <p className="text-11 text-adm-muted" aria-live="polite">
+-        {nodes.filter((n) => !n.goal).length} AKPs around the goal · {links.length} links
++        {caption ?? `${nodes.filter((n) => !n.goal).length} AKPs around the goal · ${links.length} links`}
+         {editing && <span className="hidden lg:inline">{connect ? (connect.from ? ` · now click the node to link ${connect.from} to (as “${newType}”)` : ' · click the node the link starts from') : ' · click a node to edit it; drag from one node to another to link them; wheel or pinch to zoom, drag the background to pan'}</span>}
+       </p>
+ 
+-      <div className="hidden min-w-0 overflow-hidden rounded-12 border border-adm-line bg-adm-bg lg:block">
++      <div className="relative hidden min-w-0 overflow-hidden rounded-12 border border-adm-line bg-adm-bg lg:block">
+         <svg
+           ref={svgRef}
+           viewBox={`0 0 ${W} ${H}`}
+@@ -486,10 +495,11 @@ export function AkpGraph({ nodes, links, linkStyles, legend, onOpen, aria, editi
+             })}
+           </g>
+         </svg>
++        {minimap && <Minimap nodes={nodes} pos={pos} view={view} onCenter={(x, y) => setView((v) => ({ ...v, x: W / 2 - x * v.k, y: H / 2 - y * v.k }))} />}
+       </div>
+ 
+       <ul className="flex flex-col gap-6 lg:hidden" data-akp-graph-list>
+-        {nodes.map((n) => {
++        {nodes.slice(0, listN).map((n) => {
+           const out = links.filter((l) => l.from === n.id)
+           return (
+             <li key={n.id} className="rounded-8 border border-adm-line">
+@@ -509,6 +519,42 @@ export function AkpGraph({ nodes, links, linkStyles, legend, onOpen, aria, editi
+           )
+         })}
+       </ul>
++      {nodes.length > listN && (
++        <button type="button" onClick={() => setListN(listN + (listLimit ?? nodes.length))} className="self-start rounded-8 border border-adm-line px-10 py-6 text-12 font-medium text-adm-ink hover:bg-adm-hover lg:hidden" data-akp-graph-more>
++          Show {Math.min(listLimit ?? nodes.length, nodes.length - listN)} more of {nodes.length - listN}
++        </button>
++      )}
+     </div>
+   )
+ }
++
++const MINI_W = 168
++const MINI_H = (MINI_W * H) / W
++
++/** U218: the whole graph at a glance, the visible area as a rectangle; a click centres the view there. */
++function Minimap({ nodes, pos, view, onCenter }: { nodes: GraphNode[]; pos: Pos; view: { x: number; y: number; k: number }; onCenter: (x: number, y: number) => void }) {
++  const s = MINI_W / W
++  const vx = -view.x / view.k
++  const vy = -view.y / view.k
++  return (
++    <svg
++      width={MINI_W}
++      height={MINI_H}
++      viewBox={`0 0 ${W} ${H}`}
++      className="absolute right-8 bottom-8 cursor-pointer rounded-8 border border-adm-line bg-adm-surface/90"
++      role="img"
++      aria-label="Overview of the whole graph; the rectangle is the visible part"
++      onClick={(e) => {
++        const r = e.currentTarget.getBoundingClientRect()
++        onCenter((e.clientX - r.left) / s, (e.clientY - r.top) / s)
++      }}
++      data-graph-minimap
++    >
++      {nodes.map((n) => {
++        const p = pos.get(n.id)
++        return p ? <path key={n.id} d={shapePath(n.look.shape, p.x, p.y, 14)} className={n.goal ? 'fill-adm-ink' : n.look.fill} /> : null
++      })}
++      <rect x={vx} y={vy} width={W / view.k} height={H / view.k} className="fill-adm-ink/5 stroke-adm-ink" strokeWidth={6} />
++    </svg>
++  )
++}
+diff --git a/src/admin/pages/lab/StateFlipsCatalogue.tsx b/src/admin/pages/lab/StateFlipsCatalogue.tsx
+index ff1ff5d..ebcd8f4 100644
+--- a/src/admin/pages/lab/StateFlipsCatalogue.tsx
++++ b/src/admin/pages/lab/StateFlipsCatalogue.tsx
+@@ -8,7 +8,7 @@ import { searchAkps } from '../../data/akpSearch'
+ import { akpLinksCsv, akpsCsv, downloadText } from '../../data/akpExport'
+ import { useAkpEdits } from '../../data/akpEditsSync'
+ import { AkpEditBar, AkpEditPanel, AkpExplainer } from './AkpEditor'
+-import { FAMILY_LOOK, FUNCTION_FAMILY, GOAL_LOOK, MODALITY_LOOK, lookForLabel, universalGroup } from './akpStyle'
++import { FAMILY_LOOK, FUNCTION_FAMILY, GOAL_LOOK, LINK_STYLES, MODALITY_LOOK, lookForLabel, universalGroup } from './akpStyle'
+ import { FUNCTION_CODE, FUNCTION_PLAIN, MEDIA, UNIVERSAL_FUNCTIONS, UNIVERSAL_LAYERS, type UniversalFunction } from '../../data/akpUniversal'
+ import { DIMENSION_LABEL, type Dimension } from '../../data/personaConditionV4'
+ import { generatePersonasV4 } from '../../data/personasV4'
+@@ -17,7 +17,7 @@ import { LAYER_TEXT, type Layer } from '../../data/stateFlipSleep'
+ import { DEFAULT_MINUTES_PER_DAY, flipTime } from '../../data/chapters'
+ import { useDetail } from '../reports/DetailDrawer'
+ import { CHAPTER_GOAL, CHAPTER_LINKS, CHAPTER_LINK_TEXT, CHAPTER_MODALITIES, CHAPTER_PHASES, chapterNodeById, chapterNodes, type ChapterModality } from '../../data/akpChapterGraph'
+-import { AkpGraph, Mark, type GraphEditing, type GraphLink, type GraphNode, type LinkStyle } from './AkpGraph'
++import { AkpGraph, Mark, type GraphEditing, type GraphLink, type GraphNode } from './AkpGraph'
+ 
+ /*
+  * Admin → Product lab → StateFlips, tabs "All StateFlips" and "AKP catalogue"
+@@ -166,7 +166,7 @@ function flipItem(f: StateFlip) {
+ 
+ /* ------------------------------------------------------------ AKP drawer */
+ 
+-function AkpDetail({ id }: { id: string }) {
++export function AkpDetail({ id }: { id: string }) {
+   const open = useDetail()
+   useAkpEdits()
+   const a = akpByIdAny(id)
+@@ -348,20 +348,6 @@ export function AllStateFlips() {
+ 
+ const MOD_LOOK = MODALITY_LOOK as Record<ChapterModality, (typeof MODALITY_LOOK)[string]>
+ 
+-const LINK_STYLES: Record<string, LinkStyle> = {
+-  drives: { label: 'Drives', cls: 'stroke-adm-ink', width: 2 },
+-  serves: { label: 'Serves', cls: 'stroke-adm-ink', width: 1.5 },
+-  'part-of': { label: 'Part of', cls: 'stroke-adm-muted', width: 1.5 },
+-  'step-of': { label: 'Step of', cls: 'stroke-adm-muted', width: 1.5 },
+-  syncs: { label: 'Keeps time with', cls: 'stroke-adm-muted', width: 1.5, dash: '6 4' },
+-  reinforces: { label: 'Reinforces', cls: 'stroke-adm-muted', width: 1.25, dash: '2 3' },
+-  cues: { label: 'Cues', cls: 'stroke-adm-axis', width: 1.5, dash: '1 4' },
+-  supports: { label: 'Supports', cls: 'stroke-adm-muted', width: 1.25, dash: '2 3' },
+-  feeds: { label: 'Feeds', cls: 'stroke-adm-muted', width: 1.25 },
+-  'fed-by': { label: 'Is fed by', cls: 'stroke-adm-muted', width: 1.25, dash: '6 4' },
+-  mirrors: { label: 'Mirrors', cls: 'stroke-adm-axis', width: 1.5, dash: '1 4' },
+-  measures: { label: 'Measures', cls: 'stroke-adm-axis', width: 1.25, dash: '4 2' },
+-}
+ 
+ const CHAPTER = 'chapter-1'
+ const MAX_FLIP_NODES = 40
+diff --git a/src/admin/pages/lab/akpStyle.ts b/src/admin/pages/lab/akpStyle.ts
+index f11f39d..f4e0df5 100644
+--- a/src/admin/pages/lab/akpStyle.ts
++++ b/src/admin/pages/lab/akpStyle.ts
+@@ -1,6 +1,7 @@
+ import { BarChart3, Briefcase, FileText, Fingerprint, Image, Megaphone, Mic, Music, Package, Target, Video, type LucideIcon } from 'lucide-react'
+ import type { AkpFamily } from '../../data/akps'
+ import type { UniversalFunction } from '../../data/akpUniversal'
++import type { LinkStyle } from './AkpGraph'
+ 
+ /*
+  * How each AKP family looks (U149): its own hue from the admin series tokens
+@@ -109,3 +110,19 @@ export const universalGroup = (a: { uFunction?: UniversalFunction; uDimension?:
+   `${a.uFunction === 'Wellness' ? a.uDimension : a.uFunction ?? a.family} · ${a.uLayer ?? a.layer}`
+ export const lookForLabel = (label: string): Look => FAMILY_LOOK[LABEL_FAMILY[label] ?? 'script']
+ export const familyForLabel = (label: string): AkpFamily | undefined => LABEL_FAMILY[label]
++
++/** How each link type is drawn in the AKP graphs (U149; shared with the AKP Explorer since U218). */
++export const LINK_STYLES: Record<string, LinkStyle> = {
++  drives: { label: 'Drives', cls: 'stroke-adm-ink', width: 2 },
++  serves: { label: 'Serves', cls: 'stroke-adm-ink', width: 1.5 },
++  'part-of': { label: 'Part of', cls: 'stroke-adm-muted', width: 1.5 },
++  'step-of': { label: 'Step of', cls: 'stroke-adm-muted', width: 1.5 },
++  syncs: { label: 'Keeps time with', cls: 'stroke-adm-muted', width: 1.5, dash: '6 4' },
++  reinforces: { label: 'Reinforces', cls: 'stroke-adm-muted', width: 1.25, dash: '2 3' },
++  cues: { label: 'Cues', cls: 'stroke-adm-axis', width: 1.5, dash: '1 4' },
++  supports: { label: 'Supports', cls: 'stroke-adm-muted', width: 1.25, dash: '2 3' },
++  feeds: { label: 'Feeds', cls: 'stroke-adm-muted', width: 1.25 },
++  'fed-by': { label: 'Is fed by', cls: 'stroke-adm-muted', width: 1.25, dash: '6 4' },
++  mirrors: { label: 'Mirrors', cls: 'stroke-adm-axis', width: 1.5, dash: '1 4' },
++  measures: { label: 'Measures', cls: 'stroke-adm-axis', width: 1.25, dash: '4 2' },
++}
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 2d6d81e..3909fed 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -110,4 +110,6 @@ export const RELEASES = {
+   simulator: true,
+   /** Admin → AI brain → AKP Insights (U213, J298): which AKPs drive the sleep StateFlip's uplift (modelled attribution), AKPs per chapter across the five media, the AKP journey, the causal network by chapter, and how the AI Judge picks and finds synergies. Staging only until asked. */
+   akpInsights: BUILD.environment !== 'production',
++  /** Admin → AI brain → AKP Explorer (U218, J305; A37): the whole catalogue as a filterable graph (media, layer, function, source, usage, connection type) with saved snapshots, an AKP health monitor and the catalogue's version history. Staging only until asked. */
++  akpExplorer: BUILD.environment !== 'production',
+ } as const
+-- 
+2.43.0
+

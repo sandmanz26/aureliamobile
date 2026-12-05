@@ -81,6 +81,8 @@ export const ASK_LINKS: Record<string, { to: string; label: string }> = {
   ...(RELEASES.akpInsights
     ? { A84: { to: '/admin/akp-insights', label: 'AKP Insights' }, A85: { to: '/admin/akp-insights#ai-judge', label: 'AKP Insights' }, A86: { to: '/admin/akp-insights#ai-network', label: 'AKP Insights' } }
     : {}),
+  // U218 (J305): staging only, so linked only where the page exists.
+  ...(RELEASES.akpExplorer ? { A37: { to: '/admin/akp-explorer', label: 'AKP Explorer' } } : {}),
 }
 
 export function statusOf(text: string): AskStatus {
