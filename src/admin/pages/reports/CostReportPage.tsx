@@ -25,6 +25,8 @@ import { costFunction, costSummary } from '../../data/reportSummaries'
 import { COHORT_CHART, HOW_CALCULATED, planFlip, sleepFlip, type FlipNumbers } from '../../data/flipModel'
 import { FLIP_WINDOW_WEEKS, metricLines } from '../../data/metricLines'
 import { Link } from 'react-router-dom'
+import { RELEASES } from '../../../versions/releases'
+import { MetricLinesOverTime } from '../lab/FlipDepth'
 
 /*
  * Admin → Reports → Cost report (U117, J172). Part 1: what a chapter costs,
@@ -320,8 +322,14 @@ function CostReport() {
         </Panel>
       </section>
 
-      <section id="metric-lines" className="scroll-mt-16">
+      <section id="metric-lines" className="flex scroll-mt-16 flex-col gap-16">
         <MetricLines stages={stages} scale={scale} />
+        {RELEASES.stateFlipDepth && (
+          <Panel id="metric-lines-time" title="The three lines over time" description="The same lines by chapter or by calendar week, for the sleep group.">
+            <MetricLinesOverTime />
+            <Link to="/admin/stateflips?tab=detail&view=any" className="self-start text-12 font-medium text-adm-ink underline decoration-adm-axis underline-offset-2 hover:decoration-adm-ink">Any StateFlip: trajectory and cost per chapter</Link>
+          </Panel>
+        )}
       </section>
 
       <section id="cost-per-stateflip" className="scroll-mt-16">

@@ -17,6 +17,8 @@ import { LAYER_TEXT, type Layer } from '../../data/stateFlipSleep'
 import { DEFAULT_MINUTES_PER_DAY, flipTime } from '../../data/chapters'
 import { useDetail } from '../reports/DetailDrawer'
 import { CHAPTER_GOAL, CHAPTER_LINKS, CHAPTER_LINK_TEXT, CHAPTER_MODALITIES, CHAPTER_PHASES, chapterNodeById, chapterNodes, type ChapterModality } from '../../data/akpChapterGraph'
+import { FlipTrajectory } from './FlipDepth'
+import { RELEASES } from '../../../versions/releases'
 import { AkpGraph, Mark, type GraphEditing, type GraphLink, type GraphNode } from './AkpGraph'
 
 /*
@@ -76,6 +78,14 @@ function FlipDetail({ f }: { f: StateFlip }) {
   const open = useDetail()
   return (
     <div className="flex flex-col gap-10 text-12 text-adm-ink-2" data-flip-detail>
+      {RELEASES.stateFlipDepth && (
+        <Sub title="Bad to good, chapter by chapter">
+          <FlipTrajectory key={f.id} flipId={f.id} compact />
+          <Link to={`/admin/stateflips?tab=detail&view=any&flip=${f.id}`} className="self-start text-12 font-medium text-adm-ink underline decoration-adm-axis underline-offset-2 hover:decoration-adm-ink">
+            Cost and uplift of each chapter
+          </Link>
+        </Sub>
+      )}
       <Sub title="Bad and good state">
         <p>
           <span className="font-semibold text-adm-ink">Bad:</span> {f.bad}. <span className="font-semibold text-adm-ink">Good:</span> {f.good}.

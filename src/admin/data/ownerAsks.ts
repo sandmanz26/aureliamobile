@@ -81,6 +81,13 @@ export const ASK_LINKS: Record<string, { to: string; label: string }> = {
   ...(RELEASES.akpInsights
     ? { A84: { to: '/admin/akp-insights', label: 'AKP Insights' }, A85: { to: '/admin/akp-insights#ai-judge', label: 'AKP Insights' }, A86: { to: '/admin/akp-insights#ai-network', label: 'AKP Insights' } }
     : {}),
+  // U217 (J304): staging only, so these point at the new views only where they exist.
+  ...(RELEASES.stateFlipDepth
+    ? {
+        A3: { to: '/admin/stateflips?tab=detail&view=any', label: 'Any StateFlip' },
+        A52: { to: '/admin/stateflips?tab=detail&view=any#sf-any-chapters', label: 'Cost per chapter' },
+      }
+    : {}),
   // U218 (J305): staging only, so linked only where the page exists.
   ...(RELEASES.akpExplorer ? { A37: { to: '/admin/akp-explorer', label: 'AKP Explorer' } } : {}),
 }

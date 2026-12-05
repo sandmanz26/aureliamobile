@@ -18,7 +18,8 @@ import { DetailDrawerProvider, useDetail } from '../reports/DetailDrawer'
 import { Details, GoalLine } from '../reports/ReportSummary'
 import { RichText, Term } from '../reports/Term'
 import { AllStateFlips } from './StateFlipsCatalogue'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
+import { AnyStateFlip } from './FlipDepth'
 import { CHAPTER_PHASES, chapterNodeById } from '../../data/akpChapterGraph'
 import { FlipStepsVisual } from '../brain/BrainVisuals'
 import { sleepChapterPlan } from '../../data/sleepChapterPlan'
@@ -74,13 +75,34 @@ const SLEEP_TOC: TocItem[] = [
 ]
 
 // U162 (J216): the AKP catalogue tab is gone; AKPs have their own page (/admin/akps), linked from the tab row.
-const TABS = [
+const ALL_TABS = [
   { id: 'sleep', label: 'Sleep, in full' },
   { id: 'all', label: 'All StateFlips' },
+  { id: 'any', label: 'Any StateFlip' },
 ] as const
+type TabId = (typeof ALL_TABS)[number]['id']
+// U217: "Any StateFlip" (trajectory and cost per chapter for each of the 125) is staging only.
+const TABS = ALL_TABS.filter((t) => t.id !== 'any' || RELEASES.stateFlipDepth)
 
 function StateFlips() {
-  const [tab, setTab] = useState<(typeof TABS)[number]['id']>('sleep')
+  const [params, setParams] = useSearchParams()
+  const asked = params.get('view')
+  const tab: TabId = TABS.some((t) => t.id === asked) ? (asked as TabId) : 'sleep'
+  const anyFlip = params.get('flip') ?? 'SF-PHY-01'
+  const setTab = (id: TabId) =>
+    setParams((p) => {
+      const next = new URLSearchParams(p)
+      if (id === 'sleep') next.delete('view')
+      else next.set('view', id)
+      return next
+    }, { replace: true })
+  const pickFlip = (id: string) =>
+    setParams((p) => {
+      const next = new URLSearchParams(p)
+      next.set('view', 'any')
+      next.set('flip', id)
+      return next
+    }, { replace: true })
   const open = useDetail()
   const who = whoHasIt()
   const c = sleepCohort()
@@ -159,6 +181,7 @@ function StateFlips() {
       </div>
 
       {tab === 'all' && <AllStateFlips />}
+      {tab === 'any' && <AnyStateFlip flipId={anyFlip} onPick={pickFlip} />}
       {tab === 'sleep' && (
       <div className="grid min-w-0 gap-16 lg:grid-cols-[minmax(0,1fr)_208px] lg:items-start">
       <OnThisPage items={SLEEP_TOC} />

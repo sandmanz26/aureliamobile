@@ -19,6 +19,9 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-05 — StateFlip depth: slider dynamics for every StateFlip, cost per chapter, metric lines by week (U217, J304)
+
+Staging only (`RELEASES.stateFlipDepth`): a trajectory chart with sliders for any of the 125 StateFlips (StateFlips → Any StateFlip and each drawer), each chapter's cost and predicted uplift with today vs the repetitions proposal, and the Cost report's three metric lines by chapter or calendar week. Views only; the live model's numbers are unchanged and pinned by a snapshot test.
 ### 2026-12-05 — AKP Explorer on staging (U218, J305)
 
 Admin → AI brain → AKP Explorer: the whole AKP catalogue as a filterable graph (media, layer, function, source, StateFlips served, connection type) with stat tiles, minimap and saved snapshots; an AKP Health Monitor; and the catalogue's version history with a version diff and per-AKP ids. Staging only (`RELEASES.akpExplorer`); /admin/akps unchanged.
