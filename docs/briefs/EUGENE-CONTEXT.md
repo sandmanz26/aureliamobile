@@ -107,6 +107,7 @@
 | A84 | AKP Insights: which AKPs drive a StateFlip outcome (e.g. good sleep: minutes, days, chapters, euros), each AKP's contributed therapeutic uplift, AKPs per chapter across 5 media, the AKP journey across chapters | 2026-12-05 brief | draft on staging (U213) |
 | A85 | AI Judge: human feedback first, developed by the team over time; show how it selects AKPs per chapter and composes new AKP combinations (causal synergies) | 2026-12-05 brief | draft on staging (U213) |
 | A86 | Interconnected causal network visual (his Vimeo "The State-Flip"): AKP nodes and links shifting as chapters move | 2026-12-05 brief | draft on staging (U213) |
+| A87 | A PDF on the newest AKP (2.1, naming v2) and everything asked before: its impact, the changes in every aspect, before → after, simulation examples, colour charts | 2026-12-05, relayed by the product owner | done (U214, J299): `docs/reports/2026-12-05-akp-2-1-report.pdf`, 20 pages; to be sent by the product owner |
 
 ---
 
@@ -231,6 +232,7 @@ Also: his "mathematical inevitability" thesis (meta-AI, momondo of AI, 5B state-
 | 58 | 2026-12-04 | "Also Chapter model needs mechanics for existing training process models.. like fitness world, martial arts or sport world" / "The repetitions - amounts of doing something for getting effect" / "Pls research this into this chapter model" / "Business is business" / "Inside its.. b2c..b2b etc" / "Make sure you ask Claude to be AI engineering and AI research expert" / "When redesigning AKPs" / "AI that builds AI" / "All needs to be compose in the right way" | `2026-12-04-chapter-reps-business-dimensions.md` | J244 / U184 | **done** (U184; Business, AKP fix), **next** (chapter repetitions) |
 | 59 | 2026-12-01 01.13–01.14 | "This is only building the foundation script.. then we have similar process to build voice, music, image and videos - for a given session in the app" / "Becomes a big prompt" / backend assembles files "into audiobook session" | `2026-12-01-chat-script-redteam-progress.md` | J246 / U185 | **draft on staging** |
 | 60 | 2026-12-04 | "Damn forgot to include this one to a high level view of Our Personas.. check tab PersonalCluster here" (Google Sheet "Audience CNN") | `2026-12-04-audience-cnn.xlsx`, `2026-12-04-audience-cnn.md` | J264 / U194 | **draft on staging** (Audience CNN on Personas) |
+| 61 | 2026-12-05 | Asks (via the product owner) for a PDF about the newest AKP and everything he asked before: results, chapters and so on | `docs/reports/2026-12-05-akp-2-1-report.pdf` | J299 / U214 | **done** (PDF delivered to the product owner) |
 
 **58 rows.**
 
