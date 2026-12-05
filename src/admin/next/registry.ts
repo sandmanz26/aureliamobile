@@ -14,7 +14,7 @@ export type PrepStatus = 'prepared' | 'waiting on approval'
 
 export const PREP_STATUS_TEXT: Record<PrepStatus, string> = {
   prepared: 'Prepared',
-  'waiting on approval': 'Waiting on approval',
+  'waiting on approval': 'Ready · waiting on approval',
 }
 
 export interface PrepPackage {
@@ -62,6 +62,31 @@ export const PREP_PACKAGES: PrepPackage[] = [
     status: 'waiting on approval',
     waitsOn: 'The word “Phase” and the repetitions rules, both open with the business owner.',
     area: 'Chapters',
+  },
+  {
+    slug: 'features',
+    title: 'Feature analysis on AKP 2.1',
+    summary: 'The minimum viable feature set and its AKP readiness under the 2.1 structure, with buyer agent v2’s evidence fed in, beside the live analysis.',
+    changes: [
+      'AKP readiness per feature counts the Business dimensions it acts on and uses the 2.1 ids.',
+      'Lifts backed by buyer agent v2 (“Not in my language”, “I don’t trust it yet”) are added and labelled evidence.',
+      'The chosen set is the same seven features; Bahasa moves up the ranking.',
+    ],
+    status: 'waiting on approval',
+    waitsOn: 'The business owner’s yes to AKP proposal 2.1.',
+    area: 'Product',
+  },
+  {
+    slug: 'buyers',
+    title: 'Buyer agent v3 on AKP 2.1',
+    summary: 'Buyer agent v2’s engine on persona set v5, each person with their own StateFlip, with offers and objections filed under the 18 Business dimensions.',
+    changes: [
+      'The buyer agent’s current run becomes v3 (1,000 v5 people); v2 stays as the previous version.',
+      'Offers and objections are reported by Business dimension.',
+    ],
+    status: 'waiting on approval',
+    waitsOn: 'The business owner’s yes to AKP proposal 2.1.',
+    area: 'Business',
   },
 ]
 

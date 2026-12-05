@@ -1,0 +1,1022 @@
+From ea20292ebec0fb960dcff6faf52fba1882f01a80 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 5 Dec 2026 01:22:16 +0000
+Subject: [PATCH] Prepared /admin/next: feature analysis on AKP 2.1 and buyer
+ agent v3 (U212/J296)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/App.tsx                                 |   4 +
+ src/admin/next/Compare.tsx                  |  74 ++++++
+ src/admin/next/buyers/buyerAgentV3.test.ts  |  56 +++++
+ src/admin/next/buyers/buyerAgentV3.ts       | 129 ++++++++++
+ src/admin/next/features/featuresV21.test.ts |  72 ++++++
+ src/admin/next/features/featuresV21.ts      | 259 ++++++++++++++++++++
+ src/admin/next/pages/BuyersV3Page.tsx       | 125 ++++++++++
+ src/admin/next/pages/FeaturesV21Page.tsx    | 126 ++++++++++
+ src/admin/next/pages/NextHubPage.tsx        |   2 +-
+ src/admin/next/registry.test.ts             |  20 ++
+ src/admin/next/registry.ts                  |  27 +-
+ 11 files changed, 892 insertions(+), 2 deletions(-)
+ create mode 100644 src/admin/next/Compare.tsx
+ create mode 100644 src/admin/next/buyers/buyerAgentV3.test.ts
+ create mode 100644 src/admin/next/buyers/buyerAgentV3.ts
+ create mode 100644 src/admin/next/features/featuresV21.test.ts
+ create mode 100644 src/admin/next/features/featuresV21.ts
+ create mode 100644 src/admin/next/pages/BuyersV3Page.tsx
+ create mode 100644 src/admin/next/pages/FeaturesV21Page.tsx
+ create mode 100644 src/admin/next/registry.test.ts
+
+diff --git a/src/App.tsx b/src/App.tsx
+index b475a17..94b1d25 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -105,6 +105,8 @@ const V7BeforeAfterPage = lazy(() => import('./admin/pages/V7BeforeAfterPage').t
+ const NextHubPage = lazy(() => import('./admin/next/pages/NextHubPage').then((m) => ({ default: m.NextHubPage })))
+ const NamingV2Page = lazy(() => import('./admin/next/pages/NamingV2Page').then((m) => ({ default: m.NamingV2Page })))
+ const ChaptersExplainedPage = lazy(() => import('./admin/next/pages/ChaptersExplainedPage').then((m) => ({ default: m.ChaptersExplainedPage })))
++const FeaturesV21Page = lazy(() => import('./admin/next/pages/FeaturesV21Page').then((m) => ({ default: m.FeaturesV21Page })))
++const BuyersV3Page = lazy(() => import('./admin/next/pages/BuyersV3Page').then((m) => ({ default: m.BuyersV3Page })))
+ const AkpProposal21Page = lazy(() => import('./admin/pages/lab/AkpProposal21Page').then((m) => ({ default: m.AkpProposal21Page })))
+ const AkpProposal2Page = lazy(() => import('./admin/pages/lab/AkpProposal2Page').then((m) => ({ default: m.AkpProposal2Page })))
+ const ChaptersPage = lazy(() => import('./admin/pages/lab/ChaptersPage').then((m) => ({ default: m.ChaptersPage })))
+@@ -349,6 +351,8 @@ export default function App() {
+                 <Route path="next" element={<NextHubPage />} />
+                 <Route path="next/naming" element={<NamingV2Page />} />
+                 <Route path="next/chapters" element={<ChaptersExplainedPage />} />
++                <Route path="next/features" element={<FeaturesV21Page />} />
++                <Route path="next/buyers" element={<BuyersV3Page />} />
+               </>
+             )}
+             {/* U170 (J226): chapters as the one unit. Staging only (RELEASES). */}
+diff --git a/src/admin/next/Compare.tsx b/src/admin/next/Compare.tsx
+new file mode 100644
+index 0000000..6fcd3ec
+--- /dev/null
++++ b/src/admin/next/Compare.tsx
+@@ -0,0 +1,74 @@
++import { ArrowRight, Power, type LucideIcon } from 'lucide-react'
++import type { ReactNode } from 'react'
++
++/** Live is grey, prepared is the series-1 colour, on every prepared page. */
++export const LIVE_TONE = 'bg-adm-muted'
++export const PREP_TONE = 'bg-adm-s1'
++
++export function SideLegend({ live = 'Live today', prepared = 'Prepared' }: { live?: string; prepared?: string }) {
++  return (
++    <div className="flex flex-wrap items-center gap-12 text-12 text-adm-ink-2">
++      <span className="inline-flex items-center gap-6"><span className={`size-8 rounded-full ${LIVE_TONE}`} aria-hidden />{live}</span>
++      <span className="inline-flex items-center gap-6"><span className={`size-8 rounded-full ${PREP_TONE}`} aria-hidden />{prepared}</span>
++    </div>
++  )
++}
++
++/** One plain line: what approval switches on. */
++export function ApprovalLine({ children }: { children: ReactNode }) {
++  return (
++    <p className="flex items-start gap-8 rounded-12 border border-adm-line bg-adm-surface p-12 text-13 text-adm-ink" data-approval-line>
++      <Power size={16} className="mt-2 shrink-0 text-adm-good-ink" aria-hidden />
++      <span><span className="font-semibold">On approval: </span>{children}</span>
++    </p>
++  )
++}
++
++export interface CompareMetric {
++  icon: LucideIcon
++  label: string
++  live: string
++  prepared: string
++  /** A short note on the change, or why it holds. */
++  note?: string
++  changed?: boolean
++}
++
++/** Live → prepared tiles, same metric on both sides. Two columns from phone width up. */
++export function CompareGrid({ items }: { items: CompareMetric[] }) {
++  return (
++    <ul className="grid min-w-0 grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-4">
++      {items.map((m) => (
++        <li key={m.label} className="flex min-w-0 flex-col gap-8 rounded-12 border border-adm-line bg-adm-surface p-14" data-compare={m.label}>
++          <span className="inline-flex items-center gap-6 text-11 font-medium uppercase tracking-wider text-adm-muted">
++            <m.icon size={14} aria-hidden /> {m.label}
++          </span>
++          <div className="flex min-w-0 flex-wrap items-baseline gap-8">
++            <span className="inline-flex items-center gap-6 text-15 tabular-nums text-adm-ink-2"><span className={`size-8 shrink-0 rounded-full ${LIVE_TONE}`} aria-hidden />{m.live}</span>
++            <ArrowRight size={14} className="shrink-0 text-adm-muted" aria-label="prepared" />
++            <span className="inline-flex items-center gap-6 text-20 font-semibold tabular-nums text-adm-ink"><span className={`size-8 shrink-0 rounded-full ${PREP_TONE}`} aria-hidden />{m.prepared}</span>
++          </div>
++          {m.note && <span className={`text-12 ${m.changed ? 'text-adm-info-ink' : 'text-adm-muted'}`}>{m.note}</span>}
++        </li>
++      ))}
++    </ul>
++  )
++}
++
++/** A pair of bars, live over prepared, on one scale. */
++export function PairBar({ label, live, prepared, max, format }: { label: string; live: number; prepared: number; max: number; format: (x: number) => string }) {
++  const w = (x: number) => `${max > 0 ? Math.max(x > 0 ? 1 : 0, (x / max) * 100) : 0}%`
++  return (
++    <div className="flex min-w-0 flex-col gap-4">
++      <span className="text-13 font-medium text-adm-ink">{label}</span>
++      {[{ v: live, tone: LIVE_TONE, side: 'Live' }, { v: prepared, tone: PREP_TONE, side: 'Prepared' }].map((b) => (
++        <div key={b.side} className="grid grid-cols-[1fr_64px] items-center gap-8">
++          <div className="h-8 overflow-hidden rounded-full bg-adm-hover" role="img" aria-label={`${b.side}: ${format(b.v)}`}>
++            <div className={`h-full rounded-full ${b.tone}`} style={{ width: w(b.v) }} />
++          </div>
++          <span className="text-right text-12 tabular-nums text-adm-ink-2">{format(b.v)}</span>
++        </div>
++      ))}
++    </div>
++  )
++}
+diff --git a/src/admin/next/buyers/buyerAgentV3.test.ts b/src/admin/next/buyers/buyerAgentV3.test.ts
+new file mode 100644
+index 0000000..1426097
+--- /dev/null
++++ b/src/admin/next/buyers/buyerAgentV3.test.ts
+@@ -0,0 +1,56 @@
++import { describe, expect, it } from 'vitest'
++import { BUYER_AGENT_VERSION, BUYER_AGENT_VERSIONS, runV2Buyers, v2Tallies } from '../../data/buyerAgentV2'
++import { generatePersonasV5 } from '../../data/personasV5'
++
++// Snapshot buyer agent v2 BEFORE the prepared module is imported or run.
++const before = JSON.stringify({ t: v2Tallies(runV2Buyers()), versions: BUYER_AGENT_VERSIONS, v: BUYER_AGENT_VERSION })
++
++describe('buyer agent v3 on AKP 2.1 (prepared)', async () => {
++  const mod = await import('./buyerAgentV3')
++  const c = mod.compareBuyers()
++
++  it('leaves buyer agent v2 unchanged (294 of 975, $70)', () => {
++    mod.runV3Buyers()
++    expect(JSON.stringify({ t: v2Tallies(runV2Buyers()), versions: BUYER_AGENT_VERSIONS, v: BUYER_AGENT_VERSION })).toBe(before)
++    expect(c.v2.buyers).toBe(294)
++    expect(c.v2.n).toBe(975)
++    expect(c.v2.bestPrice).toBe(70)
++    expect(BUYER_AGENT_VERSIONS.map((v) => v.version)).toEqual([1, 2])
++  })
++
++  it('is versioned v3, prepared', () => {
++    expect(c.version.version).toBe(3)
++    expect(c.version.status).toBe('prepared')
++  })
++
++  it('is deterministic for its seed', () => {
++    const a = JSON.stringify(mod.runV3Buyers(mod.V3_SEED + 1))
++    expect(JSON.stringify(mod.runV3Buyers(mod.V3_SEED + 1))).toBe(a)
++    expect(JSON.stringify(mod.runV3Buyers())).toBe(JSON.stringify(mod.runV3Buyers()))
++  })
++
++  it('runs one buyer per v5 person, every cluster, with their own StateFlip', () => {
++    const ps = generatePersonasV5()
++    const bs = mod.runV3Buyers()
++    expect(bs.length).toBe(ps.length)
++    expect(c.v3.clusters).toBe(195)
++    bs.forEach((b, i) => {
++      expect(b.personaId).toBe(ps[i].id)
++      expect(b.cluster).toBe(ps[i].cluster.name)
++    })
++    expect(bs.filter((b, i) => b.flipId === ps[i].primary.id).length).toBe(bs.length)
++  })
++
++  it('keeps its numbers internally consistent', () => {
++    const t = c.v3Tallies
++    expect(t.buyers).toBe(mod.runV3Buyers().filter((b) => b.buys).length)
++    expect(c.v3.conversion).toBeCloseTo(t.buyers / t.n, 2)
++    expect(t.offers.reduce((s, o) => s + o.n, 0)).toBe(t.n)
++    expect(t.offers.reduce((s, o) => s + o.buyers, 0)).toBe(t.buyers)
++    expect(t.objections.reduce((s, o) => s + o.count, 0)).toBe(t.n - t.buyers)
++    const dims = mod.byDimension(mod.runV3Buyers())
++    expect(dims.objections.reduce((s, d) => s + d.count, 0)).toBe(t.n - t.buyers)
++    expect(dims.offers.reduce((s, o) => s + o.buyers, 0)).toBe(t.buyers)
++    for (const d of [...Object.values(mod.OBJECTION_DIM), ...Object.values(mod.OFFER_DIM)]) expect(mod.dimName(d)).not.toBe(d)
++  })
++})
+diff --git a/src/admin/next/buyers/buyerAgentV3.ts b/src/admin/next/buyers/buyerAgentV3.ts
+new file mode 100644
+index 0000000..189ed99
+--- /dev/null
++++ b/src/admin/next/buyers/buyerAgentV3.ts
+@@ -0,0 +1,129 @@
++/**
++ * Buyer agent v3, prepared (U212, J296): buyer agent v2's engine run on
++ * persona set v5 and read through AKP 2.1's 18 Business dimensions. Prepared
++ * for the business owner's yes to AKP proposal 2.1; nothing here is live.
++ *
++ * Same engine, same constants: every buyer goes through buyerAgentV2's own
++ * pure `simulateBuyer`, and the tallies are its own `v2Tallies`, so the two
++ * runs are like for like. What changes:
++ *   - Who: the 1,000 v5 people (each generated from one Audience CNN cluster,
++ *     195 clusters, 1 to 12 people each) instead of 195 clusters × 5 v4
++ *     personas. Each keeps the v4 body it borrows (condition, identity).
++ *   - Problem StateFlip: the person's own primary StateFlip (v5), not the
++ *     cluster's first mapped one.
++ *   - Classification: each offer and each objection is filed under one of the
++ *     18 Business dimensions, so the result reads in 2.1's terms.
++ * Seeded (V3_SEED) and deterministic. buyerAgentV2.ts, its page and its
++ * version registry are not changed; v3 is versioned here as "prepared".
++ */
++
++import { BUSINESS_18 } from '../../data/akpProposal21'
++import { OBJECTION_LABEL, OBJECTIONS, OFFER_OF, OFFERS, runV2Buyers, simulateBuyer, v2Tallies, type Objection, type Offer, type V2Buyer } from '../../data/buyerAgentV2'
++import { conditionsV4 } from '../../data/personaConditionV4'
++import { identitiesV4 } from '../../data/personaIdentityV4'
++import { generatePersonasV4 } from '../../data/personasV4'
++import { generatePersonasV5 } from '../../data/personasV5'
++import { stateFlipCosts } from '../../data/stateFlipCosts'
++
++export const V3_VERSION = { version: 3, status: 'prepared', date: '2026-12-05', name: 'Buyer agent v3', summary: 'v2’s engine on persona set v5, each person with their own StateFlip; offers and objections filed under the 18 Business dimensions of AKP 2.1.' } as const
++export const V3_SEED = 20296
++
++/** Each offer under the 2.1 Business dimension that owns it. Ours, a draft to review. */
++export const OFFER_DIM: Record<Offer, string> = { 'B2C subscription': 'BD07', 'B2B seat': 'BD16', 'B2B2C partner': 'BD09' }
++/** Each objection under the 2.1 Business dimension whose AKPs answer it. Ours, a draft to review. */
++export const OBJECTION_DIM: Record<Exclude<Objection, 'none'>, string> = { language: 'BD06', trust: 'BD05', price: 'BD07', time: 'BD13', fit: 'BD05', 'not now': 'BD08' }
++export const dimName = (id: string) => BUSINESS_18.find((d) => d.id === id)?.name ?? id
++
++function rng(seed: number) {
++  let a = seed >>> 0
++  return () => {
++    a = (a + 0x6d2b79f5) >>> 0
++    let t = a
++    t = Math.imul(t ^ (t >>> 15), t | 1)
++    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
++    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
++  }
++}
++
++let CACHE: V2Buyer[] | null = null
++
++/** Every v3 buyer: one per v5 person, seeded per cluster. */
++export function runV3Buyers(seed = V3_SEED): V2Buyer[] {
++  if (CACHE && seed === V3_SEED) return CACHE
++  const v4 = new Map(generatePersonasV4().map((p) => [p.id, p]))
++  const cs = conditionsV4()
++  const ids = identitiesV4()
++  const { rows } = stateFlipCosts()
++  const byFlip = new Map(rows.map((r) => [r.flip.id, r]))
++  const fallback = byFlip.get('SF-PHY-01') ?? rows[0]
++  const clusterIndex = new Map<string, number>()
++  const draws = new Map<string, () => number>()
++  const out: V2Buyer[] = []
++  for (const p of generatePersonasV5()) {
++    if (!clusterIndex.has(p.cluster.name)) clusterIndex.set(p.cluster.name, clusterIndex.size)
++    let r = draws.get(p.cluster.name)
++    if (!r) draws.set(p.cluster.name, (r = rng(seed + clusterIndex.get(p.cluster.name)! * 7919)))
++    const body = v4.get(p.baseId)!
++    const person = { ...body, id: p.id, name: p.name, income: p.buyer.income, aiAttitude: p.buyer.aiAttitude, readsEnglish: p.buyer.readsEnglish }
++    const flip = byFlip.get(p.primary.id) ?? fallback
++    out.push(simulateBuyer({ cluster: { name: p.cluster.name, segment: p.cluster.segment, business: p.buyer.business }, p: person, c: cs.get(body.id)!, id: ids.get(body.id)!, flip, draws: [r(), r()] }))
++  }
++  if (seed === V3_SEED) CACHE = out
++  return out
++}
++
++export type Tallies = ReturnType<typeof v2Tallies>
++
++/** The same outputs v2 shows, for any run. */
++export function headline(t: Tallies) {
++  const best = t.business[0]
++  return {
++    n: t.n,
++    buyers: t.buyers,
++    conversion: t.conversion,
++    bestPrice: t.bestPrice,
++    bestOffer: best ? OFFER_OF[best.key as keyof typeof OFFER_OF] : null,
++    bestOfferScore: best?.score ?? 0,
++    topSegments: t.segments.slice(0, 3),
++    topClusters: t.clusters_.slice(0, 3),
++    topObjections: t.objections.slice(0, 3),
++    expectedMarginPerBuyer: t.expectedMarginPerBuyer,
++    meanMargin: t.meanMargin,
++    negativeMargin: t.negativeMargin,
++    clusters: t.clusters,
++    flips: t.flips,
++  }
++}
++
++/** Objections and offers grouped by 2.1 Business dimension. */
++export function byDimension(bs: V2Buyer[]) {
++  const objections = BUSINESS_18.map((d) => ({
++    dim: d.id,
++    name: d.name,
++    objections: OBJECTIONS.filter((o) => OBJECTION_DIM[o as Exclude<Objection, 'none'>] === d.id).map((o) => ({ objection: o, label: OBJECTION_LABEL[o], count: bs.filter((b) => b.objection === o).length })),
++  })).filter((d) => d.objections.length).map((d) => ({ ...d, count: d.objections.reduce((s, o) => s + o.count, 0) })).sort((a, b) => b.count - a.count)
++  const offers = OFFERS.map((o) => ({ offer: o, dim: OFFER_DIM[o], name: dimName(OFFER_DIM[o]), n: bs.filter((b) => b.offer === o).length, buyers: bs.filter((b) => b.offer === o && b.buys).length }))
++  return { objections, offers }
++}
++
++export interface BuyerComparison {
++  v2: ReturnType<typeof headline>
++  v3: ReturnType<typeof headline>
++  v2Tallies: Tallies
++  v3Tallies: Tallies
++  v3Dims: ReturnType<typeof byDimension>
++  v2Dims: ReturnType<typeof byDimension>
++  version: typeof V3_VERSION
++}
++
++let CMP: BuyerComparison | null = null
++
++export function compareBuyers(): BuyerComparison {
++  if (CMP) return CMP
++  const b2 = runV2Buyers()
++  const b3 = runV3Buyers()
++  const t2 = v2Tallies(b2)
++  const t3 = { ...v2Tallies(b3) }
++  CMP = { v2: headline(t2), v3: headline(t3), v2Tallies: t2, v3Tallies: t3, v2Dims: byDimension(b2), v3Dims: byDimension(b3), version: V3_VERSION }
++  return CMP
++}
+diff --git a/src/admin/next/features/featuresV21.test.ts b/src/admin/next/features/featuresV21.test.ts
+new file mode 100644
+index 0000000..63b5f40
+--- /dev/null
++++ b/src/admin/next/features/featuresV21.test.ts
+@@ -0,0 +1,72 @@
++import { describe, expect, it } from 'vitest'
++import { brainMetrics, candidateFeatures, rankFeatures } from '../../data/aiBrain'
++import { akps } from '../../data/akps'
++import { readiness, selectMvp } from '../../data/commandCenter'
++
++// Snapshot the live outputs BEFORE the prepared module is imported or run.
++const snap = () => {
++  const sel = selectMvp(10)
++  return JSON.stringify({
++    chosen: sel.chosen.map((f) => f.id),
++    after: sel.after,
++    ready: readiness(sel.chosen, akps()),
++    ranking: rankFeatures().map((f) => [f.id, f.score]),
++    lifts: candidateFeatures().map((f) => [f.id, f.lifts, f.confidence]),
++    metrics: brainMetrics().map((m) => [m.id, m.current]),
++  })
++}
++const before = snap()
++
++describe('feature analysis on AKP 2.1 (prepared)', async () => {
++  const mod = await import('./featuresV21')
++  const c = mod.compareFeatures()
++
++  it('leaves the live Command Center, the feature ranking and the lifts unchanged', () => {
++    mod.preparedRanking()
++    mod.readiness21(c.prepared.selection.chosen)
++    expect(snap()).toBe(before)
++    expect(selectMvp(10).chosen.map((f) => f.id)).toEqual(['need-help', 'persist', 'progress-upgrade', 'checkin-once', 'refund', 'calendar', 'free-week'])
++    expect(rankFeatures().map((f) => f.id)).toEqual(c.rankLive)
++  })
++
++  it('is deterministic', () => {
++    const again = JSON.stringify({ e: mod.v2Evidence(), r: mod.preparedRanking().map((r) => r.feature.id), x: mod.readiness21(c.prepared.selection.chosen) })
++    expect(JSON.stringify({ e: mod.v2Evidence(), r: mod.preparedRanking().map((r) => r.feature.id), x: mod.readiness21(c.prepared.selection.chosen) })).toBe(again)
++  })
++
++  it('reads its evidence from buyer agent v2: language is the top objection and raises Bahasa', () => {
++    expect(c.evidence.topObjection).toBe('Not in my language')
++    expect(c.evidence.language.objectors).toBe(330)
++    const bahasa = c.features.find((f) => f.id === 'bahasa')!
++    const live = candidateFeatures().find((f) => f.id === 'bahasa')!
++    const total = (ls: { by: number }[]) => ls.reduce((s, l) => s + l.by, 0)
++    expect(total(bahasa.lifts)).toBeGreaterThan(total(live.lifts))
++    expect(bahasa.labelled.map((l) => l.kind)).toEqual(['assumption', 'evidence'])
++    expect(c.rankPrepared.indexOf('bahasa')).toBeLessThan(c.rankLive.indexOf('bahasa'))
++  })
++
++  it('labels every lift evidence or assumption, and only the evidenced features change', () => {
++    for (const f of c.features) {
++      expect(f.labelled.length).toBe(f.lifts.length)
++      for (const l of f.labelled) expect(['evidence', 'assumption']).toContain(l.kind)
++    }
++    expect(c.features.filter((f) => f.changed).map((f) => f.id).sort()).toEqual(['bahasa', 'creator-voice'])
++  })
++
++  it('keeps the prepared numbers internally consistent', () => {
++    const L = c.live.readiness
++    const P = c.prepared.readiness
++    expect(c.prepared.selection.cost).toBeLessThanOrEqual(mod.BUDGET)
++    expect(P.slots - L.slots).toBe(P.businessSlots)
++    expect(P.filled).toBeLessThanOrEqual(P.slots)
++    expect(P.exist).toBeGreaterThanOrEqual(L.exist)
++    expect(P.foundation).toBeLessThanOrEqual(P.exist)
++    expect(P.reviewed).toBeLessThanOrEqual(P.exist)
++    expect(P.idsChanged).toBeLessThanOrEqual(P.exist)
++    expect(c.prepared.reached).toBeLessThanOrEqual(c.prepared.targets)
++    expect(c.prepared.selection.after).toBeLessThanOrEqual(c.prepared.selection.ceiling + 1e-12)
++    for (const f of c.prepared.selection.chosen) expect(mod.featureAkps21(f.id).slots).toBeGreaterThanOrEqual(0)
++    expect(Object.keys(mod.FEATURE_BUSINESS_DIMS).sort()).toEqual(candidateFeatures().map((f) => f.id).sort())
++    expect(c.added.length + c.dropped.length).toBe(0)
++  })
++})
+diff --git a/src/admin/next/features/featuresV21.ts b/src/admin/next/features/featuresV21.ts
+new file mode 100644
+index 0000000..1425abc
+--- /dev/null
++++ b/src/admin/next/features/featuresV21.ts
+@@ -0,0 +1,259 @@
++/**
++ * Feature analysis on AKP 2.1 (U212, J296): the Command Center's minimum
++ * viable feature set and its AKP readiness, redone under the 2.1 structure and
++ * prepared for the business owner's yes. It reads the live modules and never
++ * writes to them: the live features, metrics and catalogue are copied, and
++ * featuresV21.test.ts proves the live outputs are the same before and after.
++ *
++ * What changes against the live analysis (2.0):
++ *   (a) Every AKP a feature needs is mapped to its 2.1 id (naming v2), and the
++ *       feature gains Business slots: one per Business dimension (of the 18)
++ *       the feature acts on. A slot is filled when that dimension holds at
++ *       least one Business AKP; the AKPs behind it are that dimension's.
++ *       Product and Wellness slots are the live ones (2.1 leaves Product as it
++ *       is and adds a sub-branch inside Wellness, which renames, not adds).
++ *   (b) Lifts: where buyer agent v2 gives evidence, it is added as a lift on
++ *       “chooses Plus” (v2 measures buying). Each lift is labelled evidence or assumption.
++ *   (c) The MVP set is re-selected with the live search (selectMvp) on the
++ *       prepared features, same budget (10) and weights.
++ */
++
++import { applyLifts, brainMetrics, candidateFeatures, CORE_FNS, EFFORT_COST, functionChance, stageChance, STATED_TO_REAL, type BrainMetric, type Feature } from '../../data/aiBrain'
++import { akps, type Akp } from '../../data/akps'
++import { BUSINESS_18, businessDimOf } from '../../data/akpProposal21'
++import { K, OBJECTION_LABEL, runV2Buyers, v2Tallies, type V2Buyer } from '../../data/buyerAgentV2'
++import { DEFAULT_WEIGHTS, featureAkps, rankedOrder, readiness, selectMvp, targetRows, type Readiness, type Selection } from '../../data/commandCenter'
++import { namingV2 } from '../naming/namingV2'
++
++/** The Command Center's default budget (CommandCenterPage). */
++export const BUDGET = 10
++
++export type LiftKind = 'evidence' | 'assumption'
++
++export interface LabelledLift { metric: string; by: number; kind: LiftKind; why: string }
++
++/** The Business dimensions (ids of the 18) each feature acts on. Ours, a draft to review. */
++export const FEATURE_BUSINESS_DIMS: Record<string, string[]> = {
++  persist: ['BD03', 'BD13'],
++  'progress-upgrade': ['BD11', 'BD04'],
++  'checkin-once': ['BD13'],
++  calendar: ['BD13'],
++  adaptive: ['BD12'],
++  'free-week': ['BD08', 'BD07'],
++  refund: ['BD06', 'BD14'],
++  'sf-journey': ['BD07', 'BD05'],
++  'chapter-preview': ['BD05', 'BD10'],
++  'creator-voice': ['BD09', 'BD05'],
++  'data-line': ['BD06'],
++  bahasa: ['BD07', 'BD09'],
++  'need-help': [],
++}
++
++export const businessDimName = (id: string) => BUSINESS_18.find((d) => d.id === id)?.name ?? id
++
++/* ---------------------------------------------------------- Evidence */
++
++const r2 = (x: number) => Math.round(x * 100) / 100
++const r3 = (x: number) => Math.round(x * 1000) / 1000
++
++
++/** Buyers a fix would add: for each buyer it applies to, the chance to buy with the fix minus without (capped as the engine caps). */
++function extraBuyers(bs: V2Buyer[], applies: (b: V2Buyer) => boolean, pWith: (b: V2Buyer) => number): number {
++  return bs.filter((b) => b.price !== null && applies(b)).reduce((s, b) => s + Math.max(0, Math.min(0.95, pWith(b)) - b.p), 0)
++}
++
++export interface V2Evidence {
++  n: number
++  language: { objectors: number; extra: number; lift: number }
++  trust: { objectors: number; extra: number; lift: number }
++  topObjection: string
++}
++
++/**
++ * What buyer agent v2 says about two features, computed from its buyers as
++ * they are. Not in my language: the engine multiplies the chance by 0.3 for a
++ * person who does not read English; Bahasa removes that factor. I don't trust
++ * it yet: a creator's voice lifts a Doubtful or Wary buyer one state (the
++ * same one-step lift a partner gives in v2). v2 measures buying, so the
++ * evidence lands on “chooses Plus”: extra buyers ÷ n × the stated → real
++ * discount (0.2). The live activation lift stays, labelled an assumption.
++ */
++export function v2Evidence(bs: V2Buyer[] = runV2Buyers()): V2Evidence {
++  const n = bs.length
++  const langExtra = extraBuyers(bs, (b) => b.objection === 'language', (b) => b.p / K.noEnglish)
++  const trustExtra = extraBuyers(bs, (b) => b.objection === 'trust', (b) => (b.p / K.stateBuy[b.state]) * K.stateBuy[Math.min(4, b.state + 1)])
++  const t = v2Tallies(bs)
++  return {
++    n,
++    language: { objectors: bs.filter((b) => b.objection === 'language').length, extra: r2(langExtra), lift: r3((langExtra / n) * STATED_TO_REAL) },
++    trust: { objectors: bs.filter((b) => b.objection === 'trust').length, extra: r2(trustExtra), lift: r3((trustExtra / n) * STATED_TO_REAL) },
++    topObjection: OBJECTION_LABEL[t.objections[0].objection],
++  }
++}
++
++/* ---------------------------------------------------- Prepared features */
++
++/** Live lifts that already come from a buyer test (tests 8 and 9); the rest are assumptions. */
++const LIVE_EVIDENCE = new Set(['sf-journey', 'chapter-preview'])
++
++export interface PreparedFeature extends Feature {
++  labelled: LabelledLift[]
++  /** The live lifts, for the side-by-side. */
++  liveLifts: Feature['lifts']
++  liveConfidence: number
++  changed: boolean
++}
++
++export function preparedFeatures(ev: V2Evidence = v2Evidence()): PreparedFeature[] {
++  return candidateFeatures().map((f) => {
++    const liveLifts = f.lifts.map((l) => ({ ...l }))
++    const ev0 = LIVE_EVIDENCE.has(f.id)
++    let labelled: LabelledLift[] = f.lifts.map((l) => ({ ...l, kind: ev0 ? 'evidence' : 'assumption', why: ev0 ? f.evidence : 'Assumed; no buyer agent run measures it.' }))
++    if (f.id === 'bahasa') {
++      labelled = [...labelled, { metric: 'f-plus', by: ev.language.lift, kind: 'evidence', why: `Buyer agent v2: “Not in my language” stops ${ev.language.objectors} of ${ev.n} buyers; in their language ${ev.language.extra} more would buy, × ${STATED_TO_REAL} for stated → real.` }]
++    }
++    if (f.id === 'creator-voice') {
++      labelled = [...labelled, { metric: 'f-plus', by: ev.trust.lift, kind: 'evidence', why: `Buyer agent v2: “I don’t trust it yet” stops ${ev.trust.objectors} of ${ev.n} buyers; one state warmer, ${ev.trust.extra} more would buy, × ${STATED_TO_REAL} for stated → real.` }]
++    }
++    const lifts = labelled.map(({ metric, by }) => ({ metric, by }))
++    const confidence = f.confidence
++    return { ...f, confidence, liveConfidence: f.confidence, lifts, labelled, liveLifts, changed: JSON.stringify(lifts) !== JSON.stringify(liveLifts) || confidence !== f.confidence }
++  })
++}
++
++/** Same ranking rule as the AI brain (impact × confidence ÷ effort), on the prepared lifts. */
++export function preparedRanking(fs: PreparedFeature[] = preparedFeatures(), base: BrainMetric[] = brainMetrics()) {
++  return fs
++    .map((f) => {
++      const after = applyLifts(base, [f])
++      const impact = CORE_FNS.reduce((s, fn) => s + functionChance(after, fn) - functionChance(base, fn), 0)
++      return { feature: f, impact, score: (impact * f.confidence) / EFFORT_COST[f.effort] }
++    })
++    .sort((a, b) => b.score - a.score)
++}
++
++/* -------------------------------------------------------- 2.1 readiness */
++
++export interface FeatureAkps21 {
++  id: string
++  slots: number
++  filled: number
++  akpIds: string[]
++  /** Needed AKPs whose id changes under 2.1. */
++  idsChanged: number
++  foundation: number
++  reviewed: number
++  business: { dim: string; name: string; akps: number }[]
++}
++
++const isReviewed = (a: Akp) => a.status !== 'draft' && a.status !== 'superseded draft'
++
++let V2MAP: Map<string, { v2Id: string; idChanged: boolean }> | null = null
++function v2Map() {
++  if (!V2MAP) V2MAP = new Map(namingV2().map((r) => [r.id, { v2Id: r.v2Id, idChanged: r.idChanged }]))
++  return V2MAP
++}
++
++/** A needed AKP's 2.1 id (naming v2), or its live id when it has no row. */
++export const v2IdOf = (id: string) => v2Map().get(id)?.v2Id ?? id
++
++export function featureAkps21(featureId: string, list: Akp[] = akps()): FeatureAkps21 {
++  const live = featureAkps(featureId, list)
++  const ids = new Set(live.akpIds)
++  const biz = list.filter((a) => a.family === 'business')
++  const dims = FEATURE_BUSINESS_DIMS[featureId] ?? []
++  const business = dims.map((d) => {
++    const mine = biz.filter((a) => businessDimOf(a) === d)
++    mine.forEach((a) => ids.add(a.id))
++    return { dim: d, name: businessDimName(d), akps: mine.length }
++  })
++  const v2 = v2Map()
++  const byId = new Map(list.map((a) => [a.id, a]))
++  const behind = [...ids].map((id) => byId.get(id)).filter((a): a is Akp => !!a)
++  return {
++    id: featureId,
++    slots: live.slots + dims.length,
++    filled: live.filled + business.filter((b) => b.akps > 0).length,
++    akpIds: [...ids],
++    idsChanged: [...ids].filter((id) => v2.get(id)?.idChanged).length,
++    foundation: behind.filter((a) => a.foundation).length,
++    reviewed: behind.filter(isReviewed).length,
++    business,
++  }
++}
++
++export interface Readiness21 extends Readiness { idsChanged: number; businessSlots: number; businessFilled: number }
++
++export function readiness21(features: Pick<Feature, 'id'>[], list: Akp[] = akps()): Readiness21 {
++  const per = features.map((f) => featureAkps21(f.id, list))
++  const ids = new Set(per.flatMap((p) => p.akpIds))
++  const byId = new Map(list.map((a) => [a.id, a]))
++  const behind = [...ids].map((id) => byId.get(id)).filter((a): a is Akp => !!a)
++  const v2 = v2Map()
++  return {
++    slots: per.reduce((s, p) => s + p.slots, 0),
++    filled: per.reduce((s, p) => s + p.filled, 0),
++    exist: ids.size,
++    foundation: behind.filter((a) => a.foundation).length,
++    reviewed: behind.filter(isReviewed).length,
++    catalogue: list.length,
++    catalogueReviewed: list.filter(isReviewed).length,
++    idsChanged: [...ids].filter((id) => v2.get(id)?.idChanged).length,
++    businessSlots: per.reduce((s, p) => s + p.business.length, 0),
++    businessFilled: per.reduce((s, p) => s + p.business.filter((b) => b.akps > 0).length, 0),
++  }
++}
++
++/* ------------------------------------------------------------ Compare */
++
++export interface Side<R extends Readiness = Readiness> {
++  selection: Selection
++  /** Targets reached with the chosen set shipped, of the core targets. */
++  reached: number
++  targets: number
++  readiness: R
++}
++
++export interface FeatureComparison {
++  live: Side
++  prepared: Side<Readiness21>
++  added: string[]
++  dropped: string[]
++  evidence: V2Evidence
++  features: PreparedFeature[]
++  rankLive: string[]
++  rankPrepared: string[]
++}
++
++function reachedCount(sel: Selection, base: BrainMetric[]) {
++  const rows = targetRows(sel.chosen, base)
++  return { reached: rows.filter((r) => stageChance({ ...r.metric, current: r.afterValue }) >= 1).length, targets: rows.length }
++}
++
++let CMP: FeatureComparison | null = null
++
++/** Live (2.0) and prepared (2.1) side by side, same budget, weights and metrics. */
++export function compareFeatures(): FeatureComparison {
++  if (CMP) return CMP
++  const base = brainMetrics()
++  const list = akps()
++  const liveRank = rankedOrder()
++  const liveSel = selectMvp(BUDGET, DEFAULT_WEIGHTS, liveRank, base)
++  const evidence = v2Evidence()
++  const features = preparedFeatures(evidence)
++  const ranked = preparedRanking(features, base).map((r) => r.feature)
++  const prepSel = selectMvp(BUDGET, DEFAULT_WEIGHTS, ranked, base)
++  const liveIds = liveSel.chosen.map((f) => f.id)
++  const prepIds = prepSel.chosen.map((f) => f.id)
++  CMP = {
++    live: { selection: liveSel, ...reachedCount(liveSel, base), readiness: readiness(liveSel.chosen, list) },
++    prepared: { selection: prepSel, ...reachedCount(prepSel, base), readiness: readiness21(prepSel.chosen, list) },
++    added: prepIds.filter((id) => !liveIds.includes(id)),
++    dropped: liveIds.filter((id) => !prepIds.includes(id)),
++    evidence,
++    features,
++    rankLive: liveRank.map((f) => f.id),
++    rankPrepared: ranked.map((f) => f.id),
++  }
++  return CMP
++}
+diff --git a/src/admin/next/pages/BuyersV3Page.tsx b/src/admin/next/pages/BuyersV3Page.tsx
+new file mode 100644
+index 0000000..1b574d8
+--- /dev/null
++++ b/src/admin/next/pages/BuyersV3Page.tsx
+@@ -0,0 +1,125 @@
++import { MessageSquareWarning, CircleDollarSign, Handshake, Layers, ShoppingCart, Tag, TrendingUp, Users } from 'lucide-react'
++import { useMemo } from 'react'
++import { Panel } from '../../components/ui'
++import { OBJECTION_LABEL, type Objection, type RankRow } from '../../data/buyerAgentV2'
++import { ApprovalLine, CompareGrid, LIVE_TONE, PairBar, PREP_TONE, SideLegend } from '../Compare'
++import { compareBuyers, dimName, OBJECTION_DIM, OFFER_DIM } from '../buyers/buyerAgentV3'
++import { PreparedHeader } from '../PreparedHeader'
++
++const fmt = (n: number) => n.toLocaleString('en-GB')
++const pct = (x: number) => `${Math.round(x * 100)}%`
++const usd = (x: number) => `$${x.toFixed(2)}`
++
++/** One colour per objection, the same on every bar. */
++const OBJECTION_TONE: Record<Exclude<Objection, 'none'>, string> = {
++  language: 'bg-adm-s1',
++  'not now': 'bg-adm-s2',
++  trust: 'bg-adm-s3',
++  price: 'bg-adm-s4',
++  time: 'bg-adm-s5',
++  fit: 'bg-adm-s6',
++}
++
++function TopList({ title, live, prepared }: { title: string; live: RankRow[]; prepared: RankRow[] }) {
++  const col = (rows: RankRow[], tone: string, side: string) => (
++    <div className="flex min-w-0 flex-col gap-6">
++      <span className="inline-flex items-center gap-6 text-11 font-medium uppercase tracking-wider text-adm-muted"><span className={`size-8 rounded-full ${tone}`} aria-hidden />{side}</span>
++      <ol className="flex flex-col gap-4">
++        {rows.map((r, i) => (
++          <li key={r.key} className="flex min-w-0 items-baseline justify-between gap-8 text-13">
++            <span className="min-w-0 truncate text-adm-ink"><span className="tabular-nums text-adm-muted">{i + 1}. </span>{r.key}</span>
++            <span className="shrink-0 tabular-nums text-adm-ink-2">${r.score.toFixed(2)}</span>
++          </li>
++        ))}
++      </ol>
++    </div>
++  )
++  return (
++    <div className="flex min-w-0 flex-col gap-8 rounded-12 border border-adm-line bg-adm-surface p-12">
++      <h3 className="text-13 font-semibold text-adm-ink">{title}</h3>
++      <div className="grid min-w-0 grid-cols-1 gap-12 sm:grid-cols-2">
++        {col(live, LIVE_TONE, 'v2 live')}
++        {col(prepared, PREP_TONE, 'v3 prepared')}
++      </div>
++      <span className="text-12 text-adm-muted">Ranked by expected margin per buyer (margin × chance to buy).</span>
++    </div>
++  )
++}
++
++export function BuyersV3Page() {
++  const c = useMemo(() => compareBuyers(), [])
++  const a = c.v2
++  const b = c.v3
++  const objMax = Math.max(...c.v2Tallies.objections.map((o) => o.count / c.v2Tallies.n), ...c.v3Tallies.objections.map((o) => o.count / c.v3Tallies.n))
++  const objections = c.v3Tallies.objections.map((o) => ({ o: o.objection as Exclude<Objection, 'none'>, v3: o.count, v2: c.v2Tallies.objections.find((x) => x.objection === o.objection)?.count ?? 0 }))
++
++  return (
++    <div className="flex flex-col gap-24">
++      <PreparedHeader
++        title="Buyer agent v3 on AKP 2.1"
++        description="Buyer agent v2’s engine run on persona set v5, each person with their own StateFlip, with offers and objections read through the 18 Business dimensions. Set beside v2, same outputs."
++        actions={<span className="rounded-full bg-adm-hover px-8 py-2 text-11 font-medium text-adm-ink-2" data-version>v{c.version.version} · {c.version.status}</span>}
++      />
++      <ApprovalLine>the buyer agent page gains v3 as its current run, and v2 stays beside it as the previous version.</ApprovalLine>
++
++      <Panel id="summary" title="v2 live vs v3 prepared" description="Every figure is a prediction about synthetic people, never a measurement. Conversion is buyers ÷ people offered." actions={<SideLegend live="v2 live" prepared="v3 prepared" />}>
++        <CompareGrid
++          items={[
++            { icon: ShoppingCart, label: 'Conversion', live: `${pct(a.conversion)}`, prepared: `${pct(b.conversion)}`, note: `${fmt(a.buyers)} of ${fmt(a.n)} → ${fmt(b.buyers)} of ${fmt(b.n)} buy.` },
++            { icon: Tag, label: 'Best price', live: `$${a.bestPrice}/yr`, prepared: `$${b.bestPrice}/yr`, note: 'Most expected revenue per buyer of the four prices tested.' },
++            { icon: Handshake, label: 'Best offer', live: a.bestOffer ?? '—', prepared: b.bestOffer ?? '—', note: `${usd(a.bestOfferScore)} → ${usd(b.bestOfferScore)} expected margin per buyer.` },
++            { icon: CircleDollarSign, label: 'Expected margin per buyer', live: usd(a.expectedMarginPerBuyer), prepared: usd(b.expectedMarginPerBuyer), note: `If all bought: ${usd(a.meanMargin)} → ${usd(b.meanMargin)}. Below cost: ${a.negativeMargin} → ${b.negativeMargin}.` },
++            { icon: Users, label: 'People', live: fmt(a.n), prepared: fmt(b.n), note: '195 clusters × 5 v4 personas → the 1,000 v5 people, 1 to 12 per cluster.', changed: true },
++            { icon: Layers, label: 'StateFlips in play', live: fmt(a.flips), prepared: fmt(b.flips), note: 'The cluster’s first StateFlip → each person’s own.', changed: true },
++            { icon: TrendingUp, label: 'Top segment', live: a.topSegments[0]?.key ?? '—', prepared: b.topSegments[0]?.key ?? '—', note: `${usd(a.topSegments[0]?.score ?? 0)} → ${usd(b.topSegments[0]?.score ?? 0)} expected per buyer.` },
++            { icon: MessageSquareWarning, label: 'Top objection', live: OBJECTION_LABEL[a.topObjections[0].objection], prepared: OBJECTION_LABEL[b.topObjections[0].objection], note: `${fmt(a.topObjections[0].count)} → ${fmt(b.topObjections[0].count)} people · ${dimName(OBJECTION_DIM[b.topObjections[0].objection as Exclude<Objection, 'none'>])}.` },
++          ]}
++        />
++      </Panel>
++
++      <Panel id="objections" title="Objections" description="Share of people who give each reason, v2 over v3, and the 2.1 Business dimension whose AKPs answer it." actions={<SideLegend live="v2 live" prepared="v3 prepared" />}>
++        <ul className="grid min-w-0 grid-cols-1 gap-16 lg:grid-cols-2">
++          {objections.map((r) => (
++            <li key={r.o} className="flex min-w-0 flex-col gap-6" data-objection={r.o}>
++              <span className="inline-flex flex-wrap items-center gap-6 text-12 text-adm-muted">
++                <span className={`size-8 rounded-full ${OBJECTION_TONE[r.o]}`} aria-hidden />
++                {dimName(OBJECTION_DIM[r.o])}
++              </span>
++              <PairBar label={OBJECTION_LABEL[r.o]} live={r.v2 / c.v2Tallies.n} prepared={r.v3 / c.v3Tallies.n} max={objMax} format={pct} />
++              <span className="text-12 text-adm-muted">{fmt(r.v2)} → {fmt(r.v3)} people</span>
++            </li>
++          ))}
++        </ul>
++      </Panel>
++
++      <Panel id="offers" title="Offers by Business dimension" description="Who was offered what, and who bought, filed under 2.1’s dimensions.">
++        <ul className="grid min-w-0 grid-cols-1 gap-12 lg:grid-cols-3">
++          {c.v3Dims.offers.map((o) => {
++            const v2 = c.v2Dims.offers.find((x) => x.offer === o.offer)!
++            return (
++              <li key={o.offer} className="flex min-w-0 flex-col gap-6 rounded-12 border border-adm-line bg-adm-surface p-12" data-offer={o.offer}>
++                <span className="text-11 font-medium uppercase tracking-wider text-adm-muted">{dimName(OFFER_DIM[o.offer])}</span>
++                <span className="text-15 font-semibold text-adm-ink">{o.offer}</span>
++                <span className="text-13 tabular-nums text-adm-ink-2">Buys: {fmt(v2.buyers)} of {fmt(v2.n)} ({pct(v2.buyers / Math.max(1, v2.n))}) → {fmt(o.buyers)} of {fmt(o.n)} ({pct(o.buyers / Math.max(1, o.n))})</span>
++              </li>
++            )
++          })}
++        </ul>
++      </Panel>
++
++      <div className="grid min-w-0 grid-cols-1 gap-12 lg:grid-cols-2">
++        <TopList title="Top segments" live={a.topSegments} prepared={b.topSegments} />
++        <TopList title="Top clusters" live={a.topClusters} prepared={b.topClusters} />
++      </div>
++
++      <Panel id="method" title="What v3 changes">
++        <ul className="flex flex-col gap-8 text-13 text-adm-ink">
++          <li><span className="font-semibold">Same engine.</span> Every buyer goes through v2’s own model: the same buyer states, prices, chance to buy, margin and constants. Only who buys and how results are filed change.</li>
++          <li><span className="font-semibold">People.</span> v5 generates people from the clusters (more people where his segments are larger), so a cluster no longer counts five times regardless of its size.</li>
++          <li><span className="font-semibold">Problem.</span> Each person brings their own primary StateFlip, so {fmt(b.flips)} StateFlips are in play instead of {fmt(a.flips)}.</li>
++          <li><span className="font-semibold">2.1 terms.</span> Each offer and objection sits under one of the 18 Business dimensions, the place its AKPs would live.</li>
++        </ul>
++      </Panel>
++    </div>
++  )
++}
+diff --git a/src/admin/next/pages/FeaturesV21Page.tsx b/src/admin/next/pages/FeaturesV21Page.tsx
+new file mode 100644
+index 0000000..b9abae9
+--- /dev/null
++++ b/src/admin/next/pages/FeaturesV21Page.tsx
+@@ -0,0 +1,126 @@
++import { BadgeCheck, Boxes, Database, Fingerprint, Gauge, Layers, ListChecks, Target } from 'lucide-react'
++import { useMemo, type ReactNode } from 'react'
++import { Panel } from '../../components/ui'
++import { featureAkps, FEATURE_NEEDS, featureCost } from '../../data/commandCenter'
++import { ApprovalLine, CompareGrid, PairBar, SideLegend } from '../Compare'
++import { BUDGET, compareFeatures, featureAkps21, type LiftKind } from '../features/featuresV21'
++import { PreparedHeader } from '../PreparedHeader'
++
++const fmt = (n: number) => n.toLocaleString('en-GB')
++const pct = (x: number) => `${Math.round(x * 100)}%`
++const ord = (n: number) => `${n}${n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th'}`
++const pts = (x: number) => `+${+(x * 100).toFixed(1)} pts`
++
++const METRIC_LABEL: Record<string, string> = {
++  'f-activation': 'activation',
++  'f-plus': 'chooses Plus',
++  'b-paid': 'would pay',
++  'f-d7': 'day 7',
++  'f-d30': 'day 30',
++  'w-chance': 'chance it works',
++  'f-felt': 'felt better',
++}
++
++const KIND_STYLE: Record<LiftKind, string> = {
++  evidence: 'bg-adm-good/12 text-adm-good-ink',
++  assumption: 'bg-adm-hover text-adm-ink-2',
++}
++
++function Chip({ children, tone }: { children: ReactNode; tone: string }) {
++  return <span className={`inline-flex items-center gap-4 rounded-full px-8 py-2 text-11 font-medium ${tone}`}>{children}</span>
++}
++
++export function FeaturesV21Page() {
++  const c = useMemo(() => compareFeatures(), [])
++  const L = c.live
++  const P = c.prepared
++  const name = (id: string) => c.features.find((f) => f.id === id)?.name ?? id
++  const sameSet = !c.added.length && !c.dropped.length
++  const bahasaLive = c.rankLive.indexOf('bahasa') + 1
++  const bahasaPrep = c.rankPrepared.indexOf('bahasa') + 1
++  const rows = useMemo(() => c.features.map((f) => ({ f, live: featureAkps(f.id), prep: featureAkps21(f.id) })).sort((a, b) => c.rankPrepared.indexOf(a.f.id) - c.rankPrepared.indexOf(b.f.id)), [c])
++  const chosenPrep = new Set(P.selection.chosen.map((f) => f.id))
++
++  return (
++    <div className="flex flex-col gap-24">
++      <PreparedHeader
++        title="Feature analysis on AKP 2.1"
++        description="The minimum viable feature set and its AKP readiness, redone under the 2.1 structure, with buyer agent v2’s evidence fed in. Set beside the live analysis, same budget, same weights, same targets."
++      />
++      <ApprovalLine>the Command Center reads AKP readiness under 2.1 (Business dimensions and 2.1 ids) and uses these lifts to pick the set.</ApprovalLine>
++
++      <Panel id="summary" title="Live today vs prepared" description={`Effort budget ${BUDGET} (S 1 · M 2 · L 4), all three functions weighted equally, 12 MVP targets.`} actions={<SideLegend live="Live (2.0)" prepared="Prepared (2.1)" />}>
++        <CompareGrid
++          items={[
++            { icon: ListChecks, label: 'Chosen set', live: `${L.selection.chosen.length} features`, prepared: `${P.selection.chosen.length} features`, note: sameSet ? `Same set, effort ${P.selection.cost} of ${BUDGET}.` : `${c.added.length} in, ${c.dropped.length} out.`, changed: !sameSet },
++            { icon: Gauge, label: 'Share of targets reached', live: pct(L.selection.after), prepared: pct(P.selection.after), note: `From ${pct(P.selection.before)} today, weighted over the three functions.` },
++            { icon: Target, label: 'Targets reached', live: `${L.reached} of ${L.targets}`, prepared: `${P.reached} of ${P.targets}`, note: 'With the chosen set shipped.' },
++            { icon: Layers, label: 'AKP slots needed', live: fmt(L.readiness.slots), prepared: fmt(P.readiness.slots), note: `+${P.readiness.businessSlots} Business slots, one per dimension a feature acts on.`, changed: true },
++            { icon: Boxes, label: 'AKPs that exist', live: fmt(L.readiness.exist), prepared: fmt(P.readiness.exist), note: 'Distinct AKPs behind the set, now with the Business AKPs of those dimensions.', changed: true },
++            { icon: Database, label: 'In the Foundation 1,000', live: fmt(L.readiness.foundation), prepared: fmt(P.readiness.foundation), note: `${pct(P.readiness.foundation / Math.max(1, P.readiness.exist))} of the prepared set’s AKPs (live ${pct(L.readiness.foundation / Math.max(1, L.readiness.exist))}).`, changed: true },
++            { icon: BadgeCheck, label: 'Reviewed', live: fmt(L.readiness.reviewed), prepared: fmt(P.readiness.reviewed), note: `${fmt(P.readiness.catalogueReviewed)} of ${fmt(P.readiness.catalogue)} reviewed in the whole catalogue: review is still the blocker.` },
++            { icon: Fingerprint, label: 'Ids that change', live: '0', prepared: fmt(P.readiness.idsChanged), note: `Of the ${fmt(P.readiness.exist)} AKPs, under naming v2.`, changed: true },
++          ]}
++        />
++      </Panel>
++
++      <Panel id="why" title="What changes and why">
++        <ul className="flex flex-col gap-8 text-13 text-adm-ink">
++          <li><span className="font-semibold">The set holds.</span> {sameSet ? `The same ${P.selection.chosen.length} features win: ${P.selection.chosen.map((f) => name(f.id).split(',')[0]).join('; ')}.` : `In: ${c.added.map(name).join('; ')}. Out: ${c.dropped.map(name).join('; ')}.`}</li>
++          <li><span className="font-semibold">Bahasa Indonesia and a rupiah price rises from {ord(bahasaLive)} to {ord(bahasaPrep)}.</span> “{c.evidence.topObjection}” is buyer agent v2’s top objection ({fmt(c.evidence.language.objectors)} of {fmt(c.evidence.n)}); fixing it adds {pts(c.evidence.language.lift)} on “chooses Plus”. It still costs L (4), so it does not fit a budget of {BUDGET}.</li>
++          <li><span className="font-semibold">The creator’s voice gains little evidence.</span> “I don’t trust it yet” stops {fmt(c.evidence.trust.objectors)}; one state warmer adds {pts(c.evidence.trust.lift)}. Its activation lift stays an assumption.</li>
++          <li><span className="font-semibold">More AKPs, same review gap.</span> Under 2.1 each feature also needs the Business AKPs of the dimensions it acts on: {fmt(P.readiness.exist - L.readiness.exist)} more AKPs, every Business slot filled ({P.readiness.businessFilled} of {P.readiness.businessSlots}), none reviewed.</li>
++        </ul>
++      </Panel>
++
++      <Panel id="share" title="Share of targets reached and readiness" description="Live over prepared, on one scale per metric." actions={<SideLegend live="Live (2.0)" prepared="Prepared (2.1)" />}>
++        <div className="grid min-w-0 grid-cols-1 gap-16 lg:grid-cols-2">
++          <PairBar label="Share of targets reached" live={L.selection.after} prepared={P.selection.after} max={1} format={pct} />
++          <PairBar label="AKP slots filled" live={L.readiness.filled} prepared={P.readiness.filled} max={Math.max(L.readiness.slots, P.readiness.slots)} format={fmt} />
++          <PairBar label="AKPs that exist" live={L.readiness.exist} prepared={P.readiness.exist} max={Math.max(L.readiness.exist, P.readiness.exist)} format={fmt} />
++          <PairBar label="In the Foundation 1,000" live={L.readiness.foundation} prepared={P.readiness.foundation} max={Math.max(L.readiness.exist, P.readiness.exist)} format={fmt} />
++        </div>
++      </Panel>
++
++      <Panel id="features" title="The 13 features under 2.1" description="Prepared ranking. Each lift says whether it is evidence (a buyer agent run) or an assumption. AKPs needed: live → 2.1.">
++        <ul className="flex min-w-0 flex-col gap-8">
++          {rows.map(({ f, live, prep }, i) => (
++            <li key={f.id} className={`flex min-w-0 flex-col gap-8 rounded-12 border p-12 ${chosenPrep.has(f.id) ? 'border-adm-s1 bg-adm-s1/6' : 'border-adm-line bg-adm-surface'}`} data-feature={f.id}>
++              <div className="flex min-w-0 items-start gap-8">
++                <span className="w-24 shrink-0 text-13 font-semibold tabular-nums text-adm-muted">{i + 1}</span>
++                <div className="min-w-0 flex-1">
++                  <p className="text-13 font-semibold text-adm-ink">{f.name}</p>
++                  <div className="mt-6 flex flex-wrap gap-6">
++                    {chosenPrep.has(f.id) && <Chip tone="bg-adm-s1 text-adm-on-solid">In the set</Chip>}
++                    <Chip tone="bg-adm-hover text-adm-ink-2">Effort {f.effort} ({featureCost(f)})</Chip>
++                    {FEATURE_NEEDS[f.id]?.required && <Chip tone="bg-adm-hover text-adm-ink-2">Safety floor</Chip>}
++                    {c.rankLive.indexOf(f.id) !== i && <Chip tone="bg-adm-s1/12 text-adm-info-ink">Was {c.rankLive.indexOf(f.id) + 1}</Chip>}
++                  </div>
++                </div>
++              </div>
++              <div className="flex flex-wrap gap-6 pl-32">
++                {f.labelled.length === 0 && <span className="text-12 text-adm-muted">Moves no target.</span>}
++                {f.labelled.map((l) => (
++                  <Chip key={`${l.metric}-${l.kind}`} tone={KIND_STYLE[l.kind]}>
++                    {pts(l.by)} {METRIC_LABEL[l.metric] ?? l.metric} · {l.kind}
++                  </Chip>
++                ))}
++              </div>
++              {f.labelled.some((l) => l.kind === 'evidence' && (f.id === 'bahasa' || f.id === 'creator-voice')) && (
++                <p className="pl-32 text-12 text-adm-ink-2">{f.labelled.find((l) => l.kind === 'evidence')!.why}</p>
++              )}
++              <div className="grid grid-cols-3 gap-8 pl-32 text-12">
++                <span className="text-adm-muted">Slots <span className="tabular-nums text-adm-ink">{fmt(live.slots)} → {fmt(prep.slots)}</span></span>
++                <span className="text-adm-muted">AKPs <span className="tabular-nums text-adm-ink">{fmt(live.akpIds.length)} → {fmt(prep.akpIds.length)}</span></span>
++                <span className="text-adm-muted">Foundation <span className="tabular-nums text-adm-ink">{fmt(live.foundation)} → {fmt(prep.foundation)}</span></span>
++              </div>
++              {prep.business.length > 0 && (
++                <p className="pl-32 text-12 text-adm-muted">Business: {prep.business.map((b) => `${b.name} (${b.akps})`).join(' · ')}</p>
++              )}
++            </li>
++          ))}
++        </ul>
++      </Panel>
++    </div>
++  )
++}
+diff --git a/src/admin/next/pages/NextHubPage.tsx b/src/admin/next/pages/NextHubPage.tsx
+index 836de97..36a8c1e 100644
+--- a/src/admin/next/pages/NextHubPage.tsx
++++ b/src/admin/next/pages/NextHubPage.tsx
+@@ -18,7 +18,7 @@ export function NextHubPage() {
+         description="Work built ahead of the business owner’s yes. Each package reads the live data and shows what would change; nothing here is live, and nothing here changes the live pages."
+       />
+       <p className="text-13 text-adm-ink-2">
+-        {PREP_PACKAGES.length} packages · {waiting} waiting on approval. When he says yes, a package is switched on as it is: no extra build.
++        {PREP_PACKAGES.length} packages, all built · {waiting} waiting on the business owner’s approval. When he says yes, a package is switched on as it is: no extra build.
+       </p>
+       <ul className="grid min-w-0 grid-cols-1 gap-12 lg:grid-cols-2">
+         {PREP_PACKAGES.map((p) => (
+diff --git a/src/admin/next/registry.test.ts b/src/admin/next/registry.test.ts
+new file mode 100644
+index 0000000..f685b4b
+--- /dev/null
++++ b/src/admin/next/registry.test.ts
+@@ -0,0 +1,20 @@
++import { describe, expect, it } from 'vitest'
++import app from '../../App.tsx?raw'
++import { nextPath, PREP_PACKAGES, prepBySlug } from './registry'
++
++describe('prepared hub registry', () => {
++  it('has unique slugs and every entry resolves to a route under admin/next', () => {
++    const slugs = PREP_PACKAGES.map((p) => p.slug)
++    expect(new Set(slugs).size).toBe(slugs.length)
++    for (const s of slugs) {
++      expect(app).toContain(`<Route path="next/${s}"`)
++      expect(prepBySlug(s)?.slug).toBe(s)
++      expect(nextPath(s)).toBe(`/admin/next/${s}`)
++    }
++  })
++
++  it('carries the two AKP 2.1 downstream packages', () => {
++    expect(prepBySlug('features')?.title).toBe('Feature analysis on AKP 2.1')
++    expect(prepBySlug('buyers')?.title).toBe('Buyer agent v3 on AKP 2.1')
++  })
++})
+diff --git a/src/admin/next/registry.ts b/src/admin/next/registry.ts
+index 514c15d..764a97e 100644
+--- a/src/admin/next/registry.ts
++++ b/src/admin/next/registry.ts
+@@ -14,7 +14,7 @@ export type PrepStatus = 'prepared' | 'waiting on approval'
+ 
+ export const PREP_STATUS_TEXT: Record<PrepStatus, string> = {
+   prepared: 'Prepared',
+-  'waiting on approval': 'Waiting on approval',
++  'waiting on approval': 'Ready · waiting on approval',
+ }
+ 
+ export interface PrepPackage {
+@@ -63,6 +63,31 @@ export const PREP_PACKAGES: PrepPackage[] = [
+     waitsOn: 'The word “Phase” and the repetitions rules, both open with the business owner.',
+     area: 'Chapters',
+   },
++  {
++    slug: 'features',
++    title: 'Feature analysis on AKP 2.1',
++    summary: 'The minimum viable feature set and its AKP readiness under the 2.1 structure, with buyer agent v2’s evidence fed in, beside the live analysis.',
++    changes: [
++      'AKP readiness per feature counts the Business dimensions it acts on and uses the 2.1 ids.',
++      'Lifts backed by buyer agent v2 (“Not in my language”, “I don’t trust it yet”) are added and labelled evidence.',
++      'The chosen set is the same seven features; Bahasa moves up the ranking.',
++    ],
++    status: 'waiting on approval',
++    waitsOn: 'The business owner’s yes to AKP proposal 2.1.',
++    area: 'Product',
++  },
++  {
++    slug: 'buyers',
++    title: 'Buyer agent v3 on AKP 2.1',
++    summary: 'Buyer agent v2’s engine on persona set v5, each person with their own StateFlip, with offers and objections filed under the 18 Business dimensions.',
++    changes: [
++      'The buyer agent’s current run becomes v3 (1,000 v5 people); v2 stays as the previous version.',
++      'Offers and objections are reported by Business dimension.',
++    ],
++    status: 'waiting on approval',
++    waitsOn: 'The business owner’s yes to AKP proposal 2.1.',
++    area: 'Business',
++  },
+ ]
+ 
+ export const prepBySlug = (slug: string) => PREP_PACKAGES.find((p) => p.slug === slug)
+-- 
+2.43.0
+
