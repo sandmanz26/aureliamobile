@@ -104,6 +104,9 @@
 | A81 | Business should have the 18 AKP dimensions from the Figma Make prototype | 2026-12-04 brief (18.58) | drafted (U199, J275): 18 Business dimensions of ours on /admin/akp-proposal-2-1, 304 Business AKPs mapped, draft to review; his Business list still never sent; on production since U200 (the U207 visual pass, titles answering his five questions, is staging until the next requested push) |
 | A82 | Wellness looks too simple in 2.0: show what is inside Script, Music, Image… | 2026-12-04 brief (18.59) | done (U199, J275; on production since U200, visual pass U207 on staging): third level (layer → sub-branch, real AKPs) on /admin/akp-proposal-2-1 |
 | A83 | How we build the dynamic contextual prompts, and the script or video | 2026-12-04 brief (19.00) | done (U199, J275; on production since U200, visual pass U207 on staging): one diagram with sleep chapter 7 filled, prompt slots and the video path on /admin/akp-proposal-2-1 |
+| A84 | AKP Insights: which AKPs drive a StateFlip outcome (e.g. good sleep: minutes, days, chapters, euros), each AKP's contributed therapeutic uplift, AKPs per chapter across 5 media, the AKP journey across chapters | 2026-12-05 brief | building on staging (J298) |
+| A85 | AI Judge: human feedback first, developed by the team over time; show how it selects AKPs per chapter and composes new AKP combinations (causal synergies) | 2026-12-05 brief | building on staging (J298) |
+| A86 | Interconnected causal network visual (his Vimeo "The State-Flip"): AKP nodes and links shifting as chapters move | 2026-12-05 brief | building on staging (J298) |
 
 ---
 
