@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-05 — Next steps for the AI brain and Admin; report rebuilt (U216, J301)
+
+Docs only: research on the next steps toward MVP market-fit validation (12-week, 3-phase plan to a real pilot) and the AKP 2.1 report rebuilt from the latest data with an AI-suppliers page and a closing section on what comes next (24 pages). Nothing in the app changes.
+
+Branches: `web_app`, `admin_cms`.
+
 ### 2026-12-05 — Brand analysis in the API Hub (U215, J300)
 
 Brand × Analysis and Embeddings filled; Business analysis adds CAC/LTV.

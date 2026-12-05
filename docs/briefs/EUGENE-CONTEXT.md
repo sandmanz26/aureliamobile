@@ -109,6 +109,7 @@
 | A86 | Interconnected causal network visual (his Vimeo "The State-Flip"): AKP nodes and links shifting as chapters move | 2026-12-05 brief | draft on staging (U213) |
 | A87 | A PDF on the newest AKP (2.1, naming v2) and everything asked before: its impact, the changes in every aspect, before → after, simulation examples, colour charts | 2026-12-05, relayed by the product owner | done (U214, J299): `docs/reports/2026-12-05-akp-2-1-report.pdf`, 20 pages; to be sent by the product owner |
 | A88 | Brand needs analysis too: brand awareness across organic channels, marketing analysis, CAC + LTV | 2026-12-05 brief (22.01) | done in the API Hub plan (U215, staging) |
+| A89 | Deep research: the next step for the AI brain and Admin that makes sense for MVP market-fit validation ("we have directed it into substantial business AI system for wellness"); the PDF regenerated to the latest state | 2026-12-05 chat (02.01–02.02), relayed by the product owner | done (U216, J301): `docs/research/next-steps-ai-brain-admin.md` (12-week, 3-phase plan to a 60–100-person sleep pilot with preset go/iterate/pivot rules) and the rebuilt 24-page PDF with a closing "What comes next" section; waiting on his 8 pilot decisions |
 
 ---
 
@@ -234,6 +235,7 @@ Also: his "mathematical inevitability" thesis (meta-AI, momondo of AI, 5B state-
 | 59 | 2026-12-01 01.13–01.14 | "This is only building the foundation script.. then we have similar process to build voice, music, image and videos - for a given session in the app" / "Becomes a big prompt" / backend assembles files "into audiobook session" | `2026-12-01-chat-script-redteam-progress.md` | J246 / U185 | **draft on staging** |
 | 60 | 2026-12-04 | "Damn forgot to include this one to a high level view of Our Personas.. check tab PersonalCluster here" (Google Sheet "Audience CNN") | `2026-12-04-audience-cnn.xlsx`, `2026-12-04-audience-cnn.md` | J264 / U194 | **draft on staging** (Audience CNN on Personas) |
 | 61 | 2026-12-05 | Asks (via the product owner) for a PDF about the newest AKP and everything he asked before: results, chapters and so on | `docs/reports/2026-12-05-akp-2-1-report.pdf` | J299 / U214 | **done** (PDF delivered to the product owner) |
+| 62 | 2026-12-05 | "Ask Claude to make a deep research and explain what next step for our AI brain and Admin. That makes sense for MVP market fit validation. Because we have directed it into substantial business AI system for wellness." | `2026-12-05-next-steps-ai-brain-admin.md`, `docs/research/next-steps-ai-brain-admin.md` | J301 / U216 | **done** (research + rebuilt PDF; pilot decisions waiting on him) |
 
 **58 rows.**
 
