@@ -104,4 +104,6 @@ export const RELEASES = {
   audienceCnn: true, // released to production 4 Dec 2026 (U200, J276)
   /** Admin → Personas → persona set v5 (U206, J289): 1,000 people generated from the business owner's Audience CNN clusters, with a v4 ↔ v5 switch and "What changed from v4". Staging only until asked. */
   personasV5: BUILD.environment !== 'production',
+  /** /simulator (U210, J294): how Aurelia works, end to end, for clients and investors. On both sites; hidden by not being linked anywhere, behind the site lock, not indexed. */
+  simulator: true,
 } as const
