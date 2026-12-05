@@ -27,6 +27,10 @@ Branches: `web_app`, `admin_cms`.
 ### 2026-12-05 — v6 Data sources: real brand logos (U209, J293)
 Design v6 (staging only): Apple Watch and Google Calendar show their real logos (Simple Icons, CC0); Oura Ring and Whoop, not in Simple Icons, keep a glyph on a black tile. v1–v5 unchanged.
 Branches: `web_app`, `admin_cms`.
+### 2026-12-05 — Prepared for approval: feature analysis on 2.1 and buyer agent v3 (U212, J296)
+Two more hidden packages at /admin/next: the minimum viable feature set and AKP readiness redone under AKP 2.1 with buyer agent v2 evidence (same set; 458 AKPs needed against 339), and buyer agent v3 prepared on persona set v5 (29% vs v2's 30%, $70). Live pages and data unchanged.
+Branches: `next-21` only (not yet merged to `web_app`).
+
 ### 2026-12-05 — Prepared for approval: naming v2 and the chapter model (U211, J295)
 A hidden admin hub at /admin/next (no menu entry) with two packages ready for the business owner's yes: universal naming v2 (2.1 ids and fixed names for every AKP, computed beside the live catalogue, which stays unchanged) and the chapter model explained, with the repetitions proposal beside today's model.
 Branches: `web_app`, `admin_cms`.
