@@ -110,6 +110,7 @@
 | A87 | A PDF on the newest AKP (2.1, naming v2) and everything asked before: its impact, the changes in every aspect, before → after, simulation examples, colour charts | 2026-12-05, relayed by the product owner | done (U214, J299): `docs/reports/2026-12-05-akp-2-1-report.pdf`, 20 pages; to be sent by the product owner |
 | A88 | Brand needs analysis too: brand awareness across organic channels, marketing analysis, CAC + LTV | 2026-12-05 brief (22.01) | done in the API Hub plan (U215, staging) |
 | A89 | Deep research: the next step for the AI brain and Admin that makes sense for MVP market-fit validation ("we have directed it into substantial business AI system for wellness"); the PDF regenerated to the latest state | 2026-12-05 chat (02.01–02.02), relayed by the product owner | done (U216, J301): `docs/research/next-steps-ai-brain-admin.md` (12-week, 3-phase plan to a 60–100-person sleep pilot with preset go/iterate/pivot rules) and the rebuilt 24-page PDF with a closing "What comes next" section; waiting on his 8 pilot decisions |
+| A90 | Be careful with insights: the Bahasa/language finding feels off against the depth we want to uncover (therapeutic, causal) | 2026-12-05 brief (02.55) | received; reframe proposed (J302) |
 
 ---
 

@@ -25,3 +25,8 @@ Continued:
 - Product owner then: build it on staging for review (J298).
 
 - 22.01 (on the API Hub "what each function uses" table, Brand × Analysis empty, circled): "Brand needs analysis too.. capturing Brand awareness across organic channels.. analysis across marketing as well, CACs + LTV" → done in U215 (J300).
+
+PDF feedback (5 Dec, 02.53–02.55):
+- "I will review the PDF.. it looks interesting.. would not be to far I guess - to if aurelia works - this would be an output for it"
+- On "Bahasa: the evidence" (330 of 975 simulated buyers stop at "not in my language"; "96.81 more would buy"): "Have to be careful with these insights.. seems a bit off towards the depth of things we want to uncover"
+Our reading (J302): the language finding is a surface commercial artefact of simulated buyers (the app is English-only; simulated people span countries), presented as "evidence" with false precision (96.81 people). The depth he wants is causal/therapeutic: which AKPs, in which combinations and phases, move a person's state. Proposal: demote buyer-agent findings to "simulated commercial signals", round and caveat them, and lead the insight sections with the therapeutic drivers.

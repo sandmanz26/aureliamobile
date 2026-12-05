@@ -1,6 +1,6 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J301** · updated 5 Dec 2026
+**Covers up to J302** · updated 5 Dec 2026
 
 The short, current working knowledge for any AI (or developer) picking this up.
 Read this, then `docs/HANDOFF.md` ("Start here for a new agent", then §4 for
@@ -40,6 +40,7 @@ the state now). History lives in HANDOFF §17, `WORK-JOURNAL.md`,
 - Prepared-for-approval work (J295, U211) lives under /admin/next, URL only, never in a menu; register a package in `src/admin/next/registry.ts`, start its page with `PreparedHeader` ("Prepared · not live"), and compute a shadow beside the live data, never mutate it (naming v2 has a byte-identical test on `baseAkps()`). Naming v2 numbers: 2,642 ids change, 2,601 names fixed.
 - Standing rule (product owner, J291): the admin is read by the business owner, so every page is production-level. Never put internal memos, notes to us, draft messages, copy-to-WhatsApp blocks or working comments on a page. Messages for him go in chat, not on the site.
 - Standing rule (product owner, J267): if something already done is asked for again, defer it and say so; do not redo it.
+- The business owner values depth over surface: simulated buyer findings (e.g. language) are commercial signals, not insights; never show false precision (fractional people); lead with therapeutic/causal drivers (J302).
 - People: the product owner has a lead who is, not always hands-on; the product owner runs vibe coding and wellness logic (J266).
 - Admin Help drawer (U189, staging, `RELEASES.adminHelp`): per-page text in `src/admin/data/pageHelp.ts`; keep it current when a page changes.
 - The business owner decides in chat, not by ticking boxes: approval/decision sections are hidden (U188, `RELEASES.approvalSections`); put decisions in the chat message instead.
