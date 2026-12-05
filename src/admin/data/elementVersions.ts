@@ -156,6 +156,13 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
     ],
   },
   {
+    key: '/admin/akp-insights',
+    name: 'AKP Insights',
+    history: [
+      { version: 'v1', date: '2026-12-05', uid: 'U213', change: 'Sleep outcome, top AKP drivers (modelled attribution), AKPs per chapter across five media, the AKP journey, the causal network by chapter, and the AI Judge with synergy pairs.' },
+    ],
+  },
+  {
     key: '/admin/big-picture',
     name: 'Big picture',
     history: [

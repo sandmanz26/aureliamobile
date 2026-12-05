@@ -108,4 +108,6 @@ export const RELEASES = {
   nextPrep: true,
   /** /simulator (U210, J294): how Aurelia works, end to end, for clients and investors. On both sites; hidden by not being linked anywhere, behind the site lock, not indexed. */
   simulator: true,
+  /** Admin → AI brain → AKP Insights (U213, J298): which AKPs drive the sleep StateFlip's uplift (modelled attribution), AKPs per chapter across the five media, the AKP journey, the causal network by chapter, and how the AI Judge picks and finds synergies. Staging only until asked. */
+  akpInsights: BUILD.environment !== 'production',
 } as const

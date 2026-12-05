@@ -1,4 +1,5 @@
 import {
+  Waypoints,
   ArrowRightLeft,
   Clapperboard,
   BadgeDollarSign,
@@ -145,6 +146,8 @@ const NAV: NavGroup[] = [
         : []),
       // U140 (J202): staging only (RELEASES).
       { to: '/admin/akps', label: 'AKPs', flag: 'admin', hint: 'The building blocks, the Foundation 1,000 marked: read, edit, link, see in a graph and download (xlsx, CSV)' },
+      // U213 (J298): staging only (RELEASES).
+      ...(RELEASES.akpInsights ? [{ to: '/admin/akp-insights', label: 'AKP Insights', flag: 'admin', hint: 'Which AKPs drive the sleep StateFlip: what each adds, AKPs per chapter across the five media, the AKP journey and the causal network' }] : []),
       // U174 (J232): staging only (RELEASES).
       ...(RELEASES.akpProposal ? [{ to: '/admin/akp-proposal', label: 'AKP proposal', flag: 'adminAkpProposal', hint: 'Proposal for approval: 4 functions + Analysis, one AKP shape, 16 build steps to 8' }] : []),
       // U179 (J238): staging only (RELEASES).
@@ -242,6 +245,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
   '/admin/stateflips': ArrowRightLeft,
   '/admin/chapters': Clapperboard,
   '/admin/akps': Blocks,
+  '/admin/akp-insights': Waypoints,
   '/admin/akp-proposal': Lightbulb,
   '/admin/akp-proposal-2': Lightbulb,
   '/admin/akp-proposal-2-1': Lightbulb,
@@ -313,6 +317,8 @@ const NAV2: NavGroup[] = [
       { to: '/admin/dictionary', label: 'Dictionary', flag: 'admin', hint: 'Plain meanings of AKP, StateFlip, chapter and the other words used here' },
       { to: '/admin/ai-brain', label: 'Overview', flag: 'adminAiBrain', hint: 'The five functions as one model: targets, share of each target reached, feature ranking' },
       { to: '/admin/akps', label: 'AKPs', flag: 'admin', hint: 'The building blocks, the Foundation 1,000 marked: read, edit, link, see in a graph and download (xlsx, CSV)' },
+      // U213 (J298): staging only (RELEASES).
+      ...(RELEASES.akpInsights ? [{ to: '/admin/akp-insights', label: 'AKP Insights', flag: 'admin', hint: 'Which AKPs drive the sleep StateFlip: what each adds, AKPs per chapter across the five media, the AKP journey and the causal network' }] : []),
       // U174 (J232): staging only (RELEASES).
       ...(RELEASES.akpProposal ? [{ to: '/admin/akp-proposal', label: 'AKP proposal', flag: 'adminAkpProposal', hint: 'Proposal for approval: 4 functions + Analysis, one AKP shape, 16 build steps to 8' }] : []),
       // U179 (J238): staging only (RELEASES).

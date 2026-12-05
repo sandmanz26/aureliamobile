@@ -1,4 +1,5 @@
 import contextMd from '../../../docs/briefs/EUGENE-CONTEXT.md?raw'
+import { RELEASES } from '../../versions/releases'
 
 /*
  * Start here → "Your asks" (U147, J206): the business owner's list of asks
@@ -76,6 +77,10 @@ export const ASK_LINKS: Record<string, { to: string; label: string }> = {
   A81: { to: '/admin/akp-proposal-2-1', label: 'AKP proposal 2.1' },
   A82: { to: '/admin/akp-proposal-2-1', label: 'AKP proposal 2.1' },
   A83: { to: '/admin/akp-proposal-2-1', label: 'AKP proposal 2.1' },
+  // U213 (J298): staging only, so linked only where the page exists.
+  ...(RELEASES.akpInsights
+    ? { A84: { to: '/admin/akp-insights', label: 'AKP Insights' }, A85: { to: '/admin/akp-insights#ai-judge', label: 'AKP Insights' }, A86: { to: '/admin/akp-insights#ai-network', label: 'AKP Insights' } }
+    : {}),
 }
 
 export function statusOf(text: string): AskStatus {

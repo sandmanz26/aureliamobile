@@ -39,6 +39,12 @@ export const PAGE_HELP: Record<string, PageHelp> = {
     how: ['Read the summary first, then the targets.', 'Move the effort budget and the weights: the set, the curve and the AKP counts recompute.', 'Each chosen feature shows how many AKPs are behind it, how many are in the Foundation 1,000 and how many are reviewed.'],
     note: 'Simulated: lifts are the AI brain’s assumptions and buyer-agent runs. The business owner’s figure is 10,087 AKPs; the catalogue holds 4,058.',
   },
+  '/admin/akp-insights': {
+    what: 'Which AKPs drive the sleep StateFlip (25 → 85): what it takes one person, what each AKP adds to the score, how many AKPs a chapter uses across script, voice, music, image and video, how the mix moves across the chapters, and how the AI Judge would pick and find synergies.',
+    how: ['Read the outcome tiles first: listening time, days, chapters, cost and chance, all from the one model.', 'The top drivers list ranks AKPs by the score points credited to them; tap Show all for every AKP.', 'In the causal network, press play or drag the slider: the active AKPs and their links move from mood to skill. Filter by media or layer; the list under it says what each AKP adds in that chapter.'],
+    terms: [['Points', 'Sleep-score points a chapter adds (its uplift), shared among that chapter’s AKPs by role.'], ['Phase', 'The chapter stage: Mood, Habit or Skill (proposed name; other pages say causal layer).'], ['Underused', 'An AKP used in fewer than 5 chapters.'], ['AI Judge', 'The future backend part that picks AKPs per slot and learns from check-ins.']],
+    note: 'Modelled: the split of each chapter’s uplift among its AKPs is an assumption until real check-ins exist. Only sleep has AKPs planned per chapter. Video is 0 because sleep chapters are audio-first.',
+  },
   '/admin/big-picture': {
     what: 'The business owner’s vocabulary drawn as one system: AKP, Definition, chapter, StateFlip, tournament, score, layer and dimension.',
     how: ['Read top to bottom: one sentence first, then each word, then the whole system.', 'Each colour stands for one idea and stays the same in every section.'],
