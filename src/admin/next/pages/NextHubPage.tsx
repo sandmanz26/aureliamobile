@@ -18,7 +18,7 @@ export function NextHubPage() {
         description="Work built ahead of the business owner’s yes. Each package reads the live data and shows what would change; nothing here is live, and nothing here changes the live pages."
       />
       <p className="text-13 text-adm-ink-2">
-        {PREP_PACKAGES.length} packages · {waiting} waiting on approval. When he says yes, a package is switched on as it is: no extra build.
+        {PREP_PACKAGES.length} packages, all built · {waiting} waiting on the business owner’s approval. When he says yes, a package is switched on as it is: no extra build.
       </p>
       <ul className="grid min-w-0 grid-cols-1 gap-12 lg:grid-cols-2">
         {PREP_PACKAGES.map((p) => (

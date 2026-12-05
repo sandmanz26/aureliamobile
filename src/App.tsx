@@ -105,6 +105,8 @@ const V7BeforeAfterPage = lazy(() => import('./admin/pages/V7BeforeAfterPage').t
 const NextHubPage = lazy(() => import('./admin/next/pages/NextHubPage').then((m) => ({ default: m.NextHubPage })))
 const NamingV2Page = lazy(() => import('./admin/next/pages/NamingV2Page').then((m) => ({ default: m.NamingV2Page })))
 const ChaptersExplainedPage = lazy(() => import('./admin/next/pages/ChaptersExplainedPage').then((m) => ({ default: m.ChaptersExplainedPage })))
+const FeaturesV21Page = lazy(() => import('./admin/next/pages/FeaturesV21Page').then((m) => ({ default: m.FeaturesV21Page })))
+const BuyersV3Page = lazy(() => import('./admin/next/pages/BuyersV3Page').then((m) => ({ default: m.BuyersV3Page })))
 const AkpProposal21Page = lazy(() => import('./admin/pages/lab/AkpProposal21Page').then((m) => ({ default: m.AkpProposal21Page })))
 const AkpProposal2Page = lazy(() => import('./admin/pages/lab/AkpProposal2Page').then((m) => ({ default: m.AkpProposal2Page })))
 const ChaptersPage = lazy(() => import('./admin/pages/lab/ChaptersPage').then((m) => ({ default: m.ChaptersPage })))
@@ -349,6 +351,8 @@ export default function App() {
                 <Route path="next" element={<NextHubPage />} />
                 <Route path="next/naming" element={<NamingV2Page />} />
                 <Route path="next/chapters" element={<ChaptersExplainedPage />} />
+                <Route path="next/features" element={<FeaturesV21Page />} />
+                <Route path="next/buyers" element={<BuyersV3Page />} />
               </>
             )}
             {/* U170 (J226): chapters as the one unit. Staging only (RELEASES). */}
