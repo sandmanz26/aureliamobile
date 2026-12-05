@@ -1,6 +1,6 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J293** · updated 5 Dec 2026
+**Covers up to J295** · updated 5 Dec 2026
 
 The short, current working knowledge for any AI (or developer) picking this up.
 Read this, then `docs/HANDOFF.md` ("Start here for a new agent", then §4 for
@@ -32,6 +32,7 @@ the state now). History lives in HANDOFF §17, `WORK-JOURNAL.md`,
 - Vercel deploy limit (J287): too many pushes in 24 h get "Deployment rate limited"; the site silently stays on the old build. Batch commits, push once per request, check commit statuses (`gh api repos/.../commits/<sha>/statuses`) after a release.
 - Production (U200, J276): every admin page is now on production; only the mobile app versions v6/v7 stay staging.
 - v6 source logos (U209, J293): brand marks live in `src/lib/brandLogos.ts` (Simple Icons v16.39.0, CC0, copied paths, no dependency), drawn by `SourceTile` white on the brand colour. Oura and Whoop are not in Simple Icons: glyph on black until an official SVG is supplied. /admin/versions/v6 uses screenshots, so it shows the old marks until re-shot.
+- Prepared-for-approval work (J295, U211) lives under /admin/next, URL only, never in a menu; register a package in `src/admin/next/registry.ts`, start its page with `PreparedHeader` ("Prepared · not live"), and compute a shadow beside the live data, never mutate it (naming v2 has a byte-identical test on `baseAkps()`). Naming v2 numbers: 2,642 ids change, 2,601 names fixed.
 - Standing rule (product owner, J291): the admin is read by the business owner, so every page is production-level. Never put internal memos, notes to us, draft messages, copy-to-WhatsApp blocks or working comments on a page. Messages for him go in chat, not on the site.
 - Standing rule (product owner, J267): if something already done is asked for again, defer it and say so; do not redo it.
 - People: the product owner has a lead who is, not always hands-on; the product owner runs vibe coding and wellness logic (J266).

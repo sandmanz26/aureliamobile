@@ -27,6 +27,9 @@ Branches: `web_app`, `admin_cms`.
 ### 2026-12-05 — v6 Data sources: real brand logos (U209, J293)
 Design v6 (staging only): Apple Watch and Google Calendar show their real logos (Simple Icons, CC0); Oura Ring and Whoop, not in Simple Icons, keep a glyph on a black tile. v1–v5 unchanged.
 Branches: `web_app`, `admin_cms`.
+### 2026-12-05 — Prepared for approval: naming v2 and the chapter model (U211, J295)
+A hidden admin hub at /admin/next (no menu entry) with two packages ready for the business owner's yes: universal naming v2 (2.1 ids and fixed names for every AKP, computed beside the live catalogue, which stays unchanged) and the chapter model explained, with the repetitions proposal beside today's model.
+Branches: `web_app`, `admin_cms`.
 
 ### 2026-12-04 — No internal notes on reader pages (U208, J291)
 

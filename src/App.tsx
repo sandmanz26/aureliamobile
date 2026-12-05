@@ -102,6 +102,9 @@ const TherapeuticFunnelPage = lazy(() => import('./admin/pages/lab/TherapeuticFu
 const AkpProposalPage = lazy(() => import('./admin/pages/lab/AkpProposalPage').then((m) => ({ default: m.AkpProposalPage })))
 const V6BeforeAfterPage = lazy(() => import('./admin/pages/V6BeforeAfterPage').then((m) => ({ default: m.V6BeforeAfterPage })))
 const V7BeforeAfterPage = lazy(() => import('./admin/pages/V7BeforeAfterPage').then((m) => ({ default: m.V7BeforeAfterPage })))
+const NextHubPage = lazy(() => import('./admin/next/pages/NextHubPage').then((m) => ({ default: m.NextHubPage })))
+const NamingV2Page = lazy(() => import('./admin/next/pages/NamingV2Page').then((m) => ({ default: m.NamingV2Page })))
+const ChaptersExplainedPage = lazy(() => import('./admin/next/pages/ChaptersExplainedPage').then((m) => ({ default: m.ChaptersExplainedPage })))
 const AkpProposal21Page = lazy(() => import('./admin/pages/lab/AkpProposal21Page').then((m) => ({ default: m.AkpProposal21Page })))
 const AkpProposal2Page = lazy(() => import('./admin/pages/lab/AkpProposal2Page').then((m) => ({ default: m.AkpProposal2Page })))
 const ChaptersPage = lazy(() => import('./admin/pages/lab/ChaptersPage').then((m) => ({ default: m.ChaptersPage })))
@@ -339,6 +342,14 @@ export default function App() {
                   <AkpProposal21Page />
                 </ModuleGuard>
               } />
+            )}
+            {/* U211 (J295): Prepared for approval. URL only: no menu entry, no /__demo module. Reads the live data, changes nothing. */}
+            {RELEASES.nextPrep && (
+              <>
+                <Route path="next" element={<NextHubPage />} />
+                <Route path="next/naming" element={<NamingV2Page />} />
+                <Route path="next/chapters" element={<ChaptersExplainedPage />} />
+              </>
             )}
             {/* U170 (J226): chapters as the one unit. Staging only (RELEASES). */}
             {RELEASES.chapters && (

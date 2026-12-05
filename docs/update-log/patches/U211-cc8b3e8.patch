@@ -1,0 +1,1746 @@
+From cc8b3e8fae628ca5b1afe942b7f6f6cd130f57ea Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 5 Dec 2026 01:10:57 +0000
+Subject: [PATCH] Prepared for approval: /admin/next hub, universal naming v2,
+ chapter model explained (U211)
+
+Hidden behind RELEASES.nextPrep, URL only, no menu entry. Shadow data
+layers read the live catalogue and chapter model without changing them;
+tests prove the live baseAkps() output is byte-identical.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/App.tsx                                   |  11 +
+ src/admin/next/PreparedHeader.tsx             |  39 +++
+ src/admin/next/chapters/chapterModel.test.ts  |  49 +++
+ src/admin/next/chapters/chapterModel.ts       | 219 ++++++++++++
+ src/admin/next/naming/nameRules.ts            | 169 +++++++++
+ src/admin/next/naming/namingV2.test.ts        |  86 +++++
+ src/admin/next/naming/namingV2.ts             | 327 +++++++++++++++++
+ .../next/pages/ChaptersExplainedPage.tsx      | 328 ++++++++++++++++++
+ src/admin/next/pages/NamingV2Page.tsx         | 267 ++++++++++++++
+ src/admin/next/pages/NextHubPage.tsx          |  54 +++
+ src/admin/next/registry.ts                    |  68 ++++
+ src/versions/releases.ts                      |   2 +
+ 12 files changed, 1619 insertions(+)
+ create mode 100644 src/admin/next/PreparedHeader.tsx
+ create mode 100644 src/admin/next/chapters/chapterModel.test.ts
+ create mode 100644 src/admin/next/chapters/chapterModel.ts
+ create mode 100644 src/admin/next/naming/nameRules.ts
+ create mode 100644 src/admin/next/naming/namingV2.test.ts
+ create mode 100644 src/admin/next/naming/namingV2.ts
+ create mode 100644 src/admin/next/pages/ChaptersExplainedPage.tsx
+ create mode 100644 src/admin/next/pages/NamingV2Page.tsx
+ create mode 100644 src/admin/next/pages/NextHubPage.tsx
+ create mode 100644 src/admin/next/registry.ts
+
+diff --git a/src/App.tsx b/src/App.tsx
+index 62378e1..b475a17 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -102,6 +102,9 @@ const TherapeuticFunnelPage = lazy(() => import('./admin/pages/lab/TherapeuticFu
+ const AkpProposalPage = lazy(() => import('./admin/pages/lab/AkpProposalPage').then((m) => ({ default: m.AkpProposalPage })))
+ const V6BeforeAfterPage = lazy(() => import('./admin/pages/V6BeforeAfterPage').then((m) => ({ default: m.V6BeforeAfterPage })))
+ const V7BeforeAfterPage = lazy(() => import('./admin/pages/V7BeforeAfterPage').then((m) => ({ default: m.V7BeforeAfterPage })))
++const NextHubPage = lazy(() => import('./admin/next/pages/NextHubPage').then((m) => ({ default: m.NextHubPage })))
++const NamingV2Page = lazy(() => import('./admin/next/pages/NamingV2Page').then((m) => ({ default: m.NamingV2Page })))
++const ChaptersExplainedPage = lazy(() => import('./admin/next/pages/ChaptersExplainedPage').then((m) => ({ default: m.ChaptersExplainedPage })))
+ const AkpProposal21Page = lazy(() => import('./admin/pages/lab/AkpProposal21Page').then((m) => ({ default: m.AkpProposal21Page })))
+ const AkpProposal2Page = lazy(() => import('./admin/pages/lab/AkpProposal2Page').then((m) => ({ default: m.AkpProposal2Page })))
+ const ChaptersPage = lazy(() => import('./admin/pages/lab/ChaptersPage').then((m) => ({ default: m.ChaptersPage })))
+@@ -340,6 +343,14 @@ export default function App() {
+                 </ModuleGuard>
+               } />
+             )}
++            {/* U211 (J295): Prepared for approval. URL only: no menu entry, no /__demo module. Reads the live data, changes nothing. */}
++            {RELEASES.nextPrep && (
++              <>
++                <Route path="next" element={<NextHubPage />} />
++                <Route path="next/naming" element={<NamingV2Page />} />
++                <Route path="next/chapters" element={<ChaptersExplainedPage />} />
++              </>
++            )}
+             {/* U170 (J226): chapters as the one unit. Staging only (RELEASES). */}
+             {RELEASES.chapters && (
+               <Route path="chapters" element={
+diff --git a/src/admin/next/PreparedHeader.tsx b/src/admin/next/PreparedHeader.tsx
+new file mode 100644
+index 0000000..6fb825b
+--- /dev/null
++++ b/src/admin/next/PreparedHeader.tsx
+@@ -0,0 +1,39 @@
++import { ArrowLeft, FlaskConical } from 'lucide-react'
++import type { ReactNode } from 'react'
++import { Link } from 'react-router-dom'
++import { PageHeader } from '../components/ui'
++import { NEXT_BASE } from './registry'
++
++/** The chip every prepared page carries: this is not what the live pages show. */
++export function PreparedChip() {
++  return (
++    <span className="inline-flex items-center gap-4 whitespace-nowrap rounded-full border border-adm-warning bg-adm-warning/18 px-8 py-2 text-11 font-semibold text-adm-ink" data-prepared-chip>
++      <FlaskConical size={12} aria-hidden />
++      Prepared · not live
++    </span>
++  )
++}
++
++/** Header for /admin/next and its packages: back to the hub, the title, the chip. */
++export function PreparedHeader({ title, description, back = true, actions }: { title: string; description: string; back?: boolean; actions?: ReactNode }) {
++  return (
++    <div className="flex flex-col gap-8">
++      {back && (
++        <Link to={NEXT_BASE} className="inline-flex w-fit items-center gap-4 text-12 text-adm-ink-2 hover:text-adm-ink">
++          <ArrowLeft size={14} aria-hidden /> Prepared for approval
++        </Link>
++      )}
++      <PageHeader
++        title={title}
++        description={description}
++        version={false}
++        actions={
++          <div className="flex flex-wrap items-center gap-8">
++            <PreparedChip />
++            {actions}
++          </div>
++        }
++      />
++    </div>
++  )
++}
+diff --git a/src/admin/next/chapters/chapterModel.test.ts b/src/admin/next/chapters/chapterModel.test.ts
+new file mode 100644
+index 0000000..5dd9d97
+--- /dev/null
++++ b/src/admin/next/chapters/chapterModel.test.ts
+@@ -0,0 +1,49 @@
++import { describe, expect, it } from 'vitest'
++import { sleepTime } from '../../data/chapters'
++import { chapterAnatomy, compareModels, flipTable, phaseChain, proposalCap } from './chapterModel'
++
++describe('chapter model, explained', () => {
++  it('anatomises a real sleep chapter: five slots, a phase, a check-in', () => {
++    const a = chapterAnatomy(7)
++    expect(a.of).toBe(42)
++    expect(a.slots.map((s) => s.role)).toEqual(['Leads', 'Supports', 'Voice', 'Music', 'Image'])
++    expect(a.scoreAfter).toBeGreaterThan(a.scoreBefore)
++    expect(a.checkIn.questions.length).toBeGreaterThan(0)
++  })
++
++  it('chains the three phases over all 42 sleep chapters', () => {
++    const p = phaseChain()
++    expect(p.reduce((s, r) => s + r.chapters, 0)).toBe(42)
++    expect(p[0].firstChapter).toBe(1)
++    expect(p[1].firstChapter).toBe(p[0].lastChapter + 1)
++    expect(p[2].lastChapter).toBe(42)
++  })
++
++  it('compares like for like: same chapters, listens and minutes; only days differ', () => {
++    const t = sleepTime()
++    const { today, proposal } = compareModels(t)
++    expect(proposal.chapters).toBe(today.chapters)
++    expect(proposal.listens).toBe(today.listens)
++    expect(proposal.listeningMinutes).toBe(today.listeningMinutes)
++    expect(today.listeningMinutes).toBe(t.totalMinutes)
++    expect(today.days).toBe(t.days)
++    expect(proposal.days).toBeGreaterThan(today.days)
++    expect(proposal.restDays).toBe(Math.floor(proposal.days / 7))
++  })
++
++  it('applies the proposal caps: rest day 7, easier week 1, half in week 4', () => {
++    expect(proposalCap(7, 15)).toBe(0)
++    expect(proposalCap(1, 15)).toBe(10)
++    expect(proposalCap(8, 15)).toBe(15)
++    expect(proposalCap(22, 15)).toBe(8)
++  })
++
++  it('lists the StateFlips with model numbers', () => {
++    const rows = flipTable()
++    expect(rows[0].chapters).toBe(42)
++    for (const r of rows) {
++      expect(r.byPhase.mood + r.byPhase.habit + r.byPhase.skill).toBe(r.chapters)
++      expect(r.daysProposal).toBeGreaterThanOrEqual(r.daysToday)
++    }
++  })
++})
+diff --git a/src/admin/next/chapters/chapterModel.ts b/src/admin/next/chapters/chapterModel.ts
+new file mode 100644
+index 0000000..c281dbf
+--- /dev/null
++++ b/src/admin/next/chapters/chapterModel.ts
+@@ -0,0 +1,219 @@
++/**
++ * The chapter model, explained (U211, J295): the numbers behind
++ * /admin/next/chapters. Everything is read from the live data modules
++ * (chapters.ts, sleepChapterPlan.ts, stateFlips.ts); nothing here changes
++ * them. The one thing computed here is the repetitions PROPOSAL
++ * (docs/research/chapter-repetitions.md, rules R1–R6), deferred by the
++ * product owner and not applied live: `proposalTime()` lays the same
++ * chapters and the same listens out under those rules, so today and the
++ * proposal compare like for like (same chapters, same minutes, different days).
++ */
++
++import {
++  chaptersFor,
++  chapterMinutes,
++  DEFAULT_MINUTES_PER_DAY,
++  flipTime,
++  listensFor,
++  PACING,
++  SLEEP_FLIP_ID,
++  sleepTime,
++  type FlipTime,
++  type Sitting,
++  type TimeChapter,
++  type TimeDay,
++} from '../../data/chapters'
++import { sleepChapterPlan, type DriverRole } from '../../data/sleepChapterPlan'
++import { BAD_SCORE, GOOD_SCORE, LAYER_TEXT, MARKERS, type Layer } from '../../data/stateFlipSleep'
++import { flipNumbers, stateFlipById } from '../../data/stateFlips'
++
++/** VOC-1: the proposed word for Mood / Habit / Skill (not "layer", not "stage": Stage is kept for compute stages 1–3). */
++export const PHASE_WORD = 'Phase'
++export const PHASES: Layer[] = ['mood', 'habit', 'skill']
++
++/* ----------------------------------------------------------- One chapter */
++
++export interface Slot { role: DriverRole; what: string; akps: { id: string; name: string }[] }
++
++export const SLOT_WHAT: Record<DriverRole, string> = {
++  Leads: 'The technique the chapter is built on',
++  Supports: 'A second technique that backs it up',
++  Voice: 'Who speaks, and how',
++  Music: 'The sound bed under the voice',
++  Image: 'The picture on the screen',
++}
++const ROLES: DriverRole[] = ['Leads', 'Supports', 'Voice', 'Music', 'Image']
++
++export function chapterAnatomy(n = 7) {
++  const c = chaptersFor(SLEEP_FLIP_ID)[n - 1]
++  const plan = sleepChapterPlan()[n - 1]
++  const slots: Slot[] = ROLES.map((role) => ({ role, what: SLOT_WHAT[role], akps: plan.drivers.filter((d) => d.role === role).map((d) => ({ id: d.id, name: d.name })) }))
++  return {
++    number: c.number,
++    of: chaptersFor(SLEEP_FLIP_ID).length,
++    phase: c.causalLayer,
++    minutes: c.minutes,
++    listens: listensFor(c.causalLayer, c.scoreBefore),
++    scoreBefore: c.scoreBefore,
++    scoreAfter: c.scoreAfter,
++    uplift: c.uplift,
++    cost: c.totalCost,
++    slots,
++    checkIn: { when: c.checkIn.when, questions: MARKERS.map((m) => m.question), signal: c.checkIn.signal },
++  }
++}
++
++/* ------------------------------------------------------- Phases, chained */
++
++export interface PhaseRow {
++  phase: Layer
++  name: string
++  pace: string
++  plain: string
++  from: number
++  to: number
++  chapters: number
++  firstChapter: number
++  lastChapter: number
++  minutesEach: number
++  listensEach: string
++  aiMinutes: number
++  listens: number
++  listeningMinutes: number
++}
++
++export function phaseChain(t: FlipTime = sleepTime()): PhaseRow[] {
++  return PHASES.map((phase) => {
++    const rows = t.rows.filter((r) => r.layer === phase)
++    const ls = [...new Set(rows.map((r) => r.listens))].sort()
++    return {
++      phase,
++      name: LAYER_TEXT[phase].name,
++      pace: LAYER_TEXT[phase].pace,
++      plain: LAYER_TEXT[phase].plain,
++      from: rows[0]?.scoreBefore ?? 0,
++      to: rows[rows.length - 1]?.scoreAfter ?? 0,
++      chapters: rows.length,
++      firstChapter: rows[0]?.chapter ?? 0,
++      lastChapter: rows[rows.length - 1]?.chapter ?? 0,
++      minutesEach: chapterMinutes(phase, 2),
++      listensEach: ls.join(' or '),
++      aiMinutes: t.byLayer[phase].aiMinutes,
++      listens: t.byLayer[phase].listens,
++      listeningMinutes: t.byLayer[phase].totalMinutes,
++    }
++  })
++}
++
++/* -------------------------------------------- Repetitions proposal (R1–R6) */
++
++export const REP_RULES: { id: string; rule: string; source: string; today: string }[] = [
++  { id: 'R1', rule: 'Mood chapters: 1 listen', source: 'Minimum effective dose; CBT-I dose trial (Edinger 2007)', today: 'Same today' },
++  { id: 'R2', rule: 'Habit chapters: 2 listens, the second the next day', source: 'Habit formation (Lally 2010)', today: 'Same today' },
++  { id: 'R3', rule: 'Skill chapters: 2 listens, 3 from a score of 75; re-listens 1 day, then 3 days apart', source: 'Spaced repetition (Cepeda 2006)', today: 'Today: every re-listen the next day' },
++  { id: 'R4', rule: 'One rest day a week (day 7, 14 …)', source: 'MBSR, 6 days a week; Lally 2010', today: 'Today: no rest day' },
++  { id: 'R5', rule: 'Week 1 at two thirds of the minutes a day', source: 'Progressive overload', today: 'Today: full minutes from day 1' },
++  { id: 'R6', rule: 'Every 4th week at half the minutes a day', source: 'Periodisation and deload (Evans 2019)', today: 'Today: the same every week' },
++]
++
++/** Minutes a day the proposal allows on day `d` (0 = rest day). */
++export function proposalCap(d: number, perDay: number): number {
++  if (d % 7 === 0) return 0
++  const week = Math.ceil(d / 7)
++  const base = Math.max(3, perDay)
++  if (week === 1) return Math.round((base * 2) / 3)
++  if (week % 4 === 0) return Math.round(base / 2)
++  return base
++}
++
++/** Gap in days before the next listen (R2, R3): habit +1; skill +1 then +3. */
++const gapAfter = (layer: Layer, listen: number) => (layer === 'skill' && listen >= 2 ? 3 : 1)
++
++/** The same listens as today, laid out under R3–R6. Pure; same fill order as scheduleListens. */
++export function scheduleProposal(rows: TimeChapter[], perDay: number = DEFAULT_MINUTES_PER_DAY): TimeDay[] {
++  const listensOf = new Map(rows.map((r) => [r.chapter, r.listens]))
++  const due: { s: Sitting; from: number }[] = []
++  const days: TimeDay[] = []
++  let next = 0
++  for (let d = 1; (next < rows.length || due.length) && d < 3000; d++) {
++    const day: TimeDay = { day: d, sittings: [], minutes: 0 }
++    const cap = proposalCap(d, perDay)
++    if (cap === 0) {
++      days.push(day)
++      continue
++    }
++    const fits = (m: number) => day.sittings.length < PACING.maxPerDay && (day.minutes + m <= cap || day.sittings.length === 0)
++    const later: { s: Sitting; from: number }[] = []
++    for (let i = 0; i < due.length; ) {
++      const q = due[i]
++      if (q.from <= d && fits(q.s.minutes)) {
++        day.sittings.push(q.s)
++        day.minutes += q.s.minutes
++        due.splice(i, 1)
++        if (q.s.listen < (listensOf.get(q.s.chapter) ?? 1)) later.push({ s: { ...q.s, listen: q.s.listen + 1 }, from: d + gapAfter(q.s.layer, q.s.listen) })
++      } else i++
++    }
++    while (next < rows.length && fits(rows[next].minutes)) {
++      const r = rows[next]
++      const s: Sitting = { chapter: r.chapter, listen: 1, layer: r.layer, minutes: r.minutes }
++      day.sittings.push(s)
++      day.minutes += s.minutes
++      if (r.listens > 1) later.push({ s: { ...s, listen: 2 }, from: d + 1 })
++      next++
++    }
++    due.push(...later)
++    days.push(day)
++  }
++  return days
++}
++
++export interface ModelSide {
++  label: string
++  chapters: number
++  aiMinutes: number
++  listens: number
++  listeningMinutes: number
++  days: number
++  restDays: number
++  schedule: TimeDay[]
++}
++
++const side = (label: string, t: FlipTime, schedule: TimeDay[]): ModelSide => ({
++  label,
++  chapters: t.chapters,
++  aiMinutes: t.aiMinutes,
++  listens: t.listens,
++  listeningMinutes: schedule.reduce((s, d) => s + d.minutes, 0),
++  days: schedule.length,
++  restDays: schedule.filter((d) => d.sittings.length === 0).length,
++  schedule,
++})
++
++/** Today vs the proposal for one score path: same chapters and listens, different days. */
++export function compareModels(t: FlipTime = sleepTime()): { today: ModelSide; proposal: ModelSide } {
++  return { today: side('Today', t, t.schedule), proposal: side('Repetitions proposal', t, scheduleProposal(t.rows, t.minutesPerDay)) }
++}
++
++/* ------------------------------------------------------- Per StateFlip */
++
++export const FLIP_EXAMPLES = ['SF-PHY-01', 'SF-MEN-01', 'SF-EMO-12', 'SF-REL-11', 'SF-SPI-10']
++
++export interface FlipRow { id: string; title: string; who: string; chapters: number; listeningMinutes: number; daysToday: number; daysProposal: number; byPhase: Record<Layer, number> }
++
++export function flipTable(perDay: number = DEFAULT_MINUTES_PER_DAY): FlipRow[] {
++  const row = (id: string, title: string, who: string, t: FlipTime): FlipRow => {
++    const c = compareModels(t)
++    return { id, title, who, chapters: t.chapters, listeningMinutes: t.totalMinutes, daysToday: c.today.days, daysProposal: c.proposal.days, byPhase: { mood: t.byLayer.mood.chapters, habit: t.byLayer.habit.chapters, skill: t.byLayer.skill.chapters } }
++  }
++  const sleep = stateFlipById(SLEEP_FLIP_ID)
++  const out: FlipRow[] = [row(SLEEP_FLIP_ID, sleep?.title ?? 'Sleep', `In full, from the worst start (${BAD_SCORE})`, sleepTime(perDay))]
++  for (const id of FLIP_EXAMPLES) {
++    const f = stateFlipById(id)
++    if (!f) continue
++    const n = flipNumbers(f)
++    out.push(row(id, f.title, 'The middle person of its group', flipTime(n.medianChapters, perDay)))
++  }
++  return out
++}
++
++export { BAD_SCORE, GOOD_SCORE, DEFAULT_MINUTES_PER_DAY }
+diff --git a/src/admin/next/naming/nameRules.ts b/src/admin/next/naming/nameRules.ts
+new file mode 100644
+index 0000000..1c42411
+--- /dev/null
++++ b/src/admin/next/naming/nameRules.ts
+@@ -0,0 +1,169 @@
++/**
++ * The business owner's naming rules (his answers of 1 Dec, rule 7: "plain
++ * English, no abbreviations in Name, singular noun/phrase, max 4 words"; and
++ * the universal convention of 3 Dec: one language, the same way in every
++ * function), as checks, and a deterministic shortener that writes a name that
++ * keeps them. Pure: strings in, strings out. Nothing here reads the catalogue.
++ */
++
++import { NAME_MAX_WORDS, nameOk } from '../../data/akpUniversal'
++
++export type NameRule = 'words' | 'symbols' | 'casing' | 'abbreviation' | 'duplicate'
++
++export const NAME_RULES: { id: NameRule; title: string; check: string; fix: string }[] = [
++  { id: 'words', title: `${NAME_MAX_WORDS} words or fewer`, check: `More than ${NAME_MAX_WORDS} words, counted on spaces.`, fix: 'Keep the head phrase: the words before the first “for”, “on”, “with”, “at”…; drop “the”, “a”, “of”, “and”; drop text in brackets; if still long, keep the first words and the head noun at the end.' },
++  { id: 'symbols', title: 'Plain English, no symbols', check: 'An arrow (→), a times sign (×), a middle dot (·) or curly quotes in the name.', fix: '“A → B” becomes “A to B”; × becomes “by”; quotes and dots are removed.' },
++  { id: 'casing', title: 'One casing: sentence case', check: 'Title Case: every word of four letters or more starts with a capital (at least two such words).', fix: 'Sentence case: a capital on the first word only. Names with inner capitals (TheraGPS, B2B) and acronyms keep theirs.' },
++  { id: 'abbreviation', title: 'No abbreviations', check: 'A known abbreviation (CTA, FAQ, LTV, CAC, HRV, FOMO…) or one in brackets after its own long form.', fix: 'Written out from a fixed list, or the bracket is dropped when the long form is already there. Method names (MBSR, EMDR) and units (BPM) stay.' },
++  { id: 'duplicate', title: 'Unique inside its dimension', check: 'The same name, ignoring case, twice in one dimension.', fix: 'The first in catalogue order keeps it; the next gets a word from its own bracket, layer or wording, or a number as the last resort.' },
++]
++
++/** Written out: abbreviations that have a short plain form. Others (method names, units) stay. */
++export const ABBREVIATIONS: Record<string, string> = {
++  CTA: 'call to action',
++  FAQ: 'questions',
++  LTV: 'lifetime value',
++  CAC: 'acquisition cost',
++  HRV: 'heart rate variability',
++  FOMO: 'fear of missing out',
++  DM: 'direct message',
++  ESOV: 'share of voice',
++  CEP: 'entry point',
++  OTT: 'streaming',
++  CTV: 'connected TV',
++  UX: 'experience',
++  HR: 'people team',
++}
++
++const WEAK = new Set(['lack', 'loss', 'fear', 'answer', 'absence', 'sense', 'need', 'out', 'trouble', 'difficulty', 'struggle', 'feeling', 'feelings', 'cycle', 'pattern', 'patterns'])
++const STOP = new Set(['a', 'an', 'the', 'of', 'and', 'or', 'your', 'their', 'its', 'that', 'this', 'is', 'are', 'be', 'than', 'very', 'you', 'our', 'my'])
++const PREPS = new Set(['at', 'for', 'with', 'on', 'in', 'of', 'to', 'from', 'during', 'before', 'after', 'while', 'when', 'by', 'into', 'via', 'through', 'using', 'against', 'across', 'without', 'within', 'under', 'over', 'around', 'as', 'per'])
++
++export const SYMBOL_RE = /[→×·“”]/
++const words = (s: string) => s.split(/\s+/).filter(Boolean)
++
++export function isTitleCase(name: string): boolean {
++  const long = words(name).filter((w) => /^[A-Za-z][a-z]{3,}/.test(w) && !/[a-z][A-Z]/.test(w) && !PROPER.has(w.replace(/[^A-Za-z]/g, '')))
++  return long.length >= 2 && long.every((w) => /^[A-Z]/.test(w))
++}
++
++export function abbreviationsIn(name: string): string[] {
++  const out: string[] = []
++  for (const t of name.split(/[\s()/,:]+/)) if (ABBREVIATIONS[t.replace(/s$/, '')]) out.push(t)
++  if (/\(([A-Z]{2,6})\)/.test(name)) out.push(/\(([A-Z]{2,6})\)/.exec(name)![1])
++  return [...new Set(out)]
++}
++
++/** Every rule a name breaks, before duplicates (those need the dimension). */
++export function brokenRules(name: string): NameRule[] {
++  const out: NameRule[] = []
++  if (!nameOk(name)) out.push('words')
++  if (SYMBOL_RE.test(name)) out.push('symbols')
++  if (isTitleCase(name)) out.push('casing')
++  if (abbreviationsIn(name).length) out.push('abbreviation')
++  return out
++}
++
++/** Text in brackets (returned) and the rest with symbols, abbreviations and punctuation made plain. */
++export function clean(text: string): { main: string; extra: string } {
++  const extra: string[] = []
++  let s = text
++    .replace(/[“”]/g, '')
++    .replace(/–/g, '-')
++    .replace(/\s*·\s*/g, ' ')
++    .replace(/\s+&\s+/g, ' and ')
++    .replace(/\s*→\s*/g, ' to ')
++    .replace(/\s*×\s*/g, ' by ')
++    .replace(/\s+\/\s+/g, ' or ')
++    .replace(/([A-Za-z])\/([A-Za-z])/g, '$1 or $2')
++  // Brackets: drop them (nested ones too), keep their words for collisions.
++  for (let i = 0; i < 3 && /\([^()]*\)/.test(s); i++) s = s.replace(/\(([^()]*)\)/g, (_m, inner: string) => (extra.push(inner), ' '))
++  s = s.replace(/[()]/g, ' ')
++  s = s
++    .split(/(\s+)/)
++    .map((t) => {
++      const core = t.replace(/[,.:;]$/, '')
++      const plural = core.endsWith('s') && ABBREVIATIONS[core.slice(0, -1)]
++      const full = ABBREVIATIONS[core] ?? (plural ? `${plural}s` : undefined)
++      return full ? t.replace(core, full) : t
++    })
++    .join('')
++  return { main: words(s).join(' '), extra: words(extra.join(' ')).join(' ') }
++}
++
++const bare = (w: string) => w.toLowerCase().replace(/[^a-z0-9-]/g, '')
++const isStop = (w: string) => STOP.has(bare(w))
++const isPrep = (w: string) => PREPS.has(bare(w))
++const trimEnd = (ws: string[]) => {
++  const out = [...ws]
++  while (out.length > 1 && (isStop(out[out.length - 1]) || isPrep(out[out.length - 1]))) out.pop()
++  out[out.length - 1] = out[out.length - 1].replace(/[,:;.]$/, '')
++  return out
++}
++
++/**
++ * The words of a name in at most `max` words. Deterministic:
++ *   1. fits already → as it is;
++ *   2. a comma or colon after a short lead → the lead and the rest shortened;
++ *   3. the head phrase before the first preposition, if it fits;
++ *   4. stop-words dropped;
++ *   5. the first words and the head noun (the last word).
++ */
++export function shortWords(text: string, max: number): string[] {
++  const w = words(text)
++  if (w.length <= max) return trimEnd(w.length ? w : ['Unnamed'])
++  const p = w.findIndex((t, i) => i > 0 && isPrep(t))
++  let head = p > 0 ? w.slice(0, p) : w
++  const and = head.findIndex((t, i) => i > 0 && bare(t) === 'and')
++  if (and > 0) head = head.slice(0, and)
++  // "Lack of trust", "Answer to doubt": a weak first word keeps its preposition and the noun after it.
++  if (head.length === 1 && p === 1 && WEAK.has(bare(head[0]))) {
++    const tail = w.slice(2)
++    const end = tail.findIndex((t, i) => i > 0 && (isPrep(t) || /^(and|or|is|are|was|it)$/.test(bare(t)) || /,$/.test(tail[i - 1])))
++    const np = (end > 0 ? tail.slice(0, end) : tail).filter((t) => !isStop(t))
++    const noun = np.length ? np[np.length - 1].replace(/[,:;.]$/, '') : ''
++    if (noun) {
++      if (max >= 3) return [head[0], w[1], noun]
++      return /^(lack|absence|loss)$/.test(bare(head[0])) ? ['No', noun] : [head[0], noun].slice(0, max)
++    }
++  }
++  if (head.length <= max) return trimEnd(head)
++  const lean = head.filter((t, i) => i === 0 || !isStop(t))
++  if (lean.length <= max) return trimEnd(lean)
++  return trimEnd([...lean.slice(0, max - 1), lean[lean.length - 1]])
++}
++
++/** Longer readings of the same name, for collisions: the head phrase plus its first preposition and next words. */
++export function longerReadings(text: string, max: number): string[][] {
++  const w = words(text)
++  const p = w.findIndex((t, i) => i > 0 && isPrep(t))
++  if (p <= 0) return []
++  const rest = w.slice(p + 1).filter((t) => !isStop(t) && !isPrep(t))
++  const out: string[][] = []
++  for (let k = 1; k <= rest.length && p + 1 + k <= max; k++) out.push(trimEnd([...w.slice(0, p + 1), ...rest.slice(0, k)]))
++  return out
++}
++
++/** Proper words that keep their capital in sentence case. */
++const PROPER = new Set(['English', 'Spanish', 'French', 'German', 'Italian', 'African', 'Indian', 'Chinese', 'Japanese', 'Korean', 'Tibetan', 'Buddhist', 'Christian', 'Hindu', 'Islamic', 'Sufi', 'Taoist', 'Vedic', 'Celtic', 'Hawaiian', 'Native', 'American', 'British', 'Australian', 'Irish', 'Scottish', 'Zen', 'Reiki', 'Apple', 'Google', 'Hof', 'Wim', 'Feldenkrais', 'Pilates', 'Ayurvedic', 'Qigong', 'Tai', 'Chi', 'Yoga', 'Nidra', 'Kundalini', 'Gestalt', 'Jungian', 'Socratic', 'Stoic', 'Maxwell', 'Governor', 'I'])
++/** A part that keeps its case: an acronym (B2B, AI), an inner capital (TheraGPS), a number, a proper word. */
++const keepPart = (p: string) => /^[A-Z0-9]{2,}s?$/.test(p) || /[a-z][A-Z]/.test(p) || /\d/.test(p) || PROPER.has(p.replace(/[^A-Za-z]/g, ''))
++
++/** Sentence case: capital on the first word only; acronyms, inner capitals and proper words keep theirs. Hyphenated words are cased part by part. */
++export function sentenceCase(ws: string[]): string {
++  return ws
++    .map((w, i) =>
++      w
++        .split('-')
++        .map((p, j) => {
++          if (keepPart(p)) return p
++          const lower = p.toLowerCase()
++          return i === 0 && j === 0 ? lower.charAt(0).toUpperCase() + lower.slice(1) : lower
++        })
++        .join('-'),
++    )
++    .join(' ')
++}
++
++export const join = (ws: string[]) => sentenceCase(ws)
++export { NAME_MAX_WORDS }
+diff --git a/src/admin/next/naming/namingV2.test.ts b/src/admin/next/naming/namingV2.test.ts
+new file mode 100644
+index 0000000..d6770ac
+--- /dev/null
++++ b/src/admin/next/naming/namingV2.test.ts
+@@ -0,0 +1,86 @@
++import { describe, expect, it } from 'vitest'
++import { baseAkps } from '../../data/akps'
++import { nameOk } from '../../data/akpUniversal'
++
++// Snapshot the live catalogue BEFORE the shadow module is imported or run.
++const before = JSON.stringify(baseAkps())
++const beforeIds = baseAkps().map((a) => `${a.uId}\t${a.name}`)
++
++describe('universal naming v2 (shadow of the live catalogue)', async () => {
++  const { namingV2, namingSummary, nameCandidates } = await import('./namingV2')
++  const { brokenRules, shortWords, clean } = await import('./nameRules')
++  const rows = namingV2()
++  const live = baseAkps()
++
++  it('leaves the live catalogue byte-identical (uIds, names, every field)', () => {
++    namingSummary(rows)
++    expect(JSON.stringify(baseAkps())).toBe(before)
++    expect(baseAkps().map((a) => `${a.uId}\t${a.name}`)).toEqual(beforeIds)
++  })
++
++  it('maps every live AKP exactly once, same count as live (4,058)', () => {
++    expect(rows.length).toBe(live.length)
++    expect(rows.length).toBe(4058)
++    const ids = rows.map((r) => r.uId)
++    expect(new Set(ids).size).toBe(ids.length)
++    expect([...ids].sort()).toEqual(live.map((a) => a.uId!).sort())
++  })
++
++  it('has no collisions in v2 ids', () => {
++    const v2 = rows.map((r) => r.v2Id)
++    expect(new Set(v2).size).toBe(v2.length)
++  })
++
++  it('keeps Business at 304 and puts each in one of the 18 dimensions', () => {
++    const biz = rows.filter((r) => r.uFunction === 'Business')
++    expect(biz.length).toBe(304)
++    expect(biz.length).toBe(live.filter((a) => a.uFunction === 'Business').length)
++    expect(new Set(biz.map((r) => r.v2Dimension)).size).toBeLessThanOrEqual(18)
++    for (const r of biz) expect(r.v2Id).toMatch(/^BZ-[A-Z]{3}-[A-Z]{3}-\d{3}$/)
++  })
++
++  it('leaves Product, Brand and Analysis ids unchanged; changes every Wellness and Business id', () => {
++    for (const r of rows) {
++      if (r.uFunction === 'Product' || r.uFunction === 'Brand' || r.uFunction === 'Analysis') expect(r.v2Id).toBe(r.uId)
++      else expect(r.v2Id).not.toBe(r.uId)
++      expect(r.v2Id.startsWith(r.uId.slice(0, 2))).toBe(true)
++    }
++  })
++
++  it('gives every fixed name ≤ 4 words, no broken rule, not empty, unique in its dimension', () => {
++    const fixed = rows.filter((r) => r.nameFixed)
++    expect(fixed.length).toBeGreaterThan(900)
++    for (const r of fixed) {
++      expect(r.v2Name.trim()).not.toBe('')
++      expect(nameOk(r.v2Name)).toBe(true)
++      expect(brokenRules(r.v2Name)).toEqual([])
++      expect(r.legacyName).toBe(r.name)
++    }
++    const seen = new Set<string>()
++    for (const r of rows) {
++      const k = `${r.uFunction}|${r.v2Dimension}|${r.v2Name.toLowerCase()}`
++      expect(seen.has(k), k).toBe(false)
++      seen.add(k)
++    }
++  })
++
++  it('fixes every name over 4 words and leaves names that keep the rules alone', () => {
++    for (const r of rows) {
++      if (!nameOk(r.name)) expect(r.nameFixed).toBe(true)
++      if (!r.rulesBroken.length) expect(r.v2Name).toBe(r.name)
++    }
++  })
++
++  it('is deterministic', () => {
++    const again = namingV2([...baseAkps()])
++    expect(again.map((r) => `${r.v2Id}|${r.v2Name}`)).toEqual(rows.map((r) => `${r.v2Id}|${r.v2Name}`))
++  })
++
++  it('shortens by the documented rules', () => {
++    expect(shortWords('Coherent breathing at 5.5 breaths a minute', 4)).toEqual(['Coherent', 'breathing'])
++    expect(clean('Hope (Cognitive / emotional levers)').main).toBe('Hope')
++    expect(clean('Racing thoughts → calm').main).toBe('Racing thoughts to calm')
++    expect(nameCandidates({ name: 'Employer wellbeing benefit: referral play', family: 'business', layer: 'Channel × stage play' }).tries[0]).toEqual(['Employer', 'wellbeing', 'benefit', 'referral'])
++    expect(nameCandidates({ name: 'Racing thoughts at night → mental stillness', family: 'goal', layer: 'StateFlip' }).tries[0]).toEqual(['Racing', 'thoughts', 'to', 'stillness'])
++  })
++})
+diff --git a/src/admin/next/naming/namingV2.ts b/src/admin/next/naming/namingV2.ts
+new file mode 100644
+index 0000000..fa2eea2
+--- /dev/null
++++ b/src/admin/next/naming/namingV2.ts
+@@ -0,0 +1,327 @@
++/**
++ * Universal naming v2 (U211, J295): a shadow of the live catalogue under AKP
++ * proposal 2.1, prepared for the business owner's yes. It reads `baseAkps()`
++ * and never writes to it: every row here is a new object, and the live uId,
++ * name and every other field stay exactly as they are (namingV2.test.ts proves
++ * it byte for byte).
++ *
++ * What it computes:
++ *   (a) a v2 universal id for every AKP. FUNCTION-LAYER-NUMBER stays the spine
++ *       and 2.1's added level sits between layer and number:
++ *         Business  BZ-<layer>-<one of the 18 dimensions>-NNN   e.g. BZ-TEC-ACQ-004
++ *         Wellness  WL-<layer>-<sub-branch>-NNN                 e.g. WL-MET-PAM-012
++ *         Product, Brand, Analysis: the live id, unchanged.
++ *       Numbered in catalogue order inside each prefix, so the same catalogue
++ *       always gets the same ids.
++ *   (b) a fixed name for every AKP whose name breaks a naming rule
++ *       (nameRules.ts), with the old name kept as `legacyName`;
++ *   (c) the id map: live uId → v2 uId, with the reason.
++ */
++
++import { baseAkps, type Akp } from '../../data/akps'
++import { FUNCTION_CODE, LAYER_CODE, NAME_MAX_WORDS, nameOk, UNIVERSAL_FUNCTIONS, type UniversalFunction } from '../../data/akpUniversal'
++import { BUSINESS_18, businessDimOf } from '../../data/akpProposal21'
++import { brokenRules, clean, join, longerReadings, shortWords, type NameRule } from './nameRules'
++
++/** The 18 Business dimensions' id codes (BD01–BD18 in akpProposal21.ts). */
++export const BUSINESS_DIM_CODE: Record<string, string> = {
++  BD01: 'BOC', BD02: 'UCO', BD03: 'HLT', BD04: 'FNL', BD05: 'BUY', BD06: 'OBJ', BD07: 'PRC', BD08: 'OFR', BD09: 'CHN',
++  BD10: 'ACQ', BD11: 'MON', BD12: 'LOY', BD13: 'RTN', BD14: 'SAV', BD15: 'GRW', BD16: 'ORG', BD17: 'EXP', BD18: 'STY',
++}
++
++/** The sub-branch 2.1 adds inside Wellness: the AKP's own sheet layer (the person-context "Light · …" groups as one). */
++export const wellnessSub = (layer: string) => (layer.startsWith('Light ·') || layer === 'Light (group)' ? 'Light traits' : layer.replace(/^Step ([XYZ]) \((\w+)\)$/, 'Step $1'))
++
++/** A three-letter code from a name: initials, padded from the last word. */
++function codeOf(name: string): string {
++  const step = /^Step ([XYZ])$/.exec(name)
++  if (step) return `ST${step[1]}`
++  const ws = name.replace(/[^A-Za-z ]/g, ' ').split(/\s+/).filter((w) => w.length > 1 && !/^(and|of|the|for)$/i.test(w))
++  if (!ws.length) return 'GEN'
++  const raw = ws.length >= 3 ? ws.slice(0, 3).map((w) => w[0]).join('') : ws.length === 2 ? ws[0][0] + ws[1].slice(0, 2) : ws[0].slice(0, 3)
++  return raw.toUpperCase().padEnd(3, 'X')
++}
++
++/** Every Wellness sub-branch → a unique three-letter code (sorted by name, collisions take a digit). */
++export function wellnessSubCodes(list: readonly Akp[] = baseAkps()): Map<string, string> {
++  const subs = [...new Set(list.filter((a) => a.uFunction === 'Wellness').map((a) => wellnessSub(a.layer)))].sort()
++  const used = new Set<string>()
++  const out = new Map<string, string>()
++  for (const s of subs) {
++    let c = codeOf(s)
++    for (let d = 2; used.has(c); d++) c = c.slice(0, 2) + String(d % 10)
++    used.add(c)
++    out.set(s, c)
++  }
++  return out
++}
++
++export interface NamingRow {
++  /** Live fields, copied (never the live object). */
++  id: string
++  uId: string
++  name: string
++  uFunction: UniversalFunction
++  /** The live dimension (2.0 tree). */
++  uDimension: string
++  layer: string
++  /** v2 */
++  v2Id: string
++  /** The dimension under 2.1: Business's 18, the others as live. */
++  v2Dimension: string
++  /** The level 2.1 adds: Business dimension code or Wellness sub-branch. */
++  v2Level?: string
++  idChanged: boolean
++  idReason: string
++  v2Name: string
++  /** The old name, when it changed. */
++  legacyName?: string
++  nameFixed: boolean
++  rulesBroken: NameRule[]
++  nameReason: string
++}
++
++const STEP_LABEL: Record<string, string[]> = { X: ['Early', 'relief'], Y: ['Steady', 'routine'], Z: ['Lasting', 'skill'] }
++
++/** "A → B" parts, or null. */
++function flipParts(s: string): [string, string] | null {
++  const i = s.lastIndexOf('→')
++  if (i < 0) return null
++  return [s.slice(0, i).trim(), s.slice(i + 1).trim()]
++}
++const lead = (s: string) => clean(s.split(',')[0]).main
++
++/**
++ * Name candidates for one AKP, best first. Structural rules for the families
++ * whose names are built from parts; the general shortener for the rest.
++ */
++export function nameCandidates(a: Pick<Akp, 'name' | 'family' | 'layer'>): { tries: string[][]; rule: string } {
++  const max = NAME_MAX_WORDS
++  const n = a.name
++  // Goal steps: "X: First relief (A → B)".
++  const step = /^([XYZ]):/.exec(n)
++  if (a.family === 'goal' && step) {
++    const inner = n.slice(n.indexOf('(') + 1, n.lastIndexOf(')'))
++    const parts = flipParts(inner) ?? [inner, inner]
++    const lbl = STEP_LABEL[step[1]]
++    const to = shortWords(lead(parts[1]), 2)
++    const from = shortWords(lead(parts[0]), 2)
++    const noun = lbl[1][0].toUpperCase() + lbl[1].slice(1)
++    return { rule: `Step ${step[1]}: the target state and “${lbl[1]}”`, tries: [[...to, lbl[1]], [lbl[0], `${lbl[1]},`, ...to], [noun, 'from', ...from], [lbl[0], `${lbl[1]},`, ...from]] }
++  }
++  // StateFlips and check-in markers: "A → B".
++  const flip = flipParts(n)
++  if (flip && (a.family === 'goal' || /^Check-in marker:/.test(n))) {
++    if (/^Check-in marker:/.test(n)) {
++      const to = shortWords(lead(flip[1]), 2)
++      const from = shortWords(lead(flip[0].replace(/^Check-in marker:\s*/, '')), 2)
++      return { rule: 'Check-in marker: the target state and “check-in”', tries: [[...to, 'check-in'], [...from, 'check-in'], [...shortWords(lead(flip[1]), 1), ...shortWords(lead(flip[0].replace(/^Check-in marker:\s*/, '')), 1), 'check-in']] }
++    }
++    const from = shortWords(lead(flip[0]), 2)
++    const to = shortWords(lead(flip[1]), max - 1 - from.length)
++    const from1 = shortWords(lead(flip[0]), 1)
++    return { rule: 'StateFlip: “from to target”, each side shortened', tries: [[...from, 'to', ...to], [...from1, 'to', ...shortWords(lead(flip[1]), 2)]] }
++  }
++  // Channel plays: "Employer wellbeing benefit: referral play".
++  const play = /^(.*): ([\w-]+) play$/.exec(n)
++  if (a.family === 'business' && play) {
++    const cw = clean(play[1]).main.split(' ').filter((w) => !/^(the|a|an|of|via|in|for|and|to)$/i.test(w))
++    const ch = (cw.length > max - 1 ? [...cw.slice(0, max - 2), cw[cw.length - 1]] : cw).join(' ')
++    return { rule: 'Channel play: the channel and the stage', tries: [[...shortWords(ch, max - 1), play[2]], [...shortWords(ch, max - 2), play[2], 'play']] }
++  }
++  // Objection handlers: "Answer to AI voice feels fake".
++  const answer = a.family === 'business' ? /^Answer to (.+)$/.exec(n) : null
++  if (answer) {
++    const detail = clean(answer[1]).main.split(/\s+/).filter((w) => !/^(my|the|a|is|it|too|feels)$/i.test(w)).join(' ')
++    return { rule: 'Objection: “Answer:” and the objection', tries: [['Answer:', ...shortWords(detail, max - 1)]] }
++  }
++  // Product: "Inertial Momentum on Me and settings" (an idea on a screen).
++  const on = a.family === 'product' ? /^(.*) on (.+)$/.exec(n) : null
++  if (on) {
++    const screen = shortWords(clean(on[2].replace(/^Me and settings$/i, 'Settings')).main, 2)
++    const base = shortWords(clean(on[1]).main, max - screen.length)
++    base[base.length - 1] = `${base[base.length - 1]},`
++    return { rule: 'Product: the idea and its screen', tries: [[...base, ...screen], shortWords(clean(on[1]).main, max)] }
++  }
++  const { main } = clean(n)
++  const colon = /^([^:]{1,30}):\s*(.+)$/.exec(main)
++  if (colon && colon[1].split(/\s+/).length <= 2) {
++    const l = colon[1].split(/\s+/)
++    const detail = colon[2].split(/\s+/).filter((w, i) => i > 0 || !/^(a|an|the)$/i.test(w)).join(' ')
++    return { rule: 'Label and detail, the detail shortened', tries: [[...l, ...shortWords(detail, max - l.length)], shortWords(detail, max)] }
++  }
++  return { rule: 'Head phrase, stop-words dropped', tries: [shortWords(main, max), ...longerReadings(main, max)] }
++}
++
++/** Extra words for a duplicate: its bracket, its layer, its other words. */
++function extraWords(a: Pick<Akp, 'name' | 'layer'>, used: string[]): string[] {
++  const { main, extra } = clean(a.name)
++  const have = new Set(used.map((w) => w.toLowerCase().replace(/[^a-z0-9-]/g, '')))
++  const pool = [...extra.split(/\s+/), ...clean(a.layer).main.split(/\s+/), ...main.split(/\s+/)]
++    .map((w) => w.replace(/[^A-Za-z0-9-]/g, ''))
++    .filter((w) => w.length > 2 && !/^(and|the|for|with|from|into|group|light|layer|layers)$/i.test(w))
++  const out: string[] = []
++  for (const w of pool) {
++    const k = w.toLowerCase()
++    if (!have.has(k) && !out.some((o) => o.toLowerCase() === k)) out.push(w)
++  }
++  return out
++}
++
++let CACHE: NamingRow[] | undefined
++
++/** The whole shadow layer. Pass a list to compute it for another catalogue (tests); default the live one, cached. */
++export function namingV2(list: readonly Akp[] = baseAkps()): NamingRow[] {
++  const live = list === baseAkps()
++  if (live && CACHE) return CACHE
++  const subCodes = wellnessSubCodes(list)
++  const counters = new Map<string, number>()
++  const businessName = new Map(BUSINESS_18.map((d) => [d.id, d.name]))
++
++  // (a) ids
++  const rows: NamingRow[] = list.map((a) => {
++    const fn = a.uFunction!
++    let v2Id = a.uId!
++    let v2Dimension = a.uDimension!
++    let v2Level: string | undefined
++    let idReason = `${fn}: unchanged in 2.1`
++    if (fn === 'Business') {
++      const dim = businessDimOf(a)
++      v2Dimension = businessName.get(dim)!
++      v2Level = BUSINESS_DIM_CODE[dim]
++      const prefix = `${FUNCTION_CODE.Business}-${LAYER_CODE[a.uLayer!]}-${v2Level}`
++      const k = (counters.get(prefix) ?? 0) + 1
++      counters.set(prefix, k)
++      v2Id = `${prefix}-${String(k).padStart(3, '0')}`
++      idReason = `Business: branch “${a.uDimension}” → dimension “${v2Dimension}” (one of the 18)`
++    } else if (fn === 'Wellness') {
++      const sub = wellnessSub(a.layer)
++      v2Level = sub
++      const prefix = `${FUNCTION_CODE.Wellness}-${LAYER_CODE[a.uLayer!]}-${subCodes.get(sub)}`
++      const k = (counters.get(prefix) ?? 0) + 1
++      counters.set(prefix, k)
++      v2Id = `${prefix}-${String(k).padStart(3, '0')}`
++      idReason = `Wellness: sub-branch “${sub}” added under ${a.uDimension} · ${a.uLayer}`
++    }
++    const rulesBroken = brokenRules(a.name)
++    return {
++      id: a.id, uId: a.uId!, name: a.name, uFunction: fn, uDimension: a.uDimension!, layer: a.layer,
++      v2Id, v2Dimension, ...(v2Level ? { v2Level } : {}), idChanged: v2Id !== a.uId, idReason,
++      v2Name: a.name, nameFixed: false, rulesBroken, nameReason: '',
++    }
++  })
++
++  // Duplicates inside a dimension: every occurrence after the first breaks the rule.
++  const dimKey = (r: NamingRow) => `${r.uFunction}|${r.v2Dimension}`
++  const seen = new Map<string, Set<string>>()
++  for (const r of rows) {
++    const s = seen.get(dimKey(r)) ?? new Set<string>()
++    const k = r.name.trim().toLowerCase()
++    if (s.has(k) && !r.rulesBroken.length) r.rulesBroken.push('duplicate')
++    s.add(k)
++    seen.set(dimKey(r), s)
++  }
++
++  // (b) names: the names that stay are reserved first; fixed names then take the first free candidate.
++  const taken = new Map<string, Set<string>>()
++  const take = (r: NamingRow, name: string) => {
++    const s = taken.get(dimKey(r)) ?? new Set<string>()
++    s.add(name.toLowerCase())
++    taken.set(dimKey(r), s)
++  }
++  const free = (r: NamingRow, name: string) => !(taken.get(dimKey(r))?.has(name.toLowerCase()))
++  const firstOfDup = new Set<string>()
++  for (const r of rows) {
++    if (r.rulesBroken.length) continue
++    const k = `${dimKey(r)}|${r.name.toLowerCase()}`
++    if (!firstOfDup.has(k)) {
++      firstOfDup.add(k)
++      take(r, r.name)
++    }
++  }
++  rows.forEach((r, i) => {
++    if (!r.rulesBroken.length) return
++    const a = list[i]
++    const dup = r.rulesBroken.length === 1 && r.rulesBroken[0] === 'duplicate'
++    const { tries, rule } = dup ? { tries: [[...r.name.split(/\s+/)]], rule: 'Duplicate: a word from its own bracket or layer' } : nameCandidates(a)
++    const fits = (ws: string[]) => ws.length > 0 && ws.length <= NAME_MAX_WORDS
++    let pick = ''
++    let how = rule
++    for (const t of tries) {
++      const s = join(t)
++      if (fits(t) && free(r, s) && !(dup && s.toLowerCase() === r.name.toLowerCase())) {
++        pick = s
++        break
++      }
++    }
++    if (!pick) {
++      const base = tries.find(fits) ?? shortWords(clean(a.name).main, NAME_MAX_WORDS)
++      const room = base.slice(0, NAME_MAX_WORDS - 1)
++      for (const w of extraWords(a, base)) {
++        const s = join([...room, w.toLowerCase()])
++        if (free(r, s)) {
++          pick = s
++          how = `${rule}; “${w.toLowerCase()}” added to keep it unique`
++          break
++        }
++      }
++      for (let k = 2; !pick; k++) {
++        const s = join([...room, String(k)])
++        if (free(r, s)) {
++          pick = s
++          how = `${rule}; numbered to keep it unique`
++        }
++      }
++    }
++    take(r, pick)
++    r.v2Name = pick
++    r.legacyName = r.name
++    r.nameFixed = true
++    r.nameReason = how
++  })
++  if (live) CACHE = rows
++  return rows
++}
++
++export interface NamingSummary {
++  total: number
++  idsChanged: number
++  namesFixed: number
++  byRule: Record<NameRule, number>
++  byFunction: { fn: UniversalFunction; total: number; idsChanged: number; namesFixed: number; dims: { name: string; total: number; idsChanged: number; namesFixed: number }[] }[]
++  /** Live names over 4 words (nameOk false). */
++  overFourWords: number
++}
++
++export function namingSummary(rows: NamingRow[] = namingV2()): NamingSummary {
++  const byRule = { words: 0, symbols: 0, casing: 0, abbreviation: 0, duplicate: 0 } as Record<NameRule, number>
++  for (const r of rows) for (const b of r.rulesBroken) byRule[b] += 1
++  const byFunction = UNIVERSAL_FUNCTIONS.map((fn) => {
++    const mine = rows.filter((r) => r.uFunction === fn)
++    const dimNames = [...new Set(mine.map((r) => r.v2Dimension))]
++    return {
++      fn,
++      total: mine.length,
++      idsChanged: mine.filter((r) => r.idChanged).length,
++      namesFixed: mine.filter((r) => r.nameFixed).length,
++      dims: dimNames.map((name) => {
++        const d = mine.filter((r) => r.v2Dimension === name)
++        return { name, total: d.length, idsChanged: d.filter((r) => r.idChanged).length, namesFixed: d.filter((r) => r.nameFixed).length }
++      }),
++    }
++  })
++  return {
++    total: rows.length,
++    idsChanged: rows.filter((r) => r.idChanged).length,
++    namesFixed: rows.filter((r) => r.nameFixed).length,
++    byRule,
++    byFunction,
++    overFourWords: rows.filter((r) => !nameOk(r.name)).length,
++  }
++}
++
++export const NAMING_COLUMNS = ['live_u_id', 'v2_u_id', 'id_changed', 'id_reason', 'function', 'live_dimension', 'v2_dimension', 'v2_level', 'legacy_name', 'v2_name', 'name_fixed', 'rules_broken', 'name_reason', 'legacy_id'] as const
++
++export function namingCsvRows(rows: NamingRow[] = namingV2()): string[][] {
++  return [[...NAMING_COLUMNS], ...rows.map((r) => [r.uId, r.v2Id, r.idChanged ? 'yes' : 'no', r.idReason, r.uFunction, r.uDimension, r.v2Dimension, r.v2Level ?? '', r.name, r.v2Name, r.nameFixed ? 'yes' : 'no', r.rulesBroken.join(' '), r.nameReason, r.id])]
++}
+diff --git a/src/admin/next/pages/ChaptersExplainedPage.tsx b/src/admin/next/pages/ChaptersExplainedPage.tsx
+new file mode 100644
+index 0000000..9b22e44
+--- /dev/null
++++ b/src/admin/next/pages/ChaptersExplainedPage.tsx
+@@ -0,0 +1,328 @@
++import { ArrowRight, CalendarDays, ClipboardCheck, Clock, FilePlus, FileText, Image, Mic, Music, Repeat, Sparkles } from 'lucide-react'
++import { useMemo } from 'react'
++import type { TimeDay } from '../../data/chapters'
++import type { DriverRole } from '../../data/sleepChapterPlan'
++import type { Layer } from '../../data/stateFlipSleep'
++import { Panel } from '../../components/ui'
++import { BAD_SCORE, chapterAnatomy, compareModels, DEFAULT_MINUTES_PER_DAY, flipTable, GOOD_SCORE, PHASE_WORD, phaseChain, REP_RULES, type ModelSide } from '../chapters/chapterModel'
++import { PreparedHeader } from '../PreparedHeader'
++
++const PHASE_BG: Record<Layer, string> = { mood: 'bg-adm-s3', habit: 'bg-adm-s4', skill: 'bg-adm-s1' }
++const PHASE_BORDER: Record<Layer, string> = { mood: 'border-adm-s3', habit: 'border-adm-s4', skill: 'border-adm-s1' }
++const PHASE_NAME: Record<Layer, string> = { mood: 'Mood', habit: 'Habit', skill: 'Skill' }
++const SLOT_ICON: Record<DriverRole, typeof FileText> = { Leads: FileText, Supports: FilePlus, Voice: Mic, Music, Image }
++const weeks = (d: number) => (d / 7).toFixed(1)
++
++function PhaseChip({ phase }: { phase: Layer }) {
++  return (
++    <span className="inline-flex items-center gap-4 rounded-full bg-adm-hover px-8 py-2 text-11 font-medium text-adm-ink">
++      <span className={`size-8 rounded-full ${PHASE_BG[phase]}`} aria-hidden />
++      {PHASE_NAME[phase]} {PHASE_WORD.toLowerCase()}
++    </span>
++  )
++}
++
++function ProposedWord() {
++  return <span className="rounded-full border border-dashed border-adm-line px-6 py-2 text-11 text-adm-muted">“{PHASE_WORD}” is the proposed word, not yet agreed</span>
++}
++
++/* ----------------------------------------------------------- 1 · One chapter */
++
++function OneChapter() {
++  const a = useMemo(() => chapterAnatomy(7), [])
++  const pct = (v: number) => `${((v - BAD_SCORE) / (GOOD_SCORE - BAD_SCORE)) * 100}%`
++  return (
++    <Panel id="one-chapter" title="1 · What one chapter is" description={`A short audio sitting that moves one person a few points towards their StateFlip. This is sleep chapter ${a.number} of ${a.of}, read from the live plan.`}>
++      <div className="grid min-w-0 grid-cols-2 gap-8 lg:grid-cols-4">
++        <Fact icon={Clock} label="Length" value={`${a.minutes} min`} />
++        <Fact icon={Repeat} label="Listens" value={`${a.listens}×`} />
++        <Fact icon={Sparkles} label="Moves the score" value={`+${a.uplift.toFixed(1)}`} />
++        <Fact icon={CalendarDays} label={PHASE_WORD} value={PHASE_NAME[a.phase]} />
++      </div>
++
++      <div className="flex min-w-0 flex-col gap-6">
++        <div className="flex items-center justify-between text-12 text-adm-muted">
++          <span>Sleep score {BAD_SCORE} (poor)</span>
++          <span>{GOOD_SCORE} (good)</span>
++        </div>
++        <div className="relative h-12 rounded-full bg-adm-hover" role="img" aria-label={`Score before ${a.scoreBefore.toFixed(1)}, after ${a.scoreAfter.toFixed(1)}`}>
++          <div className={`absolute inset-y-0 left-0 rounded-full ${PHASE_BG[a.phase]} opacity-40`} style={{ width: pct(a.scoreBefore) }} />
++          <div className={`absolute inset-y-0 rounded-r-full ${PHASE_BG[a.phase]}`} style={{ left: pct(a.scoreBefore), width: `calc(${pct(a.scoreAfter)} - ${pct(a.scoreBefore)})` }} />
++        </div>
++        <p className="text-12 text-adm-ink-2">Before {a.scoreBefore.toFixed(1)} → after {a.scoreAfter.toFixed(1)}.</p>
++      </div>
++
++      <div>
++        <h3 className="text-13 font-semibold text-adm-ink">The five AKP slots</h3>
++        <p className="mt-2 text-12 text-adm-muted">Every chapter fills the same five slots; the AI writes the script from the first two and dresses it with the other three. Video is not made in the first release (audio first).</p>
++        <ul className="mt-8 grid min-w-0 grid-cols-1 gap-8 lg:grid-cols-5">
++          {a.slots.map((s) => {
++            const Icon = SLOT_ICON[s.role]
++            return (
++              <li key={s.role} className="flex min-w-0 flex-col gap-4 rounded-12 border border-adm-line p-12">
++                <span className="inline-flex items-center gap-6 text-12 font-semibold text-adm-ink">
++                  <Icon size={14} aria-hidden /> {s.role === 'Leads' ? 'Lead technique' : s.role === 'Supports' ? 'Support technique' : s.role}
++                </span>
++                <span className="text-11 text-adm-muted">{s.what}</span>
++                <span className="text-13 text-adm-ink">{s.akps.map((x) => x.name).join(', ') || '—'}</span>
++              </li>
++            )
++          })}
++        </ul>
++      </div>
++
++      <div className="flex min-w-0 gap-12 rounded-12 bg-adm-hover p-12">
++        <ClipboardCheck size={18} className="mt-2 shrink-0 text-adm-ink-2" aria-hidden />
++        <div className="min-w-0">
++          <h3 className="text-13 font-semibold text-adm-ink">Then a check-in</h3>
++          <p className="mt-2 text-12 text-adm-ink-2">{a.checkIn.when}</p>
++          <ul className="mt-6 flex list-disc flex-col gap-2 pl-16 text-12 text-adm-ink">
++            {a.checkIn.questions.map((q) => (
++              <li key={q}>{q}</li>
++            ))}
++          </ul>
++          <p className="mt-6 text-12 text-adm-muted">{a.checkIn.signal}</p>
++        </div>
++      </div>
++    </Panel>
++  )
++}
++
++function Fact({ icon: Icon, label, value }: { icon: typeof Clock; label: string; value: string }) {
++  return (
++    <div className="flex min-w-0 flex-col gap-4 rounded-12 border border-adm-line p-12">
++      <span className="inline-flex items-center gap-4 text-11 font-medium uppercase tracking-wider text-adm-muted">
++        <Icon size={12} aria-hidden /> {label}
++      </span>
++      <span className="text-19 font-semibold tabular-nums text-adm-ink">{value}</span>
++    </div>
++  )
++}
++
++/* -------------------------------------------------------------- 2 · Phases */
++
++function Phases() {
++  const rows = useMemo(() => phaseChain(), [])
++  const total = rows.reduce((s, r) => s + r.chapters, 0)
++  return (
++    <Panel id="phases" title="2 · How chapters add up to a StateFlip" description={`Sleep in full: ${total} chapters from a score of ${BAD_SCORE} to ${GOOD_SCORE}, in three ${PHASE_WORD.toLowerCase()}s. Each ${PHASE_WORD.toLowerCase()} ends at a step the person can feel.`} actions={<ProposedWord />}>
++      <div className="flex h-24 min-w-0 gap-2" role="img" aria-label={rows.map((r) => `${r.name}: chapters ${r.firstChapter} to ${r.lastChapter}`).join('; ')}>
++        {rows.map((r) => (
++          <div key={r.phase} className={`flex min-w-0 items-center justify-center rounded-4 ${PHASE_BG[r.phase]} text-11 font-semibold text-adm-on-solid`} style={{ flex: r.chapters }}>
++            {r.chapters}
++          </div>
++        ))}
++      </div>
++      <ol className="grid min-w-0 grid-cols-1 gap-8 lg:grid-cols-[1fr_auto_1fr_auto_1fr] lg:items-stretch">
++        {rows.map((r, i) => (
++          <li key={r.phase} className="contents">
++            {i > 0 && (
++              <span className="flex items-center justify-center text-adm-muted" aria-hidden>
++                <ArrowRight size={16} className="rotate-90 lg:rotate-0" />
++              </span>
++            )}
++            <div className={`flex min-w-0 flex-col gap-8 rounded-12 border-l-4 ${PHASE_BORDER[r.phase]} bg-adm-surface p-12 ring-1 ring-adm-line`}>
++              <div className="flex flex-wrap items-center justify-between gap-6">
++                <PhaseChip phase={r.phase} />
++                <span className="text-11 text-adm-muted">moves in {r.pace}</span>
++              </div>
++              <p className="text-12 text-adm-ink-2">{r.plain}</p>
++              <dl className="grid grid-cols-2 gap-x-8 gap-y-4 text-12">
++                <dt className="text-adm-muted">Score</dt>
++                <dd className="text-right tabular-nums text-adm-ink">{r.from.toFixed(0)} → {r.to.toFixed(0)}</dd>
++                <dt className="text-adm-muted">Chapters</dt>
++                <dd className="text-right tabular-nums text-adm-ink">{r.chapters} (no. {r.firstChapter}–{r.lastChapter})</dd>
++                <dt className="text-adm-muted">Length each</dt>
++                <dd className="text-right tabular-nums text-adm-ink">{r.minutesEach} min</dd>
++                <dt className="text-adm-muted">Listens each</dt>
++                <dd className="text-right tabular-nums text-adm-ink">{r.listensEach}</dd>
++                <dt className="text-adm-muted">Listening</dt>
++                <dd className="text-right tabular-nums font-semibold text-adm-ink">{r.listeningMinutes} min</dd>
++              </dl>
++            </div>
++          </li>
++        ))}
++      </ol>
++      <p className="text-12 text-adm-muted">Chapter 1 is 3 minutes, a first taste; the rest follow their {PHASE_WORD.toLowerCase()}’s length. A re-listen makes no new content: it costs listening time, not AI time.</p>
++    </Panel>
++  )
++}
++
++/* ------------------------------------------------------- 3 · Repeats, compared */
++
++function SideCard({ m, tone }: { m: ModelSide; tone: 'today' | 'proposal' }) {
++  const rows: [string, string][] = [
++    ['Chapters', String(m.chapters)],
++    ['AI-made minutes', String(m.aiMinutes)],
++    ['Listens', String(m.listens)],
++    ['Listening minutes', String(m.listeningMinutes)],
++    ['Rest days', String(m.restDays)],
++    ['Days to flip', `${m.days} (${weeks(m.days)} weeks)`],
++  ]
++  return (
++    <div className={`flex min-w-0 flex-col gap-8 rounded-12 p-12 ${tone === 'today' ? 'border border-adm-line' : 'border border-dashed border-adm-s1 bg-adm-s1/6'}`}>
++      <div className="flex flex-wrap items-center justify-between gap-6">
++        <h3 className="text-13 font-semibold text-adm-ink">{m.label}</h3>
++        <span className={`rounded-full px-8 py-2 text-11 font-medium ${tone === 'today' ? 'bg-adm-good/12 text-adm-good-ink' : 'bg-adm-s1/12 text-adm-info-ink'}`}>{tone === 'today' ? 'Live model' : 'Proposal · not applied'}</span>
++      </div>
++      <dl className="grid grid-cols-[1fr_auto] gap-x-8 gap-y-6 text-13">
++        {rows.map(([k, v]) => (
++          <div key={k} className="contents">
++            <dt className="text-adm-ink-2">{k}</dt>
++            <dd className={`text-right tabular-nums ${k === 'Days to flip' ? 'font-semibold text-adm-ink' : 'text-adm-ink'}`}>{v}</dd>
++          </div>
++        ))}
++      </dl>
++    </div>
++  )
++}
++
++function Repeats({ today, proposal }: { today: ModelSide; proposal: ModelSide }) {
++  return (
++    <Panel id="repeats" title="3 · Repeats and spacing: today and the proposal" description={`Training models (fitness, martial arts, sport, habit and sleep research) dose practice by repeats, gaps, rest and step-ups. Same sleep plan, same ${DEFAULT_MINUTES_PER_DAY} minutes a day on both sides: only the days change.`}>
++      <div className="grid min-w-0 grid-cols-1 gap-12 lg:grid-cols-2">
++        <SideCard m={today} tone="today" />
++        <SideCard m={proposal} tone="proposal" />
++      </div>
++      <p className="text-13 text-adm-ink">
++        The proposal adds <span className="font-semibold">{proposal.days - today.days} days</span> ({today.days} → {proposal.days}) for the same {today.chapters} chapters and {today.listeningMinutes} listening minutes: {proposal.restDays} rest days, an easier first week, a lighter fourth week and spaced re-listens.
++      </p>
++      <div className="min-w-0 overflow-x-auto">
++        <table className="w-full min-w-[320px] text-left text-12">
++          <thead className="text-11 uppercase tracking-wider text-adm-muted">
++            <tr className="border-b border-adm-line">
++              <th className="py-6 pr-8 font-medium">Rule</th>
++              <th className="py-6 pr-8 font-medium">Proposal</th>
++              <th className="hidden py-6 pr-8 font-medium lg:table-cell">Evidence</th>
++              <th className="py-6 font-medium">Today</th>
++            </tr>
++          </thead>
++          <tbody>
++            {REP_RULES.map((r) => (
++              <tr key={r.id} className="border-b border-adm-line align-top last:border-0">
++                <td className="py-6 pr-8 font-mono text-adm-muted">{r.id}</td>
++                <td className="py-6 pr-8 text-adm-ink">{r.rule}</td>
++                <td className="hidden py-6 pr-8 text-adm-ink-2 lg:table-cell">{r.source}</td>
++                <td className="py-6 text-adm-ink-2">{r.today}</td>
++              </tr>
++            ))}
++          </tbody>
++        </table>
++      </div>
++    </Panel>
++  )
++}
++
++/* ------------------------------------------------------- 4 · Sleep timeline */
++
++function Calendar({ m }: { m: ModelSide }) {
++  const max = Math.max(...m.schedule.map((d) => d.minutes), 1)
++  const weeksOf: TimeDay[][] = []
++  for (let i = 0; i < m.schedule.length; i += 7) weeksOf.push(m.schedule.slice(i, i + 7))
++  return (
++    <div className="flex min-w-0 flex-col gap-6">
++      <h3 className="text-13 font-semibold text-adm-ink">
++        {m.label} · {m.days} days
++      </h3>
++      <div className="grid grid-cols-[28px_repeat(7,1fr)] gap-2 text-11 text-adm-muted">
++        <span />
++        {[1, 2, 3, 4, 5, 6, 7].map((d) => (
++          <span key={d} className="text-center">D{d}</span>
++        ))}
++      </div>
++      {weeksOf.map((w, wi) => (
++        <div key={wi} className="grid grid-cols-[28px_repeat(7,1fr)] gap-2">
++          <span className="self-center text-11 text-adm-muted">W{wi + 1}</span>
++          {w.map((d) => (
++            <div
++              key={d.day}
++              title={d.sittings.length ? `Day ${d.day}: ${d.sittings.map((s) => `chapter ${s.chapter}${s.listen > 1 ? ` (listen ${s.listen})` : ''}`).join(', ')} · ${d.minutes} min` : `Day ${d.day}: rest`}
++              className={`flex h-32 flex-col-reverse gap-1 overflow-hidden rounded-4 p-1 ${d.sittings.length ? 'bg-adm-hover' : 'bg-[repeating-linear-gradient(45deg,var(--color-adm-hover)_0_4px,transparent_4px_8px)] ring-1 ring-adm-line'}`}
++            >
++              {d.sittings.map((s, i) => (
++                <span key={i} className={`block shrink-0 rounded-2 ${PHASE_BG[s.layer]} ${s.listen > 1 ? 'opacity-55' : ''}`} style={{ height: `${(s.minutes / max) * 100}%` }} />
++              ))}
++            </div>
++          ))}
++        </div>
++      ))}
++    </div>
++  )
++}
++
++function Timeline({ today, proposal }: { today: ModelSide; proposal: ModelSide }) {
++  return (
++    <Panel id="timeline" title={`4 · Sleep, day by day: ${today.chapters} chapters`} description="Each square is a day; its bars are that day’s sittings, as tall as their minutes. Solid = a first listen, faded = a re-listen, striped = a rest day.">
++      <div className="flex flex-wrap gap-12 text-12 text-adm-ink-2">
++        {(['mood', 'habit', 'skill'] as Layer[]).map((p) => (
++          <span key={p} className="inline-flex items-center gap-4">
++            <span className={`size-10 rounded-2 ${PHASE_BG[p]}`} aria-hidden /> {PHASE_NAME[p]}
++          </span>
++        ))}
++      </div>
++      <div className="grid min-w-0 grid-cols-1 gap-24 lg:grid-cols-2">
++        <Calendar m={today} />
++        <Calendar m={proposal} />
++      </div>
++    </Panel>
++  )
++}
++
++/* ------------------------------------------------------- 5 · Per StateFlip */
++
++function PerFlip() {
++  const rows = useMemo(() => flipTable(), [])
++  return (
++    <Panel id="per-stateflip" title="5 · Per StateFlip" description={`Chapters from the one model (the middle person of each group; sleep also in full), ${DEFAULT_MINUTES_PER_DAY} minutes a day, split by ${PHASE_WORD.toLowerCase()}.`}>
++      <ul className="flex min-w-0 flex-col gap-8">
++        {rows.map((r, i) => (
++          <li key={`${r.id}-${i}`} className="grid min-w-0 grid-cols-1 gap-8 rounded-12 border border-adm-line p-12 lg:grid-cols-[1.4fr_1fr_repeat(3,96px)] lg:items-center">
++            <div className="min-w-0">
++              <p className="text-13 font-semibold text-adm-ink">{r.title}</p>
++              <p className="text-11 text-adm-muted">{r.who}</p>
++            </div>
++            <div className="flex min-w-0 flex-col gap-4">
++              <div className="flex h-10 min-w-0 gap-1 overflow-hidden rounded-full" role="img" aria-label={`${r.byPhase.mood} mood, ${r.byPhase.habit} habit, ${r.byPhase.skill} skill chapters`}>
++                {(['mood', 'habit', 'skill'] as Layer[]).map((p) => (r.byPhase[p] ? <span key={p} className={PHASE_BG[p]} style={{ flex: r.byPhase[p] }} /> : null))}
++              </div>
++              <span className="text-11 tabular-nums text-adm-muted">{r.byPhase.mood} · {r.byPhase.habit} · {r.byPhase.skill}</span>
++            </div>
++            <div className="grid grid-cols-3 gap-8 lg:contents">
++              <Num label="Chapters" value={r.chapters} sub={`${r.listeningMinutes} min`} />
++              <Num label="Days today" value={r.daysToday} />
++              <Num label="Days, proposal" value={r.daysProposal} accent />
++            </div>
++          </li>
++        ))}
++      </ul>
++    </Panel>
++  )
++}
++
++function Num({ label, value, sub, accent }: { label: string; value: number; sub?: string; accent?: boolean }) {
++  return (
++    <div className="flex flex-col lg:items-end">
++      <span className="text-11 text-adm-muted">{label}</span>
++      <span className={`text-15 font-semibold tabular-nums ${accent ? 'text-adm-info-ink' : 'text-adm-ink'}`}>{value}</span>
++      {sub && <span className="text-11 tabular-nums text-adm-muted">{sub} listening</span>}
++    </div>
++  )
++}
++
++export function ChaptersExplainedPage() {
++  const { today, proposal } = useMemo(() => compareModels(), [])
++  return (
++    <div className="flex flex-col gap-24">
++      <PreparedHeader
++        title="The chapter model, explained"
++        description="What a chapter is, how chapters add up to a StateFlip, and the repetitions proposal beside today’s model. Every number is read from the live chapter model; the proposal is computed here and not applied."
++      />
++      <OneChapter />
++      <Phases />
++      <Repeats today={today} proposal={proposal} />
++      <Timeline today={today} proposal={proposal} />
++      <PerFlip />
++      <p className="text-12 text-adm-muted">Lengths, listens and pace are assumptions until real listening and check-in data; the live plan re-plans from each check-in. The proposal’s rules come from the repetitions research (fitness periodisation, spaced repetition, habit formation, MBSR, CBT-I).</p>
++    </div>
++  )
++}
+diff --git a/src/admin/next/pages/NamingV2Page.tsx b/src/admin/next/pages/NamingV2Page.tsx
+new file mode 100644
+index 0000000..d0d725a
+--- /dev/null
++++ b/src/admin/next/pages/NamingV2Page.tsx
+@@ -0,0 +1,267 @@
++import { ArrowRight, Download, Search } from 'lucide-react'
++import { useMemo, useState } from 'react'
++import { inputClass, Panel, StatCard } from '../../components/ui'
++import { downloadText } from '../../data/akpExport'
++import { NAME_MAX_WORDS, UNIVERSAL_FUNCTIONS, type UniversalFunction } from '../../data/akpUniversal'
++import { NAME_RULES } from '../naming/nameRules'
++import { namingCsvRows, namingSummary, namingV2, type NamingRow } from '../naming/namingV2'
++import { PreparedHeader } from '../PreparedHeader'
++
++const fmt = (n: number) => n.toLocaleString('en-GB')
++const cell = (v: string) => (/[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)
++
++type Filter = 'changed' | 'name' | 'id' | 'all'
++const FILTERS: { id: Filter; label: string }[] = [
++  { id: 'changed', label: 'Any change' },
++  { id: 'name', label: 'Name fixed' },
++  { id: 'id', label: 'Id changed' },
++  { id: 'all', label: 'All AKPs' },
++]
++const PAGE = 50
++
++const ID_WHAT: { fn: UniversalFunction; label: string; what: string }[] = [
++  { fn: 'Business', label: 'Business', what: 'Function, layer, then one of the 18 Business dimensions, then the number.' },
++  { fn: 'Wellness', label: 'Wellness', what: 'Function, layer, then the sub-branch (the level 2.1 adds), then the number.' },
++  { fn: 'Product', label: 'Product, Brand, Analysis', what: 'Unchanged: 2.1 does not change their structure.' },
++]
++
++function Arrow() {
++  return <ArrowRight size={12} className="shrink-0 text-adm-muted" aria-label="becomes" />
++}
++
++function RowCard({ r }: { r: NamingRow }) {
++  return (
++    <li className="flex min-w-0 flex-col gap-8 rounded-12 border border-adm-line bg-adm-surface p-12" data-naming-card>
++      <div className="flex flex-wrap items-center gap-6 text-11 text-adm-muted">
++        <span>{r.uFunction}</span>
++        <span aria-hidden>·</span>
++        <span>{r.v2Dimension}</span>
++      </div>
++      <div className="flex min-w-0 flex-wrap items-center gap-6 text-13">
++        <span className={r.nameFixed ? 'text-adm-ink-2 line-through decoration-adm-muted/60' : 'text-adm-ink'}>{r.name}</span>
++        {r.nameFixed && (
++          <>
++            <Arrow />
++            <span className="font-semibold text-adm-ink">{r.v2Name}</span>
++          </>
++        )}
++      </div>
++      <div className="flex min-w-0 flex-wrap items-center gap-6 font-mono text-12">
++        <span className="text-adm-ink-2">{r.uId}</span>
++        {r.idChanged && (
++          <>
++            <Arrow />
++            <span className="font-semibold text-adm-ink">{r.v2Id}</span>
++          </>
++        )}
++      </div>
++      {(r.nameFixed || r.idChanged) && (
++        <p className="text-12 text-adm-muted">
++          {[r.nameFixed ? r.nameReason : '', r.idChanged ? r.idReason : ''].filter(Boolean).join(' · ')}
++        </p>
++      )}
++    </li>
++  )
++}
++
++function BeforeAfter() {
++  const rows = useMemo(() => namingV2(), [])
++  const [q, setQ] = useState('')
++  const [filter, setFilter] = useState<Filter>('changed')
++  const [fn, setFn] = useState<UniversalFunction | 'all'>('all')
++  const [shown, setShown] = useState(PAGE)
++  const hits = useMemo(() => {
++    const s = q.trim().toLowerCase()
++    return rows.filter((r) => {
++      if (fn !== 'all' && r.uFunction !== fn) return false
++      if (filter === 'changed' && !r.nameFixed && !r.idChanged) return false
++      if (filter === 'name' && !r.nameFixed) return false
++      if (filter === 'id' && !r.idChanged) return false
++      if (!s) return true
++      return `${r.name} ${r.v2Name} ${r.uId} ${r.v2Id} ${r.v2Dimension} ${r.id}`.toLowerCase().includes(s)
++    })
++  }, [rows, q, filter, fn])
++  const page = hits.slice(0, shown)
++  const exportCsv = () => downloadText('akp-naming-v2.csv', namingCsvRows(hits).map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n')
++  return (
++    <Panel
++      id="before-after"
++      title="Before → after"
++      description="Every AKP: old name → new name, old id → new id, and why. Search by name, id or dimension."
++      actions={
++        <button type="button" onClick={exportCsv} className="inline-flex items-center gap-6 rounded-8 border border-adm-line bg-adm-surface px-12 py-6 text-13 font-medium text-adm-ink hover:bg-adm-hover">
++          <Download size={14} aria-hidden /> Export {fmt(hits.length)} as CSV
++        </button>
++      }
++    >
++      <div className="flex min-w-0 flex-col gap-8 lg:flex-row lg:items-center">
++        <label className="relative min-w-0 flex-1">
++          <span className="sr-only">Search names and ids</span>
++          <Search size={14} className="pointer-events-none absolute top-1/2 left-10 -translate-y-1/2 text-adm-muted" aria-hidden />
++          <input className={`${inputClass} pl-32`} value={q} onChange={(e) => { setQ(e.target.value); setShown(PAGE) }} placeholder="Search: sleep, BZ-TEC, PathAtlas…" />
++        </label>
++        <label className="min-w-0">
++          <span className="sr-only">Function</span>
++          <select className={inputClass} value={fn} onChange={(e) => { setFn(e.target.value as UniversalFunction | 'all'); setShown(PAGE) }}>
++            <option value="all">All functions</option>
++            {UNIVERSAL_FUNCTIONS.map((f) => (
++              <option key={f} value={f}>{f}</option>
++            ))}
++          </select>
++        </label>
++      </div>
++      <div className="flex flex-wrap gap-6" role="group" aria-label="Show">
++        {FILTERS.map((f) => (
++          <button
++            key={f.id}
++            type="button"
++            aria-pressed={filter === f.id}
++            onClick={() => { setFilter(f.id); setShown(PAGE) }}
++            className={`rounded-full border px-12 py-4 text-12 font-medium ${filter === f.id ? 'border-adm-ink bg-adm-ink text-adm-surface' : 'border-adm-line bg-adm-surface text-adm-ink-2 hover:bg-adm-hover'}`}
++          >
++            {f.label}
++          </button>
++        ))}
++      </div>
++      <p className="text-12 text-adm-muted" aria-live="polite">
++        {fmt(hits.length)} AKPs · showing {fmt(page.length)}
++      </p>
++
++      <ul className="flex min-w-0 flex-col gap-8 lg:hidden">
++        {page.map((r) => (
++          <RowCard key={r.uId} r={r} />
++        ))}
++      </ul>
++
++      <div className="hidden min-w-0 overflow-x-auto lg:block">
++        <table className="w-full text-left text-13">
++          <thead className="text-11 uppercase tracking-wider text-adm-muted">
++            <tr className="border-b border-adm-line">
++              <th className="py-8 pr-12 font-medium">Old name</th>
++              <th className="py-8 pr-12 font-medium">New name</th>
++              <th className="py-8 pr-12 font-medium">Old id</th>
++              <th className="py-8 pr-12 font-medium">New id</th>
++              <th className="py-8 pr-12 font-medium">Dimension (2.1)</th>
++              <th className="py-8 font-medium">Why</th>
++            </tr>
++          </thead>
++          <tbody>
++            {page.map((r) => (
++              <tr key={r.uId} className="border-b border-adm-line align-top last:border-0">
++                <td className="max-w-[280px] py-8 pr-12 text-adm-ink-2">{r.name}</td>
++                <td className="py-8 pr-12 font-semibold text-adm-ink">{r.nameFixed ? r.v2Name : <span className="font-normal text-adm-muted">unchanged</span>}</td>
++                <td className="py-8 pr-12 font-mono text-12 whitespace-nowrap text-adm-ink-2">{r.uId}</td>
++                <td className="py-8 pr-12 font-mono text-12 whitespace-nowrap font-semibold text-adm-ink">{r.idChanged ? r.v2Id : <span className="font-normal text-adm-muted">unchanged</span>}</td>
++                <td className="py-8 pr-12 text-adm-ink-2">{r.uFunction} · {r.v2Dimension}</td>
++                <td className="max-w-[320px] py-8 text-12 text-adm-muted">{[r.nameFixed ? r.nameReason : '', r.idChanged ? r.idReason : ''].filter(Boolean).join(' · ') || '—'}</td>
++              </tr>
++            ))}
++          </tbody>
++        </table>
++      </div>
++      {shown < hits.length && (
++        <button type="button" onClick={() => setShown((s) => s + PAGE)} className="self-start rounded-8 border border-adm-line bg-adm-surface px-12 py-6 text-13 font-medium text-adm-ink hover:bg-adm-hover">
++          Show {Math.min(PAGE, hits.length - shown)} more
++        </button>
++      )}
++    </Panel>
++  )
++}
++
++export function NamingV2Page() {
++  const rows = useMemo(() => namingV2(), [])
++  const s = useMemo(() => namingSummary(rows), [rows])
++  const wl = s.byFunction.find((f) => f.fn === 'Wellness')!
++  const bz = s.byFunction.find((f) => f.fn === 'Business')!
++  return (
++    <div className="flex flex-col gap-24">
++      <PreparedHeader
++        title="Universal naming v2"
++        description="Every AKP under AKP proposal 2.1: the new universal ids, and a fixed name for every name that breaks the business owner’s naming rules. Computed from the live catalogue, which stays as it is."
++      />
++
++      <div className="grid min-w-0 grid-cols-2 gap-12 lg:grid-cols-4">
++        <StatCard label="AKPs" value={fmt(s.total)} hint="same count as live" />
++        <StatCard label="Ids that change" value={fmt(s.idsChanged)} hint={`Wellness ${fmt(wl.idsChanged)} + Business ${fmt(bz.idsChanged)}`} />
++        <StatCard label="Names fixed" value={fmt(s.namesFixed)} hint="break at least one rule" />
++        <StatCard label={`Names over ${NAME_MAX_WORDS} words`} value={fmt(s.overFourWords)} hint="today; all fixed" />
++      </div>
++
++      <Panel id="by-function" title="What changes, by function and dimension" description="AKPs, ids that change and names fixed. Open a function to see its dimensions; Business shows the dimensions of its 18 that hold AKPs today (two are still empty).">
++        <div className="flex min-w-0 flex-col divide-y divide-adm-line">
++          <div className="grid grid-cols-[1fr_repeat(3,56px)] gap-8 pb-8 text-11 font-medium uppercase tracking-wider text-adm-muted lg:grid-cols-[1fr_repeat(3,112px)]">
++            <span>Function</span>
++            <span className="text-right">AKPs</span>
++            <span className="text-right">Ids</span>
++            <span className="text-right">Names</span>
++          </div>
++          {s.byFunction.map((f) => (
++            <details key={f.fn} className="group py-8">
++              <summary className="grid cursor-pointer list-none grid-cols-[1fr_repeat(3,56px)] gap-8 text-13 lg:grid-cols-[1fr_repeat(3,112px)]">
++                <span className="font-semibold text-adm-ink">
++                  <span className="mr-4 inline-block text-adm-muted transition-transform group-open:rotate-90" aria-hidden>›</span>
++                  {f.fn} <span className="font-normal text-adm-muted">· {f.dims.length} dimensions</span>
++                </span>
++                <span className="text-right tabular-nums">{fmt(f.total)}</span>
++                <span className="text-right tabular-nums">{fmt(f.idsChanged)}</span>
++                <span className="text-right tabular-nums">{fmt(f.namesFixed)}</span>
++              </summary>
++              <ul className="mt-6 flex flex-col gap-4 pl-16">
++                {f.dims.map((d) => (
++                  <li key={d.name} className="grid grid-cols-[1fr_repeat(3,56px)] gap-8 text-12 text-adm-ink-2 lg:grid-cols-[1fr_repeat(3,112px)]">
++                    <span className="min-w-0 truncate">{d.name}</span>
++                    <span className="text-right tabular-nums">{fmt(d.total)}</span>
++                    <span className="text-right tabular-nums">{fmt(d.idsChanged)}</span>
++                    <span className="text-right tabular-nums">{fmt(d.namesFixed)}</span>
++                  </li>
++                ))}
++              </ul>
++            </details>
++          ))}
++          <div className="grid grid-cols-[1fr_repeat(3,56px)] gap-8 pt-8 text-13 font-semibold lg:grid-cols-[1fr_repeat(3,112px)]">
++            <span>All</span>
++            <span className="text-right tabular-nums">{fmt(s.total)}</span>
++            <span className="text-right tabular-nums">{fmt(s.idsChanged)}</span>
++            <span className="text-right tabular-nums">{fmt(s.namesFixed)}</span>
++          </div>
++        </div>
++      </Panel>
++
++      <div className="grid min-w-0 grid-cols-1 gap-16 lg:grid-cols-2">
++        <Panel id="rules" title="The naming rules" description="From the business owner’s answers (1 Dec): plain English, no abbreviations, max 4 words; and one convention in every function (3 Dec).">
++          <ul className="flex flex-col gap-12">
++            {NAME_RULES.map((r) => (
++              <li key={r.id} className="flex flex-col gap-2">
++                <div className="flex flex-wrap items-baseline justify-between gap-8">
++                  <h3 className="text-13 font-semibold text-adm-ink">{r.title}</h3>
++                  <span className="text-12 tabular-nums text-adm-muted">{fmt(s.byRule[r.id])} names break it</span>
++                </div>
++                <p className="text-12 text-adm-ink-2"><span className="font-medium">Breaks it:</span> {r.check}</p>
++                <p className="text-12 text-adm-ink-2"><span className="font-medium">Fix:</span> {r.fix}</p>
++              </li>
++            ))}
++          </ul>
++          <p className="text-12 text-adm-muted">A name can break more than one rule, so these counts add up to more than the {fmt(s.namesFixed)} names fixed. Singular nouns (“Trust”, not “Trusts”) are not checked by a rule; they need a person’s eye.</p>
++        </Panel>
++        <Panel id="ids" title="The universal id under 2.1" description="FUNCTION-LAYER-NUMBER stays; the level 2.1 adds sits before the number. The old id is kept beside it.">
++          <ul className="flex flex-col gap-12">
++            {ID_WHAT.map((f) => ({ ...f, row: rows.find((r) => r.uFunction === f.fn)! })).map((f) => (
++              <li key={f.fn} className="flex flex-col gap-4">
++                <h3 className="text-13 font-semibold text-adm-ink">{f.label}</h3>
++                <div className="flex flex-wrap items-center gap-6 font-mono text-12">
++                  <span className="rounded-4 bg-adm-hover px-6 py-2 text-adm-ink-2">{f.row.uId}</span>
++                  <Arrow />
++                  <span className="rounded-4 bg-adm-hover px-6 py-2 font-semibold text-adm-ink">{f.row.v2Id}</span>
++                </div>
++                <p className="text-12 text-adm-ink-2">{f.what}</p>
++              </li>
++            ))}
++          </ul>
++          <p className="text-12 text-adm-muted">Numbered in catalogue order inside each prefix, so the same catalogue always gets the same ids. Checked: no two AKPs share a new id, every AKP is mapped once, Business still holds {fmt(bz.total)}.</p>
++        </Panel>
++      </div>
++
++      <BeforeAfter />
++    </div>
++  )
++}
+diff --git a/src/admin/next/pages/NextHubPage.tsx b/src/admin/next/pages/NextHubPage.tsx
+new file mode 100644
+index 0000000..836de97
+--- /dev/null
++++ b/src/admin/next/pages/NextHubPage.tsx
+@@ -0,0 +1,54 @@
++import { ArrowRight, CircleDashed, Clock } from 'lucide-react'
++import { Link } from 'react-router-dom'
++import { PreparedHeader } from '../PreparedHeader'
++import { nextPath, PREP_PACKAGES, PREP_STATUS_TEXT, type PrepStatus } from '../registry'
++
++const STATUS_STYLE: Record<PrepStatus, string> = {
++  prepared: 'bg-adm-good/12 text-adm-good-ink',
++  'waiting on approval': 'bg-adm-s1/12 text-adm-info-ink',
++}
++
++export function NextHubPage() {
++  const waiting = PREP_PACKAGES.filter((p) => p.status === 'waiting on approval').length
++  return (
++    <div className="flex flex-col gap-24">
++      <PreparedHeader
++        back={false}
++        title="Prepared for approval"
++        description="Work built ahead of the business owner’s yes. Each package reads the live data and shows what would change; nothing here is live, and nothing here changes the live pages."
++      />
++      <p className="text-13 text-adm-ink-2">
++        {PREP_PACKAGES.length} packages · {waiting} waiting on approval. When he says yes, a package is switched on as it is: no extra build.
++      </p>
++      <ul className="grid min-w-0 grid-cols-1 gap-12 lg:grid-cols-2">
++        {PREP_PACKAGES.map((p) => (
++          <li key={p.slug} className="flex min-w-0 flex-col gap-12 rounded-12 border border-adm-line bg-adm-surface p-16" data-prep-package={p.slug}>
++            <div className="flex flex-wrap items-center gap-8">
++              <span className="rounded-full bg-adm-hover px-8 py-2 text-11 font-medium text-adm-ink-2">{p.area}</span>
++              <span className={`inline-flex items-center gap-4 rounded-full px-8 py-2 text-11 font-medium ${STATUS_STYLE[p.status]}`}>
++                {p.status === 'prepared' ? <CircleDashed size={12} aria-hidden /> : <Clock size={12} aria-hidden />}
++                {PREP_STATUS_TEXT[p.status]}
++              </span>
++            </div>
++            <div>
++              <h2 className="text-15 font-semibold text-adm-ink">{p.title}</h2>
++              <p className="mt-4 text-13 text-adm-ink-2">{p.summary}</p>
++            </div>
++            <div>
++              <h3 className="text-11 font-medium uppercase tracking-wider text-adm-muted">What changes on approval</h3>
++              <ul className="mt-6 flex list-disc flex-col gap-4 pl-16 text-13 text-adm-ink">
++                {p.changes.map((c) => (
++                  <li key={c}>{c}</li>
++                ))}
++              </ul>
++            </div>
++            <p className="text-12 text-adm-muted">Waits on: {p.waitsOn}</p>
++            <Link to={nextPath(p.slug)} className="mt-auto inline-flex w-fit items-center gap-6 rounded-8 bg-adm-ink px-12 py-8 text-13 font-medium text-adm-surface hover:opacity-90">
++              Open {p.title.toLowerCase()} <ArrowRight size={14} aria-hidden />
++            </Link>
++          </li>
++        ))}
++      </ul>
++    </div>
++  )
++}
+diff --git a/src/admin/next/registry.ts b/src/admin/next/registry.ts
+new file mode 100644
+index 0000000..514c15d
+--- /dev/null
++++ b/src/admin/next/registry.ts
+@@ -0,0 +1,68 @@
++/**
++ * Prepared for approval (U211, J295): the work packages built ahead of the
++ * business owner's yes, listed at /admin/next. Nothing here is linked from a
++ * menu and nothing here writes to the live data: each package reads the live
++ * catalogue and computes its own shadow version beside it.
++ *
++ * To add a package: append an entry below, add its route under
++ * `admin/next/<slug>` in App.tsx (inside the RELEASES.nextPrep block), and
++ * start its page with <PreparedHeader> so it carries the "Prepared · not live"
++ * chip. Keep `changes` to what flips when he says yes, in plain words.
++ */
++
++export type PrepStatus = 'prepared' | 'waiting on approval'
++
++export const PREP_STATUS_TEXT: Record<PrepStatus, string> = {
++  prepared: 'Prepared',
++  'waiting on approval': 'Waiting on approval',
++}
++
++export interface PrepPackage {
++  /** URL segment under /admin/next. */
++  slug: string
++  title: string
++  /** One sentence: what it is. */
++  summary: string
++  /** What switches on when it is approved, one line each. */
++  changes: string[]
++  status: PrepStatus
++  /** What it waits on, in plain words. */
++  waitsOn: string
++  /** Which function or area it touches, for the hub's filter chips. */
++  area: 'AKP' | 'Chapters' | 'Reports' | 'Business' | 'Product'
++}
++
++export const NEXT_BASE = '/admin/next'
++export const nextPath = (slug: string) => `${NEXT_BASE}/${slug}`
++
++export const PREP_PACKAGES: PrepPackage[] = [
++  {
++    slug: 'naming',
++    title: 'Universal naming v2',
++    summary: 'Every AKP id under the 2.1 structure, and every name that breaks the naming rules shortened to a name that keeps them.',
++    changes: [
++      'Business ids carry the 18 Business dimensions instead of the five branches.',
++      'Wellness ids carry the sub-branch, the level 2.1 adds.',
++      'Names over 4 words, with symbols, Title Case, abbreviations or duplicates get a fixed name; the old one is kept as the legacy name.',
++      'Product, Brand and Analysis ids stay as they are.',
++    ],
++    status: 'waiting on approval',
++    waitsOn: 'The business owner’s yes to AKP proposal 2.1.',
++    area: 'AKP',
++  },
++  {
++    slug: 'chapters',
++    title: 'The chapter model, explained',
++    summary: 'What one chapter is, how chapters add up to a StateFlip through the three phases, and the repetitions proposal set beside today’s model.',
++    changes: [
++      'One page that explains a chapter, its five AKP slots and its check-in.',
++      '“Phase” for Mood, Habit and Skill (proposed word, instead of “layer”).',
++      'The repetitions rules (rest day, easier first week, lighter fourth week, spaced re-listens), if approved.',
++    ],
++    status: 'waiting on approval',
++    waitsOn: 'The word “Phase” and the repetitions rules, both open with the business owner.',
++    area: 'Chapters',
++  },
++]
++
++export const prepBySlug = (slug: string) => PREP_PACKAGES.find((p) => p.slug === slug)
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index db49528..1019f4a 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -104,4 +104,6 @@ export const RELEASES = {
+   audienceCnn: true, // released to production 4 Dec 2026 (U200, J276)
+   /** Admin → Personas → persona set v5 (U206, J289): 1,000 people generated from the business owner's Audience CNN clusters, with a v4 ↔ v5 switch and "What changed from v4". Staging only until asked. */
+   personasV5: BUILD.environment !== 'production',
++  /** Admin → Prepared for approval (U211, J295): /admin/next, work prepared for the business owner's yes (universal naming v2, the chapter model explained). On both sites but linked from no menu: reachable by URL only, and it reads the live data without changing it. */
++  nextPrep: true,
+ } as const
+-- 
+2.43.0
+
