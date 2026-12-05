@@ -30,7 +30,7 @@ the MVP (A64); the Vimeo videos skipped (J171).
 | 2 | AKP-1 | Marketing: its own function, or inside Brand? | His 1 Dec answer and his 2 Dec "4 functions" contradict each other; every Brand/Marketing count depends on it |
 | 3 | CH-1 | Sleep takes 65 days in our model, 10 in his mock-up: which is right? | The Coach Planner, the chapter cost and the app's promise all read this number |
 | 4 | BIZ-1 | Feature lock for API v1 and the 10 metrics: can he sign off a one-page list? | The backend cannot be planned without it (O54, O46) |
-| 5 | AUD-1 | Do his 195 persona clusters replace our 16 life situations, or sit above them? (and the duplicate names) | Decides how the Personas page and the buyer agents are built from here |
+| 5 | AUD-1 | Do his 195 persona clusters replace our 15 life situations, or sit above them? (and the duplicate names) | Decides how the Personas page and the buyer agents are built from here |
 
 ### WhatsApp-ready (copy as is)
 
@@ -45,7 +45,7 @@ Hi! Five quick questions so we can keep moving:
 
 4) Feature lock: can you sign off a one-page list of what the first backend (API v1) must serve, plus the 10 metrics we track? After that new ideas go to a backlog. We'll send the draft list.
 
-5) Audience CNN: should your 195 persona clusters replace our 16 life situations, or sit above them as the targeting layer? And 20 cluster names appear twice (e.g. P003/P004): duplicates, or two variants?
+5) Audience CNN: should your 195 persona clusters replace our 15 life situations, or sit above them as the targeting layer? And 20 cluster names appear twice (e.g. P003/P004): duplicates, or two variants?
 ```
 
 ---
@@ -428,9 +428,9 @@ Hi! Five quick questions so we can keep moving:
 
 | ID | Question to paste | Context | Why we ask | Our default | Priority |
 | --- | --- | --- | --- | --- | --- |
-| HUB-1 | Which AI suppliers do you actually want accounts with (script, voice, music, image, video)? | /admin/api-hub lists 22 suppliers; none is called yet. | Integration checklists stay "to confirm" until real accounts exist; the backend needs keys. | Claude for script, ElevenLabs or OpenAI for voice, a licensed music library, FLUX for image, no video. | Important |
+| HUB-1 | Which AI suppliers do you actually want accounts with (script, voice, music, image, video)? | /admin/api-hub lists 22 suppliers; none is called yet. | Integration checklists stay "to confirm" until real accounts exist; the backend needs keys. | Claude for script, ElevenLabs or OpenAI for voice, generated music with a commercial licence (Stable Audio, the API Hub default), FLUX for image, no video. | Important |
 | HUB-2 | For the model tournament, is quality 70 : cost 30 the right weight, and may an AI judge count as an early quality signal? | Tournament section on /admin/api-hub, weights are ours. | Decides which supplier wins each task and the cost per StateFlip. | 70/30, AI judge 20% until real users exist. | Nice to know |
-| HUB-3 | Music: licensed library or AI-generated? Is video out of the MVP chapters? | Media frameworks + API Hub. | Licence terms and cost per chapter depend on it. | Licensed library; no video in wellness chapters. | Important |
+| HUB-3 | Music: AI-generated with a commercial licence, or a licensed library? Is video out of the MVP chapters? | Media frameworks + API Hub. | Licence terms and cost per chapter depend on it. | Generated music with a commercial licence (same as MED-3); no video in wellness chapters. | Important |
 | CC-1 | Who reviews AKPs, and should we start with the 104 Foundation AKPs behind the Command Center's MVP set? | /admin/command-center: 339 AKPs needed, 0 reviewed. | Review is the main launch blocker. | Start with those 104. | Blocking |
 | CC-2 | Your 10,087 AKPs: which families are in it that our 4,058 do not have? | Command Center states both numbers. | We may be missing whole groups. | Keep 4,058 until the data arrives. | Important |
 | CC-3 | Should buyer-agent runs feed the feature ranking (11 of 13 lifts are assumptions today)? | AI brain feature ranking, Command Center. | Turns assumed lifts into simulated evidence. | Yes, from buyer agent v2. | Nice to know |

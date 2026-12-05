@@ -104,7 +104,7 @@ const DIM_WORDS: [RegExp, DimCode][] = [
 const B2B_WORDS = /corporate|professional|career|tech worker|workplace|team|leader|employee|healthcare worker/i
 const B2B2C_WORDS = /chronic|recovery|diabet|cardio|autoimmune|postpartum|addiction|clinical|condition|symptom/i
 
-/** Words that point at one of our 16 v4 life situations. Ours. */
+/** Words that point at one of our 15 v4 life situations. Ours. */
 const SCENARIO_WORDS: [RegExp, ScenarioId][] = [
   [/student|exam|early adult|18-24/i, 'exams'],
   [/new parent|postpartum|parenting/i, 'new-parent'],

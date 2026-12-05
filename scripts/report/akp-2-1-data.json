@@ -1,5 +1,5 @@
 {
- "generatedFrom": "Computed from the Aurelia data modules on 5 December 2026 (AKP proposal 2.1, naming v2, chapter model, features and buyers on 2.1, AKP Insights, simulator, persona set v5, media frameworks).",
+ "generatedFrom": "Computed from the Aurelia data modules on 5 December 2026 (AKP proposal 2.1, naming v2, chapter model, features and buyers on 2.1, AKP Insights, simulator, persona sets v4 and v5, media frameworks, API Hub, Command Center); the next-steps section adds the research of the same day.",
  "date": "5 December 2026",
  "total": 4058,
  "fnTotals": {
@@ -5429,7 +5429,8 @@
     "6": 37,
     "7": 1
    }
-  }
+  },
+  "lifeSituations": 15
  },
  "buyers": {
   "v2": {
@@ -6944,5 +6945,663 @@
    "short": "These 18 Business dimensions until yours arrive",
    "text": "We will use the 18 Business dimensions drafted here until you send your Figma Make list."
   }
- ]
+ ],
+ "hub": {
+  "summary": {
+   "suppliers": 22,
+   "vendors": 7,
+   "tasks": 7,
+   "inUse": 4,
+   "candidates": 15,
+   "notIntegrated": 3
+  },
+  "tasks": [
+   {
+    "id": "script",
+    "label": "Script (LLM)",
+    "inUse": [
+     "Claude Sonnet 5"
+    ],
+    "options": 3
+   },
+   {
+    "id": "voice",
+    "label": "Voice (TTS)",
+    "inUse": [
+     "ElevenLabs Flash / Turbo"
+    ],
+    "options": 5
+   },
+   {
+    "id": "music",
+    "label": "Music",
+    "inUse": [
+     "Stable Audio 2.5"
+    ],
+    "options": 3
+   },
+   {
+    "id": "image",
+    "label": "Image",
+    "inUse": [
+     "Google Nano Banana 2"
+    ],
+    "options": 5
+   },
+   {
+    "id": "video",
+    "label": "Video",
+    "inUse": [],
+    "options": 2
+   },
+   {
+    "id": "analysis",
+    "label": "Analysis (LLM)",
+    "inUse": [],
+    "options": 2
+   },
+   {
+    "id": "embeddings",
+    "label": "Embeddings",
+    "inUse": [],
+    "options": 2
+   }
+  ],
+  "fns": [
+   {
+    "id": "wellness",
+    "label": "Wellness"
+   },
+   {
+    "id": "brand",
+    "label": "Brand"
+   },
+   {
+    "id": "product",
+    "label": "Product"
+   },
+   {
+    "id": "business",
+    "label": "Business"
+   },
+   {
+    "id": "analysis",
+    "label": "Analysis"
+   }
+  ],
+  "usage": {
+   "script": {
+    "wellness": "Writes every chapter script from the Production Brief",
+    "brand": "Ad and post copy from Brand AKPs",
+    "product": "Onboarding and in-app copy variants",
+    "business": "Buyer-agent role-play (the iteration engine)"
+   },
+   "voice": {
+    "wellness": "Speaks every chapter",
+    "brand": "Voice-overs for ads and reels"
+   },
+   "music": {
+    "wellness": "Bed under each chapter",
+    "brand": "Ad and reel soundtrack"
+   },
+   "image": {
+    "wellness": "Chapter cover",
+    "brand": "Ad and post visuals",
+    "product": "Session cards in the app"
+   },
+   "video": {
+    "brand": "Short ads and reels (off in the MVP for chapters)"
+   },
+   "analysis": {
+    "wellness": "Reads check-ins: did the state move?",
+    "brand": "Brand awareness across organic channels (mentions, share of voice, search interest) and marketing performance: CAC, LTV and LTV:CAC per channel",
+    "product": "Clusters feedback and funnel drop-offs",
+    "business": "Summarises buyer-agent runs; CAC and LTV by segment",
+    "analysis": "The AI judge of the tournament; report summaries"
+   },
+   "embeddings": {
+    "wellness": "Finds the right AKPs for a person (retrieval)",
+    "brand": "Groups organic mentions and comments by theme",
+    "analysis": "Groups similar check-ins and feedback"
+   }
+  }
+ },
+ "brain": {
+  "chosen": [
+   "need-help",
+   "persist",
+   "progress-upgrade",
+   "checkin-once",
+   "refund",
+   "calendar",
+   "free-week"
+  ],
+  "readiness": {
+   "slots": 234,
+   "filled": 169,
+   "exist": 339,
+   "foundation": 104,
+   "reviewed": 0,
+   "catalogue": 4058,
+   "catalogueReviewed": 0
+  },
+  "targets": [
+   {
+    "fn": "wellness",
+    "label": "Chance it works, sleep group (people who reach good sleep)",
+    "current": 0.48778358250000003,
+    "target": 0.54,
+    "unit": "share",
+    "better": "up",
+    "status": "close",
+    "after": 0.48778358250000003,
+    "source": "simulated"
+   },
+   {
+    "fn": "wellness",
+    "label": "StateFlips with at least one strategy AKP",
+    "current": 1,
+    "target": 1,
+    "unit": "share",
+    "better": "up",
+    "status": "reached",
+    "after": 1,
+    "source": "assumed"
+   },
+   {
+    "fn": "wellness",
+    "label": "Cost per StateFlip (sleep, stage 1)",
+    "current": 26.463115543582163,
+    "target": 4.98,
+    "unit": "usd",
+    "better": "down",
+    "status": "far",
+    "after": 26.463115543582163,
+    "source": "assumed"
+   },
+   {
+    "fn": "product",
+    "label": "Hears a session on the first visit",
+    "current": 0.8888888888888888,
+    "target": 0.7,
+    "unit": "share",
+    "better": "up",
+    "status": "reached",
+    "after": 0.9388888888888889,
+    "source": "simulated"
+   },
+   {
+    "fn": "product",
+    "label": "Finishes their own first session",
+    "current": 0.53125,
+    "target": 0.6,
+    "unit": "share",
+    "better": "up",
+    "status": "close",
+    "after": 0.53125,
+    "source": "simulated"
+   },
+   {
+    "fn": "product",
+    "label": "Feels better after a session",
+    "current": 0.5452941176470589,
+    "target": 0.6,
+    "unit": "share",
+    "better": "up",
+    "status": "close",
+    "after": 0.5452941176470589,
+    "source": "simulated"
+   },
+   {
+    "fn": "business",
+    "label": "Hits the free limit in week one",
+    "current": 0.15222222222222223,
+    "target": 0.3,
+    "unit": "share",
+    "better": "up",
+    "status": "far",
+    "after": 0.15222222222222223,
+    "source": "simulated"
+   },
+   {
+    "fn": "business",
+    "label": "Chooses Plus at the limit",
+    "current": 0.0896897810218978,
+    "target": 0.15,
+    "unit": "share",
+    "better": "up",
+    "status": "far",
+    "after": 0.1696897810218978,
+    "source": "simulated"
+   },
+   {
+    "fn": "business",
+    "label": "Back after a week",
+    "current": 0.06472222222222222,
+    "target": 0.15,
+    "unit": "share",
+    "better": "up",
+    "status": "far",
+    "after": 0.15472222222222223,
+    "source": "simulated"
+   },
+   {
+    "fn": "business",
+    "label": "Still using after a month",
+    "current": 0.02555555555555556,
+    "target": 0.05,
+    "unit": "share",
+    "better": "up",
+    "status": "far",
+    "after": 0.04555555555555556,
+    "source": "simulated"
+   },
+   {
+    "fn": "business",
+    "label": "“Very disappointed” without it",
+    "current": 0.4334763948497854,
+    "target": 0.4,
+    "unit": "share",
+    "better": "up",
+    "status": "reached",
+    "after": 0.4334763948497854,
+    "source": "simulated"
+   },
+   {
+    "fn": "business",
+    "label": "Would pay after the free week (test 9, StateFlip journey with their first chapter shown)",
+    "current": 0.2512820512820513,
+    "target": 0.15,
+    "unit": "share",
+    "better": "up",
+    "status": "reached",
+    "after": 0.2512820512820513,
+    "source": "simulated"
+   }
+  ]
+ },
+ "nextSteps": {
+  "source": "Research of 5 December 2026, \"Next steps for the AI brain and the Admin\". Maturity scores, targets and effort are our judgement; benchmarks are cited in the research.",
+  "scale": [
+   "nothing exists",
+   "concept",
+   "modelled or simulated",
+   "working internally with real inputs",
+   "ready for a pilot",
+   "measured with real users"
+  ],
+  "maturity": [
+   {
+    "area": "AI brain",
+    "now": 2,
+    "target": 4,
+    "why": "targets and selection logic real; every current value simulated"
+   },
+   {
+    "area": "AKPs",
+    "now": 2,
+    "target": 3,
+    "why": "catalogue and structure real; none reviewed"
+   },
+   {
+    "area": "Chapters and Coach Planner",
+    "now": 2,
+    "target": 4,
+    "why": "contract and check-in real; uplift and days modelled"
+   },
+   {
+    "area": "Session production",
+    "now": 1,
+    "target": 4,
+    "why": "brief and list prices real; no supplier connected"
+   },
+   {
+    "area": "Personas",
+    "now": 2,
+    "target": 3,
+    "why": "your clusters real; placement ours"
+   },
+   {
+    "area": "Buyer simulation",
+    "now": 2,
+    "target": 3,
+    "why": "synthetic buyers; to calibrate on real offers"
+   },
+   {
+    "area": "Admin",
+    "now": 2,
+    "target": 4,
+    "why": "explainers; no sign-in, no real data"
+   },
+   {
+    "area": "Backend",
+    "now": 0,
+    "target": 4,
+    "why": "none"
+   },
+   {
+    "area": "Measurement",
+    "now": 1,
+    "target": 4,
+    "why": "check-in designed; nothing stored"
+   },
+   {
+    "area": "Safety and compliance",
+    "now": 1,
+    "target": 4,
+    "why": "principle set; no crisis route, no DPIA"
+   }
+  ],
+  "weeks": 12,
+  "phases": [
+   {
+    "id": 1,
+    "name": "Foundation for a real pilot",
+    "from": 1,
+    "to": 4,
+    "gate": "20 testers, a week on the real loop, zero safety misses",
+    "steps": [
+     {
+      "name": "Lock the pilot slice",
+      "from": 1,
+      "to": 1,
+      "owner": "Business + product owner"
+     },
+     {
+      "name": "Admin sign-in and roles",
+      "from": 1,
+      "to": 2,
+      "owner": "Full-stack"
+     },
+     {
+      "name": "Minimum backend",
+      "from": 1,
+      "to": 4,
+      "owner": "Backend"
+     },
+     {
+      "name": "Session production v1",
+      "from": 2,
+      "to": 4,
+      "owner": "AI + full-stack"
+     },
+     {
+      "name": "Review the pilot’s AKPs",
+      "from": 2,
+      "to": 4,
+      "owner": "Wellness reviewer"
+     },
+     {
+      "name": "Safety layer and red team",
+      "from": 2,
+      "to": 4,
+      "owner": "AI + clinical lead"
+     },
+     {
+      "name": "Scales, check-in, consent, claims",
+      "from": 2,
+      "to": 4,
+      "owner": "Product + counsel"
+     },
+     {
+      "name": "Evaluation harness (AI judge)",
+      "from": 3,
+      "to": 4,
+      "owner": "AI + reviewer"
+     }
+    ]
+   },
+   {
+    "id": 2,
+    "name": "Pilot with real users",
+    "from": 5,
+    "to": 10,
+    "gate": "40+ Sean Ellis answers; week-4 retention and sleep change measured",
+    "steps": [
+     {
+      "name": "Recruit 60–100 people with poor sleep",
+      "from": 5,
+      "to": 6,
+      "owner": "Business + product owner"
+     },
+     {
+      "name": "One employer cohort, 30–50 seats",
+      "from": 5,
+      "to": 10,
+      "owner": "Business owner"
+     },
+     {
+      "name": "Weekly review, one change a week",
+      "from": 5,
+      "to": 10,
+      "owner": "Product owner"
+     },
+     {
+      "name": "AI Judge v0: human ratings + check-ins",
+      "from": 5,
+      "to": 10,
+      "owner": "Reviewer + AI"
+     },
+     {
+      "name": "Price test at the end of the free week",
+      "from": 6,
+      "to": 10,
+      "owner": "Business owner"
+     },
+     {
+      "name": "10–15 interviews",
+      "from": 8,
+      "to": 10,
+      "owner": "Product owner"
+     }
+    ]
+   },
+   {
+    "id": 3,
+    "name": "Learn and scale",
+    "from": 11,
+    "to": 12,
+    "gate": "Go / iterate / pivot, next cohort designed",
+    "steps": [
+     {
+      "name": "Read results against the rules",
+      "from": 11,
+      "to": 11,
+      "owner": "Product + AI"
+     },
+     {
+      "name": "Calibrate the models; first learned AI Judge",
+      "from": 11,
+      "to": 12,
+      "owner": "AI"
+     },
+     {
+      "name": "Decide; design the tournament",
+      "from": 12,
+      "to": 12,
+      "owner": "Business owner"
+     }
+    ]
+   }
+  ],
+  "judge": [
+   {
+    "stage": "Modelled",
+    "what": "credit rule by role",
+    "when": "today"
+   },
+   {
+    "stage": "AKP review",
+    "what": "human gold labels",
+    "when": "weeks 2–4"
+   },
+   {
+    "stage": "Exposure log",
+    "what": "who heard which AKPs",
+    "when": "week 4"
+   },
+   {
+    "stage": "Outcomes linked",
+    "what": "check-ins and sleep scale per chapter",
+    "when": "weeks 5–10"
+   },
+   {
+    "stage": "Evaluation",
+    "what": "AI judge calibrated on human ratings",
+    "when": "weeks 4–12"
+   },
+   {
+    "stage": "Tournament",
+    "what": "2–3 reviewed candidates per slot",
+    "when": "cohort 2"
+   }
+  ],
+  "metrics": [
+   {
+    "name": "“Very disappointed” (Sean Ellis)",
+    "unit": "share",
+    "go": 0.4,
+    "iterate": 0.25,
+    "def": "active 14+ days, 40+ answers",
+    "bench": "Ellis benchmark 40%; Superhuman began at 22%",
+    "simulated": "b-vd"
+   },
+   {
+    "name": "Activation",
+    "unit": "share",
+    "go": 0.6,
+    "iterate": 0.4,
+    "def": "chapter 1 + next-morning check-in within 48 h",
+    "bench": "our judgement"
+   },
+   {
+    "name": "Week-4 retention",
+    "unit": "share",
+    "go": 0.25,
+    "iterate": 0.1,
+    "def": "listened in days 22–28",
+    "bench": "mental-health apps: median day-30 retention 3.3%",
+    "benchValue": 0.033
+   },
+   {
+    "name": "Sleep outcome (ISI)",
+    "unit": "share",
+    "go": 0.5,
+    "iterate": 0.3,
+    "def": "completers improving 6+ points by week 6",
+    "bench": "6 points is a published minimal important difference"
+   },
+   {
+    "name": "Pays after the free week",
+    "unit": "share",
+    "go": 0.15,
+    "iterate": 0.08,
+    "def": "real offer, refund until week 4",
+    "bench": "the funnel’s 15% target",
+    "simulated": "b-paid"
+   },
+   {
+    "name": "Employer activation",
+    "unit": "share",
+    "go": 0.3,
+    "iterate": 0.15,
+    "def": "invited employees completing chapter 1",
+    "bench": "EAP use is about 5% a year",
+    "benchValue": 0.05
+   }
+  ],
+  "sample": {
+   "enrol": "80–100",
+   "answers": 40,
+   "margin": 0.15,
+   "completers": 30
+  },
+  "stop": [
+   "New buyer-agent, persona and proposal versions",
+   "More AKP imports and renaming passes",
+   "The other 124 StateFlips",
+   "The AI-model tournament simulation and “champions”",
+   "Video in wellness chapters",
+   "The 19 sample-data operations pages",
+   "Unmeasured scale claims in anything external"
+  ],
+  "admin": {
+   "tools": [
+    "Pilot dashboard",
+    "Review queue (AKPs and scripts)",
+    "Safety queue",
+    "Users and consent",
+    "Cost monitor",
+    "Supplier settings"
+   ],
+   "explainers": [
+    "Big picture, Dictionary",
+    "AKP proposals 1.0–2.1",
+    "Simulator, Personas, Audience CNN",
+    "Buyer agent, Competitors, Combination",
+    "AKP Insights (until measured)"
+   ]
+  },
+  "decisions": [
+   [
+    "Pilot StateFlip",
+    "Sleep only"
+   ],
+   [
+    "Market and language",
+    "One market, one language, chosen for easy recruitment"
+   ],
+   [
+    "Channel mix",
+    "60–100 consumers plus one employer cohort of 30–50 seats"
+   ],
+   [
+    "Team and budget, 12 weeks",
+    "Backend, full-stack/AI, product owner, part-time wellness reviewer and clinical safety lead, counsel"
+   ],
+   [
+    "Feature lock",
+    "The pilot slice signed in week 1"
+   ],
+   [
+    "Reviewer and clinical safety lead",
+    "Named before week 2"
+   ],
+   [
+    "Claims policy",
+    "Wellness-only language"
+   ],
+   [
+    "Freeze simulation work",
+    "Yes, until the pilot report"
+   ]
+  ],
+  "peers": [
+   [
+    "Headspace",
+    "Taught meditation at live events in London from 2010; the app followed in 2012",
+    "Prove the content and the voice with people before scaling"
+   ],
+   [
+    "Calm",
+    "Won with one wedge, sleep: Sleep Stories from December 2016, App of the Year 2017",
+    "One use case, done better than anyone"
+   ],
+   [
+    "Woebot",
+    "First tested in a 70-person, two-week randomised trial with students (2017); closed its consumer app in 2025, citing the cost of medical authorisation",
+    "A small rigorous pilot first; stay clear of medical claims unless ready to pay for them"
+   ],
+   [
+    "Wysa",
+    "Built evidence in one population (chronic pain with depression and anxiety), which earned a Breakthrough Device designation for that use only",
+    "Narrow evidence, then a regulated channel"
+   ],
+   [
+    "Endel",
+    "Generated soundscapes from context; validated demand through a 2019 record-label distribution deal",
+    "Generated audio can be the product; licensing is designed in"
+   ]
+  ]
+ }
 }

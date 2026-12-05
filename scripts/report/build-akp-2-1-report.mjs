@@ -8,7 +8,9 @@
  * Every number comes from scripts/report/akp-2-1-data.json, which is computed
  * from the app's data modules (proposal 2.1, naming v2, chapter model,
  * features and buyers on 2.1, AKP Insights, simulator, personas v5, media
- * frameworks). Nothing here types a figure in; prose only frames them.
+ * frameworks, API Hub, Command Center). The closing section reads the
+ * research's assessment, plan and targets from the same JSON (`nextSteps`).
+ * Nothing here types a figure in; prose only frames them.
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -76,7 +78,7 @@ page('cover', `
   <div class="cover-body">
     <div class="kicker">Report for the business owner</div>
     <h1 class="cover-title">AKP 2.1:<br/>what changes and<br/>what it means</h1>
-    <p class="cover-sub">The new knowledge structure, the universal naming v2, chapters made clear, how a session is built, AKP Insights, personas, buyers, features and four simulated journeys, with every number read from the live model.</p>
+    <p class="cover-sub">The new knowledge structure, the universal naming v2, chapters made clear, how a session is built, AKP Insights, personas, buyers, features and four simulated journeys, with every number read from the live model, and what comes next for the AI brain and the Admin on the way to market-fit validation.</p>
     <div class="cover-stats">
       <div><b>${fmt(D.total)}</b><span>AKPs</span></div>
       <div><b>${sum.beforeDims} → ${sum.dims}</b><span>dimensions</span></div>
@@ -89,7 +91,7 @@ page('cover', `
 
 /* 2 · Executive summary */
 page('', `
-  ${head('Executive summary', 'Six things to know', 'AKP 2.1 keeps the 2.0 tree you said you liked and adds depth exactly where you asked for it. Nothing is deleted, and nothing in the live catalogue changes until you approve.')}
+  ${head('Executive summary', 'Seven things to know', 'AKP 2.1 keeps the 2.0 tree you said you liked and adds depth exactly where you asked for it; nothing is deleted, and nothing in the live catalogue changes until you approve. Since the last edition, Brand has its own analysis and embeddings in the API Hub, and a new closing section sets out the next 12 weeks for the AI brain and the Admin.')}
   <div class="tiles six">
     ${tile(`${sum.beforeDims} → ${sum.dims}`, 'dimensions in the knowledge trees', `Business ${sum.bizBefore} → ${sum.bizAfter}, drafted`, FN.Business)}
     ${tile(fmt(N.idsChanged), 'ids gain the new level', `${fmt(N.namesFixed)} names fixed to your rules`, FN.Product)}
@@ -105,6 +107,7 @@ page('', `
     <li><b>AKP Insights shows what drives the result.</b> The modelled ${f1(ins.totalLift)}-point sleep lift is shared among the ${ins.drivers.length} AKPs the plan uses; ${esc(top.name)} leads with ${f2(top.points)} points (${pct(top.share, 1)}). One StateFlip reached costs ${usd(o.costUsd)} (about €${f2(o.costEur)}), against €${ins.owner.eur} in your example.</li>
     <li><b>Buyers and features on 2.1.</b> Buyer agent v3 runs on ${fmt(P.m5.count)} people built from your ${P.m5.groups.of} Audience CNN clusters: ${pct(B.v3.conversion)} buy (v2: ${pct(B.v2.conversion)}), $${B.v3.bestPrice} a year is still the best price and “not in my language” is still the top objection. The MVP feature set does not change: the same ${F.prepared.chosen.length} features.</li>
     <li><b>The model, end to end.</b> The Simulator runs four journeys on these numbers: sleep (${sleep.end.chapters} chapters, ${sleep.end.days} days), stress (${cases.stress.end.chapters}, ${cases.stress.end.days}), an employer-paid team (${cases.b2b2c.end.chapters}, ${cases.b2b2c.end.days}) and a hard week that is re-planned (+${replan.end.chapters - sleep.end.chapters} chapters, +${replan.end.days - sleep.end.days} days).</li>
+    <li><b>What comes next: real people.</b> Everything above is modelled or simulated, and 0 of ${fmt(D.total)} AKPs are reviewed. The next 12 weeks build the thinnest real loop (admin sign-in, a minimum backend, real session production, safety and validated sleep measures) and run a pilot with 60–100 people on sleep, judged on the Sean Ellis 40%, week-4 retention, sleep change and payment.</li>
   </ol>
   <h2>Your questions, and where they are answered</h2>
   ${table(['Your question', 'Short answer', 'Page'], [
@@ -116,8 +119,9 @@ page('', `
     ['Which AKPs drive it, and how many AKPs does one chapter have?', `${ins.drivers.length} AKPs ranked by points; ${ins.perChapter.length} per chapter across the five media`, '{{p:ins}}'],
     ['What does the AKP journey across chapters look like?', 'A row per AKP, a column per chapter, Phase by Phase', '{{p:journey}}'],
     ['How does the AI Judge select, and find causal synergies? The network?', 'Four criteria per slot, synergy pairs to test, the interconnected network', '{{p:net}}'],
+    ['What is the next step for the AI brain and Admin toward market fit?', 'Stop adding simulation; a 12-week plan to a pilot with real users', '{{p:next}}–{{p:pmf}}'],
   ], 'compact small qa')}
-  <div class="callout"><b>What we need from you:</b> a yes on the 2.1 structure and naming, your list of Business dimensions if you have one, and a view on the days a StateFlip should take. The last page lists every decision with the default we follow if we do not hear back.</div>
+  <div class="callout"><b>What we need from you:</b> a yes on the 2.1 structure and naming, your list of Business dimensions if you have one, and a view on the days a StateFlip should take; for the next step, a yes on the pilot plan and its eight decisions (page {{p:pmf}}). The last page lists every AKP 2.1 decision with the default we follow if we do not hear back.</div>
 `, 'summary')
 
 /* 3 · Structure */
@@ -417,6 +421,40 @@ page('', `
   ${table(['Part', 'From the Production Brief'], D.build.briefLines.filter((l) => ['Voice', 'Music', 'Image', 'Video'].includes(l.label)).map((l) => [`${chip(l.label, MEDIA[l.label.toLowerCase()])}`, esc(l.text)]), 'compact small')}
 `, 'script')
 
+/* 10b · AI suppliers per function (API Hub) */
+const HUB = D.hub
+const FN_OF = { wellness: 'Wellness', brand: 'Brand', product: 'Product', business: 'Business', analysis: 'Analysis' }
+function hubMatrix() {
+  const W = 690, labelW = 150, colW = (W - labelW) / HUB.fns.length, rowH = 24, top = 26
+  const H = top + HUB.tasks.length * rowH + 4
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img">`
+  HUB.fns.forEach((f, j) => { s += `<text x="${labelW + colW * j + colW / 2}" y="14" text-anchor="middle" font-size="9.5" font-weight="800" fill="${FN[FN_OF[f.id]]}">${esc(f.label)}</text>` })
+  HUB.tasks.forEach((t, i) => {
+    const y = top + i * rowH
+    if (i % 2 === 0) s += `<rect x="0" y="${y}" width="${W}" height="${rowH}" fill="${SOFT}" rx="3"/>`
+    s += `<text x="8" y="${y + rowH / 2 + 3.5}" font-size="9.5" font-weight="700" fill="${INK}">${esc(t.label)}</text>`
+    HUB.fns.forEach((f, j) => {
+      const cx = labelW + colW * j + colW / 2, cy = y + rowH / 2
+      const used = HUB.usage[t.id]?.[f.id]
+      s += used ? `<circle cx="${cx}" cy="${cy}" r="6.5" fill="${FN[FN_OF[f.id]]}"/>` : `<circle cx="${cx}" cy="${cy}" r="3" fill="none" stroke="${LINE}" stroke-width="1.2"/>`
+    })
+  })
+  return s + '</svg>'
+}
+const usedCount = HUB.tasks.reduce((a, t) => a + Object.keys(HUB.usage[t.id] ?? {}).length, 0)
+page('', `
+  ${head('6 · AI suppliers per function', `${HUB.summary.suppliers} AI suppliers across ${HUB.summary.tasks} tasks, and what each function uses them for`, `The API Hub plans one supplier per task and shares it across Wellness, Brand, Product, Business and Analysis. Brand now has its own Analysis (organic brand awareness, marketing CAC and LTV) and Embeddings. No supplier is connected yet: every entry is a plan with list prices, to confirm when accounts exist.`)}
+  <h2>Which function uses which task</h2>
+  ${hubMatrix()}
+  ${note(`${usedCount} uses across ${HUB.tasks.length} tasks and ${HUB.fns.length} functions. A filled dot means the function has a planned use for that task; an empty ring means none.`)}
+  ${table(['Task', 'Default (planned)', 'What each function uses it for'], HUB.tasks.map((t) => [
+    `<b>${esc(t.label)}</b><br/><span class="muted">${t.options} option${t.options === 1 ? '' : 's'} listed</span>`,
+    t.inUse.length ? esc(t.inUse.join(', ')) : `<span class="muted">${t.id === 'video' ? 'none in the MVP' : 'to choose'}</span>`,
+    Object.entries(HUB.usage[t.id] ?? {}).map(([f, txt]) => `<div class="use">${chip(FN_OF[f], FN[FN_OF[f]])} ${esc(txt)}</div>`).join(''),
+  ]), 'compact small hub')}
+  ${note('“Default” is the supplier the middle price option of the Cost report assumes; it is a plan, not an integration. Music is generated with a commercial licence. Wellness chapters are audio and still images; video stays with Brand.')}
+`, 'hub')
+
 /* 11 · AKP Insights: outcome, drivers, media */
 const driverRows = ins.drivers.slice(0, 10).map((d) => ({ label: d.name.length > 38 ? d.name.slice(0, 37) + '…' : d.name, value: d.points, color: MEDIA[d.media], valueText: `${f2(d.points)} · ${pct(d.share, 1)}` }))
 const mediaOrder = ['script', 'music', 'voice', 'image', 'video']
@@ -656,10 +694,14 @@ function caseChart(c) {
     const plan = sleep.points
     const done = replanNext - 1
     const actual = c.steps.find((s) => s.id === 'worse').score
+    // The original plan in full (dashed), the planned path for the chapters heard before the hard week (solid),
+    // the drop to the score actually reported, and the re-planned path from there.
     series.push({ points: plan.map((v, i) => [i, v]), color: '#CBC4B8', dash: '4 3' })
-    series.push({ points: [[0, c.start], [done, actual]], color: FN.Wellness, dash: '2 3' })
+    series.push({ points: plan.slice(0, done + 1).map((v, i) => [i, v]), color: C.ESPRESSO, width: 2 })
+    series.push({ points: [[done, plan[done]], [done, actual]], color: FN.Wellness, dash: '2 2', width: 1.6 })
     series.push({ points: [[done, actual], ...pts.slice(done + 1).map((v, i) => [done + 1 + i, v])], color: GOLD, width: 2.4 })
-    marks.push({ x: done, y: actual, color: FN.Wellness, label: `actual ${f1(actual)} vs ${f1(plan[done])} planned`, dy: 16, anchor: 'start', dx: 6 })
+    marks.push({ x: done, y: plan[done], color: C.ESPRESSO, label: `planned ${f1(plan[done])}`, dy: -9, anchor: 'end', dx: -4 })
+    marks.push({ x: done, y: actual, color: FN.Wellness, label: `reported ${f1(actual)}`, dy: 16, anchor: 'start', dx: 6 })
     marks.push({ x: plan.length - 1, y: plan[plan.length - 1], color: '#CBC4B8', label: `plan: ${plan.length - 1} chapters`, dy: -9, anchor: 'end', dx: -6 })
     marks.push({ x: n, y: pts[n], color: GOLD, label: `re-planned: ${n}`, dy: -9, anchor: 'end', dx: 2 })
   } else {
@@ -699,6 +741,7 @@ page('', `
   ${caseBlock(cases.b2b2c)}
   <div class="callout soft small"><b>Employer case, in steps.</b> HR buys seats online, so price stops being the employee’s problem (among simulated buyers, ${esc(cases.b2b2c.steps.find((s) => s.id === 'buy').chips.find((x) => x.startsWith('simulated buyers')).replace('simulated buyers: ', ''))}). The employee opens a free, private invite link. HR then sees counts only, for groups of 10 or more: never scores, never feelings.</div>
   ${caseBlock(replan)}
+  ${C.legend([{ label: `planned path, chapters 1–${replanNext - 1}`, color: C.ESPRESSO }, { label: 'the original plan from there', color: '#CBC4B8' }, { label: 'score reported in the hard week', color: FN.Wellness }, { label: 're-planned path', color: GOLD }])}
   <div class="callout soft small"><b>Re-plan, in steps.</b> ${esc(replan.steps.find((s) => s.id === 'worse').person)} ${esc(replan.steps.find((s) => s.id === 'replan').inside)}</div>
 `, 'sim2')
 
@@ -718,9 +761,143 @@ page('', `
     ['Personas', `${fmt(m4.count)} people from our ${m4.groups.of} life situations; ${pct(m4.hisShare)} your data`, `${fmt(m5.count)} from your ${m5.groups.of} clusters; ${pct(m5.hisShare)} your data; segment and B2C/B2B/B2B2C`, 'Your audience model drives the simulations'],
     ['Buyers', `${fmt(B.v2.n)} buyers, 5 per cluster from set v4`, `${fmt(B.v3.n)}, one per v5 person, objections filed by Business dimension`, `Same answers (${pct(B.v3.conversion)}, $${B.v3.bestPrice}, B2B2C) on a truer base`],
     ['Features', `${fmt(L.exist)} AKPs behind the MVP; lifts unlabelled`, `${fmt(R2.exist)} AKPs incl. Business; lifts labelled; Bahasa backed by evidence`, 'Same MVP, better grounded'],
+    ['AI suppliers', 'Brand had no analysis or embeddings planned', `${usedCount} planned uses of ${HUB.summary.suppliers} suppliers across ${HUB.tasks.length} tasks; Brand measures organic awareness, CAC and LTV`, 'Marketing is measured, not guessed'],
     ['Proof', 'Separate pages per model', 'Four simulated journeys with real model numbers', 'One story for clients and investors'],
   ], 'compact better')}
 `, 'better')
+
+/* 19b–d · What comes next: AI brain and Admin toward market-fit validation */
+const NX = D.nextSteps
+const PH_COL = { 1: '#2a78d6', 2: GOLD, 3: '#1baf7a' }
+const brainT = (re) => D.brain.targets.find((t) => re.test(t.label))
+const simVD = brainT(/Very disappointed/)
+const simPaid = brainT(/Would pay after the free week/)
+const simD30 = brainT(/Still using after a month/)
+function maturityChart() {
+  const W = 690, labelW = 158, plotW = 250, whyX = labelW + plotW + 16, rowH = 21, top = 18
+  const H = top + NX.maturity.length * rowH + 4
+  const x = (v) => labelW + (v / 5) * plotW
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img">`
+  for (let v = 0; v <= 5; v++) {
+    s += `<line x1="${x(v)}" y1="${top - 4}" x2="${x(v)}" y2="${H - 2}" stroke="${LINE}" stroke-width="1"/>`
+    s += `<text x="${x(v)}" y="10" text-anchor="middle" font-size="8" fill="${INK3}">${v}</text>`
+  }
+  NX.maturity.forEach((m, i) => {
+    const y = top + i * rowH
+    s += `<text x="${labelW - 8}" y="${y + 12}" text-anchor="end" font-size="9.5" font-weight="700" fill="${INK}">${esc(m.area)}</text>`
+    s += `<rect x="${x(0)}" y="${y + 3}" width="${x(m.target) - x(0)}" height="12" rx="3" fill="none" stroke="${GOLD}" stroke-width="1.2" stroke-dasharray="3 2"/>`
+    if (m.now > 0) s += `<rect x="${x(0)}" y="${y + 3}" width="${x(m.now) - x(0)}" height="12" rx="3" fill="${m.now <= 1 ? FN.Wellness : C.ESPRESSO}"/>`
+    s += `<text x="${x(m.target) + 5}" y="${y + 12.5}" font-size="8.5" font-weight="800" fill="${INK2}">${m.now} → ${m.target}</text>`
+    s += `<text x="${whyX}" y="${y + 12}" font-size="8.5" fill="${INK3}">${esc(m.why)}</text>`
+  })
+  return s + '</svg>'
+}
+function ganttChart() {
+  const W = 690, labelW = 210, plotW = W - labelW - 6, wk = plotW / NX.weeks, rowH = 15, top = 22
+  const rows = NX.phases.flatMap((p) => [{ head: p }, ...p.steps.map((st) => ({ st, p }))])
+  const H = top + rows.length * rowH + 22
+  const x = (w) => labelW + (w - 1) * wk
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img">`
+  for (let w = 1; w <= NX.weeks; w++) {
+    s += `<text x="${x(w) + wk / 2}" y="10" text-anchor="middle" font-size="8" fill="${INK3}">${w}</text>`
+    s += `<line x1="${x(w)}" y1="${top - 6}" x2="${x(w)}" y2="${H - 20}" stroke="${LINE}" stroke-width="0.8"/>`
+  }
+  s += `<text x="${labelW - 8}" y="10" text-anchor="end" font-size="8" fill="${INK3}">week</text>`
+  rows.forEach((r, i) => {
+    const y = top + i * rowH
+    if (r.head) {
+      const c = PH_COL[r.head.id]
+      s += `<rect x="${x(r.head.from)}" y="${y + 1}" width="${(r.head.to - r.head.from + 1) * wk}" height="${rowH - 2}" rx="3" fill="${c}" opacity="0.16"/>`
+      s += `<text x="0" y="${y + 11}" font-size="9.5" font-weight="800" fill="${c}">${r.head.id} · ${esc(r.head.name)}</text>`
+      s += `<text x="${x(r.head.from) + 5}" y="${y + 10.5}" font-size="8" font-weight="800" fill="${INK}">weeks ${r.head.from}–${r.head.to}</text>`
+    } else {
+      s += `<text x="10" y="${y + 10.5}" font-size="8.6" fill="${INK}">${esc(r.st.name)}</text>`
+      s += `<rect x="${x(r.st.from) + 1}" y="${y + 3}" width="${(r.st.to - r.st.from + 1) * wk - 2}" height="${rowH - 6}" rx="3" fill="${PH_COL[r.p.id]}"/>`
+    }
+  })
+  const gy = H - 8
+  NX.phases.forEach((p) => { s += `<path d="M${x(p.to + 1) - 1},${top - 6} L${x(p.to + 1) - 1},${H - 18}" stroke="${PH_COL[p.id]}" stroke-width="1.5" stroke-dasharray="3 2"/>` })
+  s += `<text x="${labelW}" y="${gy}" font-size="8" fill="${INK3}">Dashed lines: the exit gate of each phase.</text>`
+  return s + '</svg>'
+}
+function metricChart() {
+  const W = 690, labelW = 168, plotW = 300, maxV = 0.7, rowH = 34, top = 16, textX = labelW + plotW + 14
+  const H = top + NX.metrics.length * rowH + 4
+  const x = (v) => labelW + (Math.min(v, maxV) / maxV) * plotW
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img">`
+  for (const v of [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]) s += `<text x="${x(v)}" y="9" text-anchor="middle" font-size="7.5" fill="${INK3}">${pct(v)}</text>`
+  NX.metrics.forEach((m, i) => {
+    const y = top + i * rowH, by = y + 6, bh = 12
+    s += `<text x="${labelW - 8}" y="${by + 9}" text-anchor="end" font-size="9.3" font-weight="800" fill="${INK}">${esc(m.name)}</text>`
+    s += `<text x="${labelW - 8}" y="${by + 20}" text-anchor="end" font-size="7.6" fill="${INK3}">${esc(m.def)}</text>`
+    s += `<rect x="${x(0)}" y="${by}" width="${x(m.iterate) - x(0)}" height="${bh}" fill="#F6D5D5"/>`
+    s += `<rect x="${x(m.iterate)}" y="${by}" width="${x(m.go) - x(m.iterate)}" height="${bh}" fill="#FCEBC0"/>`
+    s += `<rect x="${x(m.go)}" y="${by}" width="${x(maxV) - x(m.go)}" height="${bh}" fill="#CFEFE2"/>`
+    s += `<line x1="${x(m.go)}" y1="${by - 3}" x2="${x(m.go)}" y2="${by + bh + 3}" stroke="${INK}" stroke-width="2"/>`
+    const sim = m.simulated === 'b-vd' ? simVD : m.simulated === 'b-paid' ? simPaid : null
+    if (sim) s += `<path d="M${x(sim.current)},${by + 1} l5,5 l-5,5 l-5,-5 z" fill="#fff" stroke="${INK2}" stroke-width="1.4"/><text x="${x(sim.current)}" y="${by + bh + 9}" text-anchor="middle" font-size="7.4" fill="${INK2}">simulated ${pct(sim.current)}</text>`
+    if (m.benchValue != null) s += `<line x1="${x(m.benchValue)}" y1="${by}" x2="${x(m.benchValue)}" y2="${by + bh}" stroke="${FN.Wellness}" stroke-width="2"/><text x="${x(m.benchValue) + 3}" y="${by + bh + 9}" font-size="7.4" fill="${FN.Wellness}">benchmark ${pct(m.benchValue, m.benchValue < 0.1 ? 1 : 0)}</text>`
+    s += `<text x="${textX}" y="${by + 9}" font-size="9" font-weight="800" fill="${INK}">go ≥ ${pct(m.go)} · iterate ${pct(m.iterate)}–${pct(m.go - 0.01)}</text>`
+    s += `<text x="${textX}" y="${by + 20}" font-size="7.6" fill="${INK3}">${esc(m.bench)}</text>`
+  })
+  return s + '</svg>'
+}
+const C5 = brainT(/Cost per StateFlip/)
+page('', `
+  ${head('13 · What comes next: AI brain and Admin toward market-fit validation', 'A complete model, and not yet one real user', 'You asked what the next step is for the AI brain and the Admin, now that they have grown into a substantial business AI system for wellness. Our answer from the research: the model has gone as far as a model can go. The next thing worth learning can only come from real people, so the next 12 weeks build the thinnest real loop and run a pilot on one StateFlip.')}
+  <div class="tiles four">
+    ${tile('0', 'real users, check-ins or generated sessions', 'everything that proves fit is simulated', FN.Wellness)}
+    ${tile(`0 of ${fmt(D.total)}`, 'AKPs reviewed', `${fmt(D.brain.readiness.exist)} stand behind the MVP set`, FN.Business)}
+    ${tile(pct(simVD.current), '“very disappointed”, simulated', 'a synthetic score, not evidence of fit', FN.Product)}
+    ${tile(`${NX.weeks} weeks`, 'three phases to a decision', 'foundation · pilot · learn', GOLD)}
+  </div>
+  <h2>Maturity per area today, and where the 12 weeks take it (our assessment)</h2>
+  ${C.legend([{ label: 'today', color: C.ESPRESSO }, { label: 'today, 1 or below', color: FN.Wellness }, { label: 'target at week 12', color: GOLD }])}
+  ${maturityChart()}
+  ${note(`Scale: ${NX.scale.map((t, i) => `${i} ${t}`).join(' · ')}.`)}
+  <div class="two">
+    <div class="callout"><b>The pattern.</b> What we built to think with (knowledge, structure, models) is at 2. What touches a person (backend, production, measurement, safety) is at 0–1. Market fit is decided entirely on that second side.</div>
+    <div class="callout soft"><b>Three numbers that have never met reality.</b> The modelled ${pct(o.chance)} chance of reaching good sleep; ${usd(o.costUsd)} per StateFlip reached against a spec target of ${usd(C5.target)}; and the simulated ${pct(simD30.current)} still using after a month, against a ${pct(simD30.target)} target.</div>
+  </div>
+  <h2 class="mt">How comparable companies sequenced their first product</h2>
+  ${table(['Company', 'What they did first', 'The lesson for Aurelia'], NX.peers.map((r) => [esc(r[0]), esc(r[1]), esc(r[2])]), 'compact small')}
+  ${note('Sources are listed in the research document. The pattern: one use case, a small rigorous pilot, wellness-only claims, clean licences for generated audio.')}
+`, 'next')
+page('', `
+  ${head('13 · What comes next: the plan', 'Three phases over twelve weeks: foundation, pilot, learn', 'Each phase ends at a gate. The pilot runs on one StateFlip, bad sleep to good sleep, in one language, with 60–100 people and one employer cohort of 30–50 seats.')}
+  ${ganttChart()}
+  <div class="three">
+    ${NX.phases.map((p) => `<div class="card" style="border-top:3px solid ${PH_COL[p.id]}"><h3>${p.id} · ${esc(p.name)}</h3><p class="small">Weeks ${p.from}–${p.to}. <b>Gate:</b> ${esc(p.gate)}.</p></div>`).join('')}
+  </div>
+  <h2>The AI Judge: from a modelled rule to a learned one</h2>
+  <div class="loop">${NX.judge.map((j, i) => `<div><span>${i}</span><b>${esc(j.stage)}</b><br/><em>${esc(j.what)}</em><br/><em>${esc(j.when)}</em></div>`).join('<i>→</i>')}</div>
+  ${note('In the MVP the language model is not retrained. What learns is the choice of which reviewed AKPs fill each slot, rewarded by check-ins, “what helped?” taps, reviewer ratings and the AI judge’s quality and safety scores. With 60–100 people the pilot can compare chapter types and a few variants, not credit 20 single AKPs; that needs several cohorts and the tournament.')}
+  <div class="two">
+    <div><h2>Admin: becomes an operating tool</h2><p class="body small"><b>First, sign-in with two-factor and roles</b>, and an audit log, before any real person’s data exists.</p><ol class="feat">${NX.admin.tools.map((t) => `<li>${esc(t)}</li>`).join('')}</ol></div>
+    <div><h2>Admin: stays as reference</h2><ol class="feat">${NX.admin.explainers.map((t) => `<li>${esc(t)}</li>`).join('')}</ol><p class="body small">Hidden until rebuilt on real data: the 19 sample-data operations pages. Every figure then carries one label: Measured, Modelled or Sample.</p></div>
+  </div>
+`, 'plan')
+page('', `
+  ${head('13 · What comes next: how we will know', 'The market-fit test, with the rules set before the pilot starts', 'Six numbers decide. The bands are set now so the result cannot be argued afterwards: green is go, amber is iterate, red is a pivot signal. Safety is a separate rule: one missed crisis signal stops the pilot until it is fixed.')}
+  ${C.legend([{ label: 'pivot signal', color: '#F6D5D5' }, { label: 'iterate', color: '#FCEBC0' }, { label: 'go', color: '#CFEFE2' }, { label: 'go threshold', color: INK }, { label: 'published benchmark', color: FN.Wellness }])}
+  ${metricChart()}
+  ${note(`Sample: enrol ${NX.sample.enrol} to get ${NX.sample.answers}+ answers to the Sean Ellis question; with ${NX.sample.answers} answers a measured 40% carries about ±${fmt(NX.sample.margin * 100)} points, so a result reads clearly above, clearly below, or unclear (run a second cohort). Sleep is measured with the Insomnia Severity Index at baseline and weeks 2, 4 and 6; about ${NX.sample.completers} completers detect a 3-point change. Simulated values are shown only for comparison.`)}
+  <div class="two">
+    <div>
+      <h2>Decision rules</h2>
+      <p class="body small"><b>Go:</b> Sean Ellis ≥ 40% (or in a segment of 20+ people) and week-4 retention ≥ 25%, plus sleep outcome or paid share on target, with no safety failure. Next: a cohort of 300+, the tournament, stress as the second StateFlip.</p>
+      <p class="body small"><b>Iterate:</b> the middle band. One more 6-week cohort: keep what the “very disappointed” group loves, fix what holds back the “somewhat disappointed”.</p>
+      <p class="body small"><b>Pivot:</b> after two cohorts, Sean Ellis below 25% and week-4 retention below 10%. Candidates: employer-first, a guided programme with a human guide, or a narrower segment.</p>
+      <h2>Stop or defer until the pilot report</h2>
+      <ol class="feat small">${NX.stop.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
+    </div>
+    <div>
+      <h2>Decisions we need from you</h2>
+      ${table(['Decision', 'Our recommendation'], NX.decisions.map((d) => [esc(d[0]), esc(d[1])]), 'compact small')}
+      <div class="callout soft small"><b>No medical claims.</b> Aurelia stays a general-wellness product: it helps people wind down and build sleep habits. Validated scales are used to measure, never to claim treatment.</div>
+    </div>
+  </div>
+`, 'pmf')
 
 /* 20 · Modelled vs measured + decisions */
 const decisions = [
@@ -739,7 +916,7 @@ const decisions = [
   ['Feature lock for the first backend', 'One page of what API v1 must serve, plus the 10 metrics.', 'The pilot slice as drafted.'],
 ]
 page('', `
-  ${head('13 · Modelled vs measured · 14 · Decisions', 'What these numbers are, and what we need from you', '')}
+  ${head('14 · Modelled vs measured · 15 · Decisions', 'What these numbers are, and what we need from you', '')}
   ${table(['Real today', 'Modelled or simulated', 'Becomes measured when'], [
     [`The catalogue: ${fmt(D.total)} AKPs, their structure, names and counts`, `Chapter uplifts, days, the ${pct(o.chance)} reach chance`, 'Pilot users send real check-ins'],
     [`Your data: ${au.clusters} clusters, PathAtlas and Brand rows`, 'The credit each AKP gets (shares by role)', 'Check-ins are linked to the AKPs heard'],
@@ -886,9 +1063,14 @@ ol.feat li { margin: 3px 0; font-size: 9.5px; }
 .cover-stats b { display: block; font-size: 22px; }
 .cover-stats span { font-size: 9px; color: #CBC4B8; text-transform: uppercase; letter-spacing: .08em; }
 .nw { white-space: nowrap; }
+table.hub td:first-child { width: 96px; }
+table.hub td:nth-child(2) { width: 118px; }
+.use { margin: 1px 0 3px; }
+ol.feat.small li { font-size: 9px; margin: 2px 0; }
+.card p.small { font-size: 8.8px; color: var(--ink2); }
 table.num td:not(:first-child) { text-align: right; }
 table.num th:not(:first-child) { text-align: right; }
-table.qa td:nth-child(3) { width: 34px; text-align: center; font-weight: 800; color: var(--gold); }
+table.qa td:nth-child(3) { width: 44px; white-space: nowrap; text-align: center; font-weight: 800; color: var(--gold); }
 table.qa td:first-child { width: 290px; }
 .loop { display: flex; align-items: stretch; gap: 4px; margin: 8px 0 4px; }
 .loop > div { flex: 1; border: 1px solid var(--line); border-radius: 8px; padding: 6px 7px; font-size: 8.6px; color: var(--ink); background: #fff; }
