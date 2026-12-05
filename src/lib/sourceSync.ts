@@ -13,14 +13,14 @@ import { readJson, writeJson } from './storage'
 export const V6_SOURCES: SignalSource[] = [...SIGNAL_SOURCES, ...V5_SOURCES]
 
 /**
- * The tile each source wears: its own glyph on a colour of its own. Brand
- * neutral on purpose: no trademarked logos, just a recognisable mark and the
- * name beside it.
+ * The tile each source wears: its own glyph on a colour of its own. Brands with
+ * a Simple Icons logo take it from lib/brandLogos.ts instead (U209); Oura and
+ * Whoop have none there and keep their glyph on black.
  */
 export const SOURCE_TILE: Record<string, { bg: string; fg: string }> = {
   'apple-watch': { bg: '#2B2118', fg: '#FFFFFF' },
-  'oura-ring': { bg: '#E9E4F5', fg: '#4B3F78' },
-  whoop: { bg: '#1E1E1E', fg: '#F2F2F2' },
+  'oura-ring': { bg: '#000000', fg: '#FFFFFF' },
+  whoop: { bg: '#000000', fg: '#FFFFFF' },
   'google-calendar': { bg: '#E3EEFD', fg: '#2459B8' },
   'conversation-history': { bg: '#FFF1DB', fg: '#8A4B00' },
   'weather-data': { bg: '#E2F4F8', fg: '#1F6E80' },
