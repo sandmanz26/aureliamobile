@@ -1,0 +1,1448 @@
+From 8cb9a7ee1df9b22e0e56566409270fe6c982aa32 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 5 Dec 2026 09:30:06 +0000
+Subject: [PATCH] AKP Insights on staging: which AKPs drive the sleep uplift
+ (U213, J298)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Admin → AI brain → AKP Insights (/admin/akp-insights, RELEASES.akpInsights,
+staging only): the sleep outcome from the one model (591 listening min,
+65 days, 42 chapters, $17.65 ≈ €15.18, 49%), a modelled attribution of
+each chapter's uplift to its AKPs (top drivers, per-media totals), AKPs
+per chapter across the five media, the AKP journey by phase, the causal
+network with a chapter scrubber and filters, and the AI Judge with three
+synergy pairs. Pure module akpInsights.ts with tests; pageHelp and
+elementVersions v1.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/App.tsx                               |   3 +
+ src/admin/AdminLayout.tsx                 |   6 +
+ src/admin/data/akpInsights.test.ts        | 107 ++++
+ src/admin/data/akpInsights.ts             | 457 ++++++++++++++
+ src/admin/data/elementVersions.ts         |   7 +
+ src/admin/data/ownerAsks.ts               |   5 +
+ src/admin/data/pageHelp.ts                |   6 +
+ src/admin/pages/brain/AkpInsightsPage.tsx | 704 ++++++++++++++++++++++
+ src/versions/releases.ts                  |   2 +
+ 9 files changed, 1297 insertions(+)
+ create mode 100644 src/admin/data/akpInsights.test.ts
+ create mode 100644 src/admin/data/akpInsights.ts
+ create mode 100644 src/admin/pages/brain/AkpInsightsPage.tsx
+
+diff --git a/src/App.tsx b/src/App.tsx
+index 27abec3..bc66e96 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -90,6 +90,7 @@ const UserJourneyPage = lazy(() => import('./admin/pages/UserJourneyPage').then(
+ const BusinessFunnelPage = lazy(() => import('./admin/pages/BusinessFunnelPage').then((m) => ({ default: m.BusinessFunnelPage })))
+ const CommandCenterPage = lazy(() => import('./admin/pages/CommandCenterPage').then((m) => ({ default: m.CommandCenterPage })))
+ const ApiHubPage = lazy(() => import('./admin/pages/ApiHubPage').then((m) => ({ default: m.ApiHubPage })))
++const AkpInsightsPage = lazy(() => import('./admin/pages/brain/AkpInsightsPage').then((m) => ({ default: m.AkpInsightsPage })))
+ const BigPicturePage = lazy(() => import('./admin/pages/BigPicturePage').then((m) => ({ default: m.BigPicturePage })))
+ const DictionaryPage = lazy(() => import('./admin/pages/DictionaryPage').then((m) => ({ default: m.DictionaryPage })))
+ const AkpsPage = lazy(() => import('./admin/pages/lab/AkpsPage').then((m) => ({ default: m.AkpsPage })))
+@@ -293,6 +294,8 @@ export default function App() {
+             {/* U198 (J271, A49): staging only (RELEASES). */}
+             {RELEASES.commandCenter && <Route path="command-center" element={<CommandCenterPage />} />}
+             {RELEASES.bigPicture && <Route path="big-picture" element={<BigPicturePage />} />}
++            {/* U213 (J298): staging only (RELEASES). */}
++            {RELEASES.akpInsights && <Route path="akp-insights" element={<AkpInsightsPage />} />}
+             {/* U196 (J269, A48 + A47): staging only (RELEASES). */}
+             {RELEASES.apiHub && <Route path="api-hub" element={<ApiHubPage />} />}
+             <Route path="dictionary" element={<DictionaryPage />} />
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index 4f26c44..53e7c0a 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -1,4 +1,5 @@
+ import {
++  Waypoints,
+   ArrowRightLeft,
+   Clapperboard,
+   BadgeDollarSign,
+@@ -145,6 +146,8 @@ const NAV: NavGroup[] = [
+         : []),
+       // U140 (J202): staging only (RELEASES).
+       { to: '/admin/akps', label: 'AKPs', flag: 'admin', hint: 'The building blocks, the Foundation 1,000 marked: read, edit, link, see in a graph and download (xlsx, CSV)' },
++      // U213 (J298): staging only (RELEASES).
++      ...(RELEASES.akpInsights ? [{ to: '/admin/akp-insights', label: 'AKP Insights', flag: 'admin', hint: 'Which AKPs drive the sleep StateFlip: what each adds, AKPs per chapter across the five media, the AKP journey and the causal network' }] : []),
+       // U174 (J232): staging only (RELEASES).
+       ...(RELEASES.akpProposal ? [{ to: '/admin/akp-proposal', label: 'AKP proposal', flag: 'adminAkpProposal', hint: 'Proposal for approval: 4 functions + Analysis, one AKP shape, 16 build steps to 8' }] : []),
+       // U179 (J238): staging only (RELEASES).
+@@ -242,6 +245,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
+   '/admin/stateflips': ArrowRightLeft,
+   '/admin/chapters': Clapperboard,
+   '/admin/akps': Blocks,
++  '/admin/akp-insights': Waypoints,
+   '/admin/akp-proposal': Lightbulb,
+   '/admin/akp-proposal-2': Lightbulb,
+   '/admin/akp-proposal-2-1': Lightbulb,
+@@ -313,6 +317,8 @@ const NAV2: NavGroup[] = [
+       { to: '/admin/dictionary', label: 'Dictionary', flag: 'admin', hint: 'Plain meanings of AKP, StateFlip, chapter and the other words used here' },
+       { to: '/admin/ai-brain', label: 'Overview', flag: 'adminAiBrain', hint: 'The five functions as one model: targets, share of each target reached, feature ranking' },
+       { to: '/admin/akps', label: 'AKPs', flag: 'admin', hint: 'The building blocks, the Foundation 1,000 marked: read, edit, link, see in a graph and download (xlsx, CSV)' },
++      // U213 (J298): staging only (RELEASES).
++      ...(RELEASES.akpInsights ? [{ to: '/admin/akp-insights', label: 'AKP Insights', flag: 'admin', hint: 'Which AKPs drive the sleep StateFlip: what each adds, AKPs per chapter across the five media, the AKP journey and the causal network' }] : []),
+       // U174 (J232): staging only (RELEASES).
+       ...(RELEASES.akpProposal ? [{ to: '/admin/akp-proposal', label: 'AKP proposal', flag: 'adminAkpProposal', hint: 'Proposal for approval: 4 functions + Analysis, one AKP shape, 16 build steps to 8' }] : []),
+       // U179 (J238): staging only (RELEASES).
+diff --git a/src/admin/data/akpInsights.test.ts b/src/admin/data/akpInsights.test.ts
+new file mode 100644
+index 0000000..c0de868
+--- /dev/null
++++ b/src/admin/data/akpInsights.test.ts
+@@ -0,0 +1,107 @@
++import { describe, expect, it } from 'vitest'
++import { baseAkpById } from './akps'
++import {
++  activeAt, akpDrivers, akpNetwork, attributedChapters, candidatesPerSlot, countsByChapter, insightOutcome, mediaTotals,
++  networkStats, phaseMatrix, ROLE_SHARE, synergyPairs, totalLift, UNDERUSED_BELOW,
++} from './akpInsights'
++import { chapterTotals, sleepTime } from './chapters'
++import { sleepFlip } from './flipModel'
++import { PLAN_AKP_IDS, sleepChapterPlan } from './sleepChapterPlan'
++
++describe('AKP Insights', () => {
++  it('reads the outcome from the one model, adding no numbers', () => {
++    const o = insightOutcome()
++    const t = chapterTotals()
++    expect(o.chapters).toBe(sleepChapterPlan().length)
++    expect(o.listeningMinutes).toBe(sleepTime().totalMinutes)
++    expect(o.days).toBe(sleepTime().days)
++    expect(o.costUsd).toBe(t.costPerFlip)
++    expect(o.chance).toBe(sleepFlip().chance)
++    expect(o.middleChapters).toBe(sleepFlip().chapters)
++  })
++
++  it('has role shares that sum to 1 in every phase', () => {
++    for (const s of Object.values(ROLE_SHARE)) expect(Object.values(s).reduce((a, b) => a + b, 0)).toBeCloseTo(1, 10)
++  })
++
++  it('shares out exactly each chapter’s uplift', () => {
++    const plan = sleepChapterPlan()
++    for (const c of attributedChapters()) {
++      expect(c.parts.reduce((t, p) => t + p.points, 0)).toBeCloseTo(c.uplift, 10)
++      expect(c.uplift).toBe(plan[c.chapter - 1].uplift)
++    }
++  })
++
++  it('adds up to the total lift, per AKP and per media', () => {
++    const lift = totalLift()
++    expect(lift).toBeCloseTo(sleepChapterPlan().at(-1)!.after - 25, 10)
++    expect(lift).toBeCloseTo(sleepChapterPlan().reduce((t, r) => t + r.uplift, 0), 6)
++    expect(akpDrivers().reduce((t, d) => t + d.points, 0)).toBeCloseTo(lift, 8)
++    expect(akpDrivers().reduce((t, d) => t + d.share, 0)).toBeCloseTo(1, 8)
++    expect(mediaTotals().reduce((t, m) => t + m.points, 0)).toBeCloseTo(lift, 8)
++    expect(mediaTotals().find((m) => m.media === 'video')!.points).toBe(0)
++  })
++
++  it('ranks drivers deterministically, the lead-and-support AKP first', () => {
++    const a = akpDrivers().map((d) => [d.id, d.points])
++    const b = akpDrivers().map((d) => [d.id, d.points])
++    expect(a).toEqual(b)
++    for (let i = 1; i < a.length; i++) expect(a[i - 1][1] as number).toBeGreaterThanOrEqual(a[i][1] as number)
++    expect(akpDrivers()[0].id).toBe('WS-BL-02')
++    expect(akpNetwork().nodes.map((n) => [n.x, n.y])).toEqual(akpNetwork().nodes.map((n) => [n.x, n.y]))
++  })
++
++  it('uses only AKPs that exist in the catalogue, all of the plan’s', () => {
++    const ids = akpDrivers().map((d) => d.id)
++    for (const id of ids) expect(baseAkpById(id), id).toBeDefined()
++    expect(new Set(ids)).toEqual(new Set(PLAN_AKP_IDS))
++    for (const d of akpDrivers()) expect(d.uId).toBe(baseAkpById(d.id)!.uId)
++  })
++
++  it('counts AKPs per chapter by media exactly as the plan has them', () => {
++    const plan = sleepChapterPlan()
++    for (const c of countsByChapter()) {
++      const r = plan[c.chapter - 1]
++      expect(c.counts.script).toBe(r.drivers.filter((d) => d.role === 'Leads' || d.role === 'Supports').length)
++      expect(c.counts.voice).toBe(r.drivers.filter((d) => d.role === 'Voice').length)
++      expect(c.counts.music).toBe(r.drivers.filter((d) => d.role === 'Music').length)
++      expect(c.counts.image).toBe(r.drivers.filter((d) => d.role === 'Image').length)
++      expect(c.counts.video).toBe(0)
++      expect(c.total).toBe(r.drivers.length)
++    }
++    const m = phaseMatrix()
++    for (const ph of ['mood', 'habit', 'skill'] as const) {
++      const n = plan.filter((r) => r.layer === ph).length
++      expect(m[ph].voice.akps.reduce((t, a) => t + a.chapters, 0)).toBe(n)
++      expect(m[ph].script.akps.reduce((t, a) => t + a.chapters, 0)).toBe(2 * n)
++    }
++  })
++
++  it('builds the network from co-use, with stats that match it', () => {
++    const net = akpNetwork()
++    expect(net.nodes).toHaveLength(PLAN_AKP_IDS.length)
++    const s = networkStats()
++    expect(s.akps).toBe(net.nodes.length)
++    expect(s.crossMediaLinks).toBe(net.edges.filter((e) => e.crossMedia).length)
++    expect(s.underused).toBe(akpDrivers().filter((d) => d.chapters.length < UNDERUSED_BELOW).length)
++    const a = activeAt(7)
++    expect(a.ids.size).toBe(5)
++    expect(a.edges.size).toBe(10)
++    expect(networkStats({ media: ['video'] }).akps).toBe(0)
++    for (const n of net.nodes) {
++      expect(n.x).toBeGreaterThanOrEqual(0)
++      expect(n.x).toBeLessThanOrEqual(1)
++    }
++  })
++
++  it('proposes three synergy pairs from real co-use, each carried into the next phase', () => {
++    const p = synergyPairs()
++    expect(p).toHaveLength(3)
++    for (const s of p) {
++      expect(s.together.length).toBeGreaterThan(1)
++      expect(s.carried.chapters).toContain(s.proposeFor[0])
++      expect(s.dropped.chapters).not.toContain(s.proposeFor[0])
++    }
++    expect(candidatesPerSlot().script).toBeGreaterThan(0)
++  })
++})
+diff --git a/src/admin/data/akpInsights.ts b/src/admin/data/akpInsights.ts
+new file mode 100644
+index 0000000..fbbf26c
+--- /dev/null
++++ b/src/admin/data/akpInsights.ts
+@@ -0,0 +1,457 @@
++/**
++ * AKP Insights: which AKPs in a chapter drive the therapeutic uplift, and how
++ * the AKP mix moves across the journey. The business owner asked for "the
++ * final stuff that drives a person to good sleep", "a model of which AKPs
++ * actually drive it, their contributional therapeutic uplifts", how many AKPs
++ * one chapter has across the five media, the AKP journey across chapters, how
++ * the AI Judge selects, and the causal network that shifts as chapters move.
++ *
++ * Nothing here is a new model. Every chapter's uplift is the one model's
++ * (`sleepChapterPlan()`, which reads `trajectory()`); time, cost and chance are
++ * `sleepTime()`, `chapterTotals()` and `sleepFlip()`. What this file adds is
++ * an ATTRIBUTION RULE (an assumption, labelled on the page): how a chapter's
++ * uplift is shared among the AKPs that chapter uses. It is modelled until real
++ * check-ins exist; the AI Judge will then learn real contributions from them.
++ *
++ * Only sleep (SF-PHY-01) has an AKP plan per chapter; the other 124 StateFlips
++ * have a chapter count in the model but no AKPs per chapter, so they are not
++ * offered here.
++ *
++ * Pure, deterministic, no React.
++ */
++import { baseAkpById, baseAkps } from './akps'
++import { chapterTotals, DEFAULT_MINUTES_PER_DAY, SLEEP_FLIP_ID, sleepTime } from './chapters'
++import { MEDIA, type Media } from './costModel'
++import { sleepFlip } from './flipModel'
++import { sleepChapterPlan, type DriverRole } from './sleepChapterPlan'
++import { BAD_SCORE, GOOD_SCORE, type Layer } from './stateFlipSleep'
++import type { UniversalLayer } from './akpUniversal'
++
++export const PHASES: Layer[] = ['mood', 'habit', 'skill']
++export const PHASE_NAME: Record<Layer, string> = { mood: 'Mood', habit: 'Habit', skill: 'Skill' }
++
++/* ============================================================ Outcome */
++
++/** Planning rate for showing euros beside dollars (assumption, not a live rate). */
++export const EUR_PER_USD = 0.86
++export const EUR_RATE_NOTE = `€ at an assumed 1 USD = ${EUR_PER_USD} EUR (planning rate, not live).`
++
++/** The business owner's example figures from his ask, shown beside ours, never as ours. */
++export const OWNER_EXAMPLE = { minutes: 150, days: 24, chapters: 33, eur: 25 } as const
++
++export interface InsightOutcome {
++  stateFlipId: string
++  from: number
++  to: number
++  /** Listening minutes for one person: Σ chapter minutes × listens. */
++  listeningMinutes: number
++  /** Minutes of new content the AI makes (each chapter once). */
++  contentMinutes: number
++  listens: number
++  days: number
++  minutesPerDay: number
++  /** Chapters of the plan from 25 (the attribution covers these). */
++  chapters: number
++  /** The middle person of the sleep group, from their own start. */
++  middleChapters: number
++  /** Cost per StateFlip at these chapters' lengths (US dollars). */
++  costUsd: number
++  costEur: number
++  /** One person's 42 chapters, all the way. */
++  journeyUsd: number
++  /** The one model at 10-minute chapters. */
++  modelCostUsd: number
++  chance: number
++}
++
++export function insightOutcome(): InsightOutcome {
++  const t = chapterTotals()
++  const time = sleepTime(DEFAULT_MINUTES_PER_DAY)
++  const f = sleepFlip()
++  return {
++    stateFlipId: SLEEP_FLIP_ID,
++    from: BAD_SCORE,
++    to: GOOD_SCORE,
++    listeningMinutes: time.totalMinutes,
++    contentMinutes: time.aiMinutes,
++    listens: time.listens,
++    days: time.days,
++    minutesPerDay: time.minutesPerDay,
++    chapters: t.chapters,
++    middleChapters: f.chapters,
++    costUsd: t.costPerFlip,
++    costEur: t.costPerFlip * EUR_PER_USD,
++    journeyUsd: t.oneJourney,
++    modelCostUsd: t.model.costPerFlip,
++    chance: f.chance,
++  }
++}
++
++/* ======================================================== Attribution */
++
++/** Which media slot each plan role fills. */
++export const ROLE_MEDIA: Record<DriverRole, Media> = { Leads: 'script', Supports: 'script', Voice: 'voice', Music: 'music', Image: 'image' }
++export const ROLES: DriverRole[] = ['Leads', 'Supports', 'Voice', 'Music', 'Image']
++
++/**
++ * Share of a chapter's uplift each role takes, by phase (assumption). The lead
++ * script AKP carries the technique the chapter teaches, so it takes most; the
++ * supporting script AKP next; voice, music and image set the state the
++ * technique lands in, so they take small shares. Mood chapters lean more on
++ * voice and music (arousal drops in minutes), habit chapters on the routine
++ * the script practises, skill chapters most on the lead. Video has no slot in
++ * a sleep chapter (audio-first), so it takes nothing. Each phase sums to 1.
++ */
++export const ROLE_SHARE: Record<Layer, Record<DriverRole, number>> = {
++  mood: { Leads: 0.36, Supports: 0.22, Voice: 0.16, Music: 0.16, Image: 0.1 },
++  habit: { Leads: 0.42, Supports: 0.24, Voice: 0.13, Music: 0.12, Image: 0.09 },
++  skill: { Leads: 0.46, Supports: 0.22, Voice: 0.12, Music: 0.12, Image: 0.08 },
++}
++
++export const ATTRIBUTION_RULE =
++  'Each chapter’s uplift comes from the model. It is shared among that chapter’s AKPs by role: the lead script AKP takes the most (36–46%), the supporting script AKP next (22–24%), then voice, music and image (8–16% each); mood chapters give voice and music more, skill chapters give the lead more. Video takes nothing: sleep chapters have no video. Assumption until real check-ins exist.'
++
++export interface AkpPart {
++  id: string
++  uId: string
++  name: string
++  role: DriverRole
++  media: Media
++  /** Score points this AKP is credited with in this chapter. */
++  points: number
++}
++
++export interface AttributedChapter {
++  chapter: number
++  phase: Layer
++  before: number
++  after: number
++  uplift: number
++  parts: AkpPart[]
++}
++
++const uIdOf = (id: string) => baseAkpById(id)?.uId ?? id
++
++let ATTR: AttributedChapter[] | undefined
++
++/** Every chapter of the sleep plan with its uplift split among its AKPs. */
++export function attributedChapters(): AttributedChapter[] {
++  if (ATTR) return ATTR
++  ATTR = sleepChapterPlan().map((r) => ({
++    chapter: r.chapter,
++    phase: r.layer,
++    before: r.before,
++    after: r.after,
++    uplift: r.uplift,
++    parts: r.drivers.map((d) => ({ id: d.id, uId: uIdOf(d.id), name: d.name, role: d.role, media: ROLE_MEDIA[d.role], points: r.uplift * ROLE_SHARE[r.layer][d.role] })),
++  }))
++  return ATTR
++}
++
++/** The lift the whole journey adds: the last chapter's score − the start (it passes 85 slightly). */
++export function totalLift(): number {
++  const list = attributedChapters()
++  return list[list.length - 1].after - BAD_SCORE
++}
++
++export interface AkpDriver {
++  id: string
++  uId: string
++  name: string
++  media: Media
++  layer: UniversalLayer | undefined
++  roles: DriverRole[]
++  /** Score points credited across the journey. */
++  points: number
++  /** Share of the total lift, 0–1. */
++  share: number
++  chapters: number[]
++  first: number
++  last: number
++  phases: Layer[]
++}
++
++let DRIVERS: AkpDriver[] | undefined
++
++/** Every AKP the plan uses, ranked by the points credited to it (ties by id). */
++export function akpDrivers(): AkpDriver[] {
++  if (DRIVERS) return DRIVERS
++  const lift = totalLift()
++  const by = new Map<string, AkpDriver>()
++  for (const c of attributedChapters()) {
++    for (const p of c.parts) {
++      let d = by.get(p.id)
++      if (!d) {
++        d = { id: p.id, uId: p.uId, name: p.name, media: p.media, layer: baseAkpById(p.id)?.uLayer, roles: [], points: 0, share: 0, chapters: [], first: c.chapter, last: c.chapter, phases: [] }
++        by.set(p.id, d)
++      }
++      d.points += p.points
++      if (!d.roles.includes(p.role)) d.roles.push(p.role)
++      if (!d.chapters.includes(c.chapter)) d.chapters.push(c.chapter)
++      if (!d.phases.includes(c.phase)) d.phases.push(c.phase)
++      d.last = c.chapter
++    }
++  }
++  DRIVERS = [...by.values()].map((d) => ({ ...d, share: d.points / lift })).sort((a, b) => b.points - a.points || a.id.localeCompare(b.id))
++  return DRIVERS
++}
++
++export interface MediaTotal {
++  media: Media
++  points: number
++  share: number
++  /** Distinct AKPs of this media across the journey. */
++  akps: number
++  /** AKPs of this media in each chapter (the same in every chapter of the plan). */
++  perChapter: number
++}
++
++export function mediaTotals(): MediaTotal[] {
++  const lift = totalLift()
++  const ds = akpDrivers()
++  const first = attributedChapters()[0]
++  return MEDIA.map((m) => {
++    const points = ds.filter((d) => d.media === m).reduce((t, d) => t + d.points, 0)
++    return { media: m, points, share: points / lift, akps: ds.filter((d) => d.media === m).length, perChapter: first.parts.filter((p) => p.media === m).length }
++  })
++}
++
++/** AKPs per chapter by media, for every chapter (video 0: no video in sleep chapters). */
++export function countsByChapter(): { chapter: number; phase: Layer; counts: Record<Media, number>; total: number }[] {
++  return attributedChapters().map((c) => {
++    const counts = Object.fromEntries(MEDIA.map((m) => [m, c.parts.filter((p) => p.media === m).length])) as Record<Media, number>
++    return { chapter: c.chapter, phase: c.phase, counts, total: c.parts.length }
++  })
++}
++
++export interface MatrixCell {
++  akps: { id: string; uId: string; name: string; role: DriverRole; chapters: number }[]
++}
++
++/** Phase × media: which AKPs fill each media slot in that phase, and in how many of its chapters. */
++export function phaseMatrix(): Record<Layer, Record<Media, MatrixCell>> {
++  const out = {} as Record<Layer, Record<Media, MatrixCell>>
++  for (const ph of PHASES) {
++    out[ph] = Object.fromEntries(MEDIA.map((m) => [m, { akps: [] }])) as unknown as Record<Media, MatrixCell>
++    for (const c of attributedChapters().filter((x) => x.phase === ph)) {
++      for (const p of c.parts) {
++        const cell = out[ph][p.media]
++        const hit = cell.akps.find((a) => a.id === p.id && a.role === p.role)
++        if (hit) hit.chapters += 1
++        else cell.akps.push({ id: p.id, uId: p.uId, name: p.name, role: p.role, chapters: 1 })
++      }
++    }
++  }
++  return out
++}
++
++/** The chapters of each phase, first and last. */
++export function phaseSpans(): Record<Layer, { first: number; last: number; chapters: number }> {
++  const out = {} as Record<Layer, { first: number; last: number; chapters: number }>
++  for (const ph of PHASES) {
++    const cs = attributedChapters().filter((c) => c.phase === ph).map((c) => c.chapter)
++    out[ph] = { first: Math.min(...cs), last: Math.max(...cs), chapters: cs.length }
++  }
++  return out
++}
++
++/* ============================================================ Network */
++
++export interface NetNode {
++  id: string
++  uId: string
++  name: string
++  media: Media
++  layer: UniversalLayer | undefined
++  points: number
++  chapters: number[]
++  /** Layout position, 0–1 in both axes (x follows the chapters it is used in). */
++  x: number
++  y: number
++}
++
++export interface NetEdge {
++  key: string
++  a: string
++  b: string
++  /** Chapters where both AKPs are used. */
++  chapters: number[]
++  crossMedia: boolean
++}
++
++/** An AKP used in fewer chapters than this counts as underused. */
++export const UNDERUSED_BELOW = 5
++
++/**
++ * Where a chapter sits on the network's x axis, 0–1: each phase gets an equal
++ * third, chapters spread evenly inside it (mood has fewer chapters than skill,
++ * but needs the same room for its AKPs). Fractional chapters interpolate.
++ */
++export function chapterX(chapter: number): number {
++  const sp = phaseSpans()
++  const i = PHASES.findIndex((p) => chapter < sp[p].last + 0.5)
++  const ph = PHASES[i < 0 ? PHASES.length - 1 : i]
++  const lo = sp[ph].first - 0.5
++  const hi = sp[ph].last + 0.5
++  const t = Math.min(1, Math.max(0, (chapter - lo) / (hi - lo)))
++  const k = PHASES.indexOf(ph)
++  return (k + t) / PHASES.length
++}
++
++let NET: { nodes: NetNode[]; edges: NetEdge[] } | undefined
++
++/**
++ * The AKP network: one node per AKP, one edge per pair used in the same
++ * chapters (co-use). The layout is computed, not simulated, so it is always
++ * the same: the AKP's column is the phase of its mean chapter (each phase an
++ * equal third), stacked by media inside it, so the network reads left to
++ * right as the journey moves.
++ */
++export function akpNetwork(): { nodes: NetNode[]; edges: NetEdge[] } {
++  if (NET) return NET
++  const ds = akpDrivers()
++  const chs = attributedChapters()
++  const edges = new Map<string, NetEdge>()
++  for (const c of chs) {
++    const ids = [...new Set(c.parts.map((p) => p.id))].sort()
++    for (let i = 0; i < ids.length; i++)
++      for (let j = i + 1; j < ids.length; j++) {
++        const key = `${ids[i]}|${ids[j]}`
++        let e = edges.get(key)
++        if (!e) {
++          const ma = ds.find((d) => d.id === ids[i])!.media
++          const mb = ds.find((d) => d.id === ids[j])!.media
++          e = { key, a: ids[i], b: ids[j], chapters: [], crossMedia: ma !== mb }
++          edges.set(key, e)
++        }
++        e.chapters.push(c.chapter)
++      }
++  }
++  const target = (d: AkpDriver) => 0.04 + 0.92 * chapterX(d.chapters.reduce((t, k) => t + k, 0) / d.chapters.length)
++  const list = [...edges.values()]
++  // Column = the phase of the AKP's mean chapter; inside a column, AKPs are
++  // stacked by media band (voice, image, script, music) and first chapter,
++  // evenly spaced, and nudged left and right in turn so links do not run
++  // through the dots. x keeps the mean chapter's place inside the column.
++  const order: Media[] = ['voice', 'image', 'script', 'music', 'video']
++  const pos = ds.map((d) => ({ x: target(d), y: 0.5 }))
++  for (let col = 0; col < PHASES.length; col++) {
++    const mine = ds.map((d, i) => ({ d, i })).filter(({ i }) => Math.min(PHASES.length - 1, Math.floor(((pos[i].x - 0.04) / 0.92) * PHASES.length)) === col)
++    mine.sort((a, b) => order.indexOf(a.d.media) - order.indexOf(b.d.media) || a.d.first - b.d.first || a.d.id.localeCompare(b.d.id))
++    const lo = 0.04 + (0.92 * col) / PHASES.length
++    const hi = 0.04 + (0.92 * (col + 1)) / PHASES.length
++    mine.forEach(({ i }, k) => {
++      pos[i].y = 0.1 + (0.84 * (k + (col % 2 ? 0.8 : 0.3))) / mine.length
++      const mid = (lo + hi) / 2
++      const x = mid + (pos[i].x - mid) * 0.5 + (k % 2 ? 1 : -1) * (hi - lo) * 0.18
++      pos[i].x = Math.min(hi - 0.03, Math.max(lo + 0.03, x))
++    })
++  }
++  const r4 = (v: number) => Math.round(v * 10000) / 10000
++  NET = {
++    nodes: ds.map((d, i) => ({ id: d.id, uId: d.uId, name: d.name, media: d.media, layer: d.layer, points: d.points, chapters: d.chapters, x: r4(pos[i].x), y: r4(pos[i].y) })),
++    edges: list,
++  }
++  return NET
++}
++
++export interface NetFilter {
++  media?: Media[]
++  layers?: UniversalLayer[]
++}
++
++/** Nodes and edges that pass a filter (an empty or missing list lets everything through). */
++export function filteredNetwork(filter: NetFilter = {}) {
++  const net = akpNetwork()
++  const ok = (n: NetNode) => (!filter.media?.length || filter.media.includes(n.media)) && (!filter.layers?.length || (n.layer !== undefined && filter.layers.includes(n.layer)))
++  const nodes = net.nodes.filter(ok)
++  const ids = new Set(nodes.map((n) => n.id))
++  const edges = net.edges.filter((e) => ids.has(e.a) && ids.has(e.b))
++  return { nodes, edges }
++}
++
++export function networkStats(filter: NetFilter = {}) {
++  const { nodes, edges } = filteredNetwork(filter)
++  return {
++    akps: nodes.length,
++    links: edges.length,
++    crossMediaLinks: edges.filter((e) => e.crossMedia).length,
++    underused: nodes.filter((n) => n.chapters.length < UNDERUSED_BELOW).length,
++  }
++}
++
++/** The AKPs a chapter uses, and the links among them. */
++export function activeAt(chapter: number): { ids: Set<string>; edges: Set<string> } {
++  const c = attributedChapters().find((x) => x.chapter === chapter)
++  const ids = new Set(c?.parts.map((p) => p.id) ?? [])
++  const edges = new Set(akpNetwork().edges.filter((e) => e.chapters.includes(chapter)).map((e) => e.key))
++  return { ids, edges }
++}
++
++/* ========================================================== AI Judge */
++
++/** Wellness AKPs in the catalogue the judge could pick from, per media slot. */
++export function candidatesPerSlot(): Record<Media, number> {
++  const out = Object.fromEntries(MEDIA.map((m) => [m, 0])) as Record<Media, number>
++  for (const a of baseAkps()) if (a.uFunction === 'Wellness' && a.media && a.media in out) out[a.media as Media] += 1
++  return out
++}
++
++export const JUDGE_CRITERIA: { id: string; name: string; plain: string }[] = [
++  { id: 'fit', name: 'Fit to phase', plain: 'Does it work at this speed: mood, habit or skill?' },
++  { id: 'uplift', name: 'Past uplift', plain: 'What check-ins credited it with before.' },
++  { id: 'novelty', name: 'Novelty', plain: 'Something new keeps a journey alive; repeats tire.' },
++  { id: 'cost', name: 'Cost', plain: 'What it costs to make, per chapter.' },
++]
++
++export interface SynergyPair {
++  /** The AKP that continues into the next phase. */
++  carried: AkpDriver
++  /** Its partner, which the plan drops at the phase change. */
++  dropped: AkpDriver
++  together: number[]
++  /** Both AKPs' modelled points per chapter when used together. */
++  jointPerChapter: number
++  from: Layer
++  to: Layer
++  /** The next phase's first chapters, where the judge would try the pair. */
++  proposeFor: number[]
++}
++
++/**
++ * Synergy candidates from the attribution: pairs used together whose joint
++ * modelled points per chapter are highest, where the plan keeps one of the two
++ * into the next phase and drops the other. The judge would try the pair again
++ * in the next phase's first three chapters and keep it if check-ins rise.
++ * At most two pairs per phase change and each dropped AKP once; the top three.
++ */
++export function synergyPairs(limit = 3): SynergyPair[] {
++  const ds = akpDrivers()
++  const byId = new Map(ds.map((d) => [d.id, d]))
++  const chs = attributedChapters()
++  const spans = phaseSpans()
++  const out: SynergyPair[] = []
++  for (const e of akpNetwork().edges) {
++    if (e.chapters.length < 2) continue
++    const lastTogether = Math.max(...e.chapters)
++    const ph = chs[lastTogether - 1].phase
++    const next = PHASES[PHASES.indexOf(ph) + 1]
++    if (!next || lastTogether !== spans[ph].last) continue
++    const a = byId.get(e.a)!
++    const b = byId.get(e.b)!
++    const goesOn = (d: AkpDriver) => d.chapters.includes(spans[next].first)
++    if (goesOn(a) === goesOn(b)) continue
++    const [carried, dropped] = goesOn(a) ? [a, b] : [b, a]
++    const joint = e.chapters.reduce((t, k) => t + chs[k - 1].parts.filter((p) => p.id === a.id || p.id === b.id).reduce((s, p) => s + p.points, 0), 0) / e.chapters.length
++    out.push({ carried, dropped, together: e.chapters, jointPerChapter: joint, from: ph, to: next, proposeFor: [0, 1, 2].map((i) => spans[next].first + i) })
++  }
++  out.sort((x, y) => y.jointPerChapter - x.jointPerChapter || x.dropped.id.localeCompare(y.dropped.id) || x.carried.id.localeCompare(y.carried.id))
++  const picked: SynergyPair[] = []
++  for (const p of out) {
++    if (picked.length >= limit) break
++    if (picked.filter((q) => q.from === p.from).length >= 2) continue
++    if (picked.some((q) => q.dropped.id === p.dropped.id)) continue
++    picked.push(p)
++  }
++  return picked
++}
+diff --git a/src/admin/data/elementVersions.ts b/src/admin/data/elementVersions.ts
+index 7bcb93a..d6d7b5c 100644
+--- a/src/admin/data/elementVersions.ts
++++ b/src/admin/data/elementVersions.ts
+@@ -155,6 +155,13 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
+       { version: 'v1', date: '2026-12-04', uid: 'U196', change: 'Every AI model supplier per task, with the AI-model tournament simulation (A47).' },
+     ],
+   },
++  {
++    key: '/admin/akp-insights',
++    name: 'AKP Insights',
++    history: [
++      { version: 'v1', date: '2026-12-05', uid: 'U213', change: 'Sleep outcome, top AKP drivers (modelled attribution), AKPs per chapter across five media, the AKP journey, the causal network by chapter, and the AI Judge with synergy pairs.' },
++    ],
++  },
+   {
+     key: '/admin/big-picture',
+     name: 'Big picture',
+diff --git a/src/admin/data/ownerAsks.ts b/src/admin/data/ownerAsks.ts
+index 60fb58b..4a3a6e2 100644
+--- a/src/admin/data/ownerAsks.ts
++++ b/src/admin/data/ownerAsks.ts
+@@ -1,4 +1,5 @@
+ import contextMd from '../../../docs/briefs/EUGENE-CONTEXT.md?raw'
++import { RELEASES } from '../../versions/releases'
+ 
+ /*
+  * Start here → "Your asks" (U147, J206): the business owner's list of asks
+@@ -76,6 +77,10 @@ export const ASK_LINKS: Record<string, { to: string; label: string }> = {
+   A81: { to: '/admin/akp-proposal-2-1', label: 'AKP proposal 2.1' },
+   A82: { to: '/admin/akp-proposal-2-1', label: 'AKP proposal 2.1' },
+   A83: { to: '/admin/akp-proposal-2-1', label: 'AKP proposal 2.1' },
++  // U213 (J298): staging only, so linked only where the page exists.
++  ...(RELEASES.akpInsights
++    ? { A84: { to: '/admin/akp-insights', label: 'AKP Insights' }, A85: { to: '/admin/akp-insights#ai-judge', label: 'AKP Insights' }, A86: { to: '/admin/akp-insights#ai-network', label: 'AKP Insights' } }
++    : {}),
+ }
+ 
+ export function statusOf(text: string): AskStatus {
+diff --git a/src/admin/data/pageHelp.ts b/src/admin/data/pageHelp.ts
+index e4a251f..5deeeea 100644
+--- a/src/admin/data/pageHelp.ts
++++ b/src/admin/data/pageHelp.ts
+@@ -39,6 +39,12 @@ export const PAGE_HELP: Record<string, PageHelp> = {
+     how: ['Read the summary first, then the targets.', 'Move the effort budget and the weights: the set, the curve and the AKP counts recompute.', 'Each chosen feature shows how many AKPs are behind it, how many are in the Foundation 1,000 and how many are reviewed.'],
+     note: 'Simulated: lifts are the AI brain’s assumptions and buyer-agent runs. The business owner’s figure is 10,087 AKPs; the catalogue holds 4,058.',
+   },
++  '/admin/akp-insights': {
++    what: 'Which AKPs drive the sleep StateFlip (25 → 85): what it takes one person, what each AKP adds to the score, how many AKPs a chapter uses across script, voice, music, image and video, how the mix moves across the chapters, and how the AI Judge would pick and find synergies.',
++    how: ['Read the outcome tiles first: listening time, days, chapters, cost and chance, all from the one model.', 'The top drivers list ranks AKPs by the score points credited to them; tap Show all for every AKP.', 'In the causal network, press play or drag the slider: the active AKPs and their links move from mood to skill. Filter by media or layer; the list under it says what each AKP adds in that chapter.'],
++    terms: [['Points', 'Sleep-score points a chapter adds (its uplift), shared among that chapter’s AKPs by role.'], ['Phase', 'The chapter stage: Mood, Habit or Skill (proposed name; other pages say causal layer).'], ['Underused', 'An AKP used in fewer than 5 chapters.'], ['AI Judge', 'The future backend part that picks AKPs per slot and learns from check-ins.']],
++    note: 'Modelled: the split of each chapter’s uplift among its AKPs is an assumption until real check-ins exist. Only sleep has AKPs planned per chapter. Video is 0 because sleep chapters are audio-first.',
++  },
+   '/admin/big-picture': {
+     what: 'The business owner’s vocabulary drawn as one system: AKP, Definition, chapter, StateFlip, tournament, score, layer and dimension.',
+     how: ['Read top to bottom: one sentence first, then each word, then the whole system.', 'Each colour stands for one idea and stays the same in every section.'],
+diff --git a/src/admin/pages/brain/AkpInsightsPage.tsx b/src/admin/pages/brain/AkpInsightsPage.tsx
+new file mode 100644
+index 0000000..a039ab4
+--- /dev/null
++++ b/src/admin/pages/brain/AkpInsightsPage.tsx
+@@ -0,0 +1,704 @@
++import {
++  ArrowRight, CalendarDays, ChevronLeft, ChevronRight, Coins, FileText, Gauge, Headphones, Image as ImageIcon, Layers3, Mic, Music,
++  Pause, Play, Repeat, Scale, Sparkles, Target, Trophy, Video, Waves, Workflow, type LucideIcon,
++} from 'lucide-react'
++import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
++import { Link } from 'react-router-dom'
++import { OnThisPage, type TocItem } from '../../components/OnThisPage'
++import { PageHeader } from '../../components/ui'
++import {
++  activeAt, akpDrivers, chapterX, akpNetwork, attributedChapters, ATTRIBUTION_RULE, candidatesPerSlot, EUR_RATE_NOTE, filteredNetwork, insightOutcome,
++  JUDGE_CRITERIA, mediaTotals, networkStats, OWNER_EXAMPLE, PHASE_NAME, PHASES, phaseMatrix, phaseSpans, synergyPairs, totalLift,
++  UNDERUSED_BELOW, type AkpDriver, type NetFilter,
++} from '../../data/akpInsights'
++import type { UniversalLayer } from '../../data/akpUniversal'
++import { MEDIA, type Media } from '../../data/costModel'
++import type { Layer } from '../../data/stateFlipSleep'
++
++/*
++ * Admin → AI brain → AKP Insights: which AKPs drive the therapeutic uplift of
++ * the sleep StateFlip, how many a chapter uses across the five media, how the
++ * mix moves across the journey, the causal network as chapters move, and how
++ * the AI Judge picks and finds synergies. Every number comes from
++ * data/akpInsights.ts, which reads the one model.
++ */
++
++const MEDIA_FILL: Record<Media, string> = { script: 'var(--color-adm-s5)', voice: 'var(--color-adm-s1)', music: 'var(--color-adm-s3)', image: 'var(--color-adm-s4)', video: 'var(--color-adm-axis)' }
++const MEDIA_NAME: Record<Media, string> = { script: 'Script', voice: 'Voice', music: 'Music', image: 'Image', video: 'Video' }
++const MEDIA_ICON: Record<Media, LucideIcon> = { script: FileText, voice: Mic, music: Music, image: ImageIcon, video: Video }
++const PHASE_FILL: Record<Layer, string> = { mood: 'var(--color-adm-s3)', habit: 'var(--color-adm-s4)', skill: 'var(--color-adm-s1)' }
++const PHASE_ICON: Record<Layer, LucideIcon> = { mood: Waves, habit: Repeat, skill: Target }
++const PHASE_PACE: Record<Layer, string> = { mood: 'hours to days', habit: 'days to weeks', skill: 'weeks to months' }
++
++const usd = (x: number) => `$${x.toFixed(2)}`
++const eur = (x: number) => `€${x.toFixed(2)}`
++const pct = (x: number) => `${Math.round(x * 100)}%`
++const pts = (x: number) => x.toFixed(1)
++const span = (cs: number[]) => (cs.length === 1 ? `${cs[0]}` : `${Math.min(...cs)}–${Math.max(...cs)}`)
++
++const TOC: TocItem[] = [
++  { id: 'ai-drivers', label: 'What drives it' },
++  { id: 'ai-media', label: 'AKPs per chapter' },
++  { id: 'ai-journey', label: 'The AKP journey' },
++  { id: 'ai-network', label: 'The causal network' },
++  { id: 'ai-judge', label: 'How the AI Judge picks' },
++]
++
++/* ------------------------------------------------------------- Pieces */
++
++function Modelled({ children = 'Modelled' }: { children?: ReactNode }) {
++  return <span className="inline-flex items-center rounded-4 bg-adm-s2/10 px-6 py-2 text-11 font-semibold text-adm-serious-ink">{children}</span>
++}
++
++function MediaDot({ m, size = 10 }: { m: Media; size?: number }) {
++  return <span aria-hidden="true" className="inline-block shrink-0 rounded-full" style={{ width: size, height: size, background: MEDIA_FILL[m] }} />
++}
++
++function MediaChip({ m }: { m: Media }) {
++  const Icon = MEDIA_ICON[m]
++  return (
++    <span className="inline-flex shrink-0 items-center justify-center rounded-8" style={{ width: 28, height: 28, background: `color-mix(in srgb, ${MEDIA_FILL[m]} 16%, transparent)`, color: MEDIA_FILL[m] }}>
++      <Icon size={15} aria-hidden="true" />
++    </span>
++  )
++}
++
++function PhaseKey() {
++  return (
++    <div className="flex flex-wrap gap-x-12 gap-y-4 text-12 text-adm-ink-2">
++      {PHASES.map((p) => {
++        const Icon = PHASE_ICON[p]
++        return (
++          <span key={p} className="inline-flex items-center gap-6">
++            <span className="inline-block size-10 rounded-2" style={{ background: PHASE_FILL[p] }} aria-hidden="true" />
++            <Icon size={13} aria-hidden="true" />
++            {PHASE_NAME[p]} <span className="text-adm-muted">({PHASE_PACE[p]})</span>
++          </span>
++        )
++      })}
++    </div>
++  )
++}
++
++function MediaKey({ withVideo = true }: { withVideo?: boolean }) {
++  return (
++    <div className="flex flex-wrap gap-x-12 gap-y-4 text-12 text-adm-ink-2">
++      {MEDIA.filter((m) => withVideo || m !== 'video').map((m) => (
++        <span key={m} className="inline-flex items-center gap-6">
++          <MediaDot m={m} />
++          {MEDIA_NAME[m]}
++        </span>
++      ))}
++    </div>
++  )
++}
++
++function Section({ id, icon: Icon, title, lead, children }: { id: string; icon: LucideIcon; title: string; lead?: ReactNode; children: ReactNode }) {
++  return (
++    <section id={id} className="flex min-w-0 scroll-mt-[calc(var(--staging-bar,0px)+16px)] flex-col gap-14 rounded-12 border border-adm-line bg-adm-surface p-16 lg:p-20">
++      <div className="flex items-start gap-10">
++        <span className="mt-2 inline-flex size-28 shrink-0 items-center justify-center rounded-8 bg-adm-hover text-adm-ink-2">
++          <Icon size={16} aria-hidden="true" />
++        </span>
++        <div className="min-w-0">
++          <h2 className="text-15 font-semibold leading-snug text-adm-ink">{title}</h2>
++          {lead && <p className="mt-2 text-12 leading-relaxed text-adm-muted">{lead}</p>}
++        </div>
++      </div>
++      {children}
++    </section>
++  )
++}
++
++function More({ label = 'How it is worked out', children }: { label?: string; children: ReactNode }) {
++  return (
++    <details className="group rounded-8 border border-adm-line px-12 py-8 text-12 text-adm-ink-2">
++      <summary className="cursor-pointer select-none font-semibold text-adm-ink">{label}</summary>
++      <div className="mt-6 flex flex-col gap-6 leading-relaxed">{children}</div>
++    </details>
++  )
++}
++
++/* ------------------------------------------------------------ Outcome */
++
++function Outcome() {
++  const o = insightOutcome()
++  const tiles: { icon: LucideIcon; label: string; value: string; sub: string; example: string }[] = [
++    { icon: Headphones, label: 'Listening time', value: `${o.listeningMinutes} min`, sub: `${o.contentMinutes} min of new audio, ${o.listens} listens`, example: `${OWNER_EXAMPLE.minutes} min` },
++    { icon: CalendarDays, label: 'Days', value: `${o.days}`, sub: `at ${o.minutesPerDay} min a day`, example: `${OWNER_EXAMPLE.days}` },
++    { icon: Layers3, label: 'Chapters', value: `${o.chapters}`, sub: `from ${o.from}; middle person ${o.middleChapters}`, example: `${OWNER_EXAMPLE.chapters}` },
++    { icon: Coins, label: 'Cost per StateFlip', value: usd(o.costUsd), sub: `≈ ${eur(o.costEur)} · one journey ${usd(o.journeyUsd)}`, example: `€${OWNER_EXAMPLE.eur}` },
++    { icon: Gauge, label: 'Chance it works', value: pct(o.chance), sub: 'average of the sleep group', example: '' },
++  ]
++  return (
++    <section aria-label="Outcome" className="flex min-w-0 flex-col gap-12 rounded-12 border border-adm-line bg-adm-surface p-16 lg:p-20" data-insight-outcome>
++      <div className="flex flex-wrap items-center gap-8">
++        <span className="inline-flex items-center gap-6 rounded-full bg-adm-s5/10 px-10 py-4 text-12 font-semibold text-adm-ink">
++          <Sparkles size={13} aria-hidden="true" className="text-adm-s5" /> Sleep · {o.from} → {o.to}
++        </span>
++        <span className="text-12 text-adm-muted">The only StateFlip with AKPs planned per chapter; the other 124 have chapter counts only.</span>
++      </div>
++      <p className="text-15 font-semibold leading-snug text-adm-ink">What it takes one person to sleep well</p>
++      <dl className="grid min-w-0 grid-cols-2 gap-8 lg:grid-cols-5">
++        {tiles.map((t, i) => {
++          const Icon = t.icon
++          return (
++            <div key={t.label} className={`flex min-w-0 flex-col gap-4 rounded-8 border border-adm-line bg-adm-bg p-12 ${i === tiles.length - 1 ? 'col-span-2 lg:col-span-1' : ''}`}>
++              <dt className="flex items-center gap-6 text-11 font-medium text-adm-muted">
++                <Icon size={13} aria-hidden="true" className="shrink-0" />
++                {t.label}
++              </dt>
++              <dd className="text-24 font-semibold leading-tight tabular-nums text-adm-ink">{t.value}</dd>
++              <dd className="text-11 text-adm-ink-2">{t.sub}</dd>
++            </div>
++          )
++        })}
++      </dl>
++      <p className="text-12 text-adm-ink-2">
++        <span className="font-semibold text-adm-ink">The business owner’s example:</span> {OWNER_EXAMPLE.minutes} min · {OWNER_EXAMPLE.days} days · {OWNER_EXAMPLE.chapters} chapters · €{OWNER_EXAMPLE.eur}
++      </p>
++      <p className="text-11 leading-relaxed text-adm-muted">
++        Predicted by the model, not measured: there are no real users yet. Ours are not tuned to the example. {EUR_RATE_NOTE}
++      </p>
++    </section>
++  )
++}
++
++/* ------------------------------------------------------------ Drivers */
++
++function upliftOf(p: Layer) {
++  const cs = attributedChapters().filter((c) => c.phase === p)
++  return cs.reduce((t, c) => t + c.uplift, 0) / cs.length
++}
++
++function Drivers() {
++  const ds = akpDrivers()
++  const lift = totalLift()
++  const mt = mediaTotals()
++  const [all, setAll] = useState(false)
++  const shown = all ? ds : ds.slice(0, 8)
++  const max = ds[0].points
++  const top = ds[0]
++  return (
++    <Section id="ai-drivers" icon={Trophy} title={`${top.name} drives the most: ${pts(top.points)} of the ${pts(lift)} points`} lead={<>Each AKP’s share of the sleep score it adds across the journey (25 → {pts(25 + lift)}). <Modelled /></>}>
++      <ol className="flex flex-col gap-8" data-top-drivers>
++        {shown.map((d, i) => (
++          <li key={d.id} className="grid grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-x-8 gap-y-4">
++            <span className="text-12 font-semibold tabular-nums text-adm-muted">{i + 1}</span>
++            <div className="flex min-w-0 items-center gap-6">
++              <MediaDot m={d.media} />
++              <span className="truncate text-13 font-medium text-adm-ink">{d.name}</span>
++              <span className="hidden shrink-0 text-11 text-adm-muted sm:inline">{d.uId}</span>
++            </div>
++            <span className="text-right text-13 font-semibold tabular-nums text-adm-ink">{pts(d.points)}</span>
++            <span />
++            <div className="flex min-w-0 items-center gap-8">
++              <span className="h-8 min-w-0 flex-1 overflow-hidden rounded-full bg-adm-hover">
++                <span className="block h-full rounded-full" style={{ width: `${(d.points / max) * 100}%`, background: MEDIA_FILL[d.media] }} />
++              </span>
++            </div>
++            <span className="text-right text-11 tabular-nums text-adm-muted">{pct(d.share)} · {d.chapters.length} ch</span>
++          </li>
++        ))}
++      </ol>
++      <button type="button" onClick={() => setAll((v) => !v)} className="self-start rounded-8 border border-adm-line px-12 py-6 text-12 font-semibold text-adm-ink hover:bg-adm-hover">
++        {all ? 'Show the top 8' : `Show all ${ds.length}`}
++      </button>
++
++      <div className="flex min-w-0 flex-col gap-8 border-t border-adm-line pt-12">
++        <h3 className="text-13 font-semibold text-adm-ink">By media</h3>
++        <div className="flex h-14 w-full overflow-hidden rounded-full" aria-hidden="true">
++          {mt.filter((m) => m.points > 0).map((m) => (
++            <div key={m.media} style={{ width: `${m.share * 100}%`, background: MEDIA_FILL[m.media] }} />
++          ))}
++        </div>
++        <ul className="grid grid-cols-2 gap-x-12 gap-y-6 text-12 lg:grid-cols-5">
++          {mt.map((m) => (
++            <li key={m.media} className="flex items-center gap-6 text-adm-ink">
++              <MediaDot m={m.media} />
++              {MEDIA_NAME[m.media]}
++              <span className="tabular-nums text-adm-ink-2">{pts(m.points)} · {pct(m.share)}</span>
++            </li>
++          ))}
++        </ul>
++      </div>
++
++      <p className="rounded-8 bg-adm-hover p-10 text-12 leading-relaxed text-adm-ink-2">
++        <b className="text-adm-ink">Modelled until real check-ins exist.</b> Each check-in after a chapter will credit that chapter’s AKPs with what really changed; the AI Judge learns from that human feedback first, and the team refines the judge over time.
++      </p>
++      <More label="How the uplift is shared">
++        <p>{ATTRIBUTION_RULE}</p>
++        <p>The chapter uplifts are the model’s own: a {PHASES.map((p) => `${PHASE_NAME[p].toLowerCase()} chapter adds about ${upliftOf(p).toFixed(1)} points`).join(', ')}. An AKP used in more chapters, or in mood chapters, is credited more.</p>
++      </More>
++    </Section>
++  )
++}
++
++/* -------------------------------------------------------- Media count */
++
++function MediaCounts() {
++  const mt = mediaTotals()
++  const m = phaseMatrix()
++  const sp = phaseSpans()
++  const perChapter = mt.reduce((t, x) => t + x.perChapter, 0)
++  return (
++    <Section id="ai-media" icon={Layers3} title={`${perChapter} AKPs in every chapter: ${mt.map((x) => `${x.perChapter} ${MEDIA_NAME[x.media].toLowerCase()}`).join(', ')}`} lead="Per chapter, and how many different AKPs fill each media across the journey. Sleep chapters are audio-first, so video has no AKP.">
++      <div className="grid min-w-0 grid-cols-5 gap-6 lg:gap-8">
++        {mt.map((x) => (
++          <div key={x.media} className={`flex min-w-0 flex-col items-center gap-4 rounded-8 border border-adm-line p-8 text-center ${x.perChapter === 0 ? 'border-dashed' : ''}`}>
++            <MediaChip m={x.media} />
++            <span className="text-11 font-medium text-adm-ink-2">{MEDIA_NAME[x.media]}</span>
++            <span className="text-24 font-semibold leading-none tabular-nums text-adm-ink">{x.perChapter}</span>
++            <span className="text-11 leading-tight text-adm-muted">{x.akps} in all</span>
++          </div>
++        ))}
++      </div>
++      <div className="grid min-w-0 gap-8 lg:grid-cols-3">
++        {PHASES.map((ph) => {
++          const Icon = PHASE_ICON[ph]
++          return (
++            <div key={ph} className="flex min-w-0 flex-col gap-8 rounded-8 border border-adm-line p-12" style={{ borderTop: `3px solid ${PHASE_FILL[ph]}` }}>
++              <div className="flex items-center gap-6 text-13 font-semibold text-adm-ink">
++                <Icon size={14} aria-hidden="true" />
++                {PHASE_NAME[ph]}
++                <span className="font-normal text-adm-muted">· chapters {sp[ph].first}–{sp[ph].last}</span>
++              </div>
++              <ul className="flex flex-col gap-6">
++                {MEDIA.map((md) => {
++                  const cell = m[ph][md]
++                  return (
++                    <li key={md} className="grid grid-cols-[18px_minmax(0,1fr)] items-start gap-6 text-12">
++                      <span className="pt-2" style={{ color: MEDIA_FILL[md] }}>
++                        {(() => {
++                          const I = MEDIA_ICON[md]
++                          return <I size={14} aria-label={MEDIA_NAME[md]} />
++                        })()}
++                      </span>
++                      {cell.akps.length ? (
++                        <span className="flex min-w-0 flex-col gap-2 text-adm-ink">
++                          {cell.akps.map((a) => (
++                            <span key={`${a.id}-${a.role}`} className="min-w-0">
++                              {a.name}
++                              {a.role === 'Supports' && <span className="text-adm-muted"> · supports</span>}
++                              <span className="tabular-nums text-adm-muted"> ×{a.chapters}</span>
++                            </span>
++                          ))}
++                        </span>
++                      ) : (
++                        <span className="text-adm-muted">none (audio-first)</span>
++                      )}
++                    </li>
++                  )
++                })}
++              </ul>
++            </div>
++          )
++        })}
++      </div>
++      <p className="text-11 text-adm-muted">×n = the chapters of that phase it is used in. Script holds the lead AKP and one that supports it.</p>
++    </Section>
++  )
++}
++
++/* ------------------------------------------------------------ Journey */
++
++const MEDIA_ORDER: Media[] = ['script', 'voice', 'music', 'image']
++
++function JourneyLanes({ chapter, onChapter }: { chapter: number; onChapter: (n: number) => void }) {
++  const ds = akpDrivers()
++  const chs = attributedChapters()
++  const sp = phaseSpans()
++  const n = chs.length
++  const phaseOf = (k: number) => chs[k - 1].phase
++  const order = (d: AkpDriver) => d.first * 100 + (d.roles.includes('Leads') ? 0 : 50)
++  return (
++    <Section
++      id="ai-journey"
++      icon={Workflow}
++      title={`${ds.length} AKPs across ${n} chapters: who enters, who stays, who leaves`}
++      lead="One row per AKP, grouped by media; each cell is a chapter it is used in, coloured by phase. Phase is the proposed name for the chapter stage that other pages call the causal layer."
++    >
++      <div className="flex min-w-0 flex-col gap-4">
++        <div className="grid min-w-0 lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-x-12">
++          <span className="hidden lg:block" />
++          <div className="flex h-20 min-w-0 overflow-hidden rounded-4 text-11 font-semibold">
++            {PHASES.map((p) => (
++              <div key={p} className="flex min-w-0 items-center justify-center truncate px-4 text-adm-ink" style={{ width: `${(sp[p].chapters / n) * 100}%`, background: `color-mix(in srgb, ${PHASE_FILL[p]} 22%, transparent)` }}>
++                {PHASE_NAME[p]}
++              </div>
++            ))}
++          </div>
++        </div>
++        {MEDIA_ORDER.map((m) => {
++          const rows = ds.filter((d) => d.media === m).sort((a, b) => order(a) - order(b))
++          return (
++            <div key={m} className="flex min-w-0 flex-col gap-4 border-t border-adm-line pt-8 first:border-t-0">
++              <div className="flex items-center gap-6 text-12 font-semibold text-adm-ink">
++                <MediaChip m={m} />
++                {MEDIA_NAME[m]} <span className="font-normal text-adm-muted">· {rows.length} AKPs</span>
++              </div>
++              {rows.map((d) => (
++                <div key={d.id} className="grid min-w-0 items-center gap-y-2 lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-x-12" data-lane={d.id}>
++                  <div className="flex min-w-0 items-baseline justify-between gap-8 text-12">
++                    <span className="truncate text-adm-ink">{d.name}</span>
++                    <span className="shrink-0 tabular-nums text-adm-muted">ch {d.first}–{d.last}</span>
++                  </div>
++                  <div className="flex h-14 min-w-0 gap-[1px]">
++                    {chs.map((c) => {
++                      const on = d.chapters.includes(c.chapter)
++                      const cur = c.chapter === chapter
++                      return (
++                        <button
++                          key={c.chapter}
++                          type="button"
++                          tabIndex={-1}
++                          aria-hidden="true"
++                          onClick={() => onChapter(c.chapter)}
++                          className="h-full min-w-0 flex-1 rounded-[1px]"
++                          style={{
++                            background: on ? PHASE_FILL[phaseOf(c.chapter)] : cur ? 'var(--color-adm-axis)' : 'var(--color-adm-hover)',
++                            opacity: on ? (cur ? 1 : 0.75) : 1,
++                            boxShadow: cur && on ? 'inset 0 0 0 1.5px var(--color-adm-ink)' : undefined,
++                          }}
++                        />
++                      )
++                    })}
++                  </div>
++                </div>
++              ))}
++            </div>
++          )
++        })}
++        <div className="flex min-w-0 items-center gap-6 border-t border-adm-line pt-8 text-12 text-adm-muted">
++          <MediaChip m="video" />
++          Video <span>· none: sleep chapters are audio-first</span>
++        </div>
++        <div className="grid min-w-0 lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-x-12">
++          <span className="hidden lg:block" />
++          <div className="relative h-14 text-11 tabular-nums text-adm-muted">
++            {[1, 10, 20, 30, n].map((k) => (
++              <span key={k} className="absolute -translate-x-1/2" style={{ left: `${((k - 0.5) / n) * 100}%` }}>
++                {k}
++              </span>
++            ))}
++          </div>
++        </div>
++      </div>
++      <PhaseKey />
++    </Section>
++  )
++}
++
++/* ------------------------------------------------------------ Network */
++
++function useWidth<T extends HTMLElement>() {
++  const ref = useRef<T>(null)
++  const [w, setW] = useState(640)
++  useLayoutEffect(() => {
++    const el = ref.current
++    if (!el) return
++    setW(el.clientWidth)
++    const ro = new ResizeObserver(() => setW(el.clientWidth))
++    ro.observe(el)
++    return () => ro.disconnect()
++  }, [])
++  return [ref, w] as const
++}
++
++function Chip({ on, disabled, onClick, children }: { on: boolean; disabled?: boolean; onClick: () => void; children: ReactNode }) {
++  return (
++    <button
++      type="button"
++      aria-pressed={on}
++      disabled={disabled}
++      onClick={onClick}
++      className={`inline-flex items-center gap-6 rounded-full border px-10 py-4 text-12 font-medium disabled:cursor-not-allowed disabled:opacity-40 ${on ? 'border-adm-ink bg-adm-ink text-adm-surface' : 'border-adm-line text-adm-ink-2 hover:bg-adm-hover'}`}
++    >
++      {children}
++    </button>
++  )
++}
++
++function Network({ chapter, onChapter }: { chapter: number; onChapter: (n: number) => void }) {
++  const chs = attributedChapters()
++  const n = chs.length
++  const all = akpNetwork()
++  const [media, setMedia] = useState<Media[]>([])
++  const [layers, setLayers] = useState<UniversalLayer[]>([])
++  const [playing, setPlaying] = useState(false)
++  const [ref, width] = useWidth<HTMLDivElement>()
++  const filter: NetFilter = { media, layers }
++  const { nodes, edges } = filteredNetwork(filter)
++  const stats = networkStats(filter)
++  const act = activeAt(chapter)
++  const cur = chs[chapter - 1]
++  const layerList = [...new Set(all.nodes.map((x) => x.layer).filter((x): x is UniversalLayer => !!x))].sort()
++  const mediaCount = (m: Media) => all.nodes.filter((x) => x.media === m).length
++
++  useEffect(() => {
++    if (!playing) return
++    const t = window.setTimeout(() => {
++      if (chapter >= n) setPlaying(false)
++      else onChapter(chapter + 1)
++    }, 650)
++    return () => window.clearTimeout(t)
++  }, [playing, chapter, n, onChapter])
++
++  const W = Math.max(280, width)
++  const H = W < 520 ? 400 : 380
++  const pad = 26
++  const px = (x: number) => 14 + x * (W - 28)
++  const py = (y: number) => pad + y * (H - 2 * pad)
++  const maxPts = Math.max(...all.nodes.map((x) => x.points))
++  const r = (p: number) => (W < 520 ? 5 : 6) + (W < 520 ? 10 : 13) * Math.sqrt(p / maxPts)
++  const byId = new Map(nodes.map((x) => [x.id, x]))
++  const seen = (cs: number[]) => cs.some((k) => k < chapter)
++  const toggle = <T,>(list: T[], v: T, set: (x: T[]) => void) => set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
++  const activeNodes = nodes.filter((x) => act.ids.has(x.id))
++  const partOf = (id: string) => cur.parts.find((p) => p.id === id)
++
++  return (
++    <Section id="ai-network" icon={Workflow} title={`The causal network: ${all.nodes.length} AKPs, ${all.edges.length} links, shifting as chapters move`} lead="Each dot is an AKP, sized by the uplift credited to it and coloured by media; a line joins two AKPs used in the same chapters. Press play to watch the active AKPs move from mood to skill.">
++      <dl className="grid min-w-0 grid-cols-3 gap-8">
++        {[
++          { label: 'AKPs in the network', value: stats.akps },
++          { label: 'Cross-media links', value: stats.crossMediaLinks },
++          { label: `Underused (under ${UNDERUSED_BELOW} chapters)`, value: stats.underused },
++        ].map((s) => (
++          <div key={s.label} className="flex min-w-0 flex-col gap-2 rounded-8 border border-adm-line bg-adm-bg p-10">
++            <dt className="text-11 font-medium leading-tight text-adm-muted">{s.label}</dt>
++            <dd className="text-24 font-semibold leading-tight tabular-nums text-adm-ink">{s.value}</dd>
++          </div>
++        ))}
++      </dl>
++
++      <div className="flex min-w-0 flex-col gap-6">
++        <div className="flex flex-wrap items-center gap-6" role="group" aria-label="Filter by media">
++          <span className="w-48 text-11 font-semibold uppercase tracking-wide text-adm-muted">Media</span>
++          {MEDIA.map((m) => (
++            <Chip key={m} on={media.includes(m)} disabled={mediaCount(m) === 0} onClick={() => toggle(media, m, setMedia)}>
++              <MediaDot m={m} size={8} />
++              {MEDIA_NAME[m]} <span className="tabular-nums font-normal">{mediaCount(m)}</span>
++            </Chip>
++          ))}
++        </div>
++        <div className="flex flex-wrap items-center gap-6" role="group" aria-label="Filter by layer">
++          <span className="w-48 text-11 font-semibold uppercase tracking-wide text-adm-muted">Layer</span>
++          {layerList.map((l) => (
++            <Chip key={l} on={layers.includes(l)} onClick={() => toggle(layers, l, setLayers)}>
++              {l} <span className="tabular-nums font-normal">{all.nodes.filter((x) => x.layer === l).length}</span>
++            </Chip>
++          ))}
++        </div>
++      </div>
++
++      <div ref={ref} className="min-w-0 overflow-hidden rounded-8 border border-adm-line bg-adm-bg" data-akp-network>
++        <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="block max-w-full" role="img" aria-label={`AKP network at chapter ${chapter}: ${activeNodes.length} AKPs active`}>
++          {PHASES.map((p, i) => {
++            const x0 = (i / PHASES.length) * W
++            const x1 = ((i + 1) / PHASES.length) * W
++            return (
++              <g key={p}>
++                <rect x={x0} y={0} width={x1 - x0} height={H} fill={PHASE_FILL[p]} opacity={cur.phase === p ? 0.1 : 0.03} style={{ transition: 'opacity 300ms' }} />
++                <text x={x0 + 8} y={16} fontSize={11} fontWeight={600} fill="var(--color-adm-muted)">{PHASE_NAME[p]}</text>
++              </g>
++            )
++          })}
++          <line x1={px(chapterX(chapter))} x2={px(chapterX(chapter))} y1={22} y2={H} stroke="var(--color-adm-ink)" strokeDasharray="2 4" opacity={0.35} />
++          {edges.map((e) => {
++            const a = byId.get(e.a)!
++            const b = byId.get(e.b)!
++            const on = act.edges.has(e.key)
++            return (
++              <line
++                key={e.key}
++                x1={px(a.x)} y1={py(a.y)} x2={px(b.x)} y2={py(b.y)}
++                stroke={on ? 'var(--color-adm-ink)' : 'var(--color-adm-axis)'}
++                strokeWidth={on ? 1.6 : 0.5 + e.chapters.length / 14}
++                opacity={on ? 0.75 : seen(e.chapters) ? 0.45 : 0.22}
++                style={{ transition: 'opacity 300ms, stroke 300ms' }}
++              />
++            )
++          })}
++          {nodes.map((x) => {
++            const on = act.ids.has(x.id)
++            return (
++              <g key={x.id} style={{ transition: 'opacity 300ms' }} opacity={on ? 1 : seen(x.chapters) ? 0.55 : 0.28}>
++                <title>{`${x.name} (${x.uId}) · ${MEDIA_NAME[x.media]} · ${pts(x.points)} points · chapters ${span(x.chapters)}`}</title>
++                <circle cx={px(x.x)} cy={py(x.y)} r={r(x.points)} fill={MEDIA_FILL[x.media]} stroke={on ? 'var(--color-adm-ink)' : 'var(--color-adm-surface)'} strokeWidth={on ? 2 : 1} />
++              </g>
++            )
++          })}
++          {activeNodes.map((x) => {
++            const cx = px(x.x)
++            const left = cx > W * 0.62
++            const label = x.name.length > 22 ? `${x.name.slice(0, 21)}…` : x.name
++            return (
++              <text
++                key={`l${x.id}`}
++                x={cx + (left ? -1 : 1) * (r(x.points) + 4)}
++                y={py(x.y) + 4}
++                textAnchor={left ? 'end' : 'start'}
++                fontSize={11}
++                fontWeight={600}
++                fill="var(--color-adm-ink)"
++                stroke="var(--color-adm-bg)"
++                strokeWidth={3}
++                paintOrder="stroke"
++              >
++                {label}
++              </text>
++            )
++          })}
++        </svg>
++      </div>
++
++      <div className="flex min-w-0 flex-wrap items-center gap-8" data-scrubber>
++        <button type="button" onClick={() => { if (chapter >= n) onChapter(1); setPlaying((v) => !v) }} aria-label={playing ? 'Pause' : 'Play the chapters'} className="inline-flex size-36 shrink-0 items-center justify-center rounded-full bg-adm-ink text-adm-surface hover:opacity-90">
++          {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" className="translate-x-[1px]" />}
++        </button>
++        <button type="button" onClick={() => onChapter(Math.max(1, chapter - 1))} aria-label="Previous chapter" className="inline-flex size-32 shrink-0 items-center justify-center rounded-full border border-adm-line text-adm-ink hover:bg-adm-hover">
++          <ChevronLeft size={16} aria-hidden="true" />
++        </button>
++        <input type="range" min={1} max={n} value={chapter} onChange={(e) => { setPlaying(false); onChapter(Number(e.target.value)) }} aria-label="Chapter" className="min-w-0 flex-1 accent-[var(--color-adm-ink)]" />
++        <button type="button" onClick={() => onChapter(Math.min(n, chapter + 1))} aria-label="Next chapter" className="inline-flex size-32 shrink-0 items-center justify-center rounded-full border border-adm-line text-adm-ink hover:bg-adm-hover">
++          <ChevronRight size={16} aria-hidden="true" />
++        </button>
++        <span className="w-full text-13 font-semibold tabular-nums text-adm-ink sm:w-auto">
++          Chapter {chapter} <span className="font-normal text-adm-muted">· {PHASE_NAME[cur.phase]} · +{cur.uplift.toFixed(2)} points</span>
++        </span>
++      </div>
++
++      <div className="flex min-w-0 flex-col gap-6">
++        <h3 className="text-13 font-semibold text-adm-ink">In chapter {chapter}: who adds what</h3>
++        <ul className="grid min-w-0 gap-6 lg:grid-cols-2">
++          {cur.parts.map((p) => {
++            const hidden = !byId.has(p.id)
++            return (
++              <li key={p.id} className={`flex min-w-0 items-center gap-8 rounded-8 border border-adm-line px-10 py-6 text-12 ${hidden ? 'border-dashed' : ''}`}>
++                <MediaChip m={p.media} />
++                <span className="min-w-0 flex-1">
++                  <span className="block truncate font-medium text-adm-ink">{p.name}</span>
++                  <span className="block text-11 text-adm-muted">{p.role === 'Leads' ? 'Leads' : p.role === 'Supports' ? 'Supports' : MEDIA_NAME[p.media]} · {p.uId}</span>
++                </span>
++                <span className="shrink-0 font-semibold tabular-nums text-adm-ink">+{(partOf(p.id)?.points ?? 0).toFixed(2)}</span>
++              </li>
++            )
++          })}
++        </ul>
++        <MediaKey withVideo={false} />
++      </div>
++    </Section>
++  )
++}
++
++/* -------------------------------------------------------------- Judge */
++
++function Judge() {
++  const cand = candidatesPerSlot()
++  const syn = synergyPairs()
++  const steps: { icon: LucideIcon; title: string; body: ReactNode }[] = [
++    {
++      icon: Layers3,
++      title: 'Candidates per slot',
++      body: (
++        <ul className="flex flex-col gap-2">
++          {MEDIA.map((m) => (
++            <li key={m} className="flex items-center justify-between gap-8">
++              <span className="inline-flex items-center gap-6"><MediaDot m={m} size={8} />{MEDIA_NAME[m]}</span>
++              <span className="tabular-nums text-adm-ink-2">{cand[m].toLocaleString('en-US')}{m === 'video' ? ' · not in sleep' : ''}</span>
++            </li>
++          ))}
++        </ul>
++      ),
++    },
++    {
++      icon: Scale,
++      title: 'Score each one',
++      body: (
++        <ul className="flex flex-col gap-4">
++          {JUDGE_CRITERIA.map((c) => (
++            <li key={c.id}>
++              <span className="font-semibold text-adm-ink">{c.name}</span> <span className="text-adm-muted">· {c.plain}</span>
++            </li>
++          ))}
++        </ul>
++      ),
++    },
++    { icon: Trophy, title: 'Pick the best per slot', body: <>One lead and one supporting script AKP, one voice, one music, one image: the chapter’s 5.</> },
++    { icon: Repeat, title: 'Check-in, then learn', body: <>The morning check-in credits the chapter’s AKPs; past uplift updates before the next pick.</> },
++  ]
++  return (
++    <Section id="ai-judge" icon={Scale} title="How the AI Judge picks, and how it finds synergies" lead="A future backend component: today each chapter’s AKPs follow the plan. Human feedback comes first; the team then makes the judge more precise.">
++      <ol className="grid min-w-0 gap-8 lg:grid-cols-4">
++        {steps.map((s, i) => {
++          const Icon = s.icon
++          return (
++            <li key={s.title} className="relative flex min-w-0 flex-col gap-6 rounded-8 border border-adm-line bg-adm-bg p-12 text-12 text-adm-ink-2">
++              <span className="flex items-center gap-6 text-13 font-semibold text-adm-ink">
++                <span className="inline-flex size-20 items-center justify-center rounded-full bg-adm-ink text-11 text-adm-surface">{i + 1}</span>
++                <Icon size={14} aria-hidden="true" />
++                {s.title}
++              </span>
++              <div className="leading-relaxed">{s.body}</div>
++              {i < steps.length - 1 && <ArrowRight size={14} aria-hidden="true" className="absolute -right-11 top-1/2 hidden -translate-y-1/2 text-adm-muted lg:block" />}
++            </li>
++          )
++        })}
++      </ol>
++      <div className="flex min-w-0 flex-col gap-8 border-t border-adm-line pt-12">
++        <h3 className="flex items-start gap-8 text-13 font-semibold text-adm-ink">
++          <Sparkles size={14} aria-hidden="true" className="mt-2 shrink-0" />
++          <span>Synergy discovery: pairs to compose into upcoming chapters <Modelled /></span>
++        </h3>
++        <p className="text-12 leading-relaxed text-adm-muted">Two AKPs that added the most together, where the plan keeps one into the next phase and drops the other. The judge would try the pair again in the next phase’s first chapters and keep it only if check-ins rise.</p>
++        <ul className="grid min-w-0 gap-8 lg:grid-cols-3" data-synergies>
++          {syn.map((s) => (
++            <li key={`${s.carried.id}-${s.dropped.id}`} className="flex min-w-0 flex-col gap-8 rounded-8 border border-adm-line p-12 text-12">
++              <div className="flex min-w-0 flex-col gap-4">
++                {[s.carried, s.dropped].map((d, i) => (
++                  <span key={d.id} className="flex min-w-0 items-center gap-6">
++                    <MediaDot m={d.media} />
++                    <span className="truncate font-semibold text-adm-ink">{d.name}</span>
++                    <span className="shrink-0 text-11 text-adm-muted">{i === 0 ? 'stays' : 'dropped'}</span>
++                  </span>
++                ))}
++              </div>
++              <div className="flex flex-wrap items-center gap-6 text-adm-ink-2">
++                <span className="rounded-4 px-6 py-2 text-11 font-semibold text-adm-ink" style={{ background: `color-mix(in srgb, ${PHASE_FILL[s.from]} 22%, transparent)` }}>{PHASE_NAME[s.from]} ch {span(s.together)}</span>
++                <ArrowRight size={12} aria-hidden="true" />
++                <span className="rounded-4 px-6 py-2 text-11 font-semibold text-adm-ink" style={{ background: `color-mix(in srgb, ${PHASE_FILL[s.to]} 22%, transparent)` }}>{PHASE_NAME[s.to]} ch {span(s.proposeFor)}</span>
++              </div>
++              <span className="text-adm-ink-2"><b className="tabular-nums text-adm-ink">{s.jointPerChapter.toFixed(2)}</b> points a chapter together</span>
++            </li>
++          ))}
++        </ul>
++      </div>
++    </Section>
++  )
++}
++
++/* --------------------------------------------------------------- Page */
++
++export function AkpInsightsPage() {
++  const [chapter, setChapter] = useState(7)
++  return (
++    <div className="flex flex-col gap-20">
++      <PageHeader title="AKP Insights" description="Which AKPs drive the therapeutic uplift, chapter by chapter: what each one adds, how the mix moves, and how the AI Judge picks." />
++      <Outcome />
++      <div className="grid min-w-0 gap-16 lg:grid-cols-[minmax(0,1fr)_208px] lg:items-start">
++        <OnThisPage items={TOC} />
++        <div className="flex min-w-0 flex-col gap-20 lg:col-start-1 lg:row-start-1">
++          <Drivers />
++          <MediaCounts />
++          <JourneyLanes chapter={chapter} onChapter={setChapter} />
++          <Network chapter={chapter} onChapter={setChapter} />
++          <Judge />
++          <p className="text-12 text-adm-muted">
++            Chapter uplifts, time, cost and chance come from the one model; see <Link className="underline underline-offset-2" to="/admin/chapters">Chapters</Link> and <Link className="underline underline-offset-2" to="/admin/stateflips?tab=detail#sf-chapters">StateFlips</Link>. AKPs from the <Link className="underline underline-offset-2" to="/admin/akps">AKP catalogue</Link>.
++          </p>
++        </div>
++      </div>
++    </div>
++  )
++}
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 323be03..2d6d81e 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -108,4 +108,6 @@ export const RELEASES = {
+   nextPrep: true,
+   /** /simulator (U210, J294): how Aurelia works, end to end, for clients and investors. On both sites; hidden by not being linked anywhere, behind the site lock, not indexed. */
+   simulator: true,
++  /** Admin → AI brain → AKP Insights (U213, J298): which AKPs drive the sleep StateFlip's uplift (modelled attribution), AKPs per chapter across the five media, the AKP journey, the causal network by chapter, and how the AI Judge picks and finds synergies. Staging only until asked. */
++  akpInsights: BUILD.environment !== 'production',
+ } as const
+-- 
+2.43.0
+

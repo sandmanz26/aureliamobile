@@ -1,6 +1,6 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J297** · updated 5 Dec 2026
+**Covers up to J298** · updated 5 Dec 2026
 
 The short, current working knowledge for any AI (or developer) picking this up.
 Read this, then `docs/HANDOFF.md` ("Start here for a new agent", then §4 for
@@ -8,6 +8,7 @@ the state now). History lives in HANDOFF §17, `WORK-JOURNAL.md`,
 `UPDATE-LOG.md`; engineering conventions in `CLAUDE.md`.
 
 ## 0 · Standing rules (deduplicated, current)
+- AKP Insights (U213, J298, staging only, `RELEASES.akpInsights`; A84–A86 draft on staging): /admin/akp-insights, data in `src/admin/data/akpInsights.ts`. It adds no model: outcome = `sleepTime()`/`chapterTotals()`/`sleepFlip()`, chapter uplifts = `sleepChapterPlan()`. The only new thing is the attribution rule `ROLE_SHARE` (lead > support > voice/music/image, by phase; video 0), labelled Modelled until check-ins; tests pin that it sums to each chapter's uplift and to the 60.7-point lift (25 → 85.7). Euros use `EUR_PER_USD` 0.86 (assumption, labelled). The business owner's example (150 min, 24 days, 33 chapters, €25) is shown beside ours, never tuned to. Network layout is computed (column = phase of the AKP's mean chapter), not simulated; synergy pairs = co-used pairs where the plan keeps one AKP into the next phase and drops the other. Only sleep has AKPs per chapter: add a StateFlip picker only when another StateFlip gets a chapter AKP plan. The AI Judge is a future backend component; say so.
 - /simulator (U210, J294, both sites, `RELEASES.simulator`): the pitch page for clients and investors. Secret by not being linked: never add it to a menu, sidebar, drawer, wiki, search or the admin nav; it stays behind the site lock and noindex. Data in `src/simulator/cases.ts` (cases, steps) and `system.ts` (nodes, edges, computed layout); every number must come from the model modules (chapters, stateFlips, costModel, livePlan, audienceCnn, b2b2cReport), tested. Non-sleep StateFlips have no per-chapter AKP plan, so their cases name the method (the StateFlip need), not lead AKPs. If the model changes, the page follows; never type a figure in.
 - Standing rule (product owner, J284): when acting on the business owner's feedback, do not just place things: reconsider each element as head of product, design, wellness, marketing, analysis and AI engineering. Every element must earn its place, comparisons must be like-for-like, and numbers must match their labels.
 - Persona set v5 (U206, J289, staging, `RELEASES.personasV5`): `personasV5.ts` makes 1,000 people FROM his 195 Audience CNN clusters (assumption, AUD-1 open: clusters are the targeting layer above). Each borrows a v4 person as its body; never fork the v4 identity model, condition it. Allocation and the onboarding placement rule (three-answer profile per type + `TYPE_PRIORITY`) are ours: if his placement logic arrives, replace `TYPE_PROFILES`/`placeType` and keep the round-trip test. Drafted states and fallback StateFlips are "ours"; keep the his/ours/computed tags. Buyer agent v2 still draws cluster × v4; switching to v5 is a buyer agent v3. "What changed from v4" must keep the same measures on both sides (v4 shows "not carried" where it has none).
@@ -141,6 +142,7 @@ the state now). History lives in HANDOFF §17, `WORK-JOURNAL.md`,
 | Buyer agent v2 | 975 buyers, 30% buy, $70/yr best price (simulated) | `buyerAgentV2.ts` |
 | API Hub | 22 suppliers across 7 tasks, none connected | `apiHub.ts` |
 | Command Center | 339 AKPs behind the MVP set, 104 in Foundation, 0 reviewed | `commandCenter.ts` |
+| AKP Insights (sleep) | 591 listening min, 65 days, 42 chapters, $17.65 ≈ €15.18, 49%; 5 AKPs a chapter (2 script, 1 voice, 1 music, 1 image, 0 video), 20 distinct; top driver Relaxation Routines 7.15 of 60.7 points (modelled) | `akpInsights.ts` |
 | Open questions for him | 58 + 7 | `docs/OPEN-QUESTIONS.md` |
 
 All figures are simulated or assumed unless labelled Measured.
@@ -167,7 +169,7 @@ no real AI, and no persisted sign-in. The admin CMS lives in the same app at
 
 ## 5 · Release model in brief
 
-Staging = `web_app` = `admin_cms`; production = `web_prod`, fast-forward only, on request. New app work lands behind `RELEASES` (`src/versions/releases.ts`); the full flag table and what is live is HANDOFF §4.2. Since U200 (J276) every admin page is on production; staging only: `uiV6`, `uiV7`, `personasV5`. `challenges` and `approvalSections` are off everywhere.
+Staging = `web_app` = `admin_cms`; production = `web_prod`, fast-forward only, on request. New app work lands behind `RELEASES` (`src/versions/releases.ts`); the full flag table and what is live is HANDOFF §4.2. Since U200 (J276) every admin page is on production; staging only: `uiV6`, `uiV7`, `personasV5`, `akpInsights`. `challenges` and `approvalSections` are off everywhere.
 
 ## 6 · Positions taken (and why), newest first
 
