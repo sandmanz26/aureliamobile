@@ -1,6 +1,6 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J302** · updated 5 Dec 2026
+**Covers up to J303** · updated 5 Dec 2026
 
 The short, current working knowledge for any AI (or developer) picking this up.
 Read this, then `docs/HANDOFF.md` ("Start here for a new agent", then §4 for
