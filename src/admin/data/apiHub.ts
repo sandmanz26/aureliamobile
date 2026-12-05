@@ -64,11 +64,12 @@ export const TASK_USAGE: Record<Task, Partial<Record<Fn, string>>> = {
   video: { brand: 'Short ads and reels (off in the MVP for chapters)' },
   analysis: {
     wellness: 'Reads check-ins: did the state move?',
+    brand: 'Brand awareness across organic channels (mentions, share of voice, search interest) and marketing performance: CAC, LTV and LTV:CAC per channel',
     product: 'Clusters feedback and funnel drop-offs',
-    business: 'Summarises buyer-agent runs',
+    business: 'Summarises buyer-agent runs; CAC and LTV by segment',
     analysis: 'The AI judge of the tournament; report summaries',
   },
-  embeddings: { wellness: 'Finds the right AKPs for a person (retrieval)', analysis: 'Groups similar check-ins and feedback' },
+  embeddings: { wellness: 'Finds the right AKPs for a person (retrieval)', brand: 'Groups organic mentions and comments by theme', analysis: 'Groups similar check-ins and feedback' },
 }
 
 export type Status = 'in-use' | 'candidate' | 'not-integrated'

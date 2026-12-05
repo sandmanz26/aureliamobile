@@ -23,3 +23,5 @@ Our reading (to act on later, when the product owner says go):
 Continued:
 - 06.17 (screenshot of his prototype's "AKP Graph Explorer": stats Total AKPs in graph 20, Cross-modality links 16, Underused AKPs 0, Snapshots 0; filters Modalities Script/Music/Image/Video, Layers Concept/Mood/Technique/Archetype/Method/Framework/Style, Usage frequency, Connection types; "AKP Relationship Graph (20 nodes, 30 connections)", force-directed with minimap; side menu AKP Version History, Insight Trend Analyzer, Prompt & Output Review, User Journey Tracer, Blueprint Versioning, Cross-Modality Checker, AKP Health Monitor, Blueprint Composer, Blueprint Metrics, Entity Heatmap, Prompt Library; graph circled): "Inside 1 - there is this network yes."
 - Product owner then: build it on staging for review (J298).
+
+- 22.01 (on the API Hub "what each function uses" table, Brand × Analysis empty, circled): "Brand needs analysis too.. capturing Brand awareness across organic channels.. analysis across marketing as well, CACs + LTV" → done in U215 (J300).
