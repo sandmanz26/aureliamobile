@@ -19,38 +19,46 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-04 — Handoff made complete and current (J292)
+
+Docs only: HANDOFF gets a "Start here for a new agent" checklist and a rewritten §4 (branches, what is live, every RELEASES flag, admin page inventory, open work, waiting on whom); AI-KNOWLEDGE rewritten around the standing rules, people, vocabulary, key numbers and traps. Branch lines below corrected to what reached `web_prod`.
+
+Branches: `web_app`, `admin_cms`.
+
 ### 2026-12-04 — No internal notes on reader pages (U208, J291)
 
 Proposal 2.1 no longer shows the "Message to send" draft.
 
-Branches: `web_app`, `admin_cms`.
+Branches: `web_app`, `admin_cms`. Not `web_prod` yet (on request).
 
 ### 2026-12-04 — Persona set v5, made from the Audience CNN clusters (U206, J289)
 
 1,000 people generated from the business owner's 195 clusters (allocated by segment share and his Entropy Gain / Utility Index, 4–7 each), with onboarding answers that place each back in its type, his or drafted states, two StateFlips, a buyer side and his/ours/computed per field. /admin/personas gets a v4 ↔ v5 switch (v5 default on staging) and "What changed from v4". Set v4 untouched. Staging only (`RELEASES.personasV5`).
 
-Branches: `web_app` (committed locally, not pushed yet: Vercel deploy limit).
+Branches: `web_app`, `admin_cms` (staging only, `RELEASES.personasV5`; not `web_prod`).
+
 ### 2026-12-04 — AKP proposal 2.1: titles answer his five questions, colour and icons (U207, J290)
 Section titles are the answers (Business 18 dimensions; Script 1,147 AKPs in 4 layers; inside Music, Image, Video and Voice; 9 prompt slots; script and video build for sleep chapter 7). One colour per function, layer, diff mark and script phase; Lucide icons per section, function, media and build step; long text behind More. Before → after unchanged.
-Branches: `web_app`, `admin_cms`.
+
+Branches: `web_app`, `admin_cms`. Not `web_prod` yet (on request).
 
 ### 2026-12-04 — Admin audit: nothing that has no meaning or confuses (U204, J283)
 
 31 issues across the admin, 22 fixed: no internal ids or file names in reader text, stale "staging only" lines, counts that disagreed (Wellness 2,180/2,338, reviewed 1/0), Competitors in the Reports rail, sample-data note in the operations Help. Report: `docs/research/admin-audit-2026-12-04.md`.
 
-Branches: `web_app`, `admin_cms`.
+Branches: `web_app`, `admin_cms`, `web_prod` (J285; live on production after the Vercel redeploy, J287).
 
 ### 2026-12-04 — AKP proposal 2.1: like-for-like before → after (U205, J284)
 
 Q&A block removed. Before → after now uses 2.0's frame on both sides: 4 levels, 26 dimensions → 4 levels + sub-branches, 39 dimensions (26 − 5 + 18), + Sub-branch in the level chain, the four trees + Analysis marked deeper / changed / unchanged. Build and Defaults sit below as reference.
 
-Branches: `web_app`, `admin_cms`.
+Branches: `web_app`, `admin_cms`, `web_prod` (J285; live on production after the Vercel redeploy, J287).
 
 ### 2026-12-04 — API Hub status wording (U203, J282)
 
 "In use (model default)" → "Planned default · not connected".
 
-Branches: `web_app`, `admin_cms`.
+Branches: `web_app`, `admin_cms`, `web_prod` (J285; live on production after the Vercel redeploy, J287).
 
 ### 2026-12-04 — AKP proposal 2.1 reads on a phone; example script (U201, J278)
 
@@ -72,63 +80,66 @@ Branches: `web_app`, `admin_cms`, `web_prod`.
 
 ### 2026-12-04 — Buyer agent v2 with versioning (U197, J270)
 
-/admin/reports/buyer-agent gets a v1 ↔ v2 switch. v2 simulates 975 buyers (195 Audience CNN clusters × 5 v4 personas) with a problem StateFlip, time to flip, a buyer emotional state and a competitor-anchored price; it answers buy/price, offer (B2C, B2B seat, B2B2C), objection and margin, and ranks clusters and segments by margin × likelihood. "What changed from v1" panel; v1 unchanged. Staging only, `RELEASES.buyerAgentV2`.
-### 2026-12-04 — API Hub and AI-model tournament (U196, J269)
+/admin/reports/buyer-agent gets a v1 ↔ v2 switch. v2 simulates 975 buyers (195 Audience CNN clusters × 5 v4 personas) with a problem StateFlip, time to flip, a buyer emotional state and a competitor-anchored price; it answers buy/price, offer (B2C, B2B seat, B2B2C), objection and margin, and ranks clusters and segments by margin × likelihood. "What changed from v1" panel; v1 unchanged. `RELEASES.buyerAgentV2`.
+
+Branches: `web_app`, `admin_cms`, `web_prod` (flag on since U200, J276).
 ### 2026-12-04 — AKP proposal 2.1 (U199, J275)
 
-/admin/akp-proposal-2-1: the business owner's four questions answered (Wellness third level, 18 drafted Business dimensions, how a session is built, defaults, WhatsApp message). Reached `web_app` and `admin_cms` (staging only, `RELEASES.akpProposal21`); not `web_prod`, not `mobile_app` (admin only).
+/admin/akp-proposal-2-1: the business owner's four questions answered (Wellness third level, 18 drafted Business dimensions, how a session is built, defaults, WhatsApp message). Reached `web_app` and `admin_cms`; `web_prod` with the flag on since U200 (J276); not `mobile_app` (admin only).
 
 ### 2026-12-04 — Command Center (U198, J271)
 
-Admin → AI brain → Command Center: MVP targets, the minimum viable feature set chosen over the AKP-backed features with budget and weight sliders, AKP readiness and launch blockers. Simulated. Staging only, `RELEASES.commandCenter`.
+Admin → AI brain → Command Center: MVP targets, the minimum viable feature set chosen over the AKP-backed features with budget and weight sliders, AKP readiness and launch blockers. Simulated. `RELEASES.commandCenter`.
+
+Branches: `web_app`, `admin_cms`, `web_prod` (flag on since U200, J276).
 ### 2026-12-04 — API Hub and AI-model tournament (U196, J269)
 Admin → AI brain → API Hub: every AI model supplier per task (list price with source, pipeline step, status, integration checklist, per-function usage), then the AI-model tournament as a labelled simulation with a quality vs cost slider and its effect on cost per chapter and per StateFlip. Staging only, `RELEASES.apiHub`.
 
-Branches: `web_app`, `admin_cms`. Not `web_prod` (on request).
+Branches: `web_app`, `admin_cms`, `web_prod` (J276, U200).
 
 ### 2026-12-04 — Competitors report and Google Analytics research (U195, J265)
 
 Admin → Reports → Competitors: Calm, Headspace and Waking Up against Aurelia (summary, table, cards, what it means), with a Google Analytics note; research docs in `docs/research/`. No analytics tag added. Staging only, `RELEASES.competitorsReport`.
 
-Branches: `web_app`, `admin_cms`. Not `web_prod` (on request).
+Branches: `web_app`, `admin_cms`, `web_prod` (J276, U200).
 
 ### 2026-12-04 — Audience CNN on Personas, version tags (U194, J264)
 
 /admin/personas opens with the business owner's Audience CNN workbook (5 segments, 195 persona clusters, 139 behavioural states, 15 onboarding questions, 11 script examples) as a node tree, cluster list and drawers; our mapping to dimensions, identity traits, business segments, v4 situations and StateFlips is marked "ours, to review". Admin page headers get a version chip (VersionTag) with history from `elementVersions.ts`. Staging only, `RELEASES.audienceCnn` and `RELEASES.elementVersions`.
 
-Branches: `web_app`, `admin_cms`. Not `web_prod` (on request).
+Branches: `web_app`, `admin_cms`, `web_prod` (J276, U200).
 
 ### 2026-12-04 — Big picture level labels, chapter, DOJO, term map (U193, J262)
 
 /admin/big-picture: every tree names its levels (column heads on desktop, small caps on mobile) and groups siblings on tinted bands; new trees for one chapter and for DOJO (the business owner's knowledge workbook → SF-PHY-01 steps → lead AKPs); a term map of 12 more words linked to their admin pages. Staging only, `RELEASES.bigPicture`.
 
-Branches: `web_app`, `admin_cms`. Not `web_prod` (on request).
+Branches: `web_app`, `admin_cms`, `web_prod` (J276, U200).
 
 ### 2026-12-04 — Big picture node trees (U192, J260)
 
 /admin/big-picture gains node-and-branch trees: the whole system, one StateFlip (stages → chapters → driver AKPs) and Dimension. Staging only, `RELEASES.bigPicture`.
 
-Branches: `web_app`, `admin_cms`. Not `web_prod` (on request).
+Branches: `web_app`, `admin_cms`, `web_prod` (J276, U200).
 
 ### 2026-12-04 — Admin Big picture page (U191, J259)
 
 New /admin/big-picture: the vocabulary as diagrams (chain, word cards, score bar, layer, dimension, whole system). Staging only, `RELEASES.bigPicture`.
 
-Branches: `web_app`, `admin_cms`. Not `web_prod` (on request).
+Branches: `web_app`, `admin_cms`, `web_prod` (J276, U200).
 
 
 ### 2026-12-04 — /admin/akps fixes (U190, J253)
 
 StateFlip picker split into group then StateFlip; panning the AKP graph no longer crashes the page; the rail lights only Brand AKPs or only AKPs depending on `?family=brand`. Bug fixes, no flag.
 
-Branches: `web_app`, `admin_cms`. Not `web_prod` (on request).
+Branches: `web_app`, `admin_cms`, `web_prod` (J276, U200).
 
 
 ### 2026-12-04 — Admin Help drawer (U189, J252)
 
 Help button in the admin header opens a per-page explanation drawer (staging only, `RELEASES.adminHelp`).
 
-Branches: `web_app`, `admin_cms`.
+Branches: `web_app`, `admin_cms`, `web_prod` (flag on since U200, J276).
 
 
 ### 2026-12-04 — Approval and decision sections hidden (U188, J249)

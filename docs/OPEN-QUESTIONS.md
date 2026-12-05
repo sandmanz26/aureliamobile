@@ -411,8 +411,8 @@ Hi! Five quick questions so we can keep moving:
 ## 10 · Release and process
 
 ### REL-1 · What goes to production
-- **Ask (product owner decides; tell him what he sees where):** "On staging only: Chapters, Coach Planner (v7), Data sources (v6), AKP Tree/Pipeline views, Big picture, Audience CNN, Competitors, Help drawer, landing 4. Which should production show?"
-- **Today:** production moves only on request.
+- **Ask (product owner decides; tell him what he sees where):** "Every admin page is on production since 4 Dec (U200). Still on staging only: the app's design v6 (Data sources) and v7 (Coach Planner), and persona set v5. Should production show any of them?"
+- **Today:** production moves only on request; the product owner says the app (mobile) stays as is on production.
 - **Default:** nothing moves. **Priority:** Important.
 
 ### REL-2 · Two process rules (A55, A56)
