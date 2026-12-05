@@ -8,7 +8,7 @@ import { searchAkps } from '../../data/akpSearch'
 import { akpLinksCsv, akpsCsv, downloadText } from '../../data/akpExport'
 import { useAkpEdits } from '../../data/akpEditsSync'
 import { AkpEditBar, AkpEditPanel, AkpExplainer } from './AkpEditor'
-import { FAMILY_LOOK, FUNCTION_FAMILY, GOAL_LOOK, MODALITY_LOOK, lookForLabel, universalGroup } from './akpStyle'
+import { FAMILY_LOOK, FUNCTION_FAMILY, GOAL_LOOK, LINK_STYLES, MODALITY_LOOK, lookForLabel, universalGroup } from './akpStyle'
 import { FUNCTION_CODE, FUNCTION_PLAIN, MEDIA, UNIVERSAL_FUNCTIONS, UNIVERSAL_LAYERS, type UniversalFunction } from '../../data/akpUniversal'
 import { DIMENSION_LABEL, type Dimension } from '../../data/personaConditionV4'
 import { generatePersonasV4 } from '../../data/personasV4'
@@ -17,7 +17,7 @@ import { LAYER_TEXT, type Layer } from '../../data/stateFlipSleep'
 import { DEFAULT_MINUTES_PER_DAY, flipTime } from '../../data/chapters'
 import { useDetail } from '../reports/DetailDrawer'
 import { CHAPTER_GOAL, CHAPTER_LINKS, CHAPTER_LINK_TEXT, CHAPTER_MODALITIES, CHAPTER_PHASES, chapterNodeById, chapterNodes, type ChapterModality } from '../../data/akpChapterGraph'
-import { AkpGraph, Mark, type GraphEditing, type GraphLink, type GraphNode, type LinkStyle } from './AkpGraph'
+import { AkpGraph, Mark, type GraphEditing, type GraphLink, type GraphNode } from './AkpGraph'
 
 /*
  * Admin → Product lab → StateFlips, tabs "All StateFlips" and "AKP catalogue"
@@ -166,7 +166,7 @@ function flipItem(f: StateFlip) {
 
 /* ------------------------------------------------------------ AKP drawer */
 
-function AkpDetail({ id }: { id: string }) {
+export function AkpDetail({ id }: { id: string }) {
   const open = useDetail()
   useAkpEdits()
   const a = akpByIdAny(id)
@@ -348,20 +348,6 @@ export function AllStateFlips() {
 
 const MOD_LOOK = MODALITY_LOOK as Record<ChapterModality, (typeof MODALITY_LOOK)[string]>
 
-const LINK_STYLES: Record<string, LinkStyle> = {
-  drives: { label: 'Drives', cls: 'stroke-adm-ink', width: 2 },
-  serves: { label: 'Serves', cls: 'stroke-adm-ink', width: 1.5 },
-  'part-of': { label: 'Part of', cls: 'stroke-adm-muted', width: 1.5 },
-  'step-of': { label: 'Step of', cls: 'stroke-adm-muted', width: 1.5 },
-  syncs: { label: 'Keeps time with', cls: 'stroke-adm-muted', width: 1.5, dash: '6 4' },
-  reinforces: { label: 'Reinforces', cls: 'stroke-adm-muted', width: 1.25, dash: '2 3' },
-  cues: { label: 'Cues', cls: 'stroke-adm-axis', width: 1.5, dash: '1 4' },
-  supports: { label: 'Supports', cls: 'stroke-adm-muted', width: 1.25, dash: '2 3' },
-  feeds: { label: 'Feeds', cls: 'stroke-adm-muted', width: 1.25 },
-  'fed-by': { label: 'Is fed by', cls: 'stroke-adm-muted', width: 1.25, dash: '6 4' },
-  mirrors: { label: 'Mirrors', cls: 'stroke-adm-axis', width: 1.5, dash: '1 4' },
-  measures: { label: 'Measures', cls: 'stroke-adm-axis', width: 1.25, dash: '4 2' },
-}
 
 const CHAPTER = 'chapter-1'
 const MAX_FLIP_NODES = 40

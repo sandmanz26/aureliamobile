@@ -54,7 +54,7 @@ import {
   X,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { GitCompareArrows, Plug, Swords } from 'lucide-react'
+import { GitCompareArrows, Plug, Share2, Swords } from 'lucide-react'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -148,6 +148,8 @@ const NAV: NavGroup[] = [
       { to: '/admin/akps', label: 'AKPs', flag: 'admin', hint: 'The building blocks, the Foundation 1,000 marked: read, edit, link, see in a graph and download (xlsx, CSV)' },
       // U213 (J298): staging only (RELEASES).
       ...(RELEASES.akpInsights ? [{ to: '/admin/akp-insights', label: 'AKP Insights', flag: 'admin', hint: 'Which AKPs drive the sleep StateFlip: what each adds, AKPs per chapter across the five media, the AKP journey and the causal network' }] : []),
+      // U218 (J305): staging only (RELEASES).
+      ...(RELEASES.akpExplorer ? [{ to: '/admin/akp-explorer', label: 'AKP Explorer', flag: 'admin', hint: 'Every AKP as a graph with filters and snapshots, the catalogue health monitor and its version history' }] : []),
       // U174 (J232): staging only (RELEASES).
       ...(RELEASES.akpProposal ? [{ to: '/admin/akp-proposal', label: 'AKP proposal', flag: 'adminAkpProposal', hint: 'Proposal for approval: 4 functions + Analysis, one AKP shape, 16 build steps to 8' }] : []),
       // U179 (J238): staging only (RELEASES).
@@ -246,6 +248,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
   '/admin/chapters': Clapperboard,
   '/admin/akps': Blocks,
   '/admin/akp-insights': Waypoints,
+  '/admin/akp-explorer': Share2,
   '/admin/akp-proposal': Lightbulb,
   '/admin/akp-proposal-2': Lightbulb,
   '/admin/akp-proposal-2-1': Lightbulb,
@@ -319,6 +322,8 @@ const NAV2: NavGroup[] = [
       { to: '/admin/akps', label: 'AKPs', flag: 'admin', hint: 'The building blocks, the Foundation 1,000 marked: read, edit, link, see in a graph and download (xlsx, CSV)' },
       // U213 (J298): staging only (RELEASES).
       ...(RELEASES.akpInsights ? [{ to: '/admin/akp-insights', label: 'AKP Insights', flag: 'admin', hint: 'Which AKPs drive the sleep StateFlip: what each adds, AKPs per chapter across the five media, the AKP journey and the causal network' }] : []),
+      // U218 (J305): staging only (RELEASES).
+      ...(RELEASES.akpExplorer ? [{ to: '/admin/akp-explorer', label: 'AKP Explorer', flag: 'admin', hint: 'Every AKP as a graph with filters and snapshots, the catalogue health monitor and its version history' }] : []),
       // U174 (J232): staging only (RELEASES).
       ...(RELEASES.akpProposal ? [{ to: '/admin/akp-proposal', label: 'AKP proposal', flag: 'adminAkpProposal', hint: 'Proposal for approval: 4 functions + Analysis, one AKP shape, 16 build steps to 8' }] : []),
       // U179 (J238): staging only (RELEASES).

@@ -45,6 +45,12 @@ export const PAGE_HELP: Record<string, PageHelp> = {
     terms: [['Points', 'Sleep-score points a chapter adds (its uplift), shared among that chapter’s AKPs by role.'], ['Phase', 'The chapter stage: Mood, Habit or Skill (proposed name; other pages say causal layer).'], ['Underused', 'An AKP used in fewer than 5 chapters.'], ['AI Judge', 'The future backend part that picks AKPs per slot and learns from check-ins.']],
     note: 'Modelled: the split of each chapter’s uplift among its AKPs is an assumption until real check-ins exist. Only sleep has AKPs planned per chapter. Video is 0 because sleep chapters are audio-first.',
   },
+  '/admin/akp-explorer': {
+    what: 'Every AKP in one place, three ways: a graph you can filter (Graph explorer), a health check of the whole catalogue (Health monitor), and how the catalogue grew to its size (Version history).',
+    how: ['Graph explorer: pick media, layers, functions, source, how many StateFlips an AKP serves, and connection types; the tiles and the graph follow. Save snapshot keeps the filter set in this browser; Restore brings it back.', 'In the graph (computer), colour is the media and shape the layer; drag from one AKP to another to link them, click one to read or edit it. On a phone the graph is a list with the same filters.', 'Health monitor: each check says how many AKPs fail it, good / warning / critical; Show the AKPs lists them.', 'Version history: the dated steps, a comparison of two versions by function and layer, and one AKP’s ids from old to new.'],
+    terms: [['Cross-modality link', 'A link between two AKPs of different media, e.g. a script block that drives a music block.'], ['Underused', 'A media AKP serving one StateFlip or none and used in no planned chapter.'], ['Orphan', 'An AKP with no link in or out.'], ['Evidence', 'The AKP’s signal: the science named in the sheet or how its effect would be read.'], ['Prepared · not live', 'Work waiting for your approval; nothing in the catalogue has changed.']],
+    note: 'Every count is computed from the catalogue as it is now, with the admin’s edits. The graph draws at most 60 AKPs, the most linked inside the filters. No AKP has been reviewed yet.',
+  },
   '/admin/big-picture': {
     what: 'The business owner’s vocabulary drawn as one system: AKP, Definition, chapter, StateFlip, tournament, score, layer and dimension.',
     how: ['Read top to bottom: one sentence first, then each word, then the whole system.', 'Each colour stands for one idea and stays the same in every section.'],

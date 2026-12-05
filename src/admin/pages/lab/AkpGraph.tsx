@@ -105,7 +105,7 @@ function tiers(nodes: GraphNode[], links: GraphLink[]): Map<string, number> {
   return t
 }
 
-export function AkpGraph({ nodes, links, linkStyles, legend, onOpen, aria, editing }: {
+export function AkpGraph({ nodes, links, linkStyles, legend, onOpen, aria, editing, followPath = true, caption, minimap = false, listLimit }: {
   nodes: GraphNode[]
   links: GraphLink[]
   linkStyles: Record<string, LinkStyle>
@@ -113,7 +113,16 @@ export function AkpGraph({ nodes, links, linkStyles, legend, onOpen, aria, editi
   onOpen: (id: string) => void
   aria: string
   editing?: GraphEditing
+  /** U218: false hides "Follow the path" (a graph with no StateFlip in the middle has no path to follow). */
+  followPath?: boolean
+  /** U218: replaces the "N AKPs around the goal" count line. */
+  caption?: string
+  /** U218: a small overview of the whole graph with the visible area marked; click it to move there. */
+  minimap?: boolean
+  /** U218: below lg, list this many first with a Show more (all when absent). */
+  listLimit?: number
 }) {
+  const [listN, setListN] = useState(listLimit ?? Infinity)
   const [hover, setHover] = useState<string | null>(null)
   const [view, setView] = useState({ x: 0, y: 0, k: 1 })
   const [path, setPath] = useState<number | null>(null)
@@ -357,10 +366,10 @@ export function AkpGraph({ nodes, links, linkStyles, legend, onOpen, aria, editi
           <button type="button" className={btn} onMouseDown={keepScroll} onClick={fit} data-fit>
             <Maximize size={12} aria-hidden="true" /> Fit
           </button>
-          <span className="h-16 w-px bg-adm-line" aria-hidden="true" />
-          <button type="button" aria-pressed={path !== null} className={`${btn} ${path !== null ? on : ''}`} onClick={() => setPath(path === null ? 0 : null)} data-follow-path>
+          {followPath && <span className="h-16 w-px bg-adm-line" aria-hidden="true" />}
+          {followPath && <button type="button" aria-pressed={path !== null} className={`${btn} ${path !== null ? on : ''}`} onClick={() => setPath(path === null ? 0 : null)} data-follow-path>
             <Footprints size={12} aria-hidden="true" /> Follow the path
-          </button>
+          </button>}
         </span>
         {editing && (
           <>
@@ -404,11 +413,11 @@ export function AkpGraph({ nodes, links, linkStyles, legend, onOpen, aria, editi
       )}
 
       <p className="text-11 text-adm-muted" aria-live="polite">
-        {nodes.filter((n) => !n.goal).length} AKPs around the goal · {links.length} links
+        {caption ?? `${nodes.filter((n) => !n.goal).length} AKPs around the goal · ${links.length} links`}
         {editing && <span className="hidden lg:inline">{connect ? (connect.from ? ` · now click the node to link ${connect.from} to (as “${newType}”)` : ' · click the node the link starts from') : ' · click a node to edit it; drag from one node to another to link them; wheel or pinch to zoom, drag the background to pan'}</span>}
       </p>
 
-      <div className="hidden min-w-0 overflow-hidden rounded-12 border border-adm-line bg-adm-bg lg:block">
+      <div className="relative hidden min-w-0 overflow-hidden rounded-12 border border-adm-line bg-adm-bg lg:block">
         <svg
           ref={svgRef}
           viewBox={`0 0 ${W} ${H}`}
@@ -486,10 +495,11 @@ export function AkpGraph({ nodes, links, linkStyles, legend, onOpen, aria, editi
             })}
           </g>
         </svg>
+        {minimap && <Minimap nodes={nodes} pos={pos} view={view} onCenter={(x, y) => setView((v) => ({ ...v, x: W / 2 - x * v.k, y: H / 2 - y * v.k }))} />}
       </div>
 
       <ul className="flex flex-col gap-6 lg:hidden" data-akp-graph-list>
-        {nodes.map((n) => {
+        {nodes.slice(0, listN).map((n) => {
           const out = links.filter((l) => l.from === n.id)
           return (
             <li key={n.id} className="rounded-8 border border-adm-line">
@@ -509,6 +519,42 @@ export function AkpGraph({ nodes, links, linkStyles, legend, onOpen, aria, editi
           )
         })}
       </ul>
+      {nodes.length > listN && (
+        <button type="button" onClick={() => setListN(listN + (listLimit ?? nodes.length))} className="self-start rounded-8 border border-adm-line px-10 py-6 text-12 font-medium text-adm-ink hover:bg-adm-hover lg:hidden" data-akp-graph-more>
+          Show {Math.min(listLimit ?? nodes.length, nodes.length - listN)} more of {nodes.length - listN}
+        </button>
+      )}
     </div>
+  )
+}
+
+const MINI_W = 168
+const MINI_H = (MINI_W * H) / W
+
+/** U218: the whole graph at a glance, the visible area as a rectangle; a click centres the view there. */
+function Minimap({ nodes, pos, view, onCenter }: { nodes: GraphNode[]; pos: Pos; view: { x: number; y: number; k: number }; onCenter: (x: number, y: number) => void }) {
+  const s = MINI_W / W
+  const vx = -view.x / view.k
+  const vy = -view.y / view.k
+  return (
+    <svg
+      width={MINI_W}
+      height={MINI_H}
+      viewBox={`0 0 ${W} ${H}`}
+      className="absolute right-8 bottom-8 cursor-pointer rounded-8 border border-adm-line bg-adm-surface/90"
+      role="img"
+      aria-label="Overview of the whole graph; the rectangle is the visible part"
+      onClick={(e) => {
+        const r = e.currentTarget.getBoundingClientRect()
+        onCenter((e.clientX - r.left) / s, (e.clientY - r.top) / s)
+      }}
+      data-graph-minimap
+    >
+      {nodes.map((n) => {
+        const p = pos.get(n.id)
+        return p ? <path key={n.id} d={shapePath(n.look.shape, p.x, p.y, 14)} className={n.goal ? 'fill-adm-ink' : n.look.fill} /> : null
+      })}
+      <rect x={vx} y={vy} width={W / view.k} height={H / view.k} className="fill-adm-ink/5 stroke-adm-ink" strokeWidth={6} />
+    </svg>
   )
 }

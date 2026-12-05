@@ -156,6 +156,13 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
     ],
   },
   {
+    key: '/admin/akp-explorer',
+    name: 'AKP Explorer',
+    history: [
+      { version: 'v1', date: '2026-12-05', uid: 'U218', change: 'Graph explorer with media, layer, function, source, usage and connection filters, stat tiles, minimap and snapshots; AKP Health Monitor; AKP Version History with a version diff and per-AKP ids.' },
+    ],
+  },
+  {
     key: '/admin/akp-insights',
     name: 'AKP Insights',
     history: [

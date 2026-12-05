@@ -1,6 +1,7 @@
 import { BarChart3, Briefcase, FileText, Fingerprint, Image, Megaphone, Mic, Music, Package, Target, Video, type LucideIcon } from 'lucide-react'
 import type { AkpFamily } from '../../data/akps'
 import type { UniversalFunction } from '../../data/akpUniversal'
+import type { LinkStyle } from './AkpGraph'
 
 /*
  * How each AKP family looks (U149): its own hue from the admin series tokens
@@ -109,3 +110,19 @@ export const universalGroup = (a: { uFunction?: UniversalFunction; uDimension?: 
   `${a.uFunction === 'Wellness' ? a.uDimension : a.uFunction ?? a.family} · ${a.uLayer ?? a.layer}`
 export const lookForLabel = (label: string): Look => FAMILY_LOOK[LABEL_FAMILY[label] ?? 'script']
 export const familyForLabel = (label: string): AkpFamily | undefined => LABEL_FAMILY[label]
+
+/** How each link type is drawn in the AKP graphs (U149; shared with the AKP Explorer since U218). */
+export const LINK_STYLES: Record<string, LinkStyle> = {
+  drives: { label: 'Drives', cls: 'stroke-adm-ink', width: 2 },
+  serves: { label: 'Serves', cls: 'stroke-adm-ink', width: 1.5 },
+  'part-of': { label: 'Part of', cls: 'stroke-adm-muted', width: 1.5 },
+  'step-of': { label: 'Step of', cls: 'stroke-adm-muted', width: 1.5 },
+  syncs: { label: 'Keeps time with', cls: 'stroke-adm-muted', width: 1.5, dash: '6 4' },
+  reinforces: { label: 'Reinforces', cls: 'stroke-adm-muted', width: 1.25, dash: '2 3' },
+  cues: { label: 'Cues', cls: 'stroke-adm-axis', width: 1.5, dash: '1 4' },
+  supports: { label: 'Supports', cls: 'stroke-adm-muted', width: 1.25, dash: '2 3' },
+  feeds: { label: 'Feeds', cls: 'stroke-adm-muted', width: 1.25 },
+  'fed-by': { label: 'Is fed by', cls: 'stroke-adm-muted', width: 1.25, dash: '6 4' },
+  mirrors: { label: 'Mirrors', cls: 'stroke-adm-axis', width: 1.5, dash: '1 4' },
+  measures: { label: 'Measures', cls: 'stroke-adm-axis', width: 1.25, dash: '4 2' },
+}

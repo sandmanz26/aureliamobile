@@ -90,6 +90,7 @@ const UserJourneyPage = lazy(() => import('./admin/pages/UserJourneyPage').then(
 const BusinessFunnelPage = lazy(() => import('./admin/pages/BusinessFunnelPage').then((m) => ({ default: m.BusinessFunnelPage })))
 const CommandCenterPage = lazy(() => import('./admin/pages/CommandCenterPage').then((m) => ({ default: m.CommandCenterPage })))
 const ApiHubPage = lazy(() => import('./admin/pages/ApiHubPage').then((m) => ({ default: m.ApiHubPage })))
+const AkpExplorerPage = lazy(() => import('./admin/pages/brain/AkpExplorerPage').then((m) => ({ default: m.AkpExplorerPage })))
 const AkpInsightsPage = lazy(() => import('./admin/pages/brain/AkpInsightsPage').then((m) => ({ default: m.AkpInsightsPage })))
 const BigPicturePage = lazy(() => import('./admin/pages/BigPicturePage').then((m) => ({ default: m.BigPicturePage })))
 const DictionaryPage = lazy(() => import('./admin/pages/DictionaryPage').then((m) => ({ default: m.DictionaryPage })))
@@ -296,6 +297,7 @@ export default function App() {
             {RELEASES.bigPicture && <Route path="big-picture" element={<BigPicturePage />} />}
             {/* U213 (J298): staging only (RELEASES). */}
             {RELEASES.akpInsights && <Route path="akp-insights" element={<AkpInsightsPage />} />}
+            {RELEASES.akpExplorer && <Route path="akp-explorer" element={<AkpExplorerPage />} />}
             {/* U196 (J269, A48 + A47): staging only (RELEASES). */}
             {RELEASES.apiHub && <Route path="api-hub" element={<ApiHubPage />} />}
             <Route path="dictionary" element={<DictionaryPage />} />
