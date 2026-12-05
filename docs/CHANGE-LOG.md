@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-05 — /simulator: how Aurelia works, for clients and investors (U210, J294)
+
+An unlinked page, reachable by URL only (behind the site lock, noindex): four cases built from the model step through what the person sees and what Aurelia processes, with the end state and the whole system. On both sites through `RELEASES.simulator`.
+
+Branches: `sim` (to be merged into `web_app`, `admin_cms`).
+
 ### 2026-12-04 — No internal notes on reader pages (U208, J291)
 
 Proposal 2.1 no longer shows the "Message to send" draft.
