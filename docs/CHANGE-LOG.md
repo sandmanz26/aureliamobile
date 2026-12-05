@@ -24,6 +24,9 @@ every time — that is the whole point of it existing.
 Docs only: HANDOFF gets a "Start here for a new agent" checklist and a rewritten §4 (branches, what is live, every RELEASES flag, admin page inventory, open work, waiting on whom); AI-KNOWLEDGE rewritten around the standing rules, people, vocabulary, key numbers and traps. Branch lines below corrected to what reached `web_prod`.
 
 Branches: `web_app`, `admin_cms`.
+### 2026-12-05 — v6 Data sources: real brand logos (U209, J293)
+Design v6 (staging only): Apple Watch and Google Calendar show their real logos (Simple Icons, CC0); Oura Ring and Whoop, not in Simple Icons, keep a glyph on a black tile. v1–v5 unchanged.
+Branches: `web_app`, `admin_cms`.
 
 ### 2026-12-04 — No internal notes on reader pages (U208, J291)
 
