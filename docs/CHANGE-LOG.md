@@ -30,6 +30,9 @@ Branches: `web_app`, `admin_cms`.
 ### 2026-12-05 — Prepared for approval: naming v2 and the chapter model (U211, J295)
 A hidden admin hub at /admin/next (no menu entry) with two packages ready for the business owner's yes: universal naming v2 (2.1 ids and fixed names for every AKP, computed beside the live catalogue, which stays unchanged) and the chapter model explained, with the repetitions proposal beside today's model.
 Branches: `web_app`, `admin_cms`.
+### 2026-12-05 — /simulator: how Aurelia works, for clients and investors (U210, J294)
+An unlinked page, reachable by URL only (behind the site lock, noindex): four cases built from the model step through what the person sees and what Aurelia processes, with the end state and the whole system. On both sites through `RELEASES.simulator`.
+Branches: `web_app`, `admin_cms`.
 
 ### 2026-12-04 — No internal notes on reader pages (U208, J291)
 

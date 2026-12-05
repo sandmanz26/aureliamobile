@@ -123,6 +123,8 @@ const Landing1 = lazy(() => import('./landing/Landing1').then((m) => ({ default:
 const Landing2 = lazy(() => import('./landing/Landing2').then((m) => ({ default: m.Landing2 })))
 const Landing3 = lazy(() => import('./landing/Landing3').then((m) => ({ default: m.Landing3 })))
 const Landing4 = lazy(() => import('./landing/Landing4').then((m) => ({ default: m.Landing4 })))
+// /simulator (U210): own chunk, outside every layout, unlinked.
+const SimulatorPage = lazy(() => import('./simulator/SimulatorPage').then((m) => ({ default: m.SimulatorPage })))
 const PersonasPage = lazy(() => import('./admin/pages/PersonasPage').then((m) => ({ default: m.PersonasPage })))
 
 export default function App() {
@@ -160,6 +162,8 @@ export default function App() {
               {RELEASES.retreatLandingV4 && <Route path="/landing4" element={<Suspense fallback={null}><Landing4 /></Suspense>} />}
             </>
           )}
+          {/* How Aurelia works (U210): reachable by URL only, inside the site lock, outside sign-in. */}
+          {RELEASES.simulator && <Route path="/simulator" element={<Suspense fallback={null}><SimulatorPage /></Suspense>} />}
           {/* /guide was the wiki's address until U083; shared links keep working. */}
           <Route path="/guide" element={<LegacyGuideRedirect />} />
           <Route path="/guide/:doc" element={<LegacyGuideRedirect />} />

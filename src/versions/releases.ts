@@ -106,4 +106,6 @@ export const RELEASES = {
   personasV5: BUILD.environment !== 'production',
   /** Admin → Prepared for approval (U211, J295): /admin/next, work prepared for the business owner's yes (universal naming v2, the chapter model explained). On both sites but linked from no menu: reachable by URL only, and it reads the live data without changing it. */
   nextPrep: true,
+  /** /simulator (U210, J294): how Aurelia works, end to end, for clients and investors. On both sites; hidden by not being linked anywhere, behind the site lock, not indexed. */
+  simulator: true,
 } as const
