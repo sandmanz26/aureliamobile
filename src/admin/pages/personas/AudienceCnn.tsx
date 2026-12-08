@@ -41,14 +41,14 @@ export function AudienceCnnSection() {
   const [view, setView] = useState<View>('tree')
   const [open, setOpen] = useState<AudienceCluster | null>(null)
   return (
-    <section id="audience-cnn" className="flex min-w-0 flex-col gap-14 rounded-12 border border-adm-line bg-adm-surface p-16">
+    <section id="audience-cnn" className="flex min-w-0 flex-col gap-20 rounded-16 border border-adm-line bg-adm-surface p-16 lg:p-24">
       <div className="flex flex-wrap items-start justify-between gap-8">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-8">
-            <h2 className="text-15 font-semibold text-adm-ink">Audience CNN: the high-level view of our personas</h2>
+            <h2 className="text-20 font-semibold leading-[1.3] text-adm-ink">Audience CNN: the high-level view of our personas</h2>
             <VersionTag id="personas.audience" />
           </div>
-          <p className="mt-4 max-w-[720px] text-12 text-adm-ink-2">
+          <p className="mt-8 max-w-[68ch] text-15 leading-[1.6] text-adm-ink-2">
             The business owner's workbook, sent 4 Dec ("check tab PersonalCluster here"). His structure: <strong>segments</strong> (who, by
             demographics, behaviour, interest, lifestyle, psychographics) → <strong>persona clusters</strong> → <strong>behavioural states</strong> →
             <strong> onboarding questions and scripts</strong>. The 1,000 made-up people further down are ours and stay as they are.
@@ -60,7 +60,7 @@ export function AudienceCnnSection() {
         <span className="mx-4 hidden sm:inline">·</span>
         <Ours /> dimension, identity traits, buyer, v4 situations, StateFlips
       </div>
-      <dl className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-6">
+      <dl className="grid grid-cols-2 gap-12 sm:grid-cols-3 lg:grid-cols-6">
         {[
           ['Segments', '5', `${s.segmentTypes} types`],
           ['Persona clusters', String(s.clusters), `${s.rows} rows, ${s.duplicates} repeated`],
@@ -69,7 +69,7 @@ export function AudienceCnnSection() {
           ['Onboarding questions', String(s.onboarding), `${s.scripts} script examples`],
           ['Mapped by us', `${s.withFlips}`, `clusters with a StateFlip; ${s.mappedToV4} with v4 people`],
         ].map(([k, v, note]) => (
-          <div key={k} className="rounded-8 bg-adm-hover/60 px-10 py-8">
+          <div key={k} className="flex flex-col gap-4 rounded-12 bg-adm-hover/60 px-12 py-12">
             <dt className="text-11 text-adm-muted">{k}</dt>
             <dd className="text-17 font-semibold tabular-nums text-adm-ink">{v}</dd>
             <dd className="text-11 text-adm-muted">{note}</dd>
@@ -98,8 +98,8 @@ export function AudienceCnnSection() {
 function SegmentTree({ onOpen }: { onOpen: (c: AudienceCluster) => void }) {
   const tree = useMemo(() => audienceTree(), [])
   return (
-    <figure aria-label="Segments to persona clusters" className="rounded-12 border border-adm-line p-12 lg:p-16">
-      <div className="mb-8 flex flex-wrap gap-x-16 gap-y-2 text-10 font-semibold tracking-wide text-adm-muted uppercase">
+    <figure aria-label="Segments to persona clusters" className="rounded-12 border border-adm-line p-16 lg:p-20">
+      <div className="mb-14 flex flex-wrap gap-x-16 gap-y-4 text-12 font-semibold tracking-[0.08em] text-adm-muted uppercase">
         <span>Audience</span><span>→ Segment</span><span>→ Type</span><span>→ Persona cluster</span><span>→ States</span>
       </div>
       <p className="inline-flex items-center gap-6 rounded-full border border-adm-line px-10 py-4 text-12 font-semibold text-adm-ink">
@@ -107,9 +107,9 @@ function SegmentTree({ onOpen }: { onOpen: (c: AudienceCluster) => void }) {
       </p>
       <ul className="ml-8 flex flex-col">
         {tree.map((seg) => (
-          <li key={seg.segment} className="relative pt-6 pl-16 before:absolute before:top-[20px] before:left-0 before:h-px before:w-12 before:bg-adm-ink-2/40 after:absolute after:top-0 after:bottom-0 after:left-0 after:w-px after:bg-adm-ink-2/40 last:after:bottom-auto last:after:h-[20px]">
+          <li key={seg.segment} className="relative pt-10 pl-16 before:absolute before:top-[26px] before:left-0 before:h-px before:w-12 before:bg-adm-ink-2/40 after:absolute after:top-0 after:bottom-0 after:left-0 after:w-px after:bg-adm-ink-2/40 last:after:bottom-auto last:after:h-[26px]">
             <details className="group">
-              <summary className="inline-flex max-w-full cursor-pointer list-none items-center gap-6 rounded-full border border-adm-line px-10 py-4 text-12 hover:border-adm-ink-2/60">
+              <summary className="inline-flex max-w-full cursor-pointer list-none items-center gap-8 rounded-full border border-adm-line px-12 py-6 text-13 hover:border-adm-ink-2/60">
                 <ChevronRight size={12} className="shrink-0 transition-transform group-open:rotate-90" aria-hidden />
                 <span className={`size-8 shrink-0 rounded-full ${SEG_TONE[seg.segment]}`} aria-hidden />
                 <span className="font-semibold text-adm-ink">{seg.segment}</span>
@@ -117,23 +117,23 @@ function SegmentTree({ onOpen }: { onOpen: (c: AudienceCluster) => void }) {
               </summary>
               <ul className="ml-8 flex flex-col">
                 {seg.types.map((t) => (
-                  <li key={t.type} className="relative pt-6 pl-16 before:absolute before:top-[20px] before:left-0 before:h-px before:w-12 before:bg-adm-ink-2/40 after:absolute after:top-0 after:bottom-0 after:left-0 after:w-px after:bg-adm-ink-2/40 last:after:bottom-auto last:after:h-[20px]">
+                  <li key={t.type} className="relative pt-10 pl-16 before:absolute before:top-[26px] before:left-0 before:h-px before:w-12 before:bg-adm-ink-2/40 after:absolute after:top-0 after:bottom-0 after:left-0 after:w-px after:bg-adm-ink-2/40 last:after:bottom-auto last:after:h-[26px]">
                     <details className="group/t">
-                      <summary className="inline-flex max-w-full cursor-pointer list-none items-start gap-6 rounded-12 border border-adm-line bg-adm-hover/50 px-10 py-4 text-12 hover:border-adm-ink-2/60">
+                      <summary className="inline-flex max-w-full cursor-pointer list-none items-start gap-6 rounded-12 border border-adm-line bg-adm-hover/50 px-12 py-6 text-13 hover:border-adm-ink-2/60">
                         <ChevronRight size={12} className="mt-2 shrink-0 transition-transform group-open/t:rotate-90" aria-hidden />
                         <span className="min-w-0">
                           <span className="font-semibold text-adm-ink">{t.type}</span>
                           <span className="text-adm-muted"> · {t.clusters.length} {t.clusters.length === 1 ? 'cluster' : 'clusters'}{t.sheet ? ` · ${t.sheet.id}` : ''}</span>
                           {t.sheet && t.sheet.options.length > 0 && (
-                            <span className="block text-11 text-adm-ink-2">{t.sheet.options.map((o) => o.label).join(' · ')}</span>
+                            <span className="mt-2 block text-12 leading-[1.5] text-adm-ink-2">{t.sheet.options.map((o) => o.label).join(' · ')}</span>
                           )}
                         </span>
                       </summary>
                       <ul className="ml-8 flex flex-col">
                         {t.clusters.map((c) => (
-                          <li key={c.name} className="relative pt-6 pl-16 before:absolute before:top-[18px] before:left-0 before:h-px before:w-12 before:bg-adm-ink-2/40 after:absolute after:top-0 after:bottom-0 after:left-0 after:w-px after:bg-adm-ink-2/40 last:after:bottom-auto last:after:h-[18px]">
+                          <li key={c.name} className="relative pt-8 pl-16 before:absolute before:top-[22px] before:left-0 before:h-px before:w-12 before:bg-adm-ink-2/40 after:absolute after:top-0 after:bottom-0 after:left-0 after:w-px after:bg-adm-ink-2/40 last:after:bottom-auto last:after:h-[22px]">
                             <button type="button" onClick={() => onOpen(c)} title={c.description}
-                              className="inline-flex max-w-full items-center gap-6 rounded-full border border-adm-line bg-adm-surface px-10 py-4 text-left text-12 hover:border-adm-ink-2/60">
+                              className="inline-flex max-w-full items-center gap-6 rounded-full border border-adm-line bg-adm-surface px-12 py-6 text-left text-13 hover:border-adm-ink-2/60">
                               <span className={`size-8 shrink-0 rounded-full ${SEG_TONE[c.segment]}`} aria-hidden />
                               <span className="min-w-0 font-medium text-adm-ink">{c.name}</span>
                               <span className="shrink-0 rounded-4 bg-adm-hover px-4 text-10 font-semibold text-adm-muted">{c.ours.dimension}</span>
@@ -151,7 +151,7 @@ function SegmentTree({ onOpen }: { onOpen: (c: AudienceCluster) => void }) {
           </li>
         ))}
       </ul>
-      <figcaption className="mt-10 text-11 text-adm-muted">
+      <figcaption className="mt-16 max-w-[68ch] text-13 leading-[1.5] text-adm-muted">
         Tap a segment, then a type, to unfold it; tap a cluster for its states and our mapping. The grey code on a cluster (MEN, EMO, REL, SPI, PHY) is our dimension, to review.
       </figcaption>
     </figure>

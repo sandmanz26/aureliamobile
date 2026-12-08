@@ -23,6 +23,6 @@ describe('element versions registry', () => {
   it('finds a page and writes the chip', () => {
     expect(versionOf('/admin/personas/')?.name).toBe('Personas')
     expect(shortDate('2026-12-04')).toBe('4 Dec')
-    expect(tagLabel(versionOf('/admin/personas')!)).toBe('v5 · 4 Dec · was v4')
+    expect(tagLabel(versionOf('/admin/personas')!)).toBe('v6 · 8 Dec · was v5')
   })
 })

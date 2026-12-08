@@ -7,7 +7,11 @@ import { SidePanel } from '../components/SidePanel'
 import { Badge, Button, PageHeader, Panel, inputClass } from '../components/ui'
 import { GOAL_LABEL, PERSONA_COUNT, SEED, distribution, drawPanel, generatePersonas, personaPrompt, type Generator, type Persona } from '../data/personas'
 import { PersonaProfile } from '../components/PersonaProfile'
-import { PersonasV4View } from './personas/PersonasV4View'
+import { PersonaV4Card, PersonasV4View } from './personas/PersonasV4View'
+import { DetailDrawerProvider } from './reports/DetailDrawer'
+import { RouteVersionTag } from '../components/VersionTag'
+import { Disclosure, KeyFact, KeyFacts, ReadHeader, Section } from '../components/read'
+import { READ } from '../components/read/type'
 import { PersonasV5View } from './personas/PersonasV5View'
 import { ReportHeaderCard } from './reports/ReportHeaderCard'
 import { personasBrief } from '../data/reportBriefs'
@@ -76,20 +80,42 @@ export function PersonasPage() {
     const scen = new Map<string, number>()
     for (const p of ps) scen.set(p.scenario, (scen.get(p.scenario) ?? 0) + 1)
     const top = [...scen.entries()].sort((a, b) => b[1] - a[1])[0]
+    // U224: a few people to meet first, the first of each of the four commonest life situations.
+    const sample = [...scen.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([id]) => ps.find((p) => p.scenario === id)!)
     return {
       count: ps.length,
       countries: new Set(ps.map((p) => p.country)).size,
       risk: ps.filter((p) => p.riskFlag).length,
+      situations: scen.size,
       top: top ? `${SCENARIOS[top[0] as keyof typeof SCENARIOS].label} (${top[1]})` : '',
+      sample,
     }
   }, [])
   return (
-    <div className="flex flex-col gap-16">
-      <PageHeader
+    <div className={`${READ.page} flex flex-col gap-32 lg:gap-40`}>
+      <ReadHeader
         title="Personas"
-        description="1,000 made-up people (persona set v4), each with a 12-part wellness identity and a mindspace across wellness, product, business and brand, as candidates for research run by AI. Use them to form and sharpen ideas before real users are asked, not as evidence. Tests 1–7 used the earlier 300 (sets v1 and v2)."
+        meta={<RouteVersionTag />}
+        purpose="Made-up people our AI research runs on before real users are asked. They help form ideas; they are not evidence."
       />
-      {/* U194 (J264): the business owner's Audience CNN on top, staging only. */}
+      {/* U224 (J313): who they are first; the original description stays one tap away. */}
+      <Section id="personas-who" eyebrow="Who they are" title={`${facts.count.toLocaleString('en-US')} made-up people`} summary="Tap a person for their full profile.">
+        <KeyFacts>
+          <KeyFact value={facts.count.toLocaleString('en-US')} label="people in set v4" />
+          <KeyFact value={facts.countries} label="countries" />
+          <KeyFact value={facts.situations} label="life situations" />
+          <KeyFact value={facts.risk} label="risk-flagged: sent to help, never sold to" />
+        </KeyFacts>
+        <DetailDrawerProvider>
+          <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-4">
+            {facts.sample.map((p) => <PersonaV4Card key={p.id} p={p} />)}
+          </div>
+        </DetailDrawerProvider>
+        <Disclosure label="About these people">
+          <p className={READ.body}>1,000 made-up people (persona set v4), each with a 12-part wellness identity and a mindspace across wellness, product, business and brand, as candidates for research run by AI. Use them to form and sharpen ideas before real users are asked, not as evidence. Tests 1–7 used the earlier 300 (sets v1 and v2).</p>
+        </Disclosure>
+      </Section>
+      {/* U194 (J264): the business owner's Audience CNN, staging only. */}
       {RELEASES.audienceCnn && <AudienceCnnSection />}
       <PageTabs
         summary={

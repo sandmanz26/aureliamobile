@@ -4,6 +4,7 @@ import { DataTable, type Column } from '../../components/DataTable'
 import { Drawer } from '../../components/Drawer'
 import { VersionTag } from '../../components/VersionTag'
 import { Badge } from '../../components/ui'
+import { Disclosure } from '../../components/read'
 import { SEGMENT_ORDER } from '../../data/audienceCnn'
 import { IDENTITY_DIMENSIONS } from '../../data/personaIdentityV4'
 import {
@@ -39,23 +40,27 @@ export function PersonasV5View() {
   const [tab, setTab] = useState<Tab>('people')
   const [open, setOpen] = useState<PersonaV5 | null>(null)
   return (
-    <section className="flex min-w-0 flex-col gap-14 rounded-12 border border-adm-line bg-adm-surface p-16">
-      <div className="min-w-0">
+    <section className="flex min-w-0 flex-col gap-20 rounded-16 border border-adm-line bg-adm-surface p-16 lg:p-24">
+      <div className="flex min-w-0 flex-col gap-10">
         <div className="flex flex-wrap items-center gap-8">
-          <h2 className="text-15 font-semibold text-adm-ink">Set v5: 1,000 people made from his clusters</h2>
+          <h2 className="text-20 font-semibold leading-[1.3] text-adm-ink">Set v5: 1,000 people made from his clusters</h2>
           <VersionTag id="personas.v5" />
         </div>
-        <p className="mt-4 max-w-[720px] text-12 text-adm-ink-2">
-          Each person starts from one of the business owner's {s.clusters} Audience CNN clusters and carries its segment and type, targeting answers
-          from his Segments tab, answers to his 15 onboarding questions that place them back in their own type, behavioural states, the 12-part
-          Wellness Identity, a mindspace, two StateFlips and a buyer side. Made-up people for forming ideas, not evidence.
-        </p>
-        <p className="mt-6 flex flex-wrap items-center gap-6 text-12 text-adm-ink-2">
-          <Badge tone="warning">assumption</Badge>
-          He has not said whether his clusters replace our life situations or sit above them. We assume above: clusters are who we target, and people
-          are made from them. Set v4 stays as it was.
-        </p>
-        <p className="mt-6 flex flex-wrap items-center gap-6 text-12 text-adm-ink-2">
+        <p className="max-w-[68ch] text-15 leading-[1.6] text-adm-ink-2">Each person starts from one of the business owner's {s.clusters} Audience CNN clusters. Made-up people for forming ideas, not evidence.</p>
+        {/* U224: the long description, the assumption and the legend stay one tap away. */}
+        <Disclosure label="What each person carries, and our assumption">
+          <p className="max-w-[68ch] text-15 leading-[1.6] text-adm-ink-2">
+            Each person starts from one of the business owner's {s.clusters} Audience CNN clusters and carries its segment and type, targeting answers
+            from his Segments tab, answers to his 15 onboarding questions that place them back in their own type, behavioural states, the 12-part
+            Wellness Identity, a mindspace, two StateFlips and a buyer side. Made-up people for forming ideas, not evidence.
+          </p>
+          <p className="flex max-w-[68ch] flex-wrap items-center gap-6 text-15 leading-[1.6] text-adm-ink-2">
+            <Badge tone="warning">assumption</Badge>
+            He has not said whether his clusters replace our life situations or sit above them. We assume above: clusters are who we target, and people
+            are made from them. Set v4 stays as it was.
+          </p>
+        </Disclosure>
+        <p className="flex flex-wrap items-center gap-6 text-13 text-adm-ink-2">
           <Prov p="his" /> copied from his sheet <Prov p="ours" /> a rule or template we drafted, to review <Prov p="computed" /> worked out by a fixed rule
         </p>
       </div>
@@ -98,16 +103,22 @@ function WhatChanged() {
     { label: 'Fields from his data / ours', v4: `${pct(a.hisShare)} his · ${pct(a.oursShare)} ours`, v5: `${pct(b.hisShare)} his · ${pct(b.oursShare)} ours · ${pct(1 - b.hisShare - b.oursShare)} computed`, note: 'Share of the ten fields on each person. v4 is our generator on cited figures; none of it is his.' },
   ]
   return (
-    <div className="flex min-w-0 flex-col gap-8 rounded-8 border border-adm-line p-12">
-      <h3 className="text-13 font-semibold text-adm-ink">What changed from v4</h3>
-      <p className="text-12 text-adm-muted">The same six measures for both sets.</p>
+    <div className="flex min-w-0 flex-col gap-12 rounded-12 border border-adm-line p-16 lg:p-20">
+      <div className="flex flex-col gap-4">
+        <h3 className="text-16 font-semibold text-adm-ink">What changed from v4</h3>
+        <p className="text-13 text-adm-muted">The same six measures for both sets.</p>
+      </div>
+      {/* U224: a header row on desktop, labelled pairs on a phone, room between rows. */}
+      <div aria-hidden className="hidden border-b border-adm-line pb-8 text-12 font-semibold uppercase tracking-[0.08em] text-adm-muted lg:grid lg:grid-cols-[220px_1fr_1fr] lg:gap-16">
+        <span>Measure</span><span>Set v4</span><span>Set v5</span>
+      </div>
       <ul className="flex flex-col divide-y divide-adm-line">
         {rows.map((r) => (
-          <li key={r.label} className="grid grid-cols-1 gap-4 py-8 text-12 lg:grid-cols-[220px_1fr_1fr] lg:gap-12">
-            <span className="font-medium text-adm-ink">{r.label}</span>
-            <span className="text-adm-ink-2"><span className="text-adm-muted">v4 </span>{r.v4}</span>
-            <span className="text-adm-ink"><span className="text-adm-muted">v5 </span>{r.v5}</span>
-            {r.note && <span className="text-11 text-adm-muted lg:col-span-3">{r.note}</span>}
+          <li key={r.label} className="grid grid-cols-1 gap-6 py-12 text-14 leading-[1.5] lg:grid-cols-[220px_1fr_1fr] lg:gap-16">
+            <span className="font-semibold text-adm-ink">{r.label}</span>
+            <span className="text-adm-ink-2"><span className="text-adm-muted lg:sr-only">v4 </span>{r.v4}</span>
+            <span className="text-adm-ink"><span className="text-adm-muted lg:sr-only">v5 </span>{r.v5}</span>
+            {r.note && <span className="text-13 leading-[1.5] text-adm-muted lg:col-span-3">{r.note}</span>}
           </li>
         ))}
       </ul>

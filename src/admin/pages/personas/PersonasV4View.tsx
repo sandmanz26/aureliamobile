@@ -600,3 +600,6 @@ export function PersonasV4View() {
     </DetailDrawerProvider>
   )
 }
+
+/** U224: one v4 person as a card, for the Personas summary (opens the shared detail drawer). */
+export { Card as PersonaV4Card }
