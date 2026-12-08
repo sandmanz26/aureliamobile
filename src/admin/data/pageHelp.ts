@@ -64,7 +64,7 @@ export const PAGE_HELP: Record<string, PageHelp> = {
   },
   '/admin/api-hub': {
     what: 'Every AI model supplier we price, per task (script, voice, music, image, video, analysis, embeddings), and the AI-model tournament (A47) that would pick between them, as a simulation.',
-    how: ['Each tile is one task: its colour, how many suppliers, and the planned default. Tap a tile for its suppliers, then a supplier for its price, source, pipeline step and integration checklist.', '"Who uses what" shows which function uses each task as coloured dots; Matrix opens the table and each use in words.', 'Open simulation for the tournament: move the quality vs cost slider and the champions and costs change. The "i" explains the statuses and figure labels.'],
+    how: ['Each tile is one task: what it does in our pipeline, how many suppliers, the planned default with its cost per chapter, and the status counts. Tap a tile for its suppliers.', '"All suppliers" lists every supplier by task with vendor, price and status; tap a row for its source, pipeline step and integration checklist.', '"Who uses what" shows which function uses each task as coloured dots; Matrix opens the table and each use in words.', 'The tournament card shows each task’s champion and its cost per chapter; Open simulation and move the quality vs cost slider to see the champions and costs change. The "i" explains the statuses and figure labels.'],
     note: 'No supplier is connected yet. Quality scores are assumptions; prices are list prices; costs are computed with the Cost report’s model.',
   },
   '/admin/dictionary': {
