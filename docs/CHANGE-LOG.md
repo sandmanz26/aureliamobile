@@ -19,6 +19,10 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-08 — AI brain Dashboard: real-market readiness (U226, J315)
+
+New Admin → AI brain → Dashboard (`/admin/brain-dashboard`, first in the group, staging only via `RELEASES.brainDashboard`). Readiness model in `src/admin/data/brainReadiness.ts`: real 4 / 100, design 49 / 100, Prototype; ten dimension tiles with drawers, blockers by impact, overview of everything, trend. Reached: `web_app`, `admin_cms`. Not `web_prod` (moves on request); not `mobile_app` (admin only).
+
 ### 2026-12-08 — API Hub v5: tiles and one drawer (U225, J314)
 
 Title, one line and seven task tiles (icon, colour, supplier count, planned default); suppliers, the full supplier card, the function matrix and the tournament simulation in one drawer; notes behind an "i" pop-over; nothing removed (tested). Words above the fold 160 → 58 at 402px. Reached: `web_app`, `admin_cms`. Not `web_prod` (moves on request); not `mobile_app` (admin only).
