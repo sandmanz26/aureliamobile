@@ -25,3 +25,20 @@ Our reading (for when the product owner says go):
 5. Wrapped-style shareable progress story.
 
 More Wrapped references (21.03, kept): story slides "You jumped between 331 genres · Your calves must be sore", "You listened to 1,173 artists · Your top five are sealed inside", and flip cards per top artist (#5 / #4 / #3: photo, "Top fan %", "Global fan #", back side: first stream, tracks played, days listened, "listening power 413/1000", top song; "Tap to flip · Swipe right for next"). For A95: an Aurelia "Wrapped" of the person's journey (minutes, chapters, StateFlips flipped, top AKPs/techniques as flip cards).
+
+Continued 21.31–22.26 (agreed scope for this week):
+- He asked where the PDF content is in the admin; product owner: the PDF compiles the AI brain and new AKP (AKP proposal 2.x); the insights are results of the brain, not one page.
+- Proactive chat (A94): product owner says it comes from the backend engine, not the front end.
+- Swipe cards (A95 style) for recommended Needs: "Use Figma design patterns from Husein to nail it."
+- v7 Progress/Plan "feels like admin.. this is the consumer side product design experience".
+- "Pls find a way to connect Product and Wellness MVP targets to update versions. In same way we track uplifts on chapters to Goals/StateFlips we need similar to Product updates, so we can follow metrics targets. Very important."
+- On the v6 "what changes" sheet: "I need to have these wired to metrics targets.. so we can follow the process for MVP validation."
+- Product owner may update UI without the lead ("Yes"); the lead reviews gaps later.
+- "Everything that goes into a new version needs a model around: assumptions on uplifts via metric targets connected to features, so we have a red line in every aspect of what we do driven by metric targets."
+- Agreed task list with hours (product owner), "last weekly task setup; plan monthly after"; due this week:
+  1. Iterate AKP with red team roasting — 3h
+  2. Update UI part for v7 — 4h
+  3. Forecast roadmap — 3h
+  4. Iterate UI based on our AI brain — 8h
+  5. Wire to metrics targets — 2h
+  6. Wellness simulator — 6h

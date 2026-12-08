@@ -116,6 +116,8 @@
 | A93 | App simplicity: v7 copy is overwhelming, "too complicated"; reach Apple / Insight Timer / ChatGPT Health simplicity in UI and copy size | 2026-12-07 brief | kept (not started) |
 | A94 | Proactive chat: first message summarises latest Data-source insights and recommends more media | 2026-12-07 brief | kept (not started) |
 | A95 | Wrapped-style shareable progress story (minutes listened, rank) | 2026-12-07 brief (21.03) | kept (not started) |
+| A96 | Every new version carries a model: features → assumed uplift on Product metric targets and Wellness (StateFlips, chapter uplifts); version notes wired to metric targets ("a red line in everything, driven by metric targets") | 2026-12-07 brief (21.39–21.44) | agreed this week (task 5, 2h) |
+| A97 | Agreed weekly scope (due this week; monthly planning after): red-team AKP 3h, v7 UI update 4h, forecast roadmap 3h, UI iteration from the AI brain 8h, wire to metric targets 2h, wellness simulator 6h | 2026-12-07 brief (21.58–22.26) | agreed, not started |
 
 ---
 

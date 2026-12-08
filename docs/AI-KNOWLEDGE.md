@@ -1,6 +1,6 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J309** · updated 5 Dec 2026
+**Covers up to J310** · updated 5 Dec 2026
 
 The short, current working knowledge for any AI (or developer) picking this up.
 Read this, then `docs/HANDOFF.md` ("Start here for a new agent", then §4 for
@@ -43,6 +43,7 @@ the state now). History lives in HANDOFF §17, `WORK-JOURNAL.md`,
 - Standing rule (product owner, J291): the admin is read by the business owner, so every page is production-level. Never put internal memos, notes to us, draft messages, copy-to-WhatsApp blocks or working comments on a page. Messages for him go in chat, not on the site.
 - Standing rule (product owner, J267): if something already done is asked for again, defer it and say so; do not redo it.
 - The business owner values depth over surface: simulated buyer findings (e.g. language) are commercial signals, not insights; never show false precision (fractional people); lead with therapeutic/causal drivers (J302).
+- Every new app version must carry a metric model: features → assumed uplift → Product MVP targets and Wellness (StateFlips, chapter uplifts). Consumer screens must feel like a consumer product (Apple / Insight Timer simplicity), not admin (J310).
 - People: the product owner has a lead who is, not always hands-on; the product owner runs vibe coding and wellness logic (J266).
 - Admin Help drawer (U189, staging, `RELEASES.adminHelp`): per-page text in `src/admin/data/pageHelp.ts`; keep it current when a page changes.
 - The business owner decides in chat, not by ticking boxes: approval/decision sections are hidden (U188, `RELEASES.approvalSections`); put decisions in the chat message instead.
