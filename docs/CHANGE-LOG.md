@@ -19,6 +19,10 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-08 — v8 For you as collectible flip cards, Wrapped-style story (U228, J317)
+
+"For you" is a fanned deck of collectible flip cards (iridescent "AURELIA · FOR YOU · #N" band, circular cover, heavy title, small-caps stats; back with why, facts, power and top track) on a dark grain panel with a white Play pill; "Your journey" gets grain gradient backgrounds per card, huge numbers, back/sound on top, Next ↓ and Share this story. v8 only. Reached: `web_app`, `admin_cms`. Not `web_prod` (moves on request); not `mobile_app` (v8 is a web staging experiment).
+
 ### 2026-12-08 — API Hub v5: tiles and one drawer (U225, J314)
 
 Title, one line and seven task tiles (icon, colour, supplier count, planned default); suppliers, the full supplier card, the function matrix and the tournament simulation in one drawer; notes behind an "i" pop-over; nothing removed (tested). Words above the fold 160 → 58 at 402px. Reached: `web_app`, `admin_cms`. Not `web_prod` (moves on request); not `mobile_app` (admin only).
