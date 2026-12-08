@@ -23,3 +23,5 @@ Our reading (for when the product owner says go):
 3. App simplicity pass (v8): Apple / Insight Timer / ChatGPT Health level copy and UI; far less text on v7 screens.
 4. Proactive chat: first message summarises data-source insights and recommends media.
 5. Wrapped-style shareable progress story.
+
+More Wrapped references (21.03, kept): story slides "You jumped between 331 genres · Your calves must be sore", "You listened to 1,173 artists · Your top five are sealed inside", and flip cards per top artist (#5 / #4 / #3: photo, "Top fan %", "Global fan #", back side: first stream, tracks played, days listened, "listening power 413/1000", top song; "Tap to flip · Swipe right for next"). For A95: an Aurelia "Wrapped" of the person's journey (minutes, chapters, StateFlips flipped, top AKPs/techniques as flip cards).
