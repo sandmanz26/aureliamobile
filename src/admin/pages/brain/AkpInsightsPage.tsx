@@ -5,6 +5,7 @@ import {
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { OnThisPage, type TocItem } from '../../components/OnThisPage'
+import { AKP3_ON, shownIdOf, shownNameOf } from '../../data/akp3/display'
 import { PageHeader } from '../../components/ui'
 import {
   activeAt, akpDrivers, chapterX, akpNetwork, attributedChapters, ATTRIBUTION_RULE, candidatesPerSlot, EUR_RATE_NOTE, filteredNetwork, insightOutcome,
@@ -180,15 +181,15 @@ function Drivers() {
   const max = ds[0].points
   const top = ds[0]
   return (
-    <Section id="ai-drivers" icon={Trophy} title={`${top.name} drives the most: ${pts(top.points)} of the ${pts(lift)} points`} lead={<>Each AKP’s share of the sleep score it adds across the journey (25 → {pts(25 + lift)}). <Modelled /></>}>
+    <Section id="ai-drivers" icon={Trophy} title={`${shownNameOf(top.id, top.name)} drives the most: ${pts(top.points)} of the ${pts(lift)} points`} lead={<>Each AKP’s share of the sleep score it adds across the journey (25 → {pts(25 + lift)}). <Modelled /></>}>
       <ol className="flex flex-col gap-8" data-top-drivers>
         {shown.map((d, i) => (
           <li key={d.id} className="grid grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-x-8 gap-y-4">
             <span className="text-12 font-semibold tabular-nums text-adm-muted">{i + 1}</span>
             <div className="flex min-w-0 items-center gap-6">
               <MediaDot m={d.media} />
-              <span className="truncate text-13 font-medium text-adm-ink">{d.name}</span>
-              <span className="hidden shrink-0 text-11 text-adm-muted sm:inline">{d.uId}</span>
+              <span className="truncate text-13 font-medium text-adm-ink">{shownNameOf(d.id, d.name)}</span>
+              <span className="hidden shrink-0 text-11 text-adm-muted sm:inline">{shownIdOf(d.id, d.uId)}</span>
             </div>
             <span className="text-right text-13 font-semibold tabular-nums text-adm-ink">{pts(d.points)}</span>
             <span />
@@ -278,7 +279,7 @@ function MediaCounts() {
                         <span className="flex min-w-0 flex-col gap-2 text-adm-ink">
                           {cell.akps.map((a) => (
                             <span key={`${a.id}-${a.role}`} className="min-w-0">
-                              {a.name}
+                              {shownNameOf(a.id, a.name)}
                               {a.role === 'Supports' && <span className="text-adm-muted"> · supports</span>}
                               <span className="tabular-nums text-adm-muted"> ×{a.chapters}</span>
                             </span>
@@ -340,7 +341,7 @@ function JourneyLanes({ chapter, onChapter }: { chapter: number; onChapter: (n: 
               {rows.map((d) => (
                 <div key={d.id} className="grid min-w-0 items-center gap-y-2 lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-x-12" data-lane={d.id}>
                   <div className="flex min-w-0 items-baseline justify-between gap-8 text-12">
-                    <span className="truncate text-adm-ink">{d.name}</span>
+                    <span className="truncate text-adm-ink">{shownNameOf(d.id, d.name)}</span>
                     <span className="shrink-0 tabular-nums text-adm-muted">ch {d.first}–{d.last}</span>
                   </div>
                   <div className="flex h-14 min-w-0 gap-[1px]">
@@ -524,7 +525,7 @@ function Network({ chapter, onChapter }: { chapter: number; onChapter: (n: numbe
             const on = act.ids.has(x.id)
             return (
               <g key={x.id} style={{ transition: 'opacity 300ms' }} opacity={on ? 1 : seen(x.chapters) ? 0.55 : 0.28}>
-                <title>{`${x.name} (${x.uId}) · ${MEDIA_NAME[x.media]} · ${pts(x.points)} points · chapters ${span(x.chapters)}`}</title>
+                <title>{`${shownNameOf(x.id, x.name)} (${shownIdOf(x.id, x.uId)}) · ${MEDIA_NAME[x.media]} · ${pts(x.points)} points · chapters ${span(x.chapters)}`}</title>
                 <circle cx={px(x.x)} cy={py(x.y)} r={r(x.points)} fill={MEDIA_FILL[x.media]} stroke={on ? 'var(--color-adm-ink)' : 'var(--color-adm-surface)'} strokeWidth={on ? 2 : 1} />
               </g>
             )
@@ -565,7 +566,7 @@ function Network({ chapter, onChapter }: { chapter: number; onChapter: (n: numbe
           <ChevronRight size={16} aria-hidden="true" />
         </button>
         <span className="w-full text-13 font-semibold tabular-nums text-adm-ink sm:w-auto">
-          Chapter {chapter} <span className="font-normal text-adm-muted">· {PHASE_NAME[cur.phase]} · +{cur.uplift.toFixed(2)} points</span>
+          Chapter {chapter} <span className="font-normal text-adm-muted">· {PHASE_NAME[cur.phase]} · +{cur.uplift.toFixed(AKP3_ON ? 1 : 2)} points</span>
         </span>
       </div>
 
@@ -578,10 +579,10 @@ function Network({ chapter, onChapter }: { chapter: number; onChapter: (n: numbe
               <li key={p.id} className={`flex min-w-0 items-center gap-8 rounded-8 border border-adm-line px-10 py-6 text-12 ${hidden ? 'border-dashed' : ''}`}>
                 <MediaChip m={p.media} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium text-adm-ink">{p.name}</span>
+                  <span className="block truncate font-medium text-adm-ink">{shownNameOf(p.id, p.name)}</span>
                   <span className="block text-11 text-adm-muted">{p.role === 'Leads' ? 'Leads' : p.role === 'Supports' ? 'Supports' : MEDIA_NAME[p.media]} · {p.uId}</span>
                 </span>
-                <span className="shrink-0 font-semibold tabular-nums text-adm-ink">+{(partOf(p.id)?.points ?? 0).toFixed(2)}</span>
+                <span className="shrink-0 font-semibold tabular-nums text-adm-ink">+{(partOf(p.id)?.points ?? 0).toFixed(AKP3_ON ? 1 : 2)}</span>
               </li>
             )
           })}
@@ -659,7 +660,7 @@ function Judge() {
                 {[s.carried, s.dropped].map((d, i) => (
                   <span key={d.id} className="flex min-w-0 items-center gap-6">
                     <MediaDot m={d.media} />
-                    <span className="truncate font-semibold text-adm-ink">{d.name}</span>
+                    <span className="truncate font-semibold text-adm-ink">{shownNameOf(d.id, d.name)}</span>
                     <span className="shrink-0 text-11 text-adm-muted">{i === 0 ? 'stays' : 'dropped'}</span>
                   </span>
                 ))}
@@ -669,7 +670,7 @@ function Judge() {
                 <ArrowRight size={12} aria-hidden="true" />
                 <span className="rounded-4 px-6 py-2 text-11 font-semibold text-adm-ink" style={{ background: `color-mix(in srgb, ${PHASE_FILL[s.to]} 22%, transparent)` }}>{PHASE_NAME[s.to]} ch {span(s.proposeFor)}</span>
               </div>
-              <span className="text-adm-ink-2"><b className="tabular-nums text-adm-ink">{s.jointPerChapter.toFixed(2)}</b> points a chapter together</span>
+              <span className="text-adm-ink-2"><b className="tabular-nums text-adm-ink">{s.jointPerChapter.toFixed(AKP3_ON ? 1 : 2)}</b> points a chapter together</span>
             </li>
           ))}
         </ul>

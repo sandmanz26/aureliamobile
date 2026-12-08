@@ -1,0 +1,1569 @@
+From a61c780d3bf7146876b5d465e6bbc2e306d73e79 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 8 Dec 2026 17:16:49 +0000
+Subject: [PATCH] AKP 3.0: red-team roast of 2.1 and the final structure as a
+ view layer, staging only (U223, J312)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ docs/research/akp-red-team.md               |  60 ++++
+ src/App.tsx                                 |  15 +-
+ src/admin/AdminLayout.tsx                   |  17 +-
+ src/admin/data/akp3/akp3.test.ts            |  97 ++++++
+ src/admin/data/akp3/akp3.ts                 | 342 ++++++++++++++++++++
+ src/admin/data/akp3/display.ts              |  27 ++
+ src/admin/data/akp3/redTeam.ts              | 119 +++++++
+ src/admin/data/akpSearch.ts                 |  10 +-
+ src/admin/data/elementVersions.ts           |   7 +
+ src/admin/data/pageHelp.ts                  |   6 +
+ src/admin/next/pages/NamingV2Page.tsx       |   8 +
+ src/admin/next/pages/NextHubPage.tsx        |   1 +
+ src/admin/next/registry.ts                  |  10 +-
+ src/admin/pages/BigPicturePage.tsx          |   6 +-
+ src/admin/pages/brain/Akp3Page.tsx          | 272 ++++++++++++++++
+ src/admin/pages/brain/AkpExplorerPage.tsx   |  17 +-
+ src/admin/pages/brain/AkpInsightsPage.tsx   |  23 +-
+ src/admin/pages/lab/AkpsPage.tsx            |   7 +
+ src/admin/pages/lab/StateFlipsCatalogue.tsx |  39 ++-
+ src/versions/releases.ts                    |   2 +
+ 20 files changed, 1037 insertions(+), 48 deletions(-)
+ create mode 100644 docs/research/akp-red-team.md
+ create mode 100644 src/admin/data/akp3/akp3.test.ts
+ create mode 100644 src/admin/data/akp3/akp3.ts
+ create mode 100644 src/admin/data/akp3/display.ts
+ create mode 100644 src/admin/data/akp3/redTeam.ts
+ create mode 100644 src/admin/pages/brain/Akp3Page.tsx
+
+diff --git a/docs/research/akp-red-team.md b/docs/research/akp-red-team.md
+new file mode 100644
+index 0000000..e071174
+--- /dev/null
++++ b/docs/research/akp-red-team.md
+@@ -0,0 +1,60 @@
++# AKP 2.1 red team → AKP 3.0
++
++U223 · J312 · 8 Dec 2026. The business owner asked to "stress test it a bit with red team" (brief 2026-12-05-akp-insights). The product owner asked for the roast and then a final structure: **AKP 3.0 = 2.1 + every fix the roast justifies**. 3.0 is a computed view (`src/admin/data/akp3/`), it does not change the live data, and it is on staging only (`RELEASES.akp3`). Page: Admin → AI brain → AKP 3.0 (`/admin/akp-3`).
++
++Every count below comes from the live catalogue (4,058 AKPs) and is checked by `src/admin/data/akp3/akp3.test.ts`. The findings are also data in `src/admin/data/akp3/redTeam.ts`, so the page and this file say the same thing.
++
++## Six attackers
++
++| Angle | Question asked |
++| --- | --- |
++| AI engineer | Can an LLM pipeline select from this? Is it too deep or redundant? Are ids stable? |
++| Wellness and clinical | Evidence, unsourced techniques, claims, safety |
++| Product | Does it serve the app and the chapter builder? What is unused? |
++| Data and analyst | Orphans, duplicates, long names, false precision, simulated evidence |
++| Business and marketing | 18 Business dimensions (two empty), Brand vs Marketing |
++| Skeptical investor | Is 4,058 bloat? What is the minimum that matters? |
++
++## Findings
++
++| # | Severity | Angle | Finding | Evidence | Fix in 3.0 |
++| --- | --- | --- | --- | --- | --- |
++| RT01 | Critical | Clinical | No AKP cites a study, yet 2,279 look evidenced | 0 of 4,058 name a published source. "Signal" is filled on 2,279 but has 253 different texts, one repeated 400 times: a measurement plan. | Evidence field: evidence-backed 0, practice-based 1,589, draft 2,469. Signal is called a measure plan. |
++| RT02 | Critical | Data | Nothing reviewed, 61% drafted by us | 0 of 4,024 live AKPs reviewed (34 superseded). 2,469 drafted. | Review field and workflow (unreviewed → reviewed with claim check → approved → retired). Review the 1,549 core first. |
++| RT03 | Critical | Product | Only 20 AKPs are used by a planned chapter | Sleep plan uses 20; no other StateFlip has AKPs per chapter. 1,568 "serve a StateFlip" by word match. | Core re-derived from use: chapter 20, route 625, workbook-wired 599, chapter kit 285, Business floor 20 = 1,549. All 125 StateFlips can fill script, voice, music and image from the core. |
++| RT04 | High | AI | Too many candidates per slot | 1,147 Wellness script AKPs per slot; music 173, image 138, voice 114. | Selector reads core first: script 302, image 120, music 107, voice 105. Dormant never offered. |
++| RT05 | High | AI | Ids not stable | Numbered in catalogue order; naming v2 changes 2,642 ids. | 3.0 ids frozen, pinned by a fingerprint test; new AKPs take the next free number; 2.1 id and sheet id kept. |
++| RT06 | High | Data | A quarter connected to nothing | 383 orphans, 1,042 unused media AKPs; with 34 superseded, 1,094 different AKPs. | Dormant, not deleted: 34 superseded, 383 orphan, 677 unused media. |
++| RT07 | High | Data | Names break his rules | 2,601 break one: 1,022 over four words, 1,644 Title Case, 628 symbols, 47 abbreviations, 23 duplicates. | Naming v2 adopted: 0 break a rule; old name kept. |
++| RT08 | High | Business | Two empty Business dimensions; Business all ours | Buyer states and Business story & voice hold 0; their rows are in his Brand workbook (30, 10). 304 Business AKPs, all drafted, none in a chapter. | 16 dimensions; the two fold into Brand (Goals, Script). Business core is the 20 floor, labelled. |
++| RT09 | Medium | Marketing | Brand vs Marketing open (AKP-1) | 1 Dec vs 2 Dec answers conflict; 30 MK- AKPs in Brand. | Default applied: 4 functions + Analysis, Marketing a group inside Brand. A grouping, no data changes either way. |
++| RT10 | Medium | Analyst | False precision in AKP Insights | Modelled split shown as points to two decimals. | One decimal, labelled modelled. |
++| RT11 | Medium | Product | "Layer" means two things | AKP depth and chapter stage share a word. | Chapter stage = Phase (VOC-1). |
++| RT12 | Medium | Investor | 4,058 is a count, not an asset | 20 used, 0 reviewed, 0 cited. Foundation 1,000: 968 → core, 16 → extended, 16 → dormant. | Lead with the core and what it does; total is a catalogue size only. |
++| RT13 | Low | AI | Five levels deep | Function → dimension → layer → sub-branch → AKP. | Tree kept for browsing; selection filters on function, media, tier. |
++| RT14 | Low | Clinical | Clinical words, no safety field | 39 AKPs use therapy/treat/heal words, none in core. | Claim check is part of "reviewed". |
++
++## AKP 3.0 in numbers
++
++- **4,058 in, 4,058 out**: core 1,549 · extended 1,415 · dormant 1,094.
++- **Core by reason**: in a chapter 20 · StateFlip route 625 · workbook and wired in 599 · chapter kit 285 · function floor 20.
++- **Core by function**: Wellness 1,201 · Product 104 · Business 20 · Brand 99 · Analysis 125.
++- **Naming**: 2,642 ids changed once and frozen; 2,601 names fixed; 0 break a rule.
++- **Evidence**: 0 evidence-backed · 1,589 practice-based · 2,469 draft.
++- **Review**: 0 reviewed · 0 approved · 4,024 unreviewed · 34 retired.
++- **Business**: 16 dimensions, 304 AKPs; Buyer states and Business story & voice folded into Brand.
++- **Marketing**: a group of 30 inside Brand.
++
++## Rules (fixed, deterministic)
++
++1. **Dormant**, in order: superseded by his workbook row; no link in or out; a media AKP serving no StateFlip and in no chapter.
++2. **Core**, in order: used in a planned chapter; a StateFlip, its X/Y/Z steps or its check-in marker; from his workbooks and serving a StateFlip or linked; for script, voice, music and image, the extended AKP serving most StateFlips still missing that media (greedy, ties by links then id); any function under 20 core takes its most-linked.
++3. **Extended**: everything else.
++4. **Evidence**: a citation on the AKP (et al., DOI, PubMed id, "(Author, year)") → evidence-backed; from his workbooks → practice-based; else draft.
++
++## What stays open for the business owner
++
++- AKP-1: Marketing as its own function? (3.0 default: group inside Brand.)
++- AKP-2: keep "Dimension" as a level? (3.0 keeps it.)
++- Who reviews the 1,549 core first, and to what standard a citation is required before an AKP reaches a user.
++- Whether Business AKPs are wanted at all before a Business feature reads them (today none does).
+diff --git a/src/App.tsx b/src/App.tsx
+index 743444e..50557cd 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -94,6 +94,7 @@ const AkpExplorerPage = lazy(() => import('./admin/pages/brain/AkpExplorerPage')
+ const AkpInsightsPage = lazy(() => import('./admin/pages/brain/AkpInsightsPage').then((m) => ({ default: m.AkpInsightsPage })))
+ const BigPicturePage = lazy(() => import('./admin/pages/BigPicturePage').then((m) => ({ default: m.BigPicturePage })))
+ const DictionaryPage = lazy(() => import('./admin/pages/DictionaryPage').then((m) => ({ default: m.DictionaryPage })))
++const Akp3Page = lazy(() => import('./admin/pages/brain/Akp3Page').then((m) => ({ default: m.Akp3Page })))
+ const AkpsPage = lazy(() => import('./admin/pages/lab/AkpsPage').then((m) => ({ default: m.AkpsPage })))
+ const BackOfficePage = lazy(() => import('./admin/pages/BackOfficePage').then((m) => ({ default: m.BackOfficePage })))
+ const AiBrainPage = lazy(() => import('./admin/pages/AiBrainPage').then((m) => ({ default: m.AiBrainPage })))
+@@ -298,6 +299,8 @@ export default function App() {
+             {/* U213 (J298): staging only (RELEASES). */}
+             {RELEASES.akpInsights && <Route path="akp-insights" element={<AkpInsightsPage />} />}
+             {RELEASES.akpExplorer && <Route path="akp-explorer" element={<AkpExplorerPage />} />}
++            {/* U223 (J312): AKP 3.0, the final structure after the red team. Staging only (RELEASES.akp3). */}
++            {RELEASES.akp3 && <Route path="akp-3" element={<Akp3Page />} />}
+             {/* U196 (J269, A48 + A47): staging only (RELEASES). */}
+             {RELEASES.apiHub && <Route path="api-hub" element={<ApiHubPage />} />}
+             <Route path="dictionary" element={<DictionaryPage />} />
+@@ -332,27 +335,27 @@ export default function App() {
+             )}
+             {/* U174 (J232): the AKP simplification proposal. Staging only (RELEASES). */}
+             {RELEASES.akpProposal && (
+-              <Route path="akp-proposal" element={
++              <Route path="akp-proposal" element={RELEASES.akp3 ? <Navigate to="/admin/akp-3" replace /> : (
+                 <ModuleGuard module="adminAkpProposal">
+                   <AkpProposalPage />
+                 </ModuleGuard>
+-              } />
++              )} />
+             )}
+             {/* U179 (J238): AKP proposal 2.0, 1.0 before → 2.0 after. Staging only (RELEASES). */}
+             {RELEASES.akpProposal2 && (
+-              <Route path="akp-proposal-2" element={
++              <Route path="akp-proposal-2" element={RELEASES.akp3 ? <Navigate to="/admin/akp-3" replace /> : (
+                 <ModuleGuard module="adminAkpProposal2">
+                   <AkpProposal2Page />
+                 </ModuleGuard>
+-              } />
++              )} />
+             )}
+             {/* U199 (J275): AKP proposal 2.1, 2.0 before → 2.1 after. Staging only (RELEASES). */}
+             {RELEASES.akpProposal21 && (
+-              <Route path="akp-proposal-2-1" element={
++              <Route path="akp-proposal-2-1" element={RELEASES.akp3 ? <Navigate to="/admin/akp-3" replace /> : (
+                 <ModuleGuard module="adminAkpProposal21">
+                   <AkpProposal21Page />
+                 </ModuleGuard>
+-              } />
++              )} />
+             )}
+             {/* U211 (J295): Prepared for approval. URL only: no menu entry, no /__demo module. Reads the live data, changes nothing. */}
+             {RELEASES.nextPrep && (
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index 7bf1f48..57d0f1f 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -150,12 +150,14 @@ const NAV: NavGroup[] = [
+       ...(RELEASES.akpInsights ? [{ to: '/admin/akp-insights', label: 'AKP Insights', flag: 'admin', hint: 'Which AKPs drive the sleep StateFlip: what each adds, AKPs per chapter across the five media, the AKP journey and the causal network' }] : []),
+       // U218 (J305): staging only (RELEASES).
+       ...(RELEASES.akpExplorer ? [{ to: '/admin/akp-explorer', label: 'AKP Explorer', flag: 'admin', hint: 'Every AKP as a graph with filters and snapshots, the catalogue health monitor and its version history' }] : []),
++      // U223 (J312): staging only (RELEASES). Replaces AKP proposal 1.0, 2.0 and 2.1 in the menu.
++      ...(RELEASES.akp3 ? [{ to: '/admin/akp-3', label: 'AKP 3.0', flag: 'admin', hint: 'The final AKP structure after the red team: core, extended and dormant, the 3.0 names and ids, evidence levels and what changed from 2.1' }] : []),
+       // U174 (J232): staging only (RELEASES).
+-      ...(RELEASES.akpProposal ? [{ to: '/admin/akp-proposal', label: 'AKP proposal', flag: 'adminAkpProposal', hint: 'Proposal for approval: 4 functions + Analysis, one AKP shape, 16 build steps to 8' }] : []),
++      ...(RELEASES.akpProposal && !RELEASES.akp3 ? [{ to: '/admin/akp-proposal', label: 'AKP proposal', flag: 'adminAkpProposal', hint: 'Proposal for approval: 4 functions + Analysis, one AKP shape, 16 build steps to 8' }] : []),
+       // U179 (J238): staging only (RELEASES).
+-      ...(RELEASES.akpProposal2 ? [{ to: '/admin/akp-proposal-2', label: 'AKP proposal 2.0', flag: 'adminAkpProposal2', hint: 'Before 1.0 → after 2.0: one naming for all four functions, each as a knowledge tree, Brand media for marketing' }] : []),
++      ...(RELEASES.akpProposal2 && !RELEASES.akp3 ? [{ to: '/admin/akp-proposal-2', label: 'AKP proposal 2.0', flag: 'adminAkpProposal2', hint: 'Before 1.0 → after 2.0: one naming for all four functions, each as a knowledge tree, Brand media for marketing' }] : []),
+       // U199 (J275): staging only (RELEASES).
+-      ...(RELEASES.akpProposal21 ? [{ to: '/admin/akp-proposal-2-1', label: 'AKP proposal 2.1', flag: 'adminAkpProposal21', hint: 'Before 2.0 → after 2.1: Business 18 dimensions (draft), Wellness one level deeper, inside the media, the dynamic prompt, how a script and video are built' }] : []),
++      ...(RELEASES.akpProposal21 && !RELEASES.akp3 ? [{ to: '/admin/akp-proposal-2-1', label: 'AKP proposal 2.1', flag: 'adminAkpProposal21', hint: 'Before 2.0 → after 2.1: Business 18 dimensions (draft), Wellness one level deeper, inside the media, the dynamic prompt, how a script and video are built' }] : []),
+       ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips' }] : []),
+       ...(RELEASES.stateFlips
+         ? [
+@@ -249,6 +251,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
+   '/admin/akps': Blocks,
+   '/admin/akp-insights': Waypoints,
+   '/admin/akp-explorer': Share2,
++  '/admin/akp-3': Layers,
+   '/admin/akp-proposal': Lightbulb,
+   '/admin/akp-proposal-2': Lightbulb,
+   '/admin/akp-proposal-2-1': Lightbulb,
+@@ -324,12 +327,14 @@ const NAV2: NavGroup[] = [
+       ...(RELEASES.akpInsights ? [{ to: '/admin/akp-insights', label: 'AKP Insights', flag: 'admin', hint: 'Which AKPs drive the sleep StateFlip: what each adds, AKPs per chapter across the five media, the AKP journey and the causal network' }] : []),
+       // U218 (J305): staging only (RELEASES).
+       ...(RELEASES.akpExplorer ? [{ to: '/admin/akp-explorer', label: 'AKP Explorer', flag: 'admin', hint: 'Every AKP as a graph with filters and snapshots, the catalogue health monitor and its version history' }] : []),
++      // U223 (J312): staging only (RELEASES). Replaces AKP proposal 1.0, 2.0 and 2.1 in the menu.
++      ...(RELEASES.akp3 ? [{ to: '/admin/akp-3', label: 'AKP 3.0', flag: 'admin', hint: 'The final AKP structure after the red team: core, extended and dormant, the 3.0 names and ids, evidence levels and what changed from 2.1' }] : []),
+       // U174 (J232): staging only (RELEASES).
+-      ...(RELEASES.akpProposal ? [{ to: '/admin/akp-proposal', label: 'AKP proposal', flag: 'adminAkpProposal', hint: 'Proposal for approval: 4 functions + Analysis, one AKP shape, 16 build steps to 8' }] : []),
++      ...(RELEASES.akpProposal && !RELEASES.akp3 ? [{ to: '/admin/akp-proposal', label: 'AKP proposal', flag: 'adminAkpProposal', hint: 'Proposal for approval: 4 functions + Analysis, one AKP shape, 16 build steps to 8' }] : []),
+       // U179 (J238): staging only (RELEASES).
+-      ...(RELEASES.akpProposal2 ? [{ to: '/admin/akp-proposal-2', label: 'AKP proposal 2.0', flag: 'adminAkpProposal2', hint: 'Before 1.0 → after 2.0: one naming for all four functions, each as a knowledge tree, Brand media for marketing' }] : []),
++      ...(RELEASES.akpProposal2 && !RELEASES.akp3 ? [{ to: '/admin/akp-proposal-2', label: 'AKP proposal 2.0', flag: 'adminAkpProposal2', hint: 'Before 1.0 → after 2.0: one naming for all four functions, each as a knowledge tree, Brand media for marketing' }] : []),
+       // U199 (J275): staging only (RELEASES).
+-      ...(RELEASES.akpProposal21 ? [{ to: '/admin/akp-proposal-2-1', label: 'AKP proposal 2.1', flag: 'adminAkpProposal21', hint: 'Before 2.0 → after 2.1: Business 18 dimensions (draft), Wellness one level deeper, inside the media, the dynamic prompt, how a script and video are built' }] : []),
++      ...(RELEASES.akpProposal21 && !RELEASES.akp3 ? [{ to: '/admin/akp-proposal-2-1', label: 'AKP proposal 2.1', flag: 'adminAkpProposal21', hint: 'Before 2.0 → after 2.1: Business 18 dimensions (draft), Wellness one level deeper, inside the media, the dynamic prompt, how a script and video are built' }] : []),
+       ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips', hint: 'The product: a bad state turned into a good one. Sleep in full and all 125 StateFlips' }] : []),
+       // U170 (J226): chapters as the one unit. Staging only (RELEASES).
+       ...(RELEASES.chapters ? [{ to: '/admin/chapters', label: 'Chapters', flag: 'adminChapters', hint: 'One chapter = progress, learning, cost and habit: its five layers, cost per chapter, and the Coach Planner' }] : []),
+diff --git a/src/admin/data/akp3/akp3.test.ts b/src/admin/data/akp3/akp3.test.ts
+new file mode 100644
+index 0000000..c66db0b
+--- /dev/null
++++ b/src/admin/data/akp3/akp3.test.ts
+@@ -0,0 +1,97 @@
++import { describe, expect, it } from 'vitest'
++import { baseAkps } from '../akps'
++import { nameOk } from '../akpUniversal'
++import { brokenRules } from '../../next/naming/nameRules'
++
++// Snapshot the live catalogue BEFORE the 3.0 layer is imported or run.
++const before = JSON.stringify(baseAkps())
++
++describe('AKP 3.0 (a view over the live catalogue)', async () => {
++  const { akp3, akp3Summary, akp3Tree, akp3Fingerprint, akp3ByLegacy, BUSINESS_16, BUSINESS_FOLDED, TIERS } = await import('./akp3')
++  const rows = akp3()
++  const live = baseAkps()
++  const s = akp3Summary()
++
++  it('leaves the live base data byte-identical', () => {
++    akp3Tree()
++    akp3ByLegacy(live[0].id)
++    expect(JSON.stringify(baseAkps())).toBe(before)
++  })
++
++  it('maps every live AKP exactly once: 4,058 in, 4,058 out, split into core / extended / dormant', () => {
++    expect(rows.length).toBe(live.length)
++    expect(rows.length).toBe(4058)
++    expect(new Set(rows.map((r) => r.legacyId))).toEqual(new Set(live.map((a) => a.id)))
++    expect(new Set(rows.map((r) => r.legacyId)).size).toBe(rows.length)
++    expect(TIERS.reduce((t, k) => t + s.byTier[k], 0)).toBe(4058)
++    expect(s.byTier).toEqual({ core: 1549, extended: 1415, dormant: 1094 })
++  })
++
++  it('has no id collisions and keeps both older ids', () => {
++    expect(new Set(rows.map((r) => r.id)).size).toBe(rows.length)
++    for (const r of rows) {
++      expect(r.legacyId).toBeTruthy()
++      expect(r.legacyUId).toBeTruthy()
++    }
++    expect(s.idsChanged).toBe(2642)
++  })
++
++  it('every name passes the naming rules and is unique in its dimension', () => {
++    const bad = rows.filter((r) => brokenRules(r.name).length || !nameOk(r.name))
++    expect(bad.map((r) => r.name)).toEqual([])
++    const keys = rows.map((r) => `${r.fn}|${r.dimension}|${r.name.toLowerCase()}`)
++    expect(new Set(keys).size).toBe(keys.length)
++    expect(s.namesFixed).toBe(2601)
++    for (const r of rows) if (r.nameFixed) expect(r.legacyName).toBeTruthy()
++  })
++
++  it('Business totals reconcile: 16 dimensions, the two empty ones folded, every Business AKP in exactly one', () => {
++    expect(BUSINESS_16.length).toBe(16)
++    expect(BUSINESS_FOLDED.map((f) => f.id)).toEqual(['BD05', 'BD18'])
++    const biz = rows.filter((r) => r.fn === 'Business')
++    expect(s.business.reduce((t, d) => t + d.count, 0)).toBe(biz.length)
++    expect(biz.length).toBe(304)
++    expect(biz.every((r) => BUSINESS_16.some((d) => d.name === r.dimension))).toBe(true)
++  })
++
++  it('tree counts add up at every level', () => {
++    const tree = akp3Tree()
++    expect(tree.reduce((t, f) => t + f.total, 0)).toBe(4058)
++    for (const f of tree) {
++      expect(f.dims.reduce((t, d) => t + d.total, 0)).toBe(f.total)
++      for (const d of f.dims) expect(d.layers.reduce((t, l) => t + l.total, 0)).toBe(d.total)
++    }
++  })
++
++  it('states evidence and review honestly', () => {
++    expect(s.byEvidence).toEqual({ 'evidence-backed': 0, 'practice-based': 1589, draft: 2469 })
++    expect(s.byReview).toEqual({ unreviewed: 4024, reviewed: 0, approved: 0, retired: 34 })
++  })
++
++  it('the core lets every StateFlip fill a script, voice, music and image slot, and keeps every function', () => {
++    expect(s.kitReady).toBe(s.flips)
++    for (const f of s.byFunction) expect(f.tiers.core).toBeGreaterThanOrEqual(20)
++    expect(s.marketing).toBe(30)
++  })
++
++  it('the red-team numbers match the data', async () => {
++    const { healthChecks } = await import('../akpExplorer')
++    const { FINDINGS, CHANGES } = await import('./redTeam')
++    const h = Object.fromEntries(healthChecks(live).map((c) => [c.id, c.count]))
++    expect([h.orphan, h.unused, h.naming]).toEqual([383, 1042, 1022])
++    expect(s.byReason).toMatchObject({ chapter: 20, route: 625, workbook: 599, 'chapter-kit': 285, 'function-floor': 20, superseded: 34, orphan: 383, 'unused-media': 677 })
++    expect(s.coreByMedia).toMatchObject({ script: 302, voice: 105, music: 107, image: 120 })
++    expect(s.allByMedia).toMatchObject({ script: 1147, voice: 114, music: 173, image: 138 })
++    expect(s.byTier.core + s.byTier.extended).toBe(2964)
++    expect(s.foundationIn).toEqual({ core: 968, extended: 16, dormant: 16 })
++    expect(new Set(live.filter((a) => a.signal).map((a) => a.signal)).size).toBe(253)
++    expect(FINDINGS.length).toBeGreaterThanOrEqual(10)
++    expect(CHANGES.length).toBe(8)
++  })
++
++  it('is deterministic and its id map is frozen', () => {
++    const again = akp3(live.slice())
++    expect(akp3Fingerprint(again)).toBe(akp3Fingerprint(rows))
++    expect(akp3Fingerprint(rows)).toBe('3b4c9367')
++  })
++})
+diff --git a/src/admin/data/akp3/akp3.ts b/src/admin/data/akp3/akp3.ts
+new file mode 100644
+index 0000000..20daef0
+--- /dev/null
++++ b/src/admin/data/akp3/akp3.ts
+@@ -0,0 +1,342 @@
++/**
++ * AKP 3.0 (U223, J312): AKP proposal 2.1 plus every fix the red team
++ * (docs/research/akp-red-team.md) justified, as a computed VIEW over the live
++ * catalogue. It reads `baseAkps()` and never writes to it: every row here is a
++ * new object, and akp3.test.ts proves the base data byte-identical.
++ *
++ * What 3.0 adds to each of the 4,058 live AKPs:
++ *   - id and name: universal naming v2 (src/admin/next/naming), adopted. The
++ *     2.1 id and the old sheet id are kept as fields, never lost.
++ *   - tier: core / extended / dormant, by the fixed rules below. Dormant is
++ *     not deleted: it stays searchable and comes back when something uses it.
++ *   - evidence: evidence-backed / practice-based / draft, by what the AKP
++ *     itself carries, not by whether a measurement plan was written.
++ *   - review: unreviewed / reviewed / approved / retired (0 reviewed today).
++ *   - Business in 16 dimensions: 2.1's two empty ones folded into Brand.
++ *   - Marketing as a named group inside Brand (the MK- ids), the AKP-1 default.
++ *
++ * Deterministic: the same catalogue always gives the same 3.0.
++ */
++
++import { baseAkps, type Akp } from '../akps'
++import { explorerGraph } from '../akpExplorer'
++import { BUSINESS_18 } from '../akpProposal21'
++import { UNIVERSAL_FUNCTIONS, UNIVERSAL_LAYERS, type Media, type UniversalFunction, type UniversalLayer } from '../akpUniversal'
++import { namingV2, type NamingRow } from '../../next/naming/namingV2'
++
++export const AKP3_PATH = '/admin/akp-3'
++
++/* ------------------------------------------------------------ Tiers */
++
++export type Tier = 'core' | 'extended' | 'dormant'
++export const TIERS: Tier[] = ['core', 'extended', 'dormant']
++export const TIER_LABEL: Record<Tier, string> = { core: 'Core', extended: 'Extended', dormant: 'Dormant' }
++export const TIER_PLAIN: Record<Tier, string> = {
++  core: 'What the planner and the chapter builder actually use or stand on. Reviewed first.',
++  extended: 'Kept and searchable, offered when the core has nothing for a slot.',
++  dormant: 'Kept, not offered: nothing uses it yet. Comes back the day something links to it.',
++}
++
++export type TierReason = 'chapter' | 'route' | 'workbook' | 'chapter-kit' | 'function-floor' | 'extended' | 'superseded' | 'orphan' | 'unused-media'
++export const TIER_REASON_TEXT: Record<TierReason, string> = {
++  chapter: 'Used in a planned chapter',
++  route: 'A StateFlip, its steps or its check-in marker',
++  workbook: 'From his workbooks and wired in',
++  'chapter-kit': 'Completes a StateFlip’s chapter kit',
++  'function-floor': 'Keeps the function in the core',
++  extended: 'Live, not core',
++  superseded: 'Replaced by his workbook row',
++  orphan: 'No link in or out',
++  'unused-media': 'Media AKP nothing uses',
++}
++export const CORE_REASONS: TierReason[] = ['chapter', 'route', 'workbook', 'chapter-kit', 'function-floor']
++/** The media a chapter needs one of each (akps.ts CHAPTER_FAMILIES): the core must let every StateFlip fill them. */
++export const KIT_MEDIA: Media[] = ['script', 'voice', 'music', 'image']
++export const DORMANT_REASONS: TierReason[] = ['superseded', 'orphan', 'unused-media']
++
++/** Every function keeps at least this many core AKPs (the Foundation's floor, kept). */
++export const CORE_FUNCTION_MIN = 20
++
++/* ---------------------------------------------------------- Evidence */
++
++export type Evidence = 'evidence-backed' | 'practice-based' | 'draft'
++export const EVIDENCE: Evidence[] = ['evidence-backed', 'practice-based', 'draft']
++export const EVIDENCE_LABEL: Record<Evidence, string> = { 'evidence-backed': 'Evidence-backed', 'practice-based': 'Practice-based', draft: 'Draft' }
++export const EVIDENCE_PLAIN: Record<Evidence, string> = {
++  'evidence-backed': 'Names a published source (author and year, DOI or PubMed id) on the AKP itself.',
++  'practice-based': 'From the business owner’s workbooks: practitioner material, not a cited study.',
++  draft: 'Drafted by us from his briefs. A measurement plan is not evidence.',
++}
++/** A citation on the AKP: "et al.", a DOI, a PubMed id, or "(Author, 2019)". Brand examples like "Apple 1984 ad" do not count. */
++const CITATION = /\bet al\.?|\bdoi:|\bPMID\b|\([A-Z][A-Za-z-]+,? (19|20)\d{2}\)/
++
++/* ------------------------------------------------------------ Review */
++
++export type Review = 'unreviewed' | 'reviewed' | 'approved' | 'retired'
++export const REVIEWS: Review[] = ['unreviewed', 'reviewed', 'approved', 'retired']
++export const REVIEW_LABEL: Record<Review, string> = { unreviewed: 'Unreviewed', reviewed: 'Reviewed', approved: 'Approved', retired: 'Retired' }
++/** The workflow, in order. A claim check (no cure or treatment promise, safety note where a technique needs one) is part of "reviewed". */
++export const REVIEW_STEPS: { id: Review; what: string }[] = [
++  { id: 'unreviewed', what: 'As generated or imported.' },
++  { id: 'reviewed', what: 'A person read it: name, definition, source, claim check.' },
++  { id: 'approved', what: 'The business owner or a wellness lead signed it off for use with people.' },
++  { id: 'retired', what: 'Replaced by a better row; kept for history.' },
++]
++
++/* ---------------------------------------------------------- Business */
++
++/** The two 2.1 Business dimensions with no Business AKP, folded into Brand where their rows already live. */
++export const BUSINESS_FOLDED: { id: string; name: string; into: string; rows: number }[] = [
++  { id: 'BD05', name: 'Buyer states', into: 'Brand · Goals (Buyer StateFlips)', rows: 30 },
++  { id: 'BD18', name: 'Business story & voice', into: 'Brand · Script (Narrative frameworks)', rows: 10 },
++]
++export const BUSINESS_16 = BUSINESS_18.filter((d) => !BUSINESS_FOLDED.some((f) => f.id === d.id))
++
++/* ----------------------------------------------------------- Phases */
++
++/** VOC-1: a chapter's stage is a Phase; "layer" is only the AKP depth (Outcome → Skill). */
++export const PHASE_WORD = 'Phase'
++
++/* -------------------------------------------------------------- Row */
++
++export interface Akp3 {
++  /** 3.0 id (naming v2), e.g. WL-MET-PAM-012. */
++  id: string
++  /** 3.0 name: passes every naming rule. */
++  name: string
++  /** The sheet id (WS-…, PR-…): the key every other page uses. */
++  legacyId: string
++  /** The 2.1 universal id. */
++  legacyUId: string
++  /** The 2.1 name, when 3.0 changed it. */
++  legacyName?: string
++  fn: UniversalFunction
++  /** Marketing is a group inside Brand (MK- ids). */
++  group?: 'Marketing'
++  dimension: string
++  /** The level 2.1 added: Business dimension code or Wellness sub-branch. */
++  sub?: string
++  layer: UniversalLayer
++  media?: Media
++  tier: Tier
++  why: TierReason
++  evidence: Evidence
++  review: Review
++  idChanged: boolean
++  nameFixed: boolean
++  /** StateFlips served and planned chapters it is in (read-only copies). */
++  flips: number
++  chapters: number
++}
++
++function evidenceOf(a: Akp): Evidence {
++  if (CITATION.test(`${a.description} ${a.causalRole} ${a.signal ?? ''} ${a.source}`)) return 'evidence-backed'
++  return a.fromFile ? 'practice-based' : 'draft'
++}
++
++function reviewOf(a: Akp): Review {
++  if (a.status === 'superseded draft') return 'retired'
++  if (a.status === 'reviewed') return 'reviewed'
++  if (a.status === 'approved') return 'approved'
++  return 'unreviewed'
++}
++
++let CACHE: { list: readonly Akp[]; rows: Akp3[] } | undefined
++
++/** The whole 3.0 layer, one row per live AKP, catalogue order. Pass a list for tests; default the live one, cached. */
++export function akp3(list: readonly Akp[] = baseAkps()): Akp3[] {
++  if (CACHE?.list === list) return CACHE.rows
++  const naming: NamingRow[] = namingV2(list)
++  const g = explorerGraph(list)
++  const node = new Map(g.nodes.map((n) => [n.id, n]))
++
++  const rows: Akp3[] = list.map((a, i) => {
++    const n = naming[i]
++    const x = node.get(a.id)!
++    const fn = a.uFunction!
++    let why: TierReason
++    if (a.status === 'superseded draft') why = 'superseded'
++    else if (x.degree === 0) why = 'orphan'
++    else if (a.media && a.flips.length === 0 && x.chapters === 0) why = 'unused-media'
++    else if (x.chapters > 0) why = 'chapter'
++    else if (a.family === 'goal' || a.id.startsWith('AN-CK-')) why = 'route'
++    else if (a.fromFile && (a.flips.length > 0 || x.degree > 0)) why = 'workbook'
++    else why = 'extended'
++    const tier: Tier = CORE_REASONS.includes(why) ? 'core' : DORMANT_REASONS.includes(why) ? 'dormant' : 'extended'
++    return {
++      id: n.v2Id,
++      name: n.v2Name,
++      legacyId: a.id,
++      legacyUId: a.uId!,
++      ...(n.nameFixed ? { legacyName: a.name } : {}),
++      fn,
++      ...(fn === 'Brand' && a.uId!.startsWith('MK-') ? { group: 'Marketing' as const } : {}),
++      dimension: n.v2Dimension,
++      ...(n.v2Level ? { sub: n.v2Level } : {}),
++      layer: a.uLayer!,
++      ...(a.media ? { media: a.media } : {}),
++      tier,
++      why,
++      evidence: evidenceOf(a),
++      review: reviewOf(a),
++      idChanged: n.v2Id !== a.uId,
++      nameFixed: n.nameFixed,
++      flips: a.flips.length,
++      chapters: x.chapters,
++    }
++  })
++
++  // Chapter kit: for each media a chapter needs, while some StateFlip has no core AKP of that media,
++  // promote the extended AKP of that media serving most such StateFlips (ties: links, id).
++  const flipsOf = new Map(list.map((a) => [a.id, a.flips]))
++  const rank = (p: Akp3, q: Akp3) => (node.get(q.legacyId)!.degree - node.get(p.legacyId)!.degree) || q.flips - p.flips || p.legacyId.localeCompare(q.legacyId)
++  const allFlips = [...new Set(list.filter((a) => a.family === 'goal' && a.layer === 'StateFlip').flatMap((a) => a.flips))]
++  for (const m of KIT_MEDIA) {
++    const open = new Set(allFlips.filter((f) => !rows.some((r) => r.tier === 'core' && r.media === m && flipsOf.get(r.legacyId)!.includes(f))))
++    const pool = rows.filter((r) => r.tier === 'extended' && r.media === m)
++    while (open.size) {
++      const gain = (r: Akp3) => flipsOf.get(r.legacyId)!.filter((f) => open.has(f)).length
++      const pick = pool.filter((r) => r.tier === 'extended' && gain(r) > 0).sort((p, q) => gain(q) - gain(p) || rank(p, q))[0]
++      if (!pick) break
++      for (const f of flipsOf.get(pick.legacyId)!) open.delete(f)
++      pick.tier = 'core'
++      pick.why = 'chapter-kit'
++    }
++  }
++
++  // Function floor: a function with fewer than CORE_FUNCTION_MIN core AKPs takes its most-linked extended ones.
++  for (const fn of UNIVERSAL_FUNCTIONS) {
++    const have = rows.filter((r) => r.fn === fn && r.tier === 'core').length
++    if (have >= CORE_FUNCTION_MIN) continue
++    rows
++      .filter((r) => r.fn === fn && r.tier === 'extended')
++      .sort(rank)
++      .slice(0, CORE_FUNCTION_MIN - have)
++      .forEach((r) => {
++        r.tier = 'core'
++        r.why = 'function-floor'
++      })
++  }
++  CACHE = { list, rows }
++  return rows
++}
++
++let BY_LEGACY: { rows: Akp3[]; map: Map<string, Akp3> } | undefined
++/** The 3.0 row for a sheet id; undefined for an AKP added in the admin after 3.0. */
++export function akp3ByLegacy(legacyId: string): Akp3 | undefined {
++  const rows = akp3()
++  if (BY_LEGACY?.rows !== rows) BY_LEGACY = { rows, map: new Map(rows.map((r) => [r.legacyId, r])) }
++  return BY_LEGACY.map.get(legacyId)
++}
++
++/* ---------------------------------------------------------- Summary */
++
++export interface Akp3Summary {
++  total: number
++  byTier: Record<Tier, number>
++  byReason: Record<TierReason, number>
++  byEvidence: Record<Evidence, number>
++  byReview: Record<Review, number>
++  idsChanged: number
++  namesFixed: number
++  byFunction: { fn: UniversalFunction; total: number; tiers: Record<Tier, number> }[]
++  /** Wellness AKPs per media, core and all: the list a chapter slot chooses from. */
++  coreByMedia: Record<Media, number>
++  allByMedia: Record<Media, number>
++  marketing: number
++  /** Where the Foundation 1,000 lands in 3.0. */
++  foundationIn: Record<Tier, number>
++  business: { id: string; name: string; count: number; core: number }[]
++  /** StateFlips that can fill a script, voice, music and image slot from the core alone, of all StateFlips. */
++  kitReady: number
++  flips: number
++}
++
++const zero = <K extends string>(keys: readonly K[]) => Object.fromEntries(keys.map((k) => [k, 0])) as Record<K, number>
++const MEDIA_KEYS: Media[] = ['script', 'voice', 'music', 'image', 'video']
++
++export function akp3Summary(list: readonly Akp[] = baseAkps()): Akp3Summary {
++  const rows = akp3(list)
++  const byTier = zero(TIERS)
++  const byReason = zero(Object.keys(TIER_REASON_TEXT) as TierReason[])
++  const byEvidence = zero(EVIDENCE)
++  const byReview = zero(REVIEWS)
++  const coreByMedia = zero(MEDIA_KEYS)
++  const allByMedia = zero(MEDIA_KEYS)
++  const foundationIn = zero(TIERS)
++  const found = new Set(list.filter((a) => a.foundation).map((a) => a.id))
++  for (const r of rows) {
++    byTier[r.tier] += 1
++    byReason[r.why] += 1
++    byEvidence[r.evidence] += 1
++    byReview[r.review] += 1
++    if (r.media && r.fn === 'Wellness') {
++      allByMedia[r.media] += 1
++      if (r.tier === 'core') coreByMedia[r.media] += 1
++    }
++    if (found.has(r.legacyId)) foundationIn[r.tier] += 1
++  }
++  const biz = rows.filter((r) => r.fn === 'Business')
++  const flipsOf = new Map(list.map((a) => [a.id, a.flips]))
++  const allFlips = [...new Set(list.filter((a) => a.family === 'goal' && a.layer === 'StateFlip').flatMap((a) => a.flips))]
++  const core = rows.filter((r) => r.tier === 'core')
++  const kitReady = allFlips.filter((f) => KIT_MEDIA.every((m) => core.some((r) => r.media === m && flipsOf.get(r.legacyId)!.includes(f)))).length
++  return {
++    kitReady,
++    flips: allFlips.length,
++    total: rows.length,
++    byTier, byReason, byEvidence, byReview,
++    idsChanged: rows.filter((r) => r.idChanged).length,
++    namesFixed: rows.filter((r) => r.nameFixed).length,
++    byFunction: UNIVERSAL_FUNCTIONS.map((fn) => {
++      const mine = rows.filter((r) => r.fn === fn)
++      const tiers = zero(TIERS)
++      for (const r of mine) tiers[r.tier] += 1
++      return { fn, total: mine.length, tiers }
++    }),
++    coreByMedia, allByMedia,
++    marketing: rows.filter((r) => r.group === 'Marketing').length,
++    foundationIn,
++    business: BUSINESS_16.map((d) => {
++      const mine = biz.filter((r) => r.dimension === d.name)
++      return { id: d.id, name: d.name, count: mine.length, core: mine.filter((r) => r.tier === 'core').length }
++    }),
++  }
++}
++
++/* ------------------------------------------------------------ Tree */
++
++export interface TreeDim { name: string; total: number; core: number; layers: { layer: UniversalLayer; total: number; core: number }[] }
++export interface TreeFn { fn: UniversalFunction; total: number; core: number; dims: TreeDim[] }
++
++/** Function → dimension → layer, with core counts at every node; every count adds up to its parent. */
++export function akp3Tree(list: readonly Akp[] = baseAkps()): TreeFn[] {
++  const rows = akp3(list)
++  return UNIVERSAL_FUNCTIONS.map((fn) => {
++    const mine = rows.filter((r) => r.fn === fn)
++    const dimNames = [...new Set(mine.map((r) => r.dimension))]
++    const dims = dimNames.map((name) => {
++      const d = mine.filter((r) => r.dimension === name)
++      return {
++        name,
++        total: d.length,
++        core: d.filter((r) => r.tier === 'core').length,
++        layers: UNIVERSAL_LAYERS.map((layer) => {
++          const l = d.filter((r) => r.layer === layer)
++          return { layer, total: l.length, core: l.filter((r) => r.tier === 'core').length }
++        }).filter((l) => l.total > 0),
++      }
++    }).sort((p, q) => q.total - p.total)
++    return { fn, total: mine.length, core: mine.filter((r) => r.tier === 'core').length, dims }
++  })
++}
++
++/** A short fingerprint of the id and name map, pinned by the test so 3.0 ids cannot drift unnoticed. */
++export function akp3Fingerprint(rows: readonly Akp3[] = akp3()): string {
++  let h = 0x811c9dc5
++  for (const r of rows) {
++    const s = `${r.legacyId}>${r.id}|${r.name}|${r.tier}\n`
++    for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0
++  }
++  return h.toString(16).padStart(8, '0')
++}
+diff --git a/src/admin/data/akp3/display.ts b/src/admin/data/akp3/display.ts
+new file mode 100644
+index 0000000..62840ce
+--- /dev/null
++++ b/src/admin/data/akp3/display.ts
+@@ -0,0 +1,27 @@
++/**
++ * How a page shows an AKP's id and name (U223): with RELEASES.akp3 on
++ * (staging), the AKP 3.0 id and name; off (production), the 2.1 universal id
++ * and the live name, exactly as before. An admin edit to a name wins over the
++ * 3.0 name; an AKP added in the admin after 3.0 keeps its own id.
++ */
++import { RELEASES } from '../../../versions/releases'
++import { akp3ByLegacy } from './akp3'
++
++type Named = { id: string; name: string; uId?: string }
++
++export const AKP3_ON: boolean = RELEASES.akp3
++
++export function shownId(a: Pick<Named, 'id' | 'uId'>, on = AKP3_ON): string {
++  if (!on) return a.uId ?? a.id
++  return akp3ByLegacy(a.id)?.id ?? a.uId ?? a.id
++}
++
++export function shownName(a: Pick<Named, 'id' | 'name'>, on = AKP3_ON): string {
++  if (!on) return a.name
++  const r = akp3ByLegacy(a.id)
++  return r?.nameFixed && a.name === r.legacyName ? r.name : a.name
++}
++
++/** By sheet id only (pages that hold an id and a name separately). */
++export const shownIdOf = (id: string, uId?: string, on = AKP3_ON) => shownId({ id, uId }, on)
++export const shownNameOf = (id: string, name: string, on = AKP3_ON) => shownName({ id, name }, on)
+diff --git a/src/admin/data/akp3/redTeam.ts b/src/admin/data/akp3/redTeam.ts
+new file mode 100644
+index 0000000..b7f5c1e
+--- /dev/null
++++ b/src/admin/data/akp3/redTeam.ts
+@@ -0,0 +1,119 @@
++/**
++ * The red-team roast of AKP proposal 2.1 (U223, J312), as data, so the AKP 3.0
++ * page and docs/research/akp-red-team.md say the same thing. Every count is
++ * checked against the live data by redTeam.test.ts.
++ */
++
++export type Severity = 'critical' | 'high' | 'medium' | 'low'
++export const SEVERITY_LABEL: Record<Severity, string> = { critical: 'Critical', high: 'High', medium: 'Medium', low: 'Low' }
++
++export type Angle = 'AI engineer' | 'Wellness and clinical' | 'Product' | 'Data and analyst' | 'Business and marketing' | 'Skeptical investor'
++
++export interface Finding {
++  id: string
++  angle: Angle
++  severity: Severity
++  title: string
++  evidence: string
++  fix: string
++}
++
++/** Ordered by severity, then by how much of the catalogue it touches. The first ten are the top ten. */
++export const FINDINGS: Finding[] = [
++  {
++    id: 'RT01', angle: 'Wellness and clinical', severity: 'critical',
++    title: 'No AKP cites a study, yet 2,279 look “evidenced”',
++    evidence: '0 of 4,058 AKPs name a published source (author and year, DOI or PubMed id). The “signal” field is filled on 2,279 AKPs but holds only 253 different texts, one repeated 400 times: it is a measurement plan, not evidence. The Explorer’s “1,779 without evidence” check implies the other 2,279 have some.',
++    fix: 'An evidence field with three levels, by what the AKP carries: evidence-backed 0, practice-based 1,589 (his workbooks), draft 2,469 (ours). “Signal” is called a measure plan.',
++  },
++  {
++    id: 'RT02', angle: 'Data and analyst', severity: 'critical',
++    title: 'Nothing is reviewed and 61% is drafted by us',
++    evidence: '0 of 4,024 live AKPs reviewed or approved (34 more are superseded). 2,469 of 4,058 were drafted by us from briefs.',
++    fix: 'A review field and workflow: unreviewed → reviewed (with a claim check) → approved → retired. Review starts with the 1,549 core AKPs, not all 4,058.',
++  },
++  {
++    id: 'RT03', angle: 'Product', severity: 'critical',
++    title: 'Only 20 AKPs are used by a planned chapter',
++    evidence: 'The sleep chapter plan uses 20 AKPs; no other StateFlip has AKPs per chapter. 1,568 AKPs “serve a StateFlip”, but those links are matched on words in the name, not chosen.',
++    fix: 'A core set re-derived from use: the 20 in chapters, the 625 StateFlip route AKPs (goal, steps, check-in marker), the 599 workbook AKPs that are wired in, 285 that complete every StateFlip’s chapter kit and a floor of 20 for Business. 1,549 core, and all 125 StateFlips can fill a script, voice, music and image slot from it.',
++  },
++  {
++    id: 'RT04', angle: 'AI engineer', severity: 'high',
++    title: 'Too many candidates per chapter slot for a model to choose from',
++    evidence: 'One chapter slot chooses among 1,147 Wellness script AKPs, 173 music, 138 image, 114 voice. A prompt cannot hold them and a model picks by name, so redundant names compete.',
++    fix: 'The selector reads the core first: script 302, image 120, music 107, voice 105. Extended is the fallback; dormant is never offered.',
++  },
++  {
++    id: 'RT05', angle: 'AI engineer', severity: 'high',
++    title: 'Ids are not stable',
++    evidence: 'Universal ids are numbered in catalogue order, so one inserted AKP renumbers everything after it. Under naming v2, 2,642 of 4,058 ids change from 2.1.',
++    fix: 'The 3.0 ids are frozen: a test pins a fingerprint of the whole id and name map. A new AKP takes the next free number in its prefix. The 2.1 id and the sheet id stay as fields.',
++  },
++  {
++    id: 'RT06', angle: 'Data and analyst', severity: 'high',
++    title: 'A quarter of the catalogue is connected to nothing',
++    evidence: '383 orphans (no link in or out) and 1,042 media AKPs that no StateFlip or chapter uses; with the 34 superseded drafts, 1,094 different AKPs.',
++    fix: 'Marked dormant, not deleted: 34 superseded, 383 orphans, 677 unused media. They stay searchable and come back when something links to them.',
++  },
++  {
++    id: 'RT07', angle: 'Data and analyst', severity: 'high',
++    title: 'Names break the owner’s own rules',
++    evidence: '2,601 names break at least one rule: 1,022 over four words, 1,644 Title Case, 628 with symbols (→, ×, ·), 47 abbreviations, 23 duplicates in a dimension.',
++    fix: 'Naming v2 adopted: all 4,058 names pass every rule; the old name is kept on each of the 2,601 changed.',
++  },
++  {
++    id: 'RT08', angle: 'Business and marketing', severity: 'high',
++    title: 'Two of the 18 Business dimensions are empty, and Business is all ours',
++    evidence: 'Buyer states and Business story & voice hold 0 Business AKPs; their material is in his Brand workbook (30 and 10 rows). All 304 Business AKPs are drafted by us and none feeds a chapter.',
++    fix: '16 Business dimensions; the two empty ones fold into Brand (Goals and Script), where the rows already are. Business keeps 20 core AKPs by the function floor, stated as such.',
++  },
++  {
++    id: 'RT09', angle: 'Business and marketing', severity: 'medium',
++    title: 'Brand vs Marketing is still open',
++    evidence: 'His 1 Dec answer asks for a separate Marketing function; his 2 Dec message says four functions plus Analysis. 30 Marketing mechanics sit inside Brand as MK- ids.',
++    fix: 'The default applied: four functions plus Analysis, Marketing a named group inside Brand (30 MK- AKPs). It is a grouping, so his other answer changes no data.',
++  },
++  {
++    id: 'RT10', angle: 'Data and analyst', severity: 'medium',
++    title: 'False precision in AKP Insights',
++    evidence: 'Points per AKP are a modelled split (an assumed 36–46% to the lead script AKP) but were shown to two decimals, which reads as measured.',
++    fix: 'With 3.0, points show to one decimal and stay labelled as modelled until real check-ins exist.',
++  },
++  {
++    id: 'RT11', angle: 'Product', severity: 'medium',
++    title: '“Layer” means two things',
++    evidence: 'An AKP’s depth (Outcome → Skill) and a chapter’s stage (Mood, Habit, Skill) are both called layer; “Stage” is taken by the compute stages.',
++    fix: 'A chapter’s stage is a Phase (VOC-1 default). Layer is only the AKP depth.',
++  },
++  {
++    id: 'RT12', angle: 'Skeptical investor', severity: 'medium',
++    title: '4,058 is a count, not an asset',
++    evidence: 'Of 4,058, 20 are used by a chapter, 0 are reviewed and 0 cite a study. The Foundation 1,000 was a fixed rule; 968 of it lands in the 3.0 core, 16 in extended, 16 in dormant.',
++    fix: 'Lead with the core (1,549) and what it can do (every StateFlip can build a chapter). The total stays as a catalogue size, never as a quality claim.',
++  },
++  {
++    id: 'RT13', angle: 'AI engineer', severity: 'low',
++    title: 'Five levels deep',
++    evidence: 'Function → dimension → layer → sub-branch → AKP. Wellness Script alone holds 1,147 AKPs.',
++    fix: 'Kept as the browse tree; the selector filters on function, media and tier, not the tree path. The id carries the first four levels.',
++  },
++  {
++    id: 'RT14', angle: 'Wellness and clinical', severity: 'low',
++    title: 'Clinical words without a safety field',
++    evidence: '39 AKPs use words like therapy, treat or heal (mostly method names such as Compassion-Focused Therapy); none is in the core. No AKP has a contraindication field.',
++    fix: 'The claim check is part of “reviewed”: no cure or treatment promise to a user, a safety note where a technique needs one.',
++  },
++]
++
++/** 2.1 → 3.0, like for like. */
++export const CHANGES: { what: string; before: string; after: string }[] = [
++  { what: 'Names that break a naming rule', before: '2,601', after: '0' },
++  { what: 'Ids pinned against renumbering', before: 'No', after: 'Yes (2,642 changed once)' },
++  { what: 'AKPs offered to the selector', before: '4,024', after: '2,964 (1,549 core first)' },
++  { what: 'Script AKPs per chapter slot', before: '1,147', after: '302 core' },
++  { what: 'AKPs marked dormant', before: '0', after: '1,094' },
++  { what: 'Business dimensions (empty)', before: '18 (2)', after: '16 (0)' },
++  { what: 'AKPs citing a study', before: 'Not stated', after: '0, stated' },
++  { what: 'AKPs reviewed', before: '0', after: '0, with a workflow' },
++]
+diff --git a/src/admin/data/akpSearch.ts b/src/admin/data/akpSearch.ts
+index 02161e7..02e8c0f 100644
+--- a/src/admin/data/akpSearch.ts
++++ b/src/admin/data/akpSearch.ts
+@@ -24,8 +24,8 @@ export interface Searchable {
+ }
+ 
+ /** True when every query word starts a word in the id, name or description. */
+-export const matchesAkp = (a: Searchable, words: string[]): boolean => {
+-  const hay = `${a.uId ?? ''} ${a.id} ${a.legacyId ?? ''} ${a.name} ${a.description}`
++export const matchesAkp = (a: Searchable, words: string[], extra = ''): boolean => {
++  const hay = `${a.uId ?? ''} ${a.id} ${a.legacyId ?? ''} ${a.name} ${a.description} ${extra}`
+   return words.every((w) => startsWord(hay, w))
+ }
+ 
+@@ -38,12 +38,12 @@ export const akpRank = (a: Searchable, q: string): number => {
+   return 3
+ }
+ 
+-/** Filter and rank; a blank query keeps the list and its order. */
+-export function searchAkps<T extends Searchable>(list: T[], q: string): T[] {
++/** Filter and rank; a blank query keeps the list and its order. `alias` adds more text to match (AKP 3.0 id and name, U223). */
++export function searchAkps<T extends Searchable>(list: T[], q: string, alias?: (a: T) => string): T[] {
+   const words = queryWords(q)
+   if (!words.length) return list
+   return list
+-    .filter((a) => matchesAkp(a, words))
++    .filter((a) => matchesAkp(a, words, alias?.(a)))
+     .map((a, i) => ({ a, i, r: akpRank(a, q) }))
+     .sort((x, y) => x.r - y.r || x.i - y.i)
+     .map((x) => x.a)
+diff --git a/src/admin/data/elementVersions.ts b/src/admin/data/elementVersions.ts
+index af3b216..169d028 100644
+--- a/src/admin/data/elementVersions.ts
++++ b/src/admin/data/elementVersions.ts
+@@ -155,6 +155,13 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
+       { version: 'v1', date: '2026-12-04', uid: 'U196', change: 'Every AI model supplier per task, with the AI-model tournament simulation (A47).' },
+     ],
+   },
++  {
++    key: '/admin/akp-3',
++    name: 'AKP 3.0',
++    history: [
++      { version: 'v1 · final', date: '2026-12-08', uid: 'U223', change: 'AKP 3.0, final: 2.1 after the red team. Core 1,549 / extended 1,415 / dormant 1,094; naming v2 adopted (2,642 ids, 2,601 names); evidence and review fields; Business in 16 dimensions; Marketing inside Brand; Phase for chapter stages.' },
++    ],
++  },
+   {
+     key: '/admin/akp-explorer',
+     name: 'AKP Explorer',
+diff --git a/src/admin/data/pageHelp.ts b/src/admin/data/pageHelp.ts
+index 802cfc5..6ca9f87 100644
+--- a/src/admin/data/pageHelp.ts
++++ b/src/admin/data/pageHelp.ts
+@@ -45,6 +45,12 @@ export const PAGE_HELP: Record<string, PageHelp> = {
+     terms: [['Points', 'Sleep-score points a chapter adds (its uplift), shared among that chapter’s AKPs by role.'], ['Phase', 'The chapter stage: Mood, Habit or Skill (proposed name; other pages say causal layer).'], ['Underused', 'An AKP used in fewer than 5 chapters.'], ['AI Judge', 'The future backend part that picks AKPs per slot and learns from check-ins.']],
+     note: 'Modelled: the split of each chapter’s uplift among its AKPs is an assumption until real check-ins exist. Only sleep has AKPs planned per chapter. Video is 0 because sleep chapters are audio-first.',
+   },
++  '/admin/akp-3': {
++    what: 'AKP 3.0, the final AKP structure: proposal 2.1 after a red-team roast. Every AKP in one tier (core, extended or dormant), with its 3.0 id and name, an evidence level and a review state, and the findings that led to each change.',
++    how: ['Start with the split: the core is what the planner and the chapter builder choose from first.', 'Open a function in Structure for its dimensions; the dark part of each bar is the core.', 'Open a red-team finding for its evidence and the fix applied.', 'The AKPs page lists every AKP with its 3.0 id and filters for tier and evidence; the older ids are in each drawer.'],
++    terms: [['Core', 'Used by a chapter, the StateFlip route, his wired-in workbook rows, a StateFlip’s chapter kit, or a function’s floor of 20.'], ['Dormant', 'Kept but not offered: superseded, no link in or out, or a media AKP nothing uses.'], ['Evidence-backed', 'Names a published source on the AKP itself. None does yet.'], ['Phase', 'A chapter’s stage: Mood, Habit or Skill. Layer is only an AKP’s depth.']],
++    note: 'A view over the live catalogue: the data keeps its old ids and names, and nothing here is reviewed yet.',
++  },
+   '/admin/akp-explorer': {
+     what: 'Every AKP in one place, three ways: a graph you can filter (Graph explorer), a health check of the whole catalogue (Health monitor), and how the catalogue grew to its size (Version history).',
+     how: ['Graph explorer: pick media, layers, functions, source, how many StateFlips an AKP serves, and connection types; the tiles and the graph follow. Save snapshot keeps the filter set in this browser; Restore brings it back.', 'In the graph (computer), colour is the media and shape the layer; drag from one AKP to another to link them, click one to read or edit it. On a phone the graph is a list with the same filters.', 'Health monitor: each check says how many AKPs fail it, good / warning / critical; Show the AKPs lists them.', 'Version history: the dated steps, a comparison of two versions by function and layer, and one AKP’s ids from old to new.'],
+diff --git a/src/admin/next/pages/NamingV2Page.tsx b/src/admin/next/pages/NamingV2Page.tsx
+index d0d725a..67f66fb 100644
+--- a/src/admin/next/pages/NamingV2Page.tsx
++++ b/src/admin/next/pages/NamingV2Page.tsx
+@@ -1,3 +1,4 @@
++import { Link } from 'react-router-dom'
+ import { ArrowRight, Download, Search } from 'lucide-react'
+ import { useMemo, useState } from 'react'
+ import { inputClass, Panel, StatCard } from '../../components/ui'
+@@ -6,6 +7,8 @@ import { NAME_MAX_WORDS, UNIVERSAL_FUNCTIONS, type UniversalFunction } from '../
+ import { NAME_RULES } from '../naming/nameRules'
+ import { namingCsvRows, namingSummary, namingV2, type NamingRow } from '../naming/namingV2'
+ import { PreparedHeader } from '../PreparedHeader'
++import { RELEASES } from '../../../versions/releases'
++import { AKP3_PATH } from '../../data/akp3/akp3'
+ 
+ const fmt = (n: number) => n.toLocaleString('en-GB')
+ const cell = (v: string) => (/[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)
+@@ -179,6 +182,11 @@ export function NamingV2Page() {
+         title="Universal naming v2"
+         description="Every AKP under AKP proposal 2.1: the new universal ids, and a fixed name for every name that breaks the business owner’s naming rules. Computed from the live catalogue, which stays as it is."
+       />
++      {RELEASES.akp3 && (
++        <p className="rounded-8 border border-adm-line bg-adm-surface px-12 py-8 text-13 text-adm-ink" data-naming-adopted>
++          <span className="font-semibold">Adopted in AKP 3.0.</span> These ids and names are the ones <Link to={AKP3_PATH} className="underline decoration-adm-axis underline-offset-2 hover:decoration-adm-ink">AKP 3.0</Link> and the AKPs page show; the live data keeps the old ones as fields.
++        </p>
++      )}
+ 
+       <div className="grid min-w-0 grid-cols-2 gap-12 lg:grid-cols-4">
+         <StatCard label="AKPs" value={fmt(s.total)} hint="same count as live" />
+diff --git a/src/admin/next/pages/NextHubPage.tsx b/src/admin/next/pages/NextHubPage.tsx
+index 36a8c1e..9591261 100644
+--- a/src/admin/next/pages/NextHubPage.tsx
++++ b/src/admin/next/pages/NextHubPage.tsx
+@@ -6,6 +6,7 @@ import { nextPath, PREP_PACKAGES, PREP_STATUS_TEXT, type PrepStatus } from '../r
+ const STATUS_STYLE: Record<PrepStatus, string> = {
+   prepared: 'bg-adm-good/12 text-adm-good-ink',
+   'waiting on approval': 'bg-adm-s1/12 text-adm-info-ink',
++  adopted: 'bg-adm-good/12 text-adm-good-ink',
+ }
+ 
+ export function NextHubPage() {
+diff --git a/src/admin/next/registry.ts b/src/admin/next/registry.ts
+index 764a97e..6eb2bc1 100644
+--- a/src/admin/next/registry.ts
++++ b/src/admin/next/registry.ts
+@@ -10,11 +10,14 @@
+  * chip. Keep `changes` to what flips when he says yes, in plain words.
+  */
+ 
+-export type PrepStatus = 'prepared' | 'waiting on approval'
++import { RELEASES } from '../../versions/releases'
++
++export type PrepStatus = 'prepared' | 'waiting on approval' | 'adopted'
+ 
+ export const PREP_STATUS_TEXT: Record<PrepStatus, string> = {
+   prepared: 'Prepared',
+   'waiting on approval': 'Ready · waiting on approval',
++  adopted: 'Adopted in AKP 3.0',
+ }
+ 
+ export interface PrepPackage {
+@@ -46,8 +49,9 @@ export const PREP_PACKAGES: PrepPackage[] = [
+       'Names over 4 words, with symbols, Title Case, abbreviations or duplicates get a fixed name; the old one is kept as the legacy name.',
+       'Product, Brand and Analysis ids stay as they are.',
+     ],
+-    status: 'waiting on approval',
+-    waitsOn: 'The business owner’s yes to AKP proposal 2.1.',
++    // U223: adopted in AKP 3.0 (/admin/akp-3) where RELEASES.akp3 is on (staging).
++    status: RELEASES.akp3 ? 'adopted' : 'waiting on approval',
++    waitsOn: RELEASES.akp3 ? 'Nothing: adopted in AKP 3.0 as a view; the live data keeps its old ids and names.' : 'The business owner’s yes to AKP proposal 2.1.',
+     area: 'AKP',
+   },
+   {
+diff --git a/src/admin/pages/BigPicturePage.tsx b/src/admin/pages/BigPicturePage.tsx
+index 3579a42..4c9669e 100644
+--- a/src/admin/pages/BigPicturePage.tsx
++++ b/src/admin/pages/BigPicturePage.tsx
+@@ -23,6 +23,7 @@ import { akps, akpSummary } from '../data/akps'
+ import { sleepChapterPlan } from '../data/sleepChapterPlan'
+ import { BAD_SCORE, DOJO_LINKS, GOOD_SCORE, LAYER_TEXT, MARKERS, MILESTONES } from '../data/stateFlipSleep'
+ import { STATEFLIP_DIMENSIONS } from '../data/stateFlips'
++import { shownName } from '../data/akp3/display'
+ 
+ /**
+  * Big picture (U191, J259): the business owner's vocabulary on one page, as
+@@ -649,7 +650,10 @@ function Tree({ root, label, levels }: { root: TNode; label: string; levels?: st
+ }
+ 
+ /** The first AKP name in a family's layer, so the examples are real. */
+-const firstIn = (family: string, layer: string) => akps().find((a) => a.family === family && a.layer === layer)?.name ?? layer
++const firstIn = (family: string, layer: string) => {
++  const a = akps().find((x) => x.family === family && x.layer === layer)
++  return a ? shownName(a) : layer
++}
+ 
+ function systemTree(s: ReturnType<typeof akpSummary>): TNode {
+   const fam = s.byFamily
+diff --git a/src/admin/pages/brain/Akp3Page.tsx b/src/admin/pages/brain/Akp3Page.tsx
+new file mode 100644
+index 0000000..f44575c
+--- /dev/null
++++ b/src/admin/pages/brain/Akp3Page.tsx
+@@ -0,0 +1,272 @@
++import { ArrowRight, ChevronDown, FileText, Image as ImageIcon, Mic, Music, ShieldAlert, Tags, type LucideIcon } from 'lucide-react'
++import { useMemo, type ReactNode } from 'react'
++import { Link } from 'react-router-dom'
++import { Badge, PageHeader, type Tone } from '../../components/ui'
++import {
++  BUSINESS_FOLDED, CORE_REASONS, DORMANT_REASONS, EVIDENCE, EVIDENCE_LABEL, EVIDENCE_PLAIN, KIT_MEDIA, PHASE_WORD, REVIEW_STEPS, REVIEW_LABEL, TIERS, TIER_LABEL, TIER_PLAIN,
++  TIER_REASON_TEXT, akp3, akp3Summary, akp3Tree, type Tier,
++} from '../../data/akp3/akp3'
++import { CHANGES, FINDINGS, SEVERITY_LABEL, type Severity } from '../../data/akp3/redTeam'
++import { NAME_RULES } from '../../next/naming/nameRules'
++import type { Media } from '../../data/akpUniversal'
++
++/*
++ * Admin → AI brain → AKP 3.0 (U223, J312; staging only, RELEASES.akp3). The
++ * final AKP structure: AKP proposal 2.1 plus every fix the red team justified.
++ * Every number comes from data/akp3 (a view over the live catalogue, which
++ * stays unchanged). Phone first: one column, the tree as folding rows.
++ */
++
++const fmt = (n: number) => n.toLocaleString('en-US')
++const TIER_BG: Record<Tier, string> = { core: 'bg-adm-ink', extended: 'bg-adm-s1', dormant: 'bg-adm-axis' }
++const SEV_TONE: Record<Severity, Tone> = { critical: 'critical', high: 'serious', medium: 'warning', low: 'neutral' }
++const MEDIA_ICON: Record<string, LucideIcon> = { script: FileText, voice: Mic, music: Music, image: ImageIcon }
++const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
++
++function Block({ id, title, lead, children }: { id: string; title: string; lead?: ReactNode; children: ReactNode }) {
++  return (
++    <section id={id} aria-labelledby={`${id}-h`} className="flex min-w-0 scroll-mt-[calc(var(--staging-bar,0px)+16px)] flex-col gap-12 rounded-12 border border-adm-line bg-adm-surface p-16 lg:p-20" data-akp3-section={id}>
++      <h2 id={`${id}-h`} className="text-16 font-semibold text-adm-ink">{title}</h2>
++      {lead && <p className="max-w-[760px] text-13 text-adm-ink-2">{lead}</p>}
++      {children}
++    </section>
++  )
++}
++
++export function Akp3Page() {
++  const s = useMemo(() => akp3Summary(), [])
++  const tree = useMemo(() => akp3Tree(), [])
++  const examples = useMemo(() => {
++    const rows = akp3()
++    const pick = (fn: string) => rows.find((r) => r.fn === fn && r.nameFixed && r.idChanged && r.tier === 'core')
++    return ['Wellness', 'Business'].map(pick).filter((r) => !!r)
++  }, [])
++  const toc: [string, string][] = [['split', 'Core, extended, dormant'], ['tree', 'Structure'], ['naming', 'Naming'], ['evidence', 'Evidence and review'], ['changed', 'What changed from 2.1'], ['red-team', 'Red team']]
++
++  return (
++    <div className="flex min-w-0 flex-col gap-16" data-akp3>
++      <PageHeader
++        title="AKP 3.0"
++        description="The final AKP structure: proposal 2.1 after a red-team roast, with every justified fix applied. Every number is computed from the live catalogue, which keeps its old ids and names as fields."
++      />
++
++      <nav aria-label="On this page" className="flex min-w-0 flex-wrap gap-6">
++        {toc.map(([id, label]) => (
++          <a key={id} href={`#${id}`} className="rounded-full border border-adm-line bg-adm-surface px-10 py-4 text-12 text-adm-ink hover:bg-adm-hover">
++            {label}
++          </a>
++        ))}
++      </nav>
++
++      {/* Headline + split */}
++      <Block id="split" title={`${fmt(s.byTier.core)} core AKPs carry the product`} lead={<>All {fmt(s.total)} AKPs are kept and each sits in exactly one tier. The planner and the chapter builder choose from the core first; nothing is deleted.</>}>
++        <div className="flex h-16 min-w-0 overflow-hidden rounded-full" role="img" aria-label={TIERS.map((t) => `${TIER_LABEL[t]} ${fmt(s.byTier[t])}`).join(', ')}>
++          {TIERS.map((t) => <span key={t} className={TIER_BG[t]} style={{ width: `${(s.byTier[t] / s.total) * 100}%` }} />)}
++        </div>
++        <dl className="grid min-w-0 grid-cols-1 gap-8 sm:grid-cols-3">
++          {TIERS.map((t) => {
++            const reasons = t === 'core' ? CORE_REASONS : t === 'dormant' ? DORMANT_REASONS : []
++            return (
++              <div key={t} className="flex min-w-0 flex-col gap-4 rounded-8 border border-adm-line bg-adm-bg p-12" data-tier={t}>
++                <dt className="flex items-center gap-6 text-12 font-semibold text-adm-ink">
++                  <span className={`size-10 shrink-0 rounded-2 ${TIER_BG[t]}`} aria-hidden="true" />
++                  {TIER_LABEL[t]}
++                </dt>
++                <dd className="text-24 font-semibold tabular-nums text-adm-ink">{fmt(s.byTier[t])}</dd>
++                <dd className="text-12 text-adm-ink-2">{TIER_PLAIN[t]}</dd>
++                {reasons.length > 0 && (
++                  <dd>
++                    <ul className="flex flex-col gap-2 text-12 text-adm-ink-2">
++                      {reasons.map((r) => (
++                        <li key={r} className="flex justify-between gap-8">
++                          <span>{TIER_REASON_TEXT[r]}</span>
++                          <span className="tabular-nums text-adm-ink">{fmt(s.byReason[r])}</span>
++                        </li>
++                      ))}
++                    </ul>
++                  </dd>
++                )}
++              </div>
++            )
++          })}
++        </dl>
++        <div className="flex min-w-0 flex-col gap-8">
++          <h3 className="text-12 font-semibold text-adm-ink">What a chapter slot chooses from (Wellness)</h3>
++          <ul className="grid min-w-0 grid-cols-2 gap-8 lg:grid-cols-4">
++            {KIT_MEDIA.map((m) => {
++              const Icon = MEDIA_ICON[m]
++              return (
++                <li key={m} className="flex min-w-0 items-center gap-8 rounded-8 border border-adm-line p-10" data-slot={m}>
++                  <Icon size={16} aria-hidden="true" className="shrink-0 text-adm-ink-2" />
++                  <span className="flex min-w-0 flex-col">
++                    <span className="text-12 text-adm-ink-2">{cap(m)}</span>
++                    <span className="text-13 tabular-nums text-adm-ink">
++                      <b>{fmt(s.coreByMedia[m as Media])}</b> core <span className="text-adm-muted">of {fmt(s.allByMedia[m as Media])}</span>
++                    </span>
++                  </span>
++                </li>
++              )
++            })}
++          </ul>
++          <p className="text-12 text-adm-ink-2">
++            {s.kitReady} of {s.flips} StateFlips can fill a script, voice, music and image slot from the core alone. Of the Foundation 1,000, {fmt(s.foundationIn.core)} are core, {s.foundationIn.extended} extended and {s.foundationIn.dormant} dormant.
++          </p>
++        </div>
++      </Block>
++
++      {/* Tree */}
++      <Block id="tree" title="Structure: 4 functions plus Analysis" lead={<>Function → dimension → layer → AKP. Layer is the AKP’s depth (Outcome → Skill); a chapter’s stage is a <b className="text-adm-ink">{PHASE_WORD}</b> (Mood, Habit, Skill). Open a function for its dimensions; the dark part of each bar is the core.</>}>
++        <ul className="flex min-w-0 flex-col gap-8">
++          {tree.map((f) => (
++            <li key={f.fn}>
++              <details className="group rounded-8 border border-adm-line" data-tree-fn={f.fn}>
++                <summary className="flex min-w-0 cursor-pointer list-none items-center gap-8 px-12 py-10">
++                  <ChevronDown size={14} aria-hidden="true" className="shrink-0 text-adm-ink-2 transition-transform group-open:rotate-180" />
++                  <span className="min-w-0 flex-1 text-13 font-semibold text-adm-ink">{f.fn}</span>
++                  <span className="shrink-0 text-12 tabular-nums text-adm-ink-2">
++                    <b className="text-adm-ink">{fmt(f.core)}</b> core · {fmt(f.total)} · {f.dims.length} dimensions
++                  </span>
++                </summary>
++                <div className="flex min-w-0 flex-col gap-8 border-t border-adm-line px-12 py-10">
++                  {f.fn === 'Brand' && <p className="text-12 text-adm-ink-2">Marketing is a group inside Brand: {s.marketing} AKPs with MK- ids (the default for open question AKP-1).</p>}
++                  {f.fn === 'Business' && (
++                    <p className="text-12 text-adm-ink-2">
++                      16 dimensions. {BUSINESS_FOLDED.map((b) => `${b.name} → ${b.into} (${b.rows} rows)`).join('; ')}: folded, they held no Business AKP. All Business AKPs are drafted by us; its core is the 20-AKP floor.
++                    </p>
++                  )}
++                  <ul className="flex min-w-0 flex-col gap-6">
++                    {f.dims.map((d) => (
++                      <li key={d.name} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-8 gap-y-2 text-12" data-tree-dim={d.name}>
++                        <span className="truncate text-adm-ink" title={d.layers.map((l) => `${l.layer} ${l.total}`).join(' · ')}>{d.name}</span>
++                        <span className="tabular-nums text-adm-ink-2">{fmt(d.core)} / {fmt(d.total)}</span>
++                        <span className="col-span-2 flex h-6 min-w-0 overflow-hidden rounded-full bg-adm-hover">
++                          <span className="bg-adm-ink" style={{ width: `${(d.core / Math.max(1, f.dims[0].total)) * 100}%` }} />
++                          <span className="bg-adm-axis" style={{ width: `${((d.total - d.core) / Math.max(1, f.dims[0].total)) * 100}%` }} />
++                        </span>
++                      </li>
++                    ))}
++                  </ul>
++                </div>
++              </details>
++            </li>
++          ))}
++        </ul>
++        <Link to="/admin/akps" className="inline-flex w-fit items-center gap-4 text-12 font-medium text-adm-ink underline decoration-adm-axis underline-offset-2 hover:decoration-adm-ink">
++          Every AKP with its 3.0 id, tier and evidence <ArrowRight size={12} aria-hidden="true" />
++        </Link>
++      </Block>
++
++      {/* Naming */}
++      <Block id="naming" title="Naming: one id, one rule set" lead="Ids are function, layer, sub-level and number, and are frozen: a new AKP takes the next free number, so no existing id moves. The 2.1 id and the sheet id stay on every AKP.">
++        <dl className="grid min-w-0 grid-cols-3 gap-8">
++          <Stat label="Ids changed once" value={fmt(s.idsChanged)} />
++          <Stat label="Names fixed" value={fmt(s.namesFixed)} />
++          <Stat label="Break a rule now" value="0" />
++        </dl>
++        <ul className="flex min-w-0 flex-col gap-6">
++          {examples.map((r) => (
++            <li key={r.legacyId} className="flex min-w-0 flex-col gap-2 rounded-8 border border-adm-line bg-adm-bg p-10 text-12">
++              <span className="min-w-0 break-words text-adm-muted">
++                <span className="font-mono">{r.legacyUId}</span> · “{r.legacyName}”
++              </span>
++              <span className="min-w-0 break-words text-adm-ink">
++                → <span className="font-mono font-semibold">{r.id}</span> · “{r.name}”
++              </span>
++            </li>
++          ))}
++        </ul>
++        <ul className="grid min-w-0 gap-6 lg:grid-cols-2">
++          {NAME_RULES.map((r) => (
++            <li key={r.id} className="flex min-w-0 items-start gap-6 text-12 text-adm-ink-2">
++              <Tags size={12} aria-hidden="true" className="mt-2 shrink-0" />
++              <span><b className="text-adm-ink">{r.title}.</b> {r.check}</span>
++            </li>
++          ))}
++        </ul>
++      </Block>
++
++      {/* Evidence */}
++      <Block id="evidence" title="Evidence and review, stated as they are" lead="Evidence is what the AKP itself carries. A measurement plan says how an effect would be read; it is not evidence that there is one.">
++        <dl className="grid min-w-0 grid-cols-1 gap-8 sm:grid-cols-3">
++          {EVIDENCE.map((e) => (
++            <div key={e} className="flex min-w-0 flex-col gap-4 rounded-8 border border-adm-line bg-adm-bg p-12" data-evidence={e}>
++              <dt className="text-12 font-semibold text-adm-ink">{EVIDENCE_LABEL[e]}</dt>
++              <dd className="text-24 font-semibold tabular-nums text-adm-ink">{fmt(s.byEvidence[e])}</dd>
++              <dd className="text-12 text-adm-ink-2">{EVIDENCE_PLAIN[e]}</dd>
++            </div>
++          ))}
++        </dl>
++        <h3 className="text-12 font-semibold text-adm-ink">Review workflow</h3>
++        <ol className="grid min-w-0 grid-cols-2 gap-8 lg:grid-cols-4">
++          {REVIEW_STEPS.map((r, i) => (
++            <li key={r.id} className="flex min-w-0 flex-col gap-2 rounded-8 border border-adm-line p-10" data-review={r.id}>
++              <span className="text-11 text-adm-muted">Step {i + 1}</span>
++              <span className="text-13 font-semibold text-adm-ink">
++                {REVIEW_LABEL[r.id]} <span className="tabular-nums font-normal text-adm-ink-2">· {fmt(s.byReview[r.id])}</span>
++              </span>
++              <span className="text-12 text-adm-ink-2">{r.what}</span>
++            </li>
++          ))}
++        </ol>
++        <p className="flex items-start gap-6 text-12 text-adm-ink-2">
++          <ShieldAlert size={14} aria-hidden="true" className="mt-2 shrink-0" />
++          Nobody has reviewed an AKP yet. Review starts with the {fmt(s.byTier.core)} core AKPs.
++        </p>
++      </Block>
++
++      {/* What changed */}
++      <Block id="changed" title="What changed from 2.1" lead="Like for like, the same catalogue counted the same way.">
++        <ul className="flex min-w-0 flex-col divide-y divide-adm-line rounded-8 border border-adm-line">
++          {CHANGES.map((c) => (
++            <li key={c.what} className="grid min-w-0 grid-cols-1 gap-2 px-12 py-8 text-12 sm:grid-cols-[minmax(0,1fr)_120px_minmax(0,200px)] sm:items-center sm:gap-12" data-change>
++              <span className="font-medium text-adm-ink">{c.what}</span>
++              <span className="text-adm-muted">
++                <span className="sm:hidden">2.1: </span>
++                {c.before}
++              </span>
++              <span className="text-adm-ink">
++                <span className="sm:hidden">3.0: </span>
++                {c.after}
++              </span>
++            </li>
++          ))}
++        </ul>
++      </Block>
++
++      {/* Red team */}
++      <Block id="red-team" title={`Red team: ${FINDINGS.length} findings, each with its fix`} lead="Six attackers: an AI engineer, a wellness and clinical expert, product, a data analyst, business and marketing, and a skeptical investor. Open a finding for its evidence.">
++        <ol className="flex min-w-0 flex-col gap-6">
++          {FINDINGS.map((f) => (
++            <li key={f.id}>
++              <details className="group rounded-8 border border-adm-line" data-finding={f.id}>
++                <summary className="flex min-w-0 cursor-pointer list-none flex-col gap-4 px-12 py-10">
++                  <span className="flex flex-wrap items-center gap-6">
++                    <Badge tone={SEV_TONE[f.severity]}>{SEVERITY_LABEL[f.severity]}</Badge>
++                    <span className="text-11 text-adm-muted">{f.angle}</span>
++                  </span>
++                  <span className="flex min-w-0 items-start gap-6 text-13 font-semibold text-adm-ink">
++                    <span className="min-w-0 flex-1">{f.title}</span>
++                    <ChevronDown size={14} aria-hidden="true" className="mt-2 shrink-0 text-adm-ink-2 transition-transform group-open:rotate-180" />
++                  </span>
++                </summary>
++                <div className="flex min-w-0 flex-col gap-6 border-t border-adm-line px-12 py-10 text-12">
++                  <p className="text-adm-ink-2"><b className="text-adm-ink">Evidence.</b> {f.evidence}</p>
++                  <p className="text-adm-ink-2"><b className="text-adm-ink">Fix in 3.0.</b> {f.fix}</p>
++                </div>
++              </details>
++            </li>
++          ))}
++        </ol>
++      </Block>
++    </div>
++  )
++}
++
++function Stat({ label, value }: { label: string; value: string }) {
++  return (
++    <div className="flex min-w-0 flex-col gap-2 rounded-8 border border-adm-line bg-adm-bg p-10">
++      <dt className="text-11 text-adm-ink-2">{label}</dt>
++      <dd className="text-20 font-semibold tabular-nums text-adm-ink">{value}</dd>
++    </div>
++  )
++}
+diff --git a/src/admin/pages/brain/AkpExplorerPage.tsx b/src/admin/pages/brain/AkpExplorerPage.tsx
+index 78220a2..9bc1fab 100644
+--- a/src/admin/pages/brain/AkpExplorerPage.tsx
++++ b/src/admin/pages/brain/AkpExplorerPage.tsx
+@@ -5,6 +5,7 @@ import {
+ import { useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
+ import { useSearchParams } from 'react-router-dom'
+ import { PageHeader, inputClass } from '../../components/ui'
++import { AKP3_ON, shownId, shownName, shownNameOf } from '../../data/akp3/display'
+ import { FOUNDATION_FUNCTION_MIN, LINK_TEXT, akpByIdAny, akps, getAkpEdits, subscribeAkpEdits } from '../../data/akps'
+ import { AKP_LINK_TYPES, makeEdit } from '../../data/akpEdits'
+ import { useAkpEdits } from '../../data/akpEditsSync'
+@@ -108,8 +109,8 @@ function useOpenAkp() {
+     const a = akpByIdAny(id)
+     if (!a) return
+     open({
+-      kicker: `${a.uId ?? a.id} · was ${a.legacyId ?? a.id} · ${a.uFunction ?? ''} · ${a.uDimension ?? ''}`,
+-      title: a.name,
++      kicker: `${shownId(a)} · was ${AKP3_ON ? a.uId ?? a.id : a.legacyId ?? a.id} · ${a.uFunction ?? ''} · ${a.uDimension ?? ''}`,
++      title: shownName(a),
+       numbers: [
+         { label: 'Layer', value: a.uLayer ?? '–' },
+         { label: 'Media', value: a.media ? EXPLORER_MEDIA_LABEL[a.media] : '–' },
+@@ -202,7 +203,7 @@ function GraphTab() {
+   }
+   const nodes: GraphNode[] = slice.nodes.map((n) => {
+     const a = akpByIdAny(n.id)
+-    return { id: n.id, label: n.name, group: `${EXPLORER_MEDIA_LABEL[n.media]} · ${n.layer}`, look: lookOf(n), draft: n.source === 'drafted', edited: !!a?.edited, tier: 2 }
++    return { id: n.id, label: shownNameOf(n.id, n.name), group: `${EXPLORER_MEDIA_LABEL[n.media]} · ${n.layer}`, look: lookOf(n), draft: n.source === 'drafted', edited: !!a?.edited, tier: 2 }
+   })
+   const usedMedia = EXPLORER_MEDIA.filter((m) => slice.nodes.some((n) => n.media === m))
+   const usedLayers = UNIVERSAL_LAYERS.filter((l) => slice.nodes.some((n) => n.layer === l))
+@@ -431,7 +432,7 @@ function HealthTab() {
+       <ul className="grid min-w-0 grid-cols-1 gap-12 lg:grid-cols-2" data-health-checks>
+         {checks.map((c) => (
+           <li key={c.id} className="min-w-0">
+-            <CheckCard c={c} extra={c.id === 'naming' ? <p className="text-12 text-adm-ink-2">The prepared naming update would rewrite {fmt(naming.namesFixed)} names to all five naming rules (four words, plain English, sentence case, no abbreviations, unique in the dimension). <span className="font-semibold text-adm-ink">Prepared · not live</span>: no name has changed.</p> : c.id === 'unused' ? <p className="text-12 text-adm-ink-2">{fmt(get('unused').byFunction.Wellness)} of them are Wellness, {fmt(get('unused').byFunction.Brand)} Brand. Product, Business and Analysis blocks make no media, so they are not counted here.</p> : undefined} />
++            <CheckCard c={c} extra={c.id === 'naming' ? <p className="text-12 text-adm-ink-2">The prepared naming update would rewrite {fmt(naming.namesFixed)} names to all five naming rules (four words, plain English, sentence case, no abbreviations, unique in the dimension). {AKP3_ON ? <span className="font-semibold text-adm-ink">Adopted in AKP 3.0: the pages show the fixed names; the live data keeps the old ones.</span> : <><span className="font-semibold text-adm-ink">Prepared · not live</span>: no name has changed.</>}</p> : c.id === 'unused' ? <p className="text-12 text-adm-ink-2">{fmt(get('unused').byFunction.Wellness)} of them are Wellness, {fmt(get('unused').byFunction.Brand)} Brand. Product, Business and Analysis blocks make no media, so they are not counted here.</p> : undefined} />
+           </li>
+         ))}
+       </ul>
+@@ -531,8 +532,8 @@ function CheckCard({ c, extra }: { c: HealthCheck; extra?: ReactNode }) {
+               return (
+                 <li key={id}>
+                   <button type="button" onClick={() => openAkp(id)} className="flex w-full min-w-0 items-baseline gap-8 py-6 text-left hover:bg-adm-hover">
+-                    <span className="shrink-0 font-mono text-11 text-adm-muted">{a?.uId ?? id}</span>
+-                    <span className="min-w-0 truncate text-12 text-adm-ink">{a?.name ?? id}</span>
++                    <span className="shrink-0 font-mono text-11 text-adm-muted">{a ? shownId(a) : id}</span>
++                    <span className="min-w-0 truncate text-12 text-adm-ink">{a ? shownName(a) : id}</span>
+                   </button>
+                 </li>
+               )
+@@ -686,7 +687,7 @@ function IdLookup() {
+             return (
+               <li key={a.id} className="flex min-w-0 flex-col gap-6 rounded-8 border border-adm-line bg-adm-bg p-10">
+                 <button type="button" onClick={() => openAkp(a.id)} className="min-w-0 truncate text-left text-13 font-semibold text-adm-ink hover:underline">
+-                  {a.name}
++                  {shownName(a)}
+                 </button>
+                 <ol className="flex min-w-0 flex-wrap items-center gap-x-8 gap-y-4 text-12">
+                   <li className="flex flex-col">
+@@ -700,7 +701,7 @@ function IdLookup() {
+                   </li>
+                   <li aria-hidden="true" className="text-adm-muted">→</li>
+                   <li className="flex min-w-0 flex-col">
+-                    <span className="text-11 text-adm-muted">v2 · prepared · not live</span>
++                    <span className="text-11 text-adm-muted">{AKP3_ON ? 'AKP 3.0 · adopted' : 'v2 · prepared · not live'}</span>
+                     {v2 ? (
+                       <span className="min-w-0 text-adm-ink-2">
+                         <span className="font-mono">{v2.v2Id}</span>
+diff --git a/src/admin/pages/brain/AkpInsightsPage.tsx b/src/admin/pages/brain/AkpInsightsPage.tsx
+index a039ab4..59eff36 100644
+--- a/src/admin/pages/brain/AkpInsightsPage.tsx
++++ b/src/admin/pages/brain/AkpInsightsPage.tsx
+@@ -5,6 +5,7 @@ import {
+ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+ import { Link } from 'react-router-dom'
+ import { OnThisPage, type TocItem } from '../../components/OnThisPage'
++import { AKP3_ON, shownIdOf, shownNameOf } from '../../data/akp3/display'
+ import { PageHeader } from '../../components/ui'
+ import {
+   activeAt, akpDrivers, chapterX, akpNetwork, attributedChapters, ATTRIBUTION_RULE, candidatesPerSlot, EUR_RATE_NOTE, filteredNetwork, insightOutcome,
+@@ -180,15 +181,15 @@ function Drivers() {
+   const max = ds[0].points
+   const top = ds[0]
+   return (
+-    <Section id="ai-drivers" icon={Trophy} title={`${top.name} drives the most: ${pts(top.points)} of the ${pts(lift)} points`} lead={<>Each AKP’s share of the sleep score it adds across the journey (25 → {pts(25 + lift)}). <Modelled /></>}>
++    <Section id="ai-drivers" icon={Trophy} title={`${shownNameOf(top.id, top.name)} drives the most: ${pts(top.points)} of the ${pts(lift)} points`} lead={<>Each AKP’s share of the sleep score it adds across the journey (25 → {pts(25 + lift)}). <Modelled /></>}>
+       <ol className="flex flex-col gap-8" data-top-drivers>
+         {shown.map((d, i) => (
+           <li key={d.id} className="grid grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-x-8 gap-y-4">
+             <span className="text-12 font-semibold tabular-nums text-adm-muted">{i + 1}</span>
+             <div className="flex min-w-0 items-center gap-6">
+               <MediaDot m={d.media} />
+-              <span className="truncate text-13 font-medium text-adm-ink">{d.name}</span>
+-              <span className="hidden shrink-0 text-11 text-adm-muted sm:inline">{d.uId}</span>
++              <span className="truncate text-13 font-medium text-adm-ink">{shownNameOf(d.id, d.name)}</span>
++              <span className="hidden shrink-0 text-11 text-adm-muted sm:inline">{shownIdOf(d.id, d.uId)}</span>
+             </div>
+             <span className="text-right text-13 font-semibold tabular-nums text-adm-ink">{pts(d.points)}</span>
+             <span />
+@@ -278,7 +279,7 @@ function MediaCounts() {
+                         <span className="flex min-w-0 flex-col gap-2 text-adm-ink">
+                           {cell.akps.map((a) => (
+                             <span key={`${a.id}-${a.role}`} className="min-w-0">
+-                              {a.name}
++                              {shownNameOf(a.id, a.name)}
+                               {a.role === 'Supports' && <span className="text-adm-muted"> · supports</span>}
+                               <span className="tabular-nums text-adm-muted"> ×{a.chapters}</span>
+                             </span>
+@@ -340,7 +341,7 @@ function JourneyLanes({ chapter, onChapter }: { chapter: number; onChapter: (n:
+               {rows.map((d) => (
+                 <div key={d.id} className="grid min-w-0 items-center gap-y-2 lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-x-12" data-lane={d.id}>
+                   <div className="flex min-w-0 items-baseline justify-between gap-8 text-12">
+-                    <span className="truncate text-adm-ink">{d.name}</span>
++                    <span className="truncate text-adm-ink">{shownNameOf(d.id, d.name)}</span>
+                     <span className="shrink-0 tabular-nums text-adm-muted">ch {d.first}–{d.last}</span>
+                   </div>
+                   <div className="flex h-14 min-w-0 gap-[1px]">
+@@ -524,7 +525,7 @@ function Network({ chapter, onChapter }: { chapter: number; onChapter: (n: numbe
+             const on = act.ids.has(x.id)
+             return (
+               <g key={x.id} style={{ transition: 'opacity 300ms' }} opacity={on ? 1 : seen(x.chapters) ? 0.55 : 0.28}>
+-                <title>{`${x.name} (${x.uId}) · ${MEDIA_NAME[x.media]} · ${pts(x.points)} points · chapters ${span(x.chapters)}`}</title>
++                <title>{`${shownNameOf(x.id, x.name)} (${shownIdOf(x.id, x.uId)}) · ${MEDIA_NAME[x.media]} · ${pts(x.points)} points · chapters ${span(x.chapters)}`}</title>
+                 <circle cx={px(x.x)} cy={py(x.y)} r={r(x.points)} fill={MEDIA_FILL[x.media]} stroke={on ? 'var(--color-adm-ink)' : 'var(--color-adm-surface)'} strokeWidth={on ? 2 : 1} />
+               </g>
+             )
+@@ -565,7 +566,7 @@ function Network({ chapter, onChapter }: { chapter: number; onChapter: (n: numbe
+           <ChevronRight size={16} aria-hidden="true" />
+         </button>
+         <span className="w-full text-13 font-semibold tabular-nums text-adm-ink sm:w-auto">
+-          Chapter {chapter} <span className="font-normal text-adm-muted">· {PHASE_NAME[cur.phase]} · +{cur.uplift.toFixed(2)} points</span>
++          Chapter {chapter} <span className="font-normal text-adm-muted">· {PHASE_NAME[cur.phase]} · +{cur.uplift.toFixed(AKP3_ON ? 1 : 2)} points</span>
+         </span>
+       </div>
+ 
+@@ -578,10 +579,10 @@ function Network({ chapter, onChapter }: { chapter: number; onChapter: (n: numbe
+               <li key={p.id} className={`flex min-w-0 items-center gap-8 rounded-8 border border-adm-line px-10 py-6 text-12 ${hidden ? 'border-dashed' : ''}`}>
+                 <MediaChip m={p.media} />
+                 <span className="min-w-0 flex-1">
+-                  <span className="block truncate font-medium text-adm-ink">{p.name}</span>
++                  <span className="block truncate font-medium text-adm-ink">{shownNameOf(p.id, p.name)}</span>
+                   <span className="block text-11 text-adm-muted">{p.role === 'Leads' ? 'Leads' : p.role === 'Supports' ? 'Supports' : MEDIA_NAME[p.media]} · {p.uId}</span>
+                 </span>
+-                <span className="shrink-0 font-semibold tabular-nums text-adm-ink">+{(partOf(p.id)?.points ?? 0).toFixed(2)}</span>
++                <span className="shrink-0 font-semibold tabular-nums text-adm-ink">+{(partOf(p.id)?.points ?? 0).toFixed(AKP3_ON ? 1 : 2)}</span>
+               </li>
+             )
+           })}
+@@ -659,7 +660,7 @@ function Judge() {
+                 {[s.carried, s.dropped].map((d, i) => (
+                   <span key={d.id} className="flex min-w-0 items-center gap-6">
+                     <MediaDot m={d.media} />
+-                    <span className="truncate font-semibold text-adm-ink">{d.name}</span>
++                    <span className="truncate font-semibold text-adm-ink">{shownNameOf(d.id, d.name)}</span>
+                     <span className="shrink-0 text-11 text-adm-muted">{i === 0 ? 'stays' : 'dropped'}</span>
+                   </span>
+                 ))}
+@@ -669,7 +670,7 @@ function Judge() {
+                 <ArrowRight size={12} aria-hidden="true" />
+                 <span className="rounded-4 px-6 py-2 text-11 font-semibold text-adm-ink" style={{ background: `color-mix(in srgb, ${PHASE_FILL[s.to]} 22%, transparent)` }}>{PHASE_NAME[s.to]} ch {span(s.proposeFor)}</span>
+               </div>
+-              <span className="text-adm-ink-2"><b className="tabular-nums text-adm-ink">{s.jointPerChapter.toFixed(2)}</b> points a chapter together</span>
++              <span className="text-adm-ink-2"><b className="tabular-nums text-adm-ink">{s.jointPerChapter.toFixed(AKP3_ON ? 1 : 2)}</b> points a chapter together</span>
+             </li>
+           ))}
+         </ul>
+diff --git a/src/admin/pages/lab/AkpsPage.tsx b/src/admin/pages/lab/AkpsPage.tsx
+index 4b640c0..27fb5ee 100644
+--- a/src/admin/pages/lab/AkpsPage.tsx
++++ b/src/admin/pages/lab/AkpsPage.tsx
+@@ -3,6 +3,8 @@ import { useMemo } from 'react'
+ import { Link, useSearchParams } from 'react-router-dom'
+ import { RELEASES } from '../../../versions/releases'
+ import { PageHeader } from '../../components/ui'
++import { AKP3_PATH } from '../../data/akp3/akp3'
++import { AKP3_ON } from '../../data/akp3/display'
+ import { FOUNDATION_REASONS, FOUNDATION_REASON_TEXT, FOUNDATION_SIZE, FUNCTIONS, akpSummary, akps, type FoundationReason } from '../../data/akps'
+ import { FUNCTION_CODE, FUNCTION_PLAIN, UNIVERSAL_FUNCTIONS } from '../../data/akpUniversal'
+ import { DetailDrawerProvider } from '../reports/DetailDrawer'
+@@ -62,6 +64,11 @@ export function AkpsPage() {
+               )
+             })}
+           </ul>
++          {AKP3_ON && (
++            <p className="text-13 text-adm-ink-2" data-akp3-note>
++              Shown in <Link to={AKP3_PATH} className="font-medium text-adm-ink underline decoration-adm-axis underline-offset-2 hover:decoration-adm-ink">AKP 3.0</Link>: the final ids and names (like WL-MET-PAM-012), each block marked core, extended or dormant, with its evidence level. The older ids sit in each block’s drawer.
++            </p>
++          )}
+           <p className="text-13 text-adm-ink-2">Every block has a universal id: function, layer and number, like WL-MET-012 (Wellness, Method, 12th), with its old id shown beside it. Each sits in a dimension (a branch of its function, like Script or Music) and one layer: Outcome, Mechanism, Method, Technique or Skill; Analysis blocks are signals. Open any block below to read, edit or link it.</p>
+         </section>
+         {RELEASES.akpUpdate && <ViewToggle />}
+diff --git a/src/admin/pages/lab/StateFlipsCatalogue.tsx b/src/admin/pages/lab/StateFlipsCatalogue.tsx
+index 0815837..2813dab 100644
+--- a/src/admin/pages/lab/StateFlipsCatalogue.tsx
++++ b/src/admin/pages/lab/StateFlipsCatalogue.tsx
+@@ -1,3 +1,5 @@
++import { AKP3_ON, shownId, shownName } from '../../data/akp3/display'
++import { EVIDENCE, EVIDENCE_LABEL, REVIEW_LABEL, TIER_LABEL, TIER_REASON_TEXT, TIERS, akp3ByLegacy } from '../../data/akp3/akp3'
+ import { Download, PanelRightOpen } from 'lucide-react'
+ import { useMemo, useState, type ReactNode } from 'react'
+ import { Link, useSearchParams } from 'react-router-dom'
+@@ -236,9 +238,10 @@ function akpItem(id: string) {
+   const a = akpByIdAny(id)
+   if (!a) return { title: id, extra: <AkpDetail id={id} /> }
+   return {
+-    kicker: `${a.uId ?? a.id} · was ${a.legacyId ?? a.id} · ${a.uFunction ?? FAMILY[a.family].label} · ${a.uDimension ?? ''}${a.deleted ? ' · deleted' : ''}`,
+-    title: a.name,
++    kicker: `${shownId(a)} · was ${AKP3_ON ? a.uId ?? a.id : a.legacyId ?? a.id} · ${a.uFunction ?? FAMILY[a.family].label} · ${(AKP3_ON && akp3ByLegacy(a.id)?.dimension) || (a.uDimension ?? '')}${a.deleted ? ' · deleted' : ''}`,
++    title: shownName(a),
+     numbers: [
++      ...akp3Numbers(a.id),
+       { label: 'Layer', value: a.uLayer ?? (a.layer || '–') },
+       { label: 'Media', value: a.media ? cap(a.media) : '–' },
+       { label: 'Dimension', value: a.uDimension ?? '–' },
+@@ -249,6 +252,20 @@ function akpItem(id: string) {
+   }
+ }
+ 
++/** AKP 3.0 fields in the drawer (U223, staging): tier, evidence, review and the ids it was known by. */
++function akp3Numbers(id: string): { label: string; value: string }[] {
++  const r = AKP3_ON ? akp3ByLegacy(id) : undefined
++  if (!r) return []
++  return [
++    { label: 'Tier', value: `${TIER_LABEL[r.tier]} · ${TIER_REASON_TEXT[r.why]}` },
++    { label: 'Evidence', value: EVIDENCE_LABEL[r.evidence] },
++    { label: 'Review', value: REVIEW_LABEL[r.review] },
++    { label: 'Legacy id', value: r.legacyId },
++    { label: '2.1 id', value: r.legacyUId },
++    ...(r.legacyName ? [{ label: '2.1 name', value: r.legacyName }] : []),
++  ]
++}
++
+ /** Adds a blank AKP (serving one StateFlip when given) and returns its id. */
+ function addAkp(store: ReturnType<typeof useAkpEdits>, flip?: string): string {
+   const family: AkpFamily = 'script'
+@@ -674,6 +691,8 @@ export function AkpCatalogue() {
+     setParams(next, { replace: true })
+   }
+   const [q, setQ] = useState('')
++  const [tier, setTier] = useState('all')
++  const [evidence, setEvidence] = useState('all')
+   const [limit, setLimit] = useState(PAGE)
+   const dims = useMemo(() => [...new Set(all.filter((a) => !fns.length || fns.includes(a.uFunction!)).map((a) => a.uDimension ?? ''))].filter(Boolean).sort(), [all, fns])
+   const layers = useMemo(() => [...new Set(all.filter((a) => !families.length || families.includes(a.family)).map((a) => a.layer))].sort(), [all, families])
+@@ -686,8 +705,9 @@ export function AkpCatalogue() {
+       (!fns.length || fns.includes(a.uFunction!)) && (dim === 'all' || a.uDimension === dim) && (uLayer === 'all' || a.uLayer === uLayer) && (media === 'all' || (media === 'none' ? !a.media : a.media === media)) &&
+       (!families.length || families.includes(a.family)) && (layer === 'all' || a.layer === layer) && (modality === 'all' || a.modality === modality) &&
+       (src === 'all' || (src === 'file') === a.fromFile) &&
+-      (set === 'all' || (set === 'foundation') === Boolean(a.foundation)),
+-  ), q)
++      (set === 'all' || (set === 'foundation') === Boolean(a.foundation)) &&
++      (!AKP3_ON || ((tier === 'all' || akp3ByLegacy(a.id)?.tier === tier) && (evidence === 'all' || akp3ByLegacy(a.id)?.evidence === evidence))),
++  ), q, AKP3_ON ? (a) => { const r = akp3ByLegacy(a.id); return r ? `${r.id} ${r.name}` : '' } : undefined)
+   const reset = <T,>(f: (v: T) => void) => (v: T) => {
+     f(v)
+     setLimit(PAGE)
+@@ -766,12 +786,14 @@ export function AkpCatalogue() {
+             </Chip>
+           ))}
+         </div>
+-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-6" data-akp-filters>
++        <div className={`grid grid-cols-1 gap-8 sm:grid-cols-2 ${AKP3_ON ? 'lg:grid-cols-4' : 'lg:grid-cols-6'}`} data-akp-filters>
+           <Select label="Dimension" value={dim} onChange={reset(setDim)} options={[['all', 'All'], ...dims.map((d) => [d, d] as [string, string])]} />
+           <Select label="Layer" value={uLayer} onChange={reset(setULayer)} options={[['all', 'All'], ...UNIVERSAL_LAYERS.map((l) => [l, l] as [string, string])]} />
+           <Select label="Media" value={media} onChange={reset(setMedia)} options={[['all', 'All'], ...MEDIA.map((m) => [m, cap(m)] as [string, string]), ['none', 'None']]} />
+           <Select label="Source" value={src} onChange={reset(setSrc)} options={[['all', 'All'], ['file', 'From file'], ['drafted', 'Drafted by us']]} />
+           <Select label="Set" value={set} onChange={(v) => { setSet(v); setLimit(PAGE) }} options={[['all', 'All AKPs'], ['foundation', `Foundation 1,000 (${s.foundation.toLocaleString('en')})`], ['outside', 'Outside the foundation']]} />
++          {AKP3_ON && <Select label="AKP 3.0 tier" value={tier} onChange={reset(setTier)} options={[['all', 'All'], ...TIERS.map((t) => [t, TIER_LABEL[t]] as [string, string])]} />}
++          {AKP3_ON && <Select label="Evidence" value={evidence} onChange={reset(setEvidence)} options={[['all', 'All'], ...EVIDENCE.map((e) => [e, EVIDENCE_LABEL[e]] as [string, string])]} />}
+           <Select label="Status" value={status} onChange={reset(setStatus)} options={[['all', 'All'], ['draft', 'Draft'], ['reviewed', 'Reviewed'], ['approved', 'Approved'], ['edited', 'Edited in the admin'], ['deleted', 'Deleted (restorable)']]} />
+         </div>
+         <button type="button" aria-expanded={oldNames} onClick={() => setOldNames(!oldNames)} className="self-start text-12 font-medium text-adm-ink underline decoration-adm-axis underline-offset-2 hover:decoration-adm-ink" data-akp-old-names>
+@@ -804,12 +826,12 @@ export function AkpCatalogue() {
+               <button type="button" onClick={() => open(akpItem(a.id))} className="flex w-full min-w-0 flex-col gap-6 px-12 py-10 text-left hover:bg-adm-hover lg:flex-row lg:items-center lg:gap-12">
+                 <span className="flex min-w-0 flex-1 flex-col gap-2">
+                   <span className="inline-flex min-w-0 flex-wrap items-baseline gap-x-6 gap-y-2">
+-                    <span className="font-mono text-12 font-semibold text-adm-ink" data-akp-uid>{a.uId ?? a.id}</span>
+-                    <span className="text-11 text-adm-muted">was {a.legacyId ?? a.id}</span>
++                    <span className="font-mono text-12 font-semibold text-adm-ink" data-akp-uid>{shownId(a)}</span>
++                    <span className="text-11 text-adm-muted">was {AKP3_ON ? a.uId ?? a.id : a.legacyId ?? a.id}</span>
+                   </span>
+                   <span className="inline-flex min-w-0 items-center gap-6 text-13 font-semibold text-adm-ink">
+                     <Mark look={FAMILY_LOOK[a.family]} size={12} />
+-                    <span className="min-w-0 truncate">{a.name}</span>
++                    <span className="min-w-0 truncate">{shownName(a)}</span>
+                   </span>
+                   <span className="text-12 text-adm-ink-2" data-used-for>
+                     {usedForLine(a, flipTitle)}
+@@ -827,6 +849,7 @@ export function AkpCatalogue() {
+                   </span>
+                   {a.media && <span className="rounded-full bg-adm-hover px-8 py-2 text-11 text-adm-ink-2">{cap(a.media)}</span>}
+                   {a.flips.length > 0 && <span className="rounded-full bg-adm-hover px-8 py-2 text-11 tabular-nums text-adm-ink-2">{a.flips.length} {a.flips.length === 1 ? 'StateFlip' : 'StateFlips'}</span>}
++                  {AKP3_ON && akp3ByLegacy(a.id) && <span className="rounded-full border border-adm-line px-8 py-2 text-11 text-adm-ink-2" data-akp3-tier>{TIER_LABEL[akp3ByLegacy(a.id)!.tier]}</span>}
+                   {a.foundation && <span className="rounded-full border border-adm-ink-2 px-8 py-2 text-11 font-medium text-adm-ink" title={FOUNDATION_REASON_TEXT[a.foundation]} data-foundation-chip>Foundation</span>}
+                   {a.status !== 'draft' && <Badge tone="good">{a.status === 'approved' ? 'Approved' : 'Reviewed'}</Badge>}
+                   {a.deleted ? <Badge tone="critical">Deleted</Badge> : a.edited && <Badge tone="neutral">{a.added ? 'Added' : 'Edited'}</Badge>}
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 26ba4f1..e0704d9 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -114,4 +114,6 @@ export const RELEASES = {
+   stateFlipDepth: BUILD.environment !== 'production',
+   /** Admin → AI brain → AKP Explorer (U218, J305; A37): the whole catalogue as a filterable graph (media, layer, function, source, usage, connection type) with saved snapshots, an AKP health monitor and the catalogue's version history. Staging only until asked. */
+   akpExplorer: BUILD.environment !== 'production',
++  /** Admin → AI brain → AKP 3.0 (U223, J312): the red-team roast of AKP 2.1 and the final structure it produced (3.0 ids and names, core / extended / dormant, evidence and review fields). On: the old AKP proposals 1.0, 2.0 and 2.1 leave the menu and redirect to /admin/akp-3, and AKPs, Explorer, Insights and Big picture show 3.0 ids and names. A view layer: the live AKP data is unchanged. Staging only until asked. */
++  akp3: BUILD.environment !== 'production',
+ } as const
+-- 
+2.43.0
+

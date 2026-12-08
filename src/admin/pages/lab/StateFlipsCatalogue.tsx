@@ -1,3 +1,5 @@
+import { AKP3_ON, shownId, shownName } from '../../data/akp3/display'
+import { EVIDENCE, EVIDENCE_LABEL, REVIEW_LABEL, TIER_LABEL, TIER_REASON_TEXT, TIERS, akp3ByLegacy } from '../../data/akp3/akp3'
 import { Download, PanelRightOpen } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -236,9 +238,10 @@ function akpItem(id: string) {
   const a = akpByIdAny(id)
   if (!a) return { title: id, extra: <AkpDetail id={id} /> }
   return {
-    kicker: `${a.uId ?? a.id} · was ${a.legacyId ?? a.id} · ${a.uFunction ?? FAMILY[a.family].label} · ${a.uDimension ?? ''}${a.deleted ? ' · deleted' : ''}`,
-    title: a.name,
+    kicker: `${shownId(a)} · was ${AKP3_ON ? a.uId ?? a.id : a.legacyId ?? a.id} · ${a.uFunction ?? FAMILY[a.family].label} · ${(AKP3_ON && akp3ByLegacy(a.id)?.dimension) || (a.uDimension ?? '')}${a.deleted ? ' · deleted' : ''}`,
+    title: shownName(a),
     numbers: [
+      ...akp3Numbers(a.id),
       { label: 'Layer', value: a.uLayer ?? (a.layer || '–') },
       { label: 'Media', value: a.media ? cap(a.media) : '–' },
       { label: 'Dimension', value: a.uDimension ?? '–' },
@@ -247,6 +250,20 @@ function akpItem(id: string) {
     ],
     extra: <AkpDetail id={id} />,
   }
+}
+
+/** AKP 3.0 fields in the drawer (U223, staging): tier, evidence, review and the ids it was known by. */
+function akp3Numbers(id: string): { label: string; value: string }[] {
+  const r = AKP3_ON ? akp3ByLegacy(id) : undefined
+  if (!r) return []
+  return [
+    { label: 'Tier', value: `${TIER_LABEL[r.tier]} · ${TIER_REASON_TEXT[r.why]}` },
+    { label: 'Evidence', value: EVIDENCE_LABEL[r.evidence] },
+    { label: 'Review', value: REVIEW_LABEL[r.review] },
+    { label: 'Legacy id', value: r.legacyId },
+    { label: '2.1 id', value: r.legacyUId },
+    ...(r.legacyName ? [{ label: '2.1 name', value: r.legacyName }] : []),
+  ]
 }
 
 /** Adds a blank AKP (serving one StateFlip when given) and returns its id. */
@@ -674,6 +691,8 @@ export function AkpCatalogue() {
     setParams(next, { replace: true })
   }
   const [q, setQ] = useState('')
+  const [tier, setTier] = useState('all')
+  const [evidence, setEvidence] = useState('all')
   const [limit, setLimit] = useState(PAGE)
   const dims = useMemo(() => [...new Set(all.filter((a) => !fns.length || fns.includes(a.uFunction!)).map((a) => a.uDimension ?? ''))].filter(Boolean).sort(), [all, fns])
   const layers = useMemo(() => [...new Set(all.filter((a) => !families.length || families.includes(a.family)).map((a) => a.layer))].sort(), [all, families])
@@ -686,8 +705,9 @@ export function AkpCatalogue() {
       (!fns.length || fns.includes(a.uFunction!)) && (dim === 'all' || a.uDimension === dim) && (uLayer === 'all' || a.uLayer === uLayer) && (media === 'all' || (media === 'none' ? !a.media : a.media === media)) &&
       (!families.length || families.includes(a.family)) && (layer === 'all' || a.layer === layer) && (modality === 'all' || a.modality === modality) &&
       (src === 'all' || (src === 'file') === a.fromFile) &&
-      (set === 'all' || (set === 'foundation') === Boolean(a.foundation)),
-  ), q)
+      (set === 'all' || (set === 'foundation') === Boolean(a.foundation)) &&
+      (!AKP3_ON || ((tier === 'all' || akp3ByLegacy(a.id)?.tier === tier) && (evidence === 'all' || akp3ByLegacy(a.id)?.evidence === evidence))),
+  ), q, AKP3_ON ? (a) => { const r = akp3ByLegacy(a.id); return r ? `${r.id} ${r.name}` : '' } : undefined)
   const reset = <T,>(f: (v: T) => void) => (v: T) => {
     f(v)
     setLimit(PAGE)
@@ -766,12 +786,14 @@ export function AkpCatalogue() {
             </Chip>
           ))}
         </div>
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-6" data-akp-filters>
+        <div className={`grid grid-cols-1 gap-8 sm:grid-cols-2 ${AKP3_ON ? 'lg:grid-cols-4' : 'lg:grid-cols-6'}`} data-akp-filters>
           <Select label="Dimension" value={dim} onChange={reset(setDim)} options={[['all', 'All'], ...dims.map((d) => [d, d] as [string, string])]} />
           <Select label="Layer" value={uLayer} onChange={reset(setULayer)} options={[['all', 'All'], ...UNIVERSAL_LAYERS.map((l) => [l, l] as [string, string])]} />
           <Select label="Media" value={media} onChange={reset(setMedia)} options={[['all', 'All'], ...MEDIA.map((m) => [m, cap(m)] as [string, string]), ['none', 'None']]} />
           <Select label="Source" value={src} onChange={reset(setSrc)} options={[['all', 'All'], ['file', 'From file'], ['drafted', 'Drafted by us']]} />
           <Select label="Set" value={set} onChange={(v) => { setSet(v); setLimit(PAGE) }} options={[['all', 'All AKPs'], ['foundation', `Foundation 1,000 (${s.foundation.toLocaleString('en')})`], ['outside', 'Outside the foundation']]} />
+          {AKP3_ON && <Select label="AKP 3.0 tier" value={tier} onChange={reset(setTier)} options={[['all', 'All'], ...TIERS.map((t) => [t, TIER_LABEL[t]] as [string, string])]} />}
+          {AKP3_ON && <Select label="Evidence" value={evidence} onChange={reset(setEvidence)} options={[['all', 'All'], ...EVIDENCE.map((e) => [e, EVIDENCE_LABEL[e]] as [string, string])]} />}
           <Select label="Status" value={status} onChange={reset(setStatus)} options={[['all', 'All'], ['draft', 'Draft'], ['reviewed', 'Reviewed'], ['approved', 'Approved'], ['edited', 'Edited in the admin'], ['deleted', 'Deleted (restorable)']]} />
         </div>
         <button type="button" aria-expanded={oldNames} onClick={() => setOldNames(!oldNames)} className="self-start text-12 font-medium text-adm-ink underline decoration-adm-axis underline-offset-2 hover:decoration-adm-ink" data-akp-old-names>
@@ -804,12 +826,12 @@ export function AkpCatalogue() {
               <button type="button" onClick={() => open(akpItem(a.id))} className="flex w-full min-w-0 flex-col gap-6 px-12 py-10 text-left hover:bg-adm-hover lg:flex-row lg:items-center lg:gap-12">
                 <span className="flex min-w-0 flex-1 flex-col gap-2">
                   <span className="inline-flex min-w-0 flex-wrap items-baseline gap-x-6 gap-y-2">
-                    <span className="font-mono text-12 font-semibold text-adm-ink" data-akp-uid>{a.uId ?? a.id}</span>
-                    <span className="text-11 text-adm-muted">was {a.legacyId ?? a.id}</span>
+                    <span className="font-mono text-12 font-semibold text-adm-ink" data-akp-uid>{shownId(a)}</span>
+                    <span className="text-11 text-adm-muted">was {AKP3_ON ? a.uId ?? a.id : a.legacyId ?? a.id}</span>
                   </span>
                   <span className="inline-flex min-w-0 items-center gap-6 text-13 font-semibold text-adm-ink">
                     <Mark look={FAMILY_LOOK[a.family]} size={12} />
-                    <span className="min-w-0 truncate">{a.name}</span>
+                    <span className="min-w-0 truncate">{shownName(a)}</span>
                   </span>
                   <span className="text-12 text-adm-ink-2" data-used-for>
                     {usedForLine(a, flipTitle)}
@@ -827,6 +849,7 @@ export function AkpCatalogue() {
                   </span>
                   {a.media && <span className="rounded-full bg-adm-hover px-8 py-2 text-11 text-adm-ink-2">{cap(a.media)}</span>}
                   {a.flips.length > 0 && <span className="rounded-full bg-adm-hover px-8 py-2 text-11 tabular-nums text-adm-ink-2">{a.flips.length} {a.flips.length === 1 ? 'StateFlip' : 'StateFlips'}</span>}
+                  {AKP3_ON && akp3ByLegacy(a.id) && <span className="rounded-full border border-adm-line px-8 py-2 text-11 text-adm-ink-2" data-akp3-tier>{TIER_LABEL[akp3ByLegacy(a.id)!.tier]}</span>}
                   {a.foundation && <span className="rounded-full border border-adm-ink-2 px-8 py-2 text-11 font-medium text-adm-ink" title={FOUNDATION_REASON_TEXT[a.foundation]} data-foundation-chip>Foundation</span>}
                   {a.status !== 'draft' && <Badge tone="good">{a.status === 'approved' ? 'Approved' : 'Reviewed'}</Badge>}
                   {a.deleted ? <Badge tone="critical">Deleted</Badge> : a.edited && <Badge tone="neutral">{a.added ? 'Added' : 'Edited'}</Badge>}

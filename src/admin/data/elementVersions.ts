@@ -156,6 +156,13 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
     ],
   },
   {
+    key: '/admin/akp-3',
+    name: 'AKP 3.0',
+    history: [
+      { version: 'v1 · final', date: '2026-12-08', uid: 'U223', change: 'AKP 3.0, final: 2.1 after the red team. Core 1,549 / extended 1,415 / dormant 1,094; naming v2 adopted (2,642 ids, 2,601 names); evidence and review fields; Business in 16 dimensions; Marketing inside Brand; Phase for chapter stages.' },
+    ],
+  },
+  {
     key: '/admin/akp-explorer',
     name: 'AKP Explorer',
     history: [

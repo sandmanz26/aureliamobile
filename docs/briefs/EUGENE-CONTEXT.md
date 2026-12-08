@@ -1,6 +1,6 @@
 # Eugene: everything known about him and his requests
 
-**Last updated 2026-11-29, §0 re-verified and the foundation audit's P0 fixes made (U162, J216)** (covers his inputs up to timeline row 49, J201; §0 statuses checked against the code and pages by `docs/briefs/2026-11-28-foundation-audit.md`, and the 12 asks found in the transcripts added as A47–A58).
+**Last updated 2026-12-08: A98 red team → AKP 3.0 on staging (U223, J312); earlier: 2026-11-29, §0 re-verified and the foundation audit's P0 fixes made (U162, J216)** (covers his inputs up to timeline row 49, J201; §0 statuses checked against the code and pages by `docs/briefs/2026-11-28-foundation-audit.md`, and the 12 asks found in the transcripts added as A47–A58).
 
 **Why this file exists.** The product owner asked on 24 Nov 2026: "tolong simpan semua context eugene yang sudah ada. jangan sampai terlewatkan, taruh dalam md file atau apapun itu." Eugene's material is spread across the work journal, four briefs, the B2B2C research, the handoff, AI-KNOWLEDGE and the session transcript. This is the single place to read it.
 
@@ -118,6 +118,7 @@
 | A95 | Wrapped-style shareable progress story (minutes listened, rank) | 2026-12-07 brief (21.03) | draft on staging (U222) |
 | A96 | Every new version carries a model: features → assumed uplift on Product metric targets and Wellness (StateFlips, chapter uplifts); version notes wired to metric targets ("a red line in everything, driven by metric targets") | 2026-12-07 brief (21.39–21.44) | agreed this week (task 5, 2h) |
 | A97 | Agreed weekly scope (due this week; monthly planning after): red-team AKP 3h, v7 UI update 4h, forecast roadmap 3h, UI iteration from the AI brain 8h, wire to metric targets 2h, wellness simulator 6h | 2026-12-07 brief (21.58–22.26) | agreed, not started |
+| A98 | "Stress test it a bit with red team" (AKP 2.1 and its insights) | brief 2026-12-05-akp-insights | on staging (U223, J312): red team in `docs/research/akp-red-team.md` (14 findings) and AKP 3.0 at /admin/akp-3, final; waiting on him for AKP-1 and AKP-2 and the review owner |
 
 ---
 

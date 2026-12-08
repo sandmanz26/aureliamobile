@@ -23,6 +23,7 @@ import { akps, akpSummary } from '../data/akps'
 import { sleepChapterPlan } from '../data/sleepChapterPlan'
 import { BAD_SCORE, DOJO_LINKS, GOOD_SCORE, LAYER_TEXT, MARKERS, MILESTONES } from '../data/stateFlipSleep'
 import { STATEFLIP_DIMENSIONS } from '../data/stateFlips'
+import { shownName } from '../data/akp3/display'
 
 /**
  * Big picture (U191, J259): the business owner's vocabulary on one page, as
@@ -649,7 +650,10 @@ function Tree({ root, label, levels }: { root: TNode; label: string; levels?: st
 }
 
 /** The first AKP name in a family's layer, so the examples are real. */
-const firstIn = (family: string, layer: string) => akps().find((a) => a.family === family && a.layer === layer)?.name ?? layer
+const firstIn = (family: string, layer: string) => {
+  const a = akps().find((x) => x.family === family && x.layer === layer)
+  return a ? shownName(a) : layer
+}
 
 function systemTree(s: ReturnType<typeof akpSummary>): TNode {
   const fam = s.byFamily
