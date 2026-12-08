@@ -19,6 +19,10 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-08 — API Hub v5: tiles and one drawer (U225, J314)
+
+Title, one line and seven task tiles (icon, colour, supplier count, planned default); suppliers, the full supplier card, the function matrix and the tournament simulation in one drawer; notes behind an "i" pop-over; nothing removed (tested). Words above the fold 160 → 58 at 402px. Reached: `web_app`, `admin_cms`. Not `web_prod` (moves on request); not `mobile_app` (admin only).
+
 ### 2026-12-08 — Admin reading pass: API Hub, Dictionary, Personas (U224, J313)
 
 Reading primitives in `src/admin/components/read/`; the three pages lead with key facts and one sentence, then rows that open drawers; nothing removed (tested). Roast and next pages in `docs/research/admin-reading-roast.md`. Reached: `web_app`, `admin_cms`. Not `web_prod` (moves on request); not `mobile_app` (admin only).
