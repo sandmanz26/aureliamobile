@@ -62,6 +62,12 @@ export const PAGE_HELP: Record<string, PageHelp> = {
     how: ['Read top to bottom: one sentence first, then each word, then the whole system.', 'Each colour stands for one idea and stays the same in every section.'],
     note: 'The sleep score’s start (25), target (85) and pace are planning assumptions, not measured.',
   },
+  '/admin/brain-dashboard': {
+    what: 'The AI brain in one view. It leads with how ready the AI brain is for the real market, then shows what blocks it and the main counts behind it.',
+    how: ['The ring is real-market readiness: what works with real people or real data. The bar beside it is design maturity: what exists as a design, a model or a simulation.', 'Each of the ten tiles is one dimension. The big number is real and the faint bar is design. Tap a tile to see its indicators, how each is computed, our judgement where data cannot decide, and what would raise it.', '"What blocks the market" lists the work that would move real readiness most. The points come from rerunning the model with that work done.', 'The tiles under "Everything at a glance" open their pages. The "i" explains the method.'],
+    terms: [['Real', 'Works with real people or real data.'], ['Design', 'Exists as a design, a model or a simulation.'], ['Judgement', 'Our own score where the data cannot decide, always shown with its reason.']],
+    note: 'Most indicators are computed from the live data. Weights and judgement scores are ours, kept in one config and reviewed whenever the AI brain changes.',
+  },
   '/admin/api-hub': {
     what: 'Every AI model supplier we price, per task (script, voice, music, image, video, analysis, embeddings), and the AI-model tournament (A47) that would pick between them, as a simulation.',
     how: ['Each tile is one task: its colour, how many suppliers, and the planned default. Tap a tile for its suppliers, then a supplier for its price, source, pipeline step and integration checklist.', '"Who uses what" shows which function uses each task as coloured dots; Matrix opens the table and each use in words.', 'Open simulation for the tournament: move the quality vs cost slider and the champions and costs change. The "i" explains the statuses and figure labels.'],

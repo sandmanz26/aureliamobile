@@ -141,6 +141,13 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
     ],
   },
   {
+    key: '/admin/brain-dashboard',
+    name: 'Dashboard',
+    history: [
+      { version: 'v1', date: '2026-12-08', uid: 'U226', change: 'How ready the AI brain is for the real market: real readiness and design maturity from ten dimensions, a drawer per dimension, the blockers by impact, the overview of everything and the trend.' },
+    ],
+  },
+  {
     key: '/admin/command-center',
     name: 'Command Center',
     history: [

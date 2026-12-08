@@ -118,4 +118,6 @@ export const RELEASES = {
   akpExplorer: BUILD.environment !== 'production',
   /** Admin → AI brain → AKP 3.0 (U223, J312): the red-team roast of AKP 2.1 and the final structure it produced (3.0 ids and names, core / extended / dormant, evidence and review fields). On: the old AKP proposals 1.0, 2.0 and 2.1 leave the menu and redirect to /admin/akp-3, and AKPs, Explorer, Insights and Big picture show 3.0 ids and names. A view layer: the live AKP data is unchanged. Staging only until asked. */
   akp3: BUILD.environment !== 'production',
+  /** Admin → AI brain → Dashboard (U226, J315): how ready the AI brain is for the real market (built vs real, ten dimensions, the blockers) and the overview of everything. Model in src/admin/data/brainReadiness.ts. Staging only until asked. */
+  brainDashboard: BUILD.environment !== 'production',
 } as const
