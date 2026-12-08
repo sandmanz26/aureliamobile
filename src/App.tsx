@@ -104,6 +104,7 @@ const TherapeuticFunnelPage = lazy(() => import('./admin/pages/lab/TherapeuticFu
 const AkpProposalPage = lazy(() => import('./admin/pages/lab/AkpProposalPage').then((m) => ({ default: m.AkpProposalPage })))
 const V6BeforeAfterPage = lazy(() => import('./admin/pages/V6BeforeAfterPage').then((m) => ({ default: m.V6BeforeAfterPage })))
 const V7BeforeAfterPage = lazy(() => import('./admin/pages/V7BeforeAfterPage').then((m) => ({ default: m.V7BeforeAfterPage })))
+const V8BeforeAfterPage = lazy(() => import('./admin/pages/V8BeforeAfterPage').then((m) => ({ default: m.V8BeforeAfterPage })))
 const NextHubPage = lazy(() => import('./admin/next/pages/NextHubPage').then((m) => ({ default: m.NextHubPage })))
 const NamingV2Page = lazy(() => import('./admin/next/pages/NamingV2Page').then((m) => ({ default: m.NamingV2Page })))
 const ChaptersExplainedPage = lazy(() => import('./admin/next/pages/ChaptersExplainedPage').then((m) => ({ default: m.ChaptersExplainedPage })))
@@ -327,6 +328,14 @@ export default function App() {
               <Route path="versions/v7" element={
                 <ModuleGuard module="admin">
                   <V7BeforeAfterPage />
+                </ModuleGuard>
+              } />
+            )}
+            {/* U222 (J311): design v8 (cards, simple copy, metric targets) before / after, for sign-off. Staging only (RELEASES). */}
+            {RELEASES.uiV8 && (
+              <Route path="versions/v8" element={
+                <ModuleGuard module="admin">
+                  <V8BeforeAfterPage />
                 </ModuleGuard>
               } />
             )}

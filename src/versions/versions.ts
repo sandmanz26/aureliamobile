@@ -1,6 +1,7 @@
 import { BUILD } from '../lib/build'
 import { readString, writeString } from '../lib/storage'
 import { RELEASES } from './releases'
+import { V8_FEATURES, featureLine } from './v8Features'
 
 /**
  * Design versions you can switch between on staging.
@@ -255,6 +256,38 @@ export const UI_VERSIONS: UiVersion[] = [
             {
               group: 'Good to know',
               items: ['Includes everything in Version 6.', 'Staging only. Switching to v6 restores it exactly.'],
+            },
+          ],
+        },
+      ]
+    : []),
+  // v8 (U222, J311): v7 + a card-based, simple consumer experience. Staging only (RELEASES.uiV8); not in PRODUCTION_VERSIONS.
+  ...(RELEASES.uiV8
+    ? [
+        {
+          id: 8,
+          name: 'Version 8',
+          summary: 'Everything in v7, made simple: your progress as a story you tap through, what to do next as cards you swipe, and far fewer words.',
+          changes: [
+            {
+              group: 'Progress',
+              items: [
+                '“Your journey”: full-screen cards, one big number each. Tap or swipe to go on.',
+                'What helped most is a card you flip. The last card shares your story.',
+                'Recommended for you: swipe right to play or add, left to skip.',
+              ],
+            },
+            {
+              group: 'Fewer words',
+              items: ['Plan and Data sources: one headline, big numbers, details behind More.'],
+            },
+            {
+              group: 'Wired to MVP targets (uplifts are assumptions)',
+              items: V8_FEATURES.map(featureLine),
+            },
+            {
+              group: 'Good to know',
+              items: ['Includes everything in Version 7.', 'Staging only. Switching to v7 restores it exactly.'],
             },
           ],
         },

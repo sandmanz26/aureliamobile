@@ -229,7 +229,7 @@
    Written for v4 and v5 (U053); a later version that keeps the tabs adds its
    own number here (versions are cumulative, see the top of this file). The
    chat keeps a way out of its own (ChatHeader, Back to Create). */
-:root:is([data-ui-version='4'], [data-ui-version='5'], [data-ui-version='6'], [data-ui-version='7']) [aria-label='Open menu'] {
+:root:is([data-ui-version='4'], [data-ui-version='5'], [data-ui-version='6'], [data-ui-version='7'], [data-ui-version='8']) [aria-label='Open menu'] {
   display: none !important;
 }
 @media (max-width: 1023.98px) {
@@ -463,5 +463,93 @@
     max-width: none;
     background-size: cover;
     background-position: center 0%;
+  }
+}
+
+/* ---- Version 8: story cards and swipe deck (U222, J311) ----------------- */
+/* Scoped to v8 only: the story and the deck render only when
+   useUiVersion() >= 8, and these rules never reach v1–v7. A later version
+   that keeps them adds its own number here. */
+:root[data-ui-version='8'] .v8-grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+:root[data-ui-version='8'] .v8-bar-fill {
+  transform-origin: left center;
+  animation: v8-bar var(--v8-dwell, 7s) linear forwards;
+}
+:root[data-ui-version='8'] .v8-paused .v8-bar-fill {
+  animation-play-state: paused;
+}
+:root[data-ui-version='8'] .v8-card-in {
+  animation: v8-card-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+:root[data-ui-version='8'] .v8-big {
+  animation: v8-big 640ms cubic-bezier(0.2, 0.8, 0.2, 1) 80ms both;
+}
+:root[data-ui-version='8'] .v8-flip {
+  perspective: 1200px;
+}
+:root[data-ui-version='8'] .v8-flip-inner {
+  transform-style: preserve-3d;
+  transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:root[data-ui-version='8'] .v8-flip[data-flipped='true'] .v8-flip-inner {
+  transform: rotateY(180deg);
+}
+:root[data-ui-version='8'] .v8-face {
+  backface-visibility: hidden;
+}
+:root[data-ui-version='8'] .v8-face-back {
+  transform: rotateY(180deg);
+}
+:root[data-ui-version='8'] .v8-swipe-card {
+  transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 260ms ease;
+}
+:root[data-ui-version='8'] .v8-swipe-card[data-dragging='true'] {
+  transition: none;
+}
+@keyframes v8-bar {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes v8-card-in {
+  from { opacity: 0; transform: scale(1.03); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes v8-big {
+  from { opacity: 0; transform: translateY(24px) scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+/* Reduced motion: no auto-advance (the bar shows full), no entrances, and the
+   flip card swaps faces without turning. */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-ui-version='8'] :is(.v8-card-in, .v8-big) {
+    animation: none;
+  }
+  :root[data-ui-version='8'] .v8-bar-fill {
+    animation: none;
+    transform: none;
+  }
+  :root[data-ui-version='8'] :is(.v8-flip-inner, .v8-swipe-card) {
+    transition: none;
+  }
+  :root[data-ui-version='8'] .v8-flip[data-flipped='true'] .v8-flip-inner {
+    transform: none;
+  }
+  :root[data-ui-version='8'] .v8-face-back {
+    transform: none;
+    opacity: 0;
+  }
+  :root[data-ui-version='8'] .v8-flip[data-flipped='true'] .v8-face-front {
+    opacity: 0;
+  }
+  :root[data-ui-version='8'] .v8-flip[data-flipped='true'] .v8-face-back {
+    opacity: 1;
   }
 }

@@ -26,6 +26,9 @@ type WellnessTab = 'Analytics' | 'Connect' | 'Plan'
 // v7 (U182): the Coach Planner, read from the AI brain's chapter time model, so it loads only in v7.
 const CoachPlannerV7 = lazy(() => import('../components/wellness/CoachPlannerV7'))
 
+// v8 (U222): the "Your journey" story and the recommended-needs deck, read from the same model, so it loads only in v8.
+const JourneyV8 = lazy(() => import('../components/wellness/JourneyV8'))
+
 /** The tab pill above the tab content — a standalone button per option
  *  (dark fill when active, outline when not), not the shared
  *  `SegmentedControl` (which puts both options inside one shared-background
@@ -161,7 +164,9 @@ export function WellnessPage() {
   const [requestOpen, setRequestOpen] = useState(false)
   // v7 (U182, staging only): the Coach Planner opens Progress, as its first tab.
   const v7 = useUiVersion() >= 7 && RELEASES.uiV7
-  const [tab, setTab] = useState<WellnessTab>(v7 ? 'Plan' : 'Analytics')
+  // v8 (U222, staging only): a card-based, simple Progress. It opens on the story, not the planner.
+  const v8 = useUiVersion() >= 8 && RELEASES.uiV8
+  const [tab, setTab] = useState<WellnessTab>(v7 && !v8 ? 'Plan' : 'Analytics')
   const [requestSent, setRequestSent] = useState(false)
   // v2+ (U039): Analytics is the Figma "My Wellness/Analytics" list — one
   // card per session with its progress, opening the full analysis. v1 keeps
@@ -206,6 +211,14 @@ export function WellnessPage() {
 
       <div className="mx-auto w-full max-w-[402px] px-20 lg:max-w-[960px] lg:px-24">
         <div className={v7 ? '-mx-20 flex gap-8 overflow-x-auto px-20 lg:mx-0 lg:px-0' : 'flex gap-8'}>
+          {v8 && (
+            <WellnessTabButton
+              active={tab === 'Analytics'}
+              icon={<ChartPie size={16} />}
+              label="Journey"
+              onClick={() => setTab('Analytics')}
+            />
+          )}
           {v7 && (
             <WellnessTabButton
               active={tab === 'Plan'}
@@ -214,12 +227,14 @@ export function WellnessPage() {
               onClick={() => setTab('Plan')}
             />
           )}
-          <WellnessTabButton
-            active={tab === 'Analytics'}
-            icon={<ChartPie size={16} />}
-            label={v4 ? 'Your goals' : 'Analytics'}
-            onClick={() => setTab('Analytics')}
-          />
+          {!v8 && (
+            <WellnessTabButton
+              active={tab === 'Analytics'}
+              icon={<ChartPie size={16} />}
+              label={v4 ? 'Your goals' : 'Analytics'}
+              onClick={() => setTab('Analytics')}
+            />
+          )}
           <WellnessTabButton
             active={tab === 'Connect'}
             icon={<Link2 size={16} />}
@@ -230,18 +245,23 @@ export function WellnessPage() {
 
         {tab === 'Plan' && v7 && (
           <Suspense fallback={<div className="mt-24 h-[420px] rounded-24 bg-surface-default" />}>
-            <CoachPlannerV7 />
+            <CoachPlannerV7 simple={v8} />
           </Suspense>
         )}
 
         {/* v5 (U053): their own check-ins in words, not the sample analyses. */}
-        {tab === 'Analytics' && v6 && (
+        {tab === 'Analytics' && v8 && (
+          <Suspense fallback={<div className="mt-24 h-[300px] rounded-32 bg-surface-default" />}>
+            <JourneyV8 />
+          </Suspense>
+        )}
+        {tab === 'Analytics' && v6 && !v8 && (
           <Suspense fallback={<div className="mt-24 h-[420px] rounded-24 bg-surface-default" />}>
             <ProgressAnalyticsV6 />
           </Suspense>
         )}
-        {tab === 'Analytics' && v6 && <h2 className="mt-32 text-[20px] font-medium leading-[26px] text-text-primary">In your words</h2>}
-        {tab === 'Analytics' && v5 && <FeelingProgress />}
+        {tab === 'Analytics' && v6 && !v8 && <h2 className="mt-32 text-[20px] font-medium leading-[26px] text-text-primary">In your words</h2>}
+        {tab === 'Analytics' && v5 && !v8 && <FeelingProgress />}
 
         {/* U071: every version below v5 opens the analyses, v1 included. */}
         {tab === 'Analytics' && (v2 || RELEASES.analysisV2) && !v5 && (
@@ -272,7 +292,7 @@ export function WellnessPage() {
           </div>
         )}
 
-        {tab === 'Connect' && v6 && <DataSourcesV6 onRequest={() => setRequestOpen(true)} />}
+        {tab === 'Connect' && v6 && <DataSourcesV6 simple={v8} onRequest={() => setRequestOpen(true)} />}
 
         {tab === 'Connect' && !v6 && (
           <>
