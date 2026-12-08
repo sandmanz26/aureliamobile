@@ -66,6 +66,20 @@ describe('API Hub keeps every field', () => {
     expect(seen).toBe(entries.length)
   })
 
+  it('lists every supplier in the "All suppliers" table, and each row opens its card (U227)', () => {
+    const { container } = draw(<ApiHubPage />)
+    const entries = hubEntries()
+    expect(container.querySelectorAll('[data-supplier-row]').length).toBe(entries.length)
+    for (const e of entries) {
+      const row = q(`[data-supplier-row="${e.id}"]`)
+      for (const f of [e.name, e.vendor, e.price]) expect(norm(row.textContent), `${e.id}: ${f}`).toContain(norm(f))
+      fireEvent.click(row)
+      const txt = bodyText()
+      for (const f of [e.date, e.step.label, e.checklist.apiKey]) expect(txt, `${e.id}: ${f}`).toContain(norm(f))
+      closeDrawer()
+    }
+  })
+
   it('opens every matrix cell from the matrix pop-up', () => {
     draw(<ApiHubPage />)
     fireEvent.click(q('[data-open-matrix]'))

@@ -22,6 +22,9 @@ every time — that is the whole point of it existing.
 ### 2026-12-08 — AI brain Dashboard: real-market readiness (U226, J315)
 
 New Admin → AI brain → Dashboard (`/admin/brain-dashboard`, first in the group, staging only via `RELEASES.brainDashboard`). Readiness model in `src/admin/data/brainReadiness.ts`: real 4 / 100, design 49 / 100, Prototype; ten dimension tiles with drawers, blockers by impact, overview of everything, trend. Reached: `web_app`, `admin_cms`. Not `web_prod` (moves on request); not `mobile_app` (admin only).
+### 2026-12-08 — API Hub v6: the middle ground (U227, J316)
+
+Compact task tiles (32px icon, 16px title, 24px count, what the task does, the default with its cost per chapter, status counts; ~241 × 166 at 1280), an "All suppliers" table grouped by task (rows open the supplier drawer), and the matrix and tournament cards with one sentence and key values each. Every field still reachable (tested). Reached: `web_app`, `admin_cms`. Not `web_prod` (moves on request); not `mobile_app` (admin only).
 
 ### 2026-12-08 — API Hub v5: tiles and one drawer (U225, J314)
 
