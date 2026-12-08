@@ -514,6 +514,118 @@
 :root[data-ui-version='8'] .v8-swipe-card[data-dragging='true'] {
   transition: none;
 }
+/* U228 (J317): the Wrapped language. Dark backgrounds with blurred
+   iridescent bands (radial gradients, no images), a coarse grain, heavy
+   condensed-feeling Mulish, and the collectible card's band. Aurelia's
+   own palette: espresso base, gold first, then mint, sky and violet. */
+:root[data-ui-version='8'] .v8-wrapped {
+  --v8-base: #120B07;
+  background-color: var(--v8-base);
+  isolation: isolate;
+}
+:root[data-ui-version='8'] .v8-wrapped::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--v8-blobs);
+  filter: blur(18px) saturate(1.2);
+}
+/* The face file declares weights up to 600 only (index.css), so the heavy
+   display weight is asked of the variable axis directly. */
+:root[data-ui-version='8'] :is(.v8-cond, .v8-heavy, .v8-caps, .v8-rank) {
+  font-variation-settings: 'wght' 900;
+}
+:root[data-ui-version='8'] .v8-wrapped-violet {
+  --v8-blobs:
+    radial-gradient(80% 26% at 50% 0%, rgba(104, 76, 236, 0.95), transparent 72%),
+    radial-gradient(70% 34% at 100% 100%, rgba(104, 76, 236, 0.95), transparent 72%),
+    radial-gradient(50% 24% at 0% 100%, rgba(255, 194, 77, 0.45), transparent 72%),
+    radial-gradient(60% 30% at 0% 45%, rgba(104, 76, 236, 0.35), transparent 72%);
+}
+:root[data-ui-version='8'] .v8-wrapped-bands {
+  /* the reference's curved rainbow band, top and bottom */
+  --v8-blobs:
+    radial-gradient(120% 34% at 30% -4%, transparent 52%, rgba(255, 136, 27, 0.9) 56%, rgba(255, 210, 120, 0.9) 60%, rgba(150, 220, 170, 0.85) 64%, rgba(110, 180, 255, 0.95) 69%, rgba(170, 220, 255, 0.9) 73%, transparent 79%),
+    radial-gradient(90% 40% at 110% 112%, transparent 50%, rgba(255, 136, 27, 0.85) 55%, rgba(150, 220, 170, 0.85) 61%, rgba(110, 180, 255, 0.95) 67%, transparent 75%),
+    radial-gradient(60% 40% at 15% 10%, rgba(140, 50, 20, 0.6), transparent 70%);
+}
+:root[data-ui-version='8'] .v8-wrapped-ember {
+  --v8-blobs:
+    radial-gradient(70% 35% at 80% 105%, rgba(255, 136, 27, 0.95), transparent 70%),
+    radial-gradient(60% 30% at 10% 0%, rgba(214, 64, 52, 0.7), transparent 70%),
+    radial-gradient(40% 25% at 100% 20%, rgba(255, 194, 77, 0.45), transparent 70%);
+}
+:root[data-ui-version='8'] .v8-wrapped-gold {
+  --v8-base: #2A1605;
+  --v8-blobs:
+    radial-gradient(80% 40% at 50% 50%, rgba(255, 194, 77, 0.9), transparent 70%),
+    radial-gradient(50% 30% at 0% 0%, rgba(214, 64, 52, 0.6), transparent 70%),
+    radial-gradient(50% 30% at 100% 100%, rgba(112, 86, 230, 0.6), transparent 70%);
+}
+:root[data-ui-version='8'] .v8-wrapped-sea {
+  --v8-blobs:
+    radial-gradient(100% 30% at 0% 8%, transparent 45%, rgba(110, 180, 255, 0.9) 55%, rgba(150, 220, 170, 0.9) 62%, transparent 72%),
+    radial-gradient(60% 35% at 100% 100%, rgba(60, 170, 150, 0.75), transparent 70%);
+}
+:root[data-ui-version='8'] .v8-wrapped-dusk {
+  --v8-blobs:
+    radial-gradient(80% 35% at 50% 110%, rgba(214, 64, 120, 0.8), transparent 70%),
+    radial-gradient(70% 30% at 50% -5%, rgba(112, 86, 230, 0.85), transparent 70%),
+    radial-gradient(30% 20% at 90% 40%, rgba(255, 194, 77, 0.4), transparent 70%);
+}
+:root[data-ui-version='8'] .v8-wrapped.v8-grain::after {
+  z-index: 1;
+  opacity: 0.32;
+  background-size: 120px 120px;
+}
+:root[data-ui-version='8'] .v8-iri {
+  background: linear-gradient(180deg, #FFC24D 0%, #F3E7B0 20%, #BFE6D8 40%, #9FC7F2 60%, #9A86EE 80%, #A3B84C 100%);
+}
+:root[data-ui-version='8'] .v8-iri-text {
+  background: linear-gradient(100deg, #FFFFFF 0%, #FFF1DB 35%, #D8F1E6 65%, #D6CCFF 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+:root[data-ui-version='8'] .v8-card-body {
+  background-color: #0F0904;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+:root[data-ui-version='8'] .v8-sparkle {
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1px 1px at 70% 60%, rgba(255, 255, 255, 0.4), transparent),
+    radial-gradient(1px 1px at 40% 80%, rgba(255, 255, 255, 0.35), transparent),
+    radial-gradient(1px 1px at 85% 20%, rgba(255, 255, 255, 0.45), transparent);
+  background-size: 23px 23px, 31px 31px, 37px 37px, 29px 29px;
+}
+:root[data-ui-version='8'] .v8-cond {
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-ui-version='8'] .v8-caps {
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+}
+:root[data-ui-version='8'] .v8-vertical {
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+}
+:root[data-ui-version='8'] .v8-rank {
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  background: linear-gradient(90deg, #C9B8FF, #9A86EE);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 @keyframes v8-bar {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }

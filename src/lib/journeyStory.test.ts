@@ -40,4 +40,16 @@ describe('journey story (v8)', () => {
       expect(x.minutes).toBeGreaterThan(0)
     }
   })
+
+  it('gives every card two front stats and a back with three facts, a power of 5–100 rounded to 5, and a top line (U228)', () => {
+    for (const x of recommendations(d)) {
+      expect(x.stats).toHaveLength(2)
+      expect(x.back.facts).toHaveLength(3)
+      expect(x.back.power % 5).toBe(0)
+      expect(x.back.power).toBeGreaterThanOrEqual(5)
+      expect(x.back.power).toBeLessThan(100)
+      expect(x.back.top.value.length).toBeGreaterThan(0)
+      expect(x.back.why.length).toBeLessThan(60)
+    }
+  })
 })

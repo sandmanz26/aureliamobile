@@ -1,30 +1,34 @@
-import { Check, Play, Plus, RotateCcw, X } from 'lucide-react'
+import { Check, Play, Plus, RotateCcw } from 'lucide-react'
 import { useRef, useState, type PointerEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { MAX_PLANS, addPlan, readPlanner, writePlanner } from '../../lib/coachPlanner'
 import type { Recommendation } from '../../lib/journeyStory'
 import { COVER_PHOTOS, unsplash } from '../../lib/photos'
+import { CardStackBack, CollectibleCardV8 } from './CollectibleCardV8'
 
 /**
- * Recommended for you, design v8 (U222, J311): what Aurelia suggests next as
- * a deck of cards. Swipe right (or tap the round button) to play or add it,
- * left to skip. A chapter or a technique opens the chat to play it; a
- * StateFlip is added to the Coach Planner (Progress → Plan), up to three.
- * Covers are the existing Unsplash photos over a token gradient.
+ * For you, design v8 (U222; redesigned as collectible flip cards in U228,
+ * J317, after "not similar at all, and very ugly"). A dark grain panel with
+ * iridescent blurred bands, a "#1" rank, and a fanned stack of collectible
+ * cards. Tap flips the top card; swipe right plays it (chapter, technique) or
+ * adds it to the Coach Planner (StateFlip), left skips. The same two actions
+ * are buttons below: a white "Play"/"Add" pill and a quiet Skip.
  */
 
 const THRESHOLD = 90
 
-export function RecommendDeckV8({ items }: { items: Recommendation[] }) {
+export function RecommendDeckV8({ items, example = false }: { items: Recommendation[]; example?: boolean }) {
   const [index, setIndex] = useState(0)
   const [dx, setDx] = useState(0)
   const [leaving, setLeaving] = useState<0 | 1 | -1>(0)
   const [toast, setToast] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
-  const from = useRef<number | null>(null)
+  const [flipped, setFlipped] = useState(false)
+  const from = useRef<{ x: number; t: number } | null>(null)
+  const moved = useRef(false)
   const navigate = useNavigate()
   const top = items[index]
-  const after = items[index + 1]
+  const behind = Math.min(2, items.length - index - 1)
 
   function accept(r: Recommendation) {
     if (r.kind === 'stateflip' && r.flipId) {
@@ -45,124 +49,158 @@ export function RecommendDeckV8({ items }: { items: Recommendation[] }) {
       () => {
         setLeaving(0)
         setDx(0)
+        setFlipped(false)
         setIndex((n) => n + 1)
         if (dir === 1) accept(r)
       },
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : 240,
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : 260,
     )
   }
 
   function onDown(e: PointerEvent<HTMLDivElement>) {
-    from.current = e.clientX
+    from.current = { x: e.clientX, t: Date.now() }
+    moved.current = false
     setDragging(true)
     e.currentTarget.setPointerCapture?.(e.pointerId)
   }
   function onMove(e: PointerEvent) {
-    if (from.current != null) setDx(e.clientX - from.current)
+    if (from.current == null) return
+    const d = e.clientX - from.current.x
+    if (Math.abs(d) > 6) moved.current = true
+    setDx(d)
   }
   function onUp() {
     if (from.current == null) return
+    const quick = Date.now() - from.current.t < 400
     from.current = null
     setDragging(false)
-    if (Math.abs(dx) > THRESHOLD) decide(dx > 0 ? 1 : -1)
-    else setDx(0)
+    if (Math.abs(dx) > THRESHOLD) return decide(dx > 0 ? 1 : -1)
+    setDx(0)
+    if (!moved.current && quick) setFlipped((f) => !f)
   }
 
   const verb = (r: Recommendation) => (r.kind === 'stateflip' ? 'Add' : 'Play')
 
   return (
-    <section aria-label="Recommended for you" className="flex flex-col gap-16" data-recommend-deck>
-      <div className="flex items-baseline justify-between gap-12">
-        <h2 className="text-[22px] font-semibold leading-[28px] text-text-primary">For you</h2>
+    <section aria-label="Recommended for you" className="v8-wrapped v8-wrapped-violet v8-grain relative overflow-hidden rounded-[32px] px-20 pb-24 pt-20 text-[#FFF8EE]" data-recommend-deck>
+      <div className="relative z-10 flex items-center justify-between gap-12">
+        <h2 className="flex items-center gap-8 text-[13px] font-bold v8-heavy uppercase leading-[16px] tracking-[0.16em] text-white/85">
+          For you
+          {example && <span className="rounded-full bg-white/15 px-8 py-2 text-[11px] font-semibold normal-case leading-[14px] tracking-normal">Example</span>}
+        </h2>
         {top && (
-          <span className="text-[13px] tabular-nums text-text-secondary">
-            {index + 1} of {items.length}
+          <span className="text-[12px] font-semibold tabular-nums text-white/60">
+            {index + 1} / {items.length}
           </span>
         )}
       </div>
 
-      <div className="relative mx-auto h-[400px] w-full max-w-[362px] lg:max-w-[400px]">
+      {top && (
+        <p key={top.id} className="v8-rank v8-big relative z-10 mt-12 text-center text-[44px] leading-[44px]" aria-hidden="true">
+          #{index + 1}
+        </p>
+      )}
+
+      <div className="relative z-10 mx-auto mt-16 h-[408px] w-[300px] max-w-full">
         {!top && (
-          <div className="flex h-full flex-col items-center justify-center gap-12 rounded-32 border border-dashed border-[#CBC4B8] text-center">
-            <p className="text-[18px] font-medium text-text-primary">You’re all caught up</p>
-            <button type="button" onClick={() => setIndex(0)} className="u-press flex h-40 items-center gap-6 rounded-full border border-border-subtle bg-surface-default px-16 text-[14px] text-text-primary">
+          <div className="flex h-full flex-col items-center justify-center gap-12 rounded-[32px] border border-dashed border-white/25 text-center">
+            <p className="v8-cond text-[28px] leading-[32px]">All caught up</p>
+            <button type="button" onClick={() => setIndex(0)} className="u-press flex h-40 items-center gap-6 rounded-full bg-white/10 px-16 text-[14px] text-white">
               <RotateCcw size={16} aria-hidden="true" /> See them again
             </button>
           </div>
         )}
-        {after && <Cover r={after} className="absolute inset-0 scale-[0.95] opacity-60" />}
+        {behind > 1 && <CardStackBack count={1} from={2} />}
+        {behind > 0 && (
+          <div className="pointer-events-none absolute inset-0" style={{ transform: 'translate(7px, 13px) rotate(1.2deg)', filter: 'brightness(0.78)' }} aria-hidden="true">
+            <CollectibleCardV8
+              band={`For you · #${index + 2}`}
+              bandNumber={items[index + 1].back.power}
+              title={items[index + 1].title}
+              stats={items[index + 1].stats}
+              back={items[index + 1].back}
+              cover={unsplash(COVER_PHOTOS[items[index + 1].cover], 320, 320)}
+              flipped={false}
+            />
+          </div>
+        )}
         {top && (
           <div
             key={top.id}
             role="group"
             aria-roledescription="card"
-            aria-label={`${top.title}. ${top.line} ${top.minutes} minutes`}
+            aria-label={`#${index + 1}. ${top.title}. ${top.line} ${top.minutes} minutes. Power ${top.back.power} of 100.`}
             data-dragging={dragging}
             onPointerDown={onDown}
             onPointerMove={onMove}
             onPointerUp={onUp}
             onPointerCancel={onUp}
-            className="v8-swipe-card absolute inset-0 touch-pan-y select-none"
+            className="v8-swipe-card absolute inset-0 cursor-grab touch-pan-y select-none"
             style={{
-              transform: leaving ? `translateX(${leaving * 140}%) rotate(${leaving * 18}deg)` : `translateX(${dx}px) rotate(${dx / 18}deg)`,
+              transform: leaving ? `translateX(${leaving * 140}%) rotate(${leaving * 16}deg)` : `translateX(${dx}px) rotate(${dx / 20}deg)`,
               opacity: leaving ? 0 : 1,
             }}
           >
-            <Cover r={top} className="h-full">
-              <span
-                className="absolute left-20 top-20 rounded-full bg-[#E6F4E7] px-12 py-6 text-[13px] font-semibold text-[#2F7A33] transition-opacity"
-                style={{ opacity: Math.max(0, Math.min(1, dx / THRESHOLD)) }}
-                aria-hidden="true"
-              >
-                {verb(top)}
-              </span>
-              <span
-                className="absolute right-20 top-20 rounded-full bg-white/90 px-12 py-6 text-[13px] font-semibold text-text-primary transition-opacity"
-                style={{ opacity: Math.max(0, Math.min(1, -dx / THRESHOLD)) }}
-                aria-hidden="true"
-              >
-                Skip
-              </span>
-            </Cover>
+            <CollectibleCardV8
+              band={`For you · #${index + 1}`}
+              bandNumber={top.back.power}
+              title={top.title}
+              stats={top.stats}
+              back={top.back}
+              cover={unsplash(COVER_PHOTOS[top.cover], 320, 320)}
+              flipped={flipped}
+            />
+            <span
+              className="pointer-events-none absolute left-16 top-16 rounded-full bg-[#FFF8EE] px-12 py-6 text-[13px] font-bold v8-heavy uppercase tracking-[0.08em] text-[#1E0F02]"
+              style={{ opacity: Math.max(0, Math.min(1, dx / THRESHOLD)) }}
+              aria-hidden="true"
+            >
+              {verb(top)}
+            </span>
+            <span
+              className="pointer-events-none absolute right-60 top-16 rounded-full bg-black/60 px-12 py-6 text-[13px] font-bold v8-heavy uppercase tracking-[0.08em] text-white"
+              style={{ opacity: Math.max(0, Math.min(1, -dx / THRESHOLD)) }}
+              aria-hidden="true"
+            >
+              Skip
+            </span>
           </div>
         )}
       </div>
 
+      <p className="relative z-10 mt-24 text-center text-[15px] leading-[20px] text-white/90" aria-live="polite">
+        {toast ? (
+          <span className="inline-flex items-center gap-6">
+            <Check size={14} aria-hidden="true" /> {toast}
+          </span>
+        ) : top ? (
+          <>
+            Tap to flip
+            <br />
+            Swipe right for next
+          </>
+        ) : null}
+      </p>
+
       {top && (
-        <div className="flex items-center justify-center gap-24">
-          <button type="button" onClick={() => decide(-1)} aria-label={`Skip ${top.title}`} className="u-press flex size-56 items-center justify-center rounded-full border border-border-subtle bg-surface-default text-icon-default shadow-sm">
-            <X size={24} aria-hidden="true" />
+        <div className="relative z-10 mt-16 flex items-center justify-center gap-12">
+          <button type="button" onClick={() => setFlipped((f) => !f)} aria-pressed={flipped} className="u-press sr-only focus:not-sr-only focus:rounded-full focus:px-12 focus:text-[13px]">
+            Flip {top.title}
           </button>
-          <button type="button" onClick={() => decide(1)} aria-label={`${verb(top)} ${top.title}`} className="u-press flex size-64 items-center justify-center rounded-full bg-[#331B04] text-text-inverse shadow-md">
-            {top.kind === 'stateflip' ? <Plus size={28} aria-hidden="true" /> : <Play size={26} fill="currentColor" className="ml-3" aria-hidden="true" />}
+          <button type="button" onClick={() => decide(-1)} aria-label={`Skip ${top.title}`} className="u-press h-48 rounded-full px-20 text-[15px] font-semibold text-white/75">
+            Skip
+          </button>
+          <button
+            type="button"
+            onClick={() => decide(1)}
+            aria-label={`${verb(top)} ${top.title}`}
+            className="u-press flex h-48 items-center gap-8 rounded-full bg-[#FFF8EE] px-28 text-[16px] font-bold v8-heavy text-[#1E0F02] shadow-[0_10px_30px_rgba(0,0,0,0.35)]"
+          >
+            {top.kind === 'stateflip' ? <Plus size={18} strokeWidth={3} aria-hidden="true" /> : <Play size={16} fill="currentColor" aria-hidden="true" />}
+            {verb(top)}
           </button>
         </div>
       )}
-      <p className="text-center text-[12px] leading-[16px] text-text-secondary" aria-live="polite">
-        {toast ? (
-          <span className="inline-flex items-center gap-6 text-text-primary">
-            <Check size={14} aria-hidden="true" /> {toast}
-          </span>
-        ) : (
-          'Swipe right to play or add, left to skip'
-        )}
-      </p>
     </section>
-  )
-}
-
-function Cover({ r, className = '', children }: { r: Recommendation; className?: string; children?: React.ReactNode }) {
-  return (
-    <div className={`relative overflow-hidden rounded-32 bg-[linear-gradient(160deg,#6B3A10,#331B04)] shadow-[0_20px_50px_rgba(51,27,4,0.22)] ${className}`}>
-      <img src={unsplash(COVER_PHOTOS[r.cover], 720, 800)} alt="" draggable={false} className="pointer-events-none absolute inset-0 size-full object-cover" />
-      <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_35%,rgba(20,10,2,0.85)_100%)]" aria-hidden="true" />
-      <span className="absolute inset-x-0 bottom-0 flex flex-col gap-6 p-24 text-white">
-        <span className="text-[12px] font-semibold uppercase leading-[16px] tracking-[0.12em] text-[#FFC24D]">{r.eyebrow}</span>
-        <span className="text-[30px] font-semibold leading-[34px]">{r.title}</span>
-        <span className="text-[16px] leading-[22px] text-white/80">{r.line}</span>
-        <span className="mt-6 self-start rounded-full bg-white/20 px-10 py-4 text-[13px] font-medium tabular-nums backdrop-blur">{r.minutes} min</span>
-      </span>
-      {children}
-    </div>
   )
 }

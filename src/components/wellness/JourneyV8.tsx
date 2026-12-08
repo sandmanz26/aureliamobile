@@ -45,7 +45,7 @@ export default function JourneyV8() {
       </button>
 
       <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
-        <RecommendDeckV8 items={recs} />
+        <RecommendDeckV8 items={recs} example={d.example} />
       </div>
 
       <div className="flex flex-col gap-32">

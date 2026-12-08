@@ -1,9 +1,10 @@
-import { Play, RotateCcw, Share2, X } from 'lucide-react'
+import { ArrowDown, ArrowLeft, AudioLines, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { faceFor, shareText, storyCards, type StoryCardId, type StoryData } from '../../lib/journeyStory'
 import { MOOD_FACES } from '../daily/moods'
+import { CardStackBack, CollectibleCardV8 } from './CollectibleCardV8'
 
 /**
  * "Your journey", design v8 (U222, J311): the business owner's Spotify Wrapped
@@ -15,13 +16,15 @@ import { MOOD_FACES } from '../daily/moods'
  * Every figure comes from lib/journeyStory.ts (the AI brain's model).
  */
 
-const BG: Record<StoryCardId, { bg: string; ink: 'light' | 'dark' }> = {
-  chapters: { bg: 'radial-gradient(120% 80% at 80% 110%, #FF881B 0%, rgba(255,136,27,0) 60%), linear-gradient(165deg, #1E0F02 0%, #331B04 45%, #6B3A10 100%)', ink: 'light' },
-  score: { bg: 'radial-gradient(90% 60% at 20% 0%, #FFF1DB 0%, rgba(255,241,219,0) 70%), linear-gradient(170deg, #FFC24D 0%, #FF9A3A 55%, #C25E12 100%)', ink: 'dark' },
-  way: { bg: 'radial-gradient(100% 70% at 100% 0%, #A7C4B5 0%, rgba(167,196,181,0) 60%), linear-gradient(165deg, #16302F 0%, #2C5552 60%, #3E6B68 100%)', ink: 'light' },
-  driver: { bg: 'radial-gradient(110% 70% at 50% 100%, #FFC24D 0%, rgba(255,194,77,0) 60%), linear-gradient(180deg, #FFF8EE 0%, #FFF1DB 100%)', ink: 'dark' },
-  next: { bg: 'radial-gradient(110% 70% at 50% 110%, #E9A86A 0%, rgba(233,168,106,0) 65%), linear-gradient(165deg, #1D1730 0%, #3B3058 55%, #5B4B7A 100%)', ink: 'light' },
-  share: { bg: 'radial-gradient(80% 50% at 50% 45%, rgba(255,194,77,0.55) 0%, rgba(255,194,77,0) 70%), linear-gradient(180deg, #1E0F02 0%, #331B04 100%)', ink: 'light' },
+// U228: each card its own grain gradient (the classes live in versions.css)
+// and one ink colour for all its type, the way the reference sets each card.
+const BG: Record<StoryCardId, { cls: string; ink: string }> = {
+  chapters: { cls: 'v8-wrapped-bands', ink: '#FFC24D' },
+  score: { cls: 'v8-wrapped-ember', ink: '#FFB59A' },
+  way: { cls: 'v8-wrapped-sea', ink: '#BFF0D4' },
+  driver: { cls: 'v8-wrapped-violet', ink: '#FFF8EE' },
+  next: { cls: 'v8-wrapped-dusk', ink: '#FFD0E4' },
+  share: { cls: 'v8-wrapped-gold', ink: '#FFF8EE' },
 }
 
 const LABEL: Record<StoryCardId, string> = {
@@ -40,6 +43,8 @@ export function JourneyStoryV8({ d, onClose }: { d: StoryData; onClose: () => vo
   const [i, setI] = useState(0)
   const [paused, setPaused] = useState(false)
   const [flipped, setFlipped] = useState(false)
+  // No story music exists yet; the toggle keeps the reference's top bar.
+  const [muted, setMuted] = useState(true)
   const card = cards[i]
   const navigate = useNavigate()
   const start = useRef<{ x: number; y: number; t: number } | null>(null)
@@ -93,27 +98,27 @@ export function JourneyStoryV8({ d, onClose }: { d: StoryData; onClose: () => vo
     go(e.clientX - rect.left < rect.width / 3 ? -1 : 1)
   }
 
-  const light = BG[card].ink === 'light'
-  const ink = light ? 'text-[#FFF8EE]' : 'text-[#331B04]'
+  const ink = BG[card].ink
   // The share card waits for the person; a flipped card waits until it is turned back.
   const auto = card !== 'share' && !flipped
+  const last = i >= cards.length - 1
 
   return createPortal(
     <div className="fixed inset-x-0 bottom-0 top-[var(--staging-bar,0px)] z-[1000] flex items-center justify-center bg-[#0D0701] lg:bg-[#0D0701]/90" role="dialog" aria-modal="true" aria-label="Your journey">
       <div
-        className={`v8-grain relative flex h-full w-full flex-col overflow-hidden lg:h-[min(874px,94%)] lg:w-[402px] lg:rounded-32 ${paused ? 'v8-paused' : ''}`}
-        style={{ background: BG[card].bg, transition: 'background 400ms ease' }}
+        key={`bg-${card}`}
+        className={`v8-wrapped ${BG[card].cls} v8-grain v8-card-in relative flex h-full w-full flex-col overflow-hidden lg:h-[min(874px,94%)] lg:w-[402px] lg:rounded-32 ${paused ? 'v8-paused' : ''}`}
       >
-        {/* Progress bar and exit */}
-        <div className="relative z-10 flex flex-col gap-12 px-12 pt-[max(12px,env(safe-area-inset-top))]">
+        {/* Progress bar, back, title pill, sound */}
+        <div className="relative z-10 flex flex-col gap-10 px-12 pt-[max(10px,env(safe-area-inset-top))]">
           <div className="flex gap-4" aria-hidden="true">
             {cards.map((c, k) => (
-              <span key={c} className={`h-3 flex-1 overflow-hidden rounded-full ${light ? 'bg-white/30' : 'bg-[#331B04]/20'}`}>
-                {k < i && <span className={`block h-full w-full ${light ? 'bg-white' : 'bg-[#331B04]'}`} />}
+              <span key={c} className="h-3 flex-1 overflow-hidden rounded-full bg-white/25">
+                {k < i && <span className="block h-full w-full bg-white" />}
                 {k === i && (
                   <span
                     key={`${c}-${auto}`}
-                    className={`block h-full w-full ${auto ? 'v8-bar-fill' : ''} ${light ? 'bg-white' : 'bg-[#331B04]'}`}
+                    className={`block h-full w-full bg-white ${auto ? 'v8-bar-fill' : ''}`}
                     style={{ '--v8-dwell': `${DWELL_MS}ms` } as CSSProperties}
                     onAnimationEnd={() => go(1)}
                   />
@@ -121,28 +126,35 @@ export function JourneyStoryV8({ d, onClose }: { d: StoryData; onClose: () => vo
               </span>
             ))}
           </div>
-          <div className="flex items-center justify-between gap-8">
-            <span className={`flex items-center gap-8 text-[14px] font-medium leading-[20px] ${ink}`}>
-              Your journey
-              {d.example && (
-                <span className={`rounded-full px-8 py-2 text-[11px] font-semibold leading-[14px] ${light ? 'bg-white/20' : 'bg-[#331B04]/10'}`}>Example</span>
-              )}
-            </span>
+          <div className="flex items-center gap-8">
             <button
               ref={closeRef}
               type="button"
               onClick={onClose}
               aria-label="Close your journey"
-              className={`u-press flex size-40 items-center justify-center rounded-full ${light ? 'bg-white/15 text-white' : 'bg-[#331B04]/10 text-[#331B04]'}`}
+              className="u-press flex size-48 shrink-0 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur"
             >
-              <X size={20} />
+              <ArrowLeft size={24} aria-hidden="true" />
+            </button>
+            <span className="flex h-40 min-w-0 flex-1 items-center gap-8 rounded-full bg-black/35 px-14 text-[14px] font-bold leading-[18px] text-white backdrop-blur">
+              <AudioLines size={16} aria-hidden="true" className="shrink-0" />
+              <span className="truncate">Your journey{d.example ? ' · Example' : ''}</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setMuted((m) => !m)}
+              aria-pressed={!muted}
+              aria-label={muted ? 'Sound off' : 'Sound on'}
+              className="u-press flex size-48 shrink-0 items-center justify-center rounded-full text-white"
+            >
+              {muted ? <VolumeX size={26} aria-hidden="true" /> : <Volume2 size={26} aria-hidden="true" />}
             </button>
           </div>
         </div>
 
         {/* The card; taps and swipes on it move the story */}
         <div
-          className="relative z-10 flex min-h-0 flex-1 touch-pan-y select-none flex-col px-28 pb-[max(32px,env(safe-area-inset-bottom))]"
+          className="relative z-10 flex min-h-0 flex-1 touch-pan-y select-none flex-col px-24"
           onPointerDown={onDown}
           onPointerUp={onUp}
           onPointerCancel={() => {
@@ -150,14 +162,13 @@ export function JourneyStoryV8({ d, onClose }: { d: StoryData; onClose: () => vo
             setPaused(false)
           }}
         >
-          <div key={card} className={`v8-card-in flex min-h-0 flex-1 flex-col ${ink}`} aria-live="polite">
+          <div key={card} className="flex min-h-0 flex-1 flex-col items-center justify-center text-center" style={{ color: ink }} aria-live="polite">
             <p className="sr-only">
               {LABEL[card]}, card {i + 1} of {cards.length}
             </p>
             <Card
               id={card}
               d={d}
-              light={light}
               flipped={flipped}
               onFlip={() => setFlipped((f) => !f)}
               onPlay={() => {
@@ -170,11 +181,26 @@ export function JourneyStoryV8({ d, onClose }: { d: StoryData; onClose: () => vo
               }}
             />
           </div>
-          {card !== 'share' && (
-            <p className={`mt-16 text-center text-[12px] leading-[16px] ${light ? 'text-white/60' : 'text-[#331B04]/55'}`}>
-              {card === 'driver' ? 'Swipe for next' : 'Tap to continue'}
-            </p>
-          )}
+        </div>
+
+        {/* Next ↓ and Share this story, as in the reference */}
+        <div className="relative z-10 flex items-end gap-12 px-20 pb-[max(24px,env(safe-area-inset-bottom))]">
+          <div className="flex w-56 shrink-0 flex-col items-center gap-6">
+            {!last && (
+              <>
+                <span className="rounded-4 bg-black/40 px-6 py-2 text-[12px] leading-[16px] text-white" aria-hidden="true">
+                  Next
+                </span>
+                <button type="button" onClick={() => go(1)} aria-label="Next card" className="u-press flex size-56 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur">
+                  <ArrowDown size={24} aria-hidden="true" />
+                </button>
+              </>
+            )}
+          </div>
+          <div className="flex flex-1 justify-center">
+            <SharePill d={d} />
+          </div>
+          <div className="w-56 shrink-0" aria-hidden="true" />
         </div>
       </div>
     </div>,
@@ -183,13 +209,12 @@ export function JourneyStoryV8({ d, onClose }: { d: StoryData; onClose: () => vo
 }
 
 function Big({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <p className={`v8-big font-semibold tabular-nums tracking-[-0.04em] ${className}`}>{children}</p>
+  return <p className={`v8-big v8-cond ${className}`}>{children}</p>
 }
 
 function Card({
   id,
   d,
-  light,
   flipped,
   onFlip,
   onPlay,
@@ -197,107 +222,120 @@ function Card({
 }: {
   id: StoryCardId
   d: StoryData
-  light: boolean
   flipped: boolean
   onFlip: () => void
   onPlay: () => void
   onReplay: () => void
 }) {
-  const soft = light ? 'text-white/75' : 'text-[#331B04]/70'
   if (id === 'chapters')
     return (
-      <div className="flex flex-1 flex-col justify-center gap-16">
-        <Big className="text-[168px] leading-[150px]">{d.chaptersDone}</Big>
-        <p className="text-[34px] font-semibold leading-[40px]">chapters in.</p>
-        <p className={`text-[18px] leading-[26px] ${soft}`}>Your sleep is already moving.</p>
+      <div className="flex flex-col items-center gap-12">
+        <p className="text-[24px] font-bold v8-heavy leading-[30px]">Off to a start</p>
+        <Big className="text-[180px] leading-[160px]">{d.chaptersDone}</Big>
+        <p className="v8-cond text-[34px] leading-[38px]">chapters in</p>
+        <p className="max-w-[300px] text-[17px] leading-[24px] opacity-85">Your sleep is already moving. Your pillow noticed.</p>
       </div>
     )
   if (id === 'score')
     return (
-      <div className="flex flex-1 flex-col justify-center gap-24">
-        <p className="text-[20px] font-medium leading-[26px]">Your sleep score</p>
-        <Big className="flex items-baseline gap-12 text-[96px] leading-[96px]">
-          <span className="opacity-50">{d.start}</span>
+      <div className="flex w-full flex-col items-center gap-16">
+        <p className="text-[24px] font-bold v8-heavy leading-[30px]">Sleep score</p>
+        <Big className="flex items-baseline gap-10 text-[112px] leading-[104px]">
+          <span className="opacity-45">{d.start}</span>
           <span className="text-[48px]" aria-label="to">→</span>
           <span>{d.now}</span>
         </Big>
+        <p className="text-[17px] leading-[24px] opacity-85">Up {d.now - d.start} points. Quietly impressive.</p>
         <FaceLine d={d} />
       </div>
     )
   if (id === 'way')
     return (
-      <div className="flex flex-1 flex-col justify-center gap-20">
-        <Big className="text-[144px] leading-[136px]">
+      <div className="flex w-full flex-col items-center gap-12">
+        <p className="text-[24px] font-bold v8-heavy leading-[30px]">You’re</p>
+        <Big className="text-[168px] leading-[150px]">
           {d.percent}
-          <span className="text-[72px]">%</span>
+          <span className="text-[80px]">%</span>
         </Big>
-        <p className="text-[30px] font-semibold leading-[36px]">of the way to sleeping well.</p>
-        <span className="mt-8 block h-8 w-full overflow-hidden rounded-full bg-white/20" aria-hidden="true">
-          <span className="block h-full rounded-full bg-[#A7C4B5]" style={{ width: `${Math.max(4, d.percent)}%` }} />
+        <p className="v8-cond text-[30px] leading-[34px]">of the way to sleeping well</p>
+        <span className="mt-8 block h-8 w-full max-w-[300px] overflow-hidden rounded-full bg-white/20" aria-hidden="true">
+          <span className="block h-full rounded-full bg-current" style={{ width: `${Math.max(4, d.percent)}%` }} />
         </span>
-        <p className={`text-[16px] leading-[22px] ${soft}`}>Good sleep is {d.target}. Small steps add up.</p>
+        <p className="text-[16px] leading-[22px] opacity-85">Good sleep is {d.target}. Small steps add up.</p>
       </div>
     )
   if (id === 'driver' && d.driver) {
     const x = d.driver
     return (
-      <div className="flex flex-1 flex-col justify-center gap-20">
-        <p className="text-[20px] font-medium leading-[26px]">What helped most</p>
+      <div className="flex w-full flex-col items-center gap-16">
+        <p className="v8-rank text-[44px] leading-[44px]">#1</p>
         <button
           type="button"
           onClick={onFlip}
           aria-pressed={flipped}
-          aria-label={flipped ? `${x.name}: ${x.minutes} minutes, ${x.chapters} chapters, ${x.days} days, about ${x.share}% of your gain. Tap to flip back` : `${x.name}. Tap to flip`}
-          data-flipped={flipped}
-          className="v8-flip relative block h-[380px] w-full text-left"
+          aria-label={flipped ? `${x.name}: ${x.minutes} minutes, ${x.chapters} chapters, ${x.days} days, about ${x.share}% of your gain. Tap to flip back` : `What helped most: ${x.name}. Tap to flip`}
+          className="relative block h-[408px] w-[300px] max-w-full text-left text-white"
         >
-          <span className="v8-flip-inner relative block h-full w-full">
-            <span className="v8-face v8-face-front absolute inset-0 flex flex-col overflow-hidden rounded-32 bg-[#331B04] p-24 text-[#FFF8EE] shadow-[0_24px_60px_rgba(51,27,4,0.35)]">
-              <span className="text-[13px] font-semibold uppercase leading-[16px] tracking-[0.12em] text-[#FFC24D]">#1 technique</span>
-              <BreathArt />
-              <span className="mt-auto text-[32px] font-semibold leading-[36px]">{x.name}</span>
-              <span className="mt-8 text-[14px] leading-[18px] text-white/60">Tap to flip</span>
-            </span>
-            <span className="v8-face v8-face-back absolute inset-0 flex flex-col gap-16 rounded-32 bg-[#FFF8EE] p-24 text-[#331B04] shadow-[0_24px_60px_rgba(51,27,4,0.25)]">
-              <span className="text-[13px] font-semibold uppercase leading-[16px] tracking-[0.12em] text-[#C25E12]">{x.name}</span>
-              <span className="grid flex-1 grid-cols-2 content-center gap-x-16 gap-y-20">
-                <Stat n={x.minutes} unit="minutes" />
-                <Stat n={x.chapters} unit="chapters" />
-                <Stat n={x.days} unit="days" />
-                <Stat n={`~${x.share}%`} unit="of your gain" />
-              </span>
-              <span className="text-[12px] leading-[16px] text-[#331B04]/60">Estimated by Aurelia’s model.</span>
-            </span>
+          <CardStackBack count={2} />
+          <span className="absolute inset-0">
+            <CollectibleCardV8
+              band="Your journey · Top technique"
+              bandNumber={x.share}
+              title={x.name}
+              stats={[
+                { label: 'Minutes', value: String(x.minutes) },
+                { label: 'Of your gain', value: `~${x.share}%` },
+              ]}
+              back={{
+                why: d.example ? 'Example: led the most of your first chapters.' : 'It led the most of your chapters so far.',
+                facts: [
+                  { label: 'First played', value: 'Ch. 1' },
+                  { label: 'Chapters', value: String(x.chapters) },
+                  { label: 'Days', value: String(x.days) },
+                ],
+                power: Math.min(100, Math.max(5, x.share)),
+                top: { label: 'Of your gain', value: `~${x.share}% of +${d.now - d.start} points` },
+              }}
+              art={<BreathArt />}
+              flipped={flipped}
+            />
           </span>
         </button>
+        <p className="mt-12 text-[15px] leading-[20px] text-white/90">
+          Tap to flip
+          <br />
+          Swipe for next
+        </p>
       </div>
     )
   }
   if (id === 'next' && d.next)
     return (
-      <div className="flex flex-1 flex-col justify-center gap-20">
-        <p className="text-[20px] font-medium leading-[26px]">Next up</p>
-        <Big className="text-[64px] leading-[66px]">Chapter {d.next.chapter}</Big>
-        <p className={`text-[22px] leading-[28px] ${soft}`}>{d.next.minutes} minutes. Tonight, before bed.</p>
+      <div className="flex flex-col items-center gap-12">
+        <p className="text-[24px] font-bold v8-heavy leading-[30px]">Tonight</p>
+        <Big className="text-[88px] leading-[84px]">Chapter {d.next.chapter}</Big>
+        <p className="text-[17px] leading-[24px] opacity-85">{d.next.minutes} minutes. Before bed, phone face down.</p>
         <button
           type="button"
           onClick={onPlay}
           aria-label={`Play Chapter ${d.next.chapter}`}
-          className="u-press mt-24 flex size-96 items-center justify-center self-start rounded-full bg-[#FFF8EE] text-[#331B04] shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
+          className="u-press mt-16 flex h-56 items-center gap-10 rounded-full bg-[#FFF8EE] px-28 text-[17px] font-bold v8-heavy text-[#1E0F02] shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
         >
-          <Play size={40} fill="currentColor" className="ml-6" aria-hidden="true" />
+          <Play size={18} fill="currentColor" aria-hidden="true" /> Play
         </button>
       </div>
     )
-  return <ShareCard d={d} onReplay={onReplay} />
-}
-
-function Stat({ n, unit }: { n: number | string; unit: string }) {
   return (
-    <span className="flex flex-col">
-      <span className="text-[48px] font-semibold leading-[52px] tabular-nums tracking-[-0.03em]">{n}</span>
-      <span className="text-[14px] leading-[18px] text-[#331B04]/70">{unit}</span>
-    </span>
+    <div className="flex flex-col items-center gap-12">
+      <p className="text-[24px] font-bold v8-heavy leading-[30px]">That’s your story</p>
+      <Big className="text-[96px] leading-[92px]">
+        {d.start} → {d.now}
+      </Big>
+      <p className="v8-cond text-[28px] leading-[32px]">sleep score, {d.chaptersDone} chapters in</p>
+      <button type="button" onClick={onReplay} className="u-press mt-12 flex h-44 items-center justify-center gap-8 rounded-full px-16 text-[15px] font-semibold opacity-85">
+        <RotateCcw size={16} aria-hidden="true" /> Watch again
+      </button>
+    </div>
   )
 }
 
@@ -311,41 +349,42 @@ function FaceLine({ d }: { d: StoryData }) {
     { s: d.target, label: 'Goal', strong: false },
   ]
   return (
-    <div className="relative mt-16 h-[92px]" role="img" aria-label={`On a line of five faces from 0 to 100: started at ${d.start}, now ${d.now}, good sleep at ${d.target}`}>
-      <span className="absolute inset-x-0 top-[19px] h-2 rounded-full bg-[#331B04]/15" aria-hidden="true" />
-      <span className="absolute left-0 top-[19px] h-2 rounded-full bg-[#331B04]" style={{ width: `${d.now}%` }} aria-hidden="true" />
+    <div className="relative mt-8 h-[92px] w-full max-w-[320px]" role="img" aria-label={`On a line of five faces from 0 to 100: started at ${d.start}, now ${d.now}, good sleep at ${d.target}`}>
+      <span className="absolute inset-x-0 top-[19px] h-2 rounded-full bg-white/20" aria-hidden="true" />
+      <span className="absolute left-0 top-[19px] h-2 rounded-full bg-current" style={{ width: `${d.now}%` }} aria-hidden="true" />
       {MOOD_FACES.map((src, k) => (
-        <img key={src} src={src} alt="" className={`absolute top-0 size-40 -translate-x-1/2 ${k === faceFor(d.now) ? '' : 'opacity-45 grayscale-[30%]'}`} style={{ left: `${10 + k * 20}%` }} />
+        <img key={src} src={src} alt="" className={`absolute top-0 size-40 -translate-x-1/2 ${k === faceFor(d.now) ? '' : 'opacity-40'}`} style={{ left: `${10 + k * 20}%` }} />
       ))}
       {pins.map((p) => (
         <span key={p.label} className="absolute top-[52px] flex -translate-x-1/2 flex-col items-center" style={{ left: `${p.s}%` }}>
-          <span className={`h-8 w-2 rounded-full ${p.strong ? 'bg-[#331B04]' : 'bg-[#331B04]/40'}`} aria-hidden="true" />
-          <span className={`mt-4 text-[12px] leading-[16px] ${p.strong ? 'font-semibold' : 'opacity-70'}`}>{p.label}</span>
+          <span className={`h-8 w-2 rounded-full bg-current ${p.strong ? '' : 'opacity-50'}`} aria-hidden="true" />
+          <span className={`mt-4 text-[12px] leading-[16px] ${p.strong ? 'font-bold' : 'opacity-70'}`}>{p.label}</span>
         </span>
       ))}
     </div>
   )
 }
 
-/** A calm, abstract breath: three rings, drawn rather than photographed. */
+/** A calm, abstract breath for the card's circle: rings, drawn rather than photographed. */
 function BreathArt() {
   return (
-    <svg viewBox="0 0 200 160" className="mx-auto mt-16 h-[160px] w-full" aria-hidden="true">
+    <svg viewBox="0 0 148 148" className="size-full" aria-hidden="true">
       <defs>
         <radialGradient id="v8-breath" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#FFC24D" stopOpacity="0.95" />
-          <stop offset="100%" stopColor="#FF881B" stopOpacity="0" />
+          <stop offset="100%" stopColor="#9A86EE" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <circle cx="100" cy="80" r="76" fill="url(#v8-breath)" opacity="0.5" />
-      <circle cx="100" cy="80" r="58" fill="none" stroke="#FFC24D" strokeOpacity="0.35" strokeWidth="1.5" />
-      <circle cx="100" cy="80" r="40" fill="none" stroke="#FFC24D" strokeOpacity="0.6" strokeWidth="1.5" />
-      <circle cx="100" cy="80" r="22" fill="#FFF1DB" />
+      <rect width="148" height="148" fill="#2A1605" />
+      <circle cx="74" cy="74" r="70" fill="url(#v8-breath)" opacity="0.6" />
+      <circle cx="74" cy="74" r="52" fill="none" stroke="#BFE6D8" strokeOpacity="0.45" strokeWidth="1.5" />
+      <circle cx="74" cy="74" r="36" fill="none" stroke="#FFC24D" strokeOpacity="0.7" strokeWidth="1.5" />
+      <circle cx="74" cy="74" r="20" fill="#FFF1DB" />
     </svg>
   )
 }
 
-function ShareCard({ d, onReplay }: { d: StoryData; onReplay: () => void }) {
+function SharePill({ d }: { d: StoryData }) {
   const [copied, setCopied] = useState(false)
   async function share() {
     const text = shareText(d)
@@ -361,27 +400,8 @@ function ShareCard({ d, onReplay }: { d: StoryData; onReplay: () => void }) {
     }
   }
   return (
-    <div className="flex flex-1 flex-col justify-center gap-24">
-      <p className="text-[20px] font-medium leading-[26px]">Share this story</p>
-      <div className="flex flex-col gap-8 rounded-32 border border-white/15 bg-white/10 p-24 backdrop-blur">
-        <span className="text-[13px] font-semibold uppercase leading-[16px] tracking-[0.12em] text-[#FFC24D]">My sleep journey</span>
-        <span className="text-[72px] font-semibold leading-[76px] tabular-nums tracking-[-0.04em]">
-          {d.start} → {d.now}
-        </span>
-        <span className="text-[16px] leading-[22px] text-white/75">{d.chaptersDone} chapters in · Aurelia</span>
-      </div>
-      <div className="flex flex-col gap-12">
-        <button
-          type="button"
-          onClick={share}
-          className="u-press flex h-56 items-center justify-center gap-8 rounded-full bg-[#FFF8EE] text-[17px] font-semibold text-[#331B04]"
-        >
-          <Share2 size={20} aria-hidden="true" /> {copied ? 'Copied' : 'Share'}
-        </button>
-        <button type="button" onClick={onReplay} className="u-press flex h-48 items-center justify-center gap-8 rounded-full text-[15px] text-white/80">
-          <RotateCcw size={16} aria-hidden="true" /> Watch again
-        </button>
-      </div>
-    </div>
+    <button type="button" onClick={share} className="u-press flex h-56 items-center justify-center rounded-full bg-white px-28 text-[17px] font-bold v8-heavy text-[#121212] shadow-[0_10px_30px_rgba(0,0,0,0.3)]">
+      {copied ? 'Copied' : 'Share this story'}
+    </button>
   )
 }
