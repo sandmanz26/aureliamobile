@@ -151,6 +151,7 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
     key: '/admin/api-hub',
     name: 'API Hub',
     history: [
+      { version: 'v5', date: '2026-12-08', uid: 'U225', change: 'Make it breathe: title, one line and seven task tiles (icon, colour, supplier count, planned default). Suppliers, the full supplier card, the function matrix and the tournament simulation open in one drawer; status and label notes behind the "i".' },
       { version: 'v4', date: '2026-12-08', uid: 'U224', change: 'Reading pass: key facts first, suppliers as rows per task with the full card in a drawer, the function table as a matrix that opens the words, scoring and limits behind a disclosure.' },
       { version: 'v3', date: '2026-12-04', uid: 'U204', change: '"Balanced preset" explained as the Cost report\'s middle price option.' },
       { version: 'v2', date: '2026-12-04', uid: 'U203', change: '"In use (model default)" renamed "Planned default · not connected": no supplier is connected.' },

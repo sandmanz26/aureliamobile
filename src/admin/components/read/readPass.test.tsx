@@ -1,14 +1,15 @@
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it } from 'vitest'
-import { FUNCTIONS, FUNCTION_LABEL, QUALITY_SIGNALS, SPEC_RULE, STATUS_NOTE, TASKS, TASK_LABEL, TASK_USAGE, TOURNAMENT_LIMITS, hubEntries } from '../../data/apiHub'
+import { DEFAULT_QUALITY_WEIGHT, FUNCTIONS, FUNCTION_LABEL, QUALITY_SIGNALS, SPEC_RULE, STATUS_NOTE, TASKS, TASK_LABEL, TASK_USAGE, TOURNAMENT_LIMITS, arms, hubEntries, tournamentEffect } from '../../data/apiHub'
+import { MEDIA, supplier } from '../../data/costModel'
 import { GLOSSARY } from '../../data/glossary'
 import { ApiHubPage } from '../../pages/ApiHubPage'
 import { DictionaryPage } from '../../pages/DictionaryPage'
 import { PersonasPage } from '../../pages/PersonasPage'
 
 /**
- * U224 (J313) reading pass: nothing the three pages showed before is lost.
+ * U224 (J313) reading pass, U225 (J314) API Hub v5: nothing the three pages showed before is lost.
  * Every field the old cards and tables rendered must be reachable after,
  * in the page (a closed <details> still counts) or in a row's drawer.
  */
@@ -21,36 +22,76 @@ const closeDrawer = () => fireEvent.click(document.querySelector('[data-drawer-c
 afterEach(cleanup)
 
 describe('API Hub keeps every field', () => {
-  it('shows the summary notes, scoring and limits in the page', () => {
+  // U225 (J314): the page is title, one line and seven tiles; everything
+  // else sits behind the "i", the task drawer, the matrix and the simulation.
+  const q = (sel: string) => document.querySelector<HTMLElement>(sel)!
+
+  it('keeps the status and label notes behind the "i"', () => {
     draw(<ApiHubPage />)
+    expect(bodyText()).not.toContain(norm(STATUS_NOTE))
+    fireEvent.click(q('[data-hub-info]'))
     const t = bodyText()
-    for (const s of [STATUS_NOTE, SPEC_RULE, ...TOURNAMENT_LIMITS, ...QUALITY_SIGNALS.map((q) => q.how)]) expect(t).toContain(norm(s))
+    expect(t).toContain(norm(STATUS_NOTE))
+    for (const s of ['list price', 'assumption', 'computed', 'Cost report']) expect(t).toContain(s)
   })
 
-  it('opens every supplier with name, vendor, price, date, step and checklist', () => {
+  it('shows one tile per task with its supplier count', () => {
     const { container } = draw(<ApiHubPage />)
     const entries = hubEntries()
-    const rows = container.querySelectorAll('[data-scan-row]')
-    expect(rows.length).toBe(entries.length)
-    for (const e of entries) {
-      fireEvent.click(container.querySelector(`[data-scan-row="${e.id}"] button`)!)
-      const t = bodyText()
-      for (const f of [e.name, e.vendor, e.price, e.priceLabel, e.date, e.step.label, e.checklist.apiKey, e.checklist.rateLimits, e.checklist.licence, ...e.pros.slice(0, 1), ...e.cons.slice(0, 1)]) {
-        expect(t, `${e.id}: ${f}`).toContain(norm(f))
+    for (const t of TASKS) {
+      const tile = container.querySelector(`[data-task-tile="${t}"]`)!
+      expect(norm(tile.textContent)).toContain(String(entries.filter((e) => e.task === t).length))
+    }
+  })
+
+  it('opens every supplier from its task drawer with name, vendor, price, date, step and checklist', () => {
+    draw(<ApiHubPage />)
+    const entries = hubEntries()
+    let seen = 0
+    for (const t of TASKS) {
+      fireEvent.click(q(`[data-task-tile="${t}"]`))
+      const list = entries.filter((e) => e.task === t)
+      expect(document.querySelectorAll('[data-scan-row]').length).toBe(list.length)
+      for (const e of list) {
+        fireEvent.click(q(`[data-scan-row="${e.id}"] button`))
+        const txt = bodyText()
+        for (const f of [e.name, e.vendor, e.price, e.priceLabel, e.date, e.step.label, e.checklist.apiKey, e.checklist.rateLimits, e.checklist.licence, ...e.pros, ...e.cons]) {
+          expect(txt, `${e.id}: ${f}`).toContain(norm(f))
+        }
+        seen++
+        fireEvent.click(q('[data-drawer-back]'))
       }
       closeDrawer()
     }
+    expect(seen).toBe(entries.length)
   })
 
-  it('opens every task in the function matrix with each use in words', () => {
-    const { container } = draw(<ApiHubPage />)
+  it('opens every matrix cell from the matrix pop-up', () => {
+    draw(<ApiHubPage />)
+    fireEvent.click(q('[data-open-matrix]'))
     for (const t of TASKS) {
-      fireEvent.click(container.querySelector(`[data-usage-row="${t}"] button`)!)
+      fireEvent.click(q(`[data-usage-row="${t}"] button`))
       const txt = bodyText()
       expect(txt).toContain(TASK_LABEL[t])
       for (const f of FUNCTIONS) if (TASK_USAGE[t][f]) expect(txt, `${t}/${FUNCTION_LABEL[f]}`).toContain(norm(TASK_USAGE[t][f]))
-      closeDrawer()
+      fireEvent.click(q('[data-drawer-back]'))
     }
+    closeDrawer()
+  })
+
+  it('keeps the tournament, its scoring and limits behind "Open simulation"', () => {
+    draw(<ApiHubPage />)
+    const champs = tournamentEffect(DEFAULT_QUALITY_WEIGHT).champions
+    for (const m of MEDIA) expect(bodyText()).toContain(supplier(champs[m]).name)
+    expect(bodyText()).not.toContain(norm(SPEC_RULE))
+    fireEvent.click(q('[data-open-sim]'))
+    const t = bodyText()
+    for (const s of [SPEC_RULE, ...TOURNAMENT_LIMITS, ...QUALITY_SIGNALS.map((x) => x.how), 'Quality vs cost weight', 'Cost per chapter (10 min)', 'Cost per StateFlip (sleep model)']) expect(t).toContain(norm(s))
+    for (const m of MEDIA) for (const a of arms(m, DEFAULT_QUALITY_WEIGHT)) {
+      expect(t).toContain(a.name)
+      expect(t).toContain(`quality ${a.quality} (assumption)`)
+    }
+    expect(q('#hub-weight')).toBeTruthy()
   })
 })
 

@@ -63,8 +63,8 @@ export const PAGE_HELP: Record<string, PageHelp> = {
     note: 'The sleep score’s start (25), target (85) and pace are planning assumptions, not measured.',
   },
   '/admin/api-hub': {
-    what: 'Every AI model supplier we price, per task (script, voice, music, image, video, analysis, embeddings): model, list price and source, pipeline step, status, integration checklist, and what each function uses it for. Then the AI-model tournament (A47) as a simulation.',
-    how: ['Read the key facts, then tap a supplier row for its price, source, pipeline step and integration checklist; tap a task in the function matrix for what each function uses it for.', 'In the tournament, move the quality vs cost slider: the champions and the cost per chapter and per StateFlip change.'],
+    what: 'Every AI model supplier we price, per task (script, voice, music, image, video, analysis, embeddings), and the AI-model tournament (A47) that would pick between them, as a simulation.',
+    how: ['Each tile is one task: its colour, how many suppliers, and the planned default. Tap a tile for its suppliers, then a supplier for its price, source, pipeline step and integration checklist.', '"Who uses what" shows which function uses each task as coloured dots; Matrix opens the table and each use in words.', 'Open simulation for the tournament: move the quality vs cost slider and the champions and costs change. The "i" explains the statuses and figure labels.'],
     note: 'No supplier is connected yet. Quality scores are assumptions; prices are list prices; costs are computed with the Cost report’s model.',
   },
   '/admin/dictionary': {

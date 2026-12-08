@@ -1,9 +1,9 @@
-import { ChevronRight, ExternalLink, Swords, Trophy } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import type { ReactNode } from 'react'
+import { ArrowLeft, ChartLine, ChevronRight, Clapperboard, ExternalLink, Image as ImageIcon, Info, Mic, Music, ScrollText, Swords, Trophy, Waypoints, X, type LucideIcon } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { RouteVersionTag } from '../components/VersionTag'
-import { Chip, DetailDrawer, DetailList, Disclosure, KeyFact, KeyFacts, Lead, ReadHeader, ReadPage, ScanList, Section } from '../components/read'
+import { Chip, DetailDrawer, DetailList, Disclosure } from '../components/read'
 import { READ, type ChipTone } from '../components/read/type'
 import { MEDIA, supplier } from '../data/costModel'
 import {
@@ -23,6 +23,7 @@ import {
   hubSummary,
   tournamentEffect,
   type FigureLabel,
+  type Fn,
   type HubEntry,
   type Status,
   type Task,
@@ -32,17 +33,42 @@ import {
  * Admin → AI brain → API Hub (U196, J269; A48, with the A47 AI-model
  * tournament). Data and formulas in data/apiHub.ts (reads the Cost report's
  * catalogue). Staging only (RELEASES.apiHub). Tournament colours follow
- * /admin/big-picture (Tournament s2, Chapter s3, StateFlip s5).
+ * /admin/big-picture (Tournament s2).
  *
- * U224 (J313) reading pass: key facts and one sentence first, then suppliers
- * as rows per task with the full card (source, date, pipeline step,
- * integration checklist) in a drawer; the function-use table is a matrix of
- * marks whose rows open the words. Nothing was removed; `apiHub.read.test.tsx`
- * checks every field is still reachable.
+ * U225 (J314), API Hub v5, "make it breathe": the first screen is a title,
+ * one line and seven task tiles (icon, colour, name, supplier count, planned
+ * default). Everything else is one tap away in a single drawer whose views
+ * nest: task → supplier rows → full supplier card; the function matrix;
+ * the tournament simulation. Status and label notes sit behind the "i".
+ * Nothing was removed: `readPass.test.tsx` proves every supplier field,
+ * matrix cell and tournament value is reachable through those doors.
  */
 
 const usd = (x: number) => (x < 0.01 && x > 0 ? `$${x.toFixed(4)}` : `$${x.toFixed(x < 1 ? 3 : 2)}`)
 const linkCls = 'inline-flex min-w-0 items-center gap-4 break-words font-medium text-adm-ink underline decoration-adm-axis underline-offset-2 hover:decoration-adm-ink'
+const focusCls = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-adm-accent'
+const label12 = 'text-12 font-semibold uppercase tracking-[0.08em]'
+
+/** One accent per task, used everywhere the task appears (tile, drawer, matrix, tournament). */
+const TASK_STYLE: Record<Task, { color: string; Icon: LucideIcon }> = {
+  script: { color: 'var(--color-adm-s1)', Icon: ScrollText },
+  voice: { color: 'var(--color-adm-s5)', Icon: Mic },
+  music: { color: 'var(--color-adm-s6)', Icon: Music },
+  image: { color: 'var(--color-adm-s4)', Icon: ImageIcon },
+  video: { color: 'var(--color-adm-s2)', Icon: Clapperboard },
+  analysis: { color: 'var(--color-adm-s3)', Icon: ChartLine },
+  embeddings: { color: 'var(--color-adm-ink-2)', Icon: Waypoints },
+}
+/** Short task names for the tiles ("Script", not "Script (LLM)"). */
+const TASK_SHORT: Record<Task, string> = { script: 'Script', voice: 'Voice', music: 'Music', image: 'Image', video: 'Video', analysis: 'Analysis', embeddings: 'Embeddings' }
+const FN_COLOR: Record<Fn, string> = {
+  wellness: 'var(--color-adm-s3)',
+  brand: 'var(--color-adm-s6)',
+  product: 'var(--color-adm-s1)',
+  business: 'var(--color-adm-s4)',
+  analysis: 'var(--color-adm-s5)',
+}
+const tint = (c: string, pct: number) => `color-mix(in srgb, ${c} ${pct}%, transparent)`
 
 const LABEL_CLS: Record<FigureLabel, string> = {
   'list-price': 'border-adm-s1/40 bg-adm-s1/10 text-adm-info-ink',
@@ -61,10 +87,227 @@ function StatusChip({ s }: { s: Status }) {
   return <Chip tone={STATUS_TONE[s]} dashed={s === 'not-integrated'}>{STATUS_TEXT[s]}</Chip>
 }
 
-/** The full supplier card, content unchanged, inside the drawer (U224). */
+/** Planned default = filled green, candidate = grey, not integrated = hollow. */
+function StatusDot({ s }: { s: Status }) {
+  const cls = s === 'in-use' ? 'bg-adm-s3' : s === 'candidate' ? 'bg-adm-axis' : 'border-2 border-dashed border-adm-axis'
+  return <span role="img" aria-label={STATUS_TEXT[s]} title={STATUS_TEXT[s]} className={`inline-block size-10 shrink-0 rounded-full ${cls}`} />
+}
+
+/** "$0.10 in / $0.50 out per million tokens" → big "$0.10", small the rest. */
+function splitPrice(price: string): { big: string; unit: string } {
+  const m = /\$[\d.,]+(?:–[\d.,]+)?/.exec(price)
+  if (!m) return { big: price, unit: '' }
+  const before = price.slice(0, m.index).replace(/\($/, '').trim()
+  const after = price.slice(m.index + m[0].length).replace(/^\)/, '').trim()
+  const about = /^about$/i.test(before)
+  return { big: `${about ? '~' : ''}${m[0]}`, unit: [about ? '' : before, after].filter(Boolean).join(' ') }
+}
+
+/** The task's planned default (the cost model's Balanced pick), if any. */
+const defaultOf = (entries: HubEntry[], t: Task) => entries.find((e) => e.task === t && e.status === 'in-use')
+
+function TaskIcon({ t, size = 'lg' }: { t: Task; size?: 'lg' | 'sm' }) {
+  const { color, Icon } = TASK_STYLE[t]
+  const box = size === 'lg' ? 'size-48 rounded-16' : 'size-28 rounded-8'
+  return (
+    <span aria-hidden="true" className={`flex shrink-0 items-center justify-center text-white ${box}`} style={{ background: color }}>
+      <Icon size={size === 'lg' ? 24 : 15} strokeWidth={2} />
+    </span>
+  )
+}
+
+/* ------------------------------------------------------------- First screen */
+
+function TaskTile({ t, count, def, onOpen }: { t: Task; count: number; def?: HubEntry; onOpen: () => void }) {
+  const c = TASK_STYLE[t].color
+  return (
+    <button
+      type="button"
+      data-task-tile={t}
+      onClick={onOpen}
+      aria-label={`${TASK_SHORT[t]}: ${count} suppliers${def ? `, planned default ${def.name}` : ''}. Open`}
+      className={`group flex min-w-0 flex-col gap-20 rounded-24 border p-20 text-left transition-colors lg:p-24 ${focusCls}`}
+      style={{ background: tint(c, 7), borderColor: tint(c, 28) } as CSSProperties}
+    >
+      <span className="flex items-start justify-between gap-8">
+        <TaskIcon t={t} />
+        <ChevronRight size={20} aria-hidden="true" className="mt-4 text-adm-muted transition-transform group-hover:translate-x-2" />
+      </span>
+      <span className="flex min-w-0 flex-col gap-4">
+        <span className="text-20 font-semibold leading-[1.2] text-adm-ink">{TASK_SHORT[t]}</span>
+        <span className="flex items-baseline gap-6">
+          <span className="text-40 font-semibold leading-none tabular-nums text-adm-ink">{count}</span>
+          <span className={`${label12} text-adm-muted`}>suppliers</span>
+        </span>
+        <span className="mt-4 truncate text-13 leading-[1.4] text-adm-ink-2" title={def ? `Planned default: ${def.name}` : 'No planned default'}>
+          {def ? def.name : 'No default'}
+        </span>
+      </span>
+    </button>
+  )
+}
+
+/** Who uses what, collapsed: one column of function dots per task. */
+function UsageGlance({ onOpen }: { onOpen: () => void }) {
+  return (
+    <div className="flex flex-col gap-20 rounded-24 border border-adm-line bg-adm-surface p-20 lg:p-24">
+      <div className="flex items-center justify-between gap-12">
+        <h2 className="text-20 font-semibold leading-[1.2] text-adm-ink">Who uses what</h2>
+        <button type="button" data-open-matrix="" onClick={onOpen} className={`inline-flex shrink-0 items-center gap-4 rounded-full border border-adm-line px-14 py-8 text-14 font-semibold text-adm-ink hover:bg-adm-hover ${focusCls}`}>
+          Matrix <ChevronRight size={16} aria-hidden="true" />
+        </button>
+      </div>
+      <div role="img" aria-label="Functions that use each task; open the matrix for the words" className="grid grid-cols-7 gap-4">
+        {TASKS.map((t) => (
+          <div key={t} className="flex flex-col items-center gap-10">
+            <TaskIcon t={t} size="sm" />
+            <div className="flex flex-col items-center gap-6">
+              {FUNCTIONS.map((f) => (
+                <span
+                  key={f}
+                  className="size-10 rounded-full"
+                  style={TASK_USAGE[t][f] ? { background: FN_COLOR[f] } : { boxShadow: 'inset 0 0 0 1.5px var(--color-adm-line)' }}
+                />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <FnLegend />
+    </div>
+  )
+}
+
+function FnLegend() {
+  return (
+    <ul className="flex flex-wrap gap-x-14 gap-y-6" aria-label="Functions">
+      {FUNCTIONS.map((f) => (
+        <li key={f} className={`flex items-center gap-6 ${label12} text-adm-muted`}>
+          <span aria-hidden="true" className="size-8 rounded-full" style={{ background: FN_COLOR[f] }} />
+          {FUNCTION_LABEL[f]}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function TournamentCard({ onOpen }: { onOpen: () => void }) {
+  const champs = useMemo(() => tournamentEffect(DEFAULT_QUALITY_WEIGHT).champions, [])
+  return (
+    <div className="flex flex-col gap-20 rounded-24 border p-20 lg:p-24" style={{ background: tint('var(--color-adm-s2)', 6), borderColor: tint('var(--color-adm-s2)', 28) }}>
+      <div className="flex items-center justify-between gap-12">
+        <div className="flex min-w-0 items-center gap-12">
+          <span aria-hidden="true" className="flex size-40 shrink-0 items-center justify-center rounded-12 bg-adm-s2 text-white"><Swords size={20} /></span>
+          <div className="flex min-w-0 flex-col gap-2">
+            <span className={`${label12} text-adm-serious-ink`}>Simulation</span>
+            <h2 className="text-20 font-semibold leading-[1.2] text-adm-ink">AI model tournament</h2>
+          </div>
+        </div>
+        <button type="button" data-open-sim="" onClick={onOpen} className={`inline-flex shrink-0 items-center gap-4 rounded-full bg-adm-s2 px-14 py-8 text-14 font-semibold text-white hover:opacity-90 ${focusCls}`}>
+          Open <span className="hidden sm:inline">simulation</span> <ChevronRight size={16} aria-hidden="true" />
+        </button>
+      </div>
+      <ul className="flex flex-wrap gap-8" aria-label="Champions at the default weight">
+        {MEDIA.map((m) => (
+          <li key={m} className="flex min-w-0 items-center gap-6 rounded-full border border-adm-line bg-adm-surface py-4 pl-4 pr-12 text-13 text-adm-ink">
+            <TaskIcon t={m} size="sm" />
+            <Trophy size={13} aria-label="Champion" className="shrink-0 text-adm-serious-ink" />
+            <span className="truncate font-semibold">{supplier(champs[m]).name}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/** The "i": status meanings, figure labels, sources and caveats. */
+function InfoPop({ sum }: { sum: ReturnType<typeof hubSummary> }) {
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    const onDown = (e: MouseEvent) => box.current && !box.current.contains(e.target as Node) && setOpen(false)
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('mousedown', onDown)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('mousedown', onDown)
+    }
+  }, [open])
+  return (
+    <div ref={box} className="relative ml-auto">
+      <button
+        type="button"
+        data-hub-info=""
+        aria-expanded={open}
+        aria-label="About these figures"
+        onClick={() => setOpen((v) => !v)}
+        className={`flex size-36 items-center justify-center rounded-full border border-adm-line text-adm-ink-2 hover:bg-adm-hover ${focusCls}`}
+      >
+        <Info size={18} aria-hidden="true" />
+      </button>
+      {open && (
+        <div role="dialog" aria-label="About these figures" className="absolute right-0 top-44 z-30 flex w-[340px] max-w-[calc(100vw-32px)] flex-col gap-14 rounded-16 border border-adm-line bg-adm-surface p-20 text-14 leading-[1.55] text-adm-ink-2 shadow-xl">
+          <div className="flex items-center justify-between">
+            <span className={`${label12} text-adm-muted`}>About these figures</span>
+            <button type="button" aria-label="Close" onClick={() => setOpen(false)} className={`-m-6 rounded-8 p-6 text-adm-muted hover:bg-adm-hover ${focusCls}`}><X size={16} aria-hidden="true" /></button>
+          </div>
+          <p className="text-15 font-semibold text-adm-ink">
+            {sum.suppliers} suppliers · {sum.vendors} vendors · {sum.inUse} planned defaults · {sum.candidates + sum.notIntegrated} candidates or not integrated
+          </p>
+          <p>{STATUS_NOTE}</p>
+          <p className="[&>span]:mx-2">
+            Every figure is labelled: <Tag l="list-price" /> the supplier’s own page, <Tag l="assumption" /> ours, <Tag l="computed" /> from the cost model. The catalogue is the <Link className={linkCls} to="/admin/reports/cost">Cost report</Link>’s.
+          </p>
+          <p className="flex flex-wrap items-center gap-x-12 gap-y-4 text-13">
+            <span className="flex items-center gap-6"><StatusDot s="in-use" /> {STATUS_TEXT['in-use']}</span>
+            <span className="flex items-center gap-6"><StatusDot s="candidate" /> {STATUS_TEXT.candidate}</span>
+            <span className="flex items-center gap-6"><StatusDot s="not-integrated" /> {STATUS_TEXT['not-integrated']}</span>
+          </p>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/* ---------------------------------------------------------- Drawer contents */
+
+function SupplierRows({ list, onOpen }: { list: HubEntry[]; onOpen: (id: string) => void }) {
+  return (
+    <ul className="-mx-16 flex flex-col lg:-mx-20">
+      {list.map((e) => {
+        const p = splitPrice(e.price)
+        return (
+          <li key={e.id} data-scan-row={e.id} className="border-b border-adm-line last:border-0">
+            <button type="button" onClick={() => onOpen(e.id)} aria-label={`${e.name}, ${STATUS_TEXT[e.status]}, details`} className="flex w-full min-w-0 items-center gap-12 px-16 py-16 text-left hover:bg-adm-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-adm-accent lg:px-20">
+              <StatusDot s={e.status} />
+              <span className="flex min-w-0 flex-1 flex-col gap-2">
+                <span className="line-clamp-2 text-15 font-semibold leading-[1.3] text-adm-ink">{e.name}</span>
+                <span className="truncate text-13 text-adm-muted">{e.vendor === '—' ? STATUS_TEXT[e.status] : e.vendor}</span>
+              </span>
+              <span className="flex max-w-[45%] shrink-0 flex-col items-end gap-2 text-right">
+                <span className="text-24 font-semibold leading-none tabular-nums text-adm-ink">{p.big}</span>
+                {p.unit && <span className="line-clamp-2 text-12 leading-[1.35] text-adm-muted">{p.unit}</span>}
+              </span>
+              <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-adm-muted" />
+            </button>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+/** The full supplier card, content unchanged since U224. */
 function SupplierDetail({ e }: { e: HubEntry }) {
+  const p = splitPrice(e.price)
   return (
     <div data-supplier={e.id} className="flex flex-col gap-24">
+      <div className="flex flex-col gap-6">
+        <span className="text-40 font-semibold leading-none tabular-nums text-adm-ink">{p.big}</span>
+        {p.unit && <span className="text-13 text-adm-muted">{p.unit}</span>}
+      </div>
       <div className="flex flex-wrap gap-6">
         <StatusChip s={e.status} />
         <Chip>{TASK_LABEL[e.task]}</Chip>
@@ -96,8 +339,8 @@ function SupplierDetail({ e }: { e: HubEntry }) {
             { label: 'API key', value: e.checklist.apiKey },
             { label: 'Rate limits', value: e.checklist.rateLimits },
             { label: 'Licence', value: e.checklist.licence },
-            ...(e.pros.length ? [{ label: 'For', value: <ul className="flex flex-col gap-6">{e.pros.map((p) => <li key={p}>{p}</li>)}</ul> }] : []),
-            ...(e.cons.length ? [{ label: 'Against', value: <ul className="flex flex-col gap-6">{e.cons.map((p) => <li key={p}>{p}</li>)}</ul> }] : []),
+            ...(e.pros.length ? [{ label: 'For', value: <ul className="flex flex-col gap-6">{e.pros.map((x) => <li key={x}>{x}</li>)}</ul> }] : []),
+            ...(e.cons.length ? [{ label: 'Against', value: <ul className="flex flex-col gap-6">{e.cons.map((x) => <li key={x}>{x}</li>)}</ul> }] : []),
           ]}
         />
       </div>
@@ -105,42 +348,61 @@ function SupplierDetail({ e }: { e: HubEntry }) {
   )
 }
 
-/** Tasks × functions as a matrix of marks; a row opens every use in words. */
+/** Tasks × functions, full: a row opens every use in words. */
 function UsageMatrix({ onOpen }: { onOpen: (t: Task) => void }) {
   return (
-    <div className="overflow-x-auto rounded-16 border border-adm-line bg-adm-surface">
-      <table className="w-full min-w-[560px] text-left">
-        <caption className="sr-only">Which function uses a supplier for each task. Open a task for what each one uses it for.</caption>
-        <thead>
-          <tr className="border-b border-adm-line">
-            <th scope="col" className={`px-16 py-12 ${READ.eyebrow}`}>Task</th>
-            {FUNCTIONS.map((f) => <th key={f} scope="col" className={`px-6 py-12 text-center ${READ.eyebrow} tracking-[0.04em]`}>{FUNCTION_LABEL[f]}</th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {TASKS.map((t) => (
-            <tr key={t} data-usage-row={t} className="border-b border-adm-line last:border-0">
-              <th scope="row" className="p-0 font-normal">
-                <button type="button" onClick={() => onOpen(t)} className="flex w-full items-center gap-6 px-16 py-12 text-left text-14 font-semibold text-adm-ink hover:bg-adm-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-adm-accent">
-                  <span className="min-w-0 flex-1">{TASK_LABEL[t]}</span>
-                  <ChevronRight size={16} aria-hidden className="shrink-0 text-adm-muted" />
-                </button>
-              </th>
-              {FUNCTIONS.map((f) => (
-                <td key={f} className="px-6 py-12 text-center">
-                  {TASK_USAGE[t][f] ? <span role="img" className="inline-block size-10 rounded-full bg-adm-s1" aria-label={`${FUNCTION_LABEL[f]} uses it`} /> : <span className="text-adm-muted" aria-label="not used">—</span>}
-                </td>
-              ))}
-            </tr>
+    <>
+    <FnLegend />
+    <table className="-mx-16 w-[calc(100%+32px)] text-left lg:-mx-20 lg:w-[calc(100%+40px)]">
+      <caption className="sr-only">Which function uses a supplier for each task. Open a task for what each one uses it for.</caption>
+      <thead>
+        <tr className="border-b border-adm-line">
+          <th scope="col" className={`py-10 pl-16 lg:pl-20 ${label12} text-adm-muted`}>Task</th>
+          {FUNCTIONS.map((f) => (
+            <th key={f} scope="col" className="px-2 py-10 text-center">
+              <span className="sr-only">{FUNCTION_LABEL[f]}</span>
+              <span aria-hidden="true" className="inline-block size-8 rounded-full" style={{ background: FN_COLOR[f] }} />
+            </th>
           ))}
-        </tbody>
-      </table>
-    </div>
+          <th aria-hidden="true" className="w-28" />
+        </tr>
+      </thead>
+      <tbody>
+        {TASKS.map((t) => (
+          <tr key={t} data-usage-row={t} className="border-b border-adm-line last:border-0">
+            <th scope="row" className="p-0 font-normal">
+              <button type="button" onClick={() => onOpen(t)} className="flex w-full items-center gap-10 py-12 pl-16 text-left text-15 font-semibold text-adm-ink hover:bg-adm-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-adm-accent lg:pl-20">
+                <TaskIcon t={t} size="sm" />
+                <span className="min-w-0 flex-1 truncate">{TASK_SHORT[t]}</span>
+              </button>
+            </th>
+            {FUNCTIONS.map((f) => (
+              <td key={f} className="px-2 py-12 text-center">
+                {TASK_USAGE[t][f] ? (
+                  <span role="img" className="inline-block size-12 rounded-full" style={{ background: FN_COLOR[f] }} aria-label={`${FUNCTION_LABEL[f]} uses it`} />
+                ) : (
+                  <span className="inline-block size-12 rounded-full" style={{ boxShadow: 'inset 0 0 0 1.5px var(--color-adm-line)' }} aria-label="not used" role="img" />
+                )}
+              </td>
+            ))}
+            <td className="pr-12 text-adm-muted"><ChevronRight size={16} aria-hidden="true" /></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    </>
   )
 }
 
 function UsageDetail({ t }: { t: Task }) {
-  return <DetailList rows={FUNCTIONS.map((f) => ({ label: FUNCTION_LABEL[f], value: TASK_USAGE[t][f] ?? <span className="text-adm-muted">—</span> }))} />
+  return (
+    <DetailList
+      rows={FUNCTIONS.map((f) => ({
+        label: FUNCTION_LABEL[f],
+        value: TASK_USAGE[t][f] ?? <span className="text-adm-muted">—</span>,
+      }))}
+    />
+  )
 }
 
 function Tournament() {
@@ -152,16 +414,16 @@ function Tournament() {
     return `${d >= 0 ? '+' : ''}${Math.round(d * 100)}% vs Balanced`
   }
   return (
-    <div className="flex flex-col gap-24">
-      <div className="rounded-16 border border-adm-s2/45 bg-adm-s2/10 p-20">
+    <div data-tournament="" className="flex flex-col gap-24">
+      <div className="rounded-16 border border-adm-s2/45 bg-adm-s2/10 p-16">
         <p className="flex items-center gap-6 text-15 font-semibold text-adm-serious-ink"><Swords size={16} aria-hidden /> What it is</p>
-        <p className={`mt-8 ${READ.body} text-adm-ink`}>
+        <p className="mt-8 text-15 leading-[1.6] text-adm-ink">
           For each task, the candidate suppliers compete on real chapters. Each one is scored on quality (what people do and say after a chapter) and on cost; the best score is the <b>champion</b> and gets most of the traffic, the others keep a small share so they can still win. This is separate from the AKP tournaments, which compete content, not suppliers.
         </p>
         <p className="mt-10 text-15 font-semibold leading-[1.6] text-adm-ink">This page is a simulation. A real tournament needs the backend and real users.</p>
       </div>
 
-      <div className={READ.card}>
+      <div>
         <label htmlFor="hub-weight" className="flex flex-wrap items-center justify-between gap-8 text-15 font-semibold text-adm-ink">
           <span>Quality vs cost weight</span>
           <span className="tabular-nums text-adm-ink-2">quality {pct}% · cost {100 - pct}%</span>
@@ -170,26 +432,26 @@ function Tournament() {
         <div className="mt-4 flex justify-between text-13 text-adm-muted"><span>Cheapest wins</span><span>Best quality wins</span></div>
       </div>
 
-      <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
-        <div className="rounded-16 border border-adm-s3/45 bg-adm-s3/10 p-20">
-          <p className="text-13 text-adm-good-ink">Cost per chapter (10 min) <Tag l="computed" /></p>
-          <p className="mt-6 text-28 font-semibold tabular-nums text-adm-ink">{usd(effect.perChapter)}</p>
-          <p className="mt-4 text-13 leading-[1.5] text-adm-ink-2">Today's estimate (Balanced option) {usd(effect.balancedPerChapter)} · {delta(effect.perChapter, effect.balancedPerChapter)}</p>
+      <div className="grid grid-cols-2 gap-12">
+        <div className="min-w-0 rounded-16 border border-adm-s3/45 bg-adm-s3/10 p-16">
+          <p className="text-12 font-semibold uppercase tracking-[0.06em] text-adm-good-ink">Per chapter <Tag l="computed" /></p>
+          <p className="mt-8 text-32 font-semibold leading-none tabular-nums text-adm-ink">{usd(effect.perChapter)}</p>
+          <p className="mt-8 text-13 leading-[1.45] text-adm-ink-2">Cost per chapter (10 min). Today's estimate (Balanced option) {usd(effect.balancedPerChapter)} · {delta(effect.perChapter, effect.balancedPerChapter)}</p>
         </div>
-        <div className="rounded-16 border border-adm-s5/40 bg-adm-s5/10 p-20">
-          <p className="text-13 text-adm-s5">Cost per StateFlip (sleep model) <Tag l="computed" /></p>
-          <p className="mt-6 text-28 font-semibold tabular-nums text-adm-ink">{usd(effect.perFlip)}</p>
-          <p className="mt-4 text-13 leading-[1.5] text-adm-ink-2">Today's estimate (Balanced option) {usd(effect.balancedPerFlip)} · {delta(effect.perFlip, effect.balancedPerFlip)}</p>
+        <div className="min-w-0 rounded-16 border border-adm-s5/40 bg-adm-s5/10 p-16">
+          <p className="text-12 font-semibold uppercase tracking-[0.06em] text-adm-s5">Per StateFlip <Tag l="computed" /></p>
+          <p className="mt-8 text-32 font-semibold leading-none tabular-nums text-adm-ink">{usd(effect.perFlip)}</p>
+          <p className="mt-8 text-13 leading-[1.45] text-adm-ink-2">Cost per StateFlip (sleep model). Today's estimate (Balanced option) {usd(effect.balancedPerFlip)} · {delta(effect.perFlip, effect.balancedPerFlip)}</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
+      <div className="flex flex-col gap-20">
         {MEDIA.map((m) => {
           const list = arms(m, w)
           return (
-            <div key={m} data-task={m} className={`min-w-0 ${READ.card}`}>
-              <h3 className={READ.h3}>{TASK_LABEL[m]}</h3>
-              <ol className="mt-14 flex flex-col gap-14">
+            <div key={m} data-task={m} className="flex min-w-0 flex-col gap-12">
+              <h3 className="flex items-center gap-8 text-16 font-semibold text-adm-ink"><TaskIcon t={m} size="sm" /> {TASK_LABEL[m]}</h3>
+              <ol className="flex flex-col gap-12">
                 {list.map((a, i) => (
                   <li key={a.id} className="text-14">
                     <div className="flex items-center justify-between gap-8">
@@ -200,9 +462,9 @@ function Tournament() {
                       <span className="shrink-0 font-semibold tabular-nums text-adm-ink">{Math.round(a.score)}</span>
                     </div>
                     <div className="mt-6 h-6 overflow-hidden rounded-full bg-adm-line" aria-hidden>
-                      <div className={`h-full rounded-full ${i === 0 ? 'bg-adm-s2' : 'bg-adm-s2/40'}`} style={{ width: `${Math.max(2, a.score)}%` }} />
+                      <div className="h-full rounded-full" style={{ width: `${Math.max(2, a.score)}%`, background: i === 0 ? TASK_STYLE[m].color : tint(TASK_STYLE[m].color, 40) }} />
                     </div>
-                    <p className="mt-6 text-12 text-adm-muted tabular-nums">quality {a.quality} (assumption) · {usd(a.cost)} a chapter (computed)</p>
+                    <p className="mt-6 text-12 tabular-nums text-adm-muted">quality {a.quality} (assumption) · {usd(a.cost)} a chapter (computed)</p>
                   </li>
                 ))}
               </ol>
@@ -210,11 +472,11 @@ function Tournament() {
           )
         })}
       </div>
-      <p className={READ.body}>
+      <p className="text-15 leading-[1.6] text-adm-ink-2">
         Champions at this weight: {MEDIA.map((m) => `${TASK_LABEL[m]}: ${supplier(effect.champions[m]).name}`).join(' · ')}.
       </p>
 
-      <Disclosure label="Scoring criteria and limits" hint="How the score is made">
+      <Disclosure label="Scoring criteria and limits">
         <div className="flex flex-col gap-10">
           <h3 className={READ.h3}>Quality score (0–100), from four signals</h3>
           <ul className="flex flex-col gap-12">
@@ -228,7 +490,7 @@ function Tournament() {
         </div>
         <div className="flex flex-col gap-10 border-t border-adm-line pt-16">
           <h3 className={READ.h3}>Cost score (0–100)</h3>
-          <p className={READ.body}>Cost of the task in one 10-minute chapter, from the list price × the cost model’s usage <Tag l="computed" />. The cheapest candidate scores 100, the others (cheapest + 1¢) ÷ (their cost + 1¢); the 1¢ keeps a free option from zeroing every paid one <Tag l="assumption" />.</p>
+          <p className="text-15 leading-[1.6] text-adm-ink-2">Cost of the task in one 10-minute chapter, from the list price × the cost model’s usage <Tag l="computed" />. The cheapest candidate scores 100, the others (cheapest + 1¢) ÷ (their cost + 1¢); the 1¢ keeps a free option from zeroing every paid one <Tag l="assumption" />.</p>
           <p className="text-15 font-semibold text-adm-ink">Score = w × quality + (1 − w) × cost score</p>
           <p className={READ.caption}>{SPEC_RULE}</p>
         </div>
@@ -243,75 +505,91 @@ function Tournament() {
   )
 }
 
+/* -------------------------------------------------------------------- Page */
+
+type View =
+  | { k: 'task'; t: Task }
+  | { k: 'supplier'; id: string; t: Task }
+  | { k: 'matrix' }
+  | { k: 'usage'; t: Task }
+  | { k: 'sim' }
+
+function BackButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+  return (
+    <button type="button" data-drawer-back="" onClick={onClick} className={`-ml-6 inline-flex items-center gap-4 self-start rounded-8 px-6 py-4 text-14 font-semibold text-adm-ink-2 hover:bg-adm-hover ${focusCls}`}>
+      <ArrowLeft size={16} aria-hidden="true" /> {children}
+    </button>
+  )
+}
+
 export function ApiHubPage() {
   const entries = useMemo(() => hubEntries(), [])
   const sum = hubSummary()
-  const [openId, setOpenId] = useState<string | null>(null)
-  const [openTask, setOpenTask] = useState<Task | null>(null)
-  const open = entries.find((e) => e.id === openId) ?? null
+  const [view, setView] = useState<View | null>(null)
+  const close = () => setView(null)
+
+  let kicker = ''
+  let title = ''
+  let body: ReactNode = null
+  if (view?.k === 'task') {
+    const list = entries.filter((e) => e.task === view.t)
+    kicker = `${list.length} suppliers`
+    title = TASK_LABEL[view.t]
+    body = <SupplierRows list={list} onOpen={(id) => setView({ k: 'supplier', id, t: view.t })} />
+  } else if (view?.k === 'supplier') {
+    const e = entries.find((x) => x.id === view.id)!
+    kicker = TASK_LABEL[e.task]
+    title = e.name
+    body = (
+      <div className="flex flex-col gap-16">
+        <BackButton onClick={() => setView({ k: 'task', t: view.t })}>{TASK_SHORT[view.t]}</BackButton>
+        <SupplierDetail e={e} />
+      </div>
+    )
+  } else if (view?.k === 'matrix') {
+    kicker = 'Our plan · nothing is live'
+    title = 'Who uses what'
+    body = <UsageMatrix onOpen={(t) => setView({ k: 'usage', t })} />
+  } else if (view?.k === 'usage') {
+    kicker = 'What each function uses'
+    title = TASK_LABEL[view.t]
+    body = (
+      <div className="flex flex-col gap-16">
+        <BackButton onClick={() => setView({ k: 'matrix' })}>Matrix</BackButton>
+        <UsageDetail t={view.t} />
+      </div>
+    )
+  } else if (view?.k === 'sim') {
+    kicker = 'Simulation · A47'
+    title = 'AI model tournament'
+    body = <Tournament />
+  }
+
   return (
-    <ReadPage>
-      <ReadHeader
-        title="API Hub"
-        meta={<RouteVersionTag />}
-        purpose="Every AI model supplier we could use, per task, and the tournament that would pick between them. No supplier is connected yet."
-      />
-
-      <Section id="hub-summary" eyebrow="Summary" title="Nothing calls an AI API yet" summary="The hub lists what the cost model prices and what we would need to integrate.">
-        <KeyFacts>
-          <KeyFact value={sum.suppliers} label={`suppliers across ${sum.tasks} tasks`} />
-          <KeyFact value={sum.vendors} label="vendors" />
-          <KeyFact value={sum.inUse} label="planned defaults (cost model, not connected)" />
-          <KeyFact value={sum.candidates + sum.notIntegrated} label="candidates or not integrated" />
-        </KeyFacts>
-        <Disclosure label="What the statuses and labels mean">
-          <p className={READ.body}>{STATUS_NOTE}</p>
-          <p className={`${READ.body} flex flex-wrap items-center gap-6`}>
-            Every figure is labelled: <Tag l="list-price" /> the supplier’s own page, <Tag l="assumption" /> ours, <Tag l="computed" /> from the cost model. The catalogue is the <Link className={linkCls} to="/admin/reports/cost">Cost report</Link>’s.
-          </p>
-        </Disclosure>
-      </Section>
-
-      <Section id="hub-suppliers" eyebrow="Suppliers" title="Suppliers per task" summary="Tap a supplier for its source, date, pipeline step and integration checklist.">
-        <div className="grid grid-cols-1 items-start gap-28 lg:grid-cols-2 lg:gap-x-24">
-          {TASKS.map((t) => (
-            <div key={t} className="flex min-w-0 flex-col gap-12">
-              <h3 className={READ.h3}>{TASK_LABEL[t]}</h3>
-              <ScanList
-                label={TASK_LABEL[t]}
-                onOpen={setOpenId}
-                items={entries.filter((e) => e.task === t).map((e) => ({
-                  id: e.id,
-                  title: e.name,
-                  line: e.vendor,
-                  lead: <Lead>{e.vendor === '—' ? e.name.charAt(0) : e.vendor.charAt(0)}</Lead>,
-                  chips: (
-                    <>
-                      <Chip tone={e.priceLabel === 'list price' ? 'info' : 'warning'}>{e.price}</Chip>
-                      <StatusChip s={e.status} />
-                    </>
-                  ),
-                }))}
-              />
-            </div>
-          ))}
+    <div className={`${READ.page} flex flex-col gap-40 lg:gap-48`}>
+      <header className="flex flex-col gap-8">
+        <div className="flex items-center gap-10">
+          <h1 className="text-32 font-semibold leading-[1.15] tracking-[-0.015em] text-adm-ink">API Hub</h1>
+          <RouteVersionTag />
+          <InfoPop sum={sum} />
         </div>
-      </Section>
+        <p className="text-15 leading-[1.5] text-adm-ink-2">Who can do each AI job, and at what price. None connected yet.</p>
+      </header>
 
-      <Section id="hub-usage" eyebrow="Plan" title="What each function uses" summary="Per task, which function would use a supplier. Our plan; nothing is live. Tap a task for the words.">
-        <UsageMatrix onOpen={setOpenTask} />
-      </Section>
+      <section aria-label="Tasks" className="grid grid-cols-2 gap-12 lg:grid-cols-4 lg:gap-16">
+        {TASKS.map((t) => (
+          <TaskTile key={t} t={t} count={entries.filter((e) => e.task === t).length} def={defaultOf(entries, t)} onOpen={() => setView({ k: 'task', t })} />
+        ))}
+      </section>
 
-      <Section id="hub-tournament" eyebrow="Simulation · A47" title="AI-model tournament" summary="How the hub would choose a supplier per task by competition rather than by hand, and what that does to cost.">
-        <Tournament />
-      </Section>
+      <section aria-label="Who uses what and the tournament" className="grid grid-cols-1 items-start gap-16 lg:grid-cols-2">
+        <UsageGlance onOpen={() => setView({ k: 'matrix' })} />
+        <TournamentCard onOpen={() => setView({ k: 'sim' })} />
+      </section>
 
-      <DetailDrawer open={!!open} kicker={open ? TASK_LABEL[open.task] : undefined} title={open?.name ?? ''} onClose={() => setOpenId(null)}>
-        {open && <SupplierDetail e={open} />}
+      <DetailDrawer open={!!view} kicker={kicker} title={title} onClose={close}>
+        {body}
       </DetailDrawer>
-      <DetailDrawer open={!!openTask} kicker="What each function uses" title={openTask ? TASK_LABEL[openTask] : ''} onClose={() => setOpenTask(null)}>
-        {openTask && <UsageDetail t={openTask} />}
-      </DetailDrawer>
-    </ReadPage>
+    </div>
   )
 }
