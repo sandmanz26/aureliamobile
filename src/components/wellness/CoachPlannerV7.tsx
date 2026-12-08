@@ -1,4 +1,4 @@
-import { Check, MessageCircle, Plus, Search, Sparkles, X } from 'lucide-react'
+import { Check, ChevronDown, MessageCircle, Plus, Search, Sparkles, X } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
@@ -24,6 +24,11 @@ import { MOOD_FACES, MOOD_LABELS } from '../daily/moods'
  * brain (admin/data/chapters.ts via lib/coachPlanner.ts), a two-week calendar
  * of which chapter lands on which day, and a daily check-in after which every
  * plan re-plans (predictions vs actuals). Nothing here is invented on screen.
+ *
+ * `simple` (design v8, U222, J311): the business owner found v7 "very
+ * overwhelming on copy side". One headline, big numbers, one button; the
+ * paragraph, the chart and the re-plan rule move behind More. Same data, same
+ * actions.
  */
 
 const WEEKDAY = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -34,7 +39,7 @@ const dateLabel = (iso: string) => {
 }
 const weeksLabel = (days: number) => (days >= 14 ? `about ${Math.round(days / 7)} weeks` : `${days} days`)
 
-export default function CoachPlannerV7() {
+export default function CoachPlannerV7({ simple = false }: { simple?: boolean }) {
   const [state, setState] = useState<PlannerState>(() => readPlanner())
   const [picking, setPicking] = useState(false)
   const [checking, setChecking] = useState(false)
@@ -51,6 +56,9 @@ export default function CoachPlannerV7() {
 
   return (
     <div className="mt-24 flex flex-col gap-16" data-coach-planner>
+      {simple ? (
+        <h2 className="text-[28px] font-semibold leading-[34px] text-text-primary">Your plan</h2>
+      ) : (
       <section aria-label="Coach Planner" className="flex flex-col gap-4">
         <p className="text-[14px] font-light leading-[20px] text-text-secondary">{dateLabel(today)}</p>
         <h2 className="text-[24px] font-medium leading-[30px] text-text-primary">Coach Planner</h2>
@@ -58,17 +66,20 @@ export default function CoachPlannerV7() {
           Work on up to {MAX_PLANS} changes at once. Each game plan is predicted by Aurelia’s model and updates with your check-ins.
         </p>
       </section>
+      )}
 
       {views.length === 0 ? (
-        <EmptyState onPick={() => setPicking(true)} />
+        <EmptyState simple={simple} onPick={() => setPicking(true)} />
       ) : (
         <>
-          <CheckInCard checked={checkedToday} updated={updated} onOpen={() => setChecking(true)} />
+          <CheckInCard simple={simple} checked={checkedToday} updated={updated} onOpen={() => setChecking(true)} />
           <div className="flex flex-col gap-16 lg:grid lg:grid-cols-2 lg:items-start">
-            <PlanCalendar views={views} today={today} selected={selected} onSelect={setSelected} checkIns={state.checkIns} />
+            <div className={simple ? 'order-2' : ''}>
+              <PlanCalendar simple={simple} views={views} today={today} selected={selected} onSelect={setSelected} checkIns={state.checkIns} />
+            </div>
             <div className="flex flex-col gap-16">
               {views.map((v) => (
-                <GamePlanCard key={v.entry.flipId} v={v} updated={updated} onRemove={() => commit(removePlan(state, v.entry.flipId))} />
+                <GamePlanCard key={v.entry.flipId} v={v} simple={simple} updated={updated} onRemove={() => commit(removePlan(state, v.entry.flipId))} />
               ))}
               {views.length < MAX_PLANS && (
                 <button
@@ -76,7 +87,7 @@ export default function CoachPlannerV7() {
                   onClick={() => setPicking(true)}
                   className="u-press flex h-56 items-center justify-center gap-8 rounded-24 border border-dashed border-[#CBC4B8] text-[16px] text-text-primary"
                 >
-                  <Plus size={18} aria-hidden="true" /> Add a need ({views.length} of {MAX_PLANS})
+                  <Plus size={18} aria-hidden="true" /> {simple ? 'Add a need' : `Add a need (${views.length} of ${MAX_PLANS})`}
                 </button>
               )}
             </div>
@@ -110,15 +121,19 @@ export default function CoachPlannerV7() {
   )
 }
 
-function EmptyState({ onPick }: { onPick: () => void }) {
+function EmptyState({ onPick, simple }: { onPick: () => void; simple: boolean }) {
   return (
     <section aria-label="No game plan yet" className="flex flex-col gap-16 rounded-24 border border-border-subtle bg-surface-default p-20">
       <span className="flex size-48 items-center justify-center rounded-full bg-[#FFF1DB] text-[#331B04]">
         <Sparkles size={22} aria-hidden="true" />
       </span>
+      {simple ? (
+        <p className="text-[22px] font-semibold leading-[28px] text-text-primary">What do you want to change?</p>
+      ) : (
       <p className="text-[16px] font-light leading-[24px] text-text-primary">
         Pick what you want to change: sleep, calm, focus, energy and more. Aurelia’s model works out how many short chapters it takes, how many minutes, and over how many days, then lays them on your calendar.
       </p>
+      )}
       <button type="button" onClick={onPick} className="u-press h-48 w-full rounded-12 bg-[#331B04] text-[16px] text-text-inverse">
         Pick up to {MAX_PLANS} needs
       </button>
@@ -126,14 +141,14 @@ function EmptyState({ onPick }: { onPick: () => void }) {
   )
 }
 
-function CheckInCard({ checked, updated, onOpen }: { checked: boolean; updated: boolean; onOpen: () => void }) {
+function CheckInCard({ checked, updated, onOpen, simple }: { checked: boolean; updated: boolean; onOpen: () => void; simple: boolean }) {
   return (
     <section aria-label="Daily check-in" className="flex items-center gap-12 rounded-24 bg-[#FFF1DB] p-16">
       <img src={MOOD_FACES[checked ? 3 : 2]} alt="" className="size-40 shrink-0" />
       <div className="min-w-0 flex-1">
         <p className="text-[16px] leading-[22px] text-text-primary">{checked ? 'Checked in today' : 'How are you feeling today?'}</p>
         <p className="text-[12px] leading-[16px] text-text-secondary">
-          {checked ? (updated ? 'Your plans were updated after your check-in.' : 'You can change it until tonight.') : 'About 20 seconds. Every plan re-plans after it.'}
+          {simple ? (checked ? (updated ? 'Plans updated' : 'Done for today') : '20 seconds') : checked ? (updated ? 'Your plans were updated after your check-in.' : 'You can change it until tonight.') : 'About 20 seconds. Every plan re-plans after it.'}
         </p>
       </div>
       <button type="button" onClick={onOpen} className="u-press h-40 shrink-0 rounded-12 bg-[#331B04] px-16 text-[14px] text-text-inverse">
@@ -143,7 +158,7 @@ function CheckInCard({ checked, updated, onOpen }: { checked: boolean; updated: 
   )
 }
 
-function PlanCalendar({ views, today, selected, onSelect, checkIns }: { views: PlanView[]; today: string; selected: string; onSelect: (d: string) => void; checkIns: PlannerState['checkIns'] }) {
+function PlanCalendar({ views, today, selected, onSelect, checkIns, simple }: { views: PlanView[]; today: string; selected: string; onSelect: (d: string) => void; checkIns: PlannerState['checkIns']; simple: boolean }) {
   const monday = addDays(today, -((new Date(`${today}T12:00:00`).getDay() + 6) % 7))
   const days = Array.from({ length: 14 }, (_, i) => addDays(monday, i))
   const feeling = new Map(checkIns.map((c) => [c.date, c.feeling]))
@@ -152,6 +167,7 @@ function PlanCalendar({ views, today, selected, onSelect, checkIns }: { views: P
     <section aria-label="Calendar" className="flex flex-col gap-12 rounded-24 border border-border-subtle bg-surface-default p-16">
       <div className="flex items-center justify-between">
         <h3 className="text-[16px] font-medium leading-[22px] text-text-primary">Two weeks</h3>
+        {!simple && (
         <ul className="flex gap-10">
           {views.map((v) => (
             <li key={v.entry.flipId} className="flex items-center gap-4 text-[12px] leading-[16px] text-text-secondary">
@@ -160,6 +176,7 @@ function PlanCalendar({ views, today, selected, onSelect, checkIns }: { views: P
             </li>
           ))}
         </ul>
+        )}
       </div>
       <div className="grid grid-cols-7 gap-y-6 text-center">
         {WEEKDAY.map((w) => (
@@ -235,7 +252,81 @@ function Ring({ done, total, colour }: { done: number; total: number; colour: st
   )
 }
 
-function GamePlanCard({ v, updated, onRemove }: { v: PlanView; updated: boolean; onRemove: () => void }) {
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+
+/** v8: one headline, one big number, one button; the rest behind More. */
+function SimplePlanCard({ v, updated, onRemove }: { v: PlanView; updated: boolean; onRemove: () => void }) {
+  const [more, setMore] = useState(false)
+  const { live } = v
+  const [from, to] = v.title.split('→').map((t) => t.trim())
+  const start = v.next
+  const weeks = live.daysLeft >= 14
+  return (
+    <section aria-label={`Plan: ${v.title}`} className="flex flex-col gap-16 rounded-32 bg-surface-default p-20 shadow-[0_8px_30px_rgba(51,27,4,0.08)]" data-game-plan>
+      <div className="flex items-start gap-12">
+        <span className="mt-9 size-10 shrink-0 rounded-full" style={{ background: v.colour }} aria-hidden="true" />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <h3 className="text-[22px] font-semibold leading-[28px] text-text-primary">{cap(to ?? v.title)}</h3>
+          {to && <p className="truncate text-[14px] leading-[20px] text-text-secondary">From {from.toLowerCase()}</p>}
+        </div>
+        <button type="button" onClick={onRemove} aria-label={`Stop the ${v.title} plan`} className="u-press -mr-6 -mt-4 flex size-32 shrink-0 items-center justify-center rounded-full text-icon-secondary">
+          <X size={18} />
+        </button>
+      </div>
+
+      {live.chaptersLeft > 0 ? (
+        <div className="flex items-end gap-24">
+          <p className="flex flex-col">
+            <span className="text-[56px] font-semibold leading-[56px] tabular-nums tracking-[-0.03em] text-text-primary">{live.chaptersLeft}</span>
+            <span className="text-[14px] leading-[20px] text-text-secondary">chapters to go</span>
+          </p>
+          <p className="flex flex-col">
+            <span className="text-[56px] font-semibold leading-[56px] tabular-nums tracking-[-0.03em] text-text-primary">~{weeks ? Math.round(live.daysLeft / 7) : live.daysLeft}</span>
+            <span className="text-[14px] leading-[20px] text-text-secondary">{weeks ? 'weeks' : 'days'}</span>
+          </p>
+          <div className="ml-auto">
+            <Ring done={live.chaptersDone} total={live.now.chapters} colour={v.colour} />
+          </div>
+        </div>
+      ) : (
+        <p className="text-[22px] font-semibold leading-[28px] text-text-primary">All chapters done.</p>
+      )}
+
+      {live.status !== 'new' && (
+        <p className={`flex items-center gap-8 self-start rounded-full px-12 py-6 text-[13px] leading-[18px] text-text-primary ${updated ? 'bg-[#FFF1DB]' : 'bg-[#F2F1EF]'}`} data-replan>
+          <Check size={14} aria-hidden="true" /> Updated after your check-in
+        </p>
+      )}
+
+      {start && (
+        <Link to="/chat" className="u-press flex h-56 w-full items-center justify-center rounded-full bg-[#331B04] text-[17px] font-medium text-text-inverse">
+          {start.listen > 1 ? 'Listen again' : 'Start'} · Chapter {start.chapter} · {start.minutes} min
+        </Link>
+      )}
+
+      <button type="button" onClick={() => setMore((m) => !m)} aria-expanded={more} className="u-press flex items-center gap-4 self-center text-[14px] text-text-secondary">
+        {more ? 'Less' : 'More'} <ChevronDown size={14} className={more ? 'rotate-180' : ''} aria-hidden="true" />
+      </button>
+      {more && (
+        <div className="flex flex-col gap-14 border-t border-border-subtle pt-14">
+          <p className="text-[14px] leading-[20px] text-text-primary">
+            {live.now.chapters} chapters · {live.now.totalMinutes} min in all · {v.entry.minutesPerDay} min a day
+          </p>
+          <PredictedVsActual v={v} />
+          {live.status !== 'new' && <p className="text-[13px] leading-[18px] text-text-secondary">{live.rule}</p>}
+          <p className="text-[11px] leading-[14px] text-text-secondary">Predicted by Aurelia’s model. Not a medical prediction.</p>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function GamePlanCard({ v, updated, onRemove, simple }: { v: PlanView; updated: boolean; onRemove: () => void; simple: boolean }) {
+  if (simple) return <SimplePlanCard v={v} updated={updated} onRemove={onRemove} />
+  return <FullPlanCard v={v} updated={updated} onRemove={onRemove} />
+}
+
+function FullPlanCard({ v, updated, onRemove }: { v: PlanView; updated: boolean; onRemove: () => void }) {
   const { live } = v
   const now = live.now
   const changed = live.status !== 'new'

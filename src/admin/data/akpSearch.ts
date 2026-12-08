@@ -24,8 +24,8 @@ export interface Searchable {
 }
 
 /** True when every query word starts a word in the id, name or description. */
-export const matchesAkp = (a: Searchable, words: string[]): boolean => {
-  const hay = `${a.uId ?? ''} ${a.id} ${a.legacyId ?? ''} ${a.name} ${a.description}`
+export const matchesAkp = (a: Searchable, words: string[], extra = ''): boolean => {
+  const hay = `${a.uId ?? ''} ${a.id} ${a.legacyId ?? ''} ${a.name} ${a.description} ${extra}`
   return words.every((w) => startsWord(hay, w))
 }
 
@@ -38,12 +38,12 @@ export const akpRank = (a: Searchable, q: string): number => {
   return 3
 }
 
-/** Filter and rank; a blank query keeps the list and its order. */
-export function searchAkps<T extends Searchable>(list: T[], q: string): T[] {
+/** Filter and rank; a blank query keeps the list and its order. `alias` adds more text to match (AKP 3.0 id and name, U223). */
+export function searchAkps<T extends Searchable>(list: T[], q: string, alias?: (a: T) => string): T[] {
   const words = queryWords(q)
   if (!words.length) return list
   return list
-    .filter((a) => matchesAkp(a, words))
+    .filter((a) => matchesAkp(a, words, alias?.(a)))
     .map((a, i) => ({ a, i, r: akpRank(a, q) }))
     .sort((x, y) => x.r - y.r || x.i - y.i)
     .map((x) => x.a)

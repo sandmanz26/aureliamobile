@@ -11,8 +11,11 @@ import { SourceTile } from './SourceTile'
  * ChatGPT Health look: one compact white list, each row a mark, the name, a
  * status line and a trailing check (connected) or + (connect); + opens
  * "Connect more accounts", and Next shows what the first sync found.
+ *
+ * `simple` (design v8, U222, J311): a headline and one sentence; the privacy
+ * note folds into it. Same list, same connect flow.
  */
-export function DataSourcesV6({ onRequest }: { onRequest: () => void }) {
+export function DataSourcesV6({ onRequest, simple = false }: { onRequest: () => void; simple?: boolean }) {
   const [state, setState] = useState<SourceState>(() => readSources(onboardingAnswers()?.wearable))
   const [connecting, setConnecting] = useState<string[] | null>(null)
   const [now, setNow] = useState(() => Date.now())
@@ -34,9 +37,11 @@ export function DataSourcesV6({ onRequest }: { onRequest: () => void }) {
     <div className="mt-24 flex flex-col gap-16">
       <div className="flex items-end justify-between gap-12">
         <div className="flex min-w-0 flex-col gap-2">
-          <h2 className="text-[20px] font-medium leading-[26px] text-text-primary">Connected accounts</h2>
+          <h2 className={simple ? 'text-[28px] font-semibold leading-[34px] text-text-primary' : 'text-[20px] font-medium leading-[26px] text-text-primary'}>
+            {simple ? 'Your apps' : 'Connected accounts'}
+          </h2>
           <p className="text-[14px] font-light leading-[20px] text-text-secondary">
-            {connected.length} of {V6_SOURCES.length} connected · only you see this
+            {simple ? 'Aurelia reads summaries only. Only you see them.' : `${connected.length} of ${V6_SOURCES.length} connected · only you see this`}
           </p>
         </div>
         <button
@@ -83,9 +88,11 @@ export function DataSourcesV6({ onRequest }: { onRequest: () => void }) {
         })}
       </ul>
 
-      <p className="text-[12px] leading-[18px] text-text-secondary">
-        Aurelia reads summaries, never raw messages or calendar titles. Tap a check to disconnect; what it read is deleted.
-      </p>
+      {!simple && (
+        <p className="text-[12px] leading-[18px] text-text-secondary">
+          Aurelia reads summaries, never raw messages or calendar titles. Tap a check to disconnect; what it read is deleted.
+        </p>
+      )}
 
       <button
         type="button"
@@ -93,8 +100,8 @@ export function DataSourcesV6({ onRequest }: { onRequest: () => void }) {
         className="u-press flex w-full items-center gap-12 rounded-[20px] border border-border-subtle bg-surface-default px-16 py-14 text-left"
       >
         <span className="min-w-0 flex-1">
-          <span className="block text-[14px] font-medium leading-[20px] text-text-primary">Don’t see your device or app?</span>
-          <span className="block text-[12px] leading-[16px] text-text-secondary">Tell us what you’d like to see next</span>
+          <span className="block text-[14px] font-medium leading-[20px] text-text-primary">{simple ? 'Missing an app?' : 'Don’t see your device or app?'}</span>
+          {!simple && <span className="block text-[12px] leading-[16px] text-text-secondary">Tell us what you’d like to see next</span>}
         </span>
         <ChevronRight size={18} className="shrink-0 text-icon-secondary" aria-hidden="true" />
       </button>

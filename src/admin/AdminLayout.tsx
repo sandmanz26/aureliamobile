@@ -150,12 +150,14 @@ const NAV: NavGroup[] = [
       ...(RELEASES.akpInsights ? [{ to: '/admin/akp-insights', label: 'AKP Insights', flag: 'admin', hint: 'Which AKPs drive the sleep StateFlip: what each adds, AKPs per chapter across the five media, the AKP journey and the causal network' }] : []),
       // U218 (J305): staging only (RELEASES).
       ...(RELEASES.akpExplorer ? [{ to: '/admin/akp-explorer', label: 'AKP Explorer', flag: 'admin', hint: 'Every AKP as a graph with filters and snapshots, the catalogue health monitor and its version history' }] : []),
+      // U223 (J312): staging only (RELEASES). Replaces AKP proposal 1.0, 2.0 and 2.1 in the menu.
+      ...(RELEASES.akp3 ? [{ to: '/admin/akp-3', label: 'AKP 3.0', flag: 'admin', hint: 'The final AKP structure after the red team: core, extended and dormant, the 3.0 names and ids, evidence levels and what changed from 2.1' }] : []),
       // U174 (J232): staging only (RELEASES).
-      ...(RELEASES.akpProposal ? [{ to: '/admin/akp-proposal', label: 'AKP proposal', flag: 'adminAkpProposal', hint: 'Proposal for approval: 4 functions + Analysis, one AKP shape, 16 build steps to 8' }] : []),
+      ...(RELEASES.akpProposal && !RELEASES.akp3 ? [{ to: '/admin/akp-proposal', label: 'AKP proposal', flag: 'adminAkpProposal', hint: 'Proposal for approval: 4 functions + Analysis, one AKP shape, 16 build steps to 8' }] : []),
       // U179 (J238): staging only (RELEASES).
-      ...(RELEASES.akpProposal2 ? [{ to: '/admin/akp-proposal-2', label: 'AKP proposal 2.0', flag: 'adminAkpProposal2', hint: 'Before 1.0 → after 2.0: one naming for all four functions, each as a knowledge tree, Brand media for marketing' }] : []),
+      ...(RELEASES.akpProposal2 && !RELEASES.akp3 ? [{ to: '/admin/akp-proposal-2', label: 'AKP proposal 2.0', flag: 'adminAkpProposal2', hint: 'Before 1.0 → after 2.0: one naming for all four functions, each as a knowledge tree, Brand media for marketing' }] : []),
       // U199 (J275): staging only (RELEASES).
-      ...(RELEASES.akpProposal21 ? [{ to: '/admin/akp-proposal-2-1', label: 'AKP proposal 2.1', flag: 'adminAkpProposal21', hint: 'Before 2.0 → after 2.1: Business 18 dimensions (draft), Wellness one level deeper, inside the media, the dynamic prompt, how a script and video are built' }] : []),
+      ...(RELEASES.akpProposal21 && !RELEASES.akp3 ? [{ to: '/admin/akp-proposal-2-1', label: 'AKP proposal 2.1', flag: 'adminAkpProposal21', hint: 'Before 2.0 → after 2.1: Business 18 dimensions (draft), Wellness one level deeper, inside the media, the dynamic prompt, how a script and video are built' }] : []),
       ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips' }] : []),
       ...(RELEASES.stateFlips
         ? [
@@ -249,6 +251,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
   '/admin/akps': Blocks,
   '/admin/akp-insights': Waypoints,
   '/admin/akp-explorer': Share2,
+  '/admin/akp-3': Layers,
   '/admin/akp-proposal': Lightbulb,
   '/admin/akp-proposal-2': Lightbulb,
   '/admin/akp-proposal-2-1': Lightbulb,
@@ -324,12 +327,14 @@ const NAV2: NavGroup[] = [
       ...(RELEASES.akpInsights ? [{ to: '/admin/akp-insights', label: 'AKP Insights', flag: 'admin', hint: 'Which AKPs drive the sleep StateFlip: what each adds, AKPs per chapter across the five media, the AKP journey and the causal network' }] : []),
       // U218 (J305): staging only (RELEASES).
       ...(RELEASES.akpExplorer ? [{ to: '/admin/akp-explorer', label: 'AKP Explorer', flag: 'admin', hint: 'Every AKP as a graph with filters and snapshots, the catalogue health monitor and its version history' }] : []),
+      // U223 (J312): staging only (RELEASES). Replaces AKP proposal 1.0, 2.0 and 2.1 in the menu.
+      ...(RELEASES.akp3 ? [{ to: '/admin/akp-3', label: 'AKP 3.0', flag: 'admin', hint: 'The final AKP structure after the red team: core, extended and dormant, the 3.0 names and ids, evidence levels and what changed from 2.1' }] : []),
       // U174 (J232): staging only (RELEASES).
-      ...(RELEASES.akpProposal ? [{ to: '/admin/akp-proposal', label: 'AKP proposal', flag: 'adminAkpProposal', hint: 'Proposal for approval: 4 functions + Analysis, one AKP shape, 16 build steps to 8' }] : []),
+      ...(RELEASES.akpProposal && !RELEASES.akp3 ? [{ to: '/admin/akp-proposal', label: 'AKP proposal', flag: 'adminAkpProposal', hint: 'Proposal for approval: 4 functions + Analysis, one AKP shape, 16 build steps to 8' }] : []),
       // U179 (J238): staging only (RELEASES).
-      ...(RELEASES.akpProposal2 ? [{ to: '/admin/akp-proposal-2', label: 'AKP proposal 2.0', flag: 'adminAkpProposal2', hint: 'Before 1.0 → after 2.0: one naming for all four functions, each as a knowledge tree, Brand media for marketing' }] : []),
+      ...(RELEASES.akpProposal2 && !RELEASES.akp3 ? [{ to: '/admin/akp-proposal-2', label: 'AKP proposal 2.0', flag: 'adminAkpProposal2', hint: 'Before 1.0 → after 2.0: one naming for all four functions, each as a knowledge tree, Brand media for marketing' }] : []),
       // U199 (J275): staging only (RELEASES).
-      ...(RELEASES.akpProposal21 ? [{ to: '/admin/akp-proposal-2-1', label: 'AKP proposal 2.1', flag: 'adminAkpProposal21', hint: 'Before 2.0 → after 2.1: Business 18 dimensions (draft), Wellness one level deeper, inside the media, the dynamic prompt, how a script and video are built' }] : []),
+      ...(RELEASES.akpProposal21 && !RELEASES.akp3 ? [{ to: '/admin/akp-proposal-2-1', label: 'AKP proposal 2.1', flag: 'adminAkpProposal21', hint: 'Before 2.0 → after 2.1: Business 18 dimensions (draft), Wellness one level deeper, inside the media, the dynamic prompt, how a script and video are built' }] : []),
       ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips', hint: 'The product: a bad state turned into a good one. Sleep in full and all 125 StateFlips' }] : []),
       // U170 (J226): chapters as the one unit. Staging only (RELEASES).
       ...(RELEASES.chapters ? [{ to: '/admin/chapters', label: 'Chapters', flag: 'adminChapters', hint: 'One chapter = progress, learning, cost and habit: its five layers, cost per chapter, and the Coach Planner' }] : []),
@@ -372,6 +377,7 @@ const NAV2: NavGroup[] = [
           // U178 (J237): every version update gets a before / after page to sign off. Staging only (RELEASES).
           ...(RELEASES.uiV6 ? [{ to: '/admin/versions/v6', label: 'v6 before / after', flag: 'admin', hint: 'Design version 6: Data sources and Progress analytics, before → after, with your decisions' }] : []),
           ...(RELEASES.uiV7 ? [{ to: '/admin/versions/v7', label: 'v7 before / after', flag: 'admin', hint: 'Design version 7: the Coach Planner (3 game plans in parallel, re-planned after check-ins), before → after, with your decisions' }] : []),
+          ...(RELEASES.uiV8 ? [{ to: '/admin/versions/v8', label: 'v8 before / after', flag: 'admin', hint: 'Design version 8: the app made simple (journey story, swipe cards, fewer words), each feature wired to an MVP metric target' }] : []),
           ...(RELEASES.buyerAgent ? [{ to: '/admin/buyer-agent', label: 'Buyer agent runs (older version)', flag: 'adminBuyerAgent', hidden: true, hint: 'Every buyer agent run in full; the Buyer agent report summarises it' }] : []),
         ]
       : [],

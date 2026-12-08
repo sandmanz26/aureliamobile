@@ -76,6 +76,8 @@ export const RELEASES = {
   uiV6: BUILD.environment !== 'production',
   /** Design v7 (U182, J241): v6 + the Coach Planner (up to 3 StateFlips in parallel, each with a game plan predicted by the AI brain and re-planned after every daily check-in), and Admin → v7 before / after. Staging only until asked. */
   uiV7: BUILD.environment !== 'production',
+  /** Design v8 (U222, J311): v7 + a card-based, simple consumer experience (the "Your journey" story, the recommended-needs swipe deck, short copy on Plan and Data sources), and Admin → v8 before / after with each feature wired to an MVP metric target. Staging only until asked. */
+  uiV8: BUILD.environment !== 'production',
   /** Admin → AI brain → AKP proposal 2.0 (U179, J238): proposal 1.0 before → 2.0 after, with the business owner's 2–3 Dec feedback (universal naming, knowledge trees, Brand media for marketing, before/after rule). On production since U180 (J239, on request). */
   akpProposal2: true,
   /** Admin → AI brain → AKP proposal 2.1 (U199, J275): the business owner's four questions on 2.0 answered on the page (Wellness third level, 18 drafted Business dimensions, how a session and its prompt are built, our defaults). Staging only until asked. */
@@ -114,4 +116,6 @@ export const RELEASES = {
   stateFlipDepth: BUILD.environment !== 'production',
   /** Admin → AI brain → AKP Explorer (U218, J305; A37): the whole catalogue as a filterable graph (media, layer, function, source, usage, connection type) with saved snapshots, an AKP health monitor and the catalogue's version history. Staging only until asked. */
   akpExplorer: BUILD.environment !== 'production',
+  /** Admin → AI brain → AKP 3.0 (U223, J312): the red-team roast of AKP 2.1 and the final structure it produced (3.0 ids and names, core / extended / dormant, evidence and review fields). On: the old AKP proposals 1.0, 2.0 and 2.1 leave the menu and redirect to /admin/akp-3, and AKPs, Explorer, Insights and Big picture show 3.0 ids and names. A view layer: the live AKP data is unchanged. Staging only until asked. */
+  akp3: BUILD.environment !== 'production',
 } as const
