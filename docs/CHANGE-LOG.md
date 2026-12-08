@@ -19,6 +19,10 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-08 — API Hub v6: the middle ground (U227, J316)
+
+Compact task tiles (32px icon, 16px title, 24px count, what the task does, the default with its cost per chapter, status counts; ~241 × 166 at 1280), an "All suppliers" table grouped by task (rows open the supplier drawer), and the matrix and tournament cards with one sentence and key values each. Every field still reachable (tested). Reached: `web_app`, `admin_cms`. Not `web_prod` (moves on request); not `mobile_app` (admin only).
+
 ### 2026-12-08 — API Hub v5: tiles and one drawer (U225, J314)
 
 Title, one line and seven task tiles (icon, colour, supplier count, planned default); suppliers, the full supplier card, the function matrix and the tournament simulation in one drawer; notes behind an "i" pop-over; nothing removed (tested). Words above the fold 160 → 58 at 402px. Reached: `web_app`, `admin_cms`. Not `web_prod` (moves on request); not `mobile_app` (admin only).
