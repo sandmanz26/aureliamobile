@@ -22,6 +22,12 @@ every time — that is the whole point of it existing.
 ### 2026-12-05 — StateFlip depth: slider dynamics for every StateFlip, cost per chapter, metric lines by week (U217, J304)
 
 Staging only (`RELEASES.stateFlipDepth`): a trajectory chart with sliders for any of the 125 StateFlips (StateFlips → Any StateFlip and each drawer), each chapter's cost and predicted uplift with today vs the repetitions proposal, and the Cost report's three metric lines by chapter or calendar week. Views only; the live model's numbers are unchanged and pinned by a snapshot test.
+### 2026-12-08 — AKP 3.0 after a red team, on staging (U223, J312)
+
+A red-team roast of AKP proposal 2.1 (`docs/research/akp-red-team.md`, 14 findings) and AKP 3.0, its final structure, as a view over the live catalogue: Admin → AI brain → AKP 3.0 (`/admin/akp-3`). Core 1,549 / extended 1,415 / dormant 1,094; naming v2 adopted; evidence and review fields; Business in 16 dimensions; Marketing inside Brand; Phase. With `RELEASES.akp3` (staging only) the old proposals leave the menu and redirect, and AKPs, Explorer, Insights and Big picture show 3.0 ids and names. The AKP data is unchanged.
+
+Branches: `web_app`, `admin_cms`. Not `web_prod`, not `mobile_app` (admin only).
+
 ### 2026-12-05 — AKP Explorer on staging (U218, J305)
 
 Admin → AI brain → AKP Explorer: the whole AKP catalogue as a filterable graph (media, layer, function, source, StateFlips served, connection type) with stat tiles, minimap and saved snapshots; an AKP Health Monitor; and the catalogue's version history with a version diff and per-AKP ids. Staging only (`RELEASES.akpExplorer`); /admin/akps unchanged.
