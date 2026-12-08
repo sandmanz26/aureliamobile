@@ -111,6 +111,11 @@
 | A88 | Brand needs analysis too: brand awareness across organic channels, marketing analysis, CAC + LTV | 2026-12-05 brief (22.01) | done in the API Hub plan (U215, staging) |
 | A89 | Deep research: the next step for the AI brain and Admin that makes sense for MVP market-fit validation ("we have directed it into substantial business AI system for wellness"); the PDF regenerated to the latest state | 2026-12-05 chat (02.01–02.02), relayed by the product owner | done (U216, J301): `docs/research/next-steps-ai-brain-admin.md` (12-week, 3-phase plan to a 60–100-person sleep pilot with preset go/iterate/pivot rules) and the rebuilt 24-page PDF with a closing "What comes next" section; waiting on his 8 pilot decisions |
 | A90 | Be careful with insights: the Bahasa/language finding feels off against the depth we want to uncover (therapeutic, causal) | 2026-12-05 brief (02.55) | received; reframe proposed (J302) |
+| A91 | Forecast roadmap with time estimates (admin finish → app iterations → backend ~200 h per his Backend API Plan v2 → pilot); backend asks when to start | 2026-12-07 brief | kept (not started) |
+| A92 | Version-update model: app iterations simulated against personas and MVP targets, showing which features drive uplifts (Product = target metrics; Wellness = StateFlips, chapter uplifts) | 2026-12-07 brief | kept (not started) |
+| A93 | App simplicity: v7 copy is overwhelming, "too complicated"; reach Apple / Insight Timer / ChatGPT Health simplicity in UI and copy size | 2026-12-07 brief | kept (not started) |
+| A94 | Proactive chat: first message summarises latest Data-source insights and recommends more media | 2026-12-07 brief | kept (not started) |
+| A95 | Wrapped-style shareable progress story (minutes listened, rank) | 2026-12-07 brief (21.03) | kept (not started) |
 
 ---
 
