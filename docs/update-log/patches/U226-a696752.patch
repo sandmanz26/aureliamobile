@@ -1,0 +1,1157 @@
+From a696752b857d4c33d85dca89eda1abed34b774c0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 8 Dec 2026 23:10:14 +0000
+Subject: [PATCH] AI brain Dashboard: real-market readiness model (U226, J315)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/App.tsx                            |   2 +
+ src/admin/AdminLayout.tsx              |   5 +-
+ src/admin/data/brainReadiness.test.ts  |  83 +++++
+ src/admin/data/brainReadiness.ts       | 497 +++++++++++++++++++++++++
+ src/admin/data/elementVersions.ts      |   7 +
+ src/admin/data/pageHelp.ts             |   6 +
+ src/admin/pages/BrainDashboardPage.tsx | 439 ++++++++++++++++++++++
+ src/versions/releases.ts               |   2 +
+ 8 files changed, 1040 insertions(+), 1 deletion(-)
+ create mode 100644 src/admin/data/brainReadiness.test.ts
+ create mode 100644 src/admin/data/brainReadiness.ts
+ create mode 100644 src/admin/pages/BrainDashboardPage.tsx
+
+diff --git a/src/App.tsx b/src/App.tsx
+index 26fce92..20cc224 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -88,6 +88,7 @@ const AuditPage = lazy(() => import('./admin/pages/AuditPage').then((m) => ({ de
+ const SettingsPage = lazy(() => import('./admin/pages/SettingsPage').then((m) => ({ default: m.SettingsPage })))
+ const UserJourneyPage = lazy(() => import('./admin/pages/UserJourneyPage').then((m) => ({ default: m.UserJourneyPage })))
+ const BusinessFunnelPage = lazy(() => import('./admin/pages/BusinessFunnelPage').then((m) => ({ default: m.BusinessFunnelPage })))
++const BrainDashboardPage = lazy(() => import('./admin/pages/BrainDashboardPage').then((m) => ({ default: m.BrainDashboardPage })))
+ const CommandCenterPage = lazy(() => import('./admin/pages/CommandCenterPage').then((m) => ({ default: m.CommandCenterPage })))
+ const ApiHubPage = lazy(() => import('./admin/pages/ApiHubPage').then((m) => ({ default: m.ApiHubPage })))
+ const AkpExplorerPage = lazy(() => import('./admin/pages/brain/AkpExplorerPage').then((m) => ({ default: m.AkpExplorerPage })))
+@@ -295,6 +296,7 @@ export default function App() {
+             <Route path="akps" element={<AkpsPage />} />
+             {/* U163 (J217): plain meanings of the words, before the Overview. */}
+             {/* U198 (J271, A49): staging only (RELEASES). */}
++            {RELEASES.brainDashboard && <Route path="brain-dashboard" element={<BrainDashboardPage />} />}
+             {RELEASES.commandCenter && <Route path="command-center" element={<CommandCenterPage />} />}
+             {RELEASES.bigPicture && <Route path="big-picture" element={<BigPicturePage />} />}
+             {/* U213 (J298): staging only (RELEASES). */}
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index 21b8cc6..0ed5c22 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -54,7 +54,7 @@ import {
+   X,
+ } from 'lucide-react'
+ import type { LucideIcon } from 'lucide-react'
+-import { GitCompareArrows, Plug, Share2, Swords } from 'lucide-react'
++import { Gauge, GitCompareArrows, Plug, Share2, Swords } from 'lucide-react'
+ import { Suspense, useEffect, useRef, useState } from 'react'
+ import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
+ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+@@ -271,6 +271,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
+   '/admin/reports/combination': Layers,
+   '/admin/reports/cost': BadgeDollarSign,
+   '/admin/api-hub': Plug,
++  '/admin/brain-dashboard': Gauge,
+   '/admin/reports/b2b2c': Handshake,
+   '/admin/reports/competitors': Swords,
+   '/admin/reports/metrics': Calculator,
+@@ -314,6 +315,8 @@ const NAV2: NavGroup[] = [
+     description: 'What the AI knows: wellness, product, business and brand',
+     defaultOpen: true,
+     items: [
++      // U226 (J315): staging only (RELEASES). First in the group.
++      ...(RELEASES.brainDashboard ? [{ to: '/admin/brain-dashboard', label: 'Dashboard', flag: 'admin', hint: 'How ready the AI brain is for the real market, what blocks it, and everything behind it' }] : []),
+       // U198 (J271, A49): staging only (RELEASES).
+       ...(RELEASES.commandCenter ? [{ to: '/admin/command-center', label: 'Command Center', flag: 'admin', hint: 'The smallest feature set that reaches the MVP targets, and the AKPs behind it' }] : []),
+       // U191 (J259): staging only (RELEASES).
+diff --git a/src/admin/data/brainReadiness.test.ts b/src/admin/data/brainReadiness.test.ts
+new file mode 100644
+index 0000000..f7833b6
+--- /dev/null
++++ b/src/admin/data/brainReadiness.test.ts
+@@ -0,0 +1,83 @@
++import { describe, expect, it } from 'vitest'
++import { DIMENSION_IDS, READINESS_CONFIG, READINESS_HISTORY, brainFacts, countOpenQuestions, readiness, stageOf } from './brainReadiness'
++
++const whole = (n: number) => Number.isInteger(n) && n >= 0 && n <= 100
++
++describe('brain readiness (U226)', () => {
++  const r = readiness()
++
++  it('weights sum to 1, one per dimension', () => {
++    const w = DIMENSION_IDS.map((id) => READINESS_CONFIG.weights[id])
++    expect(w.every((x) => x > 0)).toBe(true)
++    expect(Math.round(w.reduce((a, b) => a + b, 0) * 1000)).toBe(1000)
++    expect(r.dimensions).toHaveLength(10)
++  })
++
++  it('every score is a whole number from 0 to 100', () => {
++    expect(whole(r.real) && whole(r.built)).toBe(true)
++    for (const d of r.dimensions) {
++      expect(whole(d.real) && whole(d.built)).toBe(true)
++      for (const i of d.indicators) expect(whole(i.score)).toBe(true)
++    }
++    for (const b of r.blockers) expect(Number.isInteger(b.impact) && b.impact >= 0).toBe(true)
++  })
++
++  it('every judgement has a score and a one-line rationale, and is labelled', () => {
++    for (const id of DIMENSION_IDS) {
++      for (const j of Object.values(READINESS_CONFIG.judgements[id])) {
++        expect(whole(j.score)).toBe(true)
++        expect(j.why.length).toBeGreaterThan(20)
++        expect(j.why).not.toContain('\n')
++      }
++    }
++    const judged = r.dimensions.flatMap((d) => d.indicators).filter((i) => i.kind === 'judgement')
++    expect(judged.length).toBe(DIMENSION_IDS.reduce((n, id) => n + Object.keys(READINESS_CONFIG.judgements[id]).length, 0))
++  })
++
++  it('reads the facts from the modules', () => {
++    const f = brainFacts()
++    expect(f.akpCore + f.akpExtended + f.akpDormant).toBe(f.akpTotal)
++    expect(f.flips).toBe(125)
++    expect(f.flipsWithPlan).toBe(1)
++    expect(f.openQuestions).toBeGreaterThan(20)
++    expect(countOpenQuestions('### FILE-1 · a\n### AKP-2 · b\n## 3 · c')).toBe(2)
++  })
++
++  it('changes when the data changes', () => {
++    const f = brainFacts()
++    const knowledge = (x: typeof r) => x.dimensions.find((d) => d.id === 'knowledge')!
++    const reviewed = readiness({ ...f, akpReviewed: f.akpCore })
++    expect(knowledge(reviewed).real).toBeGreaterThan(knowledge(r).real)
++    expect(reviewed.real).toBeGreaterThan(r.real)
++    const users = readiness({ ...f, realUsers: 100, validatedScalesLive: 1 })
++    expect(users.real).toBeGreaterThan(r.real)
++    expect(users.built).toBe(r.built)
++    const fewerPlans = readiness({ ...f, flipsWithPlan: 60 })
++    expect(fewerPlans.built).toBeGreaterThan(r.built)
++  })
++
++  it('built is ahead of real today, and the stage follows', () => {
++    expect(r.built).toBeGreaterThan(r.real)
++    expect(r.stage.id).toBe(stageOf(r.built, r.real))
++    expect(stageOf(10, 0)).toBe('concept')
++    expect(stageOf(80, 50)).toBe('pilot')
++    expect(stageOf(90, 80)).toBe('market')
++  })
++
++  it('blockers are ordered by impact, each computed from its facts', () => {
++    expect(r.blockers.length).toBeGreaterThanOrEqual(3)
++    for (let i = 1; i < r.blockers.length; i++) expect(r.blockers[i - 1].impact).toBeGreaterThanOrEqual(r.blockers[i].impact)
++    expect(r.blockers.every((b) => b.impact > 0)).toBe(true)
++  })
++
++  it('is deterministic', () => {
++    expect(JSON.stringify(readiness())).toBe(JSON.stringify(r))
++  })
++
++  it('the last history entry matches the model (update it with the config)', () => {
++    const last = READINESS_HISTORY.at(-1)!
++    expect(last.version).toBe(READINESS_CONFIG.version)
++    expect(last.date).toBe(READINESS_CONFIG.lastReviewed)
++    expect({ real: last.real, built: last.built }).toEqual({ real: r.real, built: r.built })
++  })
++})
+diff --git a/src/admin/data/brainReadiness.ts b/src/admin/data/brainReadiness.ts
+new file mode 100644
+index 0000000..d651d49
+--- /dev/null
++++ b/src/admin/data/brainReadiness.ts
+@@ -0,0 +1,497 @@
++import openQuestionsMd from '../../../docs/OPEN-QUESTIONS.md?raw'
++import { PRODUCTION_VERSIONS, UI_VERSIONS } from '../../versions/versions'
++import { brainMetrics, stageChance } from './aiBrain'
++import { akp3Summary } from './akp3/akp3'
++import { FINDINGS } from './akp3/redTeam'
++import { healthChecks } from './akpExplorer'
++import { hubSummary } from './apiHub'
++import { v2Tallies } from './buyerAgentV2'
++import { ELEMENT_VERSIONS } from './elementVersions'
++import { frameworkSummary } from './mediaFrameworks'
++import { OWNER_ASKS } from './ownerAsks'
++import { summaryV5 } from './personasV5'
++import { flipBasis } from './stateFlipDepth'
++import { stateFlips } from './stateFlips'
++
++/**
++ * How ready is the Aurelia AI brain for the real market? (U226, J315)
++ *
++ * A maintainable model, read by Admin → AI brain → Dashboard. Three parts:
++ *
++ * 1. `brainFacts()` reads the live data modules (AKP 3.0, the health monitor,
++ *    StateFlips, media frameworks, API Hub, personas v5, the buyer agent, the
++ *    business owner's asks, the design versions) plus `REAL_WORLD`, the few
++ *    facts no module holds yet (real users, connected suppliers, backend hours).
++ * 2. `READINESS_CONFIG` is the one editable place for our judgement: the
++ *    weights, one judgement score with a rationale per dimension and side, the
++ *    stage thresholds and the gate's blockers. It carries `version` and
++ *    `lastReviewed`.
++ * 3. `readiness(facts, config)` is pure: every indicator is a 0–100 score,
++ *    a dimension's score is the mean of its indicators (a judgement counts as
++ *    one indicator), and the overall score is the weighted sum.
++ *
++ * Two scores, kept apart on purpose:
++ * - **Built** (design maturity): exists as a design, a model or a simulation.
++ * - **Real** (real-market readiness): works with real people or real data.
++ *
++ * Updating it when the AI brain changes: change the data (the facts follow),
++ * revisit each judgement, bump `version` and `lastReviewed`, and append the
++ * new scores to `READINESS_HISTORY`. `brainReadiness.test.ts` fails until the
++ * last history entry matches what the model computes.
++ */
++
++/* ================================================================= Facts */
++
++/** Facts about the world that no data module holds yet. Change them when they change. */
++export const REAL_WORLD = {
++  /** People who have used Aurelia for real (signed up, played, checked in). */
++  realUsers: 0,
++  /** User interviews held (three, before v5: U053, J049). */
++  interviews: 3,
++  /** Supplier APIs actually called (API Hub: "No supplier API is called yet"). */
++  suppliersConnected: 0,
++  /** Sessions generated for a real person. */
++  sessionsGenerated: 0,
++  /** Validated scales (e.g. ISI) collected in the app. */
++  validatedScalesLive: 0,
++  /** Backend hours built, of the plan's estimate. */
++  backendHoursBuilt: 0,
++  backendHoursPlanned: 200,
++  /** Safety pieces that work: crisis detection, an escalation route, consent that is stored, a DPIA, admin sign-in. */
++  safetyPiecesLive: 0,
++  safetyPiecesNeeded: 5,
++  /** People who paid, or signed a letter of intent. */
++  realBuyers: 0,
++  /** Feedback events that reached the model (AI Judge, tournament). */
++  learningEvents: 0,
++} as const
++
++export interface BrainFacts {
++  akpTotal: number
++  akpCore: number
++  akpExtended: number
++  akpDormant: number
++  akpReviewed: number
++  akpEvidenceBacked: number
++  akpPracticeBased: number
++  akpOrphan: number
++  healthChecks: number
++  healthChecksGood: number
++  healthChecksCritical: number
++  redTeamCritical: number
++  flips: number
++  flipsKitReady: number
++  flipsWithPlan: number
++  frameworkSteps: number
++  frameworkStepsReady: number
++  frameworkStepsPartial: number
++  suppliers: number
++  supplierTasks: number
++  supplierTasksWithDefault: number
++  personas: number
++  personaClusters: number
++  personaClustersCovered: number
++  personasKeywordMatched: number
++  mvpTargets: number
++  mvpTargetsReachedInModel: number
++  simulatedBuyers: number
++  stagingVersions: number
++  productionVersions: number
++  asks: number
++  asksDone: number
++  asksStaging: number
++  asksOpen: number
++  asksWaiting: number
++  openQuestions: number
++  lastAdminUpdate: string
++  realUsers: number
++  interviews: number
++  suppliersConnected: number
++  sessionsGenerated: number
++  validatedScalesLive: number
++  backendHoursBuilt: number
++  backendHoursPlanned: number
++  safetyPiecesLive: number
++  safetyPiecesNeeded: number
++  realBuyers: number
++  learningEvents: number
++}
++
++/** "### FILE-1 · …" headings in docs/OPEN-QUESTIONS.md. */
++export const countOpenQuestions = (md: string) => (md.match(/^### [A-Z]+-\d+ ·/gm) ?? []).length
++
++let FACTS: BrainFacts | undefined
++
++/** Every fact the model reads, from the live modules. Cached: the modules are static per build. */
++export function brainFacts(): BrainFacts {
++  if (FACTS) return FACTS
++  const s = akp3Summary()
++  const checks = healthChecks()
++  const flips = stateFlips()
++  const fw = frameworkSummary()
++  const hub = hubSummary()
++  const p = summaryV5()
++  const metrics = brainMetrics()
++  const ask = (...st: string[]) => OWNER_ASKS.filter((a) => st.includes(a.status)).length
++  FACTS = {
++    akpTotal: s.total,
++    akpCore: s.byTier.core,
++    akpExtended: s.byTier.extended,
++    akpDormant: s.byTier.dormant,
++    akpReviewed: s.byReview.reviewed + s.byReview.approved,
++    akpEvidenceBacked: s.byEvidence['evidence-backed'],
++    akpPracticeBased: s.byEvidence['practice-based'],
++    akpOrphan: s.byReason.orphan,
++    healthChecks: checks.length,
++    healthChecksGood: checks.filter((c) => c.level === 'good').length,
++    healthChecksCritical: checks.filter((c) => c.level === 'critical').length,
++    redTeamCritical: FINDINGS.filter((f) => f.severity === 'critical').length,
++    flips: flips.length,
++    flipsKitReady: s.kitReady,
++    flipsWithPlan: flips.filter((f) => flipBasis(f.id)?.hasChapterPlan).length,
++    frameworkSteps: fw.steps,
++    frameworkStepsReady: fw.exists,
++    frameworkStepsPartial: fw.partial,
++    suppliers: hub.suppliers,
++    supplierTasks: hub.tasks,
++    supplierTasksWithDefault: hub.inUse,
++    personas: p.people,
++    personaClusters: p.clusters,
++    personaClustersCovered: p.covered,
++    personasKeywordMatched: p.people - p.fallback,
++    mvpTargets: metrics.length,
++    mvpTargetsReachedInModel: metrics.filter((m) => stageChance(m) >= 1).length,
++    simulatedBuyers: v2Tallies().n,
++    stagingVersions: UI_VERSIONS.length,
++    productionVersions: PRODUCTION_VERSIONS.length,
++    asks: OWNER_ASKS.length,
++    asksDone: ask('done'),
++    asksStaging: ask('live', 'partial'),
++    asksOpen: ask('open', 'planned', 'parked'),
++    asksWaiting: ask('waiting', 'received'),
++    openQuestions: countOpenQuestions(openQuestionsMd),
++    lastAdminUpdate: ELEMENT_VERSIONS.flatMap((e) => e.history.map((h) => h.date)).sort().at(-1) ?? '',
++    ...REAL_WORLD,
++  }
++  return FACTS
++}
++
++/* ================================================================ Config */
++
++export type DimensionId = 'knowledge' | 'wellness' | 'content' | 'personal' | 'measure' | 'learning' | 'safety' | 'backend' | 'product' | 'business'
++export const DIMENSION_IDS: DimensionId[] = ['knowledge', 'wellness', 'content', 'personal', 'measure', 'learning', 'safety', 'backend', 'product', 'business']
++
++export type Side = 'built' | 'real'
++export interface Judgement { score: number; why: string }
++
++export type StageId = 'concept' | 'prototype' | 'pilot' | 'market'
++export const STAGES: { id: StageId; label: string; line: string }[] = [
++  { id: 'concept', label: 'Concept', line: 'Ideas and structure, little designed.' },
++  { id: 'prototype', label: 'Prototype', line: 'Designed and simulated; nobody real has used it.' },
++  { id: 'pilot', label: 'Pilot-ready', line: 'A small group of real people can use it safely and be measured.' },
++  { id: 'market', label: 'Market-ready', line: 'Proven with real users, safe, and paid for.' },
++]
++
++export interface Blocker {
++  id: string
++  title: string
++  line: string
++  dimension: DimensionId
++  /** The facts as they would be once this is done. The impact is computed from them. */
++  done: Partial<BrainFacts>
++}
++
++export interface ReadinessConfig {
++  version: string
++  lastReviewed: string
++  weights: Record<DimensionId, number>
++  judgements: Record<DimensionId, Partial<Record<Side, Judgement>>>
++  /** Built score needed to leave Concept; real scores needed for Pilot-ready and Market-ready. */
++  stageAt: { prototypeBuilt: number; pilotReal: number; marketReal: number }
++  blockers: Blocker[]
++}
++
++/**
++ * The one place to edit. Weights sum to 1. Judgement scores are 0–100 whole
++ * numbers with a one-line reason; change them with the reason.
++ */
++export const READINESS_CONFIG: ReadinessConfig = {
++  version: 'v1',
++  lastReviewed: '2026-12-08',
++  weights: {
++    knowledge: 0.14,
++    wellness: 0.14,
++    content: 0.12,
++    personal: 0.08,
++    measure: 0.12,
++    learning: 0.06,
++    safety: 0.12,
++    backend: 0.12,
++    product: 0.05,
++    business: 0.05,
++  },
++  judgements: {
++    knowledge: {
++      built: { score: 60, why: 'AKP 3.0 is the final structure after the red team, but 61% of the AKPs were drafted by us.' },
++    },
++    wellness: {
++      built: { score: 50, why: 'Sleep is designed end to end; the other 124 StateFlips run on the model’s average path.' },
++      real: { score: 10, why: 'The sleep plan leans on published sleep techniques, but no outcome has been measured on anyone.' },
++    },
++    content: {
++      built: { score: 45, why: 'A production brief exists for every chapter and the cost is priced; no supplier has produced a session.' },
++    },
++    personal: {
++      built: { score: 60, why: 'Onboarding questions place a person in a cluster in the model; the clusters and states are partly ours.' },
++      real: { score: 5, why: 'The onboarding screens exist in the app, but no placement is stored or checked against a real person.' },
++    },
++    measure: {
++      built: { score: 30, why: 'Four check-in questions and the ISI are chosen; there is no analytics or storage design in code.' },
++    },
++    learning: {
++      built: { score: 30, why: 'The AI Judge and the model tournament are simulations with assumed quality scores.' },
++      real: { score: 0, why: 'No feedback from a person reaches the model.' },
++    },
++    safety: {
++      built: { score: 25, why: '“Need help now?” is in the MVP set and the claims rules are written; crisis handling is not designed in detail.' },
++    },
++    backend: {
++      built: { score: 15, why: 'The data shapes and endpoints are specified for a backend engineer; nothing runs.' },
++    },
++    product: {
++      built: { score: 75, why: 'Eight design versions, three offered on production, and a simplified v8; every screen runs on sample data.' },
++      real: { score: 15, why: 'The app is online behind a password and three interviews shaped v5; nobody uses it for their sleep.' },
++    },
++    business: {
++      built: { score: 50, why: 'Pricing, channels and B2B2C are reasoned and simulated with synthetic buyers.' },
++      real: { score: 5, why: 'No real offer has been shown to a buyer; competitor prices are the only real anchor.' },
++    },
++  },
++  stageAt: { prototypeBuilt: 40, pilotReal: 40, marketReal: 75 },
++  blockers: [
++    {
++      id: 'backend',
++      title: 'Build the backend MVP',
++      line: 'Accounts, storage, generation jobs and payments, so a person is remembered tomorrow.',
++      dimension: 'backend',
++      done: { backendHoursBuilt: 200 },
++    },
++    {
++      id: 'pilot',
++      title: 'Run a 100-person sleep pilot',
++      line: 'Real people play chapters, check in and fill the ISI before and after.',
++      dimension: 'measure',
++      done: { realUsers: 100, validatedScalesLive: 1, learningEvents: 1000 },
++    },
++    {
++      id: 'review',
++      title: 'Review the core AKPs',
++      line: 'A wellness expert checks the 1,549 core AKPs and their claims; evidence named where it exists.',
++      dimension: 'knowledge',
++      done: { akpReviewed: 1549, akpEvidenceBacked: 400 },
++    },
++    {
++      id: 'suppliers',
++      title: 'Connect suppliers and generate sessions',
++      line: 'The four planned defaults called for real, one generated session per pilot person.',
++      dimension: 'content',
++      done: { suppliersConnected: 4, sessionsGenerated: 100 },
++    },
++    {
++      id: 'safety',
++      title: 'Put the safety floor in place',
++      line: 'Crisis detection, an escalation route, stored consent, a DPIA and admin sign-in.',
++      dimension: 'safety',
++      done: { safetyPiecesLive: 5 },
++    },
++  ],
++}
++
++/** One entry per review of the model. Append, never rewrite; the dashboard draws the trend from it. */
++export const READINESS_HISTORY: { version: string; date: string; real: number; built: number; note: string }[] = [
++  { version: 'v1', date: '2026-12-08', real: 4, built: 49, note: 'First readiness model: ten dimensions, built and real scored apart.' },
++]
++
++/* ================================================================= Model */
++
++export interface Indicator {
++  id: string
++  label: string
++  side: Side
++  /** The figure as shown, e.g. "0 of 1,549". */
++  value: string
++  /** How the 0–100 score is computed. */
++  how: string
++  score: number
++  kind: 'computed' | 'judgement'
++}
++
++export interface DimensionResult {
++  id: DimensionId
++  name: string
++  weight: number
++  built: number
++  real: number
++  status: string
++  indicators: Indicator[]
++  raise: string
++}
++
++const clamp = (x: number) => Math.max(0, Math.min(100, Math.round(x)))
++const share = (n: number, d: number) => (d > 0 ? clamp((n / d) * 100) : 0)
++const fmt = (n: number) => n.toLocaleString('en-US')
++const of = (n: number, d: number) => `${fmt(n)} of ${fmt(d)}`
++const mean = (xs: number[]) => (xs.length ? clamp(xs.reduce((a, b) => a + b, 0) / xs.length) : 0)
++
++type Raw = Omit<Indicator, 'kind'>
++const c = (id: string, side: Side, label: string, value: string, score: number, how: string): Raw => ({ id, side, label, value, score: clamp(score), how })
++
++interface DimensionDef {
++  name: string
++  status: (f: BrainFacts) => string
++  raise: string
++  indicators: (f: BrainFacts) => Raw[]
++}
++
++const DEFS: Record<DimensionId, DimensionDef> = {
++  knowledge: {
++    name: 'Knowledge base',
++    status: (f) => `${fmt(f.akpCore)} core AKPs, ${fmt(f.akpReviewed)} reviewed`,
++    raise: 'A wellness expert reviews the core and names the evidence where it exists.',
++    indicators: (f) => [
++      c('kit', 'built', 'StateFlips the core can fill', of(f.flipsKitReady, f.flips), share(f.flipsKitReady, f.flips), 'StateFlips that find a script, voice, music and image AKP in the core ÷ all StateFlips.'),
++      c('health', 'built', 'Health checks passing', of(f.healthChecksGood, f.healthChecks), share(f.healthChecksGood, f.healthChecks), 'Checks with no failing AKP ÷ all checks in the AKP health monitor.'),
++      c('live', 'built', 'AKPs not dormant', of(f.akpCore + f.akpExtended, f.akpTotal), share(f.akpCore + f.akpExtended, f.akpTotal), '(Core + extended) ÷ all AKPs.'),
++      c('reviewed', 'real', 'Core AKPs reviewed', of(f.akpReviewed, f.akpCore), share(f.akpReviewed, f.akpCore), 'Reviewed or approved AKPs ÷ core AKPs.'),
++      c('evidence', 'real', 'AKPs that cite evidence', of(f.akpEvidenceBacked, f.akpTotal), share(f.akpEvidenceBacked, Math.round(f.akpTotal / 4)), 'Evidence-backed AKPs ÷ a quarter of all AKPs (our bar: one in four cites a published source).'),
++      c('practice', 'real', 'AKPs from established practice', of(f.akpPracticeBased, f.akpTotal), share(f.akpPracticeBased, f.akpTotal), 'Practice-based AKPs ÷ all AKPs.'),
++    ],
++  },
++  wellness: {
++    name: 'Wellness model',
++    status: (f) => `${fmt(f.flips)} StateFlips, ${fmt(f.flipsWithPlan)} with a chapter plan`,
++    raise: 'Give the next StateFlips their own chapter plans, then measure sleep on real people.',
++    indicators: (f) => [
++      c('defined', 'built', 'StateFlips defined', fmt(f.flips), share(f.flips, 125), 'StateFlips with a bad state, a good state and milestones ÷ the 125 planned.'),
++      c('plans', 'built', 'StateFlips with a chapter plan', of(f.flipsWithPlan, f.flips), share(f.flipsWithPlan, f.flips), 'StateFlips whose every chapter names its AKPs ÷ all StateFlips. Only sleep has one.'),
++      c('outcome', 'real', 'Outcomes measured on people', fmt(f.realUsers), share(f.realUsers, 100), 'People with a before and after measure ÷ 100 (a first pilot).'),
++    ],
++  },
++  content: {
++    name: 'Content production',
++    status: (f) => `${fmt(f.suppliers)} suppliers priced, ${fmt(f.suppliersConnected)} connected`,
++    raise: 'Connect the four planned suppliers and generate a first real session.',
++    indicators: (f) => [
++      c('steps', 'built', 'Media steps ready', `${fmt(f.frameworkStepsReady)} ready, ${fmt(f.frameworkStepsPartial)} partial, of ${fmt(f.frameworkSteps)}`, share(f.frameworkStepsReady + f.frameworkStepsPartial / 2, f.frameworkSteps), '(Ready + half of partial) ÷ all steps in the voice, music, image and video frameworks.'),
++      c('defaults', 'built', 'AI jobs with a planned supplier', of(f.supplierTasksWithDefault, f.supplierTasks), share(f.supplierTasksWithDefault, f.supplierTasks), 'Tasks with a planned default in the API Hub ÷ all tasks.'),
++      c('connected', 'real', 'Suppliers connected', of(f.suppliersConnected, f.supplierTasksWithDefault), share(f.suppliersConnected, f.supplierTasksWithDefault), 'Suppliers called for real ÷ planned defaults.'),
++      c('generated', 'real', 'Sessions generated for a person', fmt(f.sessionsGenerated), share(f.sessionsGenerated, 100), 'Sessions generated for a real person ÷ 100.'),
++    ],
++  },
++  personal: {
++    name: 'Personalisation',
++    status: (f) => `${fmt(f.personas)} personas in ${fmt(f.personaClusters)} clusters`,
++    raise: 'Store real onboarding answers and check the placement against what people say.',
++    indicators: (f) => [
++      c('covered', 'built', 'Clusters with personas', of(f.personaClustersCovered, f.personaClusters), share(f.personaClustersCovered, f.personaClusters), 'The business owner’s clusters with at least one persona ÷ all clusters.'),
++      c('matched', 'built', 'Personas matched to a StateFlip by meaning', of(f.personasKeywordMatched, f.personas), share(f.personasKeywordMatched, f.personas), 'Personas whose main StateFlip comes from their own words, not the fallback ÷ all personas.'),
++      c('placed', 'real', 'Real people placed', fmt(f.realUsers), share(f.realUsers, 100), 'People placed by their own onboarding answers ÷ 100.'),
++    ],
++  },
++  measure: {
++    name: 'Measurement',
++    status: (f) => `${fmt(f.mvpTargets)} MVP targets set, ${fmt(f.realUsers)} real users`,
++    raise: 'Store check-ins and the ISI for pilot users; read the targets from them.',
++    indicators: (f) => [
++      c('targets', 'built', 'MVP targets with a definition', of(f.mvpTargets, 12), share(f.mvpTargets, 12), 'MVP targets with a formula and a threshold ÷ the 12 in the AI brain.'),
++      c('scale', 'real', 'Validated scales collected', fmt(f.validatedScalesLive), share(f.validatedScalesLive, 1), 'Validated scales stored in the app ÷ 1 (the ISI).'),
++      c('users', 'real', 'Real users measured', fmt(f.realUsers), share(f.realUsers, 100), 'People with check-ins stored ÷ 100.'),
++    ],
++  },
++  learning: {
++    name: 'Learning loop',
++    status: () => 'AI Judge and tournament modelled only',
++    raise: 'Feed pilot check-ins into a first learned AI Judge, chapter by chapter.',
++    indicators: (f) => [c('events', 'real', 'Feedback events learned from', fmt(f.learningEvents), share(f.learningEvents, 1000), 'Check-ins or ratings that updated the model ÷ 1,000.')],
++  },
++  safety: {
++    name: 'Safety and compliance',
++    status: (f) => `${fmt(f.safetyPiecesLive)} of ${fmt(f.safetyPiecesNeeded)} safety pieces live`,
++    raise: 'Crisis detection, an escalation route, stored consent, a DPIA and admin sign-in.',
++    indicators: (f) => [
++      c('redteam', 'built', 'Critical red-team findings answered', `${fmt(f.redTeamCritical)} critical`, f.redTeamCritical > 0 ? 50 : 100, 'Each AKP red-team critical has a fix in 3.0’s structure; the fix (review, evidence) is not done: 50 while any critical is open.'),
++      c('pieces', 'real', 'Safety pieces working', of(f.safetyPiecesLive, f.safetyPiecesNeeded), share(f.safetyPiecesLive, f.safetyPiecesNeeded), 'Crisis detection, escalation, stored consent, DPIA, admin sign-in: working ÷ 5.'),
++    ],
++  },
++  backend: {
++    name: 'Backend and infrastructure',
++    status: (f) => `${fmt(f.backendHoursBuilt)} of about ${fmt(f.backendHoursPlanned)} hours built`,
++    raise: 'Build accounts, storage, generation jobs and payments.',
++    indicators: (f) => [c('hours', 'real', 'Backend built', `${fmt(f.backendHoursBuilt)} of ${fmt(f.backendHoursPlanned)} h`, share(f.backendHoursBuilt, f.backendHoursPlanned), 'Hours built ÷ the plan’s estimate. Counts on both sides: a backend is real or it is not.')],
++  },
++  product: {
++    name: 'Product and app',
++    status: (f) => `${fmt(f.productionVersions)} versions on production, ${fmt(f.stagingVersions)} on staging`,
++    raise: 'Put the app in front of pilot users and run the next interviews.',
++    indicators: (f) => [
++      c('versions', 'built', 'Design versions on staging', fmt(f.stagingVersions), share(f.stagingVersions, 8), 'Design versions ÷ 8 (v8, the simplified design, is the target).'),
++      c('interviews', 'real', 'User interviews', fmt(f.interviews), share(f.interviews, 20), 'Interviews held ÷ 20.'),
++    ],
++  },
++  business: {
++    name: 'Business readiness',
++    status: (f) => `${fmt(f.simulatedBuyers)} simulated buyers, ${fmt(f.realBuyers)} real`,
++    raise: 'Show a real price to pilot users and sign one B2B2C partner.',
++    indicators: (f) => [
++      c('targets', 'built', 'MVP targets reached in the model', of(f.mvpTargetsReachedInModel, f.mvpTargets), share(f.mvpTargetsReachedInModel, f.mvpTargets), 'Targets whose simulated value meets the target ÷ all targets.'),
++      c('buyers', 'real', 'Real buyers', fmt(f.realBuyers), share(f.realBuyers, 50), 'People or partners who paid or signed ÷ 50.'),
++    ],
++  },
++}
++
++/** The backend counts on both sides: a design of it is not a backend. */
++const BOTH_SIDES = new Set<DimensionId>(['backend'])
++
++export interface Readiness {
++  version: string
++  lastReviewed: string
++  real: number
++  built: number
++  stage: (typeof STAGES)[number]
++  next: (typeof STAGES)[number] | null
++  dimensions: DimensionResult[]
++  blockers: (Blocker & { impact: number; dimensionName: string })[]
++}
++
++function score(f: BrainFacts, cfg: ReadinessConfig) {
++  const dimensions: DimensionResult[] = DIMENSION_IDS.map((id) => {
++    const def = DEFS[id]
++    const indicators: Indicator[] = def.indicators(f).map((r) => ({ ...r, kind: 'computed' as const }))
++    if (BOTH_SIDES.has(id)) for (const i of [...indicators]) if (i.side === 'real') indicators.push({ ...i, id: `${i.id}-b`, side: 'built' })
++    for (const side of ['built', 'real'] as Side[]) {
++      const j = cfg.judgements[id][side]
++      if (j) indicators.push({ id: `judgement-${side}`, label: side === 'built' ? 'Our judgement of the design' : 'Our judgement of real use', side, value: `${j.score} / 100`, how: j.why, score: clamp(j.score), kind: 'judgement' })
++    }
++    const sideScore = (s: Side) => mean(indicators.filter((i) => i.side === s).map((i) => i.score))
++    return { id, name: def.name, weight: cfg.weights[id], built: sideScore('built'), real: sideScore('real'), status: def.status(f), indicators, raise: def.raise }
++  })
++  const total = (s: Side) => clamp(dimensions.reduce((t, d) => t + d.weight * d[s], 0))
++  return { dimensions, real: total('real'), built: total('built') }
++}
++
++export function stageOf(built: number, real: number, at = READINESS_CONFIG.stageAt): StageId {
++  if (built < at.prototypeBuilt) return 'concept'
++  if (real < at.pilotReal) return 'prototype'
++  if (real < at.marketReal) return 'pilot'
++  return 'market'
++}
++
++/** The whole model. Pure: the same facts and config give the same result. */
++export function readiness(f: BrainFacts = brainFacts(), cfg: ReadinessConfig = READINESS_CONFIG): Readiness {
++  const base = score(f, cfg)
++  const si = STAGES.findIndex((s) => s.id === stageOf(base.built, base.real, cfg.stageAt))
++  const blockers = cfg.blockers
++    .map((b) => ({ ...b, impact: score({ ...f, ...b.done }, cfg).real - base.real, dimensionName: DEFS[b.dimension].name }))
++    .sort((a, b) => b.impact - a.impact || a.id.localeCompare(b.id))
++  return { version: cfg.version, lastReviewed: cfg.lastReviewed, real: base.real, built: base.built, stage: STAGES[si], next: STAGES[si + 1] ?? null, dimensions: base.dimensions, blockers }
++}
+diff --git a/src/admin/data/elementVersions.ts b/src/admin/data/elementVersions.ts
+index 1ff5e8b..1278e00 100644
+--- a/src/admin/data/elementVersions.ts
++++ b/src/admin/data/elementVersions.ts
+@@ -140,6 +140,13 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
+       { version: 'v1', date: '2026-11-28', uid: 'U148', change: 'Meta → Path → Script, 16 steps, with a worked sleep example.' },
+     ],
+   },
++  {
++    key: '/admin/brain-dashboard',
++    name: 'Dashboard',
++    history: [
++      { version: 'v1', date: '2026-12-08', uid: 'U226', change: 'How ready the AI brain is for the real market: real readiness and design maturity from ten dimensions, a drawer per dimension, the blockers by impact, the overview of everything and the trend.' },
++    ],
++  },
+   {
+     key: '/admin/command-center',
+     name: 'Command Center',
+diff --git a/src/admin/data/pageHelp.ts b/src/admin/data/pageHelp.ts
+index c7d38df..548692f 100644
+--- a/src/admin/data/pageHelp.ts
++++ b/src/admin/data/pageHelp.ts
+@@ -62,6 +62,12 @@ export const PAGE_HELP: Record<string, PageHelp> = {
+     how: ['Read top to bottom: one sentence first, then each word, then the whole system.', 'Each colour stands for one idea and stays the same in every section.'],
+     note: 'The sleep score’s start (25), target (85) and pace are planning assumptions, not measured.',
+   },
++  '/admin/brain-dashboard': {
++    what: 'The AI brain in one view. It leads with how ready the AI brain is for the real market, then shows what blocks it and the main counts behind it.',
++    how: ['The ring is real-market readiness: what works with real people or real data. The bar beside it is design maturity: what exists as a design, a model or a simulation.', 'Each of the ten tiles is one dimension. The big number is real and the faint bar is design. Tap a tile to see its indicators, how each is computed, our judgement where data cannot decide, and what would raise it.', '"What blocks the market" lists the work that would move real readiness most. The points come from rerunning the model with that work done.', 'The tiles under "Everything at a glance" open their pages. The "i" explains the method.'],
++    terms: [['Real', 'Works with real people or real data.'], ['Design', 'Exists as a design, a model or a simulation.'], ['Judgement', 'Our own score where the data cannot decide, always shown with its reason.']],
++    note: 'Most indicators are computed from the live data. Weights and judgement scores are ours, kept in one config and reviewed whenever the AI brain changes.',
++  },
+   '/admin/api-hub': {
+     what: 'Every AI model supplier we price, per task (script, voice, music, image, video, analysis, embeddings), and the AI-model tournament (A47) that would pick between them, as a simulation.',
+     how: ['Each tile is one task: its colour, how many suppliers, and the planned default. Tap a tile for its suppliers, then a supplier for its price, source, pipeline step and integration checklist.', '"Who uses what" shows which function uses each task as coloured dots; Matrix opens the table and each use in words.', 'Open simulation for the tournament: move the quality vs cost slider and the champions and costs change. The "i" explains the statuses and figure labels.'],
+diff --git a/src/admin/pages/BrainDashboardPage.tsx b/src/admin/pages/BrainDashboardPage.tsx
+new file mode 100644
+index 0000000..68bd2f9
+--- /dev/null
++++ b/src/admin/pages/BrainDashboardPage.tsx
+@@ -0,0 +1,439 @@
++import {
++  BookOpen,
++  Briefcase,
++  ChevronRight,
++  Clapperboard,
++  HeartPulse,
++  Info,
++  RefreshCw,
++  Ruler,
++  Server,
++  ShieldCheck,
++  Smartphone,
++  UserRound,
++  X,
++  type LucideIcon,
++} from 'lucide-react'
++import { useEffect, useMemo, useRef, useState } from 'react'
++import type { CSSProperties, ReactNode } from 'react'
++import { Link } from 'react-router-dom'
++import { RouteVersionTag } from '../components/VersionTag'
++import { Chip, DetailDrawer } from '../components/read'
++import { READ } from '../components/read/type'
++import { shortDate } from '../data/elementVersions'
++import {
++  READINESS_CONFIG,
++  READINESS_HISTORY,
++  STAGES,
++  brainFacts,
++  readiness,
++  type DimensionId,
++  type DimensionResult,
++  type Indicator,
++  type Readiness,
++} from '../data/brainReadiness'
++
++/**
++ * Admin → AI brain → Dashboard (U226, J315). Staging only (RELEASES.brainDashboard).
++ *
++ * The overview of everything, led by "How ready is the Aurelia AI brain for
++ * the real market?". All figures come from data/brainReadiness.ts: facts read
++ * from the live modules, our judgement in one config. Layout follows API Hub
++ * v5: a title and one line, big numbers on tiles, details in one drawer, the
++ * method behind the "i".
++ */
++
++const label12 = 'text-12 font-semibold uppercase tracking-[0.08em]'
++const focusCls = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-adm-accent'
++const tint = (c: string, pct: number) => `color-mix(in srgb, ${c} ${pct}%, transparent)`
++const fmt = (n: number) => n.toLocaleString('en-US')
++
++const DIM_STYLE: Record<DimensionId, { color: string; Icon: LucideIcon }> = {
++  knowledge: { color: 'var(--color-adm-s1)', Icon: BookOpen },
++  wellness: { color: 'var(--color-adm-s3)', Icon: HeartPulse },
++  content: { color: 'var(--color-adm-s2)', Icon: Clapperboard },
++  personal: { color: 'var(--color-adm-s5)', Icon: UserRound },
++  measure: { color: 'var(--color-adm-s4)', Icon: Ruler },
++  learning: { color: 'var(--color-adm-s6)', Icon: RefreshCw },
++  safety: { color: 'var(--color-adm-s3)', Icon: ShieldCheck },
++  backend: { color: 'var(--color-adm-s1-solid)', Icon: Server },
++  product: { color: 'var(--color-adm-s1)', Icon: Smartphone },
++  business: { color: 'var(--color-adm-s4)', Icon: Briefcase },
++}
++
++function DimIcon({ id, size = 'lg' }: { id: DimensionId; size?: 'lg' | 'sm' }) {
++  const { color, Icon } = DIM_STYLE[id]
++  const box = size === 'lg' ? 'size-44 rounded-12' : 'size-28 rounded-8'
++  return (
++    <span aria-hidden="true" className={`flex shrink-0 items-center justify-center text-white ${box}`} style={{ background: color }}>
++      <Icon size={size === 'lg' ? 22 : 15} strokeWidth={2} />
++    </span>
++  )
++}
++
++/* ------------------------------------------------------------------ Hero */
++
++/** A ring gauge: the real score as the arc, the stage under the number. */
++function Gauge({ value, size = 168, stroke = 14, color, children }: { value: number; size?: number; stroke?: number; color: string; children: ReactNode }) {
++  const r = (size - stroke) / 2
++  const len = 2 * Math.PI * r
++  return (
++    <div className="relative shrink-0" style={{ width: size, height: size }}>
++      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true" className="-rotate-90">
++        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-adm-line)" strokeWidth={stroke} />
++        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={`${Math.max(0.5, (value / 100) * len)} ${len}`} />
++      </svg>
++      <div className="absolute inset-0 flex flex-col items-center justify-center">{children}</div>
++    </div>
++  )
++}
++
++function StageTrack({ r }: { r: Readiness }) {
++  const at = STAGES.findIndex((s) => s.id === r.stage.id)
++  return (
++    <ol className="flex flex-col gap-8" aria-label="Stages">
++      <li className="flex gap-4" aria-hidden="true">
++        {STAGES.map((s, i) => (
++          <span key={s.id} className="h-6 flex-1 rounded-full" style={{ background: i <= at ? 'var(--color-adm-s2)' : 'var(--color-adm-line)' }} />
++        ))}
++      </li>
++      <li className="flex justify-between gap-4">
++        {STAGES.map((s, i) => (
++          <span key={s.id} aria-current={i === at ? 'step' : undefined} className={`text-12 leading-[1.3] ${i === at ? 'font-semibold text-adm-ink' : 'text-adm-muted'}`}>
++            {s.label}
++          </span>
++        ))}
++      </li>
++    </ol>
++  )
++}
++
++function Hero({ r }: { r: Readiness }) {
++  return (
++    <section aria-label="How ready is the Aurelia AI brain for the real market?" data-readiness-hero="" className="flex flex-col gap-28 rounded-24 border p-20 lg:p-32" style={{ background: tint('var(--color-adm-s2)', 6), borderColor: tint('var(--color-adm-s2)', 28) }}>
++      <h2 className="text-20 font-semibold leading-[1.25] text-adm-ink lg:text-24">How ready is the Aurelia AI brain for the real market?</h2>
++      <div className="flex flex-col items-center gap-28 sm:flex-row sm:items-center sm:gap-40">
++        <Gauge value={r.real} color="var(--color-adm-s2)">
++          <span className="text-[56px] font-semibold leading-none tabular-nums text-adm-ink" data-real-score="">{r.real}</span>
++          <span className="mt-4 text-13 text-adm-muted">/ 100</span>
++        </Gauge>
++        <div className="flex w-full min-w-0 flex-1 flex-col gap-20">
++          <div className="flex flex-col gap-4">
++            <span className={`${label12} text-adm-serious-ink`}>Real-market readiness</span>
++            <span className="text-28 font-semibold leading-[1.15] text-adm-ink">{r.stage.label}</span>
++            <span className="text-15 leading-[1.5] text-adm-ink-2">{r.stage.line}</span>
++          </div>
++          <div className="flex items-end gap-16 border-t border-adm-line pt-16">
++            <div className="flex min-w-0 flex-1 flex-col gap-6">
++              <span className={`${label12} text-adm-muted`}>Design maturity</span>
++              <div className="h-8 overflow-hidden rounded-full bg-adm-line" aria-hidden="true">
++                <div className="h-full rounded-full bg-adm-s1" style={{ width: `${r.built}%` }} />
++              </div>
++            </div>
++            <span className="shrink-0 text-40 font-semibold leading-none tabular-nums text-adm-ink" data-built-score="">
++              {r.built}
++              <span className="text-15 font-normal text-adm-muted"> / 100</span>
++            </span>
++          </div>
++        </div>
++      </div>
++      <p className="text-15 leading-[1.6] text-adm-ink-2">Well designed and simulated; nothing yet works with real people, real suppliers or a real backend.</p>
++      <StageTrack r={r} />
++    </section>
++  )
++}
++
++/* ----------------------------------------------------------------- Tiles */
++
++function Bar({ value, color, faint }: { value: number; color: string; faint?: number }) {
++  return (
++    <span className="relative block h-6 overflow-hidden rounded-full bg-adm-line" aria-hidden="true">
++      {faint !== undefined && <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${faint}%`, background: tint(color, 35) }} />}
++      <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${Math.max(value > 0 ? 3 : 0, value)}%`, background: color }} />
++    </span>
++  )
++}
++
++function DimTile({ d, onOpen }: { d: DimensionResult; onOpen: () => void }) {
++  const c = DIM_STYLE[d.id].color
++  return (
++    <button
++      type="button"
++      data-dim-tile={d.id}
++      onClick={onOpen}
++      aria-label={`${d.name}: real ${d.real} of 100, design ${d.built}. ${d.status}. Open`}
++      className={`group flex min-w-0 flex-col gap-16 rounded-24 border p-16 text-left transition-colors lg:p-20 ${focusCls}`}
++      style={{ background: tint(c, 7), borderColor: tint(c, 26) } as CSSProperties}
++    >
++      <span className="flex items-start justify-between gap-8">
++        <DimIcon id={d.id} />
++        <ChevronRight size={18} aria-hidden="true" className="mt-4 text-adm-muted transition-transform group-hover:translate-x-2" />
++      </span>
++      <span className="flex min-w-0 flex-col gap-8">
++        <span className="text-16 font-semibold leading-[1.25] text-adm-ink">{d.name}</span>
++        <span className="flex items-baseline gap-8">
++          <span className="text-40 font-semibold leading-none tabular-nums text-adm-ink">{d.real}</span>
++          <span className="text-13 tabular-nums text-adm-muted">design {d.built}</span>
++        </span>
++        <Bar value={d.real} faint={d.built} color={c} />
++        <span className="line-clamp-2 text-13 leading-[1.4] text-adm-ink-2">{d.status}</span>
++      </span>
++    </button>
++  )
++}
++
++/* ---------------------------------------------------------------- Drawer */
++
++function IndicatorRow({ i, color }: { i: Indicator; color: string }) {
++  return (
++    <li data-indicator={i.id} className="flex flex-col gap-8 border-b border-adm-line py-16 last:border-0">
++      <div className="flex items-start justify-between gap-12">
++        <span className="flex min-w-0 flex-col gap-4">
++          <span className="text-15 font-semibold leading-[1.35] text-adm-ink">{i.label}</span>
++          <span className="text-13 tabular-nums text-adm-muted">{i.value}</span>
++        </span>
++        <span className="flex shrink-0 flex-col items-end gap-6">
++          <span className="text-24 font-semibold leading-none tabular-nums text-adm-ink">{i.score}</span>
++          <Chip tone={i.kind === 'judgement' ? 'warning' : 'info'}>{i.kind === 'judgement' ? 'judgement' : 'computed'}</Chip>
++        </span>
++      </div>
++      <Bar value={i.score} color={color} />
++      <p className="text-14 leading-[1.55] text-adm-ink-2">{i.how}</p>
++    </li>
++  )
++}
++
++function DimDetail({ d }: { d: DimensionResult }) {
++  const c = DIM_STYLE[d.id].color
++  const side = (s: 'real' | 'built') => d.indicators.filter((i) => i.side === s)
++  return (
++    <div data-dim-detail={d.id} className="flex flex-col gap-28">
++      <div className="grid grid-cols-2 gap-12">
++        <div className="flex flex-col gap-6 rounded-16 p-16" style={{ background: tint(c, 10) }}>
++          <span className={`${label12} text-adm-muted`}>Real</span>
++          <span className="text-40 font-semibold leading-none tabular-nums text-adm-ink">{d.real}</span>
++        </div>
++        <div className="flex flex-col gap-6 rounded-16 border border-adm-line p-16">
++          <span className={`${label12} text-adm-muted`}>Design</span>
++          <span className="text-40 font-semibold leading-none tabular-nums text-adm-ink">{d.built}</span>
++        </div>
++      </div>
++      <p className="text-15 leading-[1.6] text-adm-ink-2">
++        {d.status}. Weight in the total: {Math.round(d.weight * 100)}%. Each score is the mean of its indicators.
++      </p>
++      {(['real', 'built'] as const).map((s) => (
++        <div key={s} className="flex flex-col">
++          <h3 className={READ.eyebrow}>{s === 'real' ? 'Real: works with real people or data' : 'Design: exists as a design or simulation'}</h3>
++          {side(s).length ? (
++            <ul className="flex flex-col">{side(s).map((i) => <IndicatorRow key={i.id} i={i} color={c} />)}</ul>
++          ) : (
++            <p className="py-16 text-14 text-adm-muted">No indicator: nothing on this side yet.</p>
++          )}
++        </div>
++      ))}
++      <div className="flex flex-col gap-6 rounded-16 border border-adm-line p-16">
++        <span className={`${label12} text-adm-muted`}>What would raise it</span>
++        <p className="text-15 leading-[1.55] text-adm-ink">{d.raise}</p>
++      </div>
++    </div>
++  )
++}
++
++/* -------------------------------------------------------------- Blockers */
++
++function Blockers({ r }: { r: Readiness }) {
++  return (
++    <section aria-labelledby="blockers-h" className="flex flex-col gap-16">
++      <div className="flex flex-col gap-4">
++        <h2 id="blockers-h" className={READ.h2}>What blocks the market</h2>
++        <p className="text-15 leading-[1.5] text-adm-ink-2">The gate to {r.next?.label ?? 'the market'}. Points each would add to real-market readiness, on its own.</p>
++      </div>
++      <ol className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-3">
++        {r.blockers.map((b, n) => (
++          <li key={b.id} data-blocker={b.id} className="flex min-w-0 flex-col gap-12 rounded-24 border border-adm-line bg-adm-surface p-20">
++            <div className="flex items-start justify-between gap-12">
++              <span className="flex items-center gap-10">
++                <span className="text-13 font-semibold tabular-nums text-adm-muted">{n + 1}</span>
++                <DimIcon id={b.dimension} size="sm" />
++              </span>
++              <span className="flex items-baseline gap-4">
++                <span className="text-32 font-semibold leading-none tabular-nums text-adm-serious-ink">+{b.impact}</span>
++                <span className="text-12 text-adm-muted">points</span>
++              </span>
++            </div>
++            <h3 className={READ.h3}>{b.title}</h3>
++            <p className="text-14 leading-[1.55] text-adm-ink-2">{b.line}</p>
++          </li>
++        ))}
++      </ol>
++    </section>
++  )
++}
++
++/* -------------------------------------------------------------- Overview */
++
++function Fact({ to, value, label, note }: { to?: string; value: ReactNode; label: string; note: string }) {
++  const body = (
++    <>
++      <span className="text-28 font-semibold leading-none tabular-nums text-adm-ink">{value}</span>
++      <span className="text-14 font-semibold leading-[1.35] text-adm-ink">{label}</span>
++      <span className="text-13 leading-[1.45] text-adm-muted">{note}</span>
++    </>
++  )
++  const cls = 'flex min-w-0 flex-col gap-6 rounded-16 border border-adm-line bg-adm-surface p-16 lg:p-20'
++  return to ? (
++    <Link data-overview={label} to={to} className={`${cls} hover:bg-adm-hover ${focusCls}`}>{body}</Link>
++  ) : (
++    <div data-overview={label} className={cls}>{body}</div>
++  )
++}
++
++function Overview() {
++  const f = brainFacts()
++  return (
++    <section aria-labelledby="overview-h" className="flex flex-col gap-16">
++      <div className="flex flex-col gap-4">
++        <h2 id="overview-h" className={READ.h2}>Everything at a glance</h2>
++        <p className="text-15 leading-[1.5] text-adm-ink-2">Each tile opens its page.</p>
++      </div>
++      <div className="grid grid-cols-2 gap-12 lg:grid-cols-4">
++        <Fact to="/admin/akp-3" value={fmt(f.akpCore)} label="Core AKPs" note={`${fmt(f.akpExtended)} extended · ${fmt(f.akpDormant)} dormant`} />
++        <Fact to="/admin/stateflips" value={fmt(f.flips)} label="StateFlips" note={`${fmt(f.flipsWithPlan)} with a chapter plan (sleep)`} />
++        <Fact to="/admin/personas" value={fmt(f.personas)} label="Personas" note={`${fmt(f.personaClusters)} clusters · simulated`} />
++        <Fact to="/admin/api-hub" value={fmt(f.suppliers)} label="AI suppliers priced" note={`${fmt(f.suppliersConnected)} connected`} />
++        <Fact to="/admin/versions/v8" value={`${f.productionVersions} · ${f.stagingVersions}`} label="Design versions" note="Production · staging" />
++        <Fact to="/admin" value={fmt(f.asks)} label="The business owner’s asks" note={`${f.asksDone} done · ${f.asksStaging} on staging · ${f.asksOpen} open · ${f.asksWaiting} waiting`} />
++        <Fact value={fmt(f.openQuestions)} label="Open questions" note="For the business owner, asked in chat" />
++        <Fact to="/admin/akp-explorer" value={shortDate(f.lastAdminUpdate)} label="Last update" note={`Readiness model ${READINESS_CONFIG.version}, reviewed ${shortDate(READINESS_CONFIG.lastReviewed)}`} />
++      </div>
++    </section>
++  )
++}
++
++/* ----------------------------------------------------------------- Trend */
++
++function Trend() {
++  const w = 320
++  const h = 120
++  const pts = READINESS_HISTORY
++  const x = (i: number) => (pts.length === 1 ? w / 2 : 24 + (i * (w - 48)) / (pts.length - 1))
++  const y = (v: number) => h - 12 - (v / 100) * (h - 24)
++  const line = (k: 'real' | 'built') => pts.map((p, i) => `${i ? 'L' : 'M'}${x(i)},${y(p[k])}`).join(' ')
++  const last = pts.at(-1)!
++  return (
++    <section aria-labelledby="trend-h" className="flex flex-col gap-16">
++      <div className="flex flex-col gap-4">
++        <h2 id="trend-h" className={READ.h2}>The trend</h2>
++        <p className="text-15 leading-[1.5] text-adm-ink-2">One point per review of the model. {pts.length === 1 ? 'The first review is today’s.' : ''}</p>
++      </div>
++      <div className="flex flex-col gap-16 rounded-24 border border-adm-line bg-adm-surface p-20 sm:flex-row sm:items-center lg:p-24">
++        <svg viewBox={`0 0 ${w} ${h}`} className="h-[120px] w-full max-w-[420px]" role="img" aria-label={pts.map((p) => `${p.version}, ${shortDate(p.date)}: real ${p.real}, design ${p.built}`).join('; ')}>
++          {[0, 50, 100].map((g) => (
++            <line key={g} x1={0} x2={w} y1={y(g)} y2={y(g)} stroke="var(--color-adm-line)" strokeDasharray={g === 0 ? undefined : '3 4'} />
++          ))}
++          <path d={line('built')} fill="none" stroke="var(--color-adm-s1)" strokeWidth={2} />
++          <path d={line('real')} fill="none" stroke="var(--color-adm-s2)" strokeWidth={2} />
++          {pts.map((p, i) => (
++            <g key={p.version}>
++              <circle cx={x(i)} cy={y(p.built)} r={5} fill="var(--color-adm-s1)" />
++              <circle cx={x(i)} cy={y(p.real)} r={5} fill="var(--color-adm-s2)" />
++            </g>
++          ))}
++        </svg>
++        <dl className="flex shrink-0 gap-24 sm:flex-col sm:gap-12">
++          <div className="flex flex-col gap-2">
++            <dt className={`flex items-center gap-6 ${label12} text-adm-muted`}><span aria-hidden="true" className="size-8 rounded-full bg-adm-s2" />Real</dt>
++            <dd className="text-28 font-semibold leading-none tabular-nums text-adm-ink">{last.real}</dd>
++          </div>
++          <div className="flex flex-col gap-2">
++            <dt className={`flex items-center gap-6 ${label12} text-adm-muted`}><span aria-hidden="true" className="size-8 rounded-full bg-adm-s1" />Design</dt>
++            <dd className="text-28 font-semibold leading-none tabular-nums text-adm-ink">{last.built}</dd>
++          </div>
++          <div className="flex flex-col gap-2">
++            <dt className={`${label12} text-adm-muted`}>Review</dt>
++            <dd className="text-15 text-adm-ink-2">{last.version} · {shortDate(last.date)}</dd>
++          </div>
++        </dl>
++      </div>
++    </section>
++  )
++}
++
++/* ------------------------------------------------------------- The "i" */
++
++function MethodPop() {
++  const [open, setOpen] = useState(false)
++  const box = useRef<HTMLDivElement>(null)
++  useEffect(() => {
++    if (!open) return
++    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
++    const onDown = (e: MouseEvent) => box.current && !box.current.contains(e.target as Node) && setOpen(false)
++    document.addEventListener('keydown', onKey)
++    document.addEventListener('mousedown', onDown)
++    return () => {
++      document.removeEventListener('keydown', onKey)
++      document.removeEventListener('mousedown', onDown)
++    }
++  }, [open])
++  const at = READINESS_CONFIG.stageAt
++  return (
++    <div ref={box} className="relative ml-auto">
++      <button type="button" data-method-info="" aria-expanded={open} aria-label="How the score is made" onClick={() => setOpen((v) => !v)} className={`flex size-36 items-center justify-center rounded-full border border-adm-line text-adm-ink-2 hover:bg-adm-hover ${focusCls}`}>
++        <Info size={18} aria-hidden="true" />
++      </button>
++      {open && (
++        <div role="dialog" aria-label="How the score is made" className="absolute right-0 top-44 z-30 flex w-[360px] max-w-[calc(100vw-32px)] flex-col gap-12 rounded-16 border border-adm-line bg-adm-surface p-20 text-14 leading-[1.55] text-adm-ink-2 shadow-xl">
++          <div className="flex items-center justify-between">
++            <span className={`${label12} text-adm-muted`}>How the score is made</span>
++            <button type="button" aria-label="Close" onClick={() => setOpen(false)} className={`-m-6 rounded-8 p-6 text-adm-muted hover:bg-adm-hover ${focusCls}`}><X size={16} aria-hidden="true" /></button>
++          </div>
++          <p><b className="text-adm-ink">Ten dimensions</b>, each scored 0–100 twice: <b className="text-adm-ink">real</b> (works with real people or data) and <b className="text-adm-ink">design</b> (exists as a design, a model or a simulation).</p>
++          <p>A dimension’s score is the mean of its indicators. Most are computed from the live data; where data cannot decide, one is <b className="text-adm-ink">our judgement</b>, labelled as such with its reason. The totals are the weighted sums.</p>
++          <p>Stages: Prototype from design {at.prototypeBuilt}; Pilot-ready from real {at.pilotReal}; Market-ready from real {at.marketReal}. A blocker’s points are the model rerun with that work done.</p>
++          <p className="text-13 text-adm-muted">Model {READINESS_CONFIG.version}, reviewed {shortDate(READINESS_CONFIG.lastReviewed)}. Updated whenever the AI brain changes.</p>
++        </div>
++      )}
++    </div>
++  )
++}
++
++/* ------------------------------------------------------------------ Page */
++
++export function BrainDashboardPage() {
++  const r = useMemo(() => readiness(), [])
++  const [open, setOpen] = useState<DimensionId | null>(null)
++  const d = r.dimensions.find((x) => x.id === open)
++
++  return (
++    <div className={`${READ.page} flex flex-col gap-40 lg:gap-48`}>
++      <header className="flex flex-col gap-8">
++        <div className="flex items-center gap-10">
++          <h1 className="text-32 font-semibold leading-[1.15] tracking-[-0.015em] text-adm-ink">Dashboard</h1>
++          <RouteVersionTag />
++          <MethodPop />
++        </div>
++        <p className="text-15 leading-[1.5] text-adm-ink-2">The AI brain in one view: how ready it is, what blocks it, and everything behind it.</p>
++      </header>
++
++      <Hero r={r} />
++
++      <section aria-labelledby="dims-h" className="flex flex-col gap-16">
++        <div className="flex flex-col gap-4">
++          <h2 id="dims-h" className={READ.h2}>Ten dimensions</h2>
++          <p className="text-15 leading-[1.5] text-adm-ink-2">Big number: real. Faint bar: design. Tap one for how it is scored.</p>
++        </div>
++        <div className="grid grid-cols-2 gap-12 sm:grid-cols-3 lg:grid-cols-5 lg:gap-16">
++          {r.dimensions.map((x) => <DimTile key={x.id} d={x} onOpen={() => setOpen(x.id)} />)}
++        </div>
++      </section>
++
++      <Blockers r={r} />
++      <Overview />
++      <Trend />
++
++      <DetailDrawer open={!!d} kicker={d ? `Weight ${Math.round(d.weight * 100)}%` : ''} title={d?.name ?? ''} onClose={() => setOpen(null)}>
++        {d && <DimDetail d={d} />}
++      </DetailDrawer>
++    </div>
++  )
++}
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 03da3b6..1afaa82 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -118,4 +118,6 @@ export const RELEASES = {
+   akpExplorer: BUILD.environment !== 'production',
+   /** Admin → AI brain → AKP 3.0 (U223, J312): the red-team roast of AKP 2.1 and the final structure it produced (3.0 ids and names, core / extended / dormant, evidence and review fields). On: the old AKP proposals 1.0, 2.0 and 2.1 leave the menu and redirect to /admin/akp-3, and AKPs, Explorer, Insights and Big picture show 3.0 ids and names. A view layer: the live AKP data is unchanged. Staging only until asked. */
+   akp3: BUILD.environment !== 'production',
++  /** Admin → AI brain → Dashboard (U226, J315): how ready the AI brain is for the real market (built vs real, ten dimensions, the blockers) and the overview of everything. Model in src/admin/data/brainReadiness.ts. Staging only until asked. */
++  brainDashboard: BUILD.environment !== 'production',
+ } as const
+-- 
+2.43.0
+

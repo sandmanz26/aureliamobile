@@ -54,7 +54,7 @@ import {
   X,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { GitCompareArrows, Plug, Share2, Swords } from 'lucide-react'
+import { Gauge, GitCompareArrows, Plug, Share2, Swords } from 'lucide-react'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -271,6 +271,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
   '/admin/reports/combination': Layers,
   '/admin/reports/cost': BadgeDollarSign,
   '/admin/api-hub': Plug,
+  '/admin/brain-dashboard': Gauge,
   '/admin/reports/b2b2c': Handshake,
   '/admin/reports/competitors': Swords,
   '/admin/reports/metrics': Calculator,
@@ -314,6 +315,8 @@ const NAV2: NavGroup[] = [
     description: 'What the AI knows: wellness, product, business and brand',
     defaultOpen: true,
     items: [
+      // U226 (J315): staging only (RELEASES). First in the group.
+      ...(RELEASES.brainDashboard ? [{ to: '/admin/brain-dashboard', label: 'Dashboard', flag: 'admin', hint: 'How ready the AI brain is for the real market, what blocks it, and everything behind it' }] : []),
       // U198 (J271, A49): staging only (RELEASES).
       ...(RELEASES.commandCenter ? [{ to: '/admin/command-center', label: 'Command Center', flag: 'admin', hint: 'The smallest feature set that reaches the MVP targets, and the AKPs behind it' }] : []),
       // U191 (J259): staging only (RELEASES).

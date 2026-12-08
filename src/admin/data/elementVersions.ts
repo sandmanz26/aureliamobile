@@ -141,6 +141,13 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
     ],
   },
   {
+    key: '/admin/brain-dashboard',
+    name: 'Dashboard',
+    history: [
+      { version: 'v1', date: '2026-12-08', uid: 'U226', change: 'How ready the AI brain is for the real market: real readiness and design maturity from ten dimensions, a drawer per dimension, the blockers by impact, the overview of everything and the trend.' },
+    ],
+  },
+  {
     key: '/admin/command-center',
     name: 'Command Center',
     history: [
@@ -151,6 +158,7 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
     key: '/admin/api-hub',
     name: 'API Hub',
     history: [
+      { version: 'v6', date: '2026-12-08', uid: 'U227', change: 'The middle ground: compact tiles (about 240 × 150, 32px icon, what the task does, the default with its price per chapter, status counts), an "All suppliers" table grouped by task (rows open the supplier card), and the matrix and tournament cards with a sentence and key values (champion and price per task).' },
       { version: 'v5', date: '2026-12-08', uid: 'U225', change: 'Make it breathe: title, one line and seven task tiles (icon, colour, supplier count, planned default). Suppliers, the full supplier card, the function matrix and the tournament simulation open in one drawer; status and label notes behind the "i".' },
       { version: 'v4', date: '2026-12-08', uid: 'U224', change: 'Reading pass: key facts first, suppliers as rows per task with the full card in a drawer, the function table as a matrix that opens the words, scoring and limits behind a disclosure.' },
       { version: 'v3', date: '2026-12-04', uid: 'U204', change: '"Balanced preset" explained as the Cost report\'s middle price option.' },

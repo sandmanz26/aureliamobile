@@ -23,6 +23,14 @@ every time — that is the whole point of it existing.
 
 "For you" is a fanned deck of collectible flip cards (iridescent "AURELIA · FOR YOU · #N" band, circular cover, heavy title, small-caps stats; back with why, facts, power and top track) on a dark grain panel with a white Play pill; "Your journey" gets grain gradient backgrounds per card, huge numbers, back/sound on top, Next ↓ and Share this story. v8 only. Reached: `web_app`, `admin_cms`. Not `web_prod` (moves on request); not `mobile_app` (v8 is a web staging experiment).
 
+### 2026-12-08 — AI brain Dashboard: real-market readiness (U226, J315)
+
+New Admin → AI brain → Dashboard (`/admin/brain-dashboard`, first in the group, staging only via `RELEASES.brainDashboard`). Readiness model in `src/admin/data/brainReadiness.ts`: real 4 / 100, design 49 / 100, Prototype; ten dimension tiles with drawers, blockers by impact, overview of everything, trend. Reached: `web_app`, `admin_cms`. Not `web_prod` (moves on request); not `mobile_app` (admin only).
+
+### 2026-12-08 — API Hub v6: the middle ground (U227, J316)
+
+Compact task tiles (32px icon, 16px title, 24px count, what the task does, the default with its cost per chapter, status counts; ~241 × 166 at 1280), an "All suppliers" table grouped by task (rows open the supplier drawer), and the matrix and tournament cards with one sentence and key values each. Every field still reachable (tested). Reached: `web_app`, `admin_cms`. Not `web_prod` (moves on request); not `mobile_app` (admin only).
+
 ### 2026-12-08 — API Hub v5: tiles and one drawer (U225, J314)
 
 Title, one line and seven task tiles (icon, colour, supplier count, planned default); suppliers, the full supplier card, the function matrix and the tournament simulation in one drawer; notes behind an "i" pop-over; nothing removed (tested). Words above the fold 160 → 58 at 402px. Reached: `web_app`, `admin_cms`. Not `web_prod` (moves on request); not `mobile_app` (admin only).
