@@ -58,12 +58,12 @@ export const PAGE_HELP: Record<string, PageHelp> = {
   },
   '/admin/api-hub': {
     what: 'Every AI model supplier we price, per task (script, voice, music, image, video, analysis, embeddings): model, list price and source, pipeline step, status, integration checklist, and what each function uses it for. Then the AI-model tournament (A47) as a simulation.',
-    how: ['Read the summary, then the function table, then the supplier cards per task.', 'In the tournament, move the quality vs cost slider: the champions and the cost per chapter and per StateFlip change.'],
+    how: ['Read the key facts, then tap a supplier row for its price, source, pipeline step and integration checklist; tap a task in the function matrix for what each function uses it for.', 'In the tournament, move the quality vs cost slider: the champions and the cost per chapter and per StateFlip change.'],
     note: 'No supplier is connected yet. Quality scores are assumptions; prices are list prices; costs are computed with the Cost report’s model.',
   },
   '/admin/dictionary': {
     what: 'Plain meanings of every word used across the admin.',
-    how: ['Search or scroll for the word.', 'Each entry has an everyday example and a link to where it is used.'],
+    how: ['Search, or switch between By topic and A–Z.', 'Each row has one line and an everyday example; tap it for the full meaning and where it is used.'],
   },
   '/admin/ai-brain': {
     what: 'Everything the AI knows, in one picture: the five functions (Wellness, Product, Business, Brand, Analysis), their targets, and how far each target is reached.',

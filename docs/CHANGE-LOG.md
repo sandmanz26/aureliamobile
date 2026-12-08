@@ -19,6 +19,10 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-08 — Admin reading pass: API Hub, Dictionary, Personas (U224, J313)
+
+Reading primitives in `src/admin/components/read/`; the three pages lead with key facts and one sentence, then rows that open drawers; nothing removed (tested). Roast and next pages in `docs/research/admin-reading-roast.md`. Reached: `web_app`, `admin_cms`. Not `web_prod` (moves on request); not `mobile_app` (admin only).
+
 ### 2026-12-05 — StateFlip depth: slider dynamics for every StateFlip, cost per chapter, metric lines by week (U217, J304)
 
 Staging only (`RELEASES.stateFlipDepth`): a trajectory chart with sliders for any of the 125 StateFlips (StateFlips → Any StateFlip and each drawer), each chapter's cost and predicted uplift with today vs the repetitions proposal, and the Cost report's three metric lines by chapter or calendar week. Views only; the live model's numbers are unchanged and pinned by a snapshot test.
