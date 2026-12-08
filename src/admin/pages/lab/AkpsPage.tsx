@@ -3,6 +3,8 @@ import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { RELEASES } from '../../../versions/releases'
 import { PageHeader } from '../../components/ui'
+import { AKP3_PATH } from '../../data/akp3/akp3'
+import { AKP3_ON } from '../../data/akp3/display'
 import { FOUNDATION_REASONS, FOUNDATION_REASON_TEXT, FOUNDATION_SIZE, FUNCTIONS, akpSummary, akps, type FoundationReason } from '../../data/akps'
 import { FUNCTION_CODE, FUNCTION_PLAIN, UNIVERSAL_FUNCTIONS } from '../../data/akpUniversal'
 import { DetailDrawerProvider } from '../reports/DetailDrawer'
@@ -62,6 +64,11 @@ export function AkpsPage() {
               )
             })}
           </ul>
+          {AKP3_ON && (
+            <p className="text-13 text-adm-ink-2" data-akp3-note>
+              Shown in <Link to={AKP3_PATH} className="font-medium text-adm-ink underline decoration-adm-axis underline-offset-2 hover:decoration-adm-ink">AKP 3.0</Link>: the final ids and names (like WL-MET-PAM-012), each block marked core, extended or dormant, with its evidence level. The older ids sit in each block’s drawer.
+            </p>
+          )}
           <p className="text-13 text-adm-ink-2">Every block has a universal id: function, layer and number, like WL-MET-012 (Wellness, Method, 12th), with its old id shown beside it. Each sits in a dimension (a branch of its function, like Script or Music) and one layer: Outcome, Mechanism, Method, Technique or Skill; Analysis blocks are signals. Open any block below to read, edit or link it.</p>
         </section>
         {RELEASES.akpUpdate && <ViewToggle />}

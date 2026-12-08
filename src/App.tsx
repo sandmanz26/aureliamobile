@@ -94,6 +94,7 @@ const AkpExplorerPage = lazy(() => import('./admin/pages/brain/AkpExplorerPage')
 const AkpInsightsPage = lazy(() => import('./admin/pages/brain/AkpInsightsPage').then((m) => ({ default: m.AkpInsightsPage })))
 const BigPicturePage = lazy(() => import('./admin/pages/BigPicturePage').then((m) => ({ default: m.BigPicturePage })))
 const DictionaryPage = lazy(() => import('./admin/pages/DictionaryPage').then((m) => ({ default: m.DictionaryPage })))
+const Akp3Page = lazy(() => import('./admin/pages/brain/Akp3Page').then((m) => ({ default: m.Akp3Page })))
 const AkpsPage = lazy(() => import('./admin/pages/lab/AkpsPage').then((m) => ({ default: m.AkpsPage })))
 const BackOfficePage = lazy(() => import('./admin/pages/BackOfficePage').then((m) => ({ default: m.BackOfficePage })))
 const AiBrainPage = lazy(() => import('./admin/pages/AiBrainPage').then((m) => ({ default: m.AiBrainPage })))
@@ -298,6 +299,8 @@ export default function App() {
             {/* U213 (J298): staging only (RELEASES). */}
             {RELEASES.akpInsights && <Route path="akp-insights" element={<AkpInsightsPage />} />}
             {RELEASES.akpExplorer && <Route path="akp-explorer" element={<AkpExplorerPage />} />}
+            {/* U223 (J312): AKP 3.0, the final structure after the red team. Staging only (RELEASES.akp3). */}
+            {RELEASES.akp3 && <Route path="akp-3" element={<Akp3Page />} />}
             {/* U196 (J269, A48 + A47): staging only (RELEASES). */}
             {RELEASES.apiHub && <Route path="api-hub" element={<ApiHubPage />} />}
             <Route path="dictionary" element={<DictionaryPage />} />
@@ -332,27 +335,27 @@ export default function App() {
             )}
             {/* U174 (J232): the AKP simplification proposal. Staging only (RELEASES). */}
             {RELEASES.akpProposal && (
-              <Route path="akp-proposal" element={
+              <Route path="akp-proposal" element={RELEASES.akp3 ? <Navigate to="/admin/akp-3" replace /> : (
                 <ModuleGuard module="adminAkpProposal">
                   <AkpProposalPage />
                 </ModuleGuard>
-              } />
+              )} />
             )}
             {/* U179 (J238): AKP proposal 2.0, 1.0 before → 2.0 after. Staging only (RELEASES). */}
             {RELEASES.akpProposal2 && (
-              <Route path="akp-proposal-2" element={
+              <Route path="akp-proposal-2" element={RELEASES.akp3 ? <Navigate to="/admin/akp-3" replace /> : (
                 <ModuleGuard module="adminAkpProposal2">
                   <AkpProposal2Page />
                 </ModuleGuard>
-              } />
+              )} />
             )}
             {/* U199 (J275): AKP proposal 2.1, 2.0 before → 2.1 after. Staging only (RELEASES). */}
             {RELEASES.akpProposal21 && (
-              <Route path="akp-proposal-2-1" element={
+              <Route path="akp-proposal-2-1" element={RELEASES.akp3 ? <Navigate to="/admin/akp-3" replace /> : (
                 <ModuleGuard module="adminAkpProposal21">
                   <AkpProposal21Page />
                 </ModuleGuard>
-              } />
+              )} />
             )}
             {/* U211 (J295): Prepared for approval. URL only: no menu entry, no /__demo module. Reads the live data, changes nothing. */}
             {RELEASES.nextPrep && (

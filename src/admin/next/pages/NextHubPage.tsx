@@ -6,6 +6,7 @@ import { nextPath, PREP_PACKAGES, PREP_STATUS_TEXT, type PrepStatus } from '../r
 const STATUS_STYLE: Record<PrepStatus, string> = {
   prepared: 'bg-adm-good/12 text-adm-good-ink',
   'waiting on approval': 'bg-adm-s1/12 text-adm-info-ink',
+  adopted: 'bg-adm-good/12 text-adm-good-ink',
 }
 
 export function NextHubPage() {

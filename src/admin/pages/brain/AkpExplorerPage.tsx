@@ -5,6 +5,7 @@ import {
 import { useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { PageHeader, inputClass } from '../../components/ui'
+import { AKP3_ON, shownId, shownName, shownNameOf } from '../../data/akp3/display'
 import { FOUNDATION_FUNCTION_MIN, LINK_TEXT, akpByIdAny, akps, getAkpEdits, subscribeAkpEdits } from '../../data/akps'
 import { AKP_LINK_TYPES, makeEdit } from '../../data/akpEdits'
 import { useAkpEdits } from '../../data/akpEditsSync'
@@ -108,8 +109,8 @@ function useOpenAkp() {
     const a = akpByIdAny(id)
     if (!a) return
     open({
-      kicker: `${a.uId ?? a.id} · was ${a.legacyId ?? a.id} · ${a.uFunction ?? ''} · ${a.uDimension ?? ''}`,
-      title: a.name,
+      kicker: `${shownId(a)} · was ${AKP3_ON ? a.uId ?? a.id : a.legacyId ?? a.id} · ${a.uFunction ?? ''} · ${a.uDimension ?? ''}`,
+      title: shownName(a),
       numbers: [
         { label: 'Layer', value: a.uLayer ?? '–' },
         { label: 'Media', value: a.media ? EXPLORER_MEDIA_LABEL[a.media] : '–' },
@@ -202,7 +203,7 @@ function GraphTab() {
   }
   const nodes: GraphNode[] = slice.nodes.map((n) => {
     const a = akpByIdAny(n.id)
-    return { id: n.id, label: n.name, group: `${EXPLORER_MEDIA_LABEL[n.media]} · ${n.layer}`, look: lookOf(n), draft: n.source === 'drafted', edited: !!a?.edited, tier: 2 }
+    return { id: n.id, label: shownNameOf(n.id, n.name), group: `${EXPLORER_MEDIA_LABEL[n.media]} · ${n.layer}`, look: lookOf(n), draft: n.source === 'drafted', edited: !!a?.edited, tier: 2 }
   })
   const usedMedia = EXPLORER_MEDIA.filter((m) => slice.nodes.some((n) => n.media === m))
   const usedLayers = UNIVERSAL_LAYERS.filter((l) => slice.nodes.some((n) => n.layer === l))
@@ -431,7 +432,7 @@ function HealthTab() {
       <ul className="grid min-w-0 grid-cols-1 gap-12 lg:grid-cols-2" data-health-checks>
         {checks.map((c) => (
           <li key={c.id} className="min-w-0">
-            <CheckCard c={c} extra={c.id === 'naming' ? <p className="text-12 text-adm-ink-2">The prepared naming update would rewrite {fmt(naming.namesFixed)} names to all five naming rules (four words, plain English, sentence case, no abbreviations, unique in the dimension). <span className="font-semibold text-adm-ink">Prepared · not live</span>: no name has changed.</p> : c.id === 'unused' ? <p className="text-12 text-adm-ink-2">{fmt(get('unused').byFunction.Wellness)} of them are Wellness, {fmt(get('unused').byFunction.Brand)} Brand. Product, Business and Analysis blocks make no media, so they are not counted here.</p> : undefined} />
+            <CheckCard c={c} extra={c.id === 'naming' ? <p className="text-12 text-adm-ink-2">The prepared naming update would rewrite {fmt(naming.namesFixed)} names to all five naming rules (four words, plain English, sentence case, no abbreviations, unique in the dimension). {AKP3_ON ? <span className="font-semibold text-adm-ink">Adopted in AKP 3.0: the pages show the fixed names; the live data keeps the old ones.</span> : <><span className="font-semibold text-adm-ink">Prepared · not live</span>: no name has changed.</>}</p> : c.id === 'unused' ? <p className="text-12 text-adm-ink-2">{fmt(get('unused').byFunction.Wellness)} of them are Wellness, {fmt(get('unused').byFunction.Brand)} Brand. Product, Business and Analysis blocks make no media, so they are not counted here.</p> : undefined} />
           </li>
         ))}
       </ul>
@@ -531,8 +532,8 @@ function CheckCard({ c, extra }: { c: HealthCheck; extra?: ReactNode }) {
               return (
                 <li key={id}>
                   <button type="button" onClick={() => openAkp(id)} className="flex w-full min-w-0 items-baseline gap-8 py-6 text-left hover:bg-adm-hover">
-                    <span className="shrink-0 font-mono text-11 text-adm-muted">{a?.uId ?? id}</span>
-                    <span className="min-w-0 truncate text-12 text-adm-ink">{a?.name ?? id}</span>
+                    <span className="shrink-0 font-mono text-11 text-adm-muted">{a ? shownId(a) : id}</span>
+                    <span className="min-w-0 truncate text-12 text-adm-ink">{a ? shownName(a) : id}</span>
                   </button>
                 </li>
               )
@@ -686,7 +687,7 @@ function IdLookup() {
             return (
               <li key={a.id} className="flex min-w-0 flex-col gap-6 rounded-8 border border-adm-line bg-adm-bg p-10">
                 <button type="button" onClick={() => openAkp(a.id)} className="min-w-0 truncate text-left text-13 font-semibold text-adm-ink hover:underline">
-                  {a.name}
+                  {shownName(a)}
                 </button>
                 <ol className="flex min-w-0 flex-wrap items-center gap-x-8 gap-y-4 text-12">
                   <li className="flex flex-col">
@@ -700,7 +701,7 @@ function IdLookup() {
                   </li>
                   <li aria-hidden="true" className="text-adm-muted">→</li>
                   <li className="flex min-w-0 flex-col">
-                    <span className="text-11 text-adm-muted">v2 · prepared · not live</span>
+                    <span className="text-11 text-adm-muted">{AKP3_ON ? 'AKP 3.0 · adopted' : 'v2 · prepared · not live'}</span>
                     {v2 ? (
                       <span className="min-w-0 text-adm-ink-2">
                         <span className="font-mono">{v2.v2Id}</span>

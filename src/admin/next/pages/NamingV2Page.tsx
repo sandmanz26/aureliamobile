@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { ArrowRight, Download, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { inputClass, Panel, StatCard } from '../../components/ui'
@@ -6,6 +7,8 @@ import { NAME_MAX_WORDS, UNIVERSAL_FUNCTIONS, type UniversalFunction } from '../
 import { NAME_RULES } from '../naming/nameRules'
 import { namingCsvRows, namingSummary, namingV2, type NamingRow } from '../naming/namingV2'
 import { PreparedHeader } from '../PreparedHeader'
+import { RELEASES } from '../../../versions/releases'
+import { AKP3_PATH } from '../../data/akp3/akp3'
 
 const fmt = (n: number) => n.toLocaleString('en-GB')
 const cell = (v: string) => (/[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)
@@ -179,6 +182,11 @@ export function NamingV2Page() {
         title="Universal naming v2"
         description="Every AKP under AKP proposal 2.1: the new universal ids, and a fixed name for every name that breaks the business owner’s naming rules. Computed from the live catalogue, which stays as it is."
       />
+      {RELEASES.akp3 && (
+        <p className="rounded-8 border border-adm-line bg-adm-surface px-12 py-8 text-13 text-adm-ink" data-naming-adopted>
+          <span className="font-semibold">Adopted in AKP 3.0.</span> These ids and names are the ones <Link to={AKP3_PATH} className="underline decoration-adm-axis underline-offset-2 hover:decoration-adm-ink">AKP 3.0</Link> and the AKPs page show; the live data keeps the old ones as fields.
+        </p>
+      )}
 
       <div className="grid min-w-0 grid-cols-2 gap-12 lg:grid-cols-4">
         <StatCard label="AKPs" value={fmt(s.total)} hint="same count as live" />

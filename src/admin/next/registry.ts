@@ -10,11 +10,14 @@
  * chip. Keep `changes` to what flips when he says yes, in plain words.
  */
 
-export type PrepStatus = 'prepared' | 'waiting on approval'
+import { RELEASES } from '../../versions/releases'
+
+export type PrepStatus = 'prepared' | 'waiting on approval' | 'adopted'
 
 export const PREP_STATUS_TEXT: Record<PrepStatus, string> = {
   prepared: 'Prepared',
   'waiting on approval': 'Ready · waiting on approval',
+  adopted: 'Adopted in AKP 3.0',
 }
 
 export interface PrepPackage {
@@ -46,8 +49,9 @@ export const PREP_PACKAGES: PrepPackage[] = [
       'Names over 4 words, with symbols, Title Case, abbreviations or duplicates get a fixed name; the old one is kept as the legacy name.',
       'Product, Brand and Analysis ids stay as they are.',
     ],
-    status: 'waiting on approval',
-    waitsOn: 'The business owner’s yes to AKP proposal 2.1.',
+    // U223: adopted in AKP 3.0 (/admin/akp-3) where RELEASES.akp3 is on (staging).
+    status: RELEASES.akp3 ? 'adopted' : 'waiting on approval',
+    waitsOn: RELEASES.akp3 ? 'Nothing: adopted in AKP 3.0 as a view; the live data keeps its old ids and names.' : 'The business owner’s yes to AKP proposal 2.1.',
     area: 'AKP',
   },
   {
