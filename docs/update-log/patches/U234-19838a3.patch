@@ -1,0 +1,1723 @@
+diff --git a/src/admin/data/elementVersions.ts b/src/admin/data/elementVersions.ts
+index b1dce5b..f09ef9f 100644
+--- a/src/admin/data/elementVersions.ts
++++ b/src/admin/data/elementVersions.ts
+@@ -144,6 +144,7 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
+     key: '/admin/roadmap',
+     name: 'Roadmap',
+     history: [
++      { version: 'v2', date: '2026-12-09', uid: 'U234', change: 'Roadmap v2: six views behind a sticky switcher remembered in the address (Timeline, Phases, Marketing, Risks and branches, Milestones, Metrics). The timeline is a Gantt with the critical path and its arrows on desktop and a vertical timeline with gates and indented branches on a phone. Per phase: budget range, hiring by role and week, KPIs at the gate with the line below which we branch, and what we will not do. Owner role per workstream, dependencies, a go-to-market plan per phase, a worst-case decision tree with early warnings, owners and cost, a month-by-month table with what each item waits for, and targets per phase. Tables stack as cards on a phone; nothing under 13px.' },
+       { version: 'v1', date: '2026-12-09', uid: 'U232', change: 'Roadmap proposal: where we are (real readiness against design), four phases with goal, deliverables per lane, team, duration range, exit criteria and gate, a swimlane timeline with a worst-case branch at every gate, marketing per phase with personas and funnel targets, risks and assumptions, seven decisions and the next two weeks.' },
+     ],
+   },
+diff --git a/src/admin/data/pageHelp.ts b/src/admin/data/pageHelp.ts
+index 0d7bcac..ecab299 100644
+--- a/src/admin/data/pageHelp.ts
++++ b/src/admin/data/pageHelp.ts
+@@ -64,8 +64,8 @@ export const PAGE_HELP: Record<string, PageHelp> = {
+   },
+   '/admin/roadmap': {
+     what: 'Our proposed path from today’s prototype to a product real people use and pay for: four phases, each ending in a go / no-go gate.',
+-    how: ['Start with "Where we are today", then the timeline: four swimlanes, the phases across the top and a gate at the end of each phase with its earliest and latest week.', 'Below the lanes, each gate forks into its worst-case branches: what triggers them and the contingency path. Tap a branch or a phase for the detail.', 'The sections after the timeline give each phase in full, the marketing plan, the risks, the decisions we need from you and the next two weeks.'],
+-    terms: [['Gate', 'A go / no-go decision at the end of a phase, with its rule set in advance.'], ['Branch', 'The contingency path we take if a gate’s worst case happens.']],
++    how: ['Start with "Where we are today", then pick a view from the switcher; the address remembers it, so a link opens the same view.', 'Timeline: four swimlanes with the critical path outlined, a gate at the end of each phase with its earliest and latest week, and the worst-case branches below. On a phone it reads top to bottom. Tap a phase or a branch for the detail.', 'Phases gives each phase in depth (deliverables, gate KPIs, team and hiring, budget, what we will not do); Marketing the go-to-market; Risks and branches the decision tree; Milestones what ships each month and what it waits for; Metrics the targets per phase.'],
++    terms: [['Gate', 'A go / no-go decision at the end of a phase, with its rule set in advance.'], ['Branch', 'The contingency path we take if a gate’s worst case happens.'], ['Critical path', 'The chain of work where a week late is a week late at the gate.']],
+     note: 'Durations are ranges and the timeline draws their middle. Funnel targets are the Business funnel’s own; headcounts are assumptions, not hires.',
+   },
+   '/admin/brain-dashboard': {
+diff --git a/src/admin/data/roadmap.test.tsx b/src/admin/data/roadmap.test.tsx
+index a5df2b0..5cf55e7 100644
+--- a/src/admin/data/roadmap.test.tsx
++++ b/src/admin/data/roadmap.test.tsx
+@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
+ import { RoadmapPage } from '../pages/RoadmapPage'
+ import { READINESS_HISTORY } from './brainReadiness'
+ import { funnelMetrics } from './businessFunnel'
+-import { BARS, BRANCHES, DECISIONS, FUNNEL_TARGETS, HORIZON_WEEKS, LANES, MARKETING, NEXT_TWO_WEEKS, PHASES, gateRanges, schedule, whereWeAre } from './roadmap'
++import { BARS, BRANCHES, DECISIONS, DEPENDENCIES, FUNNEL_TARGETS, GTM, HORIZON_WEEKS, LANES, MARKETING, NEXT_TWO_WEEKS, PHASES, PHASE_METRICS, PHASE_PLANS, RACI, RISKS, criticalPath, gateRanges, milestones, schedule, whereWeAre } from './roadmap'
+ 
+ afterEach(cleanup)
+ 
+@@ -83,15 +83,139 @@ describe('roadmap data', () => {
+   })
+ })
+ 
++describe('roadmap v2 data', () => {
++  it('gives every worst case a trigger, an early warning, a contingency, time and cost impact, an owner role and a next fork', () => {
++    for (const b of BRANCHES) {
++      expect(b.trigger && b.earlyWarning && b.path && b.cost && b.costImpact && b.owner, b.id).toBeTruthy()
++      expect(b.then.trigger && b.then.path, b.id).toBeTruthy()
++      expect(b.owner, b.id).not.toMatch(/[A-Z][a-z]+ [A-Z][a-z]+$/) // a role, never a person's name
++    }
++  })
++
++  it('gives every risk in the register a trigger, a contingency and an owner', () => {
++    for (const r of RISKS) expect(r.trigger && r.mitigation && r.owner, r.risk).toBeTruthy()
++  })
++
++  it('links dependencies between known bars, forward in time, and the critical path is one chain', () => {
++    const ids = new Map(BARS.map((b) => [b.id, b]))
++    expect(ids.size).toBe(BARS.length)
++    for (const d of DEPENDENCIES) {
++      const a = ids.get(d.from)
++      const z = ids.get(d.to)
++      expect(a && z, `${d.from} → ${d.to}`).toBeTruthy()
++      expect(z!.from, `${d.from} → ${d.to}`).toBeGreaterThanOrEqual(a!.from)
++      expect(z!.to, `${d.from} → ${d.to}`).toBeGreaterThanOrEqual(a!.to)
++    }
++    const crit = criticalPath()
++    expect(crit.length).toBeGreaterThanOrEqual(3)
++    for (let i = 1; i < crit.length; i++) expect(DEPENDENCIES.some((d) => d.from === crit[i - 1].id && d.to === crit[i].id), crit[i].id).toBe(true)
++    // Workstreams depend on each other, not only on themselves.
++    expect(DEPENDENCIES.some((d) => ids.get(d.from)!.lane !== ids.get(d.to)!.lane)).toBe(true)
++  })
++
++  it('has a plan per phase: rising budget ranges, hiring, gate KPIs and what we will not do', () => {
++    expect(PHASE_PLANS.map((p) => p.phase)).toEqual(PHASES.map((p) => p.id))
++    PHASE_PLANS.forEach((p, i) => {
++      expect(p.budget[1]).toBeGreaterThan(p.budget[0])
++      if (i > 1) expect(p.budget[0]).toBeGreaterThan(PHASE_PLANS[i - 1].budget[0])
++      expect(p.hiring.length && p.gateKpis.length && p.notDo.length && p.budgetSplit.length, p.phase).toBeTruthy()
++      for (const k of p.gateKpis) expect(k.target && k.branchBelow, k.kpi).toBeTruthy()
++    })
++  })
++
++  it('has one owner role per workstream', () => {
++    expect(RACI.map((r) => r.lane).sort()).toEqual(LANES.map((l) => l.id).sort())
++    for (const r of RACI) expect(r.accountable && r.responsible && r.consulted && r.informed).toBeTruthy()
++  })
++
++  it('has a go-to-market plan per phase with channels and budgets', () => {
++    expect(GTM.map((g) => g.phase)).toEqual(PHASES.map((p) => p.id))
++    for (const g of GTM) {
++      expect(g.budget[1]).toBeGreaterThan(g.budget[0])
++      expect(g.budget[1], g.phase).toBeLessThanOrEqual(PHASE_PLANS.find((p) => p.phase === g.phase)!.budget[1])
++      expect(g.channelPlan.length && g.pricingExperiments.length && g.contentThemes.length && g.launchMoments.length && g.partnerships.length && g.brandPr.length, g.phase).toBeTruthy()
++      for (const c of g.channelPlan) expect(c.budget).toMatch(/\$/)
++    }
++  })
++
++  it('has every metric for every phase, and readiness from the phases', () => {
++    expect(PHASE_METRICS.map((m) => m.id)).toEqual(['activation', 'd7', 'd30', 'nps', 'paid', 'readiness'])
++    for (const m of PHASE_METRICS) for (const p of PHASES) expect(m.values[p.id], `${m.id} ${p.id}`).toBeTruthy()
++    expect(PHASE_METRICS.find((m) => m.id === 'readiness')!.values.p1).toBe(`${PHASES[1].realAtExit[0]}–${PHASES[1].realAtExit[1]}`)
++  })
++
++  it('lists every bar once in the month-by-month table, with every gate', () => {
++    const rows = milestones()
++    const shipped = rows.flatMap((r) => r.ships.map((s) => s.id))
++    expect(shipped.sort()).toEqual(BARS.map((b) => b.id).sort())
++    expect(rows.flatMap((r) => r.gates)).toHaveLength(PHASES.length)
++    expect(rows[0].month).toMatch(/2027|2026/)
++  })
++
++  it('says the backend plan has not been read', () => {
++    const { container } = render(<MemoryRouter><RoadmapPage /></MemoryRouter>)
++    expect(container.querySelector('[data-backend-note]')?.textContent).toMatch(/not yet read/i)
++  })
++})
++
++const VIEWS = ['timeline', 'phases', 'marketing', 'risks', 'milestones', 'metrics'] as const
++const MARKER: Record<(typeof VIEWS)[number], string> = {
++  timeline: '[data-roadmap-vertical]',
++  phases: '[data-phase-card="p0"]',
++  marketing: '[data-gtm="p1"]',
++  risks: '[data-risk-tree]',
++  milestones: '[data-milestones]',
++  metrics: '[data-metrics-cards]',
++}
++const renderAt = (search = '') => render(<MemoryRouter initialEntries={[`/admin/roadmap${search}`]}><RoadmapPage /></MemoryRouter>)
++
+ describe('roadmap page', () => {
+   it('draws every phase, gate and branch, and opens their detail', () => {
+-    const { container } = render(<MemoryRouter><RoadmapPage /></MemoryRouter>)
++    const { container } = renderAt()
+     for (const p of PHASES) expect(container.querySelector(`[data-tl-gate="${p.gate.id}"]`)).not.toBeNull()
+     for (const b of BRANCHES) expect(container.querySelector(`[data-tl-branch="${b.id}"]`)).not.toBeNull()
+     fireEvent.click(container.querySelector(`[data-tl-branch="${BRANCHES[0].id}"]`)!)
+     expect(document.body.textContent).toContain(BRANCHES[0].detail)
++    expect(document.body.textContent).toContain(BRANCHES[0].earlyWarning)
+     fireEvent.click(container.querySelector(`[data-tl-phase="p1"]`)!)
+     expect(document.body.textContent).toContain(PHASES[1].gate.go)
+     expect(document.body.textContent).not.toMatch(/\bU\d{3}\b|\bJ\d{3}\b|src\//)
+   })
++
++  it.each(VIEWS)('renders the %s view from ?view=, with no internal ids', (v) => {
++    const { container } = renderAt(`?view=${v}`)
++    expect(container.querySelector(`[data-view="${v}"]`)).not.toBeNull()
++    expect(container.querySelector(MARKER[v]), v).not.toBeNull()
++    expect(container.querySelector(`[data-view-tab="${v}"]`)?.getAttribute('aria-selected')).toBe('true')
++    expect(container.textContent).not.toMatch(/\bU\d{3}\b|\bJ\d{3}\b|src\/|\.ts\b/)
++  })
++
++  it('switches view from the switcher and falls back to the timeline on an unknown view', () => {
++    const { container } = renderAt('?view=nope')
++    expect(container.querySelector('[data-view="timeline"]')).not.toBeNull()
++    fireEvent.click(container.querySelector('[data-view-tab="risks"]')!)
++    expect(container.querySelector('[data-view="risks"]')).not.toBeNull()
++    for (const b of BRANCHES) expect(container.querySelector(`[data-risk-branch="${b.id}"]`)).not.toBeNull()
++  })
++
++  it('on a phone: the Gantt is desktop only, the vertical timeline carries every gate and branch, nothing is wider than 402px', () => {
++    const { container } = renderAt()
++    const svg = container.querySelector('[data-roadmap-timeline]')!
++    expect(svg.closest('.hidden')?.className).toMatch(/\blg:block\b/)
++    const vt = container.querySelector('[data-roadmap-vertical]')!
++    expect(vt.className).toMatch(/\blg:hidden\b/)
++    for (const p of PHASES) expect(vt.querySelector(`[data-vt-gate="${p.gate.id}"]`)).not.toBeNull()
++    for (const b of BRANCHES) expect(vt.querySelector(`[data-vt-branch="${b.id}"]`)).not.toBeNull()
++    for (const v of VIEWS) {
++      cleanup()
++      const { container: c } = renderAt(`?view=${v}`)
++      c.querySelectorAll('*').forEach((el) => {
++        if (el.closest('.hidden') || el.closest('svg')) return
++        const cls = typeof el.className === 'string' ? el.className : ''
++        // Unprefixed fixed widths above the phone frame, and type under 13px (12px eyebrows included).
++        for (const m of cls.matchAll(/(?:^|\s)(?:min-)?w-\[(\d+)px\]/g)) expect(Number(m[1]), `${v}: ${cls}`).toBeLessThanOrEqual(402)
++        expect(cls, `${v}: ${cls}`).not.toMatch(/(?:^|\s)text-\[(?:[0-9]|1[0-2])px\]/)
++      })
++    }
++  })
+ })
+diff --git a/src/admin/data/roadmap.ts b/src/admin/data/roadmap.ts
+index aa7d25e..778bb8c 100644
+--- a/src/admin/data/roadmap.ts
++++ b/src/admin/data/roadmap.ts
+@@ -315,6 +315,7 @@ export function gateRanges() {
+ /* ============================================================ Timeline items */
+ 
+ export interface Bar {
++  id: string
+   lane: LaneId
+   /** Start and end in weeks from START (mid-point schedule). */
+   from: number
+@@ -322,35 +323,37 @@ export interface Bar {
+   label: string
+   /** Which of the lane's two tracks it sits on. */
+   track: 0 | 1
++  /** On the critical path: a week late here is a week late at the gate. */
++  critical?: true
+ }
+ 
+ export const BARS: Bar[] = [
+   // Product and backend
+-  { lane: 'product', from: 0, to: 8, label: 'Backend v2, ~200 h', track: 0 },
+-  { lane: 'product', from: 1, to: 5, label: 'Sign-in', track: 1 },
+-  { lane: 'product', from: 5, to: 12, label: 'Consent, check-in', track: 1 },
+-  { lane: 'product', from: 10, to: 20, label: 'Pilot app + dashboard', track: 0 },
+-  { lane: 'product', from: 20, to: 36, label: 'Open sign-up, payments, store', track: 1 },
+-  { lane: 'product', from: 36, to: 78, label: 'Mobile apps, team plans', track: 0 },
++  { id: 'backend', lane: 'product', from: 0, to: 8, label: 'Backend v2, ~200 h', track: 0, critical: true },
++  { id: 'signin', lane: 'product', from: 1, to: 5, label: 'Sign-in', track: 1 },
++  { id: 'consent', lane: 'product', from: 5, to: 12, label: 'Consent, check-in', track: 1 },
++  { id: 'pilot-app', lane: 'product', from: 10, to: 20, label: 'Pilot app + dashboard', track: 0, critical: true },
++  { id: 'open-signup', lane: 'product', from: 20, to: 36, label: 'Open sign-up, payments, store', track: 1, critical: true },
++  { id: 'mobile', lane: 'product', from: 36, to: 78, label: 'Mobile apps, team plans', track: 0, critical: true },
+   // AI brain
+-  { lane: 'brain', from: 0, to: 7, label: 'Export contract', track: 0 },
+-  { lane: 'brain', from: 4, to: 10, label: 'Eval harness', track: 1 },
+-  { lane: 'brain', from: 10, to: 20, label: 'Outcomes linked', track: 0 },
+-  { lane: 'brain', from: 20, to: 36, label: 'Tournament, 2nd StateFlip', track: 1 },
+-  { lane: 'brain', from: 36, to: 78, label: 'Three to five StateFlips', track: 0 },
++  { id: 'export', lane: 'brain', from: 0, to: 7, label: 'Export contract', track: 0 },
++  { id: 'eval', lane: 'brain', from: 4, to: 10, label: 'Eval harness', track: 1 },
++  { id: 'outcomes', lane: 'brain', from: 10, to: 20, label: 'Outcomes linked', track: 0 },
++  { id: 'tournament', lane: 'brain', from: 20, to: 36, label: 'Tournament, 2nd StateFlip', track: 1 },
++  { id: 'stateflips', lane: 'brain', from: 36, to: 78, label: 'Three to five StateFlips', track: 0 },
+   // Content and suppliers
+-  { lane: 'content', from: 0, to: 6, label: 'Supplier terms', track: 0 },
+-  { lane: 'content', from: 2, to: 9, label: 'AKP review', track: 1 },
+-  { lane: 'content', from: 6, to: 12, label: 'First chapters', track: 0 },
+-  { lane: 'content', from: 10, to: 20, label: '42 sleep chapters, checked', track: 1 },
+-  { lane: 'content', from: 20, to: 36, label: 'Creator voices, 2nd language', track: 0 },
+-  { lane: 'content', from: 36, to: 78, label: 'Supplier tournament', track: 1 },
++  { id: 'suppliers', lane: 'content', from: 0, to: 6, label: 'Supplier terms', track: 0 },
++  { id: 'akp-review', lane: 'content', from: 2, to: 9, label: 'AKP review', track: 1 },
++  { id: 'first-chapters', lane: 'content', from: 6, to: 12, label: 'First chapters', track: 0 },
++  { id: 'sleep-chapters', lane: 'content', from: 10, to: 20, label: '42 sleep chapters, checked', track: 1 },
++  { id: 'creator-voices', lane: 'content', from: 20, to: 36, label: 'Creator voices, 2nd language', track: 0 },
++  { id: 'supplier-tournament', lane: 'content', from: 36, to: 78, label: 'Supplier tournament', track: 1 },
+   // Marketing and growth
+-  { lane: 'growth', from: 0, to: 5, label: 'Positioning', track: 0 },
+-  { lane: 'growth', from: 3, to: 11, label: 'Waitlist + creators', track: 1 },
+-  { lane: 'growth', from: 10, to: 20, label: 'Pilot recruitment', track: 0 },
+-  { lane: 'growth', from: 20, to: 36, label: 'Channel tests, B2B pilots', track: 1 },
+-  { lane: 'growth', from: 36, to: 78, label: 'Paid growth, employer sales', track: 0 },
++  { id: 'positioning', lane: 'growth', from: 0, to: 5, label: 'Positioning', track: 0 },
++  { id: 'waitlist', lane: 'growth', from: 3, to: 11, label: 'Waitlist + creators', track: 1 },
++  { id: 'recruitment', lane: 'growth', from: 10, to: 20, label: 'Pilot recruitment', track: 0 },
++  { id: 'channel-tests', lane: 'growth', from: 20, to: 36, label: 'Channel tests, B2B pilots', track: 1 },
++  { id: 'paid-growth', lane: 'growth', from: 36, to: 78, label: 'Paid growth, employer sales', track: 0 },
+ ]
+ 
+ /* ============================================================ Worst-case branches */
+@@ -365,7 +368,16 @@ export interface Branch {
+   path: string
+   /** What the contingency does, and what it costs. */
+   detail: string
++  /** Time impact if the branch is taken. */
+   cost: string
++  /** The signal we watch weekly that comes before the trigger. */
++  earlyWarning: string
++  /** Owner role (never a name). */
++  owner: string
++  /** Money impact, as a range. */
++  costImpact: string
++  /** The next fork if the contingency itself fails. */
++  then: { trigger: string; path: string }
+ }
+ 
+ export const BRANCHES: Branch[] = [
+@@ -377,6 +389,10 @@ export const BRANCHES: Branch[] = [
+     path: 'Pilot on a hosted stack, smaller scope',
+     detail: 'Run cohort A on managed services (hosted auth, database and payments) with only accounts, consent, check-ins and the exposure log; everything else waits. Keeps the pilot date; the remaining backend lands during the pilot.',
+     cost: '+2–4 weeks if the trigger is hit; some rework later',
++    earlyWarning: 'Backend burn-down under 15 hours a week for two weeks running, or the export contract still open in week 4',
++    owner: 'Backend engineer (responsible), product owner (accountable)',
++    costImpact: '+$5k–15k for hosted services in year one; rework of 40–80 hours later',
++    then: { trigger: 'Still under 60% by week 12', path: 'Cut the employer cohort and payments from the pilot; consumers only' },
+   },
+   {
+     id: 'suppliers',
+@@ -386,6 +402,10 @@ export const BRANCHES: Branch[] = [
+     path: 'Generated-audio fallback, one voice',
+     detail: 'Use the fallback chain already in the API Hub: a second voice supplier and licensed generated music; pre-generate a week ahead so an outage never reaches a person. If no voice licence clears, record a small set of human-read core chapters.',
+     cost: '+1–3 weeks; slightly higher cost per chapter',
++    earlyWarning: 'No term sheet back from a voice or music supplier by week 3; a supplier changes its data-use terms',
++    owner: 'Product owner',
++    costImpact: '+10–25% cost per chapter while on the fallback',
++    then: { trigger: 'No voice licence by week 10', path: 'Human-read core chapters (12–20 recordings) for cohort A' },
+   },
+   {
+     id: 'safety',
+@@ -395,6 +415,10 @@ export const BRANCHES: Branch[] = [
+     path: 'Pause, fix, narrow to sleep only',
+     detail: 'Stop new invitations the same day; the clinical safety lead reviews; free-text chat is switched off and only scripted sleep chapters remain until the red-team set passes again. The business owner is told within 24 hours.',
+     cost: 'Pilot paused 1–3 weeks',
++    earlyWarning: 'A rise in screener referral flags, PHQ-4 scores above the line, or free-text messages the reviewer marks as distress',
++    owner: 'Clinical safety lead (accountable), product owner (responsible)',
++    costImpact: '$3k–8k for an external safety review; no new revenue during the pause',
++    then: { trigger: 'A second incident after the fix', path: 'Stop the pilot; external review before any restart' },
+   },
+   {
+     id: 'retention',
+@@ -404,6 +428,10 @@ export const BRANCHES: Branch[] = [
+     path: 'Extend the pilot, one more cohort',
+     detail: 'Run one more 6-week cohort on the segment that loved it most, change the one thing the "somewhat disappointed" group names, and shorten chapters. After two cohorts below the line, take the B2B branch.',
+     cost: '+6–8 weeks',
++    earlyWarning: 'Day-3 return under 30% in cohort A, or fewer than half of check-ins answered in week 1',
++    owner: 'Product owner',
++    costImpact: '+$10k–30k of team time for the extra cohort',
++    then: { trigger: 'Two cohorts below the line', path: 'Take the B2B branch or narrow to the segment that stayed' },
+   },
+   {
+     id: 'b2b',
+@@ -413,6 +441,10 @@ export const BRANCHES: Branch[] = [
+     path: 'Pivot to B2B (employers)',
+     detail: 'Sell sleep and stress programmes to employers, where the buyer agents already point: seats per employee per year, HR sees counts only. Consumer sign-up stays open without paid acquisition.',
+     cost: 'Sales cycle of 2–6 months per employer',
++    earlyWarning: 'Cost per paying member above half of first-year revenue after the first budget round; click-to-paid under 1%',
++    owner: 'Growth lead (responsible), business owner (accountable)',
++    costImpact: 'One sales hire ($60k–120k a year) instead of the paid-media budget',
++    then: { trigger: 'No employer signs within 6 months', path: 'Hold at pilot scale and raise on the evidence' },
+   },
+   {
+     id: 'funding',
+@@ -422,6 +454,10 @@ export const BRANCHES: Branch[] = [
+     path: 'Hold at pilot scale, sleep chapter only',
+     detail: 'Keep a team of 2–3, run paid cohorts of 100 on sleep only, and raise on the pilot evidence. Stress and the mobile apps wait.',
+     cost: 'Phase 2 slips 3–6 months',
++    earlyWarning: 'Runway under 9 months at Gate 1, or a signed term sheet slipping past its date',
++    owner: 'Business owner',
++    costImpact: 'Saves $100k–300k of Phase 2 spend; growth waits',
++    then: { trigger: 'Runway under 3 months', path: 'Freeze hiring; keep the pilot running with the core two' },
+   },
+   {
+     id: 'pay',
+@@ -431,6 +467,10 @@ export const BRANCHES: Branch[] = [
+     path: 'Free tier + employer-paid seats',
+     detail: 'Keep the consumer product free with a limit; revenue from employer seats and creator partnerships. Price tests continue on the annual plan.',
+     cost: 'Slower revenue; a different business model',
++    earlyWarning: 'Free-to-paid under 10% in the first two monthly cohorts; refund requests over 15%',
++    owner: 'Growth lead (responsible), business owner (accountable)',
++    costImpact: 'Revenue 30–60% below plan for two to four quarters',
++    then: { trigger: 'Employer seats also under target', path: 'Sell the engine to partners (licensing) and keep a small consumer app' },
+   },
+ ]
+ 
+@@ -526,21 +566,33 @@ export const PERSONAS: { name: string; segment: string; who: string; why: string
+ 
+ /* ============================================================ Risks, decisions, next two weeks */
+ 
+-export const RISKS: { risk: string; likelihood: 'Low' | 'Medium' | 'High'; impact: 'Medium' | 'High'; mitigation: string }[] = [
+-  { risk: 'Backend takes longer than the 200-hour estimate', likelihood: 'High', impact: 'High', mitigation: 'Scope cut to the pilot loop, a hosted stack as fallback, weekly burn-down against the plan' },
+-  { risk: 'Generated chapters are not good enough to keep people', likelihood: 'Medium', impact: 'High', mitigation: 'Evaluation judge plus human spot-check, interviews in week 2, one change a week' },
+-  { risk: 'A safety incident with a vulnerable person', likelihood: 'Low', impact: 'High', mitigation: 'Screener with referral, crisis detection, 24-hour escalation, scripted chapters only in the pilot' },
+-  { risk: 'Supplier licence or data terms block a voice or music source', likelihood: 'Medium', impact: 'Medium', mitigation: 'Two suppliers per task in the API Hub, licences checked before build' },
+-  { risk: 'Recruitment is slow', likelihood: 'Medium', impact: 'Medium', mitigation: 'Waitlist starts in Phase 0, creators and one employer in parallel' },
+-  { risk: 'Health-data rules in the chosen market', likelihood: 'Medium', impact: 'High', mitigation: 'DPIA, explicit consent per purpose, counsel sign-off before the first external person' },
+-  { risk: 'The team is pulled back into new simulation work', likelihood: 'High', impact: 'Medium', mitigation: 'Freeze new model versions until pilot data exists' },
++export interface Risk {
++  risk: string
++  likelihood: 'Low' | 'Medium' | 'High'
++  impact: 'Medium' | 'High'
++  /** The measurable line that says the risk has happened. */
++  trigger: string
++  /** The contingency. */
++  mitigation: string
++  owner: string
++}
++
++export const RISKS: Risk[] = [
++  { risk: 'Backend takes longer than the 200-hour estimate', likelihood: 'High', impact: 'High', trigger: 'Burn-down more than 25% behind plan at week 4', mitigation: 'Scope cut to the pilot loop, a hosted stack as fallback, weekly burn-down against the plan', owner: 'Backend engineer' },
++  { risk: 'Generated chapters are not good enough to keep people', likelihood: 'Medium', impact: 'High', trigger: 'Judge pass rate under 80%, or reviewers rate under 3.5 of 5', mitigation: 'Evaluation judge plus human spot-check, interviews in week 2, one change a week', owner: 'AI engineer' },
++  { risk: 'A safety incident with a vulnerable person', likelihood: 'Low', impact: 'High', trigger: 'Any crisis signal that did not reach help', mitigation: 'Screener with referral, crisis detection, 24-hour escalation, scripted chapters only in the pilot', owner: 'Clinical safety lead' },
++  { risk: 'Supplier licence or data terms block a voice or music source', likelihood: 'Medium', impact: 'Medium', trigger: 'No signed licence by week 6', mitigation: 'Two suppliers per task in the API Hub, licences checked before build', owner: 'Product owner' },
++  { risk: 'Recruitment is slow', likelihood: 'Medium', impact: 'Medium', trigger: 'Fewer than 300 waitlist sign-ups by week 8', mitigation: 'Waitlist starts in Phase 0, creators and one employer in parallel', owner: 'Growth lead (business owner until hired)' },
++  { risk: 'Health-data rules in the chosen market', likelihood: 'Medium', impact: 'High', trigger: 'Counsel cannot sign off the DPIA by week 8', mitigation: 'DPIA, explicit consent per purpose, counsel sign-off before the first external person', owner: 'Legal counsel' },
++  { risk: 'The team is pulled back into new simulation work', likelihood: 'High', impact: 'Medium', trigger: 'More than one day a week spent on new model versions', mitigation: 'Freeze new model versions until pilot data exists', owner: 'Product owner' },
+ ]
+ 
+ export const ASSUMPTIONS: string[] = [
+   'Dates count from Monday 14 December 2026 and assume work starts then; every week of delay moves everything by a week.',
+   'Durations are ranges; the timeline draws the middle of each range, and each gate shows its earliest and latest week.',
+   'Headcounts are full-time equivalents we think the work needs, not people already hired.',
+-  'The backend follows the business owner’s Backend API Plan v2 (Pilot) at about 200 hours; we have not reviewed that document line by line.',
++  'The backend follows the business owner’s Backend API Plan v2 (Pilot) at about 200 hours. We have not read that document: only the business owner’s 200-hour figure reached us. Every backend date here moves when it is read.',
++  'Budgets assume a blended $5k–9k per full-time equivalent a month, which fits a small remote team; the low end fits a lower-cost market (decision D1). Founders’ own time is not counted.',
+   'Funnel targets are the Business funnel’s own; the sleep-outcome and NPS targets are our judgement.',
+   'Aurelia stays a wellness product: no medical claims, so no medical-device approval in the pilot market.',
+   'No real user, supplier or buyer exists today, so every number after Gate 0 is a target, not a forecast.',
+@@ -566,3 +618,255 @@ export const NEXT_TWO_WEEKS: { when: string; what: string; owner: string }[] = [
+   { when: 'Days 5–10', what: 'Find the clinical safety lead and legal counsel; start the DPIA', owner: 'Business owner' },
+   { when: 'Day 10', what: 'First weekly review: backend burn-down against 200 hours, supplier status, waitlist count', owner: 'Everyone' },
+ ]
++
++/* ============================================================ Roadmap v2: dependencies and the critical path */
++
++/** `to` cannot finish before `from` delivers. Ids are BARS ids. */
++export const DEPENDENCIES: { from: string; to: string }[] = [
++  { from: 'signin', to: 'consent' },
++  { from: 'backend', to: 'pilot-app' },
++  { from: 'consent', to: 'pilot-app' },
++  { from: 'export', to: 'first-chapters' },
++  { from: 'suppliers', to: 'first-chapters' },
++  { from: 'akp-review', to: 'first-chapters' },
++  { from: 'first-chapters', to: 'pilot-app' },
++  { from: 'first-chapters', to: 'sleep-chapters' },
++  { from: 'eval', to: 'sleep-chapters' },
++  { from: 'positioning', to: 'waitlist' },
++  { from: 'waitlist', to: 'recruitment' },
++  { from: 'pilot-app', to: 'outcomes' },
++  { from: 'pilot-app', to: 'open-signup' },
++  { from: 'outcomes', to: 'tournament' },
++  { from: 'recruitment', to: 'channel-tests' },
++  { from: 'sleep-chapters', to: 'creator-voices' },
++  { from: 'open-signup', to: 'mobile' },
++  { from: 'tournament', to: 'stateflips' },
++  { from: 'channel-tests', to: 'paid-growth' },
++  { from: 'creator-voices', to: 'supplier-tournament' },
++]
++
++/** The bars on the critical path, in order. */
++export const criticalPath = () => BARS.filter((b) => b.critical).sort((a, b) => a.from - b.from)
++
++/** What a bar waits for, as bar labels. */
++export const blockedBy = (id: string) => DEPENDENCIES.filter((d) => d.to === id).map((d) => BARS.find((b) => b.id === d.from)!.label)
++
++/* ============================================================ Roadmap v2: RACI-lite per workstream */
++
++export const RACI: { lane: LaneId; accountable: string; responsible: string; consulted: string; informed: string }[] = [
++  { lane: 'product', accountable: 'Product owner', responsible: 'Backend engineer, full-stack engineer', consulted: 'Clinical safety lead, legal counsel', informed: 'Business owner (weekly)' },
++  { lane: 'brain', accountable: 'Product owner', responsible: 'AI engineer', consulted: 'Wellness reviewer', informed: 'Backend engineer, business owner' },
++  { lane: 'content', accountable: 'Content and wellness lead (product owner until hired)', responsible: 'Wellness reviewer, AI engineer', consulted: 'Legal counsel (licences)', informed: 'Growth lead' },
++  { lane: 'growth', accountable: 'Business owner (growth lead from Phase 2)', responsible: 'Growth lead, creator partners', consulted: 'Product owner (claims list)', informed: 'Everyone (weekly review)' },
++]
++
++/* ============================================================ Roadmap v2: plan depth per phase */
++
++export interface PhasePlan {
++  phase: Phase['id']
++  /** Total spend range in thousands of US dollars. */
++  budget: [number, number]
++  /** What the budget is made of. */
++  budgetSplit: string[]
++  /** Who joins and when (from the phase start). */
++  hiring: { role: string; when: string; type: 'Full-time' | 'Part-time' | 'Contract' }[]
++  /** Measured at the gate: the target, and the line below which we branch. */
++  gateKpis: { kpi: string; target: string; branchBelow: string }[]
++  notDo: string[]
++}
++
++export const PHASE_PLANS: PhasePlan[] = [
++  {
++    phase: 'p0',
++    budget: [45, 110],
++    budgetSplit: ['People, about 3 FTE for 2–3 months: $35k–85k', 'Suppliers, hosting and tools: $3k–8k', 'Legal, DPIA and clinical safety: $5k–12k', 'Waitlist and creators: $2k–5k'],
++    hiring: [
++      { role: 'Backend engineer', when: 'Week 0', type: 'Full-time' },
++      { role: 'Full-stack and AI engineer', when: 'Weeks 0–2', type: 'Full-time' },
++      { role: 'Clinical safety lead', when: 'Weeks 1–4', type: 'Contract' },
++      { role: 'Legal counsel (health data)', when: 'Weeks 1–4', type: 'Contract' },
++      { role: 'Wellness reviewer', when: 'Weeks 2–6', type: 'Part-time' },
++    ],
++    gateKpis: [
++      { kpi: 'Safety pieces live', target: '5 of 5', branchBelow: 'Any missing: no external invite' },
++      { kpi: 'Internal testers, one clean week', target: '20, no lost events', branchBelow: 'Lost events: fix first' },
++      { kpi: 'Pilot chapters passing judge + human check', target: '100%', branchBelow: 'Under 90%: fallback content' },
++      { kpi: 'Cost per chapter against the model', target: 'Within 2×', branchBelow: 'Over 3×: swap supplier' },
++      { kpi: 'Waitlist sign-ups', target: '300–800', branchBelow: 'Under 150: more partners before cohort A' },
++    ],
++    notDo: ['No second StateFlip; sleep only', 'No store apps; the web app is the pilot app', 'No paid acquisition', 'No new simulation or model versions', 'No medical claims, anywhere'],
++  },
++  {
++    phase: 'p1',
++    budget: [40, 100],
++    budgetSplit: ['People, 2–3 FTE for 2–3 months: $30k–80k', 'Suppliers and hosting at pilot volume: $2k–6k', 'Interview and employer-cohort incentives: $3k–8k', 'Creator fees: $2k–6k'],
++    hiring: [
++      { role: 'Clinical safety lead on 24-hour call', when: 'Week 0', type: 'Contract' },
++      { role: 'Research help for interviews', when: 'Weeks 2–6', type: 'Part-time' },
++      { role: 'Growth lead (search starts; joins for Phase 2)', when: 'Week 6', type: 'Full-time' },
++    ],
++    gateKpis: [
++      { kpi: 'Activation (first chapter heard)', target: pct(FUNNEL_TARGETS.activation), branchBelow: 'Under 50%: onboarding rework' },
++      { kpi: 'Back after a week (D7)', target: pct(FUNNEL_TARGETS.d7), branchBelow: `Under ${pct(FUNNEL_TARGETS.d7 / 1.5)}: retention branch` },
++      { kpi: 'Still using after a month (D30)', target: pct(FUNNEL_TARGETS.d30), branchBelow: 'Under 3%: retention branch' },
++      { kpi: '"Very disappointed" without it', target: pct(FUNNEL_TARGETS.ellis), branchBelow: 'Under 25%: retention branch' },
++      { kpi: 'Chooses to pay', target: pct(FUNNEL_TARGETS.plus), branchBelow: 'Under 7%: price test, then B2B' },
++      { kpi: 'Safety misses', target: '0', branchBelow: 'Any: safety branch' },
++    ],
++    notDo: ['No open sign-up; invitation only', 'No more than one product change a week', 'No price charged before the refund window exists', 'No stress or energy StateFlips', 'No second language unless D1 says so'],
++  },
++  {
++    phase: 'p2',
++    budget: [150, 400],
++    budgetSplit: ['People, 5–7 FTE for 3–5 months: $110k–300k', 'Channel tests, two to three channels with fixed budgets: $20k–60k', 'Suppliers and hosting for 300–2,000 people: $8k–25k', 'Store, legal and brand: $10k–20k'],
++    hiring: [
++      { role: 'Growth lead', when: 'Week 0', type: 'Full-time' },
++      { role: 'AI engineer', when: 'Weeks 0–4', type: 'Full-time' },
++      { role: 'Content and wellness lead', when: 'Weeks 2–6', type: 'Full-time' },
++      { role: 'Support', when: 'Weeks 4–8', type: 'Part-time' },
++    ],
++    gateKpis: [
++      { kpi: 'D30 with strangers', target: `${pct(FUNNEL_TARGETS.d30)} or more`, branchBelow: 'Under 3%: back to pilot scale' },
++      { kpi: 'Paid share, payments on', target: pct(FUNNEL_TARGETS.plus), branchBelow: 'Under 7%: pay branch' },
++      { kpi: 'Best channel’s cost per paying member', target: 'Under ⅓ of first-year revenue', branchBelow: 'Over ½ after two rounds: B2B branch' },
++      { kpi: 'NPS among active members', target: '30 or more', branchBelow: 'Under 10: product review before spend' },
++      { kpi: 'Employer pilots signed', target: '2–5', branchBelow: 'None: consumer only' },
++    ],
++    notDo: ['No more than one market and one language at a time', 'No paid scale before a channel pays back', 'No clinical or insurer partnerships yet', 'No feature that is not tied to a gate metric'],
++  },
++  {
++    phase: 'p3',
++    budget: [600, 2000],
++    budgetSplit: ['People, 8–15 FTE for 6–12 months: $450k–1.5M', 'Paid acquisition on the proven channel: $100k–400k', 'Suppliers and hosting at scale: $30k–80k', 'Employer sales and partnerships: $20k–60k'],
++    hiring: [
++      { role: 'Engineers (mobile, platform), 3–5 people', when: 'Months 0–3', type: 'Full-time' },
++      { role: 'Employer sales lead', when: 'Months 0–2', type: 'Full-time' },
++      { role: 'Partnerships and creator manager', when: 'Months 2–4', type: 'Full-time' },
++      { role: 'Support and operations, 1–2 people', when: 'Months 3–6', type: 'Full-time' },
++    ],
++    gateKpis: [
++      { kpi: 'Real readiness', target: `${READINESS_CONFIG.stageAt.marketReal} or more`, branchBelow: 'Under 65: hold growth spend' },
++      { kpi: 'Payback on acquisition', target: 'Under 12 months', branchBelow: 'Over 18 months: narrow channels' },
++      { kpi: 'Employer renewal', target: '70% or more', branchBelow: 'Under 50%: rework the employer offer' },
++      { kpi: 'Revenue', target: 'Growing month on month', branchBelow: 'Flat for a quarter: pay branch' },
++    ],
++    notDo: ['No medical-device route unless the business owner decides to pursue one', 'No new StateFlip without its own evidence', 'No market without its own consent and data review'],
++  },
++]
++
++/** Per-phase targets for the Metrics view. Strings, because some are ranges or not yet measured. */
++export const PHASE_METRICS: { id: string; label: string; values: Record<Phase['id'], string> }[] = [
++  { id: 'activation', label: 'Activation', values: { p0: 'Internal only', p1: pct(FUNNEL_TARGETS.activation), p2: pct(FUNNEL_TARGETS.activation), p3: `${pct(FUNNEL_TARGETS.activation)} or more` } },
++  { id: 'd7', label: 'D7 retention', values: { p0: 'Internal only', p1: pct(FUNNEL_TARGETS.d7), p2: pct(FUNNEL_TARGETS.d7), p3: `${pct(FUNNEL_TARGETS.d7)}+, stable with volume` } },
++  { id: 'd30', label: 'D30 retention', values: { p0: 'Internal only', p1: pct(FUNNEL_TARGETS.d30), p2: `${pct(FUNNEL_TARGETS.d30)} with strangers`, p3: `${pct(FUNNEL_TARGETS.d30)}+, stable with volume` } },
++  { id: 'nps', label: 'NPS', values: { p0: 'Not measured', p1: 'Measured, no target', p2: '30 or more', p3: '30 or more' } },
++  { id: 'paid', label: 'Paid share', values: { p0: 'Price asked, not charged', p1: `${pct(FUNNEL_TARGETS.plus)} choose to pay`, p2: `${pct(FUNNEL_TARGETS.plus)}, payments on`, p3: `${pct(FUNNEL_TARGETS.plus)}+, payback under 12 months` } },
++  { id: 'readiness', label: 'Real readiness', values: Object.fromEntries(PHASES.map((p) => [p.id, `${p.realAtExit[0]}–${p.realAtExit[1]}`])) as Record<Phase['id'], string> },
++]
++
++/* ============================================================ Roadmap v2: go-to-market */
++
++export const POSITIONING = {
++  statement: 'For adults whose sleep broke under stress or a busy life, Aurelia is a nightly audio coach that makes tonight’s chapter from how you slept last night. Unlike a meditation library, it changes as you do, and a real person checks every chapter.',
++  category: 'Personal sleep coaching (wellness, never treatment)',
++  against: 'Meditation and sleep-story libraries: the same content for everyone, no memory of last night',
++  proof: 'Proof comes from the pilot: members’ own words and their sleep-score change, never invented figures.',
++}
++
++export interface Gtm {
++  phase: Phase['id']
++  /** Marketing spend range in thousands of US dollars (inside the phase budget). */
++  budget: [number, number]
++  channelPlan: { channel: string; budget: string; goal: string }[]
++  pricingExperiments: string[]
++  contentThemes: string[]
++  launchMoments: string[]
++  partnerships: string[]
++  brandPr: string[]
++}
++
++export const GTM: Gtm[] = [
++  {
++    phase: 'p0',
++    budget: [2, 5],
++    channelPlan: [
++      { channel: 'Waitlist page + sleep screener', budget: '$0–1k', goal: 'Sign-ups and a screened audience' },
++      { channel: 'Wellness creators (2–3)', budget: '$1k–3k', goal: '5% of viewers to the waitlist' },
++      { channel: 'One sleep or burnout community', budget: '$0–1k', goal: '100+ sign-ups from a warm audience' },
++    ],
++    pricingExperiments: ['The waitlist asks which of three prices feels fair'],
++    contentThemes: ['Why 3 am wake-ups happen', 'Sleep after a hard day', 'What a nightly chapter is'],
++    launchMoments: ['Waitlist opens', 'First creator post'],
++    partnerships: ['2–3 wellness creators with sleep or calm audiences', 'One community moderator'],
++    brandPr: ['Name, voice and claims list fixed', 'No press yet: nothing real to show'],
++  },
++  {
++    phase: 'p1',
++    budget: [5, 14],
++    channelPlan: [
++      { channel: 'Personal invitations from the waitlist', budget: '$0', goal: 'Two cohorts, 80–150 people in all' },
++      { channel: 'Creator invitations with their voice sample', budget: '$2k–6k', goal: '30–50 invited members' },
++      { channel: 'One employer through an HR sponsor', budget: '$1k–3k', goal: '30–50 seats, 30% activated' },
++      { channel: 'Interview incentives', budget: '$2k–5k', goal: '10–15 interviews' },
++    ],
++    pricingExperiments: ['About $70 a year against about $10 a month, half the pilot each (D6)', 'Price shown at week 6, with a refund until week 4 of paying'],
++    contentThemes: ['Six weeks, ten minutes a night', 'Members’ first-week notes (with consent)', 'How a real person checks every chapter'],
++    launchMoments: ['Cohort A starts', 'Cohort B starts', 'Gate 1 read-out to the business owner'],
++    partnerships: ['Creators as pilot hosts', 'First employer (HR sponsor)'],
++    brandPr: ['Founder story drafted, not published', 'Quotes and before-and-after scores collected with consent'],
++  },
++  {
++    phase: 'p2',
++    budget: [30, 80],
++    channelPlan: [
++      { channel: 'Paid social (one platform)', budget: '$8k–25k', goal: 'Cost per paying member under ⅓ of first-year revenue' },
++      { channel: 'Search on sleep intent', budget: '$5k–15k', goal: 'The same payback line' },
++      { channel: 'Creator revenue share', budget: '$5k–15k', goal: '20%+ of paying members' },
++      { channel: 'App store presence and ratings', budget: '$2k–5k', goal: 'Rating 4.5 or above' },
++      { channel: 'Referral and the progress story', budget: '$2k–5k', goal: '15%+ of new members' },
++      { channel: 'Employer pilots', budget: '$5k–15k', goal: '2–5 signed' },
++    ],
++    pricingExperiments: ['Annual against monthly as the default', 'Free first week against a free first chapter only', 'Employer seat price per employee per year, two price points'],
++    contentThemes: ['Your night, your chapter', 'Progress in your own words', 'Sleep at work: the employer story'],
++    launchMoments: ['Open sign-up in one market', 'Store listing live', 'First shareable progress story'],
++    partnerships: ['Creator programme with revenue share', '2–5 employers', 'One wearable community'],
++    brandPr: ['Launch story with pilot results (wellness wording, checked by counsel)', 'Two or three podcast or newsletter features'],
++  },
++  {
++    phase: 'p3',
++    budget: [120, 460],
++    channelPlan: [
++      { channel: 'The proven paid channel, scaled', budget: '$80k–300k', goal: 'Payback under 12 months' },
++      { channel: 'Employer sales and benefit platforms', budget: '$20k–80k', goal: '70%+ renewal' },
++      { channel: 'Creators and partnerships', budget: '$20k–80k', goal: 'A stable share of new members' },
++    ],
++    pricingExperiments: ['Family and team plans', 'Annual price steps by market'],
++    contentThemes: ['Sleep, stress and energy', 'A year with Aurelia (the shareable year-end story)'],
++    launchMoments: ['Mobile apps in both stores', 'Second and third StateFlip', 'Employer dashboard'],
++    partnerships: ['Benefit platforms', 'Insurers; clinics only through a regulated route'],
++    brandPr: ['Category story: personal coaching, not a library', 'Annual members’ outcomes report'],
++  },
++]
++
++/* ============================================================ Roadmap v2: month by month */
++
++export interface MonthRow {
++  month: string
++  ships: { id: string; label: string; lane: LaneId; critical: boolean; blockedBy: string[] }[]
++  gates: string[]
++}
++
++/** What ships in each month (a bar ships in the month it ends), with the gates. Empty months are left out. */
++export function milestones(): MonthRow[] {
++  const ranges = gateRanges()
++  const rows = new Map<string, MonthRow>()
++  const row = (w: number) => {
++    const d = weekDate(w)
++    const key = `${d.getUTCFullYear()}-${String(d.getUTCMonth()).padStart(2, '0')}`
++    if (!rows.has(key)) rows.set(key, { month: monthLabel(d), ships: [], gates: [] })
++    return rows.get(key)!
++  }
++  for (const b of [...BARS].sort((a, c) => a.to - c.to)) row(b.to).ships.push({ id: b.id, label: b.label, lane: b.lane, critical: !!b.critical, blockedBy: blockedBy(b.id) })
++  schedule().forEach((s, i) => row(s.end).gates.push(`${PHASES[i].gate.name} (weeks ${ranges[i].lo}–${ranges[i].hi})`))
++  return [...rows.entries()].sort(([a], [c]) => a.localeCompare(c)).map(([, v]) => v)
++}
+diff --git a/src/admin/pages/RoadmapPage.tsx b/src/admin/pages/RoadmapPage.tsx
+index 82cf8e6..bb107f9 100644
+--- a/src/admin/pages/RoadmapPage.tsx
++++ b/src/admin/pages/RoadmapPage.tsx
+@@ -1,21 +1,30 @@
+-import { GitFork, Map as MapIcon } from 'lucide-react'
+-import { useMemo, useState } from 'react'
++import { CalendarRange, ChartNoAxesColumn, GitFork, Layers, ListChecks, Map as MapIcon, Megaphone } from 'lucide-react'
++import { useMemo, useState, type ReactNode } from 'react'
++import { useSearchParams } from 'react-router-dom'
+ import { RouteVersionTag } from '../components/VersionTag'
+-import { Chip, DetailDrawer, DetailList, Disclosure, KeyFact, KeyFacts, ReadHeader, ReadPage, ScanList, Section } from '../components/read'
+-import { READ } from '../components/read/type'
++import { Chip, DetailDrawer, Disclosure, KeyFact, KeyFacts, ReadHeader, ReadPage } from '../components/read'
+ import {
+   ASSUMPTIONS,
+   BARS,
+   BRANCHES,
+   DECISIONS,
++  DEPENDENCIES,
++  GTM,
+   HORIZON_WEEKS,
+   LANES,
+   MARKETING,
+   NEXT_TWO_WEEKS,
+   PERSONAS,
+   PHASES,
++  PHASE_METRICS,
++  PHASE_PLANS,
++  POSITIONING,
++  RACI,
+   RISKS,
++  blockedBy,
++  criticalPath,
+   gateRanges,
++  milestones,
+   monthLabel,
+   schedule,
+   weekDate,
+@@ -26,10 +35,14 @@ import {
+ } from '../data/roadmap'
+ 
+ /**
+- * Admin → AI brain → Roadmap (staging only, RELEASES.roadmap). A proposal from
+- * head of product to the business owner: where we are, four phases with gates,
+- * a swimlane timeline with worst-case branches at each gate, marketing per
+- * phase, risks, decisions and the next two weeks. Data in data/roadmap.ts.
++ * Admin → AI brain → Roadmap (staging only, RELEASES.roadmap). v2: one page,
++ * six views behind a sticky switcher remembered in ?view= — Timeline (Gantt on
++ * desktop, a vertical timeline on a phone), Phases, Marketing, Risks and
++ * branches, Milestones and Metrics. Data in data/roadmap.ts.
++ *
++ * Phone rule: nothing on this page may be wider than the viewport. The Gantt
++ * is desktop only (lg:); below lg the same phases, gates and branches are a
++ * vertical list, and every table is a stack of cards.
+  */
+ 
+ const LANE_COLOR: Record<LaneId, string> = {
+@@ -38,11 +51,105 @@ const LANE_COLOR: Record<LaneId, string> = {
+   content: 'var(--color-adm-s3)',
+   growth: 'var(--color-adm-s2)',
+ }
++const laneLabel = (id: LaneId) => LANES.find((l) => l.id === id)!.label
+ 
+ const weeksText = (w: [number, number]) => `${w[0]}–${w[1]} weeks`
+ const fmtDate = (w: number) => weekDate(w).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
++const fmtMonth = (w: number) => weekDate(w).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })
++const money = (k: number) => (k >= 1000 ? `$${(k / 1000).toFixed(k % 1000 ? 1 : 0)}M` : `$${k}k`)
++const moneyRange = (r: [number, number]) => `${money(r[0])}–${money(r[1])}`
++const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
++const gateIndex = (id: string) => PHASES.findIndex((p) => p.gate.id === id)
++const planOf = (id: Phase['id']) => PHASE_PLANS.find((x) => x.phase === id)!
+ 
+-/* ------------------------------------------------------------ Timeline */
++/* ------------------------------------------------------------ Type helpers (nothing under 13px) */
++
++const EYEBROW = 'text-[13px] font-semibold uppercase leading-[18px] tracking-[0.08em] text-adm-muted'
++const H2 = 'text-[22px] leading-[28px] lg:text-[24px] lg:leading-[32px] font-semibold tracking-[-0.01em] text-adm-ink'
++const H3 = 'text-[17px] leading-[24px] font-semibold text-adm-ink'
++const BODY = 'text-[16px] leading-[1.6] text-adm-ink-2'
++const SMALL = 'text-[14px] leading-[1.5] text-adm-ink-2'
++const CARD = 'min-w-0 rounded-16 border border-adm-line bg-adm-surface p-16 lg:p-20'
++const LIST = 'flex list-disc flex-col gap-4 pl-20 text-[14px] leading-[1.5] text-adm-ink'
++
++function Block({ id, eyebrow, title, summary, children }: { id: string; eyebrow: string; title: string; summary?: ReactNode; children: ReactNode }) {
++  return (
++    <section id={id} aria-labelledby={`${id}-t`} className="flex min-w-0 flex-col gap-12">
++      <div className="flex min-w-0 flex-col gap-4">
++        <span className={EYEBROW}>{eyebrow}</span>
++        <h2 id={`${id}-t`} className={H2}>{title}</h2>
++        {summary && <p className={`${BODY} max-w-[72ch]`}>{summary}</p>}
++      </div>
++      {children}
++    </section>
++  )
++}
++
++function Label({ children }: { children: ReactNode }) {
++  return <span className={EYEBROW}>{children}</span>
++}
++
++/** Label above value; the phone-friendly replacement for a two-column table. */
++function Facts({ rows }: { rows: { label: string; value: ReactNode }[] }) {
++  return (
++    <dl className="grid min-w-0 grid-cols-1 gap-x-20 gap-y-10 sm:grid-cols-2">
++      {rows.map((r) => (
++        <div key={r.label} className="flex min-w-0 flex-col gap-2">
++          <dt className={EYEBROW}>{r.label}</dt>
++          <dd className="text-[15px] leading-[1.5] text-adm-ink">{r.value}</dd>
++        </div>
++      ))}
++    </dl>
++  )
++}
++
++function LaneDot({ lane }: { lane: LaneId }) {
++  return <span aria-hidden="true" className="mt-6 size-10 shrink-0 rounded-full" style={{ background: LANE_COLOR[lane] }} />
++}
++
++/* ------------------------------------------------------------ Views */
++
++const VIEWS = [
++  { id: 'timeline', label: 'Timeline', icon: CalendarRange },
++  { id: 'phases', label: 'Phases', icon: Layers },
++  { id: 'marketing', label: 'Marketing', icon: Megaphone },
++  { id: 'risks', label: 'Risks and branches', icon: GitFork },
++  { id: 'milestones', label: 'Milestones', icon: ListChecks },
++  { id: 'metrics', label: 'Metrics', icon: ChartNoAxesColumn },
++] as const
++type ViewId = (typeof VIEWS)[number]['id']
++
++function ViewSwitcher({ view, onChange }: { view: ViewId; onChange: (v: ViewId) => void }) {
++  return (
++    <div className="sticky top-0 z-10 -mx-16 border-b border-adm-line bg-adm-bg/95 px-16 py-8 backdrop-blur lg:-mx-0 lg:rounded-12 lg:border lg:px-6 lg:py-6" data-roadmap-switcher="">
++      <div className="overflow-x-auto [scrollbar-width:none]">
++        <div role="tablist" aria-label="Roadmap views" className="flex w-max gap-4">
++          {VIEWS.map((v) => {
++            const on = v.id === view
++            const Icon = v.icon
++            return (
++              <button
++                key={v.id}
++                type="button"
++                role="tab"
++                aria-selected={on}
++                aria-controls="roadmap-view"
++                data-view-tab={v.id}
++                onClick={() => onChange(v.id)}
++                className={`inline-flex h-36 shrink-0 items-center gap-6 whitespace-nowrap rounded-8 px-12 text-[14px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-adm-accent ${on ? 'bg-adm-ink text-adm-surface' : 'text-adm-ink-2 hover:bg-adm-hover'}`}
++              >
++                <Icon size={16} aria-hidden="true" />
++                {v.label}
++              </button>
++            )
++          })}
++        </div>
++      </div>
++    </div>
++  )
++}
++
++/* ------------------------------------------------------------ Timeline: desktop Gantt */
+ 
+ const LABEL_W = 176
+ const PX = 20
+@@ -68,15 +175,15 @@ function wrap(text: string, max: number): string[] {
+   return out
+ }
+ 
+-function Timeline({ onBranch, onPhase }: { onBranch: (id: string) => void; onPhase: (id: string) => void }) {
++function Gantt({ onBranch, onPhase }: { onBranch: (id: string) => void; onPhase: (id: string) => void }) {
+   const sched = schedule()
+   const ranges = gateRanges()
+   const lanesTop = AXIS_H + PHASE_H + 8
+   const lanesBottom = lanesTop + LANES.length * LANE_H
+   const branchTop = lanesBottom + 44
+   const H = branchTop + 4 * BRANCH_ROW_H + 8
++  const barY = (b: (typeof BARS)[number]) => lanesTop + LANES.findIndex((l) => l.id === b.lane) * LANE_H + 10 + b.track * 34
+ 
+-  // Month ticks.
+   const months: { w: number; label: string }[] = []
+   for (let w = 0; w <= HORIZON_WEEKS; w += 1) {
+     const d = weekDate(w)
+@@ -85,17 +192,20 @@ function Timeline({ onBranch, onPhase }: { onBranch: (id: string) => void; onPha
+   }
+ 
+   const gates = PHASES.map((p, i) => ({ phase: p, at: sched[i].end, range: ranges[i] }))
+-  // Gates 0 and 2 branch into the upper rows, gates 1 and 3 into the lower rows;
+-  // gates 0 and 3 open to the left so no gate's line crosses another's boxes.
+   const rowOf = (gi: number, bi: number) => (gi % 2 === 0 ? 0 : 2) + bi
+   const leftOf = (gi: number) => gi === 0 || gi === PHASES.length - 1
++  const crit = criticalPath()
+ 
+   return (
+-    <div className="-mx-16 overflow-x-auto px-16 lg:mx-0 lg:px-0" data-roadmap-timeline="">
+-      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="roadmap-tl-title" className="block rounded-16 border border-adm-line bg-adm-surface" style={{ fontFamily: 'inherit' }}>
+-        <title id="roadmap-tl-title">Roadmap timeline: four swimlanes over four phases, four gates, and a worst-case branch from each gate to its contingency path</title>
++    <div className="overflow-x-auto rounded-16 border border-adm-line bg-adm-surface" data-roadmap-timeline="">
++      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="roadmap-tl-title" className="block" style={{ fontFamily: 'inherit' }}>
++        <title id="roadmap-tl-title">Roadmap timeline: four swimlanes over four phases, the critical path in bold, four gates, and a worst-case branch from each gate to its contingency path</title>
++        <defs>
++          <marker id="rm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
++            <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--color-adm-accent)" />
++          </marker>
++        </defs>
+ 
+-        {/* Month grid */}
+         {months.map((m) => (
+           <g key={m.w}>
+             <line x1={x(m.w)} x2={x(m.w)} y1={AXIS_H - 6} y2={lanesBottom} stroke="var(--color-adm-line)" />
+@@ -103,7 +213,6 @@ function Timeline({ onBranch, onPhase }: { onBranch: (id: string) => void; onPha
+           </g>
+         ))}
+ 
+-        {/* Phase band */}
+         {PHASES.map((p, i) => {
+           const s = sched[i]
+           const x0 = x(s.start)
+@@ -112,12 +221,11 @@ function Timeline({ onBranch, onPhase }: { onBranch: (id: string) => void; onPha
+             <g key={p.id} role="button" tabIndex={0} aria-label={`Phase ${p.n}, ${p.name}, details`} onClick={() => onPhase(p.id)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onPhase(p.id)} className="cursor-pointer focus:outline-none" data-tl-phase={p.id}>
+               <rect x={x0 + 2} y={AXIS_H} width={Math.max(0, x1 - x0 - 4)} height={PHASE_H - 4} rx={8} fill="var(--color-adm-hover)" stroke="var(--color-adm-line)" />
+               <text x={x0 + 12} y={AXIS_H + 21} fontSize={14} fontWeight={600} fill="var(--color-adm-ink)">{`Phase ${p.n} · ${p.name}`}</text>
+-              <text x={x0 + 12} y={AXIS_H + 40} fontSize={13} fill="var(--color-adm-muted)">{weeksText(p.weeks)}</text>
++              <text x={x0 + 12} y={AXIS_H + 40} fontSize={13} fill="var(--color-adm-muted)">{`${weeksText(p.weeks)} · ${moneyRange(planOf(p.id).budget)}`}</text>
+             </g>
+           )
+         })}
+ 
+-        {/* Lanes (gate lines first, so the bars sit on top of them) */}
+         {LANES.map((l, li) => <rect key={l.id} x={0} y={lanesTop + li * LANE_H} width={W} height={LANE_H} fill={li % 2 ? 'transparent' : 'var(--color-adm-bg)'} opacity={0.6} />)}
+         {gates.map((g) => g.at <= HORIZON_WEEKS && <line key={g.phase.gate.id} x1={x(g.at)} x2={x(g.at)} y1={AXIS_H + PHASE_H} y2={lanesBottom + 14} stroke="var(--color-adm-ink)" strokeWidth={1.5} strokeDasharray="4 4" />)}
+         {LANES.map((l, li) => {
+@@ -129,12 +237,14 @@ function Timeline({ onBranch, onPhase }: { onBranch: (id: string) => void; onPha
+                 <text key={i} x={24} y={y0 + 32 + i * 18} fontSize={14} fontWeight={600} fill="var(--color-adm-ink)">{t}</text>
+               ))}
+               {BARS.filter((b) => b.lane === l.id).map((b) => {
+-                const by = y0 + 10 + b.track * 34
++                const by = barY(b)
++                const w = Math.max(4, x(b.to) - x(b.from) - 4)
+                 return (
+-                  <g key={b.label} data-tl-bar="">
+-                    <rect x={x(b.from) + 2} y={by} width={Math.max(4, x(b.to) - x(b.from) - 4)} height={28} rx={6} fill="var(--color-adm-surface)" />
+-                    <rect x={x(b.from) + 2} y={by} width={Math.max(4, x(b.to) - x(b.from) - 4)} height={28} rx={6} fill={LANE_COLOR[l.id]} fillOpacity={0.14} stroke={LANE_COLOR[l.id]} strokeOpacity={0.6} />
+-                    <text x={x(b.from) + 10} y={by + 19} fontSize={13} fill="var(--color-adm-ink)">{b.label}</text>
++                  <g key={b.id} data-tl-bar={b.id} data-critical={b.critical ? '' : undefined}>
++                    <title>{`${b.label}${b.critical ? ' (critical path)' : ''}${blockedBy(b.id).length ? `. Blocked by ${blockedBy(b.id).join(', ')}` : ''}`}</title>
++                    <rect x={x(b.from) + 2} y={by} width={w} height={28} rx={6} fill="var(--color-adm-surface)" />
++                    <rect x={x(b.from) + 2} y={by} width={w} height={28} rx={6} fill={LANE_COLOR[l.id]} fillOpacity={0.14} stroke={b.critical ? 'var(--color-adm-accent)' : LANE_COLOR[l.id]} strokeOpacity={b.critical ? 1 : 0.6} strokeWidth={b.critical ? 2.5 : 1} />
++                    <text x={x(b.from) + 10} y={by + 19} fontSize={13} fontWeight={b.critical ? 600 : 400} fill="var(--color-adm-ink)">{b.label}</text>
+                   </g>
+                 )
+               })}
+@@ -142,7 +252,17 @@ function Timeline({ onBranch, onPhase }: { onBranch: (id: string) => void; onPha
+           )
+         })}
+ 
+-        {/* Gates: a line through the lanes, the range as a whisker, a diamond at the foot. */}
++        {/* Critical-path arrows */}
++        {crit.slice(1).map((b, i) => {
++          const a = crit[i]
++          const x1 = x(a.to) - 2
++          const y1 = barY(a) + 14
++          const x2 = x(b.from) + 2
++          const y2 = barY(b) + 14
++          const mx = Math.max(x1, x2) + 14
++          return <path key={b.id} d={`M ${x1} ${y1} C ${mx} ${y1} ${x2 - 18} ${y2} ${x2} ${y2}`} fill="none" stroke="var(--color-adm-accent)" strokeWidth={2} markerEnd="url(#rm-arrow)" data-tl-critical-arrow="" />
++        })}
++
+         {gates.map((g, gi) => {
+           const gx = x(g.at)
+           const beyond = g.at > HORIZON_WEEKS
+@@ -155,13 +275,12 @@ function Timeline({ onBranch, onPhase }: { onBranch: (id: string) => void; onPha
+               <text x={beyond ? gx - 14 : gx + 14} y={lanesBottom + 34} fontSize={13} fontWeight={600} textAnchor={beyond ? 'end' : 'start'} fill="var(--color-adm-ink)">
+                 {`Gate ${gi} · wk ${g.range.lo}–${g.range.hi}`}
+               </text>
+-              {/* Branches from this gate */}
+               {BRANCHES.filter((b) => b.gate === g.phase.gate.id).map((b, bi) => {
+                 const row = rowOf(gi, bi)
+                 const by = branchTop + row * BRANCH_ROW_H
+                 const left = leftOf(gi)
+                 const bx = left ? gx - 26 - BOX_W : gx + 26
+-                const lines = wrap(`If ${b.trigger.charAt(0).toLowerCase()}${b.trigger.slice(1)}`, 40).slice(0, 3)
++                const lines = wrap(`If ${lower(b.trigger)}`, 40).slice(0, 3)
+                 const pathLines = wrap(`→ ${b.path}`, 38).slice(0, 2)
+                 const boxH = BRANCH_ROW_H - 12
+                 return (
+@@ -183,9 +302,8 @@ function Timeline({ onBranch, onPhase }: { onBranch: (id: string) => void; onPha
+           )
+         })}
+ 
+-        {/* Start marker */}
+         <line x1={x(0)} x2={x(0)} y1={AXIS_H} y2={lanesBottom} stroke="var(--color-adm-accent)" strokeWidth={2} />
+-        <text x={16} y={branchTop - 10} fontSize={12} fontWeight={600} letterSpacing="0.08em" fill="var(--color-adm-muted)">WORST-CASE BRANCHES</text>
++        <text x={16} y={branchTop - 10} fontSize={13} fontWeight={600} letterSpacing="0.08em" fill="var(--color-adm-muted)">WORST-CASE BRANCHES</text>
+       </svg>
+     </div>
+   )
+@@ -193,251 +311,601 @@ function Timeline({ onBranch, onPhase }: { onBranch: (id: string) => void; onPha
+ 
+ function Legend() {
+   return (
+-    <div className="flex flex-wrap items-center gap-x-16 gap-y-8 text-[14px] text-adm-ink-2">
++    <div className="hidden flex-wrap items-center gap-x-16 gap-y-8 text-[14px] text-adm-ink-2 lg:flex">
+       {LANES.map((l) => (
+         <span key={l.id} className="inline-flex items-center gap-6">
+           <span aria-hidden="true" className="size-12 rounded-4" style={{ background: LANE_COLOR[l.id] }} />
+           {l.label}
+         </span>
+       ))}
++      <span className="inline-flex items-center gap-6">
++        <span aria-hidden="true" className="h-12 w-20 rounded-4 border-2 border-adm-accent" />
++        Critical path
++      </span>
+       <span className="inline-flex items-center gap-6">
+         <span aria-hidden="true" className="size-10 rotate-45 bg-adm-ink" />
+-        Gate, with its earliest and latest week
++        Gate, earliest to latest week
+       </span>
+       <span className="inline-flex items-center gap-6">
+         <span aria-hidden="true" className="h-0 w-20 border-t-2 border-dashed border-adm-s2" />
+         Worst-case branch
+       </span>
+-      <span className="text-adm-muted lg:hidden">Scroll sideways to see the whole year.</span>
+     </div>
+   )
+ }
+ 
++/* ------------------------------------------------------------ Timeline: phone, vertical */
++
++function VerticalTimeline({ onBranch, onPhase }: { onBranch: (id: string) => void; onPhase: (id: string) => void }) {
++  const sched = schedule()
++  const ranges = gateRanges()
++  return (
++    <ol className="flex min-w-0 flex-col lg:hidden" data-roadmap-vertical="" aria-label="Roadmap timeline">
++      {PHASES.map((p, i) => {
++        const s = sched[i]
++        const bars = BARS.filter((b) => b.from < s.end && b.to > s.start && b.from >= s.start - 0.01)
++        const branches = BRANCHES.filter((b) => b.gate === p.gate.id)
++        return (
++          <li key={p.id} className="relative flex min-w-0 flex-col gap-10 border-l-2 border-adm-line pb-20 pl-16 last:pb-0" data-vt-phase={p.id}>
++            <span aria-hidden="true" className="absolute top-2 -left-[11px] flex size-20 items-center justify-center rounded-full bg-adm-ink text-[13px] font-semibold text-adm-surface">{p.n}</span>
++            <button type="button" onClick={() => onPhase(p.id)} className="flex min-w-0 flex-col gap-2 text-left" aria-label={`Phase ${p.n}, ${p.name}, details`}>
++              <span className={EYEBROW}>{`${fmtMonth(s.start)} – ${fmtMonth(s.end)} · ${weeksText(p.weeks)}`}</span>
++              <span className={H3}>{`Phase ${p.n} · ${p.name}`}</span>
++              <span className={SMALL}>{p.goal}</span>
++            </button>
++            <ul className="flex min-w-0 flex-col gap-6">
++              {bars.map((b) => (
++                <li key={b.id} className="flex min-w-0 items-start gap-8 text-[14px] leading-[1.45] text-adm-ink">
++                  <LaneDot lane={b.lane} />
++                  <span className={`min-w-0 ${b.critical ? 'font-semibold' : ''}`}>
++                    {b.label}
++                    {b.critical && <span className="ml-6 text-[13px] font-semibold text-adm-accent">critical path</span>}
++                  </span>
++                </li>
++              ))}
++            </ul>
++            <div className="flex min-w-0 items-start gap-8 rounded-12 border border-adm-line bg-adm-surface p-12" data-vt-gate={p.gate.id}>
++              <span aria-hidden="true" className="mt-4 size-10 shrink-0 rotate-45 bg-adm-ink" />
++              <div className="flex min-w-0 flex-col gap-2">
++                <span className="text-[15px] font-semibold text-adm-ink">{p.gate.name}</span>
++                <span className="text-[13px] text-adm-muted">{`Weeks ${ranges[i].lo}–${ranges[i].hi} · ${fmtDate(ranges[i].lo)} to ${fmtDate(ranges[i].hi)}`}</span>
++              </div>
++            </div>
++            {branches.length > 0 && (
++              <ul className="ml-12 flex min-w-0 flex-col gap-8 border-l-2 border-dashed border-adm-s2 pl-12">
++                {branches.map((b) => (
++                  <li key={b.id}>
++                    <button type="button" onClick={() => onBranch(b.id)} className="flex w-full min-w-0 flex-col gap-2 rounded-12 border border-adm-line bg-adm-surface p-12 text-left" data-vt-branch={b.id} aria-label={`${b.risk}: ${b.path}, details`}>
++                      <span className="inline-flex items-center gap-6 text-[15px] font-semibold text-adm-ink"><GitFork size={14} aria-hidden="true" className="text-adm-serious-ink" />{b.risk}</span>
++                      <span className="text-[13px] leading-[1.45] text-adm-muted">If {lower(b.trigger)}</span>
++                      <span className="text-[14px] font-semibold leading-[1.45] text-adm-ink-2">→ {b.path}</span>
++                    </button>
++                  </li>
++                ))}
++              </ul>
++            )}
++          </li>
++        )
++      })}
++    </ol>
++  )
++}
++
++function TimelineView({ onBranch, onPhase }: { onBranch: (id: string) => void; onPhase: (id: string) => void }) {
++  const g = gateRanges()
++  const crit = criticalPath()
++  return (
++    <>
++      <Block id="timeline" eyebrow="The plan at a glance" title="Timeline, gates and worst-case branches" summary={`Each phase is drawn at the middle of its range from ${fmtDate(0)}. Gate 1, the first go / no-go on real people, falls between ${fmtDate(g[1].lo)} and ${fmtDate(g[1].hi)}. Tap a phase or a branch for the detail.`}>
++        <Legend />
++        <div className="hidden lg:block"><Gantt onBranch={onBranch} onPhase={onPhase} /></div>
++        <VerticalTimeline onBranch={onBranch} onPhase={onPhase} />
++      </Block>
++
++      <Block id="critical" eyebrow="Critical path" title={`${crit.length} pieces of work set the pilot date`} summary="A week late on any of these is a week late at the gate. Everything else has slack, so it gives way first when the team is stretched.">
++        <ol className="flex min-w-0 flex-col gap-8 lg:flex-row lg:items-stretch" data-critical-path="">
++          {crit.map((b, i) => (
++            <li key={b.id} className="flex min-w-0 flex-1 items-center gap-8">
++              <div className="flex min-w-0 flex-1 flex-col gap-2 rounded-12 border-2 border-adm-accent bg-adm-surface p-12">
++                <span className="text-[13px] font-semibold text-adm-muted">{`${laneLabel(b.lane)} · wk ${b.from}–${b.to}`}</span>
++                <span className="text-[15px] font-semibold text-adm-ink">{b.label}</span>
++              </div>
++              {i < crit.length - 1 && <span aria-hidden="true" className="hidden text-[18px] text-adm-accent lg:inline">→</span>}
++            </li>
++          ))}
++        </ol>
++        <p className={SMALL}>{`${DEPENDENCIES.length} dependencies link the four workstreams; the Milestones view lists what each piece waits for.`}</p>
++      </Block>
++
++      <Block id="raci" eyebrow="Who owns what" title="Owner role per workstream" summary="Roles, not names: one accountable role per workstream, the people who do the work, who is asked and who is told.">
++        <div className="grid min-w-0 grid-cols-1 gap-8 lg:grid-cols-2" data-raci="">
++          {RACI.map((r) => (
++            <div key={r.lane} className={`${CARD} flex flex-col gap-10`}>
++              <div className="flex items-center gap-8"><LaneDot lane={r.lane} /><h3 className={H3}>{laneLabel(r.lane)}</h3></div>
++              <Facts rows={[{ label: 'Accountable', value: r.accountable }, { label: 'Responsible', value: r.responsible }, { label: 'Consulted', value: r.consulted }, { label: 'Informed', value: r.informed }]} />
++            </div>
++          ))}
++        </div>
++      </Block>
++
++      <Block id="decisions" eyebrow="Decisions needed" title={`${DECISIONS.length} decisions for the business owner`} summary="The first three unblock the backend this month; the rest are needed before Gate 0.">
++        <ol className="flex min-w-0 flex-col gap-8">
++          {DECISIONS.map((d) => (
++            <li key={d.id} className={`${CARD} flex flex-col gap-6`} data-decision="">
++              <div className="flex flex-wrap items-center gap-8">
++                <Chip tone="info">{d.id}</Chip>
++                <span className={H3}>{d.question}</span>
++                <Chip>{d.by}</Chip>
++              </div>
++              <span className={SMALL}>Options: {d.options}</span>
++              <span className="text-[15px] leading-[1.5] text-adm-ink">We recommend: {d.recommend}</span>
++            </li>
++          ))}
++        </ol>
++      </Block>
++
++      <Block id="next" eyebrow="Next two weeks" title="What starts now" summary="Nothing here waits for another model version.">
++        <ol className="flex min-w-0 flex-col overflow-hidden rounded-16 border border-adm-line bg-adm-surface">
++          {NEXT_TWO_WEEKS.map((n) => (
++            <li key={n.what} className="flex min-w-0 flex-col gap-2 border-b border-adm-line px-16 py-12 last:border-0 lg:flex-row lg:items-baseline lg:gap-16 lg:px-20" data-next="">
++              <span className="w-[96px] shrink-0 text-[14px] font-semibold tabular-nums text-adm-ink-2">{n.when}</span>
++              <span className="min-w-0 flex-1 text-[15px] leading-[1.5] text-adm-ink">{n.what}</span>
++              <span className="text-[14px] text-adm-muted">{n.owner}</span>
++            </li>
++          ))}
++        </ol>
++      </Block>
++    </>
++  )
++}
++
++/* ------------------------------------------------------------ Phases view */
++
++function PhaseCard({ p }: { p: Phase }) {
++  const i = PHASES.indexOf(p)
++  const s = schedule()[i]
++  const g = gateRanges()[i]
++  const plan = planOf(p.id)
++  return (
++    <article className={`${CARD} flex flex-col gap-16`} data-phase-card={p.id} aria-labelledby={`ph-${p.id}`}>
++      <header className="flex min-w-0 flex-col gap-6">
++        <span className={EYEBROW}>{`Phase ${p.n} · ${fmtMonth(s.start)} – ${fmtMonth(s.end)}`}</span>
++        <h3 id={`ph-${p.id}`} className={H2}>{p.name}</h3>
++        <p className={BODY}>{p.goal}</p>
++        <div className="flex flex-wrap gap-6">
++          <Chip>{weeksText(p.weeks)}</Chip>
++          <Chip>{moneyRange(plan.budget)}</Chip>
++          <Chip>{p.headcount.split(' (')[0]}</Chip>
++          <Chip tone="info">{`Readiness ${p.realAtExit[0]}–${p.realAtExit[1]}`}</Chip>
++        </div>
++      </header>
++
++      <div className="flex min-w-0 flex-col gap-8">
++        <Label>Deliverables by workstream</Label>
++        <div className="grid min-w-0 grid-cols-1 gap-8 lg:grid-cols-2">
++          {LANES.map((l) => (
++            <div key={l.id} className="flex min-w-0 flex-col gap-6 rounded-12 border border-adm-line p-12">
++              <div className="flex items-start gap-8"><LaneDot lane={l.id} /><span className="text-[15px] font-semibold text-adm-ink">{l.label}</span></div>
++              <span className="text-[13px] text-adm-muted">Accountable: {RACI.find((r) => r.lane === l.id)!.accountable}</span>
++              <ul className={LIST}>{p.deliverables[l.id].map((d) => <li key={d}>{d}</li>)}</ul>
++            </div>
++          ))}
++        </div>
++      </div>
++
++      <div className="grid min-w-0 grid-cols-1 gap-16 lg:grid-cols-2">
++        <div className="flex min-w-0 flex-col gap-8">
++          <Label>Exit criteria</Label>
++          <ul className={LIST}>{p.exit.map((e) => <li key={e.text}>{e.text}</li>)}</ul>
++        </div>
++        <div className="flex min-w-0 flex-col gap-8">
++          <Label>{`Gate ${p.n} · weeks ${g.lo}–${g.hi}`}</Label>
++          <p className="text-[15px] font-semibold leading-[1.5] text-adm-ink">{p.gate.question}</p>
++          <p className={SMALL}><strong className="text-adm-ink">Go:</strong> {p.gate.go}</p>
++          <p className={SMALL}><strong className="text-adm-ink">No-go:</strong> {p.gate.noGo}</p>
++        </div>
++      </div>
++
++      <div className="flex min-w-0 flex-col gap-8">
++        <Label>KPIs at the gate</Label>
++        <div className="flex min-w-0 flex-col overflow-hidden rounded-12 border border-adm-line" data-gate-kpis="">
++          <div className="hidden grid-cols-[1.4fr_1fr_1.4fr] gap-12 bg-adm-hover px-12 py-8 lg:grid">
++            <span className={EYEBROW}>KPI</span><span className={EYEBROW}>Target</span><span className={EYEBROW}>Branch below</span>
++          </div>
++          {plan.gateKpis.map((k) => (
++            <div key={k.kpi} className="grid min-w-0 grid-cols-1 gap-2 border-t border-adm-line px-12 py-10 first:border-t-0 lg:grid-cols-[1.4fr_1fr_1.4fr] lg:gap-12 lg:first:border-t">
++              <span className="text-[15px] font-semibold text-adm-ink">{k.kpi}</span>
++              <span className="text-[14px] tabular-nums text-adm-ink"><span className="text-adm-muted lg:hidden">Target: </span>{k.target}</span>
++              <span className="text-[14px] text-adm-ink-2"><span className="text-adm-muted lg:hidden">Branch below: </span>{k.branchBelow}</span>
++            </div>
++          ))}
++        </div>
++      </div>
++
++      <div className="grid min-w-0 grid-cols-1 gap-16 lg:grid-cols-2">
++        <div className="flex min-w-0 flex-col gap-8">
++          <Label>{`Team and hiring · ${p.headcount}`}</Label>
++          <ul className="flex min-w-0 flex-col gap-6">
++            {plan.hiring.map((h) => (
++              <li key={h.role} className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-12 gap-y-2 border-b border-adm-line pb-6 last:border-0">
++                <span className="min-w-0 text-[14px] font-semibold text-adm-ink">{h.role}</span>
++                <span className="text-[13px] text-adm-muted">{`${h.when} · ${h.type}`}</span>
++              </li>
++            ))}
++          </ul>
++        </div>
++        <div className="flex min-w-0 flex-col gap-8">
++          <Label>{`Budget · ${moneyRange(plan.budget)}`}</Label>
++          <ul className={LIST}>{plan.budgetSplit.map((b) => <li key={b}>{b}</li>)}</ul>
++        </div>
++      </div>
++
++      <div className="grid min-w-0 grid-cols-1 gap-16 lg:grid-cols-2">
++        <div className="flex min-w-0 flex-col gap-8 rounded-12 bg-adm-hover p-12" data-not-do="">
++          <Label>What we will not do</Label>
++          <ul className={LIST}>{plan.notDo.map((n) => <li key={n}>{n}</li>)}</ul>
++        </div>
++        <div className="flex min-w-0 flex-col gap-8 rounded-12 border border-dashed border-adm-line p-12">
++          <Label>Assumptions</Label>
++          <ul className={LIST}>{p.assumptions.map((a) => <li key={a}>{a}</li>)}</ul>
++        </div>
++      </div>
++    </article>
++  )
++}
++
++function PhasesView() {
++  const total = PHASE_PLANS.reduce<[number, number]>((a, p) => [a[0] + p.budget[0], a[1] + p.budget[1]], [0, 0])
++  const toGate1 = [PHASE_PLANS[0].budget[0] + PHASE_PLANS[1].budget[0], PHASE_PLANS[0].budget[1] + PHASE_PLANS[1].budget[1]] as [number, number]
++  return (
++    <Block id="phases" eyebrow="Phased roadmap" title="Four phases, four gates" summary={`About ${moneyRange(toGate1)} to reach Gate 1 and ${moneyRange(total)} for all four phases. Every figure is a range; the assumptions are under each phase and at the foot of the Risks view.`}>
++      <div className="flex min-w-0 flex-col gap-12">{PHASES.map((p) => <PhaseCard key={p.id} p={p} />)}</div>
++    </Block>
++  )
++}
++
++/* ------------------------------------------------------------ Marketing view */
++
++function MarketingView() {
++  const now = useMemo(() => whereWeAre(), [])
++  return (
++    <>
++      <Block id="positioning" eyebrow="Positioning" title="Sleep first, one promise" summary={POSITIONING.statement}>
++        <div className={CARD}>
++          <Facts rows={[{ label: 'Category', value: POSITIONING.category }, { label: 'Against', value: POSITIONING.against }, { label: 'Proof', value: POSITIONING.proof }, { label: 'Claims rule', value: 'Wellness words only: “helps you wind down”, never “treats insomnia”.' }]} />
++        </div>
++      </Block>
++
++      <Block id="personas" eyebrow="ICP and personas" title="Who we recruit first" summary={`Drawn from four of the five segments of the persona set (${now.bySegment.map(([s, n]) => `${s} ${n}`).join(' · ')} of ${now.personas.toLocaleString('en-US')}). They describe who we recruit; they are not measured people.`}>
++        <div className="grid min-w-0 grid-cols-1 gap-8 lg:grid-cols-2">
++          {PERSONAS.map((x) => (
++            <div key={x.name} className={`${CARD} flex flex-col gap-6`} data-persona="">
++              <div className="flex flex-wrap items-center gap-8">
++                <h3 className={H3}>{x.name}</h3>
++                <Chip>{x.segment}</Chip>
++              </div>
++              <p className={SMALL}>{x.who}</p>
++              <p className="text-[15px] leading-[1.5] text-adm-ink">{x.why}</p>
++              <p className="text-[13px] text-adm-muted">Reach: {x.channel}</p>
++            </div>
++          ))}
++        </div>
++      </Block>
++
++      <Block id="gtm" eyebrow="Go-to-market per phase" title="Channels, budget, funnel and tests" summary="Each phase has its own audience, message, channel plan with a budget range, funnel targets, pricing experiments, content themes, launch moments, partnerships and press beats. Marketing spend sits inside the phase budget.">
++        <div className="flex min-w-0 flex-col gap-8">
++          {GTM.map((g) => {
++            const ph = PHASES.find((x) => x.id === g.phase)!
++            const m = MARKETING.find((x) => x.phase === g.phase)!
++            return (
++              <Disclosure key={g.phase} label={`Phase ${ph.n} · ${ph.name}`} hint={`${moneyRange(g.budget)} marketing`} defaultOpen={g.phase === 'p1'}>
++                <div className="flex min-w-0 flex-col gap-16" data-gtm={g.phase}>
++                  <Facts rows={[{ label: 'Positioning', value: m.positioning }, { label: 'Ideal customer', value: m.icp }, { label: 'Message', value: m.message }, { label: 'Pricing', value: m.pricing }]} />
++                  <div className="flex min-w-0 flex-col gap-8">
++                    <Label>{`Channel plan · ${moneyRange(g.budget)}`}</Label>
++                    <div className="flex min-w-0 flex-col overflow-hidden rounded-12 border border-adm-line">
++                      {g.channelPlan.map((c) => (
++                        <div key={c.channel} className="grid min-w-0 grid-cols-1 gap-2 border-t border-adm-line px-12 py-10 first:border-t-0 lg:grid-cols-[1.4fr_0.6fr_1.4fr] lg:gap-12">
++                          <span className="text-[15px] font-semibold text-adm-ink">{c.channel}</span>
++                          <span className="text-[14px] tabular-nums text-adm-ink">{c.budget}</span>
++                          <span className="text-[14px] text-adm-ink-2">{c.goal}</span>
++                        </div>
++                      ))}
++                    </div>
++                  </div>
++                  <div className="flex min-w-0 flex-col gap-8">
++                    <Label>Funnel targets</Label>
++                    <div className="grid min-w-0 grid-cols-2 gap-8 lg:grid-cols-3">
++                      {m.funnel.map((f) => (
++                        <div key={f.metric} className="flex min-w-0 flex-col gap-2 rounded-12 border border-adm-line p-10">
++                          <span className="text-[13px] text-adm-ink-2">{f.metric}</span>
++                          <span className="text-[15px] font-semibold tabular-nums text-adm-ink">{f.target}</span>
++                        </div>
++                      ))}
++                    </div>
++                  </div>
++                  <div className="grid min-w-0 grid-cols-1 gap-16 lg:grid-cols-2">
++                    {([
++                      ['Pricing experiments', g.pricingExperiments],
++                      ['Hypotheses to test', m.hypotheses],
++                      ['Content calendar themes', g.contentThemes],
++                      ['Launch moments', g.launchMoments],
++                      ['Partnerships', g.partnerships],
++                      ['Brand and PR', g.brandPr],
++                    ] as const).map(([label, items]) => (
++                      <div key={label} className="flex min-w-0 flex-col gap-6">
++                        <Label>{label}</Label>
++                        <ul className={LIST}>{items.map((t) => <li key={t}>{t}</li>)}</ul>
++                      </div>
++                    ))}
++                  </div>
++                </div>
++              </Disclosure>
++            )
++          })}
++        </div>
++      </Block>
++    </>
++  )
++}
++
++/* ------------------------------------------------------------ Risks view */
++
++function BranchCard({ b, onOpen }: { b: Branch; onOpen: (id: string) => void }) {
++  return (
++    <div className="flex min-w-0 flex-col gap-8 rounded-12 border border-adm-line bg-adm-surface p-12 lg:p-16" data-risk-branch={b.id}>
++      <button type="button" onClick={() => onOpen(b.id)} className="flex min-w-0 items-center gap-6 text-left text-[16px] font-semibold text-adm-ink hover:underline" aria-label={`${b.risk}, details`}>
++        <GitFork size={15} aria-hidden="true" className="shrink-0 text-adm-serious-ink" />
++        {b.risk}
++      </button>
++      <Facts
++        rows={[
++          { label: 'Trigger metric', value: b.trigger },
++          { label: 'Early warning', value: b.earlyWarning },
++          { label: 'Contingency', value: b.path },
++          { label: 'Owner', value: b.owner },
++          { label: 'Time impact', value: b.cost },
++          { label: 'Cost impact', value: b.costImpact },
++        ]}
++      />
++      <div className="ml-8 flex min-w-0 flex-col gap-2 border-l-2 border-dashed border-adm-s2 pl-12" data-risk-then="">
++        <span className="text-[13px] font-semibold text-adm-muted">If that fails too: {lower(b.then.trigger)}</span>
++        <span className="text-[14px] font-semibold text-adm-ink-2">→ {b.then.path}</span>
++      </div>
++    </div>
++  )
++}
++
++function RisksView({ onBranch }: { onBranch: (id: string) => void }) {
++  return (
++    <>
++      <Block id="tree" eyebrow="Decision tree" title="Worst cases at every gate" summary="Each gate forks into its worst cases. Each has the number that triggers it, the signal we watch weekly before that, the contingency, what it costs in time and money, the role that owns it, and the next fork if the contingency fails too.">
++        <ol className="flex min-w-0 flex-col gap-16" data-risk-tree="">
++          {PHASES.map((p, i) => (
++            <li key={p.id} className="flex min-w-0 flex-col gap-8">
++              <div className="flex min-w-0 items-center gap-8">
++                <span aria-hidden="true" className="size-12 shrink-0 rotate-45 bg-adm-ink" />
++                <h3 className={H3}>{p.gate.name}</h3>
++                <span className="text-[13px] text-adm-muted">{`weeks ${gateRanges()[i].lo}–${gateRanges()[i].hi}`}</span>
++              </div>
++              <div className="ml-4 flex min-w-0 flex-col gap-8 border-l-2 border-adm-line pl-12 lg:ml-6 lg:pl-20">
++                {BRANCHES.filter((b) => b.gate === p.gate.id).map((b) => <BranchCard key={b.id} b={b} onOpen={onBranch} />)}
++              </div>
++            </li>
++          ))}
++        </ol>
++      </Block>
++
++      <Block id="register" eyebrow="Risk register" title="What could break the plan" summary="The two highest risks are the backend estimate and the quality of generated chapters; both are watched weekly from the first week.">
++        <ul className="flex min-w-0 flex-col overflow-hidden rounded-16 border border-adm-line bg-adm-surface">
++          {RISKS.map((r) => (
++            <li key={r.risk} className="flex min-w-0 flex-col gap-6 border-b border-adm-line px-16 py-12 last:border-0 lg:px-20" data-risk="">
++              <div className="flex flex-wrap items-center gap-6">
++                <span className="text-[15px] font-semibold text-adm-ink">{r.risk}</span>
++                <Chip tone={r.likelihood === 'High' ? 'warning' : 'neutral'}>{`Likelihood ${r.likelihood.toLowerCase()}`}</Chip>
++                <Chip tone={r.impact === 'High' ? 'accent' : 'neutral'}>{`Impact ${r.impact.toLowerCase()}`}</Chip>
++              </div>
++              <span className={SMALL}><strong className="text-adm-ink">Trigger:</strong> {r.trigger}</span>
++              <span className={SMALL}><strong className="text-adm-ink">Contingency:</strong> {r.mitigation}</span>
++              <span className="text-[13px] text-adm-muted">Owner: {r.owner}</span>
++            </li>
++          ))}
++        </ul>
++      </Block>
++
++      <Block id="assumptions" eyebrow="Assumptions" title="What every date and number rests on">
++        <ul className={`${CARD} ${LIST} pl-36 lg:pl-40`} data-assumptions="">{ASSUMPTIONS.map((a) => <li key={a}>{a}</li>)}</ul>
++      </Block>
++    </>
++  )
++}
++
++/* ------------------------------------------------------------ Milestones view */
++
++function MilestonesView() {
++  const rows = milestones()
++  return (
++    <Block id="milestones" eyebrow="Month by month" title="What ships, and what it waits for" summary="A piece of work ships in the month its bar ends on the timeline (the middle of each range). Critical-path items are marked; “Blocked by” names what must land first.">
++      <ol className="flex min-w-0 flex-col overflow-hidden rounded-16 border border-adm-line bg-adm-surface" data-milestones="">
++        {rows.map((r) => (
++          <li key={r.month} className="grid min-w-0 grid-cols-1 gap-8 border-b border-adm-line px-16 py-12 last:border-0 lg:grid-cols-[120px_1fr] lg:gap-20 lg:px-20" data-month={r.month}>
++            <span className="text-[15px] font-semibold tabular-nums text-adm-ink">{r.month}</span>
++            <div className="flex min-w-0 flex-col gap-8">
++              {r.gates.map((g) => (
++                <div key={g} className="flex min-w-0 items-center gap-8 rounded-8 bg-adm-hover px-10 py-6">
++                  <span aria-hidden="true" className="size-10 shrink-0 rotate-45 bg-adm-ink" />
++                  <span className="min-w-0 text-[14px] font-semibold text-adm-ink">{g}</span>
++                </div>
++              ))}
++              {r.ships.map((s) => (
++                <div key={s.id} className="flex min-w-0 items-start gap-8" data-ship={s.id}>
++                  <LaneDot lane={s.lane} />
++                  <div className="flex min-w-0 flex-col gap-2">
++                    <span className="text-[15px] leading-[1.4] text-adm-ink">
++                      <span className={s.critical ? 'font-semibold' : ''}>{s.label}</span>
++                      {s.critical && <span className="ml-6 text-[13px] font-semibold text-adm-accent">critical path</span>}
++                    </span>
++                    <span className="text-[13px] text-adm-muted">{laneLabel(s.lane)}{s.blockedBy.length ? ` · Blocked by ${s.blockedBy.join(', ')}` : ''}</span>
++                  </div>
++                </div>
++              ))}
++            </div>
++          </li>
++        ))}
++      </ol>
++    </Block>
++  )
++}
++
++/* ------------------------------------------------------------ Metrics view */
++
++function MetricsView() {
++  return (
++    <Block id="metrics" eyebrow="Targets per phase" title="Activation, retention, NPS, paid share and readiness" summary="Funnel targets are the Business funnel’s own; NPS and the sleep outcome are our judgement. Before the pilot nothing is measured on strangers, so Phase 0 reads “internal only”. Each is a target, not a forecast.">
++      <div className="hidden min-w-0 overflow-hidden rounded-16 border border-adm-line bg-adm-surface lg:block">
++        <table className="w-full text-left" data-metrics-table="">
++          <thead className="bg-adm-hover">
++            <tr>
++              <th scope="col" className={`${EYEBROW} px-16 py-10`}>Metric</th>
++              {PHASES.map((p) => <th key={p.id} scope="col" className={`${EYEBROW} px-16 py-10`}>{`Phase ${p.n} · ${p.name}`}</th>)}
++            </tr>
++          </thead>
++          <tbody>
++            {PHASE_METRICS.map((m) => (
++              <tr key={m.id} className="border-t border-adm-line">
++                <th scope="row" className="px-16 py-10 text-[15px] font-semibold text-adm-ink">{m.label}</th>
++                {PHASES.map((p) => <td key={p.id} className="px-16 py-10 text-[14px] tabular-nums text-adm-ink">{m.values[p.id]}</td>)}
++              </tr>
++            ))}
++          </tbody>
++        </table>
++      </div>
++      <div className="flex min-w-0 flex-col gap-8 lg:hidden" data-metrics-cards="">
++        {PHASES.map((p) => (
++          <div key={p.id} className={`${CARD} flex flex-col gap-10`}>
++            <h3 className={H3}>{`Phase ${p.n} · ${p.name}`}</h3>
++            <Facts rows={PHASE_METRICS.map((m) => ({ label: m.label, value: m.values[p.id] }))} />
++          </div>
++        ))}
++      </div>
++    </Block>
++  )
++}
++
+ /* ------------------------------------------------------------ Drawers */
+ 
+ function PhaseBody({ p }: { p: Phase }) {
+   const s = schedule().find((x) => x.id === p.id)!
+   const g = gateRanges().find((x) => x.id === p.gate.id)!
+-  const m = MARKETING.find((x) => x.phase === p.id)!
++  const plan = planOf(p.id)
+   return (
+-    <div className="flex flex-col gap-20">
+-      <p className={READ.body}>{p.goal}</p>
+-      <DetailList
++    <div className="flex flex-col gap-16">
++      <p className={BODY}>{p.goal}</p>
++      <Facts
+         rows={[
+           { label: 'Duration', value: `${weeksText(p.weeks)}; middle of the range ${fmtDate(s.start)} to ${fmtDate(s.end)}` },
+           { label: 'Gate', value: `${p.gate.name}, between ${fmtDate(g.lo)} and ${fmtDate(g.hi)}` },
+-          { label: 'Team (assumption)', value: <>{p.headcount}<ul className="mt-6 list-disc pl-20">{p.team.map((t) => <li key={t}>{t}</li>)}</ul></> },
+-          { label: 'Real readiness at the gate', value: `${p.realAtExit[0]}–${p.realAtExit[1]} of 100` },
++          { label: 'Budget', value: moneyRange(plan.budget) },
++          { label: 'Team (assumption)', value: p.headcount },
++          { label: 'Go', value: p.gate.go },
++          { label: 'No-go', value: p.gate.noGo },
+         ]}
+       />
+       {LANES.map((l) => (
+         <div key={l.id} className="flex flex-col gap-6">
+-          <span className={READ.eyebrow}>{l.label}</span>
+-          <ul className="list-disc pl-20 text-[16px] leading-[1.6] text-adm-ink">{p.deliverables[l.id].map((d) => <li key={d}>{d}</li>)}</ul>
++          <Label>{l.label}</Label>
++          <ul className={LIST}>{p.deliverables[l.id].map((d) => <li key={d}>{d}</li>)}</ul>
+         </div>
+       ))}
+       <div className="flex flex-col gap-6">
+-        <span className={READ.eyebrow}>Exit criteria and success metrics</span>
+-        <ul className="list-disc pl-20 text-[16px] leading-[1.6] text-adm-ink">{p.exit.map((e) => <li key={e.text}>{e.text}{e.dimension && <span className="text-adm-muted"> · {e.dimension}</span>}</li>)}</ul>
+-      </div>
+-      <DetailList
+-        rows={[
+-          { label: 'Go / no-go question', value: p.gate.question },
+-          { label: 'Go', value: p.gate.go },
+-          { label: 'No-go', value: p.gate.noGo },
+-          { label: 'Marketing in this phase', value: m.positioning },
+-        ]}
+-      />
+-      <div className="flex flex-col gap-6">
+-        <span className={READ.eyebrow}>Assumptions</span>
+-        <ul className="list-disc pl-20 text-[16px] leading-[1.6] text-adm-ink">{p.assumptions.map((a) => <li key={a}>{a}</li>)}</ul>
++        <Label>What we will not do</Label>
++        <ul className={LIST}>{plan.notDo.map((n) => <li key={n}>{n}</li>)}</ul>
+       </div>
+     </div>
+   )
+ }
+ 
+ function BranchBody({ b }: { b: Branch }) {
+-  const gi = PHASES.findIndex((p) => p.gate.id === b.gate)
+   return (
+-    <DetailList
+-      rows={[
+-        { label: 'At', value: PHASES[gi].gate.name },
+-        { label: 'Trigger metric', value: b.trigger },
+-        { label: 'Contingency path', value: b.path },
+-        { label: 'What we would do', value: b.detail },
+-        { label: 'What it costs', value: b.cost },
+-      ]}
+-    />
++    <div className="flex flex-col gap-16">
++      <Facts
++        rows={[
++          { label: 'At', value: PHASES[gateIndex(b.gate)].gate.name },
++          { label: 'Owner', value: b.owner },
++          { label: 'Trigger metric', value: b.trigger },
++          { label: 'Early warning', value: b.earlyWarning },
++          { label: 'Contingency path', value: b.path },
++          { label: 'Time impact', value: b.cost },
++          { label: 'Cost impact', value: b.costImpact },
++          { label: 'If that fails too', value: `${b.then.trigger} → ${b.then.path}` },
++        ]}
++      />
++      <div className="flex flex-col gap-6">
++        <Label>What we would do</Label>
++        <p className={BODY}>{b.detail}</p>
++      </div>
++    </div>
+   )
+ }
+ 
+ /* ------------------------------------------------------------ Page */
+ 
++const isView = (v: string | null): v is ViewId => VIEWS.some((x) => x.id === v)
++
+ export function RoadmapPage() {
+   const now = useMemo(() => whereWeAre(), [])
++  const [params, setParams] = useSearchParams()
++  const raw = params.get('view')
++  const view: ViewId = isView(raw) ? raw : 'timeline'
++  const setView = (v: ViewId) =>
++    setParams(
++      (prev) => {
++        const next = new URLSearchParams(prev)
++        next.set('view', v)
++        return next
++      },
++      { replace: true },
++    )
+   const [phase, setPhase] = useState<string | null>(null)
+   const [branch, setBranch] = useState<string | null>(null)
+   const p = PHASES.find((x) => x.id === phase)
+   const b = BRANCHES.find((x) => x.id === branch)
+-  const g = gateRanges()
+-  const dim = (id: string) => now.dimensions.find((d) => d.id === id)!
+ 
+   return (
+     <ReadPage>
+       <ReadHeader
+-        title="Roadmap proposal"
+-        purpose="From a designed prototype to a product real people use and pay for: four phases, each ending in a go / no-go gate, with a worst-case branch at every gate. Durations are ranges and every target is stated with its assumption."
++        title="Roadmap"
++        purpose="From a designed prototype to a product real people use and pay for: four phases, each ending in a go / no-go gate, with a worst-case branch at every gate. Every duration, budget and target is a range with its assumption stated."
+         meta={<><Chip tone="info">Proposal</Chip><RouteVersionTag /></>}
+       />
+ 
+-      <Section id="today" eyebrow="Where we are today" title="A complete design, nothing real yet" summary={`Real-market readiness is ${now.real} of 100 against ${now.built} for the design. Aurelia is a ${now.stage.toLowerCase()}: no backend, no connected supplier, no real user and no safety floor. ${now.next ? `${now.next} needs a real score of ${now.pilotRealAt}.` : ''}`}>
++      <div className="flex min-w-0 flex-col gap-12" data-roadmap-today="">
++        <div className="flex min-w-0 flex-col gap-4">
++          <span className={EYEBROW}>Where we are today</span>
++          <p className={`${BODY} max-w-[72ch]`}>{`Real-market readiness is ${now.real} of 100 against ${now.built} for the design. Aurelia is a ${now.stage.toLowerCase()}: no backend, no connected supplier, no real user and no safety floor yet.${now.next ? ` ${now.next} needs a real score of ${now.pilotRealAt}.` : ''}`}</p>
++        </div>
+         <KeyFacts>
+           <KeyFact value={`${now.real} / 100`} label="Real-market readiness" note={`Design ${now.built} / 100`} />
+           <KeyFact value={now.world.realUsers} label="Real users" note={`${now.world.interviews} interviews held`} />
+           <KeyFact value={now.world.suppliersConnected} label="Suppliers connected" note={`${now.world.sessionsGenerated} sessions generated`} />
+           <KeyFact value={`${now.world.safetyPiecesLive} of ${now.world.safetyPiecesNeeded}`} label="Safety pieces live" note={`Backend ${now.world.backendHoursBuilt} of ~${now.world.backendHoursPlanned} hours`} />
+         </KeyFacts>
+-        <p className={READ.body}>
+-          The design side is strong: the knowledge base, the sleep chapter plan, {now.personas.toLocaleString('en-US')} personas from {now.clusters} audience clusters and the buyer simulations. The real side is where market fit is decided, and it is close to zero: backend {dim('backend').real}, safety {dim('safety').real}, measurement {dim('measure').real}, content {dim('content').real} of 100. The roadmap below spends its first phase entirely on that gap.
++        <p className="rounded-12 border border-adm-s4/50 bg-adm-s4/10 px-12 py-10 text-[14px] leading-[1.5] text-adm-ink" data-backend-note="">
++          <strong>Not yet read:</strong> the business owner’s Backend API Plan v2 (Pilot). Only its 200-hour figure has reached us, so every backend date here is a range around that figure and moves once the plan is read.
+         </p>
+-      </Section>
++      </div>
+ 
+-      <Section id="timeline" eyebrow="The plan at a glance" title="Timeline, gates and worst-case branches" summary={`Each phase is drawn at the middle of its range from ${fmtDate(0)}. Gate 1, the first go / no-go on real people, falls between ${fmtDate(g[1].lo)} and ${fmtDate(g[1].hi)}. Tap a phase or a branch for the detail.`}>
+-        <Legend />
+-        <Timeline onBranch={setBranch} onPhase={setPhase} />
+-      </Section>
+-
+-      <Section id="phases" eyebrow="Phased roadmap" title="Four phases, four gates" summary="Each phase has one goal, deliverables in all four lanes, a team assumption, exit criteria tied to the funnel targets and the readiness score, and a go / no-go gate.">
+-        <ScanList
+-          label="Phases"
+-          onOpen={setPhase}
+-          items={PHASES.map((x) => ({
+-            id: x.id,
+-            title: `Phase ${x.n} · ${x.name}`,
+-            line: x.goal,
+-            lead: <span aria-hidden="true" className="flex size-40 shrink-0 items-center justify-center rounded-full bg-adm-hover text-[15px] font-semibold text-adm-ink">{x.n}</span>,
+-            chips: (
+-              <>
+-                <Chip>{weeksText(x.weeks)}</Chip>
+-                <Chip>{x.headcount.split(' (')[0]}</Chip>
+-                <Chip tone="info">Real readiness {x.realAtExit[0]}–{x.realAtExit[1]}</Chip>
+-              </>
+-            ),
+-            label: `Phase ${x.n}, ${x.name}, details`,
+-          }))}
+-        />
+-      </Section>
+-
+-      <Section id="branches" eyebrow="If things go wrong" title="Worst-case branches" summary="Every gate has a fork. Each branch has the number that triggers it, the contingency path and what it costs in time.">
+-        <ScanList
+-          label="Worst-case branches"
+-          onOpen={setBranch}
+-          items={BRANCHES.map((x) => ({
+-            id: x.id,
+-            title: x.risk,
+-            line: `If ${x.trigger.charAt(0).toLowerCase()}${x.trigger.slice(1)} → ${x.path.toLowerCase()}`,
+-            lead: <span aria-hidden="true" className="flex size-40 shrink-0 items-center justify-center rounded-full bg-adm-hover text-adm-ink"><GitFork size={18} /></span>,
+-            chips: (
+-              <>
+-                <Chip tone="warning">Gate {PHASES.findIndex((ph) => ph.gate.id === x.gate)}</Chip>
+-                <Chip>{x.cost}</Chip>
+-              </>
+-            ),
+-            label: `${x.risk}, details`,
+-          }))}
+-        />
+-      </Section>
+-
+-      <Section id="marketing" eyebrow="Marketing strategy" title="Who we talk to, where, and what we test" summary="Positioning narrows to sleep first. Each phase has its own audience, channels, message, price and the hypotheses it must prove, with funnel targets from the Business funnel.">
+-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
+-          {PERSONAS.map((x) => (
+-            <div key={x.name} className={`${READ.card} flex flex-col gap-8`} data-persona="">
+-              <div className="flex flex-wrap items-center gap-8">
+-                <h3 className={READ.h3}>{x.name}</h3>
+-                <Chip>{x.segment}</Chip>
+-              </div>
+-              <p className="text-[16px] leading-[1.6] text-adm-ink-2">{x.who}</p>
+-              <p className="text-[16px] leading-[1.6] text-adm-ink">{x.why}</p>
+-              <p className={READ.caption}>Reach: {x.channel}</p>
+-            </div>
+-          ))}
++      <div className="flex min-w-0 flex-col gap-24">
++        <ViewSwitcher view={view} onChange={setView} />
++        <div id="roadmap-view" role="tabpanel" aria-label={VIEWS.find((v) => v.id === view)!.label} className="flex min-w-0 flex-col gap-32 lg:gap-40" data-view={view}>
++          {view === 'timeline' && <TimelineView onBranch={setBranch} onPhase={setPhase} />}
++          {view === 'phases' && <PhasesView />}
++          {view === 'marketing' && <MarketingView />}
++          {view === 'risks' && <RisksView onBranch={setBranch} />}
++          {view === 'milestones' && <MilestonesView />}
++          {view === 'metrics' && <MetricsView />}
+         </div>
+-        <p className={READ.caption}>Personas are drawn from four of the five segments of persona set v5 ({now.bySegment.map(([s, n]) => `${s} ${n}`).join(' · ')} of {now.personas.toLocaleString('en-US')}); they describe who we recruit, they are not measured people.</p>
+-        {MARKETING.map((m) => {
+-          const ph = PHASES.find((x) => x.id === m.phase)!
+-          return (
+-            <Disclosure key={m.phase} label={`Phase ${ph.n} · ${ph.name}`} hint={m.channels.length + ' channels'} defaultOpen={m.phase === 'p1'}>
+-              <DetailList
+-                rows={[
+-                  { label: 'Positioning', value: m.positioning },
+-                  { label: 'Ideal customer', value: m.icp },
+-                  { label: 'Channels', value: <ul className="list-disc pl-20">{m.channels.map((c) => <li key={c}>{c}</li>)}</ul> },
+-                  { label: 'Message', value: m.message },
+-                  { label: 'Pricing', value: m.pricing },
+-                  { label: 'Hypotheses to test', value: <ul className="list-disc pl-20">{m.hypotheses.map((c) => <li key={c}>{c}</li>)}</ul> },
+-                ]}
+-              />
+-              <div className="flex flex-col gap-8">
+-                <span className={READ.eyebrow}>Funnel metrics</span>
+-                <div className="grid grid-cols-2 gap-8 lg:grid-cols-3">
+-                  {m.funnel.map((f) => (
+-                    <div key={f.metric} className="flex flex-col gap-4 rounded-12 border border-adm-line p-12">
+-                      <span className="text-[14px] text-adm-ink-2">{f.metric}</span>
+-                      <span className="text-[16px] font-semibold tabular-nums text-adm-ink">{f.target}</span>
+-                    </div>
+-                  ))}
+-                </div>
+-              </div>
+-            </Disclosure>
+-          )
+-        })}
+-      </Section>
+-
+-      <Section id="risks" eyebrow="Risks and assumptions" title="What could break the plan" summary="The two highest risks are the backend estimate and the quality of generated chapters; both are watched weekly from the first week.">
+-        <ul className="flex flex-col overflow-hidden rounded-16 border border-adm-line bg-adm-surface">
+-          {RISKS.map((r) => (
+-            <li key={r.risk} className="flex flex-col gap-6 border-b border-adm-line px-16 py-14 last:border-0 lg:px-20" data-risk="">
+-              <div className="flex flex-wrap items-center gap-8">
+-                <span className="text-[16px] font-semibold text-adm-ink">{r.risk}</span>
+-                <Chip tone={r.likelihood === 'High' ? 'warning' : 'neutral'}>Likelihood {r.likelihood.toLowerCase()}</Chip>
+-                <Chip tone={r.impact === 'High' ? 'accent' : 'neutral'}>Impact {r.impact.toLowerCase()}</Chip>
+-              </div>
+-              <span className="text-[14px] leading-[1.5] text-adm-ink-2">{r.mitigation}</span>
+-            </li>
+-          ))}
+-        </ul>
+-        <Disclosure label="Assumptions behind every date and number">
+-          <ul className="list-disc pl-20 text-[16px] leading-[1.6] text-adm-ink">{ASSUMPTIONS.map((a) => <li key={a}>{a}</li>)}</ul>
+-        </Disclosure>
+-      </Section>
+-
+-      <Section id="decisions" eyebrow="Decisions needed" title="Seven decisions for the business owner" summary="The first three unblock the backend this month; the rest are needed before Gate 0.">
+-        <ol className="flex flex-col gap-12">
+-          {DECISIONS.map((d) => (
+-            <li key={d.id} className={`${READ.card} flex flex-col gap-6`} data-decision="">
+-              <div className="flex flex-wrap items-center gap-8">
+-                <Chip tone="info">{d.id}</Chip>
+-                <span className={READ.h3}>{d.question}</span>
+-                <Chip>{d.by}</Chip>
+-              </div>
+-              <span className="text-[14px] leading-[1.5] text-adm-muted">Options: {d.options}</span>
+-              <span className="text-[16px] leading-[1.6] text-adm-ink">We recommend: {d.recommend}</span>
+-            </li>
+-          ))}
+-        </ol>
+-      </Section>
+-
+-      <Section id="next" eyebrow="Next two weeks" title="What starts now" summary="Nothing here waits for another model version.">
+-        <ol className="flex flex-col overflow-hidden rounded-16 border border-adm-line bg-adm-surface">
+-          {NEXT_TWO_WEEKS.map((n) => (
+-            <li key={n.what} className="flex flex-col gap-4 border-b border-adm-line px-16 py-14 last:border-0 lg:flex-row lg:items-baseline lg:gap-16 lg:px-20" data-next="">
+-              <span className="w-[96px] shrink-0 text-[14px] font-semibold tabular-nums text-adm-ink-2">{n.when}</span>
+-              <span className="flex-1 text-[16px] leading-[1.6] text-adm-ink">{n.what}</span>
+-              <span className="text-[14px] text-adm-muted">{n.owner}</span>
+-            </li>
+-          ))}
+-        </ol>
+-      </Section>
++      </div>
+ 
+       <DetailDrawer open={!!p} title={p ? `Phase ${p.n} · ${p.name}` : ''} kicker="Phase" icon={<MapIcon size={18} />} onClose={() => setPhase(null)}>
+         {p && <PhaseBody p={p} />}

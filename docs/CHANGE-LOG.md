@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-09 — Roadmap v2: six views, phone-first (U234, J323)
+
+Roadmap v2 at /admin/roadmap (staging, RELEASES.roadmap): six views behind a sticky, horizontally scrolling switcher remembered in ?view= (Timeline, Phases, Marketing, Risks and branches, Milestones, Metrics). Timeline = desktop Gantt with the critical path outlined and arrowed, a vertical timeline below lg (phases stacked, gates as markers, branches as indented forks). Added budget ranges and hiring by role and week per phase, gate KPIs with the branch-below line, what we will not do, RACI-lite per workstream, 20 dependencies and the critical path, a go-to-market plan per phase (positioning, channel plan with budgets, pricing experiments, content themes, launch moments, partnerships, brand/PR), a worst-case decision tree (trigger, early warning, contingency, time and cost impact, owner role, next fork), a month-by-month table with blocked-by, and targets per phase. Says the Backend API Plan v2 PDF has not been read. Tables stack as cards on a phone; nothing under 13px; no page overflow at 402 (measured). Version chip v2.
+
+Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app` (admin only).
+
 ### 2026-12-09 — AKP readiness is now readiness for the backend team (U233, J322)
 
 AKP readiness on the AI brain Dashboard no longer counts expert review or evidence. It now asks whether the backend team can load and use the AKP knowledge base: ten checks on the records (schema, unique ids, naming, orphans, taxonomy, duplicates, StateFlip coverage, a JSON contract, a version fingerprint, chapter data). The score is 84; what to do next is add a JSON export with its schema, write chapter plans beyond sleep and map the 383 orphans. Review, evidence, a safety list and chapter content input sit in a collapsed validation checklist that does not count, and a small block says what AKP covers. The overall real readiness moves from 4 to 14 (design 49). Dashboard v3.

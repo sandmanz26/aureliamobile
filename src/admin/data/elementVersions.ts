@@ -144,6 +144,7 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
     key: '/admin/roadmap',
     name: 'Roadmap',
     history: [
+      { version: 'v2', date: '2026-12-09', uid: 'U234', change: 'Roadmap v2: six views behind a sticky switcher remembered in the address (Timeline, Phases, Marketing, Risks and branches, Milestones, Metrics). The timeline is a Gantt with the critical path and its arrows on desktop and a vertical timeline with gates and indented branches on a phone. Per phase: budget range, hiring by role and week, KPIs at the gate with the line below which we branch, and what we will not do. Owner role per workstream, dependencies, a go-to-market plan per phase, a worst-case decision tree with early warnings, owners and cost, a month-by-month table with what each item waits for, and targets per phase. Tables stack as cards on a phone; nothing under 13px.' },
       { version: 'v1', date: '2026-12-09', uid: 'U232', change: 'Roadmap proposal: where we are (real readiness against design), four phases with goal, deliverables per lane, team, duration range, exit criteria and gate, a swimlane timeline with a worst-case branch at every gate, marketing per phase with personas and funnel targets, risks and assumptions, seven decisions and the next two weeks.' },
     ],
   },
