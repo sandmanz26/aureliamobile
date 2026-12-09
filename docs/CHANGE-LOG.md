@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-09 — Wellness simulator (U238, J327)
+
+New admin page Wellness model → Wellness simulator (staging only, `RELEASES.wellnessSim`): criteria or a persona v5 preset in, StateFlips, AKP 3.0 picks, chapter plan, journey with a v8 phone preview, simulated outcome range and safety notes out. Pure model `src/admin/data/wellnessSim.ts` with tests.
+
+Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app` (admin only).
+
 ### 2026-12-09 — Feature review page; v8 before / after hidden from the menu (U237, J326)
 
 New admin page Overview → Feature review (staging only): a simulated, two-round review of the consumer app's features by six personas from persona set v5 with the AI brain's models, a feature × persona heatmap, the features needed and why (priority, evidence, funnel target, effort, backend dependency) and improve / build / remove. The v8 before / after page is no longer in the menu; its address still works.
