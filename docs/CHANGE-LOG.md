@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-09 — Denser admin, two readiness numbers, two-level menu (U235, J324)
+
+The admin is tighter everywhere through the shared reading primitives (smaller section gaps and card padding, headings over a rule). The AI brain Dashboard is a dense multi-column view with two headline numbers: model thinking readiness 65 and production readiness 2, which share no part. The admin menu is two levels, with an icon on every page.
+
+Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app` (admin only).
+
 ### 2026-12-09 — Roadmap v2: six views, phone-first (U234, J323)
 
 Roadmap v2 at /admin/roadmap (staging, RELEASES.roadmap): six views behind a sticky, horizontally scrolling switcher remembered in ?view= (Timeline, Phases, Marketing, Risks and branches, Milestones, Metrics). Timeline = desktop Gantt with the critical path outlined and arrowed, a vertical timeline below lg (phases stacked, gates as markers, branches as indented forks). Added budget ranges and hiring by role and week per phase, gate KPIs with the branch-below line, what we will not do, RACI-lite per workstream, 20 dependencies and the critical path, a go-to-market plan per phase (positioning, channel plan with budgets, pricing experiments, content themes, launch moments, partnerships, brand/PR), a worst-case decision tree (trigger, early warning, contingency, time and cost impact, owner role, next fork), a month-by-month table with blocked-by, and targets per phase. Says the Backend API Plan v2 PDF has not been read. Tables stack as cards on a phone; nothing under 13px; no page overflow at 402 (measured). Version chip v2.
