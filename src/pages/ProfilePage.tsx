@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, ChevronRight, Menu, Settings, Share2, Shuffle, Sticker } from 'lucide-react'
+import { ArrowLeft, ChevronRight, Menu, Settings, Share2, Shuffle, Sparkles, Sticker } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { PageMeta } from '../components/PageMeta'
@@ -7,6 +7,7 @@ import { CoinMark, CoinPill } from '../components/ui/CoinPill'
 import { MessageQuestionIcon, NotificationActiveIcon, NotificationIcon, PlaylistIcon, UserAddIcon } from '../components/ui/AureliaIcons'
 import { useFeatureFlags } from '../demo/FeatureFlags'
 import { useHasUnreadNotifications } from '../lib/notificationsSeen'
+import { RELEASES } from '../versions/releases'
 import { useUiVersion } from '../versions/useUiVersion'
 import { PhotoCircle } from '../components/ui/PhotoCircle'
 import { BuildBadge } from '../components/ui/BuildBadge'
@@ -58,6 +59,8 @@ export function ProfilePage() {
   // in one list (D4: the coin balance lives here). Someone else's profile is
   // unchanged: it is their public page, reached from Discover.
   const me = useUiVersion() >= 4 && Boolean(person?.isSelf)
+  // v9 (A93): no coins, no counters, no share on Me; one short line per row.
+  const v9 = useUiVersion() >= 9 && RELEASES.uiV9
 
   if (!person) return <Navigate to="/profile" replace />
   const own = person.isSelf
@@ -119,6 +122,7 @@ export function ProfilePage() {
           <button
             type="button"
             aria-label={own ? 'Share profile' : `Share ${person.name}`}
+            data-v9-hide
             className="flex size-44 items-center justify-center rounded-12 bg-surface-default text-icon-default shadow-sm"
           >
             <Share2 size={20} />
@@ -156,7 +160,7 @@ export function ProfilePage() {
             <p className="text-style-body text-text-strong">{person.name}</p>
             <p className="text-style-label-regular text-text-secondary">{own ? 'Dubai, UAE' : person.role}</p>
           </div>
-          <div className="flex gap-20 divide-x divide-border-subtle">
+          <div data-v9-hide={me || undefined} className="flex gap-20 divide-x divide-border-subtle">
             {shownStats.map((stat) => (
               <div key={stat.label} className="flex flex-1 flex-col gap-4">
                 <p className="text-style-body text-text-strong">{stat.value}</p>
@@ -170,14 +174,14 @@ export function ProfilePage() {
       {me ? (
         <>
         <nav aria-label="Your account" className="mt-32 flex flex-col overflow-hidden rounded-[20px] border border-border-subtle bg-surface-default">
-          <MeRow to="/sessions" icon={<PlaylistIcon size={24} />} label="Library" hint="Sessions you made and played" />
-          <MeRow to="/credits" icon={<CoinMark size={24} />} label="Credits & plan" value="1,323" />
+          <MeRow to="/sessions" icon={<PlaylistIcon size={24} />} label="Library" hint={v9 ? undefined : 'Sessions you made and played'} />
+          <MeRow to="/credits" icon={v9 ? <Sparkles size={22} strokeWidth={1.5} /> : <CoinMark size={24} />} label={v9 ? 'Plan' : 'Credits & plan'} value={v9 ? undefined : '1,323'} />
           {isEnabled('notifications') && (
             <MeRow
               to="/notifications"
               icon={unread ? <NotificationActiveIcon size={24} /> : <NotificationIcon size={24} />}
               label="Notifications"
-              hint={unread ? 'New activity' : undefined}
+              hint={unread && !v9 ? 'New activity' : undefined}
             />
           )}
           {isEnabled('invite') && <MeRow to="/invite" icon={<UserAddIcon size={24} />} label="Invite a friend" />}

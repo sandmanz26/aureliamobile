@@ -168,6 +168,8 @@ export function WellnessPage() {
   const asked = (useLocation().state as { tab?: WellnessTab } | null)?.tab
   // v8 (U222, staging only): a card-based, simple Progress. It opens on the story, not the planner.
   const v8 = useUiVersion() >= 8 && RELEASES.uiV8
+  // v9 (A93): one Progress view. No tab row; Plan and Data sources sit behind More.
+  const v9 = useUiVersion() >= 9 && RELEASES.uiV9
   const [tab, setTab] = useState<WellnessTab>(asked === 'Connect' && v6 ? 'Connect' : v7 && !v8 ? 'Plan' : 'Analytics')
   const [requestSent, setRequestSent] = useState(false)
   // v2+ (U039): Analytics is the Figma "My Wellness/Analytics" list — one
@@ -212,7 +214,12 @@ export function WellnessPage() {
       </header>
 
       <div className="mx-auto w-full max-w-[402px] px-20 lg:max-w-[960px] lg:px-24">
-        <div className={v7 ? '-mx-20 flex gap-8 overflow-x-auto px-20 lg:mx-0 lg:px-0' : 'flex gap-8'}>
+        {v9 && tab !== 'Analytics' && (
+          <button type="button" onClick={() => setTab('Analytics')} className="u-press text-style-body text-text-secondary">
+            ← Your journey
+          </button>
+        )}
+        <div data-v9-hide className={v7 ? '-mx-20 flex gap-8 overflow-x-auto px-20 lg:mx-0 lg:px-0' : 'flex gap-8'}>
           {v8 && (
             <WellnessTabButton
               active={tab === 'Analytics'}
@@ -254,7 +261,16 @@ export function WellnessPage() {
         {/* v5 (U053): their own check-ins in words, not the sample analyses. */}
         {tab === 'Analytics' && v8 && (
           <Suspense fallback={<div className="mt-24 h-[300px] rounded-32 bg-surface-default" />}>
-            <JourneyV8 />
+            <JourneyV8
+              links={
+                v9 && (
+                  <div className="mt-24 flex gap-8">
+                    <WellnessTabButton active={false} icon={<CalendarDays size={16} />} label="Plan" onClick={() => setTab('Plan')} />
+                    <WellnessTabButton active={false} icon={<Link2 size={16} />} label="Data sources" onClick={() => setTab('Connect')} />
+                  </div>
+                )
+              }
+            />
           </Suspense>
         )}
         {tab === 'Analytics' && v6 && !v8 && (

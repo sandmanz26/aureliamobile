@@ -136,6 +136,7 @@ export function ChatPage() {
   const [typing, setTyping] = useState(false)
   const v3 = useUiVersion() >= 3
   const v4 = useUiVersion() >= 4
+  const v9 = useUiVersion() >= 9 && RELEASES.uiV9
   const v5 = useUiVersion() >= 5
   // v8 (U243, A94; staging only): Aurelia speaks first, from the connected Data sources.
   const proactiveOn = useUiVersion() >= 8 && RELEASES.proactiveChat
@@ -1101,7 +1102,7 @@ export function ChatPage() {
               text/secondary. A disclaimer set smaller than the smallest thing
               around it reads as fine print somebody hopes you will skip. */}
           <p className="px-20 text-center text-[12px] font-light leading-[19px] text-[#9D9D9D]">
-            Aurelia AI can make mistakes. Check important info.
+            {v9 ? 'Aurelia can make mistakes.' : 'Aurelia AI can make mistakes. Check important info.'}
           </p>
 
           <div className="px-20">

@@ -229,7 +229,7 @@
    Written for v4 and v5 (U053); a later version that keeps the tabs adds its
    own number here (versions are cumulative, see the top of this file). The
    chat keeps a way out of its own (ChatHeader, Back to Create). */
-:root:is([data-ui-version='4'], [data-ui-version='5'], [data-ui-version='6'], [data-ui-version='7'], [data-ui-version='8']) [aria-label='Open menu'] {
+:root:is([data-ui-version='4'], [data-ui-version='5'], [data-ui-version='6'], [data-ui-version='7'], [data-ui-version='8'], [data-ui-version='9']) [aria-label='Open menu'] {
   display: none !important;
 }
 @media (max-width: 1023.98px) {
@@ -470,39 +470,39 @@
 /* Scoped to v8 only: the story and the deck render only when
    useUiVersion() >= 8, and these rules never reach v1–v7. A later version
    that keeps them adds its own number here. */
-:root[data-ui-version='8'] .v8-bar-fill {
+:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-bar-fill {
   transform-origin: left center;
   animation: v8-bar var(--v8-dwell, 7s) linear forwards;
 }
-:root[data-ui-version='8'] .v8-paused .v8-bar-fill {
+:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-paused .v8-bar-fill {
   animation-play-state: paused;
 }
-:root[data-ui-version='8'] .v8-card-in {
+:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-card-in {
   animation: v8-card-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-:root[data-ui-version='8'] .v8-big {
+:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-big {
   animation: v8-big 640ms cubic-bezier(0.2, 0.8, 0.2, 1) 80ms both;
 }
-:root[data-ui-version='8'] .v8-flip {
+:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-flip {
   perspective: 1200px;
 }
-:root[data-ui-version='8'] .v8-flip-inner {
+:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-flip-inner {
   transform-style: preserve-3d;
   transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-:root[data-ui-version='8'] .v8-flip[data-flipped='true'] .v8-flip-inner {
+:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-flip[data-flipped='true'] .v8-flip-inner {
   transform: rotateY(180deg);
 }
-:root[data-ui-version='8'] .v8-face {
+:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-face {
   backface-visibility: hidden;
 }
-:root[data-ui-version='8'] .v8-face-back {
+:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-face-back {
   transform: rotateY(180deg);
 }
-:root[data-ui-version='8'] .v8-swipe-card {
+:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-swipe-card {
   transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 260ms ease;
 }
-:root[data-ui-version='8'] .v8-swipe-card[data-dragging='true'] {
+:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-swipe-card[data-dragging='true'] {
   transition: none;
 }
 /* U229 (J318): the Aurelia story language, replacing U228's Wrapped look
@@ -514,7 +514,7 @@
    tokens (gold, amber, espresso, red-300 for rose) and the brand orange
    #FF881B with the app's #FFE682 → #FF881B gradient. Do / don't: see
    docs/research/v8-wrapped-roast.md, "Aurelia story style". */
-:root[data-ui-version='8'] .v8-aur {
+:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-aur {
   --v8-sky: linear-gradient(180deg, #3C2405, #241503);
   --v8-leak: radial-gradient(70% 45% at 85% 0%, rgba(255, 230, 130, 0.35), transparent 70%);
   --v8-motif: 0.22;
@@ -523,7 +523,7 @@
   isolation: isolate;
 }
 /* The constellation: a tiled SVG of thin gold lines between small nodes. */
-:root[data-ui-version='8'] .v8-aur::after {
+:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-aur::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -538,59 +538,59 @@
   mask-image: radial-gradient(55% 32% at 50% 50%, transparent 35%, #000 100%);
 }
 /* Time of day, one per story card (ink is set per card in JourneyStoryV8). */
-:root[data-ui-version='8'] .v8-sky-dawn {
+:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-sky-dawn {
   --v8-sky: linear-gradient(175deg, #FFFBEB 0%, #FFF3C4 45%, #FDDE8A 100%);
   --v8-leak: radial-gradient(80% 40% at 80% 100%, rgba(255, 136, 27, 0.35), transparent 70%);
   --v8-motif: 0.35;
 }
-:root[data-ui-version='8'] .v8-sky-amber {
+:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-sky-amber {
   --v8-sky: linear-gradient(175deg, #FEF0C7 0%, #FBC750 55%, #D4890F 100%);
   --v8-leak: radial-gradient(70% 40% at 10% 0%, rgba(255, 251, 235, 0.7), transparent 70%);
   --v8-motif: 0.3;
 }
-:root[data-ui-version='8'] .v8-sky-rose {
+:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-sky-rose {
   --v8-sky: linear-gradient(175deg, #533405 0%, #A96A0C 35%, #DC8F78 72%, #FECACA 100%);
   --v8-leak: radial-gradient(70% 40% at 90% 5%, rgba(255, 230, 130, 0.45), transparent 70%);
   --v8-motif: 0.22;
 }
-:root[data-ui-version='8'] .v8-sky-night {
+:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-sky-night {
   --v8-sky: linear-gradient(180deg, #241503 0%, #1A0F02 60%, #3C2405 100%);
   --v8-leak: radial-gradient(70% 35% at 50% 0%, rgba(242, 183, 5, 0.28), transparent 70%);
   --v8-motif: 0.28;
 }
-:root[data-ui-version='8'] .v8-sky-dusk {
+:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-sky-dusk {
   --v8-sky: linear-gradient(180deg, #241503 0%, #533405 55%, #A96A0C 85%, #FF881B 120%);
   --v8-leak: radial-gradient(80% 30% at 50% 100%, rgba(252, 165, 165, 0.35), transparent 70%);
   --v8-motif: 0.22;
 }
-:root[data-ui-version='8'] .v8-sky-gold {
+:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-sky-gold {
   /* the closing sunrise: night lifting into gold */
   --v8-sky: linear-gradient(180deg, #241503 0%, #7D4E09 45%, #F2B705 85%, #FFE682 110%);
   --v8-leak: radial-gradient(90% 35% at 50% 100%, rgba(255, 251, 235, 0.55), transparent 70%);
   --v8-motif: 0.3;
 }
 /* Light skies draw the constellation darker so it stays visible. */
-:root[data-ui-version='8'] :is(.v8-sky-dawn, .v8-sky-amber)::after {
+:root:is([data-ui-version='8'], [data-ui-version='9']) :is(.v8-sky-dawn, .v8-sky-amber)::after {
   filter: brightness(0.45);
 }
 /* The face file declares weights up to 600 only (index.css), so the display
    weight is asked of the variable axis directly. 850: heavy, never poster. */
-:root[data-ui-version='8'] .v8-num {
+:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-num {
   font-weight: 800;
   font-variation-settings: 'wght' 850;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
 }
 /* A soft glow behind the big numbers on the darker skies. */
-:root[data-ui-version='8'] :is(.v8-sky-rose, .v8-sky-night, .v8-sky-dusk, .v8-sky-gold) .v8-big {
+:root:is([data-ui-version='8'], [data-ui-version='9']) :is(.v8-sky-rose, .v8-sky-night, .v8-sky-dusk, .v8-sky-gold) .v8-big {
   text-shadow: 0 0 48px rgba(255, 210, 66, 0.35);
 }
-:root[data-ui-version='8'] .v8-soft {
+:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-soft {
   font-weight: 300;
   font-variation-settings: 'wght' 300;
 }
 /* Small-caps labels in gold. */
-:root[data-ui-version='8'] .v8-caps {
+:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-caps {
   font-size: 10px;
   line-height: 14px;
   font-weight: 700;
@@ -600,31 +600,31 @@
   color: #FFD242;
 }
 /* The collectible card: espresso, rounded, a fine gold hairline. */
-:root[data-ui-version='8'] .v8-card-body {
+:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-card-body {
   background:
     radial-gradient(90% 50% at 50% 28%, rgba(242, 183, 5, 0.16), transparent 70%),
     linear-gradient(180deg, #3C2405 0%, #241503 70%);
   box-shadow: inset 0 0 0 1px rgba(255, 210, 66, 0.45), 0 24px 50px rgba(36, 21, 3, 0.45);
 }
 /* The top ribbon: gold foil (the app's brand gradient with a sheen). */
-:root[data-ui-version='8'] .v8-foil {
+:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-foil {
   background:
     linear-gradient(105deg, transparent 30%, rgba(255, 251, 235, 0.55) 45%, transparent 60%),
     linear-gradient(90deg, #FFE682 0%, #F2B705 55%, #FF881B 100%);
 }
-:root[data-ui-version='8'] .v8-gold-text {
+:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-gold-text {
   background: linear-gradient(90deg, #FFE682, #FF881B);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 /* The app's CTA: brand gradient, espresso ink. */
-:root[data-ui-version='8'] .v8-cta {
+:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-cta {
   background: linear-gradient(90deg, #FFE682, #FF881B);
   color: #241503;
   box-shadow: 0 12px 30px -10px rgba(255, 136, 27, 0.7);
 }
-:root[data-ui-version='8'] .v8-pill-quiet {
+:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-pill-quiet {
   background: rgba(255, 251, 235, 0.92);
   color: #3C2405;
   box-shadow: inset 0 0 0 1px rgba(214, 158, 2, 0.6), 0 10px 26px -10px rgba(36, 21, 3, 0.5);
@@ -644,27 +644,27 @@
 /* Reduced motion: no auto-advance (the bar shows full), no entrances, and the
    flip card swaps faces without turning. */
 @media (prefers-reduced-motion: reduce) {
-  :root[data-ui-version='8'] :is(.v8-card-in, .v8-big) {
+  :root:is([data-ui-version='8'], [data-ui-version='9']) :is(.v8-card-in, .v8-big) {
     animation: none;
   }
-  :root[data-ui-version='8'] .v8-bar-fill {
+  :root:is([data-ui-version='8'], [data-ui-version='9']) .v8-bar-fill {
     animation: none;
     transform: none;
   }
-  :root[data-ui-version='8'] :is(.v8-flip-inner, .v8-swipe-card) {
+  :root:is([data-ui-version='8'], [data-ui-version='9']) :is(.v8-flip-inner, .v8-swipe-card) {
     transition: none;
   }
-  :root[data-ui-version='8'] .v8-flip[data-flipped='true'] .v8-flip-inner {
+  :root:is([data-ui-version='8'], [data-ui-version='9']) .v8-flip[data-flipped='true'] .v8-flip-inner {
     transform: none;
   }
-  :root[data-ui-version='8'] .v8-face-back {
+  :root:is([data-ui-version='8'], [data-ui-version='9']) .v8-face-back {
     transform: none;
     opacity: 0;
   }
-  :root[data-ui-version='8'] .v8-flip[data-flipped='true'] .v8-face-front {
+  :root:is([data-ui-version='8'], [data-ui-version='9']) .v8-flip[data-flipped='true'] .v8-face-front {
     opacity: 0;
   }
-  :root[data-ui-version='8'] .v8-flip[data-flipped='true'] .v8-face-back {
+  :root:is([data-ui-version='8'], [data-ui-version='9']) .v8-flip[data-flipped='true'] .v8-face-back {
     opacity: 1;
   }
 }
@@ -672,19 +672,35 @@
    Each layer behind the top one casts a soft espresso shadow onto the next,
    and moves forward with a transition when the top card leaves. Reduced
    motion keeps the static offset and tilt, with no animation. */
-:root[data-ui-version='8'] .v8-stack-layer {
+:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-stack-layer {
   transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 320ms ease;
   transform-origin: 50% 40%;
 }
-:root[data-ui-version='8'] .v8-stack-layer:not([data-depth='0']) {
+:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-stack-layer:not([data-depth='0']) {
   box-shadow: 0 -2px 0 rgba(255, 210, 66, 0.18), 0 10px 22px rgba(20, 10, 4, 0.55);
 }
-:root[data-ui-version='8'] .v8-stack-layer .v8-swipe-card {
+:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-stack-layer .v8-swipe-card {
   border-radius: 32px;
   box-shadow: 0 14px 30px rgba(20, 10, 4, 0.6);
 }
 @media (prefers-reduced-motion: reduce) {
-  :root[data-ui-version='8'] .v8-stack-layer {
+  :root:is([data-ui-version='8'], [data-ui-version='9']) .v8-stack-layer {
     transition: none;
   }
+}
+
+/* ---- Version 9: simplicity (A93) ----------------------------------------- */
+/* v8's rules above are widened to v9 with :is(); these apply to v9 only.
+   Mobile only gets larger type and more air; desktop is unchanged. */
+@media (max-width: 1023.98px) {
+  :root[data-ui-version='9'] .v9-title {
+    font-size: 34px;
+    line-height: 40px;
+  }
+  :root[data-ui-version='9'] .u-page section + section {
+    margin-top: 48px;
+  }
+}
+:root[data-ui-version='9'] [data-v9-hide] {
+  display: none !important;
 }

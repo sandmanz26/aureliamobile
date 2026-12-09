@@ -196,7 +196,10 @@ export function ExplorePage() {
   // v4 (U051): Explore is the Discover tab — other people's work. Quick Start
   // (starting your own) lives in Create, and Recently played (your history)
   // in Me → Library.
-  const v4 = useUiVersion() >= 4
+  const ui = useUiVersion()
+  const v4 = ui >= 4
+  // v9 (simplicity): one hero, real stories, one shelf. Fewer cards per screen.
+  const v9 = ui >= 9 && RELEASES.uiV9
   const name = v4 ? 'Discover' : 'Explore'
 
   // U056: the header follows the page down (Eugene: "This header has to
@@ -372,7 +375,7 @@ export function ExplorePage() {
 
         {RELEASES.personalJourneys && (
           <section className="mt-32">
-            <SectionHeader title="Personal Journeys" seeAllTo="/journeys" />
+            <SectionHeader title={v9 ? 'Stories' : 'Personal Journeys'} seeAllTo="/journeys" />
             <div className="-mx-20 mt-16 flex gap-16 overflow-x-auto px-20 pb-4 lg:-mx-24 lg:px-24">
               {STORIES.map((story) => (
                 <JourneyCard key={story.slug} story={story} />
@@ -381,7 +384,7 @@ export function ExplorePage() {
           </section>
         )}
 
-        {isEnabled('sessions.liveSessions') && (
+        {isEnabled('sessions.liveSessions') && !v9 && (
           <section className="mt-32">
             <SectionHeader title="Ongoing Live Sessions" />
             {/* The asset's own gradient margin above and below the dot-map
@@ -424,7 +427,7 @@ export function ExplorePage() {
         </section>
         )}
 
-        {isEnabled('sessions.community') && (
+        {isEnabled('sessions.community') && !v9 && (
           <section className="mt-32">
             <SectionHeader
               title="Recreate from Community"
@@ -446,7 +449,7 @@ export function ExplorePage() {
           </section>
         )}
 
-        {isEnabled('sessions.creators') && (
+        {isEnabled('sessions.creators') && !v9 && (
           <section className="mt-32">
             <SectionHeader title="Trusted Creators" />
             <div className="-mx-20 mt-16 flex gap-20 overflow-x-auto px-20 pb-4 lg:-mx-24 lg:px-24">
@@ -523,12 +526,12 @@ export function ExplorePage() {
 
         {isEnabled('sessions.picked') && (
           <section className="mt-32">
-            <SectionHeader title="Picked for You" seeAllTo="/see-all/picked" />
+            <SectionHeader title={v9 ? 'For you' : 'Picked for You'} seeAllTo="/see-all/picked" />
             <SessionShelf shelf="picked" />
           </section>
         )}
 
-        {isEnabled('sessions.impact') && (
+        {isEnabled('sessions.impact') && !v9 && (
           <section className="mt-32">
             <SectionHeader title="Sessions with Biggest Impact" seeAllTo="/see-all/impact" />
             <SessionShelf shelf="impact" />

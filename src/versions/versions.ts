@@ -305,6 +305,36 @@ export const UI_VERSIONS: UiVersion[] = [
         },
       ]
     : []),
+  // v9 (A93): v8 + simplicity. Staging only (RELEASES.uiV9); not in PRODUCTION_VERSIONS.
+  ...(RELEASES.uiV9
+    ? [
+        {
+          id: 9,
+          name: 'Version 9',
+          summary: 'Everything in v8, made calmer: fewer words, fewer cards, one thing to do on each screen.',
+          changes: [
+            {
+              group: 'Simpler',
+              items: [
+                'Onboarding asks three questions.',
+                'No coins anywhere.',
+                'Progress is one view: your journey, with Plan and Data sources behind More.',
+                'Discover shows stories and one shelf for you.',
+                'Share only from your journey story.',
+              ],
+            },
+            {
+              group: 'Fewer words',
+              items: ['About half the copy on Create, Discover, Progress, Me, chat, player and onboarding.', 'Larger type and more space on phones.'],
+            },
+            {
+              group: 'Good to know',
+              items: ['Includes everything in Version 8.', 'Staging only. Switching to v8 restores it exactly.'],
+            },
+          ],
+        },
+      ]
+    : []),
 ]
 
 const KEY = 'aurelia.ui.version'

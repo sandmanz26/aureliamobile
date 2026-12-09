@@ -1,5 +1,5 @@
 import { ChevronDown, Play } from 'lucide-react'
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react'
 import { readJourney } from '../../lib/journey'
 import { recommendations, storyData } from '../../lib/journeyStory'
 import { FeelingProgress } from './FeelingProgress'
@@ -14,8 +14,11 @@ const ProgressAnalyticsV6 = lazy(() => import('./ProgressAnalyticsV6'))
  * the "Your journey" story (tap the cover to watch it) and the deck of what
  * to do next. The v6/v7 detail (trajectory chart, steps, layers, check-ins in
  * words) is still here, behind More.
+ *
+ * v9 (A93) passes `links`: Plan and Data sources, shown at the top of More, so
+ * Progress is one view instead of three tabs.
  */
-export default function JourneyV8() {
+export default function JourneyV8({ links }: { links?: ReactNode } = {}) {
   const d = useMemo(() => storyData(readJourney()?.checkIns ?? []), [])
   const recs = useMemo(() => recommendations(d), [d])
   const [open, setOpen] = useState(false)
@@ -43,7 +46,8 @@ export default function JourneyV8() {
         </span>
       </button>
 
-      <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+      {/* v9 (A93) hides the deck: Progress is one card and one action. */}
+      <div data-v9-hide className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <RecommendDeckV8 items={recs} example={d.example} />
       </div>
 
@@ -58,6 +62,7 @@ export default function JourneyV8() {
         </button>
         {more && (
           <div className="-mt-24 flex flex-col">
+            {links}
             <Suspense fallback={<div className="mt-24 h-[420px] rounded-24 bg-surface-default" />}>
               <ProgressAnalyticsV6 />
             </Suspense>

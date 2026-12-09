@@ -110,6 +110,7 @@ const AkpProposalPage = lazy(() => import('./admin/pages/lab/AkpProposalPage').t
 const V6BeforeAfterPage = lazy(() => import('./admin/pages/V6BeforeAfterPage').then((m) => ({ default: m.V6BeforeAfterPage })))
 const V7BeforeAfterPage = lazy(() => import('./admin/pages/V7BeforeAfterPage').then((m) => ({ default: m.V7BeforeAfterPage })))
 const V8BeforeAfterPage = lazy(() => import('./admin/pages/V8BeforeAfterPage').then((m) => ({ default: m.V8BeforeAfterPage })))
+const V9BeforeAfterPage = lazy(() => import('./admin/pages/V9BeforeAfterPage').then((m) => ({ default: m.V9BeforeAfterPage })))
 const NextHubPage = lazy(() => import('./admin/next/pages/NextHubPage').then((m) => ({ default: m.NextHubPage })))
 const NamingV2Page = lazy(() => import('./admin/next/pages/NamingV2Page').then((m) => ({ default: m.NamingV2Page })))
 const ChaptersExplainedPage = lazy(() => import('./admin/next/pages/ChaptersExplainedPage').then((m) => ({ default: m.ChaptersExplainedPage })))
@@ -347,6 +348,14 @@ export default function App() {
               <Route path="versions/v8" element={
                 <ModuleGuard module="admin">
                   <V8BeforeAfterPage />
+                </ModuleGuard>
+              } />
+            )}
+            {/* A93: design v9 (simplicity) before / after, for sign-off. Staging only (RELEASES). */}
+            {RELEASES.uiV9 && (
+              <Route path="versions/v9" element={
+                <ModuleGuard module="admin">
+                  <V9BeforeAfterPage />
                 </ModuleGuard>
               } />
             )}

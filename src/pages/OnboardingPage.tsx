@@ -37,6 +37,7 @@ import { CURRENT_USER } from '../lib/people'
 import { writeObjective } from '../lib/progress'
 import { DEFAULT_DRAFT } from '../chat/thread'
 import { inferFromWords } from '../chat/firstSession'
+import { RELEASES } from '../versions/releases'
 import { useUiVersion } from '../versions/useUiVersion'
 
 /**
@@ -76,6 +77,8 @@ const GOAL_ICON: Record<string, LucideIcon> = {
 
 type Step = 'welcome' | 'goal' | 'feeling' | 'style' | 'ready'
 const STEPS: Step[] = ['welcome', 'goal', 'feeling', 'style', 'ready']
+/** v9 (A93): three questions at most (goal, feeling, wearable); sessions start from the defaults. */
+const STEPS_V9: Step[] = ['welcome', 'goal', 'feeling', 'ready']
 
 interface From {
   pathname: string
@@ -86,6 +89,8 @@ interface From {
 export function OnboardingPage() {
   const v4 = useUiVersion() >= 4
   const v5 = useUiVersion() >= 5
+  const v9 = useUiVersion() >= 9 && RELEASES.uiV9
+  const steps = v9 ? STEPS_V9 : STEPS
   const navigate = useNavigate()
   const location = useLocation()
   const from = (location.state as { from?: From } | null)?.from
@@ -103,7 +108,7 @@ export function OnboardingPage() {
     return { ...DEFAULTS, goal, feelings }
   })
   const [step, setStep] = useState<Step>('welcome')
-  const index = STEPS.indexOf(step)
+  const index = steps.indexOf(step)
   const firstName = CURRENT_USER.split(' ')[0]
 
   if (!v4) return <Navigate to="/home" replace />
@@ -112,8 +117,8 @@ export function OnboardingPage() {
   // With their words in hand and a goal read off them, there is nothing left
   // to ask: welcome goes straight to the summary, where each answer can still
   // be changed.
-  const next = () => setStep(step === 'welcome' && typed && answers.goal ? 'ready' : STEPS[Math.min(STEPS.length - 1, index + 1)])
-  const back = () => setStep(STEPS[Math.max(0, index - 1)])
+  const next = () => setStep(step === 'welcome' && typed && answers.goal ? 'ready' : steps[Math.min(steps.length - 1, index + 1)])
+  const back = () => setStep(steps[Math.max(0, index - 1)])
 
   function leave(to: From) {
     navigate(`${to.pathname}${to.search ?? ''}`, { replace: true, state: to.state })
@@ -174,14 +179,14 @@ export function OnboardingPage() {
           )}
           <div className="flex flex-1 items-center gap-4" aria-hidden={index === 0}>
             {index > 0 &&
-              STEPS.slice(1).map((s, i) => (
+              steps.slice(1).map((s, i) => (
                 <span
                   key={s}
                   className={`h-4 flex-1 rounded-full transition-colors duration-300 ${i < index ? 'bg-[#331B04]' : 'bg-[#331B04]/12'}`}
                 />
               ))}
           </div>
-          {index > 0 && <span className="sr-only">Step {index} of {STEPS.length - 1}</span>}
+          {index > 0 && <span className="sr-only">Step {index} of {steps.length - 1}</span>}
           {step !== 'ready' ? (
             <button type="button" onClick={skip} className="u-tap shrink-0 text-[14px] leading-[21px] text-text-secondary">
               Skip
@@ -199,12 +204,14 @@ export function OnboardingPage() {
                 <div className="flex flex-col gap-8">
                   <h1 className="text-[28px] font-normal leading-[36px] text-text-primary">Welcome, {firstName}.</h1>
                   <p className="text-[16px] font-light leading-[24px] text-text-secondary">
-                    {typed && answers.goal
+                    {v9
+                      ? 'Three quick questions.'
+                      : typed && answers.goal
                       ? 'You’ve told Aurelia what’s on your mind. Check the summary and your first session is ready.'
                       : 'Let’s shape Aurelia around you. Three quick questions — about a minute.'}
                   </p>
                 </div>
-                <ol className="flex flex-col gap-16" aria-label="How Aurelia works">
+                <ol data-v9-hide className="flex flex-col gap-16" aria-label="How Aurelia works">
                   {[
                     { icon: MessageCircle, title: 'Tell Aurelia how you feel', body: 'In your own words, or with a tap.' },
                     { icon: Sparkles, title: 'It composes a session for you', body: 'Sound, visuals and voice, built for that moment.' },
@@ -231,7 +238,7 @@ export function OnboardingPage() {
 
           {step === 'goal' && (
             <>
-              <Title title="What would you like help with?" sub="This becomes your objective — Aurelia measures your progress against it." />
+              <Title title="What would you like help with?" sub={v9 ? 'Pick one.' : 'This becomes your objective — Aurelia measures your progress against it.'} />
               <div className="mt-24 grid grid-cols-2 gap-12" role="radiogroup" aria-label="Your goal">
                 {GOALS.map((g) => {
                   const Icon = GOAL_ICON[g.id] ?? Target
@@ -252,7 +259,7 @@ export function OnboardingPage() {
                       </span>
                       <span className="flex flex-col gap-2">
                         <span className="text-[15px] font-medium leading-[20px] text-text-primary">{g.label}</span>
-                        <span className="text-[12px] font-light leading-[16px] text-text-secondary">{g.hint}</span>
+                        <span data-v9-hide className="text-[12px] font-light leading-[16px] text-text-secondary">{g.hint}</span>
                       </span>
                       {on && (
                         <span className="absolute right-10 top-10 flex size-20 items-center justify-center rounded-full bg-[#331B04] text-white">
@@ -272,7 +279,7 @@ export function OnboardingPage() {
 
           {step === 'feeling' && (
             <>
-              <Title title="How are you feeling today?" sub={`Optional — pick up to ${MAX_FEELINGS}. Your first session starts from here.`} />
+              <Title title="How are you feeling today?" sub={v9 ? 'Optional.' : `Optional — pick up to ${MAX_FEELINGS}. Your first session starts from here.`} />
               <div className="mt-24 flex flex-wrap gap-8">
                 {FEELINGS.filter((f) => f.id !== 'unsure').map(({ id, label, icon: Icon }) => {
                   const on = answers.feelings.includes(id)
@@ -356,7 +363,7 @@ export function OnboardingPage() {
             <>
               <Title
                 title={typed ? `Got it, ${firstName}.` : 'You’re all set.'}
-                sub={typed ? 'Read from what you wrote. Tap anything to change it.' : 'Here’s what Aurelia will start from. Tap anything to change it.'}
+                sub={v9 ? 'Tap to change.' : typed ? 'Read from what you wrote. Tap anything to change it.' : 'Here’s what Aurelia will start from. Tap anything to change it.'}
               />
               <div className="mt-24 flex flex-col overflow-hidden rounded-[20px] border border-border-subtle bg-surface-default">
                 <SummaryRow label="Goal" value={goal?.label ?? 'Not set'} onEdit={() => setStep('goal')} />
@@ -365,7 +372,7 @@ export function OnboardingPage() {
                   value={answers.feelings.length ? feelingLabels(answers.feelings).join(', ') : 'Not shared'}
                   onEdit={() => setStep('feeling')}
                 />
-                <SummaryRow
+                {!v9 && <SummaryRow
                   label="Sessions"
                   value={[
                     `${answers.length} min`,
@@ -375,7 +382,7 @@ export function OnboardingPage() {
                     .filter(Boolean)
                     .join(' · ')}
                   onEdit={() => setStep('style')}
-                />
+                />}
               </div>
               {v5 && (
                 /* v5 (U053): all three interviewed users wear a watch or band
@@ -384,7 +391,7 @@ export function OnboardingPage() {
                    on behind their back (J039 F8) or buried in Data sources. */
                 <div className="mt-16 rounded-16 border border-border-subtle p-14">
                   <p className="text-[14px] font-medium leading-[20px] text-text-primary">Do you wear one of these?</p>
-                  <p className="mt-2 text-[12px] font-light leading-[18px] text-text-secondary">
+                  <p data-v9-hide className="mt-2 text-[12px] font-light leading-[18px] text-text-secondary">
                     Aurelia would read your heart rate during sessions and last night’s sleep. Nothing else, and you can disconnect it any time.
                   </p>
                   <div className="mt-10 flex flex-wrap gap-8" role="radiogroup" aria-label="Your wearable">
@@ -408,13 +415,13 @@ export function OnboardingPage() {
                   </div>
                 </div>
               )}
-              <div className="mt-16 rounded-16 bg-[#FFF8EC] p-14">
+              <div data-v9-hide className="mt-16 rounded-16 bg-[#FFF8EC] p-14">
                 <p className="flex items-center gap-6 text-[12px] font-medium leading-[16px] text-[#8A5A1E]">
                   <Sparkles size={13} /> Your first message to Aurelia
                 </p>
                 <p className="mt-6 text-[14px] font-light leading-[21px] text-text-primary">“{firstSessionBrief(answers, typed ?? undefined)}”</p>
               </div>
-              <p className="mt-12 text-[12px] font-light leading-[18px] text-text-secondary">
+              <p data-v9-hide className="mt-12 text-[12px] font-light leading-[18px] text-text-secondary">
                 {v5 ? 'Kept on this device for now.' : 'Kept on this device for now. Connect a wearable later in My Wellness for a sharper analysis.'}
               </p>
               <div className="flex-1" />

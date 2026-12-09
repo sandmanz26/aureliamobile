@@ -13,7 +13,7 @@ const css = readFileSync(resolve(process.cwd(), 'src/styles/versions.css'), 'utf
 
 describe('design version 8', () => {
   it('is offered on staging after v7, and not on production', () => {
-    expect(UI_VERSIONS.map((v) => v.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
+    expect(UI_VERSIONS.map((v) => v.id).slice(0, 8)).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
     expect(PRODUCTION_VERSIONS.some((v) => v.ui === 8)).toBe(false)
   })
 
@@ -25,7 +25,7 @@ describe('design version 8', () => {
     for (const line of wired.items) expect(line).toMatch(/\(assumed\)/)
   })
 
-  it('scopes every v8 rule to data-ui-version 8 only, so v1–v7 never match it', () => {
+  it('scopes every v8 rule to data-ui-version 8 and 9 only, so v1–v7 never match it', () => {
     const rules = css.split('}').filter((r) => /\.v8-/.test(r.split('{')[0] ?? ''))
     expect(rules.length).toBeGreaterThan(5)
     for (const r of rules) {
@@ -33,7 +33,8 @@ describe('design version 8', () => {
       if (!/\.v8-/.test(selector) || selector.includes('@keyframes')) continue
       for (const part of selector.split(/,(?![^(]*\))/)) {
         if (!/\.v8-/.test(part)) continue
-        expect(part).toContain(":root[data-ui-version='8']")
+        // v9 inherits v8 (A93): widened to :is('8', '9'), never to v1–v7.
+        expect(part).toContain(":root:is([data-ui-version='8'], [data-ui-version='9'])")
       }
     }
   })

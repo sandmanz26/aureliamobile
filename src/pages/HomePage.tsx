@@ -20,6 +20,7 @@ import { useSignInGate } from '../auth/useSignInGate'
 import aureliaNetwork from '../assets/aurelia-network.png'
 import liveSessionsMap from '../assets/live-sessions-map.png'
 import { FEELINGS, MAX_FEELINGS, feelingSentence } from '../lib/feelings'
+import { RELEASES } from '../versions/releases'
 import { useUiVersion } from '../versions/useUiVersion'
 import { RotatingWord } from '../components/ui/RotatingWord'
 import { useTypewriterPlaceholder } from '../versions/useTypewriterPlaceholder'
@@ -141,6 +142,8 @@ export function HomePage() {
   const v2 = useUiVersion() >= 2
   const v4 = useUiVersion() >= 4
   const v5 = useUiVersion() >= 5
+  // v9 (A93): one calm headline, one field, one shelf.
+  const v9 = useUiVersion() >= 9 && RELEASES.uiV9
   // v4 (U050): once there is a first session, Home is about the next chapter
   // of it rather than about selling the app to someone already inside it.
   const [journey] = useState(() => readJourney())
@@ -376,6 +379,9 @@ export function HomePage() {
               500ms ease-in-out, in every version and at every width. It also
               answers why v5 had dropped the line (Olivia read "space" as a
               co-working space, U053): no word in the cycle is "space". */}
+          {v9 ? (
+            <h1 className="text-style-title-large v9-title relative mt-26 text-text-primary">How do you want to feel?</h1>
+          ) : (
           <h1 className="text-style-title-large relative mt-26 text-text-primary">
             Create the{' '}
             <em className="italic" style={{ color: '#E9A93A' }}>
@@ -383,6 +389,7 @@ export function HomePage() {
             </em>{' '}
             you imagine.
           </h1>
+          )}
 
           {/* A composer, not a search field: it is sized for a sentence about
               how you want to feel, and the actions sit under what you typed
@@ -430,7 +437,7 @@ export function HomePage() {
           {/* "How are you feeling?" (U036) — for when the words are the hard
               part. Scrolls sideways on a phone, wraps and centres on desktop. */}
           <div className="relative mt-16 text-left lg:text-center">
-            <p className="text-style-caption text-text-secondary">Not sure how to put it? Start from how you feel.</p>
+            <p data-v9-hide className="text-style-caption text-text-secondary">Not sure how to put it? Start from how you feel.</p>
             <div
               role="group"
               aria-label="How are you feeling?"
@@ -635,10 +642,11 @@ export function HomePage() {
         {/* The live map is a community signal: Discover holds it in v4. */}
         {v2 && !member && !v5 && <div className="lg:mt-48 [&>section]:lg:mt-0">{liveSection}</div>}
         {/* Recreate from Community */}
-        {isEnabled('home.community') && (
+        {/* v9 (A93): Create is one field; the community lives in Discover. */}
+        {isEnabled('home.community') && !v9 && (
         <section className="mt-24">
-          <h2 className="text-style-body text-text-primary">{member ? 'For you, from the community' : 'Recreate from Community'}</h2>
-          <div className="-mx-20 mt-16 flex gap-8 overflow-x-auto px-20 pb-4 lg:-mx-24 lg:px-24">
+          <h2 className="text-style-body text-text-primary">{v9 ? 'For you' : member ? 'For you, from the community' : 'Recreate from Community'}</h2>
+          <div data-v9-hide className="-mx-20 mt-16 flex gap-8 overflow-x-auto px-20 pb-4 lg:-mx-24 lg:px-24">
             {CATEGORY_FILTERS.map((filter) => (
               <Chip
                 key={filter}

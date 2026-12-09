@@ -453,6 +453,7 @@ export function PlayerPage() {
           <button
             type="button"
             aria-label="Share"
+            data-v9-hide
             onClick={v2 || RELEASES.simplePlayer ? () => setShareOpen(true) : undefined}
             className={`u-press flex size-44 shrink-0 items-center justify-center bg-surface-default text-icon-strong ${RELEASES.simplePlayer ? 'rounded-12 shadow-sm' : 'rounded-full'}`}
           >

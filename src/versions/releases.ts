@@ -78,6 +78,8 @@ export const RELEASES = {
   uiV7: BUILD.environment !== 'production',
   /** Design v8 (U222, J311): v7 + a card-based, simple consumer experience (the "Your journey" story, the recommended-needs swipe deck, short copy on Plan and Data sources), and Admin → v8 before / after with each feature wired to an MVP metric target. Staging only until asked. */
   uiV8: BUILD.environment !== 'production',
+  /** Design v9 (A93): v8 + simplicity. Onboarding in three questions, no coins, one Progress view, sharing only from the journey story, and about half the words on the main screens. Admin → v9 before / after. Staging only until asked. */
+  uiV9: BUILD.environment !== 'production',
   /** Admin → AI brain → AKP proposal 2.0 (U179, J238): proposal 1.0 before → 2.0 after, with the business owner's 2–3 Dec feedback (universal naming, knowledge trees, Brand media for marketing, before/after rule). On production since U180 (J239, on request). */
   akpProposal2: true,
   /** Admin → AI brain → AKP proposal 2.1 (U199, J275): the business owner's four questions on 2.0 answered on the page (Wellness third level, 18 drafted Business dimensions, how a session and its prompt are built, our defaults). Staging only until asked. */
