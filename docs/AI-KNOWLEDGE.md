@@ -1,13 +1,17 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J324** · updated 9 Dec 2026
+**Covers up to J325** · updated 9 Dec 2026
 
 The short, current working knowledge for any AI (or developer) picking this up.
 Read this, then `docs/HANDOFF.md` ("Start here for a new agent", then §4 for
 the state now). History lives in HANDOFF §17, `WORK-JOURNAL.md`,
 `UPDATE-LOG.md`; engineering conventions in `CLAUDE.md`.
 
+**Cold start: read `docs/HANDOFF-AI-2026-12-09.md` first** (J325, U236): one self-contained snapshot of the orientation, standing rules, workflow, flags, design versions, the admin today, consumer v8, the A-row ledger, open work, traps, verification recipes and file paths. This file stays the short, current rulebook beside it.
+
 ## 0 · Standing rules (deduplicated, current)
+- Handoff snapshot (U236, J325): `docs/HANDOFF-AI-2026-12-09.md` is the complete cold-start document; HANDOFF §4 is current through U235. Three local-only WIP branches may be lost and must be redone from their descriptions (`p1-predict` 6e0e187: A51/A1/A5/A59; `p2-brain` 982ac2d: A40/A26/A25; `p3-product` f5bac2f: A45/A58/A12). Production: `web_prod` is `1a2d424`, 75 commits behind; its `aureliaprod` deploy of that commit was rate limited on 4 Dec and never retried, so production probably still serves `4a26cab`; confirm with the admin header chip. Pending: the AKP 2.1 PDF update (reframe insights A90, add a red-team section), the wellness simulator (A97), the forecast roadmap's backend phase (needs the unread Backend API Plan v2 PDF), the AKP improvement plan, the question of hiding "Brand AKPs (drafted)", and reminding the product owner about the lead's Figma patterns (deferred).
+- Standing rules, in one place (product owner): answer in Indonesian; production only on an explicit "naikan ke prod"; mobile below `lg` frozen unless asked; every page production-level (no memos, ids or paths); like-for-like, no false precision, depth over surface; think as head of product, design, wellness, marketing, analysis and AI engineering; save business-owner chats to `docs/briefs` with A-rows; update `brainReadiness` when the AI changes; every request a J-entry, every change a U-entry plus patch, CHANGE-LOG, HANDOFF §17 and §4, this file's header line; end commits with the session trailer; if something already done is asked again, defer to what exists. Write roles, never personal names; no AI model names in commits or docs.
 - Readiness has two headlines (U235, J324): model thinking readiness (`r.thinking`, `READINESS_CONFIG.thinking` weights: AKP base, StateFlips, personas, AI Judge, recommendation, simulator, brain design) and production readiness (`r.real`, the real side without the knowledge base, re-weighted). Never let a part count in both; `brainReadiness.test.ts` checks it. Config v3: thinking 65, production 2, design 49.
 - Admin density (U235): use READ (sections 24/32, card p-16, heading over `READ.rule`); admin.css caps page gaps at 24/32 inside admin `<main>`. Admin menu is two levels only, every item has an icon in ITEM_ICONS; no dividers.
 - Roadmap proposal (U232, J321, staging only, `RELEASES.roadmap`; asked for by the product owner for the business owner): /admin/roadmap, data in `src/admin/data/roadmap.ts`, markdown `docs/research/aurelia-roadmap-proposal.md` (keep both in step). Phases 0–3: 8–12 / 8–12 / 12–20 / 26–52 weeks from 14 Dec 2026; gates at wk 8–12, 16–24, 28–44, 54+; seven worst-case branches (backend late → hosted stack; suppliers → generated-audio fallback; safety → pause, sleep only; retention → extend pilot; CAC → B2B; funding → hold at pilot scale; no pay → free tier + employer seats). `FUNNEL_TARGETS` must equal the Business funnel's (test). Timeline bars must fit their label (test: 7 px a char, 20 px a week). Decisions D1–D7 wait on the business owner.
@@ -192,7 +196,7 @@ no real AI, and no persisted sign-in. The admin CMS lives in the same app at
 
 ## 5 · Release model in brief
 
-Staging = `web_app` = `admin_cms`; production = `web_prod`, fast-forward only, on request. New app work lands behind `RELEASES` (`src/versions/releases.ts`); the full flag table and what is live is HANDOFF §4.2. Since U200 (J276) every admin page is on production; staging only: `uiV6`, `uiV7`, `personasV5`, `akpInsights`, `stateFlipDepth`, `akpExplorer`. `challenges` and `approvalSections` are off everywhere.
+Staging = `web_app` = `admin_cms`; production = `web_prod`, fast-forward only, on request. New app work lands behind `RELEASES` (`src/versions/releases.ts`); the full flag table and what is live is HANDOFF §4.2. Since U200 (J276) most admin pages are on production. Staging only today: `uiV6`, `uiV7`, `uiV8`, `personasV5`, `akpInsights`, `stateFlipDepth`, `akpExplorer`, `akp3`, `brainDashboard`, `roadmap`. `nextPrep` (`/admin/next`) and `simulator` (`/simulator`) are on both sites but reachable only by URL. `challenges` and `approvalSections` are off everywhere. Production design versions: production v1/v2/v3 = staging v3/v4/v5 (default v5).
 
 ## 6 · Positions taken (and why), newest first
 
