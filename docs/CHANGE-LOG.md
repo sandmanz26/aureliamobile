@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-09 — Feature review page; v8 before / after hidden from the menu (U237, J326)
+
+New admin page Overview → Feature review (staging only): a simulated, two-round review of the consumer app's features by six personas from persona set v5 with the AI brain's models, a feature × persona heatmap, the features needed and why (priority, evidence, funnel target, effort, backend dependency) and improve / build / remove. The v8 before / after page is no longer in the menu; its address still works.
+
+Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app` (admin only).
+
 ### 2026-12-09 — Cold-start handoff snapshot (U236, J325)
 
 Docs only. New `docs/HANDOFF-AI-2026-12-09.md`, a self-contained snapshot another AI can read cold: orientation, standing rules, workflow, release flags, design versions and the production mapping, the admin today, consumer v8, the business owner's requests ledger, open work (including three paused local WIP branches that must be redone from their descriptions), traps, verification recipes and file paths. HANDOFF §4 is rewritten current through U235 and AI-KNOWLEDGE is brought up to date.

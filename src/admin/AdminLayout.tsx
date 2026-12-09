@@ -54,7 +54,7 @@ import {
   X,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { Gauge, GitCompareArrows, Milestone, Network, Plug, Share2, Swords, Target } from 'lucide-react'
+import { ClipboardCheck, Gauge, GitCompareArrows, Milestone, Network, Plug, Share2, Swords, Target } from 'lucide-react'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -273,6 +273,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
   '/admin/api-hub': Plug,
   '/admin/roadmap': Milestone,
   '/admin/wellness-simulator': FlaskConical,
+  '/admin/feature-review': ClipboardCheck,
   '/admin/command-center': Target,
   '/admin/big-picture': Network,
   '/admin/back-office': LayoutGrid,
@@ -327,6 +328,7 @@ const NAV2: NavGroup[] = [
     items: [
       ...(RELEASES.brainDashboard ? [{ to: '/admin/brain-dashboard', label: 'Dashboard', flag: 'admin', hint: 'How ready the AI brain is for the real market, what blocks it, and everything behind it' }] : []),
       ...(RELEASES.roadmap ? [{ to: '/admin/roadmap', label: 'Roadmap', flag: 'admin', hint: 'The proposed path from prototype to market: phases, gates, worst-case branches, marketing and the next two weeks' }] : []),
+      ...(RELEASES.featureReview ? [{ to: '/admin/feature-review', label: 'Feature review', flag: 'admin', hint: 'The app’s features walked through by personas and the AI brain’s models: what to build, improve or remove' }] : []),
       ...(RELEASES.commandCenter ? [{ to: '/admin/command-center', label: 'Command Center', flag: 'admin', hint: 'The smallest feature set that reaches the MVP targets, and the AKPs behind it' }] : []),
       { to: '/admin/ai-brain', label: 'AI brain model', flag: 'adminAiBrain', hint: 'The five functions as one model: targets, share of each target reached, feature ranking' },
       ...(RELEASES.bigPicture ? [{ to: '/admin/big-picture', label: 'Big picture', flag: 'admin', hint: 'The vocabulary as diagrams: AKP, chapter, StateFlip, tournament, score, layer, dimension' }] : []),
@@ -407,7 +409,7 @@ const NAV2: NavGroup[] = [
           // U178 (J237): every version update gets a before / after page to sign off. Staging only (RELEASES).
           ...(RELEASES.uiV6 ? [{ to: '/admin/versions/v6', label: 'v6 before / after', flag: 'admin', hint: 'Design version 6: Data sources and Progress analytics, before → after, with your decisions' }] : []),
           ...(RELEASES.uiV7 ? [{ to: '/admin/versions/v7', label: 'v7 before / after', flag: 'admin', hint: 'Design version 7: the Coach Planner (3 game plans in parallel, re-planned after check-ins), before → after, with your decisions' }] : []),
-          ...(RELEASES.uiV8 ? [{ to: '/admin/versions/v8', label: 'v8 before / after', flag: 'admin', hint: 'Design version 8: the app made simple (journey story, swipe cards, fewer words), each feature wired to an MVP metric target' }] : []),
+          ...(RELEASES.uiV8 ? [{ to: '/admin/versions/v8', label: 'v8 before / after', flag: 'admin', hidden: true, hint: 'Design version 8: the app made simple (journey story, swipe cards, fewer words), each feature wired to an MVP metric target' }] : []),
           ...(RELEASES.buyerAgent ? [{ to: '/admin/buyer-agent', label: 'Buyer agent runs (older version)', flag: 'adminBuyerAgent', hidden: true, hint: 'Every buyer agent run in full; the Buyer agent report summarises it' }] : []),
         ]
       : [],

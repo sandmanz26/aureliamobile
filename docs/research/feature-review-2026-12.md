@@ -1,0 +1,68 @@
+# Feature review, December 2026
+
+A simulated, iterative review of the consumer app's features (staging, design
+v8) against persona set v5 and the AI brain's models. Admin → Overview →
+Feature review (staging only, `RELEASES.featureReview`). Data and every score:
+`src/admin/data/featureReview.ts` (tested in `featureReview.test.ts`).
+
+**Limits.** Simulated, not real users: personas are generated and every score is
+our judgement. The three v5 interviews are the only human input and likely
+tested an older build. Uplifts are assumptions in percentage points; effort
+ranges are estimates before the backend plan is reconciled.
+
+## How it ran
+
+Inputs → persona walkthroughs per feature → scoring rubric → synthesis →
+iterations (round 1 → round 2).
+
+- **Inputs (10):** persona set v5; AKP 3.0, StateFlips and chapters; the
+  readiness model; the Business funnel; the User journey; the therapeutic
+  funnel; the causal network and AI Judge; buyer agents v2 and v3; the v5 user
+  interviews; the v8 Wrapped direction.
+- **Personas (6), each placed in one of the business owner's audience types:**
+  the stretched professional (Work-Life Balance), the new parent (Parental
+  Status), the self-tracker (Self-Monitoring), the spiritual seeker (Spiritual
+  Practices), the app switcher (Brand Affinity), living with a health challenge
+  (Health Challenges).
+- **Rubric (1–5 each, weights ours):** need fit 35%, low friction 15%, value
+  20%, trust and safety 15%, retention impact 15%. A cell is the weighted sum
+  × 20, rounded to 5.
+- **Round 1:** each persona walked every feature from the screen alone.
+- **Round 2:** the same walkthroughs re-run against the models. Changes: safety
+  moved to the top (free text and the health persona exposed no safety screen);
+  onboarding and the Coach Planner lost friction points once minutes a day were
+  counted (chapter time model); persistence became a Must (the deck, story and
+  check-ins forget everything on reload); progress in words gained value, coins
+  lost it; every recommendation was tied to one funnel target.
+
+## What the matrix says
+
+Strongest: the simple player, progress in words, the chapter card and check-in,
+the Why? on suggestions. Weakest: coins and the free limit, sharing, Data
+sources (for everyone but the self-tracker), first-run onboarding. The new
+parent and the spiritual seeker are served least well.
+
+## Features needed and why
+
+| Priority | Feature | Kind | Evidence | Metric (target) | Effort | Backend |
+| --- | --- | --- | --- | --- | --- | --- |
+| Must | Safety screen and crisis route | Build | Health, parent, professional; readiness: no safety piece live; therapeutic funnel: no exit for states a session should not treat | Feels better (60%), +1 to 3 pts | 3–5 wk | Yes |
+| Must | Accounts that keep history | Build | Tracker, professional, switcher, parent; the AI Judge needs outcome history | Back after a week (15%), +2 to 4 | 2–4 wk | Yes |
+| Must | Real first chapter, with an honest wait | Build | Professional, switcher, parent; readiness: no session generated yet | Activation (70%), +3 to 6 | 4–8 wk | Yes |
+| Must | Onboarding in three questions | Improve | Parent, switcher, professional; the placement rule needs three answers | Activation (70%), +2 to 5 | 1–2 wk | No |
+| Should | Validated check-in scale | Build | Tracker, health, switcher; no validated scale live; buyer trust objection | Feels better, +1 to 3 | 2–3 wk | Yes |
+| Should | The Judge's reason on every card | Improve | Tracker, health, seeker; all three interviewees asked "why" | Feels better, +1 to 2 | 1–2 wk | No |
+| Should | Start the planner with one StateFlip | Improve | Parent, seeker, professional; chapter time model; time objection | Back after a week, +1 to 3 | 1–2 wk | No |
+| Should | A gentle reminder at the chosen time | Build | Professional, switcher, parent; D7 is furthest from target | Back after a week, +2 to 4 | 2–3 wk | Yes |
+| Should | Consent first in Data sources | Improve | Tracker, health; wearables wanted with consent | Back after a week, up to +1 | 1 wk | No |
+| Could | A clear Plus offer at the free limit | Build | Switcher, professional; price objection | Plus at the limit (15%), +2 to 5 | 2–4 wk | Yes |
+| Could | A monthly recap in the Wrapped style | Build | Switcher, tracker, professional; v8 direction; "a report every few weeks" | Still using after a month (5%), +1 to 2 | 2–3 wk | Yes |
+
+## Remove or simplify
+
+- **Remove coins** (Should): no persona can say what they buy; buyers object on
+  price and trust, never on rewards.
+- **Share only from the recap, with a privacy line** (Could): sharing needs a
+  reason and clear privacy.
+- **One progress surface** (Could): words first, details behind More, instead
+  of four ways to tell the same story.
