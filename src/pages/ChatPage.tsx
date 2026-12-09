@@ -11,6 +11,9 @@ import { ChatComposer } from '../components/chat/ChatComposer'
 import { ChatMessageItem } from '../components/chat/ChatMessageItem'
 import { FreeLimitNotice } from '../components/chat/FreeLimitNotice'
 import { EmptyThread, EmptyThreadPrompts } from '../components/chat/EmptyThread'
+import { ProactiveMessage } from '../components/chat/ProactiveMessage'
+import { buildProactive, readDismissed, writeDismissed } from '../chat/proactive'
+import { V6_SOURCES, readSources } from '../lib/sourceSync'
 import { ChatHeader } from '../components/chat/ChatHeader'
 import { MiniPlayer } from '../components/chat/MiniPlayer'
 import { PublishSheet } from '../components/chat/PublishSheet'
@@ -134,6 +137,18 @@ export function ChatPage() {
   const v3 = useUiVersion() >= 3
   const v4 = useUiVersion() >= 4
   const v5 = useUiVersion() >= 5
+  // v8 (U243, A94; staging only): Aurelia speaks first, from the connected Data sources.
+  const proactiveOn = useUiVersion() >= 8 && RELEASES.proactiveChat
+  const [proactiveDismissed, setProactiveDismissed] = useState(() => readDismissed())
+  const [proactiveSources] = useState(() => {
+    const state = readSources(onboardingAnswers()?.wearable)
+    return V6_SOURCES.filter((s) => state[s.id] != null).map((s) => s.id)
+  })
+  const proactive = proactiveOn ? buildProactive(proactiveSources, proactiveDismissed) : null
+  const dismissProactive = (on: boolean) => {
+    writeDismissed(on)
+    setProactiveDismissed(on)
+  }
   const [journey] = useState(() => readJourney())
   // What onboarding stored (v4). Read once: this screen is never open while
   // onboarding is, so it cannot change under it.
@@ -838,6 +853,16 @@ export function ChatPage() {
   const hasSomethingToPlay = sessionSlug !== null || sessionState === 'ready'
   const readyStatus = !onDeck ? 'Ready to play' : playing ? 'Playing now' : 'Paused'
 
+  const proactiveMessage = proactive && (
+    <ProactiveMessage
+      proactive={proactive}
+      onPlay={(slug) => navigate(`/play/${slug}`)}
+      onDismiss={() => dismissProactive(true)}
+      onRestore={() => dismissProactive(false)}
+      onConnect={() => navigate('/wellness', { state: { tab: 'Connect' } })}
+    />
+  )
+
   return (
     <div className="flex h-screen flex-col bg-background-default">
       <PageMeta title="Aurelia Chat" />
@@ -917,7 +942,8 @@ export function ChatPage() {
 
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-20">
         <div className="mx-auto flex min-h-full max-w-[402px] flex-col gap-4 pb-16 lg:max-w-[800px]">
-          {empty && <EmptyThread name="Adam" />}
+          {empty && (!proactive || proactive.state === 'dismissed') && <EmptyThread name="Adam" />}
+          {empty && proactiveMessage}
 
           {!empty && (
             <p className="text-style-caption mx-auto my-8 rounded-full bg-background-elevated px-12 py-4 text-text-secondary">
@@ -967,6 +993,9 @@ export function ChatPage() {
               />
             )
           })}
+
+          {/* v8 (U243): the latest thing in the thread, so it is what the chat opens on. */}
+          {!empty && proactiveMessage}
 
           {(sessionState === 'generating' || sessionState === 'ready') && !resultInThread && (
             <div className="u-message mt-12">

@@ -189,3 +189,45 @@ type Subscription = { id; plan: "plus"; interval; status: "active" | "past_due" 
 ### Healing model reads (U146)
 
 The apps read a published StateFlip (`GET /stateflips`, `GET /stateflips/{id}`), the person's own chapters (`GET /journeys/{id}/chapters`) and check-ins (`GET /journeys/{id}/checkins`), and send each check-in's marker scores to `POST /checkins`. The shapes, and everything that is admin-only (AKPs, tournaments, cohort outcomes, persona identity), are in [Admin §4.9](/wiki/api/admin).
+
+### Proactive chat (U243, A94) — admin note, not built
+
+Design v8 on staging opens the chat with Aurelia speaking first: a short summary of what the connected Data sources noticed, one sentence on what it means, two or three things to play, and quick replies. Today it is a mock (`src/chat/proactive.ts`, example readings). The backend needs one read, called when the chat opens:
+
+`GET /me/proactive?tz=Europe/Amsterdam` → `ProactiveMessage`, or `204` when there is nothing worth saying (no sources connected is not a 204: the app shows its connect prompt from `state: "no_sources"`).
+
+```ts
+type ProactiveMessage = {
+  id: string                          // for dismiss and analytics
+  state: "no_sources" | "ready"       // "dismissed" is the app's own state after POST …/dismiss
+  generatedAt: string                 // ISO; cached per person per day, recomputed after a sync
+  window: { from: string; to: string; compareTo: "previous_week" }
+  sources: { id: string; name: string; lastSyncAt: string }[]   // only sources that contributed
+  insights: Insight[]                 // at most 3, one per kind, weightiest first
+  meaning: string                     // one sentence, plain, ≤ 90 characters
+  recommendations: Recommendation[]   // 2 (one insight) or 3 (more)
+  quickReplies: ("play_first" | "not_now" | "why")[]
+  why?: string                        // the "Why?" answer: what was read and which chapter it follows
+}
+
+type Insight = {
+  kind: "sleep" | "hrv" | "late_evenings" | "daylight"   // open set; the app ignores unknown kinds
+  sourceId: string
+  label: string; value: string; change: string           // display strings, server-localised
+  series: { at: string; value: number }[]                // 7 points for the sparkline
+  weight: 1 | 2 | 3
+}
+
+type Recommendation = {
+  sessionId: string                   // a published session, or a chapter of the person's own journey
+  kind: "audio_session" | "breathing" | "music" | "story"
+  title: string; minutes: number; cover: { photo: string; gradient: string }
+  reason: string                      // "why this", ≤ 40 characters
+  answers: Insight["kind"]            // the insight it answers best
+  akpIds: string[]                    // the AKPs it is built from (admin-visible only; the app does not show them)
+  stateFlip: { id: string; chapter: number; predictedUplift: number }
+  score: number                       // ranking score, for evals
+}
+```
+
+`POST /me/proactive/{id}/dismiss` ("Not now": hidden for the rest of the person's day) and `POST /me/proactive/{id}/events` (`shown`, `played`, `why_opened`) for the funnel. Ranking today is the mock's `rankMedia`: each candidate's help per insight kind × the insight's weight, ties by shelf order. The real ranking belongs to the Coach Planner (chapter time model) and the AI Judge; readings never leave the server raw, only these summaries. Consent: a source contributes only if the person allowed it (Data sources → Allow once / Always allow).

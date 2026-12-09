@@ -281,6 +281,18 @@ export const UI_VERSIONS: UiVersion[] = [
               group: 'Fewer words',
               items: ['Plan and Data sources: one headline, big numbers, details behind More.'],
             },
+            ...(RELEASES.proactiveChat
+              ? [
+                  {
+                    group: 'Chat',
+                    items: [
+                      'Aurelia speaks first: what your connected sources noticed, with small charts and each source’s mark.',
+                      'One calm sentence on what it means, then two or three things to play, each with why and how long.',
+                      'Quick replies: Play the first one, Not now, Why? No sources yet: a gentle prompt to connect one. Example readings until there is a backend.',
+                    ],
+                  },
+                ]
+              : []),
             {
               group: 'Wired to MVP targets (uplifts are assumptions)',
               items: V8_FEATURES.map(featureLine),

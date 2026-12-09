@@ -2,7 +2,7 @@ import { createPortal } from 'react-dom'
 import { CalendarDays, ChartPie, ChevronRight, Link2, Menu, X } from 'lucide-react'
 import { RELEASES } from '../versions/releases'
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { PageMeta } from '../components/PageMeta'
 import { WellnessObjectiveCard } from '../components/wellness/WellnessObjectiveCard'
 import { AnalyticsSessionCard } from '../components/wellness/AnalyticsSessionCard'
@@ -164,9 +164,11 @@ export function WellnessPage() {
   const [requestOpen, setRequestOpen] = useState(false)
   // v7 (U182, staging only): the Coach Planner opens Progress, as its first tab.
   const v7 = useUiVersion() >= 7 && RELEASES.uiV7
+  // U243: the proactive chat's "Connect a source" opens Data sources directly.
+  const asked = (useLocation().state as { tab?: WellnessTab } | null)?.tab
   // v8 (U222, staging only): a card-based, simple Progress. It opens on the story, not the planner.
   const v8 = useUiVersion() >= 8 && RELEASES.uiV8
-  const [tab, setTab] = useState<WellnessTab>(v7 && !v8 ? 'Plan' : 'Analytics')
+  const [tab, setTab] = useState<WellnessTab>(asked === 'Connect' && v6 ? 'Connect' : v7 && !v8 ? 'Plan' : 'Analytics')
   const [requestSent, setRequestSent] = useState(false)
   // v2+ (U039): Analytics is the Figma "My Wellness/Analytics" list — one
   // card per session with its progress, opening the full analysis. v1 keeps

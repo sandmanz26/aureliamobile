@@ -126,4 +126,6 @@ export const RELEASES = {
   wellnessSim: BUILD.environment !== 'production',
   /** Admin → Overview → Feature review: a simulated, two-round review of the consumer app's features with persona set v5 and the AI brain's models, and what to build, improve or remove. Staging only until asked. */
   featureReview: BUILD.environment !== 'production',
+  /** Proactive chat (U243, J332; A94): in design v8+ Aurelia speaks first when the chat opens: what the connected Data sources noticed (example readings), what it means, two or three things to play and quick replies. Staging only until asked. */
+  proactiveChat: BUILD.environment !== 'production',
 } as const
