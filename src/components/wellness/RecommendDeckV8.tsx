@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { MAX_PLANS, addPlan, readPlanner, writePlanner } from '../../lib/coachPlanner'
 import type { Recommendation } from '../../lib/journeyStory'
 import { COVER_PHOTOS, unsplash } from '../../lib/photos'
-import { CardStackBack, CollectibleCardV8 } from './CollectibleCardV8'
+import { CollectibleCardV8 } from './CollectibleCardV8'
 
 /**
  * For you, design v8 (U222; collectible flip cards in U228, J317; redrawn in
@@ -17,6 +17,18 @@ import { CardStackBack, CollectibleCardV8 } from './CollectibleCardV8'
 
 const THRESHOLD = 90
 
+/**
+ * U230 (J319): the stack behind the top card. Up to three real cards, each
+ * 13px further down and right, alternately tilted 3-4deg, scaled 0.96 / 0.92
+ * / 0.88 and dimmer, so their gold ribbons show at the top edge. Keyed by
+ * item, so when the top card leaves the next one transitions forward.
+ */
+const TILT = [0, 3.5, -3, 4]
+function stackTransform(depth: number): string {
+  if (depth === 0) return 'none'
+  return `translate(${depth * 13}px, ${depth * 13}px) rotate(${TILT[depth]}deg) scale(${1 - depth * 0.04})`
+}
+
 export function RecommendDeckV8({ items, example = false }: { items: Recommendation[]; example?: boolean }) {
   const [index, setIndex] = useState(0)
   const [dx, setDx] = useState(0)
@@ -28,7 +40,7 @@ export function RecommendDeckV8({ items, example = false }: { items: Recommendat
   const moved = useRef(false)
   const navigate = useNavigate()
   const top = items[index]
-  const behind = Math.min(2, items.length - index - 1)
+  const behind = Math.min(3, items.length - index - 1)
 
   function accept(r: Recommendation) {
     if (r.kind === 'stateflip' && r.flipId) {
@@ -102,7 +114,7 @@ export function RecommendDeckV8({ items, example = false }: { items: Recommendat
         </p>
       )}
 
-      <div className="relative z-10 mx-auto mt-16 h-[408px] w-[300px] max-w-full">
+      <div className="v8-stack relative z-10 mx-auto mt-16 h-[408px] w-[300px] max-w-full -translate-x-[16px]">
         {!top && (
           <div className="flex h-full flex-col items-center justify-center gap-12 rounded-[32px] border border-dashed border-gold-300/40 text-center">
             <p className="v8-num text-[28px] leading-[32px] text-gold-100">All caught up</p>
@@ -111,65 +123,69 @@ export function RecommendDeckV8({ items, example = false }: { items: Recommendat
             </button>
           </div>
         )}
-        {behind > 1 && <CardStackBack count={1} from={2} />}
-        {behind > 0 && (
-          <div className="pointer-events-none absolute inset-0" style={{ transform: 'translateY(16px) scale(0.95)', opacity: 0.75 }} aria-hidden="true">
+        {Array.from({ length: top ? behind + 1 : 0 }, (_, i) => behind - i).map((depth) => {
+          const r = items[index + depth]
+          const isTop = depth === 0
+          const card = (
             <CollectibleCardV8
-              band={`For you · No. ${index + 2}`}
-              bandNumber={items[index + 1].back.power}
-              title={items[index + 1].title}
-              stats={items[index + 1].stats}
-              back={items[index + 1].back}
-              cover={unsplash(COVER_PHOTOS[items[index + 1].cover], 320, 320)}
-              flipped={false}
+              band={`For you · No. ${index + depth + 1}`}
+              bandNumber={r.back.power}
+              title={r.title}
+              stats={r.stats}
+              back={r.back}
+              cover={unsplash(COVER_PHOTOS[r.cover], 320, 320)}
+              flipped={isTop && flipped}
             />
-          </div>
-        )}
-        {top && (
-          <div
-            key={top.id}
-            role="group"
-            aria-roledescription="card"
-            aria-label={`Number ${index + 1}. ${top.title}. ${top.line} ${top.minutes} minutes. Power ${top.back.power} of 100.`}
-            data-dragging={dragging}
-            onPointerDown={onDown}
-            onPointerMove={onMove}
-            onPointerUp={onUp}
-            onPointerCancel={onUp}
-            className="v8-swipe-card absolute inset-0 cursor-grab touch-pan-y select-none"
-            style={{
-              transform: leaving ? `translateX(${leaving * 140}%) rotate(${leaving * 16}deg)` : `translateX(${dx}px) rotate(${dx / 20}deg)`,
-              opacity: leaving ? 0 : 1,
-            }}
-          >
-            <CollectibleCardV8
-              band={`For you · No. ${index + 1}`}
-              bandNumber={top.back.power}
-              title={top.title}
-              stats={top.stats}
-              back={top.back}
-              cover={unsplash(COVER_PHOTOS[top.cover], 320, 320)}
-              flipped={flipped}
-            />
-            <span
-              className="pointer-events-none v8-cta absolute left-16 top-52 rounded-full px-12 py-6 text-[12px] font-bold uppercase tracking-[0.14em]"
-              style={{ opacity: Math.max(0, Math.min(1, dx / THRESHOLD)) }}
-              aria-hidden="true"
+          )
+          return (
+            <div
+              key={r.id}
+              className="v8-stack-layer absolute inset-0 rounded-[32px]"
+              data-depth={depth}
+              style={{ transform: stackTransform(depth), zIndex: 10 - depth, filter: depth ? `brightness(${1 - depth * 0.2})` : undefined }}
+              aria-hidden={isTop ? undefined : true}
             >
-              {verb(top)}
-            </span>
-            <span
-              className="pointer-events-none absolute right-16 top-52 rounded-full bg-espresso-950/80 px-12 py-6 text-[12px] font-bold uppercase tracking-[0.14em] text-gold-100 shadow-[inset_0_0_0_1px_rgba(255,210,66,0.4)]"
-              style={{ opacity: Math.max(0, Math.min(1, -dx / THRESHOLD)) }}
-              aria-hidden="true"
-            >
-              Skip
-            </span>
-          </div>
-        )}
+              {isTop ? (
+                <div
+                  role="group"
+                  aria-roledescription="card"
+                  aria-label={`Number ${index + 1}. ${r.title}. ${r.line} ${r.minutes} minutes. Power ${r.back.power} of 100.`}
+                  data-dragging={dragging}
+                  onPointerDown={onDown}
+                  onPointerMove={onMove}
+                  onPointerUp={onUp}
+                  onPointerCancel={onUp}
+                  className="v8-swipe-card absolute inset-0 cursor-grab touch-pan-y select-none"
+                  style={{
+                    transform: leaving ? `translateX(${leaving * 140}%) rotate(${leaving * 16}deg)` : `translateX(${dx}px) rotate(${dx / 20}deg)`,
+                    opacity: leaving ? 0 : 1,
+                  }}
+                >
+                  {card}
+                  <span
+                    className="pointer-events-none v8-cta absolute left-16 top-52 rounded-full px-12 py-6 text-[12px] font-bold uppercase tracking-[0.14em]"
+                    style={{ opacity: Math.max(0, Math.min(1, dx / THRESHOLD)) }}
+                    aria-hidden="true"
+                  >
+                    {verb(r)}
+                  </span>
+                  <span
+                    className="pointer-events-none absolute right-16 top-52 rounded-full bg-espresso-950/80 px-12 py-6 text-[12px] font-bold uppercase tracking-[0.14em] text-gold-100 shadow-[inset_0_0_0_1px_rgba(255,210,66,0.4)]"
+                    style={{ opacity: Math.max(0, Math.min(1, -dx / THRESHOLD)) }}
+                    aria-hidden="true"
+                  >
+                    Skip
+                  </span>
+                </div>
+              ) : (
+                <div className="pointer-events-none absolute inset-0">{card}</div>
+              )}
+            </div>
+          )
+        })}
       </div>
 
-      <p className="relative z-10 mt-28 text-center text-[14px] leading-[20px] text-gold-50/80" aria-live="polite">
+      <p className="relative z-10 mt-[48px] text-center text-[14px] leading-[20px] text-gold-50/80" aria-live="polite">
         {toast ? (
           <span className="inline-flex items-center gap-6">
             <Check size={14} aria-hidden="true" /> {toast}
