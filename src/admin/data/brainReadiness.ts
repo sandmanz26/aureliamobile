@@ -238,7 +238,7 @@ export const THINKING_REAL = new Set<DimensionId>(['knowledge'])
  * numbers with a one-line reason; change them with the reason.
  */
 export const READINESS_CONFIG: ReadinessConfig = {
-  version: 'v3',
+  version: 'v4',
   lastReviewed: '2026-12-09',
   weights: {
     knowledge: 0.14,
@@ -327,10 +327,11 @@ export const READINESS_CONFIG: ReadinessConfig = {
 }
 
 /** One entry per review of the model. Append, never rewrite; the dashboard draws the trend from it. */
-export const READINESS_HISTORY: { version: string; date: string; real: number; built: number; thinking?: number; note: string }[] = [
+export const READINESS_HISTORY: { version: string; date: string; real: number; built: number; thinking?: number; quality?: number; note: string }[] = [
   { version: 'v1', date: '2026-12-08', real: 4, built: 49, note: 'First readiness model: ten dimensions, built and real scored apart.' },
   { version: 'v2', date: '2026-12-09', real: 14, built: 49, note: 'Knowledge base real side is now AKP backend readiness; review and evidence no longer count.' },
   { version: 'v3', date: '2026-12-09', real: 2, built: 49, thinking: 65, note: 'Split in two: model thinking readiness (AKP base, StateFlips, personas, AI Judge, recommendation, simulator, brain design) and production readiness (real side only, the knowledge base excluded so nothing counts twice).' },
+  { version: 'v4', date: '2026-12-09', real: 2, built: 49, thinking: 65, quality: 66, note: 'A third headline number, simulation quality: how satisfied the 1,000 simulated persona agents are with their StateFlip and chapters, on five criteria. It reads no readiness score and neither of the other two reads it.' },
 ]
 
 /* ================================================================= Model */

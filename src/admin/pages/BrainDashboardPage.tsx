@@ -7,6 +7,7 @@ import {
   Gauge as Gauge2,
   Info,
   RefreshCw,
+  Users,
   Ruler,
   Server,
   ShieldCheck,
@@ -36,6 +37,7 @@ import {
   type Indicator,
   type Readiness,
 } from '../data/brainReadiness'
+import { simulationQuality, type CriterionId, type SimulationQuality } from '../data/simulationQuality'
 
 /**
  * Admin → AI brain → Dashboard (U226, J315). Staging only (RELEASES.brainDashboard).
@@ -59,6 +61,10 @@ import {
  *
  * U235 (J324), v4: dense ops layout; two headline numbers side by side, model
  * thinking readiness and production readiness, each with its own breakdown.
+ *
+ * U238, v5: a third headline number, simulation quality: how satisfied the
+ * 1,000 simulated persona agents are (data/simulationQuality.ts), with its own
+ * drawer. It reads no readiness score and neither readiness number reads it.
  */
 
 const label12 = 'text-[12px] font-semibold uppercase leading-[16px] tracking-[0.08em]'
@@ -148,7 +154,7 @@ function DashHead({ id, eyebrow, title, note }: { id: string; eyebrow: string; t
   )
 }
 
-function HeadlineCard({ kind, value, label, line, color, onExplain, children }: { kind: 'thinking' | 'production'; value: number; label: string; line: string; color: string; onExplain: () => void; children?: ReactNode }) {
+function HeadlineCard({ kind, value, label, line, color, onExplain, children }: { kind: 'thinking' | 'production' | 'quality'; value: number; label: string; line: string; color: string; onExplain: () => void; children?: ReactNode }) {
   return (
     <div data-headline={kind} className="flex min-w-0 items-center gap-16 rounded-16 border p-16" style={{ background: tint(color, 6), borderColor: tint(color, 30) }}>
       <Gauge value={value} size={104} stroke={10} color={color}>
@@ -169,17 +175,20 @@ function HeadlineCard({ kind, value, label, line, color, onExplain, children }: 
   )
 }
 
-function Hero({ r, onExplain }: { r: Readiness; onExplain: (k: 'thinking' | 'real') => void }) {
+function Hero({ r, q, onExplain }: { r: Readiness; q: SimulationQuality; onExplain: (k: 'thinking' | 'real' | 'quality') => void }) {
   return (
     <section aria-labelledby="hero-h" data-readiness-hero="" className="flex flex-col gap-12">
       <div className="flex flex-wrap items-baseline justify-between gap-x-16 gap-y-4 border-b border-adm-line pb-8">
         <h2 id="hero-h" className={READ.h3}>How ready is the Aurelia AI brain?</h2>
-        <span className="text-[13px] text-adm-muted">Two numbers that share no part</span>
+        <span className="text-[13px] text-adm-muted">Three numbers that share no part</span>
       </div>
-      <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-2 xl:grid-cols-3">
         <HeadlineCard kind="thinking" value={r.thinking} label="Model thinking readiness" line="How ready the brain’s reasoning and knowledge are: AKP base, StateFlips, personas, AI Judge, recommendation, simulator." color="var(--color-adm-s1)" onExplain={() => onExplain('thinking')} />
         <HeadlineCard kind="production" value={r.real} label="Production readiness" line="What works with real people, suppliers, backend and safety today." color="var(--color-adm-s2)" onExplain={() => onExplain('real')}>
           <span className="text-[13px] font-semibold text-adm-serious-ink" data-real-score="">{r.stage.label} · {r.stage.line}</span>
+        </HeadlineCard>
+        <HeadlineCard kind="quality" value={q.score} label="Simulation quality" line={`How satisfied ${fmt(q.agents)} simulated persona agents are with their StateFlip and chapters.`} color="var(--color-adm-s5)" onExplain={() => onExplain('quality')}>
+          <span className="text-[13px] font-semibold text-adm-ink-2">Simulated agents, not real users</span>
         </HeadlineCard>
       </div>
       <div className="grid grid-cols-1 items-center gap-12 rounded-16 border border-adm-line bg-adm-surface px-16 py-12 lg:grid-cols-[1fr_auto] lg:gap-24">
@@ -261,6 +270,104 @@ function ThinkingBreakdown({ r }: { r: Readiness }) {
         ))}
       </ul>
       <p className="text-[14px] leading-[1.5] text-adm-muted">Model {READINESS_CONFIG.version}, reviewed {shortDate(READINESS_CONFIG.lastReviewed)}.</p>
+    </div>
+  )
+}
+
+/* ---------------------------------------------------- Simulation quality */
+
+function QualityMark() {
+  return (
+    <span aria-hidden="true" className="flex size-40 items-center justify-center rounded-12 text-white" style={{ background: 'var(--color-adm-s5)' }}>
+      <Users size={20} strokeWidth={2} />
+    </span>
+  )
+}
+
+const CRIT_SHORT: Record<CriterionId, string> = { fit: 'Fit', effort: 'Effort', safety: 'Safety', progress: 'Progress', continue: 'Continue' }
+
+/** How simulation quality is reached: five criteria per agent, per persona type, the weakest and the levers. */
+function QualityBreakdown({ q }: { q: SimulationQuality }) {
+  const name = (id: CriterionId) => q.criteria.find((c) => c.id === id)!.name.toLowerCase()
+  return (
+    <div data-quality-breakdown="" className="flex flex-col gap-20">
+      <p className="text-[16px] leading-[1.6] text-adm-ink-2">
+        Each of the {fmt(q.agents)} persona agents is run through the StateFlip its cluster is recommended and the chapters for it, then scored 0–100 on five criteria from its own situation. Satisfaction is the weighted sum; the headline is the mean over the agents, <b className="font-semibold text-adm-ink tabular-nums">{q.score}</b>. {q.satisfied}% score 70 or more, {q.unsatisfied}% under 50. These are simulated agents following our rules, not real users, and the number counts in neither readiness number.
+      </p>
+
+      <section aria-labelledby="q-crit" className="flex flex-col gap-8">
+        <h3 id="q-crit" className={`${label12} text-adm-muted`}>The criteria</h3>
+        <ul className="flex flex-col">
+          {q.criteria.map((c) => (
+            <li key={c.id} data-quality-criterion={c.id} className="flex flex-col gap-4 border-b border-adm-line py-10 last:border-0">
+              <span className="flex items-baseline justify-between gap-12">
+                <span className="min-w-0 text-[16px] font-semibold text-adm-ink">{c.name}</span>
+                <span className="shrink-0 text-[14px] tabular-nums text-adm-muted">weight {Math.round(c.weight * 100)}% · mean <b className="font-semibold text-adm-ink">{c.mean}</b></span>
+              </span>
+              <Bar value={c.mean} color="var(--color-adm-s5)" />
+              <span className="text-[14px] leading-[1.5] text-adm-ink-2">{c.rule}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="q-weak" className="flex flex-col gap-8">
+        <h3 id="q-weak" className={`${label12} text-adm-muted`}>The weakest persona types</h3>
+        <ul className="flex flex-col gap-8">
+          {q.weakest.map((t) => (
+            <li key={t.type} data-quality-weakest={t.type} className="flex flex-col gap-2 rounded-12 border border-adm-line p-12">
+              <span className="flex items-baseline justify-between gap-12">
+                <span className="min-w-0 text-[15px] font-semibold text-adm-ink">{t.type}</span>
+                <span className="shrink-0 text-[18px] font-semibold tabular-nums text-adm-ink">{t.satisfaction}</span>
+              </span>
+              <span className="text-[14px] leading-[1.5] text-adm-ink-2">{t.segment} · {t.agents} agents · held back most by {name(t.weakest)} ({t.scores[t.weakest]})</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="q-raise" className="flex flex-col gap-8">
+        <h3 id="q-raise" className={`${label12} text-adm-muted`}>What would raise it</h3>
+        <ul className="flex flex-col">
+          {q.levers.map((l) => (
+            <li key={l.id} data-quality-lever={l.id} className="flex items-start justify-between gap-12 border-b border-adm-line py-10 last:border-0">
+              <span className="flex min-w-0 flex-col gap-2">
+                <span className="text-[15px] font-semibold text-adm-ink">{l.title}</span>
+                <span className="text-[14px] leading-[1.5] text-adm-ink-2">{l.line}</span>
+              </span>
+              <span className="shrink-0 text-[15px] font-semibold tabular-nums text-adm-ink">+{l.gain} → {l.score}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="text-[14px] leading-[1.5] text-adm-muted">Each lever is the same simulation rerun with that one change made. Perceived progress is the lowest criterion; only real check-ins can tell whether the model’s chances hold.</p>
+      </section>
+
+      <section aria-labelledby="q-types" className="flex flex-col gap-8">
+        <h3 id="q-types" className={`${label12} text-adm-muted`}>Every persona type</h3>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[520px] text-left text-[14px]">
+            <caption className="sr-only">Satisfaction per persona type and criterion</caption>
+            <thead>
+              <tr className="border-b border-adm-line">
+                <th scope="col" className={`py-6 pr-8 ${label12} text-adm-muted`}>Type</th>
+                <th scope="col" className={`px-6 py-6 text-right ${label12} text-adm-muted`}>Agents</th>
+                {q.criteria.map((c) => <th key={c.id} scope="col" className={`px-6 py-6 text-right ${label12} text-adm-muted`}>{CRIT_SHORT[c.id]}</th>)}
+                <th scope="col" className={`py-6 pl-6 text-right ${label12} text-adm-muted`}>Score</th>
+              </tr>
+            </thead>
+            <tbody>
+              {q.types.map((t) => (
+                <tr key={t.type} data-quality-type={t.type} className="border-b border-adm-line">
+                  <th scope="row" className="py-6 pr-8 font-normal text-adm-ink">{t.type}</th>
+                  <td className="px-6 py-6 text-right tabular-nums text-adm-ink-2">{t.agents}</td>
+                  {q.criteria.map((c) => <td key={c.id} className={`px-6 py-6 text-right tabular-nums ${c.id === t.weakest ? 'font-semibold text-adm-serious-ink' : 'text-adm-ink-2'}`}>{t.scores[c.id]}</td>)}
+                  <td className="py-6 pl-6 text-right font-semibold tabular-nums text-adm-ink">{t.satisfaction}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   )
 }
@@ -711,7 +818,7 @@ function MethodPop() {
           </div>
           <p><b className="text-adm-ink">Ten dimensions</b>, each scored 0–100 twice: <b className="text-adm-ink">real</b> (works with real people or data) and <b className="text-adm-ink">design</b> (exists as a design, a model or a simulation).</p>
           <p>A dimension’s score is the mean of its indicators. Most are computed from the live data; where data cannot decide, one is <b className="text-adm-ink">our judgement</b>, labelled as such with its reason. The totals are the weighted sums.</p>
-          <p><b className="text-adm-ink">Two headline numbers</b> share no part: model thinking readiness weighs the reasoning side; production readiness is the real side of every dimension except the knowledge base, which counts in thinking.</p>
+          <p><b className="text-adm-ink">Three headline numbers</b> share no part: model thinking readiness weighs the reasoning side; production readiness is the real side of every dimension except the knowledge base, which counts in thinking; simulation quality is how satisfied the simulated persona agents are, and feeds neither.</p>
           <p>Stages: Prototype from design {at.prototypeBuilt}; Pilot-ready from production {at.pilotReal}; Market-ready from production {at.marketReal}. A blocker’s points are the model rerun with that work done.</p>
           <p className="text-13 text-adm-muted">Model {READINESS_CONFIG.version}, reviewed {shortDate(READINESS_CONFIG.lastReviewed)}. Updated whenever the AI brain changes.</p>
         </div>
@@ -725,7 +832,8 @@ function MethodPop() {
 export function BrainDashboardPage() {
   const r = useMemo(() => readiness(), [])
   const akp = useMemo(() => akpReadiness(), [])
-  const [open, setOpen] = useState<DimensionId | 'akp' | 'real' | 'thinking' | null>(null)
+  const q = useMemo(() => simulationQuality(), [])
+  const [open, setOpen] = useState<DimensionId | 'akp' | 'real' | 'thinking' | 'quality' | null>(null)
   const d = r.dimensions.find((x) => x.id === open)
 
   return (
@@ -739,7 +847,7 @@ export function BrainDashboardPage() {
         <p className={READ.caption}>The AI brain in one view: how ready it is, what blocks it, and everything behind it.</p>
       </header>
 
-      <Hero r={r} onExplain={(k) => setOpen(k)} />
+      <Hero r={r} q={q} onExplain={(k) => setOpen(k)} />
 
       <section aria-labelledby="dims-h" className="flex flex-col gap-10">
         <DashHead id="dims-h" eyebrow="Ten dimensions" title="Where each part stands" note="Big number: real. Faint bar: design. Tap for how it is scored" />
@@ -768,6 +876,9 @@ export function BrainDashboardPage() {
       </DetailDrawer>
       <DetailDrawer open={open === 'thinking'} kicker="Model thinking readiness" title={`How ${r.thinking} is reached`} icon={<DrawerMark />} onClose={() => setOpen(null)}>
         <ThinkingBreakdown r={r} />
+      </DetailDrawer>
+      <DetailDrawer open={open === 'quality'} kicker="Simulation quality · simulated agents, not real users" title={`How ${q.score} is reached`} icon={<QualityMark />} onClose={() => setOpen(null)}>
+        <QualityBreakdown q={q} />
       </DetailDrawer>
     </div>
   )
