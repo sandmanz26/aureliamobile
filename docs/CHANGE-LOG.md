@@ -25,6 +25,10 @@ The admin keeps Source Sans 3 and gets a real type scale: 32/40 page titles, 22�
 
 Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app` (admin only).
 
+### 2026-12-09 — v8 "For you" as a real card stack (U230, J319)
+
+The v8 "For you" deck now shows up to three real collectible cards behind the top one, each offset down and right, tilted 3-4deg, scaled 0.96/0.92/0.88 and dimmer, with their gold ribbons and a soft shadow between layers; when the top card is swiped the next one moves forward, and reduced motion keeps the static fan. Branches: `web_app`, `admin_cms` (staging only, v8). Not `web_prod`, not `mobile_app`.
+
 ### 2026-12-09 — v8 cards in Aurelia's own story style (U229, J318)
 
 The v8 collectible cards, "For you" deck and "Your journey" story keep their interaction but drop the Wrapped look: a gold-foil top ribbon with the Aurelia mark and the phase colour instead of the iridescent side band, dawn-to-night gold/espresso skies with a soft light leak and the constellation motif instead of rainbow bands and grain, Mulish with calm weight contrast, brand-gradient Play and a cream Share pill. v8 only. Reached: `web_app`, `admin_cms`. Not `web_prod` (moves on request); not `mobile_app` (v8 is a web staging experiment).

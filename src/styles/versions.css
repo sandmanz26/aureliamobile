@@ -668,3 +668,23 @@
     opacity: 1;
   }
 }
+/* U230 (J319): the "For you" deck reads as a stack of collectible cards.
+   Each layer behind the top one casts a soft espresso shadow onto the next,
+   and moves forward with a transition when the top card leaves. Reduced
+   motion keeps the static offset and tilt, with no animation. */
+:root[data-ui-version='8'] .v8-stack-layer {
+  transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 320ms ease;
+  transform-origin: 50% 40%;
+}
+:root[data-ui-version='8'] .v8-stack-layer:not([data-depth='0']) {
+  box-shadow: 0 -2px 0 rgba(255, 210, 66, 0.18), 0 10px 22px rgba(20, 10, 4, 0.55);
+}
+:root[data-ui-version='8'] .v8-stack-layer .v8-swipe-card {
+  border-radius: 32px;
+  box-shadow: 0 14px 30px rgba(20, 10, 4, 0.6);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-ui-version='8'] .v8-stack-layer {
+    transition: none;
+  }
+}
