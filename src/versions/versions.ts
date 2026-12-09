@@ -318,14 +318,15 @@ export const UI_VERSIONS: UiVersion[] = [
               items: [
                 'Onboarding asks three questions.',
                 'No coins anywhere.',
-                'Progress is one view: your journey, with Plan and Data sources behind More.',
+                'Progress is one view: your journey, then how your shifts are going (a weekly change, a forecast, what helped), with Plan and Data sources behind More.',
+                'Create keeps Recent and the community shelf, as in v8.',
                 'Discover shows stories and one shelf for you.',
                 'Share only from your journey story.',
               ],
             },
             {
               group: 'Fewer words',
-              items: ['About half the copy on Create, Discover, Progress, Me, chat, player and onboarding.', 'Larger type and more space on phones.'],
+              items: ['Less copy on onboarding, Create, Discover, Me, chat and the player.', 'Larger type and more space on phones.'],
             },
             {
               group: 'Good to know',

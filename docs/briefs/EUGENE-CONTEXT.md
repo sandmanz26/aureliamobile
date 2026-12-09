@@ -71,7 +71,7 @@
 | A69 | Each function as sub-dimensions in a knowledge tree (like Script's 6) | row 55 | done, on production (U181, U184 tree) |
 | A70 | Every version update gets a simple before/after page for sign-off | row 55 | done: before/after pages for 2.0, v6, v7; approval boxes hidden, he decides in chat (U188) |
 | A71 | Data sources like ChatGPT Health: logos, compact list, connect flow | row 56 | on staging only: draft in design v6 of the app (U178); sign-off at /admin/versions/v6 |
-| A72 | Progress analytics like the reference, run against the AI brain | row 56 | on staging only: draft in design v6 of the app (U178); sign-off at /admin/versions/v6 |
+| A72 | Progress analytics like the reference, run against the AI brain | row 56 | on staging only: draft in design v6 of the app (U178); simpler, with a forecast range and What helped, in design v9 (U245); sign-off at /admin/versions/v6 and v9 |
 | A73 | Import PathAtlas (methods, techniques, frameworks, categories, links) and the PATH layer differentiation into Path steps 4–10 and the AKPs | row 57 | on production (U184, U200): 737 Wellness AKPs, with the Tree and Pipeline views |
 | A74 | Chapter model with time: AI-made minutes, listens per chapter, days to flip, per StateFlip | 2026-12-03 brief | draft: the chapter time model is on /admin/chapters (production); the app's use of it is design v7, staging only (U182) |
 | A75 | Coach Planner: 3 StateFlips in parallel with dynamic game plans (predictions vs check-ins) | 2026-12-03 brief | draft: the Coach Planner is on /admin/chapters (production); in the app it is design v7, staging only (U182) |

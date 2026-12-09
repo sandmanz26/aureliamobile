@@ -642,11 +642,11 @@ export function HomePage() {
         {/* The live map is a community signal: Discover holds it in v4. */}
         {v2 && !member && !v5 && <div className="lg:mt-48 [&>section]:lg:mt-0">{liveSection}</div>}
         {/* Recreate from Community */}
-        {/* v9 (A93): Create is one field; the community lives in Discover. */}
-        {isEnabled('home.community') && !v9 && (
+        {/* v9 (A93) removed it; U245 brought it back exactly as v8 has it. */}
+        {isEnabled('home.community') && (
         <section className="mt-24">
-          <h2 className="text-style-body text-text-primary">{v9 ? 'For you' : member ? 'For you, from the community' : 'Recreate from Community'}</h2>
-          <div data-v9-hide className="-mx-20 mt-16 flex gap-8 overflow-x-auto px-20 pb-4 lg:-mx-24 lg:px-24">
+          <h2 className="text-style-body text-text-primary">{member ? 'For you, from the community' : 'Recreate from Community'}</h2>
+          <div className="-mx-20 mt-16 flex gap-8 overflow-x-auto px-20 pb-4 lg:-mx-24 lg:px-24">
             {CATEGORY_FILTERS.map((filter) => (
               <Chip
                 key={filter}

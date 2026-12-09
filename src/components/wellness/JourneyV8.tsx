@@ -18,7 +18,7 @@ const ProgressAnalyticsV6 = lazy(() => import('./ProgressAnalyticsV6'))
  * v9 (A93) passes `links`: Plan and Data sources, shown at the top of More, so
  * Progress is one view instead of three tabs.
  */
-export default function JourneyV8({ links }: { links?: ReactNode } = {}) {
+export default function JourneyV8({ links, insights }: { links?: ReactNode; insights?: ReactNode } = {}) {
   const d = useMemo(() => storyData(readJourney()?.checkIns ?? []), [])
   const recs = useMemo(() => recommendations(d), [d])
   const [open, setOpen] = useState(false)
@@ -50,6 +50,9 @@ export default function JourneyV8({ links }: { links?: ReactNode } = {}) {
       <div data-v9-hide className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <RecommendDeckV8 items={recs} example={d.example} />
       </div>
+
+      {/* v9 (U245): the analytics, where the deck was (beside the cover on desktop). */}
+      {insights && <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">{insights}</div>}
 
       <div className="flex flex-col gap-32">
         <button

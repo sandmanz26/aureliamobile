@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-09 — Daily check-in after the first message; v9 Create community back; v9 Progress analytics (U245, J334)
+
+Every version with the daily check-in: the sheet no longer opens right after sign-in; it opens after the first message sent in the chat that day, at most once a day. Design v9 (staging only): Create has Recent and "For you, from the community" back, exactly as v8; Progress adds analytics under the journey card (a headline with a weekly change, the state shifts with bars, how you feel by chapter with a forecast and its likely range, and What helped), read from the AI brain's model and labelled Example until there are check-ins.
+
+Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-09 — Design v9: simplicity (U244, J333; A93)
 
 New design version v9 = v8 + simplicity (`RELEASES.uiV9`, staging only): onboarding in three questions, no coins, one Progress view with Plan and Data sources behind More, sharing only from the journey story, Create as one field, Discover as stories and one shelf, and about two thirds fewer words on the main screens (678 → 224 at 402px). v1–v8 unchanged. Admin → v9 before / after; copy log in `docs/research/v9-simplicity.md`.

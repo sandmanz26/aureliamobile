@@ -20,15 +20,24 @@ words in horizontally off-screen cards are not counted).
 | Screen | v8 | v9 | Change |
 | --- | ---: | ---: | ---: |
 | Onboarding (welcome) | 63 | 9 | −86% |
-| Create (Home) | 140 | 26 | −81% |
+| Create (Home) | 140 | 122 | −13% |
 | Discover | 344 | 130 | −62% |
-| Progress | 63 | 13 | −79% |
+| Progress | 63 | 126 | +100% |
 | Me | 33 | 17 | −48% |
 | Chat (new thread) | 27 | 21 | −22% |
 | Player | 8 | 8 | 0% (one button fewer) |
-| **All** | **678** | **224** | **−67%** |
+| **All** | **678** | **433** | **−36%** |
 
-At 1280px: Create 277 → 20, Discover 739 → 254, the others as at 402.
+At 1280px: Create 277 → 259, Discover 739 → 254, the others as at 402.
+
+**Re-measured 9 Dec 2026 (U245).** On request, v9 Create has Recent and "For
+you, from the community" (chips and community cards with Recreate) back,
+exactly as v8 draws them, and v9 Progress gained an analytics section (a
+headline with a weekly change, the state shifts with a bar each, how you feel
+by chapter with a forecast and its likely range, and what helped). Create is
+140 → 122 (first measured at 26 without them) and Progress 63 → 126 (13
+before the analytics; 113 of its words are the analytics, chart labels
+included). The other screens are unchanged.
 Chat and Player were already short in v8; they change by one line and one
 button.
 
@@ -43,14 +52,26 @@ button.
   Plan, Data sources). It opens on the journey card; Plan and Data sources are
   two buttons inside More, with "← Your journey" to come back. The
   recommended-needs deck moves off Progress (one card, one action).
+- **Progress analytics (U245, the reference A72 made simple):** under the
+  journey card, "Great progress" with a "+N% this week" pill and one sentence
+  ("You moved from anxiety waves to calm by 68%."), "Your shifts" (one row per
+  StateFlip with a bar, its share of the way and the week's change; tap one to
+  chart it), a chart of how you feel (faces) by chapter with the past solid,
+  the forecast dashed inside a shaded likely range, a Now marker and the goal
+  chapter, and "What helped" (the session, and the two techniques that led the
+  most sleep chapters, each opening the chat to ask for more). Read from the
+  model by `src/lib/progressV9.ts`: Coach Planner check-ins first, then the
+  journey, else an example labelled Example; the likely range is the model's
+  path at the person's pace × 0.75 and × 1.35 (our assumption).
 - **Onboarding to three questions:** welcome → goal → how you feel → ready
   (with the wearable question). The "how sessions should sound" step is gone
   (defaults: 10 min, female voice, nature); the three-step explainer, the goal
   hints, the "Sessions" summary row, the first-message preview and the
   "kept on this device" line are hidden.
-- **Create:** the rotating "Create the peace/mind/energy you imagine." headline,
-  the "Not sure how to put it?" line and the whole community shelf (with its
-  category chips). Recent conversations stay.
+- **Create:** the rotating "Create the peace/mind/energy you imagine." headline
+  and the "Not sure how to put it?" line. The community shelf (with its
+  category chips) was removed too, then brought back on request (U245), with
+  Recent, exactly as in v8.
 - **Discover:** Ongoing Live Sessions, Recreate from Community, Trusted
   Creators and Sessions with Biggest Impact. Kept: the hero, stories and one
   shelf for you.
@@ -62,7 +83,7 @@ button.
 | --- | --- | --- |
 | Create | "Create the *peace / mind / energy / state* you imagine." | "How do you want to feel?" |
 | Create | "Not sure how to put it? Start from how you feel." | (removed; the feeling chips stay) |
-| Create | "For you, from the community" + 6 category chips | (removed) |
+| Create | "For you, from the community" + 6 category chips | (kept, as v8; removed at first, back since U245) |
 | Discover | "Personal Journeys" | "Stories" |
 | Discover | "Picked for You" | "For you" |
 | Progress | Tabs "Journey · Plan · Data sources" | (no tabs; "Plan" and "Data sources" behind More) |
