@@ -1,7 +1,8 @@
 import openQuestionsMd from '../../../docs/OPEN-QUESTIONS.md?raw'
 import { PRODUCTION_VERSIONS, UI_VERSIONS } from '../../versions/versions'
 import { brainMetrics, stageChance } from './aiBrain'
-import { akp3Summary } from './akp3/akp3'
+import { akp3, akp3Summary } from './akp3/akp3'
+import { akpBackendReadiness, type AkpBackendReadiness } from './akp3/backendReadiness'
 import { FINDINGS } from './akp3/redTeam'
 import { healthChecks } from './akpExplorer'
 import { hubSummary } from './apiHub'
@@ -75,6 +76,8 @@ export interface BrainFacts {
   akpEvidenceBacked: number
   akpPracticeBased: number
   akpOrphan: number
+  /** AKP backend readiness, 0–100: can the backend team consume the base (akp3/backendReadiness.ts). */
+  akpBackendScore: number
   healthChecks: number
   healthChecksGood: number
   healthChecksCritical: number
@@ -142,6 +145,7 @@ export function brainFacts(): BrainFacts {
     akpEvidenceBacked: s.byEvidence['evidence-backed'],
     akpPracticeBased: s.byEvidence['practice-based'],
     akpOrphan: s.byReason.orphan,
+    akpBackendScore: akpBackendReadiness().score,
     healthChecks: checks.length,
     healthChecksGood: checks.filter((c) => c.level === 'good').length,
     healthChecksCritical: checks.filter((c) => c.level === 'critical').length,
@@ -216,8 +220,8 @@ export interface ReadinessConfig {
  * numbers with a one-line reason; change them with the reason.
  */
 export const READINESS_CONFIG: ReadinessConfig = {
-  version: 'v1',
-  lastReviewed: '2026-12-08',
+  version: 'v2',
+  lastReviewed: '2026-12-09',
   weights: {
     knowledge: 0.14,
     wellness: 0.14,
@@ -232,7 +236,7 @@ export const READINESS_CONFIG: ReadinessConfig = {
   },
   judgements: {
     knowledge: {
-      built: { score: 60, why: 'AKP 3.0 is the final structure after the red team, but 61% of the AKPs were drafted by us.' },
+      built: { score: 60, why: 'AKP 3.0 is the final structure after the red team: ids, names and tiers are fixed; chapter plans exist for sleep only.' },
     },
     wellness: {
       built: { score: 50, why: 'Sleep is designed end to end; the other 124 StateFlips run on the model’s average path.' },
@@ -284,11 +288,11 @@ export const READINESS_CONFIG: ReadinessConfig = {
       done: { realUsers: 100, validatedScalesLive: 1, learningEvents: 1000 },
     },
     {
-      id: 'review',
-      title: 'Review the core AKPs',
-      line: 'A wellness expert checks the 1,549 core AKPs and their claims; evidence named where it exists.',
+      id: 'akp-backend',
+      title: 'Make the AKP base backend-ready',
+      line: 'A JSON export with its schema, chapter plans beyond sleep and the orphans mapped, so the backend team can load the base.',
       dimension: 'knowledge',
-      done: { akpReviewed: 1549, akpEvidenceBacked: 400 },
+      done: { akpBackendScore: 100 },
     },
     {
       id: 'suppliers',
@@ -310,6 +314,7 @@ export const READINESS_CONFIG: ReadinessConfig = {
 /** One entry per review of the model. Append, never rewrite; the dashboard draws the trend from it. */
 export const READINESS_HISTORY: { version: string; date: string; real: number; built: number; note: string }[] = [
   { version: 'v1', date: '2026-12-08', real: 4, built: 49, note: 'First readiness model: ten dimensions, built and real scored apart.' },
+  { version: 'v2', date: '2026-12-09', real: 14, built: 49, note: 'Knowledge base real side is now AKP backend readiness; review and evidence no longer count.' },
 ]
 
 /* ================================================================= Model */
@@ -356,15 +361,13 @@ interface DimensionDef {
 const DEFS: Record<DimensionId, DimensionDef> = {
   knowledge: {
     name: 'Knowledge base',
-    status: (f) => `${fmt(f.akpCore)} core AKPs, ${fmt(f.akpReviewed)} reviewed`,
-    raise: 'A wellness expert reviews the core and names the evidence where it exists.',
+    status: (f) => `${fmt(f.akpCore)} core AKPs, ${f.akpBackendScore}% ready for the backend`,
+    raise: 'Add a JSON export with its schema, write chapter plans beyond sleep and map the orphans.',
     indicators: (f) => [
       c('kit', 'built', 'StateFlips the core can fill', of(f.flipsKitReady, f.flips), share(f.flipsKitReady, f.flips), 'StateFlips that find a script, voice, music and image AKP in the core ÷ all StateFlips.'),
       c('health', 'built', 'Health checks passing', of(f.healthChecksGood, f.healthChecks), share(f.healthChecksGood, f.healthChecks), 'Checks with no failing AKP ÷ all checks in the AKP health monitor.'),
       c('live', 'built', 'AKPs not dormant', of(f.akpCore + f.akpExtended, f.akpTotal), share(f.akpCore + f.akpExtended, f.akpTotal), '(Core + extended) ÷ all AKPs.'),
-      c('reviewed', 'real', 'Core AKPs reviewed', of(f.akpReviewed, f.akpCore), share(f.akpReviewed, f.akpCore), 'Reviewed or approved AKPs ÷ core AKPs.'),
-      c('evidence', 'real', 'AKPs that cite evidence', of(f.akpEvidenceBacked, f.akpTotal), share(f.akpEvidenceBacked, Math.round(f.akpTotal / 4)), 'Evidence-backed AKPs ÷ a quarter of all AKPs (our bar: one in four cites a published source).'),
-      c('practice', 'real', 'AKPs from established practice', of(f.akpPracticeBased, f.akpTotal), share(f.akpPracticeBased, f.akpTotal), 'Practice-based AKPs ÷ all AKPs.'),
+      c('backend', 'real', 'Ready for the backend to consume', `${f.akpBackendScore} / 100`, f.akpBackendScore, 'The mean of ten checks on the AKP 3.0 records: schema, ids, naming, orphans, taxonomy, duplicates, StateFlip coverage, a JSON contract, a version fingerprint and chapter data. Review and evidence do not count.'),
     ],
   },
   wellness: {
@@ -499,60 +502,84 @@ export function readiness(f: BrainFacts = brainFacts(), cfg: ReadinessConfig = R
 /* ======================================================== AKP readiness */
 
 /**
- * AKP readiness (U231, J320): the knowledge base read closely, from AKP 3.0
- * and the AKP Explorer. Its score IS the Knowledge base dimension's (real and
- * design, same indicators, same weight in the total), so the dashboard shows
- * it twice without counting it twice. The extra figures here (naming,
- * orphans, evidence split, chapter-plan coverage) are context, not scored.
+ * AKP readiness (U233, J322): readiness for the backend team to consume the
+ * AKP knowledge base. The score is `akpBackendReadiness()` (ten checks on the
+ * AKP 3.0 records) and IS the Knowledge base dimension's real score, so the
+ * dashboard shows it twice and counts it once. Review status, evidence level,
+ * a safety list and chapter content input are a validation checklist:
+ * information only, never scored, never a blocker or a lever.
  */
+export interface ValidationItem {
+  id: 'review' | 'evidence' | 'safety' | 'chapters'
+  title: string
+  status: string
+  line: string
+}
+
 export interface AkpReadiness {
-  total: number
-  tiers: { core: number; extended: number; dormant: number }
-  reviewed: number
-  /** Reviewed or approved ÷ core, 0–100. */
-  reviewedShare: number
-  evidence: { backed: number; practice: number; draft: number }
-  /** 3.0 names that pass every naming rule ÷ all AKPs, and how many 2.1 names had to be fixed for it. */
-  naming: { compliant: number; fixed: number; idsChanged: number }
-  orphans: number
-  /** StateFlips whose chapter kit (script, voice, music, image) the core can fill. */
-  kit: { ready: number; of: number }
-  /** StateFlips with a chapter-by-chapter plan (sleep only today). */
-  plans: { ready: number; of: number }
-  real: number
+  /** 0–100, the Knowledge base dimension's real score. */
+  score: number
   built: number
   weight: number
-  /** The dimension it shares its score with. */
   dimension: DimensionId
-  raise: { title: string; points: number; line: string }[]
+  criteria: AkpBackendReadiness['criteria']
+  /** What to do next: engineering steps, biggest gain first, in knowledge-base points. */
+  levers: AkpBackendReadiness['levers']
+  /** What AKP covers: information only. */
+  covers: {
+    total: number
+    functions: { name: string; count: number }[]
+    subBranches: number
+    tiers: { core: number; extended: number; dormant: number }
+    flips: number
+    chapterPlans: number
+    fields: { name: string; what: string }[]
+  }
+  /** Not counted. */
+  validation: ValidationItem[]
 }
+
+/** What one AKP record holds, in plain words. */
+export const AKP_RECORD_FIELDS: { name: string; what: string }[] = [
+  { name: 'Id', what: 'A stable id: function, dimension and number' },
+  { name: 'Name', what: 'Four words or fewer, sentence case' },
+  { name: 'Function and dimension', what: 'Wellness, Product, Business, Brand or Analysis, and the area inside it' },
+  { name: 'Sub-branch', what: 'The Wellness sub-branch or the Business dimension code' },
+  { name: 'Layer', what: 'Outcome, mechanism, method, technique, skill, person context or signal' },
+  { name: 'Media', what: 'Script, voice, music, image or video, for a media AKP' },
+  { name: 'Tier', what: 'Core, extended or dormant, with the reason' },
+  { name: 'Links', what: 'The StateFlips it serves and the chapters it is used in' },
+  { name: 'Earlier ids', what: 'The sheet id and the previous id, kept so nothing is lost' },
+]
 
 export function akpReadiness(f: BrainFacts = brainFacts(), cfg: ReadinessConfig = READINESS_CONFIG): AkpReadiness {
   const s = akp3Summary()
-  const r = readiness(f, cfg)
-  const k = r.dimensions.find((d) => d.id === 'knowledge')!
-  const gain = (done: Partial<BrainFacts>) => {
-    const after = score({ ...f, ...done }, cfg).dimensions.find((d) => d.id === 'knowledge')!
-    return after.real - k.real
-  }
+  const rows = akp3()
+  const b = akpBackendReadiness()
+  const k = score(f, cfg).dimensions.find((d) => d.id === 'knowledge')!
+  const gain = (pts: number) => score({ ...f, akpBackendScore: Math.min(100, f.akpBackendScore + pts) }, cfg).dimensions.find((d) => d.id === 'knowledge')!.real - k.real
+  const reviewed = s.byReview.reviewed + s.byReview.approved
   return {
-    total: f.akpTotal,
-    tiers: { core: f.akpCore, extended: f.akpExtended, dormant: f.akpDormant },
-    reviewed: f.akpReviewed,
-    reviewedShare: share(f.akpReviewed, f.akpCore),
-    evidence: { backed: f.akpEvidenceBacked, practice: f.akpPracticeBased, draft: s.byEvidence.draft },
-    naming: { compliant: s.total, fixed: s.namesFixed, idsChanged: s.idsChanged },
-    orphans: f.akpOrphan,
-    kit: { ready: f.flipsKitReady, of: f.flips },
-    plans: { ready: f.flipsWithPlan, of: f.flips },
-    real: k.real,
+    score: k.real,
     built: k.built,
     weight: k.weight,
     dimension: 'knowledge',
-    raise: [
-      { title: 'Review the core', points: gain({ akpReviewed: f.akpCore }), line: `A wellness expert reads the ${fmt(f.akpCore)} core AKPs: name, definition, source and claim check.` },
-      { title: 'Name the evidence', points: gain({ akpEvidenceBacked: Math.round(f.akpTotal / 4) }), line: 'One AKP in four cites a published source on the AKP itself.' },
-      { title: 'Both, the review blocker', points: gain(cfg.blockers.find((b) => b.id === 'review')?.done ?? {}), line: 'The “Review the core AKPs” blocker as configured: points to the knowledge base, not the total.' },
+    criteria: b.criteria,
+    levers: b.levers.map((l) => ({ ...l, points: gain(l.points) })),
+    covers: {
+      total: s.total,
+      functions: s.byFunction.map((x) => ({ name: x.fn, count: x.total })),
+      subBranches: new Set(rows.filter((r) => r.fn === 'Wellness' && r.sub).map((r) => r.sub)).size,
+      tiers: { core: s.byTier.core, extended: s.byTier.extended, dormant: s.byTier.dormant },
+      flips: f.flips,
+      chapterPlans: f.flipsWithPlan,
+      fields: AKP_RECORD_FIELDS,
+    },
+    validation: [
+      { id: 'review', title: 'Expert review of core AKPs', status: `${fmt(reviewed)} of ${fmt(s.byTier.core)} reviewed`, line: 'A wellness expert reads the core: name, definition, source and claim.' },
+      { id: 'evidence', title: 'Evidence sources', status: `${fmt(s.byEvidence['evidence-backed'])} evidence-backed, ${fmt(s.byEvidence['practice-based'])} practice-based, ${fmt(s.byEvidence.draft)} draft`, line: 'A published source named on the AKP itself, where one exists.' },
+      { id: 'safety', title: 'Contraindications and safety list', status: 'Not started', line: 'Which techniques to avoid, and for whom; no AKP carries this yet.' },
+      { id: 'chapters', title: 'Chapter content input', status: `${fmt(f.flipsWithPlan)} of ${fmt(f.flips)} StateFlips`, line: 'The business owner’s content for each chapter; sleep has it.' },
     ],
   }
 }
