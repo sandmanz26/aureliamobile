@@ -122,4 +122,6 @@ export const RELEASES = {
   brainDashboard: BUILD.environment !== 'production',
   /** Admin → AI brain → Roadmap: the head-of-product roadmap proposal for the business owner (phases and gates, swimlane timeline with worst-case branches, marketing per phase, risks, decisions, next two weeks). Staging only until asked. */
   roadmap: BUILD.environment !== 'production',
+  /** Admin → Wellness model → Wellness simulator: pick a persona or set criteria and see what Aurelia would give that person (StateFlips, AKPs, chapter plan, journey, simulated outcome, safety). Pure view over the one model in src/admin/data/wellnessSim.ts. Staging only until asked. */
+  wellnessSim: BUILD.environment !== 'production',
 } as const

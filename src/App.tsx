@@ -88,6 +88,7 @@ const AuditPage = lazy(() => import('./admin/pages/AuditPage').then((m) => ({ de
 const SettingsPage = lazy(() => import('./admin/pages/SettingsPage').then((m) => ({ default: m.SettingsPage })))
 const UserJourneyPage = lazy(() => import('./admin/pages/UserJourneyPage').then((m) => ({ default: m.UserJourneyPage })))
 const BusinessFunnelPage = lazy(() => import('./admin/pages/BusinessFunnelPage').then((m) => ({ default: m.BusinessFunnelPage })))
+const WellnessSimPage = lazy(() => import('./admin/pages/WellnessSimPage').then((m) => ({ default: m.WellnessSimPage })))
 const RoadmapPage = lazy(() => import('./admin/pages/RoadmapPage').then((m) => ({ default: m.RoadmapPage })))
 const BrainDashboardPage = lazy(() => import('./admin/pages/BrainDashboardPage').then((m) => ({ default: m.BrainDashboardPage })))
 const CommandCenterPage = lazy(() => import('./admin/pages/CommandCenterPage').then((m) => ({ default: m.CommandCenterPage })))
@@ -299,6 +300,7 @@ export default function App() {
             {/* U198 (J271, A49): staging only (RELEASES). */}
             {RELEASES.brainDashboard && <Route path="brain-dashboard" element={<BrainDashboardPage />} />}
             {RELEASES.roadmap && <Route path="roadmap" element={<RoadmapPage />} />}
+            {RELEASES.wellnessSim && <Route path="wellness-simulator" element={<WellnessSimPage />} />}
             {RELEASES.commandCenter && <Route path="command-center" element={<CommandCenterPage />} />}
             {RELEASES.bigPicture && <Route path="big-picture" element={<BigPicturePage />} />}
             {/* U213 (J298): staging only (RELEASES). */}
