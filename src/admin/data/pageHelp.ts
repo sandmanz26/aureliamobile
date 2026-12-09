@@ -68,6 +68,12 @@ export const PAGE_HELP: Record<string, PageHelp> = {
     terms: [['Gate', 'A go / no-go decision at the end of a phase, with its rule set in advance.'], ['Branch', 'The contingency path we take if a gate’s worst case happens.'], ['Critical path', 'The chain of work where a week late is a week late at the gate.']],
     note: 'Durations are ranges and the timeline draws their middle. Funnel targets are the Business funnel’s own; headcounts are assumptions, not hires.',
   },
+  '/admin/feature-review': {
+    what: 'A simulated review of every consumer feature: six personas from persona set v5 walk each feature, a five-part rubric scores it, and two rounds turn the scores into what to build, improve or remove.',
+    how: ['Behind the scenes shows how the research ran and what changed between the two rounds.', 'The matrix scores each feature per persona from 0 to 100; tap a feature for its rubric and what round 2 changed. On a phone each feature is a card.', 'Features needed lists the recommendations, Must first; tap one for the evidence, the funnel target it should move, effort and dependency.'],
+    terms: [['Need fit', 'Whether the feature answers what the persona came for.'], ['Uplift', 'The assumed change to a funnel target, in percentage points.']],
+    note: 'Simulated, not real users. Scores are our judgement; funnel targets are the Business funnel’s own; uplifts and effort are assumptions.',
+  },
   '/admin/brain-dashboard': {
     what: 'The AI brain in one view. It leads with how ready the AI brain is for the real market, then shows what blocks it and the main counts behind it.',
     how: ['The ring is real-market readiness: what works with real people or real data. The bar beside it is design maturity: what exists as a design, a model or a simulation.', 'Each of the ten tiles is one dimension. The big number is real and the faint bar is design. Tap a tile to see its indicators, how each is computed, our judgement where data cannot decide, and what would raise it.', '"What blocks the market" lists the work that would move real readiness most. The points come from rerunning the model with that work done.', 'The tiles under "Everything at a glance" open their pages. The "i" explains the method.'],

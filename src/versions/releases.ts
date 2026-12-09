@@ -122,4 +122,6 @@ export const RELEASES = {
   brainDashboard: BUILD.environment !== 'production',
   /** Admin → AI brain → Roadmap: the head-of-product roadmap proposal for the business owner (phases and gates, swimlane timeline with worst-case branches, marketing per phase, risks, decisions, next two weeks). Staging only until asked. */
   roadmap: BUILD.environment !== 'production',
+  /** Admin → Overview → Feature review: a simulated, two-round review of the consumer app's features with persona set v5 and the AI brain's models, and what to build, improve or remove. Staging only until asked. */
+  featureReview: BUILD.environment !== 'production',
 } as const
