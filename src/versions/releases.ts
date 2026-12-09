@@ -130,4 +130,6 @@ export const RELEASES = {
   featureReview: BUILD.environment !== 'production',
   /** Proactive chat (U243, J332; A94): in design v8+ Aurelia speaks first when the chat opens: what the connected Data sources noticed (example readings), what it means, two or three things to play and quick replies. Staging only until asked. */
   proactiveChat: BUILD.environment !== 'production',
+  /** Admin → Overview → What's next: internal findings, a competitor scan, the prioritised next features with full specs, and draft scripts from the AI brain. Staging only until asked. */
+  whatsNext: BUILD.environment !== 'production',
 } as const
