@@ -1,6 +1,6 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J322** · updated 9 Dec 2026
+**Covers up to J323** · updated 9 Dec 2026
 
 The short, current working knowledge for any AI (or developer) picking this up.
 Read this, then `docs/HANDOFF.md` ("Start here for a new agent", then §4 for
@@ -379,6 +379,7 @@ with employee and HR personas. Not built.
 
 ## 9 · Feature notes (newest first)
 
+- Roadmap v2 (U234, J323, staging, `RELEASES.roadmap`): `/admin/roadmap?view=` timeline|phases|marketing|risks|milestones|metrics. Data in `roadmap.ts` (BARS have ids and `critical`; DEPENDENCIES, PHASE_PLANS, RACI, GTM, PHASE_METRICS, milestones()). The Gantt is lg-only; below lg the VerticalTimeline carries the same phases, gates and branches, and the test fails on an unprefixed width over 402px or text under 13px. Budgets are ranges at $5k–9k per FTE-month; the Backend API Plan v2 PDF is NOT read (said on the page). Every branch needs trigger, early warning, owner role, cost and a next fork.
 - Hidden prep (J292 window, other agents, U209–U212 / J293–J296): `/simulator` and `/admin/next` (universal naming v2 with name fixes, clearer chapter model, feature analysis, buyer agent on AKP 2.1), URL only, no menu, until the business owner approves.
 - Persona set v5 (U206, J289, staging, `RELEASES.personasV5`): `personasV5.ts` makes 1,000 people FROM his 195 Audience CNN clusters (assumption, AUD-1 open: clusters are the targeting layer above). Each borrows a v4 person as its body; never fork the v4 identity model, condition it. Allocation and the onboarding placement rule (three-answer profile per type + `TYPE_PRIORITY`) are ours: if his placement logic arrives, replace `TYPE_PROFILES`/`placeType` and keep the round-trip test. Drafted states and fallback StateFlips are "ours"; keep the his/ours/computed tags. Buyer agent v2 still draws cluster × v4; switching to v5 is a buyer agent v3. "What changed from v4" must keep the same measures on both sides (v4 shows "not carried" where it has none).
 - AKP proposal 2.1 since U207 (J290): the section titles ARE the answers to the business owner's five questions (no Q&A cards), every number in a title read from the data; one colour per concept (GROUP_FILL for functions, LAYER_COLOR per universal layer, diff pills, phase colours in the example script) and a Lucide icon per section, function, media type and build step; long text goes behind More. Keep that when editing it.
