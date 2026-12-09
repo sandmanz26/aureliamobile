@@ -27,7 +27,7 @@ export function ReadPage({ children }: { children: ReactNode }) {
 
 export function ReadHeader({ title, purpose, meta }: { title: string; purpose: string; meta?: ReactNode }) {
   return (
-    <header className="flex flex-col gap-10 border-b border-adm-line pb-24">
+    <header className="flex flex-col gap-6 border-b border-adm-line pb-16">
       <div className="flex flex-wrap items-center gap-x-10 gap-y-6">
         <h1 className={READ.h1}>{title}</h1>
         {meta}
@@ -39,12 +39,12 @@ export function ReadHeader({ title, purpose, meta }: { title: string; purpose: s
 
 export function Section({ id, eyebrow, title, summary, actions, children }: { id?: string; eyebrow?: string; title: string; summary?: ReactNode; actions?: ReactNode; children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={id ? `${id}-title` : undefined} aria-label={id ? undefined : title} className={`flex min-w-0 flex-col gap-16 ${id ? SCROLL_MT : ''}`}>
-      <div className="flex flex-wrap items-end justify-between gap-12">
-        <div className="flex min-w-0 flex-col gap-6">
+    <section id={id} aria-labelledby={id ? `${id}-title` : undefined} aria-label={id ? undefined : title} className={`flex min-w-0 flex-col gap-12 ${id ? SCROLL_MT : ''}`}>
+      <div className={`flex flex-wrap items-end justify-between gap-12 ${READ.rule}`}>
+        <div className="flex min-w-0 flex-col gap-2">
           {eyebrow && <span className={READ.eyebrow}>{eyebrow}</span>}
           <h2 id={id ? `${id}-title` : undefined} className={READ.h2}>{title}</h2>
-          {summary && <p className={READ.body}>{summary}</p>}
+          {summary && <p className={`${READ.body} mt-2`}>{summary}</p>}
         </div>
         {actions}
       </div>
@@ -54,13 +54,13 @@ export function Section({ id, eyebrow, title, summary, actions, children }: { id
 }
 
 export function KeyFacts({ children }: { children: ReactNode }) {
-  return <div className="grid grid-cols-2 gap-12 lg:grid-cols-4">{children}</div>
+  return <div className="grid grid-cols-2 gap-8 lg:grid-cols-4">{children}</div>
 }
 
 export function KeyFact({ value, label, note }: { value: ReactNode; label: string; note?: ReactNode }) {
   return (
-    <div data-key-fact="" className="flex min-w-0 flex-col gap-6 rounded-16 border border-adm-line bg-adm-surface p-16 lg:p-20">
-      <span className="text-28 font-semibold leading-none tabular-nums text-adm-ink">{value}</span>
+    <div data-key-fact="" className="flex min-w-0 flex-col gap-4 rounded-12 border border-adm-line bg-adm-surface p-12 lg:p-16">
+      <span className="text-[26px] font-semibold leading-none tabular-nums text-adm-ink">{value}</span>
       <span className="text-[14px] font-medium leading-[1.45] text-adm-ink-2">{label}</span>
       {note && <span className="text-[13px] leading-[1.45] text-adm-muted">{note}</span>}
     </div>
@@ -74,7 +74,7 @@ export function Chip({ tone = 'neutral', children, dashed }: { tone?: ChipTone; 
 /** A round initial or icon at the start of a row. */
 export function Lead({ children, color }: { children: ReactNode; color?: string }) {
   return (
-    <span aria-hidden="true" className="flex size-40 shrink-0 items-center justify-center rounded-full bg-adm-hover text-[15px] font-semibold text-adm-ink" style={color ? { background: color, color: '#fff' } : undefined}>
+    <span aria-hidden="true" className="flex size-32 shrink-0 items-center justify-center rounded-full bg-adm-hover text-[14px] font-semibold text-adm-ink" style={color ? { background: color, color: '#fff' } : undefined}>
       {children}
     </span>
   )
@@ -92,17 +92,17 @@ export interface ScanItem {
 
 export function ScanList({ items, onOpen, label }: { items: ScanItem[]; onOpen: (id: string) => void; label?: string }) {
   return (
-    <ul aria-label={label} className="flex min-w-0 flex-col overflow-hidden rounded-16 border border-adm-line bg-adm-surface">
+    <ul aria-label={label} className="flex min-w-0 flex-col overflow-hidden rounded-12 border border-adm-line bg-adm-surface">
       {items.map((it) => (
         <li key={it.id} data-scan-row={it.id} className="border-b border-adm-line last:border-0">
           <button
             type="button"
             onClick={() => onOpen(it.id)}
             aria-label={it.label ?? (typeof it.title === 'string' ? `${it.title}, details` : undefined)}
-            className="flex w-full min-w-0 items-center gap-12 px-16 py-14 text-left hover:bg-adm-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-adm-accent lg:px-20"
+            className="flex w-full min-w-0 items-center gap-12 px-12 py-10 text-left hover:bg-adm-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-adm-accent lg:px-16"
           >
             {it.lead}
-            <span className="flex min-w-0 flex-1 flex-col gap-4">
+            <span className="flex min-w-0 flex-1 flex-col gap-2">
               <span className="text-[16px] font-semibold leading-[1.35] text-adm-ink">{it.title}</span>
               {it.line && <span className="text-[14px] leading-[1.5] text-adm-ink-2">{it.line}</span>}
               {it.chips && <span className="mt-2 flex flex-wrap gap-6">{it.chips}</span>}
@@ -122,9 +122,9 @@ export function DetailDrawer(props: { open: boolean; title: string; kicker?: str
 /** Label/value pairs inside a drawer: label on its own line above the value. */
 export function DetailList({ rows }: { rows: { label: string; value: ReactNode }[] }) {
   return (
-    <dl className="flex flex-col gap-14">
+    <dl className="flex flex-col gap-10">
       {rows.map((r) => (
-        <div key={r.label} className="flex flex-col gap-4">
+        <div key={r.label} className="flex flex-col gap-2">
           <dt className={READ.eyebrow}>{r.label}</dt>
           <dd className="text-[16px] leading-[1.6] text-adm-ink">{r.value}</dd>
         </div>
@@ -135,13 +135,13 @@ export function DetailList({ rows }: { rows: { label: string; value: ReactNode }
 
 export function Disclosure({ label = 'Details', hint, children, defaultOpen }: { label?: string; hint?: string; children: ReactNode; defaultOpen?: boolean }) {
   return (
-    <details data-disclosure="" open={defaultOpen} className="group min-w-0 rounded-16 border border-adm-line bg-adm-surface">
-      <summary className="flex cursor-pointer list-none items-center gap-10 px-16 py-14 text-[16px] font-semibold text-adm-ink lg:px-20 [&::-webkit-details-marker]:hidden">
+    <details data-disclosure="" open={defaultOpen} className="group min-w-0 rounded-12 border border-adm-line bg-adm-surface">
+      <summary className="flex cursor-pointer list-none items-center gap-10 px-12 py-10 text-[16px] font-semibold text-adm-ink lg:px-16 [&::-webkit-details-marker]:hidden">
         <ChevronDown size={18} aria-hidden="true" className="shrink-0 text-adm-muted transition-transform group-open:rotate-180" />
         <span className="min-w-0 flex-1">{label}</span>
         {hint && <span className="hidden text-[14px] font-normal text-adm-muted sm:inline">{hint}</span>}
       </summary>
-      <div className="flex min-w-0 flex-col gap-16 border-t border-adm-line px-16 py-16 lg:px-20 lg:py-20">{children}</div>
+      <div className="flex min-w-0 flex-col gap-12 border-t border-adm-line px-12 py-12 lg:px-16 lg:py-16">{children}</div>
     </details>
   )
 }

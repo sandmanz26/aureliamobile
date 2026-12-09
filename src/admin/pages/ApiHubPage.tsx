@@ -192,7 +192,7 @@ function TaskTile({ t, list, def, onOpen }: { t: Task; list: HubEntry[]; def?: H
       data-task-tile={t}
       onClick={onOpen}
       aria-label={`${TASK_SHORT[t]}: ${list.length} suppliers, ${statusLine(list)}. ${dl}. Open`}
-      className={`group flex min-w-0 flex-col gap-10 rounded-16 border p-16 text-left transition-colors lg:p-20 ${focusCls}`}
+      className={`group flex min-w-0 flex-col gap-8 rounded-12 border p-12 text-left transition-colors lg:p-16 ${focusCls}`}
       style={{ background: tint(c, 7), borderColor: tint(c, 28) } as CSSProperties}
     >
       <span className="flex items-start gap-12">
@@ -295,7 +295,7 @@ function UsageGlance({ onOpen }: { onOpen: () => void }) {
   const used = (t: Task) => Object.keys(TASK_USAGE[t]).length
   const busiest = [...TASKS].sort((a, b) => used(b) - used(a))[0]
   return (
-    <div className="flex flex-col gap-16 rounded-16 border border-adm-line bg-adm-surface p-16 lg:p-20">
+    <div className="flex flex-col gap-12 rounded-12 border border-adm-line bg-adm-surface p-12 lg:p-16">
       <div className="flex items-start justify-between gap-12">
         <div className="flex min-w-0 flex-col gap-4">
           <h2 className="text-18 font-semibold leading-[1.25] text-adm-ink">Who uses what</h2>
@@ -343,7 +343,7 @@ function FnLegend() {
 function TournamentCard({ onOpen }: { onOpen: () => void }) {
   const eff = useMemo(() => tournamentEffect(DEFAULT_QUALITY_WEIGHT), [])
   return (
-    <div className="flex flex-col gap-16 rounded-16 border p-16 lg:p-20" style={{ background: tint('var(--color-adm-s2)', 6), borderColor: tint('var(--color-adm-s2)', 28) }}>
+    <div className="flex flex-col gap-12 rounded-12 border p-12 lg:p-16" style={{ background: tint('var(--color-adm-s2)', 6), borderColor: tint('var(--color-adm-s2)', 28) }}>
       <div className="flex items-start justify-between gap-12">
         <div className="flex min-w-0 items-start gap-10">
           <span aria-hidden="true" className="flex size-32 shrink-0 items-center justify-center rounded-8 bg-adm-s2 text-white"><Swords size={17} /></span>
@@ -733,7 +733,7 @@ export function ApiHubPage() {
   }
 
   return (
-    <div className={`${READ.page} flex flex-col gap-32`}>
+    <div className={`${READ.page} flex flex-col gap-24 lg:gap-28`}>
       <header className="flex flex-col gap-8">
         <div className="flex items-center gap-10">
           <h1 className={READ.h1}>API Hub</h1>

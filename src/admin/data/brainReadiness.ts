@@ -31,6 +31,12 @@ import { stateFlips } from './stateFlips'
  *    a dimension's score is the mean of its indicators (a judgement counts as
  *    one indicator), and the overall score is the weighted sum.
  *
+ * U234 (J323): two headline numbers that never share a part. **Model thinking
+ * readiness** weighs the reasoning side (`cfg.thinking`); **production
+ * readiness** (`real`) is the real side of every dimension except the
+ * Knowledge base, whose real score is AKP backend readiness and belongs to
+ * thinking. Design maturity (`built`) stays as a secondary figure.
+ *
  * Two scores, kept apart on purpose:
  * - **Built** (design maturity): exists as a design, a model or a simulation.
  * - **Real** (real-market readiness): works with real people or real data.
@@ -213,14 +219,26 @@ export interface ReadinessConfig {
   /** Built score needed to leave Concept; real scores needed for Pilot-ready and Market-ready. */
   stageAt: { prototypeBuilt: number; pilotReal: number; marketReal: number }
   blockers: Blocker[]
+  /** Model thinking readiness (U234): the parts of the brain that reason, and their weights (sum 1). */
+  thinking: { weights: Record<ThinkingPartId, number>; design: Judgement }
 }
+
+export type ThinkingPartId = 'akp' | 'flips' | 'personas' | 'judge' | 'recommend' | 'simulator' | 'design'
+export const THINKING_PART_IDS: ThinkingPartId[] = ['akp', 'flips', 'personas', 'judge', 'recommend', 'simulator', 'design']
+
+/**
+ * The dimensions whose real score is thinking-side and so never counts in
+ * production readiness: the Knowledge base real score is AKP backend
+ * readiness, which is part of model thinking readiness.
+ */
+export const THINKING_REAL = new Set<DimensionId>(['knowledge'])
 
 /**
  * The one place to edit. Weights sum to 1. Judgement scores are 0–100 whole
  * numbers with a one-line reason; change them with the reason.
  */
 export const READINESS_CONFIG: ReadinessConfig = {
-  version: 'v2',
+  version: 'v3',
   lastReviewed: '2026-12-09',
   weights: {
     knowledge: 0.14,
@@ -288,13 +306,6 @@ export const READINESS_CONFIG: ReadinessConfig = {
       done: { realUsers: 100, validatedScalesLive: 1, learningEvents: 1000 },
     },
     {
-      id: 'akp-backend',
-      title: 'Make the AKP base backend-ready',
-      line: 'A JSON export with its schema, chapter plans beyond sleep and the orphans mapped, so the backend team can load the base.',
-      dimension: 'knowledge',
-      done: { akpBackendScore: 100 },
-    },
-    {
       id: 'suppliers',
       title: 'Connect suppliers and generate sessions',
       line: 'The four planned defaults called for real, one generated session per pilot person.',
@@ -309,12 +320,17 @@ export const READINESS_CONFIG: ReadinessConfig = {
       done: { safetyPiecesLive: 5 },
     },
   ],
+  thinking: {
+    weights: { akp: 0.25, flips: 0.15, personas: 0.1, judge: 0.1, recommend: 0.15, simulator: 0.1, design: 0.15 },
+    design: { score: 70, why: 'The brain’s structure survived a red team: AKP 3.0, StateFlips with milestones, chapters, a time model and an AI Judge are designed and connected; sleep is worked through end to end.' },
+  },
 }
 
 /** One entry per review of the model. Append, never rewrite; the dashboard draws the trend from it. */
-export const READINESS_HISTORY: { version: string; date: string; real: number; built: number; note: string }[] = [
+export const READINESS_HISTORY: { version: string; date: string; real: number; built: number; thinking?: number; note: string }[] = [
   { version: 'v1', date: '2026-12-08', real: 4, built: 49, note: 'First readiness model: ten dimensions, built and real scored apart.' },
   { version: 'v2', date: '2026-12-09', real: 14, built: 49, note: 'Knowledge base real side is now AKP backend readiness; review and evidence no longer count.' },
+  { version: 'v3', date: '2026-12-09', real: 2, built: 49, thinking: 65, note: 'Split in two: model thinking readiness (AKP base, StateFlips, personas, AI Judge, recommendation, simulator, brain design) and production readiness (real side only, the knowledge base excluded so nothing counts twice).' },
 ]
 
 /* ================================================================= Model */
@@ -455,10 +471,23 @@ const DEFS: Record<DimensionId, DimensionDef> = {
 /** The backend counts on both sides: a design of it is not a backend. */
 const BOTH_SIDES = new Set<DimensionId>(['backend'])
 
+export interface ThinkingPart {
+  id: ThinkingPartId
+  name: string
+  weight: number
+  score: number
+  /** Where the score comes from, in one line. */
+  source: string
+}
+
 export interface Readiness {
   version: string
   lastReviewed: string
+  /** Production readiness: the real side of every dimension but the thinking-side ones, re-weighted to 100%. */
   real: number
+  /** Model thinking readiness, 0–100. */
+  thinking: number
+  thinkingParts: ThinkingPart[]
   built: number
   stage: (typeof STAGES)[number]
   next: (typeof STAGES)[number] | null
@@ -478,8 +507,35 @@ function score(f: BrainFacts, cfg: ReadinessConfig) {
     const sideScore = (s: Side) => mean(indicators.filter((i) => i.side === s).map((i) => i.score))
     return { id, name: def.name, weight: cfg.weights[id], built: sideScore('built'), real: sideScore('real'), status: def.status(f), indicators, raise: def.raise }
   })
-  const total = (s: Side) => clamp(dimensions.reduce((t, d) => t + d.weight * d[s], 0))
-  return { dimensions, real: total('real'), built: total('built') }
+  const built = clamp(dimensions.reduce((t, d) => t + d.weight * d.built, 0))
+  const prod = dimensions.filter((d) => !THINKING_REAL.has(d.id))
+  const prodWeight = prod.reduce((t, d) => t + d.weight, 0)
+  const real = clamp(prod.reduce((t, d) => t + d.weight * d.real, 0) / prodWeight)
+  const thinkingParts = thinkingOf(f, dimensions, cfg)
+  const thinking = clamp(thinkingParts.reduce((t, p) => t + p.weight * p.score, 0))
+  return { dimensions, real, built, thinking, thinkingParts }
+}
+
+/** Production weight of a dimension: its weight re-scaled over the dimensions that count for production. */
+export function productionWeight(id: DimensionId, cfg: ReadinessConfig = READINESS_CONFIG): number {
+  if (THINKING_REAL.has(id)) return 0
+  const sum = DIMENSION_IDS.filter((x) => !THINKING_REAL.has(x)).reduce((t, x) => t + cfg.weights[x], 0)
+  return cfg.weights[id] / sum
+}
+
+function thinkingOf(f: BrainFacts, dims: DimensionResult[], cfg: ReadinessConfig): ThinkingPart[] {
+  const dim = (id: DimensionId) => dims.find((d) => d.id === id)!
+  const w = cfg.thinking.weights
+  const parts: Omit<ThinkingPart, 'weight'>[] = [
+    { id: 'akp', name: 'AKP knowledge base', score: clamp(f.akpBackendScore), source: 'AKP readiness for the backend team: ten checks on the records.' },
+    { id: 'flips', name: 'StateFlip and chapter models', score: dim('wellness').built, source: 'Wellness model, design side: StateFlips defined, chapter plans, our judgement.' },
+    { id: 'personas', name: 'Persona set', score: dim('personal').built, source: 'Personalisation, design side: clusters covered, personas matched by meaning, our judgement.' },
+    { id: 'judge', name: 'Causal network and AI Judge', score: dim('learning').built, source: 'Learning loop, design side: the AI Judge and tournament are simulations.' },
+    { id: 'recommend', name: 'Recommendation logic', score: dim('knowledge').built, source: 'Knowledge base, design side: StateFlips the core can fill, health checks, live AKPs, our judgement.' },
+    { id: 'simulator', name: 'Simulator', score: mean([dim('measure').built, dim('business').built]), source: 'Mean of Measurement and Business, design side: targets defined and reached in the model.' },
+    { id: 'design', name: 'Design maturity of the brain', score: clamp(cfg.thinking.design.score), source: `Our judgement: ${cfg.thinking.design.why}` },
+  ]
+  return parts.map((p) => ({ ...p, weight: w[p.id] }))
 }
 
 export function stageOf(built: number, real: number, at = READINESS_CONFIG.stageAt): StageId {
@@ -496,7 +552,7 @@ export function readiness(f: BrainFacts = brainFacts(), cfg: ReadinessConfig = R
   const blockers = cfg.blockers
     .map((b) => ({ ...b, impact: score({ ...f, ...b.done }, cfg).real - base.real, dimensionName: DEFS[b.dimension].name }))
     .sort((a, b) => b.impact - a.impact || a.id.localeCompare(b.id))
-  return { version: cfg.version, lastReviewed: cfg.lastReviewed, real: base.real, built: base.built, stage: STAGES[si], next: STAGES[si + 1] ?? null, dimensions: base.dimensions, blockers }
+  return { version: cfg.version, lastReviewed: cfg.lastReviewed, real: base.real, built: base.built, thinking: base.thinking, thinkingParts: base.thinkingParts, stage: STAGES[si], next: STAGES[si + 1] ?? null, dimensions: base.dimensions, blockers }
 }
 
 /* ======================================================== AKP readiness */

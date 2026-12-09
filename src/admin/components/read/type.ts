@@ -15,8 +15,10 @@
  * Contrast: ink, ink-2 and muted all pass AA (4.5:1) on the surface and the
  * page background in light and dark; muted is the floor for any text.
  *
- * Rhythm: 48px between sections on desktop (40 on a phone), 16px between a
- * heading and its content, 12px between rows, 20px padding inside a card.
+ * Rhythm (U234, J323, denser): 32px between sections on desktop (24 on a
+ * phone), 12px between a heading and its content, 8px between tiles, 16px
+ * padding inside a card. Hierarchy comes from type and rules, not whitespace:
+ * a section heading sits over a hairline, with a small-caps eyebrow above it.
  */
 export const READ = {
   /** Page title. */
@@ -31,14 +33,18 @@ export const READ = {
   caption: 'text-[14px] leading-[1.5] text-adm-muted',
   /** Small-caps label above a title: the one place 12px is allowed. */
   eyebrow: 'text-[12px] font-semibold uppercase leading-[16px] tracking-[0.08em] text-adm-muted',
+  /** A compact block title on dense pages: 18px semibold. */
+  h2Compact: 'text-[18px] leading-[26px] font-semibold tracking-[-0.01em] text-adm-ink',
   /** A big figure. */
   number: 'font-semibold leading-none tabular-nums text-adm-ink',
   /** A card. */
-  card: 'rounded-16 border border-adm-line bg-adm-surface p-20',
+  card: 'rounded-12 border border-adm-line bg-adm-surface p-16',
   /** The width a reading page should not exceed on a wide screen. */
   page: 'mx-auto w-full max-w-[1120px]',
   /** Gap between sections. */
-  sections: 'flex flex-col gap-40 lg:gap-48',
+  sections: 'flex flex-col gap-24 lg:gap-32',
+  /** The rule under a section heading. */
+  rule: 'border-b border-adm-line pb-8',
 } as const
 
 export type ChipTone = 'neutral' | 'good' | 'info' | 'warning' | 'accent'

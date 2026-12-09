@@ -190,7 +190,7 @@ function WordCard({ w, showGroup, onOpen }: { w: Found; showGroup: boolean; onOp
         type="button"
         onClick={onOpen}
         aria-label={`${e.term}, details`}
-        className="group flex w-full min-w-0 flex-col gap-12 rounded-16 border border-adm-line bg-adm-surface p-16 text-left transition-colors hover:border-adm-axis hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-adm-accent lg:p-20"
+        className="group flex w-full min-w-0 flex-col gap-8 rounded-12 border border-adm-line bg-adm-surface p-12 text-left transition-colors hover:border-adm-axis hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-adm-accent lg:p-16"
       >
         <span className="flex items-start gap-12">
           <WordIcon Icon={w.icon} />

@@ -54,7 +54,7 @@ import {
   X,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { Gauge, GitCompareArrows, Plug, Share2, Swords } from 'lucide-react'
+import { Gauge, GitCompareArrows, Milestone, Network, Plug, Share2, Swords, Target } from 'lucide-react'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -271,12 +271,17 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
   '/admin/reports/combination': Layers,
   '/admin/reports/cost': BadgeDollarSign,
   '/admin/api-hub': Plug,
+  '/admin/roadmap': Milestone,
+  '/admin/command-center': Target,
+  '/admin/big-picture': Network,
+  '/admin/back-office': LayoutGrid,
   '/admin/brain-dashboard': Gauge,
   '/admin/reports/b2b2c': Handshake,
   '/admin/reports/competitors': Swords,
   '/admin/reports/metrics': Calculator,
   '/admin/versions/v6': GitCompareArrows,
   '/admin/versions/v7': GitCompareArrows,
+  '/admin/versions/v8': GitCompareArrows,
   '/admin/buyer-agent': ShoppingCart,
   '/wiki/research': FlaskRound,
   '/wiki/b2b2c': Handshake,
@@ -309,50 +314,52 @@ const NAV2: NavGroup[] = [
     flat: true,
     items: [{ to: '/admin', label: 'Start here', end: true, flag: 'admin', hint: 'Where the work is, and which figures are sample data' }],
   },
+  // U234 (J323): two levels only. The long "AI brain" group is split into
+  // Overview, Knowledge, Wellness model, People and market and Integrations;
+  // every page has its own icon; the Operations divider (a third level) is
+  // gone; the operations groups say "sample data" in their descriptions.
   {
-    section: 'AI brain',
-    icon: BrainCircuit,
-    description: 'What the AI knows: wellness, product, business and brand',
+    section: 'Overview',
+    icon: LayoutDashboard,
+    description: 'How ready the AI brain is, the path to market and the MVP feature set',
     defaultOpen: true,
     items: [
-      // U226 (J315): staging only (RELEASES). First in the group.
       ...(RELEASES.brainDashboard ? [{ to: '/admin/brain-dashboard', label: 'Dashboard', flag: 'admin', hint: 'How ready the AI brain is for the real market, what blocks it, and everything behind it' }] : []),
-      // Staging only (RELEASES.roadmap). Second in the group, beside Dashboard.
       ...(RELEASES.roadmap ? [{ to: '/admin/roadmap', label: 'Roadmap', flag: 'admin', hint: 'The proposed path from prototype to market: phases, gates, worst-case branches, marketing and the next two weeks' }] : []),
-      // U198 (J271, A49): staging only (RELEASES).
       ...(RELEASES.commandCenter ? [{ to: '/admin/command-center', label: 'Command Center', flag: 'admin', hint: 'The smallest feature set that reaches the MVP targets, and the AKPs behind it' }] : []),
-      // U191 (J259): staging only (RELEASES).
-      // U196 (J269): staging only (RELEASES).
-      ...(RELEASES.apiHub ? [{ to: '/admin/api-hub', label: 'API Hub', flag: 'admin', hint: 'All our AI model suppliers per task, and the AI-model tournament that picks between them' }] : []),
+      { to: '/admin/ai-brain', label: 'AI brain model', flag: 'adminAiBrain', hint: 'The five functions as one model: targets, share of each target reached, feature ranking' },
       ...(RELEASES.bigPicture ? [{ to: '/admin/big-picture', label: 'Big picture', flag: 'admin', hint: 'The vocabulary as diagrams: AKP, chapter, StateFlip, tournament, score, layer, dimension' }] : []),
-      { to: '/admin/dictionary', label: 'Dictionary', flag: 'admin', hint: 'Plain meanings of AKP, StateFlip, chapter and the other words used here' },
-      { to: '/admin/ai-brain', label: 'Overview', flag: 'adminAiBrain', hint: 'The five functions as one model: targets, share of each target reached, feature ranking' },
-      { to: '/admin/akps', label: 'AKPs', flag: 'admin', hint: 'The building blocks, the Foundation 1,000 marked: read, edit, link, see in a graph and download (xlsx, CSV)' },
-      // U213 (J298): staging only (RELEASES).
-      ...(RELEASES.akpInsights ? [{ to: '/admin/akp-insights', label: 'AKP Insights', flag: 'admin', hint: 'Which AKPs drive the sleep StateFlip: what each adds, AKPs per chapter across the five media, the AKP journey and the causal network' }] : []),
-      // U218 (J305): staging only (RELEASES).
-      ...(RELEASES.akpExplorer ? [{ to: '/admin/akp-explorer', label: 'AKP Explorer', flag: 'admin', hint: 'Every AKP as a graph with filters and snapshots, the catalogue health monitor and its version history' }] : []),
-      // U223 (J312): staging only (RELEASES). Replaces AKP proposal 1.0, 2.0 and 2.1 in the menu.
+    ],
+  },
+  {
+    section: 'Knowledge',
+    icon: BrainCircuit,
+    description: 'What the AI knows: the AKP base and the words used here',
+    items: [
       ...(RELEASES.akp3 ? [{ to: '/admin/akp-3', label: 'AKP 3.0', flag: 'admin', hint: 'The final AKP structure after the red team: core, extended and dormant, the 3.0 names and ids, evidence levels and what changed from 2.1' }] : []),
-      // U174 (J232): staging only (RELEASES).
+      ...(RELEASES.akpExplorer ? [{ to: '/admin/akp-explorer', label: 'AKP Explorer', flag: 'admin', hint: 'Every AKP as a graph with filters and snapshots, the catalogue health monitor and its version history' }] : []),
+      ...(RELEASES.akpInsights ? [{ to: '/admin/akp-insights', label: 'AKP Insights', flag: 'admin', hint: 'Which AKPs drive the sleep StateFlip: what each adds, AKPs per chapter across the five media, the AKP journey and the causal network' }] : []),
+      { to: '/admin/akps', label: 'AKPs', flag: 'admin', hint: 'The building blocks, the Foundation 1,000 marked: read, edit, link, see in a graph and download (xlsx, CSV)' },
+      { to: '/admin/akps?family=brand#akp-all', label: 'Brand AKPs (drafted)', flag: 'admin', hint: 'Brand AKPs drafted from his marketing ReadMe types; his marketing sheet will replace them. No brand targets yet' },
       ...(RELEASES.akpProposal && !RELEASES.akp3 ? [{ to: '/admin/akp-proposal', label: 'AKP proposal', flag: 'adminAkpProposal', hint: 'Proposal for approval: 4 functions + Analysis, one AKP shape, 16 build steps to 8' }] : []),
-      // U179 (J238): staging only (RELEASES).
       ...(RELEASES.akpProposal2 && !RELEASES.akp3 ? [{ to: '/admin/akp-proposal-2', label: 'AKP proposal 2.0', flag: 'adminAkpProposal2', hint: 'Before 1.0 → after 2.0: one naming for all four functions, each as a knowledge tree, Brand media for marketing' }] : []),
-      // U199 (J275): staging only (RELEASES).
       ...(RELEASES.akpProposal21 && !RELEASES.akp3 ? [{ to: '/admin/akp-proposal-2-1', label: 'AKP proposal 2.1', flag: 'adminAkpProposal21', hint: 'Before 2.0 → after 2.1: Business 18 dimensions (draft), Wellness one level deeper, inside the media, the dynamic prompt, how a script and video are built' }] : []),
+      { to: '/admin/dictionary', label: 'Dictionary', flag: 'admin', hint: 'Plain meanings of AKP, StateFlip, chapter and the other words used here' },
+    ],
+  },
+  {
+    section: 'Wellness model',
+    icon: HeartPulse,
+    description: 'StateFlips, chapters and how a session is built',
+    items: [
       ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips', hint: 'The product: a bad state turned into a good one. Sleep in full and all 125 StateFlips' }] : []),
-      // U170 (J226): chapters as the one unit. Staging only (RELEASES).
       ...(RELEASES.chapters ? [{ to: '/admin/chapters', label: 'Chapters', flag: 'adminChapters', hint: 'One chapter = progress, learning, cost and habit: its five layers, cost per chapter, and the Coach Planner' }] : []),
-      // U148 (J206): the Meta → Path → Script cascade and the funnel per StateFlip.
       ...(RELEASES.stateFlips
         ? [
             { to: '/admin/session-builder', label: 'How a session is built', flag: 'adminSessionBuilder', hint: 'Meta → Path → Script: 16 steps from goal and person to a script, with a worked sleep example' },
             { to: '/admin/therapeutic-funnel', label: 'Therapeutic funnel', flag: 'adminTherapeuticFunnel', hint: 'Per StateFlip: has the problem → flip → stays good, with drop-offs and levers' },
           ]
         : []),
-      ...(RELEASES.personas ? [{ to: '/admin/personas', label: 'Personas', flag: 'adminPersonas', hint: 'Made-up research people the tests run on' }] : []),
-      { to: '/admin/user-journey', label: 'User journey', flag: 'adminUserJourney', hint: 'When people reach for Aurelia, and what serves each moment' },
-      ...(RELEASES.businessFunnel ? [{ to: '/admin/business-funnel', label: 'Business funnel', flag: 'adminBusinessFunnel', hint: 'How many people get from first visit to paying' }] : []),
       ...(RELEASES.therapeuticMaps
         ? [
             { to: '/admin/healing-map', label: 'Wellness map', flag: 'adminHealingMap', hint: 'Which building blocks help which state, and how it learns' },
@@ -360,8 +367,24 @@ const NAV2: NavGroup[] = [
             { to: '/admin/therapeutic-map', label: 'Therapeutic map (older version)', flag: 'adminTherapeuticMap', hidden: true, hint: 'The first state-to-technique map; the Wellness map replaces it' },
           ]
         : []),
-      // U162 (J216): Brand has 400 drafted AKPs, so the rail opens them instead of saying "coming soon".
-      { to: '/admin/akps?family=brand#akp-all', label: 'Brand AKPs (drafted)', flag: 'admin', hint: 'Brand AKPs drafted from his marketing ReadMe types; his marketing sheet will replace them. No brand targets yet' },
+    ],
+  },
+  {
+    section: 'People and market',
+    icon: Users,
+    description: 'Personas, the user journey and the business funnel',
+    items: [
+      ...(RELEASES.personas ? [{ to: '/admin/personas', label: 'Personas', flag: 'adminPersonas', hint: 'Made-up research people the tests run on' }] : []),
+      { to: '/admin/user-journey', label: 'User journey', flag: 'adminUserJourney', hint: 'When people reach for Aurelia, and what serves each moment' },
+      ...(RELEASES.businessFunnel ? [{ to: '/admin/business-funnel', label: 'Business funnel', flag: 'adminBusinessFunnel', hint: 'How many people get from first visit to paying' }] : []),
+    ],
+  },
+  {
+    section: 'Integrations',
+    icon: Plug,
+    description: 'AI model suppliers and the tournament between them',
+    items: [
+      ...(RELEASES.apiHub ? [{ to: '/admin/api-hub', label: 'API Hub', flag: 'admin', hint: 'All our AI model suppliers per task, and the AI-model tournament that picks between them' }] : []),
     ],
   },
   {
@@ -401,7 +424,6 @@ const NAV2: NavGroup[] = [
   // instead of one Back office entry. /admin/back-office stays as a page.
   {
     section: 'People and safety',
-    divider: 'Operations · sample data',
     icon: ShieldCheck,
     description: 'Accounts, roles, moderation, compliance and the audit log (sample data)',
     items: [
@@ -903,7 +925,7 @@ export function AdminLayout() {
           )}
         </header>
 
-        <main className={`flex flex-1 flex-col p-16 lg:p-24 ${nav2 ? 'gap-16 lg:pt-20' : 'gap-20'}`}>
+        <main className={`flex flex-1 flex-col p-16 lg:px-24 lg:py-20 ${nav2 ? 'gap-12 lg:pt-16' : 'gap-16'}`}>
           <AdminDataProvider>
             <Suspense fallback={<PageSkeleton />}>
               <Outlet />

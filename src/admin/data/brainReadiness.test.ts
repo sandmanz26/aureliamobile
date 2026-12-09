@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { akpBackendReadiness } from './akp3/backendReadiness'
-import { DIMENSION_IDS, READINESS_CONFIG, READINESS_HISTORY, akpReadiness, brainFacts, countOpenQuestions, readiness, stageOf } from './brainReadiness'
+import { DIMENSION_IDS, THINKING_PART_IDS, productionWeight, READINESS_CONFIG, READINESS_HISTORY, akpReadiness, brainFacts, countOpenQuestions, readiness, stageOf } from './brainReadiness'
 
 const whole = (n: number) => Number.isInteger(n) && n >= 0 && n <= 100
 
@@ -49,7 +49,8 @@ describe('brain readiness (U226)', () => {
     const knowledge = (x: typeof r) => x.dimensions.find((d) => d.id === 'knowledge')!
     const reviewed = readiness({ ...f, akpBackendScore: 100 })
     expect(knowledge(reviewed).real).toBeGreaterThan(knowledge(r).real)
-    expect(reviewed.real).toBeGreaterThan(r.real)
+    expect(reviewed.thinking).toBeGreaterThan(r.thinking)
+    expect(reviewed.real).toBe(r.real)
     const users = readiness({ ...f, realUsers: 100, validatedScalesLive: 1 })
     expect(users.real).toBeGreaterThan(r.real)
     expect(users.built).toBe(r.built)
@@ -79,7 +80,31 @@ describe('brain readiness (U226)', () => {
     const last = READINESS_HISTORY.at(-1)!
     expect(last.version).toBe(READINESS_CONFIG.version)
     expect(last.date).toBe(READINESS_CONFIG.lastReviewed)
-    expect({ real: last.real, built: last.built }).toEqual({ real: r.real, built: r.built })
+    expect({ real: last.real, built: last.built, thinking: last.thinking }).toEqual({ real: r.real, built: r.built, thinking: r.thinking })
+  })
+})
+
+describe('two headline numbers (U234)', () => {
+  const r = readiness()
+  it('thinking weights sum to 1 and the score is their weighted sum', () => {
+    const w = THINKING_PART_IDS.map((id) => READINESS_CONFIG.thinking.weights[id])
+    expect(Math.round(w.reduce((a, b) => a + b, 0) * 1000)).toBe(1000)
+    expect(r.thinkingParts.map((p) => p.id)).toEqual(THINKING_PART_IDS)
+    expect(r.thinking).toBe(Math.round(r.thinkingParts.reduce((t, p) => t + p.weight * p.score, 0)))
+    expect(r.thinkingParts.find((p) => p.id === 'akp')!.score).toBe(akpBackendReadiness().score)
+  })
+  it('thinking is fairly high and production is low today', () => {
+    expect(r.thinking).toBeGreaterThanOrEqual(55)
+    expect(r.real).toBeLessThan(10)
+  })
+  it('never double counts: thinking reads no real-world fact, production reads no thinking part', () => {
+    const f = brainFacts()
+    const live = readiness({ ...f, realUsers: 100, validatedScalesLive: 1, suppliersConnected: 4, sessionsGenerated: 100, backendHoursBuilt: 200, safetyPiecesLive: 5 })
+    expect(live.thinking).toBe(r.thinking)
+    expect(live.real).toBeGreaterThan(r.real)
+    expect(readiness({ ...f, akpBackendScore: 0 }).real).toBe(r.real)
+    expect(productionWeight('knowledge')).toBe(0)
+    expect(Math.round(DIMENSION_IDS.reduce((t, id) => t + productionWeight(id), 0) * 1000)).toBe(1000)
   })
 })
 

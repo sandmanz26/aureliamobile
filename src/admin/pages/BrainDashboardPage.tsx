@@ -28,6 +28,7 @@ import {
   STAGES,
   akpReadiness,
   brainFacts,
+  productionWeight,
   readiness,
   type AkpReadiness,
   type DimensionId,
@@ -55,6 +56,9 @@ import {
  * the base: ten checks on the AKP 3.0 records (akp3/backendReadiness.ts) with
  * engineering steps as levers; "What AKP covers"; and a collapsed validation
  * checklist (review, evidence, safety list, chapter content), not counted.
+ *
+ * U234 (J323), v4: dense ops layout; two headline numbers side by side, model
+ * thinking readiness and production readiness, each with its own breakdown.
  */
 
 const label12 = 'text-[12px] font-semibold uppercase leading-[16px] tracking-[0.08em]'
@@ -131,90 +135,132 @@ function StageTrack({ r }: { r: Readiness }) {
   )
 }
 
-function Hero({ r, onExplain }: { r: Readiness; onExplain: () => void }) {
+/** A dashboard block heading: small-caps eyebrow, a strong title and a short note, over a rule. */
+function DashHead({ id, eyebrow, title, note }: { id: string; eyebrow: string; title: string; note?: string }) {
   return (
-    <section aria-label="How ready is the Aurelia AI brain for the real market?" data-readiness-hero="" className="flex flex-col gap-28 rounded-24 border p-20 lg:p-32" style={{ background: tint('var(--color-adm-s2)', 6), borderColor: tint('var(--color-adm-s2)', 28) }}>
-      <h2 className="text-20 font-semibold leading-[1.25] text-adm-ink lg:text-24">How ready is the Aurelia AI brain for the real market?</h2>
-      <div className="flex flex-col items-center gap-28 sm:flex-row sm:items-center sm:gap-40">
-        <div className="flex shrink-0 flex-col items-center gap-12 sm:w-[200px]">
-          <Gauge value={r.real} color="var(--color-adm-s2)">
-            <span className="text-[56px] font-semibold leading-none tabular-nums text-adm-ink" data-real-score="">{r.real}</span>
-            <span className="mt-4 text-[14px] text-adm-muted">/ 100</span>
-          </Gauge>
-          <p data-real-meaning="" className="flex items-start gap-6 text-center text-[14px] leading-[1.45] text-adm-ink-2">
-            <span>Counts only what works with real people, suppliers and backend today.</span>
-            <button type="button" data-real-explain="" onClick={onExplain} aria-label={`How ${r.real} is reached`} className={`-mt-2 flex size-24 shrink-0 items-center justify-center rounded-full border border-adm-line bg-adm-surface text-adm-ink-2 hover:bg-adm-hover ${focusCls}`}>
-              <Info size={14} aria-hidden="true" />
-            </button>
-          </p>
-        </div>
-        <div className="flex w-full min-w-0 flex-1 flex-col gap-20">
-          <div className="flex flex-col gap-4">
-            <span className={`${label12} text-adm-serious-ink`}>Real-market readiness</span>
-            <span className="text-28 font-semibold leading-[1.15] text-adm-ink">{r.stage.label}</span>
-            <span className="text-[16px] leading-[1.6] text-adm-ink-2">{r.stage.line}</span>
-          </div>
-          <div className="flex items-end gap-16 border-t border-adm-line pt-16">
-            <div className="flex min-w-0 flex-1 flex-col gap-6">
-              <span className={`${label12} text-adm-muted`}>Design maturity</span>
-              <div className="h-8 overflow-hidden rounded-full bg-adm-line" aria-hidden="true">
-                <div className="h-full rounded-full bg-adm-s1" style={{ width: `${r.built}%` }} />
-              </div>
-            </div>
-            <span className="shrink-0 text-40 font-semibold leading-none tabular-nums text-adm-ink" data-built-score="">
-              {r.built}
-              <span className="text-[16px] font-normal text-adm-muted"> / 100</span>
-            </span>
-          </div>
+    <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-2 border-b border-adm-line pb-6">
+      <div className="flex min-w-0 flex-col">
+        <span className={`${label12} text-adm-muted`}>{eyebrow}</span>
+        <h2 id={id} className="text-[18px] font-semibold leading-[26px] text-adm-ink">{title}</h2>
+      </div>
+      {note && <span className="text-[13px] text-adm-muted">{note}</span>}
+    </div>
+  )
+}
+
+function HeadlineCard({ kind, value, label, line, color, onExplain, children }: { kind: 'thinking' | 'production'; value: number; label: string; line: string; color: string; onExplain: () => void; children?: ReactNode }) {
+  return (
+    <div data-headline={kind} className="flex min-w-0 items-center gap-16 rounded-16 border p-16" style={{ background: tint(color, 6), borderColor: tint(color, 30) }}>
+      <Gauge value={value} size={104} stroke={10} color={color}>
+        <span className="text-[36px] font-semibold leading-none tabular-nums text-adm-ink" data-headline-score={kind}>{value}</span>
+        <span className="text-[13px] text-adm-muted">/ 100</span>
+      </Gauge>
+      <div className="flex min-w-0 flex-1 flex-col gap-4">
+        <span className="flex items-center gap-6">
+          <span className={`${label12} text-adm-ink-2`}>{label}</span>
+          <button type="button" data-headline-explain={kind} onClick={onExplain} aria-label={`How ${label.toLowerCase()} ${value} is reached`} className={`flex size-24 shrink-0 items-center justify-center rounded-full border border-adm-line bg-adm-surface text-adm-ink-2 hover:bg-adm-hover ${focusCls}`}>
+            <Info size={14} aria-hidden="true" />
+          </button>
+        </span>
+        <p className="text-[14px] leading-[1.45] text-adm-ink-2">{line}</p>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+function Hero({ r, onExplain }: { r: Readiness; onExplain: (k: 'thinking' | 'real') => void }) {
+  return (
+    <section aria-labelledby="hero-h" data-readiness-hero="" className="flex flex-col gap-12">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-16 gap-y-4 border-b border-adm-line pb-8">
+        <h2 id="hero-h" className={READ.h3}>How ready is the Aurelia AI brain?</h2>
+        <span className="text-[13px] text-adm-muted">Two numbers that share no part</span>
+      </div>
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
+        <HeadlineCard kind="thinking" value={r.thinking} label="Model thinking readiness" line="How ready the brain’s reasoning and knowledge are: AKP base, StateFlips, personas, AI Judge, recommendation, simulator." color="var(--color-adm-s1)" onExplain={() => onExplain('thinking')} />
+        <HeadlineCard kind="production" value={r.real} label="Production readiness" line="What works with real people, suppliers, backend and safety today." color="var(--color-adm-s2)" onExplain={() => onExplain('real')}>
+          <span className="text-[13px] font-semibold text-adm-serious-ink" data-real-score="">{r.stage.label} · {r.stage.line}</span>
+        </HeadlineCard>
+      </div>
+      <div className="grid grid-cols-1 items-center gap-12 rounded-16 border border-adm-line bg-adm-surface px-16 py-12 lg:grid-cols-[1fr_auto] lg:gap-24">
+        <StageTrack r={r} />
+        <div className="flex items-center gap-10 lg:border-l lg:border-adm-line lg:pl-24">
+          <span className={`${label12} text-adm-muted`}>Design maturity</span>
+          <span className="h-6 w-80 overflow-hidden rounded-full bg-adm-line" aria-hidden="true"><span className="block h-full rounded-full bg-adm-s1" style={{ width: `${r.built}%` }} /></span>
+          <span className="text-[18px] font-semibold tabular-nums text-adm-ink" data-built-score="">{r.built}</span>
         </div>
       </div>
-      <p className="text-[16px] leading-[1.6] text-adm-ink-2">Well designed and simulated; nothing yet works with real people, real suppliers or a real backend.</p>
-      <StageTrack r={r} />
     </section>
   )
 }
 
-/** How the real number is reached: weight × real score per dimension, largest first. */
+/** How production readiness is reached: production weight × real score per dimension, largest first. */
 function RealBreakdown({ r }: { r: Readiness }) {
-  const rows = r.dimensions.map((d) => ({ d, pts: d.weight * d.real })).sort((a, b) => b.pts - a.pts || b.d.weight - a.d.weight)
+  const rows = r.dimensions.filter((d) => productionWeight(d.id) > 0).map((d) => ({ d, w: productionWeight(d.id), pts: productionWeight(d.id) * d.real })).sort((a, b) => b.pts - a.pts || b.w - a.w)
   const sum = rows.reduce((t, x) => t + x.pts, 0)
+  const left = r.dimensions.filter((d) => productionWeight(d.id) === 0)
   return (
-    <div data-real-breakdown="" className="flex flex-col gap-20">
+    <div data-real-breakdown="" className="flex flex-col gap-16">
       <p className="text-[16px] leading-[1.6] text-adm-ink-2">
-        Each dimension’s real score (0–100) times its weight. They add up to <b className="font-semibold text-adm-ink tabular-nums">{sum.toFixed(1)}</b>, shown rounded as <b className="font-semibold text-adm-ink tabular-nums">{r.real}</b>. Design maturity is the same sum over the design scores.
+        Each dimension’s real score (0–100) times its weight. The weights are the readiness weights re-scaled to 100% without {left.map((d) => d.name).join(', ')}, whose real score is AKP readiness for the backend and counts in model thinking readiness instead. They add up to <b className="font-semibold text-adm-ink tabular-nums">{sum.toFixed(1)}</b>, shown as <b className="font-semibold text-adm-ink tabular-nums">{r.real}</b>.
       </p>
       <table className="w-full text-left text-[15px]">
-        <caption className="sr-only">Contribution of each dimension to real-market readiness</caption>
+        <caption className="sr-only">Contribution of each dimension to production readiness</caption>
         <thead>
           <tr className="border-b border-adm-line">
-            <th scope="col" className={`py-8 pr-8 ${label12} text-adm-muted`}>Dimension</th>
-            <th scope="col" className={`px-8 py-8 text-right ${label12} text-adm-muted`}>Weight</th>
-            <th scope="col" className={`px-8 py-8 text-right ${label12} text-adm-muted`}>Real</th>
-            <th scope="col" className={`py-8 pl-8 text-right ${label12} text-adm-muted`}>Points</th>
+            <th scope="col" className={`py-6 pr-8 ${label12} text-adm-muted`}>Dimension</th>
+            <th scope="col" className={`px-8 py-6 text-right ${label12} text-adm-muted`}>Weight</th>
+            <th scope="col" className={`px-8 py-6 text-right ${label12} text-adm-muted`}>Real</th>
+            <th scope="col" className={`py-6 pl-8 text-right ${label12} text-adm-muted`}>Points</th>
           </tr>
         </thead>
         <tbody>
-          {rows.map(({ d, pts }) => (
+          {rows.map(({ d, w, pts }) => (
             <tr key={d.id} data-contribution={d.id} className="border-b border-adm-line">
-              <th scope="row" className="py-10 pr-8 font-normal">
+              <th scope="row" className="py-8 pr-8 font-normal">
                 <span className="flex items-center gap-10 text-adm-ink"><DimIcon id={d.id} size="sm" />{d.name}</span>
               </th>
-              <td className="px-8 py-10 text-right text-adm-ink-2">{Math.round(d.weight * 100)}%</td>
-              <td className="px-8 py-10 text-right text-adm-ink-2">{d.real}</td>
-              <td className="py-10 pl-8 text-right font-semibold text-adm-ink">{pts.toFixed(1)}</td>
+              <td className="px-8 py-8 text-right text-adm-ink-2">{Math.round(w * 100)}%</td>
+              <td className="px-8 py-8 text-right text-adm-ink-2">{d.real}</td>
+              <td className="py-8 pl-8 text-right font-semibold text-adm-ink">{pts.toFixed(1)}</td>
             </tr>
           ))}
         </tbody>
         <tfoot>
           <tr>
-            <th scope="row" className="pt-12 font-semibold text-adm-ink">Total</th>
-            <td className="px-8 pt-12 text-right text-adm-ink-2">100%</td>
+            <th scope="row" className="pt-10 font-semibold text-adm-ink">Total</th>
+            <td className="px-8 pt-10 text-right text-adm-ink-2">100%</td>
             <td />
-            <td className="pt-12 pl-8 text-right text-[18px] font-semibold text-adm-ink">{sum.toFixed(1)} → {r.real}</td>
+            <td className="pt-10 pl-8 text-right text-[18px] font-semibold text-adm-ink">{sum.toFixed(1)} → {r.real}</td>
           </tr>
         </tfoot>
       </table>
-      <p className="text-[14px] leading-[1.5] text-adm-muted">The method is unchanged (model {READINESS_CONFIG.version}). Open a dimension below for its indicators.</p>
+      <p className="text-[14px] leading-[1.5] text-adm-muted">Model {READINESS_CONFIG.version}. Open a dimension below for its indicators.</p>
+    </div>
+  )
+}
+
+/** How model thinking readiness is reached: weight × score per part. */
+function ThinkingBreakdown({ r }: { r: Readiness }) {
+  const sum = r.thinkingParts.reduce((t, p) => t + p.weight * p.score, 0)
+  return (
+    <div data-thinking-breakdown="" className="flex flex-col gap-16">
+      <p className="text-[16px] leading-[1.6] text-adm-ink-2">
+        Seven parts of the brain that reason, each scored 0–100 from the live data, times its weight. They add up to <b className="font-semibold text-adm-ink tabular-nums">{sum.toFixed(1)}</b>, shown as <b className="font-semibold text-adm-ink tabular-nums">{r.thinking}</b>. Nothing that needs real people, suppliers or a backend counts here; that is production readiness.
+      </p>
+      <ul className="flex flex-col">
+        {r.thinkingParts.map((p) => (
+          <li key={p.id} data-thinking-part={p.id} className="flex flex-col gap-4 border-b border-adm-line py-10 last:border-0">
+            <span className="flex items-baseline justify-between gap-12">
+              <span className="min-w-0 text-[16px] font-semibold text-adm-ink">{p.name}</span>
+              <span className="shrink-0 text-[14px] tabular-nums text-adm-muted">{Math.round(p.weight * 100)}% × {p.score} = <b className="font-semibold text-adm-ink">{(p.weight * p.score).toFixed(1)}</b></span>
+            </span>
+            <Bar value={p.score} color="var(--color-adm-s1)" />
+            <span className="text-[14px] leading-[1.5] text-adm-ink-2">{p.source}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="text-[14px] leading-[1.5] text-adm-muted">Model {READINESS_CONFIG.version}, reviewed {shortDate(READINESS_CONFIG.lastReviewed)}.</p>
     </div>
   )
 }
@@ -257,7 +303,7 @@ const passColor = (score: number) => (score >= 100 ? 'var(--color-adm-s3)' : sco
 /** One backend criterion: name, figure and a thin bar. */
 function CriterionRow({ c }: { c: AkpReadiness['criteria'][number] }) {
   return (
-    <li data-akp-criterion={c.id} className="flex min-w-0 flex-col gap-6 border-b border-adm-line py-10 last:border-0">
+    <li data-akp-criterion={c.id} className="flex min-w-0 flex-col gap-4 border-b border-adm-line py-8 last:border-0">
       <span className="flex items-baseline justify-between gap-12">
         <span className="min-w-0 text-[15px] font-semibold text-adm-ink">{c.label}</span>
         <span className="shrink-0 text-[15px] font-semibold tabular-nums text-adm-ink">{c.score}</span>
@@ -272,9 +318,9 @@ function LeverList({ a, limit }: { a: AkpReadiness; limit?: number }) {
   const items = limit ? a.levers.slice(0, limit) : a.levers
   if (!items.length) return <p className={READ.body}>Every check passes.</p>
   return (
-    <ol className="flex flex-col gap-10">
+    <ol className="flex flex-col gap-8">
       {items.map((x) => (
-        <li key={x.id} data-akp-lever={x.id} className="flex items-start gap-12 rounded-16 border border-adm-line p-16">
+        <li key={x.id} data-akp-lever={x.id} className="flex items-start gap-12 rounded-12 border border-adm-line px-12 py-10">
           <span className="w-40 shrink-0 text-[22px] font-semibold leading-none tabular-nums text-adm-serious-ink">+{x.points}</span>
           <span className="flex min-w-0 flex-col gap-2">
             <span className="text-[16px] font-semibold text-adm-ink">{x.title}</span>
@@ -289,7 +335,7 @@ function LeverList({ a, limit }: { a: AkpReadiness; limit?: number }) {
 function AkpCovers({ a }: { a: AkpReadiness }) {
   const c = a.covers
   return (
-    <div data-akp-covers="" className="flex flex-col gap-16 rounded-16 border border-adm-line p-16 lg:p-20">
+    <div data-akp-covers="" className="flex flex-col gap-12 rounded-12 border border-adm-line p-12 lg:p-16">
       <div className="flex flex-wrap items-center gap-8">
         <h3 className={READ.h3}>What AKP covers</h3>
         <Chip>Information</Chip>
@@ -308,7 +354,7 @@ function AkpCovers({ a }: { a: AkpReadiness }) {
         <h4 className="text-[16px] font-semibold text-adm-ink">One AKP record holds</h4>
         <dl className="grid grid-cols-1 gap-x-24 lg:grid-cols-2">
           {c.fields.map((x) => (
-            <div key={x.name} className="flex flex-col gap-2 border-b border-adm-line py-10">
+            <div key={x.name} className="flex flex-col gap-2 border-b border-adm-line py-8">
               <dt className="text-[15px] font-semibold text-adm-ink">{x.name}</dt>
               <dd className="text-[14px] leading-[1.5] text-adm-ink-2">{x.what}</dd>
             </div>
@@ -342,8 +388,8 @@ function ValidationChecklist({ a }: { a: AkpReadiness }) {
 
 function AkpStat({ value, label, note }: { value: ReactNode; label: string; note: string }) {
   return (
-    <div data-akp-stat={label} className="flex min-w-0 flex-col gap-6 rounded-16 border border-adm-line bg-adm-surface p-16">
-      <span className="text-[28px] font-semibold leading-none tabular-nums text-adm-ink">{value}</span>
+    <div data-akp-stat={label} className="flex min-w-0 flex-col gap-4 rounded-12 border border-adm-line bg-adm-surface p-12">
+      <span className="text-[24px] font-semibold leading-none tabular-nums text-adm-ink">{value}</span>
       <span className="text-[15px] font-semibold leading-[1.35] text-adm-ink">{label}</span>
       <span className="text-[14px] leading-[1.45] text-adm-muted">{note}</span>
     </div>
@@ -353,23 +399,23 @@ function AkpStat({ value, label, note }: { value: ReactNode; label: string; note
 function AkpReadinessCard({ a, onOpen }: { a: AkpReadiness; onOpen: () => void }) {
   const passing = a.criteria.filter((c) => c.score >= 100).length
   return (
-    <section aria-labelledby="akp-ready-h" data-akp-readiness="" className="flex flex-col gap-24 rounded-24 border border-adm-line bg-adm-surface p-20 lg:p-28">
+    <section aria-labelledby="akp-ready-h" data-akp-readiness="" className="flex min-w-0 flex-col gap-16 rounded-16 border border-adm-line bg-adm-surface p-16">
       <div className="flex flex-wrap items-start justify-between gap-16">
         <div className="flex min-w-0 items-start gap-14">
           <DimIcon id="knowledge" />
           <div className="flex min-w-0 flex-col gap-4">
             <span className={`${label12} text-adm-muted`}>For the backend team</span>
             <h2 id="akp-ready-h" className={READ.h2}>AKP readiness</h2>
-            <p className="max-w-[60ch] text-[15px] leading-[1.55] text-adm-ink-2">Can the backend team load and use the AKP knowledge base as it is? Ten checks on the records; {passing} of {a.criteria.length} pass. It is the Knowledge base real score, counted once in the total ({Math.round(a.weight * 100)}%).</p>
+            <p className="max-w-[60ch] text-[15px] leading-[1.55] text-adm-ink-2">Can the backend team load and use the AKP knowledge base as it is? Ten checks on the records; {passing} of {a.criteria.length} pass. It counts in model thinking readiness, nowhere else.</p>
           </div>
         </div>
         <div className="flex flex-col items-end gap-4">
           <span className={`${label12} text-adm-muted`}>Ready</span>
-          <span className="text-[44px] font-semibold leading-none tabular-nums text-adm-ink" data-akp-score="">{a.score}</span>
+          <span className="text-[36px] font-semibold leading-none tabular-nums text-adm-ink" data-akp-score="">{a.score}</span>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-24 lg:grid-cols-2 lg:gap-32">
+      <div className="grid grid-cols-1 gap-16 lg:grid-cols-2 lg:gap-24">
         <div className="flex min-w-0 flex-col gap-4">
           <h3 className={READ.h3}>Checks</h3>
           <ul className="grid grid-cols-1 gap-x-24">
@@ -394,13 +440,13 @@ function AkpReadinessCard({ a, onOpen }: { a: AkpReadiness; onOpen: () => void }
 
 function AkpDetail({ a }: { a: AkpReadiness }) {
   return (
-    <div data-akp-detail="" className="flex flex-col gap-28">
+    <div data-akp-detail="" className="flex flex-col gap-20">
       <div className="flex flex-col gap-6 rounded-16 p-16" style={{ background: tint('var(--color-adm-s1)', 10) }}>
         <span className={`${label12} text-adm-muted`}>Ready for the backend</span>
         <span className="text-40 font-semibold leading-none tabular-nums text-adm-ink">{a.score}</span>
       </div>
       <p className="text-[16px] leading-[1.6] text-adm-ink-2">
-        The mean of ten checks, each 0 to 100, computed from the AKP records. Review status and evidence level do not count; they sit in the validation checklist. The score is the Knowledge base real score and weighs {Math.round(a.weight * 100)}% of the total.
+        The mean of ten checks, each 0 to 100, computed from the AKP records. Review status and evidence level do not count; they sit in the validation checklist. The score is the AKP knowledge base part of model thinking readiness.
       </p>
       <ul className="flex flex-col">
         {a.criteria.map((c) => (
@@ -445,21 +491,21 @@ function DimTile({ d, onOpen }: { d: DimensionResult; onOpen: () => void }) {
       data-dim-tile={d.id}
       onClick={onOpen}
       aria-label={`${d.name}: real ${d.real} of 100, design ${d.built}. ${d.status}. Open`}
-      className={`group flex min-w-0 flex-col gap-16 rounded-24 border p-16 text-left transition-colors lg:p-20 ${focusCls}`}
+      className={`group flex min-w-0 flex-col gap-8 rounded-12 border p-12 text-left transition-colors ${focusCls}`}
       style={{ background: tint(c, 7), borderColor: tint(c, 26) } as CSSProperties}
     >
-      <span className="flex items-start justify-between gap-8">
-        <DimIcon id={d.id} />
-        <ChevronRight size={18} aria-hidden="true" className="mt-4 text-adm-muted transition-transform group-hover:translate-x-2" />
+      <span className="flex items-center gap-8">
+        <DimIcon id={d.id} size="sm" />
+        <span className="min-w-0 flex-1 text-[15px] font-semibold leading-[1.3] text-adm-ink">{d.name}</span>
+        <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-adm-muted transition-transform group-hover:translate-x-2" />
       </span>
-      <span className="flex min-w-0 flex-col gap-8">
-        <span className="text-[17px] font-semibold leading-[1.3] text-adm-ink">{d.name}</span>
+      <span className="flex min-w-0 flex-col gap-6">
         <span className="flex items-baseline gap-8">
-          <span className="text-40 font-semibold leading-none tabular-nums text-adm-ink">{d.real}</span>
+          <span className="text-28 font-semibold leading-none tabular-nums text-adm-ink">{d.real}</span>
           <span className="text-13 tabular-nums text-adm-muted">design {d.built}</span>
         </span>
         <Bar value={d.real} faint={d.built} color={c} />
-        <span className="text-[14px] leading-[1.45] text-adm-ink-2">{d.status}</span>
+        <span className="text-[13px] leading-[1.4] text-adm-ink-2">{d.status}</span>
       </span>
     </button>
   )
@@ -469,7 +515,7 @@ function DimTile({ d, onOpen }: { d: DimensionResult; onOpen: () => void }) {
 
 function IndicatorRow({ i, color }: { i: Indicator; color: string }) {
   return (
-    <li data-indicator={i.id} className="flex flex-col gap-8 border-b border-adm-line py-16 last:border-0">
+    <li data-indicator={i.id} className="flex flex-col gap-6 border-b border-adm-line py-12 last:border-0">
       <div className="flex items-start justify-between gap-12">
         <span className="flex min-w-0 flex-col gap-4">
           <span className="text-15 font-semibold leading-[1.35] text-adm-ink">{i.label}</span>
@@ -490,7 +536,7 @@ function DimDetail({ d }: { d: DimensionResult }) {
   const c = DIM_STYLE[d.id].color
   const side = (s: 'real' | 'built') => d.indicators.filter((i) => i.side === s)
   return (
-    <div data-dim-detail={d.id} className="flex flex-col gap-28">
+    <div data-dim-detail={d.id} className="flex flex-col gap-20">
       <div className="grid grid-cols-2 gap-12">
         <div className="flex flex-col gap-6 rounded-16 p-16" style={{ background: tint(c, 10) }}>
           <span className={`${label12} text-adm-muted`}>Real</span>
@@ -502,7 +548,7 @@ function DimDetail({ d }: { d: DimensionResult }) {
         </div>
       </div>
       <p className="text-15 leading-[1.6] text-adm-ink-2">
-        {d.status}. Weight in the total: {Math.round(d.weight * 100)}%. Each score is the mean of its indicators.
+        {d.status}. {productionWeight(d.id) > 0 ? `Weight in production readiness: ${Math.round(productionWeight(d.id) * 100)}%.` : 'Its real score counts in model thinking readiness.'} Each score is the mean of its indicators.
       </p>
       {(['real', 'built'] as const).map((s) => (
         <div key={s} className="flex flex-col">
@@ -526,26 +572,16 @@ function DimDetail({ d }: { d: DimensionResult }) {
 
 function Blockers({ r }: { r: Readiness }) {
   return (
-    <section aria-labelledby="blockers-h" className="flex flex-col gap-16">
-      <div className="flex flex-col gap-4">
-        <h2 id="blockers-h" className={READ.h2}>What blocks the market</h2>
-        <p className={READ.body}>The gate to {r.next?.label ?? 'the market'}. Points each would add to real-market readiness, on its own.</p>
-      </div>
-      <ol className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-3">
-        {r.blockers.map((b, n) => (
-          <li key={b.id} data-blocker={b.id} className="flex min-w-0 flex-col gap-12 rounded-24 border border-adm-line bg-adm-surface p-20">
-            <div className="flex items-start justify-between gap-12">
-              <span className="flex items-center gap-10">
-                <span className="text-13 font-semibold tabular-nums text-adm-muted">{n + 1}</span>
-                <DimIcon id={b.dimension} size="sm" />
-              </span>
-              <span className="flex items-baseline gap-4">
-                <span className="text-32 font-semibold leading-none tabular-nums text-adm-serious-ink">+{b.impact}</span>
-                <span className="text-12 text-adm-muted">points</span>
-              </span>
-            </div>
-            <h3 className={READ.h3}>{b.title}</h3>
-            <p className="text-14 leading-[1.55] text-adm-ink-2">{b.line}</p>
+    <section aria-labelledby="blockers-h" className="flex min-w-0 flex-col gap-10">
+      <DashHead id="blockers-h" eyebrow={`Gate to ${r.next?.label ?? 'the market'}`} title="What blocks production" note="Points on production readiness, each on its own" />
+      <ol className="flex flex-col overflow-hidden rounded-16 border border-adm-line bg-adm-surface">
+        {r.blockers.map((b) => (
+          <li key={b.id} data-blocker={b.id} className="flex min-w-0 items-start gap-12 border-b border-adm-line px-12 py-10 last:border-0">
+            <span className="w-40 shrink-0 text-[22px] font-semibold leading-none tabular-nums text-adm-serious-ink">+{b.impact}</span>
+            <span className="flex min-w-0 flex-col gap-2">
+              <span className="flex items-center gap-8"><DimIcon id={b.dimension} size="sm" /><span className="text-[15px] font-semibold leading-[1.3] text-adm-ink">{b.title}</span></span>
+              <span className="text-[14px] leading-[1.45] text-adm-ink-2">{b.line}</span>
+            </span>
           </li>
         ))}
       </ol>
@@ -558,12 +594,12 @@ function Blockers({ r }: { r: Readiness }) {
 function Fact({ to, value, label, note }: { to?: string; value: ReactNode; label: string; note: string }) {
   const body = (
     <>
-      <span className="text-28 font-semibold leading-none tabular-nums text-adm-ink">{value}</span>
+      <span className="text-24 font-semibold leading-none tabular-nums text-adm-ink">{value}</span>
       <span className="text-14 font-semibold leading-[1.35] text-adm-ink">{label}</span>
       <span className="text-13 leading-[1.45] text-adm-muted">{note}</span>
     </>
   )
-  const cls = 'flex min-w-0 flex-col gap-6 rounded-16 border border-adm-line bg-adm-surface p-16 lg:p-20'
+  const cls = 'flex min-w-0 flex-col gap-4 rounded-12 border border-adm-line bg-adm-surface p-12'
   return to ? (
     <Link data-overview={label} to={to} className={`${cls} hover:bg-adm-hover ${focusCls}`}>{body}</Link>
   ) : (
@@ -574,12 +610,9 @@ function Fact({ to, value, label, note }: { to?: string; value: ReactNode; label
 function Overview() {
   const f = brainFacts()
   return (
-    <section aria-labelledby="overview-h" className="flex flex-col gap-16">
-      <div className="flex flex-col gap-4">
-        <h2 id="overview-h" className={READ.h2}>Everything at a glance</h2>
-        <p className={READ.body}>Each tile opens its page.</p>
-      </div>
-      <div className="grid grid-cols-2 gap-12 lg:grid-cols-4">
+    <section aria-labelledby="overview-h" className="flex flex-col gap-10">
+      <DashHead id="overview-h" eyebrow="Overview" title="Everything at a glance" note="Each tile opens its page" />
+      <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:grid-cols-2">
         <Fact to="/admin/akp-3" value={fmt(f.akpCore)} label="Core AKPs" note={`${fmt(f.akpExtended)} extended · ${fmt(f.akpDormant)} dormant`} />
         <Fact to="/admin/stateflips" value={fmt(f.flips)} label="StateFlips" note={`${fmt(f.flipsWithPlan)} with a chapter plan (sleep)`} />
         <Fact to="/admin/personas" value={fmt(f.personas)} label="Personas" note={`${fmt(f.personaClusters)} clusters · simulated`} />
@@ -603,34 +636,40 @@ function Trend() {
   const y = (v: number) => h - 12 - (v / 100) * (h - 24)
   const line = (k: 'real' | 'built') => pts.map((p, i) => `${i ? 'L' : 'M'}${x(i)},${y(p[k])}`).join(' ')
   const last = pts.at(-1)!
+  const tp = pts.flatMap((p, i) => (p.thinking === undefined ? [] : [{ i, v: p.thinking }]))
   return (
-    <section aria-labelledby="trend-h" className="flex flex-col gap-16">
-      <div className="flex flex-col gap-4">
-        <h2 id="trend-h" className={READ.h2}>The trend</h2>
-        <p className={READ.body}>One point per review of the model. {pts.length === 1 ? 'The first review is today’s.' : ''}</p>
-      </div>
-      <div className="flex flex-col gap-16 rounded-24 border border-adm-line bg-adm-surface p-20 sm:flex-row sm:items-center lg:p-24">
-        <svg viewBox={`0 0 ${w} ${h}`} className="h-[120px] w-full max-w-[420px]" role="img" aria-label={pts.map((p) => `${p.version}, ${shortDate(p.date)}: real ${p.real}, design ${p.built}`).join('; ')}>
+    <section aria-labelledby="trend-h" className="flex min-w-0 flex-col gap-10">
+      <DashHead id="trend-h" eyebrow="History" title="The trend" note="One point per review" />
+      <div className="flex flex-col gap-12 rounded-16 border border-adm-line bg-adm-surface p-12">
+        <svg viewBox={`0 0 ${w} ${h}`} className="h-[96px] w-full" role="img" aria-label={pts.map((p) => `${p.version}, ${shortDate(p.date)}: production ${p.real}, design ${p.built}${p.thinking === undefined ? '' : `, thinking ${p.thinking}`}`).join('; ')}>
           {[0, 50, 100].map((g) => (
             <line key={g} x1={0} x2={w} y1={y(g)} y2={y(g)} stroke="var(--color-adm-line)" strokeDasharray={g === 0 ? undefined : '3 4'} />
           ))}
-          <path d={line('built')} fill="none" stroke="var(--color-adm-s1)" strokeWidth={2} />
+          <path d={line('built')} fill="none" stroke="var(--color-adm-axis)" strokeWidth={2} strokeDasharray="4 3" />
+          {tp.length > 0 && <path d={tp.map((p, n) => `${n ? 'L' : 'M'}${x(p.i)},${y(p.v)}`).join(' ')} fill="none" stroke="var(--color-adm-s1)" strokeWidth={2} />}
           <path d={line('real')} fill="none" stroke="var(--color-adm-s2)" strokeWidth={2} />
           {pts.map((p, i) => (
             <g key={p.version}>
-              <circle cx={x(i)} cy={y(p.built)} r={5} fill="var(--color-adm-s1)" />
+              <circle cx={x(i)} cy={y(p.built)} r={4} fill="var(--color-adm-axis)" />
+              {p.thinking !== undefined && <circle cx={x(i)} cy={y(p.thinking)} r={5} fill="var(--color-adm-s1)" />}
               <circle cx={x(i)} cy={y(p.real)} r={5} fill="var(--color-adm-s2)" />
             </g>
           ))}
         </svg>
-        <dl className="flex shrink-0 gap-24 sm:flex-col sm:gap-12">
+        <dl className="flex flex-wrap gap-x-20 gap-y-8">
           <div className="flex flex-col gap-2">
-            <dt className={`flex items-center gap-6 ${label12} text-adm-muted`}><span aria-hidden="true" className="size-8 rounded-full bg-adm-s2" />Real</dt>
-            <dd className="text-28 font-semibold leading-none tabular-nums text-adm-ink">{last.real}</dd>
+            <dt className={`flex items-center gap-6 ${label12} text-adm-muted`}><span aria-hidden="true" className="size-8 rounded-full bg-adm-s2" />Production</dt>
+            <dd className="text-24 font-semibold leading-none tabular-nums text-adm-ink">{last.real}</dd>
           </div>
+          {last.thinking !== undefined && (
+            <div className="flex flex-col gap-2">
+              <dt className={`flex items-center gap-6 ${label12} text-adm-muted`}><span aria-hidden="true" className="size-8 rounded-full bg-adm-s1" />Thinking</dt>
+              <dd className="text-24 font-semibold leading-none tabular-nums text-adm-ink">{last.thinking}</dd>
+            </div>
+          )}
           <div className="flex flex-col gap-2">
-            <dt className={`flex items-center gap-6 ${label12} text-adm-muted`}><span aria-hidden="true" className="size-8 rounded-full bg-adm-s1" />Design</dt>
-            <dd className="text-28 font-semibold leading-none tabular-nums text-adm-ink">{last.built}</dd>
+            <dt className={`flex items-center gap-6 ${label12} text-adm-muted`}><span aria-hidden="true" className="size-8 rounded-full bg-adm-axis" />Design</dt>
+            <dd className="text-24 font-semibold leading-none tabular-nums text-adm-ink">{last.built}</dd>
           </div>
           <div className="flex flex-col gap-2">
             <dt className={`${label12} text-adm-muted`}>Review</dt>
@@ -672,7 +711,8 @@ function MethodPop() {
           </div>
           <p><b className="text-adm-ink">Ten dimensions</b>, each scored 0–100 twice: <b className="text-adm-ink">real</b> (works with real people or data) and <b className="text-adm-ink">design</b> (exists as a design, a model or a simulation).</p>
           <p>A dimension’s score is the mean of its indicators. Most are computed from the live data; where data cannot decide, one is <b className="text-adm-ink">our judgement</b>, labelled as such with its reason. The totals are the weighted sums.</p>
-          <p>Stages: Prototype from design {at.prototypeBuilt}; Pilot-ready from real {at.pilotReal}; Market-ready from real {at.marketReal}. A blocker’s points are the model rerun with that work done.</p>
+          <p><b className="text-adm-ink">Two headline numbers</b> share no part: model thinking readiness weighs the reasoning side; production readiness is the real side of every dimension except the knowledge base, which counts in thinking.</p>
+          <p>Stages: Prototype from design {at.prototypeBuilt}; Pilot-ready from production {at.pilotReal}; Market-ready from production {at.marketReal}. A blocker’s points are the model rerun with that work done.</p>
           <p className="text-13 text-adm-muted">Model {READINESS_CONFIG.version}, reviewed {shortDate(READINESS_CONFIG.lastReviewed)}. Updated whenever the AI brain changes.</p>
         </div>
       )}
@@ -685,45 +725,49 @@ function MethodPop() {
 export function BrainDashboardPage() {
   const r = useMemo(() => readiness(), [])
   const akp = useMemo(() => akpReadiness(), [])
-  const [open, setOpen] = useState<DimensionId | 'akp' | 'real' | null>(null)
+  const [open, setOpen] = useState<DimensionId | 'akp' | 'real' | 'thinking' | null>(null)
   const d = r.dimensions.find((x) => x.id === open)
 
   return (
-    <div className={`${READ.page} flex flex-col gap-40 lg:gap-48`}>
-      <header className="flex flex-col gap-8">
+    <div className={`${READ.page} flex flex-col gap-20 lg:gap-24`}>
+      <header className="flex flex-col gap-4 border-b border-adm-line pb-12">
         <div className="flex items-center gap-10">
           <h1 className={READ.h1}>Dashboard</h1>
           <RouteVersionTag />
           <MethodPop />
         </div>
-        <p className={READ.body}>The AI brain in one view: how ready it is, what blocks it, and everything behind it.</p>
+        <p className={READ.caption}>The AI brain in one view: how ready it is, what blocks it, and everything behind it.</p>
       </header>
 
-      <Hero r={r} onExplain={() => setOpen('real')} />
-      <AkpReadinessCard a={akp} onOpen={() => setOpen('akp')} />
+      <Hero r={r} onExplain={(k) => setOpen(k)} />
 
-      <section aria-labelledby="dims-h" className="flex flex-col gap-16">
-        <div className="flex flex-col gap-4">
-          <h2 id="dims-h" className={READ.h2}>Ten dimensions</h2>
-          <p className={READ.body}>Big number: real. Faint bar: design. Tap one for how it is scored.</p>
-        </div>
-        <div className="grid grid-cols-2 gap-12 sm:grid-cols-3 lg:grid-cols-5 lg:gap-16">
+      <section aria-labelledby="dims-h" className="flex flex-col gap-10">
+        <DashHead id="dims-h" eyebrow="Ten dimensions" title="Where each part stands" note="Big number: real. Faint bar: design. Tap for how it is scored" />
+        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
           {r.dimensions.map((x) => <DimTile key={x.id} d={x} onOpen={() => setOpen(x.id)} />)}
         </div>
       </section>
 
-      <Blockers r={r} />
-      <Overview />
-      <Trend />
+      <div className="grid grid-cols-1 gap-20 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-24">
+        <AkpReadinessCard a={akp} onOpen={() => setOpen('akp')} />
+        <div className="flex min-w-0 flex-col gap-20">
+          <Blockers r={r} />
+          <Trend />
+          <Overview />
+        </div>
+      </div>
 
       <DetailDrawer open={!!d} kicker={d ? `Weight ${Math.round(d.weight * 100)}%` : ''} title={d?.name ?? ''} icon={d ? <DimIcon id={d.id} size="md" /> : null} onClose={() => setOpen(null)}>
         {d && <DimDetail d={d} />}
       </DetailDrawer>
-      <DetailDrawer open={open === 'akp'} kicker="For the backend team · the Knowledge base real score" title="AKP readiness" icon={<DimIcon id="knowledge" size="md" />} onClose={() => setOpen(null)}>
+      <DetailDrawer open={open === 'akp'} kicker="For the backend team · part of model thinking readiness" title="AKP readiness" icon={<DimIcon id="knowledge" size="md" />} onClose={() => setOpen(null)}>
         <AkpDetail a={akp} />
       </DetailDrawer>
-      <DetailDrawer open={open === 'real'} kicker="Real-market readiness" title={`How ${r.real} is reached`} icon={<DrawerMark />} onClose={() => setOpen(null)}>
+      <DetailDrawer open={open === 'real'} kicker="Production readiness" title={`How ${r.real} is reached`} icon={<DrawerMark />} onClose={() => setOpen(null)}>
         <RealBreakdown r={r} />
+      </DetailDrawer>
+      <DetailDrawer open={open === 'thinking'} kicker="Model thinking readiness" title={`How ${r.thinking} is reached`} icon={<DrawerMark />} onClose={() => setOpen(null)}>
+        <ThinkingBreakdown r={r} />
       </DetailDrawer>
     </div>
   )

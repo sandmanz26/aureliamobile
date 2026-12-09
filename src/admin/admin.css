@@ -175,3 +175,16 @@
   font-size: 13px;
   line-height: 18px;
 }
+
+/* U234 (J323): admin density. The product owner found the admin too airy:
+   section gaps of 40–48px and 28–32px card padding on pages that set their
+   own spacing. Unlayered, so it wins over the utilities, and scoped to the
+   admin's <main> (the consumer app never carries .adm-root). Section gaps
+   become 24px on a phone and 32px on desktop; the largest card paddings
+   become 20px. Hierarchy is carried by READ's type and rules instead. */
+.adm-root main :is(.gap-40, .gap-48) { gap: 24px; }
+.adm-root main :is(.p-28, .p-32) { padding: 20px; }
+@media (min-width: 1024px) {
+  .adm-root main :is(.gap-40, .gap-48, .lg\:gap-40, .lg\:gap-48) { gap: 32px; }
+  .adm-root main :is(.lg\:p-28, .lg\:p-32) { padding: 20px; }
+}
