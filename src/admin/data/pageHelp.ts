@@ -62,6 +62,12 @@ export const PAGE_HELP: Record<string, PageHelp> = {
     how: ['Read top to bottom: one sentence first, then each word, then the whole system.', 'Each colour stands for one idea and stays the same in every section.'],
     note: 'The sleep score’s start (25), target (85) and pace are planning assumptions, not measured.',
   },
+  '/admin/roadmap': {
+    what: 'Our proposed path from today’s prototype to a product real people use and pay for: four phases, each ending in a go / no-go gate.',
+    how: ['Start with "Where we are today", then the timeline: four swimlanes, the phases across the top and a gate at the end of each phase with its earliest and latest week.', 'Below the lanes, each gate forks into its worst-case branches: what triggers them and the contingency path. Tap a branch or a phase for the detail.', 'The sections after the timeline give each phase in full, the marketing plan, the risks, the decisions we need from you and the next two weeks.'],
+    terms: [['Gate', 'A go / no-go decision at the end of a phase, with its rule set in advance.'], ['Branch', 'The contingency path we take if a gate’s worst case happens.']],
+    note: 'Durations are ranges and the timeline draws their middle. Funnel targets are the Business funnel’s own; headcounts are assumptions, not hires.',
+  },
   '/admin/brain-dashboard': {
     what: 'The AI brain in one view. It leads with how ready the AI brain is for the real market, then shows what blocks it and the main counts behind it.',
     how: ['The ring is real-market readiness: what works with real people or real data. The bar beside it is design maturity: what exists as a design, a model or a simulation.', 'Each of the ten tiles is one dimension. The big number is real and the faint bar is design. Tap a tile to see its indicators, how each is computed, our judgement where data cannot decide, and what would raise it.', '"What blocks the market" lists the work that would move real readiness most. The points come from rerunning the model with that work done.', 'The tiles under "Everything at a glance" open their pages. The "i" explains the method.'],

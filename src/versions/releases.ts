@@ -120,4 +120,6 @@ export const RELEASES = {
   akp3: BUILD.environment !== 'production',
   /** Admin → AI brain → Dashboard (U226, J315): how ready the AI brain is for the real market (built vs real, ten dimensions, the blockers) and the overview of everything. Model in src/admin/data/brainReadiness.ts. Staging only until asked. */
   brainDashboard: BUILD.environment !== 'production',
+  /** Admin → AI brain → Roadmap: the head-of-product roadmap proposal for the business owner (phases and gates, swimlane timeline with worst-case branches, marketing per phase, risks, decisions, next two weeks). Staging only until asked. */
+  roadmap: BUILD.environment !== 'production',
 } as const
