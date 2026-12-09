@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-09 — Wellness simulator v2: media and sound script (U246, J335)
+
+Admin → Wellness simulator gains a Media and sound script section: per chapter the voice, music (BPM, key, instrumentation), ambience and image, a four-lane timeline, and a timestamped draft template script personalised by the criteria and the safety flags, with a bundled reference sound and Copy / Download .txt. Pure tested module `src/admin/data/wellnessSimMedia.ts`.
+
+Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-09 — Daily check-in after the first message; v9 Create community back; v9 Progress analytics (U245, J334)
 
 Every version with the daily check-in: the sheet no longer opens right after sign-in; it opens after the first message sent in the chat that day, at most once a day. Design v9 (staging only): Create has Recent and "For you, from the community" back, exactly as v8; Progress adds analytics under the journey card (a headline with a weekly change, the state shifts with bars, how you feel by chapter with a forecast and its likely range, and What helped), read from the AI brain's model and labelled Example until there are check-ins.

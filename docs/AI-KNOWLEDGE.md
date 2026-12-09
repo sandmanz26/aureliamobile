@@ -1,6 +1,6 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J334** · updated 9 Dec 2026
+**Covers up to J335** · updated 9 Dec 2026
 
 The short, current working knowledge for any AI (or developer) picking this up.
 Read this, then `docs/HANDOFF.md` ("Start here for a new agent", then §4 for
@@ -10,6 +10,7 @@ the state now). History lives in HANDOFF §17, `WORK-JOURNAL.md`,
 **Cold start: read `docs/HANDOFF-AI-2026-12-09.md` first** (J325, U236): one self-contained snapshot of the orientation, standing rules, workflow, flags, design versions, the admin today, consumer v8, the A-row ledger, open work, traps, verification recipes and file paths. This file stays the short, current rulebook beside it.
 
 ## 0 · Standing rules (deduplicated, current)
+- Wellness simulator v2 (U246, J335): media and draft sound script live in `src/admin/data/wellnessSimMedia.ts` (pure, tested: segments sum to the minutes, safety flags remove lines, deterministic). Tempos, keys, instrumentation and script lines are OUR templates, labelled draft template script; the only real audio is the bundled `/audio/session-bed.wav`, offered as "reference sound". Never call TTS or AI from the admin.
 - Daily check-in gate (U245, J334, every version): `DailyCheckInGate` opens the sheet only after a sign-in AND a chat message sent today (`aurelia.chat.sentOn`, written in `ChatPage`'s `pushUserMessage` via `markMessageSent`) AND not yet opened today (`aurelia.daily.promptedOn`); helpers in `src/lib/chatActivity.ts`, test `DailyCheckInGate.test.tsx`. Screenshots of a signed-in screen no longer meet the sheet; to show it, send one chat message. A new way to send a message must go through `pushUserMessage` or call `markMessageSent`.
 - v9 Progress analytics (U245, J334; A72 made simple): `ProgressInsightsV9` (via JourneyV8's `insights` slot) reads `src/lib/progressV9.ts`: Coach Planner check-ins first (`livePlan`), else the journey on sleep (`progressModel`, so it agrees with the journey cover), else `EXAMPLE_FLIPS` labelled Example. Forecast = `trajectory(now, { speed: pace })`; likely range × 0.75 / × 1.35 (`BAND`, our assumption). Never type a figure into it. v9 Create shows Recent and the community shelf exactly as v8 (no `!v9` on them).
 - Design v9 (U244, J333; A93, staging only): `RELEASES.uiV9` + `useUiVersion() >= 9`; v9 = v8 + simplicity. v8's `.v8-*` rules and the tab-bar selector are `:root:is([data-ui-version='8'], [data-ui-version='9'])`: a v10 that keeps them must widen both again (tests: `v8.test.ts`, `v9.test.ts`). v9 hides with `[data-v9-hide]` (CSS, v9 only) or `!v9`; `CoinPill` returns null in v9 even with `always`. Onboarding steps in v9 are `STEPS_V9` (no style step). Word counts and copy before → after: `docs/research/v9-simplicity.md`, `src/admin/data/v9Simplicity.ts` (typed in from a browser measurement, not computed).
