@@ -8,7 +8,7 @@ permanent references: `CLAUDE.md` (engineering conventions), `docs/AI-KNOWLEDGE.
 `docs/WORK-JOURNAL.md` (every request), `docs/UPDATE-LOG.md` (every change, with
 rollback), `docs/briefs/EUGENE-CONTEXT.md` (§0 every ask of the business owner).
 
-Covers the work through request J325 / change U236. Never write the site-lock
+Covers the work through request J325 / change U236, with addenda through J329 / U240 (§6.3, §6.4). Never write the site-lock
 password, and never copy it into any document.
 
 ## Contents
@@ -286,7 +286,7 @@ that never share a part:
 
 - **Model thinking readiness: 65.** The reasoning side. A weighted sum of seven
   parts (`READINESS_CONFIG.thinking.weights`): AKP knowledge base 0.25 (its score
-  is AKP backend readiness, 84), StateFlip and chapter models 0.15, Recommendation
+  is AKP backend readiness, 95 since U240, was 84), StateFlip and chapter models 0.15, Recommendation
   logic 0.15, Design maturity of the brain 0.15 (our judgement, 70), Persona set
   0.10, Causal network and AI Judge 0.10, Simulator 0.10. Each non-AKP part is a
   built-side dimension score.
@@ -296,6 +296,7 @@ that never share a part:
   holds yet, all at 0: real users, suppliers connected, sessions generated,
   validated scales live, backend hours built (of 200), safety pieces live (of 5),
   real buyers, learning events.
+- **Since U240:** model thinking readiness **67** (was 65) because AKP backend readiness rose to **95**; production readiness stays **2**; simulation quality stays **66** (fallback clusters now matched by meaning where the score reaches 0.17: 31 agents).
 - **Simulation quality: 66** (since U239). How satisfied the 1,000 simulated persona v5 agents are with their recommended StateFlip and chapter model, on five criteria (fit to the need, effort and burden, safety, perceived progress, would continue), from `src/admin/data/simulationQuality.ts`. Simulated, not real users. It reads no readiness score and neither readiness number reads it; its drawer shows per persona type scores, the weakest types and levers computed as reruns.
 - **Design maturity: 49** (stage "Prototype") stays as a secondary figure: it
   exists as a design, a model or a simulation. History is in `READINESS_HISTORY`
@@ -313,7 +314,7 @@ that never share a part:
 knowledge base, never human validation.** The business owner will not do
 reviews, so review status and evidence level are never scored, never a blocker,
 never a lever. `src/admin/data/akp3/backendReadiness.ts` computes ten checks
-from the AKP 3.0 rows; the score is their plain mean: **84**, which is the
+from the AKP 3.0 rows; the score is their plain mean: **95** since U240 (was 84), which is the
 Knowledge base dimension's real score.
 
 | Check | Score today |
@@ -321,18 +322,19 @@ Knowledge base dimension's real score.
 | Schema completeness | 100 |
 | Unique stable ids | 100 |
 | Naming rules | 100 |
-| No orphans (383 orphans) | 91 |
+| No orphans (0 left: 119 mapped, 264 retired) | 100 (was 91) |
 | Taxonomy integrity | 100 |
 | No duplicates | 100 |
 | Core covers every StateFlip | 100 |
-| Exportable JSON contract | 0 |
+| Exportable JSON contract | 100 (was 0) |
 | Version fingerprint | 100 |
 | Chapter data | 51 |
 
-**Levers** are engineering steps: add the **JSON export and its schema (+10)**,
-add **chapter plans (+5)**, **map the 383 orphans to a StateFlip or sub-branch,
-or retire them (+1)**. When the export and schema exist, flip `AKP_CONTRACT`
-(`jsonExport`, `jsonSchema`) and append a `READINESS_HISTORY` entry.
+**Levers** are engineering steps. Since U240 the JSON export and its schema
+exist (`npm run build:akp-export`, `public/data/akp3.json` + `akp3.schema.json`,
+`AKP_CONTRACT` on) and the 383 orphans are mapped by meaning (119, score kept,
+`mappedBy: 'similarity'`) or retired (264). The one lever left is **chapter plans
+(+5)**.
 
 **Validation checklist (not counted):** review, evidence, a safety list and
 chapter content, shown collapsed on the Dashboard as information only.
@@ -353,8 +355,9 @@ chapter content, shown collapsed on the Dashboard as information only.
   of 2.1 (`docs/research/akp-red-team.md`, 14 findings) and its fixes as a view
   over the live catalogue (it never mutates `akps.ts`; a test proves it).
   Tiers: **core 1,549** (chapter 20, route 625, workbook-wired 599, chapter kit
-  285, function floor 20), **extended 1,415**, **dormant 1,094** (superseded 34,
-  orphan 383, unused media 677). Naming v2 adopted, Business with 16 dimensions,
+  285, function floor 20), **extended 1,534** (1,415 + 119 former orphans mapped by
+  meaning, U240), **dormant 975** (superseded 34, retired orphans 264, unused
+  media 677; before U240: extended 1,415, dormant 1,094 with 383 orphans). Naming v2 adopted, Business with 16 dimensions,
   Marketing inside Brand, the word Phase. Evidence 0 / 1,589 / 2,469 (0 AKPs cite
   a study; the `signal` field is a measure plan, never call it evidence); 0
   reviewed. Ids are frozen by `akp3Fingerprint` (pinned): a change to the AKP data
@@ -476,12 +479,12 @@ pages, was shared as screenshots only, and has not been read. Roadmap v2 uses hi
 reconcile the backend phase.
 
 **5. The AKP improvement plan** (engineering steps, in order of the score
-levers): (a) the JSON export contract and its schema (+10 readiness); (b)
-orphan mapping via embeddings (383 orphans, +1); (c) near-duplicate merge; (d)
+levers): (a) the JSON export contract and its schema (done, U240); (b)
+orphan mapping (done, U240, by TF-IDF meaning, not embeddings: 119 mapped, 264 retired); (c) near-duplicate merge; (d)
 metadata enrichment; (e) chapter plans for more than sleep (+5; only sleep has a
 per-chapter AKP plan); (f) contraindications labelled by AI; (g) evidence tagging
 per core technique; (h) coverage gaps; (i) persona journey simulation; (j) an
-AKP changelog. Items (a) and (e) move the readiness number; do them with the
+AKP changelog. Item (e) is the one left that moves the readiness number; do them with the
 backend team's contract in mind.
 
 **6. The "Brand AKPs (drafted)" menu item:** open question for the product owner

@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-09 — AKP 3.0 JSON export, orphans mapped by meaning, clusters matched by meaning (U240, J329)
+
+The AKP 3.0 records ship as a JSON export with a JSON Schema (`npm run build:akp-export` writes `public/data/akp3.json` and `akp3.schema.json`; a test checks them against a fresh build), with Download JSON / Schema links on AKP 3.0 and the Dashboard. The 383 orphans are compared by meaning with every StateFlip and sub-branch: 119 are mapped (score kept, labelled similarity), 264 retired as dormant. Simulation quality matches fallback persona clusters by meaning too (31 agents; still 66). AKP backend readiness 84 → 95, model thinking readiness 65 → 67. The AKP 3.0 fingerprint moved from 3b4c9367 to c75bfc19 because 119 rows changed tier; no id or name changed.
+
+Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app` (admin only).
+
 ### 2026-12-09 — Simulation quality on the Dashboard; AKP 3.0 "What is better than before" (U239, J328)
 
 The AI brain Dashboard gets a third headline number, simulation quality (66): how satisfied 1,000 simulated persona agents are with their recommended StateFlip and chapters, on fit to the need, effort, safety, perceived progress and would-continue, with a breakdown per persona type, the weakest types and what would raise it. Labelled simulated, not real users, and counted in neither readiness number. AKP 3.0 opens with a like-for-like comparison against 2.1, the backend score of 84, the business owner's earlier concerns with what 3.0 changes, and what is still open.
