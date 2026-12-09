@@ -62,7 +62,7 @@ import { simulationQuality, type CriterionId, type SimulationQuality } from '../
  * U235 (J324), v4: dense ops layout; two headline numbers side by side, model
  * thinking readiness and production readiness, each with its own breakdown.
  *
- * U238, v5: a third headline number, simulation quality: how satisfied the
+ * U239, v5: a third headline number, simulation quality: how satisfied the
  * 1,000 simulated persona agents are (data/simulationQuality.ts), with its own
  * drawer. It reads no readiness score and neither readiness number reads it.
  */

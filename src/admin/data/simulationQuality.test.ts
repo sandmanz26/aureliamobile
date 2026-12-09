@@ -4,7 +4,7 @@ import { CRITERIA, CRITERION_IDS, runAgents, simulationQuality } from './simulat
 
 const whole = (n: number) => Number.isInteger(n) && n >= 0 && n <= 100
 
-describe('simulation quality (U238)', () => {
+describe('simulation quality (U239)', () => {
   const q = simulationQuality()
 
   it('criteria weights sum to 1, one per criterion, each with a rule', () => {

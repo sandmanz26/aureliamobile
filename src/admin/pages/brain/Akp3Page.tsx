@@ -17,7 +17,7 @@ import type { Media } from '../../data/akpUniversal'
  * Every number comes from data/akp3 (a view over the live catalogue, which
  * stays unchanged). Phone first: one column, the tree as folding rows.
  *
- * U238: "What is better than before" leads the page: 2.1 against 3.0 like for
+ * U239: "What is better than before" leads the page: 2.1 against 3.0 like for
  * like (data/akp3/better.ts), the backend score, each of the business owner's
  * earlier concerns with what 3.0 changes, and what is still open (information
  * only, never scored).

@@ -4,7 +4,7 @@ import { akpBackendReadiness } from './backendReadiness'
 import { better } from './better'
 import { FINDINGS } from './redTeam'
 
-describe('AKP 2.1 against 3.0, like for like (U238)', () => {
+describe('AKP 2.1 against 3.0, like for like (U239)', () => {
   const b = better()
   const s = akp3Summary()
   const row = (id: string) => b.rows.find((r) => r.id === id)!

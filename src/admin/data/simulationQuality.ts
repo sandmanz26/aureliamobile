@@ -7,7 +7,7 @@ import { STATEFLIP_DIMENSIONS } from './stateFlips'
 
 /**
  * Simulation quality: how satisfied the simulated persona agents are with
- * Aurelia (U238). The Dashboard's third headline number.
+ * Aurelia (U239). The Dashboard's third headline number.
  *
  * The repo has no satisfaction signal to read: the buyer agents score buying
  * (conversion, price, objections) and the design walks score screens, not

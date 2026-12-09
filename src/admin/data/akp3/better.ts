@@ -1,5 +1,5 @@
 /**
- * "What is better than before": AKP 2.1 against AKP 3.0, like for like (U238).
+ * "What is better than before": AKP 2.1 against AKP 3.0, like for like (U239).
  *
  * Every figure is computed from the same live catalogue: 2.1 is read from the
  * fields 3.0 keeps on every row (the 2.1 name and id), so both sides count the
