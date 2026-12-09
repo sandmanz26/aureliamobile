@@ -17,6 +17,6 @@ export const V9_SCREENS: V9Screen[] = [
   { id: 'discover', name: 'Discover', before: 344, after: 130, shot: true, change: 'Stories and one shelf for you. Live map, community, creators and biggest impact are gone.' },
   { id: 'progress', name: 'Progress', before: 63, after: 13, shot: true, change: 'One view: your journey. Plan and Data sources behind More; no tab row, no coin.' },
   { id: 'me', name: 'Me', before: 33, after: 17, shot: true, change: 'No coins, counters or share button. “Credits & plan” is “Plan”.' },
-  { id: 'chat', name: 'Chat', before: 27, after: 21, shot: true, change: '“Hi Adam. How are you feeling?” and a shorter caveat.' },
+  { id: 'chat', name: 'Chat', before: 27, after: 21, shot: true, change: '“Hi [name]. How are you feeling?” and a shorter caveat.' },
   { id: 'player', name: 'Player', before: 8, after: 8, shot: false, change: 'No share button: sharing is only from the journey story.' },
 ]

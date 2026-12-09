@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-09 — Design v9: simplicity (U244, J333; A93)
+
+New design version v9 = v8 + simplicity (`RELEASES.uiV9`, staging only): onboarding in three questions, no coins, one Progress view with Plan and Data sources behind More, sharing only from the journey story, Create as one field, Discover as stories and one shelf, and about two thirds fewer words on the main screens (678 → 224 at 402px). v1–v8 unchanged. Admin → v9 before / after; copy log in `docs/research/v9-simplicity.md`.
+
+Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-09 — Proactive chat mock (U243, J332; A94)
 
 Design v8+ (`RELEASES.proactiveChat`, staging only): the chat opens with Aurelia speaking first — what the connected Data sources noticed (example readings, chips with sparklines and source marks), one sentence of meaning, two or three sessions to play from the sleep StateFlip's AKPs with why and minutes, and quick replies. States: no sources, one, several, dismissed. `GET /me/proactive` described in API contract v2 Apps.

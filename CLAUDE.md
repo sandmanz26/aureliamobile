@@ -553,3 +553,5 @@ example readings until a backend exists); a journal in `aurelia.journey`;
 community without ranks. Production stays on v4 until asked.
 **v6 = v5 + Data sources as one list with a connect flow, and Progress analytics read from the AI brain (U178), staging only** (`RELEASES.uiV6`; not in `PRODUCTION_VERSIONS`).
 **v7 = v6 + the Coach Planner (U182), staging only** (`RELEASES.uiV7`; not in `PRODUCTION_VERSIONS`): Progress → Plan, up to 3 StateFlips with game plans from the chapter time model, re-planned after each check-in.
+**v8 = v7 + a card-based, simple consumer experience (U222), staging only** (`RELEASES.uiV8`; not in `PRODUCTION_VERSIONS`): the "Your journey" story, the recommended-needs swipe deck, short copy on Plan and Data sources, each feature wired to an MVP metric target.
+**v9 = v8 + simplicity (U244, A93), staging only** (`RELEASES.uiV9`; not in `PRODUCTION_VERSIONS`): onboarding in three questions, no coins, one Progress view, share only from the journey story, about two thirds fewer words. v8's CSS is widened to `:is([data-ui-version='8'], [data-ui-version='9'])`; v9's own rules are `[data-ui-version='9']` only.
