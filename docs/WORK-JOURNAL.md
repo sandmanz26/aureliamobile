@@ -443,6 +443,7 @@ See §"Unverified" in `docs/briefs/EUGENE-CONTEXT.md` | J159 | Product owner |
 | J109 | 2026-11-17 | Analysis + Docs | "Docs" still on screen (an old cached build); gaps between the three 2025 backend sources and today, and what can be reused (they hold no code); every request and change now kept in HANDOFF.md §17 | U084 |
 | J335 | 2026-12-09 | Code | Product owner: extend the Wellness simulator with the media and the sound script a simulated person would get (media mix per chapter, timestamped draft script personalised by the criteria and safety flags, lane timeline, reference sound where the repo has audio, copy and .txt export). Done as U246 (staging, admin). |
 | J336 | 2026-12-09 | Code | Product owner: show before/after screenshots in the "What changes in Version N" dialog so switching versions is not confusing (swipeable, lazy, 402px-safe with a sticky footer, accessible; v8 and v9 filled). Done as U247 (staging). |
+| J337 | 2026-12-09 | Code + research | Product owner: as head of product and research, an internal analysis of our data plus competitors, and what's next: features with detailed specs and script ideas generated from the AI brain. Done as U248 (staging): `docs/research/whats-next-2026-12.md` and Admin → Overview → What's next (`RELEASES.whatsNext`). |
 
 ---
 
