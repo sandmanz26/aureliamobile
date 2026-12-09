@@ -1,6 +1,6 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J331** · updated 9 Dec 2026
+**Covers up to J332** · updated 9 Dec 2026
 
 The short, current working knowledge for any AI (or developer) picking this up.
 Read this, then `docs/HANDOFF.md` ("Start here for a new agent", then §4 for
@@ -10,6 +10,7 @@ the state now). History lives in HANDOFF §17, `WORK-JOURNAL.md`,
 **Cold start: read `docs/HANDOFF-AI-2026-12-09.md` first** (J325, U236): one self-contained snapshot of the orientation, standing rules, workflow, flags, design versions, the admin today, consumer v8, the A-row ledger, open work, traps, verification recipes and file paths. This file stays the short, current rulebook beside it.
 
 ## 0 · Standing rules (deduplicated, current)
+- Proactive chat (U243, J332; A94, staging only): `RELEASES.proactiveChat` + `useUiVersion() >= 8`. Pure logic `src/chat/proactive.ts` (pickInsights one per kind, rankMedia = help × weight, 2 cards for one insight and 3 for more, "Not now" for the day in `aurelia.proactive.dismissed`); UI `components/chat/ProactiveMessage.tsx`. Readings are EXAMPLES (keyed by the v6 source ids in `aurelia.sources.v6`); the media's AKP ids and uplift are tested against the AKP catalogue and `sleepChapterPlan`, so renaming those AKPs fails the test. Backend shape: API contract v2 Apps, "Proactive chat". To screenshot: the daily check-in sheet opens after every sign-in, press Escape.
 - AKP 3.0 page look (U242, J331): function colours = API Hub (Wellness s3, Brand s6, Product s1, Business s4, Analysis s5); tiers gold / gold 42% tint / axis; severity critical/serious/warning/axis; colour only fills shapes, text stays on adm ink tokens. `better.ts` carries `Compare.nums` and `Concern.status` (fixed/partly/open, derived from `open`). Long text goes in the page drawer, never deleted.
 - Catalogue (U241, J330): every file under `src/components/` must have an entry in `src/designsystem/catalogue.ts` in the same commit; `catalogue.test.ts` fails otherwise (it did for CollectibleCardV8 after U228).
 - AKP export, orphans, meaning matches (U240, J329, staging only): the AKP 3.0 JSON contract is `src/admin/data/akp3/exportContract.ts` (Zod schema → JSON Schema; `npm run build:akp-export` writes `public/data/akp3.json` + `akp3.schema.json`). Never import exportContract from a page (links use `exportFiles.ts`). After ANY change that moves AKP 3.0 rows, re-run the export and bump `AKP3_EXPORT_DATE`, or `exportContract.test.ts` fails. Similarity by meaning is one module, `src/admin/data/similarity.ts` (TF-IDF cosine, deterministic); reuse it, never add a second matcher. Orphans: 383 → 119 mapped (≥ 0.2, extended, reason `mapped`, `mapping.mappedBy: 'similarity'`, machine-made, not reviewed) + 264 retired (`retired-orphan`, dormant); `ORPHAN_MAPPING = false` undoes it. Tiers 1,549 / 1,534 / 975, fingerprint `c75bfc19`. Simulation quality: fallback clusters matched by meaning at ≥ 0.17 (31 agents), score still 66: the old +4 lever estimate did not materialise, say so. Readiness v5: AKP backend 95 (chapter plans 51 is the only lever left), thinking 67, production 2.

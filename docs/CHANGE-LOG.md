@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-09 — Proactive chat mock (U243, J332; A94)
+
+Design v8+ (`RELEASES.proactiveChat`, staging only): the chat opens with Aurelia speaking first — what the connected Data sources noticed (example readings, chips with sparklines and source marks), one sentence of meaning, two or three sessions to play from the sleep StateFlip's AKPs with why and minutes, and quick replies. States: no sources, one, several, dismissed. `GET /me/proactive` described in API contract v2 Apps.
+
+Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-09 — AKP 3.0 visual redesign (U242, J331)
 
 Admin → AKP 3.0 gets a hero with the thesis and four headline figures, one colour and icon per function, tier, severity and status, a tier donut and stacked bars, before/after cards with deltas, concern cards with a fixed/partly pill, a severity-coloured red-team list and a coloured knowledge tree. Long text moved into a drawer and disclosures; nothing removed. Version chip v4.
