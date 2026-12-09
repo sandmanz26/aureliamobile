@@ -64,8 +64,8 @@ export const PAGE_HELP: Record<string, PageHelp> = {
   },
   '/admin/roadmap': {
     what: 'Our proposed path from today’s prototype to a product real people use and pay for: four phases, each ending in a go / no-go gate.',
-    how: ['Start with "Where we are today", then the timeline: four swimlanes, the phases across the top and a gate at the end of each phase with its earliest and latest week.', 'Below the lanes, each gate forks into its worst-case branches: what triggers them and the contingency path. Tap a branch or a phase for the detail.', 'The sections after the timeline give each phase in full, the marketing plan, the risks, the decisions we need from you and the next two weeks.'],
-    terms: [['Gate', 'A go / no-go decision at the end of a phase, with its rule set in advance.'], ['Branch', 'The contingency path we take if a gate’s worst case happens.']],
+    how: ['Start with "Where we are today", then pick a view from the switcher; the address remembers it, so a link opens the same view.', 'Timeline: four swimlanes with the critical path outlined, a gate at the end of each phase with its earliest and latest week, and the worst-case branches below. On a phone it reads top to bottom. Tap a phase or a branch for the detail.', 'Phases gives each phase in depth (deliverables, gate KPIs, team and hiring, budget, what we will not do); Marketing the go-to-market; Risks and branches the decision tree; Milestones what ships each month and what it waits for; Metrics the targets per phase.'],
+    terms: [['Gate', 'A go / no-go decision at the end of a phase, with its rule set in advance.'], ['Branch', 'The contingency path we take if a gate’s worst case happens.'], ['Critical path', 'The chain of work where a week late is a week late at the gate.']],
     note: 'Durations are ranges and the timeline draws their middle. Funnel targets are the Business funnel’s own; headcounts are assumptions, not hires.',
   },
   '/admin/brain-dashboard': {

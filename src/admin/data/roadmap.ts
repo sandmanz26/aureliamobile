@@ -315,6 +315,7 @@ export function gateRanges() {
 /* ============================================================ Timeline items */
 
 export interface Bar {
+  id: string
   lane: LaneId
   /** Start and end in weeks from START (mid-point schedule). */
   from: number
@@ -322,35 +323,37 @@ export interface Bar {
   label: string
   /** Which of the lane's two tracks it sits on. */
   track: 0 | 1
+  /** On the critical path: a week late here is a week late at the gate. */
+  critical?: true
 }
 
 export const BARS: Bar[] = [
   // Product and backend
-  { lane: 'product', from: 0, to: 8, label: 'Backend v2, ~200 h', track: 0 },
-  { lane: 'product', from: 1, to: 5, label: 'Sign-in', track: 1 },
-  { lane: 'product', from: 5, to: 12, label: 'Consent, check-in', track: 1 },
-  { lane: 'product', from: 10, to: 20, label: 'Pilot app + dashboard', track: 0 },
-  { lane: 'product', from: 20, to: 36, label: 'Open sign-up, payments, store', track: 1 },
-  { lane: 'product', from: 36, to: 78, label: 'Mobile apps, team plans', track: 0 },
+  { id: 'backend', lane: 'product', from: 0, to: 8, label: 'Backend v2, ~200 h', track: 0, critical: true },
+  { id: 'signin', lane: 'product', from: 1, to: 5, label: 'Sign-in', track: 1 },
+  { id: 'consent', lane: 'product', from: 5, to: 12, label: 'Consent, check-in', track: 1 },
+  { id: 'pilot-app', lane: 'product', from: 10, to: 20, label: 'Pilot app + dashboard', track: 0, critical: true },
+  { id: 'open-signup', lane: 'product', from: 20, to: 36, label: 'Open sign-up, payments, store', track: 1, critical: true },
+  { id: 'mobile', lane: 'product', from: 36, to: 78, label: 'Mobile apps, team plans', track: 0, critical: true },
   // AI brain
-  { lane: 'brain', from: 0, to: 7, label: 'Export contract', track: 0 },
-  { lane: 'brain', from: 4, to: 10, label: 'Eval harness', track: 1 },
-  { lane: 'brain', from: 10, to: 20, label: 'Outcomes linked', track: 0 },
-  { lane: 'brain', from: 20, to: 36, label: 'Tournament, 2nd StateFlip', track: 1 },
-  { lane: 'brain', from: 36, to: 78, label: 'Three to five StateFlips', track: 0 },
+  { id: 'export', lane: 'brain', from: 0, to: 7, label: 'Export contract', track: 0 },
+  { id: 'eval', lane: 'brain', from: 4, to: 10, label: 'Eval harness', track: 1 },
+  { id: 'outcomes', lane: 'brain', from: 10, to: 20, label: 'Outcomes linked', track: 0 },
+  { id: 'tournament', lane: 'brain', from: 20, to: 36, label: 'Tournament, 2nd StateFlip', track: 1 },
+  { id: 'stateflips', lane: 'brain', from: 36, to: 78, label: 'Three to five StateFlips', track: 0 },
   // Content and suppliers
-  { lane: 'content', from: 0, to: 6, label: 'Supplier terms', track: 0 },
-  { lane: 'content', from: 2, to: 9, label: 'AKP review', track: 1 },
-  { lane: 'content', from: 6, to: 12, label: 'First chapters', track: 0 },
-  { lane: 'content', from: 10, to: 20, label: '42 sleep chapters, checked', track: 1 },
-  { lane: 'content', from: 20, to: 36, label: 'Creator voices, 2nd language', track: 0 },
-  { lane: 'content', from: 36, to: 78, label: 'Supplier tournament', track: 1 },
+  { id: 'suppliers', lane: 'content', from: 0, to: 6, label: 'Supplier terms', track: 0 },
+  { id: 'akp-review', lane: 'content', from: 2, to: 9, label: 'AKP review', track: 1 },
+  { id: 'first-chapters', lane: 'content', from: 6, to: 12, label: 'First chapters', track: 0 },
+  { id: 'sleep-chapters', lane: 'content', from: 10, to: 20, label: '42 sleep chapters, checked', track: 1 },
+  { id: 'creator-voices', lane: 'content', from: 20, to: 36, label: 'Creator voices, 2nd language', track: 0 },
+  { id: 'supplier-tournament', lane: 'content', from: 36, to: 78, label: 'Supplier tournament', track: 1 },
   // Marketing and growth
-  { lane: 'growth', from: 0, to: 5, label: 'Positioning', track: 0 },
-  { lane: 'growth', from: 3, to: 11, label: 'Waitlist + creators', track: 1 },
-  { lane: 'growth', from: 10, to: 20, label: 'Pilot recruitment', track: 0 },
-  { lane: 'growth', from: 20, to: 36, label: 'Channel tests, B2B pilots', track: 1 },
-  { lane: 'growth', from: 36, to: 78, label: 'Paid growth, employer sales', track: 0 },
+  { id: 'positioning', lane: 'growth', from: 0, to: 5, label: 'Positioning', track: 0 },
+  { id: 'waitlist', lane: 'growth', from: 3, to: 11, label: 'Waitlist + creators', track: 1 },
+  { id: 'recruitment', lane: 'growth', from: 10, to: 20, label: 'Pilot recruitment', track: 0 },
+  { id: 'channel-tests', lane: 'growth', from: 20, to: 36, label: 'Channel tests, B2B pilots', track: 1 },
+  { id: 'paid-growth', lane: 'growth', from: 36, to: 78, label: 'Paid growth, employer sales', track: 0 },
 ]
 
 /* ============================================================ Worst-case branches */
@@ -365,7 +368,16 @@ export interface Branch {
   path: string
   /** What the contingency does, and what it costs. */
   detail: string
+  /** Time impact if the branch is taken. */
   cost: string
+  /** The signal we watch weekly that comes before the trigger. */
+  earlyWarning: string
+  /** Owner role (never a name). */
+  owner: string
+  /** Money impact, as a range. */
+  costImpact: string
+  /** The next fork if the contingency itself fails. */
+  then: { trigger: string; path: string }
 }
 
 export const BRANCHES: Branch[] = [
@@ -377,6 +389,10 @@ export const BRANCHES: Branch[] = [
     path: 'Pilot on a hosted stack, smaller scope',
     detail: 'Run cohort A on managed services (hosted auth, database and payments) with only accounts, consent, check-ins and the exposure log; everything else waits. Keeps the pilot date; the remaining backend lands during the pilot.',
     cost: '+2–4 weeks if the trigger is hit; some rework later',
+    earlyWarning: 'Backend burn-down under 15 hours a week for two weeks running, or the export contract still open in week 4',
+    owner: 'Backend engineer (responsible), product owner (accountable)',
+    costImpact: '+$5k–15k for hosted services in year one; rework of 40–80 hours later',
+    then: { trigger: 'Still under 60% by week 12', path: 'Cut the employer cohort and payments from the pilot; consumers only' },
   },
   {
     id: 'suppliers',
@@ -386,6 +402,10 @@ export const BRANCHES: Branch[] = [
     path: 'Generated-audio fallback, one voice',
     detail: 'Use the fallback chain already in the API Hub: a second voice supplier and licensed generated music; pre-generate a week ahead so an outage never reaches a person. If no voice licence clears, record a small set of human-read core chapters.',
     cost: '+1–3 weeks; slightly higher cost per chapter',
+    earlyWarning: 'No term sheet back from a voice or music supplier by week 3; a supplier changes its data-use terms',
+    owner: 'Product owner',
+    costImpact: '+10–25% cost per chapter while on the fallback',
+    then: { trigger: 'No voice licence by week 10', path: 'Human-read core chapters (12–20 recordings) for cohort A' },
   },
   {
     id: 'safety',
@@ -395,6 +415,10 @@ export const BRANCHES: Branch[] = [
     path: 'Pause, fix, narrow to sleep only',
     detail: 'Stop new invitations the same day; the clinical safety lead reviews; free-text chat is switched off and only scripted sleep chapters remain until the red-team set passes again. The business owner is told within 24 hours.',
     cost: 'Pilot paused 1–3 weeks',
+    earlyWarning: 'A rise in screener referral flags, PHQ-4 scores above the line, or free-text messages the reviewer marks as distress',
+    owner: 'Clinical safety lead (accountable), product owner (responsible)',
+    costImpact: '$3k–8k for an external safety review; no new revenue during the pause',
+    then: { trigger: 'A second incident after the fix', path: 'Stop the pilot; external review before any restart' },
   },
   {
     id: 'retention',
@@ -404,6 +428,10 @@ export const BRANCHES: Branch[] = [
     path: 'Extend the pilot, one more cohort',
     detail: 'Run one more 6-week cohort on the segment that loved it most, change the one thing the "somewhat disappointed" group names, and shorten chapters. After two cohorts below the line, take the B2B branch.',
     cost: '+6–8 weeks',
+    earlyWarning: 'Day-3 return under 30% in cohort A, or fewer than half of check-ins answered in week 1',
+    owner: 'Product owner',
+    costImpact: '+$10k–30k of team time for the extra cohort',
+    then: { trigger: 'Two cohorts below the line', path: 'Take the B2B branch or narrow to the segment that stayed' },
   },
   {
     id: 'b2b',
@@ -413,6 +441,10 @@ export const BRANCHES: Branch[] = [
     path: 'Pivot to B2B (employers)',
     detail: 'Sell sleep and stress programmes to employers, where the buyer agents already point: seats per employee per year, HR sees counts only. Consumer sign-up stays open without paid acquisition.',
     cost: 'Sales cycle of 2–6 months per employer',
+    earlyWarning: 'Cost per paying member above half of first-year revenue after the first budget round; click-to-paid under 1%',
+    owner: 'Growth lead (responsible), business owner (accountable)',
+    costImpact: 'One sales hire ($60k–120k a year) instead of the paid-media budget',
+    then: { trigger: 'No employer signs within 6 months', path: 'Hold at pilot scale and raise on the evidence' },
   },
   {
     id: 'funding',
@@ -422,6 +454,10 @@ export const BRANCHES: Branch[] = [
     path: 'Hold at pilot scale, sleep chapter only',
     detail: 'Keep a team of 2–3, run paid cohorts of 100 on sleep only, and raise on the pilot evidence. Stress and the mobile apps wait.',
     cost: 'Phase 2 slips 3–6 months',
+    earlyWarning: 'Runway under 9 months at Gate 1, or a signed term sheet slipping past its date',
+    owner: 'Business owner',
+    costImpact: 'Saves $100k–300k of Phase 2 spend; growth waits',
+    then: { trigger: 'Runway under 3 months', path: 'Freeze hiring; keep the pilot running with the core two' },
   },
   {
     id: 'pay',
@@ -431,6 +467,10 @@ export const BRANCHES: Branch[] = [
     path: 'Free tier + employer-paid seats',
     detail: 'Keep the consumer product free with a limit; revenue from employer seats and creator partnerships. Price tests continue on the annual plan.',
     cost: 'Slower revenue; a different business model',
+    earlyWarning: 'Free-to-paid under 10% in the first two monthly cohorts; refund requests over 15%',
+    owner: 'Growth lead (responsible), business owner (accountable)',
+    costImpact: 'Revenue 30–60% below plan for two to four quarters',
+    then: { trigger: 'Employer seats also under target', path: 'Sell the engine to partners (licensing) and keep a small consumer app' },
   },
 ]
 
@@ -526,21 +566,33 @@ export const PERSONAS: { name: string; segment: string; who: string; why: string
 
 /* ============================================================ Risks, decisions, next two weeks */
 
-export const RISKS: { risk: string; likelihood: 'Low' | 'Medium' | 'High'; impact: 'Medium' | 'High'; mitigation: string }[] = [
-  { risk: 'Backend takes longer than the 200-hour estimate', likelihood: 'High', impact: 'High', mitigation: 'Scope cut to the pilot loop, a hosted stack as fallback, weekly burn-down against the plan' },
-  { risk: 'Generated chapters are not good enough to keep people', likelihood: 'Medium', impact: 'High', mitigation: 'Evaluation judge plus human spot-check, interviews in week 2, one change a week' },
-  { risk: 'A safety incident with a vulnerable person', likelihood: 'Low', impact: 'High', mitigation: 'Screener with referral, crisis detection, 24-hour escalation, scripted chapters only in the pilot' },
-  { risk: 'Supplier licence or data terms block a voice or music source', likelihood: 'Medium', impact: 'Medium', mitigation: 'Two suppliers per task in the API Hub, licences checked before build' },
-  { risk: 'Recruitment is slow', likelihood: 'Medium', impact: 'Medium', mitigation: 'Waitlist starts in Phase 0, creators and one employer in parallel' },
-  { risk: 'Health-data rules in the chosen market', likelihood: 'Medium', impact: 'High', mitigation: 'DPIA, explicit consent per purpose, counsel sign-off before the first external person' },
-  { risk: 'The team is pulled back into new simulation work', likelihood: 'High', impact: 'Medium', mitigation: 'Freeze new model versions until pilot data exists' },
+export interface Risk {
+  risk: string
+  likelihood: 'Low' | 'Medium' | 'High'
+  impact: 'Medium' | 'High'
+  /** The measurable line that says the risk has happened. */
+  trigger: string
+  /** The contingency. */
+  mitigation: string
+  owner: string
+}
+
+export const RISKS: Risk[] = [
+  { risk: 'Backend takes longer than the 200-hour estimate', likelihood: 'High', impact: 'High', trigger: 'Burn-down more than 25% behind plan at week 4', mitigation: 'Scope cut to the pilot loop, a hosted stack as fallback, weekly burn-down against the plan', owner: 'Backend engineer' },
+  { risk: 'Generated chapters are not good enough to keep people', likelihood: 'Medium', impact: 'High', trigger: 'Judge pass rate under 80%, or reviewers rate under 3.5 of 5', mitigation: 'Evaluation judge plus human spot-check, interviews in week 2, one change a week', owner: 'AI engineer' },
+  { risk: 'A safety incident with a vulnerable person', likelihood: 'Low', impact: 'High', trigger: 'Any crisis signal that did not reach help', mitigation: 'Screener with referral, crisis detection, 24-hour escalation, scripted chapters only in the pilot', owner: 'Clinical safety lead' },
+  { risk: 'Supplier licence or data terms block a voice or music source', likelihood: 'Medium', impact: 'Medium', trigger: 'No signed licence by week 6', mitigation: 'Two suppliers per task in the API Hub, licences checked before build', owner: 'Product owner' },
+  { risk: 'Recruitment is slow', likelihood: 'Medium', impact: 'Medium', trigger: 'Fewer than 300 waitlist sign-ups by week 8', mitigation: 'Waitlist starts in Phase 0, creators and one employer in parallel', owner: 'Growth lead (business owner until hired)' },
+  { risk: 'Health-data rules in the chosen market', likelihood: 'Medium', impact: 'High', trigger: 'Counsel cannot sign off the DPIA by week 8', mitigation: 'DPIA, explicit consent per purpose, counsel sign-off before the first external person', owner: 'Legal counsel' },
+  { risk: 'The team is pulled back into new simulation work', likelihood: 'High', impact: 'Medium', trigger: 'More than one day a week spent on new model versions', mitigation: 'Freeze new model versions until pilot data exists', owner: 'Product owner' },
 ]
 
 export const ASSUMPTIONS: string[] = [
   'Dates count from Monday 14 December 2026 and assume work starts then; every week of delay moves everything by a week.',
   'Durations are ranges; the timeline draws the middle of each range, and each gate shows its earliest and latest week.',
   'Headcounts are full-time equivalents we think the work needs, not people already hired.',
-  'The backend follows the business owner’s Backend API Plan v2 (Pilot) at about 200 hours; we have not reviewed that document line by line.',
+  'The backend follows the business owner’s Backend API Plan v2 (Pilot) at about 200 hours. We have not read that document: only the business owner’s 200-hour figure reached us. Every backend date here moves when it is read.',
+  'Budgets assume a blended $5k–9k per full-time equivalent a month, which fits a small remote team; the low end fits a lower-cost market (decision D1). Founders’ own time is not counted.',
   'Funnel targets are the Business funnel’s own; the sleep-outcome and NPS targets are our judgement.',
   'Aurelia stays a wellness product: no medical claims, so no medical-device approval in the pilot market.',
   'No real user, supplier or buyer exists today, so every number after Gate 0 is a target, not a forecast.',
@@ -566,3 +618,255 @@ export const NEXT_TWO_WEEKS: { when: string; what: string; owner: string }[] = [
   { when: 'Days 5–10', what: 'Find the clinical safety lead and legal counsel; start the DPIA', owner: 'Business owner' },
   { when: 'Day 10', what: 'First weekly review: backend burn-down against 200 hours, supplier status, waitlist count', owner: 'Everyone' },
 ]
+
+/* ============================================================ Roadmap v2: dependencies and the critical path */
+
+/** `to` cannot finish before `from` delivers. Ids are BARS ids. */
+export const DEPENDENCIES: { from: string; to: string }[] = [
+  { from: 'signin', to: 'consent' },
+  { from: 'backend', to: 'pilot-app' },
+  { from: 'consent', to: 'pilot-app' },
+  { from: 'export', to: 'first-chapters' },
+  { from: 'suppliers', to: 'first-chapters' },
+  { from: 'akp-review', to: 'first-chapters' },
+  { from: 'first-chapters', to: 'pilot-app' },
+  { from: 'first-chapters', to: 'sleep-chapters' },
+  { from: 'eval', to: 'sleep-chapters' },
+  { from: 'positioning', to: 'waitlist' },
+  { from: 'waitlist', to: 'recruitment' },
+  { from: 'pilot-app', to: 'outcomes' },
+  { from: 'pilot-app', to: 'open-signup' },
+  { from: 'outcomes', to: 'tournament' },
+  { from: 'recruitment', to: 'channel-tests' },
+  { from: 'sleep-chapters', to: 'creator-voices' },
+  { from: 'open-signup', to: 'mobile' },
+  { from: 'tournament', to: 'stateflips' },
+  { from: 'channel-tests', to: 'paid-growth' },
+  { from: 'creator-voices', to: 'supplier-tournament' },
+]
+
+/** The bars on the critical path, in order. */
+export const criticalPath = () => BARS.filter((b) => b.critical).sort((a, b) => a.from - b.from)
+
+/** What a bar waits for, as bar labels. */
+export const blockedBy = (id: string) => DEPENDENCIES.filter((d) => d.to === id).map((d) => BARS.find((b) => b.id === d.from)!.label)
+
+/* ============================================================ Roadmap v2: RACI-lite per workstream */
+
+export const RACI: { lane: LaneId; accountable: string; responsible: string; consulted: string; informed: string }[] = [
+  { lane: 'product', accountable: 'Product owner', responsible: 'Backend engineer, full-stack engineer', consulted: 'Clinical safety lead, legal counsel', informed: 'Business owner (weekly)' },
+  { lane: 'brain', accountable: 'Product owner', responsible: 'AI engineer', consulted: 'Wellness reviewer', informed: 'Backend engineer, business owner' },
+  { lane: 'content', accountable: 'Content and wellness lead (product owner until hired)', responsible: 'Wellness reviewer, AI engineer', consulted: 'Legal counsel (licences)', informed: 'Growth lead' },
+  { lane: 'growth', accountable: 'Business owner (growth lead from Phase 2)', responsible: 'Growth lead, creator partners', consulted: 'Product owner (claims list)', informed: 'Everyone (weekly review)' },
+]
+
+/* ============================================================ Roadmap v2: plan depth per phase */
+
+export interface PhasePlan {
+  phase: Phase['id']
+  /** Total spend range in thousands of US dollars. */
+  budget: [number, number]
+  /** What the budget is made of. */
+  budgetSplit: string[]
+  /** Who joins and when (from the phase start). */
+  hiring: { role: string; when: string; type: 'Full-time' | 'Part-time' | 'Contract' }[]
+  /** Measured at the gate: the target, and the line below which we branch. */
+  gateKpis: { kpi: string; target: string; branchBelow: string }[]
+  notDo: string[]
+}
+
+export const PHASE_PLANS: PhasePlan[] = [
+  {
+    phase: 'p0',
+    budget: [45, 110],
+    budgetSplit: ['People, about 3 FTE for 2–3 months: $35k–85k', 'Suppliers, hosting and tools: $3k–8k', 'Legal, DPIA and clinical safety: $5k–12k', 'Waitlist and creators: $2k–5k'],
+    hiring: [
+      { role: 'Backend engineer', when: 'Week 0', type: 'Full-time' },
+      { role: 'Full-stack and AI engineer', when: 'Weeks 0–2', type: 'Full-time' },
+      { role: 'Clinical safety lead', when: 'Weeks 1–4', type: 'Contract' },
+      { role: 'Legal counsel (health data)', when: 'Weeks 1–4', type: 'Contract' },
+      { role: 'Wellness reviewer', when: 'Weeks 2–6', type: 'Part-time' },
+    ],
+    gateKpis: [
+      { kpi: 'Safety pieces live', target: '5 of 5', branchBelow: 'Any missing: no external invite' },
+      { kpi: 'Internal testers, one clean week', target: '20, no lost events', branchBelow: 'Lost events: fix first' },
+      { kpi: 'Pilot chapters passing judge + human check', target: '100%', branchBelow: 'Under 90%: fallback content' },
+      { kpi: 'Cost per chapter against the model', target: 'Within 2×', branchBelow: 'Over 3×: swap supplier' },
+      { kpi: 'Waitlist sign-ups', target: '300–800', branchBelow: 'Under 150: more partners before cohort A' },
+    ],
+    notDo: ['No second StateFlip; sleep only', 'No store apps; the web app is the pilot app', 'No paid acquisition', 'No new simulation or model versions', 'No medical claims, anywhere'],
+  },
+  {
+    phase: 'p1',
+    budget: [40, 100],
+    budgetSplit: ['People, 2–3 FTE for 2–3 months: $30k–80k', 'Suppliers and hosting at pilot volume: $2k–6k', 'Interview and employer-cohort incentives: $3k–8k', 'Creator fees: $2k–6k'],
+    hiring: [
+      { role: 'Clinical safety lead on 24-hour call', when: 'Week 0', type: 'Contract' },
+      { role: 'Research help for interviews', when: 'Weeks 2–6', type: 'Part-time' },
+      { role: 'Growth lead (search starts; joins for Phase 2)', when: 'Week 6', type: 'Full-time' },
+    ],
+    gateKpis: [
+      { kpi: 'Activation (first chapter heard)', target: pct(FUNNEL_TARGETS.activation), branchBelow: 'Under 50%: onboarding rework' },
+      { kpi: 'Back after a week (D7)', target: pct(FUNNEL_TARGETS.d7), branchBelow: `Under ${pct(FUNNEL_TARGETS.d7 / 1.5)}: retention branch` },
+      { kpi: 'Still using after a month (D30)', target: pct(FUNNEL_TARGETS.d30), branchBelow: 'Under 3%: retention branch' },
+      { kpi: '"Very disappointed" without it', target: pct(FUNNEL_TARGETS.ellis), branchBelow: 'Under 25%: retention branch' },
+      { kpi: 'Chooses to pay', target: pct(FUNNEL_TARGETS.plus), branchBelow: 'Under 7%: price test, then B2B' },
+      { kpi: 'Safety misses', target: '0', branchBelow: 'Any: safety branch' },
+    ],
+    notDo: ['No open sign-up; invitation only', 'No more than one product change a week', 'No price charged before the refund window exists', 'No stress or energy StateFlips', 'No second language unless D1 says so'],
+  },
+  {
+    phase: 'p2',
+    budget: [150, 400],
+    budgetSplit: ['People, 5–7 FTE for 3–5 months: $110k–300k', 'Channel tests, two to three channels with fixed budgets: $20k–60k', 'Suppliers and hosting for 300–2,000 people: $8k–25k', 'Store, legal and brand: $10k–20k'],
+    hiring: [
+      { role: 'Growth lead', when: 'Week 0', type: 'Full-time' },
+      { role: 'AI engineer', when: 'Weeks 0–4', type: 'Full-time' },
+      { role: 'Content and wellness lead', when: 'Weeks 2–6', type: 'Full-time' },
+      { role: 'Support', when: 'Weeks 4–8', type: 'Part-time' },
+    ],
+    gateKpis: [
+      { kpi: 'D30 with strangers', target: `${pct(FUNNEL_TARGETS.d30)} or more`, branchBelow: 'Under 3%: back to pilot scale' },
+      { kpi: 'Paid share, payments on', target: pct(FUNNEL_TARGETS.plus), branchBelow: 'Under 7%: pay branch' },
+      { kpi: 'Best channel’s cost per paying member', target: 'Under ⅓ of first-year revenue', branchBelow: 'Over ½ after two rounds: B2B branch' },
+      { kpi: 'NPS among active members', target: '30 or more', branchBelow: 'Under 10: product review before spend' },
+      { kpi: 'Employer pilots signed', target: '2–5', branchBelow: 'None: consumer only' },
+    ],
+    notDo: ['No more than one market and one language at a time', 'No paid scale before a channel pays back', 'No clinical or insurer partnerships yet', 'No feature that is not tied to a gate metric'],
+  },
+  {
+    phase: 'p3',
+    budget: [600, 2000],
+    budgetSplit: ['People, 8–15 FTE for 6–12 months: $450k–1.5M', 'Paid acquisition on the proven channel: $100k–400k', 'Suppliers and hosting at scale: $30k–80k', 'Employer sales and partnerships: $20k–60k'],
+    hiring: [
+      { role: 'Engineers (mobile, platform), 3–5 people', when: 'Months 0–3', type: 'Full-time' },
+      { role: 'Employer sales lead', when: 'Months 0–2', type: 'Full-time' },
+      { role: 'Partnerships and creator manager', when: 'Months 2–4', type: 'Full-time' },
+      { role: 'Support and operations, 1–2 people', when: 'Months 3–6', type: 'Full-time' },
+    ],
+    gateKpis: [
+      { kpi: 'Real readiness', target: `${READINESS_CONFIG.stageAt.marketReal} or more`, branchBelow: 'Under 65: hold growth spend' },
+      { kpi: 'Payback on acquisition', target: 'Under 12 months', branchBelow: 'Over 18 months: narrow channels' },
+      { kpi: 'Employer renewal', target: '70% or more', branchBelow: 'Under 50%: rework the employer offer' },
+      { kpi: 'Revenue', target: 'Growing month on month', branchBelow: 'Flat for a quarter: pay branch' },
+    ],
+    notDo: ['No medical-device route unless the business owner decides to pursue one', 'No new StateFlip without its own evidence', 'No market without its own consent and data review'],
+  },
+]
+
+/** Per-phase targets for the Metrics view. Strings, because some are ranges or not yet measured. */
+export const PHASE_METRICS: { id: string; label: string; values: Record<Phase['id'], string> }[] = [
+  { id: 'activation', label: 'Activation', values: { p0: 'Internal only', p1: pct(FUNNEL_TARGETS.activation), p2: pct(FUNNEL_TARGETS.activation), p3: `${pct(FUNNEL_TARGETS.activation)} or more` } },
+  { id: 'd7', label: 'D7 retention', values: { p0: 'Internal only', p1: pct(FUNNEL_TARGETS.d7), p2: pct(FUNNEL_TARGETS.d7), p3: `${pct(FUNNEL_TARGETS.d7)}+, stable with volume` } },
+  { id: 'd30', label: 'D30 retention', values: { p0: 'Internal only', p1: pct(FUNNEL_TARGETS.d30), p2: `${pct(FUNNEL_TARGETS.d30)} with strangers`, p3: `${pct(FUNNEL_TARGETS.d30)}+, stable with volume` } },
+  { id: 'nps', label: 'NPS', values: { p0: 'Not measured', p1: 'Measured, no target', p2: '30 or more', p3: '30 or more' } },
+  { id: 'paid', label: 'Paid share', values: { p0: 'Price asked, not charged', p1: `${pct(FUNNEL_TARGETS.plus)} choose to pay`, p2: `${pct(FUNNEL_TARGETS.plus)}, payments on`, p3: `${pct(FUNNEL_TARGETS.plus)}+, payback under 12 months` } },
+  { id: 'readiness', label: 'Real readiness', values: Object.fromEntries(PHASES.map((p) => [p.id, `${p.realAtExit[0]}–${p.realAtExit[1]}`])) as Record<Phase['id'], string> },
+]
+
+/* ============================================================ Roadmap v2: go-to-market */
+
+export const POSITIONING = {
+  statement: 'For adults whose sleep broke under stress or a busy life, Aurelia is a nightly audio coach that makes tonight’s chapter from how you slept last night. Unlike a meditation library, it changes as you do, and a real person checks every chapter.',
+  category: 'Personal sleep coaching (wellness, never treatment)',
+  against: 'Meditation and sleep-story libraries: the same content for everyone, no memory of last night',
+  proof: 'Proof comes from the pilot: members’ own words and their sleep-score change, never invented figures.',
+}
+
+export interface Gtm {
+  phase: Phase['id']
+  /** Marketing spend range in thousands of US dollars (inside the phase budget). */
+  budget: [number, number]
+  channelPlan: { channel: string; budget: string; goal: string }[]
+  pricingExperiments: string[]
+  contentThemes: string[]
+  launchMoments: string[]
+  partnerships: string[]
+  brandPr: string[]
+}
+
+export const GTM: Gtm[] = [
+  {
+    phase: 'p0',
+    budget: [2, 5],
+    channelPlan: [
+      { channel: 'Waitlist page + sleep screener', budget: '$0–1k', goal: 'Sign-ups and a screened audience' },
+      { channel: 'Wellness creators (2–3)', budget: '$1k–3k', goal: '5% of viewers to the waitlist' },
+      { channel: 'One sleep or burnout community', budget: '$0–1k', goal: '100+ sign-ups from a warm audience' },
+    ],
+    pricingExperiments: ['The waitlist asks which of three prices feels fair'],
+    contentThemes: ['Why 3 am wake-ups happen', 'Sleep after a hard day', 'What a nightly chapter is'],
+    launchMoments: ['Waitlist opens', 'First creator post'],
+    partnerships: ['2–3 wellness creators with sleep or calm audiences', 'One community moderator'],
+    brandPr: ['Name, voice and claims list fixed', 'No press yet: nothing real to show'],
+  },
+  {
+    phase: 'p1',
+    budget: [5, 14],
+    channelPlan: [
+      { channel: 'Personal invitations from the waitlist', budget: '$0', goal: 'Two cohorts, 80–150 people in all' },
+      { channel: 'Creator invitations with their voice sample', budget: '$2k–6k', goal: '30–50 invited members' },
+      { channel: 'One employer through an HR sponsor', budget: '$1k–3k', goal: '30–50 seats, 30% activated' },
+      { channel: 'Interview incentives', budget: '$2k–5k', goal: '10–15 interviews' },
+    ],
+    pricingExperiments: ['About $70 a year against about $10 a month, half the pilot each (D6)', 'Price shown at week 6, with a refund until week 4 of paying'],
+    contentThemes: ['Six weeks, ten minutes a night', 'Members’ first-week notes (with consent)', 'How a real person checks every chapter'],
+    launchMoments: ['Cohort A starts', 'Cohort B starts', 'Gate 1 read-out to the business owner'],
+    partnerships: ['Creators as pilot hosts', 'First employer (HR sponsor)'],
+    brandPr: ['Founder story drafted, not published', 'Quotes and before-and-after scores collected with consent'],
+  },
+  {
+    phase: 'p2',
+    budget: [30, 80],
+    channelPlan: [
+      { channel: 'Paid social (one platform)', budget: '$8k–25k', goal: 'Cost per paying member under ⅓ of first-year revenue' },
+      { channel: 'Search on sleep intent', budget: '$5k–15k', goal: 'The same payback line' },
+      { channel: 'Creator revenue share', budget: '$5k–15k', goal: '20%+ of paying members' },
+      { channel: 'App store presence and ratings', budget: '$2k–5k', goal: 'Rating 4.5 or above' },
+      { channel: 'Referral and the progress story', budget: '$2k–5k', goal: '15%+ of new members' },
+      { channel: 'Employer pilots', budget: '$5k–15k', goal: '2–5 signed' },
+    ],
+    pricingExperiments: ['Annual against monthly as the default', 'Free first week against a free first chapter only', 'Employer seat price per employee per year, two price points'],
+    contentThemes: ['Your night, your chapter', 'Progress in your own words', 'Sleep at work: the employer story'],
+    launchMoments: ['Open sign-up in one market', 'Store listing live', 'First shareable progress story'],
+    partnerships: ['Creator programme with revenue share', '2–5 employers', 'One wearable community'],
+    brandPr: ['Launch story with pilot results (wellness wording, checked by counsel)', 'Two or three podcast or newsletter features'],
+  },
+  {
+    phase: 'p3',
+    budget: [120, 460],
+    channelPlan: [
+      { channel: 'The proven paid channel, scaled', budget: '$80k–300k', goal: 'Payback under 12 months' },
+      { channel: 'Employer sales and benefit platforms', budget: '$20k–80k', goal: '70%+ renewal' },
+      { channel: 'Creators and partnerships', budget: '$20k–80k', goal: 'A stable share of new members' },
+    ],
+    pricingExperiments: ['Family and team plans', 'Annual price steps by market'],
+    contentThemes: ['Sleep, stress and energy', 'A year with Aurelia (the shareable year-end story)'],
+    launchMoments: ['Mobile apps in both stores', 'Second and third StateFlip', 'Employer dashboard'],
+    partnerships: ['Benefit platforms', 'Insurers; clinics only through a regulated route'],
+    brandPr: ['Category story: personal coaching, not a library', 'Annual members’ outcomes report'],
+  },
+]
+
+/* ============================================================ Roadmap v2: month by month */
+
+export interface MonthRow {
+  month: string
+  ships: { id: string; label: string; lane: LaneId; critical: boolean; blockedBy: string[] }[]
+  gates: string[]
+}
+
+/** What ships in each month (a bar ships in the month it ends), with the gates. Empty months are left out. */
+export function milestones(): MonthRow[] {
+  const ranges = gateRanges()
+  const rows = new Map<string, MonthRow>()
+  const row = (w: number) => {
+    const d = weekDate(w)
+    const key = `${d.getUTCFullYear()}-${String(d.getUTCMonth()).padStart(2, '0')}`
+    if (!rows.has(key)) rows.set(key, { month: monthLabel(d), ships: [], gates: [] })
+    return rows.get(key)!
+  }
+  for (const b of [...BARS].sort((a, c) => a.to - c.to)) row(b.to).ships.push({ id: b.id, label: b.label, lane: b.lane, critical: !!b.critical, blockedBy: blockedBy(b.id) })
+  schedule().forEach((s, i) => row(s.end).gates.push(`${PHASES[i].gate.name} (weeks ${ranges[i].lo}–${ranges[i].hi})`))
+  return [...rows.entries()].sort(([a], [c]) => a.localeCompare(c)).map(([, v]) => v)
+}
