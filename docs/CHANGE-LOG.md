@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-09 — Product goals: North Star, metric tree, feature loop (U249, J338)
+
+One canonical set of product metric goals (`src/admin/data/productGoals.ts`): a North Star (weekly better-feeling listeners per 1,000 sign-ups, target 90) and 19 goals in six groups with targets per roadmap phase, guardrails, owner roles and sources. The Business funnel, roadmap, AI brain MVP targets, What's next and the feature review read their targets from it, tested. Admin → Overview → Product goals; a Feature improvement report and iteration log on What's next; a Goals strip on the Dashboard (staging, `RELEASES.productGoals`). Report `docs/research/product-metric-goals.md`.
+
+Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-09 — What's next: research, competitors, feature specs and draft scripts (U248, J337)
 
 Admin → Overview → What's next (staging, `RELEASES.whatsNext`): internal findings read live from readiness, simulation quality, the feature review and the chapter model; a 12-competitor parity heatmap (cards on phones) with sources; whitespace; seven Now/Next/Later features with full specs in drawers; nine draft scripts built from the wellness simulator's AKP 3.0 picks and media, with Copy. Report `docs/research/whats-next-2026-12.md`.

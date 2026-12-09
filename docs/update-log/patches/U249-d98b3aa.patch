@@ -1,0 +1,1556 @@
+diff --git a/src/App.tsx b/src/App.tsx
+index 72ac934..374d932 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -89,6 +89,7 @@ const SettingsPage = lazy(() => import('./admin/pages/SettingsPage').then((m) =>
+ const UserJourneyPage = lazy(() => import('./admin/pages/UserJourneyPage').then((m) => ({ default: m.UserJourneyPage })))
+ const BusinessFunnelPage = lazy(() => import('./admin/pages/BusinessFunnelPage').then((m) => ({ default: m.BusinessFunnelPage })))
+ const WellnessSimPage = lazy(() => import('./admin/pages/WellnessSimPage').then((m) => ({ default: m.WellnessSimPage })))
++const ProductGoalsPage = lazy(() => import('./admin/pages/ProductGoalsPage').then((m) => ({ default: m.ProductGoalsPage })))
+ const WhatsNextPage = lazy(() => import('./admin/pages/WhatsNextPage').then((m) => ({ default: m.WhatsNextPage })))
+ const FeatureReviewPage = lazy(() => import('./admin/pages/FeatureReviewPage').then((m) => ({ default: m.FeatureReviewPage })))
+ const RoadmapPage = lazy(() => import('./admin/pages/RoadmapPage').then((m) => ({ default: m.RoadmapPage })))
+@@ -304,6 +305,7 @@ export default function App() {
+             {RELEASES.brainDashboard && <Route path="brain-dashboard" element={<BrainDashboardPage />} />}
+             {RELEASES.roadmap && <Route path="roadmap" element={<RoadmapPage />} />}
+             {RELEASES.wellnessSim && <Route path="wellness-simulator" element={<WellnessSimPage />} />}
++            {RELEASES.productGoals && <Route path="product-goals" element={<ProductGoalsPage />} />}
+             {RELEASES.whatsNext && <Route path="whats-next" element={<WhatsNextPage />} />}
+             {RELEASES.featureReview && <Route path="feature-review" element={<FeatureReviewPage />} />}
+             {RELEASES.commandCenter && <Route path="command-center" element={<CommandCenterPage />} />}
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index df6a45d..548d8db 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -54,7 +54,7 @@ import {
+   X,
+ } from 'lucide-react'
+ import type { LucideIcon } from 'lucide-react'
+-import { ClipboardCheck, Gauge, GitCompareArrows, Milestone, Network, Plug, Share2, Swords, Target } from 'lucide-react'
++import { ClipboardCheck, Gauge, GitCompareArrows, Milestone, Network, Plug, Share2, Swords, Target, Crosshair } from 'lucide-react'
+ import { Suspense, useEffect, useRef, useState } from 'react'
+ import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
+ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+@@ -278,6 +278,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
+   '/admin/big-picture': Network,
+   '/admin/back-office': LayoutGrid,
+   '/admin/brain-dashboard': Gauge,
++  '/admin/product-goals': Crosshair,
+   '/admin/reports/b2b2c': Handshake,
+   '/admin/reports/competitors': Swords,
+   '/admin/reports/metrics': Calculator,
+@@ -328,6 +329,7 @@ const NAV2: NavGroup[] = [
+     defaultOpen: true,
+     items: [
+       ...(RELEASES.brainDashboard ? [{ to: '/admin/brain-dashboard', label: 'Dashboard', flag: 'admin', hint: 'How ready the AI brain is for the real market, what blocks it, and everything behind it' }] : []),
++      ...(RELEASES.productGoals ? [{ to: '/admin/product-goals', label: 'Product goals', flag: 'admin', hint: 'The North Star, the metric tree and a target for every phase; which features move each goal' }] : []),
+       ...(RELEASES.roadmap ? [{ to: '/admin/roadmap', label: 'Roadmap', flag: 'admin', hint: 'The proposed path from prototype to market: phases, gates, worst-case branches, marketing and the next two weeks' }] : []),
+       ...(RELEASES.whatsNext ? [{ to: '/admin/whats-next', label: 'What’s next', flag: 'admin', hint: 'What to build next and why: our own data, competitors, detailed feature specs and draft scripts' }] : []),
+       ...(RELEASES.featureReview ? [{ to: '/admin/feature-review', label: 'Feature review', flag: 'admin', hint: 'The app’s features walked through by personas and the AI brain’s models: what to build, improve or remove' }] : []),
+diff --git a/src/admin/components/FeatureLoopReport.tsx b/src/admin/components/FeatureLoopReport.tsx
+new file mode 100644
+index 0000000..2c136bd
+--- /dev/null
++++ b/src/admin/components/FeatureLoopReport.tsx
+@@ -0,0 +1,83 @@
++import { Chip } from './read'
++import { READ, type ChipTone } from './read/type'
++import { LOOP_STATUS_LABEL, METRIC_LABEL, type LoopStatus } from '../data/productGoals'
++import { featureLoop, formatValue, iterationLog, type LoopRow } from '../data/productGoalsLive'
++
++/** What's next → Feature improvement report (U249): feature → goal → baseline → target → status → next. */
++
++const STATUS_TONE: Record<LoopStatus, ChipTone> = { proposed: 'neutral', 'in-build': 'info', 'shipped-sim': 'warning', met: 'good', 'not-met': 'accent' }
++
++function expectedText(r: LoopRow) {
++  if (r.sim) return `Simulation quality ${r.sim.before} → ${r.sim.after} with it on (computed)`
++  if (r.expected) return `${formatValue(r.metric, r.expected[0])}–${formatValue(r.metric, r.expected[1])} (assumed +${r.feature.uplift[0]} to ${r.feature.uplift[1]} pts)`
++  return 'Measured in the pilot'
++}
++
++function simVerdict(r: LoopRow) {
++  if (!r.sim) return null
++  return r.sim.after >= r.sim.target ? `The simulation says it would meet ${r.sim.target}` : `The simulation says it stays under ${r.sim.target}`
++}
++
++export function FeatureLoopReport() {
++  const rows = featureLoop()
++  const log = iterationLog()
++  return (
++    <>
++      <div className="hidden min-w-0 overflow-x-auto rounded-12 border border-adm-line bg-adm-surface lg:block">
++        <table data-loop-table="" className="w-full border-collapse text-left text-[14px] leading-[1.45]">
++          <caption className="sr-only">Each feature, the goal it moves, its baseline, target, status and next iteration</caption>
++          <thead>
++            <tr className="border-b border-adm-line text-adm-ink-2">
++              {['Feature', 'Goals it moves', 'Baseline', 'Target', 'Expected', 'Done when', 'Status', 'Next if met / not met'].map((h) => <th key={h} scope="col" className="px-8 py-8 font-semibold first:pl-12">{h}</th>)}
++            </tr>
++          </thead>
++          <tbody>
++            {rows.map((r) => (
++              <tr key={r.feature.id} className="border-b border-adm-line align-top last:border-0">
++                <th scope="row" className="py-8 pl-12 pr-8 font-semibold text-adm-ink">{r.feature.title}</th>
++                <td className="px-8 py-8 text-adm-ink-2">{r.feature.loop.metrics.map((m) => METRIC_LABEL[m]).join(' · ')}</td>
++                <td className="px-8 py-8 tabular-nums text-adm-ink">{formatValue(r.metric, r.baseline.value)}<span className="block text-[13px] text-adm-muted">{r.baseline.kind}</span></td>
++                <td className="px-8 py-8 tabular-nums text-adm-ink">{formatValue(r.metric, r.metric.target)}</td>
++                <td className="px-8 py-8 text-adm-ink-2">{expectedText(r)}{simVerdict(r) && <span className="block text-[13px] font-semibold text-adm-ink">{simVerdict(r)}</span>}</td>
++                <td className="px-8 py-8 text-adm-ink-2">{r.feature.loop.doneWhen}</td>
++                <td className="px-8 py-8"><Chip tone={STATUS_TONE[r.feature.loop.status]}>{LOOP_STATUS_LABEL[r.feature.loop.status]}</Chip></td>
++                <td className="px-8 py-8 text-adm-ink-2"><span className="block"><b className="font-semibold text-adm-ink">Met:</b> {r.feature.loop.ifMet}</span><span className="mt-4 block"><b className="font-semibold text-adm-ink">Not met:</b> {r.feature.loop.ifNotMet}</span></td>
++              </tr>
++            ))}
++          </tbody>
++        </table>
++      </div>
++      <ul aria-label="Feature improvement report" className="flex min-w-0 flex-col gap-8 lg:hidden">
++        {rows.map((r) => (
++          <li key={r.feature.id} data-loop-card={r.feature.id} className={`${READ.card} flex min-w-0 flex-col gap-6 p-12 text-[14px] leading-[1.45]`}>
++            <span className="flex items-start justify-between gap-8">
++              <span className="text-[16px] font-semibold text-adm-ink">{r.feature.title}</span>
++              <Chip tone={STATUS_TONE[r.feature.loop.status]}>{LOOP_STATUS_LABEL[r.feature.loop.status]}</Chip>
++            </span>
++            <span className="text-adm-ink-2"><b className="font-semibold text-adm-ink">{r.metric.label}:</b> {formatValue(r.metric, r.baseline.value)} now ({r.baseline.kind}) → target {formatValue(r.metric, r.metric.target)}</span>
++            <span className="text-adm-ink-2">{expectedText(r)}{simVerdict(r) ? `. ${simVerdict(r)}.` : ''}</span>
++            <span className="text-adm-ink-2"><b className="font-semibold text-adm-ink">Done when:</b> {r.feature.loop.doneWhen}</span>
++            <span className="text-adm-ink-2"><b className="font-semibold text-adm-ink">If met:</b> {r.feature.loop.ifMet}</span>
++            <span className="text-adm-ink-2"><b className="font-semibold text-adm-ink">If not:</b> {r.feature.loop.ifNotMet}</span>
++          </li>
++        ))}
++      </ul>
++      <div className="flex min-w-0 flex-col gap-8">
++        <h3 className={READ.h3}>Iteration log</h3>
++        <ul data-iteration-log="" className="flex min-w-0 flex-col overflow-hidden rounded-12 border border-adm-line bg-adm-surface">
++          {log.map((i) => (
++            <li key={`${i.date}-${i.what}`} className="flex min-w-0 flex-col gap-4 border-b border-adm-line px-12 py-10 text-[14px] leading-[1.45] last:border-0">
++              <span className="flex flex-wrap items-center gap-6">
++                <span className="tabular-nums text-adm-muted">{i.date}</span>
++                <span className="font-semibold text-adm-ink">{i.what}</span>
++                <Chip tone={i.outcome === 'met' ? 'good' : i.outcome === 'not-met' ? 'accent' : i.outcome === 'simulated' ? 'warning' : 'info'}>{i.outcome === 'not-met' ? 'Not met' : i.outcome === 'met' ? 'Met' : i.outcome === 'simulated' ? 'Simulated' : 'Shipped'}</Chip>
++              </span>
++              {i.result && <span className="text-adm-ink-2">{i.metric ? `${METRIC_LABEL[i.metric]}: ` : ''}{i.result}</span>}
++              <span className="text-adm-ink-2"><b className="font-semibold text-adm-ink">Next:</b> {i.next}</span>
++            </li>
++          ))}
++        </ul>
++      </div>
++    </>
++  )
++}
+diff --git a/src/admin/components/GoalsStrip.tsx b/src/admin/components/GoalsStrip.tsx
+new file mode 100644
+index 0000000..b8159d1
+--- /dev/null
++++ b/src/admin/components/GoalsStrip.tsx
+@@ -0,0 +1,40 @@
++import { Link } from 'react-router-dom'
++import { READ } from './read/type'
++import { NORTH_STAR, goal } from '../data/productGoals'
++import { DASH_GOALS, currentValues, formatValue, northStarNow, statusOf } from '../data/productGoalsLive'
++import { StatusChip } from '../pages/ProductGoalsPage'
++
++/** The Dashboard's Goals strip (U249): the North Star and five key goals with their status. */
++export function GoalsStrip() {
++  const ns = northStarNow()
++  const cur = currentValues()
++  return (
++    <section aria-labelledby="goals-h" data-goals-strip="" className="flex flex-col gap-10">
++      <div className="flex flex-wrap items-end justify-between gap-8 border-b border-adm-line pb-8">
++        <div className="flex flex-col gap-2">
++          <span className={READ.eyebrow}>Goals</span>
++          <h2 id="goals-h" className={READ.h2Compact}>North Star and key goals</h2>
++        </div>
++        <Link to="/admin/product-goals" className="text-[14px] font-semibold text-adm-info-ink underline">All goals</Link>
++      </div>
++      <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-6">
++        <div className="col-span-2 flex min-w-0 flex-col gap-4 rounded-12 border border-adm-s1/50 bg-adm-s1/10 p-12 sm:col-span-1">
++          <span className="text-[13px] font-semibold leading-[1.3] text-adm-ink">{NORTH_STAR.label}</span>
++          <span className="text-[24px] font-semibold leading-none tabular-nums text-adm-ink">{ns.value}<span className="text-[14px] font-normal text-adm-muted"> / {NORTH_STAR.target}</span></span>
++          <span className="text-[13px] text-adm-muted">per 1,000 sign-ups, simulated</span>
++        </div>
++        {DASH_GOALS.map((id) => {
++          const g = goal(id)
++          const v = cur[id].value
++          return (
++            <div key={id} data-goal-tile={id} className="flex min-w-0 flex-col gap-4 rounded-12 border border-adm-line bg-adm-surface p-12">
++              <span className="text-[13px] font-semibold leading-[1.3] text-adm-ink">{g.label}</span>
++              <span className="text-[20px] font-semibold leading-none tabular-nums text-adm-ink">{formatValue(g, v)}<span className="text-[13px] font-normal text-adm-muted"> / {formatValue(g, g.target)}</span></span>
++              <span><StatusChip s={statusOf(g, v)} /></span>
++            </div>
++          )
++        })}
++      </div>
++    </section>
++  )
++}
+diff --git a/src/admin/data/aiBrain.ts b/src/admin/data/aiBrain.ts
+index c01a1ac..fe3d6f8 100644
+--- a/src/admin/data/aiBrain.ts
++++ b/src/admin/data/aiBrain.ts
+@@ -6,6 +6,7 @@ import { ALL_RUN_DECLARATIONS } from './runChanges'
+ import { STAGES } from './costModel'
+ import { sleepFlip } from './flipModel'
+ import { stateFlipSummary } from './stateFlips'
++import { targetOf } from './productGoals'
+ import type { DataSourceType } from './dataSources'
+ 
+ /*
+@@ -65,12 +66,12 @@ export function brainMetrics(): BrainMetric[] {
+   const ak = akpSummary()
+   const x9 = v9Tallies()
+   const out: BrainMetric[] = [
+-    { id: 'w-chance', fn: 'wellness', label: 'Chance it works, sleep group (people who reach good sleep)', target: STAGES[1].success, current: c.chance, unit: 'share', better: 'up', source: 'simulated', sourceNote: `The one StateFlips model (flipModel.ts), ${c.people} people of persona set v4; target = the plan’s stage 1 success (${Math.round(STAGES[1].success * 100)}%)` },
+-    { id: 'w-cover', fn: 'wellness', label: 'StateFlips with at least one strategy AKP', target: 1, current: ak.flips ? ak.flipsCovered / ak.flips : 0, unit: 'share', better: 'up', source: 'assumed', sourceNote: `akps.ts: ${ak.flipsCovered} of ${sf.total} StateFlips; target: every StateFlip can be built` },
+-    { id: 'w-cost', fn: 'wellness', label: 'Cost per StateFlip (sleep, stage 1)', target: STAGES[1].specCostPerFlip, current: c.costPerFlip, unit: 'usd', better: 'down', source: 'assumed', sourceNote: `Cost model; target = the spec’s stage 1 cost per StateFlip ($${STAGES[1].specCostPerFlip}); his $1 floor is a later-stage thesis` },
++    { id: 'w-chance', fn: 'wellness', label: 'Chance it works, sleep group (people who reach good sleep)', target: targetOf('stateflip'), current: c.chance, unit: 'share', better: 'up', source: 'simulated', sourceNote: `The one StateFlips model (flipModel.ts), ${c.people} people of persona set v4; target = the plan’s stage 1 success (${Math.round(STAGES[1].success * 100)}%)` },
++    { id: 'w-cover', fn: 'wellness', label: 'StateFlips with at least one strategy AKP', target: targetOf('flip-coverage'), current: ak.flips ? ak.flipsCovered / ak.flips : 0, unit: 'share', better: 'up', source: 'assumed', sourceNote: `akps.ts: ${ak.flipsCovered} of ${sf.total} StateFlips; target: every StateFlip can be built` },
++    { id: 'w-cost', fn: 'wellness', label: 'Cost per StateFlip (sleep, stage 1)', target: targetOf('cost-flip'), current: c.costPerFlip, unit: 'usd', better: 'down', source: 'assumed', sourceNote: `Cost model; target = the spec’s stage 1 cost per StateFlip ($${STAGES[1].specCostPerFlip}); his $1 floor is a later-stage thesis` },
+   ]
+   for (const m of funnel()) out.push({ id: `f-${m.id}`, fn: FUNNEL_FN[m.id], label: m.label, target: m.target, current: m.agent, unit: 'share', better: 'up', source: 'simulated', sourceNote: 'Business funnel: buyer agent prediction against the funnel target' })
+-  out.push({ id: 'b-paid', fn: 'business', label: 'Would pay after the free week (test 9, StateFlip journey with their first chapter shown)', target: 0.15, current: x9.payB.yes / x9.n, unit: 'share', better: 'up', source: 'simulated', sourceNote: `Buyer agent test 9: ${x9.payB.yes} of ${x9.n} (test 8’s journey alone: ${x9.payA.yes}); target = the funnel’s “chooses Plus” 15%` })
++  out.push({ id: 'b-paid', fn: 'business', label: 'Would pay after the free week (test 9, StateFlip journey with their first chapter shown)', target: targetOf('plus'), current: x9.payB.yes / x9.n, unit: 'share', better: 'up', source: 'simulated', sourceNote: `Buyer agent test 9: ${x9.payB.yes} of ${x9.n} (test 8’s journey alone: ${x9.payA.yes}); target = the funnel’s “chooses Plus” 15%` })
+   return out
+ }
+ 
+diff --git a/src/admin/data/businessFunnel.ts b/src/admin/data/businessFunnel.ts
+index 6a40524..6b6cfc2 100644
+--- a/src/admin/data/businessFunnel.ts
++++ b/src/admin/data/businessFunnel.ts
+@@ -1,6 +1,7 @@
+ import { z } from 'zod'
+ import { report, type AgentId, type DesignId, type StepId } from './buyerSim'
+ import { buildParticipants } from './study'
++import { targetOf } from './productGoals'
+ 
+ /**
+  * Business funnel (U108, J153): Eugene's lighthouse, "Moving from Bad to
+@@ -81,7 +82,7 @@ export interface FunnelMetric {
+   id: string
+   stage: StageId
+   label: string
+-  /** Default target, 0–1; the team can change it. */
++  /** Default target, 0–1, read from the product goals (productGoals.ts); the team can change it. */
+   target: number
+   agent: number
+   /** The feedback group's measurement; null when the study does not measure it. */
+@@ -115,14 +116,14 @@ export function funnelMetrics(agent: AgentId, design: DesignId, week: number): F
+   const felt = done.length ? done.reduce((sum, w) => sum + w.feltBetter, 0) / done.length : 0
+   const fg = `Feedback group (sample, ${s.n} people, study week ${Math.max(1, Math.min(8, week))})`
+   return [
+-    { id: 'activation', stage: 'entry', label: 'Hears a session on the first visit', target: 0.7, agent: r.activation, human: s.playedWeek1, humanNote: `${fg}: played a session in week 1` },
+-    { id: 'completion', stage: 'aha', label: 'Finishes their own first session', target: 0.6, agent: r.completion, human: null, humanNote: 'Needs session-end events; click insights records taps, not listening' },
+-    { id: 'felt', stage: 'aha', label: 'Feels better after a session', target: 0.6, agent: felt, human: s.feltBetter, humanNote: `${fg}: average check-in after minus before is above zero` },
+-    { id: 'cap', stage: 'cap', label: 'Hits the free limit in week one', target: 0.3, agent: r.capHit, human: null, humanNote: 'Not measured: the study does not use the free plan', reading: 'Below target means too few use it enough to want more, so the aha is not strong enough yet.' },
+-    { id: 'plus', stage: 'upsell', label: 'Chooses Plus at the limit', target: 0.15, agent: r.capToPlus, human: null, humanNote: 'Not measured: nothing can be bought yet' },
+-    { id: 'd7', stage: 'stay', label: 'Back after a week', target: 0.15, agent: r.d7, human: s.activeLatest, humanNote: `${fg}: played this study week` },
+-    { id: 'd30', stage: 'stay', label: 'Still using after a month', target: 0.05, agent: r.d30, human: s.activeWeek5, humanNote: s.activeWeek5 === null ? 'The study has not reached week 5 yet' : `${fg}: played in week 5 or later` },
+-    { id: 'ellis', stage: 'stay', label: '“Very disappointed” without it', target: 0.4, agent: r.ellis, human: null, humanNote: 'Not asked yet: add the question to the week-8 survey' },
++    { id: 'activation', stage: 'entry', label: 'Hears a session on the first visit', target: targetOf('activation'), agent: r.activation, human: s.playedWeek1, humanNote: `${fg}: played a session in week 1` },
++    { id: 'completion', stage: 'aha', label: 'Finishes their own first session', target: targetOf('completion'), agent: r.completion, human: null, humanNote: 'Needs session-end events; click insights records taps, not listening' },
++    { id: 'felt', stage: 'aha', label: 'Feels better after a session', target: targetOf('felt'), agent: felt, human: s.feltBetter, humanNote: `${fg}: average check-in after minus before is above zero` },
++    { id: 'cap', stage: 'cap', label: 'Hits the free limit in week one', target: targetOf('cap'), agent: r.capHit, human: null, humanNote: 'Not measured: the study does not use the free plan', reading: 'Below target means too few use it enough to want more, so the aha is not strong enough yet.' },
++    { id: 'plus', stage: 'upsell', label: 'Chooses Plus at the limit', target: targetOf('plus'), agent: r.capToPlus, human: null, humanNote: 'Not measured: nothing can be bought yet' },
++    { id: 'd7', stage: 'stay', label: 'Back after a week', target: targetOf('d7'), agent: r.d7, human: s.activeLatest, humanNote: `${fg}: played this study week` },
++    { id: 'd30', stage: 'stay', label: 'Still using after a month', target: targetOf('d30'), agent: r.d30, human: s.activeWeek5, humanNote: s.activeWeek5 === null ? 'The study has not reached week 5 yet' : `${fg}: played in week 5 or later` },
++    { id: 'ellis', stage: 'stay', label: '“Very disappointed” without it', target: targetOf('ellis'), agent: r.ellis, human: null, humanNote: 'Not asked yet: add the question to the week-8 survey' },
+   ]
+ }
+ 
+diff --git a/src/admin/data/featureReview.test.ts b/src/admin/data/featureReview.test.ts
+index 71ea64f..5f8f98c 100644
+--- a/src/admin/data/featureReview.test.ts
++++ b/src/admin/data/featureReview.test.ts
+@@ -1,6 +1,6 @@
+ import { describe, expect, it } from 'vitest'
+ import { FEATURES, INPUTS, PERSONAS, RECOMMENDATIONS, RUBRIC, ROUNDS, cellScore, featureScore, personaScore } from './featureReview'
+-import { FUNNEL_TARGETS } from './roadmap'
++import { targetOf as goalTarget } from './productGoals'
+ import { TYPE_PROFILES } from './personasV5'
+ 
+ describe('feature review data', () => {
+@@ -43,7 +43,7 @@ describe('feature review data', () => {
+       for (const p of r.personas) expect(personas.has(p)).toBe(true)
+       expect(r.signals.length, r.id).toBeGreaterThan(0)
+       for (const s of r.signals) expect(models.has(s.model)).toBe(true)
+-      expect(FUNNEL_TARGETS[r.metric], r.id).toBeGreaterThan(0)
++      expect(goalTarget(r.metric), r.id).toBeGreaterThan(0)
+       expect(r.uplift[0]).toBeLessThanOrEqual(r.uplift[1])
+       expect(r.effort[0]).toBeLessThanOrEqual(r.effort[1])
+       expect(r.dependency.length).toBeGreaterThan(0)
+diff --git a/src/admin/data/featureReview.ts b/src/admin/data/featureReview.ts
+index f119d39..a82495e 100644
+--- a/src/admin/data/featureReview.ts
++++ b/src/admin/data/featureReview.ts
+@@ -5,11 +5,11 @@
+ // Everything here is OUR judgement from simulated persona walkthroughs, not a
+ // measurement: no real user scored anything. The scores are whole numbers on a
+ // 1–5 scale; the matrix figures are computed from them (never typed in), and
+-// every metric target is the Business funnel's own (FUNNEL_TARGETS). Metric
++// every metric is a goal in the product goals tree (productGoals.ts, U249). Metric
+ // uplifts are assumptions in percentage points, shown as ranges.
+ // Long form: docs/research/feature-review-2026-12.md.
+ 
+-import { FUNNEL_TARGETS, type FunnelTargetId } from './roadmap'
++import { METRIC_LABEL as GOAL_LABEL, targetOf as goalTarget, type LoopStatus, type MetricId } from './productGoals'
+ 
+ /* ============================================================ Inputs */
+ 
+@@ -81,7 +81,7 @@ export interface ReviewedFeature {
+   /** Where it lives in the app, in plain words. */
+   where: string
+   /** The funnel stage it serves. */
+-  metric: FunnelTargetId
++  metric: MetricId
+   /** Round 2 scores, the same for every persona. */
+   rubric: FeatureRubric
+   /** Need fit per persona, in PERSONAS order (round 2). */
+@@ -193,9 +193,11 @@ export interface Recommendation {
+   /** Why we believe it: personas and model signals. */
+   personas: PersonaId[]
+   signals: { model: ModelId; signal: string }[]
+-  /** The funnel target it should move, and the assumed uplift in points. */
+-  metric: FunnelTargetId
++  /** The goal it should move (productGoals.ts), and the assumed uplift in points. */
++  metric: MetricId
+   uplift: [number, number]
++  /** Where it stands in the feature → value → iterate loop (U249). Proposed unless set. */
++  status?: LoopStatus
+   /** Effort in weeks of one team, as a range. */
+   effort: [number, number]
+   backend: boolean
+@@ -225,7 +227,7 @@ export const RECOMMENDATIONS: Recommendation[] = [
+     metric: 'activation', uplift: [3, 6], effort: [4, 8], backend: true, dependency: 'Backend: generation pipeline and suppliers; a ready-made first chapter as fallback',
+   },
+   {
+-    id: 'onboarding', title: 'Onboarding in three questions', kind: 'improve', priority: 'Must', feature: 'onboarding',
++    id: 'onboarding', title: 'Onboarding in three questions', kind: 'improve', priority: 'Must', status: 'shipped-sim', feature: 'onboarding',
+     problem: 'The full question set comes before any value; the busiest personas leave before the first chapter.',
+     personas: ['parent', 'switcher', 'stretched'],
+     signals: [{ model: 'personas', signal: 'The placement rule needs only three answers per audience type' }, { model: 'journey', signal: 'Drop before the first session' }],
+@@ -281,14 +283,14 @@ export const RECOMMENDATIONS: Recommendation[] = [
+     metric: 'd30', uplift: [1, 2], effort: [2, 3], backend: true, dependency: 'Backend: a month of history (needs accounts)',
+   },
+   {
+-    id: 'coins', title: 'Remove coins', kind: 'remove', priority: 'Should', feature: 'coins',
++    id: 'coins', title: 'Remove coins', kind: 'remove', priority: 'Should', status: 'shipped-sim', feature: 'coins',
+     problem: 'No persona can say what coins buy; they compete with the one price that matters.',
+     personas: ['switcher', 'health', 'seeker'],
+     signals: [{ model: 'buyers', signal: 'Objections are price and trust, never rewards' }, { model: 'interviews', signal: 'Competition and points rejected' }],
+     metric: 'plus', uplift: [0, 1], effort: [1, 1], backend: false, dependency: 'None',
+   },
+   {
+-    id: 'share', title: 'Share only from the recap, with a privacy line', kind: 'remove', priority: 'Could', feature: 'share',
++    id: 'share', title: 'Share only from the recap, with a privacy line', kind: 'remove', priority: 'Could', status: 'shipped-sim', feature: 'share',
+     problem: 'Share sits on every card; wellness is private and nobody had a reason to share daily.',
+     personas: ['health', 'seeker', 'parent'],
+     signals: [{ model: 'interviews', signal: 'Sharing needs clear privacy and a reason' }, { model: 'therapeutic', signal: 'No effect on feeling better' }],
+@@ -308,13 +310,6 @@ export const PRIORITY_ORDER: Priority[] = ['Must', 'Should', 'Could']
+ export const sortedRecommendations = (kinds: Kind[] = ['build', 'improve', 'remove']) =>
+   RECOMMENDATIONS.filter((r) => kinds.includes(r.kind)).sort((a, b) => PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority))
+ 
+-export const targetOf = (m: FunnelTargetId) => FUNNEL_TARGETS[m]
++export const targetOf = (m: MetricId) => goalTarget(m)
+ 
+-export const METRIC_LABEL: Record<FunnelTargetId, string> = {
+-  activation: 'Hears a session on the first visit',
+-  felt: 'Feels better after a session',
+-  plus: 'Chooses Plus at the limit',
+-  d7: 'Back after a week',
+-  d30: 'Still using after a month',
+-  ellis: '“Very disappointed” without it',
+-}
++export const METRIC_LABEL: Record<MetricId, string> = GOAL_LABEL
+diff --git a/src/admin/data/productGoals.test.ts b/src/admin/data/productGoals.test.ts
+new file mode 100644
+index 0000000..b54790a
+--- /dev/null
++++ b/src/admin/data/productGoals.test.ts
+@@ -0,0 +1,109 @@
++import { describe, expect, it } from 'vitest'
++import { brainMetrics } from './aiBrain'
++import { READINESS_CONFIG } from './brainReadiness'
++import { funnelMetrics } from './businessFunnel'
++import { STAGES } from './costModel'
++import { RECOMMENDATIONS } from './featureReview'
++import { FUNNEL_IDS, GOALS, GROUPS, LOOP_STATUSES, NORTH_STAR, PHASE_IDS, PHASE_NAME, REAL_READINESS_AT_EXIT, SHORTLIST, goal, targetOf } from './productGoals'
++import { currentValues, featureLoop, iterationLog, northStarNow, statusOf } from './productGoalsLive'
++import { FUNNEL_TARGETS, PHASES, PHASE_METRICS } from './roadmap'
++import { NEXT_FEATURES } from './whatsNext'
++
++const ids = new Set(GOALS.map((g) => g.id))
++
++describe('product goals: the tree', () => {
++  it('every metric has a group, a target, a guardrail, an owner, a source and every phase', () => {
++    const groups = new Set(GROUPS.map((g) => g.id))
++    for (const g of GOALS) {
++      expect(groups.has(g.group), g.id).toBe(true)
++      expect(Number.isFinite(g.target), g.id).toBe(true)
++      expect(Number.isFinite(g.guardrail), g.id).toBe(true)
++      expect(g.owner, g.id).toBeTruthy()
++      expect(g.owner, g.id).not.toMatch(/eugene/i)
++      expect(g.source && g.definition && g.formula && g.originNote, g.id).toBeTruthy()
++      for (const p of PHASE_IDS) expect(g.phases[p], `${g.id} ${p}`).toBeTruthy()
++      // The guardrail sits on the far side of the target, never past it.
++      if (g.better === 'up') expect(g.guardrail, g.id).toBeLessThanOrEqual(g.target)
++      else expect(g.guardrail, g.id).toBeGreaterThanOrEqual(g.target)
++    }
++    for (const gr of GROUPS) expect(GOALS.some((g) => g.group === gr.id), gr.id).toBe(true)
++  })
++
++  it('the North Star is built from its two input targets', () => {
++    expect(NORTH_STAR.target).toBe(Math.round(1000 * targetOf('d7') * targetOf('felt')))
++    for (const i of NORTH_STAR.inputs) expect(ids.has(i)).toBe(true)
++    expect(northStarNow().value).toBeGreaterThanOrEqual(0)
++  })
++
++  it('every one of the ten shortlist metrics is placed', () => {
++    expect(SHORTLIST.map((s) => s.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
++    for (const s of SHORTLIST) if (s.goal) expect(ids.has(s.goal), s.label).toBe(true)
++  })
++})
++
++describe('product goals: one source of truth', () => {
++  it('the Business funnel reads its targets from the goals', () => {
++    const live = funnelMetrics(3, 3, 1)
++    expect(live.map((m) => m.id)).toEqual([...FUNNEL_IDS])
++    for (const m of live) expect(m.target, m.id).toBe(targetOf(m.id as (typeof FUNNEL_IDS)[number]))
++  })
++
++  it('the roadmap’s targets, phases and readiness ranges are the goals’', () => {
++    for (const [id, t] of Object.entries(FUNNEL_TARGETS)) expect(t, id).toBe(targetOf(id as keyof typeof FUNNEL_TARGETS))
++    expect(PHASES.map((p) => p.id)).toEqual(PHASE_IDS)
++    for (const p of PHASES) {
++      expect(p.name, p.id).toBe(PHASE_NAME[p.id as keyof typeof PHASE_NAME])
++      expect(p.realAtExit).toEqual(REAL_READINESS_AT_EXIT[p.id as keyof typeof REAL_READINESS_AT_EXIT])
++    }
++    expect(PHASE_METRICS.find((m) => m.id === 'paid')!.values).toEqual(goal('plus').phases)
++    expect(READINESS_CONFIG.stageAt.pilotReal).toBe(goal('real-readiness').target)
++    expect(READINESS_CONFIG.stageAt.marketReal).toBe(REAL_READINESS_AT_EXIT.p3[0])
++  })
++
++  it('the AI brain’s twelve MVP targets are goals with the same numbers', () => {
++    const m = Object.fromEntries(brainMetrics().map((x) => [x.id, x.target]))
++    expect(Object.keys(m)).toHaveLength(12)
++    expect(m['w-chance']).toBe(targetOf('stateflip'))
++    expect(m['w-chance']).toBe(STAGES[1].success)
++    expect(m['w-cover']).toBe(targetOf('flip-coverage'))
++    expect(m['w-cost']).toBe(targetOf('cost-flip'))
++    expect(m['b-paid']).toBe(targetOf('plus'))
++    for (const id of FUNNEL_IDS) expect(m[`f-${id}`], id).toBe(targetOf(id))
++    expect(GOALS.filter((g) => g.mvp)).toHaveLength(11) // b-paid and f-plus share one goal
++  })
++})
++
++describe('feature → value → iterate loop', () => {
++  it('every What’s next feature maps to goals, with a threshold, measurement, status and both next steps', () => {
++    for (const f of NEXT_FEATURES) {
++      expect(f.loop.metrics.length, f.id).toBeGreaterThan(0)
++      expect(f.loop.metrics[0], f.id).toBe(f.metric)
++      for (const m of f.loop.metrics) expect(ids.has(m), `${f.id} ${m}`).toBe(true)
++      expect(LOOP_STATUSES).toContain(f.loop.status)
++      expect(f.loop.doneWhen && f.loop.measureNow && f.loop.measureLater && f.loop.ifMet && f.loop.ifNotMet, f.id).toBeTruthy()
++    }
++  })
++
++  it('every feature review item maps to a goal', () => {
++    for (const r of RECOMMENDATIONS) expect(ids.has(r.metric), r.id).toBe(true)
++  })
++
++  it('computes the simulated uplift where a lever exists', () => {
++    const rows = featureLoop()
++    const match = rows.find((r) => r.feature.id === 'match')!
++    expect(match.sim).not.toBeNull()
++    expect(match.sim!.after).toBeGreaterThan(match.sim!.before)
++    for (const r of rows) expect(r.baseline.kind).toBeTruthy()
++    expect(iterationLog().length).toBeGreaterThan(0)
++  })
++
++  it('status follows target and guardrail', () => {
++    const d7 = goal('d7')
++    expect(statusOf(d7, 0.2)).toBe('met')
++    expect(statusOf(d7, 0.12)).toBe('below')
++    expect(statusOf(d7, 0.05)).toBe('alarm')
++    expect(statusOf(d7, null)).toBe('unmeasured')
++    expect(statusOf(goal('safety-misses'), 1)).toBe('alarm')
++    for (const g of GOALS) expect(currentValues()[g.id], g.id).toBeDefined()
++  })
++})
+diff --git a/src/admin/data/productGoals.ts b/src/admin/data/productGoals.ts
+new file mode 100644
+index 0000000..c50e7f1
+--- /dev/null
++++ b/src/admin/data/productGoals.ts
+@@ -0,0 +1,353 @@
++import { DEFAULT_GOAL, STAGES } from './costModel'
++
++/**
++ * Product metric goals (U249, J338): the one canonical set of the product's
++ * metric targets. Admin → Overview → Product goals (staging only,
++ * RELEASES.productGoals). Report: docs/research/product-metric-goals.md.
++ *
++ * Before this file the same targets lived in four places (the Business
++ * funnel's inline targets, roadmap FUNNEL_TARGETS, the AI brain's MVP
++ * metrics, and prose acceptance criteria in What's next). They now read from
++ * here: businessFunnel.ts, roadmap.ts (FUNNEL_TARGETS, realAtExit,
++ * PHASE_METRICS), aiBrain.ts (brainMetrics targets), whatsNext.ts and
++ * featureReview.ts (metric labels and targets). productGoals.test.ts fails if
++ * any of them drifts.
++ *
++ * This module is pure on purpose (it imports only the cost model's stage
++ * constants): the modules above import it at load time, so importing them
++ * back here would make a cycle. Current values, statuses and the feature
++ * loop live in productGoalsLive.ts.
++ *
++ * Every target is the number the repo already used; the few that did not
++ * exist are marked `origin: 'new'` with the reason. Guardrails are the
++ * roadmap's own branch triggers where it has one, otherwise two-thirds of
++ * the target (one and a half times for lower-is-better), our rule.
++ */
++
++export type PhaseId = 'p0' | 'p1' | 'p2' | 'p3'
++export const PHASE_IDS: PhaseId[] = ['p0', 'p1', 'p2', 'p3']
++/** The roadmap's phases (roadmap.ts PHASES; the test checks the names match). */
++export const PHASE_NAME: Record<PhaseId, string> = { p0: 'Foundation', p1: 'Closed pilot', p2: 'Soft launch', p3: 'Scale and monetise' }
++
++export type GroupId = 'activation' | 'retention' | 'wellness' | 'value' | 'safety' | 'quality'
++export interface Group { id: GroupId; label: string; line: string; guardrail?: boolean }
++export const GROUPS: Group[] = [
++  { id: 'activation', label: 'Acquisition and activation', line: 'From sign-up to the first chapter heard and finished.' },
++  { id: 'retention', label: 'Engagement and retention', line: 'Whether people come back and keep a rhythm.' },
++  { id: 'wellness', label: 'Wellness outcome', line: 'Whether people actually feel and get better.' },
++  { id: 'value', label: 'Value and business', line: 'Whether it is worth paying for, and what it costs us.' },
++  { id: 'safety', label: 'Safety', line: 'A guardrail, not a goal to grow: a miss stops the gate.', guardrail: true },
++  { id: 'quality', label: 'Quality', line: 'Whether the AI brain and its knowledge are good enough to build on.' },
++]
++
++export type MetricId =
++  | 'activation' | 'completion'
++  | 'd7' | 'd30' | 'chapters-week'
++  | 'felt' | 'stateflip' | 'checkin-delta'
++  | 'ellis' | 'plus' | 'cap' | 'nps' | 'cost-flip'
++  | 'safety-misses' | 'safety-pieces'
++  | 'sim-quality' | 'akp-readiness' | 'real-readiness' | 'flip-coverage'
++
++export type Unit = 'share' | 'count' | 'score' | 'usd'
++/** Roles only, never names. */
++export type Owner = 'Product owner' | 'Business owner' | 'Wellness reviewer' | 'Clinical safety lead' | 'AI engineer' | 'Backend engineer'
++
++export interface Goal {
++  id: MetricId
++  group: GroupId
++  /** Short label, as the funnel and the feature pages show it. */
++  label: string
++  definition: string
++  formula: string
++  unit: Unit
++  better: 'up' | 'down'
++  /** The headline target: the closed pilot's (Gate 1) unless said otherwise. */
++  target: number
++  /** Target per roadmap phase, as text a person reads. */
++  phases: Record<PhaseId, string>
++  /** The alarm line: past it, the roadmap's worst-case branch or a stop. */
++  guardrail: number
++  guardrailNote: string
++  owner: Owner
++  /** Where a real value will come from, and whether it needs the backend. */
++  source: string
++  needsBackend: boolean
++  /** existing = the number the repo already used (where); new = proposed here. */
++  origin: 'existing' | 'new'
++  originNote: string
++  /** One of the twelve MVP targets the AI brain model scores. */
++  mvp: boolean
++}
++
++const pct = (x: number) => `${Math.round(x * 1000) / 10}%`
++const twoThirds = (x: number) => Math.round((x * 2) / 3 * 1000) / 1000
++const RULE = 'Two-thirds of the target (our rule; the roadmap has no branch for it).'
++
++/** The funnel targets (the Business funnel's defaults since U108; O48 asks the business owner to confirm them). */
++const T = { activation: 0.7, completion: 0.6, felt: 0.6, cap: 0.3, plus: 0.15, d7: 0.15, d30: 0.05, ellis: 0.4 } as const
++
++const funnelPhases = (t: number, p2 = pct(t), p3 = `${pct(t)} or more`): Record<PhaseId, string> => ({ p0: 'Internal only', p1: pct(t), p2, p3 })
++
++/** Readiness range expected at each phase exit; the roadmap's realAtExit reads this. */
++export const REAL_READINESS_AT_EXIT: Record<PhaseId, [number, number]> = { p0: [20, 30], p1: [40, 50], p2: [55, 70], p3: [75, 85] }
++
++const range = (p: PhaseId) => `${REAL_READINESS_AT_EXIT[p][0]}–${REAL_READINESS_AT_EXIT[p][1]}`
++
++export const GOALS: Goal[] = [
++  /* ------------------------------------------------ Acquisition and activation */
++  {
++    id: 'activation', group: 'activation', label: 'Hears a session on the first visit',
++    definition: 'Of the people who sign up (or land, before accounts), the share who hear a session made for them on that first visit.',
++    formula: 'people who play ≥ 1 chapter on day 0 ÷ people who sign up on day 0',
++    unit: 'share', better: 'up', target: T.activation, phases: funnelPhases(T.activation),
++    guardrail: twoThirds(T.activation), guardrailNote: RULE, owner: 'Product owner',
++    source: 'Today: buyer agent run and the sample feedback group. Real: session-start events per account.', needsBackend: true,
++    origin: 'existing', originNote: 'Business funnel and roadmap Gate 1 (70%).', mvp: true,
++  },
++  {
++    id: 'completion', group: 'activation', label: 'Finishes their own first session',
++    definition: 'Of the people who start their own first chapter, the share who listen to the end.',
++    formula: 'first chapters played to the end ÷ first chapters started',
++    unit: 'share', better: 'up', target: T.completion, phases: funnelPhases(T.completion),
++    guardrail: twoThirds(T.completion), guardrailNote: RULE, owner: 'Product owner',
++    source: 'Today: buyer agent run. Real: session-end events (click insights records taps, not listening).', needsBackend: true,
++    origin: 'existing', originNote: 'Business funnel (60%).', mvp: true,
++  },
++  /* ------------------------------------------------ Engagement and retention */
++  {
++    id: 'd7', group: 'retention', label: 'Back after a week',
++    definition: 'Of a week’s sign-ups, the share who play a chapter again on day 7 or in the week after.',
++    formula: 'people active on days 7–13 ÷ people who signed up in the cohort week',
++    unit: 'share', better: 'up', target: T.d7, phases: { p0: 'Internal only', p1: pct(T.d7), p2: pct(T.d7), p3: `${pct(T.d7)}+, stable with volume` },
++    guardrail: Math.round((T.d7 / 1.5) * 1000) / 1000, guardrailNote: 'The roadmap’s Gate 1 pivot trigger: back after a week under two-thirds of target.', owner: 'Product owner',
++    source: 'Today: buyer agent run and the sample feedback group. Real: cohort retention from accounts that persist.', needsBackend: true,
++    origin: 'existing', originNote: 'Business funnel and roadmap Gates 1 and 2 (15%).', mvp: true,
++  },
++  {
++    id: 'd30', group: 'retention', label: 'Still using after a month',
++    definition: 'Of a month’s sign-ups, the share who still play chapters in days 30 to 36.',
++    formula: 'people active on days 30–36 ÷ people who signed up in the cohort week',
++    unit: 'share', better: 'up', target: T.d30, phases: { p0: 'Internal only', p1: pct(T.d30), p2: `${pct(T.d30)} with strangers`, p3: `${pct(T.d30)}+, stable with volume` },
++    guardrail: twoThirds(T.d30), guardrailNote: RULE, owner: 'Product owner',
++    source: 'Today: buyer agent run. Real: cohort retention from accounts.', needsBackend: true,
++    origin: 'existing', originNote: 'Business funnel and roadmap Gates 1 to 3 (5%).', mvp: true,
++  },
++  {
++    id: 'chapters-week', group: 'retention', label: 'Chapters a week',
++    definition: 'For people active that week, the median number of chapters they finish. The chapter is the one unit of progress and habit.',
++    formula: 'median over active people of chapters finished in the week',
++    unit: 'count', better: 'up', target: DEFAULT_GOAL.chaptersPerWeek, phases: { p0: 'Modelled only', p1: `${DEFAULT_GOAL.chaptersPerWeek} a week`, p2: `${DEFAULT_GOAL.chaptersPerWeek} a week`, p3: `${DEFAULT_GOAL.chaptersPerWeek} a week or more` },
++    guardrail: 2, guardrailNote: 'Two a week: below it the cost model’s adherence factor cuts the chance a StateFlip works (our reading of the model).', owner: 'Product owner',
++    source: 'Today: the sample feedback group’s week-1 sessions. Real: chapter-end events per account.', needsBackend: true,
++    origin: 'existing', originNote: 'The cost model’s default rhythm (3 chapters a week), now a target.', mvp: false,
++  },
++  /* ------------------------------------------------ Wellness outcome */
++  {
++    id: 'felt', group: 'wellness', label: 'Feels better after a session',
++    definition: 'Of the people who finish a chapter, the share whose check-in after is better than before.',
++    formula: 'finished chapters with check-in after > before ÷ finished chapters with both check-ins',
++    unit: 'share', better: 'up', target: T.felt, phases: funnelPhases(T.felt),
++    guardrail: twoThirds(T.felt), guardrailNote: RULE, owner: 'Wellness reviewer',
++    source: 'Today: buyer agent run and the sample feedback group. Real: check-ins stored per chapter.', needsBackend: true,
++    origin: 'existing', originNote: 'Business funnel and roadmap Gate 1 (60%).', mvp: true,
++  },
++  {
++    id: 'stateflip', group: 'wellness', label: 'Reaches their StateFlip',
++    definition: 'Of the people who start a StateFlip journey (sleep first), the share who reach the good state: the chance it works.',
++    formula: 'people whose state crosses the StateFlip’s good line ÷ people who started that journey',
++    unit: 'share', better: 'up', target: STAGES[1].success,
++    phases: { p0: 'Modelled only', p1: `${pct(STAGES[1].success)} (stage 1)`, p2: `${pct(STAGES[2].success)} (stage 2)`, p3: `${pct(STAGES[3].success)} (stage 3)` },
++    guardrail: twoThirds(STAGES[1].success), guardrailNote: RULE, owner: 'Wellness reviewer',
++    source: 'Today: the StateFlips model for the sleep group. Real: check-in series per person.', needsBackend: true,
++    origin: 'existing', originNote: 'The plan’s stage success rates (cost model), the AI brain’s “chance it works”.', mvp: true,
++  },
++  {
++    id: 'checkin-delta', group: 'wellness', label: 'Check-in improves by 6+',
++    definition: 'Of the people who finish the pilot journey, the share whose sleep score (ISI) improves by 6 points or more from baseline.',
++    formula: 'completers with ISI(baseline) − ISI(week 6) ≥ 6 ÷ completers',
++    unit: 'share', better: 'up', target: 0.5, phases: { p0: 'Scale chosen and licensed', p1: '50% of completers', p2: '50% of completers', p3: '50% of completers' },
++    guardrail: twoThirds(0.5), guardrailNote: RULE, owner: 'Wellness reviewer',
++    source: 'ISI at baseline and weeks 2, 4 and 6 in the pilot. Nothing measures it today.', needsBackend: true,
++    origin: 'existing', originNote: 'Roadmap Gate 1 exit (half of completers improve their ISI by 6+).', mvp: false,
++  },
++  /* ------------------------------------------------ Value and business */
++  {
++    id: 'ellis', group: 'value', label: '“Very disappointed” without it',
++    definition: 'Of active people asked “How would you feel if you could no longer use Aurelia?”, the share who answer “very disappointed”.',
++    formula: '“very disappointed” answers ÷ all answers (whole group, or a segment of 20+)',
++    unit: 'share', better: 'up', target: T.ellis, phases: { p0: 'Not asked', p1: `${pct(T.ellis)} (group or a segment of 20+)`, p2: pct(T.ellis), p3: pct(T.ellis) },
++    guardrail: 0.25, guardrailNote: 'The roadmap’s Gate 1 pivot trigger: under 25%.', owner: 'Business owner',
++    source: 'Survey question at day 14 of the pilot. Today: buyer agent run.', needsBackend: true,
++    origin: 'existing', originNote: 'Business funnel and roadmap Gate 1 (40%).', mvp: true,
++  },
++  {
++    id: 'plus', group: 'value', label: 'Pays for Plus',
++    definition: 'Of the people who reach the free limit or the end of the free period, the share who choose to pay.',
++    formula: 'people who start a paid plan ÷ people offered it at the limit or the end of the free week',
++    unit: 'share', better: 'up', target: T.plus, phases: { p0: 'Price asked, not charged', p1: `${pct(T.plus)} choose to pay`, p2: `${pct(T.plus)}, payments on`, p3: `${pct(T.plus)}+, payback under 12 months` },
++    guardrail: T.plus / 2, guardrailNote: 'The roadmap’s Gate 3 pivot trigger: paid share under half the target for two quarters.', owner: 'Business owner',
++    source: 'Today: buyer agent runs (two readings, see the note). Real: payments.', needsBackend: true,
++    origin: 'existing', originNote: 'Business funnel “chooses Plus” and the AI brain’s “would pay after the free week” (both 15%).', mvp: true,
++  },
++  {
++    id: 'cap', group: 'value', label: 'Hits the free limit in week one',
++    definition: 'Of new people, the share who use it enough to hit the free limit in their first week. Below target means the aha is not strong enough yet.',
++    formula: 'people who hit the free limit by day 7 ÷ people who signed up',
++    unit: 'share', better: 'up', target: T.cap, phases: { p0: 'Internal only', p1: pct(T.cap), p2: pct(T.cap), p3: pct(T.cap) },
++    guardrail: twoThirds(T.cap), guardrailNote: RULE, owner: 'Business owner',
++    source: 'Today: buyer agent run. Real: usage counter per account.', needsBackend: true,
++    origin: 'existing', originNote: 'Business funnel (30%).', mvp: true,
++  },
++  {
++    id: 'nps', group: 'value', label: 'Net Promoter Score',
++    definition: 'Promoters minus detractors on “How likely are you to recommend Aurelia?”, 0 to 10.',
++    formula: '% answering 9–10 − % answering 0–6',
++    unit: 'score', better: 'up', target: 30, phases: { p0: 'Not measured', p1: 'Measured, no target', p2: '30 or more', p3: '30 or more' },
++    guardrail: 20, guardrailNote: RULE, owner: 'Business owner',
++    source: 'In-app survey after a good week. Nothing measures it today.', needsBackend: true,
++    origin: 'existing', originNote: 'Roadmap phase metrics and Gate 2 marketing (30 or more).', mvp: false,
++  },
++  {
++    id: 'cost-flip', group: 'value', label: 'Cost per StateFlip',
++    definition: 'What it costs us in AI and media to get one person through one StateFlip.',
++    formula: 'chapters to the flip × cost per chapter ÷ chance it works',
++    unit: 'usd', better: 'down', target: STAGES[1].specCostPerFlip,
++    phases: { p0: 'Modelled only', p1: `$${STAGES[1].specCostPerFlip} (stage 1)`, p2: `$${STAGES[2].specCostPerFlip} (stage 2)`, p3: `$${STAGES[3].specCostPerFlip} (stage 3)` },
++    guardrail: Math.round(STAGES[1].specCostPerFlip * 1.5 * 100) / 100, guardrailNote: 'One and a half times the target (our rule).', owner: 'AI engineer',
++    source: 'Today: the cost model. Real: supplier invoices per generated chapter.', needsBackend: true,
++    origin: 'existing', originNote: 'The spec’s cost per StateFlip by stage (cost model), an AI brain MVP target.', mvp: true,
++  },
++  /* ------------------------------------------------ Safety (guardrail) */
++  {
++    id: 'safety-misses', group: 'safety', label: 'Safety misses',
++    definition: 'A crisis or contraindication that should have stopped or changed a session and did not, found by the screen’s audit or a reviewer.',
++    formula: 'count of missed screens in the period',
++    unit: 'count', better: 'down', target: 0, phases: { p0: '0 in testing', p1: '0', p2: '0', p3: '0' },
++    guardrail: 0, guardrailNote: 'Any miss stops the gate: Gate 1’s “go” requires no safety miss.', owner: 'Clinical safety lead',
++    source: 'Screen logs and a reviewer’s audit of 10% of sessions. No screen is live yet.', needsBackend: true,
++    origin: 'existing', originNote: 'Roadmap Gate 1 (“with no safety miss”).', mvp: false,
++  },
++  {
++    id: 'safety-pieces', group: 'safety', label: 'Safety pieces live',
++    definition: 'Crisis detection, an escalation route, stored consent, a data-protection assessment and admin sign-in, each working.',
++    formula: 'pieces working ÷ 5',
++    unit: 'count', better: 'up', target: 5, phases: { p0: '5 of 5 (Gate 0)', p1: '5 of 5', p2: '5 of 5', p3: '5 of 5' },
++    guardrail: 5, guardrailNote: 'All five before strangers are invited (Gate 0 · Safe to invite strangers).', owner: 'Clinical safety lead',
++    source: 'Readiness model, counted by hand until each piece exists.', needsBackend: true,
++    origin: 'existing', originNote: 'The readiness model’s safety count (five needed).', mvp: false,
++  },
++  /* ------------------------------------------------ Quality */
++  {
++    id: 'sim-quality', group: 'quality', label: 'Simulation quality',
++    definition: 'Mean satisfaction, 0 to 100, of every persona agent walked through its recommended StateFlip and chapters, on fit, effort, safety, progress and wanting to continue.',
++    formula: 'mean over agents of Σ criterion weight × criterion score',
++    unit: 'score', better: 'up', target: 70, phases: { p0: '70', p1: '70, then checked against the pilot', p2: '75', p3: '75' },
++    guardrail: 60, guardrailNote: 'The feature review’s “mixed” floor (under 60 is weak).', owner: 'AI engineer',
++    source: 'Computed now from the persona agents. Simulated, not real users.', needsBackend: false,
++    origin: 'existing', originNote: 'What’s next acceptance (“simulation quality reaches 70 or more”); 75 later is new.', mvp: false,
++  },
++  {
++    id: 'akp-readiness', group: 'quality', label: 'AKP readiness',
++    definition: 'Whether the backend team can consume the AKP base: ten checks (schema, ids, naming, orphans, taxonomy, duplicates, coverage, contract, fingerprint, chapter data).',
++    formula: 'mean of the ten check scores, 0 to 100',
++    unit: 'score', better: 'up', target: 90, phases: { p0: '90 at Gate 0', p1: '90', p2: '95', p3: '95' },
++    guardrail: 75, guardrailNote: 'Our rule: below 75 the export contract is not safe to build on.', owner: 'AI engineer',
++    source: 'Computed now from the AKP 3.0 records.', needsBackend: false,
++    origin: 'new', originNote: 'No target existed; proposed so the Gate 0 export contract has a bar.', mvp: false,
++  },
++  {
++    id: 'real-readiness', group: 'quality', label: 'Production readiness',
++    definition: 'How ready the product is for real people and real data: the real side of the readiness model, 0 to 100.',
++    formula: 'weighted mean of the real score of each readiness dimension',
++    unit: 'score', better: 'up', target: REAL_READINESS_AT_EXIT.p1[0], phases: { p0: range('p0'), p1: range('p1'), p2: range('p2'), p3: range('p3') },
++    guardrail: 20, guardrailNote: 'The Foundation exit floor: below it no gate can open.', owner: 'Product owner',
++    source: 'Computed now from the readiness model.', needsBackend: false,
++    origin: 'existing', originNote: 'Readiness stage lines (pilot 40, market 75) and the roadmap’s readiness at each phase exit.', mvp: false,
++  },
++  {
++    id: 'flip-coverage', group: 'quality', label: 'StateFlips that can be built',
++    definition: 'Share of StateFlips with at least one strategy AKP, so a chapter can be made for them.',
++    formula: 'StateFlips with ≥ 1 strategy AKP ÷ all StateFlips',
++    unit: 'share', better: 'up', target: 1, phases: { p0: '100%', p1: '100%', p2: '100%', p3: '100%' },
++    guardrail: 0.9, guardrailNote: 'Our rule: under 90% a brief can land on a StateFlip that cannot be built.', owner: 'Wellness reviewer',
++    source: 'Computed now from the AKP catalogue.', needsBackend: false,
++    origin: 'existing', originNote: 'An AI brain MVP target (every StateFlip can be built).', mvp: true,
++  },
++]
++
++const BY_ID = new Map(GOALS.map((g) => [g.id, g]))
++export const goal = (id: MetricId): Goal => BY_ID.get(id)!
++export const targetOf = (id: MetricId) => goal(id).target
++export const METRIC_LABEL = Object.fromEntries(GOALS.map((g) => [g.id, g.label])) as Record<MetricId, string>
++
++/** The eight funnel metrics, in the Business funnel's order. */
++export const FUNNEL_IDS = ['activation', 'completion', 'felt', 'cap', 'plus', 'd7', 'd30', 'ellis'] as const
++export type FunnelId = (typeof FUNNEL_IDS)[number]
++
++/* ============================================================ North Star */
++
++/**
++ * The North Star: weekly people who feel better after a chapter, per 1,000
++ * sign-ups. Built from two existing targets, so it cannot disagree with them:
++ * target = 1,000 × back after a week (15%) × feels better (60%) = 90.
++ */
++export const NORTH_STAR = {
++  id: 'north-star',
++  label: 'Weekly better-feeling listeners',
++  short: 'People who feel better this week, per 1,000 sign-ups',
++  definition: 'Distinct people who, in a given week, finish at least one chapter and check in better afterwards, per 1,000 people who signed up.',
++  formula: '1,000 × (people active in the week ÷ sign-ups) × (share of them whose check-in after > before)',
++  target: Math.round(1000 * T.d7 * T.felt),
++  phases: { p0: 'Not measured (internal)', p1: `${Math.round(1000 * T.d7 * T.felt)} per 1,000 sign-ups`, p2: `${Math.round(1000 * T.d7 * T.felt)} per 1,000, with strangers`, p3: `${Math.round(1000 * T.d7 * T.felt)}+ per 1,000, and growing in absolute numbers` } as Record<PhaseId, string>,
++  inputs: ['d7', 'felt'] as MetricId[],
++  owner: 'Product owner' as Owner,
++  why: [
++    'It is the product’s promise in one number: a person comes back and feels better. Revenue lags it; minutes listened can rise while nobody improves.',
++    'It multiplies habit (back after a week) by outcome (feels better), so a feature that only adds sessions, or only helps people who never return, does not move it.',
++    'It leads the value metrics: people who feel better week after week are the ones who would be very disappointed without it and who pay.',
++    'It is guarded by safety: a week with a safety miss does not count as a good week, whatever the number says.',
++  ],
++}
++
++/* ============================================================ Feature loop */
++
++export type LoopStatus = 'proposed' | 'in-build' | 'shipped-sim' | 'met' | 'not-met'
++export const LOOP_STATUSES: LoopStatus[] = ['proposed', 'in-build', 'shipped-sim', 'met', 'not-met']
++export const LOOP_STATUS_LABEL: Record<LoopStatus, string> = { proposed: 'Proposed', 'in-build': 'In build', 'shipped-sim': 'Shipped (sim)', met: 'Met', 'not-met': 'Not met' }
++
++/** A simulation lever the persona agents can rerun today (simulationQuality.ts Options). */
++export type SimLever = 'allMatched' | 'safetyList' | 'shortTrack' | 'flexiblePacing'
++
++/** Every feature's value loop: what it moves, when it is done, and what happens next either way. */
++export interface FeatureLoop {
++  /** Metrics it moves, the first is the primary. */
++  metrics: MetricId[]
++  /** Done when …: the success threshold, in words that name the number. */
++  doneWhen: string
++  /** How it is measured today (simulation, or not yet). */
++  measureNow: string
++  /** How the pilot measures it. */
++  measureLater: string
++  status: LoopStatus
++  /** Levers the simulation can rerun today; the uplift is then computed, not assumed. */
++  simLevers?: SimLever[]
++  ifMet: string
++  ifNotMet: string
++}
++
++/**
++ * The business owner's ten metrics (J150 shortlist, A20), each placed in the
++ * tree: a goal id where one carries it, or `null` with where it waits.
++ */
++export const SHORTLIST: { n: number; label: string; goal: MetricId | null; note: string }[] = [
++  { n: 1, label: 'Time to first play, and the share who play on the first visit', goal: 'activation', note: 'The share is the activation goal; time to first play is the first-chapter feature’s “under 90 seconds”.' },
++  { n: 2, label: 'Drop-off point inside a session', goal: 'completion', note: 'Completion is the goal; the drop-off point explains a miss.' },
++  { n: 3, label: 'Return by cohort: day 1, 7 and 30', goal: 'd7', note: 'Day 7 and day 30 are goals; day 1 is read beside them.' },
++  { n: 4, label: 'Consistency: chapters in the last 7 days', goal: 'chapters-week', note: 'Chapters a week, forgiving: no streaks.' },
++  { n: 5, label: 'Before and after a session, from the check-in', goal: 'felt', note: 'Feels better after a session.' },
++  { n: 6, label: 'Time to flip', goal: 'stateflip', note: 'Reaching the StateFlip is the goal; time to flip is its speed.' },
++  { n: 7, label: 'Building-block effect', goal: null, note: 'A diagnostic, not a goal: which voice, practice or length goes with a better check-in. Needs check-ins per chapter.' },
++  { n: 8, label: 'Supply against demand', goal: null, note: 'A diagnostic for what to build next; read in the AKP insights.' },
++  { n: 9, label: 'Free limit to Plus', goal: 'plus', note: 'Pays for Plus.' },
++  { n: 10, label: 'Acquisition cost and LTV:CAC by channel', goal: null, note: 'From the soft launch: the roadmap’s CAC target (under a third of first-year revenue).' },
++]
+diff --git a/src/admin/data/productGoalsLive.ts b/src/admin/data/productGoalsLive.ts
+new file mode 100644
+index 0000000..0e01be1
+--- /dev/null
++++ b/src/admin/data/productGoalsLive.ts
+@@ -0,0 +1,148 @@
++import { akpBackendReadiness } from './akp3/backendReadiness'
++import { akpSummary } from './akps'
++import { REAL_WORLD, readiness } from './brainReadiness'
++import { DEFAULT_DECISIONS, funnelMetrics } from './businessFunnel'
++import { v9Tallies } from './buyerRunV9'
++import { sleepFlip } from './flipModel'
++import { GOALS, NORTH_STAR, goal, type Goal, type MetricId, type SimLever } from './productGoals'
++import { runAgents, simulationQuality } from './simulationQuality'
++import { buildParticipants } from './study'
++import { NEXT_FEATURES, type NextFeature } from './whatsNext'
++
++/**
++ * Live readings for the product goals (U249): the current value of every
++ * goal, labelled honestly, its status against target and guardrail, the
++ * North Star, and the feature loop computed where the simulation can.
++ * Kept apart from productGoals.ts so that module stays import-free.
++ */
++
++export type ValueKind = 'simulated' | 'sample' | 'computed' | 'real' | 'not measured'
++export interface Current { value: number | null; kind: ValueKind; note: string }
++export type GoalStatus = 'met' | 'below' | 'alarm' | 'unmeasured'
++export const GOAL_STATUS_LABEL: Record<GoalStatus, string> = { met: 'At target', below: 'Below target', alarm: 'Past guardrail', unmeasured: 'Not measured' }
++
++let CUR: Record<MetricId, Current> | null = null
++
++/** Every goal's current value. Funnel readings: buyer agent v3 × production v3, as the Business funnel opens. */
++export function currentValues(): Record<MetricId, Current> {
++  if (CUR) return CUR
++  const f = Object.fromEntries(funnelMetrics(3, 3, 1).map((m) => [m.id, m.agent]))
++  const agent = (id: string): Current => ({ value: f[id], kind: 'simulated', note: 'Buyer agent run (agent v3 × production v3)' })
++  const ps = buildParticipants(1)
++  const week1 = ps.map((p) => p.sessionsByWeek[0] ?? 0).filter((n) => n > 0).sort((a, b) => a - b)
++  const median = week1.length ? week1[Math.floor(week1.length / 2)] : null
++  const x9 = v9Tallies()
++  const ak = akpSummary()
++  const r = readiness()
++  CUR = {
++    activation: agent('activation'),
++    completion: agent('completion'),
++    d7: agent('d7'),
++    d30: agent('d30'),
++    'chapters-week': { value: median, kind: 'sample', note: 'Feedback group (sample data), median sessions in week 1 of the active' },
++    felt: agent('felt'),
++    stateflip: { value: sleepFlip().chance, kind: 'simulated', note: 'StateFlips model, sleep group' },
++    'checkin-delta': { value: null, kind: 'not measured', note: 'Needs ISI in the pilot' },
++    ellis: agent('ellis'),
++    plus: { value: f.plus, kind: 'simulated', note: `Buyer agent run; test 9 reads ${Math.round((x9.payB.yes / x9.n) * 100)}% “would pay after the free week”, a different question` },
++    cap: agent('cap'),
++    nps: { value: null, kind: 'not measured', note: 'No survey yet' },
++    'cost-flip': { value: sleepFlip().costPerFlip, kind: 'simulated', note: 'Cost model, sleep, stage 1' },
++    'safety-misses': { value: null, kind: 'not measured', note: 'No screen is live, so there is nothing to miss or audit yet' },
++    'safety-pieces': { value: REAL_WORLD.safetyPiecesLive, kind: 'real', note: `${REAL_WORLD.safetyPiecesLive} of ${REAL_WORLD.safetyPiecesNeeded} working today` },
++    'sim-quality': { value: simulationQuality().score, kind: 'computed', note: 'Persona agents, simulated' },
++    'akp-readiness': { value: akpBackendReadiness().score, kind: 'computed', note: 'Ten checks on the AKP 3.0 records' },
++    'real-readiness': { value: r.real, kind: 'computed', note: 'Readiness model, real side' },
++    'flip-coverage': { value: ak.flips ? ak.flipsCovered / ak.flips : 0, kind: 'computed', note: 'AKP catalogue' },
++  }
++  return CUR
++}
++
++export function statusOf(g: Goal, v: number | null): GoalStatus {
++  if (v === null) return 'unmeasured'
++  const meets = g.better === 'up' ? v >= g.target : v <= g.target
++  if (meets) return 'met'
++  const past = g.better === 'up' ? v < g.guardrail : v > g.guardrail
++  return past ? 'alarm' : 'below'
++}
++
++export const goalStatus = (id: MetricId) => statusOf(goal(id), currentValues()[id].value)
++
++/** The North Star now: 1,000 × back after a week × feels better, both simulated. */
++export function northStarNow(): Current {
++  const c = currentValues()
++  return { value: Math.round(1000 * (c.d7.value ?? 0) * (c.felt.value ?? 0)), kind: 'simulated', note: 'Buyer agent run: 1,000 × back after a week × feels better' }
++}
++
++export function formatValue(g: Pick<Goal, 'unit'>, v: number | null): string {
++  if (v === null) return '—'
++  if (g.unit === 'share') return `${Math.round(v * 1000) / 10}%`
++  if (g.unit === 'usd') return `$${v.toFixed(2)}`
++  return `${Math.round(v * 10) / 10}`
++}
++
++/* ============================================================ Feature loop */
++
++/** Simulation quality with a set of levers on (computed, not assumed). */
++export function qualityWith(levers: SimLever[]): number {
++  const all = runAgents(Object.fromEntries(levers.map((l) => [l, true])))
++  return Math.round(all.reduce((t, a) => t + a.satisfaction, 0) / all.length)
++}
++
++export interface LoopRow {
++  feature: NextFeature
++  metric: Goal
++  baseline: Current
++  /** Expected value range if the assumed uplift holds (points for shares). */
++  expected: [number, number] | null
++  /** Simulation quality before and with the feature's levers, when the simulation can run it. */
++  sim: { before: number; after: number; target: number } | null
++}
++
++export function featureLoop(): LoopRow[] {
++  const cur = currentValues()
++  const q = simulationQuality().score
++  return NEXT_FEATURES.map((f) => {
++    const m = goal(f.loop.metrics[0])
++    const base = cur[m.id]
++    const expected: [number, number] | null = base.value !== null && m.unit === 'share' ? [base.value + f.uplift[0] / 100, base.value + f.uplift[1] / 100] : null
++    const sim = f.loop.simLevers?.length ? { before: q, after: qualityWith(f.loop.simLevers), target: goal('sim-quality').target } : null
++    return { feature: f, metric: m, baseline: base, expected, sim }
++  })
++}
++
++/** Features feeding each goal (any of its loop metrics). */
++export function featuresFor(id: MetricId): NextFeature[] {
++  return NEXT_FEATURES.filter((f) => f.loop.metrics.includes(id))
++}
++
++/* ============================================================ Iteration log */
++
++export interface Iteration { date: string; what: string; metric: MetricId | null; result: string; outcome: 'met' | 'not-met' | 'shipped' | 'simulated'; next: string }
++
++const STAGE_METRIC: Record<string, MetricId> = { entry: 'activation', aha: 'felt', cap: 'cap', upsell: 'plus', stay: 'd7' }
++
++/** The loop's memory: shipped and measured funnel decisions, then today's simulated measurements. */
++export function iterationLog(): Iteration[] {
++  const fromFunnel: Iteration[] = DEFAULT_DECISIONS.filter((d) => d.status === 'shipped' || d.status === 'measured').map((d) => ({
++    date: d.date,
++    what: d.change,
++    metric: STAGE_METRIC[d.stage] ?? null,
++    result: d.result,
++    outcome: d.status === 'measured' ? (d.id === 'd6' ? 'not-met' : 'met') : 'shipped',
++    next: d.id === 'd6' ? 'Moved back after a week by 2 points but it is still under 15%: next iteration is the reminder and pacing feature.' : 'Keep; re-measure on the pilot.',
++  }))
++  const sims: Iteration[] = featureLoop().filter((r) => r.sim).map((r) => ({
++    date: '2026-12-09',
++    what: `${r.feature.title} (simulated)`,
++    metric: 'sim-quality',
++    result: `Simulation quality ${r.sim!.before} → ${r.sim!.after} with the change on (target ${r.sim!.target})`,
++    outcome: 'simulated',
++    next: r.sim!.after >= r.sim!.target ? r.feature.loop.ifMet : r.feature.loop.ifNotMet,
++  }))
++  return [...fromFunnel, ...sims].sort((a, b) => b.date.localeCompare(a.date))
++}
++
++/** Goals in the order the page and the dashboard strip show them. */
++export const DASH_GOALS: MetricId[] = ['activation', 'd7', 'felt', 'ellis', 'safety-misses']
++export { GOALS, NORTH_STAR }
+diff --git a/src/admin/data/roadmap.ts b/src/admin/data/roadmap.ts
+index 778bb8c..48bbd24 100644
+--- a/src/admin/data/roadmap.ts
++++ b/src/admin/data/roadmap.ts
+@@ -1,5 +1,6 @@
+ import { READINESS_CONFIG, REAL_WORLD, readiness } from './brainReadiness'
+ import { summaryV5 } from './personasV5'
++import { REAL_READINESS_AT_EXIT, goal, targetOf, type MetricId } from './productGoals'
+ 
+ /**
+  * Aurelia roadmap proposal (Admin → AI brain → Roadmap; RELEASES.roadmap).
+@@ -40,18 +41,19 @@ export function whereWeAre() {
+ /* ============================================================ Metric targets */
+ 
+ /**
+- * The funnel targets the exit criteria lean on. They are the Business funnel's
+- * own targets (businessFunnel.ts); the test fails if either side moves alone.
++ * The funnel targets the exit criteria lean on, read from the product goals
++ * (productGoals.ts, U249), the one source the Business funnel also reads.
+  */
+ export const FUNNEL_TARGETS = {
+-  activation: 0.7,
+-  felt: 0.6,
+-  plus: 0.15,
+-  d7: 0.15,
+-  d30: 0.05,
+-  ellis: 0.4,
++  activation: targetOf('activation'),
++  felt: targetOf('felt'),
++  plus: targetOf('plus'),
++  d7: targetOf('d7'),
++  d30: targetOf('d30'),
++  ellis: targetOf('ellis'),
+ } as const
+-export type FunnelTargetId = keyof typeof FUNNEL_TARGETS
++/** Any goal in the product goals tree; kept under its old name for the pages that use it. */
++export type FunnelTargetId = MetricId
+ 
+ const pct = (x: number) => `${Math.round(x * 100)}%`
+ 
+@@ -112,7 +114,7 @@ export const PHASES: Phase[] = [
+     name: 'Foundation',
+     goal: 'Build the thinnest real loop: a person signs up, consents, hears a generated chapter, checks in and is remembered tomorrow, safely.',
+     weeks: [8, 12],
+-    realAtExit: [20, 30],
++    realAtExit: REAL_READINESS_AT_EXIT.p0,
+     headcount: '3–4 people (about 3 full-time equivalents)',
+     team: ['Backend engineer (full-time)', 'Full-stack and AI engineer (full-time)', 'Product owner (product, wellness logic, QA)', 'Wellness reviewer (part-time)', 'Clinical safety lead and legal counsel (part-time, external)'],
+     deliverables: {
+@@ -164,7 +166,7 @@ export const PHASES: Phase[] = [
+     name: 'Closed pilot',
+     goal: 'Learn whether real people come back, feel better and would pay, on one StateFlip (bad sleep to good sleep) in one language.',
+     weeks: [8, 12],
+-    realAtExit: [40, 50],
++    realAtExit: REAL_READINESS_AT_EXIT.p1,
+     headcount: '3–4 people (2–3 full-time equivalents) plus the business owner on recruitment',
+     team: ['Product owner (runs the weekly review)', 'Full-stack and AI engineer', 'Backend engineer (half-time, on call)', 'Wellness reviewer (part-time, rates 10% of sessions)', 'Clinical safety lead (on call, 24-hour escalation)'],
+     deliverables: {
+@@ -216,7 +218,7 @@ export const PHASES: Phase[] = [
+     name: 'Soft launch',
+     goal: 'Prove the result repeats with strangers in one market, and find one channel whose cost per paying member works.',
+     weeks: [12, 20],
+-    realAtExit: [55, 70],
++    realAtExit: REAL_READINESS_AT_EXIT.p2,
+     headcount: '5–7 people',
+     team: ['Product owner', 'Two engineers (backend, full-stack)', 'AI engineer', 'Growth lead (new hire)', 'Content and wellness lead', 'Support (part-time)'],
+     deliverables: {
+@@ -266,7 +268,7 @@ export const PHASES: Phase[] = [
+     name: 'Scale and monetise',
+     goal: 'Grow members and revenue on the channel that worked, widen to more StateFlips, and build the B2B line.',
+     weeks: [26, 52],
+-    realAtExit: [75, 85],
++    realAtExit: REAL_READINESS_AT_EXIT.p3,
+     headcount: '8–15 people',
+     team: ['Product and engineering team of 5–8', 'Growth and partnerships (2–3)', 'Content and wellness (2)', 'Support and operations (1–2)'],
+     deliverables: {
+@@ -755,13 +757,15 @@ export const PHASE_PLANS: PhasePlan[] = [
+ ]
+ 
+ /** Per-phase targets for the Metrics view. Strings, because some are ranges or not yet measured. */
++/** Targets per phase, read from the product goals (U249). */
++const phaseRow = (id: string, label: string, g: MetricId) => ({ id, label, values: goal(g).phases })
+ export const PHASE_METRICS: { id: string; label: string; values: Record<Phase['id'], string> }[] = [
+-  { id: 'activation', label: 'Activation', values: { p0: 'Internal only', p1: pct(FUNNEL_TARGETS.activation), p2: pct(FUNNEL_TARGETS.activation), p3: `${pct(FUNNEL_TARGETS.activation)} or more` } },
+-  { id: 'd7', label: 'D7 retention', values: { p0: 'Internal only', p1: pct(FUNNEL_TARGETS.d7), p2: pct(FUNNEL_TARGETS.d7), p3: `${pct(FUNNEL_TARGETS.d7)}+, stable with volume` } },
+-  { id: 'd30', label: 'D30 retention', values: { p0: 'Internal only', p1: pct(FUNNEL_TARGETS.d30), p2: `${pct(FUNNEL_TARGETS.d30)} with strangers`, p3: `${pct(FUNNEL_TARGETS.d30)}+, stable with volume` } },
+-  { id: 'nps', label: 'NPS', values: { p0: 'Not measured', p1: 'Measured, no target', p2: '30 or more', p3: '30 or more' } },
+-  { id: 'paid', label: 'Paid share', values: { p0: 'Price asked, not charged', p1: `${pct(FUNNEL_TARGETS.plus)} choose to pay`, p2: `${pct(FUNNEL_TARGETS.plus)}, payments on`, p3: `${pct(FUNNEL_TARGETS.plus)}+, payback under 12 months` } },
+-  { id: 'readiness', label: 'Real readiness', values: Object.fromEntries(PHASES.map((p) => [p.id, `${p.realAtExit[0]}–${p.realAtExit[1]}`])) as Record<Phase['id'], string> },
++  phaseRow('activation', 'Activation', 'activation'),
++  phaseRow('d7', 'D7 retention', 'd7'),
++  phaseRow('d30', 'D30 retention', 'd30'),
++  phaseRow('nps', 'NPS', 'nps'),
++  phaseRow('paid', 'Paid share', 'plus'),
++  phaseRow('readiness', 'Real readiness', 'real-readiness'),
+ ]
+ 
+ /* ============================================================ Roadmap v2: go-to-market */
+diff --git a/src/admin/data/whatsNext.test.ts b/src/admin/data/whatsNext.test.ts
+index 9f424d4..e392168 100644
+--- a/src/admin/data/whatsNext.test.ts
++++ b/src/admin/data/whatsNext.test.ts
+@@ -1,6 +1,6 @@
+ import { describe, expect, it } from 'vitest'
+ import { akp3 } from './akp3/akp3'
+-import { FUNNEL_TARGETS } from './roadmap'
++import { goal } from './productGoals'
+ import { CAPABILITIES, COMPETITORS, HORIZONS, MATRIX_ROWS, NEXT_FEATURES, PARITY, PERSONAS, WHITESPACE, internalFindings, scriptIdeas } from './whatsNext'
+ 
+ describe('whatsNext', () => {
+@@ -9,7 +9,7 @@ describe('whatsNext', () => {
+     expect(NEXT_FEATURES.length).toBeLessThanOrEqual(8)
+     const personaIds = new Set(PERSONAS.map((p) => p.id))
+     for (const f of NEXT_FEATURES) {
+-      expect(FUNNEL_TARGETS[f.metric], f.id).toBeDefined()
++      expect(goal(f.metric), f.id).toBeDefined()
+       expect(f.personas.length, f.id).toBeGreaterThan(0)
+       for (const p of f.personas) expect(personaIds.has(p), `${f.id} ${p}`).toBe(true)
+       expect(f.acceptance.length, f.id).toBeGreaterThan(0)
+diff --git a/src/admin/data/whatsNext.ts b/src/admin/data/whatsNext.ts
+index b5c9326..0154f16 100644
+--- a/src/admin/data/whatsNext.ts
++++ b/src/admin/data/whatsNext.ts
+@@ -14,7 +14,7 @@
+ import { readiness } from './brainReadiness'
+ import { simulationQuality } from './simulationQuality'
+ import { RECOMMENDATIONS, PERSONAS, type PersonaId } from './featureReview'
+-import { FUNNEL_TARGETS, type FunnelTargetId } from './roadmap'
++import { METRIC_LABEL as GOAL_LABEL, targetOf as goalTarget, type FeatureLoop, type MetricId } from './productGoals'
+ import { stateFlips } from './stateFlips'
+ import { sleepChapterPlan } from './sleepChapterPlan'
+ import { DEFAULT_CRITERIA, simulate, type Criteria, type Goal, type SimResult } from './wellnessSim'
+@@ -286,7 +286,8 @@ export interface NextFeature {
+   flow: string[]
+   screens: { name: string; what: string }[]
+   acceptance: string[]
+-  metric: FunnelTargetId
++  /** The primary goal it moves (productGoals.ts); `loop.metrics[0]`. */
++  metric: MetricId
+   /** Assumed uplift on the metric, in points. */
+   uplift: [number, number]
+   /** The simulation-quality criterion or lever it raises. */
+@@ -297,6 +298,8 @@ export interface NextFeature {
+   effort: [number, number]
+   risks: string[]
+   competitors: string
++  /** The feature → value → iterate loop (U249): metrics, done when, measurement, status, next either way. */
++  loop: FeatureLoop
+ }
+ 
+ export const NEXT_FEATURES: NextFeature[] = [
+@@ -317,6 +320,14 @@ export const NEXT_FEATURES: NextFeature[] = [
+     dependency: 'Backend: generation pipeline, voice and music suppliers; accounts to keep the result', effort: [4, 8],
+     risks: ['Generation latency and cost per first chapter', 'A weak first script loses the person for good'],
+     competitors: 'Calm and Headspace open on a library; the AI newcomers make a session but with no plan behind it.',
++    loop: {
++      metrics: ['activation', 'completion', 'cost-flip'], status: 'proposed',
++      doneWhen: 'Activation reaches 70% in the pilot, and the median time from first open to audio is under 90 seconds',
++      measureNow: 'Buyer agent run against a v9-style first minute (activation); no lever in the persona simulation',
++      measureLater: 'Pilot: share of sign-ups who hear chapter 1 on day 0, and the time to first audio',
++      ifMet: 'Keep the three questions; test a two-minute chapter 1 and streaming the first minute while the rest renders',
++      ifNotMet: 'Find the step where people drop; serve the ready-made first chapter by default and test the wait screen’s copy',
++    },
+   },
+   {
+     id: 'safety', horizon: 'Now', title: 'Safety screen and a route to care',
+@@ -331,10 +342,18 @@ export const NEXT_FEATURES: NextFeature[] = [
+     flow: ['The brief is screened before generation', 'Crisis language: no session; a calm screen with local helplines and a “talk to someone” route', 'A contraindication (pregnancy, asthma, epilepsy…): the session drops the affected practices and says why', 'Every route is logged without the text'],
+     screens: [{ name: 'Support now', what: 'One sentence, helplines for the country, a button to call, a way back.' }, { name: 'Adjusted for you', what: 'A line on the player: what was left out and why.' }],
+     acceptance: ['Every brief and check-in passes the screen before any generation', 'A reviewed contraindication list is applied to AKP picks', 'Crisis wording reviewed by a clinician before launch', 'No session is generated for a crisis brief'],
+-    metric: 'felt', uplift: [1, 3], qualityLever: 'Safety (contraindication list)', backend: true,
++    metric: 'safety-misses', uplift: [1, 3], qualityLever: 'Safety (contraindication list)', backend: true,
+     dependency: 'Backend: screening before generation, route logging; clinical review of wording', effort: [3, 5],
+     risks: ['False positives that block ordinary sadness', 'Helplines differ by country'],
+     competitors: 'Libraries carry disclaimers; none of the AI-made session apps screens the input.',
++    loop: {
++      metrics: ['safety-misses', 'safety-pieces', 'felt'], status: 'proposed', simLevers: ['safetyList'],
++      doneWhen: 'Zero safety misses in the reviewer’s audit, and all five safety pieces live before strangers are invited',
++      measureNow: 'Persona simulation with the contraindication list switched on (safety criterion, simulation quality)',
++      measureLater: 'Pilot: screen logs plus a clinician’s audit of 10% of sessions',
++      ifMet: 'Extend the list with each new StateFlip area; audit false positives that block ordinary sadness',
++      ifNotMet: 'Stop the gate; fix the screen, re-review the wording with the clinical lead, re-audit before inviting more people',
++    },
+   },
+   {
+     id: 'match', horizon: 'Now', title: 'A StateFlip for every brief, with chapter plans beyond sleep',
+@@ -349,10 +368,18 @@ export const NEXT_FEATURES: NextFeature[] = [
+     flow: ['Brief → nearest StateFlip by meaning, not keyword', 'Below the threshold: ask one clarifying question with two StateFlips to choose from', 'The chosen StateFlip opens its reviewed chapter plan'],
+     screens: [{ name: 'Which one is closer?', what: 'Two StateFlips in the person’s words, one tap.' }, { name: 'Your plan', what: 'Chapter 1 to 3 named, the rest as “then we adjust”.' }],
+     acceptance: ['No cluster falls back to its area default', 'Reviewed chapter plans exist for stress, anxiety and low mood, built like the sleep plan', 'Simulation quality reaches 70 or more'],
+-    metric: 'felt', uplift: [1, 3], qualityLever: 'Fit (match the remaining clusters)', backend: false,
++    metric: 'sim-quality', uplift: [1, 3], qualityLever: 'Fit (match the remaining clusters)', backend: false,
+     dependency: 'None for the model and plans; a wellness reviewer for the plans', effort: [2, 4],
+     risks: ['Plans written faster than they can be reviewed', 'Clarifying question adds a step'],
+     competitors: 'No competitor maps a sentence to a defined state change.',
++    loop: {
++      metrics: ['sim-quality', 'felt', 'stateflip'], status: 'proposed', simLevers: ['allMatched'],
++      doneWhen: 'Simulation quality reaches 70, no cluster falls back to its area default, and reviewed plans exist for stress, anxiety and low mood',
++      measureNow: 'Persona simulation with every cluster matched by meaning (computed)',
++      measureLater: 'Pilot: feels better and the StateFlip chance per area, against sleep',
++      ifMet: 'Raise the bar to 75 and lift the weakest criteria next: progress and wanting to continue',
++      ifNotMet: 'Add the clarifying question for low-confidence matches and review the weakest types’ StateFlips by hand',
++    },
+   },
+   {
+     id: 'proactive', horizon: 'Next', title: 'Proactive chat from Data sources',
+@@ -371,6 +398,14 @@ export const NEXT_FEATURES: NextFeature[] = [
+     dependency: 'Backend: wearable connections, a daily insight job, consent store', effort: [4, 6],
+     risks: ['Feels intrusive', 'Misreading data and over-claiming'],
+     competitors: 'Oura Advisor answers questions; it does not offer a session.',
++    loop: {
++      metrics: ['d7', 'chapters-week'], status: 'proposed',
++      doneWhen: 'Back after a week rises by 2 points or more against people without a connected source, with no rise in turn-offs',
++      measureNow: 'Not measurable in the simulation: there is no lever for a proactive opener yet',
++      measureLater: 'Pilot: back after a week and chapters a week, connected against not connected',
++      ifMet: 'Add an evening opener and a second source (heart-rate variability)',
++      ifNotMet: 'Cut the opener to one sentence and test morning only; check whether people dismiss it twice',
++    },
+   },
+   {
+     id: 'checkin', horizon: 'Next', title: 'A check-in that steers the next chapter',
+@@ -389,6 +424,14 @@ export const NEXT_FEATURES: NextFeature[] = [
+     dependency: 'Backend: store scores per chapter', effort: [2, 3],
+     risks: ['Check-in fatigue', 'Scale licensing'],
+     competitors: 'Trackers keep the answer; Aurelia acts on it.',
++    loop: {
++      metrics: ['felt', 'checkin-delta'], status: 'proposed',
++      doneWhen: 'Feels better reaches 60%, every check-in shows a replan sentence, and half of completers improve their ISI by 6 or more',
++      measureNow: 'The simulation shows progress as one of the two weakest criteria; no lever reruns it yet',
++      measureLater: 'Pilot: check-in before and after each chapter, ISI at weeks 2, 4 and 6',
++      ifMet: 'Use the scores to pick the next chapter’s practice (the building-block effect)',
++      ifNotMet: 'Shorten the check-in to the faces only and test whether the replan sentence is read',
++    },
+   },
+   {
+     id: 'pacing', horizon: 'Next', title: 'Flexible pacing and a gentle reminder',
+@@ -407,6 +450,14 @@ export const NEXT_FEATURES: NextFeature[] = [
+     dependency: 'Backend: notifications and a schedule per person', effort: [2, 3],
+     risks: ['Notification fatigue', 'OS permission refused'],
+     competitors: 'Libraries remind generically; Rise times it to the body.',
++    loop: {
++      metrics: ['d7', 'chapters-week'], status: 'proposed', simLevers: ['flexiblePacing', 'shortTrack'],
++      doneWhen: 'Back after a week reaches 15% and active people finish 3 chapters a week',
++      measureNow: 'Persona simulation with flexible pacing and the short-sitting track switched on (computed)',
++      measureLater: 'Pilot: back after a week and chapters a week, reminder on against off',
++      ifMet: 'Let the reminder learn the time people actually play',
++      ifNotMet: 'Test the reminder’s wording against no reminder; check OS permission refusals first',
++    },
+   },
+   {
+     id: 'wrapped', horizon: 'Later', title: 'A monthly recap in the Wrapped style',
+@@ -425,18 +476,19 @@ export const NEXT_FEATURES: NextFeature[] = [
+     dependency: 'Backend: a month of history (needs accounts)', effort: [2, 3],
+     risks: ['Little to show in a thin month', 'Privacy if shared'],
+     competitors: 'Spotify made the format familiar; no wellness app tells a month as a story.',
++    loop: {
++      metrics: ['d30', 'nps'], status: 'proposed',
++      doneWhen: 'Still using after a month reaches 5%, and NPS is measured in the same survey',
++      measureNow: 'Not measurable in the simulation: the recap needs a month of history',
++      measureLater: 'Pilot: month-1 retention of people who opened the recap against those who did not; shares',
++      ifMet: 'Add a three-month recap and the next StateFlip offer on the last card',
++      ifNotMet: 'Cut to three cards; test whether thin months should skip the recap',
++    },
+   },
+ ]
+ 
+-export const METRIC_LABEL: Record<FunnelTargetId, string> = {
+-  activation: 'Hears a session on the first visit',
+-  felt: 'Feels better after a session',
+-  plus: 'Chooses Plus at the limit',
+-  d7: 'Back after a week',
+-  d30: 'Still using after a month',
+-  ellis: '“Very disappointed” without it',
+-}
+-export const targetOf = (m: FunnelTargetId) => FUNNEL_TARGETS[m]
++export const METRIC_LABEL: Record<MetricId, string> = GOAL_LABEL
++export const targetOf = (m: MetricId) => goalTarget(m)
+ 
+ /* ============================================================ Scripts */
+ 
+diff --git a/src/admin/pages/BrainDashboardPage.tsx b/src/admin/pages/BrainDashboardPage.tsx
+index 30519ad..1e8d2c8 100644
+--- a/src/admin/pages/BrainDashboardPage.tsx
++++ b/src/admin/pages/BrainDashboardPage.tsx
+@@ -21,6 +21,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
+ import type { CSSProperties, ReactNode } from 'react'
+ import { Link } from 'react-router-dom'
+ import { RouteVersionTag } from '../components/VersionTag'
++import { GoalsStrip } from '../components/GoalsStrip'
++import { RELEASES } from '../../versions/releases'
+ import { Chip, DetailDrawer, Disclosure } from '../components/read'
+ import { READ } from '../components/read/type'
+ import { shortDate } from '../data/elementVersions'
+@@ -851,6 +853,8 @@ export function BrainDashboardPage() {
+ 
+       <Hero r={r} q={q} onExplain={(k) => setOpen(k)} />
+ 
++      {RELEASES.productGoals && <GoalsStrip />}
++
+       <section aria-labelledby="dims-h" className="flex flex-col gap-10">
+         <DashHead id="dims-h" eyebrow="Ten dimensions" title="Where each part stands" note="Big number: real. Faint bar: design. Tap for how it is scored" />
+         <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
+diff --git a/src/admin/pages/ProductGoalsPage.tsx b/src/admin/pages/ProductGoalsPage.tsx
+new file mode 100644
+index 0000000..9fe4795
+--- /dev/null
++++ b/src/admin/pages/ProductGoalsPage.tsx
+@@ -0,0 +1,187 @@
++import { Star, Target } from 'lucide-react'
++import { useMemo, useState } from 'react'
++import { Chip, DetailDrawer, DetailList, Disclosure, KeyFact, KeyFacts, ReadHeader, ReadPage, Section } from '../components/read'
++import { READ, type ChipTone } from '../components/read/type'
++import { GOALS, GROUPS, NORTH_STAR, PHASE_IDS, PHASE_NAME, SHORTLIST, goal, type Goal, type MetricId } from '../data/productGoals'
++import { GOAL_STATUS_LABEL, currentValues, featuresFor, formatValue, northStarNow, statusOf, type GoalStatus } from '../data/productGoalsLive'
++
++/**
++ * Admin → Overview → Product goals (U249, staging only, RELEASES.productGoals).
++ * The North Star, the metric tree, every goal with its targets per phase and
++ * the features that feed it. Data: data/productGoals.ts and productGoalsLive.ts.
++ */
++
++const STATUS_TONE: Record<GoalStatus, ChipTone> = { met: 'good', below: 'warning', alarm: 'accent', unmeasured: 'neutral' }
++const KIND_LABEL = { simulated: 'Simulated', sample: 'Sample data', computed: 'Computed', real: 'Real', 'not measured': 'Not measured' } as const
++
++export function StatusChip({ s }: { s: GoalStatus }) {
++  return <Chip tone={STATUS_TONE[s]} dashed={s === 'unmeasured'}>{GOAL_STATUS_LABEL[s]}</Chip>
++}
++
++const targetText = (g: Goal) => (g.better === 'down' && g.target > 0 ? `${formatValue(g, g.target)} or less` : `${formatValue(g, g.target)}`)
++
++function GoalCard({ g, onOpen }: { g: Goal; onOpen: (id: MetricId) => void }) {
++  const c = currentValues()[g.id]
++  const s = statusOf(g, c.value)
++  return (
++    <button type="button" data-goal={g.id} onClick={() => onOpen(g.id)} className={`${READ.card} flex w-full min-w-0 flex-col gap-6 p-12 text-left hover:bg-adm-hover`}>
++      <span className="text-[15px] font-semibold leading-[1.35] text-adm-ink">{g.label}</span>
++      <span className="flex items-baseline gap-6">
++        <span className="text-[22px] font-semibold tabular-nums text-adm-ink">{formatValue(g, c.value)}</span>
++        <span className="text-[13px] text-adm-muted">target {targetText(g)}</span>
++      </span>
++      <span className="flex flex-wrap gap-6"><StatusChip s={s} />{c.kind !== 'not measured' && <Chip>{KIND_LABEL[c.kind]}</Chip>}</span>
++    </button>
++  )
++}
++
++function GoalDrawer({ id, onClose }: { id: MetricId | null; onClose: () => void }) {
++  const g = id ? goal(id) : null
++  const c = id ? currentValues()[id] : null
++  const feeds = id ? featuresFor(id) : []
++  return (
++    <DetailDrawer open={!!g} title={g?.label ?? ''} kicker={g ? GROUPS.find((x) => x.id === g.group)!.label : ''} icon={<Target size={20} />} meta={g && c ? <StatusChip s={statusOf(g, c.value)} /> : undefined} onClose={onClose}>
++      {g && c && (
++        <DetailList
++          rows={[
++            { label: 'Definition', value: g.definition },
++            { label: 'Formula', value: g.formula },
++            { label: 'Now', value: `${formatValue(g, c.value)} · ${KIND_LABEL[c.kind]}: ${c.note}` },
++            {
++              label: 'Target per phase',
++              value: (
++                <ul className="flex flex-col gap-4">
++                  {PHASE_IDS.map((p) => <li key={p} className="flex justify-between gap-12"><span className="text-adm-ink-2">{PHASE_NAME[p]}</span><span className="font-semibold tabular-nums">{g.phases[p]}</span></li>)}
++                </ul>
++              ),
++            },
++            { label: 'Guardrail', value: `${formatValue(g, g.guardrail)}: ${g.guardrailNote}` },
++            { label: 'Owner', value: g.owner },
++            { label: 'Data source', value: `${g.source} ${g.needsBackend ? 'Needs the backend for a real value.' : 'No backend needed.'}` },
++            { label: 'Where the target comes from', value: `${g.origin === 'new' ? 'New: ' : ''}${g.originNote}` },
++            { label: 'Features that feed it', value: feeds.length ? feeds.map((f) => f.title).join(' · ') : 'None planned yet' },
++          ]}
++        />
++      )}
++    </DetailDrawer>
++  )
++}
++
++function Tree({ onOpen }: { onOpen: (id: MetricId) => void }) {
++  const cur = currentValues()
++  return (
++    <div className="flex min-w-0 flex-col items-center gap-0">
++      <div className="rounded-12 border-2 border-adm-s1/60 bg-adm-s1/10 px-16 py-10 text-center">
++        <span className="block text-[13px] font-semibold uppercase tracking-[0.06em] text-adm-muted">North Star</span>
++        <span className="text-[16px] font-semibold text-adm-ink">{NORTH_STAR.label}</span>
++      </div>
++      <span aria-hidden="true" className="h-16 w-2 bg-adm-line" />
++      <div className="grid w-full min-w-0 grid-cols-1 gap-8 border-t-2 border-adm-line pt-16 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
++        {GROUPS.map((gr) => (
++          <div key={gr.id} data-tree-group={gr.id} className={`flex min-w-0 flex-col gap-6 rounded-12 border bg-adm-surface p-10 ${gr.guardrail ? 'border-dashed border-adm-s2/60' : 'border-adm-line'}`}>
++            <span className="text-[14px] font-semibold leading-[1.3] text-adm-ink">{gr.label}</span>
++            {GOALS.filter((g) => g.group === gr.id).map((g) => {
++              const s = statusOf(g, cur[g.id].value)
++              return (
++                <button key={g.id} type="button" onClick={() => onOpen(g.id)} className="flex min-w-0 items-center gap-6 rounded-8 px-4 py-2 text-left text-[13px] leading-[1.35] text-adm-ink-2 hover:bg-adm-hover">
++                  <span aria-hidden="true" className={`size-8 shrink-0 rounded-full ${s === 'met' ? 'bg-adm-s3' : s === 'below' ? 'bg-adm-s4' : s === 'alarm' ? 'bg-adm-s2' : 'border border-adm-muted'}`} />
++                  <span className="min-w-0 flex-1">{g.label}</span>
++                  <span className="sr-only">{GOAL_STATUS_LABEL[s]}</span>
++                </button>
++              )
++            })}
++          </div>
++        ))}
++      </div>
++    </div>
++  )
++}
++
++export function ProductGoalsPage() {
++  const [open, setOpen] = useState<MetricId | null>(null)
++  const ns = useMemo(() => northStarNow(), [])
++  const cur = currentValues()
++  const counts = GOALS.reduce((acc, g) => { const s = statusOf(g, cur[g.id].value); acc[s] = (acc[s] ?? 0) + 1; return acc }, {} as Record<GoalStatus, number>)
++
++  return (
++    <ReadPage>
++      <ReadHeader
++        title="Product goals"
++        purpose="One North Star, the metrics under it and a target for each phase of the roadmap. Every feature names the goal it moves; when it meets it, we iterate again. Values are simulated or sample until real people use the product, and each says which."
++        meta={<Chip tone="warning">Targets</Chip>}
++      />
++
++      <div data-north-star="" className={`${READ.card} flex flex-col gap-10 border-adm-s1/50 p-16 lg:flex-row lg:items-center lg:gap-24`}>
++        <div className="flex min-w-0 flex-col gap-4 lg:w-[300px] lg:shrink-0">
++          <span className="flex items-center gap-6 text-[13px] font-semibold uppercase tracking-[0.06em] text-adm-muted"><Star size={14} aria-hidden="true" /> North Star</span>
++          <span className="text-[22px] font-semibold leading-[1.25] text-adm-ink">{NORTH_STAR.label}</span>
++          <span className="text-[14px] text-adm-ink-2">{NORTH_STAR.short}</span>
++          <span className="mt-4 flex items-baseline gap-8">
++            <span className="text-[36px] font-semibold leading-none tabular-nums text-adm-ink">{ns.value}</span>
++            <span className="text-[14px] text-adm-muted">now (simulated) · target {NORTH_STAR.target}</span>
++          </span>
++        </div>
++        <div className="flex min-w-0 flex-col gap-6">
++          <p className="text-[14px] leading-[1.5] text-adm-ink-2"><span className="font-semibold text-adm-ink">How it is counted:</span> {NORTH_STAR.formula}. The target is back after a week (15%) × feels better (60%), the two goals it is built from.</p>
++          <ul className="flex list-disc flex-col gap-4 pl-18 text-[14px] leading-[1.5] text-adm-ink-2">{NORTH_STAR.why.map((w) => <li key={w}>{w}</li>)}</ul>
++        </div>
++      </div>
++
++      <KeyFacts>
++        <KeyFact value={GOALS.length} label="Goals in the tree" />
++        <KeyFact value={counts.met ?? 0} label="At target" />
++        <KeyFact value={(counts.below ?? 0) + (counts.alarm ?? 0)} label="Below target" note={`${counts.alarm ?? 0} past the guardrail`} />
++        <KeyFact value={counts.unmeasured ?? 0} label="Not measured yet" note="Need the pilot" />
++      </KeyFacts>
++
++      <Section id="tree" eyebrow="Metric tree" title="What moves the North Star" summary="Six groups under the North Star; safety is a guardrail, not a goal to grow. Tap a metric for its definition and targets.">
++        <Tree onOpen={setOpen} />
++      </Section>
++
++      {GROUPS.map((gr) => (
++        <Section key={gr.id} id={`g-${gr.id}`} eyebrow={gr.guardrail ? 'Guardrail' : 'Goals'} title={gr.label} summary={gr.line}>
++          <div className="grid min-w-0 grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
++            {GOALS.filter((g) => g.group === gr.id).map((g) => <GoalCard key={g.id} g={g} onOpen={setOpen} />)}
++          </div>
++        </Section>
++      ))}
++
++      <Section id="phases" eyebrow="Roadmap" title="Targets per phase" summary="The same targets the roadmap’s gates use.">
++        <div className="hidden min-w-0 overflow-x-auto rounded-12 border border-adm-line bg-adm-surface lg:block">
++          <table className="w-full border-collapse text-left text-[14px]">
++            <thead>
++              <tr className="border-b border-adm-line">
++                <th scope="col" className="px-12 py-8 font-semibold text-adm-ink-2">Goal</th>
++                {PHASE_IDS.map((p) => <th key={p} scope="col" className="px-8 py-8 font-semibold text-adm-ink-2">{PHASE_NAME[p]}</th>)}
++                <th scope="col" className="px-8 py-8 font-semibold text-adm-ink-2">Owner</th>
++              </tr>
++            </thead>
++            <tbody>
++              {GOALS.map((g) => (
++                <tr key={g.id} className="border-b border-adm-line last:border-0">
++                  <th scope="row" className="px-12 py-6 font-semibold text-adm-ink">{g.label}</th>
++                  {PHASE_IDS.map((p) => <td key={p} className="px-8 py-6 tabular-nums text-adm-ink-2">{g.phases[p]}</td>)}
++                  <td className="px-8 py-6 text-adm-ink-2">{g.owner}</td>
++                </tr>
++              ))}
++            </tbody>
++          </table>
++        </div>
++        <p className="text-[14px] text-adm-ink-2 lg:hidden">Each goal’s targets per phase are in its card above.</p>
++      </Section>
++
++      <Disclosure label="The business owner’s ten metrics, placed in the tree" hint="Eight goals, two diagnostics">
++        <ul className="flex flex-col gap-6">
++          {SHORTLIST.map((s) => (
++            <li key={s.n} className="flex flex-col gap-2 text-[14px] leading-[1.5]">
++              <span className="font-semibold text-adm-ink">{s.n}. {s.label} → {s.goal ? goal(s.goal).label : 'Diagnostic, not a goal'}</span>
++              <span className="text-adm-ink-2">{s.note}</span>
++            </li>
++          ))}
++        </ul>
++      </Disclosure>
++
++      <GoalDrawer id={open} onClose={() => setOpen(null)} />
++    </ReadPage>
++  )
++}
+diff --git a/src/admin/pages/WhatsNextPage.tsx b/src/admin/pages/WhatsNextPage.tsx
+index a5aef1f..c011434 100644
+--- a/src/admin/pages/WhatsNextPage.tsx
++++ b/src/admin/pages/WhatsNextPage.tsx
+@@ -2,6 +2,9 @@ import { Check, Copy, Compass, FileText } from 'lucide-react'
+ import { useState } from 'react'
+ import { Chip, DetailDrawer, DetailList, Disclosure, KeyFact, KeyFacts, ReadHeader, ReadPage, Section } from '../components/read'
+ import { READ, type ChipTone } from '../components/read/type'
++import { FeatureLoopReport } from '../components/FeatureLoopReport'
++import { RELEASES } from '../../versions/releases'
++import { goal } from '../data/productGoals'
+ import {
+   CAPABILITIES,
+   COMPETITORS,
+@@ -18,7 +21,6 @@ import {
+   internalFindings,
+   scriptIdeas,
+   strongCount,
+-  targetOf,
+   type Horizon,
+   type Level,
+   type NextFeature,
+@@ -33,7 +35,6 @@ import {
+ 
+ const LEVEL_CELL: Record<Level, string> = { 2: 'bg-adm-s3/30', 1: 'bg-adm-s4/20', 0: 'bg-adm-hover' }
+ const HORIZON_TONE: Record<Horizon, ChipTone> = { Now: 'accent', Next: 'warning', Later: 'neutral' }
+-const pct = (x: number) => `${Math.round(x * 100)}%`
+ const weeks = (r: [number, number]) => (r[0] === r[1] ? `${r[0]} weeks` : `${r[0]}–${r[1]} weeks`)
+ const pts = (r: [number, number]) => `+${r[0]} to ${r[1]} pts`
+ const personaName = (id: string) => PERSONAS.find((p) => p.id === id)!.name
+@@ -140,7 +141,7 @@ function FeatureDrawer({ f, onClose }: { f: NextFeature | null; onClose: () => v
+             { label: 'Flow', value: <ol className="flex list-decimal flex-col gap-4 pl-18">{f.flow.map((s) => <li key={s}>{s}</li>)}</ol> },
+             { label: 'Key screens', value: <ul className="flex flex-col gap-4">{f.screens.map((s) => <li key={s.name}><span className="font-semibold">{s.name}:</span> {s.what}</li>)}</ul> },
+             { label: 'Done when', value: <Bullets items={f.acceptance} /> },
+-            { label: 'Metric', value: `${METRIC_LABEL[f.metric]} (target ${pct(targetOf(f.metric))}): ${pts(f.uplift)}, an assumption. Raises simulation quality through ${f.qualityLever.toLowerCase()}.` },
++            { label: 'Metric', value: `${f.loop.metrics.map((m) => METRIC_LABEL[m]).join(', ')}. Done when: ${f.loop.doneWhen}. Raises simulation quality through ${f.qualityLever.toLowerCase()}.` },
+             { label: 'Dependency', value: f.dependency },
+             { label: 'Effort', value: weeks(f.effort) },
+             { label: 'Risks', value: <Bullets items={f.risks} /> },
+@@ -265,7 +266,7 @@ export function WhatsNextPage() {
+                       <span className="text-[16px] font-semibold leading-[1.35] text-adm-ink">{f.title}</span>
+                       <span className="text-[14px] leading-[1.5] text-adm-ink-2">{f.oneLine}</span>
+                       <span className="flex flex-wrap gap-6">
+-                        <Chip tone="info">{METRIC_LABEL[f.metric]} {pts(f.uplift)}</Chip>
++                        <Chip tone="info">{METRIC_LABEL[f.metric]}{goal(f.metric).unit === 'share' ? ` ${pts(f.uplift)}` : ''}</Chip>
+                         <Chip>{weeks(f.effort)}</Chip>
+                         <Chip tone={f.backend ? 'warning' : 'good'} dashed={!f.backend}>{f.backend ? 'Needs backend' : 'No backend'}</Chip>
+                       </span>
+@@ -278,6 +279,12 @@ export function WhatsNextPage() {
+         </div>
+       </Section>
+ 
++      {RELEASES.productGoals && (
++        <Section id="loop" eyebrow="Feature improvement report" title="Every feature against its goal" summary="Each feature names the goal it moves, the baseline today, the target and when it is done. When it meets the target we iterate again; when it does not, the next step is already written. Computed where the simulation can run the change, assumed otherwise.">
++          <FeatureLoopReport />
++        </Section>
++      )}
++
+       <Section id="scripts" eyebrow="Script ideas" title="Drafts from the AI brain" summary="Built from the wellness simulator’s AKP picks, chapter plan and media, then worded by hand. Every one is a draft for content review.">
+         <ul className="grid min-w-0 gap-8 lg:grid-cols-2">
+           {scripts.map((s) => <ScriptCard key={s.id} s={s} />)}
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 3b42a67..8361d7d 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -132,4 +132,6 @@ export const RELEASES = {
+   proactiveChat: BUILD.environment !== 'production',
+   /** Admin → Overview → What's next: internal findings, a competitor scan, the prioritised next features with full specs, and draft scripts from the AI brain. Staging only until asked. */
+   whatsNext: BUILD.environment !== 'production',
++  /** Admin → Overview → Product goals (U249): the North Star, the metric tree with targets per phase, the feature loop on What's next and the Goals strip on the Dashboard. Staging only until asked. */
++  productGoals: BUILD.environment !== 'production',
+ } as const
