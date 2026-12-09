@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-09 — Admin typography, API Hub 4-up, Dictionary cards, AKP readiness (U231, J320)
+
+The admin keeps Source Sans 3 and gets a real type scale: 32/40 page titles, 22–24 section titles, 18 card titles, 16/1.6 body, 14 secondary, 12px only for small-caps labels, tabular figures, and nothing readable under 13px (text-11/12 now render 13px in the admin). Sidebar and header are crisper (15/14px rows, AA muted ink, 48px header). Drawers open with an icon beside the title. API Hub tiles are exactly 4 a row on desktop with wrapping titles and a vendor initial on every supplier row. The Dictionary is cards with topic chips in a sticky search bar, a drawer with where it is used and related words, and the AKP 3.0 words. The Dashboard says what the real number counts, explains how 4 is reached, and shows AKP readiness after the hero (real 13 / design 65, the Knowledge base score, counted once).
+
+Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app` (admin only).
+
 ### 2026-12-09 — v8 cards in Aurelia's own story style (U229, J318)
 
 The v8 collectible cards, "For you" deck and "Your journey" story keep their interaction but drop the Wrapped look: a gold-foil top ribbon with the Aurelia mark and the phase colour instead of the iridescent side band, dawn-to-night gold/espresso skies with a soft light leak and the constellation motif instead of rainbow bands and grain, Mulish with calm weight contrast, brand-gradient Play and a cream Share pill. v8 only. Reached: `web_app`, `admin_cms`. Not `web_prod` (moves on request); not `mobile_app` (v8 is a web staging experiment).
