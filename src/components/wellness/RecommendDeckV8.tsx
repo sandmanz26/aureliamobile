@@ -7,12 +7,12 @@ import { COVER_PHOTOS, unsplash } from '../../lib/photos'
 import { CardStackBack, CollectibleCardV8 } from './CollectibleCardV8'
 
 /**
- * For you, design v8 (U222; redesigned as collectible flip cards in U228,
- * J317, after "not similar at all, and very ugly"). A dark grain panel with
- * iridescent blurred bands, a "#1" rank, and a fanned stack of collectible
- * cards. Tap flips the top card; swipe right plays it (chapter, technique) or
+ * For you, design v8 (U222; collectible flip cards in U228, J317; redrawn in
+ * Aurelia's own story language in U229, J318). An espresso-night panel with a
+ * soft gold light leak and the constellation motif, a "No. 1" in the brand
+ * gradient, and a stack of collectible cards with gold-foil edges. Tap flips the top card; swipe right plays it (chapter, technique) or
  * adds it to the Coach Planner (StateFlip), left skips. The same two actions
- * are buttons below: a white "Play"/"Add" pill and a quiet Skip.
+ * are buttons below: the brand-gradient "Play"/"Add" pill and a quiet Skip.
  */
 
 const THRESHOLD = 90
@@ -82,39 +82,40 @@ export function RecommendDeckV8({ items, example = false }: { items: Recommendat
   const verb = (r: Recommendation) => (r.kind === 'stateflip' ? 'Add' : 'Play')
 
   return (
-    <section aria-label="Recommended for you" className="v8-wrapped v8-wrapped-violet v8-grain relative overflow-hidden rounded-[32px] px-20 pb-24 pt-20 text-[#FFF8EE]" data-recommend-deck>
+    <section aria-label="Recommended for you" className="v8-aur v8-sky-night relative overflow-hidden rounded-[32px] px-20 pb-24 pt-20 text-gold-50 shadow-[inset_0_0_0_1px_rgba(255,210,66,0.25)]" data-recommend-deck>
       <div className="relative z-10 flex items-center justify-between gap-12">
-        <h2 className="flex items-center gap-8 text-[13px] font-bold v8-heavy uppercase leading-[16px] tracking-[0.16em] text-white/85">
+        <h2 className="v8-caps flex items-center gap-8 text-[12px]! leading-[16px]!">
           For you
-          {example && <span className="rounded-full bg-white/15 px-8 py-2 text-[11px] font-semibold normal-case leading-[14px] tracking-normal">Example</span>}
+          {example && <span className="rounded-full bg-gold-50/15 px-8 py-2 text-[11px] font-semibold normal-case leading-[14px] tracking-normal text-gold-50">Example</span>}
         </h2>
         {top && (
-          <span className="text-[12px] font-semibold tabular-nums text-white/60">
+          <span className="text-[12px] font-semibold tabular-nums text-gold-50/60">
             {index + 1} / {items.length}
           </span>
         )}
       </div>
 
       {top && (
-        <p key={top.id} className="v8-rank v8-big relative z-10 mt-12 text-center text-[44px] leading-[44px]" aria-hidden="true">
-          #{index + 1}
+        <p key={top.id} className="v8-big relative z-10 mt-8 flex items-baseline justify-center gap-6" aria-hidden="true">
+          <span className="v8-soft text-[16px] uppercase tracking-[0.2em] text-gold-200">No.</span>
+          <span className="v8-num v8-gold-text text-[44px] leading-[48px]">{index + 1}</span>
         </p>
       )}
 
       <div className="relative z-10 mx-auto mt-16 h-[408px] w-[300px] max-w-full">
         {!top && (
-          <div className="flex h-full flex-col items-center justify-center gap-12 rounded-[32px] border border-dashed border-white/25 text-center">
-            <p className="v8-cond text-[28px] leading-[32px]">All caught up</p>
-            <button type="button" onClick={() => setIndex(0)} className="u-press flex h-40 items-center gap-6 rounded-full bg-white/10 px-16 text-[14px] text-white">
+          <div className="flex h-full flex-col items-center justify-center gap-12 rounded-[32px] border border-dashed border-gold-300/40 text-center">
+            <p className="v8-num text-[28px] leading-[32px] text-gold-100">All caught up</p>
+            <button type="button" onClick={() => setIndex(0)} className="u-press flex h-40 items-center gap-6 rounded-full bg-gold-50/10 px-16 text-[14px] text-gold-50">
               <RotateCcw size={16} aria-hidden="true" /> See them again
             </button>
           </div>
         )}
         {behind > 1 && <CardStackBack count={1} from={2} />}
         {behind > 0 && (
-          <div className="pointer-events-none absolute inset-0" style={{ transform: 'translate(7px, 13px) rotate(1.2deg)', filter: 'brightness(0.78)' }} aria-hidden="true">
+          <div className="pointer-events-none absolute inset-0" style={{ transform: 'translateY(16px) scale(0.95)', opacity: 0.75 }} aria-hidden="true">
             <CollectibleCardV8
-              band={`For you · #${index + 2}`}
+              band={`For you · No. ${index + 2}`}
               bandNumber={items[index + 1].back.power}
               title={items[index + 1].title}
               stats={items[index + 1].stats}
@@ -129,7 +130,7 @@ export function RecommendDeckV8({ items, example = false }: { items: Recommendat
             key={top.id}
             role="group"
             aria-roledescription="card"
-            aria-label={`#${index + 1}. ${top.title}. ${top.line} ${top.minutes} minutes. Power ${top.back.power} of 100.`}
+            aria-label={`Number ${index + 1}. ${top.title}. ${top.line} ${top.minutes} minutes. Power ${top.back.power} of 100.`}
             data-dragging={dragging}
             onPointerDown={onDown}
             onPointerMove={onMove}
@@ -142,7 +143,7 @@ export function RecommendDeckV8({ items, example = false }: { items: Recommendat
             }}
           >
             <CollectibleCardV8
-              band={`For you · #${index + 1}`}
+              band={`For you · No. ${index + 1}`}
               bandNumber={top.back.power}
               title={top.title}
               stats={top.stats}
@@ -151,14 +152,14 @@ export function RecommendDeckV8({ items, example = false }: { items: Recommendat
               flipped={flipped}
             />
             <span
-              className="pointer-events-none absolute left-16 top-16 rounded-full bg-[#FFF8EE] px-12 py-6 text-[13px] font-bold v8-heavy uppercase tracking-[0.08em] text-[#1E0F02]"
+              className="pointer-events-none v8-cta absolute left-16 top-52 rounded-full px-12 py-6 text-[12px] font-bold uppercase tracking-[0.14em]"
               style={{ opacity: Math.max(0, Math.min(1, dx / THRESHOLD)) }}
               aria-hidden="true"
             >
               {verb(top)}
             </span>
             <span
-              className="pointer-events-none absolute right-60 top-16 rounded-full bg-black/60 px-12 py-6 text-[13px] font-bold v8-heavy uppercase tracking-[0.08em] text-white"
+              className="pointer-events-none absolute right-16 top-52 rounded-full bg-espresso-950/80 px-12 py-6 text-[12px] font-bold uppercase tracking-[0.14em] text-gold-100 shadow-[inset_0_0_0_1px_rgba(255,210,66,0.4)]"
               style={{ opacity: Math.max(0, Math.min(1, -dx / THRESHOLD)) }}
               aria-hidden="true"
             >
@@ -168,7 +169,7 @@ export function RecommendDeckV8({ items, example = false }: { items: Recommendat
         )}
       </div>
 
-      <p className="relative z-10 mt-24 text-center text-[15px] leading-[20px] text-white/90" aria-live="polite">
+      <p className="relative z-10 mt-28 text-center text-[14px] leading-[20px] text-gold-50/80" aria-live="polite">
         {toast ? (
           <span className="inline-flex items-center gap-6">
             <Check size={14} aria-hidden="true" /> {toast}
@@ -187,14 +188,14 @@ export function RecommendDeckV8({ items, example = false }: { items: Recommendat
           <button type="button" onClick={() => setFlipped((f) => !f)} aria-pressed={flipped} className="u-press sr-only focus:not-sr-only focus:rounded-full focus:px-12 focus:text-[13px]">
             Flip {top.title}
           </button>
-          <button type="button" onClick={() => decide(-1)} aria-label={`Skip ${top.title}`} className="u-press h-48 rounded-full px-20 text-[15px] font-semibold text-white/75">
+          <button type="button" onClick={() => decide(-1)} aria-label={`Skip ${top.title}`} className="u-press h-48 rounded-full px-20 text-[15px] font-semibold text-gold-50/70">
             Skip
           </button>
           <button
             type="button"
             onClick={() => decide(1)}
             aria-label={`${verb(top)} ${top.title}`}
-            className="u-press flex h-48 items-center gap-8 rounded-full bg-[#FFF8EE] px-28 text-[16px] font-bold v8-heavy text-[#1E0F02] shadow-[0_10px_30px_rgba(0,0,0,0.35)]"
+            className="v8-cta u-press flex h-48 items-center gap-8 rounded-full px-28 text-[16px] font-bold"
           >
             {top.kind === 'stateflip' ? <Plus size={18} strokeWidth={3} aria-hidden="true" /> : <Play size={16} fill="currentColor" aria-hidden="true" />}
             {verb(top)}

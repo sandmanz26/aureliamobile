@@ -470,15 +470,6 @@
 /* Scoped to v8 only: the story and the deck render only when
    useUiVersion() >= 8, and these rules never reach v1–v7. A later version
    that keeps them adds its own number here. */
-:root[data-ui-version='8'] .v8-grain::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.22;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
 :root[data-ui-version='8'] .v8-bar-fill {
   transform-origin: left center;
   animation: v8-bar var(--v8-dwell, 7s) linear forwards;
@@ -514,117 +505,129 @@
 :root[data-ui-version='8'] .v8-swipe-card[data-dragging='true'] {
   transition: none;
 }
-/* U228 (J317): the Wrapped language. Dark backgrounds with blurred
-   iridescent bands (radial gradients, no images), a coarse grain, heavy
-   condensed-feeling Mulish, and the collectible card's band. Aurelia's
-   own palette: espresso base, gold first, then mint, sky and violet. */
-:root[data-ui-version='8'] .v8-wrapped {
-  --v8-base: #120B07;
-  background-color: var(--v8-base);
+/* U229 (J318): the Aurelia story language, replacing U228's Wrapped look
+   ("replicates Spotify too much"). Calm, warm, premium: soft dawn-to-dusk
+   skies in the gold/espresso palette (warm sand, amber, rose-gold, an
+   espresso night), one gentle light leak instead of rainbow bands, and the
+   network/constellation motif (thin gold lines and nodes, after
+   aurelia-network.png) as texture instead of grain. Colours are the Figma
+   tokens (gold, amber, espresso, red-300 for rose) and the brand orange
+   #FF881B with the app's #FFE682 → #FF881B gradient. Do / don't: see
+   docs/research/v8-wrapped-roast.md, "Aurelia story style". */
+:root[data-ui-version='8'] .v8-aur {
+  --v8-sky: linear-gradient(180deg, #3C2405, #241503);
+  --v8-leak: radial-gradient(70% 45% at 85% 0%, rgba(255, 230, 130, 0.35), transparent 70%);
+  --v8-motif: 0.22;
+  background: var(--v8-leak), var(--v8-sky);
+  background-color: #241503;
   isolation: isolate;
 }
-:root[data-ui-version='8'] .v8-wrapped::before {
+/* The constellation: a tiled SVG of thin gold lines between small nodes. */
+:root[data-ui-version='8'] .v8-aur::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: var(--v8-blobs);
-  filter: blur(18px) saturate(1.2);
+  opacity: var(--v8-motif);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' fill='none' stroke='%23F2B705' stroke-width='.7'%3E%3Cpath d='M18 40 L92 22 L150 70 L232 48 M92 22 L118 118 L150 70 M118 118 L40 160 L18 40 M118 118 L196 150 L232 48 M196 150 L210 236 L120 214 L40 160 M120 214 L118 118'/%3E%3Cg fill='%23FFD242' stroke='none'%3E%3Ccircle cx='18' cy='40' r='2'/%3E%3Ccircle cx='92' cy='22' r='1.6'/%3E%3Ccircle cx='150' cy='70' r='2.4'/%3E%3Ccircle cx='232' cy='48' r='1.6'/%3E%3Ccircle cx='118' cy='118' r='3'/%3E%3Ccircle cx='40' cy='160' r='1.6'/%3E%3Ccircle cx='196' cy='150' r='2'/%3E%3Ccircle cx='210' cy='236' r='1.6'/%3E%3Ccircle cx='120' cy='214' r='2'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 340px 340px;
+  background-position: -40px -20px;
+  /* strongest at the edges, fading behind the type in the middle */
+  -webkit-mask-image: radial-gradient(55% 32% at 50% 50%, transparent 35%, #000 100%);
+  mask-image: radial-gradient(55% 32% at 50% 50%, transparent 35%, #000 100%);
 }
-/* The face file declares weights up to 600 only (index.css), so the heavy
-   display weight is asked of the variable axis directly. */
-:root[data-ui-version='8'] :is(.v8-cond, .v8-heavy, .v8-caps, .v8-rank) {
-  font-variation-settings: 'wght' 900;
+/* Time of day, one per story card (ink is set per card in JourneyStoryV8). */
+:root[data-ui-version='8'] .v8-sky-dawn {
+  --v8-sky: linear-gradient(175deg, #FFFBEB 0%, #FFF3C4 45%, #FDDE8A 100%);
+  --v8-leak: radial-gradient(80% 40% at 80% 100%, rgba(255, 136, 27, 0.35), transparent 70%);
+  --v8-motif: 0.35;
 }
-:root[data-ui-version='8'] .v8-wrapped-violet {
-  --v8-blobs:
-    radial-gradient(80% 26% at 50% 0%, rgba(104, 76, 236, 0.95), transparent 72%),
-    radial-gradient(70% 34% at 100% 100%, rgba(104, 76, 236, 0.95), transparent 72%),
-    radial-gradient(50% 24% at 0% 100%, rgba(255, 194, 77, 0.45), transparent 72%),
-    radial-gradient(60% 30% at 0% 45%, rgba(104, 76, 236, 0.35), transparent 72%);
+:root[data-ui-version='8'] .v8-sky-amber {
+  --v8-sky: linear-gradient(175deg, #FEF0C7 0%, #FBC750 55%, #D4890F 100%);
+  --v8-leak: radial-gradient(70% 40% at 10% 0%, rgba(255, 251, 235, 0.7), transparent 70%);
+  --v8-motif: 0.3;
 }
-:root[data-ui-version='8'] .v8-wrapped-bands {
-  /* the reference's curved rainbow band, top and bottom */
-  --v8-blobs:
-    radial-gradient(120% 34% at 30% -4%, transparent 52%, rgba(255, 136, 27, 0.9) 56%, rgba(255, 210, 120, 0.9) 60%, rgba(150, 220, 170, 0.85) 64%, rgba(110, 180, 255, 0.95) 69%, rgba(170, 220, 255, 0.9) 73%, transparent 79%),
-    radial-gradient(90% 40% at 110% 112%, transparent 50%, rgba(255, 136, 27, 0.85) 55%, rgba(150, 220, 170, 0.85) 61%, rgba(110, 180, 255, 0.95) 67%, transparent 75%),
-    radial-gradient(60% 40% at 15% 10%, rgba(140, 50, 20, 0.6), transparent 70%);
+:root[data-ui-version='8'] .v8-sky-rose {
+  --v8-sky: linear-gradient(175deg, #533405 0%, #A96A0C 35%, #DC8F78 72%, #FECACA 100%);
+  --v8-leak: radial-gradient(70% 40% at 90% 5%, rgba(255, 230, 130, 0.45), transparent 70%);
+  --v8-motif: 0.22;
 }
-:root[data-ui-version='8'] .v8-wrapped-ember {
-  --v8-blobs:
-    radial-gradient(70% 35% at 80% 105%, rgba(255, 136, 27, 0.95), transparent 70%),
-    radial-gradient(60% 30% at 10% 0%, rgba(214, 64, 52, 0.7), transparent 70%),
-    radial-gradient(40% 25% at 100% 20%, rgba(255, 194, 77, 0.45), transparent 70%);
+:root[data-ui-version='8'] .v8-sky-night {
+  --v8-sky: linear-gradient(180deg, #241503 0%, #1A0F02 60%, #3C2405 100%);
+  --v8-leak: radial-gradient(70% 35% at 50% 0%, rgba(242, 183, 5, 0.28), transparent 70%);
+  --v8-motif: 0.28;
 }
-:root[data-ui-version='8'] .v8-wrapped-gold {
-  --v8-base: #2A1605;
-  --v8-blobs:
-    radial-gradient(80% 40% at 50% 50%, rgba(255, 194, 77, 0.9), transparent 70%),
-    radial-gradient(50% 30% at 0% 0%, rgba(214, 64, 52, 0.6), transparent 70%),
-    radial-gradient(50% 30% at 100% 100%, rgba(112, 86, 230, 0.6), transparent 70%);
+:root[data-ui-version='8'] .v8-sky-dusk {
+  --v8-sky: linear-gradient(180deg, #241503 0%, #533405 55%, #A96A0C 85%, #FF881B 120%);
+  --v8-leak: radial-gradient(80% 30% at 50% 100%, rgba(252, 165, 165, 0.35), transparent 70%);
+  --v8-motif: 0.22;
 }
-:root[data-ui-version='8'] .v8-wrapped-sea {
-  --v8-blobs:
-    radial-gradient(100% 30% at 0% 8%, transparent 45%, rgba(110, 180, 255, 0.9) 55%, rgba(150, 220, 170, 0.9) 62%, transparent 72%),
-    radial-gradient(60% 35% at 100% 100%, rgba(60, 170, 150, 0.75), transparent 70%);
+:root[data-ui-version='8'] .v8-sky-gold {
+  /* the closing sunrise: night lifting into gold */
+  --v8-sky: linear-gradient(180deg, #241503 0%, #7D4E09 45%, #F2B705 85%, #FFE682 110%);
+  --v8-leak: radial-gradient(90% 35% at 50% 100%, rgba(255, 251, 235, 0.55), transparent 70%);
+  --v8-motif: 0.3;
 }
-:root[data-ui-version='8'] .v8-wrapped-dusk {
-  --v8-blobs:
-    radial-gradient(80% 35% at 50% 110%, rgba(214, 64, 120, 0.8), transparent 70%),
-    radial-gradient(70% 30% at 50% -5%, rgba(112, 86, 230, 0.85), transparent 70%),
-    radial-gradient(30% 20% at 90% 40%, rgba(255, 194, 77, 0.4), transparent 70%);
+/* Light skies draw the constellation darker so it stays visible. */
+:root[data-ui-version='8'] :is(.v8-sky-dawn, .v8-sky-amber)::after {
+  filter: brightness(0.45);
 }
-:root[data-ui-version='8'] .v8-wrapped.v8-grain::after {
-  z-index: 1;
-  opacity: 0.32;
-  background-size: 120px 120px;
-}
-:root[data-ui-version='8'] .v8-iri {
-  background: linear-gradient(180deg, #FFC24D 0%, #F3E7B0 20%, #BFE6D8 40%, #9FC7F2 60%, #9A86EE 80%, #A3B84C 100%);
-}
-:root[data-ui-version='8'] .v8-iri-text {
-  background: linear-gradient(100deg, #FFFFFF 0%, #FFF1DB 35%, #D8F1E6 65%, #D6CCFF 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-:root[data-ui-version='8'] .v8-card-body {
-  background-color: #0F0904;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-}
-:root[data-ui-version='8'] .v8-sparkle {
-  background-image:
-    radial-gradient(1px 1px at 20% 30%, rgba(255, 255, 255, 0.5), transparent),
-    radial-gradient(1px 1px at 70% 60%, rgba(255, 255, 255, 0.4), transparent),
-    radial-gradient(1px 1px at 40% 80%, rgba(255, 255, 255, 0.35), transparent),
-    radial-gradient(1px 1px at 85% 20%, rgba(255, 255, 255, 0.45), transparent);
-  background-size: 23px 23px, 31px 31px, 37px 37px, 29px 29px;
-}
-:root[data-ui-version='8'] .v8-cond {
-  font-weight: 900;
-  letter-spacing: -0.045em;
+/* The face file declares weights up to 600 only (index.css), so the display
+   weight is asked of the variable axis directly. 850: heavy, never poster. */
+:root[data-ui-version='8'] .v8-num {
+  font-weight: 800;
+  font-variation-settings: 'wght' 850;
+  letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
 }
+/* A soft glow behind the big numbers on the darker skies. */
+:root[data-ui-version='8'] :is(.v8-sky-rose, .v8-sky-night, .v8-sky-dusk, .v8-sky-gold) .v8-big {
+  text-shadow: 0 0 48px rgba(255, 210, 66, 0.35);
+}
+:root[data-ui-version='8'] .v8-soft {
+  font-weight: 300;
+  font-variation-settings: 'wght' 300;
+}
+/* Small-caps labels in gold. */
 :root[data-ui-version='8'] .v8-caps {
   font-size: 10px;
   line-height: 14px;
-  font-weight: 900;
-  letter-spacing: 0.06em;
+  font-weight: 700;
+  font-variation-settings: 'wght' 700;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.85);
+  color: #FFD242;
 }
-:root[data-ui-version='8'] .v8-vertical {
-  writing-mode: vertical-rl;
-  white-space: nowrap;
+/* The collectible card: espresso, rounded, a fine gold hairline. */
+:root[data-ui-version='8'] .v8-card-body {
+  background:
+    radial-gradient(90% 50% at 50% 28%, rgba(242, 183, 5, 0.16), transparent 70%),
+    linear-gradient(180deg, #3C2405 0%, #241503 70%);
+  box-shadow: inset 0 0 0 1px rgba(255, 210, 66, 0.45), 0 24px 50px rgba(36, 21, 3, 0.45);
 }
-:root[data-ui-version='8'] .v8-rank {
-  font-weight: 900;
-  letter-spacing: -0.02em;
-  background: linear-gradient(90deg, #C9B8FF, #9A86EE);
+/* The top ribbon: gold foil (the app's brand gradient with a sheen). */
+:root[data-ui-version='8'] .v8-foil {
+  background:
+    linear-gradient(105deg, transparent 30%, rgba(255, 251, 235, 0.55) 45%, transparent 60%),
+    linear-gradient(90deg, #FFE682 0%, #F2B705 55%, #FF881B 100%);
+}
+:root[data-ui-version='8'] .v8-gold-text {
+  background: linear-gradient(90deg, #FFE682, #FF881B);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+/* The app's CTA: brand gradient, espresso ink. */
+:root[data-ui-version='8'] .v8-cta {
+  background: linear-gradient(90deg, #FFE682, #FF881B);
+  color: #241503;
+  box-shadow: 0 12px 30px -10px rgba(255, 136, 27, 0.7);
+}
+:root[data-ui-version='8'] .v8-pill-quiet {
+  background: rgba(255, 251, 235, 0.92);
+  color: #3C2405;
+  box-shadow: inset 0 0 0 1px rgba(214, 158, 2, 0.6), 0 10px 26px -10px rgba(36, 21, 3, 0.5);
 }
 @keyframes v8-bar {
   from { transform: scaleX(0); }
