@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-09 — AKP 3.0 visual redesign (U242, J331)
+
+Admin → AKP 3.0 gets a hero with the thesis and four headline figures, one colour and icon per function, tier, severity and status, a tier donut and stacked bars, before/after cards with deltas, concern cards with a fixed/partly pill, a severity-coloured red-team list and a coloured knowledge tree. Long text moved into a drawer and disclosures; nothing removed. Version chip v4.
+
+Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-09 — Design system catalogue lists CollectibleCardV8 (U241, J330)
 
 `catalogue.test.ts` was red on `web_app`: `wellness/CollectibleCardV8.tsx` had no catalogue entry. Added it beside JourneyV8. No behaviour change.
