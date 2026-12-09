@@ -1,6 +1,6 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J320** · updated 9 Dec 2026
+**Covers up to J321** · updated 9 Dec 2026
 
 The short, current working knowledge for any AI (or developer) picking this up.
 Read this, then `docs/HANDOFF.md` ("Start here for a new agent", then §4 for
@@ -8,6 +8,7 @@ the state now). History lives in HANDOFF §17, `WORK-JOURNAL.md`,
 `UPDATE-LOG.md`; engineering conventions in `CLAUDE.md`.
 
 ## 0 · Standing rules (deduplicated, current)
+- Roadmap proposal (U232, J321, staging only, `RELEASES.roadmap`; asked for by the product owner for the business owner): /admin/roadmap, data in `src/admin/data/roadmap.ts`, markdown `docs/research/aurelia-roadmap-proposal.md` (keep both in step). Phases 0–3: 8–12 / 8–12 / 12–20 / 26–52 weeks from 14 Dec 2026; gates at wk 8–12, 16–24, 28–44, 54+; seven worst-case branches (backend late → hosted stack; suppliers → generated-audio fallback; safety → pause, sleep only; retention → extend pilot; CAC → B2B; funding → hold at pilot scale; no pay → free tier + employer seats). `FUNNEL_TARGETS` must equal the Business funnel's (test). Timeline bars must fit their label (test: 7 px a char, 20 px a week). Decisions D1–D7 wait on the business owner.
 - Remind the product owner about the lead's Figma design patterns (deferred, J311).
 - Design v8 (U222, J311, staging only, `RELEASES.uiV8`; A93/A95): the business owner's Wrapped concept. `src/lib/journeyStory.ts` is the one source of the story and deck figures (whole numbers, shares to 5%, never a decimal on a consumer screen). `CoachPlannerV7` and `DataSourcesV6` take `simple` for v8 rather than forking. Every version from now carries `src/versions/v8Features.ts`-style wiring: feature → Product metric → assumed uplift → brain target (from `brainMetrics()`), with the targets checked by a test; check-in rate and share rate have no brain target yet. v8 CSS is `:root[data-ui-version='8']` only; a v9 that keeps it must widen those selectors.
 - Update brainReadiness config (judgements, weights, history) whenever the AI brain changes; the product owner will ask. AI brain → Dashboard (U226, J315, staging only, `RELEASES.brainDashboard`) reads `src/admin/data/brainReadiness.ts`: facts from the modules + `REAL_WORLD` (real users, connected suppliers, backend hours: all 0), `READINESS_CONFIG` v1, `READINESS_HISTORY` (the test fails until its last entry matches the computed scores). v1: real 4, design 49, Prototype.

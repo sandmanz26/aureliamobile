@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-09 — Roadmap proposal in the admin (U232, J321)
+
+Asked for by the product owner for the business owner: a roadmap proposal at Admin → AI brain → Roadmap (staging only, `RELEASES.roadmap`), with the same text in `docs/research/aurelia-roadmap-proposal.md`. It covers where we are (real 4 / design 49), four phases with week ranges, team assumptions, exit criteria tied to the funnel targets and readiness, and go / no-go gates. A swimlane timeline (product and backend, AI brain, content and suppliers, marketing and growth) has a worst-case branch forking from each gate. It also has marketing per phase with personas, risks and assumptions, seven decisions and the next two weeks.
+
+Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app` (admin only).
+
 ### 2026-12-09 — Admin typography, API Hub 4-up, Dictionary cards, AKP readiness (U231, J320)
 
 The admin keeps Source Sans 3 and gets a real type scale: 32/40 page titles, 22–24 section titles, 18 card titles, 16/1.6 body, 14 secondary, 12px only for small-caps labels, tabular figures, and nothing readable under 13px (text-11/12 now render 13px in the admin). Sidebar and header are crisper (15/14px rows, AA muted ink, 48px header). Drawers open with an icon beside the title. API Hub tiles are exactly 4 a row on desktop with wrapping titles and a vendor initial on every supplier row. The Dictionary is cards with topic chips in a sticky search bar, a drawer with where it is used and related words, and the AKP 3.0 words. The Dashboard says what the real number counts, explains how 4 is reached, and shows AKP readiness after the hero (real 13 / design 65, the Knowledge base score, counted once).

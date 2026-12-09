@@ -1,0 +1,1462 @@
+From 338218deb09ef5f50c4f71e89892fd50a8cbbddd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 04:09:29 +0000
+Subject: [PATCH] admin: Roadmap proposal page behind RELEASES.roadmap (U232)
+
+Head-of-product roadmap for the business owner: where we are, four phases
+with gates, a swimlane timeline with worst-case branches per gate,
+marketing per phase, risks, decisions and the next two weeks.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ docs/research/aurelia-roadmap-proposal.md | 214 ++++++++
+ src/App.tsx                               |   2 +
+ src/admin/AdminLayout.tsx                 |   2 +
+ src/admin/data/elementVersions.ts         |   7 +
+ src/admin/data/pageHelp.ts                |   6 +
+ src/admin/data/roadmap.test.tsx           |  97 ++++
+ src/admin/data/roadmap.ts                 | 568 ++++++++++++++++++++++
+ src/admin/pages/RoadmapPage.tsx           | 450 +++++++++++++++++
+ src/versions/releases.ts                  |   2 +
+ 9 files changed, 1348 insertions(+)
+ create mode 100644 docs/research/aurelia-roadmap-proposal.md
+ create mode 100644 src/admin/data/roadmap.test.tsx
+ create mode 100644 src/admin/data/roadmap.ts
+ create mode 100644 src/admin/pages/RoadmapPage.tsx
+
+diff --git a/docs/research/aurelia-roadmap-proposal.md b/docs/research/aurelia-roadmap-proposal.md
+new file mode 100644
+index 0000000..9abd80c
+--- /dev/null
++++ b/docs/research/aurelia-roadmap-proposal.md
+@@ -0,0 +1,214 @@
++# Aurelia roadmap proposal
++
++*Head of product, for the business owner, 9 December 2026. Asked for by the product owner. The same content is on Admin → AI brain → Roadmap (staging). Data: `src/admin/data/roadmap.ts`. Keep the two in step.*
++
++**How to read this.** Durations are ranges in weeks, counted from Monday 14 December 2026. The timeline draws the middle of each range. Headcounts are full-time equivalents the work needs, not people already hired. Funnel targets are the Business funnel's own figures. The sleep-outcome and NPS targets are our judgement. No real user, supplier or buyer exists yet, so every figure after Gate 0 is a target, not a forecast.
++
++## 1 · Where we are today
++
++Real-market readiness is **4 of 100**. Design maturity is **49 of 100** (readiness model v1). Aurelia is a **prototype**. It has no backend: 0 of about 200 planned hours are built. No supplier is connected, no session has been generated, there are 0 real users (3 interviews were held) and 0 of 5 safety pieces are live. The design side is strong: AKP 3.0, the sleep chapter plan, 1,000 personas from 195 audience clusters (set v5) and the buyer simulations. Market fit is decided on the real side, and Phase 0 spends all its effort there. The Pilot-ready stage needs a real score of 40.
++
++## 2 · Phases
++
++| Phase | Duration | Team (assumption) | Real readiness at gate | Gate |
++| --- | --- | --- | --- | --- |
++| 0 · Foundation | 8–12 weeks | 3–4 people | 20–30 | Safe to invite strangers |
++| 1 · Closed pilot | 8–12 weeks | 3–4 people + the business owner on recruitment | 40–50 | Go, iterate or pivot |
++| 2 · Soft launch | 12–20 weeks | 5–7 people | 55–70 | Worth putting money behind |
++| 3 · Scale and monetise | 26–52 weeks | 8–15 people | 75–85 | Next round or profitability |
++
++The gates fall in these ranges of weeks from the start:
++
++| Gate | Weeks from the start |
++| --- | --- |
++| Gate 0 | weeks 8–12 (Feb–Mar 2027) |
++| Gate 1 | weeks 16–24 (Apr–May 2027) |
++| Gate 2 | weeks 28–44 (Jul–Oct 2027) |
++| Gate 3 | from week 54 (2028) |
++
++### Phase 0 · Foundation (8–12 weeks)
++**Goal:** the thinnest real loop. A person signs up, consents, hears a generated chapter, checks in and is remembered the next day, safely.
++
++**Deliverables by lane:**
++- **Product and backend:** the backend built to the Backend API Plan v2 (Pilot). The plan estimates about 200 hours, which we read as 6–10 calendar weeks. It covers persistent accounts, versioned consent, check-ins, an event log and an exposure log. Admin sign-in with two-factor and roles. One payment offer, wired but off.
++- **AI brain:** the AKP export contract (chapter plan, AKPs and production brief in one versioned format). The sleep plan and the Coach Planner run on real check-ins. An evaluation harness with a calibrated judge.
++- **Content and suppliers:** script, voice, licensed music and image suppliers signed under data processing agreements. The pilot AKPs are reviewed. Chapters are generated a day ahead, with the cost of each call logged.
++- **Marketing and growth:** positioning and a claims list. A waitlist with a sleep screener (300–800 sign-ups). Two to three creator or community partners.
++
++**Exit criteria:**
++- The safety floor is 5 of 5 live.
++- The loop runs clean for 20 internal testers for one week.
++- Every pilot chapter passes the judge and a human spot-check.
++- 100% of the pilot AKPs are reviewed.
++- Cost per chapter is within 2× of the model.
++
++**Gate 0:**
++- **Go:** zero safety misses on the red-team set.
++- **No-go:** fix first.
++
++### Phase 1 · Closed pilot (8–12 weeks)
++**Goal:** find out whether real people come back, feel better and would pay. One StateFlip (sleep), one language.
++
++**Cohorts:** cohort A has 20–50 people and proves the loop and safety. Cohort B has 60–100 people for a readable result: at 40 answers, the "very disappointed" share is ±15 points.
++
++**Deliverables by lane:**
++- **Product and backend:** the pilot dashboard. At most one change a week.
++- **AI brain:** exposure linked to check-ins. ISI at weeks 0, 2, 4 and 6, PHQ-4 as a screen and the Sean Ellis question at day 14. Models re-fitted to the pilot data.
++- **Content and suppliers:** 42 sleep chapters, spot-checked. A generated-audio fallback. 10–15 interviews.
++- **Marketing and growth:** recruitment through the waitlist, creators and one community. One employer cohort of 30–50 seats. The price shown at the end.
++
++**Exit criteria (funnel targets):**
++
++| Metric | Target |
++| --- | --- |
++| Activation | 70% |
++| Back after a week | 15% |
++| Still using after a month | 5% |
++| "Very disappointed" | 40% (overall or in one segment of 20+) |
++| Feels better | 60% |
++| Chooses to pay | 15% |
++| Safety misses | 0 |
++
++Also: half of completers improve their ISI by 6 points or more.
++
++**Gate 1:**
++- **Go:** "very disappointed" and month-1 retention reach their targets, and either the sleep outcome or the paid share reaches its target, with no safety miss.
++- **Middle band:** one more cohort.
++- **Below the line twice:** take a branch.
++
++### Phase 2 · Soft launch (12–20 weeks)
++**Goal:** show the result repeats with strangers in one market, and find one channel that pays back.
++
++**Deliverables by lane:**
++- **Product and backend:** open sign-up for 300–2,000 people. Presence in the app stores. Payments on.
++- **AI brain:** a tournament between reviewed AKP candidates. Stress as the second StateFlip, only if sleep passes Gate 1.
++- **Content and suppliers:** creator voices. A second language if the pilot asks for it.
++- **Marketing and growth:** 2–3 paid channels on fixed budgets. 2–5 employer pilots. Referral.
++
++**Exit criteria:**
++- Month-1 retention at 5% or more with strangers.
++- Paid share at 15% or more.
++- A channel whose cost per paying member is under a third of first-year revenue per member.
++- NPS of 30 or more.
++
++**Gate 2:**
++- **Go:** a channel pays back within 12 months.
++- **No-go:** stay small, move to B2B, or raise money first.
++
++### Phase 3 · Scale and monetise (26–52 weeks)
++**Deliverables:** mobile apps, team plans, a self-serve employer dashboard, 3–5 StateFlips, AKP-level credit, more voices and languages, paid growth and employer sales.
++
++**Exit:** real readiness at or above 75 (market-ready), with revenue growing and cost per paying member stable.
++
++**Gate 3:**
++- **Go:** payback under 12 months.
++- **No-go:** narrow to the best StateFlip and channel, or to B2B.
++
++## 3 · Worst-case branches (drawn as forks at each gate)
++
++| Gate | Risk | Trigger metric | Contingency path | Cost |
++| --- | --- | --- | --- | --- |
++| 0 | Backend delayed | Under 60% of the backend plan built by week 8 | Pilot on a hosted stack, smaller scope | +2–4 weeks |
++| 0 | Suppliers unavailable | No voice or music licence signed by week 6, or an outage over 24 h | Generated-audio fallback, one voice | +1–3 weeks |
++| 1 | Safety incident | Any crisis signal that did not reach help, or any harmful output | Pause, fix, narrow to scripted sleep chapters only | Pilot paused 1–3 weeks |
++| 1 | Pilot retention is poor | Back after a week under 10%, or "very disappointed" under 25% | Extend the pilot with one more cohort; B2B after two | +6–8 weeks |
++| 2 | Consumer channels too expensive | No channel pays back within 12 months after two budget rounds | Pivot to B2B (employers) | Sales cycle of 2–6 months |
++| 2 | Funding or headcount short | Under 6 months of runway, or a key engineer leaves | Hold at pilot scale, sleep only, raise money on the evidence | Phase 2 slips 3–6 months |
++| 3 | People stay but do not pay | Paid share under 8% for two quarters | Free tier plus employer-paid seats | A different revenue model |
++
++## 4 · Marketing strategy per phase
++
++**Personas** are drawn from persona set v5's segments. They describe who we recruit; they are not measured people.
++
++| Persona | Segment | Who | What they want |
++| --- | --- | --- | --- |
++| The wired-tired professional | Lifestyle | 28–40, wakes at 3 am | To switch off in ten minutes, without streaks |
++| The anxious overthinker | Psychographics | 22–35, has dropped meditation apps before | Something that responds to last night |
++| The life-change sleeper | Demographics | 30–45, new parent or new job | A plan with an end date |
++| The habit builder | Behavior | Wears a tracker | To see the number move |
++
++### Phase 0
++
++| | |
++| --- | --- |
++| **Positioning** | Sleep built around you: a short nightly audio chapter made for your night. |
++| **Ideal customer** | Adults 25–45 who sleep badly because of stress. |
++| **Channels** | A waitlist with a screener, 2–3 creators, one community. |
++| **Pricing** | Not charged yet. The waitlist asks which price feels fair. |
++| **Funnel targets** | 300–800 sign-ups. A screener pass rate of 50% or more. |
++
++### Phase 1
++
++| | |
++| --- | --- |
++| **Positioning** | A six-week sleep journey, made each night from this morning's check-in, with a person checking every chapter. |
++| **Channels** | Waitlist cohorts, invitations from creators with a voice sample, one employer. |
++| **Pricing** | Free for six weeks. Then about $70 a year or about $10 a month, half of the pilot shown each, with a refund until week 4. |
++
++**Hypotheses:**
++- 70% activation.
++- 40% "very disappointed" in at least one segment.
++- 30% employer activation. Employee assistance programmes see about 5% a year.
++- 15% choose to pay.
++
++**Funnel:** activation, D7 and D30 retention, NPS measured.
++
++### Phase 2
++
++| | |
++| --- | --- |
++| **Ideal customer** | The pilot's best segment. |
++| **Channels** | App stores, creator revenue share, 2–3 paid channels, referral, employer pilots. |
++| **Message** | Taken from the "very disappointed" members' own words. |
++| **Funnel targets** | CAC under ⅓ of first-year revenue per member, NPS 30 or more, store rating 4.5 or more, referral at 15% or more of new members. |
++
++### Phase 3
++
++| | |
++| --- | --- |
++| **Channels** | Paid growth on the proven channel, employer sales, partnerships. Clinics only through a regulated route. |
++| **Funnel targets** | Payback under 12 months, employer renewal 70% or more. |
++
++## 5 · Risks, assumptions, decisions and the next two weeks
++
++**Risks:**
++
++| Risk | Likelihood | Impact |
++| --- | --- | --- |
++| The backend overruns the 200-hour estimate | High | High |
++| Generated chapters are not good enough | Medium | High |
++| A safety incident | Low | High |
++| Supplier licence or data terms | Medium | Medium |
++| Slow recruitment | Medium | Medium |
++| Health-data rules in the chosen market | Medium | High |
++| The team drifts back into simulation work | High | Medium |
++
++Mitigations are on the page.
++
++**Assumptions:**
++- Work starts on 14 December. Each week of delay moves everything by a week.
++- The 200-hour backend estimate holds within ±40%. We have not reviewed the plan line by line.
++- Wellness-only claims, so no medical-device approval is needed.
++- The headcounts are assumptions, not hires.
++
++**Decisions needed from the business owner:**
++
++| Decision | Our recommendation | Needed |
++| --- | --- | --- |
++| D1 · Pilot market and language | One language, wherever 50 people can be recruited fastest | Before the waitlist |
++| D2 · Start the backend now | Start now | This week |
++| D3 · Freeze new simulation versions | Freeze | This week |
++| D4 · Budget and headcount for Phases 0–1 | Two engineers from the start; a smaller team adds 4–8 weeks | Within two weeks |
++| D5 · One employer cohort in the pilot | Yes | Before Gate 0 |
++| D6 · Pilot price shown | Show both prices, half the pilot each | Before cohort A |
++| D7 · Contract a part-time clinical safety lead | Yes, with a 24-hour escalation route | Before Gate 0 |
++
++**Next two weeks:**
++- **Days 1–2:** the business owner answers D2–D4, and the backend starts.
++- **Days 1–5:** the pilot slice on one page.
++- **Days 2–5:** the AKP export contract.
++- **Days 3–8:** admin sign-in.
++- **Days 3–10:** supplier terms.
++- **Days 5–10:** the waitlist and screener, and the creator brief.
++- **Days 5–10:** the clinical safety lead, legal counsel and the start of the DPIA.
++- **Day 10:** the first weekly review.
+diff --git a/src/App.tsx b/src/App.tsx
+index 20cc224..8bf4b43 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -88,6 +88,7 @@ const AuditPage = lazy(() => import('./admin/pages/AuditPage').then((m) => ({ de
+ const SettingsPage = lazy(() => import('./admin/pages/SettingsPage').then((m) => ({ default: m.SettingsPage })))
+ const UserJourneyPage = lazy(() => import('./admin/pages/UserJourneyPage').then((m) => ({ default: m.UserJourneyPage })))
+ const BusinessFunnelPage = lazy(() => import('./admin/pages/BusinessFunnelPage').then((m) => ({ default: m.BusinessFunnelPage })))
++const RoadmapPage = lazy(() => import('./admin/pages/RoadmapPage').then((m) => ({ default: m.RoadmapPage })))
+ const BrainDashboardPage = lazy(() => import('./admin/pages/BrainDashboardPage').then((m) => ({ default: m.BrainDashboardPage })))
+ const CommandCenterPage = lazy(() => import('./admin/pages/CommandCenterPage').then((m) => ({ default: m.CommandCenterPage })))
+ const ApiHubPage = lazy(() => import('./admin/pages/ApiHubPage').then((m) => ({ default: m.ApiHubPage })))
+@@ -297,6 +298,7 @@ export default function App() {
+             {/* U163 (J217): plain meanings of the words, before the Overview. */}
+             {/* U198 (J271, A49): staging only (RELEASES). */}
+             {RELEASES.brainDashboard && <Route path="brain-dashboard" element={<BrainDashboardPage />} />}
++            {RELEASES.roadmap && <Route path="roadmap" element={<RoadmapPage />} />}
+             {RELEASES.commandCenter && <Route path="command-center" element={<CommandCenterPage />} />}
+             {RELEASES.bigPicture && <Route path="big-picture" element={<BigPicturePage />} />}
+             {/* U213 (J298): staging only (RELEASES). */}
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index fcdcf90..0ac0eb9 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -317,6 +317,8 @@ const NAV2: NavGroup[] = [
+     items: [
+       // U226 (J315): staging only (RELEASES). First in the group.
+       ...(RELEASES.brainDashboard ? [{ to: '/admin/brain-dashboard', label: 'Dashboard', flag: 'admin', hint: 'How ready the AI brain is for the real market, what blocks it, and everything behind it' }] : []),
++      // Staging only (RELEASES.roadmap). Second in the group, beside Dashboard.
++      ...(RELEASES.roadmap ? [{ to: '/admin/roadmap', label: 'Roadmap', flag: 'admin', hint: 'The proposed path from prototype to market: phases, gates, worst-case branches, marketing and the next two weeks' }] : []),
+       // U198 (J271, A49): staging only (RELEASES).
+       ...(RELEASES.commandCenter ? [{ to: '/admin/command-center', label: 'Command Center', flag: 'admin', hint: 'The smallest feature set that reaches the MVP targets, and the AKPs behind it' }] : []),
+       // U191 (J259): staging only (RELEASES).
+diff --git a/src/admin/data/elementVersions.ts b/src/admin/data/elementVersions.ts
+index aa11694..9146b66 100644
+--- a/src/admin/data/elementVersions.ts
++++ b/src/admin/data/elementVersions.ts
+@@ -140,6 +140,13 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
+       { version: 'v1', date: '2026-11-28', uid: 'U148', change: 'Meta → Path → Script, 16 steps, with a worked sleep example.' },
+     ],
+   },
++  {
++    key: '/admin/roadmap',
++    name: 'Roadmap',
++    history: [
++      { version: 'v1', date: '2026-12-09', uid: 'U232', change: 'Roadmap proposal: where we are (real readiness against design), four phases with goal, deliverables per lane, team, duration range, exit criteria and gate, a swimlane timeline with a worst-case branch at every gate, marketing per phase with personas and funnel targets, risks and assumptions, seven decisions and the next two weeks.' },
++    ],
++  },
+   {
+     key: '/admin/brain-dashboard',
+     name: 'Dashboard',
+diff --git a/src/admin/data/pageHelp.ts b/src/admin/data/pageHelp.ts
+index 5e54b15..0d7bcac 100644
+--- a/src/admin/data/pageHelp.ts
++++ b/src/admin/data/pageHelp.ts
+@@ -62,6 +62,12 @@ export const PAGE_HELP: Record<string, PageHelp> = {
+     how: ['Read top to bottom: one sentence first, then each word, then the whole system.', 'Each colour stands for one idea and stays the same in every section.'],
+     note: 'The sleep score’s start (25), target (85) and pace are planning assumptions, not measured.',
+   },
++  '/admin/roadmap': {
++    what: 'Our proposed path from today’s prototype to a product real people use and pay for: four phases, each ending in a go / no-go gate.',
++    how: ['Start with "Where we are today", then the timeline: four swimlanes, the phases across the top and a gate at the end of each phase with its earliest and latest week.', 'Below the lanes, each gate forks into its worst-case branches: what triggers them and the contingency path. Tap a branch or a phase for the detail.', 'The sections after the timeline give each phase in full, the marketing plan, the risks, the decisions we need from you and the next two weeks.'],
++    terms: [['Gate', 'A go / no-go decision at the end of a phase, with its rule set in advance.'], ['Branch', 'The contingency path we take if a gate’s worst case happens.']],
++    note: 'Durations are ranges and the timeline draws their middle. Funnel targets are the Business funnel’s own; headcounts are assumptions, not hires.',
++  },
+   '/admin/brain-dashboard': {
+     what: 'The AI brain in one view. It leads with how ready the AI brain is for the real market, then shows what blocks it and the main counts behind it.',
+     how: ['The ring is real-market readiness: what works with real people or real data. The bar beside it is design maturity: what exists as a design, a model or a simulation.', 'Each of the ten tiles is one dimension. The big number is real and the faint bar is design. Tap a tile to see its indicators, how each is computed, our judgement where data cannot decide, and what would raise it.', '"What blocks the market" lists the work that would move real readiness most. The points come from rerunning the model with that work done.', 'The tiles under "Everything at a glance" open their pages. The "i" explains the method.'],
+diff --git a/src/admin/data/roadmap.test.tsx b/src/admin/data/roadmap.test.tsx
+new file mode 100644
+index 0000000..a5df2b0
+--- /dev/null
++++ b/src/admin/data/roadmap.test.tsx
+@@ -0,0 +1,97 @@
++import { cleanup, fireEvent, render } from '@testing-library/react'
++import { MemoryRouter } from 'react-router-dom'
++import { afterEach, describe, expect, it } from 'vitest'
++import { RoadmapPage } from '../pages/RoadmapPage'
++import { READINESS_HISTORY } from './brainReadiness'
++import { funnelMetrics } from './businessFunnel'
++import { BARS, BRANCHES, DECISIONS, FUNNEL_TARGETS, HORIZON_WEEKS, LANES, MARKETING, NEXT_TWO_WEEKS, PHASES, gateRanges, schedule, whereWeAre } from './roadmap'
++
++afterEach(cleanup)
++
++describe('roadmap data', () => {
++  it('has four phases in order, each with a range, all four lanes, exit criteria and a gate', () => {
++    expect(PHASES.map((p) => p.n)).toEqual([0, 1, 2, 3])
++    for (const p of PHASES) {
++      expect(p.weeks[0]).toBeGreaterThan(0)
++      expect(p.weeks[1]).toBeGreaterThan(p.weeks[0])
++      expect(p.realAtExit[1]).toBeGreaterThanOrEqual(p.realAtExit[0])
++      for (const l of LANES) expect(p.deliverables[l.id].length, `${p.id} ${l.id}`).toBeGreaterThan(0)
++      expect(p.exit.length).toBeGreaterThan(0)
++      expect(p.gate.go && p.gate.noGo && p.gate.question).toBeTruthy()
++      expect(p.headcount).toMatch(/\d/)
++    }
++  })
++
++  it('raises the expected real readiness phase after phase', () => {
++    for (let i = 1; i < PHASES.length; i++) expect(PHASES[i].realAtExit[0]).toBeGreaterThanOrEqual(PHASES[i - 1].realAtExit[1])
++  })
++
++  it('uses the Business funnel’s own targets', () => {
++    const live = funnelMetrics(1, 1, 1)
++    for (const [id, target] of Object.entries(FUNNEL_TARGETS)) expect(live.find((m) => m.id === id)?.target, id).toBe(target)
++  })
++
++  it('reads where we are from the live readiness model', () => {
++    const now = whereWeAre()
++    const last = READINESS_HISTORY[READINESS_HISTORY.length - 1]
++    expect(now.real).toBe(last.real)
++    expect(now.built).toBe(last.built)
++  })
++
++  it('schedules gates end to end and ranges that contain the middle', () => {
++    const s = schedule()
++    const g = gateRanges()
++    s.forEach((x, i) => {
++      if (i > 0) expect(x.start).toBe(s[i - 1].end)
++      expect(x.end).toBeGreaterThanOrEqual(g[i].lo)
++      expect(x.end).toBeLessThanOrEqual(g[i].hi)
++    })
++  })
++
++  it('keeps bars inside the horizon, on known lanes, without overlap on a track', () => {
++    const lanes = new Set(LANES.map((l) => l.id))
++    for (const b of BARS) expect(lanes.has(b.lane)).toBe(true)
++    for (const b of BARS) {
++      expect(b.from).toBeGreaterThanOrEqual(0)
++      expect(b.to).toBeLessThanOrEqual(HORIZON_WEEKS)
++      expect(b.to).toBeGreaterThan(b.from)
++      // ~7px a character at 13px plus padding, 20px a week: the label fits its bar.
++      expect(b.label.length * 7 + 16, b.label).toBeLessThanOrEqual((b.to - b.from) * 20)
++    }
++    for (const l of LANES)
++      for (const t of [0, 1]) {
++        const row = BARS.filter((b) => b.lane === l.id && b.track === t).sort((a, b) => a.from - b.from)
++        for (let i = 1; i < row.length; i++) expect(row[i].from, `${l.id} ${t}`).toBeGreaterThanOrEqual(row[i - 1].to)
++      }
++  })
++
++  it('gives every gate but the last at least one worst-case branch, each with a trigger and a path', () => {
++    const gates = new Set(PHASES.map((p) => p.gate.id))
++    for (const b of BRANCHES) {
++      expect(gates.has(b.gate)).toBe(true)
++      expect(b.trigger && b.path && b.detail && b.cost).toBeTruthy()
++    }
++    for (const p of PHASES) expect(BRANCHES.filter((b) => b.gate === p.gate.id).length, p.gate.id).toBeGreaterThan(0)
++    for (const p of PHASES) expect(BRANCHES.filter((b) => b.gate === p.gate.id).length).toBeLessThanOrEqual(2)
++  })
++
++  it('has marketing for every phase, decisions and the next two weeks', () => {
++    expect(MARKETING.map((m) => m.phase)).toEqual(PHASES.map((p) => p.id))
++    for (const m of MARKETING) expect(m.funnel.length && m.channels.length && m.hypotheses.length).toBeTruthy()
++    expect(DECISIONS.length).toBeGreaterThan(0)
++    expect(NEXT_TWO_WEEKS.length).toBeGreaterThan(0)
++  })
++})
++
++describe('roadmap page', () => {
++  it('draws every phase, gate and branch, and opens their detail', () => {
++    const { container } = render(<MemoryRouter><RoadmapPage /></MemoryRouter>)
++    for (const p of PHASES) expect(container.querySelector(`[data-tl-gate="${p.gate.id}"]`)).not.toBeNull()
++    for (const b of BRANCHES) expect(container.querySelector(`[data-tl-branch="${b.id}"]`)).not.toBeNull()
++    fireEvent.click(container.querySelector(`[data-tl-branch="${BRANCHES[0].id}"]`)!)
++    expect(document.body.textContent).toContain(BRANCHES[0].detail)
++    fireEvent.click(container.querySelector(`[data-tl-phase="p1"]`)!)
++    expect(document.body.textContent).toContain(PHASES[1].gate.go)
++    expect(document.body.textContent).not.toMatch(/\bU\d{3}\b|\bJ\d{3}\b|src\//)
++  })
++})
+diff --git a/src/admin/data/roadmap.ts b/src/admin/data/roadmap.ts
+new file mode 100644
+index 0000000..aa7d25e
+--- /dev/null
++++ b/src/admin/data/roadmap.ts
+@@ -0,0 +1,568 @@
++import { READINESS_CONFIG, REAL_WORLD, readiness } from './brainReadiness'
++import { summaryV5 } from './personasV5'
++
++/**
++ * Aurelia roadmap proposal (Admin → AI brain → Roadmap; RELEASES.roadmap).
++ *
++ * Written as head of product for the business owner. One editable place for
++ * the phases, the swimlane timeline, the gates and their worst-case branches,
++ * the marketing plan per phase, the risks, the decisions and the next two
++ * weeks. The page and docs/research/aurelia-roadmap-proposal.md both read
++ * from here (the markdown is written from it by hand; keep them in step).
++ *
++ * No false precision: every duration is a range in weeks, every headcount an
++ * assumption, every target either the funnel's own (FUNNEL_TARGETS, checked
++ * against businessFunnel.ts by the test) or a readiness score from
++ * brainReadiness.ts. The timeline draws each phase at the middle of its
++ * range and shows the range as a whisker on the gate.
++ */
++
++/* ============================================================ Where we are */
++
++export function whereWeAre() {
++  const r = readiness()
++  const s = summaryV5()
++  return {
++    real: r.real,
++    built: r.built,
++    stage: r.stage.label,
++    next: r.next?.label ?? null,
++    pilotRealAt: READINESS_CONFIG.stageAt.pilotReal,
++    marketRealAt: READINESS_CONFIG.stageAt.marketReal,
++    world: REAL_WORLD,
++    personas: s.people,
++    clusters: s.clusters,
++    bySegment: s.bySegment,
++    dimensions: r.dimensions.map((d) => ({ id: d.id, name: d.name, real: d.real, built: d.built })),
++  }
++}
++
++/* ============================================================ Metric targets */
++
++/**
++ * The funnel targets the exit criteria lean on. They are the Business funnel's
++ * own targets (businessFunnel.ts); the test fails if either side moves alone.
++ */
++export const FUNNEL_TARGETS = {
++  activation: 0.7,
++  felt: 0.6,
++  plus: 0.15,
++  d7: 0.15,
++  d30: 0.05,
++  ellis: 0.4,
++} as const
++export type FunnelTargetId = keyof typeof FUNNEL_TARGETS
++
++const pct = (x: number) => `${Math.round(x * 100)}%`
++
++/* ============================================================ Calendar */
++
++/** Week 0 of the timeline: Monday 14 December 2026. */
++export const START = '2026-12-14'
++/** The timeline's last week (mid-2028, where Phase 3's middle ends). */
++export const HORIZON_WEEKS = 78
++
++export const weekDate = (w: number) => {
++  const d = new Date(`${START}T00:00:00Z`)
++  d.setUTCDate(d.getUTCDate() + Math.round(w * 7))
++  return d
++}
++export const monthLabel = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })
++
++/* ============================================================ Phases */
++
++export type LaneId = 'product' | 'brain' | 'content' | 'growth'
++export const LANES: { id: LaneId; label: string; line: string }[] = [
++  { id: 'product', label: 'Product and backend', line: 'Accounts, data, app, admin, payments' },
++  { id: 'brain', label: 'AI brain', line: 'AKPs, chapters, planner, AI Judge, evaluation' },
++  { id: 'content', label: 'Content and suppliers', line: 'Voice, music, image, review, licences' },
++  { id: 'growth', label: 'Marketing and growth', line: 'Waitlist, recruitment, channels, pricing' },
++]
++
++export interface PhaseExit {
++  /** What must be true, in words. */
++  text: string
++  /** A funnel target it leans on, if any. */
++  metric?: FunnelTargetId
++  /** A readiness dimension it moves, if any. */
++  dimension?: string
++}
++
++export interface Phase {
++  id: 'p0' | 'p1' | 'p2' | 'p3'
++  n: number
++  name: string
++  goal: string
++  /** Duration range in weeks. */
++  weeks: [number, number]
++  /** Real readiness score range expected at the gate (0–100). */
++  realAtExit: [number, number]
++  headcount: string
++  team: string[]
++  deliverables: Record<LaneId, string[]>
++  exit: PhaseExit[]
++  gate: { id: string; name: string; question: string; go: string; noGo: string }
++  assumptions: string[]
++}
++
++export const PHASES: Phase[] = [
++  {
++    id: 'p0',
++    n: 0,
++    name: 'Foundation',
++    goal: 'Build the thinnest real loop: a person signs up, consents, hears a generated chapter, checks in and is remembered tomorrow, safely.',
++    weeks: [8, 12],
++    realAtExit: [20, 30],
++    headcount: '3–4 people (about 3 full-time equivalents)',
++    team: ['Backend engineer (full-time)', 'Full-stack and AI engineer (full-time)', 'Product owner (product, wellness logic, QA)', 'Wellness reviewer (part-time)', 'Clinical safety lead and legal counsel (part-time, external)'],
++    deliverables: {
++      product: [
++        'Backend to the Backend API Plan v2 (Pilot): about 200 hours of build by the plan’s own estimate, which we read as 6–10 calendar weeks with testing and review',
++        'Accounts that persist, versioned consent per purpose, check-in store, event log and an exposure log of which chapter and AKPs each person heard',
++        'Admin sign-in with two-factor, roles and an audit log (the open P0)',
++        'One payment offer wired but switched off until the pilot price test',
++      ],
++      brain: [
++        'AKP export contract: the chapter plan, its AKPs and the production brief leave the AI brain in one versioned format the backend reads',
++        'Sleep chapter plan and Coach Planner running on real check-ins instead of the model',
++        'Evaluation harness: a script rubric and a judge calibrated on reviewer ratings',
++      ],
++      content: [
++        'Suppliers signed: one script model, one voice, one licensed music source, one image model, each with a data processing agreement and no training on our data',
++        'The AKPs the first sleep chapters use reviewed by a wellness expert',
++        'Chapters generated a day ahead and cached, with cost logged per call',
++      ],
++      growth: [
++        'Positioning and claims list approved (wellness only, never medical)',
++        'Waitlist page with a sleep screener; first 300–800 sign-ups',
++        'Two to three creator or community partners lined up for pilot recruitment',
++      ],
++    },
++    exit: [
++      { text: 'Safety floor live: crisis detection, a "Need help now?" route, human escalation, stored consent, a DPIA, admin sign-in (5 of 5)', dimension: 'Safety' },
++      { text: 'Backend loop works end to end for 20 internal testers for one week, with no lost events', dimension: 'Backend' },
++      { text: 'Every pilot chapter generated by real suppliers and passed the evaluation judge plus a human spot-check', dimension: 'Content' },
++      { text: '100% of AKPs used in pilot chapters reviewed', dimension: 'Knowledge base' },
++      { text: 'Measured cost per chapter within 2× of the model', dimension: 'Business' },
++    ],
++    gate: {
++      id: 'g0',
++      name: 'Gate 0 · Safe to invite strangers',
++      question: 'Can a real person use Aurelia for a week without harm, and is every event recorded?',
++      go: 'All five safety pieces live, zero safety misses on the red-team set, the internal week clean.',
++      noGo: 'Any safety piece missing, or the loop loses data: fix before anyone outside the team is invited.',
++    },
++    assumptions: [
++      'The 200-hour backend estimate holds within ±40%; the range above already allows for that.',
++      'Two engineers can start in the second half of December or early January.',
++      'Supplier terms (licence, data use) can be agreed in 2–4 weeks.',
++    ],
++  },
++  {
++    id: 'p1',
++    n: 1,
++    name: 'Closed pilot',
++    goal: 'Learn whether real people come back, feel better and would pay, on one StateFlip (bad sleep to good sleep) in one language.',
++    weeks: [8, 12],
++    realAtExit: [40, 50],
++    headcount: '3–4 people (2–3 full-time equivalents) plus the business owner on recruitment',
++    team: ['Product owner (runs the weekly review)', 'Full-stack and AI engineer', 'Backend engineer (half-time, on call)', 'Wellness reviewer (part-time, rates 10% of sessions)', 'Clinical safety lead (on call, 24-hour escalation)'],
++    deliverables: {
++      product: [
++        'Cohort A: 20–50 invited people from the waitlist and partners, then cohort B: 60–100 for a readable result',
++        'Pilot dashboard in the admin: activation, retention by week, check-ins, safety queue and cost, each beside its target',
++        'One change a week at most, dated, so cohorts can be compared',
++      ],
++      brain: [
++        'Exposure and check-ins linked per chapter (AI Judge stage 2 to 3)',
++        'ISI at baseline and weeks 2, 4 and 6; PHQ-4 as a screen; the Sean Ellis question at day 14',
++        'Models re-fitted to pilot data, with the modelled-versus-measured gap shown',
++      ],
++      content: [
++        'All 42 sleep chapters produced per profile, human spot-check on every release',
++        'A generated-audio fallback for any supplier outage',
++        '10–15 interviews: the most and least engaged, and those who left',
++      ],
++      growth: [
++        'Recruitment through the waitlist, two to three creators and one sleep community',
++        'One employer cohort of 30–50 seats as a B2B test (counts only to HR, never scores)',
++        'Price shown at the end of the free period, refund until week 4',
++      ],
++    },
++    exit: [
++      { text: `Activation (hears a session on the first visit) at or near the funnel target of ${pct(FUNNEL_TARGETS.activation)}`, metric: 'activation' },
++      { text: `Back after a week at or above ${pct(FUNNEL_TARGETS.d7)}; still using after a month at or above ${pct(FUNNEL_TARGETS.d30)}`, metric: 'd7' },
++      { text: `"Very disappointed" without it at ${pct(FUNNEL_TARGETS.ellis)} or more, in the whole group or in one segment of 20+`, metric: 'ellis' },
++      { text: `Feels better after a session for ${pct(FUNNEL_TARGETS.felt)}; half of completers improve their ISI by 6 points or more`, metric: 'felt' },
++      { text: `${pct(FUNNEL_TARGETS.plus)} choose to pay at the end of the free period`, metric: 'plus' },
++      { text: 'Zero safety misses for the whole pilot', dimension: 'Safety' },
++    ],
++    gate: {
++      id: 'g1',
++      name: 'Gate 1 · Go, iterate or pivot',
++      question: 'Do people want it, value it and get better, at a cost we can carry?',
++      go: '"Very disappointed" at the target, month-1 retention at the target, and either the sleep outcome or the paid share at its target, with no safety miss.',
++      noGo: 'Middle band: run one more 6-week cohort on the "very disappointed" group. Below the pivot line after two cohorts: take a contingency branch.',
++    },
++    assumptions: [
++      '20–50 people prove the loop and safety; only 60–100 give a readable "very disappointed" share (±15 points at 40 answers).',
++      'Recruitment of 50 people takes 2–3 weeks from a waitlist of a few hundred.',
++      'The pilot is free; the price is shown, not charged, until the refund window is in place.',
++    ],
++  },
++  {
++    id: 'p2',
++    n: 2,
++    name: 'Soft launch',
++    goal: 'Prove the result repeats with strangers in one market, and find one channel whose cost per paying member works.',
++    weeks: [12, 20],
++    realAtExit: [55, 70],
++    headcount: '5–7 people',
++    team: ['Product owner', 'Two engineers (backend, full-stack)', 'AI engineer', 'Growth lead (new hire)', 'Content and wellness lead', 'Support (part-time)'],
++    deliverables: {
++      product: [
++        'Open sign-up in one market; 300–2,000 people',
++        'App store presence (the web app wrapped, or the mobile app brought level) with ratings asked after a good week',
++        'Payments on: the annual and monthly offer',
++      ],
++      brain: [
++        'Tournament between 2–3 reviewed AKP candidates per slot, with safety limits',
++        'A second StateFlip (stress) designed, only if sleep passed Gate 1',
++        'AI Judge learned at chapter level; modelled shares kept where data is thin',
++      ],
++      content: [
++        'Second voice and language if the pilot asks for it',
++        'Cost per active person per month measured and inside the model’s range',
++        'Creator programme: creators’ own voice samples and journeys',
++      ],
++      growth: [
++        'Two or three paid channels tested side by side with a fixed budget each',
++        'Two to five employer pilots as the B2B line',
++        'Referral and the shareable progress story',
++      ],
++    },
++    exit: [
++      { text: `Month-1 retention holds at or above ${pct(FUNNEL_TARGETS.d30)} with strangers, not only invited people`, metric: 'd30' },
++      { text: `Paid share at or above ${pct(FUNNEL_TARGETS.plus)} with payments switched on`, metric: 'plus' },
++      { text: 'One channel with cost per paying member under a third of first-year revenue per member', dimension: 'Business' },
++      { text: 'Net promoter score of 30 or more among active members', dimension: 'Product' },
++    ],
++    gate: {
++      id: 'g2',
++      name: 'Gate 2 · Worth putting money behind',
++      question: 'Is there a repeatable channel and a unit economy that improves with scale?',
++      go: 'Retention and paid share hold with strangers, and one channel pays back within 12 months.',
++      noGo: 'No channel pays back: stay small, move the effort to the B2B line, or raise before spending more.',
++    },
++    assumptions: [
++      'Phase 2 needs funding or revenue beyond what Phases 0–1 need; the size depends on decision D4.',
++      'One market and one language, chosen in D1.',
++      'No medical claims, so no regulatory approval is needed in that market.',
++    ],
++  },
++  {
++    id: 'p3',
++    n: 3,
++    name: 'Scale and monetise',
++    goal: 'Grow members and revenue on the channel that worked, widen to more StateFlips, and build the B2B line.',
++    weeks: [26, 52],
++    realAtExit: [75, 85],
++    headcount: '8–15 people',
++    team: ['Product and engineering team of 5–8', 'Growth and partnerships (2–3)', 'Content and wellness (2)', 'Support and operations (1–2)'],
++    deliverables: {
++      product: ['Mobile apps in both stores', 'Accounts across devices, family or team plans', 'Self-serve employer dashboard'],
++      brain: ['Three to five StateFlips live, each with its own evidence', 'AKP-level credit from several cohorts', 'Proactive chat from data sources'],
++      content: ['More voices and languages', 'Supplier tournament on cost and quality', 'Creator journeys at scale'],
++      growth: ['Paid acquisition on the proven channel', 'Employer sales motion', 'Partnerships (insurers, clinics only with a regulated route)'],
++    },
++    exit: [
++      { text: `Real readiness at or above the market-ready line (${READINESS_CONFIG.stageAt.marketReal})`, dimension: 'All' },
++      { text: 'Revenue growing month on month with cost per paying member stable or falling', dimension: 'Business' },
++    ],
++    gate: {
++      id: 'g3',
++      name: 'Gate 3 · Next round or profitability',
++      question: 'Does growth pay for itself or justify the next round?',
++      go: 'Payback under 12 months and retention steady as volume grows.',
++      noGo: 'Growth stalls: narrow to the best StateFlip and channel, or focus on B2B contracts.',
++    },
++    assumptions: ['Depends entirely on Gates 1 and 2; treat these dates as a direction, not a plan.'],
++  },
++]
++
++/** Mid-point schedule in weeks from START: [start, end] per phase, end-to-end. */
++export function schedule() {
++  let t = 0
++  return PHASES.map((p) => {
++    const mid = (p.weeks[0] + p.weeks[1]) / 2
++    const out = { id: p.id, start: t, end: t + mid }
++    t += mid
++    return out
++  })
++}
++
++/** Cumulative range of each gate in weeks from START (best case, worst case). */
++export function gateRanges() {
++  let lo = 0
++  let hi = 0
++  return PHASES.map((p) => {
++    lo += p.weeks[0]
++    hi += p.weeks[1]
++    return { id: p.gate.id, lo, hi }
++  })
++}
++
++/* ============================================================ Timeline items */
++
++export interface Bar {
++  lane: LaneId
++  /** Start and end in weeks from START (mid-point schedule). */
++  from: number
++  to: number
++  label: string
++  /** Which of the lane's two tracks it sits on. */
++  track: 0 | 1
++}
++
++export const BARS: Bar[] = [
++  // Product and backend
++  { lane: 'product', from: 0, to: 8, label: 'Backend v2, ~200 h', track: 0 },
++  { lane: 'product', from: 1, to: 5, label: 'Sign-in', track: 1 },
++  { lane: 'product', from: 5, to: 12, label: 'Consent, check-in', track: 1 },
++  { lane: 'product', from: 10, to: 20, label: 'Pilot app + dashboard', track: 0 },
++  { lane: 'product', from: 20, to: 36, label: 'Open sign-up, payments, store', track: 1 },
++  { lane: 'product', from: 36, to: 78, label: 'Mobile apps, team plans', track: 0 },
++  // AI brain
++  { lane: 'brain', from: 0, to: 7, label: 'Export contract', track: 0 },
++  { lane: 'brain', from: 4, to: 10, label: 'Eval harness', track: 1 },
++  { lane: 'brain', from: 10, to: 20, label: 'Outcomes linked', track: 0 },
++  { lane: 'brain', from: 20, to: 36, label: 'Tournament, 2nd StateFlip', track: 1 },
++  { lane: 'brain', from: 36, to: 78, label: 'Three to five StateFlips', track: 0 },
++  // Content and suppliers
++  { lane: 'content', from: 0, to: 6, label: 'Supplier terms', track: 0 },
++  { lane: 'content', from: 2, to: 9, label: 'AKP review', track: 1 },
++  { lane: 'content', from: 6, to: 12, label: 'First chapters', track: 0 },
++  { lane: 'content', from: 10, to: 20, label: '42 sleep chapters, checked', track: 1 },
++  { lane: 'content', from: 20, to: 36, label: 'Creator voices, 2nd language', track: 0 },
++  { lane: 'content', from: 36, to: 78, label: 'Supplier tournament', track: 1 },
++  // Marketing and growth
++  { lane: 'growth', from: 0, to: 5, label: 'Positioning', track: 0 },
++  { lane: 'growth', from: 3, to: 11, label: 'Waitlist + creators', track: 1 },
++  { lane: 'growth', from: 10, to: 20, label: 'Pilot recruitment', track: 0 },
++  { lane: 'growth', from: 20, to: 36, label: 'Channel tests, B2B pilots', track: 1 },
++  { lane: 'growth', from: 36, to: 78, label: 'Paid growth, employer sales', track: 0 },
++]
++
++/* ============================================================ Worst-case branches */
++
++export interface Branch {
++  id: string
++  gate: string
++  risk: string
++  /** The number that triggers the branch. */
++  trigger: string
++  /** The contingency path, in a few words (drawn on the timeline). */
++  path: string
++  /** What the contingency does, and what it costs. */
++  detail: string
++  cost: string
++}
++
++export const BRANCHES: Branch[] = [
++  {
++    id: 'backend-late',
++    gate: 'g0',
++    risk: 'Backend delayed',
++    trigger: 'Under 60% of the backend plan built by week 8',
++    path: 'Pilot on a hosted stack, smaller scope',
++    detail: 'Run cohort A on managed services (hosted auth, database and payments) with only accounts, consent, check-ins and the exposure log; everything else waits. Keeps the pilot date; the remaining backend lands during the pilot.',
++    cost: '+2–4 weeks if the trigger is hit; some rework later',
++  },
++  {
++    id: 'suppliers',
++    gate: 'g0',
++    risk: 'Suppliers unavailable',
++    trigger: 'No signed voice or music licence by week 6, or an outage over 24 hours',
++    path: 'Generated-audio fallback, one voice',
++    detail: 'Use the fallback chain already in the API Hub: a second voice supplier and licensed generated music; pre-generate a week ahead so an outage never reaches a person. If no voice licence clears, record a small set of human-read core chapters.',
++    cost: '+1–3 weeks; slightly higher cost per chapter',
++  },
++  {
++    id: 'safety',
++    gate: 'g1',
++    risk: 'Safety incident',
++    trigger: 'Any crisis signal that did not reach help, or any harmful output found in review',
++    path: 'Pause, fix, narrow to sleep only',
++    detail: 'Stop new invitations the same day; the clinical safety lead reviews; free-text chat is switched off and only scripted sleep chapters remain until the red-team set passes again. The business owner is told within 24 hours.',
++    cost: 'Pilot paused 1–3 weeks',
++  },
++  {
++    id: 'retention',
++    gate: 'g1',
++    risk: 'Pilot retention is poor',
++    trigger: `Back after a week under ${pct(FUNNEL_TARGETS.d7 / 1.5)} or "very disappointed" under 25%`,
++    path: 'Extend the pilot, one more cohort',
++    detail: 'Run one more 6-week cohort on the segment that loved it most, change the one thing the "somewhat disappointed" group names, and shorten chapters. After two cohorts below the line, take the B2B branch.',
++    cost: '+6–8 weeks',
++  },
++  {
++    id: 'b2b',
++    gate: 'g2',
++    risk: 'Consumer channels too expensive',
++    trigger: 'No channel pays back within 12 months after two budget rounds',
++    path: 'Pivot to B2B (employers)',
++    detail: 'Sell sleep and stress programmes to employers, where the buyer agents already point: seats per employee per year, HR sees counts only. Consumer sign-up stays open without paid acquisition.',
++    cost: 'Sales cycle of 2–6 months per employer',
++  },
++  {
++    id: 'funding',
++    gate: 'g2',
++    risk: 'Funding or headcount short',
++    trigger: 'Under 6 months of runway at the gate, or a key engineer leaves',
++    path: 'Hold at pilot scale, sleep chapter only',
++    detail: 'Keep a team of 2–3, run paid cohorts of 100 on sleep only, and raise on the pilot evidence. Stress and the mobile apps wait.',
++    cost: 'Phase 2 slips 3–6 months',
++  },
++  {
++    id: 'pay',
++    gate: 'g3',
++    risk: 'People stay but do not pay',
++    trigger: `Paid share under ${pct(FUNNEL_TARGETS.plus / 2)} for two quarters`,
++    path: 'Free tier + employer-paid seats',
++    detail: 'Keep the consumer product free with a limit; revenue from employer seats and creator partnerships. Price tests continue on the annual plan.',
++    cost: 'Slower revenue; a different business model',
++  },
++]
++
++/* ============================================================ Marketing per phase */
++
++export interface PhaseMarketing {
++  phase: Phase['id']
++  positioning: string
++  icp: string
++  channels: string[]
++  message: string
++  pricing: string
++  hypotheses: string[]
++  funnel: { metric: string; target: string }[]
++}
++
++export const MARKETING: PhaseMarketing[] = [
++  {
++    phase: 'p0',
++    positioning: 'Sleep that is built around you: a short nightly audio chapter, made for your night, that changes as you sleep better.',
++    icp: 'Adults 25–45 who sleep badly because of stress or a busy life, already try apps or podcasts at night, and are willing to answer a 20-second morning check-in.',
++    channels: ['Waitlist page with a 7-question sleep screener', 'Two to three wellness creators with sleep or calm audiences', 'One sleep or burnout community (forum, group or newsletter)'],
++    message: '"Tell us how you slept. Tonight’s chapter is made for that." No medical words; "helps you wind down", never "treats insomnia".',
++    pricing: 'Not charged. The waitlist asks which of three prices feels fair.',
++    hypotheses: ['A creator’s audience converts to the waitlist at 5% or more of people who see the post', 'At least half of sign-ups pass the screener (poor sleep, no referral flag)'],
++    funnel: [
++      { metric: 'Waitlist sign-ups', target: '300–800' },
++      { metric: 'Screener pass rate', target: '50% or more' },
++      { metric: 'Cost per sign-up', target: 'Near zero (organic, partners)' },
++    ],
++  },
++  {
++    phase: 'p1',
++    positioning: 'A six-week sleep journey, made nightly by AI from what you told us this morning, with a real person checking every chapter.',
++    icp: 'The waitlist people who passed the screener, plus 30–50 employees of one employer; segmented from day one by audience segment, B2C or employer, and age band.',
++    channels: ['Personal invitations from the waitlist in two cohorts', 'Creator invitations with their own 60-second voice sample', 'One employer through an HR sponsor'],
++    message: '"Six weeks, ten minutes a night. Tell us each morning how it went." A free pilot, the price shown at the end.',
++    pricing: 'Free for six weeks; the annual offer shown at the end with a refund until week 4. The buyer agents’ best price is about $70 a year (about $10 a month); test both.',
++    hypotheses: [
++      `${pct(FUNNEL_TARGETS.activation)} hear a chapter on the first visit when the first chapter is shown before sign-up`,
++      `${pct(FUNNEL_TARGETS.ellis)} "very disappointed" in at least one segment`,
++      'Employer activation of 30% or more of invited seats (employee assistance programmes see about 5% a year)',
++      `${pct(FUNNEL_TARGETS.plus)} choose the annual offer at the end`,
++    ],
++    funnel: [
++      { metric: 'Activation (first chapter heard)', target: pct(FUNNEL_TARGETS.activation) },
++      { metric: 'D7 retention', target: pct(FUNNEL_TARGETS.d7) },
++      { metric: 'D30 retention', target: pct(FUNNEL_TARGETS.d30) },
++      { metric: '"Very disappointed"', target: pct(FUNNEL_TARGETS.ellis) },
++      { metric: 'Chooses to pay', target: pct(FUNNEL_TARGETS.plus) },
++      { metric: 'NPS', target: 'Measured, no target yet' },
++    ],
++  },
++  {
++    phase: 'p2',
++    positioning: 'The sleep app that learns you: chapters that adapt each night, progress told in your own words.',
++    icp: 'The segment that loved the pilot most (read from the Gate 1 data), in one market and one language.',
++    channels: ['App store presence and ratings', 'Creator partnerships with revenue share', 'Two to three paid channels with a fixed budget each', 'Referral and a shareable progress story', 'Two to five employer pilots'],
++    message: 'Written from the words the "very disappointed" pilot members used, not ours.',
++    pricing: 'Annual and monthly offer, free first week, refund until week 4; employer seats priced per employee per year.',
++    hypotheses: ['One channel reaches cost per paying member under a third of first-year revenue per member', 'Store rating 4.5 or above with ratings asked after a good week', 'Referral brings 15% or more of new members'],
++    funnel: [
++      { metric: 'CAC (per paying member)', target: 'Under ⅓ of first-year revenue per member' },
++      { metric: 'Activation', target: pct(FUNNEL_TARGETS.activation) },
++      { metric: 'D7 / D30 retention', target: `${pct(FUNNEL_TARGETS.d7)} / ${pct(FUNNEL_TARGETS.d30)}` },
++      { metric: 'Paid share', target: pct(FUNNEL_TARGETS.plus) },
++      { metric: 'NPS', target: '30 or more' },
++    ],
++  },
++  {
++    phase: 'p3',
++    positioning: 'Your personal wellness coach for sleep, stress and energy, for you or for your whole team.',
++    icp: 'Consumers in the proven segment, and employers of 200–5,000 people buying wellbeing benefits.',
++    channels: ['Paid acquisition on the proven channel', 'Employer sales and benefit platforms', 'Partnerships (insurers; clinics only through a regulated route)'],
++    message: 'Outcomes members reported, stated as wellness, never treatment.',
++    pricing: 'Consumer plans plus team plans; price tests continue.',
++    hypotheses: ['Payback under 12 months as spend grows', 'Employer renewals of 70% or more'],
++    funnel: [
++      { metric: 'CAC payback', target: 'Under 12 months' },
++      { metric: 'D30 retention', target: `${pct(FUNNEL_TARGETS.d30)} or more, stable with volume` },
++      { metric: 'Employer renewal', target: '70% or more' },
++    ],
++  },
++]
++
++/** Pilot personas, drawn from persona set v5's segments (described, not counted). */
++export const PERSONAS: { name: string; segment: string; who: string; why: string; channel: string }[] = [
++  { name: 'The wired-tired professional', segment: 'Lifestyle', who: '28–40, long days, screens until late, falls asleep but wakes at 3 am.', why: 'Wants to switch off without another to-do; ten minutes, no streaks.', channel: 'Creators, LinkedIn, employer pilot' },
++  { name: 'The anxious overthinker', segment: 'Psychographics', who: '22–35, racing thoughts at bedtime, has tried meditation apps and dropped them.', why: 'Wants something that responds to how last night went, not a library.', channel: 'Sleep and calm communities, creators' },
++  { name: 'The life-change sleeper', segment: 'Demographics', who: '30–45, new parent, new job or a move; sleep broke with the change.', why: 'Wants a plan with an end date and a sense of progress.', channel: 'Waitlist, referral, parenting groups' },
++  { name: 'The habit builder', segment: 'Behavior', who: '25–45, wears a tracker, likes data, wants to see the number move.', why: 'Wants the check-in and the wearable to change tonight’s chapter.', channel: 'Wearable communities, app store' },
++]
++
++/* ============================================================ Risks, decisions, next two weeks */
++
++export const RISKS: { risk: string; likelihood: 'Low' | 'Medium' | 'High'; impact: 'Medium' | 'High'; mitigation: string }[] = [
++  { risk: 'Backend takes longer than the 200-hour estimate', likelihood: 'High', impact: 'High', mitigation: 'Scope cut to the pilot loop, a hosted stack as fallback, weekly burn-down against the plan' },
++  { risk: 'Generated chapters are not good enough to keep people', likelihood: 'Medium', impact: 'High', mitigation: 'Evaluation judge plus human spot-check, interviews in week 2, one change a week' },
++  { risk: 'A safety incident with a vulnerable person', likelihood: 'Low', impact: 'High', mitigation: 'Screener with referral, crisis detection, 24-hour escalation, scripted chapters only in the pilot' },
++  { risk: 'Supplier licence or data terms block a voice or music source', likelihood: 'Medium', impact: 'Medium', mitigation: 'Two suppliers per task in the API Hub, licences checked before build' },
++  { risk: 'Recruitment is slow', likelihood: 'Medium', impact: 'Medium', mitigation: 'Waitlist starts in Phase 0, creators and one employer in parallel' },
++  { risk: 'Health-data rules in the chosen market', likelihood: 'Medium', impact: 'High', mitigation: 'DPIA, explicit consent per purpose, counsel sign-off before the first external person' },
++  { risk: 'The team is pulled back into new simulation work', likelihood: 'High', impact: 'Medium', mitigation: 'Freeze new model versions until pilot data exists' },
++]
++
++export const ASSUMPTIONS: string[] = [
++  'Dates count from Monday 14 December 2026 and assume work starts then; every week of delay moves everything by a week.',
++  'Durations are ranges; the timeline draws the middle of each range, and each gate shows its earliest and latest week.',
++  'Headcounts are full-time equivalents we think the work needs, not people already hired.',
++  'The backend follows the business owner’s Backend API Plan v2 (Pilot) at about 200 hours; we have not reviewed that document line by line.',
++  'Funnel targets are the Business funnel’s own; the sleep-outcome and NPS targets are our judgement.',
++  'Aurelia stays a wellness product: no medical claims, so no medical-device approval in the pilot market.',
++  'No real user, supplier or buyer exists today, so every number after Gate 0 is a target, not a forecast.',
++]
++
++export const DECISIONS: { id: string; question: string; options: string; recommend: string; by: string }[] = [
++  { id: 'D1', question: 'Pilot market and language', options: 'English first, Bahasa Indonesia first, or both', recommend: 'One language for the pilot; pick where you can recruit 50 people fastest', by: 'Before the waitlist goes live' },
++  { id: 'D2', question: 'Start the backend now', options: 'Start in December on the Backend API Plan v2, or wait for the admin to finish', recommend: 'Start now; the admin work no longer blocks the backend', by: 'This week' },
++  { id: 'D3', question: 'Freeze new simulation versions', options: 'Freeze until pilot data, or keep iterating models in parallel', recommend: 'Freeze; models are re-fitted once real data exists', by: 'This week' },
++  { id: 'D4', question: 'Budget and headcount for Phases 0–1', options: 'Two engineers plus part-time safety and review, or a smaller team over a longer time', recommend: 'Two engineers from the start; a smaller team adds 4–8 weeks', by: 'Within two weeks' },
++  { id: 'D5', question: 'B2B in the pilot', options: 'One employer cohort alongside consumers, or consumers only', recommend: 'One employer cohort; it is cheap and tests the channel the buyer agents favour', by: 'Before Gate 0' },
++  { id: 'D6', question: 'Pilot price shown', options: 'About $70 a year, about $10 a month, or both', recommend: 'Show both, half the pilot each', by: 'Before cohort A' },
++  { id: 'D7', question: 'Clinical safety lead', options: 'Contract a part-time qualified lead, or use an advisory board', recommend: 'Contract one person with a named 24-hour escalation route', by: 'Before Gate 0' },
++]
++
++export const NEXT_TWO_WEEKS: { when: string; what: string; owner: string }[] = [
++  { when: 'Days 1–2', what: 'The business owner answers D2, D3 and D4; the backend engineer starts on the Backend API Plan v2', owner: 'Business owner' },
++  { when: 'Days 1–5', what: 'Lock the pilot slice on one page: sleep only, the MVP feature set, one offer, the targets and the gate rules', owner: 'Product owner' },
++  { when: 'Days 2–5', what: 'Define the AKP export contract the backend reads (chapter plan, AKPs, production brief, version)', owner: 'Product owner + backend engineer' },
++  { when: 'Days 3–8', what: 'Admin sign-in with two-factor and roles, before any real data exists', owner: 'Full-stack engineer' },
++  { when: 'Days 3–10', what: 'Contact the voice, music, script and image suppliers; check licence and data terms', owner: 'Product owner' },
++  { when: 'Days 5–10', what: 'Waitlist page with the sleep screener and the claims list; brief two creators', owner: 'Business owner + product owner' },
++  { when: 'Days 5–10', what: 'Find the clinical safety lead and legal counsel; start the DPIA', owner: 'Business owner' },
++  { when: 'Day 10', what: 'First weekly review: backend burn-down against 200 hours, supplier status, waitlist count', owner: 'Everyone' },
++]
+diff --git a/src/admin/pages/RoadmapPage.tsx b/src/admin/pages/RoadmapPage.tsx
+new file mode 100644
+index 0000000..82cf8e6
+--- /dev/null
++++ b/src/admin/pages/RoadmapPage.tsx
+@@ -0,0 +1,450 @@
++import { GitFork, Map as MapIcon } from 'lucide-react'
++import { useMemo, useState } from 'react'
++import { RouteVersionTag } from '../components/VersionTag'
++import { Chip, DetailDrawer, DetailList, Disclosure, KeyFact, KeyFacts, ReadHeader, ReadPage, ScanList, Section } from '../components/read'
++import { READ } from '../components/read/type'
++import {
++  ASSUMPTIONS,
++  BARS,
++  BRANCHES,
++  DECISIONS,
++  HORIZON_WEEKS,
++  LANES,
++  MARKETING,
++  NEXT_TWO_WEEKS,
++  PERSONAS,
++  PHASES,
++  RISKS,
++  gateRanges,
++  monthLabel,
++  schedule,
++  weekDate,
++  whereWeAre,
++  type Branch,
++  type LaneId,
++  type Phase,
++} from '../data/roadmap'
++
++/**
++ * Admin → AI brain → Roadmap (staging only, RELEASES.roadmap). A proposal from
++ * head of product to the business owner: where we are, four phases with gates,
++ * a swimlane timeline with worst-case branches at each gate, marketing per
++ * phase, risks, decisions and the next two weeks. Data in data/roadmap.ts.
++ */
++
++const LANE_COLOR: Record<LaneId, string> = {
++  product: 'var(--color-adm-s1)',
++  brain: 'var(--color-adm-s5)',
++  content: 'var(--color-adm-s3)',
++  growth: 'var(--color-adm-s2)',
++}
++
++const weeksText = (w: [number, number]) => `${w[0]}–${w[1]} weeks`
++const fmtDate = (w: number) => weekDate(w).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
++
++/* ------------------------------------------------------------ Timeline */
++
++const LABEL_W = 176
++const PX = 20
++const AXIS_H = 34
++const PHASE_H = 56
++const LANE_H = 84
++const BRANCH_ROW_H = 132
++const BOX_W = 290
++const W = LABEL_W + HORIZON_WEEKS * PX + 24
++const x = (w: number) => LABEL_W + Math.min(w, HORIZON_WEEKS) * PX
++
++/** Splits text into lines of at most `max` characters, on spaces. */
++function wrap(text: string, max: number): string[] {
++  const out: string[] = []
++  let line = ''
++  for (const word of text.split(' ')) {
++    if (line && (line + ' ' + word).length > max) {
++      out.push(line)
++      line = word
++    } else line = line ? `${line} ${word}` : word
++  }
++  if (line) out.push(line)
++  return out
++}
++
++function Timeline({ onBranch, onPhase }: { onBranch: (id: string) => void; onPhase: (id: string) => void }) {
++  const sched = schedule()
++  const ranges = gateRanges()
++  const lanesTop = AXIS_H + PHASE_H + 8
++  const lanesBottom = lanesTop + LANES.length * LANE_H
++  const branchTop = lanesBottom + 44
++  const H = branchTop + 4 * BRANCH_ROW_H + 8
++
++  // Month ticks.
++  const months: { w: number; label: string }[] = []
++  for (let w = 0; w <= HORIZON_WEEKS; w += 1) {
++    const d = weekDate(w)
++    const prev = weekDate(w - 1)
++    if (w === 0 || d.getUTCMonth() !== prev.getUTCMonth()) months.push({ w, label: d.getUTCMonth() === 0 || w === 0 ? monthLabel(d) : d.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }) })
++  }
++
++  const gates = PHASES.map((p, i) => ({ phase: p, at: sched[i].end, range: ranges[i] }))
++  // Gates 0 and 2 branch into the upper rows, gates 1 and 3 into the lower rows;
++  // gates 0 and 3 open to the left so no gate's line crosses another's boxes.
++  const rowOf = (gi: number, bi: number) => (gi % 2 === 0 ? 0 : 2) + bi
++  const leftOf = (gi: number) => gi === 0 || gi === PHASES.length - 1
++
++  return (
++    <div className="-mx-16 overflow-x-auto px-16 lg:mx-0 lg:px-0" data-roadmap-timeline="">
++      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="roadmap-tl-title" className="block rounded-16 border border-adm-line bg-adm-surface" style={{ fontFamily: 'inherit' }}>
++        <title id="roadmap-tl-title">Roadmap timeline: four swimlanes over four phases, four gates, and a worst-case branch from each gate to its contingency path</title>
++
++        {/* Month grid */}
++        {months.map((m) => (
++          <g key={m.w}>
++            <line x1={x(m.w)} x2={x(m.w)} y1={AXIS_H - 6} y2={lanesBottom} stroke="var(--color-adm-line)" />
++            <text x={x(m.w) + 4} y={20} fontSize={13} fill="var(--color-adm-muted)">{m.label}</text>
++          </g>
++        ))}
++
++        {/* Phase band */}
++        {PHASES.map((p, i) => {
++          const s = sched[i]
++          const x0 = x(s.start)
++          const x1 = x(s.end)
++          return (
++            <g key={p.id} role="button" tabIndex={0} aria-label={`Phase ${p.n}, ${p.name}, details`} onClick={() => onPhase(p.id)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onPhase(p.id)} className="cursor-pointer focus:outline-none" data-tl-phase={p.id}>
++              <rect x={x0 + 2} y={AXIS_H} width={Math.max(0, x1 - x0 - 4)} height={PHASE_H - 4} rx={8} fill="var(--color-adm-hover)" stroke="var(--color-adm-line)" />
++              <text x={x0 + 12} y={AXIS_H + 21} fontSize={14} fontWeight={600} fill="var(--color-adm-ink)">{`Phase ${p.n} · ${p.name}`}</text>
++              <text x={x0 + 12} y={AXIS_H + 40} fontSize={13} fill="var(--color-adm-muted)">{weeksText(p.weeks)}</text>
++            </g>
++          )
++        })}
++
++        {/* Lanes (gate lines first, so the bars sit on top of them) */}
++        {LANES.map((l, li) => <rect key={l.id} x={0} y={lanesTop + li * LANE_H} width={W} height={LANE_H} fill={li % 2 ? 'transparent' : 'var(--color-adm-bg)'} opacity={0.6} />)}
++        {gates.map((g) => g.at <= HORIZON_WEEKS && <line key={g.phase.gate.id} x1={x(g.at)} x2={x(g.at)} y1={AXIS_H + PHASE_H} y2={lanesBottom + 14} stroke="var(--color-adm-ink)" strokeWidth={1.5} strokeDasharray="4 4" />)}
++        {LANES.map((l, li) => {
++          const y0 = lanesTop + li * LANE_H
++          return (
++            <g key={l.id}>
++              <rect x={12} y={y0 + 14} width={4} height={LANE_H - 28} rx={2} fill={LANE_COLOR[l.id]} />
++              {wrap(l.label, 16).map((t, i) => (
++                <text key={i} x={24} y={y0 + 32 + i * 18} fontSize={14} fontWeight={600} fill="var(--color-adm-ink)">{t}</text>
++              ))}
++              {BARS.filter((b) => b.lane === l.id).map((b) => {
++                const by = y0 + 10 + b.track * 34
++                return (
++                  <g key={b.label} data-tl-bar="">
++                    <rect x={x(b.from) + 2} y={by} width={Math.max(4, x(b.to) - x(b.from) - 4)} height={28} rx={6} fill="var(--color-adm-surface)" />
++                    <rect x={x(b.from) + 2} y={by} width={Math.max(4, x(b.to) - x(b.from) - 4)} height={28} rx={6} fill={LANE_COLOR[l.id]} fillOpacity={0.14} stroke={LANE_COLOR[l.id]} strokeOpacity={0.6} />
++                    <text x={x(b.from) + 10} y={by + 19} fontSize={13} fill="var(--color-adm-ink)">{b.label}</text>
++                  </g>
++                )
++              })}
++            </g>
++          )
++        })}
++
++        {/* Gates: a line through the lanes, the range as a whisker, a diamond at the foot. */}
++        {gates.map((g, gi) => {
++          const gx = x(g.at)
++          const beyond = g.at > HORIZON_WEEKS
++          return (
++            <g key={g.phase.gate.id} data-tl-gate={g.phase.gate.id}>
++              <line x1={x(g.range.lo)} x2={x(g.range.hi)} y1={lanesBottom + 14} y2={lanesBottom + 14} stroke="var(--color-adm-ink-2)" strokeWidth={2} />
++              <line x1={x(g.range.lo)} x2={x(g.range.lo)} y1={lanesBottom + 9} y2={lanesBottom + 19} stroke="var(--color-adm-ink-2)" strokeWidth={2} />
++              {!beyond && <line x1={x(g.range.hi)} x2={x(g.range.hi)} y1={lanesBottom + 9} y2={lanesBottom + 19} stroke="var(--color-adm-ink-2)" strokeWidth={2} />}
++              <rect x={gx - 8} y={lanesBottom + 6} width={16} height={16} transform={`rotate(45 ${gx} ${lanesBottom + 14})`} fill="var(--color-adm-ink)" />
++              <text x={beyond ? gx - 14 : gx + 14} y={lanesBottom + 34} fontSize={13} fontWeight={600} textAnchor={beyond ? 'end' : 'start'} fill="var(--color-adm-ink)">
++                {`Gate ${gi} · wk ${g.range.lo}–${g.range.hi}`}
++              </text>
++              {/* Branches from this gate */}
++              {BRANCHES.filter((b) => b.gate === g.phase.gate.id).map((b, bi) => {
++                const row = rowOf(gi, bi)
++                const by = branchTop + row * BRANCH_ROW_H
++                const left = leftOf(gi)
++                const bx = left ? gx - 26 - BOX_W : gx + 26
++                const lines = wrap(`If ${b.trigger.charAt(0).toLowerCase()}${b.trigger.slice(1)}`, 40).slice(0, 3)
++                const pathLines = wrap(`→ ${b.path}`, 38).slice(0, 2)
++                const boxH = BRANCH_ROW_H - 12
++                return (
++                  <g key={b.id} role="button" tabIndex={0} aria-label={`${b.risk}: ${b.path}, details`} onClick={() => onBranch(b.id)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onBranch(b.id)} className="cursor-pointer focus:outline-none" data-tl-branch={b.id}>
++                    <path d={left ? `M ${gx} ${lanesBottom + 22} L ${gx} ${by + boxH / 2 - 14} Q ${gx} ${by + boxH / 2} ${gx - 14} ${by + boxH / 2} L ${bx + BOX_W} ${by + boxH / 2}` : `M ${gx} ${lanesBottom + 22} L ${gx} ${by + boxH / 2 - 14} Q ${gx} ${by + boxH / 2} ${gx + 14} ${by + boxH / 2} L ${bx} ${by + boxH / 2}`} fill="none" stroke="var(--color-adm-s2)" strokeWidth={1.75} strokeDasharray="5 4" />
++                    <rect x={bx} y={by} width={BOX_W} height={boxH} rx={10} fill="var(--color-adm-surface)" stroke="var(--color-adm-s2)" strokeOpacity={0.7} />
++                    <rect x={bx} y={by} width={5} height={boxH} rx={2} fill="var(--color-adm-s2)" />
++                    <text x={bx + 16} y={by + 22} fontSize={14} fontWeight={600} fill="var(--color-adm-ink)">{b.risk}</text>
++                    {lines.map((t, i) => (
++                      <text key={i} x={bx + 16} y={by + 42 + i * 17} fontSize={13} fill="var(--color-adm-muted)">{t}</text>
++                    ))}
++                    {pathLines.map((t, i) => (
++                      <text key={i} x={bx + 16} y={by + 44 + lines.length * 17 + i * 17} fontSize={13} fontWeight={600} fill="var(--color-adm-ink-2)">{t}</text>
++                    ))}
++                  </g>
++                )
++              })}
++            </g>
++          )
++        })}
++
++        {/* Start marker */}
++        <line x1={x(0)} x2={x(0)} y1={AXIS_H} y2={lanesBottom} stroke="var(--color-adm-accent)" strokeWidth={2} />
++        <text x={16} y={branchTop - 10} fontSize={12} fontWeight={600} letterSpacing="0.08em" fill="var(--color-adm-muted)">WORST-CASE BRANCHES</text>
++      </svg>
++    </div>
++  )
++}
++
++function Legend() {
++  return (
++    <div className="flex flex-wrap items-center gap-x-16 gap-y-8 text-[14px] text-adm-ink-2">
++      {LANES.map((l) => (
++        <span key={l.id} className="inline-flex items-center gap-6">
++          <span aria-hidden="true" className="size-12 rounded-4" style={{ background: LANE_COLOR[l.id] }} />
++          {l.label}
++        </span>
++      ))}
++      <span className="inline-flex items-center gap-6">
++        <span aria-hidden="true" className="size-10 rotate-45 bg-adm-ink" />
++        Gate, with its earliest and latest week
++      </span>
++      <span className="inline-flex items-center gap-6">
++        <span aria-hidden="true" className="h-0 w-20 border-t-2 border-dashed border-adm-s2" />
++        Worst-case branch
++      </span>
++      <span className="text-adm-muted lg:hidden">Scroll sideways to see the whole year.</span>
++    </div>
++  )
++}
++
++/* ------------------------------------------------------------ Drawers */
++
++function PhaseBody({ p }: { p: Phase }) {
++  const s = schedule().find((x) => x.id === p.id)!
++  const g = gateRanges().find((x) => x.id === p.gate.id)!
++  const m = MARKETING.find((x) => x.phase === p.id)!
++  return (
++    <div className="flex flex-col gap-20">
++      <p className={READ.body}>{p.goal}</p>
++      <DetailList
++        rows={[
++          { label: 'Duration', value: `${weeksText(p.weeks)}; middle of the range ${fmtDate(s.start)} to ${fmtDate(s.end)}` },
++          { label: 'Gate', value: `${p.gate.name}, between ${fmtDate(g.lo)} and ${fmtDate(g.hi)}` },
++          { label: 'Team (assumption)', value: <>{p.headcount}<ul className="mt-6 list-disc pl-20">{p.team.map((t) => <li key={t}>{t}</li>)}</ul></> },
++          { label: 'Real readiness at the gate', value: `${p.realAtExit[0]}–${p.realAtExit[1]} of 100` },
++        ]}
++      />
++      {LANES.map((l) => (
++        <div key={l.id} className="flex flex-col gap-6">
++          <span className={READ.eyebrow}>{l.label}</span>
++          <ul className="list-disc pl-20 text-[16px] leading-[1.6] text-adm-ink">{p.deliverables[l.id].map((d) => <li key={d}>{d}</li>)}</ul>
++        </div>
++      ))}
++      <div className="flex flex-col gap-6">
++        <span className={READ.eyebrow}>Exit criteria and success metrics</span>
++        <ul className="list-disc pl-20 text-[16px] leading-[1.6] text-adm-ink">{p.exit.map((e) => <li key={e.text}>{e.text}{e.dimension && <span className="text-adm-muted"> · {e.dimension}</span>}</li>)}</ul>
++      </div>
++      <DetailList
++        rows={[
++          { label: 'Go / no-go question', value: p.gate.question },
++          { label: 'Go', value: p.gate.go },
++          { label: 'No-go', value: p.gate.noGo },
++          { label: 'Marketing in this phase', value: m.positioning },
++        ]}
++      />
++      <div className="flex flex-col gap-6">
++        <span className={READ.eyebrow}>Assumptions</span>
++        <ul className="list-disc pl-20 text-[16px] leading-[1.6] text-adm-ink">{p.assumptions.map((a) => <li key={a}>{a}</li>)}</ul>
++      </div>
++    </div>
++  )
++}
++
++function BranchBody({ b }: { b: Branch }) {
++  const gi = PHASES.findIndex((p) => p.gate.id === b.gate)
++  return (
++    <DetailList
++      rows={[
++        { label: 'At', value: PHASES[gi].gate.name },
++        { label: 'Trigger metric', value: b.trigger },
++        { label: 'Contingency path', value: b.path },
++        { label: 'What we would do', value: b.detail },
++        { label: 'What it costs', value: b.cost },
++      ]}
++    />
++  )
++}
++
++/* ------------------------------------------------------------ Page */
++
++export function RoadmapPage() {
++  const now = useMemo(() => whereWeAre(), [])
++  const [phase, setPhase] = useState<string | null>(null)
++  const [branch, setBranch] = useState<string | null>(null)
++  const p = PHASES.find((x) => x.id === phase)
++  const b = BRANCHES.find((x) => x.id === branch)
++  const g = gateRanges()
++  const dim = (id: string) => now.dimensions.find((d) => d.id === id)!
++
++  return (
++    <ReadPage>
++      <ReadHeader
++        title="Roadmap proposal"
++        purpose="From a designed prototype to a product real people use and pay for: four phases, each ending in a go / no-go gate, with a worst-case branch at every gate. Durations are ranges and every target is stated with its assumption."
++        meta={<><Chip tone="info">Proposal</Chip><RouteVersionTag /></>}
++      />
++
++      <Section id="today" eyebrow="Where we are today" title="A complete design, nothing real yet" summary={`Real-market readiness is ${now.real} of 100 against ${now.built} for the design. Aurelia is a ${now.stage.toLowerCase()}: no backend, no connected supplier, no real user and no safety floor. ${now.next ? `${now.next} needs a real score of ${now.pilotRealAt}.` : ''}`}>
++        <KeyFacts>
++          <KeyFact value={`${now.real} / 100`} label="Real-market readiness" note={`Design ${now.built} / 100`} />
++          <KeyFact value={now.world.realUsers} label="Real users" note={`${now.world.interviews} interviews held`} />
++          <KeyFact value={now.world.suppliersConnected} label="Suppliers connected" note={`${now.world.sessionsGenerated} sessions generated`} />
++          <KeyFact value={`${now.world.safetyPiecesLive} of ${now.world.safetyPiecesNeeded}`} label="Safety pieces live" note={`Backend ${now.world.backendHoursBuilt} of ~${now.world.backendHoursPlanned} hours`} />
++        </KeyFacts>
++        <p className={READ.body}>
++          The design side is strong: the knowledge base, the sleep chapter plan, {now.personas.toLocaleString('en-US')} personas from {now.clusters} audience clusters and the buyer simulations. The real side is where market fit is decided, and it is close to zero: backend {dim('backend').real}, safety {dim('safety').real}, measurement {dim('measure').real}, content {dim('content').real} of 100. The roadmap below spends its first phase entirely on that gap.
++        </p>
++      </Section>
++
++      <Section id="timeline" eyebrow="The plan at a glance" title="Timeline, gates and worst-case branches" summary={`Each phase is drawn at the middle of its range from ${fmtDate(0)}. Gate 1, the first go / no-go on real people, falls between ${fmtDate(g[1].lo)} and ${fmtDate(g[1].hi)}. Tap a phase or a branch for the detail.`}>
++        <Legend />
++        <Timeline onBranch={setBranch} onPhase={setPhase} />
++      </Section>
++
++      <Section id="phases" eyebrow="Phased roadmap" title="Four phases, four gates" summary="Each phase has one goal, deliverables in all four lanes, a team assumption, exit criteria tied to the funnel targets and the readiness score, and a go / no-go gate.">
++        <ScanList
++          label="Phases"
++          onOpen={setPhase}
++          items={PHASES.map((x) => ({
++            id: x.id,
++            title: `Phase ${x.n} · ${x.name}`,
++            line: x.goal,
++            lead: <span aria-hidden="true" className="flex size-40 shrink-0 items-center justify-center rounded-full bg-adm-hover text-[15px] font-semibold text-adm-ink">{x.n}</span>,
++            chips: (
++              <>
++                <Chip>{weeksText(x.weeks)}</Chip>
++                <Chip>{x.headcount.split(' (')[0]}</Chip>
++                <Chip tone="info">Real readiness {x.realAtExit[0]}–{x.realAtExit[1]}</Chip>
++              </>
++            ),
++            label: `Phase ${x.n}, ${x.name}, details`,
++          }))}
++        />
++      </Section>
++
++      <Section id="branches" eyebrow="If things go wrong" title="Worst-case branches" summary="Every gate has a fork. Each branch has the number that triggers it, the contingency path and what it costs in time.">
++        <ScanList
++          label="Worst-case branches"
++          onOpen={setBranch}
++          items={BRANCHES.map((x) => ({
++            id: x.id,
++            title: x.risk,
++            line: `If ${x.trigger.charAt(0).toLowerCase()}${x.trigger.slice(1)} → ${x.path.toLowerCase()}`,
++            lead: <span aria-hidden="true" className="flex size-40 shrink-0 items-center justify-center rounded-full bg-adm-hover text-adm-ink"><GitFork size={18} /></span>,
++            chips: (
++              <>
++                <Chip tone="warning">Gate {PHASES.findIndex((ph) => ph.gate.id === x.gate)}</Chip>
++                <Chip>{x.cost}</Chip>
++              </>
++            ),
++            label: `${x.risk}, details`,
++          }))}
++        />
++      </Section>
++
++      <Section id="marketing" eyebrow="Marketing strategy" title="Who we talk to, where, and what we test" summary="Positioning narrows to sleep first. Each phase has its own audience, channels, message, price and the hypotheses it must prove, with funnel targets from the Business funnel.">
++        <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
++          {PERSONAS.map((x) => (
++            <div key={x.name} className={`${READ.card} flex flex-col gap-8`} data-persona="">
++              <div className="flex flex-wrap items-center gap-8">
++                <h3 className={READ.h3}>{x.name}</h3>
++                <Chip>{x.segment}</Chip>
++              </div>
++              <p className="text-[16px] leading-[1.6] text-adm-ink-2">{x.who}</p>
++              <p className="text-[16px] leading-[1.6] text-adm-ink">{x.why}</p>
++              <p className={READ.caption}>Reach: {x.channel}</p>
++            </div>
++          ))}
++        </div>
++        <p className={READ.caption}>Personas are drawn from four of the five segments of persona set v5 ({now.bySegment.map(([s, n]) => `${s} ${n}`).join(' · ')} of {now.personas.toLocaleString('en-US')}); they describe who we recruit, they are not measured people.</p>
++        {MARKETING.map((m) => {
++          const ph = PHASES.find((x) => x.id === m.phase)!
++          return (
++            <Disclosure key={m.phase} label={`Phase ${ph.n} · ${ph.name}`} hint={m.channels.length + ' channels'} defaultOpen={m.phase === 'p1'}>
++              <DetailList
++                rows={[
++                  { label: 'Positioning', value: m.positioning },
++                  { label: 'Ideal customer', value: m.icp },
++                  { label: 'Channels', value: <ul className="list-disc pl-20">{m.channels.map((c) => <li key={c}>{c}</li>)}</ul> },
++                  { label: 'Message', value: m.message },
++                  { label: 'Pricing', value: m.pricing },
++                  { label: 'Hypotheses to test', value: <ul className="list-disc pl-20">{m.hypotheses.map((c) => <li key={c}>{c}</li>)}</ul> },
++                ]}
++              />
++              <div className="flex flex-col gap-8">
++                <span className={READ.eyebrow}>Funnel metrics</span>
++                <div className="grid grid-cols-2 gap-8 lg:grid-cols-3">
++                  {m.funnel.map((f) => (
++                    <div key={f.metric} className="flex flex-col gap-4 rounded-12 border border-adm-line p-12">
++                      <span className="text-[14px] text-adm-ink-2">{f.metric}</span>
++                      <span className="text-[16px] font-semibold tabular-nums text-adm-ink">{f.target}</span>
++                    </div>
++                  ))}
++                </div>
++              </div>
++            </Disclosure>
++          )
++        })}
++      </Section>
++
++      <Section id="risks" eyebrow="Risks and assumptions" title="What could break the plan" summary="The two highest risks are the backend estimate and the quality of generated chapters; both are watched weekly from the first week.">
++        <ul className="flex flex-col overflow-hidden rounded-16 border border-adm-line bg-adm-surface">
++          {RISKS.map((r) => (
++            <li key={r.risk} className="flex flex-col gap-6 border-b border-adm-line px-16 py-14 last:border-0 lg:px-20" data-risk="">
++              <div className="flex flex-wrap items-center gap-8">
++                <span className="text-[16px] font-semibold text-adm-ink">{r.risk}</span>
++                <Chip tone={r.likelihood === 'High' ? 'warning' : 'neutral'}>Likelihood {r.likelihood.toLowerCase()}</Chip>
++                <Chip tone={r.impact === 'High' ? 'accent' : 'neutral'}>Impact {r.impact.toLowerCase()}</Chip>
++              </div>
++              <span className="text-[14px] leading-[1.5] text-adm-ink-2">{r.mitigation}</span>
++            </li>
++          ))}
++        </ul>
++        <Disclosure label="Assumptions behind every date and number">
++          <ul className="list-disc pl-20 text-[16px] leading-[1.6] text-adm-ink">{ASSUMPTIONS.map((a) => <li key={a}>{a}</li>)}</ul>
++        </Disclosure>
++      </Section>
++
++      <Section id="decisions" eyebrow="Decisions needed" title="Seven decisions for the business owner" summary="The first three unblock the backend this month; the rest are needed before Gate 0.">
++        <ol className="flex flex-col gap-12">
++          {DECISIONS.map((d) => (
++            <li key={d.id} className={`${READ.card} flex flex-col gap-6`} data-decision="">
++              <div className="flex flex-wrap items-center gap-8">
++                <Chip tone="info">{d.id}</Chip>
++                <span className={READ.h3}>{d.question}</span>
++                <Chip>{d.by}</Chip>
++              </div>
++              <span className="text-[14px] leading-[1.5] text-adm-muted">Options: {d.options}</span>
++              <span className="text-[16px] leading-[1.6] text-adm-ink">We recommend: {d.recommend}</span>
++            </li>
++          ))}
++        </ol>
++      </Section>
++
++      <Section id="next" eyebrow="Next two weeks" title="What starts now" summary="Nothing here waits for another model version.">
++        <ol className="flex flex-col overflow-hidden rounded-16 border border-adm-line bg-adm-surface">
++          {NEXT_TWO_WEEKS.map((n) => (
++            <li key={n.what} className="flex flex-col gap-4 border-b border-adm-line px-16 py-14 last:border-0 lg:flex-row lg:items-baseline lg:gap-16 lg:px-20" data-next="">
++              <span className="w-[96px] shrink-0 text-[14px] font-semibold tabular-nums text-adm-ink-2">{n.when}</span>
++              <span className="flex-1 text-[16px] leading-[1.6] text-adm-ink">{n.what}</span>
++              <span className="text-[14px] text-adm-muted">{n.owner}</span>
++            </li>
++          ))}
++        </ol>
++      </Section>
++
++      <DetailDrawer open={!!p} title={p ? `Phase ${p.n} · ${p.name}` : ''} kicker="Phase" icon={<MapIcon size={18} />} onClose={() => setPhase(null)}>
++        {p && <PhaseBody p={p} />}
++      </DetailDrawer>
++      <DetailDrawer open={!!b} title={b?.risk ?? ''} kicker="Worst-case branch" icon={<GitFork size={18} />} onClose={() => setBranch(null)}>
++        {b && <BranchBody b={b} />}
++      </DetailDrawer>
++    </ReadPage>
++  )
++}
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 1afaa82..01fb99a 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -120,4 +120,6 @@ export const RELEASES = {
+   akp3: BUILD.environment !== 'production',
+   /** Admin → AI brain → Dashboard (U226, J315): how ready the AI brain is for the real market (built vs real, ten dimensions, the blockers) and the overview of everything. Model in src/admin/data/brainReadiness.ts. Staging only until asked. */
+   brainDashboard: BUILD.environment !== 'production',
++  /** Admin → AI brain → Roadmap: the head-of-product roadmap proposal for the business owner (phases and gates, swimlane timeline with worst-case branches, marketing per phase, risks, decisions, next two weeks). Staging only until asked. */
++  roadmap: BUILD.environment !== 'production',
+ } as const
+-- 
+2.43.0
+
