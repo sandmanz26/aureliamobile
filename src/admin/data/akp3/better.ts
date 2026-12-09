@@ -8,7 +8,7 @@
  */
 
 import { brokenRules } from '../../next/naming/nameRules'
-import { akp3, akp3Fingerprint, akp3Summary, type Akp3 } from './akp3'
+import { BUSINESS_FOLDED, akp3, akp3Fingerprint, akp3Summary, type Akp3 } from './akp3'
 import { akpBackendReadiness } from './backendReadiness'
 import { FINDINGS } from './redTeam'
 
@@ -21,6 +21,8 @@ export interface Compare {
   after: string
   /** One plain line on why it matters. */
   why: string
+  /** U242: the two sides as numbers, where both are counts, and which way is better. */
+  nums?: { before: number; after: number; better: 'down' | 'up' }
 }
 
 /** Records whose name repeats inside its function and dimension, given a name for each row. */
@@ -35,6 +37,8 @@ export interface Better {
   rows: Compare[]
   /** The ten backend checks on 3.0, and the score. */
   backend: { score: number; checks: { label: string; score: number }[] }
+  /** U242: names that break a naming rule in 3.0 (the hero's "naming errors"). */
+  namingErrors: number
   /** Red-team findings fixed in 3.0, of all findings, by severity. */
   redTeam: { total: number; critical: number; high: number }
 }
@@ -58,17 +62,18 @@ export function better(): Better {
 
   CACHE = {
     rows: [
-      { id: 'naming', what: 'Names that break a naming rule (or repeat)', before: fmt(s.namesFixed), after: fmt(brokeAfter), why: `All ${fmt(n)} names now pass the rules: four words or fewer, sentence case, no symbols or abbreviations. The old name stays on each of the ${fmt(s.namesFixed)} changed.` },
+      { id: 'naming', what: 'Names that break a naming rule (or repeat)', before: fmt(s.namesFixed), after: fmt(brokeAfter), nums: { before: s.namesFixed, after: brokeAfter, better: 'down' }, why: `All ${fmt(n)} names now pass the rules: four words or fewer, sentence case, no symbols or abbreviations. The old name stays on each of the ${fmt(s.namesFixed)} changed.` },
       { id: 'ids', what: 'Ids safe from renumbering', before: 'No: one new AKP renumbered every id after it', after: `Yes: frozen and pinned (${akp3Fingerprint(rows) ? 'fingerprint' : 'none'})`, why: `${fmt(s.idsChanged)} ids changed once, to the naming v2 pattern, and will not move again; a new AKP takes the next free number.` },
       { id: 'tiers', what: 'Tiers', before: `None: all ${fmt(live)} live AKPs equal`, after: `Core ${fmt(s.byTier.core)} · extended ${fmt(s.byTier.extended)} · dormant ${fmt(s.byTier.dormant)}`, why: 'The planner and chapter builder choose from the core first, the extended set is the fallback and dormant AKPs are never offered.' },
-      { id: 'offered', what: 'AKPs offered to the chapter builder', before: fmt(live), after: `${fmt(offered)}, core first`, why: `A script slot now starts from ${fmt(s.coreByMedia.script)} core scripts instead of ${fmt(s.allByMedia.script)}.` },
-      { id: 'orphans', what: 'Orphans (no link in or out)', before: `${fmt(s.orphanMap.found)}, offered like any other AKP`, after: `${fmt(s.orphanMap.left)}: ${fmt(s.orphanMap.mapped)} mapped by meaning, ${fmt(s.orphanMap.retired)} retired`, why: `The same ${fmt(s.orphanMap.found)} AKPs. Each was compared by meaning with every StateFlip and sub-branch; ${fmt(s.orphanMap.mapped)} scored ${s.orphanMap.threshold} or more and now link to one (${fmt(s.orphanMap.toFlip)} to a StateFlip, ${fmt(s.orphanMap.toBranch)} to a sub-branch), each with its score. The rest are retired as dormant, kept and searchable.` },
-      { id: 'duplicates', what: 'Duplicate names in one dimension', before: fmt(dupBefore), after: fmt(dupAfter), why: 'Every AKP can be told apart by name inside its dimension.' },
+      { id: 'offered', what: 'AKPs offered to the chapter builder', before: fmt(live), after: `${fmt(offered)}, core first`, nums: { before: live, after: offered, better: 'down' }, why: `A script slot now starts from ${fmt(s.coreByMedia.script)} core scripts instead of ${fmt(s.allByMedia.script)}.` },
+      { id: 'orphans', what: 'Orphans (no link in or out)', before: `${fmt(s.orphanMap.found)}, offered like any other AKP`, after: `${fmt(s.orphanMap.left)}: ${fmt(s.orphanMap.mapped)} mapped by meaning, ${fmt(s.orphanMap.retired)} retired`, nums: { before: s.orphanMap.found, after: s.orphanMap.left, better: 'down' }, why: `The same ${fmt(s.orphanMap.found)} AKPs. Each was compared by meaning with every StateFlip and sub-branch; ${fmt(s.orphanMap.mapped)} scored ${s.orphanMap.threshold} or more and now link to one (${fmt(s.orphanMap.toFlip)} to a StateFlip, ${fmt(s.orphanMap.toBranch)} to a sub-branch), each with its score. The rest are retired as dormant, kept and searchable.` },
+      { id: 'duplicates', what: 'Duplicate names in one dimension', before: fmt(dupBefore), after: fmt(dupAfter), nums: { before: dupBefore, after: dupAfter, better: 'down' }, why: 'Every AKP can be told apart by name inside its dimension.' },
       { id: 'coverage', what: `StateFlips a chapter can be built for from a small set`, before: `Only by searching all ${fmt(live)} AKPs`, after: `${fmt(s.kitReady)} of ${fmt(s.flips)} from the core alone`, why: 'Every StateFlip finds a script, voice, music and image AKP among the core.' },
-      { id: 'taxonomy', what: 'Business dimensions (empty ones)', before: `${biz + 2} (2)`, after: `${biz} (${bizEmpty})`, why: 'The two empty ones fold into Brand, where their rows already were. Marketing is a named group inside Brand; a chapter’s stage is a Phase, so layer means one thing.' },
+      { id: 'taxonomy', what: 'Business dimensions (empty ones)', before: `${biz + BUSINESS_FOLDED.length} (${BUSINESS_FOLDED.length})`, after: `${biz} (${bizEmpty})`, nums: { before: BUSINESS_FOLDED.length, after: bizEmpty, better: 'down' }, why: 'The two empty ones fold into Brand, where their rows already were. Marketing is a named group inside Brand; a chapter’s stage is a Phase, so layer means one thing.' },
       { id: 'evidence', what: 'Evidence', before: 'Not stated; a measure plan read as evidence', after: `Stated: ${fmt(s.byEvidence['evidence-backed'])} cite a study, ${fmt(s.byEvidence['practice-based'])} practice-based, ${fmt(s.byEvidence.draft)} draft`, why: 'What each AKP carries is now said plainly, so nothing looks better evidenced than it is.' },
     ],
     backend: { score: b.score, checks: b.criteria.map((c) => ({ label: c.label, score: c.score })) },
+    namingErrors: brokeAfter,
     redTeam: { total: FINDINGS.length, critical: FINDINGS.filter((f) => f.severity === 'critical').length, high: FINDINGS.filter((f) => f.severity === 'high').length },
   }
   return CACHE
@@ -84,7 +89,12 @@ export interface Concern {
   change: string
   /** What is still open, said plainly. Empty when nothing is. */
   open: string
+  /** U242: fixed when nothing is open, partly when something still is, open when 3.0 changes nothing yet. */
+  status: ConcernStatus
 }
+
+export type ConcernStatus = 'fixed' | 'partly' | 'open'
+export const CONCERN_STATUS_LABEL: Record<ConcernStatus, string> = { fixed: 'Fixed', partly: 'Partly', open: 'Open' }
 
 /** The business owner's earlier concerns about the AKPs, each with what 3.0 changes and what is still open. */
 export function concerns(): Concern[] {
@@ -93,7 +103,7 @@ export function concerns(): Concern[] {
   const b = akpBackendReadiness()
   const chapterAkps = rows.filter((r) => r.why === 'chapter').length
   const plans = b.criteria.find((c) => c.id === 'chapters')!
-  return [
+  const list: Omit<Concern, 'status'>[] = [
     {
       id: 'simpler', date: '2 Dec',
       concern: '“A bit too complex a process”: simplify the AKP system with less dimensional structure, one universal structure for all AKPs.',
@@ -143,6 +153,7 @@ export function concerns(): Concern[] {
       open: '',
     },
   ]
+  return list.map((c) => ({ ...c, status: c.open ? 'partly' : c.change ? 'fixed' : 'open' }))
 }
 
 /** What 3.0 does not settle, shown as information only: none of it is scored or blocks anything. */
