@@ -73,3 +73,106 @@ first check-in (so every figure is the model's Example).
 
 Screenshots: `scratchpad/shots/v8deck-*` (deck front, flipped, mid-swipe,
 story 1–6, story 4 flipped; r0–r2 are the earlier rounds).
+
+---
+
+# U229 (J318): from Wrapped to the Aurelia story style
+
+Product owner: "the cards are OK now, but they replicate Spotify too much.
+Use a somewhat different style that fits Aurelia's own theme." The
+interaction the business owner liked stays (story cards, one big number
+each, collectible flip cards, tap/swipe, Share, the Example chip, every
+figure); the visual language is replaced.
+
+## Aurelia story style (the note)
+
+Calm wellness, warm, premium. Built from Aurelia's own sources: the Figma
+tokens (gold, amber, espresso, red-300 for rose), the brand orange `#FF881B`
+in the app's `#FFE682 → #FF881B` CTA gradient (as in Landing 4), the
+gold-to-orange Aurelia mark, and the network artwork's thin lines and nodes.
+
+**Do**
+
+- Skies by time of day, in the palette: dawn sand, amber noon, rose-gold
+  afternoon, dusk, espresso night (sleep), and a closing sunrise in gold.
+  One soft light leak per sky, never more.
+- The constellation motif (thin gold lines and small nodes) as texture,
+  strongest at the edges and fading behind the type.
+- Cards: rounded 32px, espresso body, a 1px gold hairline, a gold-foil top
+  ribbon with the Aurelia mark, the label, the phase chip (Mood rose
+  red-300, Habit amber-400, Skill green-300) and the power.
+- Mulish with calm contrast: numbers at 850 with -0.01em tracking, sublines
+  at 300, labels as gold small caps tracked 0.16em. Ink from the tokens.
+- Covers: the photo warmed with a gold soft-light wash so any picture sits
+  in the palette (the same idea as covers over a token gradient).
+- Controls: the brand-gradient pill for Play/Add (espresso ink), a cream
+  pill with a gold hairline for Share.
+
+**Don't**
+
+- No iridescent or rainbow bands, rings or sharp-edged colour sweeps.
+- No vertical band text ("AURELIA" running down the side reads as Wrapped).
+- No condensed poster type, no -0.045em tracking, no 900 headings stacked on
+  900 numbers.
+- No neon: no violet, mint or sky blue; no white-on-black Spotify contrast.
+- No grain or noise; no "#1" in a purple gradient (use "No. 1" in gold).
+- No Spotify mark, green or naming anywhere.
+
+## Before → after
+
+| | Before (U228, `v8deck-*`) | After (U229, `v8aur-*`) |
+| --- | --- | --- |
+| Card edge | Vertical iridescent band, "AURELIA · FOR YOU · #1" sideways | Gold-foil top ribbon: mark, label, phase chip, power |
+| Card body | Near-black with sparkle dots, notched corner | Espresso with a gold glow and a 1px gold hairline, 32px round |
+| Title / stats | Iridescent text, Mulish 900 at -0.045em | Cream at 850, -0.01em; gold small-caps labels |
+| Stack | Fanned and rotated, violet → gold edges | Straight, scaled behind, foil edge |
+| Deck panel | Violet radial blobs, grain, purple "#1" | Espresso night, gold leak, constellation, gold "No. 1" |
+| Story backgrounds | Bands, ember, sea, violet, dusk, gold blobs + grain | Dawn, amber, rose-gold, dusk, night, sunrise + constellation |
+| Story type | 900 condensed headlines | Gold-caps eyebrow, 850 number, 300 subline |
+| Controls | White Play pill, white Share pill | Brand-gradient Play, cream Share with gold hairline |
+
+## Roast
+
+Two questions on every shot: (a) does it still deliver the reference's
+excitement and structure? (b) does it look like Aurelia, not Spotify?
+
+**Round 1** (`v8aur-r1-*`)
+
+- (a) Yes: one idea per card, the progress bar, Next ↓, Share, the flip and
+  the swipe all survive; the big numbers still land.
+- (b) Mostly. The ribbon and foil read as Aurelia immediately; the deck is
+  unmistakably gold/espresso. Problems: the constellation tile repeated in an
+  obvious grid on the light skies; the rose sky went muddy brown; score and
+  share were both amber, so the finale did not feel like an ending; "Chapter
+  4" and "25 → 32" wrapped; the stacked cards were almost invisible; the
+  cover photo (a violet milky way) fought the palette.
+
+**Round 2** (`v8aur-r2-*`, final `v8aur-*`)
+
+- Motif: larger tile, offset, masked so it fades behind the type; it now
+  reads as a quiet network at the edges, not wallpaper.
+- Skies re-ordered as a day: dawn → amber → rose → dusk (the top technique)
+  → night ("Tonight", the sleep card) → sunrise (the share card).
+- Rose sky re-graded through amber-700 to rose; glow behind big numbers on
+  the dark skies gives back some of the reference's punch without neon.
+- Type sizes: "Chapter 4" 72px, "25 → 32" 80px, both on one line.
+- Stack: deeper offset; the foil edge shows below the top card.
+- Covers warmed with a gold soft-light wash.
+- (a) Still exciting: big numbers, a glow, the flip and the foil feel
+  collectible. (b) Reads as Aurelia: nothing on screen uses Spotify's
+  colours, side band or poster type.
+
+## Remaining gaps
+
+1. The light skies (dawn, amber) put the espresso-tinted top chrome on a
+   pale ground; it reads, but softer than on the dark skies.
+2. The stack shows one edge, not three; enough on 402px, quieter than the
+   reference.
+3. The ribbon's mark sits gold-on-gold; a hairline keeps it legible, a
+   one-colour espresso mark would be crisper (needs an asset).
+4. Sound is still visual only.
+
+Screenshots: `scratchpad/shots/v8aur-deck-front.png`, `v8aur-deck-flipped.png`,
+`v8aur-deck-midswipe.png`, `v8aur-story-1.png` … `v8aur-story-6.png`,
+`v8aur-story-4-flipped.png`; rounds in `v8aur-r1-*`, `v8aur-r2-*`; before in
+`v8deck-*`.

@@ -19,6 +19,10 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-09 — v8 cards in Aurelia's own story style (U229, J318)
+
+The v8 collectible cards, "For you" deck and "Your journey" story keep their interaction but drop the Wrapped look: a gold-foil top ribbon with the Aurelia mark and the phase colour instead of the iridescent side band, dawn-to-night gold/espresso skies with a soft light leak and the constellation motif instead of rainbow bands and grain, Mulish with calm weight contrast, brand-gradient Play and a cream Share pill. v8 only. Reached: `web_app`, `admin_cms`. Not `web_prod` (moves on request); not `mobile_app` (v8 is a web staging experiment).
+
 ### 2026-12-08 — v8 For you as collectible flip cards, Wrapped-style story (U228, J317)
 
 "For you" is a fanned deck of collectible flip cards (iridescent "AURELIA · FOR YOU · #N" band, circular cover, heavy title, small-caps stats; back with why, facts, power and top track) on a dark grain panel with a white Play pill; "Your journey" gets grain gradient backgrounds per card, huge numbers, back/sound on top, Next ↓ and Share this story. v8 only. Reached: `web_app`, `admin_cms`. Not `web_prod` (moves on request); not `mobile_app` (v8 is a web staging experiment).
