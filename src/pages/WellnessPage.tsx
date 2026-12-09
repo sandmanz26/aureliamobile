@@ -28,6 +28,8 @@ const CoachPlannerV7 = lazy(() => import('../components/wellness/CoachPlannerV7'
 
 // v8 (U222): the "Your journey" story and the recommended-needs deck, read from the same model, so it loads only in v8.
 const JourneyV8 = lazy(() => import('../components/wellness/JourneyV8'))
+// v9 (U245): analytics from the AI brain, made simple; loads only in v9.
+const ProgressInsightsV9 = lazy(() => import('../components/wellness/ProgressInsightsV9'))
 
 /** The tab pill above the tab content — a standalone button per option
  *  (dark fill when active, outline when not), not the shared
@@ -262,6 +264,7 @@ export function WellnessPage() {
         {tab === 'Analytics' && v8 && (
           <Suspense fallback={<div className="mt-24 h-[300px] rounded-32 bg-surface-default" />}>
             <JourneyV8
+              insights={v9 && <ProgressInsightsV9 />}
               links={
                 v9 && (
                   <div className="mt-24 flex gap-8">

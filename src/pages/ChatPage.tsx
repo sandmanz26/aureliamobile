@@ -14,6 +14,7 @@ import { EmptyThread, EmptyThreadPrompts } from '../components/chat/EmptyThread'
 import { ProactiveMessage } from '../components/chat/ProactiveMessage'
 import { buildProactive, readDismissed, writeDismissed } from '../chat/proactive'
 import { V6_SOURCES, readSources } from '../lib/sourceSync'
+import { markMessageSent } from '../lib/chatActivity'
 import { ChatHeader } from '../components/chat/ChatHeader'
 import { MiniPlayer } from '../components/chat/MiniPlayer'
 import { PublishSheet } from '../components/chat/PublishSheet'
@@ -726,6 +727,8 @@ export function ChatPage() {
    */
   function pushUserMessage(message: Omit<Message, 'id' | 'at' | 'status'>) {
     const id = nextMessageId()
+    // The daily check-in waits for this (U245).
+    markMessageSent()
     setMessages((current) => [...current, { ...message, id, at: Date.now(), status: 'sending' }])
 
     const setStatus = (status: Status) =>
