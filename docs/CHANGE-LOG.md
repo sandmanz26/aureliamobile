@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-09 — Simulation quality on the Dashboard; AKP 3.0 "What is better than before" (U238, J327)
+
+The AI brain Dashboard gets a third headline number, simulation quality (66): how satisfied 1,000 simulated persona agents are with their recommended StateFlip and chapters, on fit to the need, effort, safety, perceived progress and would-continue, with a breakdown per persona type, the weakest types and what would raise it. Labelled simulated, not real users, and counted in neither readiness number. AKP 3.0 opens with a like-for-like comparison against 2.1, the backend score of 84, the business owner's earlier concerns with what 3.0 changes, and what is still open.
+
+Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app` (admin only).
+
 ### 2026-12-09 — Feature review page; v8 before / after hidden from the menu (U237, J326)
 
 New admin page Overview → Feature review (staging only): a simulated, two-round review of the consumer app's features by six personas from persona set v5 with the AI brain's models, a feature × persona heatmap, the features needed and why (priority, evidence, funnel target, effort, backend dependency) and improve / build / remove. The v8 before / after page is no longer in the menu; its address still works.

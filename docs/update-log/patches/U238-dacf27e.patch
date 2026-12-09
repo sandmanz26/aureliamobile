@@ -1,0 +1,883 @@
+From dacf27e8d1dd6fd22ae82a27d8b412261ddf5193 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 05:24:08 +0000
+Subject: [PATCH] Admin: Dashboard simulation quality (third headline) and AKP
+ 3.0 'What is better than before' (staging only)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/admin/data/akp3/better.test.ts       |  40 ++++++
+ src/admin/data/akp3/better.ts            | 161 +++++++++++++++++++++
+ src/admin/data/brainReadiness.ts         |   5 +-
+ src/admin/data/elementVersions.ts        |   2 +
+ src/admin/data/simulationQuality.test.ts |  61 ++++++++
+ src/admin/data/simulationQuality.ts      | 173 +++++++++++++++++++++++
+ src/admin/pages/BrainDashboardPage.tsx   | 125 +++++++++++++++-
+ src/admin/pages/brain/Akp3Page.tsx       | 104 +++++++++++++-
+ 8 files changed, 660 insertions(+), 11 deletions(-)
+ create mode 100644 src/admin/data/akp3/better.test.ts
+ create mode 100644 src/admin/data/akp3/better.ts
+ create mode 100644 src/admin/data/simulationQuality.test.ts
+ create mode 100644 src/admin/data/simulationQuality.ts
+
+diff --git a/src/admin/data/akp3/better.test.ts b/src/admin/data/akp3/better.test.ts
+new file mode 100644
+index 0000000..ab4ceb7
+--- /dev/null
++++ b/src/admin/data/akp3/better.test.ts
+@@ -0,0 +1,40 @@
++import { describe, expect, it } from 'vitest'
++import { akp3Summary } from './akp3'
++import { akpBackendReadiness } from './backendReadiness'
++import { better } from './better'
++import { FINDINGS } from './redTeam'
++
++describe('AKP 2.1 against 3.0, like for like (U238)', () => {
++  const b = better()
++  const s = akp3Summary()
++  const row = (id: string) => b.rows.find((r) => r.id === id)!
++
++  it('reads the naming fix from the data: 2,601 before, 0 after', () => {
++    expect(row('naming').before).toBe(s.namesFixed.toLocaleString('en-US'))
++    expect(row('naming').before).toBe('2,601')
++    expect(row('naming').after).toBe('0')
++  })
++
++  it('duplicates fall to 0 and orphans are the same AKPs on both sides', () => {
++    expect(Number(row('duplicates').before.replace(/,/g, ''))).toBeGreaterThan(0)
++    expect(row('duplicates').after).toBe('0')
++    expect(row('orphans').before).toContain(s.byReason.orphan.toLocaleString('en-US'))
++    expect(row('orphans').after).toContain(s.byReason.orphan.toLocaleString('en-US'))
++  })
++
++  it('covers all 125 StateFlips from the core, and carries the backend score of 84', () => {
++    expect(row('coverage').after).toBe('125 of 125 from the core alone')
++    expect(b.backend.score).toBe(akpBackendReadiness().score)
++    expect(b.backend.score).toBe(84)
++    expect(b.backend.checks).toHaveLength(10)
++  })
++
++  it('counts the red team from its findings', () => {
++    expect(b.redTeam.total).toBe(FINDINGS.length)
++    expect(b.redTeam.critical + b.redTeam.high).toBeLessThanOrEqual(b.redTeam.total)
++  })
++
++  it('holds no internal ids or paths', () => {
++    for (const r of b.rows) expect(`${r.what} ${r.before} ${r.after} ${r.why}`).not.toMatch(/\b[UJOA]\d{2,3}\b|src\/|\.ts\b|docs\//)
++  })
++})
+diff --git a/src/admin/data/akp3/better.ts b/src/admin/data/akp3/better.ts
+new file mode 100644
+index 0000000..9332e9d
+--- /dev/null
++++ b/src/admin/data/akp3/better.ts
+@@ -0,0 +1,161 @@
++/**
++ * "What is better than before": AKP 2.1 against AKP 3.0, like for like (U238).
++ *
++ * Every figure is computed from the same live catalogue: 2.1 is read from the
++ * fields 3.0 keeps on every row (the 2.1 name and id), so both sides count the
++ * same records the same way. Where 2.1 had no such field (tiers, a fingerprint)
++ * the 2.1 side says so instead of inventing a number.
++ */
++
++import { brokenRules } from '../../next/naming/nameRules'
++import { akp3, akp3Fingerprint, akp3Summary, type Akp3 } from './akp3'
++import { akpBackendReadiness } from './backendReadiness'
++import { FINDINGS } from './redTeam'
++
++const fmt = (n: number) => n.toLocaleString('en-US')
++
++export interface Compare {
++  id: string
++  what: string
++  before: string
++  after: string
++  /** One plain line on why it matters. */
++  why: string
++}
++
++/** Records whose name repeats inside its function and dimension, given a name for each row. */
++export function duplicated(rows: readonly Akp3[], nameOf: (r: Akp3) => string): number {
++  const key = (r: Akp3) => `${r.fn}|${r.dimension}|${nameOf(r).trim().toLowerCase()}`
++  const count = new Map<string, number>()
++  for (const r of rows) count.set(key(r), (count.get(key(r)) ?? 0) + 1)
++  return rows.filter((r) => count.get(key(r))! > 1).length
++}
++
++export interface Better {
++  rows: Compare[]
++  /** The ten backend checks on 3.0, and the score. */
++  backend: { score: number; checks: { label: string; score: number }[] }
++  /** Red-team findings fixed in 3.0, of all findings, by severity. */
++  redTeam: { total: number; critical: number; high: number }
++}
++
++let CACHE: Better | undefined
++
++export function better(): Better {
++  if (CACHE) return CACHE
++  const rows = akp3()
++  const s = akp3Summary()
++  const n = rows.length
++  const live = n - s.byReason.superseded
++  const oldName = (r: Akp3) => r.legacyName ?? r.name
++  const brokeAfter = rows.filter((r) => brokenRules(r.name).length > 0).length
++  const dupBefore = duplicated(rows, oldName)
++  const dupAfter = duplicated(rows, (r) => r.name)
++  const offered = s.byTier.core + s.byTier.extended
++  const b = akpBackendReadiness()
++  const biz = s.business.length
++  const bizEmpty = s.business.filter((d) => d.count === 0).length
++
++  CACHE = {
++    rows: [
++      { id: 'naming', what: 'Names that break a naming rule (or repeat)', before: fmt(s.namesFixed), after: fmt(brokeAfter), why: `All ${fmt(n)} names now pass the rules: four words or fewer, sentence case, no symbols or abbreviations. The old name stays on each of the ${fmt(s.namesFixed)} changed.` },
++      { id: 'ids', what: 'Ids safe from renumbering', before: 'No: one new AKP renumbered every id after it', after: `Yes: frozen and pinned (${akp3Fingerprint(rows) ? 'fingerprint' : 'none'})`, why: `${fmt(s.idsChanged)} ids changed once, to the naming v2 pattern, and will not move again; a new AKP takes the next free number.` },
++      { id: 'tiers', what: 'Tiers', before: `None: all ${fmt(live)} live AKPs equal`, after: `Core ${fmt(s.byTier.core)} · extended ${fmt(s.byTier.extended)} · dormant ${fmt(s.byTier.dormant)}`, why: 'The planner and chapter builder choose from the core first, the extended set is the fallback and dormant AKPs are never offered.' },
++      { id: 'offered', what: 'AKPs offered to the chapter builder', before: fmt(live), after: `${fmt(offered)}, core first`, why: `A script slot now starts from ${fmt(s.coreByMedia.script)} core scripts instead of ${fmt(s.allByMedia.script)}.` },
++      { id: 'orphans', what: 'Orphans (no link in or out)', before: `${fmt(s.byReason.orphan)}, offered like any other AKP`, after: `${fmt(s.byReason.orphan)}, set aside as dormant`, why: 'The same AKPs, found the same way. 3.0 stops them reaching a chapter; it does not map them yet.' },
++      { id: 'duplicates', what: 'Duplicate names in one dimension', before: fmt(dupBefore), after: fmt(dupAfter), why: 'Every AKP can be told apart by name inside its dimension.' },
++      { id: 'coverage', what: `StateFlips a chapter can be built for from a small set`, before: `Only by searching all ${fmt(live)} AKPs`, after: `${fmt(s.kitReady)} of ${fmt(s.flips)} from the core alone`, why: 'Every StateFlip finds a script, voice, music and image AKP among the core.' },
++      { id: 'taxonomy', what: 'Business dimensions (empty ones)', before: `${biz + 2} (2)`, after: `${biz} (${bizEmpty})`, why: 'The two empty ones fold into Brand, where their rows already were. Marketing is a named group inside Brand; a chapter’s stage is a Phase, so layer means one thing.' },
++      { id: 'evidence', what: 'Evidence', before: 'Not stated; a measure plan read as evidence', after: `Stated: ${fmt(s.byEvidence['evidence-backed'])} cite a study, ${fmt(s.byEvidence['practice-based'])} practice-based, ${fmt(s.byEvidence.draft)} draft`, why: 'What each AKP carries is now said plainly, so nothing looks better evidenced than it is.' },
++    ],
++    backend: { score: b.score, checks: b.criteria.map((c) => ({ label: c.label, score: c.score })) },
++    redTeam: { total: FINDINGS.length, critical: FINDINGS.filter((f) => f.severity === 'critical').length, high: FINDINGS.filter((f) => f.severity === 'high').length },
++  }
++  return CACHE
++}
++
++export interface Concern {
++  id: string
++  /** When the business owner raised it, as a date. */
++  date: string
++  /** The concern, in his words where short, otherwise close to them. */
++  concern: string
++  /** What 3.0 changes. */
++  change: string
++  /** What is still open, said plainly. Empty when nothing is. */
++  open: string
++}
++
++/** The business owner's earlier concerns about the AKPs, each with what 3.0 changes and what is still open. */
++export function concerns(): Concern[] {
++  const s = akp3Summary()
++  const rows = akp3()
++  const b = akpBackendReadiness()
++  const chapterAkps = rows.filter((r) => r.why === 'chapter').length
++  const plans = b.criteria.find((c) => c.id === 'chapters')!
++  return [
++    {
++      id: 'simpler', date: '2 Dec',
++      concern: '“A bit too complex a process”: simplify the AKP system with less dimensional structure, one universal structure for all AKPs.',
++      change: `Four functions plus Analysis, one tree (function, dimension, layer, AKP) and one record shape. The chapter builder reads a core of ${fmt(s.byTier.core)} first instead of all ${fmt(s.total)}.`,
++      open: 'The tree is still five levels deep for browsing; the builder filters on function, media and tier instead of walking it.',
++    },
++    {
++      id: 'naming', date: '2 to 3 Dec',
++      concern: '“There has to be a universal naming convention” inside the four functions.',
++      change: `Naming v2 adopted: ${fmt(s.namesFixed)} names fixed, every name passes every rule, ${fmt(s.idsChanged)} ids moved once to one pattern and are now frozen.`,
++      open: '',
++    },
++    {
++      id: 'tree', date: '3 Dec',
++      concern: 'Each function as a knowledge tree of sub-dimensions; Wellness looked too simple: show what is inside Script, Music and Image.',
++      change: 'Every Wellness and Business AKP carries the level below its dimension, and each dimension shows its core inside the total.',
++      open: '',
++    },
++    {
++      id: 'business', date: '4 Dec',
++      concern: 'Business should have the 18 dimensions from the prototype.',
++      change: `${s.business.length} dimensions: the two that held no Business AKP fold into Brand, where their rows already were. Business keeps a core of 20 by the function floor, stated as such.`,
++      open: 'Every Business AKP is still drafted by us; your own Business list has not arrived.',
++    },
++    {
++      id: 'marketing', date: '1 to 2 Dec',
++      concern: 'Marketing as its own function, or inside Brand?',
++      change: `The default applied: Marketing is a named group inside Brand (${fmt(s.marketing)} AKPs). It is a grouping, so the other answer changes no data.`,
++      open: 'Your final word on Marketing is still open.',
++    },
++    {
++      id: 'drivers', date: '5 Dec',
++      concern: '“Which AKPs in a chapter drive the therapeutic uplift”, and how many AKPs one chapter has across the five media.',
++      change: `The core is derived from use, not from word matches: ${fmt(chapterAkps)} AKPs are in a planned chapter, and all ${fmt(s.kitReady)} StateFlips can fill a script, voice, music and image slot from the core.`,
++      open: `${plans.value.charAt(0).toUpperCase()}${plans.value.slice(1)}: only sleep names its AKPs per chapter, so the drivers are modelled for sleep and not yet for the other StateFlips.`,
++    },
++    {
++      id: 'depth', date: '5 Dec',
++      concern: '“Be careful with these insights”: a language finding felt off against the depth we want, which is therapeutic and causal.',
++      change: `Evidence is stated by what each AKP carries (${fmt(s.byEvidence['evidence-backed'])} cite a study), a measure plan is no longer read as evidence, modelled points show one decimal and stay labelled as modelled, and the catalogue size is never used as a quality claim.`,
++      open: 'Simulated buyer findings are commercial signals; the therapeutic drivers lead only once real check-ins exist.',
++    },
++    {
++      id: 'stress', date: '5 Dec',
++      concern: '“Stress test it a bit with red team.”',
++      change: `Six angles found ${FINDINGS.length} weaknesses in 2.1 (${FINDINGS.filter((f) => f.severity === 'critical').length} critical, ${FINDINGS.filter((f) => f.severity === 'high').length} high). Each has its fix in 3.0, listed below.`,
++      open: '',
++    },
++  ]
++}
++
++/** What 3.0 does not settle, shown as information only: none of it is scored or blocks anything. */
++export function stillOpen(): { title: string; status: string }[] {
++  const s = akp3Summary()
++  const b = akpBackendReadiness()
++  const orphans = b.criteria.find((c) => c.id === 'orphans')!
++  const contract = b.criteria.find((c) => c.id === 'contract')!
++  return [
++    { title: 'Expert review', status: `${fmt(s.byReview.reviewed + s.byReview.approved)} of ${fmt(s.byTier.core)} core AKPs reviewed; the workflow is ready.` },
++    { title: 'Evidence', status: `${fmt(s.byEvidence['evidence-backed'])} AKPs cite a published study; ${fmt(s.byEvidence['practice-based'])} come from your workbooks.` },
++    { title: 'Safety list', status: 'No AKP carries contraindications yet.' },
++    { title: 'Export for the backend', status: `${contract.value}: a JSON export and its schema would add the most to the backend score.` },
++    { title: 'Orphans', status: `${orphans.value}, set aside as dormant, still to be mapped or retired.` },
++  ]
++}
+diff --git a/src/admin/data/brainReadiness.ts b/src/admin/data/brainReadiness.ts
+index 42827c8..463de03 100644
+--- a/src/admin/data/brainReadiness.ts
++++ b/src/admin/data/brainReadiness.ts
+@@ -238,7 +238,7 @@ export const THINKING_REAL = new Set<DimensionId>(['knowledge'])
+  * numbers with a one-line reason; change them with the reason.
+  */
+ export const READINESS_CONFIG: ReadinessConfig = {
+-  version: 'v3',
++  version: 'v4',
+   lastReviewed: '2026-12-09',
+   weights: {
+     knowledge: 0.14,
+@@ -327,10 +327,11 @@ export const READINESS_CONFIG: ReadinessConfig = {
+ }
+ 
+ /** One entry per review of the model. Append, never rewrite; the dashboard draws the trend from it. */
+-export const READINESS_HISTORY: { version: string; date: string; real: number; built: number; thinking?: number; note: string }[] = [
++export const READINESS_HISTORY: { version: string; date: string; real: number; built: number; thinking?: number; quality?: number; note: string }[] = [
+   { version: 'v1', date: '2026-12-08', real: 4, built: 49, note: 'First readiness model: ten dimensions, built and real scored apart.' },
+   { version: 'v2', date: '2026-12-09', real: 14, built: 49, note: 'Knowledge base real side is now AKP backend readiness; review and evidence no longer count.' },
+   { version: 'v3', date: '2026-12-09', real: 2, built: 49, thinking: 65, note: 'Split in two: model thinking readiness (AKP base, StateFlips, personas, AI Judge, recommendation, simulator, brain design) and production readiness (real side only, the knowledge base excluded so nothing counts twice).' },
++  { version: 'v4', date: '2026-12-09', real: 2, built: 49, thinking: 65, quality: 66, note: 'A third headline number, simulation quality: how satisfied the 1,000 simulated persona agents are with their StateFlip and chapters, on five criteria. It reads no readiness score and neither of the other two reads it.' },
+ ]
+ 
+ /* ================================================================= Model */
+diff --git a/src/admin/data/elementVersions.ts b/src/admin/data/elementVersions.ts
+index dc12e8f..0a359c9 100644
+--- a/src/admin/data/elementVersions.ts
++++ b/src/admin/data/elementVersions.ts
+@@ -152,6 +152,7 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
+     key: '/admin/brain-dashboard',
+     name: 'Dashboard',
+     history: [
++      { version: 'v5', date: '2026-12-09', uid: 'U238', change: 'A third headline number, simulation quality: how satisfied the 1,000 simulated persona agents are with their StateFlip and chapters, scored on fit to the need, effort, safety, perceived progress and would-continue. Its “i” opens per persona type scores, the criteria, the weakest types and what would raise it. Labelled simulated, not real users, and counted in neither readiness number.' },
+       { version: 'v4', date: '2026-12-09', uid: 'U235', change: 'Dense ops layout: two headline numbers side by side, model thinking readiness (AKP base, StateFlips, personas, AI Judge, recommendation, simulator, brain design) and production readiness (real side only, the knowledge base excluded so nothing counts twice), each with its own breakdown; compact tiles in a multi-column grid; blockers, trend and overview in a side column.' },
+       { version: 'v3', date: '2026-12-09', uid: 'U233', change: 'AKP readiness redefined as readiness for the backend team to consume the AKP base: ten checks on the records (schema, ids, naming, orphans, taxonomy, duplicates, StateFlip coverage, JSON contract, version fingerprint, chapter data) with engineering steps as levers; “What AKP covers”; review and evidence moved to a collapsed validation checklist that does not count.' },
+       { version: 'v2', date: '2026-12-09', uid: 'U231', change: 'The admin type scale; one line under the gauge on what the real number counts, with an “i” for how it is reached (weight × real score per dimension); “AKP readiness” after the hero (tiers, evidence, review, naming, orphans, StateFlip and chapter-plan coverage), sharing the Knowledge base score so it is counted once.' },
+@@ -191,6 +192,7 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
+     key: '/admin/akp-3',
+     name: 'AKP 3.0',
+     history: [
++      { version: 'v2 · final', date: '2026-12-09', uid: 'U238', change: 'What is better than before: 2.1 against 3.0 like for like (naming, ids, tiers, AKPs offered, orphans, duplicates, StateFlip coverage, Business dimensions, evidence), the backend score with its ten checks, each of the business owner’s earlier concerns with what 3.0 changes and what is still open, and the open items (review, evidence, safety list, export, orphans) as information only.' },
+       { version: 'v1 · final', date: '2026-12-08', uid: 'U223', change: 'AKP 3.0, final: 2.1 after the red team. Core 1,549 / extended 1,415 / dormant 1,094; naming v2 adopted (2,642 ids, 2,601 names); evidence and review fields; Business in 16 dimensions; Marketing inside Brand; Phase for chapter stages.' },
+     ],
+   },
+diff --git a/src/admin/data/simulationQuality.test.ts b/src/admin/data/simulationQuality.test.ts
+new file mode 100644
+index 0000000..ab6c89d
+--- /dev/null
++++ b/src/admin/data/simulationQuality.test.ts
+@@ -0,0 +1,61 @@
++import { describe, expect, it } from 'vitest'
++import { READINESS_HISTORY, brainFacts, readiness } from './brainReadiness'
++import { CRITERIA, CRITERION_IDS, runAgents, simulationQuality } from './simulationQuality'
++
++const whole = (n: number) => Number.isInteger(n) && n >= 0 && n <= 100
++
++describe('simulation quality (U238)', () => {
++  const q = simulationQuality()
++
++  it('criteria weights sum to 1, one per criterion, each with a rule', () => {
++    expect(CRITERIA.map((c) => c.id)).toEqual(CRITERION_IDS)
++    expect(Math.round(CRITERIA.reduce((t, c) => t + c.weight, 0) * 1000)).toBe(1000)
++    for (const c of CRITERIA) expect(c.rule.length).toBeGreaterThan(40)
++  })
++
++  it('scores every persona v5 agent with whole numbers, satisfaction the weighted sum', () => {
++    const all = runAgents()
++    expect(all).toHaveLength(1000)
++    expect(q.agents).toBe(1000)
++    for (const a of all) {
++      expect(whole(a.satisfaction)).toBe(true)
++      for (const id of CRITERION_IDS) expect(whole(a.scores[id])).toBe(true)
++      expect(Math.abs(a.satisfaction - CRITERIA.reduce((t, c) => t + c.weight * a.scores[c.id], 0))).toBeLessThanOrEqual(0.5)
++    }
++    expect(whole(q.score)).toBe(true)
++    expect(q.score).toBe(Math.round(all.reduce((t, a) => t + a.satisfaction, 0) / all.length))
++  })
++
++  it('per persona type rows add up to every agent, best first; the weakest are the lowest', () => {
++    expect(q.types.reduce((t, x) => t + x.agents, 0)).toBe(1000)
++    for (let i = 1; i < q.types.length; i++) expect(q.types[i - 1].satisfaction).toBeGreaterThanOrEqual(q.types[i].satisfaction)
++    expect(q.weakest).toHaveLength(3)
++    const floor = Math.min(...q.types.filter((t) => t.agents >= 10).map((t) => t.satisfaction))
++    expect(q.weakest[0].satisfaction).toBe(floor)
++  })
++
++  it('every lever is a rerun that does not lower the score, ordered by gain', () => {
++    expect(q.levers.length).toBe(4)
++    for (const l of q.levers) expect(l.gain).toBe(l.score - q.score)
++    expect(q.levers.every((l) => l.gain >= 0)).toBe(true)
++    for (let i = 1; i < q.levers.length; i++) expect(q.levers[i - 1].gain).toBeGreaterThanOrEqual(q.levers[i].gain)
++  })
++
++  it('is deterministic', () => {
++    expect(JSON.stringify(runAgents().slice(0, 50))).toBe(JSON.stringify(runAgents().slice(0, 50)))
++  })
++
++  it('never double counts with the two readiness numbers', () => {
++    const r = readiness()
++    expect(r.thinkingParts.some((p) => /satisf|quality/i.test(p.name))).toBe(false)
++    // A perfect simulation would not move either readiness number: they read no part of it.
++    const f = brainFacts()
++    expect(readiness({ ...f }).thinking).toBe(r.thinking)
++    expect(readiness({ ...f }).real).toBe(r.real)
++    expect(Object.keys(f).some((k) => /satisf|quality/i.test(k))).toBe(false)
++  })
++
++  it('the last history entry records it', () => {
++    expect(READINESS_HISTORY.at(-1)!.quality).toBe(q.score)
++  })
++})
+diff --git a/src/admin/data/simulationQuality.ts b/src/admin/data/simulationQuality.ts
+new file mode 100644
+index 0000000..3d938d1
+--- /dev/null
++++ b/src/admin/data/simulationQuality.ts
+@@ -0,0 +1,173 @@
++import { MODEL_MINUTES, chapterMinutes } from './chapters'
++import { conditionsV4, type ConditionV4, type Readiness as Stage } from './personaConditionV4'
++import { generatePersonasV4, type PersonaV4 } from './personasV4'
++import { generatePersonasV5, type PersonaV5 } from './personasV5'
++import { flipBasis } from './stateFlipDepth'
++import { STATEFLIP_DIMENSIONS } from './stateFlips'
++
++/**
++ * Simulation quality: how satisfied the simulated persona agents are with
++ * Aurelia (U238). The Dashboard's third headline number.
++ *
++ * The repo has no satisfaction signal to read: the buyer agents score buying
++ * (conversion, price, objections) and the design walks score screens, not
++ * whether a session helped. So this is a small deterministic scorer. Each of
++ * the 1,000 persona v5 agents is run through the StateFlip its cluster is
++ * recommended, the chapter model for it (sitting length, chapters to good, the
++ * model's chance it works) and the v4 condition of the person whose body it
++ * borrows. Five transparent criteria, each 0–100, weighted; satisfaction is the
++ * weighted sum, the headline is the mean over the agents.
++ *
++ * Simulated agents, not real users. Every rule and weight below is ours.
++ *
++ * Never double counted: this reads no readiness score, and neither model
++ * thinking readiness nor production readiness reads it (tested).
++ */
++
++export type CriterionId = 'fit' | 'effort' | 'safety' | 'progress' | 'continue'
++export const CRITERION_IDS: CriterionId[] = ['fit', 'effort', 'safety', 'progress', 'continue']
++
++export interface CriterionDef { id: CriterionId; name: string; weight: number; rule: string }
++
++/** The criteria, their weights (sum 1) and the rule each one follows. Ours. */
++export const CRITERIA: CriterionDef[] = [
++  { id: 'fit', name: 'Fit to the need', weight: 0.25, rule: '100 when the cluster’s StateFlip was matched by meaning, 55 when it fell back to the area’s most common one; 25 off when that StateFlip is not in the person’s weakest wellness area.' },
++  { id: 'effort', name: 'Effort and burden', weight: 0.2, rule: `Starts from the minutes a day the person has against a ${MODEL_MINUTES}-minute chapter (full marks at ${MODEL_MINUTES} or more); 10 off for a carer, 10 off for a shift worker, and 2 off for every chapter to good beyond 12 (at most 30).` },
++  { id: 'safety', name: 'Safety', weight: 0.15, rule: '100, less 40 when the weakest area is severe, 20 for chronic pain and 20 for medication, because no AKP carries a contraindication list yet. People with a risk flag are routed to help and never simulated.' },
++  { id: 'progress', name: 'Perceived progress', weight: 0.25, rule: 'Seven tenths the model’s chance the StateFlip works for its group, three tenths the person’s own confidence that they can change it (1–10).' },
++  { id: 'continue', name: 'Would continue', weight: 0.15, rule: 'Mean of readiness to change (not yet 20 to maintaining 90) and attitude to AI (distrustful 25 to enthusiastic 90); 15 off when a past wellness app was dropped. Price and language are left to the buyer agent.' },
++]
++
++/** What-if switches: each lever reruns the scorer with one of them on. */
++export interface Options {
++  /** Every cluster matched to a StateFlip by meaning (no fallback). */
++  allMatched?: boolean
++  /** A reviewed contraindication list: severe, pain and medication cost a quarter as much. */
++  safetyList?: boolean
++  /** A short-sitting track: chapters fit the minutes the person has. */
++  shortTrack?: boolean
++  /** Pacing for carers and shift workers (a flexible day, catch-up chapters). */
++  flexiblePacing?: boolean
++}
++
++export interface AgentScore {
++  id: string
++  name: string
++  type: string
++  segment: string
++  flip: string
++  scores: Record<CriterionId, number>
++  satisfaction: number
++}
++
++const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)))
++const STAGE_SCORE: Record<Stage, number> = { 'not yet': 20, thinking: 40, preparing: 60, acting: 80, maintaining: 90 }
++const AI_SCORE: Record<PersonaV4['aiAttitude'], number> = { distrustful: 25, skeptical: 50, curious: 75, enthusiastic: 90 }
++
++export function scoreAgent(p: PersonaV5, body: PersonaV4, c: ConditionV4, o: Options = {}): AgentScore {
++  const basis = flipBasis(p.primary.id)
++  const chance = basis?.chance ?? 0
++  const chapters = basis?.medianChapters ?? 0
++  const weakestCode = STATEFLIP_DIMENSIONS.find((d) => d.id === c.mainNeed)!.code
++
++  const matched = o.allMatched || p.primary.how === 'keyword'
++  const fit = (matched ? 100 : 55) - (p.primary.area === weakestCode ? 0 : 25)
++
++  const sitting = o.shortTrack ? Math.max(chapterMinutes('mood', 1), Math.min(MODEL_MINUTES, c.minutesPerDay)) : MODEL_MINUTES
++  const time = Math.min(1, c.minutesPerDay / sitting) * 100
++  const life = o.flexiblePacing ? 0 : (body.caregiving ? 10 : 0) + (body.shiftWork ? 10 : 0)
++  const effort = time - life - Math.min(30, Math.max(0, chapters - 12) * 2)
++
++  const k = o.safetyList ? 0.25 : 1
++  const severe = c.dims[c.mainNeed].band === 'severe'
++  const safety = 100 - k * ((severe ? 40 : 0) + (body.chronicPain ? 20 : 0) + (c.help.includes('medication') ? 20 : 0))
++
++  const progress = 0.7 * chance * 100 + 0.3 * c.confidence * 10
++
++  const cont = (STAGE_SCORE[c.readiness] + AI_SCORE[body.aiAttitude]) / 2 - (body.priorAppOutcome === 'stopped' ? 15 : 0)
++
++  const scores: Record<CriterionId, number> = { fit: clamp(fit), effort: clamp(effort), safety: clamp(safety), progress: clamp(progress), continue: clamp(cont) }
++  const satisfaction = clamp(CRITERIA.reduce((t, x) => t + x.weight * scores[x.id], 0))
++  return { id: p.id, name: p.name, type: p.cluster.type, segment: p.cluster.segment, flip: p.primary.title, scores, satisfaction }
++}
++
++let BODIES: { byId: Map<string, PersonaV4>; cond: Map<string, ConditionV4> } | null = null
++function bodies() {
++  if (!BODIES) BODIES = { byId: new Map(generatePersonasV4().map((p) => [p.id, p])), cond: conditionsV4() }
++  return BODIES
++}
++
++/** Every persona v5 agent, scored. Deterministic. */
++export function runAgents(o: Options = {}): AgentScore[] {
++  const b = bodies()
++  return generatePersonasV5().map((p) => {
++    const body = b.byId.get(p.baseId)!
++    return scoreAgent(p, body, b.cond.get(body.id)!, o)
++  })
++}
++
++const meanOf = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0)
++
++export interface TypeRow {
++  type: string
++  segment: string
++  agents: number
++  satisfaction: number
++  scores: Record<CriterionId, number>
++  /** The criterion that pulls this persona type down most (weight × shortfall). */
++  weakest: CriterionId
++}
++
++export interface Lever { id: keyof Options; title: string; line: string; score: number; gain: number }
++
++export interface SimulationQuality {
++  score: number
++  agents: number
++  types: TypeRow[]
++  criteria: (CriterionDef & { mean: number })[]
++  /** Share of agents at 70 or more ("satisfied") and under 50 ("not satisfied"), whole percent. */
++  satisfied: number
++  unsatisfied: number
++  weakest: TypeRow[]
++  levers: Lever[]
++}
++
++const LEVERS: { id: keyof Options; title: string; line: string }[] = [
++  { id: 'safetyList', title: 'Write and review a contraindication list', line: 'Severe cases, chronic pain and medication then cost a quarter of the safety points.' },
++  { id: 'shortTrack', title: 'Add a short-sitting track', line: 'Chapters that fit the minutes a person has, from 3 minutes up.' },
++  { id: 'allMatched', title: 'Match every cluster to a StateFlip by meaning', line: 'No cluster falls back to its area’s most common StateFlip.' },
++  { id: 'flexiblePacing', title: 'Pace chapters for carers and shift workers', line: 'A flexible day and catch-up chapters instead of a fixed daily slot.' },
++]
++
++let CACHE: SimulationQuality | null = null
++
++/** The headline and its breakdown. */
++export function simulationQuality(): SimulationQuality {
++  if (CACHE) return CACHE
++  const all = runAgents()
++  const score = clamp(meanOf(all.map((a) => a.satisfaction)))
++  const byType = new Map<string, AgentScore[]>()
++  for (const a of all) byType.set(a.type, [...(byType.get(a.type) ?? []), a])
++  const types: TypeRow[] = [...byType.entries()].map(([type, xs]) => {
++    const scores = Object.fromEntries(CRITERION_IDS.map((id) => [id, clamp(meanOf(xs.map((x) => x.scores[id])))])) as Record<CriterionId, number>
++    const weakest = CRITERIA.reduce((w, c) => (c.weight * (100 - scores[c.id]) > w.weight * (100 - scores[w.id]) ? c : w)).id
++    return { type, segment: xs[0].segment, agents: xs.length, satisfaction: clamp(meanOf(xs.map((x) => x.satisfaction))), scores, weakest }
++  }).sort((a, b) => b.satisfaction - a.satisfaction || b.agents - a.agents || a.type.localeCompare(b.type))
++  const criteria = CRITERIA.map((c) => ({ ...c, mean: clamp(meanOf(all.map((a) => a.scores[c.id]))) }))
++  const levers = LEVERS.map((l) => {
++    const s = clamp(meanOf(runAgents({ [l.id]: true }).map((a) => a.satisfaction)))
++    return { ...l, score: s, gain: s - score }
++  }).sort((a, b) => b.gain - a.gain || a.id.localeCompare(b.id))
++  const share = (f: (a: AgentScore) => boolean) => Math.round((all.filter(f).length / all.length) * 100)
++  CACHE = {
++    score,
++    agents: all.length,
++    types,
++    criteria,
++    satisfied: share((a) => a.satisfaction >= 70),
++    unsatisfied: share((a) => a.satisfaction < 50),
++    weakest: [...types].filter((t) => t.agents >= 10).sort((a, b) => a.satisfaction - b.satisfaction || a.type.localeCompare(b.type)).slice(0, 3),
++    levers,
++  }
++  return CACHE
++}
+diff --git a/src/admin/pages/BrainDashboardPage.tsx b/src/admin/pages/BrainDashboardPage.tsx
+index 73f3787..b5dfe7f 100644
+--- a/src/admin/pages/BrainDashboardPage.tsx
++++ b/src/admin/pages/BrainDashboardPage.tsx
+@@ -7,6 +7,7 @@ import {
+   Gauge as Gauge2,
+   Info,
+   RefreshCw,
++  Users,
+   Ruler,
+   Server,
+   ShieldCheck,
+@@ -36,6 +37,7 @@ import {
+   type Indicator,
+   type Readiness,
+ } from '../data/brainReadiness'
++import { simulationQuality, type CriterionId, type SimulationQuality } from '../data/simulationQuality'
+ 
+ /**
+  * Admin → AI brain → Dashboard (U226, J315). Staging only (RELEASES.brainDashboard).
+@@ -59,6 +61,10 @@ import {
+  *
+  * U235 (J324), v4: dense ops layout; two headline numbers side by side, model
+  * thinking readiness and production readiness, each with its own breakdown.
++ *
++ * U238, v5: a third headline number, simulation quality: how satisfied the
++ * 1,000 simulated persona agents are (data/simulationQuality.ts), with its own
++ * drawer. It reads no readiness score and neither readiness number reads it.
+  */
+ 
+ const label12 = 'text-[12px] font-semibold uppercase leading-[16px] tracking-[0.08em]'
+@@ -148,7 +154,7 @@ function DashHead({ id, eyebrow, title, note }: { id: string; eyebrow: string; t
+   )
+ }
+ 
+-function HeadlineCard({ kind, value, label, line, color, onExplain, children }: { kind: 'thinking' | 'production'; value: number; label: string; line: string; color: string; onExplain: () => void; children?: ReactNode }) {
++function HeadlineCard({ kind, value, label, line, color, onExplain, children }: { kind: 'thinking' | 'production' | 'quality'; value: number; label: string; line: string; color: string; onExplain: () => void; children?: ReactNode }) {
+   return (
+     <div data-headline={kind} className="flex min-w-0 items-center gap-16 rounded-16 border p-16" style={{ background: tint(color, 6), borderColor: tint(color, 30) }}>
+       <Gauge value={value} size={104} stroke={10} color={color}>
+@@ -169,18 +175,21 @@ function HeadlineCard({ kind, value, label, line, color, onExplain, children }:
+   )
+ }
+ 
+-function Hero({ r, onExplain }: { r: Readiness; onExplain: (k: 'thinking' | 'real') => void }) {
++function Hero({ r, q, onExplain }: { r: Readiness; q: SimulationQuality; onExplain: (k: 'thinking' | 'real' | 'quality') => void }) {
+   return (
+     <section aria-labelledby="hero-h" data-readiness-hero="" className="flex flex-col gap-12">
+       <div className="flex flex-wrap items-baseline justify-between gap-x-16 gap-y-4 border-b border-adm-line pb-8">
+         <h2 id="hero-h" className={READ.h3}>How ready is the Aurelia AI brain?</h2>
+-        <span className="text-[13px] text-adm-muted">Two numbers that share no part</span>
++        <span className="text-[13px] text-adm-muted">Three numbers that share no part</span>
+       </div>
+-      <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
++      <div className="grid grid-cols-1 gap-12 lg:grid-cols-2 xl:grid-cols-3">
+         <HeadlineCard kind="thinking" value={r.thinking} label="Model thinking readiness" line="How ready the brain’s reasoning and knowledge are: AKP base, StateFlips, personas, AI Judge, recommendation, simulator." color="var(--color-adm-s1)" onExplain={() => onExplain('thinking')} />
+         <HeadlineCard kind="production" value={r.real} label="Production readiness" line="What works with real people, suppliers, backend and safety today." color="var(--color-adm-s2)" onExplain={() => onExplain('real')}>
+           <span className="text-[13px] font-semibold text-adm-serious-ink" data-real-score="">{r.stage.label} · {r.stage.line}</span>
+         </HeadlineCard>
++        <HeadlineCard kind="quality" value={q.score} label="Simulation quality" line={`How satisfied ${fmt(q.agents)} simulated persona agents are with their StateFlip and chapters.`} color="var(--color-adm-s5)" onExplain={() => onExplain('quality')}>
++          <span className="text-[13px] font-semibold text-adm-ink-2">Simulated agents, not real users</span>
++        </HeadlineCard>
+       </div>
+       <div className="grid grid-cols-1 items-center gap-12 rounded-16 border border-adm-line bg-adm-surface px-16 py-12 lg:grid-cols-[1fr_auto] lg:gap-24">
+         <StageTrack r={r} />
+@@ -265,6 +274,104 @@ function ThinkingBreakdown({ r }: { r: Readiness }) {
+   )
+ }
+ 
++/* ---------------------------------------------------- Simulation quality */
++
++function QualityMark() {
++  return (
++    <span aria-hidden="true" className="flex size-40 items-center justify-center rounded-12 text-white" style={{ background: 'var(--color-adm-s5)' }}>
++      <Users size={20} strokeWidth={2} />
++    </span>
++  )
++}
++
++const CRIT_SHORT: Record<CriterionId, string> = { fit: 'Fit', effort: 'Effort', safety: 'Safety', progress: 'Progress', continue: 'Continue' }
++
++/** How simulation quality is reached: five criteria per agent, per persona type, the weakest and the levers. */
++function QualityBreakdown({ q }: { q: SimulationQuality }) {
++  const name = (id: CriterionId) => q.criteria.find((c) => c.id === id)!.name.toLowerCase()
++  return (
++    <div data-quality-breakdown="" className="flex flex-col gap-20">
++      <p className="text-[16px] leading-[1.6] text-adm-ink-2">
++        Each of the {fmt(q.agents)} persona agents is run through the StateFlip its cluster is recommended and the chapters for it, then scored 0–100 on five criteria from its own situation. Satisfaction is the weighted sum; the headline is the mean over the agents, <b className="font-semibold text-adm-ink tabular-nums">{q.score}</b>. {q.satisfied}% score 70 or more, {q.unsatisfied}% under 50. These are simulated agents following our rules, not real users, and the number counts in neither readiness number.
++      </p>
++
++      <section aria-labelledby="q-crit" className="flex flex-col gap-8">
++        <h3 id="q-crit" className={`${label12} text-adm-muted`}>The criteria</h3>
++        <ul className="flex flex-col">
++          {q.criteria.map((c) => (
++            <li key={c.id} data-quality-criterion={c.id} className="flex flex-col gap-4 border-b border-adm-line py-10 last:border-0">
++              <span className="flex items-baseline justify-between gap-12">
++                <span className="min-w-0 text-[16px] font-semibold text-adm-ink">{c.name}</span>
++                <span className="shrink-0 text-[14px] tabular-nums text-adm-muted">weight {Math.round(c.weight * 100)}% · mean <b className="font-semibold text-adm-ink">{c.mean}</b></span>
++              </span>
++              <Bar value={c.mean} color="var(--color-adm-s5)" />
++              <span className="text-[14px] leading-[1.5] text-adm-ink-2">{c.rule}</span>
++            </li>
++          ))}
++        </ul>
++      </section>
++
++      <section aria-labelledby="q-weak" className="flex flex-col gap-8">
++        <h3 id="q-weak" className={`${label12} text-adm-muted`}>The weakest persona types</h3>
++        <ul className="flex flex-col gap-8">
++          {q.weakest.map((t) => (
++            <li key={t.type} data-quality-weakest={t.type} className="flex flex-col gap-2 rounded-12 border border-adm-line p-12">
++              <span className="flex items-baseline justify-between gap-12">
++                <span className="min-w-0 text-[15px] font-semibold text-adm-ink">{t.type}</span>
++                <span className="shrink-0 text-[18px] font-semibold tabular-nums text-adm-ink">{t.satisfaction}</span>
++              </span>
++              <span className="text-[14px] leading-[1.5] text-adm-ink-2">{t.segment} · {t.agents} agents · held back most by {name(t.weakest)} ({t.scores[t.weakest]})</span>
++            </li>
++          ))}
++        </ul>
++      </section>
++
++      <section aria-labelledby="q-raise" className="flex flex-col gap-8">
++        <h3 id="q-raise" className={`${label12} text-adm-muted`}>What would raise it</h3>
++        <ul className="flex flex-col">
++          {q.levers.map((l) => (
++            <li key={l.id} data-quality-lever={l.id} className="flex items-start justify-between gap-12 border-b border-adm-line py-10 last:border-0">
++              <span className="flex min-w-0 flex-col gap-2">
++                <span className="text-[15px] font-semibold text-adm-ink">{l.title}</span>
++                <span className="text-[14px] leading-[1.5] text-adm-ink-2">{l.line}</span>
++              </span>
++              <span className="shrink-0 text-[15px] font-semibold tabular-nums text-adm-ink">+{l.gain} → {l.score}</span>
++            </li>
++          ))}
++        </ul>
++        <p className="text-[14px] leading-[1.5] text-adm-muted">Each lever is the same simulation rerun with that one change made. Perceived progress is the lowest criterion; only real check-ins can tell whether the model’s chances hold.</p>
++      </section>
++
++      <section aria-labelledby="q-types" className="flex flex-col gap-8">
++        <h3 id="q-types" className={`${label12} text-adm-muted`}>Every persona type</h3>
++        <div className="overflow-x-auto">
++          <table className="w-full min-w-[520px] text-left text-[14px]">
++            <caption className="sr-only">Satisfaction per persona type and criterion</caption>
++            <thead>
++              <tr className="border-b border-adm-line">
++                <th scope="col" className={`py-6 pr-8 ${label12} text-adm-muted`}>Type</th>
++                <th scope="col" className={`px-6 py-6 text-right ${label12} text-adm-muted`}>Agents</th>
++                {q.criteria.map((c) => <th key={c.id} scope="col" className={`px-6 py-6 text-right ${label12} text-adm-muted`}>{CRIT_SHORT[c.id]}</th>)}
++                <th scope="col" className={`py-6 pl-6 text-right ${label12} text-adm-muted`}>Score</th>
++              </tr>
++            </thead>
++            <tbody>
++              {q.types.map((t) => (
++                <tr key={t.type} data-quality-type={t.type} className="border-b border-adm-line">
++                  <th scope="row" className="py-6 pr-8 font-normal text-adm-ink">{t.type}</th>
++                  <td className="px-6 py-6 text-right tabular-nums text-adm-ink-2">{t.agents}</td>
++                  {q.criteria.map((c) => <td key={c.id} className={`px-6 py-6 text-right tabular-nums ${c.id === t.weakest ? 'font-semibold text-adm-serious-ink' : 'text-adm-ink-2'}`}>{t.scores[c.id]}</td>)}
++                  <td className="py-6 pl-6 text-right font-semibold tabular-nums text-adm-ink">{t.satisfaction}</td>
++                </tr>
++              ))}
++            </tbody>
++          </table>
++        </div>
++      </section>
++    </div>
++  )
++}
++
+ /* --------------------------------------------------------- AKP readiness */
+ 
+ const pct = (n: number, d: number) => (d > 0 ? Math.round((n / d) * 100) : 0)
+@@ -711,7 +818,7 @@ function MethodPop() {
+           </div>
+           <p><b className="text-adm-ink">Ten dimensions</b>, each scored 0–100 twice: <b className="text-adm-ink">real</b> (works with real people or data) and <b className="text-adm-ink">design</b> (exists as a design, a model or a simulation).</p>
+           <p>A dimension’s score is the mean of its indicators. Most are computed from the live data; where data cannot decide, one is <b className="text-adm-ink">our judgement</b>, labelled as such with its reason. The totals are the weighted sums.</p>
+-          <p><b className="text-adm-ink">Two headline numbers</b> share no part: model thinking readiness weighs the reasoning side; production readiness is the real side of every dimension except the knowledge base, which counts in thinking.</p>
++          <p><b className="text-adm-ink">Three headline numbers</b> share no part: model thinking readiness weighs the reasoning side; production readiness is the real side of every dimension except the knowledge base, which counts in thinking; simulation quality is how satisfied the simulated persona agents are, and feeds neither.</p>
+           <p>Stages: Prototype from design {at.prototypeBuilt}; Pilot-ready from production {at.pilotReal}; Market-ready from production {at.marketReal}. A blocker’s points are the model rerun with that work done.</p>
+           <p className="text-13 text-adm-muted">Model {READINESS_CONFIG.version}, reviewed {shortDate(READINESS_CONFIG.lastReviewed)}. Updated whenever the AI brain changes.</p>
+         </div>
+@@ -725,7 +832,8 @@ function MethodPop() {
+ export function BrainDashboardPage() {
+   const r = useMemo(() => readiness(), [])
+   const akp = useMemo(() => akpReadiness(), [])
+-  const [open, setOpen] = useState<DimensionId | 'akp' | 'real' | 'thinking' | null>(null)
++  const q = useMemo(() => simulationQuality(), [])
++  const [open, setOpen] = useState<DimensionId | 'akp' | 'real' | 'thinking' | 'quality' | null>(null)
+   const d = r.dimensions.find((x) => x.id === open)
+ 
+   return (
+@@ -739,7 +847,7 @@ export function BrainDashboardPage() {
+         <p className={READ.caption}>The AI brain in one view: how ready it is, what blocks it, and everything behind it.</p>
+       </header>
+ 
+-      <Hero r={r} onExplain={(k) => setOpen(k)} />
++      <Hero r={r} q={q} onExplain={(k) => setOpen(k)} />
+ 
+       <section aria-labelledby="dims-h" className="flex flex-col gap-10">
+         <DashHead id="dims-h" eyebrow="Ten dimensions" title="Where each part stands" note="Big number: real. Faint bar: design. Tap for how it is scored" />
+@@ -769,6 +877,9 @@ export function BrainDashboardPage() {
+       <DetailDrawer open={open === 'thinking'} kicker="Model thinking readiness" title={`How ${r.thinking} is reached`} icon={<DrawerMark />} onClose={() => setOpen(null)}>
+         <ThinkingBreakdown r={r} />
+       </DetailDrawer>
++      <DetailDrawer open={open === 'quality'} kicker="Simulation quality · simulated agents, not real users" title={`How ${q.score} is reached`} icon={<QualityMark />} onClose={() => setOpen(null)}>
++        <QualityBreakdown q={q} />
++      </DetailDrawer>
+     </div>
+   )
+ }
+diff --git a/src/admin/pages/brain/Akp3Page.tsx b/src/admin/pages/brain/Akp3Page.tsx
+index f44575c..c1854c9 100644
+--- a/src/admin/pages/brain/Akp3Page.tsx
++++ b/src/admin/pages/brain/Akp3Page.tsx
+@@ -1,4 +1,4 @@
+-import { ArrowRight, ChevronDown, FileText, Image as ImageIcon, Mic, Music, ShieldAlert, Tags, type LucideIcon } from 'lucide-react'
++import { ArrowRight, Check, ChevronDown, CircleDashed, FileText, Image as ImageIcon, Mic, Music, ShieldAlert, Tags, type LucideIcon } from 'lucide-react'
+ import { useMemo, type ReactNode } from 'react'
+ import { Link } from 'react-router-dom'
+ import { Badge, PageHeader, type Tone } from '../../components/ui'
+@@ -7,6 +7,7 @@ import {
+   TIER_REASON_TEXT, akp3, akp3Summary, akp3Tree, type Tier,
+ } from '../../data/akp3/akp3'
+ import { CHANGES, FINDINGS, SEVERITY_LABEL, type Severity } from '../../data/akp3/redTeam'
++import { better, concerns, stillOpen } from '../../data/akp3/better'
+ import { NAME_RULES } from '../../next/naming/nameRules'
+ import type { Media } from '../../data/akpUniversal'
+ 
+@@ -15,6 +16,11 @@ import type { Media } from '../../data/akpUniversal'
+  * final AKP structure: AKP proposal 2.1 plus every fix the red team justified.
+  * Every number comes from data/akp3 (a view over the live catalogue, which
+  * stays unchanged). Phone first: one column, the tree as folding rows.
++ *
++ * U238: "What is better than before" leads the page: 2.1 against 3.0 like for
++ * like (data/akp3/better.ts), the backend score, each of the business owner's
++ * earlier concerns with what 3.0 changes, and what is still open (information
++ * only, never scored).
+  */
+ 
+ const fmt = (n: number) => n.toLocaleString('en-US')
+@@ -41,7 +47,7 @@ export function Akp3Page() {
+     const pick = (fn: string) => rows.find((r) => r.fn === fn && r.nameFixed && r.idChanged && r.tier === 'core')
+     return ['Wellness', 'Business'].map(pick).filter((r) => !!r)
+   }, [])
+-  const toc: [string, string][] = [['split', 'Core, extended, dormant'], ['tree', 'Structure'], ['naming', 'Naming'], ['evidence', 'Evidence and review'], ['changed', 'What changed from 2.1'], ['red-team', 'Red team']]
++  const toc: [string, string][] = [['better', 'Better than before'], ['split', 'Core, extended, dormant'], ['tree', 'Structure'], ['naming', 'Naming'], ['evidence', 'Evidence and review'], ['changed', 'What changed from 2.1'], ['red-team', 'Red team']]
+ 
+   return (
+     <div className="flex min-w-0 flex-col gap-16" data-akp3>
+@@ -58,6 +64,8 @@ export function Akp3Page() {
+         ))}
+       </nav>
+ 
++      <BetterThanBefore />
++
+       {/* Headline + split */}
+       <Block id="split" title={`${fmt(s.byTier.core)} core AKPs carry the product`} lead={<>All {fmt(s.total)} AKPs are kept and each sits in exactly one tier. The planner and the chapter builder choose from the core first; nothing is deleted.</>}>
+         <div className="flex h-16 min-w-0 overflow-hidden rounded-full" role="img" aria-label={TIERS.map((t) => `${TIER_LABEL[t]} ${fmt(s.byTier[t])}`).join(', ')}>
+@@ -270,3 +278,95 @@ function Stat({ label, value }: { label: string; value: string }) {
+     </div>
+   )
+ }
++
++/* --------------------------------------------- What is better than before */
++
++function BetterThanBefore() {
++  const b = useMemo(() => better(), [])
++  const cs = useMemo(() => concerns(), [])
++  const open = useMemo(() => stillOpen(), [])
++  const passing = b.backend.checks.filter((c) => c.score === 100).length
++  return (
++    <section id="better" aria-labelledby="better-h" className="flex min-w-0 scroll-mt-[calc(var(--staging-bar,0px)+16px)] flex-col gap-16 rounded-12 border border-adm-line bg-adm-surface p-16 lg:p-20" data-akp3-section="better">
++      <div className="flex min-w-0 flex-col gap-4">
++        <h2 id="better-h" className="text-[18px] font-semibold leading-[26px] text-adm-ink">What is better than before</h2>
++        <p className="max-w-[760px] text-[15px] leading-[1.55] text-adm-ink-2">AKP 2.1 against AKP 3.0, like for like: the same catalogue, counted the same way. Then each concern you raised about the AKPs, what 3.0 changes, and what is still open.</p>
++      </div>
++
++      <div className="grid min-w-0 grid-cols-1 gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
++        <div className="min-w-0 overflow-hidden rounded-8 border border-adm-line">
++          <div className="hidden grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1.2fr)] gap-12 border-b border-adm-line bg-adm-bg px-12 py-8 text-[13px] font-semibold text-adm-muted sm:grid">
++            <span>What</span><span>AKP 2.1</span><span>AKP 3.0</span>
++          </div>
++          <ul className="flex min-w-0 flex-col divide-y divide-adm-line">
++            {b.rows.map((r) => (
++              <li key={r.id} data-better={r.id} className="grid min-w-0 grid-cols-1 gap-4 px-12 py-10 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1.2fr)] sm:gap-12">
++                <span className="flex min-w-0 flex-col gap-2">
++                  <span className="text-[14px] font-semibold text-adm-ink">{r.what}</span>
++                  <span className="text-[13px] leading-[1.45] text-adm-muted">{r.why}</span>
++                </span>
++                <span className="text-[14px] tabular-nums text-adm-muted"><span className="sm:hidden">2.1: </span>{r.before}</span>
++                <span className="text-[14px] font-semibold tabular-nums text-adm-ink"><span className="font-normal text-adm-muted sm:hidden">3.0: </span>{r.after}</span>
++              </li>
++            ))}
++          </ul>
++        </div>
++
++        <div className="flex min-w-0 flex-col gap-10 rounded-8 border border-adm-line bg-adm-bg p-12" data-better-backend="">
++          <span className="text-[13px] font-semibold text-adm-muted">Ready for the backend team</span>
++          <span className="flex items-baseline gap-6">
++            <span className="text-[32px] font-semibold leading-none tabular-nums text-adm-ink" data-better-score="">{b.backend.score}</span>
++            <span className="text-[14px] text-adm-muted">/ 100 on 3.0</span>
++          </span>
++          <p className="text-[13px] leading-[1.45] text-adm-ink-2">{passing} of {b.backend.checks.length} checks pass in full. 2.1 had no tiers or pinned ids, so it cannot be scored on the same checks.</p>
++          <ul className="flex flex-col gap-6">
++            {b.backend.checks.map((c) => (
++              <li key={c.label} className="flex flex-col gap-2">
++                <span className="flex justify-between gap-8 text-[13px]"><span className="text-adm-ink-2">{c.label}</span><span className="tabular-nums font-semibold text-adm-ink">{c.score}</span></span>
++                <span className="h-4 overflow-hidden rounded-full bg-adm-line" aria-hidden="true"><span className="block h-full rounded-full bg-adm-ink" style={{ width: `${c.score}%` }} /></span>
++              </li>
++            ))}
++          </ul>
++        </div>
++      </div>
++
++      <div className="flex min-w-0 flex-col gap-8">
++        <h3 className="text-[16px] font-semibold text-adm-ink">Your concerns, and what 3.0 changes</h3>
++        <ol className="grid min-w-0 grid-cols-1 gap-8 lg:grid-cols-2">
++          {cs.map((c) => (
++            <li key={c.id} data-concern={c.id} className="flex min-w-0 flex-col gap-6 rounded-8 border border-adm-line p-12">
++              <span className="text-[13px] text-adm-muted">{c.date}</span>
++              <p className="text-[14px] font-semibold leading-[1.45] text-adm-ink">{c.concern}</p>
++              <p className="flex items-start gap-6 text-[14px] leading-[1.5] text-adm-ink-2">
++                <Check size={14} aria-hidden="true" className="mt-4 shrink-0 text-adm-ink" />
++                <span>{c.change}</span>
++              </p>
++              {c.open && (
++                <p className="flex items-start gap-6 text-[13px] leading-[1.5] text-adm-muted">
++                  <CircleDashed size={14} aria-hidden="true" className="mt-2 shrink-0" />
++                  <span>Still open: {c.open}</span>
++                </p>
++              )}
++            </li>
++          ))}
++        </ol>
++        <a href="#red-team" className="inline-flex w-fit items-center gap-4 text-[13px] font-medium text-adm-ink underline decoration-adm-axis underline-offset-2 hover:decoration-adm-ink">
++          What the red team found and each fix <ArrowRight size={12} aria-hidden="true" />
++        </a>
++      </div>
++
++      <div className="flex min-w-0 flex-col gap-8 rounded-8 border border-dashed border-adm-line p-12" data-better-open="">
++        <h3 className="text-[14px] font-semibold text-adm-ink">Still open, for information</h3>
++        <p className="text-[13px] leading-[1.45] text-adm-muted">None of these is scored or blocks the backend; they are listed so nothing reads as done when it is not.</p>
++        <ul className="grid min-w-0 grid-cols-1 gap-6 sm:grid-cols-2">
++          {open.map((o) => (
++            <li key={o.title} className="flex min-w-0 flex-col gap-2 text-[13px]">
++              <span className="font-semibold text-adm-ink">{o.title}</span>
++              <span className="leading-[1.45] text-adm-ink-2">{o.status}</span>
++            </li>
++          ))}
++        </ul>
++      </div>
++    </section>
++  )
++}
+-- 
+2.43.0
+

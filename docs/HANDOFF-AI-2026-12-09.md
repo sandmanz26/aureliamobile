@@ -278,7 +278,7 @@ is still shown.
   readable grouped table whose rows open the drawer. Text is fine; oversized
   boxes are not.
 
-### 6.3 Dashboard v4 and the two readiness numbers
+### 6.3 Dashboard v5: two readiness numbers and simulation quality
 
 `/admin/brain-dashboard` (staging, `RELEASES.brainDashboard`), model in
 `src/admin/data/brainReadiness.ts` (config version v3). Two headline numbers
@@ -296,6 +296,7 @@ that never share a part:
   holds yet, all at 0: real users, suppliers connected, sessions generated,
   validated scales live, backend hours built (of 200), safety pieces live (of 5),
   real buyers, learning events.
+- **Simulation quality: 66** (since U238). How satisfied the 1,000 simulated persona v5 agents are with their recommended StateFlip and chapter model, on five criteria (fit to the need, effort and burden, safety, perceived progress, would continue), from `src/admin/data/simulationQuality.ts`. Simulated, not real users. It reads no readiness score and neither readiness number reads it; its drawer shows per persona type scores, the weakest types and levers computed as reruns.
 - **Design maturity: 49** (stage "Prototype") stays as a secondary figure: it
   exists as a design, a model or a simulation. History is in `READINESS_HISTORY`
   (v1: real 4, design 49; v2: real 14 after the AKP score; v3: thinking 65, real
