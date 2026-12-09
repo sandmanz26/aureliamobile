@@ -317,6 +317,8 @@ const NAV2: NavGroup[] = [
     items: [
       // U226 (J315): staging only (RELEASES). First in the group.
       ...(RELEASES.brainDashboard ? [{ to: '/admin/brain-dashboard', label: 'Dashboard', flag: 'admin', hint: 'How ready the AI brain is for the real market, what blocks it, and everything behind it' }] : []),
+      // Staging only (RELEASES.roadmap). Second in the group, beside Dashboard.
+      ...(RELEASES.roadmap ? [{ to: '/admin/roadmap', label: 'Roadmap', flag: 'admin', hint: 'The proposed path from prototype to market: phases, gates, worst-case branches, marketing and the next two weeks' }] : []),
       // U198 (J271, A49): staging only (RELEASES).
       ...(RELEASES.commandCenter ? [{ to: '/admin/command-center', label: 'Command Center', flag: 'admin', hint: 'The smallest feature set that reaches the MVP targets, and the AKPs behind it' }] : []),
       // U191 (J259): staging only (RELEASES).

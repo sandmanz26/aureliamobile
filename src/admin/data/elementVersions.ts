@@ -141,6 +141,13 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
     ],
   },
   {
+    key: '/admin/roadmap',
+    name: 'Roadmap',
+    history: [
+      { version: 'v1', date: '2026-12-09', uid: 'U232', change: 'Roadmap proposal: where we are (real readiness against design), four phases with goal, deliverables per lane, team, duration range, exit criteria and gate, a swimlane timeline with a worst-case branch at every gate, marketing per phase with personas and funnel targets, risks and assumptions, seven decisions and the next two weeks.' },
+    ],
+  },
+  {
     key: '/admin/brain-dashboard',
     name: 'Dashboard',
     history: [
