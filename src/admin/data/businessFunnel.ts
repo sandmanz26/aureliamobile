@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { report, type AgentId, type DesignId, type StepId } from './buyerSim'
 import { buildParticipants } from './study'
+import { targetOf } from './productGoals'
 
 /**
  * Business funnel (U108, J153): Eugene's lighthouse, "Moving from Bad to
@@ -81,7 +82,7 @@ export interface FunnelMetric {
   id: string
   stage: StageId
   label: string
-  /** Default target, 0–1; the team can change it. */
+  /** Default target, 0–1, read from the product goals (productGoals.ts); the team can change it. */
   target: number
   agent: number
   /** The feedback group's measurement; null when the study does not measure it. */
@@ -115,14 +116,14 @@ export function funnelMetrics(agent: AgentId, design: DesignId, week: number): F
   const felt = done.length ? done.reduce((sum, w) => sum + w.feltBetter, 0) / done.length : 0
   const fg = `Feedback group (sample, ${s.n} people, study week ${Math.max(1, Math.min(8, week))})`
   return [
-    { id: 'activation', stage: 'entry', label: 'Hears a session on the first visit', target: 0.7, agent: r.activation, human: s.playedWeek1, humanNote: `${fg}: played a session in week 1` },
-    { id: 'completion', stage: 'aha', label: 'Finishes their own first session', target: 0.6, agent: r.completion, human: null, humanNote: 'Needs session-end events; click insights records taps, not listening' },
-    { id: 'felt', stage: 'aha', label: 'Feels better after a session', target: 0.6, agent: felt, human: s.feltBetter, humanNote: `${fg}: average check-in after minus before is above zero` },
-    { id: 'cap', stage: 'cap', label: 'Hits the free limit in week one', target: 0.3, agent: r.capHit, human: null, humanNote: 'Not measured: the study does not use the free plan', reading: 'Below target means too few use it enough to want more, so the aha is not strong enough yet.' },
-    { id: 'plus', stage: 'upsell', label: 'Chooses Plus at the limit', target: 0.15, agent: r.capToPlus, human: null, humanNote: 'Not measured: nothing can be bought yet' },
-    { id: 'd7', stage: 'stay', label: 'Back after a week', target: 0.15, agent: r.d7, human: s.activeLatest, humanNote: `${fg}: played this study week` },
-    { id: 'd30', stage: 'stay', label: 'Still using after a month', target: 0.05, agent: r.d30, human: s.activeWeek5, humanNote: s.activeWeek5 === null ? 'The study has not reached week 5 yet' : `${fg}: played in week 5 or later` },
-    { id: 'ellis', stage: 'stay', label: '“Very disappointed” without it', target: 0.4, agent: r.ellis, human: null, humanNote: 'Not asked yet: add the question to the week-8 survey' },
+    { id: 'activation', stage: 'entry', label: 'Hears a session on the first visit', target: targetOf('activation'), agent: r.activation, human: s.playedWeek1, humanNote: `${fg}: played a session in week 1` },
+    { id: 'completion', stage: 'aha', label: 'Finishes their own first session', target: targetOf('completion'), agent: r.completion, human: null, humanNote: 'Needs session-end events; click insights records taps, not listening' },
+    { id: 'felt', stage: 'aha', label: 'Feels better after a session', target: targetOf('felt'), agent: felt, human: s.feltBetter, humanNote: `${fg}: average check-in after minus before is above zero` },
+    { id: 'cap', stage: 'cap', label: 'Hits the free limit in week one', target: targetOf('cap'), agent: r.capHit, human: null, humanNote: 'Not measured: the study does not use the free plan', reading: 'Below target means too few use it enough to want more, so the aha is not strong enough yet.' },
+    { id: 'plus', stage: 'upsell', label: 'Chooses Plus at the limit', target: targetOf('plus'), agent: r.capToPlus, human: null, humanNote: 'Not measured: nothing can be bought yet' },
+    { id: 'd7', stage: 'stay', label: 'Back after a week', target: targetOf('d7'), agent: r.d7, human: s.activeLatest, humanNote: `${fg}: played this study week` },
+    { id: 'd30', stage: 'stay', label: 'Still using after a month', target: targetOf('d30'), agent: r.d30, human: s.activeWeek5, humanNote: s.activeWeek5 === null ? 'The study has not reached week 5 yet' : `${fg}: played in week 5 or later` },
+    { id: 'ellis', stage: 'stay', label: '“Very disappointed” without it', target: targetOf('ellis'), agent: r.ellis, human: null, humanNote: 'Not asked yet: add the question to the week-8 survey' },
   ]
 }
 

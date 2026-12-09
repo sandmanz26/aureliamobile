@@ -5,11 +5,11 @@
 // Everything here is OUR judgement from simulated persona walkthroughs, not a
 // measurement: no real user scored anything. The scores are whole numbers on a
 // 1–5 scale; the matrix figures are computed from them (never typed in), and
-// every metric target is the Business funnel's own (FUNNEL_TARGETS). Metric
+// every metric is a goal in the product goals tree (productGoals.ts, U249). Metric
 // uplifts are assumptions in percentage points, shown as ranges.
 // Long form: docs/research/feature-review-2026-12.md.
 
-import { FUNNEL_TARGETS, type FunnelTargetId } from './roadmap'
+import { METRIC_LABEL as GOAL_LABEL, targetOf as goalTarget, type LoopStatus, type MetricId } from './productGoals'
 
 /* ============================================================ Inputs */
 
@@ -81,7 +81,7 @@ export interface ReviewedFeature {
   /** Where it lives in the app, in plain words. */
   where: string
   /** The funnel stage it serves. */
-  metric: FunnelTargetId
+  metric: MetricId
   /** Round 2 scores, the same for every persona. */
   rubric: FeatureRubric
   /** Need fit per persona, in PERSONAS order (round 2). */
@@ -193,9 +193,11 @@ export interface Recommendation {
   /** Why we believe it: personas and model signals. */
   personas: PersonaId[]
   signals: { model: ModelId; signal: string }[]
-  /** The funnel target it should move, and the assumed uplift in points. */
-  metric: FunnelTargetId
+  /** The goal it should move (productGoals.ts), and the assumed uplift in points. */
+  metric: MetricId
   uplift: [number, number]
+  /** Where it stands in the feature → value → iterate loop (U249). Proposed unless set. */
+  status?: LoopStatus
   /** Effort in weeks of one team, as a range. */
   effort: [number, number]
   backend: boolean
@@ -225,7 +227,7 @@ export const RECOMMENDATIONS: Recommendation[] = [
     metric: 'activation', uplift: [3, 6], effort: [4, 8], backend: true, dependency: 'Backend: generation pipeline and suppliers; a ready-made first chapter as fallback',
   },
   {
-    id: 'onboarding', title: 'Onboarding in three questions', kind: 'improve', priority: 'Must', feature: 'onboarding',
+    id: 'onboarding', title: 'Onboarding in three questions', kind: 'improve', priority: 'Must', status: 'shipped-sim', feature: 'onboarding',
     problem: 'The full question set comes before any value; the busiest personas leave before the first chapter.',
     personas: ['parent', 'switcher', 'stretched'],
     signals: [{ model: 'personas', signal: 'The placement rule needs only three answers per audience type' }, { model: 'journey', signal: 'Drop before the first session' }],
@@ -281,14 +283,14 @@ export const RECOMMENDATIONS: Recommendation[] = [
     metric: 'd30', uplift: [1, 2], effort: [2, 3], backend: true, dependency: 'Backend: a month of history (needs accounts)',
   },
   {
-    id: 'coins', title: 'Remove coins', kind: 'remove', priority: 'Should', feature: 'coins',
+    id: 'coins', title: 'Remove coins', kind: 'remove', priority: 'Should', status: 'shipped-sim', feature: 'coins',
     problem: 'No persona can say what coins buy; they compete with the one price that matters.',
     personas: ['switcher', 'health', 'seeker'],
     signals: [{ model: 'buyers', signal: 'Objections are price and trust, never rewards' }, { model: 'interviews', signal: 'Competition and points rejected' }],
     metric: 'plus', uplift: [0, 1], effort: [1, 1], backend: false, dependency: 'None',
   },
   {
-    id: 'share', title: 'Share only from the recap, with a privacy line', kind: 'remove', priority: 'Could', feature: 'share',
+    id: 'share', title: 'Share only from the recap, with a privacy line', kind: 'remove', priority: 'Could', status: 'shipped-sim', feature: 'share',
     problem: 'Share sits on every card; wellness is private and nobody had a reason to share daily.',
     personas: ['health', 'seeker', 'parent'],
     signals: [{ model: 'interviews', signal: 'Sharing needs clear privacy and a reason' }, { model: 'therapeutic', signal: 'No effect on feeling better' }],
@@ -308,13 +310,6 @@ export const PRIORITY_ORDER: Priority[] = ['Must', 'Should', 'Could']
 export const sortedRecommendations = (kinds: Kind[] = ['build', 'improve', 'remove']) =>
   RECOMMENDATIONS.filter((r) => kinds.includes(r.kind)).sort((a, b) => PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority))
 
-export const targetOf = (m: FunnelTargetId) => FUNNEL_TARGETS[m]
+export const targetOf = (m: MetricId) => goalTarget(m)
 
-export const METRIC_LABEL: Record<FunnelTargetId, string> = {
-  activation: 'Hears a session on the first visit',
-  felt: 'Feels better after a session',
-  plus: 'Chooses Plus at the limit',
-  d7: 'Back after a week',
-  d30: 'Still using after a month',
-  ellis: '“Very disappointed” without it',
-}
+export const METRIC_LABEL: Record<MetricId, string> = GOAL_LABEL

@@ -89,6 +89,7 @@ const SettingsPage = lazy(() => import('./admin/pages/SettingsPage').then((m) =>
 const UserJourneyPage = lazy(() => import('./admin/pages/UserJourneyPage').then((m) => ({ default: m.UserJourneyPage })))
 const BusinessFunnelPage = lazy(() => import('./admin/pages/BusinessFunnelPage').then((m) => ({ default: m.BusinessFunnelPage })))
 const WellnessSimPage = lazy(() => import('./admin/pages/WellnessSimPage').then((m) => ({ default: m.WellnessSimPage })))
+const ProductGoalsPage = lazy(() => import('./admin/pages/ProductGoalsPage').then((m) => ({ default: m.ProductGoalsPage })))
 const WhatsNextPage = lazy(() => import('./admin/pages/WhatsNextPage').then((m) => ({ default: m.WhatsNextPage })))
 const FeatureReviewPage = lazy(() => import('./admin/pages/FeatureReviewPage').then((m) => ({ default: m.FeatureReviewPage })))
 const RoadmapPage = lazy(() => import('./admin/pages/RoadmapPage').then((m) => ({ default: m.RoadmapPage })))
@@ -304,6 +305,7 @@ export default function App() {
             {RELEASES.brainDashboard && <Route path="brain-dashboard" element={<BrainDashboardPage />} />}
             {RELEASES.roadmap && <Route path="roadmap" element={<RoadmapPage />} />}
             {RELEASES.wellnessSim && <Route path="wellness-simulator" element={<WellnessSimPage />} />}
+            {RELEASES.productGoals && <Route path="product-goals" element={<ProductGoalsPage />} />}
             {RELEASES.whatsNext && <Route path="whats-next" element={<WhatsNextPage />} />}
             {RELEASES.featureReview && <Route path="feature-review" element={<FeatureReviewPage />} />}
             {RELEASES.commandCenter && <Route path="command-center" element={<CommandCenterPage />} />}

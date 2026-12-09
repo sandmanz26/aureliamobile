@@ -132,4 +132,6 @@ export const RELEASES = {
   proactiveChat: BUILD.environment !== 'production',
   /** Admin → Overview → What's next: internal findings, a competitor scan, the prioritised next features with full specs, and draft scripts from the AI brain. Staging only until asked. */
   whatsNext: BUILD.environment !== 'production',
+  /** Admin → Overview → Product goals (U249): the North Star, the metric tree with targets per phase, the feature loop on What's next and the Goals strip on the Dashboard. Staging only until asked. */
+  productGoals: BUILD.environment !== 'production',
 } as const

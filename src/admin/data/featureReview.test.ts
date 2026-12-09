@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { FEATURES, INPUTS, PERSONAS, RECOMMENDATIONS, RUBRIC, ROUNDS, cellScore, featureScore, personaScore } from './featureReview'
-import { FUNNEL_TARGETS } from './roadmap'
+import { targetOf as goalTarget } from './productGoals'
 import { TYPE_PROFILES } from './personasV5'
 
 describe('feature review data', () => {
@@ -43,7 +43,7 @@ describe('feature review data', () => {
       for (const p of r.personas) expect(personas.has(p)).toBe(true)
       expect(r.signals.length, r.id).toBeGreaterThan(0)
       for (const s of r.signals) expect(models.has(s.model)).toBe(true)
-      expect(FUNNEL_TARGETS[r.metric], r.id).toBeGreaterThan(0)
+      expect(goalTarget(r.metric), r.id).toBeGreaterThan(0)
       expect(r.uplift[0]).toBeLessThanOrEqual(r.uplift[1])
       expect(r.effort[0]).toBeLessThanOrEqual(r.effort[1])
       expect(r.dependency.length).toBeGreaterThan(0)

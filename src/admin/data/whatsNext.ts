@@ -14,7 +14,7 @@
 import { readiness } from './brainReadiness'
 import { simulationQuality } from './simulationQuality'
 import { RECOMMENDATIONS, PERSONAS, type PersonaId } from './featureReview'
-import { FUNNEL_TARGETS, type FunnelTargetId } from './roadmap'
+import { METRIC_LABEL as GOAL_LABEL, targetOf as goalTarget, type FeatureLoop, type MetricId } from './productGoals'
 import { stateFlips } from './stateFlips'
 import { sleepChapterPlan } from './sleepChapterPlan'
 import { DEFAULT_CRITERIA, simulate, type Criteria, type Goal, type SimResult } from './wellnessSim'
@@ -286,7 +286,8 @@ export interface NextFeature {
   flow: string[]
   screens: { name: string; what: string }[]
   acceptance: string[]
-  metric: FunnelTargetId
+  /** The primary goal it moves (productGoals.ts); `loop.metrics[0]`. */
+  metric: MetricId
   /** Assumed uplift on the metric, in points. */
   uplift: [number, number]
   /** The simulation-quality criterion or lever it raises. */
@@ -297,6 +298,8 @@ export interface NextFeature {
   effort: [number, number]
   risks: string[]
   competitors: string
+  /** The feature → value → iterate loop (U249): metrics, done when, measurement, status, next either way. */
+  loop: FeatureLoop
 }
 
 export const NEXT_FEATURES: NextFeature[] = [
@@ -317,6 +320,14 @@ export const NEXT_FEATURES: NextFeature[] = [
     dependency: 'Backend: generation pipeline, voice and music suppliers; accounts to keep the result', effort: [4, 8],
     risks: ['Generation latency and cost per first chapter', 'A weak first script loses the person for good'],
     competitors: 'Calm and Headspace open on a library; the AI newcomers make a session but with no plan behind it.',
+    loop: {
+      metrics: ['activation', 'completion', 'cost-flip'], status: 'proposed',
+      doneWhen: 'Activation reaches 70% in the pilot, and the median time from first open to audio is under 90 seconds',
+      measureNow: 'Buyer agent run against a v9-style first minute (activation); no lever in the persona simulation',
+      measureLater: 'Pilot: share of sign-ups who hear chapter 1 on day 0, and the time to first audio',
+      ifMet: 'Keep the three questions; test a two-minute chapter 1 and streaming the first minute while the rest renders',
+      ifNotMet: 'Find the step where people drop; serve the ready-made first chapter by default and test the wait screen’s copy',
+    },
   },
   {
     id: 'safety', horizon: 'Now', title: 'Safety screen and a route to care',
@@ -331,10 +342,18 @@ export const NEXT_FEATURES: NextFeature[] = [
     flow: ['The brief is screened before generation', 'Crisis language: no session; a calm screen with local helplines and a “talk to someone” route', 'A contraindication (pregnancy, asthma, epilepsy…): the session drops the affected practices and says why', 'Every route is logged without the text'],
     screens: [{ name: 'Support now', what: 'One sentence, helplines for the country, a button to call, a way back.' }, { name: 'Adjusted for you', what: 'A line on the player: what was left out and why.' }],
     acceptance: ['Every brief and check-in passes the screen before any generation', 'A reviewed contraindication list is applied to AKP picks', 'Crisis wording reviewed by a clinician before launch', 'No session is generated for a crisis brief'],
-    metric: 'felt', uplift: [1, 3], qualityLever: 'Safety (contraindication list)', backend: true,
+    metric: 'safety-misses', uplift: [1, 3], qualityLever: 'Safety (contraindication list)', backend: true,
     dependency: 'Backend: screening before generation, route logging; clinical review of wording', effort: [3, 5],
     risks: ['False positives that block ordinary sadness', 'Helplines differ by country'],
     competitors: 'Libraries carry disclaimers; none of the AI-made session apps screens the input.',
+    loop: {
+      metrics: ['safety-misses', 'safety-pieces', 'felt'], status: 'proposed', simLevers: ['safetyList'],
+      doneWhen: 'Zero safety misses in the reviewer’s audit, and all five safety pieces live before strangers are invited',
+      measureNow: 'Persona simulation with the contraindication list switched on (safety criterion, simulation quality)',
+      measureLater: 'Pilot: screen logs plus a clinician’s audit of 10% of sessions',
+      ifMet: 'Extend the list with each new StateFlip area; audit false positives that block ordinary sadness',
+      ifNotMet: 'Stop the gate; fix the screen, re-review the wording with the clinical lead, re-audit before inviting more people',
+    },
   },
   {
     id: 'match', horizon: 'Now', title: 'A StateFlip for every brief, with chapter plans beyond sleep',
@@ -349,10 +368,18 @@ export const NEXT_FEATURES: NextFeature[] = [
     flow: ['Brief → nearest StateFlip by meaning, not keyword', 'Below the threshold: ask one clarifying question with two StateFlips to choose from', 'The chosen StateFlip opens its reviewed chapter plan'],
     screens: [{ name: 'Which one is closer?', what: 'Two StateFlips in the person’s words, one tap.' }, { name: 'Your plan', what: 'Chapter 1 to 3 named, the rest as “then we adjust”.' }],
     acceptance: ['No cluster falls back to its area default', 'Reviewed chapter plans exist for stress, anxiety and low mood, built like the sleep plan', 'Simulation quality reaches 70 or more'],
-    metric: 'felt', uplift: [1, 3], qualityLever: 'Fit (match the remaining clusters)', backend: false,
+    metric: 'sim-quality', uplift: [1, 3], qualityLever: 'Fit (match the remaining clusters)', backend: false,
     dependency: 'None for the model and plans; a wellness reviewer for the plans', effort: [2, 4],
     risks: ['Plans written faster than they can be reviewed', 'Clarifying question adds a step'],
     competitors: 'No competitor maps a sentence to a defined state change.',
+    loop: {
+      metrics: ['sim-quality', 'felt', 'stateflip'], status: 'proposed', simLevers: ['allMatched'],
+      doneWhen: 'Simulation quality reaches 70, no cluster falls back to its area default, and reviewed plans exist for stress, anxiety and low mood',
+      measureNow: 'Persona simulation with every cluster matched by meaning (computed)',
+      measureLater: 'Pilot: feels better and the StateFlip chance per area, against sleep',
+      ifMet: 'Raise the bar to 75 and lift the weakest criteria next: progress and wanting to continue',
+      ifNotMet: 'Add the clarifying question for low-confidence matches and review the weakest types’ StateFlips by hand',
+    },
   },
   {
     id: 'proactive', horizon: 'Next', title: 'Proactive chat from Data sources',
@@ -371,6 +398,14 @@ export const NEXT_FEATURES: NextFeature[] = [
     dependency: 'Backend: wearable connections, a daily insight job, consent store', effort: [4, 6],
     risks: ['Feels intrusive', 'Misreading data and over-claiming'],
     competitors: 'Oura Advisor answers questions; it does not offer a session.',
+    loop: {
+      metrics: ['d7', 'chapters-week'], status: 'proposed',
+      doneWhen: 'Back after a week rises by 2 points or more against people without a connected source, with no rise in turn-offs',
+      measureNow: 'Not measurable in the simulation: there is no lever for a proactive opener yet',
+      measureLater: 'Pilot: back after a week and chapters a week, connected against not connected',
+      ifMet: 'Add an evening opener and a second source (heart-rate variability)',
+      ifNotMet: 'Cut the opener to one sentence and test morning only; check whether people dismiss it twice',
+    },
   },
   {
     id: 'checkin', horizon: 'Next', title: 'A check-in that steers the next chapter',
@@ -389,6 +424,14 @@ export const NEXT_FEATURES: NextFeature[] = [
     dependency: 'Backend: store scores per chapter', effort: [2, 3],
     risks: ['Check-in fatigue', 'Scale licensing'],
     competitors: 'Trackers keep the answer; Aurelia acts on it.',
+    loop: {
+      metrics: ['felt', 'checkin-delta'], status: 'proposed',
+      doneWhen: 'Feels better reaches 60%, every check-in shows a replan sentence, and half of completers improve their ISI by 6 or more',
+      measureNow: 'The simulation shows progress as one of the two weakest criteria; no lever reruns it yet',
+      measureLater: 'Pilot: check-in before and after each chapter, ISI at weeks 2, 4 and 6',
+      ifMet: 'Use the scores to pick the next chapter’s practice (the building-block effect)',
+      ifNotMet: 'Shorten the check-in to the faces only and test whether the replan sentence is read',
+    },
   },
   {
     id: 'pacing', horizon: 'Next', title: 'Flexible pacing and a gentle reminder',
@@ -407,6 +450,14 @@ export const NEXT_FEATURES: NextFeature[] = [
     dependency: 'Backend: notifications and a schedule per person', effort: [2, 3],
     risks: ['Notification fatigue', 'OS permission refused'],
     competitors: 'Libraries remind generically; Rise times it to the body.',
+    loop: {
+      metrics: ['d7', 'chapters-week'], status: 'proposed', simLevers: ['flexiblePacing', 'shortTrack'],
+      doneWhen: 'Back after a week reaches 15% and active people finish 3 chapters a week',
+      measureNow: 'Persona simulation with flexible pacing and the short-sitting track switched on (computed)',
+      measureLater: 'Pilot: back after a week and chapters a week, reminder on against off',
+      ifMet: 'Let the reminder learn the time people actually play',
+      ifNotMet: 'Test the reminder’s wording against no reminder; check OS permission refusals first',
+    },
   },
   {
     id: 'wrapped', horizon: 'Later', title: 'A monthly recap in the Wrapped style',
@@ -425,18 +476,19 @@ export const NEXT_FEATURES: NextFeature[] = [
     dependency: 'Backend: a month of history (needs accounts)', effort: [2, 3],
     risks: ['Little to show in a thin month', 'Privacy if shared'],
     competitors: 'Spotify made the format familiar; no wellness app tells a month as a story.',
+    loop: {
+      metrics: ['d30', 'nps'], status: 'proposed',
+      doneWhen: 'Still using after a month reaches 5%, and NPS is measured in the same survey',
+      measureNow: 'Not measurable in the simulation: the recap needs a month of history',
+      measureLater: 'Pilot: month-1 retention of people who opened the recap against those who did not; shares',
+      ifMet: 'Add a three-month recap and the next StateFlip offer on the last card',
+      ifNotMet: 'Cut to three cards; test whether thin months should skip the recap',
+    },
   },
 ]
 
-export const METRIC_LABEL: Record<FunnelTargetId, string> = {
-  activation: 'Hears a session on the first visit',
-  felt: 'Feels better after a session',
-  plus: 'Chooses Plus at the limit',
-  d7: 'Back after a week',
-  d30: 'Still using after a month',
-  ellis: '“Very disappointed” without it',
-}
-export const targetOf = (m: FunnelTargetId) => FUNNEL_TARGETS[m]
+export const METRIC_LABEL: Record<MetricId, string> = GOAL_LABEL
+export const targetOf = (m: MetricId) => goalTarget(m)
 
 /* ============================================================ Scripts */
 

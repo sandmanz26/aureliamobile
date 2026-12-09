@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { akp3 } from './akp3/akp3'
-import { FUNNEL_TARGETS } from './roadmap'
+import { goal } from './productGoals'
 import { CAPABILITIES, COMPETITORS, HORIZONS, MATRIX_ROWS, NEXT_FEATURES, PARITY, PERSONAS, WHITESPACE, internalFindings, scriptIdeas } from './whatsNext'
 
 describe('whatsNext', () => {
@@ -9,7 +9,7 @@ describe('whatsNext', () => {
     expect(NEXT_FEATURES.length).toBeLessThanOrEqual(8)
     const personaIds = new Set(PERSONAS.map((p) => p.id))
     for (const f of NEXT_FEATURES) {
-      expect(FUNNEL_TARGETS[f.metric], f.id).toBeDefined()
+      expect(goal(f.metric), f.id).toBeDefined()
       expect(f.personas.length, f.id).toBeGreaterThan(0)
       for (const p of f.personas) expect(personaIds.has(p), `${f.id} ${p}`).toBe(true)
       expect(f.acceptance.length, f.id).toBeGreaterThan(0)

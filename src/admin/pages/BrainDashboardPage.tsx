@@ -21,6 +21,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { RouteVersionTag } from '../components/VersionTag'
+import { GoalsStrip } from '../components/GoalsStrip'
+import { RELEASES } from '../../versions/releases'
 import { Chip, DetailDrawer, Disclosure } from '../components/read'
 import { READ } from '../components/read/type'
 import { shortDate } from '../data/elementVersions'
@@ -850,6 +852,8 @@ export function BrainDashboardPage() {
       </header>
 
       <Hero r={r} q={q} onExplain={(k) => setOpen(k)} />
+
+      {RELEASES.productGoals && <GoalsStrip />}
 
       <section aria-labelledby="dims-h" className="flex flex-col gap-10">
         <DashHead id="dims-h" eyebrow="Ten dimensions" title="Where each part stands" note="Big number: real. Faint bar: design. Tap for how it is scored" />

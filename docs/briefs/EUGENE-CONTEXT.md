@@ -24,7 +24,7 @@
 | A58 | Use the UI/UX sheet's "Example 2 Transition Logic" (10 nudge features, e.g. "The Probability Ghost" = DP8 + NM6) as the first product-AKP feature cards | transcript, UI/UX sheet (audit T12) | open |
 | A57 | His persona screenshots ("persona screenshots to come", the owner's point 5) | J197 (audit T11) | waiting on him: never arrived |
 | A56 | "Remind Claude to understand our Product too … grounded in HOW this is done with real world users" | chat 24 Nov 19.59 (audit T10) | open: a process rule to write down |
-| A55 | "Each update NEEDs to satisfy business targets" | chat 25 Nov 22.46 (audit T9) | open: a process rule to write down (every update names the MVP metric it targets) |
+| A55 | "Each update NEEDs to satisfy business targets" | chat 25 Nov 22.46 (audit T9) | done as a process rule (U249, J338): every update names the goal it moves from the product goals tree, its baseline and a "done when"; written in AI-KNOWLEDGE; What's next shows it per feature (staging) |
 | A54 | "We need to be great in using Claude on APP" | chat 25 Nov 22.46 (audit T8) | open: part of the AKP → agent contract (Monday item 4) |
 | A53 | "Final metric line must be medical therapeutic towards real world user" | chat 24 Nov 19.53 (audit T7) | open: the therapeutic line is simulated and labelled so; the pilot's check-ins replace it |
 | A52 | "Compute cost for each chapter/versions … and the predicted incremental move" | chat 24 Nov 19.22 (audit T6) | on staging (U217): StateFlips → Any StateFlip shows each chapter's cost (its own minutes and media; re-listens make no new content) and predicted uplift, points per dollar, cost spent against score, marginal cost per point by phase (sleep: mood $0.096, habit $0.188, skill $0.365), and today vs the repetitions proposal like for like; sleep from the full plan, the others from the model's per-phase values, labelled |
@@ -99,7 +99,7 @@
 | A17 | His thesis (meta-AI, $1 per flip floor) in the wiki (K) | row 37 | done: his thesis page in the wiki, /wiki/b2b2c/owner-thesis, labelled not measured (U146) |
 | A18 | Insight Timer quick wins as an app version | row 38 | needs permission to change mobile |
 | A19 | Feature lock so the final API can be planned | J164 | open (O54) |
-| A20 | The 10 metrics approved and shown | row 31 | open (O46) |
+| A20 | The 10 metrics approved and shown | row 31 | partial (U249, J338): all ten placed in the product goals tree on staging (eight on a goal, two kept as diagnostics); approval still open (O46) |
 | A21 | Retreat-in-a-Box questions; B2B2C Phase 0 decisions | rows 30, 35 | waiting on him (O45, O49) |
 | A81 | Business should have the 18 AKP dimensions from the Figma Make prototype | 2026-12-04 brief (18.58) | drafted (U199, J275): 18 Business dimensions of ours on /admin/akp-proposal-2-1, 304 Business AKPs mapped, draft to review; his Business list still never sent; on production since U200 (the U207 visual pass, titles answering his five questions, is staging until the next requested push) |
 | A82 | Wellness looks too simple in 2.0: show what is inside Script, Music, Image… | 2026-12-04 brief (18.59) | done (U199, J275; on production since U200, visual pass U207 on staging): third level (layer → sub-branch, real AKPs) on /admin/akp-proposal-2-1 |
@@ -116,7 +116,7 @@
 | A93 | App simplicity: v7 copy is overwhelming, "too complicated"; reach Apple / Insight Timer / ChatGPT Health simplicity in UI and copy size | 2026-12-07 brief | built on staging as design v9 (U244, J333): three onboarding questions, no coins, one Progress view, fewer share buttons, 678 → 224 words on the main screens; Admin → v9 before / after for sign-off; production on request |
 | A94 | Proactive chat: first message summarises latest Data-source insights and recommends more media | 2026-12-07 brief | mock built (U243, J332): staging, design v8+, `RELEASES.proactiveChat`; example readings; backend endpoint described in API contract v2 Apps |
 | A95 | Wrapped-style shareable progress story (minutes listened, rank) | 2026-12-07 brief (21.03) | draft on staging (U222) |
-| A96 | Every new version carries a model: features → assumed uplift on Product metric targets and Wellness (StateFlips, chapter uplifts); version notes wired to metric targets ("a red line in everything, driven by metric targets") | 2026-12-07 brief (21.39–21.44) | agreed this week (task 5, 2h) |
+| A96 | Every new version carries a model: features → assumed uplift on Product metric targets and Wellness (StateFlips, chapter uplifts); version notes wired to metric targets ("a red line in everything, driven by metric targets") | 2026-12-07 brief (21.39–21.44) | partial (U249, J338): features carry a goal, baseline, expected uplift and "done when" (What's next feature report, staging); version notes not yet wired |
 | A97 | Agreed weekly scope (due this week; monthly planning after): red-team AKP 3h, v7 UI update 4h, forecast roadmap 3h, UI iteration from the AI brain 8h, wire to metric targets 2h, wellness simulator 6h | 2026-12-07 brief (21.58–22.26) | agreed, not started |
 | A98 | "Stress test it a bit with red team" (AKP 2.1 and its insights) | brief 2026-12-05-akp-insights | on staging (U223, J312): red team in `docs/research/akp-red-team.md` (14 findings) and AKP 3.0 at /admin/akp-3, final; waiting on him for AKP-1 and AKP-2 and the review owner |
 

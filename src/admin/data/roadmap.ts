@@ -1,5 +1,6 @@
 import { READINESS_CONFIG, REAL_WORLD, readiness } from './brainReadiness'
 import { summaryV5 } from './personasV5'
+import { REAL_READINESS_AT_EXIT, goal, targetOf, type MetricId } from './productGoals'
 
 /**
  * Aurelia roadmap proposal (Admin → AI brain → Roadmap; RELEASES.roadmap).
@@ -40,18 +41,19 @@ export function whereWeAre() {
 /* ============================================================ Metric targets */
 
 /**
- * The funnel targets the exit criteria lean on. They are the Business funnel's
- * own targets (businessFunnel.ts); the test fails if either side moves alone.
+ * The funnel targets the exit criteria lean on, read from the product goals
+ * (productGoals.ts, U249), the one source the Business funnel also reads.
  */
 export const FUNNEL_TARGETS = {
-  activation: 0.7,
-  felt: 0.6,
-  plus: 0.15,
-  d7: 0.15,
-  d30: 0.05,
-  ellis: 0.4,
+  activation: targetOf('activation'),
+  felt: targetOf('felt'),
+  plus: targetOf('plus'),
+  d7: targetOf('d7'),
+  d30: targetOf('d30'),
+  ellis: targetOf('ellis'),
 } as const
-export type FunnelTargetId = keyof typeof FUNNEL_TARGETS
+/** Any goal in the product goals tree; kept under its old name for the pages that use it. */
+export type FunnelTargetId = MetricId
 
 const pct = (x: number) => `${Math.round(x * 100)}%`
 
@@ -112,7 +114,7 @@ export const PHASES: Phase[] = [
     name: 'Foundation',
     goal: 'Build the thinnest real loop: a person signs up, consents, hears a generated chapter, checks in and is remembered tomorrow, safely.',
     weeks: [8, 12],
-    realAtExit: [20, 30],
+    realAtExit: REAL_READINESS_AT_EXIT.p0,
     headcount: '3–4 people (about 3 full-time equivalents)',
     team: ['Backend engineer (full-time)', 'Full-stack and AI engineer (full-time)', 'Product owner (product, wellness logic, QA)', 'Wellness reviewer (part-time)', 'Clinical safety lead and legal counsel (part-time, external)'],
     deliverables: {
@@ -164,7 +166,7 @@ export const PHASES: Phase[] = [
     name: 'Closed pilot',
     goal: 'Learn whether real people come back, feel better and would pay, on one StateFlip (bad sleep to good sleep) in one language.',
     weeks: [8, 12],
-    realAtExit: [40, 50],
+    realAtExit: REAL_READINESS_AT_EXIT.p1,
     headcount: '3–4 people (2–3 full-time equivalents) plus the business owner on recruitment',
     team: ['Product owner (runs the weekly review)', 'Full-stack and AI engineer', 'Backend engineer (half-time, on call)', 'Wellness reviewer (part-time, rates 10% of sessions)', 'Clinical safety lead (on call, 24-hour escalation)'],
     deliverables: {
@@ -216,7 +218,7 @@ export const PHASES: Phase[] = [
     name: 'Soft launch',
     goal: 'Prove the result repeats with strangers in one market, and find one channel whose cost per paying member works.',
     weeks: [12, 20],
-    realAtExit: [55, 70],
+    realAtExit: REAL_READINESS_AT_EXIT.p2,
     headcount: '5–7 people',
     team: ['Product owner', 'Two engineers (backend, full-stack)', 'AI engineer', 'Growth lead (new hire)', 'Content and wellness lead', 'Support (part-time)'],
     deliverables: {
@@ -266,7 +268,7 @@ export const PHASES: Phase[] = [
     name: 'Scale and monetise',
     goal: 'Grow members and revenue on the channel that worked, widen to more StateFlips, and build the B2B line.',
     weeks: [26, 52],
-    realAtExit: [75, 85],
+    realAtExit: REAL_READINESS_AT_EXIT.p3,
     headcount: '8–15 people',
     team: ['Product and engineering team of 5–8', 'Growth and partnerships (2–3)', 'Content and wellness (2)', 'Support and operations (1–2)'],
     deliverables: {
@@ -755,13 +757,15 @@ export const PHASE_PLANS: PhasePlan[] = [
 ]
 
 /** Per-phase targets for the Metrics view. Strings, because some are ranges or not yet measured. */
+/** Targets per phase, read from the product goals (U249). */
+const phaseRow = (id: string, label: string, g: MetricId) => ({ id, label, values: goal(g).phases })
 export const PHASE_METRICS: { id: string; label: string; values: Record<Phase['id'], string> }[] = [
-  { id: 'activation', label: 'Activation', values: { p0: 'Internal only', p1: pct(FUNNEL_TARGETS.activation), p2: pct(FUNNEL_TARGETS.activation), p3: `${pct(FUNNEL_TARGETS.activation)} or more` } },
-  { id: 'd7', label: 'D7 retention', values: { p0: 'Internal only', p1: pct(FUNNEL_TARGETS.d7), p2: pct(FUNNEL_TARGETS.d7), p3: `${pct(FUNNEL_TARGETS.d7)}+, stable with volume` } },
-  { id: 'd30', label: 'D30 retention', values: { p0: 'Internal only', p1: pct(FUNNEL_TARGETS.d30), p2: `${pct(FUNNEL_TARGETS.d30)} with strangers`, p3: `${pct(FUNNEL_TARGETS.d30)}+, stable with volume` } },
-  { id: 'nps', label: 'NPS', values: { p0: 'Not measured', p1: 'Measured, no target', p2: '30 or more', p3: '30 or more' } },
-  { id: 'paid', label: 'Paid share', values: { p0: 'Price asked, not charged', p1: `${pct(FUNNEL_TARGETS.plus)} choose to pay`, p2: `${pct(FUNNEL_TARGETS.plus)}, payments on`, p3: `${pct(FUNNEL_TARGETS.plus)}+, payback under 12 months` } },
-  { id: 'readiness', label: 'Real readiness', values: Object.fromEntries(PHASES.map((p) => [p.id, `${p.realAtExit[0]}–${p.realAtExit[1]}`])) as Record<Phase['id'], string> },
+  phaseRow('activation', 'Activation', 'activation'),
+  phaseRow('d7', 'D7 retention', 'd7'),
+  phaseRow('d30', 'D30 retention', 'd30'),
+  phaseRow('nps', 'NPS', 'nps'),
+  phaseRow('paid', 'Paid share', 'plus'),
+  phaseRow('readiness', 'Real readiness', 'real-readiness'),
 ]
 
 /* ============================================================ Roadmap v2: go-to-market */

@@ -6,6 +6,7 @@ import { ALL_RUN_DECLARATIONS } from './runChanges'
 import { STAGES } from './costModel'
 import { sleepFlip } from './flipModel'
 import { stateFlipSummary } from './stateFlips'
+import { targetOf } from './productGoals'
 import type { DataSourceType } from './dataSources'
 
 /*
@@ -65,12 +66,12 @@ export function brainMetrics(): BrainMetric[] {
   const ak = akpSummary()
   const x9 = v9Tallies()
   const out: BrainMetric[] = [
-    { id: 'w-chance', fn: 'wellness', label: 'Chance it works, sleep group (people who reach good sleep)', target: STAGES[1].success, current: c.chance, unit: 'share', better: 'up', source: 'simulated', sourceNote: `The one StateFlips model (flipModel.ts), ${c.people} people of persona set v4; target = the plan’s stage 1 success (${Math.round(STAGES[1].success * 100)}%)` },
-    { id: 'w-cover', fn: 'wellness', label: 'StateFlips with at least one strategy AKP', target: 1, current: ak.flips ? ak.flipsCovered / ak.flips : 0, unit: 'share', better: 'up', source: 'assumed', sourceNote: `akps.ts: ${ak.flipsCovered} of ${sf.total} StateFlips; target: every StateFlip can be built` },
-    { id: 'w-cost', fn: 'wellness', label: 'Cost per StateFlip (sleep, stage 1)', target: STAGES[1].specCostPerFlip, current: c.costPerFlip, unit: 'usd', better: 'down', source: 'assumed', sourceNote: `Cost model; target = the spec’s stage 1 cost per StateFlip ($${STAGES[1].specCostPerFlip}); his $1 floor is a later-stage thesis` },
+    { id: 'w-chance', fn: 'wellness', label: 'Chance it works, sleep group (people who reach good sleep)', target: targetOf('stateflip'), current: c.chance, unit: 'share', better: 'up', source: 'simulated', sourceNote: `The one StateFlips model (flipModel.ts), ${c.people} people of persona set v4; target = the plan’s stage 1 success (${Math.round(STAGES[1].success * 100)}%)` },
+    { id: 'w-cover', fn: 'wellness', label: 'StateFlips with at least one strategy AKP', target: targetOf('flip-coverage'), current: ak.flips ? ak.flipsCovered / ak.flips : 0, unit: 'share', better: 'up', source: 'assumed', sourceNote: `akps.ts: ${ak.flipsCovered} of ${sf.total} StateFlips; target: every StateFlip can be built` },
+    { id: 'w-cost', fn: 'wellness', label: 'Cost per StateFlip (sleep, stage 1)', target: targetOf('cost-flip'), current: c.costPerFlip, unit: 'usd', better: 'down', source: 'assumed', sourceNote: `Cost model; target = the spec’s stage 1 cost per StateFlip ($${STAGES[1].specCostPerFlip}); his $1 floor is a later-stage thesis` },
   ]
   for (const m of funnel()) out.push({ id: `f-${m.id}`, fn: FUNNEL_FN[m.id], label: m.label, target: m.target, current: m.agent, unit: 'share', better: 'up', source: 'simulated', sourceNote: 'Business funnel: buyer agent prediction against the funnel target' })
-  out.push({ id: 'b-paid', fn: 'business', label: 'Would pay after the free week (test 9, StateFlip journey with their first chapter shown)', target: 0.15, current: x9.payB.yes / x9.n, unit: 'share', better: 'up', source: 'simulated', sourceNote: `Buyer agent test 9: ${x9.payB.yes} of ${x9.n} (test 8’s journey alone: ${x9.payA.yes}); target = the funnel’s “chooses Plus” 15%` })
+  out.push({ id: 'b-paid', fn: 'business', label: 'Would pay after the free week (test 9, StateFlip journey with their first chapter shown)', target: targetOf('plus'), current: x9.payB.yes / x9.n, unit: 'share', better: 'up', source: 'simulated', sourceNote: `Buyer agent test 9: ${x9.payB.yes} of ${x9.n} (test 8’s journey alone: ${x9.payA.yes}); target = the funnel’s “chooses Plus” 15%` })
   return out
 }
 

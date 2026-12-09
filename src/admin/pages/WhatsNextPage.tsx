@@ -2,6 +2,9 @@ import { Check, Copy, Compass, FileText } from 'lucide-react'
 import { useState } from 'react'
 import { Chip, DetailDrawer, DetailList, Disclosure, KeyFact, KeyFacts, ReadHeader, ReadPage, Section } from '../components/read'
 import { READ, type ChipTone } from '../components/read/type'
+import { FeatureLoopReport } from '../components/FeatureLoopReport'
+import { RELEASES } from '../../versions/releases'
+import { goal } from '../data/productGoals'
 import {
   CAPABILITIES,
   COMPETITORS,
@@ -18,7 +21,6 @@ import {
   internalFindings,
   scriptIdeas,
   strongCount,
-  targetOf,
   type Horizon,
   type Level,
   type NextFeature,
@@ -33,7 +35,6 @@ import {
 
 const LEVEL_CELL: Record<Level, string> = { 2: 'bg-adm-s3/30', 1: 'bg-adm-s4/20', 0: 'bg-adm-hover' }
 const HORIZON_TONE: Record<Horizon, ChipTone> = { Now: 'accent', Next: 'warning', Later: 'neutral' }
-const pct = (x: number) => `${Math.round(x * 100)}%`
 const weeks = (r: [number, number]) => (r[0] === r[1] ? `${r[0]} weeks` : `${r[0]}–${r[1]} weeks`)
 const pts = (r: [number, number]) => `+${r[0]} to ${r[1]} pts`
 const personaName = (id: string) => PERSONAS.find((p) => p.id === id)!.name
@@ -140,7 +141,7 @@ function FeatureDrawer({ f, onClose }: { f: NextFeature | null; onClose: () => v
             { label: 'Flow', value: <ol className="flex list-decimal flex-col gap-4 pl-18">{f.flow.map((s) => <li key={s}>{s}</li>)}</ol> },
             { label: 'Key screens', value: <ul className="flex flex-col gap-4">{f.screens.map((s) => <li key={s.name}><span className="font-semibold">{s.name}:</span> {s.what}</li>)}</ul> },
             { label: 'Done when', value: <Bullets items={f.acceptance} /> },
-            { label: 'Metric', value: `${METRIC_LABEL[f.metric]} (target ${pct(targetOf(f.metric))}): ${pts(f.uplift)}, an assumption. Raises simulation quality through ${f.qualityLever.toLowerCase()}.` },
+            { label: 'Metric', value: `${f.loop.metrics.map((m) => METRIC_LABEL[m]).join(', ')}. Done when: ${f.loop.doneWhen}. Raises simulation quality through ${f.qualityLever.toLowerCase()}.` },
             { label: 'Dependency', value: f.dependency },
             { label: 'Effort', value: weeks(f.effort) },
             { label: 'Risks', value: <Bullets items={f.risks} /> },
@@ -265,7 +266,7 @@ export function WhatsNextPage() {
                       <span className="text-[16px] font-semibold leading-[1.35] text-adm-ink">{f.title}</span>
                       <span className="text-[14px] leading-[1.5] text-adm-ink-2">{f.oneLine}</span>
                       <span className="flex flex-wrap gap-6">
-                        <Chip tone="info">{METRIC_LABEL[f.metric]} {pts(f.uplift)}</Chip>
+                        <Chip tone="info">{METRIC_LABEL[f.metric]}{goal(f.metric).unit === 'share' ? ` ${pts(f.uplift)}` : ''}</Chip>
                         <Chip>{weeks(f.effort)}</Chip>
                         <Chip tone={f.backend ? 'warning' : 'good'} dashed={!f.backend}>{f.backend ? 'Needs backend' : 'No backend'}</Chip>
                       </span>
@@ -277,6 +278,12 @@ export function WhatsNextPage() {
           ))}
         </div>
       </Section>
+
+      {RELEASES.productGoals && (
+        <Section id="loop" eyebrow="Feature improvement report" title="Every feature against its goal" summary="Each feature names the goal it moves, the baseline today, the target and when it is done. When it meets the target we iterate again; when it does not, the next step is already written. Computed where the simulation can run the change, assumed otherwise.">
+          <FeatureLoopReport />
+        </Section>
+      )}
 
       <Section id="scripts" eyebrow="Script ideas" title="Drafts from the AI brain" summary="Built from the wellness simulator’s AKP picks, chapter plan and media, then worded by hand. Every one is a draft for content review.">
         <ul className="grid min-w-0 gap-8 lg:grid-cols-2">
