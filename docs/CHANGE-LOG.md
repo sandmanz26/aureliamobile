@@ -22,6 +22,9 @@ every time — that is the whole point of it existing.
 ### 2026-12-09 — Simulation quality on the Dashboard; AKP 3.0 "What is better than before" (U239, J328)
 
 The AI brain Dashboard gets a third headline number, simulation quality (66): how satisfied 1,000 simulated persona agents are with their recommended StateFlip and chapters, on fit to the need, effort, safety, perceived progress and would-continue, with a breakdown per persona type, the weakest types and what would raise it. Labelled simulated, not real users, and counted in neither readiness number. AKP 3.0 opens with a like-for-like comparison against 2.1, the backend score of 84, the business owner's earlier concerns with what 3.0 changes, and what is still open.
+### 2026-12-09 — Wellness simulator (U238, J327)
+
+New admin page Wellness model → Wellness simulator (staging only, `RELEASES.wellnessSim`): criteria or a persona v5 preset in, StateFlips, AKP 3.0 picks, chapter plan, journey with a v8 phone preview, simulated outcome range and safety notes out. Pure model `src/admin/data/wellnessSim.ts` with tests.
 
 Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app` (admin only).
 

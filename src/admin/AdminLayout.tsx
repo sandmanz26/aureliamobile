@@ -272,6 +272,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
   '/admin/reports/cost': BadgeDollarSign,
   '/admin/api-hub': Plug,
   '/admin/roadmap': Milestone,
+  '/admin/wellness-simulator': FlaskConical,
   '/admin/feature-review': ClipboardCheck,
   '/admin/command-center': Target,
   '/admin/big-picture': Network,
@@ -355,6 +356,7 @@ const NAV2: NavGroup[] = [
     description: 'StateFlips, chapters and how a session is built',
     items: [
       ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips', hint: 'The product: a bad state turned into a good one. Sleep in full and all 125 StateFlips' }] : []),
+      ...(RELEASES.wellnessSim ? [{ to: '/admin/wellness-simulator', label: 'Wellness simulator', flag: 'admin', hint: 'Pick a person and see what Aurelia would give them: StateFlips, AKPs, plan, journey and a simulated outcome' }] : []),
       ...(RELEASES.chapters ? [{ to: '/admin/chapters', label: 'Chapters', flag: 'adminChapters', hint: 'One chapter = progress, learning, cost and habit: its five layers, cost per chapter, and the Coach Planner' }] : []),
       ...(RELEASES.stateFlips
         ? [

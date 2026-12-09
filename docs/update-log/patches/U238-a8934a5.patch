@@ -1,0 +1,1124 @@
+diff --git a/src/App.tsx b/src/App.tsx
+index 8bf4b43..86af5a9 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -88,6 +88,7 @@ const AuditPage = lazy(() => import('./admin/pages/AuditPage').then((m) => ({ de
+ const SettingsPage = lazy(() => import('./admin/pages/SettingsPage').then((m) => ({ default: m.SettingsPage })))
+ const UserJourneyPage = lazy(() => import('./admin/pages/UserJourneyPage').then((m) => ({ default: m.UserJourneyPage })))
+ const BusinessFunnelPage = lazy(() => import('./admin/pages/BusinessFunnelPage').then((m) => ({ default: m.BusinessFunnelPage })))
++const WellnessSimPage = lazy(() => import('./admin/pages/WellnessSimPage').then((m) => ({ default: m.WellnessSimPage })))
+ const RoadmapPage = lazy(() => import('./admin/pages/RoadmapPage').then((m) => ({ default: m.RoadmapPage })))
+ const BrainDashboardPage = lazy(() => import('./admin/pages/BrainDashboardPage').then((m) => ({ default: m.BrainDashboardPage })))
+ const CommandCenterPage = lazy(() => import('./admin/pages/CommandCenterPage').then((m) => ({ default: m.CommandCenterPage })))
+@@ -299,6 +300,7 @@ export default function App() {
+             {/* U198 (J271, A49): staging only (RELEASES). */}
+             {RELEASES.brainDashboard && <Route path="brain-dashboard" element={<BrainDashboardPage />} />}
+             {RELEASES.roadmap && <Route path="roadmap" element={<RoadmapPage />} />}
++            {RELEASES.wellnessSim && <Route path="wellness-simulator" element={<WellnessSimPage />} />}
+             {RELEASES.commandCenter && <Route path="command-center" element={<CommandCenterPage />} />}
+             {RELEASES.bigPicture && <Route path="big-picture" element={<BigPicturePage />} />}
+             {/* U213 (J298): staging only (RELEASES). */}
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index e68acac..9ef5fbf 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -272,6 +272,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
+   '/admin/reports/cost': BadgeDollarSign,
+   '/admin/api-hub': Plug,
+   '/admin/roadmap': Milestone,
++  '/admin/wellness-simulator': FlaskConical,
+   '/admin/command-center': Target,
+   '/admin/big-picture': Network,
+   '/admin/back-office': LayoutGrid,
+@@ -353,6 +354,7 @@ const NAV2: NavGroup[] = [
+     description: 'StateFlips, chapters and how a session is built',
+     items: [
+       ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips', hint: 'The product: a bad state turned into a good one. Sleep in full and all 125 StateFlips' }] : []),
++      ...(RELEASES.wellnessSim ? [{ to: '/admin/wellness-simulator', label: 'Wellness simulator', flag: 'admin', hint: 'Pick a person and see what Aurelia would give them: StateFlips, AKPs, plan, journey and a simulated outcome' }] : []),
+       ...(RELEASES.chapters ? [{ to: '/admin/chapters', label: 'Chapters', flag: 'adminChapters', hint: 'One chapter = progress, learning, cost and habit: its five layers, cost per chapter, and the Coach Planner' }] : []),
+       ...(RELEASES.stateFlips
+         ? [
+diff --git a/src/admin/data/pageHelp.ts b/src/admin/data/pageHelp.ts
+index ecab299..9100313 100644
+--- a/src/admin/data/pageHelp.ts
++++ b/src/admin/data/pageHelp.ts
+@@ -62,6 +62,12 @@ export const PAGE_HELP: Record<string, PageHelp> = {
+     how: ['Read top to bottom: one sentence first, then each word, then the whole system.', 'Each colour stands for one idea and stays the same in every section.'],
+     note: 'The sleep score’s start (25), target (85) and pace are planning assumptions, not measured.',
+   },
++  '/admin/wellness-simulator': {
++    what: 'If a person with these criteria comes, what will they get from Aurelia: the StateFlips, the AKPs, the chapter plan, the journey, a simulated outcome and the safety notes.',
++    how: ['Pick a persona preset or change any field; everything below updates at once.', 'Tap an AKP for why it was picked. Excluded AKPs are listed with the reason.', 'The phone shows the first session card the person would see.'],
++    terms: [['Core first', 'Core AKPs are offered before extended ones; dormant ones never.'], ['Draft plan', 'Only sleep has a chapter template today; other StateFlips are planned from the chapter model and marked draft.']],
++    note: 'Deterministic: the same criteria always give the same result. Outcomes are simulated, not measured. The safety rules are ours, to review with a wellness lead.',
++  },
+   '/admin/roadmap': {
+     what: 'Our proposed path from today’s prototype to a product real people use and pay for: four phases, each ending in a go / no-go gate.',
+     how: ['Start with "Where we are today", then pick a view from the switcher; the address remembers it, so a link opens the same view.', 'Timeline: four swimlanes with the critical path outlined, a gate at the end of each phase with its earliest and latest week, and the worst-case branches below. On a phone it reads top to bottom. Tap a phase or a branch for the detail.', 'Phases gives each phase in depth (deliverables, gate KPIs, team and hiring, budget, what we will not do); Marketing the go-to-market; Risks and branches the decision tree; Milestones what ships each month and what it waits for; Metrics the targets per phase.'],
+diff --git a/src/admin/data/wellnessSim.test.ts b/src/admin/data/wellnessSim.test.ts
+new file mode 100644
+index 0000000..0da186c
+--- /dev/null
++++ b/src/admin/data/wellnessSim.test.ts
+@@ -0,0 +1,84 @@
++import { describe, expect, it } from 'vitest'
++import { DEFAULT_CRITERIA, MINUTES_OPTIONS, personaPresets, pickAkps, SAFETY_RULES, simulate, type Criteria } from './wellnessSim'
++import { baseAkpById } from './akps'
++
++const SLEEP = 'SF-PHY-01'
++
++describe('wellness simulator', () => {
++  it('is deterministic', () => {
++    expect(JSON.stringify(simulate(DEFAULT_CRITERIA))).toBe(JSON.stringify(simulate({ ...DEFAULT_CRITERIA })))
++  })
++
++  it('a safety flag excludes contraindicated AKPs', () => {
++    const plain = pickAkps(SLEEP, DEFAULT_CRITERIA)
++    expect(plain.picked.map((p) => p.legacyId)).toContain('WS-LU-02')
++    const asthma = pickAkps(SLEEP, { ...DEFAULT_CRITERIA, flags: ['asthma'] })
++    expect(asthma.picked.map((p) => p.legacyId)).not.toContain('WS-LU-02')
++    expect(asthma.excluded.find((e) => e.legacyId === 'WS-LU-02')?.because).toMatch(/Asthma/)
++    // No picked AKP matches any active rule, and the plan never leads with an excluded one.
++    const c: Criteria = { ...DEFAULT_CRITERIA, flags: ['asthma', 'trauma'] }
++    const r = simulate(c)
++    const rules = SAFETY_RULES.filter((x) => c.flags.includes(x.flag))
++    for (const p of r.picks.flatMap((x) => x.picked)) {
++      const a = baseAkpById(p.legacyId)!
++      for (const rule of rules) expect(rule.match.test(`${a.name} ${a.description}`), p.name).toBe(false)
++    }
++    const excluded = new Set(r.picks.flatMap((x) => x.excluded.map((e) => e.id)))
++    for (const ch of r.plans.flatMap((p) => p.chapters)) expect(excluded.has(ch.lead.id)).toBe(false)
++  })
++
++  it('selects core first and never offers dormant AKPs', () => {
++    for (const goal of ['sleep', 'stress', 'anxiety', 'burnout'] as const) {
++      const r = simulate({ ...DEFAULT_CRITERIA, goal })
++      for (const f of r.picks) {
++        expect(f.picked.length).toBeGreaterThan(0)
++        expect(f.picked.some((p) => p.tier === 'dormant')).toBe(false)
++        const tiers = f.picked.filter((p) => p.slot === 'practice').map((p) => p.tier)
++        // core before extended: once an extended practice appears, no core one follows
++        const firstExt = tiers.indexOf('extended')
++        if (firstExt >= 0) expect(tiers.slice(firstExt)).not.toContain('core')
++      }
++    }
++  })
++
++  it('the plan fits the time budget on every day', () => {
++    for (const minutes of MINUTES_OPTIONS) {
++      const r = simulate({ ...DEFAULT_CRITERIA, minutes, severity: 'severe', goal: 'stress' })
++      for (const p of r.plans) for (const d of p.schedule) expect(d.minutes, `${minutes} min, day ${d.day}`).toBeLessThanOrEqual(minutes)
++      for (const p of r.picks) for (const a of p.picked) expect(a.minutes).toBeLessThanOrEqual(minutes)
++    }
++  })
++
++  it('sleep follows the chapter template; others are drafts', () => {
++    expect(simulate(DEFAULT_CRITERIA).plans[0].draft).toBe(false)
++    expect(simulate({ ...DEFAULT_CRITERIA, goal: 'stress' }).plans[0].draft).toBe(true)
++  })
++
++  it('adds the second StateFlip only when there is time, after the first', () => {
++    expect(simulate({ ...DEFAULT_CRITERIA, minutes: 10 }).flips).toHaveLength(1)
++    const two = simulate({ ...DEFAULT_CRITERIA, minutes: 20 })
++    expect(two.flips).toHaveLength(2)
++    expect(two.plans[1].firstDay).toBe(two.plans[0].days + 1)
++  })
++
++  it('gives the outcome as an ordered range', () => {
++    for (const o of simulate({ ...DEFAULT_CRITERIA, severity: 'severe' }).outcomes) {
++      expect(o.days.fast).toBeLessThanOrEqual(o.days.model)
++      expect(o.days.model).toBeLessThanOrEqual(o.days.slow)
++      expect(o.week4.slow).toBeLessThanOrEqual(o.week4.model)
++      expect(o.week4.model).toBeLessThanOrEqual(o.week4.fast)
++    }
++  })
++
++  it('escalates severe anxiety and always carries the escalation rule', () => {
++    const s = simulate({ ...DEFAULT_CRITERIA, goal: 'anxiety', severity: 'severe' }).safety
++    expect(s.filter((n) => n.tone === 'stop').length).toBe(2)
++    expect(simulate(DEFAULT_CRITERIA).safety.some((n) => /self-harm/.test(n.text))).toBe(true)
++  })
++
++  it('has persona v5 presets for distinct goals', () => {
++    const ps = personaPresets()
++    expect(ps.length).toBeGreaterThanOrEqual(4)
++    expect(new Set(ps.map((p) => p.criteria.goal)).size).toBe(ps.length)
++  })
++})
+diff --git a/src/admin/data/wellnessSim.ts b/src/admin/data/wellnessSim.ts
+new file mode 100644
+index 0000000..fb5f537
+--- /dev/null
++++ b/src/admin/data/wellnessSim.ts
+@@ -0,0 +1,508 @@
++/**
++ * Wellness simulator: "if a person with these criteria comes, what will they
++ * get from Aurelia". A pure, deterministic view over the one model: it reads
++ * the StateFlips, the AKP 3.0 tiers, the chapter time model (trajectory,
++ * chapter minutes, listens, the day schedule), the sleep chapter template and
++ * persona set v5. It adds no model of its own; the only new things are the
++ * criteria → StateFlip map, the AKP scoring and the safety rules below, all
++ * ours and labelled as such on the page.
++ *
++ * Kept separate from the hidden explorer at /simulator (src/simulator), which
++ * steps through four fixed cases; this one takes any criteria.
++ */
++import { baseAkps, type Akp } from './akps'
++import { akp3ByLegacy, type Tier } from './akp3/akp3'
++import { chapterMinutes, listensFor, PACING, REPLAN_RULES, scheduleListens, SLEEP_FLIP_ID, type TimeChapter, type TimeDay } from './chapters'
++import { generatePersonasV5, type PersonaV5 } from './personasV5'
++import { sleepChapterPlan } from './sleepChapterPlan'
++import { stateFlipById } from './stateFlips'
++import { trajectory } from './stateFlipFormulas'
++import { BAD_SCORE, GOOD_SCORE, layerAt, type Layer } from './stateFlipSleep'
++
++/* ------------------------------------------------------------ Criteria */
++
++export type AgeBand = '18-24' | '25-35' | '36-45' | '46-60' | '60+'
++export const AGE_BANDS: AgeBand[] = ['18-24', '25-35', '36-45', '46-60', '60+']
++
++export type LifeContext = 'everyday' | 'busy-work' | 'new-parent' | 'student' | 'big-change' | 'caring'
++export const LIFE_CONTEXTS: { id: LifeContext; label: string }[] = [
++  { id: 'everyday', label: 'Everyday life' },
++  { id: 'busy-work', label: 'Busy work life' },
++  { id: 'new-parent', label: 'New parent' },
++  { id: 'student', label: 'Student' },
++  { id: 'big-change', label: 'A big life change' },
++  { id: 'caring', label: 'Caring for someone' },
++]
++
++export type Goal = 'sleep' | 'stress' | 'anxiety' | 'low-mood' | 'burnout' | 'focus' | 'tension' | 'loneliness' | 'purpose'
++export interface GoalDef { id: Goal; label: string; primary: string; secondary: string; why: string }
++/** Our map from a stated goal to the StateFlip that serves it, and the one that most often comes with it. */
++export const GOALS: GoalDef[] = [
++  { id: 'sleep', label: 'Sleep better', primary: 'SF-PHY-01', secondary: 'SF-MEN-01', why: 'racing thoughts at night are the most common thing keeping a poor sleeper awake' },
++  { id: 'stress', label: 'Less stress', primary: 'SF-EMO-11', secondary: 'SF-PHY-07', why: 'persistent stress usually shows in the body first (racing heart, shallow breath)' },
++  { id: 'anxiety', label: 'Feel less anxious', primary: 'SF-EMO-02', secondary: 'SF-EMO-12', why: 'feeling on edge often comes in waves that need their own calming skill' },
++  { id: 'low-mood', label: 'Lift a low mood', primary: 'SF-EMO-01', secondary: 'SF-SPI-08', why: 'small daily joy and gratitude are the gentlest way to keep a lifted mood' },
++  { id: 'burnout', label: 'Recover from burnout', primary: 'SF-MEN-03', secondary: 'SF-PHY-02', why: 'mental exhaustion and physical tiredness recover together' },
++  { id: 'focus', label: 'Focus better', primary: 'SF-MEN-04', secondary: 'SF-MEN-09', why: 'late screens and scrolling are the most common drain on focus' },
++  { id: 'tension', label: 'Release body tension', primary: 'SF-PHY-03', secondary: 'SF-PHY-07', why: 'held tension and a stressed body share the same calming practices' },
++  { id: 'loneliness', label: 'Feel less lonely', primary: 'SF-REL-01', secondary: 'SF-REL-06', why: 'having someone to talk to is what makes new connection last' },
++  { id: 'purpose', label: 'Find purpose', primary: 'SF-SPI-01', secondary: 'SF-SPI-02', why: 'purpose needs time for yourself, away from autopilot' },
++]
++export const goalDef = (g: Goal) => GOALS.find((x) => x.id === g)!
++
++export type Severity = 'mild' | 'moderate' | 'severe'
++export const SEVERITIES: Severity[] = ['mild', 'moderate', 'severe']
++/** Where the person starts on the 0–100 check-in score (85 = good). Severe is the model's worst start. Ours. */
++export const SEVERITY_START: Record<Severity, number> = { mild: 55, moderate: 40, severe: BAD_SCORE }
++
++export const MINUTES_OPTIONS = [5, 10, 15, 20, 30] as const
++
++export type Modality = 'audio' | 'breath' | 'movement' | 'journaling'
++export const MODALITIES: { id: Modality; label: string }[] = [
++  { id: 'audio', label: 'Listening' },
++  { id: 'breath', label: 'Breathing' },
++  { id: 'movement', label: 'Movement' },
++  { id: 'journaling', label: 'Journaling' },
++]
++
++export type SafetyFlag = 'pregnancy' | 'trauma' | 'asthma' | 'heart' | 'epilepsy' | 'bereavement'
++
++export interface Criteria {
++  age: AgeBand
++  context: LifeContext
++  goal: Goal
++  severity: Severity
++  minutes: number
++  modality: Modality
++  wearable: boolean
++  flags: SafetyFlag[]
++}
++
++export const DEFAULT_CRITERIA: Criteria = { age: '25-35', context: 'busy-work', goal: 'sleep', severity: 'moderate', minutes: 15, modality: 'audio', wearable: false, flags: [] }
++
++/* -------------------------------------------------------------- Safety */
++
++export interface SafetyRule {
++  flag: SafetyFlag
++  label: string
++  /** AKPs whose name or description match are not offered. */
++  match: RegExp
++  /** Media never offered with this flag. */
++  media?: Akp['media'][]
++  why: string
++  note: string
++}
++
++/** Our conservative contraindication rules, to review with a wellness lead. */
++export const SAFETY_RULES: SafetyRule[] = [
++  { flag: 'pregnancy', label: 'Pregnancy', match: /breath (hold|retention)|inversion|fasting|cold exposure|vigorous|intense|abdominal|hot yoga/i, why: 'breath holds, inversions, fasting and strenuous practice', note: 'Gentle, seated or lying practices only; nothing that strains the abdomen or holds the breath.' },
++  { flag: 'trauma', label: 'Trauma history', match: /paradoxical|exposure|regression|inner child|childhood|flooding|body scan|trauma/i, why: 'exposure-style, paradoxical and deep body-scan practices', note: 'Eyes-open options, choice at every step, and no practice that asks the person to stay with distress.' },
++  { flag: 'asthma', label: 'Asthma', match: /breath (synchron|hold|retention|control)|breathwork|pranayama|hyperventil|holotropic|rapid breath/i, why: 'breath-pacing and breath-control practices', note: 'Breathing stays natural: awareness of the breath, never pacing or holding it.' },
++  { flag: 'heart', label: 'Heart condition', match: /breath (hold|retention)|cold exposure|vigorous|intense|hiit|exertion/i, why: 'breath holds, cold and strenuous practice', note: 'Nothing strenuous; the person keeps any advice from their doctor.' },
++  { flag: 'epilepsy', label: 'Epilepsy or light sensitivity', match: /flicker|strobe|flash|binaural/i, media: ['video'], why: 'video, flicker and binaural beats', note: 'Still images and steady audio only.' },
++  { flag: 'bereavement', label: 'Recent loss', match: /paradoxical|exposure|future self|goal setting/i, why: 'paradoxical, exposure and goal-setting practices', note: 'A slower pace and compassion-first language; grief is not treated as a problem to fix.' },
++]
++export const safetyRule = (f: SafetyFlag) => SAFETY_RULES.find((r) => r.flag === f)!
++
++/* ---------------------------------------------------------- AKP fit */
++
++const MODALITY_RE: Record<Exclude<Modality, 'audio'>, RegExp> = {
++  breath: /breath|respirat|lung|exhal|inhal/i,
++  movement: /movement|stretch|walk|yoga|posture|exercise|body|muscle|physical|tai chi|qigong/i,
++  journaling: /journal|writ|gratitude|good things|reflect|diary|letter|list/i,
++}
++
++/** The modality a practice AKP reads as (ours, from its name and description); voice, music and image are listening. */
++export function modalityOf(a: Pick<Akp, 'name' | 'description' | 'media'>): Modality {
++  if (a.media && a.media !== 'script') return 'audio'
++  const text = `${a.name} ${a.description}`
++  for (const m of ['breath', 'journaling', 'movement'] as const) if (MODALITY_RE[m].test(text)) return m
++  return 'audio'
++}
++
++/** Minutes a practice takes in one sitting, by its AKP layer (ours, in line with the chapter minutes rule: 3 / 4–6 / 8). Media run with the session: 0. */
++export function practiceMinutes(a: Pick<Akp, 'uLayer' | 'media'>): number {
++  if (a.media && a.media !== 'script') return 0
++  return a.uLayer === 'Technique' ? 3 : a.uLayer === 'Skill' ? 8 : 5
++}
++
++/** The phase a practice AKP fits best: techniques calm (mood), methods build routine (habit), skills consolidate (skill). */
++export function phaseOfAkp(a: Pick<Akp, 'uLayer'>): Layer {
++  return a.uLayer === 'Technique' ? 'mood' : a.uLayer === 'Skill' ? 'skill' : 'habit'
++}
++
++const TIER_SCORE: Record<Tier, number> = { core: 300, extended: 200, dormant: 0 }
++const TEMPLATE_IDS = new Set(sleepChapterPlan().flatMap((c) => c.drivers.map((d) => d.id)))
++
++export type Slot = 'practice' | 'voice' | 'music' | 'image'
++
++export interface PickedAkp {
++  id: string
++  legacyId: string
++  name: string
++  tier: Tier
++  slot: Slot
++  modality: Modality
++  minutes: number
++  phase: Layer
++  flip: string
++  score: number
++  reasons: string[]
++}
++
++export interface ExcludedAkp {
++  id: string
++  legacyId: string
++  name: string
++  flip: string
++  because: string
++}
++
++const slotOf = (a: Akp): Slot | null => (!a.media ? null : a.media === 'script' ? 'practice' : a.media === 'video' ? null : a.media)
++
++interface Candidate { a: Akp; tier: Tier; id: string; name: string }
++
++function candidates(flip: string, list: readonly Akp[]): Candidate[] {
++  const out: Candidate[] = []
++  for (const a of list) {
++    if (!a.flips.includes(flip) || a.uFunction !== 'Wellness' || !a.media) continue
++    const r = akp3ByLegacy(a.id)
++    out.push({ a, tier: r?.tier ?? 'extended', id: r?.id ?? a.uId ?? a.id, name: r?.name ?? a.name })
++  }
++  return out
++}
++
++function safetyHit(a: Akp, flags: SafetyFlag[]): SafetyRule | undefined {
++  return flags.map(safetyRule).find((r) => r.match.test(`${a.name} ${a.description}`) || (r.media ?? []).includes(a.media))
++}
++
++export interface FlipPicks { flip: string; picked: PickedAkp[]; excluded: ExcludedAkp[] }
++
++/** How many practices a flip gets: one per 5 minutes a day, 2 to 6. */
++export const practiceCount = (minutes: number) => Math.max(2, Math.min(6, Math.floor(minutes / 5)))
++
++/**
++ * The AKPs for one StateFlip: dormant AKPs are never offered and safety-flagged
++ * ones are excluded; the rest are ranked core first, then modality match, then
++ * a fit to the time budget, then the sleep chapter template, then id.
++ */
++export function pickAkps(flip: string, c: Criteria, list: readonly Akp[] = baseAkps()): FlipPicks {
++  const picked: PickedAkp[] = []
++  const excluded: ExcludedAkp[] = []
++  const flipTitle = stateFlipById(flip)?.title ?? flip
++  const ranked: PickedAkp[] = []
++  for (const k of candidates(flip, list)) {
++    const slot = slotOf(k.a)
++    if (!slot || k.tier === 'dormant') continue
++    const hit = safetyHit(k.a, c.flags)
++    if (hit) {
++      excluded.push({ id: k.id, legacyId: k.a.id, name: k.name, flip, because: `${hit.label}: avoids ${hit.why}` })
++      continue
++    }
++    const minutes = practiceMinutes(k.a)
++    if (minutes > c.minutes) {
++      excluded.push({ id: k.id, legacyId: k.a.id, name: k.name, flip, because: `Takes ${minutes} min, more than ${c.minutes} a day` })
++      continue
++    }
++    const modality = modalityOf(k.a)
++    const reasons = [k.tier === 'core' ? 'Core AKP' : 'Extended AKP (no core one left for this slot)', `Serves ${flipTitle}`]
++    let score = TIER_SCORE[k.tier]
++    if (slot === 'practice') {
++      if (modality === c.modality) {
++        score += 40
++        reasons.push(`Matches the preferred ${MODALITIES.find((m) => m.id === modality)!.label.toLowerCase()}`)
++      }
++      score += 20 - minutes
++      reasons.push(`${minutes} min a sitting fits ${c.minutes} a day`)
++    } else reasons.push(`Sets the ${slot} for every session`)
++    if (TEMPLATE_IDS.has(k.a.id)) {
++      score += 30
++      reasons.push('In the sleep chapter template')
++    }
++    ranked.push({ id: k.id, legacyId: k.a.id, name: k.name, tier: k.tier, slot, modality, minutes, phase: phaseOfAkp(k.a), flip, score, reasons })
++  }
++  ranked.sort((p, q) => q.score - p.score || p.legacyId.localeCompare(q.legacyId))
++  // Sleep keeps every safe practice its chapter template leads with (the plan uses them); other practices fill up to the count.
++  const practices = ranked.filter((r) => r.slot === 'practice')
++  const fromTemplate = practices.filter((r) => TEMPLATE_IDS.has(r.legacyId))
++  picked.push(...fromTemplate, ...practices.filter((r) => !TEMPLATE_IDS.has(r.legacyId)).slice(0, Math.max(0, practiceCount(c.minutes) - fromTemplate.length)))
++  for (const s of ['voice', 'music', 'image'] as Slot[]) {
++    const best = ranked.find((r) => r.slot === s)
++    if (best) picked.push(best)
++  }
++  return { flip, picked, excluded }
++}
++
++/* ---------------------------------------------------------- StateFlips */
++
++export interface ChosenFlip { id: string; title: string; bad: string; good: string; role: 'primary' | 'secondary'; why: string }
++
++const CONTEXT_WHY: Record<LifeContext, string> = {
++  everyday: '',
++  'busy-work': 'With a busy work life, sessions stay short and fit the evening.',
++  'new-parent': 'As a new parent, sleep is broken by design, so the plan aims at settling back quickly.',
++  student: 'As a student, evenings carry exam and screen pressure.',
++  'big-change': 'A big life change unsettles routines, so the routine phase gets weight.',
++  caring: 'Caring for someone leaves little time; the plan keeps every session optional to repeat.',
++}
++
++/** The primary StateFlip always; the secondary when there is time for it (20+ min a day, or 15+ when severe). Up to two: the Coach Planner allows three, a first plan starts smaller. */
++export function chooseFlips(c: Criteria): ChosenFlip[] {
++  const g = goalDef(c.goal)
++  const f = stateFlipById(g.primary)!
++  const ctx = CONTEXT_WHY[c.context]
++  const out: ChosenFlip[] = [
++    { id: f.id, title: f.title, bad: f.bad, good: f.good, role: 'primary', why: `"${g.label}" maps to this StateFlip: from “${f.bad}” to “${f.good}”.${ctx ? ` ${ctx}` : ''}` },
++  ]
++  const roomFor2 = c.minutes >= 20 || (c.severity === 'severe' && c.minutes >= 15)
++  if (roomFor2) {
++    const s = stateFlipById(g.secondary)!
++    out.push({ id: s.id, title: s.title, bad: s.bad, good: s.good, role: 'secondary', why: `Added after the first, because ${g.why}, and ${c.minutes} min a day leaves room for it.` })
++  }
++  return out
++}
++
++/* --------------------------------------------------------------- Plan */
++
++export interface PlanChapter extends TimeChapter {
++  flip: string
++  lead: { id: string; name: string }
++}
++
++export interface FlipPlan {
++  flip: string
++  title: string
++  /** True when this StateFlip has no chapter plan in the model yet (only sleep has one). */
++  draft: boolean
++  start: number
++  chapters: PlanChapter[]
++  schedule: TimeDay[]
++  /** The day of the overall plan this StateFlip starts on. */
++  firstDay: number
++  days: number
++  phases: { phase: Layer; chapters: number; minutes: number; leads: string[] }[]
++}
++
++const PHASES: Layer[] = ['mood', 'habit', 'skill']
++export const PHASE_LABEL: Record<Layer, string> = { mood: 'Mood', habit: 'Habit', skill: 'Skill' }
++
++function leadsFor(phase: Layer, picks: PickedAkp[]): { id: string; name: string }[] {
++  const practice = picks.filter((p) => p.slot === 'practice')
++  const own = practice.filter((p) => p.phase === phase)
++  const use = own.length ? own : practice
++  return use.map((p) => ({ id: p.id, name: p.name }))
++}
++
++/** One StateFlip's chapters, from the start score to good, at the person's minutes a day. Sleep follows its chapter template; a template AKP that is excluded is replaced by a picked one. */
++export function planFlip(flip: string, c: Criteria, picks: FlipPicks, firstDay = 1): FlipPlan {
++  const start = SEVERITY_START[c.severity]
++  const path = trajectory(start)
++  const isSleep = flip === SLEEP_FLIP_ID
++  const allowed = new Set(picks.picked.map((p) => p.legacyId))
++  const template = isSleep ? sleepChapterPlan() : []
++  const chapters: PlanChapter[] = []
++  const counters: Record<Layer, number> = { mood: 0, habit: 0, skill: 0 }
++  const perPhase: Record<Layer, number> = { mood: 0, habit: 0, skill: 0 }
++  for (let i = 0; i < path.length - 1; i++) perPhase[layerAt(path[i])] += 1
++  for (let i = 0; i < path.length - 1; i++) {
++    const before = path[i]
++    const layer = layerAt(before)
++    const n = i + 1
++    const minutes = Math.min(chapterMinutes(layer, n), c.minutes)
++    const listens = listensFor(layer, before)
++    let lead: { id: string; name: string } | undefined
++    if (isSleep) {
++      const t = template.find((r) => r.layer === layer && r.before >= before - 0.01) ?? template.filter((r) => r.layer === layer).at(-1)
++      const d = t?.drivers.find((x) => x.role === 'Leads')
++      if (d && allowed.has(d.id)) lead = { id: akp3ByLegacy(d.id)?.id ?? d.id, name: akp3ByLegacy(d.id)?.name ?? d.name }
++    }
++    if (!lead) {
++      const leads = leadsFor(layer, picks.picked)
++      const k = counters[layer]
++      lead = leads[Math.min(leads.length - 1, Math.floor((k * leads.length) / Math.max(1, perPhase[layer])))] ?? { id: '—', name: 'No safe practice found' }
++    }
++    counters[layer] += 1
++    chapters.push({ chapter: n, layer, scoreBefore: before, scoreAfter: path[i + 1], minutes, listens, listenMinutes: minutes * listens, flip, lead })
++  }
++  const schedule = scheduleListens(chapters, c.minutes)
++  return {
++    flip,
++    title: stateFlipById(flip)?.title ?? flip,
++    draft: !isSleep,
++    start,
++    chapters,
++    schedule,
++    firstDay,
++    days: schedule.length,
++    phases: PHASES.map((phase) => {
++      const mine = chapters.filter((r) => r.layer === phase)
++      return { phase, chapters: mine.length, minutes: mine.reduce((s, r) => s + r.listenMinutes, 0), leads: [...new Set(mine.map((r) => r.lead.name))] }
++    }).filter((p) => p.chapters > 0),
++  }
++}
++
++/* ------------------------------------------------------------ Outcome */
++
++/** Pace bounds from the Coach Planner's actuals rule: a person runs at 0.6× to 1.5× the model. */
++export const PACE_RANGE = [0.6, 1.5] as const
++
++/** The score reached by a given day of a StateFlip's own schedule (a chapter counts on its first listen). */
++export function scoreByDay(p: FlipPlan, day: number): number {
++  let s = p.start
++  for (const d of p.schedule) {
++    if (d.day > day) break
++    for (const x of d.sittings) if (x.listen === 1) s = Math.max(s, p.chapters[x.chapter - 1].scoreAfter)
++  }
++  return Math.round(Math.min(s, 100))
++}
++
++export interface Outcome {
++  start: number
++  target: number
++  /** Days to good: the model, the fastest and the slowest pace. */
++  days: { model: number; fast: number; slow: number }
++  /** Score after four weeks: slow pace, model, fast pace. */
++  week4: { slow: number; model: number; fast: number }
++  basis: string
++}
++
++export function outcomeOf(p: FlipPlan): Outcome {
++  const [slow, fast] = PACE_RANGE
++  return {
++    start: p.start,
++    target: GOOD_SCORE,
++    days: { model: p.days, fast: Math.ceil(p.days / fast), slow: Math.ceil(p.days / slow) },
++    week4: { slow: scoreByDay(p, Math.round(28 * slow)), model: scoreByDay(p, 28), fast: scoreByDay(p, Math.round(28 * fast)) },
++    basis: 'Simulated with the chapter model and the 0.6×–1.5× pace range; not measured on real people.',
++  }
++}
++
++/* ------------------------------------------------------------ Journey */
++
++export interface JourneyStep { when: string; what: string }
++
++export function journeyOf(c: Criteria, plans: FlipPlan[], picks: FlipPicks[]): JourneyStep[] {
++  const p = plans[0]
++  const first = p.chapters[0]
++  const media = picks[0].picked.filter((x) => x.slot !== 'practice')
++  const style = media.map((m) => `${m.slot} “${m.name}”`).join(', ')
++  const steps: JourneyStep[] = [
++    { when: 'Day 1', what: `A ${first.minutes}-minute first session, led by “${first.lead.name}”${style ? `, with ${style}` : ''}.` },
++    { when: 'After every session', what: `A one-tap check-in (five faces, worst to best)${c.wearable ? ', plus the night’s wearable readings' : ''}. The face moves the score.` },
++    { when: 'Each check-in', what: `${REPLAN_RULES.better} ${REPLAN_RULES.same} ${REPLAN_RULES.worse}` },
++    { when: 'Repeats', what: 'Habit chapters are heard twice, the second the next night; skill chapters two or three times. A repeat makes no new content.' },
++  ]
++  for (const ph of p.phases) {
++    const d = p.schedule.find((x) => x.sittings.some((s) => s.layer === ph.phase))
++    steps.push({ when: `From day ${d?.day ?? 1}`, what: `${PHASE_LABEL[ph.phase]} phase: ${ph.chapters} chapters, led by ${ph.leads.slice(0, 3).map((n) => `“${n}”`).join(', ')}.` })
++  }
++  if (plans[1]) steps.push({ when: `From day ${plans[1].firstDay}`, what: `When the first StateFlip reaches good, the second begins: ${plans[1].title}.` })
++  steps.push({ when: `At most ${PACING.maxPerDay} sittings a day`, what: `Never more than ${c.minutes} minutes a day; on a busy day the plan waits rather than stacking.` })
++  return steps
++}
++
++/* ------------------------------------------------------------- Safety */
++
++export interface SafetyNote { tone: 'info' | 'warning' | 'stop'; text: string }
++
++const CLINICAL_GOALS: Goal[] = ['anxiety', 'low-mood', 'burnout']
++
++export function safetyNotesOf(c: Criteria): SafetyNote[] {
++  const out: SafetyNote[] = [{ tone: 'info', text: 'Aurelia is a wellness product: it supports, it does not diagnose or treat.' }]
++  for (const f of c.flags) out.push({ tone: 'warning', text: `${safetyRule(f).label}: ${safetyRule(f).note}` })
++  if (c.severity === 'severe') out.push({ tone: 'warning', text: 'Severe at the start: suggest seeing a doctor or therapist alongside the plan.' })
++  if (c.severity === 'severe' && CLINICAL_GOALS.includes(c.goal)) out.push({ tone: 'stop', text: 'Screen at onboarding with a short validated questionnaire; if it scores high, offer professional help first and the plan second.' })
++  out.push({ tone: 'stop', text: 'Escalation: a check-in that falls two days running, or any mention of self-harm, pauses the plan and shows crisis lines and a way to reach a person.' })
++  if (c.goal === 'sleep') out.push({ tone: 'info', text: 'Loud snoring, gasping at night or sleepiness while driving are signs to see a doctor, not to keep practising.' })
++  return out
++}
++
++/* ---------------------------------------------------------------- Run */
++
++export interface SimResult {
++  criteria: Criteria
++  flips: ChosenFlip[]
++  picks: FlipPicks[]
++  plans: FlipPlan[]
++  outcomes: Outcome[]
++  journey: JourneyStep[]
++  safety: SafetyNote[]
++  totals: { days: number; weeks: number; sessions: number; maxDayMinutes: number }
++}
++
++export function simulate(c: Criteria): SimResult {
++  const flips = chooseFlips(c)
++  const picks = flips.map((f) => pickAkps(f.id, c))
++  const plans: FlipPlan[] = []
++  let day = 1
++  flips.forEach((f, i) => {
++    const p = planFlip(f.id, c, picks[i], day)
++    plans.push(p)
++    day += p.days
++  })
++  const days = day - 1
++  return {
++    criteria: c,
++    flips,
++    picks,
++    plans,
++    outcomes: plans.map(outcomeOf),
++    journey: journeyOf(c, plans, picks),
++    safety: safetyNotesOf(c),
++    totals: {
++      days,
++      weeks: Math.ceil(days / 7),
++      sessions: plans.reduce((s, p) => s + p.schedule.reduce((t, d) => t + d.sittings.length, 0), 0),
++      maxDayMinutes: Math.max(...plans.flatMap((p) => p.schedule.map((d) => d.minutes))),
++    },
++  }
++}
++
++/* ------------------------------------------------------------ Presets */
++
++export interface Preset { id: string; name: string; summary: string; criteria: Criteria }
++
++const ageBand = (age: number): AgeBand => (age <= 24 ? '18-24' : age <= 35 ? '25-35' : age <= 45 ? '36-45' : age <= 60 ? '46-60' : '60+')
++const AREA_GOAL: Record<string, Goal> = { PHY: 'sleep', EMO: 'stress', MEN: 'focus', REL: 'loneliness', SPI: 'purpose' }
++
++/** A persona set v5 person read as criteria (ours: his onboarding answers give stress, work-life, life events, activity and style). */
++export function criteriaFromPersona(p: PersonaV5): Criteria {
++  const a = p.answers as Record<string, string>
++  const id = p.primary.id
++  const goal = GOALS.find((g) => g.primary === id || g.secondary === id)?.id ?? AREA_GOAL[p.primary.area] ?? 'stress'
++  const text = `${p.cluster.name} ${p.cluster.description}`
++  const flags: SafetyFlag[] = []
++  if (/pregnan|postpartum|maternal/i.test(text)) flags.push('pregnancy')
++  if (/trauma|abuse|ptsd/i.test(text)) flags.push('trauma')
++  if (/grief|bereave|loss of/i.test(text)) flags.push('bereavement')
++  if (/asthma|respirat/i.test(text)) flags.push('asthma')
++  if (/cardio|heart/i.test(text)) flags.push('heart')
++  const stress = a.O004
++  return {
++    age: ageBand(p.age),
++    context: a.O013 === 'New parent' ? 'new-parent' : a.O013 === 'Relocation' ? 'big-change' : p.age <= 24 ? 'student' : a.O011 === 'Struggling' ? 'busy-work' : 'everyday',
++    goal,
++    severity: stress === 'Overwhelming' ? 'severe' : stress === 'High' || stress === 'Moderate' ? 'moderate' : 'mild',
++    minutes: a.O011 === 'Struggling' ? 10 : a.O014 === 'Meditation' ? 20 : 15,
++    modality: a.O005 === 'Highly active' ? 'movement' : a.O014 === 'Stress relief' ? 'breath' : a.O015 === 'Data-driven' ? 'journaling' : 'audio',
++    wearable: a.O015 === 'Data-driven' || a.O005 === 'Highly active',
++    flags,
++  }
++}
++
++let PRESETS: Preset[] | undefined
++const PRESET_GOALS: Goal[] = ['sleep', 'stress', 'anxiety', 'burnout', 'low-mood', 'loneliness']
++
++/** One persona set v5 person per common goal, the first in set order. */
++export function personaPresets(): Preset[] {
++  if (PRESETS) return PRESETS
++  const people = generatePersonasV5()
++  const out: Preset[] = []
++  for (const g of PRESET_GOALS) {
++    const p = people.find((x) => criteriaFromPersona(x).goal === g)
++    if (!p) continue
++    const c = criteriaFromPersona(p)
++    out.push({ id: p.id, name: p.name, summary: `${p.age}, ${p.country} · ${p.cluster.name}`, criteria: c })
++  }
++  return (PRESETS = out)
++}
+diff --git a/src/admin/pages/WellnessSimPage.tsx b/src/admin/pages/WellnessSimPage.tsx
+new file mode 100644
+index 0000000..c93ddf6
+--- /dev/null
++++ b/src/admin/pages/WellnessSimPage.tsx
+@@ -0,0 +1,446 @@
++import { AlertTriangle, Image as ImageIcon, Info, Mic, Music, Octagon, Play, ScrollText } from 'lucide-react'
++import { useMemo, useState, type ReactNode } from 'react'
++import { AureliaLogo } from '../../components/ui/AureliaLogo'
++import { Chip, DetailDrawer, DetailList, Disclosure, KeyFact, KeyFacts, ReadHeader, ReadPage, ScanList, Section } from '../components/read'
++import { READ } from '../components/read/type'
++import { TIER_LABEL } from '../data/akp3/akp3'
++import {
++  AGE_BANDS,
++  DEFAULT_CRITERIA,
++  GOALS,
++  LIFE_CONTEXTS,
++  MINUTES_OPTIONS,
++  MODALITIES,
++  PHASE_LABEL,
++  SAFETY_RULES,
++  SEVERITIES,
++  personaPresets,
++  simulate,
++  type Criteria,
++  type PickedAkp,
++  type SafetyFlag,
++  type SimResult,
++} from '../data/wellnessSim'
++
++const SLOT_ICON = { practice: ScrollText, voice: Mic, music: Music, image: ImageIcon } as const
++const SLOT_LABEL = { practice: 'Practice', voice: 'Voice', music: 'Music', image: 'Image' } as const
++const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
++
++export function WellnessSimPage() {
++  const presets = useMemo(() => personaPresets(), [])
++  const [preset, setPreset] = useState<string>(presets[0]?.id ?? 'custom')
++  const [c, setC] = useState<Criteria>(presets[0]?.criteria ?? DEFAULT_CRITERIA)
++  const r = useMemo(() => simulate(c), [c])
++  const [open, setOpen] = useState<PickedAkp | null>(null)
++
++  const set = <K extends keyof Criteria>(k: K, v: Criteria[K]) => {
++    setPreset('custom')
++    setC((x) => ({ ...x, [k]: v }))
++  }
++  const pick = (id: string) => {
++    setPreset(id)
++    const p = presets.find((x) => x.id === id)
++    if (p) setC(p.criteria)
++  }
++
++  return (
++    <ReadPage>
++      <ReadHeader
++        title="Wellness simulator"
++        purpose="If a person with these criteria comes, what will they get from Aurelia? Pick a persona or set the fields; the StateFlips, AKPs, plan, journey and outcome follow."
++        meta={<Chip tone="warning">Simulated</Chip>}
++      />
++      <div className="grid min-w-0 gap-24 lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start">
++        <CriteriaPanel c={c} preset={preset} presets={presets} onPreset={pick} set={set} />
++        <div className="flex min-w-0 flex-col gap-24 lg:gap-32">
++          <KeyFacts>
++            <KeyFact value={r.flips.length} label={r.flips.length === 1 ? 'StateFlip' : 'StateFlips'} note={r.flips.map((f) => f.good).join(', ')} />
++            <KeyFact value={r.picks.reduce((s, p) => s + p.picked.length, 0)} label="AKPs used" note={`${r.picks.reduce((s, p) => s + p.excluded.length, 0)} excluded`} />
++            <KeyFact value={`${r.totals.weeks} wk`} label="To good, model pace" note={`${r.totals.days} days, ${r.totals.sessions} sittings`} />
++            <KeyFact value={`${r.totals.maxDayMinutes} min`} label="Longest day" note={`Budget ${c.minutes} min a day`} />
++          </KeyFacts>
++          <FlipsSection r={r} />
++          <AkpsSection r={r} onOpen={setOpen} />
++          <PlanSection r={r} />
++          <JourneySection r={r} />
++          <OutcomeSection r={r} />
++          <SafetySection r={r} />
++        </div>
++      </div>
++      <DetailDrawer
++        open={!!open}
++        onClose={() => setOpen(null)}
++        title={open?.name ?? ''}
++        kicker={open ? `${SLOT_LABEL[open.slot]} · ${TIER_LABEL[open.tier]}` : undefined}
++        icon={open ? <SlotIcon slot={open.slot} size={40} /> : undefined}
++      >
++        {open && (
++          <DetailList
++            rows={[
++              { label: 'AKP', value: open.id },
++              { label: 'Tier', value: TIER_LABEL[open.tier] },
++              { label: 'Duration', value: open.minutes ? `${open.minutes} min a sitting` : 'Runs with every session' },
++              { label: 'Phase it fits', value: PHASE_LABEL[open.phase] },
++              { label: 'Why it was picked', value: <ul className="list-disc pl-20">{open.reasons.map((x) => <li key={x}>{x}</li>)}</ul> },
++            ]}
++          />
++        )}
++      </DetailDrawer>
++    </ReadPage>
++  )
++}
++
++/* ------------------------------------------------------------ Criteria */
++
++const label = 'text-[13px] font-semibold uppercase tracking-[0.06em] text-adm-muted'
++const control = 'h-36 w-full rounded-8 border border-adm-line bg-adm-surface px-10 text-[14px] text-adm-ink focus-visible:outline-2 focus-visible:outline-adm-accent'
++
++function Field({ name, children }: { name: string; children: ReactNode }) {
++  return (
++    <div className="flex min-w-0 flex-col gap-6">
++      <span className={label}>{name}</span>
++      {children}
++    </div>
++  )
++}
++
++function Segmented<T extends string | number>({ name, value, options, onChange }: { name: string; value: T; options: { id: T; label: string }[]; onChange: (v: T) => void }) {
++  return (
++    <div role="radiogroup" aria-label={name} className="flex flex-wrap gap-6">
++      {options.map((o) => {
++        const on = o.id === value
++        return (
++          <button
++            key={String(o.id)}
++            type="button"
++            role="radio"
++            aria-checked={on}
++            onClick={() => onChange(o.id)}
++            className={`rounded-full border px-10 py-4 text-[14px] leading-[20px] ${on ? 'border-adm-accent bg-adm-accent text-white' : 'border-adm-line bg-adm-surface text-adm-ink-2 hover:bg-adm-hover'}`}
++          >
++            {o.label}
++          </button>
++        )
++      })}
++    </div>
++  )
++}
++
++function CriteriaPanel({ c, preset, presets, onPreset, set }: {
++  c: Criteria
++  preset: string
++  presets: ReturnType<typeof personaPresets>
++  onPreset: (id: string) => void
++  set: <K extends keyof Criteria>(k: K, v: Criteria[K]) => void
++}) {
++  const toggleFlag = (f: SafetyFlag) => set('flags', c.flags.includes(f) ? c.flags.filter((x) => x !== f) : [...c.flags, f])
++  const chosen = presets.find((p) => p.id === preset)
++  return (
++    <aside aria-label="User criteria" className={`${READ.card} flex min-w-0 flex-col gap-14 lg:sticky lg:top-16`}>
++      <div className="flex flex-col gap-2">
++        <span className={READ.eyebrow}>User criteria</span>
++        <h2 className={READ.h2Compact}>Who comes to Aurelia</h2>
++      </div>
++      <Field name="Persona (set v5)">
++        <select aria-label="Persona" className={control} value={preset} onChange={(e) => onPreset(e.target.value)}>
++          {presets.map((p) => (
++            <option key={p.id} value={p.id}>{`${p.name} · ${GOALS.find((g) => g.id === p.criteria.goal)!.label}`}</option>
++          ))}
++          <option value="custom">Custom</option>
++        </select>
++        <span className="text-[13px] leading-[1.45] text-adm-muted">{chosen ? chosen.summary : 'Custom criteria'}</span>
++      </Field>
++      <div className="grid grid-cols-2 gap-10">
++        <Field name="Age band">
++          <select aria-label="Age band" className={control} value={c.age} onChange={(e) => set('age', e.target.value as Criteria['age'])}>
++            {AGE_BANDS.map((a) => <option key={a} value={a}>{a}</option>)}
++          </select>
++        </Field>
++        <Field name="Life context">
++          <select aria-label="Life context" className={control} value={c.context} onChange={(e) => set('context', e.target.value as Criteria['context'])}>
++            {LIFE_CONTEXTS.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
++          </select>
++        </Field>
++      </div>
++      <Field name="Main goal">
++        <select aria-label="Main goal" className={control} value={c.goal} onChange={(e) => set('goal', e.target.value as Criteria['goal'])}>
++          {GOALS.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
++        </select>
++      </Field>
++      <Field name="Severity">
++        <Segmented name="Severity" value={c.severity} options={SEVERITIES.map((s) => ({ id: s, label: cap(s) }))} onChange={(v) => set('severity', v)} />
++      </Field>
++      <Field name="Time per day">
++        <Segmented name="Time per day" value={c.minutes} options={MINUTES_OPTIONS.map((m) => ({ id: m as number, label: `${m} min` }))} onChange={(v) => set('minutes', v)} />
++      </Field>
++      <Field name="Preferred modality">
++        <Segmented name="Preferred modality" value={c.modality} options={MODALITIES} onChange={(v) => set('modality', v)} />
++      </Field>
++      <Field name="Wearable">
++        <Segmented name="Wearable" value={c.wearable ? 'yes' : 'no'} options={[{ id: 'yes', label: 'Yes' }, { id: 'no', label: 'No' }]} onChange={(v) => set('wearable', v === 'yes')} />
++      </Field>
++      <Field name="Safety flags">
++        <div className="flex flex-wrap gap-6">
++          {SAFETY_RULES.map((s) => {
++            const on = c.flags.includes(s.flag)
++            return (
++              <button key={s.flag} type="button" aria-pressed={on} onClick={() => toggleFlag(s.flag)} className={`rounded-full border px-10 py-4 text-[14px] leading-[20px] ${on ? 'border-adm-s4 bg-adm-s4/15 text-adm-ink' : 'border-adm-line bg-adm-surface text-adm-ink-2 hover:bg-adm-hover'}`}>
++                {on ? '✓ ' : ''}{s.label}
++              </button>
++            )
++          })}
++        </div>
++      </Field>
++    </aside>
++  )
++}
++
++/* ------------------------------------------------------------ Outputs */
++
++function SlotIcon({ slot, size = 32 }: { slot: PickedAkp['slot']; size?: number }) {
++  const I = SLOT_ICON[slot]
++  return (
++    <span aria-hidden="true" className="flex shrink-0 items-center justify-center rounded-full bg-adm-hover text-adm-ink" style={{ width: size, height: size }}>
++      <I size={Math.round(size * 0.5)} />
++    </span>
++  )
++}
++
++function FlipsSection({ r }: { r: SimResult }) {
++  return (
++    <Section eyebrow="1 · StateFlips" title="What Aurelia works on, and why">
++      <div className="grid gap-8 lg:grid-cols-2">
++        {r.flips.map((f, i) => (
++          <div key={f.id} className={`${READ.card} flex flex-col gap-6`}>
++            <div className="flex flex-wrap items-center gap-6">
++              <Chip tone={f.role === 'primary' ? 'accent' : 'info'}>{f.role === 'primary' ? 'First' : 'Second'}</Chip>
++              {r.plans[i].draft ? <Chip dashed>Draft plan</Chip> : <Chip tone="good">Chapter template</Chip>}
++            </div>
++            <h3 className={READ.h3}>{f.title}</h3>
++            <p className="text-[14px] leading-[1.5] text-adm-ink-2">{f.why}</p>
++          </div>
++        ))}
++      </div>
++    </Section>
++  )
++}
++
++function AkpsSection({ r, onOpen }: { r: SimResult; onOpen: (a: PickedAkp) => void }) {
++  return (
++    <Section eyebrow="2 · AKPs" title="The building blocks Aurelia would use" summary="From the AKP 3.0 catalogue: AKPs that serve the StateFlip, core first, then the preferred modality and a fit to the time a day. Dormant AKPs are never offered; flagged ones are excluded.">
++      {r.picks.map((p, i) => (
++        <div key={p.flip} className="flex min-w-0 flex-col gap-8">
++          {r.picks.length > 1 && <h3 className={READ.h3}>{r.flips[i].title}</h3>}
++          <ScanList
++            label={`AKPs for ${r.flips[i].title}`}
++            items={p.picked.map((a) => ({
++              id: `${a.slot}:${a.legacyId}`,
++              lead: <SlotIcon slot={a.slot} />,
++              title: a.name,
++              line: a.reasons.slice(2).join(' · ') || a.reasons.join(' · '),
++              chips: (
++                <>
++                  <Chip tone={a.tier === 'core' ? 'good' : 'neutral'}>{TIER_LABEL[a.tier]}</Chip>
++                  <Chip>{SLOT_LABEL[a.slot]}</Chip>
++                  <Chip>{a.minutes ? `${a.minutes} min` : 'Whole session'}</Chip>
++                </>
++              ),
++            }))}
++            onOpen={(id) => onOpen(p.picked.find((a) => `${a.slot}:${a.legacyId}` === id)!)}
++          />
++          {p.excluded.length > 0 && (
++            <Disclosure label={`Excluded (${p.excluded.length})`}>
++              <ul className="flex flex-col gap-6">
++                {p.excluded.map((e) => (
++                  <li key={e.legacyId} className="text-[14px] leading-[1.5] text-adm-ink-2">
++                    <span className="font-semibold text-adm-ink">{e.name}</span> · {e.because}
++                  </li>
++                ))}
++              </ul>
++            </Disclosure>
++          )}
++        </div>
++      ))}
++    </Section>
++  )
++}
++
++const PHASE_BAR: Record<string, string> = { mood: 'bg-adm-s2', habit: 'bg-adm-s4', skill: 'bg-adm-s3' }
++
++function PlanSection({ r }: { r: SimResult }) {
++  return (
++    <Section eyebrow="3 · Chapter plan" title="The plan, day by day" summary={`Chapters from the person’s start to good (85), with the chapter time model: each sitting fits ${r.criteria.minutes} minutes a day, habit chapters are heard twice, skill chapters two or three times.`}>
++      {r.plans.map((p) => {
++        const total = p.days
++        return (
++          <div key={p.flip} className={`${READ.card} flex min-w-0 flex-col gap-12`}>
++            <div className="flex flex-wrap items-center justify-between gap-8">
++              <h3 className={READ.h3}>{p.title}</h3>
++              <div className="flex flex-wrap gap-6">
++                {p.draft ? <Chip dashed>Draft: no chapter plan for this StateFlip yet</Chip> : <Chip tone="good">Sleep chapter template</Chip>}
++                <Chip>Days {p.firstDay}–{p.firstDay + p.days - 1}</Chip>
++              </div>
++            </div>
++            <div className="flex h-12 w-full overflow-hidden rounded-full bg-adm-hover" aria-hidden="true">
++              {p.phases.map((ph) => {
++                const first = p.schedule.findIndex((d) => d.sittings.some((s) => s.layer === ph.phase))
++                const next = p.phases[p.phases.indexOf(ph) + 1]
++                const end = next ? p.schedule.findIndex((d) => d.sittings.some((s) => s.layer === next.phase)) : total
++                return <span key={ph.phase} className={PHASE_BAR[ph.phase]} style={{ width: `${((end - first) / total) * 100}%` }} />
++              })}
++            </div>
++            <div className="overflow-x-auto">
++              <table className="w-full min-w-[480px] text-left text-[14px]">
++                <thead className="text-adm-muted">
++                  <tr className="border-b border-adm-line">
++                    <th className="py-6 pr-12 font-semibold">Phase</th>
++                    <th className="py-6 pr-12 font-semibold">Chapters</th>
++                    <th className="py-6 pr-12 font-semibold">Listening</th>
++                    <th className="py-6 font-semibold">Led by</th>
++                  </tr>
++                </thead>
++                <tbody>
++                  {p.phases.map((ph) => (
++                    <tr key={ph.phase} className="border-b border-adm-line last:border-0 align-top">
++                      <td className="whitespace-nowrap py-8 pr-12"><span className={`mr-6 inline-block size-8 rounded-full ${PHASE_BAR[ph.phase]}`} />{PHASE_LABEL[ph.phase]}</td>
++                      <td className="py-8 pr-12 tabular-nums">{ph.chapters}</td>
++                      <td className="py-8 pr-12 tabular-nums">{ph.minutes} min</td>
++                      <td className="py-8 text-adm-ink-2">{ph.leads.join(', ')}</td>
++                    </tr>
++                  ))}
++                </tbody>
++              </table>
++            </div>
++            <Disclosure label="The first week">
++              <ol className="flex flex-col gap-4">
++                {p.schedule.slice(0, 7).map((d) => (
++                  <li key={d.day} className="text-[14px] leading-[1.5] text-adm-ink-2">
++                    <span className="font-semibold text-adm-ink">Day {p.firstDay + d.day - 1}</span> · {d.minutes} min ·{' '}
++                    {d.sittings.map((s) => `chapter ${s.chapter}${s.listen > 1 ? ` (repeat ${s.listen})` : ''}: ${p.chapters[s.chapter - 1].lead.name}`).join('; ')}
++                  </li>
++                ))}
++              </ol>
++            </Disclosure>
++          </div>
++        )
++      })}
++    </Section>
++  )
++}
++
++function JourneySection({ r }: { r: SimResult }) {
++  return (
++    <Section eyebrow="4 · Journey" title="What the person hears, sees and does">
++      <div className="grid min-w-0 gap-16 lg:grid-cols-[minmax(0,1fr)_260px] lg:items-start">
++        <ol className={`${READ.card} flex min-w-0 flex-col gap-10`}>
++          {r.journey.map((j) => (
++            <li key={j.when + j.what} className="flex flex-col gap-2 border-b border-adm-line pb-10 last:border-0 last:pb-0">
++              <span className="text-[13px] font-semibold uppercase tracking-[0.06em] text-adm-muted">{j.when}</span>
++              <span className="text-[14px] leading-[1.5] text-adm-ink-2">{j.what}</span>
++            </li>
++          ))}
++        </ol>
++        <PhonePreview r={r} />
++      </div>
++    </Section>
++  )
++}
++
++/** The first session card in the v8 collectible style, drawn here (the v8 styles live under the app's design version). */
++function PhonePreview({ r }: { r: SimResult }) {
++  const p = r.plans[0]
++  const ch = p.chapters[0]
++  const media = r.picks[0].picked.filter((a) => a.slot !== 'practice')
++  return (
++    <figure className="mx-auto flex flex-col items-center gap-8">
++      <div className="w-[240px] rounded-[36px] bg-[#1A0F02] p-8 shadow-[0_20px_40px_rgba(36,21,3,0.35)]">
++        <div className="flex h-[440px] flex-col overflow-hidden rounded-[28px] bg-[linear-gradient(180deg,#3C2405,#241503)] px-14 pb-14 pt-10 text-[#FFFBEB]">
++          <div className="flex items-center justify-between text-[13px] font-semibold tabular-nums">
++            <span>9:41</span>
++            <span className="h-6 w-48 rounded-full bg-black/60" />
++            <span>100%</span>
++          </div>
++          <span className="mt-10 text-[13px] text-[#FFE682]/80">Your first session</span>
++          <div className="mt-8 flex flex-1 flex-col overflow-hidden rounded-[24px] bg-[radial-gradient(90%_50%_at_50%_28%,rgba(242,183,5,0.16),transparent_70%),linear-gradient(180deg,#3C2405_0%,#241503_70%)] shadow-[inset_0_0_0_1px_rgba(255,210,66,0.45)]">
++            <div className="flex h-32 items-center gap-6 bg-[linear-gradient(90deg,#FFE682_0%,#F2B705_55%,#FF881B_100%)] px-10 text-[#241503]">
++              <AureliaLogo iconSize={14} markOnly />
++              <span className="flex-1 truncate text-[13px] font-bold uppercase tracking-[0.08em]">Chapter 1</span>
++              <span className="rounded-full bg-[#241503]/85 px-6 text-[13px] font-bold text-[#FFE682]">{PHASE_LABEL[ch.layer]}</span>
++            </div>
++            <div className="flex flex-1 flex-col px-12 pb-12 pt-12">
++              <span className="mx-auto size-[88px] rounded-full bg-[radial-gradient(circle_at_30%_30%,#7D4E09,#241503)] shadow-[0_0_0_1px_rgba(255,210,66,0.85),0_0_0_6px_rgba(242,183,5,0.12),0_0_36px_rgba(242,183,5,0.35)]" />
++              <span className="mt-auto text-[20px] font-extrabold leading-[24px] text-[#FFE682]">{ch.lead.name}</span>
++              <span className="mt-4 text-[13px] leading-[18px] text-[#FFFBEB]/75">Toward {r.flips[0].good.toLowerCase()}</span>
++              <span className="mt-8 h-px w-full bg-[linear-gradient(90deg,rgba(255,210,66,0.7),rgba(255,210,66,0))]" />
++              <div className="mt-8 grid grid-cols-2 gap-8 text-[13px]">
++                <span className="flex flex-col"><span className="font-bold uppercase tracking-[0.08em] text-[#FFD242]">Minutes</span><span className="text-[18px] font-extrabold">{ch.minutes}</span></span>
++                <span className="flex min-w-0 flex-col"><span className="font-bold uppercase tracking-[0.08em] text-[#FFD242]">Voice</span><span className="truncate">{media.find((m) => m.slot === 'voice')?.name ?? '—'}</span></span>
++              </div>
++            </div>
++          </div>
++          <span className="mt-10 flex items-center justify-center gap-6 rounded-full bg-[linear-gradient(90deg,#FFE682,#FF881B)] py-10 text-[14px] font-bold text-[#241503]">
++            <Play size={14} fill="currentColor" /> Play
++          </span>
++        </div>
++      </div>
++      <figcaption className="text-[13px] text-adm-muted">Preview in the v8 card style</figcaption>
++    </figure>
++  )
++}
++
++function OutcomeSection({ r }: { r: SimResult }) {
++  return (
++    <Section eyebrow="5 · Expected outcome" title="Where the person could be" summary="A range, not a promise: the model’s pace, and a person running from 0.6× to 1.5× of it.">
++      <div className="grid gap-8 lg:grid-cols-2">
++        {r.outcomes.map((o, i) => (
++          <div key={r.plans[i].flip} className={`${READ.card} flex flex-col gap-10`}>
++            <div className="flex flex-wrap items-center justify-between gap-6">
++              <h3 className={READ.h3}>{r.flips[i].title}</h3>
++              <Chip tone="warning">Simulated</Chip>
++            </div>
++            <Range label="Check-in score after 4 weeks" lo={o.week4.slow} mid={o.week4.model} hi={o.week4.fast} start={o.start} />
++            <p className="text-[14px] leading-[1.5] text-adm-ink-2">
++              Good ({o.target}) in <strong className="text-adm-ink">{o.days.fast}–{o.days.slow} days</strong>, {o.days.model} at the model’s pace. Start {o.start}.
++            </p>
++            <p className="text-[13px] leading-[1.45] text-adm-muted">{o.basis}</p>
++          </div>
++        ))}
++      </div>
++    </Section>
++  )
++}
++
++function Range({ label: l, lo, mid, hi, start }: { label: string; lo: number; mid: number; hi: number; start: number }) {
++  return (
++    <div className="flex flex-col gap-6">
++      <span className="text-[14px] text-adm-ink-2">{l}: <strong className="tabular-nums text-adm-ink">{lo}–{hi}</strong> (model {mid})</span>
++      <div className="relative h-12 w-full rounded-full bg-adm-hover" aria-hidden="true">
++        <span className="absolute inset-y-0 w-2 bg-adm-muted" style={{ left: `${start}%` }} />
++        <span className="absolute inset-y-0 rounded-full bg-adm-s3/60" style={{ left: `${lo}%`, width: `${Math.max(1, hi - lo)}%` }} />
++        <span className="absolute -inset-y-2 w-4 rounded-full bg-adm-ink" style={{ left: `calc(${mid}% - 2px)` }} />
++        <span className="absolute inset-y-0 w-px border-l border-dashed border-adm-ink" style={{ left: '85%' }} />
++      </div>
++      <div className="flex justify-between text-[13px] text-adm-muted tabular-nums"><span>0</span><span>good 85</span></div>
++    </div>
++  )
++}
++
++const TONE_ICON = { info: Info, warning: AlertTriangle, stop: Octagon } as const
++
++function SafetySection({ r }: { r: SimResult }) {
++  return (
++    <Section eyebrow="6 · Safety" title="Safety notes and escalation">
++      <ul className={`${READ.card} flex flex-col gap-10`}>
++        {r.safety.map((n) => {
++          const I = TONE_ICON[n.tone]
++          return (
++            <li key={n.text} className="flex gap-10 text-[14px] leading-[1.5] text-adm-ink-2">
++              <I size={18} aria-hidden="true" className={`mt-2 shrink-0 ${n.tone === 'stop' ? 'text-adm-s2' : n.tone === 'warning' ? 'text-adm-s4' : 'text-adm-muted'}`} />
++              <span>{n.text}</span>
++            </li>
++          )
++        })}
++      </ul>
++    </Section>
++  )
++}
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 01fb99a..3402130 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -122,4 +122,6 @@ export const RELEASES = {
+   brainDashboard: BUILD.environment !== 'production',
+   /** Admin → AI brain → Roadmap: the head-of-product roadmap proposal for the business owner (phases and gates, swimlane timeline with worst-case branches, marketing per phase, risks, decisions, next two weeks). Staging only until asked. */
+   roadmap: BUILD.environment !== 'production',
++  /** Admin → Wellness model → Wellness simulator: pick a persona or set criteria and see what Aurelia would give that person (StateFlips, AKPs, chapter plan, journey, simulated outcome, safety). Pure view over the one model in src/admin/data/wellnessSim.ts. Staging only until asked. */
++  wellnessSim: BUILD.environment !== 'production',
+ } as const

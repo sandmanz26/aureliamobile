@@ -62,6 +62,12 @@ export const PAGE_HELP: Record<string, PageHelp> = {
     how: ['Read top to bottom: one sentence first, then each word, then the whole system.', 'Each colour stands for one idea and stays the same in every section.'],
     note: 'The sleep score’s start (25), target (85) and pace are planning assumptions, not measured.',
   },
+  '/admin/wellness-simulator': {
+    what: 'If a person with these criteria comes, what will they get from Aurelia: the StateFlips, the AKPs, the chapter plan, the journey, a simulated outcome and the safety notes.',
+    how: ['Pick a persona preset or change any field; everything below updates at once.', 'Tap an AKP for why it was picked. Excluded AKPs are listed with the reason.', 'The phone shows the first session card the person would see.'],
+    terms: [['Core first', 'Core AKPs are offered before extended ones; dormant ones never.'], ['Draft plan', 'Only sleep has a chapter template today; other StateFlips are planned from the chapter model and marked draft.']],
+    note: 'Deterministic: the same criteria always give the same result. Outcomes are simulated, not measured. The safety rules are ours, to review with a wellness lead.',
+  },
   '/admin/roadmap': {
     what: 'Our proposed path from today’s prototype to a product real people use and pay for: four phases, each ending in a go / no-go gate.',
     how: ['Start with "Where we are today", then pick a view from the switcher; the address remembers it, so a link opens the same view.', 'Timeline: four swimlanes with the critical path outlined, a gate at the end of each phase with its earliest and latest week, and the worst-case branches below. On a phone it reads top to bottom. Tap a phase or a branch for the detail.', 'Phases gives each phase in depth (deliverables, gate KPIs, team and hiring, budget, what we will not do); Marketing the go-to-market; Risks and branches the decision tree; Milestones what ships each month and what it waits for; Metrics the targets per phase.'],
