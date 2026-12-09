@@ -31,7 +31,7 @@ import { stateFlips } from './stateFlips'
  *    a dimension's score is the mean of its indicators (a judgement counts as
  *    one indicator), and the overall score is the weighted sum.
  *
- * U234 (J323): two headline numbers that never share a part. **Model thinking
+ * U235 (J324): two headline numbers that never share a part. **Model thinking
  * readiness** weighs the reasoning side (`cfg.thinking`); **production
  * readiness** (`real`) is the real side of every dimension except the
  * Knowledge base, whose real score is AKP backend readiness and belongs to
@@ -219,7 +219,7 @@ export interface ReadinessConfig {
   /** Built score needed to leave Concept; real scores needed for Pilot-ready and Market-ready. */
   stageAt: { prototypeBuilt: number; pilotReal: number; marketReal: number }
   blockers: Blocker[]
-  /** Model thinking readiness (U234): the parts of the brain that reason, and their weights (sum 1). */
+  /** Model thinking readiness (U235): the parts of the brain that reason, and their weights (sum 1). */
   thinking: { weights: Record<ThinkingPartId, number>; design: Judgement }
 }
 

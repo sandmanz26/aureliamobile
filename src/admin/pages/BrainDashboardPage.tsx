@@ -57,7 +57,7 @@ import {
  * engineering steps as levers; "What AKP covers"; and a collapsed validation
  * checklist (review, evidence, safety list, chapter content), not counted.
  *
- * U234 (J323), v4: dense ops layout; two headline numbers side by side, model
+ * U235 (J324), v4: dense ops layout; two headline numbers side by side, model
  * thinking readiness and production readiness, each with its own breakdown.
  */
 

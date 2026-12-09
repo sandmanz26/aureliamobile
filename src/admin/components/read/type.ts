@@ -15,7 +15,7 @@
  * Contrast: ink, ink-2 and muted all pass AA (4.5:1) on the surface and the
  * page background in light and dark; muted is the floor for any text.
  *
- * Rhythm (U234, J323, denser): 32px between sections on desktop (24 on a
+ * Rhythm (U235, J324, denser): 32px between sections on desktop (24 on a
  * phone), 12px between a heading and its content, 8px between tiles, 16px
  * padding inside a card. Hierarchy comes from type and rules, not whitespace:
  * a section heading sits over a hairline, with a small-caps eyebrow above it.

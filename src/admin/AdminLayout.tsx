@@ -314,7 +314,7 @@ const NAV2: NavGroup[] = [
     flat: true,
     items: [{ to: '/admin', label: 'Start here', end: true, flag: 'admin', hint: 'Where the work is, and which figures are sample data' }],
   },
-  // U234 (J323): two levels only. The long "AI brain" group is split into
+  // U235 (J324): two levels only. The long "AI brain" group is split into
   // Overview, Knowledge, Wellness model, People and market and Integrations;
   // every page has its own icon; the Operations divider (a third level) is
   // gone; the operations groups say "sample data" in their descriptions.

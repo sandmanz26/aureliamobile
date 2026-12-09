@@ -84,7 +84,7 @@ describe('brain readiness (U226)', () => {
   })
 })
 
-describe('two headline numbers (U234)', () => {
+describe('two headline numbers (U235)', () => {
   const r = readiness()
   it('thinking weights sum to 1 and the score is their weighted sum', () => {
     const w = THINKING_PART_IDS.map((id) => READINESS_CONFIG.thinking.weights[id])
