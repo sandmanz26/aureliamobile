@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-09 — Design system catalogue lists CollectibleCardV8 (U241, J330)
+
+`catalogue.test.ts` was red on `web_app`: `wellness/CollectibleCardV8.tsx` had no catalogue entry. Added it beside JourneyV8. No behaviour change.
+
+Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-09 — AKP 3.0 JSON export, orphans mapped by meaning, clusters matched by meaning (U240, J329)
 
 The AKP 3.0 records ship as a JSON export with a JSON Schema (`npm run build:akp-export` writes `public/data/akp3.json` and `akp3.schema.json`; a test checks them against a fresh build), with Download JSON / Schema links on AKP 3.0 and the Dashboard. The 383 orphans are compared by meaning with every StateFlip and sub-branch: 119 are mapped (score kept, labelled similarity), 264 retired as dormant. Simulation quality matches fallback persona clusters by meaning too (31 agents; still 66). AKP backend readiness 84 → 95, model thinking readiness 65 → 67. The AKP 3.0 fingerprint moved from 3b4c9367 to c75bfc19 because 119 rows changed tier; no id or name changed.

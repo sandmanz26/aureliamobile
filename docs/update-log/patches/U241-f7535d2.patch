@@ -1,0 +1,21 @@
+commit f7535d2df6d74596f03ffd1c0bbe6bf9a27916ff
+Author: Claude <noreply@anthropic.com>
+Date:   Wed Dec 9 09:13:52 2026 +0000
+
+    Design system catalogue: list CollectibleCardV8 (U241)
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/src/designsystem/catalogue.ts b/src/designsystem/catalogue.ts
+index 47a32d9..c3ba4d9 100644
+--- a/src/designsystem/catalogue.ts
++++ b/src/designsystem/catalogue.ts
+@@ -100,6 +100,7 @@ export const CATALOGUE: CatalogueEntry[] = [
+   // Progress and wellness
+   { file: 'wellness/FeelingProgress.tsx', name: 'FeelingProgress', pattern: 'progress', purpose: 'Progress told in words from the person’s own check-ins (design v5).', useWhen: 'Progress → Your goals in v5.', states: ['before the first session', 'with check-ins', 'two-week report'], where: 'Progress' },
+   { file: 'wellness/JourneyStoryV8.tsx', name: 'JourneyStoryV8', pattern: 'progress', purpose: 'The “Your journey” story: full-screen Wrapped-style cards, one big number each, a flip card and a share card (design v8).', useWhen: 'Opened from Progress → Journey in v8.', states: ['example chip', 'auto-advance', 'flipped', 'reduced motion (tap only)', 'share'], where: 'Progress' },
++  { file: 'wellness/CollectibleCardV8.tsx', name: 'CollectibleCardV8', pattern: 'progress', purpose: 'The collectible flip card: espresso card with a gold hairline, foil ribbon with the StateFlip phase, cover in a gold ring; the back shows why, three facts, a power meter and the top track (design v8).', useWhen: 'The For you deck and the journey story’s “What helped most” card in v8.', states: ['front', 'flipped', 'reduced motion (faces swap)'], where: 'Progress' },
+   { file: 'wellness/JourneyV8.tsx', name: 'JourneyV8', pattern: 'progress', purpose: 'Progress → Journey: the story cover, the For you deck and the v6 detail behind More (design v8).', useWhen: 'Progress → Journey in v8.', states: ['example', 'from check-ins', 'More open'], where: 'Progress' },
+   { file: 'wellness/DataSourcesV6.tsx', name: 'DataSourcesV6', pattern: 'progress', purpose: 'Data sources as one compact list with a connect sheet and a synced summary (design v6).', useWhen: 'Progress → Data sources in v6.', states: ['connected', 'not connected', 'connect sheet', 'synced'], where: 'Progress' },
+   { file: 'wellness/CoachPlannerV7.tsx', name: 'CoachPlannerV7', pattern: 'progress', purpose: 'The Coach Planner: up to three game plans from the AI brain, a two-week calendar, a daily check-in and the re-plan after it (design v7).', useWhen: 'Progress → Plan in v7.', states: ['no plan', 'plans', 'check-in sheet', 'need picker', 're-planned'], where: 'Progress' },
