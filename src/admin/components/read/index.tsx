@@ -61,20 +61,20 @@ export function KeyFact({ value, label, note }: { value: ReactNode; label: strin
   return (
     <div data-key-fact="" className="flex min-w-0 flex-col gap-6 rounded-16 border border-adm-line bg-adm-surface p-16 lg:p-20">
       <span className="text-28 font-semibold leading-none tabular-nums text-adm-ink">{value}</span>
-      <span className="text-13 leading-[1.45] text-adm-ink-2">{label}</span>
-      {note && <span className="text-12 leading-[1.45] text-adm-muted">{note}</span>}
+      <span className="text-[14px] font-medium leading-[1.45] text-adm-ink-2">{label}</span>
+      {note && <span className="text-[13px] leading-[1.45] text-adm-muted">{note}</span>}
     </div>
   )
 }
 
 export function Chip({ tone = 'neutral', children, dashed }: { tone?: ChipTone; children: ReactNode; dashed?: boolean }) {
-  return <span className={`inline-flex items-center gap-4 whitespace-nowrap rounded-full border px-8 py-2 text-12 font-medium leading-[1.35] ${dashed ? 'border-dashed' : ''} ${CHIP_TONE[tone]}`}>{children}</span>
+  return <span className={`inline-flex items-center gap-4 whitespace-nowrap rounded-full border px-10 py-2 text-[13px] font-medium leading-[1.4] ${dashed ? 'border-dashed' : ''} ${CHIP_TONE[tone]}`}>{children}</span>
 }
 
 /** A round initial or icon at the start of a row. */
 export function Lead({ children, color }: { children: ReactNode; color?: string }) {
   return (
-    <span aria-hidden="true" className="flex size-36 shrink-0 items-center justify-center rounded-full bg-adm-hover text-14 font-semibold text-adm-ink" style={color ? { background: color, color: '#fff' } : undefined}>
+    <span aria-hidden="true" className="flex size-40 shrink-0 items-center justify-center rounded-full bg-adm-hover text-[15px] font-semibold text-adm-ink" style={color ? { background: color, color: '#fff' } : undefined}>
       {children}
     </span>
   )
@@ -103,8 +103,8 @@ export function ScanList({ items, onOpen, label }: { items: ScanItem[]; onOpen: 
           >
             {it.lead}
             <span className="flex min-w-0 flex-1 flex-col gap-4">
-              <span className="text-15 font-semibold leading-[1.35] text-adm-ink">{it.title}</span>
-              {it.line && <span className="text-13 leading-[1.5] text-adm-ink-2">{it.line}</span>}
+              <span className="text-[16px] font-semibold leading-[1.35] text-adm-ink">{it.title}</span>
+              {it.line && <span className="text-[14px] leading-[1.5] text-adm-ink-2">{it.line}</span>}
               {it.chips && <span className="mt-2 flex flex-wrap gap-6">{it.chips}</span>}
             </span>
             <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-adm-muted" />
@@ -115,7 +115,7 @@ export function ScanList({ items, onOpen, label }: { items: ScanItem[]; onOpen: 
   )
 }
 
-export function DetailDrawer(props: { open: boolean; title: string; kicker?: string; onClose: () => void; footer?: ReactNode; children: ReactNode }) {
+export function DetailDrawer(props: { open: boolean; title: string; kicker?: string; icon?: ReactNode; meta?: ReactNode; onClose: () => void; footer?: ReactNode; children: ReactNode }) {
   return <Drawer {...props} />
 }
 
@@ -126,7 +126,7 @@ export function DetailList({ rows }: { rows: { label: string; value: ReactNode }
       {rows.map((r) => (
         <div key={r.label} className="flex flex-col gap-4">
           <dt className={READ.eyebrow}>{r.label}</dt>
-          <dd className="text-15 leading-[1.6] text-adm-ink">{r.value}</dd>
+          <dd className="text-[16px] leading-[1.6] text-adm-ink">{r.value}</dd>
         </div>
       ))}
     </dl>
@@ -136,10 +136,10 @@ export function DetailList({ rows }: { rows: { label: string; value: ReactNode }
 export function Disclosure({ label = 'Details', hint, children, defaultOpen }: { label?: string; hint?: string; children: ReactNode; defaultOpen?: boolean }) {
   return (
     <details data-disclosure="" open={defaultOpen} className="group min-w-0 rounded-16 border border-adm-line bg-adm-surface">
-      <summary className="flex cursor-pointer list-none items-center gap-10 px-16 py-14 text-15 font-semibold text-adm-ink lg:px-20 [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-10 px-16 py-14 text-[16px] font-semibold text-adm-ink lg:px-20 [&::-webkit-details-marker]:hidden">
         <ChevronDown size={18} aria-hidden="true" className="shrink-0 text-adm-muted transition-transform group-open:rotate-180" />
         <span className="min-w-0 flex-1">{label}</span>
-        {hint && <span className="hidden text-13 font-normal text-adm-muted sm:inline">{hint}</span>}
+        {hint && <span className="hidden text-[14px] font-normal text-adm-muted sm:inline">{hint}</span>}
       </summary>
       <div className="flex min-w-0 flex-col gap-16 border-t border-adm-line px-16 py-16 lg:px-20 lg:py-20">{children}</div>
     </details>

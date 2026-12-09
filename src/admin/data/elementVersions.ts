@@ -144,7 +144,17 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
     key: '/admin/brain-dashboard',
     name: 'Dashboard',
     history: [
+      { version: 'v2', date: '2026-12-09', uid: 'U231', change: 'The admin type scale; one line under the gauge on what the real number counts, with an “i” for how it is reached (weight × real score per dimension); “AKP readiness” after the hero (tiers, evidence, review, naming, orphans, StateFlip and chapter-plan coverage), sharing the Knowledge base score so it is counted once.' },
       { version: 'v1', date: '2026-12-08', uid: 'U226', change: 'How ready the AI brain is for the real market: real readiness and design maturity from ten dimensions, a drawer per dimension, the blockers by impact, the overview of everything and the trend.' },
+    ],
+  },
+  {
+    key: '/admin/dictionary',
+    name: 'Dictionary',
+    history: [
+      { version: 'v3', date: '2026-12-09', uid: 'U231', change: 'Redesigned for clarity: each word a card (term, one sentence, the example as a quote), topic chips with icons in a sticky bar with the search, clear group headers, a drawer with the full meaning, where it is used and related words; key facts removed; the AKP 3.0 words (sub-branch, phase, tier, evidence level, review status) added.' },
+      { version: 'v2', date: '2026-12-08', uid: 'U224', change: 'Reading pass: key facts, rows with one sentence and an example, A–Z order, the detail in a drawer.' },
+      { version: 'v1', date: '2026-11-29', uid: 'U163', change: 'Dictionary: 28 words in six groups, each with an icon, the shared meaning, an example and where it appears; searchable.' },
     ],
   },
   {
@@ -158,6 +168,7 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
     key: '/admin/api-hub',
     name: 'API Hub',
     history: [
+      { version: 'v7', date: '2026-12-09', uid: 'U231', change: 'The admin type scale; tiles exactly 4 a row on desktop, 2 on a tablet, 1 on a phone, titles wrap; a vendor initial leads every supplier row; every drawer header has its icon beside the title.' },
       { version: 'v6', date: '2026-12-08', uid: 'U227', change: 'The middle ground: compact tiles (about 240 × 150, 32px icon, what the task does, the default with its price per chapter, status counts), an "All suppliers" table grouped by task (rows open the supplier card), and the matrix and tournament cards with a sentence and key values (champion and price per task).' },
       { version: 'v5', date: '2026-12-08', uid: 'U225', change: 'Make it breathe: title, one line and seven task tiles (icon, colour, supplier count, planned default). Suppliers, the full supplier card, the function matrix and the tournament simulation open in one drawer; status and label notes behind the "i".' },
       { version: 'v4', date: '2026-12-08', uid: 'U224', change: 'Reading pass: key facts first, suppliers as rows per task with the full card in a drawer, the function table as a matrix that opens the words, scoring and limits behind a disclosure.' },

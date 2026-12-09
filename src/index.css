@@ -65,10 +65,18 @@
 :root:has(.adm-root, .gd) {
   --font-sans: 'Source Sans 3', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
-/* Source Sans runs narrower than Mulish, so the admin's dense sizes step
-   up one pixel to keep the same reading size. */
+/* The admin type scale (U231, J320). Source Sans 3 stays the admin face:
+   it is narrower than Mulish at the same size, so a dense table fits more
+   per line, its figures have true tabular forms, and its x-height holds up
+   at 14px where Mulish's wide rounds start to blur. Mulish stays the brand
+   face of the consumer app.
+
+   The numbered utilities are remapped inside the admin so no readable text
+   can render below 13px: text-11 and text-12 both render 13px (12px is kept
+   only for small-caps labels, written as text-[12px] with tracking), text-13
+   is the 14px secondary line and text-15 the 16px body. */
 :root:has(.adm-root) {
-  --text-11: 12px;
+  --text-11: 13px;
   --text-12: 13px;
   --text-13: 14px;
   --text-15: 16px;

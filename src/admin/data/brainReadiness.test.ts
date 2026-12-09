@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DIMENSION_IDS, READINESS_CONFIG, READINESS_HISTORY, brainFacts, countOpenQuestions, readiness, stageOf } from './brainReadiness'
+import { DIMENSION_IDS, READINESS_CONFIG, READINESS_HISTORY, akpReadiness, brainFacts, countOpenQuestions, readiness, stageOf } from './brainReadiness'
 
 const whole = (n: number) => Number.isInteger(n) && n >= 0 && n <= 100
 
@@ -79,5 +79,21 @@ describe('brain readiness (U226)', () => {
     expect(last.version).toBe(READINESS_CONFIG.version)
     expect(last.date).toBe(READINESS_CONFIG.lastReviewed)
     expect({ real: last.real, built: last.built }).toEqual({ real: r.real, built: r.built })
+  })
+})
+
+describe('AKP readiness (U231)', () => {
+  const a = akpReadiness()
+  const k = readiness().dimensions.find((d) => d.id === 'knowledge')!
+  it('shares its score with the knowledge-base dimension, so nothing is counted twice', () => {
+    expect({ real: a.real, built: a.built }).toEqual({ real: k.real, built: k.built })
+    expect(a.tiers.core + a.tiers.extended + a.tiers.dormant).toBe(a.total)
+    expect(a.evidence.backed + a.evidence.practice + a.evidence.draft).toBe(a.total)
+  })
+  it('reads AKP 3.0: nothing reviewed, 125 StateFlips, only sleep planned', () => {
+    expect(a.reviewedShare).toBe(0)
+    expect(a.kit.of).toBe(125)
+    expect(a.plans.ready).toBe(1)
+    expect(a.raise.every((x) => Number.isInteger(x.points) && x.points >= 0)).toBe(true)
   })
 })

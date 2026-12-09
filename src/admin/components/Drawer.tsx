@@ -8,8 +8,12 @@ import { createPortal } from 'react-dom'
  * page would pin a fixed box to itself), modal, with focus kept inside while
  * it is open and given back on close. Escape, the overlay and the close
  * button all close it. Below `lg` it is a full-width sheet.
+ *
+ * Header (U231, J320): an optional 40px leading `icon` (a task icon or an
+ * initial in a coloured circle), then kicker, title and `meta` in one column,
+ * then the close button, all on one grid line so every drawer aligns.
  */
-export function Drawer({ open, title, kicker, onClose, footer, children }: { open: boolean; title: string; kicker?: string; onClose: () => void; footer?: ReactNode; children: ReactNode }) {
+export function Drawer({ open, title, kicker, icon, meta, onClose, footer, children }: { open: boolean; title: string; kicker?: string; icon?: ReactNode; meta?: ReactNode; onClose: () => void; footer?: ReactNode; children: ReactNode }) {
   const panel = useRef<HTMLDivElement>(null)
   const closeRef = useRef(onClose)
   const titleId = useId()
@@ -65,24 +69,26 @@ export function Drawer({ open, title, kicker, onClose, footer, children }: { ope
         aria-labelledby={titleId}
         className="relative flex h-full w-full flex-col bg-adm-surface shadow-2xl lg:max-w-[460px]"
       >
-        <div className="flex items-start justify-between gap-12 border-b border-adm-line px-16 py-14 lg:px-20">
-          <div className="flex min-w-0 flex-col gap-2">
-            {kicker && <span className="text-11 font-semibold uppercase tracking-wider text-adm-muted">{kicker}</span>}
-            <h2 id={titleId} className="text-15 font-semibold text-adm-ink">
+        <div data-drawer-header="" className="flex items-center gap-12 border-b border-adm-line px-16 py-16 lg:px-20">
+          {icon && <span className="flex size-40 shrink-0 items-center justify-center">{icon}</span>}
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            {kicker && <span className="text-[12px] font-semibold uppercase leading-[16px] tracking-[0.08em] text-adm-muted">{kicker}</span>}
+            <h2 id={titleId} className="text-[20px] font-semibold leading-[26px] tracking-[-0.01em] text-adm-ink">
               {title}
             </h2>
+            {meta && <div className="mt-2 text-[14px] leading-[1.45] text-adm-ink-2">{meta}</div>}
           </div>
           <button
             type="button"
             aria-label="Close"
             data-drawer-close
             onClick={onClose}
-            className="flex size-32 shrink-0 items-center justify-center rounded-8 text-adm-muted hover:bg-adm-hover hover:text-adm-ink focus-visible:outline-2 focus-visible:outline-adm-accent"
+            className="flex size-40 shrink-0 items-center justify-center self-start rounded-full text-adm-muted hover:bg-adm-hover hover:text-adm-ink focus-visible:outline-2 focus-visible:outline-adm-accent"
           >
-            <X size={16} aria-hidden="true" />
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-14 overflow-y-auto px-16 py-14 lg:px-20">{children}</div>
+        <div className="flex min-w-0 flex-1 flex-col gap-16 overflow-y-auto px-16 py-16 text-[16px] leading-[1.6] lg:px-20">{children}</div>
         {footer && <div className="flex flex-wrap items-center gap-8 border-t border-adm-line px-16 py-12 lg:px-20">{footer}</div>}
       </div>
     </div>,

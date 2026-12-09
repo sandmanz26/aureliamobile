@@ -131,6 +131,11 @@
    Buyer agent tables. In the base layer so every text-* utility still wins. */
 @layer base {
   .adm-root { color: var(--color-adm-ink); }
+  /* U231 (J320): body 16/1.6 in three weights (400/500/600), figures in
+     tables and numbers tabular so columns line up. */
+  .adm-root { font-size: 16px; line-height: 1.6; }
+  .adm-root :is(table, td, th, dd, [data-key-fact], .tabular-nums) { font-variant-numeric: tabular-nums; }
+  .adm-root :is(h1, h2, h3) { text-wrap: balance; }
 }
 .adm-root { color-scheme: light; }
 @media (prefers-color-scheme: dark) {
@@ -166,7 +171,7 @@
   letter-spacing: normal;
   font-size: 13px;
 }
-.adm-root[data-nav2] :is(.text-10, .text-11) {
-  font-size: 12px;
-  line-height: 16px;
+.adm-root :is(.text-10, .text-11) {
+  font-size: 13px;
+  line-height: 18px;
 }

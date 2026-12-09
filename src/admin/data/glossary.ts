@@ -70,6 +70,12 @@ export const GLOSSARY = {
   'target-share': { term: 'Share of target reached', plain: 'How far a number is towards its target, from 0 to 100%. It is not a probability.' },
   'cost-per-flip': { term: 'Cost per StateFlip', plain: 'What it costs to make the chapters for one person who reaches the good state. It includes the people it does not help.' },
   'causal-layer': { term: 'Causal layer', plain: 'DOJO’s three speeds of change. Moods move in days, habits in weeks, skills in months.' },
+  // AKP 3.0 vocabulary (U231, J320), as AKP 3.0 and its red team settled it.
+  phase: { term: 'Phase', plain: 'A chapter’s stage in a StateFlip: Mood, Habit or Skill. Layer now means only an AKP’s depth.' },
+  'sub-branch': { term: 'Sub-branch', plain: 'The level under an AKP dimension, like a Business dimension code or a Wellness sub-topic. The full path is function, dimension, layer, sub-branch, AKP.' },
+  tier: { term: 'Tier (core, extended, dormant)', plain: 'Where an AKP sits in AKP 3.0. Core is what the planner uses, extended is offered when the core has nothing, dormant is kept but unused.' },
+  'evidence-level': { term: 'Evidence level', plain: 'How well an AKP is supported. Evidence-backed cites a published study; practice-based comes from the business owner’s workbooks; draft was written by us.' },
+  'review-status': { term: 'Review status', plain: 'Whether a person has checked an AKP: unreviewed, reviewed, approved or retired. No AKP is reviewed yet.' },
   // U151 (J208): the words of the report summaries' header card.
   mvp: { term: 'MVP', plain: 'Minimum viable product: the first version good enough to put in front of real paying users. Its goals are the team’s targets.' },
   persona: { term: 'Persona', plain: 'A made-up person with an age, a country, a life and doubts, used to test ideas before real users. Not evidence.' },

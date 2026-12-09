@@ -495,3 +495,64 @@ export function readiness(f: BrainFacts = brainFacts(), cfg: ReadinessConfig = R
     .sort((a, b) => b.impact - a.impact || a.id.localeCompare(b.id))
   return { version: cfg.version, lastReviewed: cfg.lastReviewed, real: base.real, built: base.built, stage: STAGES[si], next: STAGES[si + 1] ?? null, dimensions: base.dimensions, blockers }
 }
+
+/* ======================================================== AKP readiness */
+
+/**
+ * AKP readiness (U231, J320): the knowledge base read closely, from AKP 3.0
+ * and the AKP Explorer. Its score IS the Knowledge base dimension's (real and
+ * design, same indicators, same weight in the total), so the dashboard shows
+ * it twice without counting it twice. The extra figures here (naming,
+ * orphans, evidence split, chapter-plan coverage) are context, not scored.
+ */
+export interface AkpReadiness {
+  total: number
+  tiers: { core: number; extended: number; dormant: number }
+  reviewed: number
+  /** Reviewed or approved ÷ core, 0–100. */
+  reviewedShare: number
+  evidence: { backed: number; practice: number; draft: number }
+  /** 3.0 names that pass every naming rule ÷ all AKPs, and how many 2.1 names had to be fixed for it. */
+  naming: { compliant: number; fixed: number; idsChanged: number }
+  orphans: number
+  /** StateFlips whose chapter kit (script, voice, music, image) the core can fill. */
+  kit: { ready: number; of: number }
+  /** StateFlips with a chapter-by-chapter plan (sleep only today). */
+  plans: { ready: number; of: number }
+  real: number
+  built: number
+  weight: number
+  /** The dimension it shares its score with. */
+  dimension: DimensionId
+  raise: { title: string; points: number; line: string }[]
+}
+
+export function akpReadiness(f: BrainFacts = brainFacts(), cfg: ReadinessConfig = READINESS_CONFIG): AkpReadiness {
+  const s = akp3Summary()
+  const r = readiness(f, cfg)
+  const k = r.dimensions.find((d) => d.id === 'knowledge')!
+  const gain = (done: Partial<BrainFacts>) => {
+    const after = score({ ...f, ...done }, cfg).dimensions.find((d) => d.id === 'knowledge')!
+    return after.real - k.real
+  }
+  return {
+    total: f.akpTotal,
+    tiers: { core: f.akpCore, extended: f.akpExtended, dormant: f.akpDormant },
+    reviewed: f.akpReviewed,
+    reviewedShare: share(f.akpReviewed, f.akpCore),
+    evidence: { backed: f.akpEvidenceBacked, practice: f.akpPracticeBased, draft: s.byEvidence.draft },
+    naming: { compliant: s.total, fixed: s.namesFixed, idsChanged: s.idsChanged },
+    orphans: f.akpOrphan,
+    kit: { ready: f.flipsKitReady, of: f.flips },
+    plans: { ready: f.flipsWithPlan, of: f.flips },
+    real: k.real,
+    built: k.built,
+    weight: k.weight,
+    dimension: 'knowledge',
+    raise: [
+      { title: 'Review the core', points: gain({ akpReviewed: f.akpCore }), line: `A wellness expert reads the ${fmt(f.akpCore)} core AKPs: name, definition, source and claim check.` },
+      { title: 'Name the evidence', points: gain({ akpEvidenceBacked: Math.round(f.akpTotal / 4) }), line: 'One AKP in four cites a published source on the AKP itself.' },
+      { title: 'Both, the review blocker', points: gain(cfg.blockers.find((b) => b.id === 'review')?.done ?? {}), line: 'The “Review the core AKPs” blocker as configured: points to the knowledge base, not the total.' },
+    ],
+  }
+}

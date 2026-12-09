@@ -113,7 +113,7 @@ describe('Dictionary keeps every field', () => {
   it('opens every word with its full meaning, example and where it is used', () => {
     const { container } = draw(<DictionaryPage />)
     const rows = [...container.querySelectorAll<HTMLElement>('[data-scan-row]')]
-    expect(rows.length).toBe(32)
+    expect(rows.length).toBe(37)
     for (const r of rows) {
       const key = r.dataset.scanRow as keyof typeof GLOSSARY
       fireEvent.click(r.querySelector('button')!)
@@ -128,10 +128,10 @@ describe('Dictionary keeps every field', () => {
   it('has A–Z order and search', () => {
     const { getByText, getByLabelText, container } = draw(<DictionaryPage />)
     fireEvent.click(getByText('A–Z'))
-    expect(container.querySelectorAll('[data-scan-row]').length).toBe(32)
+    expect(container.querySelectorAll('[data-scan-row]').length).toBe(37)
     fireEvent.change(getByLabelText('Find a word'), { target: { value: 'stateflip' } })
     expect(container.querySelectorAll('[data-scan-row]').length).toBeGreaterThan(0)
-    expect(container.querySelectorAll('[data-scan-row]').length).toBeLessThan(32)
+    expect(container.querySelectorAll('[data-scan-row]').length).toBeLessThan(37)
   })
 })
 

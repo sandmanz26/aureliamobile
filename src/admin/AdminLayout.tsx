@@ -579,9 +579,9 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 
   const link = (item: NavItem, Icon?: LucideIcon) =>
     item.coming ? (
-      <span key={item.to} aria-disabled="true" className="flex items-center justify-between gap-10 rounded-8 px-10 py-6 text-13 text-white/55" title="Planned, not built yet">
+      <span key={item.to} aria-disabled="true" className="flex items-center justify-between gap-10 rounded-8 px-10 py-6 text-13 text-white/70" title="Planned, not built yet">
         {item.label}
-        <span className="rounded-full border border-white/15 px-6 text-12 text-white/55">coming</span>
+        <span className="rounded-full border border-white/15 px-6 text-12 text-white/70">coming</span>
       </span>
     ) : (
     <Link
@@ -598,7 +598,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
     >
       {Icon && <Icon size={15} aria-hidden="true" />}
       <span className="min-w-0 flex-1">{item.label}</span>
-      {item.external && <ExternalLink size={12} aria-label="opens the wiki" className="shrink-0 text-white/40" />}
+      {item.external && <ExternalLink size={12} aria-label="opens the wiki" className="shrink-0 text-white/60" />}
     </Link>
   )
 
@@ -615,10 +615,10 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
     const row = 'flex items-center gap-10 rounded-8 outline-none focus-visible:ring-2 focus-visible:ring-adm-gold/70'
     const item2 = (item: NavItem, Icon?: LucideIcon) => {
       const top = !!Icon
-      const size = top ? `${row} h-36 px-12 text-14 font-semibold` : `${row} h-32 pl-12 pr-12 text-13`
+      const size = top ? `${row} h-40 px-12 text-[15px] font-semibold` : `${row} h-34 pl-12 pr-12 text-[14px] font-medium`
       const ChildIcon = top ? undefined : ITEM_ICONS[item.to]
       return item.coming ? (
-        <span key={item.to} aria-disabled="true" className={`${size} text-white/55`} title="Planned, not built yet">
+        <span key={item.to} aria-disabled="true" className={`${size} text-white/70`} title="Planned, not built yet">
           {ChildIcon && <ChildIcon size={16} aria-hidden="true" className="shrink-0" />}
           <span className="truncate">{item.label} · coming soon</span>
         </span>
@@ -642,14 +642,14 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
           {Icon && <Icon size={18} aria-hidden="true" className="shrink-0" />}
           {ChildIcon && <ChildIcon size={16} aria-hidden="true" className="shrink-0 opacity-80" />}
           <span className="min-w-0 flex-1 truncate">{item.label}</span>
-          {item.external && <ExternalLink size={13} aria-label="opens the wiki" className="shrink-0 text-white/45" />}
+          {item.external && <ExternalLink size={13} aria-label="opens the wiki" className="shrink-0 text-white/65" />}
         </Link>
       )
     }
     return (
       <div className="flex flex-col">
         <div className="px-12 pt-12">
-          <label className="flex h-36 items-center gap-8 rounded-8 bg-white/6 px-12 text-white/55 focus-within:bg-white/10 focus-within:text-white/80 focus-within:ring-2 focus-within:ring-adm-gold/70">
+          <label className="flex h-36 items-center gap-8 rounded-8 bg-white/6 px-12 text-white/70 focus-within:bg-white/10 focus-within:text-white/80 focus-within:ring-2 focus-within:ring-adm-gold/70">
             <Search size={14} aria-hidden="true" />
             <input
               ref={inputRef}
@@ -659,14 +659,14 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
               onKeyDown={onInputKey}
               placeholder="Search menu"
               aria-label="Search the admin menu"
-              className="min-w-0 flex-1 bg-transparent text-13 text-white outline-none placeholder:text-white/50 [&::-webkit-search-cancel-button]:hidden"
+              className="min-w-0 flex-1 bg-transparent text-13 text-white outline-none placeholder:text-white/65 [&::-webkit-search-cancel-button]:hidden"
             />
             {query ? (
-              <button type="button" aria-label="Clear search" onClick={() => setQuery('')} className="text-white/55 hover:text-white">
+              <button type="button" aria-label="Clear search" onClick={() => setQuery('')} className="text-white/70 hover:text-white">
                 <X size={13} />
               </button>
             ) : (
-              <kbd className="rounded-4 border border-white/15 px-4 font-sans text-12 text-white/50">/</kbd>
+              <kbd className="rounded-4 border border-white/15 px-4 font-sans text-12 text-white/65">/</kbd>
             )}
           </label>
         </div>
@@ -682,7 +682,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
             return (
               <section key={group.section} className="mt-12 flex flex-col" aria-label={group.section}>
                 {group.divider && (
-                  <p className="mb-8 mt-12 border-t border-white/10 px-12 pt-16 text-12 font-medium text-white/55">{group.divider}</p>
+                  <p className="mb-8 mt-12 border-t border-white/10 px-12 pt-16 text-12 font-medium text-white/70">{group.divider}</p>
                 )}
                 <button
                   type="button"
@@ -713,7 +713,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex flex-col">
       <div className="px-12 pt-12">
-        <label className="flex items-center gap-8 rounded-8 bg-white/6 px-10 py-6 text-white/50 focus-within:bg-white/10 focus-within:text-white/80 focus-within:ring-2 focus-within:ring-adm-gold/70">
+        <label className="flex items-center gap-8 rounded-8 bg-white/6 px-10 py-6 text-white/65 focus-within:bg-white/10 focus-within:text-white/80 focus-within:ring-2 focus-within:ring-adm-gold/70">
           <Search size={14} aria-hidden="true" />
           <input
             ref={inputRef}
@@ -723,14 +723,14 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
             onKeyDown={onInputKey}
             placeholder="Search menu"
             aria-label="Search the admin menu"
-            className="min-w-0 flex-1 bg-transparent text-13 text-white outline-none placeholder:text-white/40 [&::-webkit-search-cancel-button]:hidden"
+            className="min-w-0 flex-1 bg-transparent text-13 text-white outline-none placeholder:text-white/60 [&::-webkit-search-cancel-button]:hidden"
           />
           {query ? (
-            <button type="button" aria-label="Clear search" onClick={() => setQuery('')} className="text-white/50 hover:text-white">
+            <button type="button" aria-label="Clear search" onClick={() => setQuery('')} className="text-white/65 hover:text-white">
               <X size={13} />
             </button>
           ) : (
-            <kbd className={`rounded-4 border border-white/15 px-4 font-sans ${RELEASES.adminNav2 ? 'text-12' : 'text-10'} text-white/40`}>/</kbd>
+            <kbd className={`rounded-4 border border-white/15 px-4 font-sans ${RELEASES.adminNav2 ? 'text-12' : 'text-10'} text-white/60`}>/</kbd>
           )}
         </label>
       </div>
@@ -763,18 +763,18 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                 </span>
                 <span className="flex items-center gap-6">
                   {!isOpen && !RELEASES.adminNav2 && <span className="text-11 font-medium tabular-nums text-white/30">{group.items.length}</span>}
-                  <ChevronRight size={13} className={`text-white/40 transition-transform ${isOpen ? 'rotate-90' : ''}`} aria-hidden="true" />
+                  <ChevronRight size={13} className={`text-white/60 transition-transform ${isOpen ? 'rotate-90' : ''}`} aria-hidden="true" />
                 </span>
               </button>
               {RELEASES.adminNav2 && group.description && isOpen && q === '' && (
-                <p className="mb-4 ml-[35px] pr-8 text-12 leading-snug text-white/45">{group.description}</p>
+                <p className="mb-4 ml-[35px] pr-8 text-12 leading-snug text-white/65">{group.description}</p>
               )}
               {isOpen && (
                 <div className="mb-6 ml-[17px] flex flex-col gap-1 border-l border-white/10 pl-6">
                   {group.items.map((item, i) => (
                     <div key={item.to} className="flex flex-col">
                       {RELEASES.adminNav2 && item.sub && item.sub !== group.items[i - 1]?.sub && (
-                        <span className="px-10 pb-2 pt-6 text-12 font-medium text-white/40">{item.sub}</span>
+                        <span className="px-10 pb-2 pt-6 text-12 font-medium text-white/60">{item.sub}</span>
                       )}
                       {link(item)}
                     </div>
@@ -801,12 +801,12 @@ function RailFooter({ onNavigate }: { onNavigate?: () => void }) {
       >
         <BookMarked size={16} aria-hidden="true" className="shrink-0" />
         <span className="min-w-0 flex-1 truncate">Team wiki</span>
-        <ExternalLink size={13} aria-label="opens the wiki" className="shrink-0 text-white/45" />
+        <ExternalLink size={13} aria-label="opens the wiki" className="shrink-0 text-white/65" />
       </NavLink>
       <div className="flex items-center gap-10 px-12 pt-4">
         <span aria-hidden="true" className="flex size-24 shrink-0 items-center justify-center rounded-full bg-white/10 text-11 font-semibold text-white">W</span>
         <span className="min-w-0 truncate text-12 font-medium text-white">Werner S.</span>
-        <span className="ml-auto shrink-0 text-12 text-white/55">Super Admin</span>
+        <span className="ml-auto shrink-0 text-12 text-white/70">Super Admin</span>
       </div>
     </div>
   )
@@ -833,7 +833,7 @@ export function AdminLayout() {
         ) : (
           <div className="border-t border-white/8 px-20 py-12">
             <p className="text-12 font-medium text-white">Werner S.</p>
-            <p className="text-11 text-white/45">Super Admin</p>
+            <p className="text-11 text-white/65">Super Admin</p>
             <div className="mt-10">
               <BuildBadge dark />
             </div>
@@ -863,7 +863,7 @@ export function AdminLayout() {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className={`flex shrink-0 items-center gap-12 border-b border-adm-line bg-adm-surface px-16 lg:px-24 ${nav2 ? 'h-40' : 'h-56'}`}>
+        <header className={`flex shrink-0 items-center gap-12 border-b border-adm-line bg-adm-surface px-16 lg:px-24 ${nav2 ? 'h-48' : 'h-56'}`}>
           <button
             type="button"
             aria-label="Open admin menu"
@@ -874,7 +874,7 @@ export function AdminLayout() {
           </button>
           {nav2 ? (
             <div className="flex min-w-0 flex-1 items-center justify-between gap-8">
-              <span className="truncate text-12 text-adm-muted">
+              <span className="truncate text-[14px] text-adm-muted">
                 {trail && trail.group !== trail.item ? (
                   <>
                     {trail.group} <span aria-hidden="true">›</span> <span className="font-medium text-adm-ink">{trail.item}</span>
@@ -885,7 +885,7 @@ export function AdminLayout() {
               </span>
               <span className="flex shrink-0 items-center gap-6">
               {RELEASES.adminHelp && <PageHelpButton pathname={pathname} title={trail?.item ?? 'Admin'} hint={trail?.hint} />}
-              <UpdatedChip />
+              <span className="hidden sm:contents"><UpdatedChip /></span>
               <span
                 className="shrink-0 rounded-full bg-adm-hover px-8 py-2 text-12 font-medium text-adm-ink-2"
                 title={`${BUILD.label}: there is no backend yet, so every figure in the admin is mock or simulated unless a page says it was measured.`}
