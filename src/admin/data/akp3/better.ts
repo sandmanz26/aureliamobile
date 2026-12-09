@@ -62,7 +62,7 @@ export function better(): Better {
       { id: 'ids', what: 'Ids safe from renumbering', before: 'No: one new AKP renumbered every id after it', after: `Yes: frozen and pinned (${akp3Fingerprint(rows) ? 'fingerprint' : 'none'})`, why: `${fmt(s.idsChanged)} ids changed once, to the naming v2 pattern, and will not move again; a new AKP takes the next free number.` },
       { id: 'tiers', what: 'Tiers', before: `None: all ${fmt(live)} live AKPs equal`, after: `Core ${fmt(s.byTier.core)} · extended ${fmt(s.byTier.extended)} · dormant ${fmt(s.byTier.dormant)}`, why: 'The planner and chapter builder choose from the core first, the extended set is the fallback and dormant AKPs are never offered.' },
       { id: 'offered', what: 'AKPs offered to the chapter builder', before: fmt(live), after: `${fmt(offered)}, core first`, why: `A script slot now starts from ${fmt(s.coreByMedia.script)} core scripts instead of ${fmt(s.allByMedia.script)}.` },
-      { id: 'orphans', what: 'Orphans (no link in or out)', before: `${fmt(s.byReason.orphan)}, offered like any other AKP`, after: `${fmt(s.byReason.orphan)}, set aside as dormant`, why: 'The same AKPs, found the same way. 3.0 stops them reaching a chapter; it does not map them yet.' },
+      { id: 'orphans', what: 'Orphans (no link in or out)', before: `${fmt(s.orphanMap.found)}, offered like any other AKP`, after: `${fmt(s.orphanMap.left)}: ${fmt(s.orphanMap.mapped)} mapped by meaning, ${fmt(s.orphanMap.retired)} retired`, why: `The same ${fmt(s.orphanMap.found)} AKPs. Each was compared by meaning with every StateFlip and sub-branch; ${fmt(s.orphanMap.mapped)} scored ${s.orphanMap.threshold} or more and now link to one (${fmt(s.orphanMap.toFlip)} to a StateFlip, ${fmt(s.orphanMap.toBranch)} to a sub-branch), each with its score. The rest are retired as dormant, kept and searchable.` },
       { id: 'duplicates', what: 'Duplicate names in one dimension', before: fmt(dupBefore), after: fmt(dupAfter), why: 'Every AKP can be told apart by name inside its dimension.' },
       { id: 'coverage', what: `StateFlips a chapter can be built for from a small set`, before: `Only by searching all ${fmt(live)} AKPs`, after: `${fmt(s.kitReady)} of ${fmt(s.flips)} from the core alone`, why: 'Every StateFlip finds a script, voice, music and image AKP among the core.' },
       { id: 'taxonomy', what: 'Business dimensions (empty ones)', before: `${biz + 2} (2)`, after: `${biz} (${bizEmpty})`, why: 'The two empty ones fold into Brand, where their rows already were. Marketing is a named group inside Brand; a chapter’s stage is a Phase, so layer means one thing.' },
@@ -149,13 +149,14 @@ export function concerns(): Concern[] {
 export function stillOpen(): { title: string; status: string }[] {
   const s = akp3Summary()
   const b = akpBackendReadiness()
-  const orphans = b.criteria.find((c) => c.id === 'orphans')!
+  const chapters = b.criteria.find((c) => c.id === 'chapters')!
   const contract = b.criteria.find((c) => c.id === 'contract')!
   return [
     { title: 'Expert review', status: `${fmt(s.byReview.reviewed + s.byReview.approved)} of ${fmt(s.byTier.core)} core AKPs reviewed; the workflow is ready.` },
     { title: 'Evidence', status: `${fmt(s.byEvidence['evidence-backed'])} AKPs cite a published study; ${fmt(s.byEvidence['practice-based'])} come from your workbooks.` },
     { title: 'Safety list', status: 'No AKP carries contraindications yet.' },
-    { title: 'Export for the backend', status: `${contract.value}: a JSON export and its schema would add the most to the backend score.` },
-    { title: 'Orphans', status: `${orphans.value}, set aside as dormant, still to be mapped or retired.` },
+    { title: 'Export for the backend', status: `${contract.value}: both are published and checked against each other; the backend has not consumed them yet.` },
+    { title: 'Orphan mapping', status: `${fmt(s.orphanMap.mapped)} former orphans mapped by meaning, not by a person; each keeps its score and can be undone. ${fmt(s.orphanMap.retired)} retired.` },
+    { title: 'Chapter plans', status: `${chapters.value}: only sleep names its AKPs per chapter.` },
   ]
 }

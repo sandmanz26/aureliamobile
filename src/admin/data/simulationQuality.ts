@@ -2,8 +2,10 @@ import { MODEL_MINUTES, chapterMinutes } from './chapters'
 import { conditionsV4, type ConditionV4, type Readiness as Stage } from './personaConditionV4'
 import { generatePersonasV4, type PersonaV4 } from './personasV4'
 import { generatePersonasV5, type PersonaV5 } from './personasV5'
+import { audienceClusters } from './audienceCnn'
+import { SIMILARITY_METHOD, similarityIndex } from './similarity'
 import { flipBasis } from './stateFlipDepth'
-import { STATEFLIP_DIMENSIONS } from './stateFlips'
+import { dimCode, stateFlips, STATEFLIP_DIMENSIONS, type DimCode } from './stateFlips'
 
 /**
  * Simulation quality: how satisfied the simulated persona agents are with
@@ -24,6 +26,40 @@ import { STATEFLIP_DIMENSIONS } from './stateFlips'
  * thinking readiness nor production readiness reads it (tested).
  */
 
+/**
+ * U240: a cluster whose StateFlip was a fallback (no shared keyword) is matched
+ * by meaning instead: TF-IDF cosine (similarity.ts) between the cluster's name,
+ * description and behavioural states and each StateFlip's title, bad and good
+ * states, need and issues. Taken only at or above this score; below it the
+ * fallback stays. Ours, deterministic.
+ */
+export const CLUSTER_MATCH_THRESHOLD = 0.17
+
+export interface MeaningMatch { cluster: string; flip: string; title: string; area: DimCode; score: number; method: string }
+
+let MEANING: Map<string, MeaningMatch | null> | null = null
+/** The best StateFlip by meaning for every cluster (null when nothing scores above 0). */
+export function clusterMeaningMatches(): Map<string, MeaningMatch | null> {
+  if (MEANING) return MEANING
+  const flips = stateFlips()
+  const clusters = audienceClusters()
+  const text = (c: (typeof clusters)[number]) => `${c.name} ${c.name} ${c.description} ${c.states.map((x) => `${x.name} ${x.description}`).join(' ')}`
+  const rank = similarityIndex(flips.map((f) => ({ item: f, text: `${f.title} ${f.bad} ${f.good} ${f.need.label} ${f.issues.join(' ')}` })), clusters.map(text))
+  MEANING = new Map(clusters.map((c) => {
+    const m = rank(text(c))[0]
+    return [c.name, m ? { cluster: c.name, flip: m.item.id, title: m.item.title, area: dimCode(m.item.dimension), score: m.score, method: SIMILARITY_METHOD } : null]
+  }))
+  return MEANING
+}
+
+/** The StateFlip the scorer runs an agent through, and how it was chosen. */
+export function resolvedFlip(p: PersonaV5): { id: string; title: string; area: DimCode; how: 'keyword' | 'similarity' | 'fallback'; score?: number } {
+  if (p.primary.how === 'keyword') return { id: p.primary.id, title: p.primary.title, area: p.primary.area, how: 'keyword' }
+  const m = clusterMeaningMatches().get(p.cluster.name)
+  if (m && m.score >= CLUSTER_MATCH_THRESHOLD) return { id: m.flip, title: m.title, area: m.area, how: 'similarity', score: m.score }
+  return { id: p.primary.id, title: p.primary.title, area: p.primary.area, how: 'fallback' }
+}
+
 export type CriterionId = 'fit' | 'effort' | 'safety' | 'progress' | 'continue'
 export const CRITERION_IDS: CriterionId[] = ['fit', 'effort', 'safety', 'progress', 'continue']
 
@@ -31,7 +67,7 @@ export interface CriterionDef { id: CriterionId; name: string; weight: number; r
 
 /** The criteria, their weights (sum 1) and the rule each one follows. Ours. */
 export const CRITERIA: CriterionDef[] = [
-  { id: 'fit', name: 'Fit to the need', weight: 0.25, rule: '100 when the cluster’s StateFlip was matched by meaning, 55 when it fell back to the area’s most common one; 25 off when that StateFlip is not in the person’s weakest wellness area.' },
+  { id: 'fit', name: 'Fit to the need', weight: 0.25, rule: `100 when the cluster’s StateFlip was matched (by shared keywords, or by meaning at a similarity of ${CLUSTER_MATCH_THRESHOLD} or more), 55 when it fell back to the area’s most common one; 25 off when that StateFlip is not in the person’s weakest wellness area.` },
   { id: 'effort', name: 'Effort and burden', weight: 0.2, rule: `Starts from the minutes a day the person has against a ${MODEL_MINUTES}-minute chapter (full marks at ${MODEL_MINUTES} or more); 10 off for a carer, 10 off for a shift worker, and 2 off for every chapter to good beyond 12 (at most 30).` },
   { id: 'safety', name: 'Safety', weight: 0.15, rule: '100, less 40 when the weakest area is severe, 20 for chronic pain and 20 for medication, because no AKP carries a contraindication list yet. People with a risk flag are routed to help and never simulated.' },
   { id: 'progress', name: 'Perceived progress', weight: 0.25, rule: 'Seven tenths the model’s chance the StateFlip works for its group, three tenths the person’s own confidence that they can change it (1–10).' },
@@ -56,6 +92,8 @@ export interface AgentScore {
   type: string
   segment: string
   flip: string
+  /** How the StateFlip was chosen: shared keywords, meaning (U240) or the area's fallback. */
+  how: 'keyword' | 'similarity' | 'fallback'
   scores: Record<CriterionId, number>
   satisfaction: number
 }
@@ -65,13 +103,14 @@ const STAGE_SCORE: Record<Stage, number> = { 'not yet': 20, thinking: 40, prepar
 const AI_SCORE: Record<PersonaV4['aiAttitude'], number> = { distrustful: 25, skeptical: 50, curious: 75, enthusiastic: 90 }
 
 export function scoreAgent(p: PersonaV5, body: PersonaV4, c: ConditionV4, o: Options = {}): AgentScore {
-  const basis = flipBasis(p.primary.id)
+  const flip = resolvedFlip(p)
+  const basis = flipBasis(flip.id)
   const chance = basis?.chance ?? 0
   const chapters = basis?.medianChapters ?? 0
   const weakestCode = STATEFLIP_DIMENSIONS.find((d) => d.id === c.mainNeed)!.code
 
-  const matched = o.allMatched || p.primary.how === 'keyword'
-  const fit = (matched ? 100 : 55) - (p.primary.area === weakestCode ? 0 : 25)
+  const matched = o.allMatched || flip.how !== 'fallback'
+  const fit = (matched ? 100 : 55) - (flip.area === weakestCode ? 0 : 25)
 
   const sitting = o.shortTrack ? Math.max(chapterMinutes('mood', 1), Math.min(MODEL_MINUTES, c.minutesPerDay)) : MODEL_MINUTES
   const time = Math.min(1, c.minutesPerDay / sitting) * 100
@@ -88,7 +127,7 @@ export function scoreAgent(p: PersonaV5, body: PersonaV4, c: ConditionV4, o: Opt
 
   const scores: Record<CriterionId, number> = { fit: clamp(fit), effort: clamp(effort), safety: clamp(safety), progress: clamp(progress), continue: clamp(cont) }
   const satisfaction = clamp(CRITERIA.reduce((t, x) => t + x.weight * scores[x.id], 0))
-  return { id: p.id, name: p.name, type: p.cluster.type, segment: p.cluster.segment, flip: p.primary.title, scores, satisfaction }
+  return { id: p.id, name: p.name, type: p.cluster.type, segment: p.cluster.segment, flip: flip.title, how: flip.how, scores, satisfaction }
 }
 
 let BODIES: { byId: Map<string, PersonaV4>; cond: Map<string, ConditionV4> } | null = null
@@ -128,6 +167,8 @@ export interface SimulationQuality {
   /** Share of agents at 70 or more ("satisfied") and under 50 ("not satisfied"), whole percent. */
   satisfied: number
   unsatisfied: number
+  /** Agents by how their StateFlip was chosen. */
+  matching: Record<AgentScore['how'], number>
   weakest: TypeRow[]
   levers: Lever[]
 }
@@ -135,7 +176,7 @@ export interface SimulationQuality {
 const LEVERS: { id: keyof Options; title: string; line: string }[] = [
   { id: 'safetyList', title: 'Write and review a contraindication list', line: 'Severe cases, chronic pain and medication then cost a quarter of the safety points.' },
   { id: 'shortTrack', title: 'Add a short-sitting track', line: 'Chapters that fit the minutes a person has, from 3 minutes up.' },
-  { id: 'allMatched', title: 'Match every cluster to a StateFlip by meaning', line: 'No cluster falls back to its area’s most common StateFlip.' },
+  { id: 'allMatched', title: 'Match the remaining clusters to a StateFlip', line: 'The clusters still below the meaning threshold get a StateFlip of their own instead of their area’s most common one.' },
   { id: 'flexiblePacing', title: 'Pace chapters for carers and shift workers', line: 'A flexible day and catch-up chapters instead of a fixed daily slot.' },
 ]
 
@@ -166,6 +207,7 @@ export function simulationQuality(): SimulationQuality {
     criteria,
     satisfied: share((a) => a.satisfaction >= 70),
     unsatisfied: share((a) => a.satisfaction < 50),
+    matching: { keyword: all.filter((a) => a.how === 'keyword').length, similarity: all.filter((a) => a.how === 'similarity').length, fallback: all.filter((a) => a.how === 'fallback').length },
     weakest: [...types].filter((t) => t.agents >= 10).sort((a, b) => a.satisfaction - b.satisfaction || a.type.localeCompare(b.type)).slice(0, 3),
     levers,
   }

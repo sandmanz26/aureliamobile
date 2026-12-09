@@ -238,7 +238,7 @@ export const THINKING_REAL = new Set<DimensionId>(['knowledge'])
  * numbers with a one-line reason; change them with the reason.
  */
 export const READINESS_CONFIG: ReadinessConfig = {
-  version: 'v4',
+  version: 'v5',
   lastReviewed: '2026-12-09',
   weights: {
     knowledge: 0.14,
@@ -332,6 +332,7 @@ export const READINESS_HISTORY: { version: string; date: string; real: number; b
   { version: 'v2', date: '2026-12-09', real: 14, built: 49, note: 'Knowledge base real side is now AKP backend readiness; review and evidence no longer count.' },
   { version: 'v3', date: '2026-12-09', real: 2, built: 49, thinking: 65, note: 'Split in two: model thinking readiness (AKP base, StateFlips, personas, AI Judge, recommendation, simulator, brain design) and production readiness (real side only, the knowledge base excluded so nothing counts twice).' },
   { version: 'v4', date: '2026-12-09', real: 2, built: 49, thinking: 65, quality: 66, note: 'A third headline number, simulation quality: how satisfied the 1,000 simulated persona agents are with their StateFlip and chapters, on five criteria. It reads no readiness score and neither of the other two reads it.' },
+  { version: 'v5', date: '2026-12-09', real: 2, built: 49, thinking: 67, quality: 66, note: 'AKP backend readiness 84 → 95: the AKP 3.0 records ship as a JSON export with a JSON Schema, and the 383 orphans are mapped by meaning (119) or retired (264). Persona clusters with no shared keyword are matched to a StateFlip by meaning (31 agents); simulation quality stays 66. Production readiness does not read the knowledge base, so it stays 2.' },
 ]
 
 /* ================================================================= Model */

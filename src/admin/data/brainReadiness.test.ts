@@ -121,7 +121,8 @@ describe('AKP readiness for the backend (U233)', () => {
     expect(b.criteria.map((c) => c.id)).toEqual(['schema', 'ids', 'naming', 'orphans', 'taxonomy', 'duplicates', 'coverage', 'contract', 'fingerprint', 'chapters'])
     expect(b.score).toBe(Math.round(b.criteria.reduce((t, c) => t + c.score, 0) / 10))
     expect(b.criteria.find((c) => c.id === 'orphans')!.failing).toBe(brainFacts().akpOrphan)
-    expect(b.criteria.find((c) => c.id === 'contract')!.score).toBe(0)
+    expect(b.criteria.find((c) => c.id === 'contract')!.score).toBe(100)
+    expect(b.criteria.find((c) => c.id === 'orphans')!.score).toBe(100)
   })
   it('review and evidence are never scored, never a blocker or a lever', () => {
     const words = /review|evidence/i
@@ -135,7 +136,8 @@ describe('AKP readiness for the backend (U233)', () => {
   it('levers are engineering steps for the criteria that fail, biggest first', () => {
     expect(a.levers.length).toBe(b.criteria.filter((c) => c.score < 100).length)
     for (let i = 1; i < a.levers.length; i++) expect(a.levers[i - 1].points).toBeGreaterThanOrEqual(a.levers[i].points)
-    expect(a.levers.some((l) => /orphans/.test(l.title))).toBe(true)
+    expect(a.levers.some((l) => /orphans/.test(l.title))).toBe(false)
+    expect(a.levers.some((l) => /chapter plans/.test(l.title))).toBe(true)
   })
   it('lists the validation checklist and what AKP covers as information', () => {
     expect(a.validation.map((v) => v.id)).toEqual(['review', 'evidence', 'safety', 'chapters'])

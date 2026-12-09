@@ -1,3 +1,4 @@
+import { AkpExportLinks } from '../components/akp/AkpExportLinks'
 import {
   BookOpen,
   Briefcase,
@@ -514,6 +515,7 @@ function AkpReadinessCard({ a, onOpen }: { a: AkpReadiness; onOpen: () => void }
             <span className={`${label12} text-adm-muted`}>For the backend team</span>
             <h2 id="akp-ready-h" className={READ.h2}>AKP readiness</h2>
             <p className="max-w-[60ch] text-[15px] leading-[1.55] text-adm-ink-2">Can the backend team load and use the AKP knowledge base as it is? Ten checks on the records; {passing} of {a.criteria.length} pass. It counts in model thinking readiness, nowhere else.</p>
+            <AkpExportLinks />
           </div>
         </div>
         <div className="flex flex-col items-end gap-4">

@@ -23,6 +23,8 @@ import { explorerGraph } from '../akpExplorer'
 import { BUSINESS_18 } from '../akpProposal21'
 import { UNIVERSAL_FUNCTIONS, UNIVERSAL_LAYERS, type Media, type UniversalFunction, type UniversalLayer } from '../akpUniversal'
 import { namingV2, type NamingRow } from '../../next/naming/namingV2'
+import { SIMILARITY_METHOD, similarityIndex } from '../similarity'
+import { stateFlips } from '../stateFlips'
 
 export const AKP3_PATH = '/admin/akp-3'
 
@@ -37,7 +39,7 @@ export const TIER_PLAIN: Record<Tier, string> = {
   dormant: 'Kept, not offered: nothing uses it yet. Comes back the day something links to it.',
 }
 
-export type TierReason = 'chapter' | 'route' | 'workbook' | 'chapter-kit' | 'function-floor' | 'extended' | 'superseded' | 'orphan' | 'unused-media'
+export type TierReason = 'chapter' | 'route' | 'workbook' | 'chapter-kit' | 'function-floor' | 'extended' | 'mapped' | 'superseded' | 'orphan' | 'retired-orphan' | 'unused-media'
 export const TIER_REASON_TEXT: Record<TierReason, string> = {
   chapter: 'Used in a planned chapter',
   route: 'A StateFlip, its steps or its check-in marker',
@@ -45,14 +47,39 @@ export const TIER_REASON_TEXT: Record<TierReason, string> = {
   'chapter-kit': 'Completes a StateFlip’s chapter kit',
   'function-floor': 'Keeps the function in the core',
   extended: 'Live, not core',
+  mapped: 'Was an orphan; mapped by meaning',
   superseded: 'Replaced by his workbook row',
   orphan: 'No link in or out',
+  'retired-orphan': 'Was an orphan; no close match, retired',
   'unused-media': 'Media AKP nothing uses',
 }
 export const CORE_REASONS: TierReason[] = ['chapter', 'route', 'workbook', 'chapter-kit', 'function-floor']
 /** The media a chapter needs one of each (akps.ts CHAPTER_FAMILIES): the core must let every StateFlip fill them. */
 export const KIT_MEDIA: Media[] = ['script', 'voice', 'music', 'image']
-export const DORMANT_REASONS: TierReason[] = ['superseded', 'orphan', 'unused-media']
+export const DORMANT_REASONS: TierReason[] = ['superseded', 'orphan', 'retired-orphan', 'unused-media']
+
+/* ---------------------------------------------------- Orphan mapping */
+
+/**
+ * U240: an orphan (no link in or out) is mapped by meaning to the StateFlip or
+ * sub-branch of its own function whose text is closest to its name, category
+ * and description (similarity.ts), when the score reaches this threshold. Those
+ * become extended with reason "mapped"; the rest are retired (dormant). Every
+ * mapping keeps its score and method, labelled `mappedBy: 'similarity'`, and is
+ * reversible: set ORPHAN_MAPPING to false and the 383 orphans come back as they were.
+ */
+export const ORPHAN_MAPPING = true
+export const ORPHAN_THRESHOLD = 0.2
+
+export interface OrphanMapping {
+  kind: 'stateflip' | 'sub-branch'
+  /** StateFlip id, or "<function> · <sub-branch>". */
+  to: string
+  label: string
+  score: number
+  method: string
+  mappedBy: 'similarity'
+}
 
 /** Every function keeps at least this many core AKPs (the Foundation's floor, kept). */
 export const CORE_FUNCTION_MIN = 20
@@ -127,6 +154,8 @@ export interface Akp3 {
   /** StateFlips served and planned chapters it is in (read-only copies). */
   flips: number
   chapters: number
+  /** U240: a former orphan's closest StateFlip or sub-branch by meaning. Set on mapped rows only. */
+  mapping?: OrphanMapping
 }
 
 function evidenceOf(a: Akp): Evidence {
@@ -186,6 +215,8 @@ export function akp3(list: readonly Akp[] = baseAkps()): Akp3[] {
     }
   })
 
+  if (ORPHAN_MAPPING) mapOrphans(list, rows)
+
   // Chapter kit: for each media a chapter needs, while some StateFlip has no core AKP of that media,
   // promote the extended AKP of that media serving most such StateFlips (ties: links, id).
   const flipsOf = new Map(list.map((a) => [a.id, a.flips]))
@@ -221,6 +252,44 @@ export function akp3(list: readonly Akp[] = baseAkps()): Akp3[] {
   return rows
 }
 
+/** The sub-branch an AKP 3.0 row sits in: its function and the level below the dimension (or the dimension). */
+export const branchOf = (r: Akp3) => `${r.fn} · ${r.sub ?? r.dimension}`
+
+/** Map each orphan to a StateFlip or a sub-branch of its function by meaning, or retire it. Mutates the 3.0 rows only. */
+function mapOrphans(list: readonly Akp[], rows: Akp3[]) {
+  const byId = new Map(list.map((a) => [a.id, a]))
+  const text = (r: Akp3) => {
+    const a = byId.get(r.legacyId)!
+    return `${a.name} ${a.uSub ?? ''} ${a.description}`
+  }
+  const orphans = rows.filter((r) => r.why === 'orphan')
+  if (!orphans.length) return
+  // A sub-branch is described by its linked members (never orphans, unused media or superseded rows).
+  const members = new Map<string, { fn: UniversalFunction; texts: string[] }>()
+  for (const r of rows) {
+    if (r.why === 'orphan' || r.why === 'unused-media' || r.why === 'superseded') continue
+    const k = branchOf(r)
+    if (!members.has(k)) members.set(k, { fn: r.fn, texts: [] })
+    members.get(k)!.texts.push(text(r))
+  }
+  type T = { kind: OrphanMapping['kind']; to: string; label: string; fn?: UniversalFunction }
+  const targets: { item: T; text: string }[] = [
+    ...stateFlips().map((f) => ({ item: { kind: 'stateflip' as const, to: f.id, label: f.title }, text: `${f.title} ${f.bad} ${f.good} ${f.need.label} ${f.issues.join(' ')}` })),
+    ...[...members].sort(([a], [b]) => a.localeCompare(b)).map(([k, m]) => ({ item: { kind: 'sub-branch' as const, to: k, label: k, fn: m.fn }, text: `${k} ${m.texts.join(' ')}` })),
+  ]
+  const rank = similarityIndex(targets, orphans.map(text))
+  for (const r of orphans) {
+    const best = rank(text(r), 1, (t) => (t.kind === 'sub-branch' && (t.fn !== r.fn || t.to === branchOf(r))))[0]
+    if (best && best.score >= ORPHAN_THRESHOLD) {
+      r.mapping = { kind: best.item.kind, to: best.item.to, label: best.item.label, score: best.score, method: SIMILARITY_METHOD, mappedBy: 'similarity' }
+      r.tier = 'extended'
+      r.why = 'mapped'
+    } else {
+      r.why = 'retired-orphan'
+    }
+  }
+}
+
 let BY_LEGACY: { rows: Akp3[]; map: Map<string, Akp3> } | undefined
 /** The 3.0 row for a sheet id; undefined for an AKP added in the admin after 3.0. */
 export function akp3ByLegacy(legacyId: string): Akp3 | undefined {
@@ -250,6 +319,8 @@ export interface Akp3Summary {
   /** StateFlips that can fill a script, voice, music and image slot from the core alone, of all StateFlips. */
   kitReady: number
   flips: number
+  /** U240: what happened to the orphans 2.1 had (no link in or out). */
+  orphanMap: { found: number; mapped: number; toFlip: number; toBranch: number; retired: number; left: number; threshold: number }
 }
 
 const zero = <K extends string>(keys: readonly K[]) => Object.fromEntries(keys.map((k) => [k, 0])) as Record<K, number>
@@ -281,8 +352,19 @@ export function akp3Summary(list: readonly Akp[] = baseAkps()): Akp3Summary {
   const allFlips = [...new Set(list.filter((a) => a.family === 'goal' && a.layer === 'StateFlip').flatMap((a) => a.flips))]
   const core = rows.filter((r) => r.tier === 'core')
   const kitReady = allFlips.filter((f) => KIT_MEDIA.every((m) => core.some((r) => r.media === m && flipsOf.get(r.legacyId)!.includes(f)))).length
+  const mappedRows = rows.filter((r) => r.why === 'mapped')
+  const orphanMap = {
+    found: byReason.mapped + byReason['retired-orphan'] + byReason.orphan,
+    mapped: mappedRows.length,
+    toFlip: mappedRows.filter((r) => r.mapping?.kind === 'stateflip').length,
+    toBranch: mappedRows.filter((r) => r.mapping?.kind === 'sub-branch').length,
+    retired: byReason['retired-orphan'],
+    left: byReason.orphan,
+    threshold: ORPHAN_THRESHOLD,
+  }
   return {
     kitReady,
+    orphanMap,
     flips: allFlips.length,
     total: rows.length,
     byTier, byReason, byEvidence, byReview,

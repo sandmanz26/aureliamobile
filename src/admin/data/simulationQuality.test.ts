@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { READINESS_HISTORY, brainFacts, readiness } from './brainReadiness'
-import { CRITERIA, CRITERION_IDS, runAgents, simulationQuality } from './simulationQuality'
+import { CLUSTER_MATCH_THRESHOLD, CRITERIA, CRITERION_IDS, clusterMeaningMatches, runAgents, simulationQuality } from './simulationQuality'
 
 const whole = (n: number) => Number.isInteger(n) && n >= 0 && n <= 100
 
@@ -39,6 +39,15 @@ describe('simulation quality (U239)', () => {
     for (const l of q.levers) expect(l.gain).toBe(l.score - q.score)
     expect(q.levers.every((l) => l.gain >= 0)).toBe(true)
     for (let i = 1; i < q.levers.length; i++) expect(q.levers[i - 1].gain).toBeGreaterThanOrEqual(q.levers[i].gain)
+  })
+
+  it('matches fallback clusters to a StateFlip by meaning only above the threshold (U240)', () => {
+    expect(q.matching.keyword + q.matching.similarity + q.matching.fallback).toBe(1000)
+    expect(q.matching).toEqual({ keyword: 662, similarity: 31, fallback: 307 })
+    const m = clusterMeaningMatches()
+    expect(m.get('Stress-Free Work Environment Seekers')!.title).toBe('Tension at work → calm')
+    for (const a of runAgents().filter((x) => x.how === 'similarity')) expect(a.scores.fit).toBeGreaterThanOrEqual(75)
+    expect(CLUSTER_MATCH_THRESHOLD).toBeGreaterThan(0)
   })
 
   it('is deterministic', () => {

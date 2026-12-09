@@ -102,7 +102,7 @@ const GROUPS: { title: string; intro: string; icon: LucideIcon; words: Word[] }[
       { key: 'sub-branch', icon: GitBranch, example: 'Business → Pricing → BD07, or Wellness → Script → breathing.', where: { to: AKP3_PATH, label: 'AKP 3.0' } },
       { key: 'phase', icon: Milestone, example: 'Chapters 1–3 are the Mood phase; later chapters build a Habit.', where: { to: '/admin/session-builder', label: 'How a session is built' } },
       { key: 'universal-id', icon: Search, example: 'WL-MET-PAM-012: Wellness, Method, its group, number 12.', where: { to: AKP3_PATH, label: 'AKP 3.0' } },
-      { key: 'tier', icon: Gauge, example: '1,549 core, 1,415 extended and 1,094 dormant AKPs.', where: { to: AKP3_PATH, label: 'AKP 3.0' } },
+      { key: 'tier', icon: Gauge, example: '1,549 core, 1,534 extended and 975 dormant AKPs.', where: { to: AKP3_PATH, label: 'AKP 3.0' } },
       { key: 'evidence-level', icon: BadgeCheck, example: 'A breathing AKP citing a 2019 study is evidence-backed.', where: { to: AKP3_PATH, label: 'AKP 3.0' } },
       { key: 'review-status', icon: ListChecks, example: 'A wellness lead signs off a core AKP: it becomes approved.', where: { to: AKP3_PATH, label: 'AKP 3.0' } },
     ],

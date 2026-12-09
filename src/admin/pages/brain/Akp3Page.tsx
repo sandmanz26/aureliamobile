@@ -8,6 +8,7 @@ import {
 } from '../../data/akp3/akp3'
 import { CHANGES, FINDINGS, SEVERITY_LABEL, type Severity } from '../../data/akp3/redTeam'
 import { better, concerns, stillOpen } from '../../data/akp3/better'
+import { AkpExportLinks } from '../../components/akp/AkpExportLinks'
 import { NAME_RULES } from '../../next/naming/nameRules'
 import type { Media } from '../../data/akpUniversal'
 
@@ -319,6 +320,7 @@ function BetterThanBefore() {
             <span className="text-[14px] text-adm-muted">/ 100 on 3.0</span>
           </span>
           <p className="text-[13px] leading-[1.45] text-adm-ink-2">{passing} of {b.backend.checks.length} checks pass in full. 2.1 had no tiers or pinned ids, so it cannot be scored on the same checks.</p>
+          <AkpExportLinks note="Every record, its tier and any mapping, as the backend loads it." />
           <ul className="flex flex-col gap-6">
             {b.backend.checks.map((c) => (
               <li key={c.label} className="flex flex-col gap-2">

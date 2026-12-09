@@ -54,7 +54,7 @@ export const FINDINGS: Finding[] = [
     id: 'RT06', angle: 'Data and analyst', severity: 'high',
     title: 'A quarter of the catalogue is connected to nothing',
     evidence: '383 orphans (no link in or out) and 1,042 media AKPs that no StateFlip or chapter uses; with the 34 superseded drafts, 1,094 different AKPs.',
-    fix: 'Marked dormant, not deleted: 34 superseded, 383 orphans, 677 unused media. They stay searchable and come back when something links to them.',
+    fix: 'Marked dormant, not deleted: 34 superseded, 677 unused media and 264 orphans with no close match (retired). The other 119 orphans are mapped by meaning to a StateFlip or sub-branch, each with its score, and kept as extended. Dormant AKPs stay searchable and come back when something links to them.',
   },
   {
     id: 'RT07', angle: 'Data and analyst', severity: 'high',
@@ -110,9 +110,9 @@ export const FINDINGS: Finding[] = [
 export const CHANGES: { what: string; before: string; after: string }[] = [
   { what: 'Names that break a naming rule', before: '2,601', after: '0' },
   { what: 'Ids pinned against renumbering', before: 'No', after: 'Yes (2,642 changed once)' },
-  { what: 'AKPs offered to the selector', before: '4,024', after: '2,964 (1,549 core first)' },
+  { what: 'AKPs offered to the selector', before: '4,024', after: '3,083 (1,549 core first)' },
   { what: 'Script AKPs per chapter slot', before: '1,147', after: '302 core' },
-  { what: 'AKPs marked dormant', before: '0', after: '1,094' },
+  { what: 'AKPs marked dormant', before: '0', after: '975' },
   { what: 'Business dimensions (empty)', before: '18 (2)', after: '16 (0)' },
   { what: 'AKPs citing a study', before: 'Not stated', after: '0, stated' },
   { what: 'AKPs reviewed', before: '0', after: '0, with a workflow' },

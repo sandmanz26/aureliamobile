@@ -21,8 +21,9 @@ import { TIERS, TIER_REASON_TEXT, akp3, akp3Fingerprint, akp3Summary, type Akp3,
  * (JSON Schema or Zod) that export is checked against.
  */
 export const AKP_CONTRACT = {
-  jsonExport: false,
-  jsonSchema: false,
+  // U240: public/data/akp3.json (npm run build:akp-export) and public/data/akp3.schema.json, checked by exportContract.test.ts.
+  jsonExport: true,
+  jsonSchema: true,
 } as const
 
 /** The StateFlip count the core should cover. */
@@ -92,13 +93,13 @@ export function akpBackendReadiness(rows: readonly Akp3[] = akp3(), contract: { 
   const withPlan = basis.filter((b) => b?.hasChapterPlan).length
   const contractParts = Number(contract.jsonExport) + Number(contract.jsonSchema)
 
-  const kitReady = akp3Summary().kitReady
+  const { kitReady, orphanMap: om } = akp3Summary()
 
   const criteria: Criterion[] = [
     { id: 'schema', label: 'Schema completeness', value: of(complete, n), score: share(complete, n), failing: n - complete, how: `Records with every required field filled (${REQUIRED_FIELDS.join(', ')}) ÷ all records.`, lever: n - complete ? `Fill the required fields on ${fmt(n - complete)} records` : '' },
     { id: 'ids', label: 'Unique stable ids', value: of(uniqueIds, n), score: share(uniqueIds, n), failing: n - uniqueIds, how: 'Records whose id appears once ÷ all records. The ids are pinned by a fingerprint test, so they cannot drift.', lever: n - uniqueIds ? `Give ${fmt(n - uniqueIds)} records a unique id` : '' },
     { id: 'naming', label: 'Naming rules', value: of(named, n), score: share(named, n), failing: n - named, how: 'Names that pass every naming rule (four words or fewer, no symbols, sentence case, no abbreviations) ÷ all records.', lever: n - named ? `Rename ${fmt(n - named)} records` : '' },
-    { id: 'orphans', label: 'No orphans', value: `${fmt(orphans)} orphans`, score: share(n - orphans, n), failing: orphans, how: 'Records linked to a StateFlip, a sub-branch or another AKP ÷ all records. An orphan has no link in or out.', lever: orphans ? `Map ${fmt(orphans)} orphans to a StateFlip or sub-branch, or retire them` : '' },
+    { id: 'orphans', label: 'No orphans', value: om.found && om.found !== orphans ? `${fmt(orphans)} orphans (${fmt(om.mapped)} mapped, ${fmt(om.retired)} retired)` : `${fmt(orphans)} orphans`, score: share(n - orphans, n), failing: orphans, how: 'Records linked to a StateFlip, a sub-branch or another AKP, or retired on purpose, ÷ all records. An orphan has no link in or out and no decision yet; former orphans are mapped by meaning (with their score) or retired as dormant.', lever: orphans ? `Map ${fmt(orphans)} orphans to a StateFlip or sub-branch, or retire them` : '' },
     { id: 'taxonomy', label: 'Taxonomy integrity', value: of(taxOk, n), score: share(taxOk, n), failing: n - taxOk, how: 'Records whose function, layer, tier and tier reason are valid values, and Wellness and Business records with a sub-branch ÷ all records.', lever: n - taxOk ? `Fix the taxonomy on ${fmt(n - taxOk)} records` : '' },
     { id: 'duplicates', label: 'No duplicates', value: `${fmt(dupes)} duplicated`, score: share(n - dupes, n), failing: dupes, how: 'Records whose name is unique inside its function and dimension ÷ all records.', lever: dupes ? `Merge or rename ${fmt(dupes)} duplicated records` : '' },
     { id: 'coverage', label: 'Core covers every StateFlip', value: of(kitReady, FLIPS_PLANNED), score: share(kitReady, FLIPS_PLANNED), failing: FLIPS_PLANNED - kitReady, how: `StateFlips that find a script, voice, music and image AKP in the core ÷ the ${FLIPS_PLANNED} StateFlips.`, lever: FLIPS_PLANNED - kitReady ? `Cover ${fmt(FLIPS_PLANNED - kitReady)} StateFlips from the core` : '' },

@@ -24,7 +24,7 @@ describe('AKP 3.0 (a view over the live catalogue)', async () => {
     expect(new Set(rows.map((r) => r.legacyId))).toEqual(new Set(live.map((a) => a.id)))
     expect(new Set(rows.map((r) => r.legacyId)).size).toBe(rows.length)
     expect(TIERS.reduce((t, k) => t + s.byTier[k], 0)).toBe(4058)
-    expect(s.byTier).toEqual({ core: 1549, extended: 1415, dormant: 1094 })
+    expect(s.byTier).toEqual({ core: 1549, extended: 1534, dormant: 975 })
   })
 
   it('has no id collisions and keeps both older ids', () => {
@@ -79,19 +79,35 @@ describe('AKP 3.0 (a view over the live catalogue)', async () => {
     const { FINDINGS, CHANGES } = await import('./redTeam')
     const h = Object.fromEntries(healthChecks(live).map((c) => [c.id, c.count]))
     expect([h.orphan, h.unused, h.naming]).toEqual([383, 1042, 1022])
-    expect(s.byReason).toMatchObject({ chapter: 20, route: 625, workbook: 599, 'chapter-kit': 285, 'function-floor': 20, superseded: 34, orphan: 383, 'unused-media': 677 })
+    expect(s.byReason).toMatchObject({ chapter: 20, route: 625, workbook: 599, 'chapter-kit': 285, 'function-floor': 20, extended: 1415, mapped: 119, superseded: 34, orphan: 0, 'retired-orphan': 264, 'unused-media': 677 })
     expect(s.coreByMedia).toMatchObject({ script: 302, voice: 105, music: 107, image: 120 })
     expect(s.allByMedia).toMatchObject({ script: 1147, voice: 114, music: 173, image: 138 })
-    expect(s.byTier.core + s.byTier.extended).toBe(2964)
+    expect(s.byTier.core + s.byTier.extended).toBe(3083)
     expect(s.foundationIn).toEqual({ core: 968, extended: 16, dormant: 16 })
     expect(new Set(live.filter((a) => a.signal).map((a) => a.signal)).size).toBe(253)
     expect(FINDINGS.length).toBeGreaterThanOrEqual(10)
     expect(CHANGES.length).toBe(8)
   })
 
+  it('maps orphans by meaning above the threshold, retires the rest, and labels every mapping', () => {
+    expect(s.orphanMap).toMatchObject({ found: 383, mapped: 119, retired: 264, left: 0 })
+    expect(s.orphanMap.toFlip + s.orphanMap.toBranch).toBe(119)
+    for (const r of rows.filter((x) => x.why === 'mapped')) {
+      expect(r.tier).toBe('extended')
+      expect(r.mapping!.mappedBy).toBe('similarity')
+      expect(r.mapping!.score).toBeGreaterThanOrEqual(s.orphanMap.threshold)
+      if (r.mapping!.kind === 'sub-branch') expect(r.mapping!.to.startsWith(`${r.fn} · `)).toBe(true)
+    }
+    for (const r of rows.filter((x) => x.why === 'retired-orphan')) {
+      expect(r.tier).toBe('dormant')
+      expect(r.mapping).toBeUndefined()
+    }
+  })
+
   it('is deterministic and its id map is frozen', () => {
     const again = akp3(live.slice())
     expect(akp3Fingerprint(again)).toBe(akp3Fingerprint(rows))
-    expect(akp3Fingerprint(rows)).toBe('3b4c9367')
+    // U240: moved from 3b4c9367 when 119 orphans were mapped (dormant → extended); ids and names unchanged.
+    expect(akp3Fingerprint(rows)).toBe('c75bfc19')
   })
 })

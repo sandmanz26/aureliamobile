@@ -18,14 +18,15 @@ describe('AKP 2.1 against 3.0, like for like (U239)', () => {
   it('duplicates fall to 0 and orphans are the same AKPs on both sides', () => {
     expect(Number(row('duplicates').before.replace(/,/g, ''))).toBeGreaterThan(0)
     expect(row('duplicates').after).toBe('0')
-    expect(row('orphans').before).toContain(s.byReason.orphan.toLocaleString('en-US'))
-    expect(row('orphans').after).toContain(s.byReason.orphan.toLocaleString('en-US'))
+    expect(row('orphans').before).toContain('383')
+    expect(row('orphans').after).toBe(`0: ${s.orphanMap.mapped} mapped by meaning, ${s.orphanMap.retired} retired`)
+    expect(s.orphanMap.mapped + s.orphanMap.retired).toBe(383)
   })
 
-  it('covers all 125 StateFlips from the core, and carries the backend score of 84', () => {
+  it('covers all 125 StateFlips from the core, and carries the backend score of 95', () => {
     expect(row('coverage').after).toBe('125 of 125 from the core alone')
     expect(b.backend.score).toBe(akpBackendReadiness().score)
-    expect(b.backend.score).toBe(84)
+    expect(b.backend.score).toBe(95)
     expect(b.backend.checks).toHaveLength(10)
   })
 

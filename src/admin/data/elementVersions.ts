@@ -192,6 +192,7 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
     key: '/admin/akp-3',
     name: 'AKP 3.0',
     history: [
+      { version: 'v3 · final', date: '2026-12-09', uid: 'U240', change: 'A JSON export of every record with its JSON Schema (download links here and on the Dashboard); the 383 orphans mapped by meaning (119, each with its score) or retired (264). Core 1,549 / extended 1,534 / dormant 975; backend readiness 84 → 95.' },
       { version: 'v2 · final', date: '2026-12-09', uid: 'U239', change: 'What is better than before: 2.1 against 3.0 like for like (naming, ids, tiers, AKPs offered, orphans, duplicates, StateFlip coverage, Business dimensions, evidence), the backend score with its ten checks, each of the business owner’s earlier concerns with what 3.0 changes and what is still open, and the open items (review, evidence, safety list, export, orphans) as information only.' },
       { version: 'v1 · final', date: '2026-12-08', uid: 'U223', change: 'AKP 3.0, final: 2.1 after the red team. Core 1,549 / extended 1,415 / dormant 1,094; naming v2 adopted (2,642 ids, 2,601 names); evidence and review fields; Business in 16 dimensions; Marketing inside Brand; Phase for chapter stages.' },
     ],
