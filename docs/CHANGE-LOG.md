@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-09 — Cold-start handoff snapshot (U236, J325)
+
+Docs only. New `docs/HANDOFF-AI-2026-12-09.md`, a self-contained snapshot another AI can read cold: orientation, standing rules, workflow, release flags, design versions and the production mapping, the admin today, consumer v8, the business owner's requests ledger, open work (including three paused local WIP branches that must be redone from their descriptions), traps, verification recipes and file paths. HANDOFF §4 is rewritten current through U235 and AI-KNOWLEDGE is brought up to date.
+
+Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app` (docs only).
+
 ### 2026-12-09 — Denser admin, two readiness numbers, two-level menu (U235, J324)
 
 The admin is tighter everywhere through the shared reading primitives (smaller section gaps and card padding, headings over a rule). The AI brain Dashboard is a dense multi-column view with two headline numbers: model thinking readiness 65 and production readiness 2, which share no part. The admin menu is two levels, with an icon on every page.
