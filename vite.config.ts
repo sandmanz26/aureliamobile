@@ -99,7 +99,8 @@ export default defineConfig({
         // Mermaid (the wiki's flow charts, U098) likewise.
         // The retreat landing photographs (public/landing, ~1.9 MB, U171) are for
         // /landing1–3 visitors only: cached as seen (route below), not installed for everyone.
-        globIgnores: ['**/networkScene-*.js', '**/GuidePage-*', '**/mermaid-vendor-*', 'landing/**'],
+        // The version dialog's before/after screenshots (public/versions, U247) load when the dialog opens.
+        globIgnores: ['**/networkScene-*.js', '**/GuidePage-*', '**/mermaid-vendor-*', 'landing/**', 'versions/**'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//, /^\/__/],

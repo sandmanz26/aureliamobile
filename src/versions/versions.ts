@@ -24,6 +24,43 @@ export interface UiVersion {
   summary: string
   /** Grouped so the dialog reads as a summary, not a wall of bullets. */
   changes: { group: string; items: string[] }[]
+  /**
+   * Before/after screenshots for the "What changes" dialog (U247). `before`
+   * is the previous version's screen; the dialog swaps in the screen of the
+   * version you are switching from when one was captured (`CAPTURED`).
+   */
+  previews?: VersionPreview[]
+}
+
+export interface VersionPreview {
+  /** Same key across versions, so a capture of another version can stand in as "before". */
+  key: string
+  screen: string
+  before: string
+  after: string
+  caption: string
+}
+
+/**
+ * Screens captured at 402px per version, in `public/versions/vN/<key>.webp`
+ * (onboarding, create, progress, me). A new version ships its own captures.
+ */
+export const CAPTURED: Record<number, string[]> = {
+  7: ['onboarding', 'create', 'progress', 'me'],
+  8: ['onboarding', 'create', 'progress', 'me'],
+  9: ['onboarding', 'create', 'progress', 'me'],
+}
+
+const shot = (v: number, key: string) => `/versions/v${v}/${key}.webp`
+
+/**
+ * The previews as the dialog shows them: "before" is the version you are on
+ * when it has a capture of that screen, otherwise the previous version's.
+ */
+export function resolvePreviews(previews: VersionPreview[] | undefined, fromUi: number): (VersionPreview & { beforeUi: number | null })[] {
+  return (previews ?? []).map((p) =>
+    CAPTURED[fromUi]?.includes(p.key) ? { ...p, before: shot(fromUi, p.key), beforeUi: fromUi } : { ...p, beforeUi: null },
+  )
 }
 
 export const UI_VERSIONS: UiVersion[] = [
@@ -268,6 +305,11 @@ export const UI_VERSIONS: UiVersion[] = [
           id: 8,
           name: 'Version 8',
           summary: 'Everything in v7, made simple: your progress as a story you tap through, what to do next as cards you swipe, and far fewer words.',
+          previews: [
+            { key: 'progress', screen: 'Progress', before: shot(7, 'progress'), after: shot(8, 'progress'), caption: 'Your journey leads as a story you tap through.' },
+            { key: 'journey', screen: 'Your journey', before: '/admin/versions/v8/before-goals.webp', after: '/admin/versions/v8/after-story-1.webp', caption: 'Full-screen cards, one big number each.' },
+            { key: 'plan', screen: 'Plan', before: '/admin/versions/v8/before-plan.webp', after: '/admin/versions/v8/after-plan.webp', caption: 'One headline and big numbers; details behind More.' },
+          ],
           changes: [
             {
               group: 'Progress',
@@ -312,6 +354,14 @@ export const UI_VERSIONS: UiVersion[] = [
           id: 9,
           name: 'Version 9',
           summary: 'Everything in v8, made calmer: fewer words, fewer cards, one thing to do on each screen.',
+          previews: [
+            { key: 'onboarding', screen: 'Onboarding', before: shot(8, 'onboarding'), after: shot(9, 'onboarding'), caption: 'Three questions, less to read.' },
+            { key: 'create', screen: 'Create', before: shot(8, 'create'), after: shot(9, 'create'), caption: 'Recent and the community shelf, no coins.' },
+            { key: 'progress', screen: 'Progress', before: shot(8, 'progress'), after: shot(9, 'progress'), caption: 'One view: your journey, then how your shifts are going.' },
+            { key: 'me', screen: 'Me', before: shot(8, 'me'), after: shot(9, 'me'), caption: 'Shorter, with no coin balance.' },
+            { key: 'discover', screen: 'Discover', before: '/admin/versions/v9/before-discover.webp', after: '/admin/versions/v9/after-discover.webp', caption: 'Stories and one shelf for you.' },
+            { key: 'chat', screen: 'Chat', before: '/admin/versions/v9/before-chat.webp', after: '/admin/versions/v9/after-chat.webp', caption: 'Fewer words in the conversation.' },
+          ],
           changes: [
             {
               group: 'Simpler',
