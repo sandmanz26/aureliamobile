@@ -1,0 +1,741 @@
+From c11a2773ed176963074cf0e3763be533810f6839 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 04:12:40 +0000
+Subject: [PATCH] AKP readiness = readiness for the backend team to consume the
+ AKP base (U233)
+
+Ten checks computed from the AKP 3.0 records (schema, ids, naming, orphans,
+taxonomy, duplicates, StateFlip coverage, JSON contract, fingerprint, chapter
+data) replace review and evidence in the score; the Knowledge base real side
+reads it. Review, evidence, safety list and chapter content move to a
+collapsed validation checklist that does not count. What AKP covers block.
+Readiness model v2: real 4 -> 14, design 49. Dashboard v3.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/admin/data/akp3/backendReadiness.ts | 117 +++++++++++++
+ src/admin/data/brainReadiness.test.ts   |  44 +++--
+ src/admin/data/brainReadiness.ts        | 135 +++++++++------
+ src/admin/data/elementVersions.ts       |   1 +
+ src/admin/pages/BrainDashboardPage.tsx  | 220 +++++++++++++++---------
+ 5 files changed, 366 insertions(+), 151 deletions(-)
+ create mode 100644 src/admin/data/akp3/backendReadiness.ts
+
+diff --git a/src/admin/data/akp3/backendReadiness.ts b/src/admin/data/akp3/backendReadiness.ts
+new file mode 100644
+index 0000000..d9f478e
+--- /dev/null
++++ b/src/admin/data/akp3/backendReadiness.ts
+@@ -0,0 +1,117 @@
++/**
++ * AKP backend readiness (U233, J322): can the backend team consume the AKP
++ * knowledge base as it stands? Every criterion is computed from the AKP 3.0
++ * rows (akp3.ts), never from review status or evidence level: the business
++ * owner does not review AKPs, so neither counts here. Review and evidence are
++ * shown on the dashboard as a validation checklist, information only.
++ *
++ * Each criterion is a 0–100 score with what fails and the engineering step
++ * that fixes it. The score is the plain mean of the criteria.
++ */
++
++import { UNIVERSAL_FUNCTIONS, UNIVERSAL_LAYERS } from '../akpUniversal'
++import { brokenRules } from '../../next/naming/nameRules'
++import { flipBasis } from '../stateFlipDepth'
++import { stateFlips } from '../stateFlips'
++import { TIERS, TIER_REASON_TEXT, akp3, akp3Fingerprint, akp3Summary, type Akp3, type TierReason } from './akp3'
++
++/**
++ * What exists for the backend contract outside the rows. Change these the day
++ * the artefact is added: an export of the AKP 3.0 rows as JSON, and a schema
++ * (JSON Schema or Zod) that export is checked against.
++ */
++export const AKP_CONTRACT = {
++  jsonExport: false,
++  jsonSchema: false,
++} as const
++
++/** The StateFlip count the core should cover. */
++export const FLIPS_PLANNED = 125
++
++export type CriterionId = 'schema' | 'ids' | 'naming' | 'orphans' | 'taxonomy' | 'duplicates' | 'coverage' | 'contract' | 'fingerprint' | 'chapters'
++
++export interface Criterion {
++  id: CriterionId
++  label: string
++  /** The figure as shown, e.g. "3,675 of 4,058". */
++  value: string
++  score: number
++  /** How the score is computed. */
++  how: string
++  /** Rows (or items) still failing; 0 when it passes. */
++  failing: number
++  /** The engineering step that closes it, e.g. "Map 383 orphans". Empty when it passes. */
++  lever: string
++}
++
++export interface AkpBackendReadiness {
++  score: number
++  criteria: Criterion[]
++  /** The criteria that do not pass, biggest gain first. */
++  levers: { id: CriterionId; title: string; points: number; line: string }[]
++}
++
++const clamp = (x: number) => Math.max(0, Math.min(100, Math.round(x)))
++const share = (n: number, d: number) => (d > 0 ? clamp((n / d) * 100) : 0)
++const fmt = (n: number) => n.toLocaleString('en-US')
++const of = (n: number, d: number) => `${fmt(n)} of ${fmt(d)}`
++
++/** The fields every AKP record must carry for the backend. */
++export const REQUIRED_FIELDS: (keyof Akp3)[] = ['id', 'name', 'legacyId', 'legacyUId', 'fn', 'dimension', 'layer', 'tier', 'why']
++/** Functions whose AKPs also need the level below the dimension (Wellness sub-branch, Business code). */
++const NEEDS_SUB = new Set(['Wellness', 'Business'])
++
++const filled = (r: Akp3) => REQUIRED_FIELDS.every((k) => typeof r[k] === 'string' && (r[k] as string).trim() !== '')
++const taxonomyOk = (r: Akp3) =>
++  UNIVERSAL_FUNCTIONS.includes(r.fn) && UNIVERSAL_LAYERS.includes(r.layer) && TIERS.includes(r.tier) && r.why in TIER_REASON_TEXT && (!NEEDS_SUB.has(r.fn) || !!r.sub)
++
++let CACHE: { rows: Akp3[]; out: AkpBackendReadiness } | undefined
++
++/** Pure over the rows: the same AKP 3.0 gives the same result. */
++export function akpBackendReadiness(rows: readonly Akp3[] = akp3(), contract: { jsonExport: boolean; jsonSchema: boolean } = AKP_CONTRACT): AkpBackendReadiness {
++  if (CACHE && CACHE.rows === rows && contract === AKP_CONTRACT) return CACHE.out
++  const n = rows.length
++
++  const complete = rows.filter(filled).length
++  const idCount = new Map<string, number>()
++  for (const r of rows) idCount.set(r.id, (idCount.get(r.id) ?? 0) + 1)
++  const uniqueIds = rows.filter((r) => idCount.get(r.id) === 1).length
++  const named = rows.filter((r) => brokenRules(r.name).length === 0).length
++  const orphanReasons: TierReason[] = ['orphan']
++  const orphans = rows.filter((r) => orphanReasons.includes(r.why)).length
++  const taxOk = rows.filter(taxonomyOk).length
++  const nameKey = (r: Akp3) => `${r.fn}|${r.dimension}|${r.name.trim().toLowerCase()}`
++  const nameCount = new Map<string, number>()
++  for (const r of rows) nameCount.set(nameKey(r), (nameCount.get(nameKey(r)) ?? 0) + 1)
++  const dupes = rows.filter((r) => nameCount.get(nameKey(r))! > 1).length
++
++  const flips = stateFlips()
++  const fingerprint = akp3Fingerprint(rows as Akp3[])
++  const basis = flips.map((f) => flipBasis(f.id))
++  const withTime = basis.filter((b) => b && b.medianChapters > 0).length
++  const withPlan = basis.filter((b) => b?.hasChapterPlan).length
++  const contractParts = Number(contract.jsonExport) + Number(contract.jsonSchema)
++
++  const kitReady = akp3Summary().kitReady
++
++  const criteria: Criterion[] = [
++    { id: 'schema', label: 'Schema completeness', value: of(complete, n), score: share(complete, n), failing: n - complete, how: `Records with every required field filled (${REQUIRED_FIELDS.join(', ')}) ÷ all records.`, lever: n - complete ? `Fill the required fields on ${fmt(n - complete)} records` : '' },
++    { id: 'ids', label: 'Unique stable ids', value: of(uniqueIds, n), score: share(uniqueIds, n), failing: n - uniqueIds, how: 'Records whose id appears once ÷ all records. The ids are pinned by a fingerprint test, so they cannot drift.', lever: n - uniqueIds ? `Give ${fmt(n - uniqueIds)} records a unique id` : '' },
++    { id: 'naming', label: 'Naming rules', value: of(named, n), score: share(named, n), failing: n - named, how: 'Names that pass every naming rule (four words or fewer, no symbols, sentence case, no abbreviations) ÷ all records.', lever: n - named ? `Rename ${fmt(n - named)} records` : '' },
++    { id: 'orphans', label: 'No orphans', value: `${fmt(orphans)} orphans`, score: share(n - orphans, n), failing: orphans, how: 'Records linked to a StateFlip, a sub-branch or another AKP ÷ all records. An orphan has no link in or out.', lever: orphans ? `Map ${fmt(orphans)} orphans to a StateFlip or sub-branch, or retire them` : '' },
++    { id: 'taxonomy', label: 'Taxonomy integrity', value: of(taxOk, n), score: share(taxOk, n), failing: n - taxOk, how: 'Records whose function, layer, tier and tier reason are valid values, and Wellness and Business records with a sub-branch ÷ all records.', lever: n - taxOk ? `Fix the taxonomy on ${fmt(n - taxOk)} records` : '' },
++    { id: 'duplicates', label: 'No duplicates', value: `${fmt(dupes)} duplicated`, score: share(n - dupes, n), failing: dupes, how: 'Records whose name is unique inside its function and dimension ÷ all records.', lever: dupes ? `Merge or rename ${fmt(dupes)} duplicated records` : '' },
++    { id: 'coverage', label: 'Core covers every StateFlip', value: of(kitReady, FLIPS_PLANNED), score: share(kitReady, FLIPS_PLANNED), failing: FLIPS_PLANNED - kitReady, how: `StateFlips that find a script, voice, music and image AKP in the core ÷ the ${FLIPS_PLANNED} StateFlips.`, lever: FLIPS_PLANNED - kitReady ? `Cover ${fmt(FLIPS_PLANNED - kitReady)} StateFlips from the core` : '' },
++    { id: 'contract', label: 'Exportable JSON contract', value: contractParts === 2 ? 'Export and schema' : contractParts === 1 ? (contract.jsonExport ? 'Export, no schema' : 'Schema, no export') : 'None yet', score: contractParts * 50, failing: 2 - contractParts, how: 'Half for a JSON export of the records, half for a schema the export is checked against.', lever: contractParts === 2 ? '' : !contract.jsonExport && !contract.jsonSchema ? 'Add a JSON export and its schema' : !contract.jsonSchema ? 'Add the export schema' : 'Add the JSON export' },
++    { id: 'fingerprint', label: 'Version fingerprint', value: fingerprint ? 'Present, pinned by a test' : 'None', score: fingerprint ? 100 : 0, failing: fingerprint ? 0 : 1, how: 'A short hash of the id and name map, pinned by a test, so the backend can tell one release of the base from another.', lever: fingerprint ? '' : 'Add a version fingerprint' },
++    { id: 'chapters', label: 'Chapter and time-model data', value: `${fmt(withTime)} time models, ${fmt(withPlan)} chapter plan${withPlan === 1 ? '' : 's'}`, score: clamp((share(withTime, FLIPS_PLANNED) + share(withPlan, FLIPS_PLANNED)) / 2), failing: FLIPS_PLANNED - withPlan, how: `Half for StateFlips with a time model (chapters, minutes), half for StateFlips whose chapters name their AKPs, each ÷ ${FLIPS_PLANNED}.`, lever: FLIPS_PLANNED - withPlan ? `Write chapter plans for ${fmt(FLIPS_PLANNED - withPlan)} StateFlips` : '' },
++  ]
++  const score = clamp(criteria.reduce((t, c) => t + c.score, 0) / criteria.length)
++  const levers = criteria
++    .filter((c) => c.score < 100)
++    .map((c) => ({ id: c.id, title: c.lever, points: clamp(score + (100 - c.score) / criteria.length) - score, line: `${c.label} today: ${c.value.charAt(0).toLowerCase()}${c.value.slice(1)}.` }))
++    .sort((a, b) => b.points - a.points || a.id.localeCompare(b.id))
++  const out = { score, criteria, levers }
++  if (contract === AKP_CONTRACT) CACHE = { rows: rows as Akp3[], out }
++  return out
++}
+diff --git a/src/admin/data/brainReadiness.test.ts b/src/admin/data/brainReadiness.test.ts
+index dca21a6..c7788e7 100644
+--- a/src/admin/data/brainReadiness.test.ts
++++ b/src/admin/data/brainReadiness.test.ts
+@@ -1,4 +1,5 @@
+ import { describe, expect, it } from 'vitest'
++import { akpBackendReadiness } from './akp3/backendReadiness'
+ import { DIMENSION_IDS, READINESS_CONFIG, READINESS_HISTORY, akpReadiness, brainFacts, countOpenQuestions, readiness, stageOf } from './brainReadiness'
+ 
+ const whole = (n: number) => Number.isInteger(n) && n >= 0 && n <= 100
+@@ -46,7 +47,7 @@ describe('brain readiness (U226)', () => {
+   it('changes when the data changes', () => {
+     const f = brainFacts()
+     const knowledge = (x: typeof r) => x.dimensions.find((d) => d.id === 'knowledge')!
+-    const reviewed = readiness({ ...f, akpReviewed: f.akpCore })
++    const reviewed = readiness({ ...f, akpBackendScore: 100 })
+     expect(knowledge(reviewed).real).toBeGreaterThan(knowledge(r).real)
+     expect(reviewed.real).toBeGreaterThan(r.real)
+     const users = readiness({ ...f, realUsers: 100, validatedScalesLive: 1 })
+@@ -82,18 +83,39 @@ describe('brain readiness (U226)', () => {
+   })
+ })
+ 
+-describe('AKP readiness (U231)', () => {
++describe('AKP readiness for the backend (U233)', () => {
+   const a = akpReadiness()
++  const b = akpBackendReadiness()
+   const k = readiness().dimensions.find((d) => d.id === 'knowledge')!
+-  it('shares its score with the knowledge-base dimension, so nothing is counted twice', () => {
+-    expect({ real: a.real, built: a.built }).toEqual({ real: k.real, built: k.built })
+-    expect(a.tiers.core + a.tiers.extended + a.tiers.dormant).toBe(a.total)
+-    expect(a.evidence.backed + a.evidence.practice + a.evidence.draft).toBe(a.total)
++  it('is the knowledge-base real score, so nothing is counted twice', () => {
++    expect(a.score).toBe(k.real)
++    expect(a.score).toBe(b.score)
++    expect(a.built).toBe(k.built)
+   })
+-  it('reads AKP 3.0: nothing reviewed, 125 StateFlips, only sleep planned', () => {
+-    expect(a.reviewedShare).toBe(0)
+-    expect(a.kit.of).toBe(125)
+-    expect(a.plans.ready).toBe(1)
+-    expect(a.raise.every((x) => Number.isInteger(x.points) && x.points >= 0)).toBe(true)
++  it('scores ten backend-consumable criteria from the AKP 3.0 records', () => {
++    expect(b.criteria.map((c) => c.id)).toEqual(['schema', 'ids', 'naming', 'orphans', 'taxonomy', 'duplicates', 'coverage', 'contract', 'fingerprint', 'chapters'])
++    expect(b.score).toBe(Math.round(b.criteria.reduce((t, c) => t + c.score, 0) / 10))
++    expect(b.criteria.find((c) => c.id === 'orphans')!.failing).toBe(brainFacts().akpOrphan)
++    expect(b.criteria.find((c) => c.id === 'contract')!.score).toBe(0)
++  })
++  it('review and evidence are never scored, never a blocker or a lever', () => {
++    const words = /review|evidence/i
++    expect(k.indicators.some((i) => words.test(i.label))).toBe(false)
++    expect(b.criteria.some((c) => words.test(c.label))).toBe(false)
++    expect(a.levers.some((l) => words.test(l.title))).toBe(false)
++    expect(READINESS_CONFIG.blockers.some((x) => x.id === 'review' || words.test(x.title))).toBe(false)
++    const f = brainFacts()
++    expect(readiness({ ...f, akpReviewed: f.akpCore, akpEvidenceBacked: f.akpTotal }).real).toBe(readiness().real)
++  })
++  it('levers are engineering steps for the criteria that fail, biggest first', () => {
++    expect(a.levers.length).toBe(b.criteria.filter((c) => c.score < 100).length)
++    for (let i = 1; i < a.levers.length; i++) expect(a.levers[i - 1].points).toBeGreaterThanOrEqual(a.levers[i].points)
++    expect(a.levers.some((l) => /orphans/.test(l.title))).toBe(true)
++  })
++  it('lists the validation checklist and what AKP covers as information', () => {
++    expect(a.validation.map((v) => v.id)).toEqual(['review', 'evidence', 'safety', 'chapters'])
++    expect(a.covers.tiers.core + a.covers.tiers.extended + a.covers.tiers.dormant).toBe(a.covers.total)
++    expect(a.covers.flips).toBe(125)
++    expect(a.covers.fields.length).toBeGreaterThan(5)
+   })
+ })
+diff --git a/src/admin/data/brainReadiness.ts b/src/admin/data/brainReadiness.ts
+index 21b19d2..6f935ff 100644
+--- a/src/admin/data/brainReadiness.ts
++++ b/src/admin/data/brainReadiness.ts
+@@ -1,7 +1,8 @@
+ import openQuestionsMd from '../../../docs/OPEN-QUESTIONS.md?raw'
+ import { PRODUCTION_VERSIONS, UI_VERSIONS } from '../../versions/versions'
+ import { brainMetrics, stageChance } from './aiBrain'
+-import { akp3Summary } from './akp3/akp3'
++import { akp3, akp3Summary } from './akp3/akp3'
++import { akpBackendReadiness, type AkpBackendReadiness } from './akp3/backendReadiness'
+ import { FINDINGS } from './akp3/redTeam'
+ import { healthChecks } from './akpExplorer'
+ import { hubSummary } from './apiHub'
+@@ -75,6 +76,8 @@ export interface BrainFacts {
+   akpEvidenceBacked: number
+   akpPracticeBased: number
+   akpOrphan: number
++  /** AKP backend readiness, 0–100: can the backend team consume the base (akp3/backendReadiness.ts). */
++  akpBackendScore: number
+   healthChecks: number
+   healthChecksGood: number
+   healthChecksCritical: number
+@@ -142,6 +145,7 @@ export function brainFacts(): BrainFacts {
+     akpEvidenceBacked: s.byEvidence['evidence-backed'],
+     akpPracticeBased: s.byEvidence['practice-based'],
+     akpOrphan: s.byReason.orphan,
++    akpBackendScore: akpBackendReadiness().score,
+     healthChecks: checks.length,
+     healthChecksGood: checks.filter((c) => c.level === 'good').length,
+     healthChecksCritical: checks.filter((c) => c.level === 'critical').length,
+@@ -216,8 +220,8 @@ export interface ReadinessConfig {
+  * numbers with a one-line reason; change them with the reason.
+  */
+ export const READINESS_CONFIG: ReadinessConfig = {
+-  version: 'v1',
+-  lastReviewed: '2026-12-08',
++  version: 'v2',
++  lastReviewed: '2026-12-09',
+   weights: {
+     knowledge: 0.14,
+     wellness: 0.14,
+@@ -232,7 +236,7 @@ export const READINESS_CONFIG: ReadinessConfig = {
+   },
+   judgements: {
+     knowledge: {
+-      built: { score: 60, why: 'AKP 3.0 is the final structure after the red team, but 61% of the AKPs were drafted by us.' },
++      built: { score: 60, why: 'AKP 3.0 is the final structure after the red team: ids, names and tiers are fixed; chapter plans exist for sleep only.' },
+     },
+     wellness: {
+       built: { score: 50, why: 'Sleep is designed end to end; the other 124 StateFlips run on the model’s average path.' },
+@@ -284,11 +288,11 @@ export const READINESS_CONFIG: ReadinessConfig = {
+       done: { realUsers: 100, validatedScalesLive: 1, learningEvents: 1000 },
+     },
+     {
+-      id: 'review',
+-      title: 'Review the core AKPs',
+-      line: 'A wellness expert checks the 1,549 core AKPs and their claims; evidence named where it exists.',
++      id: 'akp-backend',
++      title: 'Make the AKP base backend-ready',
++      line: 'A JSON export with its schema, chapter plans beyond sleep and the orphans mapped, so the backend team can load the base.',
+       dimension: 'knowledge',
+-      done: { akpReviewed: 1549, akpEvidenceBacked: 400 },
++      done: { akpBackendScore: 100 },
+     },
+     {
+       id: 'suppliers',
+@@ -310,6 +314,7 @@ export const READINESS_CONFIG: ReadinessConfig = {
+ /** One entry per review of the model. Append, never rewrite; the dashboard draws the trend from it. */
+ export const READINESS_HISTORY: { version: string; date: string; real: number; built: number; note: string }[] = [
+   { version: 'v1', date: '2026-12-08', real: 4, built: 49, note: 'First readiness model: ten dimensions, built and real scored apart.' },
++  { version: 'v2', date: '2026-12-09', real: 14, built: 49, note: 'Knowledge base real side is now AKP backend readiness; review and evidence no longer count.' },
+ ]
+ 
+ /* ================================================================= Model */
+@@ -356,15 +361,13 @@ interface DimensionDef {
+ const DEFS: Record<DimensionId, DimensionDef> = {
+   knowledge: {
+     name: 'Knowledge base',
+-    status: (f) => `${fmt(f.akpCore)} core AKPs, ${fmt(f.akpReviewed)} reviewed`,
+-    raise: 'A wellness expert reviews the core and names the evidence where it exists.',
++    status: (f) => `${fmt(f.akpCore)} core AKPs, ${f.akpBackendScore}% ready for the backend`,
++    raise: 'Add a JSON export with its schema, write chapter plans beyond sleep and map the orphans.',
+     indicators: (f) => [
+       c('kit', 'built', 'StateFlips the core can fill', of(f.flipsKitReady, f.flips), share(f.flipsKitReady, f.flips), 'StateFlips that find a script, voice, music and image AKP in the core ÷ all StateFlips.'),
+       c('health', 'built', 'Health checks passing', of(f.healthChecksGood, f.healthChecks), share(f.healthChecksGood, f.healthChecks), 'Checks with no failing AKP ÷ all checks in the AKP health monitor.'),
+       c('live', 'built', 'AKPs not dormant', of(f.akpCore + f.akpExtended, f.akpTotal), share(f.akpCore + f.akpExtended, f.akpTotal), '(Core + extended) ÷ all AKPs.'),
+-      c('reviewed', 'real', 'Core AKPs reviewed', of(f.akpReviewed, f.akpCore), share(f.akpReviewed, f.akpCore), 'Reviewed or approved AKPs ÷ core AKPs.'),
+-      c('evidence', 'real', 'AKPs that cite evidence', of(f.akpEvidenceBacked, f.akpTotal), share(f.akpEvidenceBacked, Math.round(f.akpTotal / 4)), 'Evidence-backed AKPs ÷ a quarter of all AKPs (our bar: one in four cites a published source).'),
+-      c('practice', 'real', 'AKPs from established practice', of(f.akpPracticeBased, f.akpTotal), share(f.akpPracticeBased, f.akpTotal), 'Practice-based AKPs ÷ all AKPs.'),
++      c('backend', 'real', 'Ready for the backend to consume', `${f.akpBackendScore} / 100`, f.akpBackendScore, 'The mean of ten checks on the AKP 3.0 records: schema, ids, naming, orphans, taxonomy, duplicates, StateFlip coverage, a JSON contract, a version fingerprint and chapter data. Review and evidence do not count.'),
+     ],
+   },
+   wellness: {
+@@ -499,60 +502,84 @@ export function readiness(f: BrainFacts = brainFacts(), cfg: ReadinessConfig = R
+ /* ======================================================== AKP readiness */
+ 
+ /**
+- * AKP readiness (U231, J320): the knowledge base read closely, from AKP 3.0
+- * and the AKP Explorer. Its score IS the Knowledge base dimension's (real and
+- * design, same indicators, same weight in the total), so the dashboard shows
+- * it twice without counting it twice. The extra figures here (naming,
+- * orphans, evidence split, chapter-plan coverage) are context, not scored.
++ * AKP readiness (U233, J322): readiness for the backend team to consume the
++ * AKP knowledge base. The score is `akpBackendReadiness()` (ten checks on the
++ * AKP 3.0 records) and IS the Knowledge base dimension's real score, so the
++ * dashboard shows it twice and counts it once. Review status, evidence level,
++ * a safety list and chapter content input are a validation checklist:
++ * information only, never scored, never a blocker or a lever.
+  */
++export interface ValidationItem {
++  id: 'review' | 'evidence' | 'safety' | 'chapters'
++  title: string
++  status: string
++  line: string
++}
++
+ export interface AkpReadiness {
+-  total: number
+-  tiers: { core: number; extended: number; dormant: number }
+-  reviewed: number
+-  /** Reviewed or approved ÷ core, 0–100. */
+-  reviewedShare: number
+-  evidence: { backed: number; practice: number; draft: number }
+-  /** 3.0 names that pass every naming rule ÷ all AKPs, and how many 2.1 names had to be fixed for it. */
+-  naming: { compliant: number; fixed: number; idsChanged: number }
+-  orphans: number
+-  /** StateFlips whose chapter kit (script, voice, music, image) the core can fill. */
+-  kit: { ready: number; of: number }
+-  /** StateFlips with a chapter-by-chapter plan (sleep only today). */
+-  plans: { ready: number; of: number }
+-  real: number
++  /** 0–100, the Knowledge base dimension's real score. */
++  score: number
+   built: number
+   weight: number
+-  /** The dimension it shares its score with. */
+   dimension: DimensionId
+-  raise: { title: string; points: number; line: string }[]
++  criteria: AkpBackendReadiness['criteria']
++  /** What to do next: engineering steps, biggest gain first, in knowledge-base points. */
++  levers: AkpBackendReadiness['levers']
++  /** What AKP covers: information only. */
++  covers: {
++    total: number
++    functions: { name: string; count: number }[]
++    subBranches: number
++    tiers: { core: number; extended: number; dormant: number }
++    flips: number
++    chapterPlans: number
++    fields: { name: string; what: string }[]
++  }
++  /** Not counted. */
++  validation: ValidationItem[]
+ }
+ 
++/** What one AKP record holds, in plain words. */
++export const AKP_RECORD_FIELDS: { name: string; what: string }[] = [
++  { name: 'Id', what: 'A stable id: function, dimension and number' },
++  { name: 'Name', what: 'Four words or fewer, sentence case' },
++  { name: 'Function and dimension', what: 'Wellness, Product, Business, Brand or Analysis, and the area inside it' },
++  { name: 'Sub-branch', what: 'The Wellness sub-branch or the Business dimension code' },
++  { name: 'Layer', what: 'Outcome, mechanism, method, technique, skill, person context or signal' },
++  { name: 'Media', what: 'Script, voice, music, image or video, for a media AKP' },
++  { name: 'Tier', what: 'Core, extended or dormant, with the reason' },
++  { name: 'Links', what: 'The StateFlips it serves and the chapters it is used in' },
++  { name: 'Earlier ids', what: 'The sheet id and the previous id, kept so nothing is lost' },
++]
++
+ export function akpReadiness(f: BrainFacts = brainFacts(), cfg: ReadinessConfig = READINESS_CONFIG): AkpReadiness {
+   const s = akp3Summary()
+-  const r = readiness(f, cfg)
+-  const k = r.dimensions.find((d) => d.id === 'knowledge')!
+-  const gain = (done: Partial<BrainFacts>) => {
+-    const after = score({ ...f, ...done }, cfg).dimensions.find((d) => d.id === 'knowledge')!
+-    return after.real - k.real
+-  }
++  const rows = akp3()
++  const b = akpBackendReadiness()
++  const k = score(f, cfg).dimensions.find((d) => d.id === 'knowledge')!
++  const gain = (pts: number) => score({ ...f, akpBackendScore: Math.min(100, f.akpBackendScore + pts) }, cfg).dimensions.find((d) => d.id === 'knowledge')!.real - k.real
++  const reviewed = s.byReview.reviewed + s.byReview.approved
+   return {
+-    total: f.akpTotal,
+-    tiers: { core: f.akpCore, extended: f.akpExtended, dormant: f.akpDormant },
+-    reviewed: f.akpReviewed,
+-    reviewedShare: share(f.akpReviewed, f.akpCore),
+-    evidence: { backed: f.akpEvidenceBacked, practice: f.akpPracticeBased, draft: s.byEvidence.draft },
+-    naming: { compliant: s.total, fixed: s.namesFixed, idsChanged: s.idsChanged },
+-    orphans: f.akpOrphan,
+-    kit: { ready: f.flipsKitReady, of: f.flips },
+-    plans: { ready: f.flipsWithPlan, of: f.flips },
+-    real: k.real,
++    score: k.real,
+     built: k.built,
+     weight: k.weight,
+     dimension: 'knowledge',
+-    raise: [
+-      { title: 'Review the core', points: gain({ akpReviewed: f.akpCore }), line: `A wellness expert reads the ${fmt(f.akpCore)} core AKPs: name, definition, source and claim check.` },
+-      { title: 'Name the evidence', points: gain({ akpEvidenceBacked: Math.round(f.akpTotal / 4) }), line: 'One AKP in four cites a published source on the AKP itself.' },
+-      { title: 'Both, the review blocker', points: gain(cfg.blockers.find((b) => b.id === 'review')?.done ?? {}), line: 'The “Review the core AKPs” blocker as configured: points to the knowledge base, not the total.' },
++    criteria: b.criteria,
++    levers: b.levers.map((l) => ({ ...l, points: gain(l.points) })),
++    covers: {
++      total: s.total,
++      functions: s.byFunction.map((x) => ({ name: x.fn, count: x.total })),
++      subBranches: new Set(rows.filter((r) => r.fn === 'Wellness' && r.sub).map((r) => r.sub)).size,
++      tiers: { core: s.byTier.core, extended: s.byTier.extended, dormant: s.byTier.dormant },
++      flips: f.flips,
++      chapterPlans: f.flipsWithPlan,
++      fields: AKP_RECORD_FIELDS,
++    },
++    validation: [
++      { id: 'review', title: 'Expert review of core AKPs', status: `${fmt(reviewed)} of ${fmt(s.byTier.core)} reviewed`, line: 'A wellness expert reads the core: name, definition, source and claim.' },
++      { id: 'evidence', title: 'Evidence sources', status: `${fmt(s.byEvidence['evidence-backed'])} evidence-backed, ${fmt(s.byEvidence['practice-based'])} practice-based, ${fmt(s.byEvidence.draft)} draft`, line: 'A published source named on the AKP itself, where one exists.' },
++      { id: 'safety', title: 'Contraindications and safety list', status: 'Not started', line: 'Which techniques to avoid, and for whom; no AKP carries this yet.' },
++      { id: 'chapters', title: 'Chapter content input', status: `${fmt(f.flipsWithPlan)} of ${fmt(f.flips)} StateFlips`, line: 'The business owner’s content for each chapter; sleep has it.' },
+     ],
+   }
+ }
+diff --git a/src/admin/data/elementVersions.ts b/src/admin/data/elementVersions.ts
+index aa11694..de6c556 100644
+--- a/src/admin/data/elementVersions.ts
++++ b/src/admin/data/elementVersions.ts
+@@ -144,6 +144,7 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
+     key: '/admin/brain-dashboard',
+     name: 'Dashboard',
+     history: [
++      { version: 'v3', date: '2026-12-09', uid: 'U233', change: 'AKP readiness redefined as readiness for the backend team to consume the AKP base: ten checks on the records (schema, ids, naming, orphans, taxonomy, duplicates, StateFlip coverage, JSON contract, version fingerprint, chapter data) with engineering steps as levers; “What AKP covers”; review and evidence moved to a collapsed validation checklist that does not count.' },
+       { version: 'v2', date: '2026-12-09', uid: 'U231', change: 'The admin type scale; one line under the gauge on what the real number counts, with an “i” for how it is reached (weight × real score per dimension); “AKP readiness” after the hero (tiers, evidence, review, naming, orphans, StateFlip and chapter-plan coverage), sharing the Knowledge base score so it is counted once.' },
+       { version: 'v1', date: '2026-12-08', uid: 'U226', change: 'How ready the AI brain is for the real market: real readiness and design maturity from ten dimensions, a drawer per dimension, the blockers by impact, the overview of everything and the trend.' },
+     ],
+diff --git a/src/admin/pages/BrainDashboardPage.tsx b/src/admin/pages/BrainDashboardPage.tsx
+index 9f1077d..b99e685 100644
+--- a/src/admin/pages/BrainDashboardPage.tsx
++++ b/src/admin/pages/BrainDashboardPage.tsx
+@@ -19,7 +19,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
+ import type { CSSProperties, ReactNode } from 'react'
+ import { Link } from 'react-router-dom'
+ import { RouteVersionTag } from '../components/VersionTag'
+-import { Chip, DetailDrawer } from '../components/read'
++import { Chip, DetailDrawer, Disclosure } from '../components/read'
+ import { READ } from '../components/read/type'
+ import { shortDate } from '../data/elementVersions'
+ import {
+@@ -50,6 +50,11 @@ import {
+  * (weight × real score per dimension); and "AKP readiness" right after the
+  * hero, from AKP 3.0 and the Explorer, sharing its score with the Knowledge
+  * base dimension so it is shown twice and counted once.
++ *
++ * U233 (J322), v3: AKP readiness is readiness for the backend team to consume
++ * the base: ten checks on the AKP 3.0 records (akp3/backendReadiness.ts) with
++ * engineering steps as levers; "What AKP covers"; and a collapsed validation
++ * checklist (review, evidence, safety list, chapter content), not counted.
+  */
+ 
+ const label12 = 'text-[12px] font-semibold uppercase leading-[16px] tracking-[0.08em]'
+@@ -241,17 +246,98 @@ function SplitBar({ parts, label }: { parts: { label: string; value: number; col
+ 
+ function tierParts(a: AkpReadiness) {
+   return [
+-    { label: 'Core', value: a.tiers.core, color: 'var(--color-adm-s1)' },
+-    { label: 'Extended', value: a.tiers.extended, color: tint('var(--color-adm-s1)', 45) },
+-    { label: 'Dormant', value: a.tiers.dormant, color: 'var(--color-adm-axis)' },
++    { label: 'Core', value: a.covers.tiers.core, color: 'var(--color-adm-s1)' },
++    { label: 'Extended', value: a.covers.tiers.extended, color: tint('var(--color-adm-s1)', 45) },
++    { label: 'Dormant', value: a.covers.tiers.dormant, color: 'var(--color-adm-axis)' },
+   ]
+ }
+-function evidenceParts(a: AkpReadiness) {
+-  return [
+-    { label: 'Evidence-backed', value: a.evidence.backed, color: 'var(--color-adm-s3)' },
+-    { label: 'Practice-based', value: a.evidence.practice, color: 'var(--color-adm-s4)' },
+-    { label: 'Draft', value: a.evidence.draft, color: 'var(--color-adm-axis)' },
+-  ]
++
++const passColor = (score: number) => (score >= 100 ? 'var(--color-adm-s3)' : score >= 50 ? 'var(--color-adm-s4)' : 'var(--color-adm-serious-ink)')
++
++/** One backend criterion: name, figure and a thin bar. */
++function CriterionRow({ c }: { c: AkpReadiness['criteria'][number] }) {
++  return (
++    <li data-akp-criterion={c.id} className="flex min-w-0 flex-col gap-6 border-b border-adm-line py-10 last:border-0">
++      <span className="flex items-baseline justify-between gap-12">
++        <span className="min-w-0 text-[15px] font-semibold text-adm-ink">{c.label}</span>
++        <span className="shrink-0 text-[15px] font-semibold tabular-nums text-adm-ink">{c.score}</span>
++      </span>
++      <Bar value={c.score} color={passColor(c.score)} />
++      <span className="text-[14px] leading-[1.45] text-adm-muted">{c.value}</span>
++    </li>
++  )
++}
++
++function LeverList({ a, limit }: { a: AkpReadiness; limit?: number }) {
++  const items = limit ? a.levers.slice(0, limit) : a.levers
++  if (!items.length) return <p className={READ.body}>Every check passes.</p>
++  return (
++    <ol className="flex flex-col gap-10">
++      {items.map((x) => (
++        <li key={x.id} data-akp-lever={x.id} className="flex items-start gap-12 rounded-16 border border-adm-line p-16">
++          <span className="w-40 shrink-0 text-[22px] font-semibold leading-none tabular-nums text-adm-serious-ink">+{x.points}</span>
++          <span className="flex min-w-0 flex-col gap-2">
++            <span className="text-[16px] font-semibold text-adm-ink">{x.title}</span>
++            <span className="text-[14px] leading-[1.5] text-adm-ink-2">{x.line}</span>
++          </span>
++        </li>
++      ))}
++    </ol>
++  )
++}
++
++function AkpCovers({ a }: { a: AkpReadiness }) {
++  const c = a.covers
++  return (
++    <div data-akp-covers="" className="flex flex-col gap-16 rounded-16 border border-adm-line p-16 lg:p-20">
++      <div className="flex flex-wrap items-center gap-8">
++        <h3 className={READ.h3}>What AKP covers</h3>
++        <Chip>Information</Chip>
++      </div>
++      <div className="grid grid-cols-2 gap-12 lg:grid-cols-4">
++        <AkpStat value={fmt(c.total)} label="AKPs" note={c.functions.map((x) => `${x.name} ${fmt(x.count)}`).join(' · ')} />
++        <AkpStat value={fmt(c.subBranches)} label="Wellness sub-branches" note="The level below each wellness area" />
++        <AkpStat value={fmt(c.flips)} label="StateFlips" note="Each from a bad state to a good one" />
++        <AkpStat value={fmt(c.chapterPlans)} label="Chapter plans" note="StateFlips whose chapters name their AKPs" />
++      </div>
++      <div className="flex flex-col gap-10">
++        <h4 className="text-[16px] font-semibold text-adm-ink">Tiers</h4>
++        <SplitBar label="AKPs by tier" parts={tierParts(a)} />
++      </div>
++      <div className="flex flex-col gap-10">
++        <h4 className="text-[16px] font-semibold text-adm-ink">One AKP record holds</h4>
++        <dl className="grid grid-cols-1 gap-x-24 lg:grid-cols-2">
++          {c.fields.map((x) => (
++            <div key={x.name} className="flex flex-col gap-2 border-b border-adm-line py-10">
++              <dt className="text-[15px] font-semibold text-adm-ink">{x.name}</dt>
++              <dd className="text-[14px] leading-[1.5] text-adm-ink-2">{x.what}</dd>
++            </div>
++          ))}
++        </dl>
++      </div>
++    </div>
++  )
++}
++
++function ValidationChecklist({ a }: { a: AkpReadiness }) {
++  return (
++    <div data-akp-validation="">
++      <Disclosure label="Validation checklist" hint="Information only, not counted">
++        <p className={READ.body}>These are tracked so nothing is forgotten. None of them counts toward the score, and none is a blocker.</p>
++        <ul className="flex flex-col">
++          {a.validation.map((v) => (
++            <li key={v.id} data-akp-check={v.id} className="flex flex-col gap-4 border-b border-adm-line py-12 last:border-0">
++              <span className="flex flex-wrap items-center justify-between gap-8">
++                <span className="text-[16px] font-semibold text-adm-ink">{v.title}</span>
++                <Chip dashed>{v.status}</Chip>
++              </span>
++              <span className="text-[14px] leading-[1.5] text-adm-ink-2">{v.line}</span>
++            </li>
++          ))}
++        </ul>
++      </Disclosure>
++    </div>
++  )
+ }
+ 
+ function AkpStat({ value, label, note }: { value: ReactNode; label: string; note: string }) {
+@@ -265,55 +351,43 @@ function AkpStat({ value, label, note }: { value: ReactNode; label: string; note
+ }
+ 
+ function AkpReadinessCard({ a, onOpen }: { a: AkpReadiness; onOpen: () => void }) {
++  const passing = a.criteria.filter((c) => c.score >= 100).length
+   return (
+     <section aria-labelledby="akp-ready-h" data-akp-readiness="" className="flex flex-col gap-24 rounded-24 border border-adm-line bg-adm-surface p-20 lg:p-28">
+       <div className="flex flex-wrap items-start justify-between gap-16">
+         <div className="flex min-w-0 items-start gap-14">
+           <DimIcon id="knowledge" />
+           <div className="flex min-w-0 flex-col gap-4">
+-            <span className={`${label12} text-adm-muted`}>AKP 3.0 · AKP Explorer</span>
++            <span className={`${label12} text-adm-muted`}>For the backend team</span>
+             <h2 id="akp-ready-h" className={READ.h2}>AKP readiness</h2>
+-            <p className="max-w-[60ch] text-[15px] leading-[1.55] text-adm-ink-2">The same score as the Knowledge base dimension below, read closely: counted once in the total ({Math.round(a.weight * 100)}%).</p>
++            <p className="max-w-[60ch] text-[15px] leading-[1.55] text-adm-ink-2">Can the backend team load and use the AKP knowledge base as it is? Ten checks on the records; {passing} of {a.criteria.length} pass. It is the Knowledge base real score, counted once in the total ({Math.round(a.weight * 100)}%).</p>
+           </div>
+         </div>
+-        <div className="flex items-end gap-20">
+-          <div className="flex flex-col items-end gap-4">
+-            <span className={`${label12} text-adm-serious-ink`}>Real</span>
+-            <span className="text-[44px] font-semibold leading-none tabular-nums text-adm-ink" data-akp-real="">{a.real}</span>
+-          </div>
+-          <div className="flex flex-col items-end gap-4">
+-            <span className={`${label12} text-adm-muted`}>Design</span>
+-            <span className="text-[44px] font-semibold leading-none tabular-nums text-adm-ink-2" data-akp-built="">{a.built}</span>
+-          </div>
++        <div className="flex flex-col items-end gap-4">
++          <span className={`${label12} text-adm-muted`}>Ready</span>
++          <span className="text-[44px] font-semibold leading-none tabular-nums text-adm-ink" data-akp-score="">{a.score}</span>
+         </div>
+       </div>
+ 
+       <div className="grid grid-cols-1 gap-24 lg:grid-cols-2 lg:gap-32">
+-        <div className="flex flex-col gap-10">
+-          <h3 className="text-[16px] font-semibold text-adm-ink">{fmt(a.total)} AKPs by tier</h3>
+-          <SplitBar label="AKPs by tier" parts={tierParts(a)} />
++        <div className="flex min-w-0 flex-col gap-4">
++          <h3 className={READ.h3}>Checks</h3>
++          <ul className="grid grid-cols-1 gap-x-24">
++            {a.criteria.map((c) => <CriterionRow key={c.id} c={c} />)}
++          </ul>
+         </div>
+-        <div className="flex flex-col gap-10">
+-          <h3 className="text-[16px] font-semibold text-adm-ink">By evidence</h3>
+-          <SplitBar label="AKPs by evidence" parts={evidenceParts(a)} />
++        <div className="flex min-w-0 flex-col gap-12">
++          <h3 className={READ.h3}>What to do next</h3>
++          <p className={READ.caption}>Engineering steps, biggest gain first, in points on this score.</p>
++          <LeverList a={a} />
++          <button type="button" data-open-akp="" onClick={onOpen} className={`inline-flex shrink-0 items-center gap-6 self-start rounded-full border border-adm-line px-14 py-8 text-[15px] font-semibold text-adm-ink hover:bg-adm-hover ${focusCls}`}>
++            How each check is scored <ChevronRight size={16} aria-hidden="true" />
++          </button>
+         </div>
+       </div>
+ 
+-      <div className="grid grid-cols-2 gap-12 lg:grid-cols-4">
+-        <AkpStat value={`${a.reviewedShare}%`} label="Core reviewed" note={`${fmt(a.reviewed)} of ${fmt(a.tiers.core)}`} />
+-        <AkpStat value={`${a.kit.ready}/${a.kit.of}`} label="StateFlips the core can fill" note="Script, voice, music and image" />
+-        <AkpStat value={`${a.plans.ready}/${a.plans.of}`} label="With a chapter plan" note="Sleep only" />
+-        <AkpStat value={fmt(a.orphans)} label="Orphans" note="No link in or out; dormant" />
+-      </div>
+-
+-      <div className="flex flex-wrap items-center justify-between gap-12 border-t border-adm-line pt-16">
+-        <p className="text-[15px] leading-[1.5] text-adm-ink-2">
+-          Naming: <b className="font-semibold text-adm-ink tabular-nums">{pct(a.naming.compliant, a.total)}%</b> pass every rule ({fmt(a.naming.fixed)} names fixed). Biggest lift: <b className="font-semibold text-adm-ink">{a.raise[0].title.toLowerCase()}</b>, +{a.raise[0].points}.
+-        </p>
+-        <button type="button" data-open-akp="" onClick={onOpen} className={`inline-flex shrink-0 items-center gap-6 rounded-full border border-adm-line px-14 py-8 text-[15px] font-semibold text-adm-ink hover:bg-adm-hover ${focusCls}`}>
+-          Details <ChevronRight size={16} aria-hidden="true" />
+-        </button>
+-      </div>
++      <AkpCovers a={a} />
++      <ValidationChecklist a={a} />
+     </section>
+   )
+ }
+@@ -321,54 +395,28 @@ function AkpReadinessCard({ a, onOpen }: { a: AkpReadiness; onOpen: () => void }
+ function AkpDetail({ a }: { a: AkpReadiness }) {
+   return (
+     <div data-akp-detail="" className="flex flex-col gap-28">
+-      <div className="grid grid-cols-2 gap-12">
+-        <div className="flex flex-col gap-6 rounded-16 p-16" style={{ background: tint('var(--color-adm-s1)', 10) }}>
+-          <span className={`${label12} text-adm-muted`}>Real</span>
+-          <span className="text-40 font-semibold leading-none tabular-nums text-adm-ink">{a.real}</span>
+-        </div>
+-        <div className="flex flex-col gap-6 rounded-16 border border-adm-line p-16">
+-          <span className={`${label12} text-adm-muted`}>Design</span>
+-          <span className="text-40 font-semibold leading-none tabular-nums text-adm-ink">{a.built}</span>
+-        </div>
++      <div className="flex flex-col gap-6 rounded-16 p-16" style={{ background: tint('var(--color-adm-s1)', 10) }}>
++        <span className={`${label12} text-adm-muted`}>Ready for the backend</span>
++        <span className="text-40 font-semibold leading-none tabular-nums text-adm-ink">{a.score}</span>
+       </div>
+       <p className="text-[16px] leading-[1.6] text-adm-ink-2">
+-        The Knowledge base dimension’s score, from the same indicators: real is review and evidence, design is the chapter kit, the health checks and what is not dormant. It weighs {Math.round(a.weight * 100)}% of the total and is counted there once.
++        The mean of ten checks, each 0 to 100, computed from the AKP records. Review status and evidence level do not count; they sit in the validation checklist. The score is the Knowledge base real score and weighs {Math.round(a.weight * 100)}% of the total.
+       </p>
+-      <div className="flex flex-col gap-10">
+-        <h3 className={READ.eyebrow}>Tiers</h3>
+-        <SplitBar label="AKPs by tier" parts={tierParts(a)} />
+-      </div>
+-      <div className="flex flex-col gap-10">
+-        <h3 className={READ.eyebrow}>Evidence</h3>
+-        <SplitBar label="AKPs by evidence" parts={evidenceParts(a)} />
+-      </div>
+-      <dl className="flex flex-col">
+-        {[
+-          ['Core reviewed', `${a.reviewedShare}% · ${fmt(a.reviewed)} of ${fmt(a.tiers.core)}`],
+-          ['Naming compliance', `${pct(a.naming.compliant, a.total)}% · ${fmt(a.naming.fixed)} names fixed, ${fmt(a.naming.idsChanged)} ids changed`],
+-          ['Orphans', `${fmt(a.orphans)} with no link in or out, kept as dormant`],
+-          ['StateFlips the core can fill', `${a.kit.ready} of ${a.kit.of}: a script, voice, music and image AKP each`],
+-          ['Chapter-plan coverage', `${a.plans.ready} of ${a.plans.of}: only sleep names its AKPs chapter by chapter`],
+-        ].map(([k, v]) => (
+-          <div key={k} className="flex flex-col gap-2 border-b border-adm-line py-12 last:border-0">
+-            <dt className="text-[14px] text-adm-muted">{k}</dt>
+-            <dd className="text-[16px] text-adm-ink">{v}</dd>
+-          </div>
++      <ul className="flex flex-col">
++        {a.criteria.map((c) => (
++          <li key={c.id} className="flex flex-col gap-6 border-b border-adm-line py-12 last:border-0">
++            <span className="flex items-baseline justify-between gap-12">
++              <span className="text-[16px] font-semibold text-adm-ink">{c.label}</span>
++              <span className="text-[16px] font-semibold tabular-nums text-adm-ink">{c.score}</span>
++            </span>
++            <span className="text-[15px] text-adm-ink">{c.value}</span>
++            <span className="text-[14px] leading-[1.5] text-adm-muted">{c.how}</span>
++          </li>
+         ))}
+-      </dl>
++      </ul>
+       <div className="flex flex-col gap-12">
+-        <h3 className={READ.eyebrow}>What raises it (knowledge-base points)</h3>
+-        <ul className="flex flex-col gap-10">
+-          {a.raise.map((x) => (
+-            <li key={x.title} className="flex items-start gap-12 rounded-16 border border-adm-line p-16">
+-              <span className="text-[24px] font-semibold leading-none tabular-nums text-adm-serious-ink">+{x.points}</span>
+-              <span className="flex min-w-0 flex-col gap-2">
+-                <span className="text-[16px] font-semibold text-adm-ink">{x.title}</span>
+-                <span className="text-[14px] leading-[1.5] text-adm-ink-2">{x.line}</span>
+-              </span>
+-            </li>
+-          ))}
+-        </ul>
++        <h3 className={READ.eyebrow}>What to do next</h3>
++        <LeverList a={a} />
+       </div>
+       <div className="flex flex-wrap gap-8">
+         <Link to="/admin/akp-3" className={`inline-flex items-center gap-6 rounded-full border border-adm-line px-14 py-8 text-[15px] font-semibold text-adm-ink hover:bg-adm-hover ${focusCls}`}>Open AKP 3.0 <ChevronRight size={16} aria-hidden="true" /></Link>
+@@ -671,7 +719,7 @@ export function BrainDashboardPage() {
+       <DetailDrawer open={!!d} kicker={d ? `Weight ${Math.round(d.weight * 100)}%` : ''} title={d?.name ?? ''} icon={d ? <DimIcon id={d.id} size="md" /> : null} onClose={() => setOpen(null)}>
+         {d && <DimDetail d={d} />}
+       </DetailDrawer>
+-      <DetailDrawer open={open === 'akp'} kicker="AKP 3.0 · shares the Knowledge base score" title="AKP readiness" icon={<DimIcon id="knowledge" size="md" />} onClose={() => setOpen(null)}>
++      <DetailDrawer open={open === 'akp'} kicker="For the backend team · the Knowledge base real score" title="AKP readiness" icon={<DimIcon id="knowledge" size="md" />} onClose={() => setOpen(null)}>
+         <AkpDetail a={akp} />
+       </DetailDrawer>
+       <DetailDrawer open={open === 'real'} kicker="Real-market readiness" title={`How ${r.real} is reached`} icon={<DrawerMark />} onClose={() => setOpen(null)}>
+-- 
+2.43.0
+

@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-09 — AKP readiness is now readiness for the backend team (U233, J322)
+
+AKP readiness on the AI brain Dashboard no longer counts expert review or evidence. It now asks whether the backend team can load and use the AKP knowledge base: ten checks on the records (schema, unique ids, naming, orphans, taxonomy, duplicates, StateFlip coverage, a JSON contract, a version fingerprint, chapter data). The score is 84; what to do next is add a JSON export with its schema, write chapter plans beyond sleep and map the 383 orphans. Review, evidence, a safety list and chapter content input sit in a collapsed validation checklist that does not count, and a small block says what AKP covers. The overall real readiness moves from 4 to 14 (design 49). Dashboard v3.
+
+Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app` (admin only).
+
 ### 2026-12-09 — Roadmap proposal in the admin (U232, J321)
 
 Asked for by the product owner for the business owner: a roadmap proposal at Admin → AI brain → Roadmap (staging only, `RELEASES.roadmap`), with the same text in `docs/research/aurelia-roadmap-proposal.md`. It covers where we are (real 4 / design 49), four phases with week ranges, team assumptions, exit criteria tied to the funnel targets and readiness, and go / no-go gates. A swimlane timeline (product and backend, AI brain, content and suppliers, marketing and growth) has a worst-case branch forking from each gate. It also has marketing per phase with personas, risks and assumptions, seven decisions and the next two weeks.
