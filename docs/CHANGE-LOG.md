@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-09 — Before/after screenshots in the version dialog (U247, J336)
+
+The "What changes in Version N" dialog (StagingBar picker) shows a swipeable before/after carousel under the intro when a version has previews: screen name, caption, a Before / After toggle on phones and both side by side on desktop, lazy images, keyboard and screen-reader support, and Cancel / Switch kept in view. "Before" is the version you are switching from when it was captured, otherwise the previous version. v8 and v9 have previews; other versions show the dialog as before. New 402px WebP shots in `public/versions/v7–v9/`, not precached.
+
+Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-09 — Wellness simulator v2: media and sound script (U246, J335)
 
 Admin → Wellness simulator gains a Media and sound script section: per chapter the voice, music (BPM, key, instrumentation), ambience and image, a four-lane timeline, and a timestamped draft template script personalised by the criteria and the safety flags, with a bundled reference sound and Copy / Download .txt. Pure tested module `src/admin/data/wellnessSimMedia.ts`.

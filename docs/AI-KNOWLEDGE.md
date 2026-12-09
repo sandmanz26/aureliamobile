@@ -1,6 +1,6 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J335** · updated 9 Dec 2026
+**Covers up to J336** · updated 9 Dec 2026
 
 The short, current working knowledge for any AI (or developer) picking this up.
 Read this, then `docs/HANDOFF.md` ("Start here for a new agent", then §4 for
@@ -10,6 +10,7 @@ the state now). History lives in HANDOFF §17, `WORK-JOURNAL.md`,
 **Cold start: read `docs/HANDOFF-AI-2026-12-09.md` first** (J325, U236): one self-contained snapshot of the orientation, standing rules, workflow, flags, design versions, the admin today, consumer v8, the A-row ledger, open work, traps, verification recipes and file paths. This file stays the short, current rulebook beside it.
 
 ## 0 · Standing rules (deduplicated, current)
+- Version dialog previews (U247, J336, staging): **every new design version ships previews** in its `versions.ts` entry (`previews`: key, screen, before, after, caption) plus its own 402px captures in `public/versions/vN/<key>.webp` listed in `CAPTURED`, so the "What changes" dialog shows before/after screenshots. Capture with Playwright from a local vite run (any port, a throwaway `VITE_SITE_PASSWORD`, set `aurelia.site.unlocked` and `aurelia.ui.version` in localStorage, sign in via /login, then client-side navigation since sign-in does not persist on reload); WebP at about 150 KB or less (`previews.test.ts` enforces it); `public/versions/**` is out of the precache. `resolvePreviews` uses the from-version capture of the same `key` as "before", else the entry's own `before` (the previous version). Without previews the dialog is unchanged. UI: `src/versions/VersionPreviews.tsx`.
 - Wellness simulator v2 (U246, J335): media and draft sound script live in `src/admin/data/wellnessSimMedia.ts` (pure, tested: segments sum to the minutes, safety flags remove lines, deterministic). Tempos, keys, instrumentation and script lines are OUR templates, labelled draft template script; the only real audio is the bundled `/audio/session-bed.wav`, offered as "reference sound". Never call TTS or AI from the admin.
 - Daily check-in gate (U245, J334, every version): `DailyCheckInGate` opens the sheet only after a sign-in AND a chat message sent today (`aurelia.chat.sentOn`, written in `ChatPage`'s `pushUserMessage` via `markMessageSent`) AND not yet opened today (`aurelia.daily.promptedOn`); helpers in `src/lib/chatActivity.ts`, test `DailyCheckInGate.test.tsx`. Screenshots of a signed-in screen no longer meet the sheet; to show it, send one chat message. A new way to send a message must go through `pushUserMessage` or call `markMessageSent`.
 - v9 Progress analytics (U245, J334; A72 made simple): `ProgressInsightsV9` (via JourneyV8's `insights` slot) reads `src/lib/progressV9.ts`: Coach Planner check-ins first (`livePlan`), else the journey on sleep (`progressModel`, so it agrees with the journey cover), else `EXAMPLE_FLIPS` labelled Example. Forecast = `trajectory(now, { speed: pace })`; likely range × 0.75 / × 1.35 (`BAND`, our assumption). Never type a figure into it. v9 Create shows Recent and the community shelf exactly as v8 (no `!v9` on them).
