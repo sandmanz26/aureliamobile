@@ -19,6 +19,10 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-10 — Roadmap export: PDF report and CSV (U256, J345)
+
+Admin → Overview → Roadmap, staging only (`RELEASES.roadmap`): Export PDF opens `/admin/roadmap/print`, an A4 report with no admin chrome (cover, summary, the Gantt with the Aurelia Pro lane, gates and worst-case branches on a landscape page, two pages per phase, Aurelia Pro, marketing, risks and branches, milestones, targets, decisions, assumptions); Download CSV on Milestones and Metrics; static PDF `docs/reports/2026-12-10-roadmap.pdf` (30 pages) from `scripts/report/roadmap-pdf.mjs`. The Gantt is now a shared component. Reached: `web_app`, `admin_cms`. Not `web_prod`.
+
 ### 2026-12-10 — Roadmap v3: Aurelia Pro, corporate wellness track (U255, J344)
 
 Admin → Overview → Roadmap, staging only: Aurelia Pro is a planned fifth workstream with its own gate per phase on the desktop Gantt and the phone timeline; per phase the offer (team plans, aggregate anonymous HR dashboard, SSO, HR report, burnout and stress StateFlips, manager resources, privacy guarantees, EAP handoff), buyer and company size, price ranges against Headspace for Work, Calm Business, Modern Health, Spring Health and Unmind, the sales motion, gate KPIs, dependencies, team and budget; B2B go-to-market, three Pro worst cases, Pro targets per phase and an HR dashboard mock plan. Four B2B goals in productGoals. Proposal §7, A35 partial. Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
