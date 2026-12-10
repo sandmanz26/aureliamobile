@@ -6,7 +6,7 @@ import { STAGES } from './costModel'
 import { RECOMMENDATIONS } from './featureReview'
 import { FUNNEL_IDS, GOALS, GROUPS, LOOP_STATUSES, NORTH_STAR, PHASE_IDS, PHASE_NAME, REAL_READINESS_AT_EXIT, SHORTLIST, goal, targetOf } from './productGoals'
 import { currentValues, featureLoop, iterationLog, northStarNow, statusOf } from './productGoalsLive'
-import { FUNNEL_TARGETS, PHASES, PHASE_METRICS } from './roadmap'
+import { FUNNEL_TARGETS, MARKETING, PHASES, PHASE_METRICS, PHASE_PLANS } from './roadmap'
 import { NEXT_FEATURES } from './whatsNext'
 
 const ids = new Set(GOALS.map((g) => g.id))
@@ -70,6 +70,27 @@ describe('product goals: one source of truth', () => {
     expect(m['b-paid']).toBe(targetOf('plus'))
     for (const id of FUNNEL_IDS) expect(m[`f-${id}`], id).toBe(targetOf(id))
     expect(GOALS.filter((g) => g.mvp)).toHaveLength(11) // b-paid and f-plus share one goal
+  })
+})
+
+describe('product goals: Aurelia Pro (B2B)', () => {
+  const pro = GOALS.filter((g) => g.group === 'b2b')
+  it('has the four seat and buying goals, each with a target per phase, a guardrail, an owner role and a source', () => {
+    expect(pro.map((g) => g.id)).toEqual(['pro-activation', 'pro-mas', 'pro-pilot-paid', 'pro-renewal'])
+    for (const g of pro) {
+      expect(g.unit, g.id).toBe('share')
+      expect(g.guardrail, g.id).toBeLessThan(g.target)
+      expect(g.owner).toMatch(/lead|owner/i)
+      expect(g.mvp, g.id).toBe(false)
+      for (const p of PHASE_IDS) expect(g.phases[p], `${g.id} ${p}`).toBeTruthy()
+    }
+  })
+
+  it('agrees with the roadmap’s existing employer numbers and does not touch the consumer goals', () => {
+    expect(PHASE_PLANS.find((p) => p.phase === 'p3')!.gateKpis.find((k) => k.kpi === 'Employer renewal')!.target).toBe(`${Math.round(targetOf('pro-renewal') * 100)}% or more`)
+    expect(MARKETING.find((m) => m.phase === 'p1')!.hypotheses.join(' ')).toContain(`${Math.round(targetOf('pro-activation') * 100)}% or more of invited seats`)
+    for (const id of FUNNEL_IDS) expect(goal(id).group).not.toBe('b2b')
+    expect(NORTH_STAR.inputs.every((i) => goal(i).group !== 'b2b')).toBe(true)
   })
 })
 

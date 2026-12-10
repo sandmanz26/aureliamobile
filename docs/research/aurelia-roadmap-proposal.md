@@ -296,3 +296,46 @@ Each phase on the page also lists its pricing experiments, content themes, launc
 | NPS | Not measured | Measured, no target | 30+ | 30+ |
 | Paid share | Asked, not charged | 15% choose to pay | 15%, payments on | 15%+, payback < 12 months |
 | Real readiness | 20–30 | 40–50 | 55–70 | 75–85 |
+
+## 7 · Aurelia Pro: corporate wellness as a planned track (10 December 2026)
+
+Until now employers appeared only as a worst case ("pivot to B2B" at Gate 2) and as one employer cohort in the pilot. Aurelia Pro is now a planned fifth workstream, running beside the consumer phases, with its own gate at each phase end. The worst-case branch at Gate 2 now reads "lead with Aurelia Pro": the track already exists, so taking it means moving effort, not starting from zero. On the page: the fifth swimlane on the Timeline (Gantt and phone), a card per phase under Phases (with the HR dashboard mock plan), B2B go-to-market under Marketing, three Pro worst cases under Risks, Pro bars under Milestones and Pro targets under Metrics.
+
+**The offer.** Team plans on the consumer engine: sleep, burnout and stress StateFlips; an HR dashboard with aggregate, anonymous wellbeing (seat activation, monthly active seats, the team's check-in trend); single sign-on; a quarterly HR report; manager resources; privacy guarantees in the contract (aggregate only, groups under 10 never shown, no person's answers to the employer); a warm handoff to the company's employee assistance programme (EAP) or a crisis line.
+
+**Who buys.** Companies of 200–2,000 employees at first (200–5,000 from Phase 2; under 200 self-serve in Phase 3), in tech, professional services and finance. The buyer is the HR or People lead, with the finance lead signing above a threshold and procurement and IT security in the loop from Phase 2.
+
+**Competitors and prices.** No vendor publishes a list price; these are public estimates.
+
+| Offer | What it sells | Price signal |
+| --- | --- | --- |
+| [Headspace for Work](https://www.vendr.com/marketplace/headspace) | Library, companion, reporting; clinical tiers | About $12–36 per employee a year (100+ staff, wellbeing tier); about $3–12 per employee a month with clinical care |
+| [Calm Business](https://business.calm.com/team-plan/) | Library for teams, team plan 5–100 staff | Discounted team plan; enterprise by quote |
+| [Modern Health](https://www.vendr.com/marketplace/modern-health) | Digital, coaching, therapy, manager training | Per employee per month or usage-based; multi-year 10–20% lower |
+| [Spring Health](https://www.springhealth.com/blog/outcomes-based-eap-pricing-model-solution-incentives) | Clinical benefit and EAP | Custom quote, outcomes-linked |
+| [Unmind](https://www.cbinsights.com/compare/spring-health-vs-unmind) | Workplace platform, manager tools, anonymous insights | By quote |
+
+**Pricing hypotheses (to test, not decided).** Free design-partner pilots; paid pilots at a fixed $5k–15k for 3–6 months; annual contracts at $2–4 per eligible employee a month, or $6–10 per activated seat a month, with a minimum of $10k–25k a year; multi-year 10–20% lower; a self-serve team plan at $6–10 per seat a month in Phase 3.
+
+| Phase | Pro step | Sales motion | Pro gate and KPIs | Pro budget |
+| --- | --- | --- | --- | --- |
+| 0 · Foundation | Design the offer; privacy model; mock dashboard | Founder-led discovery, 10–15 HR calls, 1–3 design partners | Partners ready: 1–3 signed, 80% of HR leads accept the privacy promise, safety floor 5 of 5 | $3k–10k |
+| 1 · Closed pilot | Free 8-week pilots, 30–150 seats each; HR dashboard v0; manager resources; EAP handoff | Pilots with the design partners; renewal-intent question at week 8 | Employees use it: seat activation 30%, monthly active seats 20%, wellbeing delta +1 of 5, 1 of 2–3 partners to a paid pilot, HR NPS 30+ | $5k–15k |
+| 2 · Soft launch | SSO, seat management, quarterly HR report, SOC 2-lite | Paid pilots (2–5) to annual contracts; first employer sales lead | Employers pay: 50% of paid pilots to contracts, activation 35%, renewal intent 70%, every security review passed | $40k–110k |
+| 3 · Scale | Self-serve admin, benefit platforms, more StateFlips | 10–30 annual contracts; brokers and platforms | Pro pays for itself: renewal 70%+ actual, monthly active seats 25%, sales cycle 3–6 months | $120k–350k |
+
+**Dependencies.** Accounts and consent per purpose; the safety floor (5 of 5) before any employee is invited; GDPR: a data processing agreement per employer, a DPIA that covers employer cohorts, data in-region; aggregate-only reporting with a minimum group of 10; payments and invoicing; SSO; a SOC 2-lite control set (access, logging, encryption, vendor list), formal SOC 2 Type I only if enterprise buyers ask.
+
+**Worst cases.**
+
+| Risk | Trigger | Contingency | Owner |
+| --- | --- | --- | --- |
+| Long sales cycles | No design partner by week 10, or under 25% of pilots converting | Self-serve team plan for teams of 20–200 and one benefit platform; enterprise contracts wait for Phase 3 | Employer sales lead (business owner until hired) |
+| Privacy concerns | Under 60% of HR leads accept the privacy promise, or low activation with "my employer will see" in interviews | Employee-owned accounts, reports only above 25 people, an external privacy review published | Legal counsel, product owner |
+| Low seat activation | Seat activation under 15% at day 30 | An HR launch kit (manager-led session, email series, calendar slot) and pricing per activated seat | Employer sales lead |
+
+**Go-to-market.** Phase 0: founder network, HR and People communities, LinkedIn founder posts ($1k–4k). Phase 1: the design-partner pilots, LinkedIn pilot notes with consent, one HR community talk ($2k–6k). Phase 2: LinkedIn outbound and ads to HR leads, one HR conference slot, the design partners' case study ($10k–30k). Phase 3: brokers and benefit platforms, LinkedIn and HR events, the self-serve plan ($30k–90k).
+
+**Team.** Phase 0–1: the business owner on sales part-time, the product owner on the offer, a full-stack engineer about 20% of the time on the dashboard, counsel on the contract. Phase 2: an employer sales lead (full-time) and an engineer about 30% of the time on SSO and reports. Phase 3: the sales lead, 1–2 account managers and part-time customer success.
+
+**Goals.** Four goals in the product goals' new Aurelia Pro (B2B) group: seat activation (30% → 35% → 40%, guardrail 15%), monthly active seats (20% → 20% → 25%, guardrail 13.3%), pilot to paid (1 of 2–3 partners, then 50%, guardrail 25%) and renewal intent (70%, guardrail 50%). None replaces a consumer goal; the 30% activation and 70% renewal were already the roadmap's employer numbers.

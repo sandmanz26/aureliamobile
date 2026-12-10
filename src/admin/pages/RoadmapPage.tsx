@@ -1,4 +1,4 @@
-import { CalendarRange, ChartNoAxesColumn, GitFork, Layers, ListChecks, Map as MapIcon, Megaphone } from 'lucide-react'
+import { Briefcase, CalendarRange, ChartNoAxesColumn, GitFork, Layers, LayoutDashboard, ListChecks, Map as MapIcon, Megaphone } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { RouteVersionTag } from '../components/VersionTag'
@@ -19,6 +19,11 @@ import {
   PHASE_METRICS,
   PHASE_PLANS,
   POSITIONING,
+  PRO_BRANCHES,
+  PRO_COMPETITORS,
+  PRO_GTM,
+  PRO_METRICS,
+  PRO_TRACK,
   RACI,
   RISKS,
   blockedBy,
@@ -32,7 +37,9 @@ import {
   type Branch,
   type LaneId,
   type Phase,
+  type ProPhase,
 } from '../data/roadmap'
+import { ProDashboardWireframe } from '../components/ProDashboardWireframe'
 
 /**
  * Admin → AI brain → Roadmap (staging only, RELEASES.roadmap). v2: one page,
@@ -50,6 +57,7 @@ const LANE_COLOR: Record<LaneId, string> = {
   brain: 'var(--color-adm-s5)',
   content: 'var(--color-adm-s3)',
   growth: 'var(--color-adm-s2)',
+  pro: 'var(--color-adm-s6)',
 }
 const laneLabel = (id: LaneId) => LANES.find((l) => l.id === id)!.label
 
@@ -61,6 +69,7 @@ const moneyRange = (r: [number, number]) => `${money(r[0])}–${money(r[1])}`
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
 const gateIndex = (id: string) => PHASES.findIndex((p) => p.gate.id === id)
 const planOf = (id: Phase['id']) => PHASE_PLANS.find((x) => x.phase === id)!
+const proOf = (id: Phase['id']) => PRO_TRACK.find((x) => x.phase === id)!
 
 /* ------------------------------------------------------------ Type helpers (nothing under 13px) */
 
@@ -156,6 +165,9 @@ const PX = 20
 const AXIS_H = 34
 const PHASE_H = 56
 const LANE_H = 84
+/** The Pro lane carries a third row for its own gates. */
+const PRO_GATE_ROW = 30
+const laneH = (id: LaneId) => (id === 'pro' ? LANE_H + PRO_GATE_ROW : LANE_H)
 const BRANCH_ROW_H = 132
 const BOX_W = 290
 const W = LABEL_W + HORIZON_WEEKS * PX + 24
@@ -175,14 +187,15 @@ function wrap(text: string, max: number): string[] {
   return out
 }
 
-function Gantt({ onBranch, onPhase }: { onBranch: (id: string) => void; onPhase: (id: string) => void }) {
+function Gantt({ onBranch, onPhase, onPro }: { onBranch: (id: string) => void; onPhase: (id: string) => void; onPro: (id: string) => void }) {
   const sched = schedule()
   const ranges = gateRanges()
   const lanesTop = AXIS_H + PHASE_H + 8
-  const lanesBottom = lanesTop + LANES.length * LANE_H
+  const laneTop = (li: number) => lanesTop + LANES.slice(0, li).reduce((t, l) => t + laneH(l.id), 0)
+  const lanesBottom = laneTop(LANES.length)
   const branchTop = lanesBottom + 44
   const H = branchTop + 4 * BRANCH_ROW_H + 8
-  const barY = (b: (typeof BARS)[number]) => lanesTop + LANES.findIndex((l) => l.id === b.lane) * LANE_H + 10 + b.track * 34
+  const barY = (b: (typeof BARS)[number]) => laneTop(LANES.findIndex((l) => l.id === b.lane)) + 10 + b.track * 34
 
   const months: { w: number; label: string }[] = []
   for (let w = 0; w <= HORIZON_WEEKS; w += 1) {
@@ -199,7 +212,7 @@ function Gantt({ onBranch, onPhase }: { onBranch: (id: string) => void; onPhase:
   return (
     <div className="overflow-x-auto rounded-16 border border-adm-line bg-adm-surface" data-roadmap-timeline="">
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="roadmap-tl-title" className="block" style={{ fontFamily: 'inherit' }}>
-        <title id="roadmap-tl-title">Roadmap timeline: four swimlanes over four phases, the critical path in bold, four gates, and a worst-case branch from each gate to its contingency path</title>
+        <title id="roadmap-tl-title">Roadmap timeline: five swimlanes over four phases, including the Aurelia Pro corporate track with its own gates, the critical path in bold, four gates, and a worst-case branch from each gate to its contingency path</title>
         <defs>
           <marker id="rm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--color-adm-accent)" />
@@ -226,13 +239,13 @@ function Gantt({ onBranch, onPhase }: { onBranch: (id: string) => void; onPhase:
           )
         })}
 
-        {LANES.map((l, li) => <rect key={l.id} x={0} y={lanesTop + li * LANE_H} width={W} height={LANE_H} fill={li % 2 ? 'transparent' : 'var(--color-adm-bg)'} opacity={0.6} />)}
+        {LANES.map((l, li) => <rect key={l.id} x={0} y={laneTop(li)} width={W} height={laneH(l.id)} fill={li % 2 ? 'transparent' : 'var(--color-adm-bg)'} opacity={0.6} />)}
         {gates.map((g) => g.at <= HORIZON_WEEKS && <line key={g.phase.gate.id} x1={x(g.at)} x2={x(g.at)} y1={AXIS_H + PHASE_H} y2={lanesBottom + 14} stroke="var(--color-adm-ink)" strokeWidth={1.5} strokeDasharray="4 4" />)}
         {LANES.map((l, li) => {
-          const y0 = lanesTop + li * LANE_H
+          const y0 = laneTop(li)
           return (
             <g key={l.id}>
-              <rect x={12} y={y0 + 14} width={4} height={LANE_H - 28} rx={2} fill={LANE_COLOR[l.id]} />
+              <rect x={12} y={y0 + 14} width={4} height={laneH(l.id) - 28} rx={2} fill={LANE_COLOR[l.id]} />
               {wrap(l.label, 16).map((t, i) => (
                 <text key={i} x={24} y={y0 + 32 + i * 18} fontSize={14} fontWeight={600} fill="var(--color-adm-ink)">{t}</text>
               ))}
@@ -248,6 +261,20 @@ function Gantt({ onBranch, onPhase }: { onBranch: (id: string) => void; onPhase:
                   </g>
                 )
               })}
+            </g>
+          )
+        })}
+
+        {/* Aurelia Pro gates, on the Pro lane's third row */}
+        {PRO_TRACK.map((t, i) => {
+          const at = sched[i].end
+          if (at > HORIZON_WEEKS) return null
+          const gy = laneTop(LANES.findIndex((l) => l.id === 'pro')) + 10 + 2 * 34 + 12
+          const gx = x(at) - 12
+          return (
+            <g key={t.phase} role="button" tabIndex={0} aria-label={`${t.gate.name}, details`} onClick={() => onPro(t.phase)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onPro(t.phase)} className="cursor-pointer focus:outline-none" data-tl-pro-gate={t.phase}>
+              <rect x={gx - 6} y={gy - 6} width={12} height={12} transform={`rotate(45 ${gx} ${gy})`} fill="var(--color-adm-surface)" stroke={LANE_COLOR.pro} strokeWidth={2} />
+              <text x={gx - 14} y={gy + 5} fontSize={13} fontWeight={600} textAnchor="end" fill="var(--color-adm-ink)">{t.gate.name}</text>
             </g>
           )
         })}
@@ -327,6 +354,10 @@ function Legend() {
         Gate, earliest to latest week
       </span>
       <span className="inline-flex items-center gap-6">
+        <span aria-hidden="true" className="size-10 rotate-45 border-2 border-adm-s6 bg-adm-surface" />
+        Aurelia Pro gate
+      </span>
+      <span className="inline-flex items-center gap-6">
         <span aria-hidden="true" className="h-0 w-20 border-t-2 border-dashed border-adm-s2" />
         Worst-case branch
       </span>
@@ -336,7 +367,7 @@ function Legend() {
 
 /* ------------------------------------------------------------ Timeline: phone, vertical */
 
-function VerticalTimeline({ onBranch, onPhase }: { onBranch: (id: string) => void; onPhase: (id: string) => void }) {
+function VerticalTimeline({ onBranch, onPhase, onPro }: { onBranch: (id: string) => void; onPhase: (id: string) => void; onPro: (id: string) => void }) {
   const sched = schedule()
   const ranges = gateRanges()
   return (
@@ -371,6 +402,13 @@ function VerticalTimeline({ onBranch, onPhase }: { onBranch: (id: string) => voi
                 <span className="text-[13px] text-adm-muted">{`Weeks ${ranges[i].lo}–${ranges[i].hi} · ${fmtDate(ranges[i].lo)} to ${fmtDate(ranges[i].hi)}`}</span>
               </div>
             </div>
+            <button type="button" onClick={() => onPro(p.id)} className="flex min-w-0 items-start gap-8 rounded-12 border border-adm-s6/60 bg-adm-surface p-12 text-left" data-vt-pro-gate={p.id} aria-label={`${proOf(p.id).gate.name}, details`}>
+              <span aria-hidden="true" className="mt-4 size-10 shrink-0 rotate-45 border-2 border-adm-s6 bg-adm-surface" />
+              <span className="flex min-w-0 flex-col gap-2">
+                <span className="text-[15px] font-semibold text-adm-ink">{proOf(p.id).gate.name}</span>
+                <span className="text-[13px] leading-[1.45] text-adm-muted">{`Aurelia Pro · ${proOf(p.id).motion}`}</span>
+              </span>
+            </button>
             {branches.length > 0 && (
               <ul className="ml-12 flex min-w-0 flex-col gap-8 border-l-2 border-dashed border-adm-s2 pl-12">
                 {branches.map((b) => (
@@ -391,15 +429,15 @@ function VerticalTimeline({ onBranch, onPhase }: { onBranch: (id: string) => voi
   )
 }
 
-function TimelineView({ onBranch, onPhase }: { onBranch: (id: string) => void; onPhase: (id: string) => void }) {
+function TimelineView({ onBranch, onPhase, onPro }: { onBranch: (id: string) => void; onPhase: (id: string) => void; onPro: (id: string) => void }) {
   const g = gateRanges()
   const crit = criticalPath()
   return (
     <>
-      <Block id="timeline" eyebrow="The plan at a glance" title="Timeline, gates and worst-case branches" summary={`Each phase is drawn at the middle of its range from ${fmtDate(0)}. Gate 1, the first go / no-go on real people, falls between ${fmtDate(g[1].lo)} and ${fmtDate(g[1].hi)}. Tap a phase or a branch for the detail.`}>
+      <Block id="timeline" eyebrow="The plan at a glance" title="Timeline, gates and worst-case branches" summary={`Each phase is drawn at the middle of its range from ${fmtDate(0)}. Gate 1, the first go / no-go on real people, falls between ${fmtDate(g[1].lo)} and ${fmtDate(g[1].hi)}. The Aurelia Pro lane runs beside the consumer plan with its own gate at each phase end. Tap a phase, a Pro gate or a branch for the detail.`}>
         <Legend />
-        <div className="hidden lg:block"><Gantt onBranch={onBranch} onPhase={onPhase} /></div>
-        <VerticalTimeline onBranch={onBranch} onPhase={onPhase} />
+        <div className="hidden lg:block"><Gantt onBranch={onBranch} onPhase={onPhase} onPro={onPro} /></div>
+        <VerticalTimeline onBranch={onBranch} onPhase={onPhase} onPro={onPro} />
       </Block>
 
       <Block id="critical" eyebrow="Critical path" title={`${crit.length} pieces of work set the pilot date`} summary="A week late on any of these is a week late at the gate. Everything else has slack, so it gives way first when the team is stretched.">
@@ -414,7 +452,7 @@ function TimelineView({ onBranch, onPhase }: { onBranch: (id: string) => void; o
             </li>
           ))}
         </ol>
-        <p className={SMALL}>{`${DEPENDENCIES.length} dependencies link the four workstreams; the Milestones view lists what each piece waits for.`}</p>
+        <p className={SMALL}>{`${DEPENDENCIES.length} dependencies link the ${LANES.length} workstreams; the Milestones view lists what each piece waits for.`}</p>
       </Block>
 
       <Block id="raci" eyebrow="Who owns what" title="Owner role per workstream" summary="Roles, not names: one accountable role per workstream, the people who do the work, who is asked and who is told.">
@@ -554,13 +592,16 @@ function PhaseCard({ p }: { p: Phase }) {
   )
 }
 
-function PhasesView() {
+function PhasesView({ onPro, onWireframe }: { onPro: (id: string) => void; onWireframe: () => void }) {
   const total = PHASE_PLANS.reduce<[number, number]>((a, p) => [a[0] + p.budget[0], a[1] + p.budget[1]], [0, 0])
   const toGate1 = [PHASE_PLANS[0].budget[0] + PHASE_PLANS[1].budget[0], PHASE_PLANS[0].budget[1] + PHASE_PLANS[1].budget[1]] as [number, number]
   return (
+    <>
     <Block id="phases" eyebrow="Phased roadmap" title="Four phases, four gates" summary={`About ${moneyRange(toGate1)} to reach Gate 1 and ${moneyRange(total)} for all four phases. Every figure is a range; the assumptions are under each phase and at the foot of the Risks view.`}>
       <div className="flex min-w-0 flex-col gap-12">{PHASES.map((p) => <PhaseCard key={p.id} p={p} />)}</div>
     </Block>
+    <ProTrackBlock onPro={onPro} onWireframe={onWireframe} />
+    </>
   )
 }
 
@@ -645,6 +686,8 @@ function MarketingView() {
           })}
         </div>
       </Block>
+
+      <ProGtmBlock />
     </>
   )
 }
@@ -695,6 +738,8 @@ function RisksView({ onBranch }: { onBranch: (id: string) => void }) {
           ))}
         </ol>
       </Block>
+
+      <ProRisksBlock />
 
       <Block id="register" eyebrow="Risk register" title="What could break the plan" summary="The two highest risks are the backend estimate and the quality of generated chapters; both are watched weekly from the first week.">
         <ul className="flex min-w-0 flex-col overflow-hidden rounded-16 border border-adm-line bg-adm-surface">
@@ -788,6 +833,7 @@ function MetricsView() {
           </div>
         ))}
       </div>
+      <ProMetrics />
     </Block>
   )
 }
@@ -848,6 +894,190 @@ function BranchBody({ b }: { b: Branch }) {
   )
 }
 
+/* ------------------------------------------------------------ Aurelia Pro (corporate) */
+
+const proTotal = PRO_TRACK.reduce<[number, number]>((a, t) => [a[0] + t.budget[0], a[1] + t.budget[1]], [0, 0])
+
+function KpiRows({ rows }: { rows: { kpi: string; target: string; branchBelow: string }[] }) {
+  return (
+    <div className="flex min-w-0 flex-col overflow-hidden rounded-12 border border-adm-line" data-pro-kpis="">
+      <div className="hidden grid-cols-[1.4fr_1fr_1.4fr] gap-12 bg-adm-hover px-12 py-8 lg:grid">
+        <span className={EYEBROW}>KPI</span><span className={EYEBROW}>Target</span><span className={EYEBROW}>Branch below</span>
+      </div>
+      {rows.map((k) => (
+        <div key={k.kpi} className="grid min-w-0 grid-cols-1 gap-2 border-t border-adm-line px-12 py-10 first:border-t-0 lg:grid-cols-[1.4fr_1fr_1.4fr] lg:gap-12 lg:first:border-t">
+          <span className="text-[15px] font-semibold text-adm-ink">{k.kpi}</span>
+          <span className="text-[14px] tabular-nums text-adm-ink"><span className="text-adm-muted lg:hidden">Target: </span>{k.target}</span>
+          <span className="text-[14px] text-adm-ink-2"><span className="text-adm-muted lg:hidden">Branch below: </span>{k.branchBelow}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function ProTrackBlock({ onPro, onWireframe }: { onPro: (id: string) => void; onWireframe: () => void }) {
+  return (
+    <Block id="pro" eyebrow="Aurelia Pro (corporate)" title="Corporate wellness, a planned track" summary={`Team plans for employers, sold to HR and People leads, built on the consumer engine. Design partners first, then paid pilots, then contracts. About ${moneyRange(proTotal)} across the four phases, inside the phase budgets. HR only ever sees aggregate, anonymous figures.`}>
+      <div className="flex min-w-0 flex-col gap-12" data-pro-track="">
+        <div className="grid min-w-0 grid-cols-1 gap-8 lg:grid-cols-4">
+          {PRO_TRACK.map((t) => {
+            const ph = PHASES.find((x) => x.id === t.phase)!
+            return (
+              <button key={t.phase} type="button" onClick={() => onPro(t.phase)} className={`${CARD} flex flex-col gap-8 text-left hover:bg-adm-hover`} data-pro-phase={t.phase} aria-label={`Aurelia Pro, phase ${ph.n}, details`}>
+                <span className={EYEBROW}>{`Phase ${ph.n} · ${ph.name}`}</span>
+                <span className="text-[16px] font-semibold leading-[1.35] text-adm-ink">{t.gate.name.replace(/^Pro gate \d · /, '')}</span>
+                <span className={SMALL}>{t.headline}</span>
+                <span className="mt-auto flex flex-wrap gap-6"><Chip>{moneyRange(t.budget)}</Chip><Chip tone="info">{`${t.gate.kpis.length} gate KPIs`}</Chip></span>
+              </button>
+            )
+          })}
+        </div>
+        <div className="flex flex-wrap items-center gap-8">
+          <button type="button" onClick={onWireframe} className="inline-flex h-36 items-center gap-6 rounded-8 border border-adm-line bg-adm-surface px-12 text-[14px] font-semibold text-adm-ink hover:bg-adm-hover" data-pro-wireframe-open="">
+            <LayoutDashboard size={16} aria-hidden="true" /> HR dashboard mock plan
+          </button>
+          <span className="text-[13px] text-adm-muted">A wireframe of what an HR lead would see: aggregate only, groups under 10 hidden.</span>
+        </div>
+        <Disclosure label="What competitors sell to employers" hint={`${PRO_COMPETITORS.length} offers, public estimates`}>
+          <div className="flex min-w-0 flex-col overflow-hidden rounded-12 border border-adm-line" data-pro-competitors="">
+            {PRO_COMPETITORS.map((c) => (
+              <div key={c.name} className="grid min-w-0 grid-cols-1 gap-2 border-t border-adm-line px-12 py-10 first:border-t-0 lg:grid-cols-[0.8fr_1.4fr_1.4fr] lg:gap-12">
+                <a href={c.url} target="_blank" rel="noreferrer" className="text-[15px] font-semibold text-adm-ink underline decoration-adm-line underline-offset-2">{c.name}</a>
+                <span className="text-[14px] text-adm-ink-2">{c.offer}</span>
+                <span className="text-[14px] text-adm-ink">{c.price}</span>
+              </div>
+            ))}
+          </div>
+          <p className="mt-8 text-[13px] text-adm-muted">No vendor publishes a list price; figures are procurement-platform and review-site estimates, linked per row.</p>
+        </Disclosure>
+      </div>
+    </Block>
+  )
+}
+
+function ProBody({ t, onWireframe }: { t: ProPhase; onWireframe: () => void }) {
+  const branches = PRO_BRANCHES.filter((b) => b.gate.includes(String(PHASES.find((x) => x.id === t.phase)!.n)))
+  return (
+    <div className="flex flex-col gap-16" data-pro-body={t.phase}>
+      <p className={BODY}>{t.headline}</p>
+      <Facts
+        rows={[
+          { label: 'Company size', value: t.icp.size },
+          { label: 'Buyer', value: t.icp.buyer },
+          { label: 'Industries', value: t.icp.industries },
+          { label: 'Sales motion', value: t.motion },
+          { label: 'Team', value: t.team },
+          { label: 'Pro budget', value: `${moneyRange(t.budget)}, inside the phase budget` },
+        ]}
+      />
+      <div className="flex flex-col gap-6"><Label>What Pro offers</Label><ul className={LIST}>{t.offer.map((o) => <li key={o}>{o}</li>)}</ul></div>
+      <div className="flex flex-col gap-6"><Label>Pricing hypotheses</Label><ul className={LIST}>{t.pricing.map((o) => <li key={o}>{o}</li>)}</ul></div>
+      <div className="flex flex-col gap-8"><Label>{t.gate.name}</Label><KpiRows rows={t.gate.kpis} /></div>
+      <div className="flex flex-col gap-6"><Label>Depends on</Label><ul className={LIST}>{t.dependencies.map((o) => <li key={o}>{o}</li>)}</ul></div>
+      {branches.length > 0 && (
+        <div className="flex flex-col gap-6">
+          <Label>Worst cases at this gate</Label>
+          <ul className={LIST}>{branches.map((b) => <li key={b.id}><strong className="text-adm-ink">{b.risk}:</strong> if {lower(b.trigger)} → {lower(b.contingency)}</li>)}</ul>
+        </div>
+      )}
+      <button type="button" onClick={onWireframe} className="inline-flex h-36 w-fit items-center gap-6 rounded-8 border border-adm-line px-12 text-[14px] font-semibold text-adm-ink hover:bg-adm-hover">
+        <LayoutDashboard size={16} aria-hidden="true" /> See the HR dashboard mock plan
+      </button>
+    </div>
+  )
+}
+
+function ProGtmBlock() {
+  return (
+    <Block id="gtm-b2b" eyebrow="Aurelia Pro go-to-market" title="B2B: HR leads, design partners, LinkedIn" summary="Founder-led sales to HR and People leads first, through warm introductions, HR communities and LinkedIn; the design partners become the case study; brokers and benefit platforms come once contracts renew. Spend sits inside the phase budget.">
+      <div className="flex min-w-0 flex-col gap-8" data-gtm-b2b="">
+        {PRO_GTM.map((g) => {
+          const ph = PHASES.find((x) => x.id === g.phase)!
+          const t = proOf(g.phase)
+          return (
+            <Disclosure key={g.phase} label={`Phase ${ph.n} · ${ph.name}`} hint={`${moneyRange(g.budget)} B2B marketing`} defaultOpen={g.phase === 'p0'}>
+              <div className="flex min-w-0 flex-col gap-16" data-gtm-b2b-phase={g.phase}>
+                <Facts rows={[{ label: 'Ideal customer', value: `${t.icp.size}; ${lower(t.icp.industries)}` }, { label: 'Buyer', value: t.icp.buyer }, { label: 'Design partners', value: g.partners }, { label: 'Sales motion', value: t.motion }]} />
+                <div className="flex min-w-0 flex-col gap-8">
+                  <Label>{`Channels · ${moneyRange(g.budget)}`}</Label>
+                  <div className="flex min-w-0 flex-col overflow-hidden rounded-12 border border-adm-line">
+                    {g.channels.map((c) => (
+                      <div key={c.channel} className="grid min-w-0 grid-cols-1 gap-2 border-t border-adm-line px-12 py-10 first:border-t-0 lg:grid-cols-[1.4fr_0.6fr_1.4fr] lg:gap-12">
+                        <span className="text-[15px] font-semibold text-adm-ink">{c.channel}</span>
+                        <span className="text-[14px] tabular-nums text-adm-ink">{c.budget}</span>
+                        <span className="text-[14px] text-adm-ink-2">{c.goal}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="grid min-w-0 grid-cols-1 gap-16 lg:grid-cols-2">
+                  <div className="flex min-w-0 flex-col gap-6"><Label>Content</Label><ul className={LIST}>{g.content.map((c) => <li key={c}>{c}</li>)}</ul></div>
+                  <div className="flex min-w-0 flex-col gap-6"><Label>Pricing</Label><ul className={LIST}>{t.pricing.map((c) => <li key={c}>{c}</li>)}</ul></div>
+                </div>
+              </div>
+            </Disclosure>
+          )
+        })}
+      </div>
+    </Block>
+  )
+}
+
+function ProRisksBlock() {
+  return (
+    <Block id="pro-risks" eyebrow="Aurelia Pro worst cases" title="Where the corporate track can fail" summary="Three worst cases for Pro, each with the number that triggers it, the signal before it and the contingency. None of them stops the consumer plan.">
+      <div className="grid min-w-0 grid-cols-1 gap-8 lg:grid-cols-3" data-pro-risks="">
+        {PRO_BRANCHES.map((b) => (
+          <div key={b.id} className="flex min-w-0 flex-col gap-8 rounded-12 border border-adm-line bg-adm-surface p-12 lg:p-16" data-pro-risk={b.id}>
+            <span className="inline-flex items-center gap-6 text-[16px] font-semibold text-adm-ink"><GitFork size={15} aria-hidden="true" className="shrink-0 text-adm-serious-ink" />{b.risk}</span>
+            <span className="text-[13px] text-adm-muted">{b.gate}</span>
+            <dl className="flex min-w-0 flex-col gap-8">
+              {([['Trigger', b.trigger], ['Early warning', b.earlyWarning], ['Contingency', b.contingency], ['Owner', b.owner], ['Impact', b.impact]] as const).map(([k, v]) => (
+                <div key={k} className="flex min-w-0 flex-col gap-2"><dt className={EYEBROW}>{k}</dt><dd className="text-[14px] leading-[1.5] text-adm-ink">{v}</dd></div>
+              ))}
+            </dl>
+          </div>
+        ))}
+      </div>
+    </Block>
+  )
+}
+
+function ProMetrics() {
+  return (
+    <div className="flex min-w-0 flex-col gap-8" data-pro-metrics="">
+      <h3 className={H3}>Aurelia Pro (B2B)</h3>
+      <p className={SMALL}>Seat and buying targets per phase, from the product goals. Counted per seat and per company; HR never sees a person.</p>
+      <div className="hidden min-w-0 overflow-hidden rounded-16 border border-adm-line bg-adm-surface lg:block">
+        <table className="w-full text-left">
+          <thead className="bg-adm-hover">
+            <tr>
+              <th scope="col" className={`${EYEBROW} px-16 py-10`}>Metric</th>
+              {PHASES.map((p) => <th key={p.id} scope="col" className={`${EYEBROW} px-16 py-10`}>{`Phase ${p.n}`}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {PRO_METRICS.map((m) => (
+              <tr key={m.id} className="border-t border-adm-line">
+                <th scope="row" className="px-16 py-10 text-[15px] font-semibold text-adm-ink">{m.label}</th>
+                {PHASES.map((p) => <td key={p.id} className="px-16 py-10 text-[14px] tabular-nums text-adm-ink">{m.values[p.id]}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="flex min-w-0 flex-col gap-8 lg:hidden">
+        {PHASES.map((p) => (
+          <div key={p.id} className={`${CARD} flex flex-col gap-10`}>
+            <h4 className="text-[15px] font-semibold text-adm-ink">{`Pro · Phase ${p.n} · ${p.name}`}</h4>
+            <Facts rows={PRO_METRICS.map((m) => ({ label: m.label, value: m.values[p.id] }))} />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 /* ------------------------------------------------------------ Page */
 
 const isView = (v: string | null): v is ViewId => VIEWS.some((x) => x.id === v)
@@ -868,6 +1098,9 @@ export function RoadmapPage() {
     )
   const [phase, setPhase] = useState<string | null>(null)
   const [branch, setBranch] = useState<string | null>(null)
+  const [pro, setPro] = useState<string | null>(null)
+  const [wire, setWire] = useState(false)
+  const pp = PRO_TRACK.find((x) => x.phase === pro)
   const p = PHASES.find((x) => x.id === phase)
   const b = BRANCHES.find((x) => x.id === branch)
 
@@ -875,7 +1108,7 @@ export function RoadmapPage() {
     <ReadPage>
       <ReadHeader
         title="Roadmap"
-        purpose="From a designed prototype to a product real people use and pay for: four phases, each ending in a go / no-go gate, with a worst-case branch at every gate. Every duration, budget and target is a range with its assumption stated."
+        purpose="From a designed prototype to a product real people use and pay for: four phases, each ending in a go / no-go gate, with a worst-case branch at every gate, and Aurelia Pro, the corporate wellness track, planned beside them. Every duration, budget and target is a range with its assumption stated."
         meta={<><Chip tone="info">Proposal</Chip><RouteVersionTag /></>}
       />
 
@@ -898,8 +1131,8 @@ export function RoadmapPage() {
       <div className="flex min-w-0 flex-col gap-24">
         <ViewSwitcher view={view} onChange={setView} />
         <div id="roadmap-view" role="tabpanel" aria-label={VIEWS.find((v) => v.id === view)!.label} className="flex min-w-0 flex-col gap-32 lg:gap-40" data-view={view}>
-          {view === 'timeline' && <TimelineView onBranch={setBranch} onPhase={setPhase} />}
-          {view === 'phases' && <PhasesView />}
+          {view === 'timeline' && <TimelineView onBranch={setBranch} onPhase={setPhase} onPro={setPro} />}
+          {view === 'phases' && <PhasesView onPro={setPro} onWireframe={() => setWire(true)} />}
           {view === 'marketing' && <MarketingView />}
           {view === 'risks' && <RisksView onBranch={setBranch} />}
           {view === 'milestones' && <MilestonesView />}
@@ -912,6 +1145,12 @@ export function RoadmapPage() {
       </DetailDrawer>
       <DetailDrawer open={!!b} title={b?.risk ?? ''} kicker="Worst-case branch" icon={<GitFork size={18} />} onClose={() => setBranch(null)}>
         {b && <BranchBody b={b} />}
+      </DetailDrawer>
+      <DetailDrawer open={!!pp} title={pp ? `Aurelia Pro · Phase ${PHASES.find((x) => x.id === pp.phase)!.n}` : ''} kicker="Corporate wellness track" icon={<Briefcase size={18} />} onClose={() => setPro(null)}>
+        {pp && <ProBody t={pp} onWireframe={() => { setPro(null); setWire(true) }} />}
+      </DetailDrawer>
+      <DetailDrawer open={wire} title="HR admin dashboard" kicker="Aurelia Pro · mock plan" icon={<LayoutDashboard size={18} />} onClose={() => setWire(false)}>
+        {wire && <ProDashboardWireframe />}
       </DetailDrawer>
     </ReadPage>
   )

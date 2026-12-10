@@ -54,6 +54,10 @@ export function currentValues(): Record<MetricId, Current> {
     'akp-readiness': { value: akpBackendReadiness().score, kind: 'computed', note: 'Ten checks on the AKP 3.0 records' },
     'real-readiness': { value: r.real, kind: 'computed', note: 'Readiness model, real side' },
     'flip-coverage': { value: ak.flips ? ak.flipsCovered / ak.flips : 0, kind: 'computed', note: 'AKP catalogue' },
+    'pro-activation': { value: null, kind: 'not measured', note: 'No employer seats exist yet' },
+    'pro-mas': { value: null, kind: 'not measured', note: 'No employer seats exist yet' },
+    'pro-pilot-paid': { value: null, kind: 'not measured', note: 'No pilot has run yet' },
+    'pro-renewal': { value: null, kind: 'not measured', note: 'No HR sponsor asked yet' },
   }
   return CUR
 }

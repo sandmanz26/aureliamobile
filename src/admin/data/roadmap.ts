@@ -73,12 +73,13 @@ export const monthLabel = (d: Date) => d.toLocaleDateString('en-GB', { month: 's
 
 /* ============================================================ Phases */
 
-export type LaneId = 'product' | 'brain' | 'content' | 'growth'
+export type LaneId = 'product' | 'brain' | 'content' | 'growth' | 'pro'
 export const LANES: { id: LaneId; label: string; line: string }[] = [
   { id: 'product', label: 'Product and backend', line: 'Accounts, data, app, admin, payments' },
   { id: 'brain', label: 'AI brain', line: 'AKPs, chapters, planner, AI Judge, evaluation' },
   { id: 'content', label: 'Content and suppliers', line: 'Voice, music, image, review, licences' },
   { id: 'growth', label: 'Marketing and growth', line: 'Waitlist, recruitment, channels, pricing' },
+  { id: 'pro', label: 'Aurelia Pro (corporate)', line: 'Team plans, HR dashboard, SSO, employer sales' },
 ]
 
 export interface PhaseExit {
@@ -139,6 +140,11 @@ export const PHASES: Phase[] = [
         'Waitlist page with a sleep screener; first 300–800 sign-ups',
         'Two to three creator or community partners lined up for pilot recruitment',
       ],
+      pro: [
+        '10–15 discovery calls with HR and People leads; 1–3 design-partner companies (200–2,000 staff) signed to a free, time-boxed pilot',
+        'Aggregate-only data model: no employer ever sees a person’s answers; groups under 10 people are never shown',
+        'Team-plan offer, privacy promise and data processing agreement drafted with counsel',
+      ],
     },
     exit: [
       { text: 'Safety floor live: crisis detection, a "Need help now?" route, human escalation, stored consent, a DPIA, admin sign-in (5 of 5)', dimension: 'Safety' },
@@ -189,6 +195,11 @@ export const PHASES: Phase[] = [
         'Recruitment through the waitlist, two to three creators and one sleep community',
         'One employer cohort of 30–50 seats as a B2B test (counts only to HR, never scores)',
         'Price shown at the end of the free period, refund until week 4',
+      ],
+      pro: [
+        'Design-partner pilots: 30–150 invited seats per company, 8 weeks, burnout and stress StateFlips beside sleep',
+        'HR dashboard v0: seat activation, monthly active seats and the team’s wellbeing trend, aggregate and anonymous',
+        'Manager resources (a short guide and two team sessions) and a warm handoff to the company’s employee assistance programme',
       ],
     },
     exit: [
@@ -242,6 +253,11 @@ export const PHASES: Phase[] = [
         'Two to five employer pilots as the B2B line',
         'Referral and the shareable progress story',
       ],
+      pro: [
+        'Two to five paid pilots at a fixed fee, converting to annual contracts',
+        'Single sign-on, seat management and a quarterly HR report (PDF and CSV, aggregate only)',
+        'Privacy review and a SOC 2-lite control set (access, logging, encryption, vendor list) ready for procurement',
+      ],
     },
     exit: [
       { text: `Month-1 retention holds at or above ${pct(FUNNEL_TARGETS.d30)} with strangers, not only invited people`, metric: 'd30' },
@@ -276,6 +292,7 @@ export const PHASES: Phase[] = [
       brain: ['Three to five StateFlips live, each with its own evidence', 'AKP-level credit from several cohorts', 'Proactive chat from data sources'],
       content: ['More voices and languages', 'Supplier tournament on cost and quality', 'Creator journeys at scale'],
       growth: ['Paid acquisition on the proven channel', 'Employer sales motion', 'Partnerships (insurers, clinics only with a regulated route)'],
+      pro: ['Annual contracts with 10–30 employers', 'Self-serve admin for teams under 200', 'Benefit-platform and employee assistance programme partnerships'],
     },
     exit: [
       { text: `Real readiness at or above the market-ready line (${READINESS_CONFIG.stageAt.marketReal})`, dimension: 'All' },
@@ -356,6 +373,15 @@ export const BARS: Bar[] = [
   { id: 'recruitment', lane: 'growth', from: 10, to: 20, label: 'Pilot recruitment', track: 0 },
   { id: 'channel-tests', lane: 'growth', from: 20, to: 36, label: 'Channel tests, B2B pilots', track: 1 },
   { id: 'paid-growth', lane: 'growth', from: 36, to: 78, label: 'Paid growth, employer sales', track: 0 },
+  // Aurelia Pro (corporate)
+  { id: 'pro-partners', lane: 'pro', from: 0, to: 10, label: 'Design partners (1–3)', track: 0 },
+  { id: 'pro-model', lane: 'pro', from: 2, to: 10, label: 'Aggregate model', track: 1 },
+  { id: 'pro-pilot', lane: 'pro', from: 10, to: 20, label: 'Partner pilots', track: 0 },
+  { id: 'pro-dash', lane: 'pro', from: 11, to: 20, label: 'HR dashboard v0', track: 1 },
+  { id: 'pro-paid', lane: 'pro', from: 20, to: 36, label: 'Paid pilots, SSO, HR report', track: 0 },
+  { id: 'pro-trust', lane: 'pro', from: 22, to: 36, label: 'Privacy, SOC 2-lite', track: 1 },
+  { id: 'pro-contracts', lane: 'pro', from: 36, to: 78, label: 'Annual contracts, self-serve admin', track: 0 },
+  { id: 'pro-eap', lane: 'pro', from: 40, to: 78, label: 'EAP and benefit platforms', track: 1 },
 ]
 
 /* ============================================================ Worst-case branches */
@@ -440,8 +466,8 @@ export const BRANCHES: Branch[] = [
     gate: 'g2',
     risk: 'Consumer channels too expensive',
     trigger: 'No channel pays back within 12 months after two budget rounds',
-    path: 'Pivot to B2B (employers)',
-    detail: 'Sell sleep and stress programmes to employers, where the buyer agents already point: seats per employee per year, HR sees counts only. Consumer sign-up stays open without paid acquisition.',
+    path: 'Lead with Aurelia Pro (employers)',
+    detail: 'Move the effort to the Aurelia Pro track, which already runs beside the consumer plan: sell sleep, stress and burnout programmes to employers, priced per seat, with HR seeing aggregate figures only. Consumer sign-up stays open without paid acquisition.',
     cost: 'Sales cycle of 2–6 months per employer',
     earlyWarning: 'Cost per paying member above half of first-year revenue after the first budget round; click-to-paid under 1%',
     owner: 'Growth lead (responsible), business owner (accountable)',
@@ -514,7 +540,7 @@ export const MARKETING: PhaseMarketing[] = [
     hypotheses: [
       `${pct(FUNNEL_TARGETS.activation)} hear a chapter on the first visit when the first chapter is shown before sign-up`,
       `${pct(FUNNEL_TARGETS.ellis)} "very disappointed" in at least one segment`,
-      'Employer activation of 30% or more of invited seats (employee assistance programmes see about 5% a year)',
+      `Employer activation of ${pct(targetOf('pro-activation'))} or more of invited seats (employee assistance programmes see about 5% a year)`,
       `${pct(FUNNEL_TARGETS.plus)} choose the annual offer at the end`,
     ],
     funnel: [
@@ -549,7 +575,7 @@ export const MARKETING: PhaseMarketing[] = [
     channels: ['Paid acquisition on the proven channel', 'Employer sales and benefit platforms', 'Partnerships (insurers; clinics only through a regulated route)'],
     message: 'Outcomes members reported, stated as wellness, never treatment.',
     pricing: 'Consumer plans plus team plans; price tests continue.',
-    hypotheses: ['Payback under 12 months as spend grows', 'Employer renewals of 70% or more'],
+    hypotheses: ['Payback under 12 months as spend grows', `Employer renewals of ${pct(targetOf('pro-renewal'))} or more`],
     funnel: [
       { metric: 'CAC payback', target: 'Under 12 months' },
       { metric: 'D30 retention', target: `${pct(FUNNEL_TARGETS.d30)} or more, stable with volume` },
@@ -645,6 +671,16 @@ export const DEPENDENCIES: { from: string; to: string }[] = [
   { from: 'tournament', to: 'stateflips' },
   { from: 'channel-tests', to: 'paid-growth' },
   { from: 'creator-voices', to: 'supplier-tournament' },
+  { from: 'backend', to: 'pro-model' },
+  { from: 'pro-partners', to: 'pro-pilot' },
+  { from: 'pro-model', to: 'pro-dash' },
+  { from: 'consent', to: 'pro-dash' },
+  { from: 'pilot-app', to: 'pro-dash' },
+  { from: 'pro-pilot', to: 'pro-paid' },
+  { from: 'pro-dash', to: 'pro-paid' },
+  { from: 'pro-paid', to: 'pro-contracts' },
+  { from: 'pro-trust', to: 'pro-contracts' },
+  { from: 'pro-trust', to: 'pro-eap' },
 ]
 
 /** The bars on the critical path, in order. */
@@ -660,6 +696,7 @@ export const RACI: { lane: LaneId; accountable: string; responsible: string; con
   { lane: 'brain', accountable: 'Product owner', responsible: 'AI engineer', consulted: 'Wellness reviewer', informed: 'Backend engineer, business owner' },
   { lane: 'content', accountable: 'Content and wellness lead (product owner until hired)', responsible: 'Wellness reviewer, AI engineer', consulted: 'Legal counsel (licences)', informed: 'Growth lead' },
   { lane: 'growth', accountable: 'Business owner (growth lead from Phase 2)', responsible: 'Growth lead, creator partners', consulted: 'Product owner (claims list)', informed: 'Everyone (weekly review)' },
+  { lane: 'pro', accountable: 'Business owner (employer sales lead from Phase 2)', responsible: 'Employer sales lead, full-stack engineer (HR dashboard)', consulted: 'Legal counsel (privacy), clinical safety lead (EAP handoff)', informed: 'Product owner, everyone (weekly review)' },
 ]
 
 /* ============================================================ Roadmap v2: plan depth per phase */
@@ -749,7 +786,7 @@ export const PHASE_PLANS: PhasePlan[] = [
     gateKpis: [
       { kpi: 'Real readiness', target: `${READINESS_CONFIG.stageAt.marketReal} or more`, branchBelow: 'Under 65: hold growth spend' },
       { kpi: 'Payback on acquisition', target: 'Under 12 months', branchBelow: 'Over 18 months: narrow channels' },
-      { kpi: 'Employer renewal', target: '70% or more', branchBelow: 'Under 50%: rework the employer offer' },
+      { kpi: 'Employer renewal', target: `${pct(targetOf('pro-renewal'))} or more`, branchBelow: `Under ${pct(goal('pro-renewal').guardrail)}: rework the employer offer` },
       { kpi: 'Revenue', target: 'Growing month on month', branchBelow: 'Flat for a quarter: pay branch' },
     ],
     notDo: ['No medical-device route unless the business owner decides to pursue one', 'No new StateFlip without its own evidence', 'No market without its own consent and data review'],
@@ -874,3 +911,216 @@ export function milestones(): MonthRow[] {
   schedule().forEach((s, i) => row(s.end).gates.push(`${PHASES[i].gate.name} (weeks ${ranges[i].lo}–${ranges[i].hi})`))
   return [...rows.entries()].sort(([a], [c]) => a.localeCompare(c)).map(([, v]) => v)
 }
+
+/* ============================================================ Aurelia Pro (corporate wellness) track */
+
+/**
+ * Aurelia Pro: the corporate wellness (B2B) track, planned beside the consumer
+ * phases rather than only as the worst-case "lead with employers" branch.
+ * Competitor prices are public estimates (procurement-platform and review
+ * sites); the vendors publish no list price, so every figure is a range.
+ * Seat targets read from the product goals' Aurelia Pro (B2B) group.
+ */
+
+export interface ProSource { name: string; offer: string; price: string; url: string }
+
+/** Competitor B2B offers the track is benchmarked against. */
+export const PRO_COMPETITORS: ProSource[] = [
+  { name: 'Headspace for Work', offer: 'Meditation and sleep library, an AI companion, admin reporting; coaching and therapy in the clinical tiers', price: 'About $12–36 per employee a year for 100+ staff (wellbeing tier); about $3–12 per employee a month with clinical care', url: 'https://www.vendr.com/marketplace/headspace' },
+  { name: 'Calm Business', offer: 'The Calm library for teams, a team plan for 5–100 staff, enterprise reporting', price: 'Team plan at a discount on the consumer price; enterprise by quote', url: 'https://business.calm.com/team-plan/' },
+  { name: 'Modern Health', offer: 'Digital programmes, coaching and therapy, manager training, a global EAP replacement', price: 'Per employee per month or usage-based, by quote; multi-year deals 10–20% lower', url: 'https://www.vendr.com/marketplace/modern-health' },
+  { name: 'Spring Health', offer: 'Clinical mental health benefit and EAP, care navigation', price: 'Custom quote; outcomes-linked fees', url: 'https://www.springhealth.com/blog/outcomes-based-eap-pricing-model-solution-incentives' },
+  { name: 'Unmind', offer: 'Workplace mental health platform, manager tools, anonymous organisation insights', price: 'By quote; no public list price', url: 'https://www.cbinsights.com/compare/spring-health-vs-unmind' },
+]
+
+export interface ProGateKpi { kpi: string; target: string; branchBelow: string }
+
+export interface ProPhase {
+  phase: Phase['id']
+  /** One line: what Pro is in this phase. */
+  headline: string
+  /** What Pro offers here. */
+  offer: string[]
+  icp: { size: string; industries: string; buyer: string }
+  /** Price hypotheses, as ranges. */
+  pricing: string[]
+  /** The sales motion step. */
+  motion: string
+  gate: { name: string; kpis: ProGateKpi[] }
+  dependencies: string[]
+  team: string
+  /** Spend on the Pro track, thousands of US dollars (inside the phase budget). */
+  budget: [number, number]
+}
+
+const proPct = (id: MetricId) => pct(targetOf(id))
+const guard = (id: MetricId) => pct(goal(id).guardrail)
+
+export const PRO_TRACK: ProPhase[] = [
+  {
+    phase: 'p0',
+    headline: 'Design the offer with 1–3 design partners; build nothing an employer can see yet.',
+    offer: ['Team-plan concept: sleep plus burnout and stress StateFlips', 'Privacy promise in writing: aggregate only, groups under 10 never shown, no individual data to the employer', 'A mock HR dashboard to test with HR and People leads', 'Employee assistance programme (EAP) handoff route designed with the clinical safety lead'],
+    icp: { size: '200–2,000 employees', industries: 'Tech, professional services and finance: desk work, high reported burnout, an existing wellbeing budget', buyer: 'HR or People lead (sponsor), with the finance lead signing above a threshold' },
+    pricing: ['Free design-partner pilot in exchange for interviews and a case study', 'Price asked, not charged: $2–4 per eligible employee a month against $6–10 per activated seat'],
+    motion: 'Founder-led discovery: 10–15 calls, 1–3 design partners signed to a free, time-boxed pilot letter',
+    gate: {
+      name: 'Pro gate 0 · Partners ready',
+      kpis: [
+        { kpi: 'Design partners signed', target: '1–3', branchBelow: 'None by week 10: long-sales-cycle branch' },
+        { kpi: 'HR leads who accept the privacy promise', target: '80% of calls', branchBelow: 'Under 60%: privacy branch' },
+        { kpi: 'Safety floor live (shared with the consumer pilot)', target: '5 of 5', branchBelow: 'Any missing: no employee invited' },
+      ],
+    },
+    dependencies: ['Accounts and consent per purpose (consumer Phase 0)', 'Safety floor, 5 of 5', 'Data processing agreement and DPIA cover employer cohorts (GDPR)', 'Aggregate-only reporting model agreed with counsel'],
+    team: 'Business owner (sales, part-time), product owner (offer), legal counsel (contract)',
+    budget: [3, 10],
+  },
+  {
+    phase: 'p1',
+    headline: 'Run free pilots with the design partners and learn whether employees use the seats.',
+    offer: ['Team seats with an employer code; sleep, burnout and stress StateFlips', 'HR dashboard v0: seat activation, monthly active seats, the team’s wellbeing trend (aggregate, anonymous)', 'Manager resources: a one-page guide and two team sessions', 'EAP handoff: “Need help now?” routes to the company’s own EAP or a crisis line'],
+    icp: { size: '200–2,000 employees', industries: 'The design partners’ industries, one per partner', buyer: 'HR or People lead, with a named internal champion' },
+    pricing: ['Free 8-week pilot for 30–150 seats per company', 'At week 8, a paid-pilot offer: a fixed $5k–15k for 3–6 months'],
+    motion: 'Pilot with 1–3 design-partner companies; a weekly check-in with each HR sponsor; the renewal-intent question at week 8',
+    gate: {
+      name: 'Pro gate 1 · Employees use it',
+      kpis: [
+        { kpi: 'Seat activation (day 30)', target: proPct('pro-activation'), branchBelow: `Under ${guard('pro-activation')}: low-activation branch` },
+        { kpi: 'Monthly active seats (month 2)', target: proPct('pro-mas'), branchBelow: `Under ${guard('pro-mas')}: activation rework` },
+        { kpi: 'Wellbeing delta (check-in, aggregate)', target: 'Team mean up 1 point of 5 by week 8', branchBelow: 'Flat: narrow to the StateFlip that moved' },
+        { kpi: 'Design partners to a paid pilot', target: goal('pro-pilot-paid').phases.p1, branchBelow: 'None: long-sales-cycle branch' },
+        { kpi: 'NPS from HR sponsors', target: '30 or more', branchBelow: 'Under 0: rework the HR offer' },
+      ],
+    },
+    dependencies: ['Pilot app and check-ins (consumer Phase 1)', 'Aggregate data model with a minimum group of 10', 'Employer code on sign-up', 'Clinical safety lead on call for the EAP route'],
+    team: 'Business owner (sponsor relations), full-stack engineer (dashboard, about 20% of time), product owner (weekly review)',
+    budget: [5, 15],
+  },
+  {
+    phase: 'p2',
+    headline: 'Turn pilots into paid pilots and the first contracts; pass procurement.',
+    offer: ['Single sign-on (SAML or OIDC) and seat management', 'Quarterly HR report (PDF and CSV, aggregate only) with the wellbeing trend and seat use', 'Burnout and stress StateFlips with their own evidence plan', 'Privacy guarantees in the contract; a SOC 2-lite control set for security reviews'],
+    icp: { size: '200–5,000 employees', industries: 'Tech, professional services, finance; then health-care staff (non-clinical wellbeing only)', buyer: 'HR or People lead; procurement and IT security in the loop' },
+    pricing: ['Paid pilot: $5k–15k fixed for 3–6 months', 'Annual contract: $2–4 per eligible employee a month, or $6–10 per activated seat a month, minimum $10k–25k a year', 'Benchmarks: wellbeing apps about $1–3 per employee a month; clinical platforms about $3–12'],
+    motion: 'Paid pilots (2–5 companies), then annual contracts; the first employer sales lead hired; a case study from a design partner',
+    gate: {
+      name: 'Pro gate 2 · Employers pay',
+      kpis: [
+        { kpi: 'Pilot to paid (annual contract)', target: goal('pro-pilot-paid').phases.p2, branchBelow: `Under ${guard('pro-pilot-paid')}: long-sales-cycle branch` },
+        { kpi: 'Seat activation (day 30)', target: goal('pro-activation').phases.p2, branchBelow: `Under ${guard('pro-activation')}: low-activation branch` },
+        { kpi: 'Renewal intent (HR sponsors)', target: proPct('pro-renewal'), branchBelow: `Under ${guard('pro-renewal')}: rework the offer` },
+        { kpi: 'Security reviews passed', target: 'Every one asked', branchBelow: 'One failed: close the SOC 2-lite gap before the next' },
+      ],
+    },
+    dependencies: ['Payments and invoicing (consumer Phase 2)', 'SSO and seat management on the backend', 'SOC 2-lite controls: access, logging, encryption, vendor list', 'GDPR: a data processing agreement per employer, data held in-region'],
+    team: 'Employer sales lead (new, full-time), an engineer for SSO and reports (about 30% of time), counsel for contracts',
+    budget: [40, 110],
+  },
+  {
+    phase: 'p3',
+    headline: 'Sell annual contracts at scale and through benefit platforms.',
+    offer: ['Self-serve admin for teams under 200', 'Benefit-platform and EAP partner listings', 'More StateFlips per contract (energy, focus)', 'An annual outcomes report per employer (aggregate)'],
+    icp: { size: '200–5,000 employees direct; under 200 self-serve', industries: 'The two industries that renewed best in Phase 2', buyer: 'HR or People lead; benefits brokers as a channel' },
+    pricing: ['$2–4 per eligible employee a month, multi-year 10–20% lower', 'Self-serve team plan: $6–10 per seat a month'],
+    motion: 'Annual contracts with 10–30 employers; brokers and benefit platforms; renewals run by customer success',
+    gate: {
+      name: 'Pro gate 3 · Pro pays for itself',
+      kpis: [
+        { kpi: 'Renewal (actual)', target: goal('pro-renewal').phases.p3, branchBelow: `Under ${guard('pro-renewal')}: rework the employer offer` },
+        { kpi: 'Monthly active seats', target: goal('pro-mas').phases.p3, branchBelow: `Under ${guard('pro-mas')}: activation programme before new sales` },
+        { kpi: 'Sales cycle (first call to signature)', target: '3–6 months', branchBelow: 'Over 9 months: lean on platforms and brokers' },
+      ],
+    },
+    dependencies: ['Mobile apps (consumer Phase 3)', 'A formal SOC 2 Type I if enterprise buyers ask', 'Partner agreements with EAP providers and benefit platforms'],
+    team: 'Employer sales lead plus 1–2 account managers, customer success (part-time), an engineer for the admin',
+    budget: [120, 350],
+  },
+]
+
+export interface ProBranch { id: string; risk: string; gate: string; trigger: string; earlyWarning: string; contingency: string; owner: string; impact: string }
+
+export const PRO_BRANCHES: ProBranch[] = [
+  {
+    id: 'pro-sales-cycle',
+    risk: 'Long sales cycles',
+    gate: 'Pro gates 0 and 2',
+    trigger: `No design partner by week 10, or under ${guard('pro-pilot-paid')} of pilots converting`,
+    earlyWarning: 'Fewer than 5 HR discovery calls booked by week 4; procurement asks for documents we do not have',
+    contingency: 'Sell to teams of 20–200 by card on a self-serve team plan and list on one benefit platform; keep enterprise contracts for Phase 3',
+    owner: 'Employer sales lead (business owner until hired)',
+    impact: 'Pro revenue 2–3 quarters later; the consumer plan is untouched',
+  },
+  {
+    id: 'pro-privacy',
+    risk: 'Privacy concerns block a deal or scare employees',
+    gate: 'Pro gates 0 and 1',
+    trigger: 'Under 60% of HR leads accept the privacy promise, or activation under the guardrail with “my employer will see” named in interviews',
+    earlyWarning: 'Works councils or IT security asking for individual data; employees skipping the employer code',
+    contingency: 'Employee-owned accounts (the employer pays, the person owns the data), reports only above 25 people, and an external privacy review published',
+    owner: 'Legal counsel (accountable), product owner (responsible)',
+    impact: '+$5k–15k for the review; 2–4 weeks on the dashboard',
+  },
+  {
+    id: 'pro-activation',
+    risk: 'Low seat activation',
+    gate: 'Pro gates 1 and 2',
+    trigger: `Seat activation under ${guard('pro-activation')} at day 30`,
+    earlyWarning: 'Under 10% of invited seats activated by day 7; the internal champion stops sending reminders',
+    contingency: 'A launch kit for HR (a manager-led team session, an email series, a calendar slot), and price per activated seat instead of per employee',
+    owner: 'Employer sales lead',
+    impact: 'Lower revenue per contract (per-seat pricing); +2–4 weeks per pilot',
+  },
+]
+
+/** Pro go-to-market per phase: channels, design partners and content. */
+export const PRO_GTM: { phase: Phase['id']; budget: [number, number]; channels: { channel: string; budget: string; goal: string }[]; partners: string; content: string[] }[] = [
+  {
+    phase: 'p0',
+    budget: [1, 4],
+    channels: [
+      { channel: 'Founder network and warm introductions', budget: '$0', goal: '10–15 HR discovery calls' },
+      { channel: 'HR and People communities (online groups, local meet-ups)', budget: '$0–2k', goal: '5 calls, one design partner' },
+      { channel: 'LinkedIn: founder posts to HR leads', budget: '$0–2k', goal: 'Inbound interest from 3–5 companies' },
+    ],
+    partners: '1–3 design-partner companies, 200–2,000 staff, signed to a free pilot letter',
+    content: ['Burnout at work: what HR can and cannot see', 'Our privacy promise on one page'],
+  },
+  {
+    phase: 'p1',
+    budget: [2, 6],
+    channels: [
+      { channel: 'Design-partner pilots', budget: '$1k–3k', goal: `${proPct('pro-activation')} of invited seats activated` },
+      { channel: 'LinkedIn: pilot notes with consent', budget: '$0–2k', goal: 'A pipeline of 10 companies for paid pilots' },
+      { channel: 'One HR community talk or webinar', budget: '$1k–2k', goal: '20 qualified HR leads' },
+    ],
+    partners: 'The design partners as references; one EAP provider for the handoff',
+    content: ['Pilot read-out for HR (aggregate)', 'Manager guide: talking about sleep and stress'],
+  },
+  {
+    phase: 'p2',
+    budget: [10, 30],
+    channels: [
+      { channel: 'LinkedIn outbound and ads to HR and People leads', budget: '$5k–15k', goal: '20–40 qualified meetings' },
+      { channel: 'HR conferences and communities (one sponsor slot)', budget: '$3k–10k', goal: '2–5 paid pilots' },
+      { channel: 'Case study and references from design partners', budget: '$1k–3k', goal: 'Shorter cycles for warm deals' },
+    ],
+    partners: 'A first benefit-platform listing; one EAP partner',
+    content: ['Case study: a team’s wellbeing trend in 8 weeks', 'Security and privacy pack for procurement'],
+  },
+  {
+    phase: 'p3',
+    budget: [30, 90],
+    channels: [
+      { channel: 'Benefits brokers and benefit platforms', budget: '$10k–40k', goal: 'A third of new contracts' },
+      { channel: 'LinkedIn and HR events', budget: '$10k–30k', goal: '10–30 contracts a year' },
+      { channel: 'Self-serve team plan', budget: '$10k–20k', goal: 'Teams under 200 without sales' },
+    ],
+    partners: 'Benefit platforms, EAP providers, brokers',
+    content: ['Annual outcomes report per employer', 'Category story: a coach for every employee'],
+  },
+]
+
+/** Pro targets per phase, read from the product goals' B2B group. */
+export const PRO_METRIC_IDS: MetricId[] = ['pro-activation', 'pro-mas', 'pro-pilot-paid', 'pro-renewal']
+export const PRO_METRICS = PRO_METRIC_IDS.map((id) => ({ id, label: goal(id).label, values: goal(id).phases as Record<Phase['id'], string> }))

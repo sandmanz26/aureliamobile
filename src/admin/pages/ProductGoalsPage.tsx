@@ -76,7 +76,7 @@ function Tree({ onOpen }: { onOpen: (id: MetricId) => void }) {
         <span className="text-[16px] font-semibold text-adm-ink">{NORTH_STAR.label}</span>
       </div>
       <span aria-hidden="true" className="h-16 w-2 bg-adm-line" />
-      <div className="grid w-full min-w-0 grid-cols-1 gap-8 border-t-2 border-adm-line pt-16 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="grid w-full min-w-0 grid-cols-1 gap-8 border-t-2 border-adm-line pt-16 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
         {GROUPS.map((gr) => (
           <div key={gr.id} data-tree-group={gr.id} className={`flex min-w-0 flex-col gap-6 rounded-12 border bg-adm-surface p-10 ${gr.guardrail ? 'border-dashed border-adm-s2/60' : 'border-adm-line'}`}>
             <span className="text-[14px] font-semibold leading-[1.3] text-adm-ink">{gr.label}</span>

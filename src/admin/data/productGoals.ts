@@ -29,7 +29,7 @@ export const PHASE_IDS: PhaseId[] = ['p0', 'p1', 'p2', 'p3']
 /** The roadmap's phases (roadmap.ts PHASES; the test checks the names match). */
 export const PHASE_NAME: Record<PhaseId, string> = { p0: 'Foundation', p1: 'Closed pilot', p2: 'Soft launch', p3: 'Scale and monetise' }
 
-export type GroupId = 'activation' | 'retention' | 'wellness' | 'value' | 'safety' | 'quality'
+export type GroupId = 'activation' | 'retention' | 'wellness' | 'value' | 'safety' | 'quality' | 'b2b'
 export interface Group { id: GroupId; label: string; line: string; guardrail?: boolean }
 export const GROUPS: Group[] = [
   { id: 'activation', label: 'Acquisition and activation', line: 'From sign-up to the first chapter heard and finished.' },
@@ -38,6 +38,7 @@ export const GROUPS: Group[] = [
   { id: 'value', label: 'Value and business', line: 'Whether it is worth paying for, and what it costs us.' },
   { id: 'safety', label: 'Safety', line: 'A guardrail, not a goal to grow: a miss stops the gate.', guardrail: true },
   { id: 'quality', label: 'Quality', line: 'Whether the AI brain and its knowledge are good enough to build on.' },
+  { id: 'b2b', label: 'Aurelia Pro (B2B)', line: 'Whether employers’ people use the seats and the employers buy again. Counted per seat and per company, never per person shown to HR.' },
 ]
 
 export type MetricId =
@@ -47,10 +48,11 @@ export type MetricId =
   | 'ellis' | 'plus' | 'cap' | 'nps' | 'cost-flip'
   | 'safety-misses' | 'safety-pieces'
   | 'sim-quality' | 'akp-readiness' | 'real-readiness' | 'flip-coverage'
+  | 'pro-activation' | 'pro-mas' | 'pro-pilot-paid' | 'pro-renewal'
 
 export type Unit = 'share' | 'count' | 'score' | 'usd'
 /** Roles only, never names. */
-export type Owner = 'Product owner' | 'Business owner' | 'Wellness reviewer' | 'Clinical safety lead' | 'AI engineer' | 'Backend engineer'
+export type Owner = 'Product owner' | 'Business owner' | 'Wellness reviewer' | 'Clinical safety lead' | 'AI engineer' | 'Backend engineer' | 'Employer sales lead'
 
 export interface Goal {
   id: MetricId
@@ -272,6 +274,43 @@ export const GOALS: Goal[] = [
     guardrail: 0.9, guardrailNote: 'Our rule: under 90% a brief can land on a StateFlip that cannot be built.', owner: 'Wellness reviewer',
     source: 'Computed now from the AKP catalogue.', needsBackend: false,
     origin: 'existing', originNote: 'An AI brain MVP target (every StateFlip can be built).', mvp: true,
+  },
+  /* ------------------------------------------------ Aurelia Pro (B2B) */
+  {
+    id: 'pro-activation', group: 'b2b', label: 'Seat activation',
+    definition: 'Of the seats an employer invites, the share whose holder hears at least one chapter within 30 days of the invitation. Counted per company; HR sees the share, never who.',
+    formula: 'invited seats with ≥ 1 chapter heard by day 30 ÷ seats invited',
+    unit: 'share', better: 'up', target: 0.3, phases: { p0: 'Not measured (design partners signed)', p1: '30% of invited seats', p2: '35% of invited seats', p3: '40% of invited seats' },
+    guardrail: 0.15, guardrailNote: 'The Pro track’s low-activation branch: under 15% of invited seats at day 30.', owner: 'Employer sales lead',
+    source: 'Seat invitations and session-start events per seat, from accounts with an employer code. Nothing measures it today.', needsBackend: true,
+    origin: 'existing', originNote: 'The roadmap’s Phase 1 employer cohort hypothesis (30% of invited seats; employee assistance programmes see about 5% a year).', mvp: false,
+  },
+  {
+    id: 'pro-mas', group: 'b2b', label: 'Monthly active seats',
+    definition: 'Of the seats an employer pays for, the share used in a calendar month (at least one chapter finished). Separate from consumer retention: a seat is paid whether or not it is used.',
+    formula: 'paid seats with ≥ 1 chapter finished in the month ÷ paid seats',
+    unit: 'share', better: 'up', target: 0.2, phases: { p0: 'Not measured', p1: '20% of invited seats in month 2', p2: '20% of paid seats', p3: '25% of paid seats' },
+    guardrail: twoThirds(0.2), guardrailNote: RULE, owner: 'Product owner',
+    source: 'Chapter-end events per seat, aggregated per company and month. Nothing measures it today.', needsBackend: true,
+    origin: 'new', originNote: 'No target existed. Our judgement for a renewal-safe floor, above the employee assistance programme benchmark (about 5% a year) and below consumer activation.', mvp: false,
+  },
+  {
+    id: 'pro-pilot-paid', group: 'b2b', label: 'Pilot to paid',
+    definition: 'Of the companies that finish a pilot (free design-partner pilot in the closed pilot, paid pilot after), the share that move to the next paid step: a paid pilot, then an annual contract.',
+    formula: 'companies signing the next paid step within 60 days of the pilot end ÷ companies that finished a pilot',
+    unit: 'share', better: 'up', target: 0.5, phases: { p0: 'No pilots yet', p1: '1 of 2–3 design partners to a paid pilot', p2: '50% of paid pilots to an annual contract', p3: '50% or more of pilots to contracts' },
+    guardrail: 0.25, guardrailNote: 'The Pro track’s long-sales-cycle branch: under one in four pilots converting.', owner: 'Employer sales lead',
+    source: 'The sales pipeline (signed orders per pilot). Nothing measures it today.', needsBackend: false,
+    origin: 'new', originNote: 'No target existed. Proposed so each Pro gate has a buying signal, not only usage.', mvp: false,
+  },
+  {
+    id: 'pro-renewal', group: 'b2b', label: 'Renewal intent',
+    definition: 'Of HR or People sponsors asked at the pilot’s week 8 (later, before each renewal), the share who say they are likely or very likely to renew; from Phase 3 the actual renewal rate.',
+    formula: 'sponsors answering likely or very likely ÷ sponsors asked (then: contracts renewed ÷ contracts due)',
+    unit: 'share', better: 'up', target: 0.7, phases: { p0: 'Not asked', p1: 'Asked of every HR sponsor at week 8', p2: '70% intend to renew', p3: '70% or more renew (actual)' },
+    guardrail: 0.5, guardrailNote: 'The roadmap’s Gate 3 line: employer renewal under 50% means rework the employer offer.', owner: 'Business owner',
+    source: 'A two-question survey to each HR sponsor, then contract renewals. Nothing measures it today.', needsBackend: false,
+    origin: 'existing', originNote: 'The roadmap’s employer renewal target (70% or more) and its Gate 3 branch (under 50%).', mvp: false,
   },
 ]
 
