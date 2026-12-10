@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronDown, Sparkles, X } from 'lucide-react'
-import { IS_PRODUCTION, OFFERED_VERSIONS, readVersion, resolvePreviews, storeVersion } from './versions'
+import { IS_PRODUCTION, OFFERED_VERSIONS, hasPerScreenChanges, readVersion, resolvePreviews, storeVersion } from './versions'
 import { VersionPreviews } from './VersionPreviews'
 
 /**
@@ -91,7 +91,8 @@ export function VersionSwitcher({ dark = false }: { dark?: boolean }) {
               {rich && (
                 <div className="-mr-8 mt-4 min-h-0 flex-1 overflow-y-auto pr-8">
                   <VersionPreviews previews={previews} fromLabel={`v${from?.id ?? current}`} toLabel={`v${target.id}`} />
-                  <Changes changes={target.changes} />
+                  {/* U250: bullets beside each screenshot replace the grouped list. */}
+                  {!hasPerScreenChanges(previews) && <Changes changes={target.changes} />}
                   <Note />
                 </div>
               )}

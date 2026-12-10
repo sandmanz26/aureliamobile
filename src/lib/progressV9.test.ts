@@ -66,4 +66,44 @@ describe('progressV9 (U245)', () => {
     expect(p.flips.map((f) => f.id)).toEqual(['SF-EMO-12'])
     expect(p.lead.chaptersDone).toBeGreaterThan(0)
   })
+
+  it('gives one detail per chapter up to the goal, from the same path (U250)', () => {
+    const p = progressV9(EMPTY, [], { today: '2026-12-09' })
+    for (const f of p.flips) {
+      expect(f.chapters.map((c) => c.chapter)).toEqual(Array.from({ length: f.totalChapters }, (_, i) => i + 1))
+      const now = f.chapters.filter((c) => c.kind === 'now')
+      expect(now).toHaveLength(1)
+      expect(now[0].chapter).toBe(f.chaptersDone)
+      expect(now[0].score).toBe(Math.round(f.now))
+      expect(now[0].date).toBe('2026-12-09')
+      for (const c of f.chapters) {
+        expect(c.minutes).toBeGreaterThanOrEqual(3)
+        if (c.kind === 'forecast') {
+          expect(c.mood).toBeNull()
+          expect(c.range).not.toBeNull()
+          expect(c.todo.length).toBeGreaterThan(0)
+          expect(c.date > '2026-12-09').toBe(true)
+        } else {
+          expect(c.range).toBeNull()
+          if (c.kind === 'now') expect(c.mood).not.toBeNull()
+        }
+      }
+      expect(f.chapters[f.chapters.length - 1].score).toBe(Math.round(Math.min(100, f.forecast[f.forecast.length - 1])))
+    }
+    // Sleep has AKPs per chapter (the sleep chapter plan); the others do not.
+    const sleep = p.flips.find((f) => f.id === SLEEP_ID)!
+    expect(sleep.chapters[0].practices.map((d) => d.role)).toContain('Leads')
+    expect(p.flips.find((f) => f.id === 'SF-EMO-12')!.chapters[0].practices).toEqual([])
+  })
+
+  it('dates past chapters by their check-ins and keeps their face', () => {
+    const planner = {
+      plans: [{ flipId: 'SF-EMO-12', startedAt: '2026-12-01', minutesPerDay: 15 }],
+      checkIns: [3, 4, 5].map((feeling, i) => ({ date: `2026-12-0${i + 2}`, feeling, helped: { 'SF-EMO-12': true }, note: '' })),
+    }
+    const f = progressV9(planner, [], { today: '2026-12-09' }).lead
+    const last = f.chapters.find((c) => c.kind === 'now')!
+    expect(last.mood).toBe(5)
+    expect(last.date).toBe('2026-12-04')
+  })
 })

@@ -2,7 +2,7 @@
 import { existsSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { CAPTURED, UI_VERSIONS, resolvePreviews } from './versions'
+import { CAPTURED, UI_VERSIONS, hasPerScreenChanges, resolvePreviews } from './versions'
 
 // U247: before/after screenshots in the "What changes" dialog.
 const file = (url: string) => resolve(process.cwd(), 'public', url.replace(/^\//, ''))
@@ -33,5 +33,17 @@ describe('version previews', () => {
     expect(from7.find((p) => p.key === 'chat')).toMatchObject({ before: '/admin/versions/v9/before-chat.webp', beforeUi: null })
     expect(resolvePreviews(v9, 1).every((p) => p.beforeUi === null)).toBe(true)
     expect(resolvePreviews(undefined, 3)).toEqual([])
+  })
+
+  it('v9 puts 2–4 short bullets beside every screenshot; v8 keeps the grouped list (U250)', () => {
+    const v9 = UI_VERSIONS.find((v) => v.id === 9)!.previews!
+    expect(hasPerScreenChanges(v9)).toBe(true)
+    for (const p of v9) {
+      expect(p.changes!.length, p.screen).toBeGreaterThanOrEqual(2)
+      expect(p.changes!.length, p.screen).toBeLessThanOrEqual(4)
+      for (const c of p.changes!) expect(c.split(' ').length, c).toBeLessThanOrEqual(8)
+    }
+    expect(hasPerScreenChanges(UI_VERSIONS.find((v) => v.id === 8)!.previews)).toBe(false)
+    expect(hasPerScreenChanges(undefined)).toBe(false)
   })
 })

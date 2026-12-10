@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import type { VersionPreview } from './versions'
+import { hasPerScreenChanges, type VersionPreview } from './versions'
 
 type Side = 'before' | 'after'
 
@@ -50,6 +50,9 @@ export function VersionPreviews({
   }
 
   const current = previews[index]
+  // U250: when every slide carries its own changes, each slide is one screenshot
+  // with its bullets beside it (Before / After toggles at every width).
+  const beside = hasPerScreenChanges(previews)
   const beforeLabel = (p: VersionPreview & { beforeUi: number | null }) => (p.beforeUi ? fromLabel : 'Previous version')
 
   return (
@@ -60,7 +63,7 @@ export function VersionPreviews({
       onKeyDown={onKey}
     >
       <div className="flex items-center justify-between gap-8">
-        <div role="group" aria-label="Show" className="flex rounded-full bg-surface-sunken p-2 lg:hidden">
+        <div role="group" aria-label="Show" className={`flex rounded-full bg-surface-sunken p-2 ${beside ? '' : 'lg:hidden'}`}>
           {(['before', 'after'] as const).map((s) => (
             <button
               key={s}
@@ -75,7 +78,7 @@ export function VersionPreviews({
             </button>
           ))}
         </div>
-        <p className="text-style-caption hidden text-text-secondary lg:block">Before and after, side by side</p>
+        {!beside && <p className="text-style-caption hidden text-text-secondary lg:block">Before and after, side by side</p>}
         <div className="flex items-center gap-4">
           <button
             type="button"
@@ -115,6 +118,40 @@ export function VersionPreviews({
               aria-hidden={i !== index}
               className="w-full shrink-0 snap-start"
             >
+              {beside ? (
+                <div className="flex items-start gap-14">
+                  <figure className="shrink-0">
+                    <div className="h-[290px] w-[140px] overflow-hidden rounded-16 border border-border-default bg-surface-sunken">
+                      {near && (
+                        <img
+                          src={side === 'before' ? p.before : p.after}
+                          alt={`${p.screen}, ${side === 'before' ? beforeLabel(p) : toLabel}`}
+                          loading="lazy"
+                          decoding="async"
+                          width={402}
+                          height={874}
+                          className="h-full w-full object-cover object-top"
+                        />
+                      )}
+                    </div>
+                    <figcaption className="text-style-caption mt-4 text-center text-text-secondary">
+                      {side === 'before' ? beforeLabel(p) : toLabel}
+                    </figcaption>
+                  </figure>
+                  <div className="min-w-0 flex-1 pt-4">
+                    <p className="text-style-body font-semibold text-text-primary">{p.screen}</p>
+                    <ul className="mt-8 flex flex-col gap-8">
+                      {p.changes?.map((c) => (
+                        <li key={c} className="text-style-body-small flex gap-8 text-text-primary">
+                          <span aria-hidden="true" className="mt-7 size-6 shrink-0 rounded-full bg-brand-default" />
+                          {c}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              ) : (
+              <>
               <div className="flex justify-center gap-12">
                 {(['before', 'after'] as const).map((s) => (
                   <figure key={s} className={`${side === s ? 'block' : 'hidden'} lg:block`}>
@@ -139,6 +176,8 @@ export function VersionPreviews({
               </div>
               <p className="text-style-body-small mt-8 text-center font-semibold text-text-primary">{p.screen}</p>
               <p className="text-style-caption text-center text-text-secondary">{p.caption}</p>
+              </>
+              )}
             </div>
           )
         })}

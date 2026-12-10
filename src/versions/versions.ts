@@ -39,6 +39,12 @@ export interface VersionPreview {
   before: string
   after: string
   caption: string
+  /**
+   * This screen's own changes, 2–4 short bullets (U250). When every preview of
+   * a version has them, the dialog puts them beside each screenshot and drops
+   * the grouped list under the carousel.
+   */
+  changes?: string[]
 }
 
 /**
@@ -50,6 +56,10 @@ export const CAPTURED: Record<number, string[]> = {
   8: ['onboarding', 'create', 'progress', 'me'],
   9: ['onboarding', 'create', 'progress', 'me'],
 }
+
+/** True when every preview carries its own changes (U250: bullets beside each screenshot, no grouped list). */
+export const hasPerScreenChanges = (previews: VersionPreview[] | undefined): boolean =>
+  !!previews?.length && previews.every((p) => (p.changes?.length ?? 0) > 0)
 
 const shot = (v: number, key: string) => `/versions/v${v}/${key}.webp`
 
@@ -355,12 +365,12 @@ export const UI_VERSIONS: UiVersion[] = [
           name: 'Version 9',
           summary: 'Everything in v8, made calmer: fewer words, fewer cards, one thing to do on each screen.',
           previews: [
-            { key: 'onboarding', screen: 'Onboarding', before: shot(8, 'onboarding'), after: shot(9, 'onboarding'), caption: 'Three questions, less to read.' },
-            { key: 'create', screen: 'Create', before: shot(8, 'create'), after: shot(9, 'create'), caption: 'Recent and the community shelf, no coins.' },
-            { key: 'progress', screen: 'Progress', before: shot(8, 'progress'), after: shot(9, 'progress'), caption: 'One view: your journey, then how your shifts are going.' },
-            { key: 'me', screen: 'Me', before: shot(8, 'me'), after: shot(9, 'me'), caption: 'Shorter, with no coin balance.' },
-            { key: 'discover', screen: 'Discover', before: '/admin/versions/v9/before-discover.webp', after: '/admin/versions/v9/after-discover.webp', caption: 'Stories and one shelf for you.' },
-            { key: 'chat', screen: 'Chat', before: '/admin/versions/v9/before-chat.webp', after: '/admin/versions/v9/after-chat.webp', caption: 'Fewer words in the conversation.' },
+            { key: 'onboarding', screen: 'Onboarding', before: shot(8, 'onboarding'), after: shot(9, 'onboarding'), caption: 'Three questions, less to read.', changes: ['Three questions', 'Less to read on each step', 'Larger type, more space'] },
+            { key: 'create', screen: 'Create', before: shot(8, 'create'), after: shot(9, 'create'), caption: 'Recent and the community shelf, no coins.', changes: ['Recent and community shelf kept', 'No coins', 'Headline: How do you want to feel?'] },
+            { key: 'progress', screen: 'Progress', before: shot(8, 'progress'), after: shot(9, 'progress'), caption: 'One view: your journey, then how your shifts are going.', changes: ['One view, your journey first', 'Your shifts as tiles, a ring each', 'One block per chapter; tap for detail', 'Plan and Data sources behind More'] },
+            { key: 'me', screen: 'Me', before: shot(8, 'me'), after: shot(9, 'me'), caption: 'Shorter, with no coin balance.', changes: ['Shorter page', 'No coin balance'] },
+            { key: 'discover', screen: 'Discover', before: '/admin/versions/v9/before-discover.webp', after: '/admin/versions/v9/after-discover.webp', caption: 'Stories and one shelf for you.', changes: ['Stories first', 'One shelf for you', 'Fewer sections'] },
+            { key: 'chat', screen: 'Chat', before: '/admin/versions/v9/before-chat.webp', after: '/admin/versions/v9/after-chat.webp', caption: 'Fewer words in the conversation.', changes: ['Fewer words in the conversation', 'Share only from your journey story'] },
           ],
           changes: [
             {
@@ -368,7 +378,7 @@ export const UI_VERSIONS: UiVersion[] = [
               items: [
                 'Onboarding asks three questions.',
                 'No coins anywhere.',
-                'Progress is one view: your journey, then how your shifts are going (a weekly change, a forecast, what helped), with Plan and Data sources behind More.',
+                'Progress is one view: your journey, then your shifts as tiles and one block per chapter (a weekly change, a forecast, what helped), with Plan and Data sources behind More.',
                 'Create keeps Recent and the community shelf, as in v8.',
                 'Discover shows stories and one shelf for you.',
                 'Share only from your journey story.',
