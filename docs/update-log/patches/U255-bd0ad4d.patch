@@ -1,0 +1,1283 @@
+From bd0ad4d39e8cbdce14a48c236779a80068da0806 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 10 Dec 2026 05:36:16 +0000
+Subject: [PATCH] Roadmap v3: Aurelia Pro (corporate wellness) as a planned
+ track
+
+A fifth swimlane with its own gate per phase on the Gantt and the phone
+timeline; per phase the offer, buyer, price ranges against named B2B
+competitors, sales motion, gate KPIs, dependencies, team and budget; B2B
+go-to-market, three Pro worst cases, Pro bars in Milestones and Pro targets
+in Metrics; an HR dashboard mock plan. Four B2B goals in productGoals.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ docs/briefs/EUGENE-CONTEXT.md                 |   2 +-
+ docs/research/aurelia-roadmap-proposal.md     |  43 +++
+ .../components/ProDashboardWireframe.tsx      |  93 ++++++
+ src/admin/data/elementVersions.ts             |   1 +
+ src/admin/data/pageHelp.ts                    |   4 +-
+ src/admin/data/productGoals.test.ts           |  23 +-
+ src/admin/data/productGoals.ts                |  43 ++-
+ src/admin/data/productGoalsLive.ts            |   4 +
+ src/admin/data/roadmap.ts                     | 262 ++++++++++++++++-
+ src/admin/data/roadmapPro.test.tsx            |  82 ++++++
+ src/admin/pages/ProductGoalsPage.tsx          |   2 +-
+ src/admin/pages/RoadmapPage.tsx               | 275 ++++++++++++++++--
+ 12 files changed, 803 insertions(+), 31 deletions(-)
+ create mode 100644 src/admin/components/ProDashboardWireframe.tsx
+ create mode 100644 src/admin/data/roadmapPro.test.tsx
+
+diff --git a/docs/briefs/EUGENE-CONTEXT.md b/docs/briefs/EUGENE-CONTEXT.md
+index ef5c775..f4dcac3 100644
+--- a/docs/briefs/EUGENE-CONTEXT.md
++++ b/docs/briefs/EUGENE-CONTEXT.md
+@@ -46,7 +46,7 @@
+ | A32 | AI speed and quality appendix (30–60 s, Spotify-level quality) (O25) | gap check J198 (was missing here) | built on staging (U253, J342): Admin → Integrations → AI speed and quality and `docs/research/ai-speed-quality.md`; recommended config P95 33.7 s, first audio 3.7 s, $0.21 a session, modelled; quality bars, QA checklist, fallback |
+ | A33 | 2025 backend wiki: black logo, his diagram, the 2025 → 2026 story (O25) | gap check J198 (was missing here) | open: no natural place yet |
+ | A34 | Feedback project rewritten as Digital Retreats in the wiki (O43 part 3) | gap check J198 (was missing here) | open: waits on the retreat decision |
+-| A35 | Aurelia Pro, corporate wellness exploration (O32) | gap check J198 (was missing here) | open |
++| A35 | Aurelia Pro, corporate wellness exploration (O32) | gap check J198 (was missing here) | partial (U255, J344): a planned Aurelia Pro track on the staging Roadmap: offer, buyer, price ranges against named competitors, design partners to paid pilots to contracts, gates, risks, B2B goals and an HR dashboard mock plan; open: the business owner's decision to pursue it and his pricing view |
+ | A36 | Cross-split dialogues as a standing rule | gap check J198 (was missing here) | open |
+ | A37 | An admin version of the old AKP Graph Explorer | gap check J198 (was missing here) | draft on staging (U218): Admin → AI brain → AKP Explorer: the whole catalogue as a graph with media, layer, function, source, usage and connection-type filters, his four stat tiles (AKPs in the graph, cross-modality links, underused, snapshots), minimap and saved snapshots; AKP Health Monitor (8 checks, Foundation 1,000 by function × layer); AKP Version History (dated steps 1,046 → 3,106 → 4,058, version diff, per-AKP ids old → universal → prepared v2). Production on request. Earlier: graph on /admin/akps with zoom, follow path, drag-to-link and edits (U149) |
+ | A38 | Map his entities as gateways to AKPs and the Notion entity model | gap check J198 (was missing here) | open |
+diff --git a/docs/research/aurelia-roadmap-proposal.md b/docs/research/aurelia-roadmap-proposal.md
+index 076c3c3..1fa20e9 100644
+--- a/docs/research/aurelia-roadmap-proposal.md
++++ b/docs/research/aurelia-roadmap-proposal.md
+@@ -296,3 +296,46 @@ Each phase on the page also lists its pricing experiments, content themes, launc
+ | NPS | Not measured | Measured, no target | 30+ | 30+ |
+ | Paid share | Asked, not charged | 15% choose to pay | 15%, payments on | 15%+, payback < 12 months |
+ | Real readiness | 20–30 | 40–50 | 55–70 | 75–85 |
++
++## 7 · Aurelia Pro: corporate wellness as a planned track (10 December 2026)
++
++Until now employers appeared only as a worst case ("pivot to B2B" at Gate 2) and as one employer cohort in the pilot. Aurelia Pro is now a planned fifth workstream, running beside the consumer phases, with its own gate at each phase end. The worst-case branch at Gate 2 now reads "lead with Aurelia Pro": the track already exists, so taking it means moving effort, not starting from zero. On the page: the fifth swimlane on the Timeline (Gantt and phone), a card per phase under Phases (with the HR dashboard mock plan), B2B go-to-market under Marketing, three Pro worst cases under Risks, Pro bars under Milestones and Pro targets under Metrics.
++
++**The offer.** Team plans on the consumer engine: sleep, burnout and stress StateFlips; an HR dashboard with aggregate, anonymous wellbeing (seat activation, monthly active seats, the team's check-in trend); single sign-on; a quarterly HR report; manager resources; privacy guarantees in the contract (aggregate only, groups under 10 never shown, no person's answers to the employer); a warm handoff to the company's employee assistance programme (EAP) or a crisis line.
++
++**Who buys.** Companies of 200–2,000 employees at first (200–5,000 from Phase 2; under 200 self-serve in Phase 3), in tech, professional services and finance. The buyer is the HR or People lead, with the finance lead signing above a threshold and procurement and IT security in the loop from Phase 2.
++
++**Competitors and prices.** No vendor publishes a list price; these are public estimates.
++
++| Offer | What it sells | Price signal |
++| --- | --- | --- |
++| [Headspace for Work](https://www.vendr.com/marketplace/headspace) | Library, companion, reporting; clinical tiers | About $12–36 per employee a year (100+ staff, wellbeing tier); about $3–12 per employee a month with clinical care |
++| [Calm Business](https://business.calm.com/team-plan/) | Library for teams, team plan 5–100 staff | Discounted team plan; enterprise by quote |
++| [Modern Health](https://www.vendr.com/marketplace/modern-health) | Digital, coaching, therapy, manager training | Per employee per month or usage-based; multi-year 10–20% lower |
++| [Spring Health](https://www.springhealth.com/blog/outcomes-based-eap-pricing-model-solution-incentives) | Clinical benefit and EAP | Custom quote, outcomes-linked |
++| [Unmind](https://www.cbinsights.com/compare/spring-health-vs-unmind) | Workplace platform, manager tools, anonymous insights | By quote |
++
++**Pricing hypotheses (to test, not decided).** Free design-partner pilots; paid pilots at a fixed $5k–15k for 3–6 months; annual contracts at $2–4 per eligible employee a month, or $6–10 per activated seat a month, with a minimum of $10k–25k a year; multi-year 10–20% lower; a self-serve team plan at $6–10 per seat a month in Phase 3.
++
++| Phase | Pro step | Sales motion | Pro gate and KPIs | Pro budget |
++| --- | --- | --- | --- | --- |
++| 0 · Foundation | Design the offer; privacy model; mock dashboard | Founder-led discovery, 10–15 HR calls, 1–3 design partners | Partners ready: 1–3 signed, 80% of HR leads accept the privacy promise, safety floor 5 of 5 | $3k–10k |
++| 1 · Closed pilot | Free 8-week pilots, 30–150 seats each; HR dashboard v0; manager resources; EAP handoff | Pilots with the design partners; renewal-intent question at week 8 | Employees use it: seat activation 30%, monthly active seats 20%, wellbeing delta +1 of 5, 1 of 2–3 partners to a paid pilot, HR NPS 30+ | $5k–15k |
++| 2 · Soft launch | SSO, seat management, quarterly HR report, SOC 2-lite | Paid pilots (2–5) to annual contracts; first employer sales lead | Employers pay: 50% of paid pilots to contracts, activation 35%, renewal intent 70%, every security review passed | $40k–110k |
++| 3 · Scale | Self-serve admin, benefit platforms, more StateFlips | 10–30 annual contracts; brokers and platforms | Pro pays for itself: renewal 70%+ actual, monthly active seats 25%, sales cycle 3–6 months | $120k–350k |
++
++**Dependencies.** Accounts and consent per purpose; the safety floor (5 of 5) before any employee is invited; GDPR: a data processing agreement per employer, a DPIA that covers employer cohorts, data in-region; aggregate-only reporting with a minimum group of 10; payments and invoicing; SSO; a SOC 2-lite control set (access, logging, encryption, vendor list), formal SOC 2 Type I only if enterprise buyers ask.
++
++**Worst cases.**
++
++| Risk | Trigger | Contingency | Owner |
++| --- | --- | --- | --- |
++| Long sales cycles | No design partner by week 10, or under 25% of pilots converting | Self-serve team plan for teams of 20–200 and one benefit platform; enterprise contracts wait for Phase 3 | Employer sales lead (business owner until hired) |
++| Privacy concerns | Under 60% of HR leads accept the privacy promise, or low activation with "my employer will see" in interviews | Employee-owned accounts, reports only above 25 people, an external privacy review published | Legal counsel, product owner |
++| Low seat activation | Seat activation under 15% at day 30 | An HR launch kit (manager-led session, email series, calendar slot) and pricing per activated seat | Employer sales lead |
++
++**Go-to-market.** Phase 0: founder network, HR and People communities, LinkedIn founder posts ($1k–4k). Phase 1: the design-partner pilots, LinkedIn pilot notes with consent, one HR community talk ($2k–6k). Phase 2: LinkedIn outbound and ads to HR leads, one HR conference slot, the design partners' case study ($10k–30k). Phase 3: brokers and benefit platforms, LinkedIn and HR events, the self-serve plan ($30k–90k).
++
++**Team.** Phase 0–1: the business owner on sales part-time, the product owner on the offer, a full-stack engineer about 20% of the time on the dashboard, counsel on the contract. Phase 2: an employer sales lead (full-time) and an engineer about 30% of the time on SSO and reports. Phase 3: the sales lead, 1–2 account managers and part-time customer success.
++
++**Goals.** Four goals in the product goals' new Aurelia Pro (B2B) group: seat activation (30% → 35% → 40%, guardrail 15%), monthly active seats (20% → 20% → 25%, guardrail 13.3%), pilot to paid (1 of 2–3 partners, then 50%, guardrail 25%) and renewal intent (70%, guardrail 50%). None replaces a consumer goal; the 30% activation and 70% renewal were already the roadmap's employer numbers.
+diff --git a/src/admin/components/ProDashboardWireframe.tsx b/src/admin/components/ProDashboardWireframe.tsx
+new file mode 100644
+index 0000000..ad1fe24
+--- /dev/null
++++ b/src/admin/components/ProDashboardWireframe.tsx
+@@ -0,0 +1,93 @@
++import { Download, LifeBuoy, Lock, Users } from 'lucide-react'
++import type { ReactNode } from 'react'
++
++/**
++ * Aurelia Pro mock plan: a low-fidelity wireframe of the HR admin dashboard,
++ * drawn in HTML/CSS with the admin tokens (Roadmap → Phases → Aurelia Pro).
++ * Every figure is an example to show the layout, never a measurement. The
++ * rules it illustrates are the privacy promise: aggregate only, a team under
++ * 10 people is never shown, no person's answers reach the employer.
++ */
++
++const TILES = [
++  { label: 'Seat activation', value: '34%', note: '44 of 128 invited seats, day 30' },
++  { label: 'Monthly active seats', value: '22%', note: 'Seats with a chapter this month' },
++  { label: 'Wellbeing trend', value: '+0.8', note: 'Team check-in mean, of 5, since week 1' },
++  { label: 'Top StateFlip', value: 'Stress', note: 'Then sleep, then burnout' },
++]
++const WEEKS = [2.9, 3.0, 3.1, 3.1, 3.3, 3.4, 3.5, 3.7]
++const TEAMS: { team: string; seats: string; active: string; trend: string; hidden?: true }[] = [
++  { team: 'Engineering', seats: '46', active: '26%', trend: '+0.9' },
++  { team: 'Sales', seats: '31', active: '19%', trend: '+0.6' },
++  { team: 'Operations', seats: '24', active: '21%', trend: '+0.7' },
++  { team: 'Two smaller teams', seats: 'Under 10 each', active: 'Hidden', trend: 'Hidden', hidden: true },
++]
++
++function Box({ children, className = '' }: { children: ReactNode; className?: string }) {
++  return <div className={`min-w-0 rounded-12 border border-dashed border-adm-line bg-adm-surface p-12 ${className}`}>{children}</div>
++}
++
++export function ProDashboardWireframe() {
++  return (
++    <div className="flex flex-col gap-12" data-pro-wireframe="">
++      <p className="text-[14px] leading-[1.5] text-adm-ink-2">A mock plan of what an HR or People lead sees in Aurelia Pro. Example figures only, to show the layout.</p>
++      <div className="flex min-w-0 flex-col gap-10 rounded-16 border border-adm-line bg-adm-bg p-12">
++        <div className="flex min-w-0 flex-wrap items-center justify-between gap-8">
++          <div className="flex min-w-0 flex-col">
++            <span className="text-[16px] font-semibold text-adm-ink">Example Company · Team wellbeing</span>
++            <span className="text-[13px] text-adm-muted">128 seats · pilot week 8 · single sign-on on</span>
++          </div>
++          <span className="inline-flex h-32 items-center gap-6 rounded-8 border border-adm-line bg-adm-surface px-10 text-[13px] font-semibold text-adm-ink"><Download size={14} aria-hidden="true" /> Quarterly report</span>
++        </div>
++
++        <div className="grid min-w-0 grid-cols-2 gap-8">
++          {TILES.map((t) => (
++            <Box key={t.label}>
++              <span className="block text-[13px] text-adm-muted">{t.label}</span>
++              <span className="block text-[22px] font-semibold tabular-nums text-adm-ink">{t.value}</span>
++              <span className="block text-[13px] leading-[1.4] text-adm-ink-2">{t.note}</span>
++            </Box>
++          ))}
++        </div>
++
++        <Box>
++          <span className="block text-[13px] font-semibold text-adm-ink">Team check-in mean by week (of 5)</span>
++          <div className="mt-8 flex h-[72px] items-end gap-6" aria-label="Example trend rising from 2.9 to 3.7 over 8 weeks" role="img">
++            {WEEKS.map((v, i) => (
++              <span key={i} className="flex-1 rounded-t-4 bg-adm-s6/60" style={{ height: `${((v - 2.5) / 1.5) * 100}%` }} />
++            ))}
++          </div>
++          <div className="mt-4 flex justify-between text-[13px] text-adm-muted"><span>Week 1</span><span>Week 8</span></div>
++        </Box>
++
++        <Box className="p-0">
++          <div className="flex items-center gap-6 px-12 pt-10 text-[13px] font-semibold text-adm-ink"><Users size={14} aria-hidden="true" /> By team</div>
++          <div className="mt-6 flex flex-col">
++            <div className="grid grid-cols-[1.3fr_1fr_0.8fr_0.7fr] gap-6 px-12 pb-4 text-[13px] text-adm-muted"><span>Team</span><span>Seats</span><span>Active</span><span>Trend</span></div>
++            {TEAMS.map((r) => (
++              <div key={r.team} className={`grid grid-cols-[1.3fr_1fr_0.8fr_0.7fr] gap-6 border-t border-adm-line px-12 py-8 text-[13px] ${r.hidden ? 'text-adm-muted' : 'text-adm-ink'}`}>
++                <span className="font-semibold">{r.team}</span><span>{r.seats}</span><span className="tabular-nums">{r.active}</span><span className="tabular-nums">{r.trend}</span>
++              </div>
++            ))}
++          </div>
++        </Box>
++
++        <div className="grid min-w-0 grid-cols-1 gap-8 sm:grid-cols-2">
++          <Box>
++            <span className="block text-[13px] font-semibold text-adm-ink">Manager resources</span>
++            <span className="block text-[13px] leading-[1.45] text-adm-ink-2">A one-page guide to talking about sleep and stress; two team sessions to book.</span>
++          </Box>
++          <Box>
++            <span className="flex items-center gap-6 text-[13px] font-semibold text-adm-ink"><LifeBuoy size={14} aria-hidden="true" /> Need help now?</span>
++            <span className="block text-[13px] leading-[1.45] text-adm-ink-2">Employees are routed to your EAP or a crisis line. HR sees how often the route is shown, never who.</span>
++          </Box>
++        </div>
++
++        <div className="flex items-start gap-8 rounded-12 bg-adm-hover p-10 text-[13px] leading-[1.45] text-adm-ink">
++          <Lock size={14} aria-hidden="true" className="mt-2 shrink-0" />
++          <span>Aggregate and anonymous: a team under 10 people is never shown, no answer or session is visible to the employer, and each person can leave without telling HR.</span>
++        </div>
++      </div>
++    </div>
++  )
++}
+diff --git a/src/admin/data/elementVersions.ts b/src/admin/data/elementVersions.ts
+index 24c488c..66f98fb 100644
+--- a/src/admin/data/elementVersions.ts
++++ b/src/admin/data/elementVersions.ts
+@@ -151,6 +151,7 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
+     key: '/admin/roadmap',
+     name: 'Roadmap',
+     history: [
++      { version: 'v3', date: '2026-12-10', uid: 'U255', change: 'Aurelia Pro, corporate wellness, as a planned track: a fifth swimlane with its own gate at each phase end on the desktop Gantt and the phone timeline; per phase the offer (team plans, HR dashboard with aggregate anonymous wellbeing, single sign-on, HR reporting, burnout and stress StateFlips, manager resources, privacy guarantees, EAP handoff), the buyer and company size, price ranges against named competitors, the sales motion from design partners to paid pilots to contracts, gate KPIs, dependencies, team and budget; B2B go-to-market, three Pro worst cases, Pro targets per phase from the product goals, and an HR dashboard mock plan.' },
+       { version: 'v2', date: '2026-12-09', uid: 'U234', change: 'Roadmap v2: six views behind a sticky switcher remembered in the address (Timeline, Phases, Marketing, Risks and branches, Milestones, Metrics). The timeline is a Gantt with the critical path and its arrows on desktop and a vertical timeline with gates and indented branches on a phone. Per phase: budget range, hiring by role and week, KPIs at the gate with the line below which we branch, and what we will not do. Owner role per workstream, dependencies, a go-to-market plan per phase, a worst-case decision tree with early warnings, owners and cost, a month-by-month table with what each item waits for, and targets per phase. Tables stack as cards on a phone; nothing under 13px.' },
+       { version: 'v1', date: '2026-12-09', uid: 'U232', change: 'Roadmap proposal: where we are (real readiness against design), four phases with goal, deliverables per lane, team, duration range, exit criteria and gate, a swimlane timeline with a worst-case branch at every gate, marketing per phase with personas and funnel targets, risks and assumptions, seven decisions and the next two weeks.' },
+     ],
+diff --git a/src/admin/data/pageHelp.ts b/src/admin/data/pageHelp.ts
+index 873fa2d..c9a96b4 100644
+--- a/src/admin/data/pageHelp.ts
++++ b/src/admin/data/pageHelp.ts
+@@ -70,8 +70,8 @@ export const PAGE_HELP: Record<string, PageHelp> = {
+   },
+   '/admin/roadmap': {
+     what: 'Our proposed path from today’s prototype to a product real people use and pay for: four phases, each ending in a go / no-go gate.',
+-    how: ['Start with "Where we are today", then pick a view from the switcher; the address remembers it, so a link opens the same view.', 'Timeline: four swimlanes with the critical path outlined, a gate at the end of each phase with its earliest and latest week, and the worst-case branches below. On a phone it reads top to bottom. Tap a phase or a branch for the detail.', 'Phases gives each phase in depth (deliverables, gate KPIs, team and hiring, budget, what we will not do); Marketing the go-to-market; Risks and branches the decision tree; Milestones what ships each month and what it waits for; Metrics the targets per phase.'],
+-    terms: [['Gate', 'A go / no-go decision at the end of a phase, with its rule set in advance.'], ['Branch', 'The contingency path we take if a gate’s worst case happens.'], ['Critical path', 'The chain of work where a week late is a week late at the gate.']],
++    how: ['Start with "Where we are today", then pick a view from the switcher; the address remembers it, so a link opens the same view.', 'Timeline: four swimlanes with the critical path outlined, a gate at the end of each phase with its earliest and latest week, and the worst-case branches below. On a phone it reads top to bottom. Tap a phase or a branch for the detail.', 'Phases gives each phase in depth (deliverables, gate KPIs, team and hiring, budget, what we will not do); Marketing the go-to-market; Risks and branches the decision tree; Milestones what ships each month and what it waits for; Metrics the targets per phase.', 'Aurelia Pro, the corporate wellness track, is the fifth lane: its own gate at each phase end, a card per phase under Phases (tap for offer, buyer, pricing, sales motion, gate KPIs, dependencies, team and budget, and the HR dashboard mock plan), B2B go-to-market under Marketing, its worst cases under Risks and its seat targets under Metrics.'],
++    terms: [['Gate', 'A go / no-go decision at the end of a phase, with its rule set in advance.'], ['Seat activation', 'Of the seats an employer invites, the share used within 30 days. HR sees shares for groups of 10 or more, never a person.'], ['Design partner', 'An early employer that pilots Aurelia Pro free in exchange for feedback and a case study.'], ['Branch', 'The contingency path we take if a gate’s worst case happens.'], ['Critical path', 'The chain of work where a week late is a week late at the gate.']],
+     note: 'Durations are ranges and the timeline draws their middle. Funnel targets are the Business funnel’s own; headcounts are assumptions, not hires.',
+   },
+   '/admin/feature-review': {
+diff --git a/src/admin/data/productGoals.test.ts b/src/admin/data/productGoals.test.ts
+index b54790a..135a444 100644
+--- a/src/admin/data/productGoals.test.ts
++++ b/src/admin/data/productGoals.test.ts
+@@ -6,7 +6,7 @@ import { STAGES } from './costModel'
+ import { RECOMMENDATIONS } from './featureReview'
+ import { FUNNEL_IDS, GOALS, GROUPS, LOOP_STATUSES, NORTH_STAR, PHASE_IDS, PHASE_NAME, REAL_READINESS_AT_EXIT, SHORTLIST, goal, targetOf } from './productGoals'
+ import { currentValues, featureLoop, iterationLog, northStarNow, statusOf } from './productGoalsLive'
+-import { FUNNEL_TARGETS, PHASES, PHASE_METRICS } from './roadmap'
++import { FUNNEL_TARGETS, MARKETING, PHASES, PHASE_METRICS, PHASE_PLANS } from './roadmap'
+ import { NEXT_FEATURES } from './whatsNext'
+ 
+ const ids = new Set(GOALS.map((g) => g.id))
+@@ -73,6 +73,27 @@ describe('product goals: one source of truth', () => {
+   })
+ })
+ 
++describe('product goals: Aurelia Pro (B2B)', () => {
++  const pro = GOALS.filter((g) => g.group === 'b2b')
++  it('has the four seat and buying goals, each with a target per phase, a guardrail, an owner role and a source', () => {
++    expect(pro.map((g) => g.id)).toEqual(['pro-activation', 'pro-mas', 'pro-pilot-paid', 'pro-renewal'])
++    for (const g of pro) {
++      expect(g.unit, g.id).toBe('share')
++      expect(g.guardrail, g.id).toBeLessThan(g.target)
++      expect(g.owner).toMatch(/lead|owner/i)
++      expect(g.mvp, g.id).toBe(false)
++      for (const p of PHASE_IDS) expect(g.phases[p], `${g.id} ${p}`).toBeTruthy()
++    }
++  })
++
++  it('agrees with the roadmap’s existing employer numbers and does not touch the consumer goals', () => {
++    expect(PHASE_PLANS.find((p) => p.phase === 'p3')!.gateKpis.find((k) => k.kpi === 'Employer renewal')!.target).toBe(`${Math.round(targetOf('pro-renewal') * 100)}% or more`)
++    expect(MARKETING.find((m) => m.phase === 'p1')!.hypotheses.join(' ')).toContain(`${Math.round(targetOf('pro-activation') * 100)}% or more of invited seats`)
++    for (const id of FUNNEL_IDS) expect(goal(id).group).not.toBe('b2b')
++    expect(NORTH_STAR.inputs.every((i) => goal(i).group !== 'b2b')).toBe(true)
++  })
++})
++
+ describe('feature → value → iterate loop', () => {
+   it('every What’s next feature maps to goals, with a threshold, measurement, status and both next steps', () => {
+     for (const f of NEXT_FEATURES) {
+diff --git a/src/admin/data/productGoals.ts b/src/admin/data/productGoals.ts
+index 3670260..257513a 100644
+--- a/src/admin/data/productGoals.ts
++++ b/src/admin/data/productGoals.ts
+@@ -29,7 +29,7 @@ export const PHASE_IDS: PhaseId[] = ['p0', 'p1', 'p2', 'p3']
+ /** The roadmap's phases (roadmap.ts PHASES; the test checks the names match). */
+ export const PHASE_NAME: Record<PhaseId, string> = { p0: 'Foundation', p1: 'Closed pilot', p2: 'Soft launch', p3: 'Scale and monetise' }
+ 
+-export type GroupId = 'activation' | 'retention' | 'wellness' | 'value' | 'safety' | 'quality'
++export type GroupId = 'activation' | 'retention' | 'wellness' | 'value' | 'safety' | 'quality' | 'b2b'
+ export interface Group { id: GroupId; label: string; line: string; guardrail?: boolean }
+ export const GROUPS: Group[] = [
+   { id: 'activation', label: 'Acquisition and activation', line: 'From sign-up to the first chapter heard and finished.' },
+@@ -38,6 +38,7 @@ export const GROUPS: Group[] = [
+   { id: 'value', label: 'Value and business', line: 'Whether it is worth paying for, and what it costs us.' },
+   { id: 'safety', label: 'Safety', line: 'A guardrail, not a goal to grow: a miss stops the gate.', guardrail: true },
+   { id: 'quality', label: 'Quality', line: 'Whether the AI brain and its knowledge are good enough to build on.' },
++  { id: 'b2b', label: 'Aurelia Pro (B2B)', line: 'Whether employers’ people use the seats and the employers buy again. Counted per seat and per company, never per person shown to HR.' },
+ ]
+ 
+ export type MetricId =
+@@ -47,10 +48,11 @@ export type MetricId =
+   | 'ellis' | 'plus' | 'cap' | 'nps' | 'cost-flip'
+   | 'safety-misses' | 'safety-pieces'
+   | 'sim-quality' | 'akp-readiness' | 'real-readiness' | 'flip-coverage'
++  | 'pro-activation' | 'pro-mas' | 'pro-pilot-paid' | 'pro-renewal'
+ 
+ export type Unit = 'share' | 'count' | 'score' | 'usd'
+ /** Roles only, never names. */
+-export type Owner = 'Product owner' | 'Business owner' | 'Wellness reviewer' | 'Clinical safety lead' | 'AI engineer' | 'Backend engineer'
++export type Owner = 'Product owner' | 'Business owner' | 'Wellness reviewer' | 'Clinical safety lead' | 'AI engineer' | 'Backend engineer' | 'Employer sales lead'
+ 
+ export interface Goal {
+   id: MetricId
+@@ -273,6 +275,43 @@ export const GOALS: Goal[] = [
+     source: 'Computed now from the AKP catalogue.', needsBackend: false,
+     origin: 'existing', originNote: 'An AI brain MVP target (every StateFlip can be built).', mvp: true,
+   },
++  /* ------------------------------------------------ Aurelia Pro (B2B) */
++  {
++    id: 'pro-activation', group: 'b2b', label: 'Seat activation',
++    definition: 'Of the seats an employer invites, the share whose holder hears at least one chapter within 30 days of the invitation. Counted per company; HR sees the share, never who.',
++    formula: 'invited seats with ≥ 1 chapter heard by day 30 ÷ seats invited',
++    unit: 'share', better: 'up', target: 0.3, phases: { p0: 'Not measured (design partners signed)', p1: '30% of invited seats', p2: '35% of invited seats', p3: '40% of invited seats' },
++    guardrail: 0.15, guardrailNote: 'The Pro track’s low-activation branch: under 15% of invited seats at day 30.', owner: 'Employer sales lead',
++    source: 'Seat invitations and session-start events per seat, from accounts with an employer code. Nothing measures it today.', needsBackend: true,
++    origin: 'existing', originNote: 'The roadmap’s Phase 1 employer cohort hypothesis (30% of invited seats; employee assistance programmes see about 5% a year).', mvp: false,
++  },
++  {
++    id: 'pro-mas', group: 'b2b', label: 'Monthly active seats',
++    definition: 'Of the seats an employer pays for, the share used in a calendar month (at least one chapter finished). Separate from consumer retention: a seat is paid whether or not it is used.',
++    formula: 'paid seats with ≥ 1 chapter finished in the month ÷ paid seats',
++    unit: 'share', better: 'up', target: 0.2, phases: { p0: 'Not measured', p1: '20% of invited seats in month 2', p2: '20% of paid seats', p3: '25% of paid seats' },
++    guardrail: twoThirds(0.2), guardrailNote: RULE, owner: 'Product owner',
++    source: 'Chapter-end events per seat, aggregated per company and month. Nothing measures it today.', needsBackend: true,
++    origin: 'new', originNote: 'No target existed. Our judgement for a renewal-safe floor, above the employee assistance programme benchmark (about 5% a year) and below consumer activation.', mvp: false,
++  },
++  {
++    id: 'pro-pilot-paid', group: 'b2b', label: 'Pilot to paid',
++    definition: 'Of the companies that finish a pilot (free design-partner pilot in the closed pilot, paid pilot after), the share that move to the next paid step: a paid pilot, then an annual contract.',
++    formula: 'companies signing the next paid step within 60 days of the pilot end ÷ companies that finished a pilot',
++    unit: 'share', better: 'up', target: 0.5, phases: { p0: 'No pilots yet', p1: '1 of 2–3 design partners to a paid pilot', p2: '50% of paid pilots to an annual contract', p3: '50% or more of pilots to contracts' },
++    guardrail: 0.25, guardrailNote: 'The Pro track’s long-sales-cycle branch: under one in four pilots converting.', owner: 'Employer sales lead',
++    source: 'The sales pipeline (signed orders per pilot). Nothing measures it today.', needsBackend: false,
++    origin: 'new', originNote: 'No target existed. Proposed so each Pro gate has a buying signal, not only usage.', mvp: false,
++  },
++  {
++    id: 'pro-renewal', group: 'b2b', label: 'Renewal intent',
++    definition: 'Of HR or People sponsors asked at the pilot’s week 8 (later, before each renewal), the share who say they are likely or very likely to renew; from Phase 3 the actual renewal rate.',
++    formula: 'sponsors answering likely or very likely ÷ sponsors asked (then: contracts renewed ÷ contracts due)',
++    unit: 'share', better: 'up', target: 0.7, phases: { p0: 'Not asked', p1: 'Asked of every HR sponsor at week 8', p2: '70% intend to renew', p3: '70% or more renew (actual)' },
++    guardrail: 0.5, guardrailNote: 'The roadmap’s Gate 3 line: employer renewal under 50% means rework the employer offer.', owner: 'Business owner',
++    source: 'A two-question survey to each HR sponsor, then contract renewals. Nothing measures it today.', needsBackend: false,
++    origin: 'existing', originNote: 'The roadmap’s employer renewal target (70% or more) and its Gate 3 branch (under 50%).', mvp: false,
++  },
+ ]
+ 
+ const BY_ID = new Map(GOALS.map((g) => [g.id, g]))
+diff --git a/src/admin/data/productGoalsLive.ts b/src/admin/data/productGoalsLive.ts
+index 0e01be1..0400ed7 100644
+--- a/src/admin/data/productGoalsLive.ts
++++ b/src/admin/data/productGoalsLive.ts
+@@ -54,6 +54,10 @@ export function currentValues(): Record<MetricId, Current> {
+     'akp-readiness': { value: akpBackendReadiness().score, kind: 'computed', note: 'Ten checks on the AKP 3.0 records' },
+     'real-readiness': { value: r.real, kind: 'computed', note: 'Readiness model, real side' },
+     'flip-coverage': { value: ak.flips ? ak.flipsCovered / ak.flips : 0, kind: 'computed', note: 'AKP catalogue' },
++    'pro-activation': { value: null, kind: 'not measured', note: 'No employer seats exist yet' },
++    'pro-mas': { value: null, kind: 'not measured', note: 'No employer seats exist yet' },
++    'pro-pilot-paid': { value: null, kind: 'not measured', note: 'No pilot has run yet' },
++    'pro-renewal': { value: null, kind: 'not measured', note: 'No HR sponsor asked yet' },
+   }
+   return CUR
+ }
+diff --git a/src/admin/data/roadmap.ts b/src/admin/data/roadmap.ts
+index 48bbd24..4822ec6 100644
+--- a/src/admin/data/roadmap.ts
++++ b/src/admin/data/roadmap.ts
+@@ -73,12 +73,13 @@ export const monthLabel = (d: Date) => d.toLocaleDateString('en-GB', { month: 's
+ 
+ /* ============================================================ Phases */
+ 
+-export type LaneId = 'product' | 'brain' | 'content' | 'growth'
++export type LaneId = 'product' | 'brain' | 'content' | 'growth' | 'pro'
+ export const LANES: { id: LaneId; label: string; line: string }[] = [
+   { id: 'product', label: 'Product and backend', line: 'Accounts, data, app, admin, payments' },
+   { id: 'brain', label: 'AI brain', line: 'AKPs, chapters, planner, AI Judge, evaluation' },
+   { id: 'content', label: 'Content and suppliers', line: 'Voice, music, image, review, licences' },
+   { id: 'growth', label: 'Marketing and growth', line: 'Waitlist, recruitment, channels, pricing' },
++  { id: 'pro', label: 'Aurelia Pro (corporate)', line: 'Team plans, HR dashboard, SSO, employer sales' },
+ ]
+ 
+ export interface PhaseExit {
+@@ -139,6 +140,11 @@ export const PHASES: Phase[] = [
+         'Waitlist page with a sleep screener; first 300–800 sign-ups',
+         'Two to three creator or community partners lined up for pilot recruitment',
+       ],
++      pro: [
++        '10–15 discovery calls with HR and People leads; 1–3 design-partner companies (200–2,000 staff) signed to a free, time-boxed pilot',
++        'Aggregate-only data model: no employer ever sees a person’s answers; groups under 10 people are never shown',
++        'Team-plan offer, privacy promise and data processing agreement drafted with counsel',
++      ],
+     },
+     exit: [
+       { text: 'Safety floor live: crisis detection, a "Need help now?" route, human escalation, stored consent, a DPIA, admin sign-in (5 of 5)', dimension: 'Safety' },
+@@ -190,6 +196,11 @@ export const PHASES: Phase[] = [
+         'One employer cohort of 30–50 seats as a B2B test (counts only to HR, never scores)',
+         'Price shown at the end of the free period, refund until week 4',
+       ],
++      pro: [
++        'Design-partner pilots: 30–150 invited seats per company, 8 weeks, burnout and stress StateFlips beside sleep',
++        'HR dashboard v0: seat activation, monthly active seats and the team’s wellbeing trend, aggregate and anonymous',
++        'Manager resources (a short guide and two team sessions) and a warm handoff to the company’s employee assistance programme',
++      ],
+     },
+     exit: [
+       { text: `Activation (hears a session on the first visit) at or near the funnel target of ${pct(FUNNEL_TARGETS.activation)}`, metric: 'activation' },
+@@ -242,6 +253,11 @@ export const PHASES: Phase[] = [
+         'Two to five employer pilots as the B2B line',
+         'Referral and the shareable progress story',
+       ],
++      pro: [
++        'Two to five paid pilots at a fixed fee, converting to annual contracts',
++        'Single sign-on, seat management and a quarterly HR report (PDF and CSV, aggregate only)',
++        'Privacy review and a SOC 2-lite control set (access, logging, encryption, vendor list) ready for procurement',
++      ],
+     },
+     exit: [
+       { text: `Month-1 retention holds at or above ${pct(FUNNEL_TARGETS.d30)} with strangers, not only invited people`, metric: 'd30' },
+@@ -276,6 +292,7 @@ export const PHASES: Phase[] = [
+       brain: ['Three to five StateFlips live, each with its own evidence', 'AKP-level credit from several cohorts', 'Proactive chat from data sources'],
+       content: ['More voices and languages', 'Supplier tournament on cost and quality', 'Creator journeys at scale'],
+       growth: ['Paid acquisition on the proven channel', 'Employer sales motion', 'Partnerships (insurers, clinics only with a regulated route)'],
++      pro: ['Annual contracts with 10–30 employers', 'Self-serve admin for teams under 200', 'Benefit-platform and employee assistance programme partnerships'],
+     },
+     exit: [
+       { text: `Real readiness at or above the market-ready line (${READINESS_CONFIG.stageAt.marketReal})`, dimension: 'All' },
+@@ -356,6 +373,15 @@ export const BARS: Bar[] = [
+   { id: 'recruitment', lane: 'growth', from: 10, to: 20, label: 'Pilot recruitment', track: 0 },
+   { id: 'channel-tests', lane: 'growth', from: 20, to: 36, label: 'Channel tests, B2B pilots', track: 1 },
+   { id: 'paid-growth', lane: 'growth', from: 36, to: 78, label: 'Paid growth, employer sales', track: 0 },
++  // Aurelia Pro (corporate)
++  { id: 'pro-partners', lane: 'pro', from: 0, to: 10, label: 'Design partners (1–3)', track: 0 },
++  { id: 'pro-model', lane: 'pro', from: 2, to: 10, label: 'Aggregate model', track: 1 },
++  { id: 'pro-pilot', lane: 'pro', from: 10, to: 20, label: 'Partner pilots', track: 0 },
++  { id: 'pro-dash', lane: 'pro', from: 11, to: 20, label: 'HR dashboard v0', track: 1 },
++  { id: 'pro-paid', lane: 'pro', from: 20, to: 36, label: 'Paid pilots, SSO, HR report', track: 0 },
++  { id: 'pro-trust', lane: 'pro', from: 22, to: 36, label: 'Privacy, SOC 2-lite', track: 1 },
++  { id: 'pro-contracts', lane: 'pro', from: 36, to: 78, label: 'Annual contracts, self-serve admin', track: 0 },
++  { id: 'pro-eap', lane: 'pro', from: 40, to: 78, label: 'EAP and benefit platforms', track: 1 },
+ ]
+ 
+ /* ============================================================ Worst-case branches */
+@@ -440,8 +466,8 @@ export const BRANCHES: Branch[] = [
+     gate: 'g2',
+     risk: 'Consumer channels too expensive',
+     trigger: 'No channel pays back within 12 months after two budget rounds',
+-    path: 'Pivot to B2B (employers)',
+-    detail: 'Sell sleep and stress programmes to employers, where the buyer agents already point: seats per employee per year, HR sees counts only. Consumer sign-up stays open without paid acquisition.',
++    path: 'Lead with Aurelia Pro (employers)',
++    detail: 'Move the effort to the Aurelia Pro track, which already runs beside the consumer plan: sell sleep, stress and burnout programmes to employers, priced per seat, with HR seeing aggregate figures only. Consumer sign-up stays open without paid acquisition.',
+     cost: 'Sales cycle of 2–6 months per employer',
+     earlyWarning: 'Cost per paying member above half of first-year revenue after the first budget round; click-to-paid under 1%',
+     owner: 'Growth lead (responsible), business owner (accountable)',
+@@ -514,7 +540,7 @@ export const MARKETING: PhaseMarketing[] = [
+     hypotheses: [
+       `${pct(FUNNEL_TARGETS.activation)} hear a chapter on the first visit when the first chapter is shown before sign-up`,
+       `${pct(FUNNEL_TARGETS.ellis)} "very disappointed" in at least one segment`,
+-      'Employer activation of 30% or more of invited seats (employee assistance programmes see about 5% a year)',
++      `Employer activation of ${pct(targetOf('pro-activation'))} or more of invited seats (employee assistance programmes see about 5% a year)`,
+       `${pct(FUNNEL_TARGETS.plus)} choose the annual offer at the end`,
+     ],
+     funnel: [
+@@ -549,7 +575,7 @@ export const MARKETING: PhaseMarketing[] = [
+     channels: ['Paid acquisition on the proven channel', 'Employer sales and benefit platforms', 'Partnerships (insurers; clinics only through a regulated route)'],
+     message: 'Outcomes members reported, stated as wellness, never treatment.',
+     pricing: 'Consumer plans plus team plans; price tests continue.',
+-    hypotheses: ['Payback under 12 months as spend grows', 'Employer renewals of 70% or more'],
++    hypotheses: ['Payback under 12 months as spend grows', `Employer renewals of ${pct(targetOf('pro-renewal'))} or more`],
+     funnel: [
+       { metric: 'CAC payback', target: 'Under 12 months' },
+       { metric: 'D30 retention', target: `${pct(FUNNEL_TARGETS.d30)} or more, stable with volume` },
+@@ -645,6 +671,16 @@ export const DEPENDENCIES: { from: string; to: string }[] = [
+   { from: 'tournament', to: 'stateflips' },
+   { from: 'channel-tests', to: 'paid-growth' },
+   { from: 'creator-voices', to: 'supplier-tournament' },
++  { from: 'backend', to: 'pro-model' },
++  { from: 'pro-partners', to: 'pro-pilot' },
++  { from: 'pro-model', to: 'pro-dash' },
++  { from: 'consent', to: 'pro-dash' },
++  { from: 'pilot-app', to: 'pro-dash' },
++  { from: 'pro-pilot', to: 'pro-paid' },
++  { from: 'pro-dash', to: 'pro-paid' },
++  { from: 'pro-paid', to: 'pro-contracts' },
++  { from: 'pro-trust', to: 'pro-contracts' },
++  { from: 'pro-trust', to: 'pro-eap' },
+ ]
+ 
+ /** The bars on the critical path, in order. */
+@@ -660,6 +696,7 @@ export const RACI: { lane: LaneId; accountable: string; responsible: string; con
+   { lane: 'brain', accountable: 'Product owner', responsible: 'AI engineer', consulted: 'Wellness reviewer', informed: 'Backend engineer, business owner' },
+   { lane: 'content', accountable: 'Content and wellness lead (product owner until hired)', responsible: 'Wellness reviewer, AI engineer', consulted: 'Legal counsel (licences)', informed: 'Growth lead' },
+   { lane: 'growth', accountable: 'Business owner (growth lead from Phase 2)', responsible: 'Growth lead, creator partners', consulted: 'Product owner (claims list)', informed: 'Everyone (weekly review)' },
++  { lane: 'pro', accountable: 'Business owner (employer sales lead from Phase 2)', responsible: 'Employer sales lead, full-stack engineer (HR dashboard)', consulted: 'Legal counsel (privacy), clinical safety lead (EAP handoff)', informed: 'Product owner, everyone (weekly review)' },
+ ]
+ 
+ /* ============================================================ Roadmap v2: plan depth per phase */
+@@ -749,7 +786,7 @@ export const PHASE_PLANS: PhasePlan[] = [
+     gateKpis: [
+       { kpi: 'Real readiness', target: `${READINESS_CONFIG.stageAt.marketReal} or more`, branchBelow: 'Under 65: hold growth spend' },
+       { kpi: 'Payback on acquisition', target: 'Under 12 months', branchBelow: 'Over 18 months: narrow channels' },
+-      { kpi: 'Employer renewal', target: '70% or more', branchBelow: 'Under 50%: rework the employer offer' },
++      { kpi: 'Employer renewal', target: `${pct(targetOf('pro-renewal'))} or more`, branchBelow: `Under ${pct(goal('pro-renewal').guardrail)}: rework the employer offer` },
+       { kpi: 'Revenue', target: 'Growing month on month', branchBelow: 'Flat for a quarter: pay branch' },
+     ],
+     notDo: ['No medical-device route unless the business owner decides to pursue one', 'No new StateFlip without its own evidence', 'No market without its own consent and data review'],
+@@ -874,3 +911,216 @@ export function milestones(): MonthRow[] {
+   schedule().forEach((s, i) => row(s.end).gates.push(`${PHASES[i].gate.name} (weeks ${ranges[i].lo}–${ranges[i].hi})`))
+   return [...rows.entries()].sort(([a], [c]) => a.localeCompare(c)).map(([, v]) => v)
+ }
++
++/* ============================================================ Aurelia Pro (corporate wellness) track */
++
++/**
++ * Aurelia Pro: the corporate wellness (B2B) track, planned beside the consumer
++ * phases rather than only as the worst-case "lead with employers" branch.
++ * Competitor prices are public estimates (procurement-platform and review
++ * sites); the vendors publish no list price, so every figure is a range.
++ * Seat targets read from the product goals' Aurelia Pro (B2B) group.
++ */
++
++export interface ProSource { name: string; offer: string; price: string; url: string }
++
++/** Competitor B2B offers the track is benchmarked against. */
++export const PRO_COMPETITORS: ProSource[] = [
++  { name: 'Headspace for Work', offer: 'Meditation and sleep library, an AI companion, admin reporting; coaching and therapy in the clinical tiers', price: 'About $12–36 per employee a year for 100+ staff (wellbeing tier); about $3–12 per employee a month with clinical care', url: 'https://www.vendr.com/marketplace/headspace' },
++  { name: 'Calm Business', offer: 'The Calm library for teams, a team plan for 5–100 staff, enterprise reporting', price: 'Team plan at a discount on the consumer price; enterprise by quote', url: 'https://business.calm.com/team-plan/' },
++  { name: 'Modern Health', offer: 'Digital programmes, coaching and therapy, manager training, a global EAP replacement', price: 'Per employee per month or usage-based, by quote; multi-year deals 10–20% lower', url: 'https://www.vendr.com/marketplace/modern-health' },
++  { name: 'Spring Health', offer: 'Clinical mental health benefit and EAP, care navigation', price: 'Custom quote; outcomes-linked fees', url: 'https://www.springhealth.com/blog/outcomes-based-eap-pricing-model-solution-incentives' },
++  { name: 'Unmind', offer: 'Workplace mental health platform, manager tools, anonymous organisation insights', price: 'By quote; no public list price', url: 'https://www.cbinsights.com/compare/spring-health-vs-unmind' },
++]
++
++export interface ProGateKpi { kpi: string; target: string; branchBelow: string }
++
++export interface ProPhase {
++  phase: Phase['id']
++  /** One line: what Pro is in this phase. */
++  headline: string
++  /** What Pro offers here. */
++  offer: string[]
++  icp: { size: string; industries: string; buyer: string }
++  /** Price hypotheses, as ranges. */
++  pricing: string[]
++  /** The sales motion step. */
++  motion: string
++  gate: { name: string; kpis: ProGateKpi[] }
++  dependencies: string[]
++  team: string
++  /** Spend on the Pro track, thousands of US dollars (inside the phase budget). */
++  budget: [number, number]
++}
++
++const proPct = (id: MetricId) => pct(targetOf(id))
++const guard = (id: MetricId) => pct(goal(id).guardrail)
++
++export const PRO_TRACK: ProPhase[] = [
++  {
++    phase: 'p0',
++    headline: 'Design the offer with 1–3 design partners; build nothing an employer can see yet.',
++    offer: ['Team-plan concept: sleep plus burnout and stress StateFlips', 'Privacy promise in writing: aggregate only, groups under 10 never shown, no individual data to the employer', 'A mock HR dashboard to test with HR and People leads', 'Employee assistance programme (EAP) handoff route designed with the clinical safety lead'],
++    icp: { size: '200–2,000 employees', industries: 'Tech, professional services and finance: desk work, high reported burnout, an existing wellbeing budget', buyer: 'HR or People lead (sponsor), with the finance lead signing above a threshold' },
++    pricing: ['Free design-partner pilot in exchange for interviews and a case study', 'Price asked, not charged: $2–4 per eligible employee a month against $6–10 per activated seat'],
++    motion: 'Founder-led discovery: 10–15 calls, 1–3 design partners signed to a free, time-boxed pilot letter',
++    gate: {
++      name: 'Pro gate 0 · Partners ready',
++      kpis: [
++        { kpi: 'Design partners signed', target: '1–3', branchBelow: 'None by week 10: long-sales-cycle branch' },
++        { kpi: 'HR leads who accept the privacy promise', target: '80% of calls', branchBelow: 'Under 60%: privacy branch' },
++        { kpi: 'Safety floor live (shared with the consumer pilot)', target: '5 of 5', branchBelow: 'Any missing: no employee invited' },
++      ],
++    },
++    dependencies: ['Accounts and consent per purpose (consumer Phase 0)', 'Safety floor, 5 of 5', 'Data processing agreement and DPIA cover employer cohorts (GDPR)', 'Aggregate-only reporting model agreed with counsel'],
++    team: 'Business owner (sales, part-time), product owner (offer), legal counsel (contract)',
++    budget: [3, 10],
++  },
++  {
++    phase: 'p1',
++    headline: 'Run free pilots with the design partners and learn whether employees use the seats.',
++    offer: ['Team seats with an employer code; sleep, burnout and stress StateFlips', 'HR dashboard v0: seat activation, monthly active seats, the team’s wellbeing trend (aggregate, anonymous)', 'Manager resources: a one-page guide and two team sessions', 'EAP handoff: “Need help now?” routes to the company’s own EAP or a crisis line'],
++    icp: { size: '200–2,000 employees', industries: 'The design partners’ industries, one per partner', buyer: 'HR or People lead, with a named internal champion' },
++    pricing: ['Free 8-week pilot for 30–150 seats per company', 'At week 8, a paid-pilot offer: a fixed $5k–15k for 3–6 months'],
++    motion: 'Pilot with 1–3 design-partner companies; a weekly check-in with each HR sponsor; the renewal-intent question at week 8',
++    gate: {
++      name: 'Pro gate 1 · Employees use it',
++      kpis: [
++        { kpi: 'Seat activation (day 30)', target: proPct('pro-activation'), branchBelow: `Under ${guard('pro-activation')}: low-activation branch` },
++        { kpi: 'Monthly active seats (month 2)', target: proPct('pro-mas'), branchBelow: `Under ${guard('pro-mas')}: activation rework` },
++        { kpi: 'Wellbeing delta (check-in, aggregate)', target: 'Team mean up 1 point of 5 by week 8', branchBelow: 'Flat: narrow to the StateFlip that moved' },
++        { kpi: 'Design partners to a paid pilot', target: goal('pro-pilot-paid').phases.p1, branchBelow: 'None: long-sales-cycle branch' },
++        { kpi: 'NPS from HR sponsors', target: '30 or more', branchBelow: 'Under 0: rework the HR offer' },
++      ],
++    },
++    dependencies: ['Pilot app and check-ins (consumer Phase 1)', 'Aggregate data model with a minimum group of 10', 'Employer code on sign-up', 'Clinical safety lead on call for the EAP route'],
++    team: 'Business owner (sponsor relations), full-stack engineer (dashboard, about 20% of time), product owner (weekly review)',
++    budget: [5, 15],
++  },
++  {
++    phase: 'p2',
++    headline: 'Turn pilots into paid pilots and the first contracts; pass procurement.',
++    offer: ['Single sign-on (SAML or OIDC) and seat management', 'Quarterly HR report (PDF and CSV, aggregate only) with the wellbeing trend and seat use', 'Burnout and stress StateFlips with their own evidence plan', 'Privacy guarantees in the contract; a SOC 2-lite control set for security reviews'],
++    icp: { size: '200–5,000 employees', industries: 'Tech, professional services, finance; then health-care staff (non-clinical wellbeing only)', buyer: 'HR or People lead; procurement and IT security in the loop' },
++    pricing: ['Paid pilot: $5k–15k fixed for 3–6 months', 'Annual contract: $2–4 per eligible employee a month, or $6–10 per activated seat a month, minimum $10k–25k a year', 'Benchmarks: wellbeing apps about $1–3 per employee a month; clinical platforms about $3–12'],
++    motion: 'Paid pilots (2–5 companies), then annual contracts; the first employer sales lead hired; a case study from a design partner',
++    gate: {
++      name: 'Pro gate 2 · Employers pay',
++      kpis: [
++        { kpi: 'Pilot to paid (annual contract)', target: goal('pro-pilot-paid').phases.p2, branchBelow: `Under ${guard('pro-pilot-paid')}: long-sales-cycle branch` },
++        { kpi: 'Seat activation (day 30)', target: goal('pro-activation').phases.p2, branchBelow: `Under ${guard('pro-activation')}: low-activation branch` },
++        { kpi: 'Renewal intent (HR sponsors)', target: proPct('pro-renewal'), branchBelow: `Under ${guard('pro-renewal')}: rework the offer` },
++        { kpi: 'Security reviews passed', target: 'Every one asked', branchBelow: 'One failed: close the SOC 2-lite gap before the next' },
++      ],
++    },
++    dependencies: ['Payments and invoicing (consumer Phase 2)', 'SSO and seat management on the backend', 'SOC 2-lite controls: access, logging, encryption, vendor list', 'GDPR: a data processing agreement per employer, data held in-region'],
++    team: 'Employer sales lead (new, full-time), an engineer for SSO and reports (about 30% of time), counsel for contracts',
++    budget: [40, 110],
++  },
++  {
++    phase: 'p3',
++    headline: 'Sell annual contracts at scale and through benefit platforms.',
++    offer: ['Self-serve admin for teams under 200', 'Benefit-platform and EAP partner listings', 'More StateFlips per contract (energy, focus)', 'An annual outcomes report per employer (aggregate)'],
++    icp: { size: '200–5,000 employees direct; under 200 self-serve', industries: 'The two industries that renewed best in Phase 2', buyer: 'HR or People lead; benefits brokers as a channel' },
++    pricing: ['$2–4 per eligible employee a month, multi-year 10–20% lower', 'Self-serve team plan: $6–10 per seat a month'],
++    motion: 'Annual contracts with 10–30 employers; brokers and benefit platforms; renewals run by customer success',
++    gate: {
++      name: 'Pro gate 3 · Pro pays for itself',
++      kpis: [
++        { kpi: 'Renewal (actual)', target: goal('pro-renewal').phases.p3, branchBelow: `Under ${guard('pro-renewal')}: rework the employer offer` },
++        { kpi: 'Monthly active seats', target: goal('pro-mas').phases.p3, branchBelow: `Under ${guard('pro-mas')}: activation programme before new sales` },
++        { kpi: 'Sales cycle (first call to signature)', target: '3–6 months', branchBelow: 'Over 9 months: lean on platforms and brokers' },
++      ],
++    },
++    dependencies: ['Mobile apps (consumer Phase 3)', 'A formal SOC 2 Type I if enterprise buyers ask', 'Partner agreements with EAP providers and benefit platforms'],
++    team: 'Employer sales lead plus 1–2 account managers, customer success (part-time), an engineer for the admin',
++    budget: [120, 350],
++  },
++]
++
++export interface ProBranch { id: string; risk: string; gate: string; trigger: string; earlyWarning: string; contingency: string; owner: string; impact: string }
++
++export const PRO_BRANCHES: ProBranch[] = [
++  {
++    id: 'pro-sales-cycle',
++    risk: 'Long sales cycles',
++    gate: 'Pro gates 0 and 2',
++    trigger: `No design partner by week 10, or under ${guard('pro-pilot-paid')} of pilots converting`,
++    earlyWarning: 'Fewer than 5 HR discovery calls booked by week 4; procurement asks for documents we do not have',
++    contingency: 'Sell to teams of 20–200 by card on a self-serve team plan and list on one benefit platform; keep enterprise contracts for Phase 3',
++    owner: 'Employer sales lead (business owner until hired)',
++    impact: 'Pro revenue 2–3 quarters later; the consumer plan is untouched',
++  },
++  {
++    id: 'pro-privacy',
++    risk: 'Privacy concerns block a deal or scare employees',
++    gate: 'Pro gates 0 and 1',
++    trigger: 'Under 60% of HR leads accept the privacy promise, or activation under the guardrail with “my employer will see” named in interviews',
++    earlyWarning: 'Works councils or IT security asking for individual data; employees skipping the employer code',
++    contingency: 'Employee-owned accounts (the employer pays, the person owns the data), reports only above 25 people, and an external privacy review published',
++    owner: 'Legal counsel (accountable), product owner (responsible)',
++    impact: '+$5k–15k for the review; 2–4 weeks on the dashboard',
++  },
++  {
++    id: 'pro-activation',
++    risk: 'Low seat activation',
++    gate: 'Pro gates 1 and 2',
++    trigger: `Seat activation under ${guard('pro-activation')} at day 30`,
++    earlyWarning: 'Under 10% of invited seats activated by day 7; the internal champion stops sending reminders',
++    contingency: 'A launch kit for HR (a manager-led team session, an email series, a calendar slot), and price per activated seat instead of per employee',
++    owner: 'Employer sales lead',
++    impact: 'Lower revenue per contract (per-seat pricing); +2–4 weeks per pilot',
++  },
++]
++
++/** Pro go-to-market per phase: channels, design partners and content. */
++export const PRO_GTM: { phase: Phase['id']; budget: [number, number]; channels: { channel: string; budget: string; goal: string }[]; partners: string; content: string[] }[] = [
++  {
++    phase: 'p0',
++    budget: [1, 4],
++    channels: [
++      { channel: 'Founder network and warm introductions', budget: '$0', goal: '10–15 HR discovery calls' },
++      { channel: 'HR and People communities (online groups, local meet-ups)', budget: '$0–2k', goal: '5 calls, one design partner' },
++      { channel: 'LinkedIn: founder posts to HR leads', budget: '$0–2k', goal: 'Inbound interest from 3–5 companies' },
++    ],
++    partners: '1–3 design-partner companies, 200–2,000 staff, signed to a free pilot letter',
++    content: ['Burnout at work: what HR can and cannot see', 'Our privacy promise on one page'],
++  },
++  {
++    phase: 'p1',
++    budget: [2, 6],
++    channels: [
++      { channel: 'Design-partner pilots', budget: '$1k–3k', goal: `${proPct('pro-activation')} of invited seats activated` },
++      { channel: 'LinkedIn: pilot notes with consent', budget: '$0–2k', goal: 'A pipeline of 10 companies for paid pilots' },
++      { channel: 'One HR community talk or webinar', budget: '$1k–2k', goal: '20 qualified HR leads' },
++    ],
++    partners: 'The design partners as references; one EAP provider for the handoff',
++    content: ['Pilot read-out for HR (aggregate)', 'Manager guide: talking about sleep and stress'],
++  },
++  {
++    phase: 'p2',
++    budget: [10, 30],
++    channels: [
++      { channel: 'LinkedIn outbound and ads to HR and People leads', budget: '$5k–15k', goal: '20–40 qualified meetings' },
++      { channel: 'HR conferences and communities (one sponsor slot)', budget: '$3k–10k', goal: '2–5 paid pilots' },
++      { channel: 'Case study and references from design partners', budget: '$1k–3k', goal: 'Shorter cycles for warm deals' },
++    ],
++    partners: 'A first benefit-platform listing; one EAP partner',
++    content: ['Case study: a team’s wellbeing trend in 8 weeks', 'Security and privacy pack for procurement'],
++  },
++  {
++    phase: 'p3',
++    budget: [30, 90],
++    channels: [
++      { channel: 'Benefits brokers and benefit platforms', budget: '$10k–40k', goal: 'A third of new contracts' },
++      { channel: 'LinkedIn and HR events', budget: '$10k–30k', goal: '10–30 contracts a year' },
++      { channel: 'Self-serve team plan', budget: '$10k–20k', goal: 'Teams under 200 without sales' },
++    ],
++    partners: 'Benefit platforms, EAP providers, brokers',
++    content: ['Annual outcomes report per employer', 'Category story: a coach for every employee'],
++  },
++]
++
++/** Pro targets per phase, read from the product goals' B2B group. */
++export const PRO_METRIC_IDS: MetricId[] = ['pro-activation', 'pro-mas', 'pro-pilot-paid', 'pro-renewal']
++export const PRO_METRICS = PRO_METRIC_IDS.map((id) => ({ id, label: goal(id).label, values: goal(id).phases as Record<Phase['id'], string> }))
+diff --git a/src/admin/data/roadmapPro.test.tsx b/src/admin/data/roadmapPro.test.tsx
+new file mode 100644
+index 0000000..ce63e92
+--- /dev/null
++++ b/src/admin/data/roadmapPro.test.tsx
+@@ -0,0 +1,82 @@
++import { cleanup, fireEvent, render } from '@testing-library/react'
++import { MemoryRouter } from 'react-router-dom'
++import { afterEach, describe, expect, it } from 'vitest'
++import { RoadmapPage } from '../pages/RoadmapPage'
++import { goal, targetOf } from './productGoals'
++import { BARS, LANES, PHASES, PHASE_PLANS, PRO_BRANCHES, PRO_COMPETITORS, PRO_GTM, PRO_METRICS, PRO_TRACK, RACI, schedule } from './roadmap'
++
++afterEach(cleanup)
++
++const renderAt = (search = '') => render(<MemoryRouter initialEntries={[`/admin/roadmap${search}`]}><RoadmapPage /></MemoryRouter>)
++
++describe('Aurelia Pro track', () => {
++  it('has a Pro lane with deliverables, bars and an owner role in every phase', () => {
++    expect(LANES.map((l) => l.id)).toContain('pro')
++    for (const p of PHASES) expect(p.deliverables.pro.length, p.id).toBeGreaterThan(0)
++    for (const s of schedule()) expect(BARS.some((b) => b.lane === 'pro' && b.from < s.end && b.to > s.start), s.id).toBe(true)
++    expect(RACI.find((r) => r.lane === 'pro')?.accountable).toBeTruthy()
++  })
++
++  it('covers offer, ICP, pricing, motion, gate KPIs, dependencies, team and budget per phase', () => {
++    expect(PRO_TRACK.map((t) => t.phase)).toEqual(PHASES.map((p) => p.id))
++    PRO_TRACK.forEach((t, i) => {
++      expect(t.offer.length && t.pricing.length && t.dependencies.length && t.gate.kpis.length, t.phase).toBeTruthy()
++      expect(t.icp.size && t.icp.industries && t.icp.buyer && t.motion && t.team, t.phase).toBeTruthy()
++      expect(t.icp.buyer).toMatch(/HR|People/)
++      for (const k of t.gate.kpis) expect(k.target && k.branchBelow, k.kpi).toBeTruthy()
++      expect(t.budget[1]).toBeGreaterThan(t.budget[0])
++      expect(t.budget[1], t.phase).toBeLessThanOrEqual(PHASE_PLANS[i].budget[1])
++      expect(t.pricing.join(' ')).toMatch(/\$/)
++    })
++    const all = PRO_TRACK.flatMap((t) => [...t.offer, ...t.dependencies]).join(' ')
++    for (const w of [/sign-on/i, /HR report/i, /burnout/i, /manager/i, /privacy/i, /EAP/, /GDPR/, /SOC 2/, /aggregate/i]) expect(all).toMatch(w)
++  })
++
++  it('reads its seat targets from the product goals', () => {
++    expect(PRO_TRACK[1].gate.kpis[0].target).toBe(`${Math.round(targetOf('pro-activation') * 100)}%`)
++    expect(PRO_METRICS.map((m) => m.id)).toEqual(['pro-activation', 'pro-mas', 'pro-pilot-paid', 'pro-renewal'])
++    for (const m of PRO_METRICS) expect(m.values).toEqual(goal(m.id).phases)
++  })
++
++  it('gives every Pro worst case a trigger, warning, contingency and an owner role, and cites competitors', () => {
++    expect(PRO_BRANCHES.map((b) => b.id).sort()).toEqual(['pro-activation', 'pro-privacy', 'pro-sales-cycle'])
++    for (const b of PRO_BRANCHES) expect(b.trigger && b.earlyWarning && b.contingency && b.owner && b.impact, b.id).toBeTruthy()
++    expect(PRO_COMPETITORS.map((c) => c.name)).toEqual(expect.arrayContaining(['Headspace for Work', 'Calm Business', 'Modern Health', 'Spring Health', 'Unmind']))
++    for (const c of PRO_COMPETITORS) expect(c.url).toMatch(/^https:\/\//)
++    expect(PRO_GTM.map((g) => g.phase)).toEqual(PHASES.map((p) => p.id))
++    expect(PRO_GTM.flatMap((g) => g.channels.map((c) => c.channel)).join(' ')).toMatch(/LinkedIn/)
++  })
++
++  it('shows Pro gates on the Gantt and the phone timeline, and opens the Pro detail', () => {
++    const { container } = renderAt()
++    for (const t of PRO_TRACK) {
++      expect(container.querySelector(`[data-tl-pro-gate="${t.phase}"]`), t.phase).not.toBeNull()
++      expect(container.querySelector(`[data-roadmap-vertical] [data-vt-pro-gate="${t.phase}"]`), t.phase).not.toBeNull()
++    }
++    fireEvent.click(container.querySelector('[data-vt-pro-gate="p1"]')!)
++    expect(document.body.textContent).toContain(PRO_TRACK[1].motion)
++    expect(document.body.textContent).not.toMatch(/\bU\d{3}\b|\bJ\d{3}\b|src\//)
++  })
++
++  it.each([
++    ['phases', '[data-pro-track]'],
++    ['marketing', '[data-gtm-b2b]'],
++    ['risks', '[data-pro-risks]'],
++    ['milestones', '[data-ship="pro-pilot"]'],
++    ['metrics', '[data-pro-metrics]'],
++  ])('shows Pro in the %s view', (v, sel) => {
++    const { container } = renderAt(`?view=${v}`)
++    expect(container.querySelector(sel)).not.toBeNull()
++  })
++
++  it('opens the HR dashboard mock plan with the privacy rule', () => {
++    const { container } = renderAt('?view=phases')
++    fireEvent.click(container.querySelector('[data-pro-wireframe-open]')!)
++    expect(document.querySelector('[data-pro-wireframe]')).not.toBeNull()
++    expect(document.body.textContent).toMatch(/under 10 people is never shown/)
++    document.querySelectorAll('[data-pro-wireframe] *').forEach((el) => {
++      const cls = typeof el.className === 'string' ? el.className : ''
++      expect(cls).not.toMatch(/(?:^|\s)text-\[(?:[0-9]|1[0-2])px\]/)
++    })
++  })
++})
+diff --git a/src/admin/pages/ProductGoalsPage.tsx b/src/admin/pages/ProductGoalsPage.tsx
+index 9fe4795..f5b0dbf 100644
+--- a/src/admin/pages/ProductGoalsPage.tsx
++++ b/src/admin/pages/ProductGoalsPage.tsx
+@@ -76,7 +76,7 @@ function Tree({ onOpen }: { onOpen: (id: MetricId) => void }) {
+         <span className="text-[16px] font-semibold text-adm-ink">{NORTH_STAR.label}</span>
+       </div>
+       <span aria-hidden="true" className="h-16 w-2 bg-adm-line" />
+-      <div className="grid w-full min-w-0 grid-cols-1 gap-8 border-t-2 border-adm-line pt-16 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
++      <div className="grid w-full min-w-0 grid-cols-1 gap-8 border-t-2 border-adm-line pt-16 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+         {GROUPS.map((gr) => (
+           <div key={gr.id} data-tree-group={gr.id} className={`flex min-w-0 flex-col gap-6 rounded-12 border bg-adm-surface p-10 ${gr.guardrail ? 'border-dashed border-adm-s2/60' : 'border-adm-line'}`}>
+             <span className="text-[14px] font-semibold leading-[1.3] text-adm-ink">{gr.label}</span>
+diff --git a/src/admin/pages/RoadmapPage.tsx b/src/admin/pages/RoadmapPage.tsx
+index bb107f9..99f1ce4 100644
+--- a/src/admin/pages/RoadmapPage.tsx
++++ b/src/admin/pages/RoadmapPage.tsx
+@@ -1,4 +1,4 @@
+-import { CalendarRange, ChartNoAxesColumn, GitFork, Layers, ListChecks, Map as MapIcon, Megaphone } from 'lucide-react'
++import { Briefcase, CalendarRange, ChartNoAxesColumn, GitFork, Layers, LayoutDashboard, ListChecks, Map as MapIcon, Megaphone } from 'lucide-react'
+ import { useMemo, useState, type ReactNode } from 'react'
+ import { useSearchParams } from 'react-router-dom'
+ import { RouteVersionTag } from '../components/VersionTag'
+@@ -19,6 +19,11 @@ import {
+   PHASE_METRICS,
+   PHASE_PLANS,
+   POSITIONING,
++  PRO_BRANCHES,
++  PRO_COMPETITORS,
++  PRO_GTM,
++  PRO_METRICS,
++  PRO_TRACK,
+   RACI,
+   RISKS,
+   blockedBy,
+@@ -32,7 +37,9 @@ import {
+   type Branch,
+   type LaneId,
+   type Phase,
++  type ProPhase,
+ } from '../data/roadmap'
++import { ProDashboardWireframe } from '../components/ProDashboardWireframe'
+ 
+ /**
+  * Admin → AI brain → Roadmap (staging only, RELEASES.roadmap). v2: one page,
+@@ -50,6 +57,7 @@ const LANE_COLOR: Record<LaneId, string> = {
+   brain: 'var(--color-adm-s5)',
+   content: 'var(--color-adm-s3)',
+   growth: 'var(--color-adm-s2)',
++  pro: 'var(--color-adm-s6)',
+ }
+ const laneLabel = (id: LaneId) => LANES.find((l) => l.id === id)!.label
+ 
+@@ -61,6 +69,7 @@ const moneyRange = (r: [number, number]) => `${money(r[0])}–${money(r[1])}`
+ const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
+ const gateIndex = (id: string) => PHASES.findIndex((p) => p.gate.id === id)
+ const planOf = (id: Phase['id']) => PHASE_PLANS.find((x) => x.phase === id)!
++const proOf = (id: Phase['id']) => PRO_TRACK.find((x) => x.phase === id)!
+ 
+ /* ------------------------------------------------------------ Type helpers (nothing under 13px) */
+ 
+@@ -156,6 +165,9 @@ const PX = 20
+ const AXIS_H = 34
+ const PHASE_H = 56
+ const LANE_H = 84
++/** The Pro lane carries a third row for its own gates. */
++const PRO_GATE_ROW = 30
++const laneH = (id: LaneId) => (id === 'pro' ? LANE_H + PRO_GATE_ROW : LANE_H)
+ const BRANCH_ROW_H = 132
+ const BOX_W = 290
+ const W = LABEL_W + HORIZON_WEEKS * PX + 24
+@@ -175,14 +187,15 @@ function wrap(text: string, max: number): string[] {
+   return out
+ }
+ 
+-function Gantt({ onBranch, onPhase }: { onBranch: (id: string) => void; onPhase: (id: string) => void }) {
++function Gantt({ onBranch, onPhase, onPro }: { onBranch: (id: string) => void; onPhase: (id: string) => void; onPro: (id: string) => void }) {
+   const sched = schedule()
+   const ranges = gateRanges()
+   const lanesTop = AXIS_H + PHASE_H + 8
+-  const lanesBottom = lanesTop + LANES.length * LANE_H
++  const laneTop = (li: number) => lanesTop + LANES.slice(0, li).reduce((t, l) => t + laneH(l.id), 0)
++  const lanesBottom = laneTop(LANES.length)
+   const branchTop = lanesBottom + 44
+   const H = branchTop + 4 * BRANCH_ROW_H + 8
+-  const barY = (b: (typeof BARS)[number]) => lanesTop + LANES.findIndex((l) => l.id === b.lane) * LANE_H + 10 + b.track * 34
++  const barY = (b: (typeof BARS)[number]) => laneTop(LANES.findIndex((l) => l.id === b.lane)) + 10 + b.track * 34
+ 
+   const months: { w: number; label: string }[] = []
+   for (let w = 0; w <= HORIZON_WEEKS; w += 1) {
+@@ -199,7 +212,7 @@ function Gantt({ onBranch, onPhase }: { onBranch: (id: string) => void; onPhase:
+   return (
+     <div className="overflow-x-auto rounded-16 border border-adm-line bg-adm-surface" data-roadmap-timeline="">
+       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="roadmap-tl-title" className="block" style={{ fontFamily: 'inherit' }}>
+-        <title id="roadmap-tl-title">Roadmap timeline: four swimlanes over four phases, the critical path in bold, four gates, and a worst-case branch from each gate to its contingency path</title>
++        <title id="roadmap-tl-title">Roadmap timeline: five swimlanes over four phases, including the Aurelia Pro corporate track with its own gates, the critical path in bold, four gates, and a worst-case branch from each gate to its contingency path</title>
+         <defs>
+           <marker id="rm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+             <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--color-adm-accent)" />
+@@ -226,13 +239,13 @@ function Gantt({ onBranch, onPhase }: { onBranch: (id: string) => void; onPhase:
+           )
+         })}
+ 
+-        {LANES.map((l, li) => <rect key={l.id} x={0} y={lanesTop + li * LANE_H} width={W} height={LANE_H} fill={li % 2 ? 'transparent' : 'var(--color-adm-bg)'} opacity={0.6} />)}
++        {LANES.map((l, li) => <rect key={l.id} x={0} y={laneTop(li)} width={W} height={laneH(l.id)} fill={li % 2 ? 'transparent' : 'var(--color-adm-bg)'} opacity={0.6} />)}
+         {gates.map((g) => g.at <= HORIZON_WEEKS && <line key={g.phase.gate.id} x1={x(g.at)} x2={x(g.at)} y1={AXIS_H + PHASE_H} y2={lanesBottom + 14} stroke="var(--color-adm-ink)" strokeWidth={1.5} strokeDasharray="4 4" />)}
+         {LANES.map((l, li) => {
+-          const y0 = lanesTop + li * LANE_H
++          const y0 = laneTop(li)
+           return (
+             <g key={l.id}>
+-              <rect x={12} y={y0 + 14} width={4} height={LANE_H - 28} rx={2} fill={LANE_COLOR[l.id]} />
++              <rect x={12} y={y0 + 14} width={4} height={laneH(l.id) - 28} rx={2} fill={LANE_COLOR[l.id]} />
+               {wrap(l.label, 16).map((t, i) => (
+                 <text key={i} x={24} y={y0 + 32 + i * 18} fontSize={14} fontWeight={600} fill="var(--color-adm-ink)">{t}</text>
+               ))}
+@@ -252,6 +265,20 @@ function Gantt({ onBranch, onPhase }: { onBranch: (id: string) => void; onPhase:
+           )
+         })}
+ 
++        {/* Aurelia Pro gates, on the Pro lane's third row */}
++        {PRO_TRACK.map((t, i) => {
++          const at = sched[i].end
++          if (at > HORIZON_WEEKS) return null
++          const gy = laneTop(LANES.findIndex((l) => l.id === 'pro')) + 10 + 2 * 34 + 12
++          const gx = x(at) - 12
++          return (
++            <g key={t.phase} role="button" tabIndex={0} aria-label={`${t.gate.name}, details`} onClick={() => onPro(t.phase)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onPro(t.phase)} className="cursor-pointer focus:outline-none" data-tl-pro-gate={t.phase}>
++              <rect x={gx - 6} y={gy - 6} width={12} height={12} transform={`rotate(45 ${gx} ${gy})`} fill="var(--color-adm-surface)" stroke={LANE_COLOR.pro} strokeWidth={2} />
++              <text x={gx - 14} y={gy + 5} fontSize={13} fontWeight={600} textAnchor="end" fill="var(--color-adm-ink)">{t.gate.name}</text>
++            </g>
++          )
++        })}
++
+         {/* Critical-path arrows */}
+         {crit.slice(1).map((b, i) => {
+           const a = crit[i]
+@@ -326,6 +353,10 @@ function Legend() {
+         <span aria-hidden="true" className="size-10 rotate-45 bg-adm-ink" />
+         Gate, earliest to latest week
+       </span>
++      <span className="inline-flex items-center gap-6">
++        <span aria-hidden="true" className="size-10 rotate-45 border-2 border-adm-s6 bg-adm-surface" />
++        Aurelia Pro gate
++      </span>
+       <span className="inline-flex items-center gap-6">
+         <span aria-hidden="true" className="h-0 w-20 border-t-2 border-dashed border-adm-s2" />
+         Worst-case branch
+@@ -336,7 +367,7 @@ function Legend() {
+ 
+ /* ------------------------------------------------------------ Timeline: phone, vertical */
+ 
+-function VerticalTimeline({ onBranch, onPhase }: { onBranch: (id: string) => void; onPhase: (id: string) => void }) {
++function VerticalTimeline({ onBranch, onPhase, onPro }: { onBranch: (id: string) => void; onPhase: (id: string) => void; onPro: (id: string) => void }) {
+   const sched = schedule()
+   const ranges = gateRanges()
+   return (
+@@ -371,6 +402,13 @@ function VerticalTimeline({ onBranch, onPhase }: { onBranch: (id: string) => voi
+                 <span className="text-[13px] text-adm-muted">{`Weeks ${ranges[i].lo}–${ranges[i].hi} · ${fmtDate(ranges[i].lo)} to ${fmtDate(ranges[i].hi)}`}</span>
+               </div>
+             </div>
++            <button type="button" onClick={() => onPro(p.id)} className="flex min-w-0 items-start gap-8 rounded-12 border border-adm-s6/60 bg-adm-surface p-12 text-left" data-vt-pro-gate={p.id} aria-label={`${proOf(p.id).gate.name}, details`}>
++              <span aria-hidden="true" className="mt-4 size-10 shrink-0 rotate-45 border-2 border-adm-s6 bg-adm-surface" />
++              <span className="flex min-w-0 flex-col gap-2">
++                <span className="text-[15px] font-semibold text-adm-ink">{proOf(p.id).gate.name}</span>
++                <span className="text-[13px] leading-[1.45] text-adm-muted">{`Aurelia Pro · ${proOf(p.id).motion}`}</span>
++              </span>
++            </button>
+             {branches.length > 0 && (
+               <ul className="ml-12 flex min-w-0 flex-col gap-8 border-l-2 border-dashed border-adm-s2 pl-12">
+                 {branches.map((b) => (
+@@ -391,15 +429,15 @@ function VerticalTimeline({ onBranch, onPhase }: { onBranch: (id: string) => voi
+   )
+ }
+ 
+-function TimelineView({ onBranch, onPhase }: { onBranch: (id: string) => void; onPhase: (id: string) => void }) {
++function TimelineView({ onBranch, onPhase, onPro }: { onBranch: (id: string) => void; onPhase: (id: string) => void; onPro: (id: string) => void }) {
+   const g = gateRanges()
+   const crit = criticalPath()
+   return (
+     <>
+-      <Block id="timeline" eyebrow="The plan at a glance" title="Timeline, gates and worst-case branches" summary={`Each phase is drawn at the middle of its range from ${fmtDate(0)}. Gate 1, the first go / no-go on real people, falls between ${fmtDate(g[1].lo)} and ${fmtDate(g[1].hi)}. Tap a phase or a branch for the detail.`}>
++      <Block id="timeline" eyebrow="The plan at a glance" title="Timeline, gates and worst-case branches" summary={`Each phase is drawn at the middle of its range from ${fmtDate(0)}. Gate 1, the first go / no-go on real people, falls between ${fmtDate(g[1].lo)} and ${fmtDate(g[1].hi)}. The Aurelia Pro lane runs beside the consumer plan with its own gate at each phase end. Tap a phase, a Pro gate or a branch for the detail.`}>
+         <Legend />
+-        <div className="hidden lg:block"><Gantt onBranch={onBranch} onPhase={onPhase} /></div>
+-        <VerticalTimeline onBranch={onBranch} onPhase={onPhase} />
++        <div className="hidden lg:block"><Gantt onBranch={onBranch} onPhase={onPhase} onPro={onPro} /></div>
++        <VerticalTimeline onBranch={onBranch} onPhase={onPhase} onPro={onPro} />
+       </Block>
+ 
+       <Block id="critical" eyebrow="Critical path" title={`${crit.length} pieces of work set the pilot date`} summary="A week late on any of these is a week late at the gate. Everything else has slack, so it gives way first when the team is stretched.">
+@@ -414,7 +452,7 @@ function TimelineView({ onBranch, onPhase }: { onBranch: (id: string) => void; o
+             </li>
+           ))}
+         </ol>
+-        <p className={SMALL}>{`${DEPENDENCIES.length} dependencies link the four workstreams; the Milestones view lists what each piece waits for.`}</p>
++        <p className={SMALL}>{`${DEPENDENCIES.length} dependencies link the ${LANES.length} workstreams; the Milestones view lists what each piece waits for.`}</p>
+       </Block>
+ 
+       <Block id="raci" eyebrow="Who owns what" title="Owner role per workstream" summary="Roles, not names: one accountable role per workstream, the people who do the work, who is asked and who is told.">
+@@ -554,13 +592,16 @@ function PhaseCard({ p }: { p: Phase }) {
+   )
+ }
+ 
+-function PhasesView() {
++function PhasesView({ onPro, onWireframe }: { onPro: (id: string) => void; onWireframe: () => void }) {
+   const total = PHASE_PLANS.reduce<[number, number]>((a, p) => [a[0] + p.budget[0], a[1] + p.budget[1]], [0, 0])
+   const toGate1 = [PHASE_PLANS[0].budget[0] + PHASE_PLANS[1].budget[0], PHASE_PLANS[0].budget[1] + PHASE_PLANS[1].budget[1]] as [number, number]
+   return (
++    <>
+     <Block id="phases" eyebrow="Phased roadmap" title="Four phases, four gates" summary={`About ${moneyRange(toGate1)} to reach Gate 1 and ${moneyRange(total)} for all four phases. Every figure is a range; the assumptions are under each phase and at the foot of the Risks view.`}>
+       <div className="flex min-w-0 flex-col gap-12">{PHASES.map((p) => <PhaseCard key={p.id} p={p} />)}</div>
+     </Block>
++    <ProTrackBlock onPro={onPro} onWireframe={onWireframe} />
++    </>
+   )
+ }
+ 
+@@ -645,6 +686,8 @@ function MarketingView() {
+           })}
+         </div>
+       </Block>
++
++      <ProGtmBlock />
+     </>
+   )
+ }
+@@ -696,6 +739,8 @@ function RisksView({ onBranch }: { onBranch: (id: string) => void }) {
+         </ol>
+       </Block>
+ 
++      <ProRisksBlock />
++
+       <Block id="register" eyebrow="Risk register" title="What could break the plan" summary="The two highest risks are the backend estimate and the quality of generated chapters; both are watched weekly from the first week.">
+         <ul className="flex min-w-0 flex-col overflow-hidden rounded-16 border border-adm-line bg-adm-surface">
+           {RISKS.map((r) => (
+@@ -788,6 +833,7 @@ function MetricsView() {
+           </div>
+         ))}
+       </div>
++      <ProMetrics />
+     </Block>
+   )
+ }
+@@ -848,6 +894,190 @@ function BranchBody({ b }: { b: Branch }) {
+   )
+ }
+ 
++/* ------------------------------------------------------------ Aurelia Pro (corporate) */
++
++const proTotal = PRO_TRACK.reduce<[number, number]>((a, t) => [a[0] + t.budget[0], a[1] + t.budget[1]], [0, 0])
++
++function KpiRows({ rows }: { rows: { kpi: string; target: string; branchBelow: string }[] }) {
++  return (
++    <div className="flex min-w-0 flex-col overflow-hidden rounded-12 border border-adm-line" data-pro-kpis="">
++      <div className="hidden grid-cols-[1.4fr_1fr_1.4fr] gap-12 bg-adm-hover px-12 py-8 lg:grid">
++        <span className={EYEBROW}>KPI</span><span className={EYEBROW}>Target</span><span className={EYEBROW}>Branch below</span>
++      </div>
++      {rows.map((k) => (
++        <div key={k.kpi} className="grid min-w-0 grid-cols-1 gap-2 border-t border-adm-line px-12 py-10 first:border-t-0 lg:grid-cols-[1.4fr_1fr_1.4fr] lg:gap-12 lg:first:border-t">
++          <span className="text-[15px] font-semibold text-adm-ink">{k.kpi}</span>
++          <span className="text-[14px] tabular-nums text-adm-ink"><span className="text-adm-muted lg:hidden">Target: </span>{k.target}</span>
++          <span className="text-[14px] text-adm-ink-2"><span className="text-adm-muted lg:hidden">Branch below: </span>{k.branchBelow}</span>
++        </div>
++      ))}
++    </div>
++  )
++}
++
++function ProTrackBlock({ onPro, onWireframe }: { onPro: (id: string) => void; onWireframe: () => void }) {
++  return (
++    <Block id="pro" eyebrow="Aurelia Pro (corporate)" title="Corporate wellness, a planned track" summary={`Team plans for employers, sold to HR and People leads, built on the consumer engine. Design partners first, then paid pilots, then contracts. About ${moneyRange(proTotal)} across the four phases, inside the phase budgets. HR only ever sees aggregate, anonymous figures.`}>
++      <div className="flex min-w-0 flex-col gap-12" data-pro-track="">
++        <div className="grid min-w-0 grid-cols-1 gap-8 lg:grid-cols-4">
++          {PRO_TRACK.map((t) => {
++            const ph = PHASES.find((x) => x.id === t.phase)!
++            return (
++              <button key={t.phase} type="button" onClick={() => onPro(t.phase)} className={`${CARD} flex flex-col gap-8 text-left hover:bg-adm-hover`} data-pro-phase={t.phase} aria-label={`Aurelia Pro, phase ${ph.n}, details`}>
++                <span className={EYEBROW}>{`Phase ${ph.n} · ${ph.name}`}</span>
++                <span className="text-[16px] font-semibold leading-[1.35] text-adm-ink">{t.gate.name.replace(/^Pro gate \d · /, '')}</span>
++                <span className={SMALL}>{t.headline}</span>
++                <span className="mt-auto flex flex-wrap gap-6"><Chip>{moneyRange(t.budget)}</Chip><Chip tone="info">{`${t.gate.kpis.length} gate KPIs`}</Chip></span>
++              </button>
++            )
++          })}
++        </div>
++        <div className="flex flex-wrap items-center gap-8">
++          <button type="button" onClick={onWireframe} className="inline-flex h-36 items-center gap-6 rounded-8 border border-adm-line bg-adm-surface px-12 text-[14px] font-semibold text-adm-ink hover:bg-adm-hover" data-pro-wireframe-open="">
++            <LayoutDashboard size={16} aria-hidden="true" /> HR dashboard mock plan
++          </button>
++          <span className="text-[13px] text-adm-muted">A wireframe of what an HR lead would see: aggregate only, groups under 10 hidden.</span>
++        </div>
++        <Disclosure label="What competitors sell to employers" hint={`${PRO_COMPETITORS.length} offers, public estimates`}>
++          <div className="flex min-w-0 flex-col overflow-hidden rounded-12 border border-adm-line" data-pro-competitors="">
++            {PRO_COMPETITORS.map((c) => (
++              <div key={c.name} className="grid min-w-0 grid-cols-1 gap-2 border-t border-adm-line px-12 py-10 first:border-t-0 lg:grid-cols-[0.8fr_1.4fr_1.4fr] lg:gap-12">
++                <a href={c.url} target="_blank" rel="noreferrer" className="text-[15px] font-semibold text-adm-ink underline decoration-adm-line underline-offset-2">{c.name}</a>
++                <span className="text-[14px] text-adm-ink-2">{c.offer}</span>
++                <span className="text-[14px] text-adm-ink">{c.price}</span>
++              </div>
++            ))}
++          </div>
++          <p className="mt-8 text-[13px] text-adm-muted">No vendor publishes a list price; figures are procurement-platform and review-site estimates, linked per row.</p>
++        </Disclosure>
++      </div>
++    </Block>
++  )
++}
++
++function ProBody({ t, onWireframe }: { t: ProPhase; onWireframe: () => void }) {
++  const branches = PRO_BRANCHES.filter((b) => b.gate.includes(String(PHASES.find((x) => x.id === t.phase)!.n)))
++  return (
++    <div className="flex flex-col gap-16" data-pro-body={t.phase}>
++      <p className={BODY}>{t.headline}</p>
++      <Facts
++        rows={[
++          { label: 'Company size', value: t.icp.size },
++          { label: 'Buyer', value: t.icp.buyer },
++          { label: 'Industries', value: t.icp.industries },
++          { label: 'Sales motion', value: t.motion },
++          { label: 'Team', value: t.team },
++          { label: 'Pro budget', value: `${moneyRange(t.budget)}, inside the phase budget` },
++        ]}
++      />
++      <div className="flex flex-col gap-6"><Label>What Pro offers</Label><ul className={LIST}>{t.offer.map((o) => <li key={o}>{o}</li>)}</ul></div>
++      <div className="flex flex-col gap-6"><Label>Pricing hypotheses</Label><ul className={LIST}>{t.pricing.map((o) => <li key={o}>{o}</li>)}</ul></div>
++      <div className="flex flex-col gap-8"><Label>{t.gate.name}</Label><KpiRows rows={t.gate.kpis} /></div>
++      <div className="flex flex-col gap-6"><Label>Depends on</Label><ul className={LIST}>{t.dependencies.map((o) => <li key={o}>{o}</li>)}</ul></div>
++      {branches.length > 0 && (
++        <div className="flex flex-col gap-6">
++          <Label>Worst cases at this gate</Label>
++          <ul className={LIST}>{branches.map((b) => <li key={b.id}><strong className="text-adm-ink">{b.risk}:</strong> if {lower(b.trigger)} → {lower(b.contingency)}</li>)}</ul>
++        </div>
++      )}
++      <button type="button" onClick={onWireframe} className="inline-flex h-36 w-fit items-center gap-6 rounded-8 border border-adm-line px-12 text-[14px] font-semibold text-adm-ink hover:bg-adm-hover">
++        <LayoutDashboard size={16} aria-hidden="true" /> See the HR dashboard mock plan
++      </button>
++    </div>
++  )
++}
++
++function ProGtmBlock() {
++  return (
++    <Block id="gtm-b2b" eyebrow="Aurelia Pro go-to-market" title="B2B: HR leads, design partners, LinkedIn" summary="Founder-led sales to HR and People leads first, through warm introductions, HR communities and LinkedIn; the design partners become the case study; brokers and benefit platforms come once contracts renew. Spend sits inside the phase budget.">
++      <div className="flex min-w-0 flex-col gap-8" data-gtm-b2b="">
++        {PRO_GTM.map((g) => {
++          const ph = PHASES.find((x) => x.id === g.phase)!
++          const t = proOf(g.phase)
++          return (
++            <Disclosure key={g.phase} label={`Phase ${ph.n} · ${ph.name}`} hint={`${moneyRange(g.budget)} B2B marketing`} defaultOpen={g.phase === 'p0'}>
++              <div className="flex min-w-0 flex-col gap-16" data-gtm-b2b-phase={g.phase}>
++                <Facts rows={[{ label: 'Ideal customer', value: `${t.icp.size}; ${lower(t.icp.industries)}` }, { label: 'Buyer', value: t.icp.buyer }, { label: 'Design partners', value: g.partners }, { label: 'Sales motion', value: t.motion }]} />
++                <div className="flex min-w-0 flex-col gap-8">
++                  <Label>{`Channels · ${moneyRange(g.budget)}`}</Label>
++                  <div className="flex min-w-0 flex-col overflow-hidden rounded-12 border border-adm-line">
++                    {g.channels.map((c) => (
++                      <div key={c.channel} className="grid min-w-0 grid-cols-1 gap-2 border-t border-adm-line px-12 py-10 first:border-t-0 lg:grid-cols-[1.4fr_0.6fr_1.4fr] lg:gap-12">
++                        <span className="text-[15px] font-semibold text-adm-ink">{c.channel}</span>
++                        <span className="text-[14px] tabular-nums text-adm-ink">{c.budget}</span>
++                        <span className="text-[14px] text-adm-ink-2">{c.goal}</span>
++                      </div>
++                    ))}
++                  </div>
++                </div>
++                <div className="grid min-w-0 grid-cols-1 gap-16 lg:grid-cols-2">
++                  <div className="flex min-w-0 flex-col gap-6"><Label>Content</Label><ul className={LIST}>{g.content.map((c) => <li key={c}>{c}</li>)}</ul></div>
++                  <div className="flex min-w-0 flex-col gap-6"><Label>Pricing</Label><ul className={LIST}>{t.pricing.map((c) => <li key={c}>{c}</li>)}</ul></div>
++                </div>
++              </div>
++            </Disclosure>
++          )
++        })}
++      </div>
++    </Block>
++  )
++}
++
++function ProRisksBlock() {
++  return (
++    <Block id="pro-risks" eyebrow="Aurelia Pro worst cases" title="Where the corporate track can fail" summary="Three worst cases for Pro, each with the number that triggers it, the signal before it and the contingency. None of them stops the consumer plan.">
++      <div className="grid min-w-0 grid-cols-1 gap-8 lg:grid-cols-3" data-pro-risks="">
++        {PRO_BRANCHES.map((b) => (
++          <div key={b.id} className="flex min-w-0 flex-col gap-8 rounded-12 border border-adm-line bg-adm-surface p-12 lg:p-16" data-pro-risk={b.id}>
++            <span className="inline-flex items-center gap-6 text-[16px] font-semibold text-adm-ink"><GitFork size={15} aria-hidden="true" className="shrink-0 text-adm-serious-ink" />{b.risk}</span>
++            <span className="text-[13px] text-adm-muted">{b.gate}</span>
++            <dl className="flex min-w-0 flex-col gap-8">
++              {([['Trigger', b.trigger], ['Early warning', b.earlyWarning], ['Contingency', b.contingency], ['Owner', b.owner], ['Impact', b.impact]] as const).map(([k, v]) => (
++                <div key={k} className="flex min-w-0 flex-col gap-2"><dt className={EYEBROW}>{k}</dt><dd className="text-[14px] leading-[1.5] text-adm-ink">{v}</dd></div>
++              ))}
++            </dl>
++          </div>
++        ))}
++      </div>
++    </Block>
++  )
++}
++
++function ProMetrics() {
++  return (
++    <div className="flex min-w-0 flex-col gap-8" data-pro-metrics="">
++      <h3 className={H3}>Aurelia Pro (B2B)</h3>
++      <p className={SMALL}>Seat and buying targets per phase, from the product goals. Counted per seat and per company; HR never sees a person.</p>
++      <div className="hidden min-w-0 overflow-hidden rounded-16 border border-adm-line bg-adm-surface lg:block">
++        <table className="w-full text-left">
++          <thead className="bg-adm-hover">
++            <tr>
++              <th scope="col" className={`${EYEBROW} px-16 py-10`}>Metric</th>
++              {PHASES.map((p) => <th key={p.id} scope="col" className={`${EYEBROW} px-16 py-10`}>{`Phase ${p.n}`}</th>)}
++            </tr>
++          </thead>
++          <tbody>
++            {PRO_METRICS.map((m) => (
++              <tr key={m.id} className="border-t border-adm-line">
++                <th scope="row" className="px-16 py-10 text-[15px] font-semibold text-adm-ink">{m.label}</th>
++                {PHASES.map((p) => <td key={p.id} className="px-16 py-10 text-[14px] tabular-nums text-adm-ink">{m.values[p.id]}</td>)}
++              </tr>
++            ))}
++          </tbody>
++        </table>
++      </div>
++      <div className="flex min-w-0 flex-col gap-8 lg:hidden">
++        {PHASES.map((p) => (
++          <div key={p.id} className={`${CARD} flex flex-col gap-10`}>
++            <h4 className="text-[15px] font-semibold text-adm-ink">{`Pro · Phase ${p.n} · ${p.name}`}</h4>
++            <Facts rows={PRO_METRICS.map((m) => ({ label: m.label, value: m.values[p.id] }))} />
++          </div>
++        ))}
++      </div>
++    </div>
++  )
++}
++
+ /* ------------------------------------------------------------ Page */
+ 
+ const isView = (v: string | null): v is ViewId => VIEWS.some((x) => x.id === v)
+@@ -868,6 +1098,9 @@ export function RoadmapPage() {
+     )
+   const [phase, setPhase] = useState<string | null>(null)
+   const [branch, setBranch] = useState<string | null>(null)
++  const [pro, setPro] = useState<string | null>(null)
++  const [wire, setWire] = useState(false)
++  const pp = PRO_TRACK.find((x) => x.phase === pro)
+   const p = PHASES.find((x) => x.id === phase)
+   const b = BRANCHES.find((x) => x.id === branch)
+ 
+@@ -875,7 +1108,7 @@ export function RoadmapPage() {
+     <ReadPage>
+       <ReadHeader
+         title="Roadmap"
+-        purpose="From a designed prototype to a product real people use and pay for: four phases, each ending in a go / no-go gate, with a worst-case branch at every gate. Every duration, budget and target is a range with its assumption stated."
++        purpose="From a designed prototype to a product real people use and pay for: four phases, each ending in a go / no-go gate, with a worst-case branch at every gate, and Aurelia Pro, the corporate wellness track, planned beside them. Every duration, budget and target is a range with its assumption stated."
+         meta={<><Chip tone="info">Proposal</Chip><RouteVersionTag /></>}
+       />
+ 
+@@ -898,8 +1131,8 @@ export function RoadmapPage() {
+       <div className="flex min-w-0 flex-col gap-24">
+         <ViewSwitcher view={view} onChange={setView} />
+         <div id="roadmap-view" role="tabpanel" aria-label={VIEWS.find((v) => v.id === view)!.label} className="flex min-w-0 flex-col gap-32 lg:gap-40" data-view={view}>
+-          {view === 'timeline' && <TimelineView onBranch={setBranch} onPhase={setPhase} />}
+-          {view === 'phases' && <PhasesView />}
++          {view === 'timeline' && <TimelineView onBranch={setBranch} onPhase={setPhase} onPro={setPro} />}
++          {view === 'phases' && <PhasesView onPro={setPro} onWireframe={() => setWire(true)} />}
+           {view === 'marketing' && <MarketingView />}
+           {view === 'risks' && <RisksView onBranch={setBranch} />}
+           {view === 'milestones' && <MilestonesView />}
+@@ -913,6 +1146,12 @@ export function RoadmapPage() {
+       <DetailDrawer open={!!b} title={b?.risk ?? ''} kicker="Worst-case branch" icon={<GitFork size={18} />} onClose={() => setBranch(null)}>
+         {b && <BranchBody b={b} />}
+       </DetailDrawer>
++      <DetailDrawer open={!!pp} title={pp ? `Aurelia Pro · Phase ${PHASES.find((x) => x.id === pp.phase)!.n}` : ''} kicker="Corporate wellness track" icon={<Briefcase size={18} />} onClose={() => setPro(null)}>
++        {pp && <ProBody t={pp} onWireframe={() => { setPro(null); setWire(true) }} />}
++      </DetailDrawer>
++      <DetailDrawer open={wire} title="HR admin dashboard" kicker="Aurelia Pro · mock plan" icon={<LayoutDashboard size={18} />} onClose={() => setWire(false)}>
++        {wire && <ProDashboardWireframe />}
++      </DetailDrawer>
+     </ReadPage>
+   )
+ }
+-- 
+2.43.0
+

@@ -19,6 +19,10 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-10 — Roadmap v3: Aurelia Pro, corporate wellness track (U255, J344)
+
+Admin → Overview → Roadmap, staging only: Aurelia Pro is a planned fifth workstream with its own gate per phase on the desktop Gantt and the phone timeline; per phase the offer (team plans, aggregate anonymous HR dashboard, SSO, HR report, burnout and stress StateFlips, manager resources, privacy guarantees, EAP handoff), buyer and company size, price ranges against Headspace for Work, Calm Business, Modern Health, Spring Health and Unmind, the sales motion, gate KPIs, dependencies, team and budget; B2B go-to-market, three Pro worst cases, Pro targets per phase and an HR dashboard mock plan. Four B2B goals in productGoals. Proposal §7, A35 partial. Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-10 — Feature review v2: simulated impact, mockups, PDF (U254, J343)
 
 Admin → Overview → Feature review, staging only: 21 consumer app features in depth (screens, versions v5–v9, problem, persona reasons, spec, effort, dependencies), each with a simulated impact on its product goal (median and P10–P90 from 2,000 draws, effect size, chance of target, agents served, confidence, sensitivity), charts, phone wireframes for the top 7 and a printable A4 report (`/admin/feature-review/print`, Export PDF). Static PDF in `docs/reports/`. Reached: `web_app`, `admin_cms`. Not `web_prod`.
