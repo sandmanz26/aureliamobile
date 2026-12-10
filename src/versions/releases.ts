@@ -80,6 +80,8 @@ export const RELEASES = {
   uiV8: BUILD.environment !== 'production',
   /** Design v9 (A93): v8 + simplicity. Onboarding in three questions, no coins, one Progress view, sharing only from the journey story, and about half the words on the main screens. Admin → v9 before / after. Staging only until asked. */
   uiV9: BUILD.environment !== 'production',
+  /** Design v10 (U261, J350): v9 + the seven approved features on screen (first chapter in three minutes, safety and Get help now, a plan for every brief, the check-in that steers, pace and one reminder, proactive chat from the plans, the monthly recap). Admin → v10 before / after. Staging only until asked. */
+  uiV10: BUILD.environment !== 'production',
   /** Admin → AI brain → AKP proposal 2.0 (U179, J238): proposal 1.0 before → 2.0 after, with the business owner's 2–3 Dec feedback (universal naming, knowledge trees, Brand media for marketing, before/after rule). On production since U180 (J239, on request). */
   akpProposal2: true,
   /** Admin → AI brain → AKP proposal 2.1 (U199, J275): the business owner's four questions on 2.0 answered on the page (Wellness third level, 18 drafted Business dimensions, how a session and its prompt are built, our defaults). Staging only until asked. */

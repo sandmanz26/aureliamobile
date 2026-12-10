@@ -13,7 +13,7 @@ import {
   TrendingUp,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { PageMeta } from '../components/PageMeta'
@@ -39,6 +39,10 @@ import { DEFAULT_DRAFT } from '../chat/thread'
 import { inferFromWords } from '../chat/firstSession'
 import { RELEASES } from '../versions/releases'
 import { useUiVersion } from '../versions/useUiVersion'
+import { useV10 } from '../v10/useV10'
+
+// v10 (U261): the first chapter in three minutes; the AI brain loads with it, lazily.
+const FirstChapterV10 = lazy(() => import('../v10/FirstChapterV10'))
 
 /**
  * First-run onboarding — design v4 (U047).
@@ -90,6 +94,7 @@ export function OnboardingPage() {
   const v4 = useUiVersion() >= 4
   const v5 = useUiVersion() >= 5
   const v9 = useUiVersion() >= 9 && RELEASES.uiV9
+  const v10 = useV10()
   const steps = v9 ? STEPS_V9 : STEPS
   const navigate = useNavigate()
   const location = useLocation()
@@ -112,6 +117,12 @@ export function OnboardingPage() {
   const firstName = CURRENT_USER.split(' ')[0]
 
   if (!v4) return <Navigate to="/home" replace />
+  if (v10)
+    return (
+      <Suspense fallback={<div className="min-h-dvh bg-background-default" />}>
+        <FirstChapterV10 />
+      </Suspense>
+    )
 
   const set = <K extends keyof Onboarding>(key: K, value: Onboarding[K]) => setAnswers((a) => ({ ...a, [key]: value }))
   // With their words in hand and a goal read off them, there is nothing left

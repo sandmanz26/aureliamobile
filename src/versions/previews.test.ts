@@ -8,7 +8,7 @@ import { CAPTURED, UI_VERSIONS, hasPerScreenChanges, resolvePreviews } from './v
 const file = (url: string) => resolve(process.cwd(), 'public', url.replace(/^\//, ''))
 
 describe('version previews', () => {
-  it('v8 and v9 ship previews; v1–v7 keep the dialog as it was', () => {
+  it('v8, v9 and v10 ship previews; v1–v7 keep the dialog as it was', () => {
     for (const v of UI_VERSIONS) {
       if (v.id >= 8) expect(v.previews?.length, `v${v.id}`).toBeGreaterThan(0)
       else expect(v.previews).toBeUndefined()

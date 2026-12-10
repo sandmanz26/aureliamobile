@@ -1,5 +1,9 @@
 import { ArrowLeft, ChevronRight, Play, Share2, Shuffle } from 'lucide-react'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
+import { useV10 } from '../v10/useV10'
+
+// v10 (U261): contraindication notes when the person's health notes apply.
+const SafetyNotesV10 = lazy(() => import('../v10/SafetyNotesV10'))
 import { createPortal } from 'react-dom'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { PageMeta } from '../components/PageMeta'
@@ -77,6 +81,7 @@ export function SessionDetailPage() {
   const session = findSession(slug)
   // Before the early return: a hook cannot sit behind one.
   const recreate = useRecreateTarget(session)
+  const v10 = useV10()
 
   // An unknown slug is a bad link, not an error state worth a screen.
   if (!session) return <Navigate to="/home" replace />
@@ -162,6 +167,12 @@ export function SessionDetailPage() {
             <p className="text-style-label-regular mt-2 text-text-secondary">Recreated</p>
           </div>
         </div>
+
+        {v10 && (
+          <Suspense fallback={null}>
+            <SafetyNotesV10 text={`${session.title} ${session.description} ${session.tags.join(' ')}`} />
+          </Suspense>
+        )}
 
         <section className="mt-24">
           <h2 className="text-style-body text-text-primary">Recreate your own version</h2>

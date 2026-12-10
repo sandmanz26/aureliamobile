@@ -1,6 +1,6 @@
 import { CheckCircle2, CircleSlash } from 'lucide-react'
 import { useMemo } from 'react'
-import { SHIPPED } from '../data/productGoals'
+import { SHIPPED, shippedOf } from '../data/productGoals'
 import { shippedBeforeAfter, shippedResults } from '../data/productGoalsLive'
 import { shippedForecast } from '../data/predictions'
 import { Badge } from './ui'
@@ -45,7 +45,7 @@ export function ShippedReport({ compact = false }: { compact?: boolean }) {
           <li key={r.id} className="flex min-w-0 gap-8 rounded-8 border border-adm-line p-10">
             {r.verdict === 'met' ? <CheckCircle2 aria-hidden="true" className="mt-2 size-16 shrink-0 text-adm-good" /> : <CircleSlash aria-hidden="true" className="mt-2 size-16 shrink-0 text-adm-muted" />}
             <div className="flex min-w-0 flex-col gap-4">
-              <span className="flex flex-wrap items-center gap-6 text-13 font-semibold text-adm-ink">{r.title} <Badge tone="neutral">Shipped (sim)</Badge> <Badge tone={r.verdict === 'met' ? 'good' : 'warning'}>{r.verdict === 'met' ? 'Met' : 'Not met'}</Badge></span>
+              <span className="flex flex-wrap items-center gap-6 text-13 font-semibold text-adm-ink">{r.title} <Badge tone="neutral">Shipped (sim)</Badge> {shippedOf(r.id)?.ui && <Badge tone="info">UI on staging (v10)</Badge>} <Badge tone={r.verdict === 'met' ? 'good' : 'warning'}>{r.verdict === 'met' ? 'Met' : 'Not met'}</Badge></span>
               {r.before !== null && <span className="text-12 tabular-nums text-adm-ink-2">{r.measure}: {r.before} → {r.after}</span>}
               {!compact && <span className="text-12 leading-[1.5] text-adm-muted">{r.reason}</span>}
             </div>

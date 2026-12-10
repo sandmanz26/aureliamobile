@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, ChevronRight, Menu, Settings, Share2, Shuffle, Sparkles, Sticker } from 'lucide-react'
+import { ArrowLeft, ChevronRight, LifeBuoy, Menu, Settings, Share2, Shuffle, Sparkles, Sticker } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { PageMeta } from '../components/PageMeta'
@@ -8,6 +8,7 @@ import { MessageQuestionIcon, NotificationActiveIcon, NotificationIcon, Playlist
 import { useFeatureFlags } from '../demo/FeatureFlags'
 import { useHasUnreadNotifications } from '../lib/notificationsSeen'
 import { RELEASES } from '../versions/releases'
+import { useV10 } from '../v10/useV10'
 import { useUiVersion } from '../versions/useUiVersion'
 import { PhotoCircle } from '../components/ui/PhotoCircle'
 import { BuildBadge } from '../components/ui/BuildBadge'
@@ -61,6 +62,8 @@ export function ProfilePage() {
   const me = useUiVersion() >= 4 && Boolean(person?.isSelf)
   // v9 (A93): no coins, no counters, no share on Me; one short line per row.
   const v9 = useUiVersion() >= 9 && RELEASES.uiV9
+  // v10 (U261): Get help now, always one tap from Me.
+  const v10 = useV10()
 
   if (!person) return <Navigate to="/profile" replace />
   const own = person.isSelf
@@ -187,6 +190,7 @@ export function ProfilePage() {
           {isEnabled('invite') && <MeRow to="/invite" icon={<UserAddIcon size={24} />} label="Invite a friend" />}
           <MeRow to="/settings" icon={<Settings size={22} strokeWidth={1.5} />} label="Settings" />
           {isEnabled('help') && <MeRow to="/help" icon={<MessageQuestionIcon size={24} />} label="Help" />}
+          {v10 && <MeRow to="/help-now" icon={<LifeBuoy size={22} strokeWidth={1.5} />} label="Get help now" />}
         </nav>
         {/* Which site and build — it sat at the foot of the drawer, which v4
             has no longer below lg. Not a link, same as everywhere (BuildBadge). */}

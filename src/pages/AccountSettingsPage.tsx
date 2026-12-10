@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowLeft, Check, ChevronUp, CircleDollarSign, LogOut, Plus, RotateCcw, User, UserX } from 'lucide-react'
@@ -10,6 +10,10 @@ import { CoinPill } from '../components/ui/CoinPill'
 import { resetOnboarding } from '../lib/onboarding'
 import { resetJourney } from '../lib/journey'
 import { useUiVersion } from '../versions/useUiVersion'
+import { useV10 } from '../v10/useV10'
+
+// v10 (U261): pace, one daily reminder and health notes.
+const PacingSettingsV10 = lazy(() => import('../v10/PacingSettingsV10'))
 
 /** One tappable line in the list under the accounts block. Plain — every row
  *  here reads the same, Account Deletion included. */
@@ -188,6 +192,7 @@ function SwitchAccountDialog({
 export function AccountSettingsPage() {
   const { signOut } = useAuth()
   const v4 = useUiVersion() >= 4
+  const v10 = useV10()
   const navigate = useNavigate()
   const [accountsOpen, setAccountsOpen] = useState(true)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
@@ -300,6 +305,14 @@ export function AccountSettingsPage() {
           </div>
         )}
       </section>
+
+      {v10 && (
+        <div className="mt-32">
+          <Suspense fallback={<div className="h-[600px]" />}>
+            <PacingSettingsV10 />
+          </Suspense>
+        </div>
+      )}
 
       <div className="mt-32">
         {/* "Credit Redemption" in the frame, not "Coin". The product calls the

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import type { CSSProperties, FormEvent } from 'react'
 import {
   ArrowLeft,
@@ -29,6 +29,10 @@ import { profilePath } from '../lib/people'
 import type { ProfileOrigin } from '../lib/people'
 import { findSession } from '../lib/sessions'
 import { useUiVersion } from '../versions/useUiVersion'
+import { useV10 } from '../v10/useV10'
+
+// v10 (U261): the check-in that steers, in place of the v4 chapter check-in.
+const SteerCheckInV10 = lazy(() => import('../v10/SteerCheckInV10'))
 import { ShareSheet } from '../components/ui/ShareSheet'
 import { RELEASES } from '../versions/releases'
 import { AnalysisShifts, AnalysisStatus, NextChapter, ProgressChart } from '../components/wellness/AnalysisParts'
@@ -250,6 +254,7 @@ export function PlayerPage() {
   // version, or a name handed over by the cockpit or Home) — the catalogue
   // session it stands in for keeps its usual drawer.
   const v4 = useUiVersion() >= 4
+  const v10 = useV10()
   const [journey] = useState(() => readJourney())
   const recreateThis = useRecreateTarget(session)
   const ownChapter = v4 && journey && session && journey.slug === session.slug && (named || versionId) ? journey : null
@@ -536,6 +541,14 @@ export function PlayerPage() {
           </div>
         </div>
       </section>
+
+      {/* v10 (U261): the check-in that steers. The simplified player has no
+          sheet, so it brings its own, portalled (see the sheets rule). */}
+      {ownChapter && v10 && (
+        <Suspense fallback={null}>
+          <SteerCheckInV10 />
+        </Suspense>
+      )}
 
       {/* ----------------------------------------------------------- sheet */}
       {/* Gone in the simplified player (Figma 16906:5328): the daily check-in

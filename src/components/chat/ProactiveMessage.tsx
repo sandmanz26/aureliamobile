@@ -5,10 +5,13 @@ import { findSession } from '../../lib/sessions'
 import { V6_SOURCES, joinNames } from '../../lib/sourceSync'
 import { CoverImage } from '../ui/CoverImage'
 import { SourceTile } from '../wellness/SourceTile'
+import { standInSlug, writeFlip } from '../../v10/store'
 
 interface ProactiveMessageProps {
   proactive: Proactive
   onPlay: (slug: string) => void
+  /** Design v10 (U261): open with the plan chapter the insight recommends (`recommendFromPlan`), one card and Start. */
+  plan?: boolean
   onDismiss: () => void
   onRestore: () => void
   onConnect: () => void
@@ -57,7 +60,7 @@ function Orb() {
  * means in one sentence, two or three things to play with a "why this", and
  * three quick replies. Also the no-sources prompt and the dismissed line.
  */
-export function ProactiveMessage({ proactive, onPlay, onDismiss, onRestore, onConnect }: ProactiveMessageProps) {
+export function ProactiveMessage({ proactive, onPlay, onDismiss, onRestore, onConnect, plan: planFirst = false }: ProactiveMessageProps) {
   const [why, setWhy] = useState(false)
   const { state, sources, insights, meaning, media } = proactive
 
@@ -114,6 +117,17 @@ export function ProactiveMessage({ proactive, onPlay, onDismiss, onRestore, onCo
         <p className="text-[16px] leading-[22px] text-text-primary">{meaning}</p>
       </div>
 
+      {planFirst && proactive.plan ? (
+        <PlanCard
+          rec={proactive.plan}
+          onStart={() => {
+            const p = proactive.plan!
+            const [bad, good] = p.flipTitle.split(' → ')
+            writeFlip({ id: p.flip, title: p.flipTitle, bad, good: good ?? '' })
+            onPlay(standInSlug(p.flip))
+          }}
+        />
+      ) : (
       <ul className="grid gap-8 lg:grid-cols-3">
         {media.map((m) => {
           const session = findSession(m.slug)
@@ -143,15 +157,21 @@ export function ProactiveMessage({ proactive, onPlay, onDismiss, onRestore, onCo
           )
         })}
       </ul>
+      )}
 
-      {why && first && (
+      {why && planFirst && proactive.plan && (
+        <p className="rounded-16 bg-background-elevated px-14 py-10 text-[14px] leading-[20px] text-text-secondary">
+          I looked at your {joinNames(insights.map((i) => WORD[i.kind]))} from {names}. This is chapter {proactive.plan.chapter} of your plan for {proactive.plan.flipTitle.split(' → ')[0].toLowerCase()}.
+        </p>
+      )}
+      {why && !planFirst && first && (
         <p className="rounded-16 bg-background-elevated px-14 py-10 text-[14px] leading-[20px] text-text-secondary">
           I looked at your {joinNames(insights.map((i) => WORD[i.kind]))} from {names}. {first.title} follows chapter {media[0].chapter} of your sleep plan, which lifts sleep about {media[0].uplift.toFixed(1)} points.
         </p>
       )}
 
       <div className="flex flex-wrap gap-8">
-        {media[0] && (
+        {media[0] && !(planFirst && proactive.plan) && (
           <button type="button" onClick={() => onPlay(media[0].slug)} className="u-press flex h-40 items-center rounded-full bg-button-primary-background px-16 text-[14px] leading-[18px] text-button-primary-foreground">
             Play the first one
           </button>
@@ -164,5 +184,20 @@ export function ProactiveMessage({ proactive, onPlay, onDismiss, onRestore, onCo
         </button>
       </div>
     </section>
+  )
+}
+
+/** v10 (U261): the plan chapter the lead insight recommends, in plain words, with one Start. */
+function PlanCard({ rec, onStart }: { rec: NonNullable<Proactive['plan']>; onStart: () => void }) {
+  return (
+    <div className="flex flex-col gap-8 rounded-[20px] border border-[#EFA63C]/50 bg-[#FFF8EC] p-16">
+      <p className="text-[12px] font-medium uppercase leading-[16px] tracking-[0.08em] text-[#8A5A1E]">
+        Chapter {rec.chapter} · {rec.minutes} min
+      </p>
+      <p className="text-[16px] leading-[22px] text-text-primary">{rec.line}</p>
+      <button type="button" onClick={onStart} className="u-press mt-4 flex h-44 items-center justify-center gap-6 self-start rounded-full bg-[#331B04] px-18 text-[15px] text-white">
+        <Play size={14} fill="currentColor" aria-hidden="true" /> Start
+      </button>
+    </div>
   )
 }

@@ -9,7 +9,7 @@ const css = readFileSync(resolve(process.cwd(), 'src/styles/versions.css'), 'utf
 
 describe('design version 9', () => {
   it('is offered on staging after v8, and not on production', () => {
-    expect(UI_VERSIONS.map((v) => v.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9])
+    expect(UI_VERSIONS.map((v) => v.id).slice(0, 9)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9])
     expect(PRODUCTION_VERSIONS.some((v) => v.ui === 9)).toBe(false)
   })
 
@@ -30,6 +30,10 @@ describe('design version 9', () => {
     const own = css.slice(css.indexOf('Version 9: simplicity'))
     const selectors = own.split('}').map((r) => r.split('{')[0]).filter((x) => /v9-|data-v9-hide/.test(x))
     expect(selectors.length).toBeGreaterThan(0)
-    for (const s of selectors) expect(s).toContain(":root[data-ui-version='9']")
+    // Widened to v10 in U261 (v10 inherits v9); never to v1–v8.
+    for (const s of selectors) {
+      expect(s).toContain("[data-ui-version='9']")
+      for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) expect(s).not.toContain(`[data-ui-version='${n}']`)
+    }
   })
 })

@@ -163,7 +163,7 @@ export function shippedResults(): ShippedResult[] {
       id: 'safety', title: title('safety'), date: date('safety'), metric: 'safety-pieces', measure: 'Safety pieces live (real)', before: REAL_WORLD.safetyPiecesLive, after: REAL_WORLD.safetyPiecesLive, verdict: 'not-met',
       reason: `The screener and the contraindication list work in code and their tests pass (the simulation’s safety criterion ${crit(q0, 'safety')} → ${crit(s, 'safety')}, quality ${q0.score} → ${s.score}), but “done when” is all five safety pieces live and zero misses in a clinician’s audit: ${REAL_WORLD.safetyPiecesLive} of ${REAL_WORLD.safetyPiecesNeeded} are live, because nothing runs before a backend.`,
     },
-    notMeasured('first-chapter', 'activation', `Chapter 1 is built from three answers in code, and the Fast preset’s P95 (${t.p95} s) ${t.p95 <= FIRST_CHAPTER_BUDGET_SECONDS ? 'fits' : 'does not fit'} the ${FIRST_CHAPTER_BUDGET_SECONDS} s budget (${Math.round(t.shareOverBudget * 100)}% of renders take the ready-made chapter). Activation is read by buyer agents from screens: it waits for design v10 (part 2) and then the pilot.`),
+    notMeasured('first-chapter', 'activation', `Chapter 1 is built from three answers in code, and the Fast preset’s P95 (${t.p95} s) ${t.p95 <= FIRST_CHAPTER_BUDGET_SECONDS ? 'fits' : 'does not fit'} the ${FIRST_CHAPTER_BUDGET_SECONDS} s budget (${Math.round(t.shareOverBudget * 100)}% of renders take the ready-made chapter). Activation is read by buyer agents from production’s screens: design v10 shows chapter 1 on staging only (U261), so it waits for v10 on production and then the pilot.`),
     notMeasured('checkin', 'felt', 'The single-item check-in and its steering rules exist and are tested, but feels better after a session is read from screens and real check-ins; the simulation has no criterion it changes.'),
     {
       id: 'pacing', title: title('pacing'), date: date('pacing'), metric: 'd7', measure: 'Simulation quality, this feature alone (back after a week is not measurable)', before: q0.score, after: p.score, verdict: 'not-met',
@@ -241,7 +241,7 @@ export function shippedBeforeAfter(): BeforeAfter[] {
     { id: 'built', label: 'Design maturity', before: r0.built, after: r1.built, unit: '/ 100', note: 'Design side of the ten dimensions' },
     { id: 'real', label: 'Production readiness', before: r0.real, after: r1.real, unit: '/ 100', note: 'Real side only: nothing real shipped, so it does not move' },
     { id: 'plans', label: 'StateFlips with a chapter plan', before: plans(r0), after: plans(r1), unit: 'of 125', note: 'Sleep → sleep, stress, anxiety, low mood' },
-    { id: 'north-star', label: 'North Star (per 1,000 sign-ups)', before: ns, after: ns, unit: `target ${NORTH_STAR.target}`, note: 'Buyer agents read screens; no consumer screen shipped yet (design v10)' },
+    { id: 'north-star', label: 'North Star (per 1,000 sign-ups)', before: ns, after: ns, unit: `target ${NORTH_STAR.target}`, note: 'Design v10 shows the seven on staging; buyer agents read production v3 (staging v5), so nothing moves until v10 reaches production or the pilot' },
   ]
 }
 

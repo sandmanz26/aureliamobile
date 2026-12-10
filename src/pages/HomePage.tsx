@@ -13,7 +13,7 @@ import {
   Waves,
   Wind,
 } from 'lucide-react'
-import { useState } from 'react'
+import { lazy, Suspense, useDeferredValue, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { useSignInGate } from '../auth/useSignInGate'
@@ -22,6 +22,11 @@ import liveSessionsMap from '../assets/live-sessions-map.png'
 import { FEELINGS, MAX_FEELINGS, feelingSentence } from '../lib/feelings'
 import { RELEASES } from '../versions/releases'
 import { useUiVersion } from '../versions/useUiVersion'
+import { useV10 } from '../v10/useV10'
+
+// v10 (U261): a plan for every brief, and one Next for you card. Both load the AI brain, lazily.
+const FlipPlanCardV10 = lazy(() => import('../v10/FlipPlanCardV10'))
+const NextForYouV10 = lazy(() => import('../v10/NextForYouV10'))
 import { RotatingWord } from '../components/ui/RotatingWord'
 import { useTypewriterPlaceholder } from '../versions/useTypewriterPlaceholder'
 import { PageMeta } from '../components/PageMeta'
@@ -144,6 +149,7 @@ export function HomePage() {
   const v5 = useUiVersion() >= 5
   // v9 (A93): one calm headline, one field, one shelf.
   const v9 = useUiVersion() >= 9 && RELEASES.uiV9
+  const v10 = useV10()
   // v4 (U050): once there is a first session, Home is about the next chapter
   // of it rather than about selling the app to someone already inside it.
   const [journey] = useState(() => readJourney())
@@ -434,6 +440,8 @@ export function HomePage() {
             </form>
           </div>
 
+          {v10 && <BriefPlan ask={ask} onStart={() => gate('/chat', { ask: ask.trim() })} />}
+
           {/* "How are you feeling?" (U036) — for when the words are the hard
               part. Scrolls sideways on a phone, wraps and centres on desktop. */}
           <div className="relative mt-16 text-left lg:text-center">
@@ -641,6 +649,11 @@ export function HomePage() {
       <div className="mx-auto max-w-[960px] px-20 lg:px-24">
         {/* The live map is a community signal: Discover holds it in v4. */}
         {v2 && !member && !v5 && <div className="lg:mt-48 [&>section]:lg:mt-0">{liveSection}</div>}
+        {v10 && member && (
+          <Suspense fallback={null}>
+            <NextForYouV10 />
+          </Suspense>
+        )}
         {/* Recreate from Community */}
         {/* v9 (A93) removed it; U245 brought it back exactly as v8 has it. */}
         {isEnabled('home.community') && (
@@ -787,3 +800,14 @@ function RecentConversations() {
   )
 }
 
+
+/** v10 (U261): the plan for what is typed, once it reads as a sentence. */
+function BriefPlan({ ask, onStart }: { ask: string; onStart: () => void }) {
+  const brief = useDeferredValue(ask.trim())
+  if (brief.split(/\s+/).length < 3) return null
+  return (
+    <Suspense fallback={null}>
+      <FlipPlanCardV10 brief={brief} onStart={onStart} />
+    </Suspense>
+  )
+}

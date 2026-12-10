@@ -462,16 +462,22 @@ export interface ShippedFeature {
   modules: string[]
   /** What exists, in one line. */
   what: string
+  /**
+   * The consumer screen (U261, J350): design v10, on staging only. Buyer
+   * agents read production's screens (production v3 = staging v5), so a
+   * staging-only screen moves no buyer-agent number.
+   */
+  ui: { version: 10; date: string; where: 'staging'; screens: string }
 }
 
 export const SHIPPED: ShippedFeature[] = [
-  { id: 'match', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/flipPlans.ts', 'admin/data/briefMatch.ts'], what: 'Chapter plans for stress, anxiety and low mood like the sleep plan, a grounding first chapter for anxiety, and brief → StateFlip matching by meaning with a clarifying question.' },
-  { id: 'safety', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/safetyScreen.ts'], what: 'A brief screener (crisis words and patterns stop and show the helpline route) and an AI-labelled contraindication list per AKP, applied by the simulator and the planner.' },
-  { id: 'first-chapter', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/firstChapter.ts'], what: 'Three questions → a first chapter, with a pre-made fallback chapter per StateFlip when the Fast preset cannot finish inside 40 seconds.' },
-  { id: 'checkin', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/checkInSteer.ts'], what: 'One single-item mood rating (0–10, cited) and rules that turn each answer into a dose, pace, AKP swap or referral, with one sentence of explanation.' },
-  { id: 'pacing', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/pacing.ts'], what: 'Pacing modes (standard, short track, carer, shift) on the chapter repetition model and one gentle reminder a day.' },
-  { id: 'proactive', status: 'shipped-sim', date: '2026-12-10', modules: ['chat/proactive.ts'], what: 'The Data sources insight now recommends a chapter from the StateFlip plans with that StateFlip’s champion AKPs.' },
-  { id: 'wrapped', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/wrapped.ts'], what: 'Monthly recap data from a journey: minutes, chapters, the shift on each StateFlip and the champion AKPs that led it.' },
+  { id: 'match', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/flipPlans.ts', 'admin/data/briefMatch.ts'], what: 'Chapter plans for stress, anxiety and low mood like the sleep plan, a grounding first chapter for anxiety, and brief → StateFlip matching by meaning with a clarifying question.', ui: { version: 10, date: '2026-12-10', where: 'staging', screens: 'Create and chat: the brief’s plan in plain words, Start chapter 1' } },
+  { id: 'safety', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/safetyScreen.ts'], what: 'A brief screener (crisis words and patterns stop and show the helpline route) and an AI-labelled contraindication list per AKP, applied by the simulator and the planner.', ui: { version: 10, date: '2026-12-10', where: 'staging', screens: 'Route to care when a brief screens as a crisis; Get help now in Me and chat; safety notes on Session details' } },
+  { id: 'first-chapter', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/firstChapter.ts'], what: 'Three questions → a first chapter, with a pre-made fallback chapter per StateFlip when the Fast preset cannot finish inside 40 seconds.', ui: { version: 10, date: '2026-12-10', where: 'staging', screens: 'Onboarding: three questions, an honest wait with the real timing, the ready-made chapter after 40 s' } },
+  { id: 'checkin', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/checkInSteer.ts'], what: 'One single-item mood rating (0–10, cited) and rules that turn each answer into a dose, pace, AKP swap or referral, with one sentence of explanation.', ui: { version: 10, date: '2026-12-10', where: 'staging', screens: 'Player: one 0–10 question before and after, one sentence on the next chapter; fills the daily check-in' } },
+  { id: 'pacing', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/pacing.ts'], what: 'Pacing modes (standard, short track, carer, shift) on the chapter repetition model and one gentle reminder a day.', ui: { version: 10, date: '2026-12-10', where: 'staging', screens: 'Settings: pace, one daily reminder to the calendar (.ics), health notes' } },
+  { id: 'proactive', status: 'shipped-sim', date: '2026-12-10', modules: ['chat/proactive.ts'], what: 'The Data sources insight now recommends a chapter from the StateFlip plans with that StateFlip’s champion AKPs.', ui: { version: 10, date: '2026-12-10', where: 'staging', screens: 'Chat: the opener recommends the plan chapter, with Start' } },
+  { id: 'wrapped', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/wrapped.ts'], what: 'Monthly recap data from a journey: minutes, chapters, the shift on each StateFlip and the champion AKPs that led it.', ui: { version: 10, date: '2026-12-10', where: 'staging', screens: 'Progress: the month as the journey story, five cards, one shareable' } },
 ]
 export const SHIPPED_IDS: ApprovedFeatureId[] = SHIPPED.map((s) => s.id)
 export const shippedOf = (id: string): ShippedFeature | undefined => SHIPPED.find((s) => s.id === id)

@@ -421,6 +421,7 @@ const NAV2: NavGroup[] = [
           ...(RELEASES.uiV6 ? [{ to: '/admin/versions/v6', label: 'v6 before / after', flag: 'admin', hint: 'Design version 6: Data sources and Progress analytics, before → after, with your decisions' }] : []),
           ...(RELEASES.uiV7 ? [{ to: '/admin/versions/v7', label: 'v7 before / after', flag: 'admin', hint: 'Design version 7: the Coach Planner (3 game plans in parallel, re-planned after check-ins), before → after, with your decisions' }] : []),
           ...(RELEASES.uiV8 ? [{ to: '/admin/versions/v8', label: 'v8 before / after', flag: 'admin', hidden: true, hint: 'Design version 8: the app made simple (journey story, swipe cards, fewer words), each feature wired to an MVP metric target' }] : []),
+          ...(RELEASES.uiV10 ? [{ to: '/admin/versions/v10', label: 'v10 before / after', flag: 'admin', hidden: true, hint: 'Design version 10: the seven approved features on screen (first chapter, safety, a plan per brief, check-in, pace, proactive chat, monthly recap)' }] : []),
           ...(RELEASES.uiV9 ? [{ to: '/admin/versions/v9', label: 'v9 before / after', flag: 'admin', hidden: true, hint: 'Design version 9: the app made calm (three onboarding questions, no coins, one Progress view, half the words)' }] : []),
           ...(RELEASES.buyerAgent ? [{ to: '/admin/buyer-agent', label: 'Buyer agent runs (older version)', flag: 'adminBuyerAgent', hidden: true, hint: 'Every buyer agent run in full; the Buyer agent report summarises it' }] : []),
         ]

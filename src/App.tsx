@@ -118,6 +118,8 @@ const V6BeforeAfterPage = lazy(() => import('./admin/pages/V6BeforeAfterPage').t
 const V7BeforeAfterPage = lazy(() => import('./admin/pages/V7BeforeAfterPage').then((m) => ({ default: m.V7BeforeAfterPage })))
 const V8BeforeAfterPage = lazy(() => import('./admin/pages/V8BeforeAfterPage').then((m) => ({ default: m.V8BeforeAfterPage })))
 const V9BeforeAfterPage = lazy(() => import('./admin/pages/V9BeforeAfterPage').then((m) => ({ default: m.V9BeforeAfterPage })))
+const V10BeforeAfterPage = lazy(() => import('./admin/pages/V10BeforeAfterPage').then((m) => ({ default: m.V10BeforeAfterPage })))
+const HelpNowPageV10 = lazy(() => import('./v10/HelpNowPageV10'))
 const NextHubPage = lazy(() => import('./admin/next/pages/NextHubPage').then((m) => ({ default: m.NextHubPage })))
 const NamingV2Page = lazy(() => import('./admin/next/pages/NamingV2Page').then((m) => ({ default: m.NamingV2Page })))
 const ChaptersExplainedPage = lazy(() => import('./admin/next/pages/ChaptersExplainedPage').then((m) => ({ default: m.ChaptersExplainedPage })))
@@ -375,6 +377,14 @@ export default function App() {
               <Route path="versions/v9" element={
                 <ModuleGuard module="admin">
                   <V9BeforeAfterPage />
+                </ModuleGuard>
+              } />
+            )}
+            {/* U261 (J350): design v10 (the seven approved features) before / after, for sign-off. Staging only (RELEASES). */}
+            {RELEASES.uiV10 && (
+              <Route path="versions/v10" element={
+                <ModuleGuard module="admin">
+                  <V10BeforeAfterPage />
                 </ModuleGuard>
               } />
             )}
@@ -702,6 +712,8 @@ export default function App() {
               }
             />
             {/* Help is open: someone locked out of their account still needs it. */}
+            {/* U261: "Get help now" (design v10). Open without signing in: help must never sit behind an account. */}
+            {RELEASES.uiV10 && <Route path="/help-now" element={<Suspense fallback={null}><HelpNowPageV10 /></Suspense>} />}
             <Route
               path="/help"
               element={

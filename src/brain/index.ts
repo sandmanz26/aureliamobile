@@ -15,3 +15,5 @@ export { steer, CHECK_IN_ITEM, CHANGE_LABEL, STEER_RULES, type CheckIn, type Ste
 export { pacingPlan, chapterLength, catchUp, reminderFor, PACING_MODES, type PacingMode, type ReminderInput, type Reminder } from '../admin/data/pacing'
 export { monthlyRecap, recapFromPlan, type PlayedChapter, type Recap, type RecapCard } from '../admin/data/wrapped'
 export { recommendFromPlan, INSIGHT_PLAN, type PlanRecommendation } from '../chat/proactive'
+// Design v10 (U261): helpers that only combine the exports above.
+export { sessionCautions, exampleRecap, planOutline, planLead, type SessionCaution } from './appHelpers'

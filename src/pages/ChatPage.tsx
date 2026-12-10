@@ -1,11 +1,12 @@
 import { WandSparkles } from 'lucide-react'
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AddSheet } from '../components/chat/AddSheet'
 import { EXPERIMENTS, addOptionTitles, asOptions } from '../chat/addOptions'
 import { chapterTitle } from '../chat/chapter'
 import { ReviewSheet } from '../components/chat/ReviewSheet'
 import { RELEASES } from '../versions/releases'
+import { useV10 } from '../v10/useV10'
 import { PageMeta } from '../components/PageMeta'
 import { ChatComposer } from '../components/chat/ChatComposer'
 import { ChatMessageItem } from '../components/chat/ChatMessageItem'
@@ -79,6 +80,10 @@ function TypingDots() {
   )
 }
 
+
+// v10 (U261): loads the AI brain, so only when shown.
+const FlipPlanCardV10 = lazy(() => import('../v10/FlipPlanCardV10'))
+
 export function ChatPage() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -138,6 +143,8 @@ export function ChatPage() {
   const v3 = useUiVersion() >= 3
   const v4 = useUiVersion() >= 4
   const v9 = useUiVersion() >= 9 && RELEASES.uiV9
+  // v10 (U261): the plan for the brief, proactive chat from the plans, Get help now.
+  const v10 = useV10()
   const v5 = useUiVersion() >= 5
   // v8 (U243, A94; staging only): Aurelia speaks first, from the connected Data sources.
   const proactiveOn = useUiVersion() >= 8 && RELEASES.proactiveChat
@@ -174,6 +181,7 @@ export function ChatPage() {
   // getting one.
   const firstBuild = messages.findIndex((message) => message.build)
   const counted = v4 ? (firstBuild < 0 ? [] : messages.slice(firstBuild)) : messages
+  const lastBrief = [...messages].reverse().find((m) => m.from === 'user' && !m.attachment && m.text.trim().length > 0)?.text ?? null
   const sends = counted.filter((message) => message.from === 'user' && !message.attachment).length
   const limited = isEnabled('chat.freeLimit') && sends >= FREE_SENDS
   const insightsSlug = findSession(sessionSlug ?? draft.slug)?.slug
@@ -860,6 +868,7 @@ export function ChatPage() {
   const proactiveMessage = proactive && (
     <ProactiveMessage
       proactive={proactive}
+      plan={v10}
       onPlay={(slug) => navigate(`/play/${slug}`)}
       onDismiss={() => dismissProactive(true)}
       onRestore={() => dismissProactive(false)}
@@ -998,6 +1007,13 @@ export function ChatPage() {
             )
           })}
 
+          {/* v10 (U261): the person's latest words, matched to a plan in plain words. */}
+          {v10 && lastBrief && (
+            <Suspense fallback={null}>
+              <FlipPlanCardV10 brief={lastBrief} />
+            </Suspense>
+          )}
+
           {/* v8 (U243): the latest thing in the thread, so it is what the chat opens on. */}
           {!empty && proactiveMessage}
 
@@ -1106,6 +1122,14 @@ export function ChatPage() {
               around it reads as fine print somebody hopes you will skip. */}
           <p className="px-20 text-center text-[12px] font-light leading-[19px] text-[#9D9D9D]">
             {v9 ? 'Aurelia can make mistakes.' : 'Aurelia AI can make mistakes. Check important info.'}
+            {v10 && (
+              <>
+                {' '}
+                <Link to="/help-now" className="u-tap text-text-secondary underline underline-offset-2">
+                  Get help now
+                </Link>
+              </>
+            )}
           </p>
 
           <div className="px-20">

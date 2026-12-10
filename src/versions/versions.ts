@@ -55,6 +55,7 @@ export const CAPTURED: Record<number, string[]> = {
   7: ['onboarding', 'create', 'progress', 'me'],
   8: ['onboarding', 'create', 'progress', 'me'],
   9: ['onboarding', 'create', 'progress', 'me'],
+  10: ['onboarding', 'create', 'chat', 'player', 'settings', 'progress', 'me'],
 }
 
 /** True when every preview carries its own changes (U250: bullets beside each screenshot, no grouped list). */
@@ -391,6 +392,41 @@ export const UI_VERSIONS: UiVersion[] = [
             {
               group: 'Good to know',
               items: ['Includes everything in Version 8.', 'Staging only. Switching to v8 restores it exactly.'],
+            },
+          ],
+        },
+      ]
+    : []),
+  // v10 (U261, J350): v9 + the seven approved features on screen. Staging only (RELEASES.uiV10); not in PRODUCTION_VERSIONS.
+  ...(RELEASES.uiV10
+    ? [
+        {
+          id: 10,
+          name: 'Version 10',
+          summary: 'Everything in v9, plus the seven approved features: a first chapter in three minutes, help when it is needed, a plan for every brief, a check-in that steers, your pace, and a monthly recap.',
+          previews: [
+            { key: 'onboarding', screen: 'Onboarding', before: shot(9, 'onboarding'), after: shot(10, 'onboarding'), caption: 'Three questions, then your first chapter.', changes: ['How are you, in a sentence?', 'Then strength and minutes', 'An honest wait, real timing', 'Ready-made chapter after 40 s'] },
+            { key: 'create', screen: 'Create', before: shot(9, 'create'), after: shot(10, 'create'), caption: 'What you type gets a plan.', changes: ['Your words matched to a plan', 'First chapters in plain words', 'Next for you: one Start button'] },
+            { key: 'chat', screen: 'Chat', before: '/versions/v10/before-chat.webp', after: shot(10, 'chat'), caption: 'Aurelia opens with a chapter from your plan.', changes: ['Opens with your plan’s chapter', 'Your plan under your message', 'Get help now, one tap'] },
+            { key: 'player', screen: 'Check-in', before: '/versions/v10/before-player.webp', after: shot(10, 'player'), caption: 'One question before and after; one sentence back.', changes: ['Mood 0–10, before and after', 'One sentence on the next chapter', 'Counts as today’s check-in'] },
+            { key: 'settings', screen: 'Settings', before: '/versions/v10/before-settings.webp', after: shot(10, 'settings'), caption: 'Your pace and one reminder a day.', changes: ['Standard, short track, carer, shift', 'One reminder, to your calendar', 'Optional health notes'] },
+            { key: 'progress', screen: 'Progress', before: shot(9, 'progress'), after: shot(10, 'progress'), caption: 'Your month, in five cards.', changes: ['Your month as the story', 'Five cards, one to share', 'Example until you have a month'] },
+            { key: 'me', screen: 'Me', before: shot(9, 'me'), after: shot(10, 'me'), caption: 'Get help now, always in reach.', changes: ['Get help now in Me', 'Helplines for your country'] },
+          ],
+          changes: [
+            {
+              group: 'New',
+              items: [
+                'A first chapter in three minutes: three questions, an honest wait, then play.',
+                'A plan for every brief, in plain words, on Create and in chat.',
+                'A check-in after each chapter that says what changes next.',
+                'Your pace and one daily reminder in Settings; the monthly recap on Progress.',
+                'Get help now in Me and chat; safety notes on a session when your health notes apply.',
+              ],
+            },
+            {
+              group: 'Good to know',
+              items: ['Includes everything in Version 9.', 'Staging only. Switching to v9 restores it exactly.'],
             },
           ],
         },
