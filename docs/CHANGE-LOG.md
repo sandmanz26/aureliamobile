@@ -19,6 +19,10 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-10 — Handoff snapshot and approved features (U258, J347)
+
+Docs plus a small data change, staging only for the app part. New `docs/HANDOFF-AI-2026-12-10.md` (supersedes the 9 Dec snapshot) so another AI can continue cold; the business owner's approval of the recommended features (A99, O59): `LoopStatus` gains `'approved'` ("Approved, next to build") on the seven What's next features and `AppFeature.approved` on the Feature review v2 top seven, with the tag on both pages. Reached: `web_app`, `admin_cms`. Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-10 — Weekly delivery report PDF (U257, J346)
 
 Docs only: `docs/reports/2026-12-10-weekly-delivery.pdf` (11 pages) for the business owner on the 7 items promised this week, built by `scripts/report/build-weekly-delivery.mjs` with fresh screenshots in `docs/reports/weekly-2026-12-10/`. Reached: `web_app`, `admin_cms`. Not `web_prod`. Not `mobile_app`.
