@@ -152,7 +152,8 @@ wants it.
    judgements, weights, and append to `READINESS_HISTORY` (the test fails until
    the last entry matches the computed scores). *Intent:* the Dashboard's
    readiness numbers must never lag the model.
-9. **Every request gets the full record:** a J-entry (`WORK-JOURNAL.md`, copied to
+9. **Every request gets the full record:** its own file `docs/requests/J###-<slug>.md`
+   (J348, see rule 19), a J-entry (`WORK-JOURNAL.md`, copied to
    HANDOFF §17.1); every code or docs change also a U-entry (`UPDATE-LOG.md`, copied
    to §17.2) plus a patch in `docs/update-log/patches/U###-<sha>.patch`; a
    `CHANGE-LOG.md` entry with a true "Reached:" line; HANDOFF §4 rewritten with its
@@ -190,6 +191,17 @@ wants it.
 17. **The product owner prefers background agents**, and a cheaper model for
     documentation-only tasks. Run long builds as background agents on their own
     worktrees and reserve the strongest model for design, models and code.
+19. **Every request or change has its own `.md` file (owner, 10 Dec 2026, J348).**
+    `docs/requests/J###-<short-slug>.md`, one per journal entry, with the U### in
+    its header when code changed, in the fixed template of `docs/requests/README.md`
+    (original request, interpretation and assumptions, what was done, files and
+    pages, staging location in words, goal / baseline / done when, results and
+    numbers, verification, commits, open questions, related research, reports and
+    patches). Created in the same push as the J-entry, listed in
+    `docs/requests/INDEX.md` newest first. J001 to J299 are generated stubs; J300
+    on are detailed. `records.test.ts` fails when a journal id from J300 on has no
+    file or is missing from the index. *Intent:* other people and agents can read
+    exactly what was asked and done without the chat.
 18. Also standing: write "the business owner" and "the product owner", never a
     personal name; no Prettier; never print the site-lock password; hidden prep
     work (`/simulator`, `/admin/next`) stays hidden and is linked from nowhere;

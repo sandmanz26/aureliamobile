@@ -161,6 +161,12 @@ Each of these came from the owner, or from a mistake that was expensive once.
     `danielaurelia26/aureliabase_knowledge` holds the wiki as Markdown, made
     by `scripts/knowledge/export.py`. Run and push it only when the owner
     asks; never as part of other work.
+15. **Every request or change has its own `.md` file** (owner, 10 Dec 2026,
+    J348): `docs/requests/J###-<short-slug>.md`, one per journal entry, with
+    the U### in its header when code changed, in the template of
+    `docs/requests/README.md`; created in the same push as the J row and listed
+    in `docs/requests/INDEX.md` (newest first). `records.test.ts` fails when a
+    journal id from J300 on has no file or is missing from the index.
 
 ---
 

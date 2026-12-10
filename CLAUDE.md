@@ -512,6 +512,16 @@ short, current knowledge another AI needs: people, release rules, state,
 positions taken, traps. Update it on every request, rewriting stale lines, and
 move its "Covers up to J###" line; the same test fails when it is behind.
 
+**Every request or change has its own `.md` file** (owner, 2026-12-10, J348):
+`docs/requests/J###-<short-slug>.md`, one per journal entry, with the U### in its
+header when code changed, using the fixed template in `docs/requests/README.md`
+(original request, interpretation, what was done, files and pages, staging
+location, goal / baseline / done when, results, verification, commits, open
+questions, related documents). Create it in the same push as the J-entry and add
+it to `docs/requests/INDEX.md` (newest first). `src/guides/records.test.ts` fails
+`npm run check` when a journal id from J300 on has no file or is missing from the
+index. Write "the business owner" and role names, no secrets.
+
 ## Design versions (staging, and production since U054)
 
 `src/versions/versions.ts` lists switchable design versions; the picker sits

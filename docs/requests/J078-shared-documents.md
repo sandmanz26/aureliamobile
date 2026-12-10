@@ -1,0 +1,56 @@
+# J078 · Shared documents
+
+| | |
+| --- | --- |
+| **Date** | 2026-11-12 |
+| **Requested by** | Not stated in the journal row |
+| **Kind** | Doc |
+| **Journal** | J078 in `docs/WORK-JOURNAL.md` |
+| **Update** | U114 (`4c89df1`) in `docs/UPDATE-LOG.md` |
+
+> Backfilled on 10 Dec 2026 from the journal row (and the update-log row where one exists). Nothing here is newer than those logs.
+
+## Original request
+
+Shared documents: no personal names, no internal ids, plainer wording; `/guide` synced to production | docs only
+
+## Interpretation and assumptions
+
+None recorded beyond the request as written.
+
+## What was done
+
+No personal names on shared surfaces (the J078 rule): the B2B2C wiki pages, the funnel and buyer-agent admin texts, the wiki card and the /__demo description now say "the business owner" or "the brief"; the plan page drops internal ids.
+
+## Files and pages touched
+
+Not listed in the logs for this request.
+
+## Staging location
+
+- Branches (from CHANGE-LOG): `web_app`, `admin_cms`, `web_prod`.
+
+## Goal, baseline and "done when"
+
+Not recorded for this request in the logs.
+
+## Results and numbers
+
+No before / after figures are recorded for this request in the logs.
+
+## Verification
+
+Not recorded separately in the logs for this request. The standing rule is that typecheck, lint and `npx vitest run src/guides` pass before every push.
+
+## Commits
+
+- `4c89df1` 2026-11-24 code / content commit recorded in the update log (U114)
+
+## Open questions and follow-ups
+
+- None recorded for this request.
+
+## Related research, reports and patches
+
+- `docs/CHANGE-LOG.md`: "2026-11-24 — Creator retreat funnel; no names on shared surfaces (U113, U114, J159)"
+- `docs/update-log/patches/U114-4c89df1.patch`

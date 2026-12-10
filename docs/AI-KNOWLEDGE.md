@@ -124,6 +124,7 @@ the state now). History lives in HANDOFF §17, `WORK-JOURNAL.md`,
 | Hidden prep work stays hidden: `/simulator` and `/admin/next` (prepared before approval) are reachable only by URL, in no menu, until he approves. | J292 window |
 | Check the admin in **dark mode** too; `npm run qa:contrast` must report 0. | J211 |
 | Never print or write the site-lock password. | owner |
+| **Every request or change has its own `.md` file** `docs/requests/J###-<slug>.md` (template in `docs/requests/README.md`, U### in its header when code changed), created in the same push as the J row and listed in `docs/requests/INDEX.md` newest first. `records.test.ts` fails from J300 on without it. | owner, J348 |
 
 ### Logging duties (every request, same commit)
 
@@ -132,6 +133,7 @@ the state now). History lives in HANDOFF §17, `WORK-JOURNAL.md`,
 | Always | Where |
 | --- | --- |
 | J row | `WORK-JOURNAL.md` index (+ Open items if something waits) |
+| Its own file `J###-<slug>.md` + a row in `INDEX.md` (newest first) | `docs/requests/` |
 | Copy of the J row | `HANDOFF.md` §17.1 |
 | §4 rewritten, "State as of J### / U###" moved | `HANDOFF.md` |
 | This file updated, "Covers up to" moved | `AI-KNOWLEDGE.md` |
@@ -139,7 +141,7 @@ the state now). History lives in HANDOFF §17, `WORK-JOURNAL.md`,
 | Ask status changed | EUGENE-CONTEXT §0 |
 | **Code also:** U entry + patch `docs/update-log/patches/U###-<sha>.patch` + §17.2 row | `UPDATE-LOG.md` |
 
-`src/guides/records.test.ts` fails when §17, §4's "State as of" or "Covers up to" is behind. Commits end with the session's attribution trailer.
+`src/guides/records.test.ts` fails when §17, §4's "State as of", "Covers up to" or a `docs/requests/` file (from J300) is behind. Commits end with the session's attribution trailer.
 
 ## 1 · People and roles
 

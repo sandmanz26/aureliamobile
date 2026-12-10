@@ -3,6 +3,7 @@ import handoff from '../../docs/HANDOFF.md?raw'
 import journal from '../../docs/WORK-JOURNAL.md?raw'
 import updateLog from '../../docs/UPDATE-LOG.md?raw'
 import knowledge from '../../docs/AI-KNOWLEDGE.md?raw'
+import requestsIndex from '../../docs/requests/INDEX.md?raw'
 
 // Owner, 17 Nov 2026 (J109): every request and every change must also be in
 // HANDOFF.md, so nothing is lost. Its §17 copies the index rows of the
@@ -47,5 +48,30 @@ describe('HANDOFF.md §4', () => {
     const m = handoff.match(/State as of (J\d{3}) \/ (U\d{3})/)
     expect(m?.[1], 'rewrite HANDOFF §4 and its "State as of" line').toBe(latestJ)
     expect(m?.[2], 'rewrite HANDOFF §4 and its "State as of" line').toBe(latestU)
+  })
+})
+
+// Owner, 10 Dec 2026 (J348): every request or change has its own .md file in
+// docs/requests/, named J###-<slug>.md, so other people and agents can read
+// it. Enforced from J300 on (older entries have generated stubs).
+describe('docs/requests', () => {
+  const files = Object.keys(import.meta.glob('../../docs/requests/J*.md', { query: '?raw', import: 'default' }))
+  const names = files.map((f) => f.split('/').at(-1) ?? '')
+  const journalIds = ids(journal, 'J').filter((id) => Number(id.slice(1)) >= 300)
+
+  it('has a J###-<slug>.md file for every journal request from J300 on', () => {
+    expect(journalIds.length).toBeGreaterThan(40)
+    const missing = journalIds.filter((id) => !names.some((n) => new RegExp(`^${id}-[a-z0-9-]+\\.md$`).test(n)))
+    expect(missing, 'write docs/requests/J###-<slug>.md (see docs/requests/README.md)').toEqual([])
+  })
+
+  it('has at most one file per request id', () => {
+    const seen = names.map((n) => n.slice(0, 4))
+    expect(seen.filter((id, i) => seen.indexOf(id) !== i)).toEqual([])
+  })
+
+  it('lists every request from J300 on in INDEX.md', () => {
+    const listed = new Set([...requestsIndex.matchAll(/^\| (J\d{3}) \|/gm)].map((m) => m[1]))
+    expect(journalIds.filter((id) => !listed.has(id))).toEqual([])
   })
 })
