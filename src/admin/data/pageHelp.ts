@@ -75,10 +75,10 @@ export const PAGE_HELP: Record<string, PageHelp> = {
     note: 'Durations are ranges and the timeline draws their middle. Funnel targets are the Business funnel’s own; headcounts are assumptions, not hires.',
   },
   '/admin/feature-review': {
-    what: 'A simulated review of every consumer feature: six personas from persona set v5 walk each feature, a five-part rubric scores it, and two rounds turn the scores into what to build, improve or remove.',
-    how: ['Behind the scenes shows how the research ran and what changed between the two rounds.', 'The matrix scores each feature per persona from 0 to 100; tap a feature for its rubric and what round 2 changed. On a phone each feature is a card.', 'Features needed lists the recommendations, Must first; tap one for the evidence, the funnel target it should move, effort and dependency.'],
-    terms: [['Need fit', 'Whether the feature answers what the persona came for.'], ['Uplift', 'The assumed change to a funnel target, in percentage points.']],
-    note: 'Simulated, not real users. Scores are our judgement; funnel targets are the Business funnel’s own; uplifts and effort are assumptions.',
+    what: 'A simulated review of every consumer app feature, existing and recommended: where it lives, the problem, persona scores with reasons, a spec, and its impact on a product goal from 2,000 simulated draws, with mockup plans for the top features and a printable report.',
+    how: ['Statistical impact maps each feature’s mean uplift against effort, shows its range across the draws and adds the top features up per goal.', 'Every feature, ranked by impact: today’s value, the expected value with its likely range, the effect and the chance of reaching the target. Tap a feature for its screens, versions, persona reasons, spec, sensitivity and mockup.', 'Mockup plans sketch the top features as phone wireframes with numbered callouts and a flow; where design v9 already has it, a real screenshot.', 'Export PDF opens the report for the business owner; print it or save it as a PDF.'],
+    terms: [['Uplift', 'The assumed change to a goal, in percentage points.'], ['Likely range', 'The 10th to 90th percentile of the simulated draws.'], ['Effect size', 'Cohen’s h between today’s value and today’s value plus the mean uplift: under 0.2 is very small.'], ['Sensitivity', 'Which assumption moves the expected value most.']],
+    note: 'Simulated, not real users. Scores are our judgement; targets are the product goals’ closed pilot targets; uplifts, the simulated → real gap and effort are assumptions.',
   },
   '/admin/brain-dashboard': {
     what: 'The AI brain in one view. It leads with how ready the AI brain is for the real market, then shows what blocks it and the main counts behind it.',

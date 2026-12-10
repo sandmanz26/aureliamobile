@@ -93,6 +93,7 @@ const PredictionsPage = lazy(() => import('./admin/pages/brain/PredictionsPage')
 const ProductGoalsPage = lazy(() => import('./admin/pages/ProductGoalsPage').then((m) => ({ default: m.ProductGoalsPage })))
 const WhatsNextPage = lazy(() => import('./admin/pages/WhatsNextPage').then((m) => ({ default: m.WhatsNextPage })))
 const FeatureReviewPage = lazy(() => import('./admin/pages/FeatureReviewPage').then((m) => ({ default: m.FeatureReviewPage })))
+const FeatureReviewPrintPage = lazy(() => import('./admin/pages/FeatureReviewPrintPage').then((m) => ({ default: m.FeatureReviewPrintPage })))
 const RoadmapPage = lazy(() => import('./admin/pages/RoadmapPage').then((m) => ({ default: m.RoadmapPage })))
 const BrainDashboardPage = lazy(() => import('./admin/pages/BrainDashboardPage').then((m) => ({ default: m.BrainDashboardPage })))
 const CommandCenterPage = lazy(() => import('./admin/pages/CommandCenterPage').then((m) => ({ default: m.CommandCenterPage })))
@@ -202,6 +203,9 @@ export default function App() {
               </Suspense>
             }
           />
+
+          {/* Feature review report: a portal outside the admin shell, staging only (RELEASES). */}
+          {RELEASES.featureReview && <Route path="/admin/feature-review/print" element={<Suspense fallback={<PageSkeleton />}><FeatureReviewPrintPage /></Suspense>} />}
 
           {/* Super-admin CMS — its own shell, outside the consumer app layout */}
           <Route path="/admin" element={<AdminLayout />}>

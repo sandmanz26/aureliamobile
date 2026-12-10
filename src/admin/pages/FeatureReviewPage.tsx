@@ -1,6 +1,7 @@
-import { ArrowDown, ArrowRight, Hammer, RefreshCw, Scissors, Sparkles, Wrench } from 'lucide-react'
+import { ArrowDown, ArrowRight, FileDown, Hammer, RefreshCw, Scissors, Sparkles, Wrench } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { useState, type ReactNode } from 'react'
-import { Chip, DetailDrawer, DetailList, Disclosure, KeyFact, KeyFacts, Lead, ReadHeader, ReadPage, ScanList, Section } from '../components/read'
+import { Chip, DetailDrawer, DetailList, Disclosure, KeyFact, KeyFacts, ReadHeader, ReadPage, Section } from '../components/read'
 import { READ, type ChipTone } from '../components/read/type'
 import {
   BAND_LABEL,
@@ -24,8 +25,13 @@ import {
   type Kind,
   type Priority,
   type Recommendation,
-  type ReviewedFeature,
 } from '../data/featureReview'
+import { APP_FEATURES, SCREENSHOTS, TOP_COUNT, impactOf, ptsText, topFeatures, waterfalls } from '../data/featureReviewV2'
+import { mockupOf } from '../data/featureMockups'
+import { FeatureDetail } from '../components/featureReview/FeatureDetail'
+import { FeatureTable } from '../components/featureReview/FeatureTable'
+import { ForestPlot, GoalWaterfall, ImpactEffortChart } from '../components/featureReview/ImpactCharts'
+import { MockupPlanView, ScreenshotFrame } from '../components/featureReview/PhoneWireframe'
 
 /**
  * Admin → Overview → Feature review (staging only, RELEASES.featureReview).
@@ -167,23 +173,11 @@ function Matrix({ onOpen }: { onOpen: (id: string) => void }) {
   )
 }
 
-function FeatureDrawer({ f, onClose }: { f: ReviewedFeature | null; onClose: () => void }) {
-  const r1 = f?.round1 ? featureScore(f, 1) : null
+function FeatureDrawer({ id, onClose }: { id: string | null; onClose: () => void }) {
+  const f = APP_FEATURES.find((x) => x.id === id) ?? null
   return (
-    <DetailDrawer open={!!f} title={f?.name ?? ''} kicker="Feature" icon={<Sparkles size={20} />} meta={f ? <Chip tone="info">{METRIC_LABEL[f.metric]}</Chip> : undefined} onClose={onClose}>
-      {f && (
-        <div className="flex flex-col gap-16">
-          <DetailList
-            rows={[
-              { label: 'Where', value: f.where },
-              { label: 'Score across personas', value: r1 !== null && r1 !== featureScore(f) ? `${featureScore(f)} (round 1: ${r1})` : `${featureScore(f)}` },
-              ...RUBRIC.filter((d) => d.id !== 'need').map((d) => ({ label: d.label, value: `${f.rubric[d.id as Exclude<typeof d.id, 'need'>]} of 5 · ${d.question}` })),
-              { label: 'Need fit per persona', value: PERSONAS.map((p) => `${p.name} ${f.need[p.id]}`).join(' · ') },
-              ...(f.round1 ? [{ label: 'What round 2 changed', value: f.round1.why }] : []),
-            ]}
-          />
-        </div>
-      )}
+    <DetailDrawer open={!!f} title={f?.name ?? ''} kicker={f?.status === 'new' ? 'New feature' : 'Feature'} icon={<Sparkles size={20} />} meta={f ? <Chip tone="info">{METRIC_LABEL[f.metric]} {ptsText(impactOf(f).meanLift)}</Chip> : undefined} onClose={onClose}>
+      {f && <FeatureDetail f={f} />}
     </DetailDrawer>
   )
 }
@@ -210,25 +204,64 @@ function RecDrawer({ r, onClose }: { r: Recommendation | null; onClose: () => vo
 export function FeatureReviewPage() {
   const [featureId, setFeatureId] = useState<string | null>(null)
   const [recId, setRecId] = useState<string | null>(null)
-  const needed = sortedRecommendations(['build', 'improve'])
-  const must = RECOMMENDATIONS.filter((r) => r.priority === 'Must').length
-  const feature = FEATURES.find((f) => f.id === featureId) ?? null
+  const must = APP_FEATURES.filter((f) => f.priority === 'Must').length
   const rec = RECOMMENDATIONS.find((r) => r.id === recId) ?? null
+  const top = topFeatures()
 
   return (
     <ReadPage>
       <ReadHeader
         title="Feature review"
-        purpose="Every feature of the consumer app walked through by six personas from persona set v5, scored against the AI brain’s models in two rounds, and turned into what to build, improve or remove. Simulated: no real user scored anything."
-        meta={<Chip tone="warning">Simulated</Chip>}
+        purpose="Every feature of the consumer app, existing and recommended, walked through by six personas from persona set v5, with where it lives, the problem, a spec, and its impact on a product goal from 2,000 simulated draws. Simulated: no real user scored anything."
+        meta={
+          <>
+            <Chip tone="warning">Simulated</Chip>
+            <Link to="/admin/feature-review/print?print=1" target="_blank" rel="noopener" className="inline-flex items-center gap-6 rounded-8 border border-adm-line bg-adm-surface px-10 py-4 text-[14px] font-semibold text-adm-ink hover:bg-adm-hover">
+              <FileDown size={16} aria-hidden="true" /> Export PDF
+            </Link>
+          </>
+        }
       />
 
       <KeyFacts>
-        <KeyFact value={FEATURES.length} label="Features reviewed" />
-        <KeyFact value={PERSONAS.length} label="Personas from set v5" />
-        <KeyFact value={needed.length} label="Features needed" />
+        <KeyFact value={APP_FEATURES.length} label="App features reviewed" note={`${FEATURES.length} existing, ${APP_FEATURES.length - FEATURES.length} new`} />
+        <KeyFact value="1,000" label="Simulated people" note={`In ${PERSONAS.length} personas`} />
+        <KeyFact value={TOP_COUNT} label="Top features with a mockup" />
         <KeyFact value={must} label="Must-haves" />
       </KeyFacts>
+
+      <Section id="impact" eyebrow="Statistical impact" title="What each feature could move" summary="Mean uplift on the feature’s own goal against effort, the range across the draws, and how the top features add up per goal. Every number is simulated from our models, not measured.">
+        <div className="grid min-w-0 gap-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <ImpactEffortChart onOpen={setFeatureId} />
+          <ForestPlot onOpen={setFeatureId} />
+        </div>
+        <div className="grid min-w-0 gap-8 lg:grid-cols-2">
+          {waterfalls().map((w) => <GoalWaterfall key={w.metric} metric={w.metric} />)}
+        </div>
+      </Section>
+
+      <Section id="features" eyebrow="In depth" title="Every feature, ranked by impact" summary="Today’s value of the goal, the expected value with the feature (median and likely range), the effect, the chance of reaching the target and how many simulated people it serves. Tap a feature for its screens, persona reasons, spec and mockup.">
+        <FeatureTable onOpen={setFeatureId} />
+      </Section>
+
+      <Section id="mockups" eyebrow="Mockup plans" title={`The top ${TOP_COUNT}, sketched`} summary="Low to mid fidelity wireframes in the app’s own colours and type, with numbered callouts and the flow. Where design v9 already has it, a real screenshot.">
+        <div className="flex min-w-0 flex-col gap-16">
+          {top.map((f, i) => {
+            const plan = mockupOf(f.id)
+            const shot = SCREENSHOTS[f.id]
+            return (
+              <article key={f.id} className={`${READ.card} flex min-w-0 flex-col gap-10`}>
+                <button type="button" onClick={() => setFeatureId(f.id)} className="flex flex-wrap items-baseline gap-x-10 gap-y-2 text-left">
+                  <h3 className={READ.h3}>{i + 1}. {f.name}</h3>
+                  <span className="text-[14px] text-adm-muted">{METRIC_LABEL[f.metric]} {ptsText(impactOf(f).meanLift)}</span>
+                </button>
+                <p className="text-[14px] leading-[1.5] text-adm-ink-2">{f.recommendation}</p>
+                {plan ? <MockupPlanView plan={plan} /> : shot ? <ScreenshotFrame src={shot.src} caption={shot.caption} /> : null}
+              </article>
+            )
+          })}
+        </div>
+      </Section>
 
       <Section id="behind" eyebrow="Behind the scenes" title="How the research ran" summary="Ten inputs, six persona walkthroughs per feature, one rubric, two rounds.">
         <ProcessDiagram />
@@ -273,27 +306,6 @@ export function FeatureReviewPage() {
         <Matrix onOpen={setFeatureId} />
       </Section>
 
-      <Section id="needed" eyebrow="Recommendations" title="Features needed and why" summary="Must first. Each with its evidence, the funnel target it should move, effort and whether it waits on the backend.">
-        <ScanList
-          label="Features needed"
-          onOpen={setRecId}
-          items={needed.map((r) => ({
-            id: r.id,
-            title: r.title,
-            lead: <Lead>{KIND_ICON[r.kind]}</Lead>,
-            line: r.problem,
-            chips: (
-              <>
-                <Chip tone={PRIORITY_TONE[r.priority]}>{r.priority}</Chip>
-                <Chip tone="info">{METRIC_LABEL[r.metric]} {pts(r.uplift)}</Chip>
-                <Chip>{weeks(r.effort)}</Chip>
-                <Chip tone={r.backend ? 'warning' : 'good'} dashed={!r.backend}>{r.backend ? 'Needs backend' : 'No backend'}</Chip>
-              </>
-            ),
-          }))}
-        />
-      </Section>
-
       <Section id="groups" eyebrow="Decision" title="Improve, build or remove" summary="The same recommendations, grouped by what they do to the app.">
         <div className="grid min-w-0 gap-8 lg:grid-cols-3">
           {(['improve', 'build', 'remove'] as Kind[]).map((k) => (
@@ -314,7 +326,7 @@ export function FeatureReviewPage() {
         </div>
       </Section>
 
-      <FeatureDrawer f={feature} onClose={() => setFeatureId(null)} />
+      <FeatureDrawer id={featureId} onClose={() => setFeatureId(null)} />
       <RecDrawer r={rec} onClose={() => setRecId(null)} />
     </ReadPage>
   )

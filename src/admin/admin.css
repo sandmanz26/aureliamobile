@@ -137,6 +137,24 @@
   .adm-root :is(table, td, th, dd, [data-key-fact], .tabular-nums) { font-variant-numeric: tabular-nums; }
   .adm-root :is(h1, h2, h3) { text-wrap: balance; }
 }
+
+/* Feature review report (/admin/feature-review/print). The report renders
+   through a portal into <body>; while it is open the app shell (#root, with
+   the staging bar and every overlay) is hidden, on screen and in print. */
+body:has(.frp) #root { display: none; }
+.frp-page + .frp-page { margin-top: 32px; padding-top: 32px; border-top: 1px dashed var(--color-adm-line); }
+.frp-cover { min-height: 900px; }
+@media print {
+  @page { size: A4; margin: 14mm 14mm 16mm; }
+  html, body { background: #fff !important; }
+  .frp-noprint { display: none !important; }
+  .frp-page { break-after: page; }
+  .frp-page:last-child { break-after: auto; }
+  .frp-page + .frp-page { margin-top: 0; padding-top: 0; border-top: 0; }
+  .frp-cover { min-height: 250mm; }
+  .frp :is(figure, tr, li, .break-inside-avoid, .frp-mock) { break-inside: avoid; }
+  .frp { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
 .adm-root { color-scheme: light; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .adm-root { color-scheme: dark; }

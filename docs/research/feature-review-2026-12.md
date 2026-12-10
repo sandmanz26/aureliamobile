@@ -66,3 +66,59 @@ parent and the spiritual seeker are served least well.
   reason and clear privacy.
 - **One progress surface** (Could): words first, details behind More, instead
   of four ways to tell the same story.
+
+---
+
+# Version 2 (10 Dec 2026): in depth, with statistical impact
+
+Scoped to the consumer app. Data: `src/admin/data/featureReviewV2.ts` (tested
+in `featureReviewV2.test.ts`); mockups in `featureMockups.ts`, drawn by
+`src/admin/components/featureReview/`. Printable report:
+`/admin/feature-review/print` ("Export PDF" on the page); a static copy is
+`docs/reports/2026-12-10-feature-review.pdf`, built by
+`scripts/report/feature-review-pdf.mjs`.
+
+**21 features:** the 15 existing ones plus six recommended new ones (safety
+screen and crisis route, accounts that keep history, real first chapter with an
+honest wait, validated check-in scale, a clear Plus offer, a monthly recap). The
+first review's "gentle reminder" is merged into the existing reminder. Each
+feature has its screens, the design versions it appears in (v5–v9), the current
+state, the problem with evidence, a score and a reason per persona (new features
+are projected from the spec), the recommendation, a spec (user stories, flow,
+states, acceptance criteria), effort and dependencies.
+
+## Method of the impact
+
+- **Today's value** of the feature's goal (product goals tree) comes from the
+  buyer agents; every one of 2,000 seeded draws multiplies it by the simulated
+  → real gap (triangular 0.6 / 0.9 / 1.15), the same draws for every feature.
+- **The feature** adds its assumed uplift (points) with a chance of delivering:
+  the predictions model's uplift and chance where the feature is a candidate
+  there, else the persona review score.
+- **Shown:** today's median → the median with the feature and its 10th–90th
+  percentile; mean uplift; Cohen's h; chance of reaching the closed pilot target
+  before and after; simulated people served (the 1,000 agents grouped into the six
+  personas, our grouping, counted where need fit is 4 or 5); confidence (Medium
+  or Low, never High: nothing is measured); and the sensitivity to three
+  assumptions (the gap, the uplift size, the delivery chance).
+
+## Top 7 by mean uplift (simulated)
+
+| # | Feature | Goal | Today → expected (likely) | Mean uplift | Target chance |
+| --- | --- | --- | --- | ---: | --- |
+| 1 | Real first chapter, honest wait | Hears a session on the first visit | 79% → 81% (67–95%) | +2.3 | 80% → 84% |
+| 2 | First-run onboarding (three questions) | same | 79% → 82% (67–94%) | +2.1 | 80% → 84% |
+| 3 | Reminder at the chosen time | Back after a week | 5.8% → 8.1% (5.4–9.8%) | +2.1 | 0% → 0% |
+| 4 | A clear Plus offer | Pays for Plus | 8.0% → 9.4% (7.1–13%) | +1.7 | 0% → under 1% |
+| 5 | Simple player (resume) | Finishes their own first session | 47% → 49% (41–57%) | +1.7 | under 1% → 3% |
+| 6 | Chapter card and check-in | Feels better after a session | 49% → 50% (41–58%) | +1.6 | 2% → 5% |
+| 7 | Safety screen and crisis route | same | 49% → 50% (41–58%) | +1.6 | 2% → 6% |
+
+Mockup plans (phone wireframes in Aurelia tokens, numbered callouts, a flow
+strip) for 1, 3, 4, 5, 6 and 7; onboarding uses the real v9 screenshot.
+
+**Reading.** Every effect is very small (Cohen's h under 0.2). Back after a
+week reaches about 10.9% with all four of its features, short of 15%: features
+alone do not close retention. The expected values are driven mostly by today's
+simulated level (the gap assumption), not by the features. Safety is a Must
+for its risk, not its uplift.
