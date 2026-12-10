@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-10 — AI speed and quality appendix and Champions (U253, J342)
+
+The business owner's A32 and A50, staging only. Admin → Integrations → AI speed and quality (`RELEASES.aiSpeedQuality`): the generation pipeline per session with the latency budget per step against 30–60 s, parallel steps and the critical path, suppliers per step from the API Hub with latency and cost, caching (pre-generated beds, streamed first segment, cache by AKP combination), streaming-level quality bars, voice rubric, QA checklist and the fallback; model `src/admin/data/aiSpeedQuality.ts` (Fast config P95 33.7 s, first audio 3.7 s, $0.21 a session). Champions (`RELEASES.champions`): `src/admin/data/champions.ts` computes the AKP tournament's winner per StateFlip slot (500 champions, 57% effectiveness, simulated), shown on Admin → AI brain → Champions, as badges in the Wellness simulator and as a Dashboard tile. Research `docs/research/ai-speed-quality.md`; goals in productGoals.ts.
+
+Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-10 — Chapter repetition model (U252, J341)
 
 The business owner's A76: training's repetition mechanics in the chapter model. `src/admin/data/chapterRepetition.ts` (pure, tested): dose (minutes and reps), frequency (practice days a week), progressive overload, spaced revisits at growing intervals, deload chapters, skill stages as belts with time in grade, minimum effective dose, plateau detection and streak tolerance, over the one model's uplift. Linear vs repetition like for like: sleep at 15 min × 6 days 71 vs 75 days, 56% vs 54% chance. Admin → Chapters → Repetition (heatmap, stage ladder, calendar, sliders, comparison, goals, mechanics), Wellness simulator repeat markers, the Coach Planner forecast, `CHAPTER_REPETITION_GOAL` in productGoals. Research: `docs/research/chapter-repetition-model.md` (the draft, renamed and rewritten). Staging only (`RELEASES.chapterRepetition`).
