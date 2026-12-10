@@ -96,6 +96,8 @@ const FeatureReviewPage = lazy(() => import('./admin/pages/FeatureReviewPage').t
 const RoadmapPage = lazy(() => import('./admin/pages/RoadmapPage').then((m) => ({ default: m.RoadmapPage })))
 const BrainDashboardPage = lazy(() => import('./admin/pages/BrainDashboardPage').then((m) => ({ default: m.BrainDashboardPage })))
 const CommandCenterPage = lazy(() => import('./admin/pages/CommandCenterPage').then((m) => ({ default: m.CommandCenterPage })))
+const AiSpeedQualityPage = lazy(() => import('./admin/pages/AiSpeedQualityPage').then((m) => ({ default: m.AiSpeedQualityPage })))
+const ChampionsPage = lazy(() => import('./admin/pages/ChampionsPage').then((m) => ({ default: m.ChampionsPage })))
 const ApiHubPage = lazy(() => import('./admin/pages/ApiHubPage').then((m) => ({ default: m.ApiHubPage })))
 const AkpExplorerPage = lazy(() => import('./admin/pages/brain/AkpExplorerPage').then((m) => ({ default: m.AkpExplorerPage })))
 const AkpInsightsPage = lazy(() => import('./admin/pages/brain/AkpInsightsPage').then((m) => ({ default: m.AkpInsightsPage })))
@@ -320,6 +322,8 @@ export default function App() {
             {RELEASES.akp3 && <Route path="akp-3" element={<Akp3Page />} />}
             {/* U196 (J269, A48 + A47): staging only (RELEASES). */}
             {RELEASES.apiHub && <Route path="api-hub" element={<ApiHubPage />} />}
+            {RELEASES.aiSpeedQuality && <Route path="ai-speed-quality" element={<AiSpeedQualityPage />} />}
+            {RELEASES.champions && <Route path="champions" element={<ChampionsPage />} />}
             <Route path="dictionary" element={<DictionaryPage />} />
             {/* U147 (J206): the five functions of the AI brain as one model. */}
             <Route path="ai-brain" element={

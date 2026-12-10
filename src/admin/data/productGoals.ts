@@ -352,6 +352,37 @@ export const CHAPTER_REPETITION_GOAL: { metrics: MetricId[]; baseline: string; d
 }
 
 /**
+ * AI speed and quality (A32): the goals it moves. Primary: finishes their own
+ * first session (a wait or a poor voice loses people before the first minute);
+ * secondary: cost per StateFlip (the supplier mix and the cache set the cost of
+ * every chapter). Baseline and expected values are computed in
+ * aiSpeedQuality.ts (`presetBudget`), never typed here.
+ */
+export const AI_SPEED_QUALITY_GOAL: { metrics: MetricId[]; baseline: string; doneWhen: string; measureNow: string; measureLater: string; status: LoopStatus } = {
+  metrics: ['completion', 'cost-flip'],
+  baseline: 'No session is generated today: the app plays bundled sessions. Modelled, the no-cache premium configuration misses the 60 s ceiling at P95.',
+  doneWhen: `In the pilot, 95% of sessions are ready within 60 s (first audio within 10 s), every render passes the QA checklist (−16 LUFS ±1, true peak ≤ −2 dBTP), the voice scores 4.2 or more on the naturalness rubric, and finishes their own first session is at least ${pct(T.completion)}.`,
+  measureNow: 'Modelled on Admin → Integrations → AI speed and quality (latencies: vendor claims and assumptions).',
+  measureLater: 'Render timings and loudness meters logged per session by the backend; listener ratings on a sample; session-end events.',
+  status: 'proposed',
+}
+
+/**
+ * Champions (A50): the goals they move. Primary: feels better after a session
+ * (the champion is the AKP the tournament expects to lift the check-in most);
+ * secondary: simulation quality. The baseline is today's selection (core tier,
+ * modality, template), the champions are computed in champions.ts.
+ */
+export const CHAMPIONS_GOAL: { metrics: MetricId[]; baseline: string; doneWhen: string; measureNow: string; measureLater: string; status: LoopStatus } = {
+  metrics: ['felt', 'sim-quality'],
+  baseline: 'Today’s AKP selection (core tier, preferred modality, the sleep template) without a tournament; every champion number is simulated.',
+  doneWhen: `In the pilot, sessions built from champions beat the runner-up arm on the after-session check-in in a pre-registered A/B, and feels better after a session reaches ${pct(T.felt)}; until then the champion list is recomputed from check-ins every cohort.`,
+  measureNow: 'Simulated on Admin → AI brain → Champions (evidence-weighted uplift from the model, 400 simulated sessions per slot).',
+  measureLater: 'Champion vs challenger arms in the pilot, scored by check-in uplift, completion and rating (the API Hub tournament’s signals).',
+  status: 'shipped-sim',
+}
+
+/**
  * The business owner's ten metrics (J150 shortlist, A20), each placed in the
  * tree: a goal id where one carries it, or `null` with where it waits.
  */

@@ -22,6 +22,8 @@ import {
   type SafetyFlag,
   type SimResult,
 } from '../data/wellnessSim'
+import { championFor, championIdsFor, type Champion } from '../data/champions'
+import { ChampionBadge, ChampionWhy } from '../components/ChampionBadge'
 import { SEGMENT_LABEL, mmss, scriptText, simulateMedia, type ChapterMedia, type LaneKind, type MediaSim } from '../data/wellnessSimMedia'
 
 const SLOT_ICON = { practice: ScrollText, voice: Mic, music: Music, image: ImageIcon } as const
@@ -88,6 +90,12 @@ export function WellnessSimPage() {
               { label: 'Why it was picked', value: <ul className="list-disc pl-20">{open.reasons.map((x) => <li key={x}>{x}</li>)}</ul> },
             ]}
           />
+        )}
+        {open && RELEASES.champions && championFor(open.flip, open.slot)?.legacyId === open.legacyId && (
+          <div className="mt-16 flex flex-col gap-8 border-t border-adm-line pt-16">
+            <h3 className={READ.h3}>Champion of its slot</h3>
+            <ChampionWhy c={championFor(open.flip, open.slot)!} />
+          </div>
         )}
       </DetailDrawer>
     </ReadPage>
@@ -244,6 +252,7 @@ function AkpsSection({ r, onOpen }: { r: SimResult; onOpen: (a: PickedAkp) => vo
               line: a.reasons.slice(2).join(' · ') || a.reasons.join(' · '),
               chips: (
                 <>
+                  {RELEASES.champions && championFor(p.flip, a.slot)?.legacyId === a.legacyId && <Chip tone="warning">Champion</Chip>}
                   <Chip tone={a.tier === 'core' ? 'good' : 'neutral'}>{TIER_LABEL[a.tier]}</Chip>
                   <Chip>{SLOT_LABEL[a.slot]}</Chip>
                   <Chip>{a.minutes ? `${a.minutes} min` : 'Whole session'}</Chip>
@@ -271,11 +280,22 @@ function AkpsSection({ r, onOpen }: { r: SimResult; onOpen: (a: PickedAkp) => vo
 
 const PHASE_BAR: Record<string, string> = { mood: 'bg-adm-s2', habit: 'bg-adm-s4', skill: 'bg-adm-s3' }
 
+/** Lead name → its practice champion, for the plan's badges (names are what the phase table shows). */
+function practiceChampionByName(flip: string, chapters: SimResult['plans'][number]['chapters']): Map<string, Champion> {
+  const out = new Map<string, Champion>()
+  if (!RELEASES.champions) return out
+  const c = championFor(flip, 'practice')
+  if (!c) return out
+  for (const ch of chapters) if (ch.lead.id === c.id) out.set(ch.lead.name, c)
+  return out
+}
+
 function PlanSection({ r }: { r: SimResult }) {
   return (
     <Section eyebrow="3 · Chapter plan" title="The plan, day by day" summary={`Chapters from the person’s start to good (85), with the chapter time model: each sitting fits ${r.criteria.minutes} minutes a day, habit chapters are heard twice, skill chapters two or three times.`}>
       {r.plans.map((p) => {
         const total = p.days
+        const champ = practiceChampionByName(p.flip, p.chapters)
         return (
           <div key={p.flip} className={`${READ.card} flex min-w-0 flex-col gap-12`}>
             <div className="flex flex-wrap items-center justify-between gap-8">
@@ -315,10 +335,11 @@ function PlanSection({ r }: { r: SimResult }) {
                               <span key={name}>
                                 {i > 0 && ', '}
                                 {name}
+                                {champ.get(name) && <ChampionBadge c={champ.get(name)!} />}
                                 {(p.repeats[name] ?? 0) > 0 && <span className="ml-4 whitespace-nowrap rounded-full bg-adm-hover px-6 text-[13px] tabular-nums text-adm-ink" title={`Revisited ${p.repeats[name]} times at growing gaps (chapter repetition)`}>↻{p.repeats[name]}</span>}
                               </span>
                             ))
-                          : ph.leads.join(', ')}
+                          : ph.leads.map((name, i) => <span key={name}>{i > 0 && ', '}{name}{champ.get(name) && <ChampionBadge c={champ.get(name)!} />}</span>)}
                       </td>
                     </tr>
                   ))}
@@ -470,12 +491,17 @@ function ChapterMediaCard({ ch, r, title, open }: { ch: ChapterMedia; r: SimResu
     URL.revokeObjectURL(url)
   }
   const btn = 'inline-flex h-36 items-center gap-6 rounded-8 border border-adm-line bg-adm-surface px-12 text-[14px] font-medium text-adm-ink hover:bg-adm-hover'
-  const rows: [string, string][] = [
-    ['Practice', `${ch.practice.name} · ${ch.practice.phrase}`],
-    ['Voice', `${ch.voice.name} · ${ch.voice.type} · ${ch.voice.pace} · warmth ${ch.voice.warmth.charAt(0).toLowerCase()}${ch.voice.warmth.slice(1)}`],
-    ['Music', `${ch.music.name} · ${ch.music.bpm[0]}–${ch.music.bpm[1]} BPM · ${ch.music.key} · ${ch.music.mood} · ${ch.music.instrumentation}`],
+  const champs = RELEASES.champions ? championIdsFor(r.plans[0].flip) : new Map<string, Champion>()
+  const badge = (slot: Champion['slot'], akp: string) => {
+    const c = [...champs.values()].find((x) => x.slot === slot && x.id === akp)
+    return c ? <ChampionBadge c={c} /> : null
+  }
+  const rows: [string, ReactNode][] = [
+    ['Practice', <>{ch.practice.name}{badge('practice', ch.practice.id)} · {ch.practice.phrase}</>],
+    ['Voice', <>{`${ch.voice.name} · ${ch.voice.type} · ${ch.voice.pace} · warmth ${ch.voice.warmth.charAt(0).toLowerCase()}${ch.voice.warmth.slice(1)}`}{badge('voice', ch.voice.akp)}</>],
+    ['Music', <>{`${ch.music.name} · ${ch.music.bpm[0]}–${ch.music.bpm[1]} BPM · ${ch.music.key} · ${ch.music.mood} · ${ch.music.instrumentation}`}{badge('music', ch.music.akp)}</>],
     ['Ambience', ch.ambience ? `${ch.ambience.name} · ${ch.ambience.detail} (from “${ch.ambience.sessionTitle}”)` : 'None'],
-    ['Image', ch.image.direction],
+    ['Image', <>{ch.image.direction}{badge('image', ch.image.akp)}</>],
     ['Segments', ch.segments.map((s) => `${SEGMENT_LABEL[s.kind]} ${mmss(s.end - s.start)}`).join(' · ')],
   ]
   return (
