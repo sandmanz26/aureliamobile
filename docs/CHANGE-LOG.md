@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-10 — v9: changes beside each preview, shift tiles, chapter block chart (U250, J339)
+
+Design v9 only (explicit mobile change; v1–v8 unchanged). The v8 → v9 "What changes" dialog shows each screen's own 2–4 bullets next to a smaller screenshot instead of a caption and a grouped list below. v9 Progress: "Your shifts" is a 2-column grid of tiles with a progress ring, the full label and a weekly delta pill; the line chart is replaced by one rounded block per chapter (done solid, now highlighted, forecast hatched up to the goal line), each opening a bottom sheet on a phone or a popover on desktop with that chapter's day, score and change, check-in, what was played, minutes, and for forecast chapters the likely range and what to do. Example labelling kept.
+
+Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-09 — Product goals: North Star, metric tree, feature loop (U249, J338)
 
 One canonical set of product metric goals (`src/admin/data/productGoals.ts`): a North Star (weekly better-feeling listeners per 1,000 sign-ups, target 90) and 19 goals in six groups with targets per roadmap phase, guardrails, owner roles and sources. The Business funnel, roadmap, AI brain MVP targets, What's next and the feature review read their targets from it, tested. Admin → Overview → Product goals; a Feature improvement report and iteration log on What's next; a Goals strip on the Dashboard (staging, `RELEASES.productGoals`). Report `docs/research/product-metric-goals.md`.
