@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-10 — Approved features, model side; scores read what shipped (U260, J349)
+
+Admin and data only, staging; no consumer screen changed (design v10 is part 2). The seven approved What's next features are pure, tested modules: chapter plans for stress, anxiety and low mood; brief → StateFlip matching by meaning; a safety screen with helpline routes and an AI-labelled contraindication list; the three-question first chapter with a ready-made fallback per StateFlip; a cited single-item check-in that steers; pacing modes and one reminder a day; proactive chat recommending plan chapters with champions; the monthly recap. `SHIPPED` in `productGoals.ts` drives simulation quality (66 → 74), readiness (thinking 67 → 69, design maturity 49 → 52, production 2 unchanged), predictions and the iteration log. One loop Met, six Not met with reasons. Admin: Dashboard and What's next shipped report, Chapters plans panel, Wellness simulator safety screen demo.
+
+Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-10 — One .md file per request, `docs/requests/` (U259, J348)
 
 Docs plus one test; no app change. New standing rule from the product owner: every request or change has its own `.md` file. `docs/requests/README.md` (convention and template), `INDEX.md` (newest first), `J###-<slug>.md` for every journal entry (J300 to J347 detailed from the logs and git, J001 to J299 generated stubs), and `src/guides/records.test.ts` fails when a journal id from J300 on has no file or is not in the index. Rule added to CLAUDE.md, AI-KNOWLEDGE, HANDOFF §2 and §4 and HANDOFF-AI-2026-12-10 §2.

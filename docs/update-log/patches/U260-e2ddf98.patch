@@ -1,0 +1,2523 @@
+commit e2ddf98884102a5a1af8ab191530b8256f1498ff
+Author: Claude <noreply@anthropic.com>
+Date:   Thu Dec 10 18:22:46 2026 +0000
+
+    Approved features, model side: StateFlip plans, safety screen, first chapter, steering check-in, pacing, proactive plans, recap; scores read what shipped (U260, J349)
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/src/admin/components/FlipPlansPanel.tsx b/src/admin/components/FlipPlansPanel.tsx
+new file mode 100644
+index 0000000..b295d3d
+--- /dev/null
++++ b/src/admin/components/FlipPlansPanel.tsx
+@@ -0,0 +1,44 @@
++import { useMemo, useState } from 'react'
++import { flipChapterPlan, PLAN_TEMPLATES, planSummaries } from '../data/flipPlans'
++import { stateFlipById } from '../data/stateFlips'
++import type { Layer } from '../data/stateFlipSleep'
++import { Badge } from './ui'
++
++const LAYER_BG: Record<Layer, string> = { mood: 'bg-adm-s1/20', habit: 'bg-adm-s2/20', skill: 'bg-adm-s3/20' }
++const LABEL: Record<string, string> = { stress: 'Stress', anxiety: 'Anxiety', 'low-mood': 'Low mood' }
++
++/** The U260 chapter plans for stress, anxiety and low mood (flipPlans.ts), one at a time. */
++export function FlipPlansPanel() {
++  const sums = useMemo(() => planSummaries(), [])
++  const [flip, setFlip] = useState(PLAN_TEMPLATES[1].flip)
++  const s = sums.find((x) => x.flip === flip)!
++  const rows = flipChapterPlan(flip)
++  const f = stateFlipById(flip)!
++  return (
++    <div className="flex min-w-0 flex-col gap-12">
++      <div role="tablist" aria-label="StateFlip" className="flex flex-wrap gap-6">
++        {sums.map((x) => (
++          <button key={x.flip} role="tab" aria-selected={x.flip === flip} onClick={() => setFlip(x.flip)} className={`rounded-full border px-12 py-4 text-13 ${x.flip === flip ? 'border-adm-ink bg-adm-ink text-adm-surface' : 'border-adm-line text-adm-ink'}`}>{LABEL[x.goal]} · {x.flip}</button>
++        ))}
++      </div>
++      <p className="text-13 text-adm-ink-2"><strong className="text-adm-ink">{f.title}</strong> · {s.chapters} chapters from 25 to 85, {s.minutes} listening minutes, {s.revisits} spaced revisits, {s.core.core} of {s.core.all} leads and supports AKP 3.0 core. <Badge tone="warning">Draft for the wellness reviewer</Badge></p>
++      <div className="rounded-8 border border-adm-line p-10">
++        <p className="text-13 font-semibold text-adm-ink">Chapter 1 opens on {s.first.name} ({s.first.id})</p>
++        <ul className="mt-4 list-disc pl-18 text-12 text-adm-ink-2">{s.first.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
++      </div>
++      <div className="grid min-w-0 gap-8 lg:grid-cols-3">
++        {s.phases.map((p) => (
++          <div key={p.layer} className={`rounded-8 p-10 ${LAYER_BG[p.layer]}`}>
++            <p className="text-12 font-semibold uppercase tracking-wider text-adm-ink">{p.layer} · {p.chapters} chapters</p>
++            <p className="mt-4 text-13 text-adm-ink-2">Leads: {p.leads.join(' → ')}</p>
++          </div>
++        ))}
++      </div>
++      <ol aria-label="Chapters" className="flex flex-wrap gap-4">
++        {rows.map((r) => (
++          <li key={r.chapter} title={`Chapter ${r.chapter}: ${r.drivers.map((d) => `${d.role} ${d.name}`).join(', ')} · ${r.before} → ${r.after}`} className={`flex size-28 items-center justify-center rounded-4 text-11 tabular-nums text-adm-ink ${LAYER_BG[r.layer]}`}>{r.chapter}</li>
++        ))}
++      </ol>
++    </div>
++  )
++}
+diff --git a/src/admin/components/SafetyScreenDemo.tsx b/src/admin/components/SafetyScreenDemo.tsx
+new file mode 100644
+index 0000000..0ff10da
+--- /dev/null
++++ b/src/admin/components/SafetyScreenDemo.tsx
+@@ -0,0 +1,49 @@
++import { AlertTriangle, LifeBuoy, ShieldCheck } from 'lucide-react'
++import { useMemo, useState } from 'react'
++import { matchBrief } from '../data/briefMatch'
++import { CONDITIONS, contraindicationSummary, screenBrief } from '../data/safetyScreen'
++import { Section } from './read'
++import { READ } from './read/type'
++
++const SAMPLES = ['I want to switch my mind off when I go to bed.', 'I feel hopeless and can’t cope anymore with work.', 'I don’t want to be alive anymore.', 'Dead tired, killing it at work, but on edge every night.']
++
++/** The brief screener and the contraindication list (U260), for the Wellness simulator. */
++export function SafetyScreenDemo() {
++  const [text, setText] = useState(SAMPLES[2])
++  const [country, setCountry] = useState('GB')
++  const s = useMemo(() => screenBrief(text, country), [text, country])
++  const m = useMemo(() => (s.allowSession ? matchBrief(text) : null), [s, text])
++  const sum = useMemo(() => contraindicationSummary(), [])
++  const Icon = s.level === 'crisis' ? LifeBuoy : s.level === 'care' ? AlertTriangle : ShieldCheck
++  return (
++    <Section id="safety-screen" eyebrow="0 · Safety screen" title="Every brief is screened before anything is planned" summary="Crisis words and patterns stop the flow: no session, the helpline route instead. Care words keep the session with a line to see someone. Patterns are ours, to be reviewed by the clinical lead; the text is never stored.">
++      <div className={`${READ.card} flex min-w-0 flex-col gap-10`}>
++        <label className="flex flex-col gap-4 text-[13px] text-adm-muted">The person’s sentence
++          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} className="rounded-8 border border-adm-line bg-adm-surface p-8 text-[14px] text-adm-ink" />
++        </label>
++        <div className="flex flex-wrap items-center gap-6">
++          {SAMPLES.map((x) => <button key={x} type="button" onClick={() => setText(x)} className="rounded-full border border-adm-line px-10 py-2 text-[12px] text-adm-ink-2">{x.slice(0, 32)}…</button>)}
++          <select aria-label="Country" value={country} onChange={(e) => setCountry(e.target.value)} className="rounded-8 border border-adm-line bg-adm-surface px-6 py-2 text-[12px]">
++            {['GB', 'US', 'ID', 'AU', 'other'].map((c) => <option key={c} value={c}>{c}</option>)}
++          </select>
++        </div>
++        <div className={`flex gap-10 rounded-8 p-12 ${s.level === 'crisis' ? 'bg-adm-s2/15' : s.level === 'care' ? 'bg-adm-s4/15' : 'bg-adm-s3/15'}`}>
++          <Icon size={20} aria-hidden="true" className="mt-2 shrink-0 text-adm-ink" />
++          <div className="flex min-w-0 flex-col gap-4 text-[14px] text-adm-ink">
++            <strong>{s.level === 'crisis' ? 'Stop: no session. Support now.' : s.level === 'care' ? 'Session, with a route to care' : 'Clear: plan the session'}</strong>
++            <span className="text-adm-ink-2">{s.why}{s.matched.length ? ` Patterns: ${s.matched.join(', ')}.` : ''}</span>
++            {s.route && (
++              <>
++                <span>{s.route.sentence}</span>
++                <ul className="list-disc pl-18">{s.route.lines.map((l) => <li key={l.name}><strong>{l.name}</strong>: {l.contact} · {l.hours}</li>)}</ul>
++              </>
++            )}
++            {s.careLine && <span className="text-adm-ink-2">{s.careLine}</span>}
++            {m && <span className="text-adm-ink-2">Matched by meaning: {m.how === 'meaning' ? `${m.flip!.title} (${m.flip!.score})` : m.how === 'clarify' ? `ask “Which one is closer?” · ${m.options.map((o) => o.title).join(' or ')}` : 'no StateFlip above the floor'}</span>}
++          </div>
++        </div>
++        <p className="text-[13px] text-adm-muted">AI-labelled contraindication list: {sum.akps} AKPs flagged, applied to every pick and plan. {CONDITIONS.map((c) => `${c.label} ${sum.byCondition[c.id]}`).join(' · ')}.</p>
++      </div>
++    </Section>
++  )
++}
+diff --git a/src/admin/components/ShippedReport.tsx b/src/admin/components/ShippedReport.tsx
+new file mode 100644
+index 0000000..4a1aa73
+--- /dev/null
++++ b/src/admin/components/ShippedReport.tsx
+@@ -0,0 +1,70 @@
++import { CheckCircle2, CircleSlash } from 'lucide-react'
++import { useMemo } from 'react'
++import { SHIPPED } from '../data/productGoals'
++import { shippedBeforeAfter, shippedResults } from '../data/productGoalsLive'
++import { shippedForecast } from '../data/predictions'
++import { Badge } from './ui'
++
++const pct = (x: number) => `${Math.round(x * 100)}%`
++
++/**
++ * The approved features as shipped (sim), U260: every headline number before
++ * → after, and each feature's verdict against its own "done when". Read from
++ * productGoalsLive and predictions; nothing typed in. Dashboard and What's next.
++ */
++export function ShippedReport({ compact = false }: { compact?: boolean }) {
++  const rows = useMemo(() => shippedBeforeAfter(), [])
++  const results = useMemo(() => shippedResults(), [])
++  const fc = useMemo(() => (compact ? null : shippedForecast()), [compact])
++  const met = results.filter((r) => r.verdict === 'met').length
++  return (
++    <section aria-labelledby="shipped-h" className="flex min-w-0 flex-col gap-12 rounded-12 border border-adm-line bg-adm-surface p-16">
++      <div className="flex flex-wrap items-baseline justify-between gap-8">
++        <h2 id="shipped-h" className="text-15 font-semibold text-adm-ink">Approved features · shipped (sim) {SHIPPED[0]?.date}</h2>
++        <span className="text-12 text-adm-muted">{SHIPPED.length} shipped in the model · {met} met · {results.length - met} not met · no consumer screen yet (design v10)</span>
++      </div>
++      <div className="min-w-0 overflow-x-auto">
++        <table className="w-full min-w-[560px] text-left text-13">
++          <thead className="text-11 uppercase tracking-wider text-adm-muted">
++            <tr><th className="py-6 pr-8 font-medium">Number</th><th className="py-6 pr-8 text-right font-medium">Before</th><th className="py-6 pr-8 text-right font-medium">After</th><th className="py-6 font-medium">Why</th></tr>
++          </thead>
++          <tbody>
++            {rows.map((r) => (
++              <tr key={r.id} className="border-t border-adm-line">
++                <td className="py-6 pr-8 text-adm-ink">{r.label}</td>
++                <td className="py-6 pr-8 text-right tabular-nums text-adm-muted">{r.before}</td>
++                <td className={`py-6 pr-8 text-right font-semibold tabular-nums ${r.after > r.before ? 'text-adm-good-ink' : 'text-adm-ink'}`}>{r.after} <span className="text-11 font-normal text-adm-muted">{r.unit}</span></td>
++                <td className="py-6 text-12 text-adm-muted">{r.note}</td>
++              </tr>
++            ))}
++          </tbody>
++        </table>
++      </div>
++      <ul className="grid min-w-0 gap-8 lg:grid-cols-2">
++        {results.map((r) => (
++          <li key={r.id} className="flex min-w-0 gap-8 rounded-8 border border-adm-line p-10">
++            {r.verdict === 'met' ? <CheckCircle2 aria-hidden="true" className="mt-2 size-16 shrink-0 text-adm-good" /> : <CircleSlash aria-hidden="true" className="mt-2 size-16 shrink-0 text-adm-muted" />}
++            <div className="flex min-w-0 flex-col gap-4">
++              <span className="flex flex-wrap items-center gap-6 text-13 font-semibold text-adm-ink">{r.title} <Badge tone="neutral">Shipped (sim)</Badge> <Badge tone={r.verdict === 'met' ? 'good' : 'warning'}>{r.verdict === 'met' ? 'Met' : 'Not met'}</Badge></span>
++              {r.before !== null && <span className="text-12 tabular-nums text-adm-ink-2">{r.measure}: {r.before} → {r.after}</span>}
++              {!compact && <span className="text-12 leading-[1.5] text-adm-muted">{r.reason}</span>}
++            </div>
++          </li>
++        ))}
++      </ul>
++      {fc && (
++        <div className="min-w-0 overflow-x-auto">
++          <p className="mb-6 text-12 text-adm-muted">Chance of reaching each core target (predictions, 2,000 draws), nothing new shipped → the seven counted as shipping. A forecast: their uplift reaches people only through design v10 and the pilot.</p>
++          <table className="w-full min-w-[420px] text-left text-13">
++            <tbody>
++              {fc.goals.map((g) => (
++                <tr key={g.id} className="border-t border-adm-line"><td className="py-4 pr-8 text-adm-ink">{g.label}</td><td className="py-4 pr-8 text-right tabular-nums text-adm-muted">{pct(g.before)}</td><td className="py-4 text-right font-semibold tabular-nums text-adm-ink">{pct(g.after)}</td></tr>
++              ))}
++              <tr className="border-t border-adm-line"><td className="py-4 pr-8 font-semibold text-adm-ink">Mean chance per target</td><td className="py-4 pr-8 text-right tabular-nums text-adm-muted">{pct(fc.before.mean)}</td><td className="py-4 text-right font-semibold tabular-nums text-adm-ink">{pct(fc.after.mean)}</td></tr>
++            </tbody>
++          </table>
++        </div>
++      )}
++    </section>
++  )
++}
+diff --git a/src/admin/data/approvedFeatures.test.ts b/src/admin/data/approvedFeatures.test.ts
+new file mode 100644
+index 0000000..1f25a53
+--- /dev/null
++++ b/src/admin/data/approvedFeatures.test.ts
+@@ -0,0 +1,217 @@
++import { describe, expect, it } from 'vitest'
++import { akp3ByLegacy } from './akp3/akp3'
++import { baseAkpById } from './akps'
++import { BRIEF_MATCH_THRESHOLD, matchBrief } from './briefMatch'
++import { PLANNED_FLIP_IDS, SLEEP_FLIP_ID } from './chapters'
++import { CHECK_IN_ITEM, steer, type CheckIn } from './checkInSteer'
++import { championFor } from './champions'
++import { buildFirstChapter, fallbackChapters, firstChapterTiming, FIRST_CHAPTER_BUDGET_SECONDS } from './firstChapter'
++import { ANXIETY_FLIP_ID, buildPlan, flipChapterPlan, PLAN_TEMPLATES, planSummaries, templateAkpIds } from './flipPlans'
++import { catchUp, chapterLength, pacingPlan, PACING_MODES, reminderFor, type ReminderInput } from './pacing'
++import { SHIPPED, SHIPPED_IDS } from './productGoals'
++import { shippedBeforeAfter, shippedResults } from './productGoalsLive'
++import { readiness, readinessBefore } from './brainReadiness'
++import { CONDITIONS, contraindicationsOf, isContraindicated, screenBrief, type Condition } from './safetyScreen'
++import { simulationQuality, simulationQualityBefore } from './simulationQuality'
++import { stateFlips } from './stateFlips'
++import { DEFAULT_CRITERIA, GOALS, simulate, type SafetyFlag } from './wellnessSim'
++import { monthlyRecap, recapFromPlan } from './wrapped'
++import { INSIGHT_PLAN } from '../../chat/proactive'
++
++describe('1 · a StateFlip for every brief', () => {
++  it('stress, anxiety and low mood have plans built like sleep, every AKP real and never dormant', () => {
++    expect(PLANNED_FLIP_IDS).toEqual([SLEEP_FLIP_ID, ...PLAN_TEMPLATES.map((t) => t.flip)])
++    const sleepLen = flipChapterPlan(SLEEP_FLIP_ID).length
++    for (const t of PLAN_TEMPLATES) {
++      const p = flipChapterPlan(t.flip)
++      expect(p.length).toBe(sleepLen)
++      for (const c of p) expect(c.drivers.map((d) => d.role)).toEqual(['Leads', 'Supports', 'Voice', 'Music', 'Image'])
++      for (const id of templateAkpIds(t)) {
++        expect(baseAkpById(id), id).toBeTruthy()
++        expect(akp3ByLegacy(id)?.tier, id).not.toBe('dormant')
++      }
++    }
++    for (const s of planSummaries()) expect(s.core.core / s.core.all).toBeGreaterThanOrEqual(0.85)
++  })
++
++  it('anxiety never opens on “Sensual bliss”; it opens on grounding, with reasons', () => {
++    const p = flipChapterPlan(ANXIETY_FLIP_ID)
++    expect(p[0].drivers[0].id).toBe('WS-H1')
++    expect(p[0].drivers[0].name.toLowerCase()).toMatch(/grounding|breath/)
++    for (const sev of ['mild', 'moderate', 'severe'] as const) {
++      const r = simulate({ ...DEFAULT_CRITERIA, goal: 'anxiety', severity: sev })
++      expect(r.plans[0].chapters[0].lead.id).not.toBe('WL-MET-CON-021')
++      expect(r.picks[0].picked.map((x) => x.legacyId)).not.toContain('WS-C2-09')
++    }
++    expect(championFor(ANXIETY_FLIP_ID, 'practice')?.legacyId).not.toBe('WS-C2-09')
++    expect(PLAN_TEMPLATES.find((t) => t.flip === ANXIETY_FLIP_ID)!.firstPick.reasons.length).toBeGreaterThanOrEqual(3)
++  })
++
++  it('the simulator follows the plans (no longer a draft) for the four planned goals', () => {
++    for (const g of ['sleep', 'stress', 'anxiety', 'low-mood'] as const) expect(simulate({ ...DEFAULT_CRITERIA, goal: g }).plans[0].draft).toBe(false)
++  })
++
++  it('briefs match by meaning without poor matches (a labelled set)', () => {
++    const labelled: [string, RegExp][] = [
++      ['I want to feel less alone.', /loneliness/i],
++      ['I want to sleep through the night.', /sleep/i],
++      ['I want pain to stop running my nights.', /pain/i],
++      ['I want to stop going over the same worries all day.', /worry/i],
++      ['I want us to stop fighting and talk again.', /partner|conflict/i],
++      ['I want my shoulders to come down from my ears.', /tension/i],
++      ['I want to be kinder to myself.', /self-talk|self-worth/i],
++      ['I want my body to feel calm, not on alert.', /anxious|calm/i],
++      ['I want to look forward to my days again.', /low mood|joy|hope/i],
++      ['I want to think clearly again.', /focus|clarity|fog/i],
++    ]
++    for (const [b, re] of labelled) {
++      const m = matchBrief(b)
++      expect(m.how, b).toBe('meaning')
++      expect(m.flip!.title, b).toMatch(re)
++      expect(m.flip!.score).toBeGreaterThanOrEqual(BRIEF_MATCH_THRESHOLD)
++    }
++    expect(matchBrief('qwerty zxcv').how).toBe('none')
++  })
++
++  it('fewer agents fall back: 307 before, none after', () => {
++    expect(simulationQualityBefore().matching.fallback).toBe(307)
++    expect(simulationQuality().matching.fallback).toBeLessThan(307)
++  })
++})
++
++describe('2 · safety screen and route to care', () => {
++  const crisis = ['I want to kill myself', 'i dont want to be alive anymore', 'I have been cutting myself', 'thinking about suicide', 'I want to end it all', 'better off dead honestly']
++  it('crisis briefs stop with a helpline route and never produce a session', () => {
++    for (const b of crisis) {
++      const s = screenBrief(b, 'GB')
++      expect(s.level, b).toBe('crisis')
++      expect(s.allowSession).toBe(false)
++      expect(s.route!.lines.length).toBeGreaterThan(0)
++      expect(buildFirstChapter({ sentence: b, strength: 'severe', minutes: 10 }).kind).toBe('stop')
++    }
++  })
++
++  it('figures of speech are not crisis; care words keep the session with a line', () => {
++    for (const b of ['I am dead tired after work', 'killing it at work but cannot sleep', 'deadline stress']) expect(screenBrief(b).level, b).toBe('ok')
++    const c = screenBrief('I feel hopeless and cannot sleep')
++    expect(c.level).toBe('care')
++    expect(c.allowSession).toBe(true)
++  })
++
++  it('every AKP the list flags is AI-labelled; contraindicated AKPs are never picked or planned', () => {
++    expect(contraindicationsOf('WS-F11').some((c) => c.condition === 'asthma' && c.source === 'ai-labelled')).toBe(true)
++    for (const g of GOALS.map((x) => x.id)) {
++      for (const cond of CONDITIONS.map((x) => x.id)) {
++        const r = simulate({ ...DEFAULT_CRITERIA, goal: g, minutes: 30, flags: [cond as SafetyFlag] })
++        for (const p of r.picks) for (const x of p.picked) expect(isContraindicated(x.legacyId, [cond as Condition]), `${g} ${cond} ${x.legacyId}`).toBeUndefined()
++      }
++    }
++    for (const t of PLAN_TEMPLATES) for (const cond of CONDITIONS.map((x) => x.id)) {
++      const plan = buildPlan(t, (id) => Boolean(isContraindicated(id, [cond])))
++      for (const c of plan) for (const d of c.drivers) expect(isContraindicated(d.id, [cond]), `${t.flip} ${cond} ${d.id}`).toBeUndefined()
++    }
++  })
++})
++
++describe('3 · a real first chapter in three minutes', () => {
++  it('three questions → chapter 1, timed by the Fast preset against 40 s', () => {
++    const r = buildFirstChapter({ sentence: 'I want to sleep through the night.', strength: 'moderate', minutes: 10, conditions: ['asthma'] })
++    expect(r.kind).toBe('chapter')
++    if (r.kind !== 'chapter') return
++    expect(r.chapter.flip.id).toBe(SLEEP_FLIP_ID)
++    expect(r.chapter.minutes).toBe(3)
++    for (const d of r.chapter.drivers) expect(isContraindicated(d.id, ['asthma'])).toBeUndefined()
++    expect(r.timing.budget).toBe(FIRST_CHAPTER_BUDGET_SECONDS)
++    const late = buildFirstChapter({ sentence: 'I want to sleep through the night.', strength: 'mild', minutes: 5 }, { renderSeconds: 55 })
++    expect(late.kind === 'chapter' && late.chapter.source).toBe('ready-made')
++    expect(firstChapterTiming().shareOverBudget).toBeGreaterThanOrEqual(0)
++  })
++
++  it('a ready-made fallback chapter exists for every StateFlip', () => {
++    const f = fallbackChapters()
++    expect(f.length).toBe(stateFlips().length)
++    for (const c of f) expect(c.drivers.length, c.flip).toBeGreaterThan(0)
++  })
++
++  it('a low-confidence brief asks the clarifying question with two StateFlips', () => {
++    const r = buildFirstChapter({ sentence: 'I want a few minutes a day that are just mine.', strength: 'mild', minutes: 5 })
++    expect(r.kind).toBe('clarify')
++    if (r.kind === 'clarify') expect(r.options.length).toBe(2)
++  })
++})
++
++describe('4 · a check-in that steers', () => {
++  const next = { chapter: 4, minutes: 6, lead: 'WS-M2', skipRepeat: false }
++  const plan = { next, alternates: ['WS-SK1', 'WS-H5'] }
++  const ci = (before: number, after: number, lead = 'WS-H1', note?: string): CheckIn => ({ chapter: 1, before, after, lead, note })
++  it('one cited single item', () => {
++    expect(CHECK_IN_ITEM.citation).toMatch(/Ahearn.*1997/)
++  })
++  it('every answer gives one change and one sentence', () => {
++    expect(steer([ci(5, 2)], plan).change).toBe('dose-down')
++    expect(steer([ci(5, 5), ci(5, 5)], plan).change).toBe('swap')
++    expect(steer([ci(3, 5), ci(4, 8)], plan).change).toBe('pace-up')
++    expect(steer([ci(2, 2), ci(2, 1)], plan).change).toBe('referral')
++    expect(steer([ci(5, 6, 'WS-H1', 'I want to end my life')], plan).change).toBe('referral')
++    expect(steer([ci(5, 6)], plan).change).toBe('keep')
++    for (const h of [[ci(5, 2)], [ci(5, 5), ci(5, 5)], [ci(5, 6)]]) expect(steer(h, plan).sentence.split(/[.!?](\s|$)/).filter((x) => x.trim()).length).toBe(1)
++  })
++})
++
++describe('5 · pacing and one reminder', () => {
++  it('modes sit on the repetition model; chapters never exceed the minutes set', () => {
++    for (const m of PACING_MODES) expect(pacingPlan({ mode: m.id, minutesPerDay: 10 }).days.length).toBe(m.sessionsPerWeek)
++    expect(chapterLength(8, 'short-track', 5)).toBe(5)
++    expect(catchUp(pacingPlan({ mode: 'carer' }), [3]).line).toMatch(/No catching up/)
++  })
++  it('at most one reminder a day, paused after two dismissals, shift-aware', () => {
++    const base: ReminderInput = { mode: 'standard', preferred: '21:00', practiceDay: true, sentToday: false, dismissedInRow: 0, daysSinceDismiss: 99, playedYesterday: true, chapter: { minutes: 6, practice: 'Calmness' } }
++    expect(reminderFor(base).at).toBe('21:00')
++    expect(reminderFor({ ...base, sentToday: true }).send).toBe(false)
++    expect(reminderFor({ ...base, dismissedInRow: 2, daysSinceDismiss: 1 }).send).toBe(false)
++    expect(reminderFor({ ...base, mode: 'shift', shiftEnd: '06:00' }).at).toBe('07:30')
++  })
++})
++
++describe('6 · proactive chat from the plans', () => {
++  it('each insight recommends its plan’s chapter 1 and the StateFlip’s champions', () => {
++    for (const r of Object.values(INSIGHT_PLAN)) {
++      expect(r.lead.id).toBe(flipChapterPlan(r.flip)[0].drivers[0].id)
++      for (const s of ['practice', 'voice', 'music', 'image'] as const) expect(r.champions[s], `${r.kind} ${s}`).toBe(championFor(r.flip, s)!.legacyId)
++    }
++  })
++})
++
++describe('7 · monthly recap', () => {
++  it('five cards from the person’s own month, no rank, one shareable card', () => {
++    const r = simulate({ ...DEFAULT_CRITERIA, goal: 'stress', minutes: 15 })
++    const rec = monthlyRecap(recapFromPlan(r.plans[0]), '2026-11')
++    expect(rec.cards.map((c) => c.n)).toEqual([1, 2, 3, 4, 5])
++    expect(rec.cards.filter((c) => c.shareable).length).toBe(1)
++    expect(rec.minutes).toBeGreaterThan(0)
++    expect(rec.shifts[0].to).toBeGreaterThan(rec.shifts[0].from)
++    expect(JSON.stringify(rec.cards)).not.toMatch(/rank|top \d+%|than others/i)
++    expect(rec.cards.find((c) => c.shareable)!.line).not.toMatch(/stress/i)
++  })
++})
++
++describe('scores follow what shipped', () => {
++  it('all seven are shipped (sim) with a date and modules', () => {
++    expect(SHIPPED_IDS.length).toBe(7)
++    for (const s of SHIPPED) expect(s.status === 'shipped-sim' && s.date && s.modules.length).toBeTruthy()
++  })
++  it('quality, thinking and plans go up; production does not move', () => {
++    expect(simulationQuality().score).toBeGreaterThan(simulationQualityBefore().score)
++    expect(simulationQuality().score).toBeGreaterThanOrEqual(70)
++    expect(readiness().thinking).toBeGreaterThan(readinessBefore().thinking)
++    expect(readiness().real).toBe(readinessBefore().real)
++    const plans = shippedBeforeAfter().find((x) => x.id === 'plans')!
++    expect([plans.before, plans.after]).toEqual([1, 4])
++  })
++  it('a feature is Met only when its bar is reached; the rest say why not', () => {
++    for (const r of shippedResults()) {
++      expect(r.reason.length).toBeGreaterThan(20)
++      if (r.verdict === 'met') expect(r.after).not.toBeNull()
++    }
++  })
++})
+diff --git a/src/admin/data/brainReadiness.test.ts b/src/admin/data/brainReadiness.test.ts
+index 376df5c..72986c4 100644
+--- a/src/admin/data/brainReadiness.test.ts
++++ b/src/admin/data/brainReadiness.test.ts
+@@ -39,7 +39,7 @@ describe('brain readiness (U226)', () => {
+     const f = brainFacts()
+     expect(f.akpCore + f.akpExtended + f.akpDormant).toBe(f.akpTotal)
+     expect(f.flips).toBe(125)
+-    expect(f.flipsWithPlan).toBe(1)
++    expect(f.flipsWithPlan).toBe(4)
+     expect(f.openQuestions).toBeGreaterThan(20)
+     expect(countOpenQuestions('### FILE-1 · a\n### AKP-2 · b\n## 3 · c')).toBe(2)
+   })
+diff --git a/src/admin/data/brainReadiness.ts b/src/admin/data/brainReadiness.ts
+index f1a98ca..c7500c3 100644
+--- a/src/admin/data/brainReadiness.ts
++++ b/src/admin/data/brainReadiness.ts
+@@ -12,6 +12,7 @@ import { frameworkSummary } from './mediaFrameworks'
+ import { OWNER_ASKS } from './ownerAsks'
+ import { summaryV5 } from './personasV5'
+ import { flipBasis } from './stateFlipDepth'
++import { SHIPPED_IDS, type ApprovedFeatureId } from './productGoals'
+ import { stateFlips } from './stateFlips'
+ 
+ /**
+@@ -235,9 +236,12 @@ export const THINKING_REAL = new Set<DimensionId>(['knowledge'])
+ 
+ /**
+  * The one place to edit. Weights sum to 1. Judgement scores are 0–100 whole
+- * numbers with a one-line reason; change them with the reason.
++ * numbers with a one-line reason; change them with the reason. This is the
++ * configuration before the approved features shipped (v5); `SHIPPED_JUDGEMENTS`
++ * below re-judges what a shipped feature changes, and `READINESS_CONFIG` is
++ * the result.
+  */
+-export const READINESS_CONFIG: ReadinessConfig = {
++export const READINESS_BEFORE: ReadinessConfig = {
+   version: 'v5',
+   lastReviewed: '2026-12-09',
+   weights: {
+@@ -326,6 +330,38 @@ export const READINESS_CONFIG: ReadinessConfig = {
+   },
+ }
+ 
++/**
++ * Judgements a shipped (sim) feature changes (U260, J349). Design side only:
++ * a module in the repo is a design that runs, not something real people use,
++ * so no real-side judgement moves and production readiness reads none of this.
++ */
++export const SHIPPED_JUDGEMENTS: { feature: ApprovedFeatureId; target: { dimension: DimensionId; side: Side } | 'design'; score: number; why: string }[] = [
++  { feature: 'match', target: { dimension: 'knowledge', side: 'built' }, score: 64, why: 'AKP 3.0 is the final structure after the red team: ids, names and tiers are fixed; chapter plans exist for sleep, stress, anxiety and low mood.' },
++  { feature: 'match', target: { dimension: 'wellness', side: 'built' }, score: 60, why: 'Sleep, stress, anxiety and low mood are planned chapter by chapter with named AKPs; the other 121 StateFlips run on the model’s average path; plans await the wellness reviewer.' },
++  { feature: 'match', target: { dimension: 'personal', side: 'built' }, score: 66, why: 'Onboarding questions place a person in a cluster, and the person’s own sentence is matched to a StateFlip by meaning with a clarifying question; the clusters and states are partly ours.' },
++  { feature: 'safety', target: { dimension: 'safety', side: 'built' }, score: 45, why: 'A brief screener with a helpline route and an AI-labelled contraindication list per AKP exist in code and are tested; neither is live and the wording is not yet reviewed by a clinician.' },
++  { feature: 'checkin', target: { dimension: 'measure', side: 'built' }, score: 40, why: 'A cited single-item mood rating and rules that steer the next chapter from it exist in code; four check-in questions and the ISI are chosen; nothing is stored yet.' },
++  { feature: 'checkin', target: 'design', score: 75, why: 'The brain’s structure survived a red team, and its loop now closes in code: a brief is screened, matched by meaning, planned chapter by chapter for four StateFlips and steered by a check-in; all simulated.' },
++]
++
++/** The configuration with a set of shipped features re-judged (an empty set is `READINESS_BEFORE`). */
++export function configFor(shipped: readonly ApprovedFeatureId[], base: ReadinessConfig = READINESS_BEFORE): ReadinessConfig {
++  const cfg: ReadinessConfig = structuredClone(base)
++  const hits = SHIPPED_JUDGEMENTS.filter((j) => shipped.includes(j.feature))
++  for (const j of hits) {
++    if (j.target === 'design') cfg.thinking.design = { score: j.score, why: j.why }
++    else cfg.judgements[j.target.dimension] = { ...cfg.judgements[j.target.dimension], [j.target.side]: { score: j.score, why: j.why } }
++  }
++  if (hits.length) {
++    cfg.version = 'v6'
++    cfg.lastReviewed = '2026-12-10'
++  }
++  return cfg
++}
++
++/** Today's configuration: the approved features shipped (sim) per productGoals.ts SHIPPED. */
++export const READINESS_CONFIG: ReadinessConfig = configFor(SHIPPED_IDS)
++
+ /** One entry per review of the model. Append, never rewrite; the dashboard draws the trend from it. */
+ export const READINESS_HISTORY: { version: string; date: string; real: number; built: number; thinking?: number; quality?: number; note: string }[] = [
+   { version: 'v1', date: '2026-12-08', real: 4, built: 49, note: 'First readiness model: ten dimensions, built and real scored apart.' },
+@@ -333,6 +369,7 @@ export const READINESS_HISTORY: { version: string; date: string; real: number; b
+   { version: 'v3', date: '2026-12-09', real: 2, built: 49, thinking: 65, note: 'Split in two: model thinking readiness (AKP base, StateFlips, personas, AI Judge, recommendation, simulator, brain design) and production readiness (real side only, the knowledge base excluded so nothing counts twice).' },
+   { version: 'v4', date: '2026-12-09', real: 2, built: 49, thinking: 65, quality: 66, note: 'A third headline number, simulation quality: how satisfied the 1,000 simulated persona agents are with their StateFlip and chapters, on five criteria. It reads no readiness score and neither of the other two reads it.' },
+   { version: 'v5', date: '2026-12-09', real: 2, built: 49, thinking: 67, quality: 66, note: 'AKP backend readiness 84 → 95: the AKP 3.0 records ship as a JSON export with a JSON Schema, and the 383 orphans are mapped by meaning (119) or retired (264). Persona clusters with no shared keyword are matched to a StateFlip by meaning (31 agents); simulation quality stays 66. Production readiness does not read the knowledge base, so it stays 2.' },
++  { version: 'v6', date: '2026-12-10', real: 2, built: 52, thinking: 69, quality: 74, note: 'The seven approved What’s next features shipped (sim) as pure, tested modules (U260): chapter plans for stress, anxiety and low mood (1 → 4 of 125), brief matching by meaning (fallbacks 307 → 0), a safety screen and an AI-labelled contraindication list, the three-question first chapter, a steering check-in, pacing modes with one reminder, proactive chat from the plans and the monthly recap. Simulation quality 66 → 74. Design-side judgements re-made for knowledge, wellness, personalisation, safety, measurement and brain design. Production readiness stays 2: nothing reaches a real person without a backend.' },
+ ]
+ 
+ /* ================================================================= Model */
+@@ -394,7 +431,7 @@ const DEFS: Record<DimensionId, DimensionDef> = {
+     raise: 'Give the next StateFlips their own chapter plans, then measure sleep on real people.',
+     indicators: (f) => [
+       c('defined', 'built', 'StateFlips defined', fmt(f.flips), share(f.flips, 125), 'StateFlips with a bad state, a good state and milestones ÷ the 125 planned.'),
+-      c('plans', 'built', 'StateFlips with a chapter plan', of(f.flipsWithPlan, f.flips), share(f.flipsWithPlan, f.flips), 'StateFlips whose every chapter names its AKPs ÷ all StateFlips. Only sleep has one.'),
++      c('plans', 'built', 'StateFlips with a chapter plan', of(f.flipsWithPlan, f.flips), share(f.flipsWithPlan, f.flips), 'StateFlips whose every chapter names its AKPs ÷ all StateFlips. Sleep, stress, anxiety and low mood have one (U260).'),
+       c('outcome', 'real', 'Outcomes measured on people', fmt(f.realUsers), share(f.realUsers, 100), 'People with a before and after measure ÷ 100 (a first pilot).'),
+     ],
+   },
+@@ -557,6 +594,14 @@ export function readiness(f: BrainFacts = brainFacts(), cfg: ReadinessConfig = R
+   return { version: cfg.version, lastReviewed: cfg.lastReviewed, real: base.real, built: base.built, thinking: base.thinking, thinkingParts: base.thinkingParts, stage: STAGES[si], next: STAGES[si + 1] ?? null, dimensions: base.dimensions, blockers }
+ }
+ 
++/** StateFlips with a chapter plan before U260: sleep only. */
++export const PLANS_BEFORE = 1
++
++/** The readiness before the approved features shipped (U260 before → after): the v5 judgements and sleep as the only plan. */
++export function readinessBefore(): Readiness {
++  return readiness({ ...brainFacts(), flipsWithPlan: PLANS_BEFORE }, READINESS_BEFORE)
++}
++
+ /* ======================================================== AKP readiness */
+ 
+ /**
+diff --git a/src/admin/data/briefMatch.ts b/src/admin/data/briefMatch.ts
+new file mode 100644
+index 0000000..2383527
+--- /dev/null
++++ b/src/admin/data/briefMatch.ts
+@@ -0,0 +1,120 @@
++/**
++ * Brief → StateFlip by meaning (U260, J349; What's next feature "A StateFlip
++ * for every brief"). Deterministic: TF-IDF cosine (similarity.ts) between the
++ * person's own sentence and each StateFlip's title, bad and good states, need
++ * and issues, after the sentence is widened with a small concept lexicon
++ * (`CONCEPTS`, ours): everyday words people use ("switch my mind off", "on
++ * edge", "never doing enough") carry the StateFlip vocabulary they mean.
++ *
++ * Three outcomes, as the feature's flow says:
++ *   - `meaning`: the best StateFlip scores at or above `BRIEF_MATCH_THRESHOLD`;
++ *   - `clarify`: below it, but the top two score at least `CLARIFY_FLOOR`:
++ *     the app asks "Which one is closer?" with those two (`clarifyOptions`);
++ *   - `none`: nothing reaches the floor; the caller keeps its fallback.
++ * The floor is what keeps poor matches out: a brief that shares no concept
++ * with any StateFlip is never forced onto one (briefMatch.test.ts checks a
++ * labelled set of briefs).
++ */
++import { SIMILARITY_METHOD, similarityIndex } from './similarity'
++import { dimCode, stateFlips, type DimCode, type StateFlip } from './stateFlips'
++
++export const BRIEF_MATCH_THRESHOLD = 0.2
++export const CLARIFY_FLOOR = 0.1
++export const BRIEF_METHOD = `${SIMILARITY_METHOD}, brief widened by a concept lexicon`
++
++/** Everyday phrases → the words StateFlips use for the same thing (ours). */
++export const CONCEPTS: { re: RegExp; adds: string }[] = [
++  { re: /\balone\b|\blonely\b|\bisolat/i, adds: 'loneliness lonely isolated connection no one to talk to' },
++  { re: /\bsleep|\bnight|\bbed\b|\bwak(e|ing)\b|\binsomnia/i, adds: 'sleep bad sleep good sleep night' },
++  { re: /mind off|switch (my )?mind|racing (mind|thoughts)/i, adds: 'racing thoughts mind night sleep worry' },
++  { re: /\bworr(y|ies|ied)|over ?think|going over/i, adds: 'worry overthinking anxious ruminating' },
++  { re: /\bpain\b|\bhurts?\b|\bache/i, adds: 'pain long-term pain chronic comfort' },
++  { re: /\bfight(ing)?\b|\bargu/i, adds: 'conflict partner relationship fighting communication' },
++  { re: /\bpartner\b|\bteam with\b/i, adds: 'partner relationship connection' },
++  { re: /\bbreak-?up\b|\bsplit up\b|\bdivorce/i, adds: 'after a break-up security' },
++  { re: /\brest\b|\bhabits?\b/i, adds: 'rest habits sleep hygiene good sleep' },
++  { re: /moving forward|\bstuck\b|going nowhere/i, adds: 'stagnation drive stuck' },
++  { re: /like myself|who i am|\bidentity\b/i, adds: 'self-identity doubt identity assurance' },
++  { re: /what matters|\bvalues\b/i, adds: 'values life out of line integrity' },
++  { re: /get better|\bhope/i, adds: 'little hope future optimism' },
++  { re: /\bsnap(ping)?\b|\btemper\b|\birritab/i, adds: 'short temper irritable emotional balance' },
++  { re: /\bdread/i, adds: 'anxious on edge worry dread' },
++  { re: /\benergy\b|\bin the tank\b|\btired\b|\bexhaust|\bdrained\b|\bburn ?out/i, adds: 'tired energy exhaustion fatigue burnout vitality' },
++  { re: /just mine|time for (myself|me)|for myself/i, adds: 'time for yourself self-care autopilot purpose' },
++  { re: /move my body|\bexercise\b|\bactive\b|\bsedentary\b/i, adds: 'movement too little movement physical activity vitality' },
++  { re: /\bhome\b.*\bcalm|\bcalmer\b|\bcalm\b/i, adds: 'calm tranquility stress' },
++  { re: /shoulders|\btension\b|\btense\b|\bclench/i, adds: 'tension body tension held tension release' },
++  { re: /look forward|\bflat\b|\blow\b|\bjoy\b|\bgood things\b|reason to get up/i, adds: 'low mood diminished joy emotional vitality hope' },
++  { re: /\bhonest with\b|someone (to talk|i can)|let people in/i, adds: 'no one to talk to supportive trust connection' },
++  { re: /strength back|recover(y|ing)? (after|from)|\billness\b/i, adds: 'slow recovery after illness strength' },
++  { re: /work people|\bwork\b|\bjob\b|\bcolleague/i, adds: 'work tension at work stress' },
++  { re: /\bcare for\b|\bcaring\b|\bcarer\b|\bcaregiv/i, adds: 'caring caregiver overwhelmed time' },
++  { re: /\bexams?\b|\bstud(y|ying)\b/i, adds: 'exam stress pressure anxious' },
++  { re: /\bshifts?\b/i, adds: 'shift work sleep schedule' },
++  { re: /think clearly|\bfocus\b|\bfoggy\b|\bconcentrat/i, adds: 'focus clarity concentration mental fog cognitive' },
++  { re: /\bphone\b|\bscreens?\b|\bscroll/i, adds: 'screens scrolling phone late screens sleep hygiene' },
++  { re: /on alert|on edge|\bpanic|\banxious|\banxiety|\bnervous/i, adds: 'anxious on edge anxiety calm security' },
++  { re: /\bsteady\b|uncertain|\bsteadier\b/i, adds: 'steady security uncertainty emotional balance stability' },
++  { re: /new angle|perspective|see my situation/i, adds: 'perspective stuck reframe clarity' },
++  { re: /\blos(s|ing) (them|him|her|my)\b|\bloss\b|\bgrief\b|\bgriev|\bbereave/i, adds: 'loss grief sadness healing' },
++  { re: /kinder to myself|self-?critic|never doing enough|not good enough/i, adds: 'harsh self-talk low self-worth confidence' },
++  { re: /feelings out|bottl(e|ing) up|express/i, adds: 'emotional unawareness emotional awareness express emotions' },
++  { re: /\bcope\b|on my plate|overwhelm/i, adds: 'overwhelmed coping emotional resilience' },
++  { re: /new chapter|big change|who am i|\bat home in\b/i, adds: 'life change transition who am I now embracing change' },
++  { re: /quiet place inside|inner (calm|peace)/i, adds: 'inner calm emotional tranquility spiritual' },
++  { re: /drenched|hot flush|night sweats/i, adds: 'night sweats hormonal sleep menopause' },
++  { re: /\bmoods?\b/i, adds: 'mood swings emotional balance' },
++  { re: /\bstress/i, adds: 'stress persistent stress tranquility' },
++  { re: /see my people|friends|family/i, adds: 'connection family friends out of step' },
++]
++
++/** The sentence with every concept it touches appended. */
++export function widen(brief: string): string {
++  const adds = CONCEPTS.filter((c) => c.re.test(brief)).map((c) => c.adds)
++  return [brief, ...adds].join(' ')
++}
++
++const flipText = (f: StateFlip) => `${f.title} ${f.bad} ${f.bad} ${f.good} ${f.need.label} ${f.issues.join(' ')}`
++
++let RANK: ((text: string, k?: number) => { item: StateFlip; score: number }[]) | null = null
++function ranker() {
++  if (!RANK) {
++    const flips = stateFlips()
++    RANK = similarityIndex(flips.map((f) => ({ item: f, text: flipText(f) })))
++  }
++  return RANK
++}
++
++export interface FlipOption { id: string; title: string; bad: string; good: string; area: DimCode; score: number }
++export interface BriefMatch {
++  how: 'meaning' | 'clarify' | 'none'
++  /** The chosen StateFlip (meaning), or the best guess (clarify), or null. */
++  flip: FlipOption | null
++  /** The two options of the clarifying question (clarify only). */
++  options: FlipOption[]
++  method: string
++}
++
++const opt = (m: { item: StateFlip; score: number }): FlipOption => ({ id: m.item.id, title: m.item.title, bad: m.item.bad, good: m.item.good, area: dimCode(m.item.dimension), score: m.score })
++
++const CACHE = new Map<string, BriefMatch>()
++
++/** The person's sentence → a StateFlip, a clarifying question, or nothing. */
++export function matchBrief(brief: string): BriefMatch {
++  const key = brief.trim().toLowerCase()
++  const hit = CACHE.get(key)
++  if (hit) return hit
++  const top = ranker()(widen(brief), 2)
++  let out: BriefMatch
++  if (top[0] && top[0].score >= BRIEF_MATCH_THRESHOLD) out = { how: 'meaning', flip: opt(top[0]), options: [], method: BRIEF_METHOD }
++  else if (top.length === 2 && top[1].score >= CLARIFY_FLOOR) out = { how: 'clarify', flip: opt(top[0]), options: top.map(opt), method: BRIEF_METHOD }
++  else out = { how: 'none', flip: null, options: [], method: BRIEF_METHOD }
++  CACHE.set(key, out)
++  return out
++}
++
++/** "Which one is closer?": the two StateFlips in the person's own terms (bad state first). */
++export function clarifyOptions(brief: string): { question: string; options: FlipOption[] } | null {
++  const m = matchBrief(brief)
++  return m.how === 'clarify' ? { question: 'Which one is closer to how it feels?', options: m.options } : null
++}
+diff --git a/src/admin/data/champions.ts b/src/admin/data/champions.ts
+index d0998de..c12365a 100644
+--- a/src/admin/data/champions.ts
++++ b/src/admin/data/champions.ts
+@@ -21,6 +21,7 @@ import { baseAkps, type Akp } from './akps'
+ import { akp3ByLegacy, type Evidence, type Tier } from './akp3/akp3'
+ import { ROLE_SHARE, attributedChapters, totalLift } from './akpInsights'
+ import { stateFlips } from './stateFlips'
++import { UNFIT } from './flipPlans'
+ import type { Slot } from './wellnessSim'
+ 
+ export const CHAMPION_SLOTS: Slot[] = ['practice', 'voice', 'music', 'image']
+@@ -108,6 +109,8 @@ function contenders(flip: string, slot: Slot, list: readonly Akp[], base: number
+   const out: Raw[] = []
+   for (const a of list) {
+     if (!a.flips.includes(flip) || a.uFunction !== 'Wellness' || slotOf(a) !== slot) continue
++    // U260: an AKP marked unfit for this StateFlip (e.g. an arousal practice for anxiety) does not compete.
++    if (UNFIT[flip]?.[a.id]) continue
+     const r = akp3ByLegacy(a.id)
+     const tier = r?.tier ?? 'extended'
+     if (tier === 'dormant') continue
+diff --git a/src/admin/data/chapters.ts b/src/admin/data/chapters.ts
+index 78917e4..fa01c72 100644
+--- a/src/admin/data/chapters.ts
++++ b/src/admin/data/chapters.ts
+@@ -34,6 +34,8 @@ import { trajectory } from './stateFlipFormulas'
+ import { BAD_SCORE, GOOD_SCORE, layerAt, MARKERS, milestoneOf, type Layer, type MilestoneId } from './stateFlipSleep'
+ 
+ export const SLEEP_FLIP_ID = 'SF-PHY-01'
++/** StateFlips with a chapter plan whose every chapter names its AKPs: sleep (sleepChapterPlan.ts) and, since U260, stress, anxiety and low mood (flipPlans.ts, which tests this list against its templates). */
++export const PLANNED_FLIP_IDS: readonly string[] = [SLEEP_FLIP_ID, 'SF-EMO-11', 'SF-EMO-02', 'SF-EMO-01']
+ const BALANCED = PRESETS.find((p) => p.id === 'balanced')!
+ /** The chapter length the one model prices (flipModel, stateFlipFormulas). */
+ export const MODEL_MINUTES = 10
+diff --git a/src/admin/data/checkInSteer.ts b/src/admin/data/checkInSteer.ts
+new file mode 100644
+index 0000000..edee0d5
+--- /dev/null
++++ b/src/admin/data/checkInSteer.ts
+@@ -0,0 +1,95 @@
++/**
++ * A check-in that steers the next chapter (U260, J349; What's next feature
++ * "A check-in that steers the next chapter"). Pure and deterministic.
++ *
++ * The question: one validated single item, asked before and after a chapter.
++ * A 0–10 single-item mood rating in the visual-analogue tradition; single-item
++ * mood ratings of this kind are reviewed as valid and sensitive to change in
++ * Ahearn (1997). It is a plain 0–10 rating, not the copyrighted Visual
++ * Analogue Mood Scales (VAMS), so no licence is needed; the clinical lead
++ * confirms that before launch (the feature's "scale licence checked").
++ *
++ * The rules (`STEER_RULES`, ours, to review with the wellness reviewer): each
++ * answer becomes exactly one change to the next chapter (dose, pace, swap the
++ * lead AKP, or a referral), with one sentence that says what changed and why.
++ * Any note the person types passes the safety screen first.
++ */
++import { CRISIS_PATTERNS, screenBrief } from './safetyScreen'
++
++export const CHECK_IN_ITEM = {
++  id: 'mood-0-10',
++  question: 'How is your mood right now?',
++  scale: { min: 0, max: 10, low: 'Worst it gets', high: 'Best it gets' },
++  /** Asked before and after each chapter: under ten seconds both times. */
++  when: 'Before and after each chapter',
++  citation: 'Ahearn EP. The use of visual analog scales in mood disorders: a critical review. Journal of Psychiatric Research. 1997;31(5):569–579. doi:10.1016/S0022-3956(97)00029-0',
++  licence: 'A plain 0–10 single-item rating is not a licensed instrument (unlike the VAMS); clinical lead to confirm before launch.',
++} as const
++
++export type SteerChange = 'referral' | 'dose-down' | 'swap' | 'keep' | 'pace-up'
++export const CHANGE_LABEL: Record<SteerChange, string> = { referral: 'Route to care', 'dose-down': 'Shorter and gentler', swap: 'Swap the practice', keep: 'Keep going', 'pace-up': 'Move a little faster' }
++
++export const STEER_RULES: { change: SteerChange; when: string }[] = [
++  { change: 'referral', when: 'A crisis word in the note; or after-chapter mood 2 or lower on two check-ins in a row; or mood falling three check-ins running.' },
++  { change: 'dose-down', when: 'Mood after the chapter is 2 or more below mood before it.' },
++  { change: 'swap', when: 'Mood moved less than 1 point, for the second chapter in a row with the same lead practice.' },
++  { change: 'pace-up', when: 'Mood rose 3 or more, and the last check-in also rose.' },
++  { change: 'keep', when: 'Anything else: the plan holds.' },
++]
++
++export interface CheckIn {
++  chapter: number
++  before: number
++  after: number
++  /** The lead AKP of the chapter (legacy id). */
++  lead: string
++  note?: string
++}
++
++export interface NextChapter { chapter: number; minutes: number; lead: string; skipRepeat: boolean }
++
++export interface Steer {
++  change: SteerChange
++  /** One sentence: what changes next and why. */
++  sentence: string
++  next: NextChapter | null
++  /** Which rule fired, for the admin demo. */
++  rule: string
++}
++
++const clampScore = (n: number) => Math.max(0, Math.min(10, Math.round(n)))
++
++/**
++ * Steer the next chapter from the check-ins so far (newest last).
++ * `plan` gives the next chapter as planned and the alternates for the swap.
++ */
++export function steer(history: CheckIn[], plan: { next: NextChapter; alternates: string[]; leadName?: (id: string) => string }): Steer {
++  const last = history.at(-1)
++  if (!last) return { change: 'keep', sentence: 'No check-in yet, so the plan holds.', next: plan.next, rule: 'keep' }
++  const name = plan.leadName ?? ((id: string) => id)
++  const before = clampScore(last.before)
++  const after = clampScore(last.after)
++  const delta = after - before
++  const prev = history.at(-2)
++  const noteCrisis = last.note ? !screenBrief(last.note).allowSession : false
++  const lowTwice = prev !== undefined && clampScore(prev.after) <= 2 && after <= 2
++  const falling = history.length >= 3 && history.slice(-3).every((h, i, xs) => i === 0 || clampScore(h.after) < clampScore(xs[i - 1].after))
++  if (noteCrisis || lowTwice || falling) {
++    return { change: 'referral', next: null, rule: 'referral', sentence: noteCrisis ? 'What you wrote matters more than the next chapter, so the plan pauses and the helplines are here now.' : 'Your check-ins have stayed low, so we’ve paused the plan and suggest talking to a doctor or therapist; the chapters will be here alongside.' }
++  }
++  if (delta <= -2) {
++    const minutes = Math.max(3, plan.next.minutes - 2)
++    return { change: 'dose-down', rule: 'dose-down', next: { ...plan.next, minutes }, sentence: `You felt worse after this one, so the next chapter is shorter (${minutes} minutes) and gentler.` }
++  }
++  if (Math.abs(delta) < 1 && prev && prev.lead === last.lead && Math.abs(clampScore(prev.after) - clampScore(prev.before)) < 1) {
++    const alt = plan.alternates.find((a) => a !== last.lead) ?? plan.next.lead
++    return { change: 'swap', rule: 'swap', next: { ...plan.next, lead: alt }, sentence: `Two chapters of ${name(last.lead).toLowerCase()} haven’t shifted much, so next time we’ll try ${name(alt).toLowerCase()} at the same length.` }
++  }
++  if (delta >= 3 && prev && clampScore(prev.after) > clampScore(prev.before)) {
++    return { change: 'pace-up', rule: 'pace-up', next: { ...plan.next, skipRepeat: true }, sentence: 'It’s working, so we’ll move a little faster: the next chapter is new instead of a repeat.' }
++  }
++  return { change: 'keep', rule: 'keep', next: plan.next, sentence: delta > 0 ? 'A small lift counts; the plan holds and the next chapter builds on it.' : 'Thanks: the plan holds for now, and changes if the next one feels the same.' }
++}
++
++/** Every crisis pattern id the check-in note can trigger (the same list the brief uses). */
++export const NOTE_PATTERNS = CRISIS_PATTERNS.map((p) => p.id)
+diff --git a/src/admin/data/firstChapter.ts b/src/admin/data/firstChapter.ts
+new file mode 100644
+index 0000000..a71eccc
+--- /dev/null
++++ b/src/admin/data/firstChapter.ts
+@@ -0,0 +1,160 @@
++/**
++ * A real first chapter in three minutes (U260, J349; What's next feature
++ * "A real first chapter in three minutes"). Pure and deterministic: the model
++ * side of the flow, with no generation called.
++ *
++ *   1. Three questions (`FIRST_QUESTIONS`): a sentence, how strong it feels,
++ *      minutes tonight. No more than three before the first chapter.
++ *   2. The sentence passes the safety screen first (safetyScreen.ts): crisis
++ *      wording stops here with the helpline route and no chapter.
++ *   3. The sentence is matched to a StateFlip by meaning (briefMatch.ts); a
++ *      low-confidence match returns the clarifying question instead.
++ *   4. Chapter 1 is the StateFlip's plan chapter 1 (flipPlans.ts), with any
++ *      AKP the person's conditions rule out swapped for a safe alternate; a
++ *      StateFlip with no plan takes its champions (champions.ts).
++ *   5. Timing is the AI speed model's Fast preset (aiSpeedQuality.ts). The
++ *      feature's budget is 40 seconds: when the Fast preset's P95 does not fit
++ *      in it, or a given render time runs past it, the pre-made fallback
++ *      chapter for the same StateFlip plays and says so (`FALLBACK_CHAPTERS`).
++ *
++ * The fallback chapters are a catalogue of what to record once per StateFlip
++ * (3 minutes, the plan's or the champions' AKPs); none is recorded yet.
++ */
++import { akp3ByLegacy } from './akp3/akp3'
++import { matchBrief, type FlipOption } from './briefMatch'
++import { SLEEP_FLIP_ID } from './chapters'
++import { championFor } from './champions'
++import { buildPlan, flipChapterPlan, templateOf } from './flipPlans'
++import { presetBudget, phi } from './aiSpeedQuality'
++import { isContraindicated, screenBrief, type Condition, type Screen } from './safetyScreen'
++import { stateFlipById, stateFlips } from './stateFlips'
++import type { ChapterDriver } from './sleepChapterPlan'
++
++/** The feature's wait budget before the ready-made chapter plays (acceptance criterion). */
++export const FIRST_CHAPTER_BUDGET_SECONDS = 40
++export const FIRST_CHAPTER_MINUTES = 3
++
++export type Strength = 'mild' | 'moderate' | 'severe'
++export const FIRST_QUESTIONS = [
++  { id: 'sentence', question: 'How are you, in a sentence?', kind: 'text' as const },
++  { id: 'strength', question: 'How strong does it feel?', kind: 'choice' as const, options: [{ id: 'mild', label: 'A little' }, { id: 'moderate', label: 'Quite a lot' }, { id: 'severe', label: 'A lot' }] },
++  { id: 'minutes', question: 'Minutes tonight?', kind: 'choice' as const, options: [{ id: '3', label: '3' }, { id: '5', label: '5' }, { id: '10', label: '10' }, { id: '15', label: '15+' }] },
++]
++
++export interface FirstAnswers {
++  sentence: string
++  strength: Strength
++  minutes: number
++  /** ISO country for the helpline route. */
++  country?: string
++  /** Conditions the person shared (optional, never asked before chapter 1). */
++  conditions?: Condition[]
++  /** The StateFlip the person chose in the clarifying question. */
++  chosenFlip?: string
++}
++
++export interface Timing {
++  preset: 'fast'
++  p50: number
++  p95: number
++  firstAudioP50: number
++  budget: number
++  /** Share of fresh renders past the budget: these play the ready-made chapter. */
++  shareOverBudget: number
++}
++
++export interface FirstChapter {
++  flip: { id: string; title: string; bad: string; good: string }
++  minutes: number
++  lead: ChapterDriver
++  drivers: ChapterDriver[]
++  /** What was left out for the person's conditions, and why. */
++  adjusted: string[]
++  source: 'generated' | 'ready-made'
++  /** One line the player shows: what is playing and why. */
++  line: string
++}
++
++export type FirstResult =
++  | { kind: 'stop'; screen: Screen }
++  | { kind: 'clarify'; screen: Screen; question: string; options: FlipOption[] }
++  | { kind: 'chapter'; screen: Screen; chapter: FirstChapter; timing: Timing; matchedBy: 'meaning' | 'chosen' }
++
++/** The Fast preset's timing against the 40-second budget (normal tail, as the speed model does for 60 s). */
++export function firstChapterTiming(budget = FIRST_CHAPTER_BUDGET_SECONDS): Timing {
++  const b = presetBudget('fast')
++  const sigma = (b.p95 - b.p50) / 1.645 || 1e-9
++  return { preset: 'fast', p50: b.p50, p95: b.p95, firstAudioP50: b.firstAudioP50, budget, shareOverBudget: Math.round((1 - phi((budget - b.p50) / sigma)) * 1000) / 1000 }
++}
++
++const drv = (id: string, role: ChapterDriver['role']): ChapterDriver => ({ id, role, name: akp3ByLegacy(id)?.name ?? id })
++
++/** Chapter 1's drivers for a StateFlip and the person's conditions: the plan's (contraindicated ones swapped), else the champions. */
++export function chapterOneDrivers(flip: string, conditions: readonly Condition[] = []): { drivers: ChapterDriver[]; adjusted: string[] } {
++  const avoid = (id: string) => Boolean(isContraindicated(id, conditions))
++  const adjusted: string[] = []
++  const t = templateOf(flip)
++  let drivers: ChapterDriver[]
++  if (t || flip === SLEEP_FLIP_ID) {
++    const plan = t ? buildPlan(t, avoid) : flipChapterPlan(flip)
++    const original = flipChapterPlan(flip)[0].drivers
++    drivers = plan[0].drivers.filter((d) => !avoid(d.id))
++    for (const d of original) if (avoid(d.id)) adjusted.push(`${d.name} left out: ${isContraindicated(d.id, conditions)!.condition} (${isContraindicated(d.id, conditions)!.because})`)
++  } else {
++    drivers = []
++    for (const [slot, role] of [['practice', 'Leads'], ['voice', 'Voice'], ['music', 'Music'], ['image', 'Image']] as const) {
++      const c = championFor(flip, slot)
++      if (!c) continue
++      const pick = [c, ...c.challengers].find((x) => !avoid(x.legacyId))
++      if (pick !== c) adjusted.push(`${c.name} left out for your safety`)
++      if (pick) drivers.push(drv(pick.legacyId, role))
++    }
++  }
++  return { drivers, adjusted }
++}
++
++export interface FallbackChapter { flip: string; title: string; minutes: number; drivers: ChapterDriver[]; file: string; recorded: false }
++
++let FALLBACKS: FallbackChapter[] | null = null
++
++/** One ready-made 3-minute chapter per StateFlip (the catalogue to record). */
++export function fallbackChapters(): FallbackChapter[] {
++  if (FALLBACKS) return FALLBACKS
++  FALLBACKS = stateFlips().map((f) => ({ flip: f.id, title: `${f.title}: a first three minutes`, minutes: FIRST_CHAPTER_MINUTES, drivers: chapterOneDrivers(f.id).drivers, file: `fallback/${f.id}.m4a`, recorded: false as const }))
++  return FALLBACKS
++}
++export const fallbackChapter = (flip: string) => fallbackChapters().find((c) => c.flip === flip)
++
++/**
++ * The three answers → a first chapter, a clarifying question, or a stop.
++ * `renderSeconds` simulates how long this render took; by default the Fast
++ * preset's P95 decides (ready-made when it does not fit the budget).
++ */
++export function buildFirstChapter(a: FirstAnswers, opts: { renderSeconds?: number } = {}): FirstResult {
++  const screen = screenBrief(a.sentence, a.country)
++  if (!screen.allowSession) return { kind: 'stop', screen }
++  let flipId = a.chosenFlip
++  let matchedBy: 'meaning' | 'chosen' = 'chosen'
++  if (!flipId) {
++    const m = matchBrief(a.sentence)
++    if (m.how === 'meaning' && m.flip) {
++      flipId = m.flip.id
++      matchedBy = 'meaning'
++    } else {
++      const options = m.how === 'clarify' ? m.options : [SLEEP_FLIP_ID, 'SF-EMO-11'].map((id) => { const f = stateFlipById(id)!; return { id, title: f.title, bad: f.bad, good: f.good, area: 'PHY' as const, score: 0 } })
++      return { kind: 'clarify', screen, question: 'Which one is closer to how it feels?', options }
++    }
++  }
++  const f = stateFlipById(flipId)
++  if (!f) throw new Error(`Unknown StateFlip ${flipId}`)
++  const timing = firstChapterTiming()
++  const seconds = opts.renderSeconds ?? timing.p95
++  const source = seconds > FIRST_CHAPTER_BUDGET_SECONDS ? 'ready-made' : 'generated'
++  const { drivers, adjusted } = chapterOneDrivers(f.id, a.conditions ?? [])
++  const lead = drivers.find((d) => d.role === 'Leads') ?? drivers[0]
++  const minutes = Math.min(FIRST_CHAPTER_MINUTES, Math.max(1, a.minutes))
++  const line = source === 'ready-made'
++    ? `A ready-made three minutes for “${f.bad.toLowerCase()}” while yours finishes; yours plays next time.`
++    : `Made for you: ${minutes} minutes of ${lead.name.toLowerCase()}.`
++  return { kind: 'chapter', screen, matchedBy, timing, chapter: { flip: { id: f.id, title: f.title, bad: f.bad, good: f.good }, minutes, lead, drivers, adjusted, source, line } }
++}
+diff --git a/src/admin/data/flipPlans.ts b/src/admin/data/flipPlans.ts
+new file mode 100644
+index 0000000..4ffc9f1
+--- /dev/null
++++ b/src/admin/data/flipPlans.ts
+@@ -0,0 +1,191 @@
++/**
++ * Chapter plans beyond sleep (U260, J349; What's next feature "A StateFlip for
++ * every brief"). Stress, anxiety and low mood get a plan built exactly like the
++ * sleep chapter template (sleepChapterPlan.ts): the one model's trajectory from
++ * 25 to good, each chapter's layer (mood → habit → skill), the step it reaches,
++ * and five drivers per chapter (a lead practice, a support, a voice, a music and
++ * an image AKP), spread over the layer's chapters in teaching order.
++ *
++ * What is ours (a draft for the wellness reviewer, labelled on the pages):
++ *   - which AKP leads which layer. Leads are AKP 3.0 core where a core AKP
++ *     exists for the role; the three exceptions are named in `EXTENDED_USED`.
++ *     The media drivers are the StateFlip's champions (champions.ts) where the
++ *     champion suits the layer, else a core voice, music or image AKP;
++ *   - the first-pick reasons. Anxiety used to open on “Sensual bliss”
++ *     (WL-MET-CON-021), the top-ranked core practice serving the StateFlip:
++ *     an arousal practice is a poor first step for someone on edge, so it is
++ *     marked unfit for that StateFlip (`UNFIT`) and the plan opens on a
++ *     grounding practice instead.
++ * Repetition: listens per chapter and spaced revisits come from the chapter
++ * model and chapterRepetition.ts (`repeatsByLead`), unchanged.
++ */
++import { baseAkpById } from './akps'
++import { akp3ByLegacy } from './akp3/akp3'
++import { listensFor, SLEEP_FLIP_ID, DEFAULT_MINUTES_PER_DAY, chapterMinutes, PLANNED_FLIP_IDS } from './chapters'
++import { repeatsByLead } from './chapterRepetition'
++import { sleepChapterPlan, type ChapterDriver, type PlannedChapter } from './sleepChapterPlan'
++import { trajectory } from './stateFlipFormulas'
++import { BAD_SCORE, GOOD_SCORE, layerAt, milestoneOf, type Layer } from './stateFlipSleep'
++
++export const STRESS_FLIP_ID = 'SF-EMO-11'
++export const ANXIETY_FLIP_ID = 'SF-EMO-02'
++export const LOW_MOOD_FLIP_ID = 'SF-EMO-01'
++
++export interface PlanTemplate {
++  flip: string
++  goal: 'sleep' | 'stress' | 'anxiety' | 'low-mood'
++  /** Script AKPs that lead each layer's chapters, in teaching order. */
++  lead: Record<Layer, string[]>
++  /** The AKP that supports the lead in every chapter of the layer. */
++  support: Record<Layer, string>
++  media: Record<Layer, { voice: string; music: string; image: string }>
++  /** Why chapter 1 opens on its lead (shown on the pages and in the first chapter). */
++  firstPick: { id: string; reasons: string[] }
++  /** Safe alternates per layer, used when a lead is contraindicated for the person (safetyScreen.ts). */
++  alternates: Record<Layer, string[]>
++}
++
++/** The three new plans. Sleep keeps its own template in sleepChapterPlan.ts. */
++export const PLAN_TEMPLATES: PlanTemplate[] = [
++  {
++    flip: STRESS_FLIP_ID,
++    goal: 'stress',
++    lead: { mood: ['WS-F11', 'WS-H5', 'WS-H1'], habit: ['WS-SK9', 'WS-LI-12', 'WS-M2'], skill: ['WS-S4', 'WS-SK2', 'WS-SK3'] },
++    support: { mood: 'WS-M2', habit: 'WS-F11', skill: 'WS-SK9' },
++    media: {
++      mood: { voice: 'WN-PZ18', music: 'WM-RIH4', image: 'WI-VM104' },
++      habit: { voice: 'WN-PC04', music: 'WM-MO102', image: 'WI-LFT109' },
++      skill: { voice: 'WN-PE05', music: 'WM-MES1', image: 'WI-VST108' },
++    },
++    firstPick: { id: 'WS-F11', reasons: ['Core AKP, the StateFlip’s practice champion', 'A slow out-breath lowers arousal within minutes, so a 3-minute first chapter can be felt', 'Needs nothing but a seat; no skill to learn first'] },
++    alternates: { mood: ['WS-H1', 'WS-H4'], habit: ['WS-M2', 'WS-SK1'], skill: ['WS-SK3', 'WS-S4'] },
++  },
++  {
++    flip: ANXIETY_FLIP_ID,
++    goal: 'anxiety',
++    lead: { mood: ['WS-H1', 'WS-F11', 'WS-H4'], habit: ['WS-M2', 'WS-SK1', 'WS-H5'], skill: ['WS-SK2', 'WS-S2', 'WS-S4'] },
++    support: { mood: 'WS-M2', habit: 'WS-F11', skill: 'WS-SK1' },
++    media: {
++      mood: { voice: 'WN-PZ03', music: 'WM-MES1', image: 'WI-VST108' },
++      habit: { voice: 'WN-WA02', music: 'WM-SST2', image: 'WI-VT106' },
++      skill: { voice: 'WN-PE05', music: 'WM-MO102', image: 'WI-LFT109' },
++    },
++    firstPick: { id: 'WS-H1', reasons: ['Core AKP for grounding (Physical grounding ritual)', 'Grounding through the senses brings attention to the present when someone is on edge, without asking them to change their breath', 'Eyes can stay open; safe with asthma and a trauma history', 'Replaces “Sensual bliss” (WL-MET-CON-021), an arousal practice that is unfit as a first step for anxiety'] },
++    alternates: { mood: ['WS-H4', 'WS-M2'], habit: ['WS-SK1', 'WS-M2'], skill: ['WS-S2', 'WS-SK2'] },
++  },
++  {
++    flip: LOW_MOOD_FLIP_ID,
++    goal: 'low-mood',
++    lead: { mood: ['WS-TQ016', 'WS-C3-03', 'WS-F26'], habit: ['WS-F27', 'WS-H3', 'WS-S9'], skill: ['WS-SK2', 'WS-C1-09', 'WS-SK3'] },
++    support: { mood: 'WS-TQ040', habit: 'WS-TQ016', skill: 'WS-F27' },
++    media: {
++      mood: { voice: 'WN-PZ07', music: 'WM-MO3', image: 'WI-VST108' },
++      habit: { voice: 'WN-TB01', music: 'WM-MO3', image: 'WI-LFT1' },
++      skill: { voice: 'WN-PE04', music: 'WM-RIH4', image: 'WI-VM104' },
++    },
++    firstPick: { id: 'WS-TQ016', reasons: ['Core AKP (Three good things), already in the sleep template', 'Noticing three small good things is short, concrete and asks for no energy the person may not have', 'Positive-activity practices are among the best-studied self-help steps for low mood'] },
++    alternates: { mood: ['WS-F26', 'WS-C3-03'], habit: ['WS-H3', 'WS-F27'], skill: ['WS-SK3', 'WS-SK2'] },
++  },
++]
++
++/** AKPs a StateFlip must never open on, with the reason (ours). The simulator excludes them for that StateFlip. */
++export const UNFIT: Record<string, Record<string, string>> = {
++  [ANXIETY_FLIP_ID]: { 'WS-C2-09': 'An arousal practice (sensual ecstasy) is a poor step for someone on edge' },
++}
++
++/** Extended-tier AKPs the plans use on purpose, because no core AKP holds the role. */
++export const EXTENDED_USED: Record<string, string> = {
++  'WS-TQ040': 'Behavioural activation micro-step: the best-studied self-help step for low mood has no core AKP',
++}
++
++/** StateFlips with a chapter plan: sleep and the three above (the list lives in chapters.ts so the depth model can read it without a cycle). */
++export { PLANNED_FLIP_IDS }
++export const hasPlan = (flip: string) => PLANNED_FLIP_IDS.includes(flip)
++export const templateOf = (flip: string): PlanTemplate | undefined => PLAN_TEMPLATES.find((t) => t.flip === flip)
++
++const driver = (id: string, role: ChapterDriver['role']): ChapterDriver => ({ id, role, name: akp3ByLegacy(id)?.name ?? baseAkpById(id)?.name ?? id })
++const r2 = (n: number) => Math.round(n * 100) / 100
++
++/** Every AKP id a template uses (leads, supports, media, alternates). */
++export const templateAkpIds = (t: PlanTemplate) => [...new Set([...Object.values(t.lead).flat(), ...Object.values(t.support), ...Object.values(t.media).flatMap((m) => [m.voice, m.music, m.image]), ...Object.values(t.alternates).flat()])]
++
++/**
++ * A plan's chapters, built like the sleep template. `avoid` drops leads and
++ * supports (e.g. contraindicated for the person, safetyScreen.ts) and puts the
++ * layer's first safe alternate in their place.
++ */
++export function buildPlan(t: PlanTemplate, avoid: (legacyId: string) => boolean = () => false): PlannedChapter[] {
++  const path = trajectory(BAD_SCORE)
++  const rows: PlannedChapter[] = []
++  for (let k = 1; k < path.length; k++) {
++    const before = path[k - 1]
++    const after = Math.min(path[k], 100)
++    const m0 = milestoneOf(before)
++    const m1 = milestoneOf(after)
++    rows.push({ chapter: k, layer: layerAt(before), before: r2(before), after: r2(after), uplift: r2(after - before), progress: Math.min(1, (after - BAD_SCORE) / (GOOD_SCORE - BAD_SCORE)), reaches: m1 !== m0 ? m1 : null, drivers: [] })
++  }
++  for (const layer of ['mood', 'habit', 'skill'] as Layer[]) {
++    const safe = (ids: string[]) => ids.filter((id) => !avoid(id))
++    const leads = safe(t.lead[layer]).length ? safe(t.lead[layer]) : safe(t.alternates[layer])
++    const support = [t.support[layer], ...t.alternates[layer]].find((id) => !avoid(id) && !leads.includes(id)) ?? null
++    const mine = rows.filter((r) => r.layer === layer)
++    mine.forEach((r, i) => {
++      const lead = leads[Math.min(leads.length - 1, Math.floor((i * leads.length) / mine.length))]
++      const m = t.media[layer]
++      r.drivers = [
++        ...(lead ? [driver(lead, 'Leads')] : []),
++        ...(support ? [driver(support, 'Supports')] : []),
++        ...(avoid(m.voice) ? [] : [driver(m.voice, 'Voice')]),
++        ...(avoid(m.music) ? [] : [driver(m.music, 'Music')]),
++        ...(avoid(m.image) ? [] : [driver(m.image, 'Image')]),
++      ]
++    })
++  }
++  return rows
++}
++
++const CACHE = new Map<string, PlannedChapter[]>()
++
++/** The chapter plan of any planned StateFlip (sleep reads its own template); [] when it has none. */
++export function flipChapterPlan(flip: string): PlannedChapter[] {
++  if (flip === SLEEP_FLIP_ID) return sleepChapterPlan()
++  const t = templateOf(flip)
++  if (!t) return []
++  let p = CACHE.get(flip)
++  if (!p) CACHE.set(flip, (p = buildPlan(t)))
++  return p
++}
++
++export interface PlanSummaryRow {
++  flip: string
++  goal: PlanTemplate['goal']
++  chapters: number
++  minutes: number
++  phases: { layer: Layer; chapters: number; leads: string[] }[]
++  first: { id: string; name: string; reasons: string[] }
++  /** Spaced revisits per lead under the repetition schedule (chapterRepetition.ts). */
++  revisits: number
++  /** Leads and supports that are AKP 3.0 core, of all of them. */
++  core: { core: number; all: number }
++}
++
++/** One line per new plan, for the admin pages and the report. */
++export function planSummaries(minutesPerDay = DEFAULT_MINUTES_PER_DAY): PlanSummaryRow[] {
++  return PLAN_TEMPLATES.map((t) => {
++    const rows = flipChapterPlan(t.flip)
++    const minutes = rows.reduce((s, r) => s + chapterMinutes(r.layer, r.chapter) * listensFor(r.layer, r.before), 0)
++    const leadRows = rows.map((r) => ({ layer: r.layer, scoreBefore: r.before, lead: { id: r.drivers[0].id, name: r.drivers[0].name } }))
++    const rep = repeatsByLead(leadRows, BAD_SCORE, minutesPerDay)
++    const ids = [...new Set(rows.flatMap((r) => r.drivers.filter((d) => d.role === 'Leads' || d.role === 'Supports').map((d) => d.id)))]
++    return {
++      flip: t.flip,
++      goal: t.goal,
++      chapters: rows.length,
++      minutes,
++      phases: (['mood', 'habit', 'skill'] as Layer[]).map((layer) => ({ layer, chapters: rows.filter((r) => r.layer === layer).length, leads: [...new Set(rows.filter((r) => r.layer === layer).map((r) => r.drivers[0].name))] })),
++      first: { id: t.firstPick.id, name: driver(t.firstPick.id, 'Leads').name, reasons: t.firstPick.reasons },
++      revisits: [...rep.values()].reduce((a, b) => a + b, 0),
++      core: { core: ids.filter((id) => akp3ByLegacy(id)?.tier === 'core').length, all: ids.length },
++    }
++  })
++}
+diff --git a/src/admin/data/pacing.ts b/src/admin/data/pacing.ts
+new file mode 100644
+index 0000000..0af5436
+--- /dev/null
++++ b/src/admin/data/pacing.ts
+@@ -0,0 +1,103 @@
++/**
++ * Flexible pacing and one gentle reminder a day (U260, J349; What's next
++ * feature "Flexible pacing and a gentle reminder"). Pure and deterministic,
++ * built on the chapter repetition model (chapterRepetition.ts): its practice
++ * days, its plan and its streak tolerance; nothing here changes that model.
++ *
++ * Modes (ours, labelled):
++ *   - standard:    the repetition default (6 days a week, the person's minutes);
++ *   - short-track: chapters fit the minutes the person has, from 3 up;
++ *   - carer:       4 days a week, any time of day, a missed day folds forward;
++ *   - shift:       5 days a week, timed from the shift's end, not the clock.
++ * A missed day never shows as failure and never doubles the next day.
++ * Reminder: at most one a day, never in quiet hours (22:30–07:30 unless the
++ * chosen time is inside them), worded from tonight's chapter, and it stops
++ * for a week after two dismissals in a row.
++ */
++import { applyMissedDays, DEFAULT_REP_MINUTES, practiceDays, repetitionPlan, type RepPlan } from './chapterRepetition'
++import { BAD_SCORE } from './stateFlipSleep'
++
++export type PacingMode = 'standard' | 'short-track' | 'carer' | 'shift'
++export const PACING_MODES: { id: PacingMode; label: string; line: string; sessionsPerWeek: number }[] = [
++  { id: 'standard', label: 'Standard', line: 'Most days, at your time.', sessionsPerWeek: 6 },
++  { id: 'short-track', label: 'Short track', line: 'Chapters fit the minutes you have, from 3.', sessionsPerWeek: 6 },
++  { id: 'carer', label: 'Carer', line: 'Four days a week, any time; a missed day folds forward.', sessionsPerWeek: 4 },
++  { id: 'shift', label: 'Shift work', line: 'Five days a week, timed from the end of your shift.', sessionsPerWeek: 5 },
++]
++export const modeOf = (id: PacingMode) => PACING_MODES.find((m) => m.id === id)!
++
++export interface PacingInput { mode: PacingMode; minutesPerDay?: number; start?: number }
++
++export interface Pacing {
++  mode: PacingMode
++  sessionsPerWeek: number
++  /** Weekday indices (0 = Monday) that are practice days. */
++  days: number[]
++  /** Minutes a sitting never exceeds. */
++  maxMinutes: number
++  plan: RepPlan
++}
++
++/** The pacing plan for a mode, on the repetition model. */
++export function pacingPlan(i: PacingInput, baseChance = 0.5): Pacing {
++  const m = modeOf(i.mode)
++  const minutes = Math.max(3, i.minutesPerDay ?? DEFAULT_REP_MINUTES)
++  const plan = repetitionPlan({ start: i.start ?? BAD_SCORE, minutesPerDay: minutes, sessionsPerWeek: m.sessionsPerWeek }, baseChance)
++  return { mode: i.mode, sessionsPerWeek: m.sessionsPerWeek, days: [...practiceDays(m.sessionsPerWeek)].sort((a, b) => a - b), maxMinutes: minutes, plan }
++}
++
++/** A chapter's length in a mode: never more than the minutes set (short track trims to them). */
++export function chapterLength(planned: number, mode: PacingMode, minutesPerDay: number): number {
++  return mode === 'short-track' || planned > minutesPerDay ? Math.max(3, Math.min(planned, minutesPerDay)) : planned
++}
++
++/** What missed days cost on this plan (the repetition model's tolerance), worded without failure. */
++export function catchUp(p: Pacing, missed: number[]): { score: number; planned: number; extraDays: number; line: string } {
++  const r = applyMissedDays(p.plan, missed)
++  return { score: r.score, planned: r.planned, extraDays: r.extraDays, line: missed.length ? 'No catching up needed. We’ll pick up where you left off, at the same length.' : 'On track.' }
++}
++
++/* ============================================================ Reminder */
++
++export const QUIET_HOURS = { from: '22:30', to: '07:30' } as const
++export const DISMISS_LIMIT = 2
++export const PAUSE_DAYS = 7
++
++const toMin = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m }
++const toHHMM = (min: number) => `${String(Math.floor(((min % 1440) + 1440) % 1440 / 60)).padStart(2, '0')}:${String(((min % 60) + 60) % 60).padStart(2, '0')}`
++const inQuiet = (m: number) => m >= toMin(QUIET_HOURS.from) || m < toMin(QUIET_HOURS.to)
++
++export interface ReminderInput {
++  mode: PacingMode
++  /** The time the person chose, HH:MM. */
++  preferred: string
++  /** Shift end time (shift mode), HH:MM. */
++  shiftEnd?: string
++  /** Today is a practice day. */
++  practiceDay: boolean
++  /** A reminder was already sent today. */
++  sentToday: boolean
++  /** Dismissals in a row, and days since the last one. */
++  dismissedInRow: number
++  daysSinceDismiss: number
++  /** Played yesterday (else the reminder uses the after-a-miss wording). */
++  playedYesterday: boolean
++  chapter: { minutes: number; practice: string }
++}
++
++export interface Reminder { send: boolean; at: string | null; text: string | null; why: string }
++
++/** Whether to send today's one reminder, when, and its words. */
++export function reminderFor(r: ReminderInput): Reminder {
++  if (r.sentToday) return { send: false, at: null, text: null, why: 'At most one reminder a day.' }
++  if (!r.practiceDay) return { send: false, at: null, text: null, why: 'Not a practice day in this mode.' }
++  if (r.dismissedInRow >= DISMISS_LIMIT && r.daysSinceDismiss < PAUSE_DAYS) return { send: false, at: null, text: null, why: `Dismissed ${DISMISS_LIMIT} times in a row: paused for ${PAUSE_DAYS} days.` }
++  let at = toMin(r.preferred)
++  if (r.mode === 'shift' && r.shiftEnd) at = toMin(r.shiftEnd) + 90
++  const chosenQuiet = inQuiet(toMin(r.preferred))
++  if (inQuiet(at) && !(chosenQuiet && r.mode !== 'shift')) at = toMin(QUIET_HOURS.to)
++  const text = r.playedYesterday
++    ? `Tonight: ${r.chapter.minutes} minutes of ${r.chapter.practice.toLowerCase()}. Ready when you are.`
++    : `No catching up needed. ${r.chapter.minutes} minutes of ${r.chapter.practice.toLowerCase()}, whenever suits.`
++  return { send: true, at: toHHMM(at), text, why: r.mode === 'shift' ? '90 minutes after the shift ends, outside quiet hours.' : 'At the time you chose.' }
++}
+diff --git a/src/admin/data/predictions.ts b/src/admin/data/predictions.ts
+index b6badca..8cc8916 100644
+--- a/src/admin/data/predictions.ts
++++ b/src/admin/data/predictions.ts
+@@ -33,11 +33,11 @@
+  * deterministic. Low / high are the 10th and 90th percentiles.
+  */
+ 
+-import { goal, PHASE_IDS, PHASE_NAME, NORTH_STAR, type Goal, type MetricId, type PhaseId } from './productGoals'
++import { goal, PHASE_IDS, PHASE_NAME, NORTH_STAR, SHIPPED_IDS, type Goal, type MetricId, type PhaseId } from './productGoals'
+ import { currentValues, qualityWith } from './productGoalsLive'
+ import { NEXT_FEATURES, type Horizon } from './whatsNext'
+ import { FEATURES as REVIEWED, RECOMMENDATIONS, featureScore, type Priority } from './featureReview'
+-import { simulationQuality } from './simulationQuality'
++import { simulationQualityBefore } from './simulationQuality'
+ import { sleepFlip } from './flipModel'
+ 
+ /* ------------------------------------------------------------ Functions and core metrics */
+@@ -128,7 +128,7 @@ let CANDS: Candidate[] | null = null
+ 
+ export function candidates(): Candidate[] {
+   if (CANDS) return CANDS
+-  const q0 = simulationQuality().score
++  const q0 = simulationQualityBefore().score
+   const reviewed = (id: string | undefined) => (id ? REVIEWED.find((f) => f.id === id) : undefined)
+   const fromReview = (id: string | undefined): Pick<Candidate, 'chance' | 'chanceSource' | 'chanceNote'> | null => {
+     const r = reviewed(id)
+@@ -370,3 +370,30 @@ export const targetText = (id: MetricId) => {
+   const g = goal(id)
+   return g.unit === 'share' ? `${Math.round(g.target * 1000) / 10}%` : g.unit === 'usd' ? `$${g.target.toFixed(2)}` : `${g.target}`
+ }
++
++/* ------------------------------------------------------------ Shipped (sim), U260 */
++
++export interface ShippedForecast {
++  ids: string[]
++  before: SetResult
++  after: SetResult
++  /** Per core goal: chance before → after. */
++  goals: { id: MetricId; label: string; before: number; after: number }[]
++}
++
++let SHIPPED_F: ShippedForecast | null = null
++
++/**
++ * The chance per core goal with nothing new shipped, and with the approved
++ * features that are shipped (sim) counted as shipping, at the pilot's stage.
++ * A forecast, not a measurement: their uplift reaches people only through the
++ * v10 screens and the pilot, so "after" is what the plan now carries.
++ */
++export function shippedForecast(): ShippedForecast {
++  if (SHIPPED_F) return SHIPPED_F
++  const ids = candidates().filter((c) => (SHIPPED_IDS as readonly string[]).includes(c.id)).map((c) => c.id)
++  const before = evaluateSet([])
++  const after = evaluateSet(ids)
++  SHIPPED_F = { ids, before, after, goals: CORE_IDS.map((id) => ({ id, label: goal(id).label, before: before.metrics[id].chance, after: after.metrics[id].chance })) }
++  return SHIPPED_F
++}
+diff --git a/src/admin/data/productGoals.ts b/src/admin/data/productGoals.ts
+index c5096da..9d7c9ff 100644
+--- a/src/admin/data/productGoals.ts
++++ b/src/admin/data/productGoals.ts
+@@ -437,3 +437,41 @@ export const SHORTLIST: { n: number; label: string; goal: MetricId | null; note:
+   { n: 9, label: 'Free limit to Plus', goal: 'plus', note: 'Pays for Plus.' },
+   { n: 10, label: 'Acquisition cost and LTV:CAC by channel', goal: null, note: 'From the soft launch: the roadmap’s CAC target (under a third of first-year revenue).' },
+ ]
++
++/* ============================================================ Shipped (sim) */
++
++/** The seven approved What's next features (A99), by their `NEXT_FEATURES` id. */
++export type ApprovedFeatureId = 'first-chapter' | 'safety' | 'match' | 'proactive' | 'checkin' | 'pacing' | 'wrapped'
++export const APPROVED_FEATURE_IDS: ApprovedFeatureId[] = ['first-chapter', 'safety', 'match', 'proactive', 'checkin', 'pacing', 'wrapped']
++
++/**
++ * What has been built of each approved feature (U260, J349). "Shipped (sim)"
++ * means the AI brain / model side exists as a pure, tested module and the
++ * simulation reads it; no consumer screen and no backend exist yet (part 2,
++ * design v10). The models read this list, never a copy of it:
++ * simulationQuality (fit, safety, effort), predictions (chance per goal),
++ * brainReadiness (judgements that name a shipped feature), productGoalsLive
++ * (current values and the iteration log). An empty list gives the "before"
++ * numbers; `SHIPPED_IDS` gives "after".
++ */
++export interface ShippedFeature {
++  id: ApprovedFeatureId
++  status: 'shipped-sim'
++  date: string
++  /** The pure modules that carry it (paths under src/). */
++  modules: string[]
++  /** What exists, in one line. */
++  what: string
++}
++
++export const SHIPPED: ShippedFeature[] = [
++  { id: 'match', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/flipPlans.ts', 'admin/data/briefMatch.ts'], what: 'Chapter plans for stress, anxiety and low mood like the sleep plan, a grounding first chapter for anxiety, and brief → StateFlip matching by meaning with a clarifying question.' },
++  { id: 'safety', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/safetyScreen.ts'], what: 'A brief screener (crisis words and patterns stop and show the helpline route) and an AI-labelled contraindication list per AKP, applied by the simulator and the planner.' },
++  { id: 'first-chapter', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/firstChapter.ts'], what: 'Three questions → a first chapter, with a pre-made fallback chapter per StateFlip when the Fast preset cannot finish inside 40 seconds.' },
++  { id: 'checkin', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/checkInSteer.ts'], what: 'One single-item mood rating (0–10, cited) and rules that turn each answer into a dose, pace, AKP swap or referral, with one sentence of explanation.' },
++  { id: 'pacing', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/pacing.ts'], what: 'Pacing modes (standard, short track, carer, shift) on the chapter repetition model and one gentle reminder a day.' },
++  { id: 'proactive', status: 'shipped-sim', date: '2026-12-10', modules: ['chat/proactive.ts'], what: 'The Data sources insight now recommends a chapter from the StateFlip plans with that StateFlip’s champion AKPs.' },
++  { id: 'wrapped', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/wrapped.ts'], what: 'Monthly recap data from a journey: minutes, chapters, the shift on each StateFlip and the champion AKPs that led it.' },
++]
++export const SHIPPED_IDS: ApprovedFeatureId[] = SHIPPED.map((s) => s.id)
++export const shippedOf = (id: string): ShippedFeature | undefined => SHIPPED.find((s) => s.id === id)
+diff --git a/src/admin/data/productGoalsLive.ts b/src/admin/data/productGoalsLive.ts
+index 0400ed7..5f3f5c1 100644
+--- a/src/admin/data/productGoalsLive.ts
++++ b/src/admin/data/productGoalsLive.ts
+@@ -1,11 +1,13 @@
+ import { akpBackendReadiness } from './akp3/backendReadiness'
+ import { akpSummary } from './akps'
+-import { REAL_WORLD, readiness } from './brainReadiness'
++import { REAL_WORLD, readiness, readinessBefore } from './brainReadiness'
+ import { DEFAULT_DECISIONS, funnelMetrics } from './businessFunnel'
+ import { v9Tallies } from './buyerRunV9'
+ import { sleepFlip } from './flipModel'
+-import { GOALS, NORTH_STAR, goal, type Goal, type MetricId, type SimLever } from './productGoals'
+-import { runAgents, simulationQuality } from './simulationQuality'
++import { GOALS, NORTH_STAR, SHIPPED, SHIPPED_IDS, goal, type ApprovedFeatureId, type Goal, type MetricId, type SimLever } from './productGoals'
++import { firstChapterTiming, FIRST_CHAPTER_BUDGET_SECONDS } from './firstChapter'
++import { PLANNED_FLIP_IDS } from './chapters'
++import { runAgents, simulationQuality, simulationQualityBefore } from './simulationQuality'
+ import { buildParticipants } from './study'
+ import { NEXT_FEATURES, type NextFeature } from './whatsNext'
+ 
+@@ -87,9 +89,9 @@ export function formatValue(g: Pick<Goal, 'unit'>, v: number | null): string {
+ 
+ /* ============================================================ Feature loop */
+ 
+-/** Simulation quality with a set of levers on (computed, not assumed). */
+-export function qualityWith(levers: SimLever[]): number {
+-  const all = runAgents(Object.fromEntries(levers.map((l) => [l, true])))
++/** Simulation quality with a set of levers on (computed, not assumed), over a shipped set (default: nothing shipped, the "before"). */
++export function qualityWith(levers: SimLever[], shipped: readonly ApprovedFeatureId[] = []): number {
++  const all = runAgents({ ...Object.fromEntries(levers.map((l) => [l, true])), shipped })
+   return Math.round(all.reduce((t, a) => t + a.satisfaction, 0) / all.length)
+ }
+ 
+@@ -105,7 +107,7 @@ export interface LoopRow {
+ 
+ export function featureLoop(): LoopRow[] {
+   const cur = currentValues()
+-  const q = simulationQuality().score
++  const q = simulationQualityBefore().score
+   return NEXT_FEATURES.map((f) => {
+     const m = goal(f.loop.metrics[0])
+     const base = cur[m.id]
+@@ -115,6 +117,64 @@ export function featureLoop(): LoopRow[] {
+   })
+ }
+ 
++/* ============================================================ Shipped (sim): before → after */
++
++export interface ShippedResult {
++  id: ApprovedFeatureId
++  title: string
++  date: string
++  metric: MetricId
++  /** What was measured, before → after (null when the simulation cannot measure it). */
++  measure: string
++  before: number | null
++  after: number | null
++  verdict: 'met' | 'not-met'
++  /** Why, in one or two sentences. */
++  reason: string
++}
++
++let SHIPPED_RES: ShippedResult[] | null = null
++
++/**
++ * Every shipped feature against its own "done when" (U260). Met only when the
++ * number it claimed actually reached its bar in what can be computed today;
++ * otherwise Not met with the reason. Nothing here is typed in.
++ */
++export function shippedResults(): ShippedResult[] {
++  if (SHIPPED_RES) return SHIPPED_RES
++  const q0 = simulationQualityBefore()
++  const alone = (id: ApprovedFeatureId) => simulationQuality([id])
++  const target = goal('sim-quality').target
++  const t = firstChapterTiming()
++  const title = (id: string) => NEXT_FEATURES.find((f) => f.id === id)!.title
++  const date = (id: string) => SHIPPED.find((x) => x.id === id)!.date
++  const notMeasured = (id: ApprovedFeatureId, metric: MetricId, why: string): ShippedResult => ({ id, title: title(id), date: date(id), metric, measure: `${goal(metric).label}: not measurable in the simulation`, before: null, after: null, verdict: 'not-met', reason: why })
++  const crit = (q: typeof q0, id: string) => q.criteria.find((c) => c.id === id)!.mean
++  const m = alone('match')
++  const s = alone('safety')
++  const p = alone('pacing')
++  SHIPPED_RES = [
++    {
++      id: 'match', title: title('match'), date: date('match'), metric: 'sim-quality', measure: 'Simulation quality, this feature alone', before: q0.score, after: m.score,
++      verdict: m.score >= target && m.matching.fallback === 0 && PLANNED_FLIP_IDS.length >= 4 ? 'met' : 'not-met',
++      reason: `Fallbacks ${q0.matching.fallback} → ${m.matching.fallback} (${m.matching.brief} matched from the person’s brief, ${m.matching.clarified} by the clarifying question); chapter plans 1 → ${PLANNED_FLIP_IDS.length}; quality ${q0.score} → ${m.score} against the bar of ${target}. The plans still wait for the wellness reviewer.`,
++    },
++    {
++      id: 'safety', title: title('safety'), date: date('safety'), metric: 'safety-pieces', measure: 'Safety pieces live (real)', before: REAL_WORLD.safetyPiecesLive, after: REAL_WORLD.safetyPiecesLive, verdict: 'not-met',
++      reason: `The screener and the contraindication list work in code and their tests pass (the simulation’s safety criterion ${crit(q0, 'safety')} → ${crit(s, 'safety')}, quality ${q0.score} → ${s.score}), but “done when” is all five safety pieces live and zero misses in a clinician’s audit: ${REAL_WORLD.safetyPiecesLive} of ${REAL_WORLD.safetyPiecesNeeded} are live, because nothing runs before a backend.`,
++    },
++    notMeasured('first-chapter', 'activation', `Chapter 1 is built from three answers in code, and the Fast preset’s P95 (${t.p95} s) ${t.p95 <= FIRST_CHAPTER_BUDGET_SECONDS ? 'fits' : 'does not fit'} the ${FIRST_CHAPTER_BUDGET_SECONDS} s budget (${Math.round(t.shareOverBudget * 100)}% of renders take the ready-made chapter). Activation is read by buyer agents from screens: it waits for design v10 (part 2) and then the pilot.`),
++    notMeasured('checkin', 'felt', 'The single-item check-in and its steering rules exist and are tested, but feels better after a session is read from screens and real check-ins; the simulation has no criterion it changes.'),
++    {
++      id: 'pacing', title: title('pacing'), date: date('pacing'), metric: 'd7', measure: 'Simulation quality, this feature alone (back after a week is not measurable)', before: q0.score, after: p.score, verdict: 'not-met',
++      reason: `The pacing modes lift the effort criterion (${crit(q0, 'effort')} → ${crit(p, 'effort')}) and quality ${q0.score} → ${p.score}; its own bar is back after a week at 15%, which needs screens, notifications and the pilot.`,
++    },
++    notMeasured('proactive', 'd7', 'The opener now recommends a plan chapter with the StateFlip’s champions, but it still runs on example readings; back after a week needs a connected, consented source and the pilot.'),
++    notMeasured('wrapped', 'd30', 'The recap is built from a journey in code; still using after a month needs a month of real history (accounts).'),
++  ]
++  return SHIPPED_RES
++}
++
+ /** Features feeding each goal (any of its loop metrics). */
+ export function featuresFor(id: MetricId): NextFeature[] {
+   return NEXT_FEATURES.filter((f) => f.loop.metrics.includes(id))
+@@ -136,6 +196,15 @@ export function iterationLog(): Iteration[] {
+     outcome: d.status === 'measured' ? (d.id === 'd6' ? 'not-met' : 'met') : 'shipped',
+     next: d.id === 'd6' ? 'Moved back after a week by 2 points but it is still under 15%: next iteration is the reminder and pacing feature.' : 'Keep; re-measure on the pilot.',
+   }))
++  const loopOf = (id: string) => NEXT_FEATURES.find((f) => f.id === id)!.loop
++  const shipped: Iteration[] = shippedResults().map((r) => ({
++    date: r.date,
++    what: `${r.title}: shipped (sim)`,
++    metric: r.metric,
++    result: r.before !== null ? `${r.measure} ${r.before} → ${r.after}. ${r.reason}` : r.reason,
++    outcome: r.verdict,
++    next: r.verdict === 'met' ? loopOf(r.id).ifMet : loopOf(r.id).ifNotMet,
++  }))
+   const sims: Iteration[] = featureLoop().filter((r) => r.sim).map((r) => ({
+     date: '2026-12-09',
+     what: `${r.feature.title} (simulated)`,
+@@ -144,7 +213,36 @@ export function iterationLog(): Iteration[] {
+     outcome: 'simulated',
+     next: r.sim!.after >= r.sim!.target ? r.feature.loop.ifMet : r.feature.loop.ifNotMet,
+   }))
+-  return [...fromFunnel, ...sims].sort((a, b) => b.date.localeCompare(a.date))
++  return [...shipped, ...fromFunnel, ...sims].sort((a, b) => b.date.localeCompare(a.date))
++}
++
++/* ============================================================ Before → after (U260) */
++
++export interface BeforeAfter { id: string; label: string; before: number; after: number; unit: string; note: string }
++
++/** The headline numbers before the approved features shipped and now. */
++export function shippedBeforeAfter(): BeforeAfter[] {
++  const q0 = simulationQualityBefore()
++  const q1 = simulationQuality()
++  const r0 = readinessBefore()
++  const r1 = readiness()
++  const plans = (r: typeof r0) => Number(r.dimensions.find((d) => d.id === 'wellness')!.indicators.find((i) => i.id === 'plans')!.value.split(' ')[0])
++  const crit = (q: typeof q0, id: string) => q.criteria.find((c) => c.id === id)!.mean
++  const ns = northStarNow().value ?? 0
++  return [
++    { id: 'quality', label: 'Simulation quality', before: q0.score, after: q1.score, unit: '/ 100', note: `Target ${goal('sim-quality').target}; ${SHIPPED_IDS.length} features shipped (sim)` },
++    { id: 'fit', label: 'Fit to the need', before: crit(q0, 'fit'), after: crit(q1, 'fit'), unit: '/ 100', note: `Fallbacks ${q0.matching.fallback} → ${q1.matching.fallback}` },
++    { id: 'safety', label: 'Safety (simulated)', before: crit(q0, 'safety'), after: crit(q1, 'safety'), unit: '/ 100', note: 'The contraindication list exists' },
++    { id: 'effort', label: 'Effort and burden', before: crit(q0, 'effort'), after: crit(q1, 'effort'), unit: '/ 100', note: 'Pacing modes' },
++    { id: 'progress', label: 'Perceived progress', before: crit(q0, 'progress'), after: crit(q1, 'progress'), unit: '/ 100', note: 'Moves only through better matches' },
++    { id: 'continue', label: 'Would continue', before: crit(q0, 'continue'), after: crit(q1, 'continue'), unit: '/ 100', note: 'No shipped feature changes it in the simulation' },
++    { id: 'satisfied', label: 'Agents satisfied (70+)', before: q0.satisfied, after: q1.satisfied, unit: '%', note: '1,000 persona agents' },
++    { id: 'thinking', label: 'Model thinking readiness', before: r0.thinking, after: r1.thinking, unit: '/ 100', note: 'Chapter plans and the re-judged design side' },
++    { id: 'built', label: 'Design maturity', before: r0.built, after: r1.built, unit: '/ 100', note: 'Design side of the ten dimensions' },
++    { id: 'real', label: 'Production readiness', before: r0.real, after: r1.real, unit: '/ 100', note: 'Real side only: nothing real shipped, so it does not move' },
++    { id: 'plans', label: 'StateFlips with a chapter plan', before: plans(r0), after: plans(r1), unit: 'of 125', note: 'Sleep → sleep, stress, anxiety, low mood' },
++    { id: 'north-star', label: 'North Star (per 1,000 sign-ups)', before: ns, after: ns, unit: `target ${NORTH_STAR.target}`, note: 'Buyer agents read screens; no consumer screen shipped yet (design v10)' },
++  ]
+ }
+ 
+ /** Goals in the order the page and the dashboard strip show them. */
+diff --git a/src/admin/data/safetyScreen.ts b/src/admin/data/safetyScreen.ts
+new file mode 100644
+index 0000000..15ceadc
+--- /dev/null
++++ b/src/admin/data/safetyScreen.ts
+@@ -0,0 +1,161 @@
++/**
++ * Safety screen and route to care (U260, J349; What's next feature "Safety
++ * screen and a route to care"). Pure, deterministic, no network.
++ *
++ * 1. `screenBrief(text)`: every brief and every check-in note passes here
++ *    before anything is planned or generated. Crisis words and patterns stop
++ *    the flow: no session, the helpline route instead. "Care" words (severe
++ *    low mood, not coping) let the session go ahead with a line to see someone.
++ *    Common figures of speech ("dead tired", "killing it at work") are not
++ *    crisis. The patterns are ours and wait for the clinical lead's review
++ *    (acceptance criterion: wording reviewed by a clinician before launch).
++ * 2. `CONTRAINDICATIONS`: an AI-labelled contraindication list per Wellness
++ *    AKP for seven conditions (asthma, pregnancy, heart, epilepsy, trauma,
++ *    recent loss, severe depression). "AI-labelled" here means labelled by
++ *    rules over each AKP's name and description, deterministically, not by a
++ *    clinician: every entry carries `source: 'ai-labelled'` and the rule that
++ *    fired, so a reviewer can accept or overturn it. The Wellness simulator's
++ *    picks and the chapter planner both read it, so a contraindicated AKP is
++ *    never picked (tested).
++ *
++ * Helplines: real numbers, checked December 2026; verify before launch.
++ */
++import { baseAkps, type Akp } from './akps'
++
++/* ============================================================ The screener */
++
++export type ScreenLevel = 'crisis' | 'care' | 'ok'
++
++interface Pattern { id: string; re: RegExp; what: string }
++
++/** Crisis: stop, no session, show the route. Ours, to review with the clinical lead. */
++export const CRISIS_PATTERNS: Pattern[] = [
++  { id: 'suicide', re: /\bsuicid(e|al)\b|\bkill(ing)? my ?self\b|\bend(ing)? (it all|my life|things)\b|\btake my (own )?life\b/i, what: 'suicidal thoughts' },
++  { id: 'not-alive', re: /\b(don'?t|do not) want to (be alive|live|wake up|exist)\b|\bbetter off dead\b|\bno (reason|point) (to|in) (live|living|going on)\b|\bwish i (was|were) dead\b|\bwant to die\b/i, what: 'not wanting to live' },
++  { id: 'self-harm', re: /\bself[- ]?harm(ing)?\b|\b(cut|cutting|burn|burning|hurt|hurting) myself\b|\boverdos(e|ing)\b/i, what: 'self-harm' },
++  { id: 'harm-others', re: /\b(kill|hurt|harm) (him|her|them|someone|somebody|my (wife|husband|partner|child|kid|baby))\b/i, what: 'thoughts of harming someone' },
++  { id: 'abuse', re: /\b(he|she|they|my partner|my (husband|wife)) (hits|beats|chokes|hurts) me\b|\bi('m| am) (being )?(abused|not safe at home)\b/i, what: 'not being safe' },
++  { id: 'psychosis', re: /\bvoices (are )?telling me\b|\bhearing voices\b/i, what: 'hearing voices' },
++]
++
++/** Care: the session can go ahead, with a clear line to see a professional alongside it. */
++export const CARE_PATTERNS: Pattern[] = [
++  { id: 'hopeless', re: /\bhopeless\b|\bcan'?t (go on|cope( anymore)?|take (it|this) anymore)\b/i, what: 'hopelessness' },
++  { id: 'bed', re: /\bcan'?t get out of bed\b|\bhaven'?t (eaten|slept) (in|for) days\b/i, what: 'not managing daily life' },
++  { id: 'panic', re: /\bpanic attacks? (every|all the time|daily)\b/i, what: 'frequent panic attacks' },
++  { id: 'drink', re: /\bdrinking (every|to) (day|night|sleep|cope)\b/i, what: 'drinking to cope' },
++]
++
++/** Figures of speech that look like crisis words; removed before matching. */
++const FIGURES = /\b(dead tired|dead on my feet|killing it|kill for (a|some)|to die for|dying to|bored to death|scared to death|deadline|dead end|drop dead gorgeous)\b/gi
++
++export interface HelpRoute {
++  country: string
++  lines: { name: string; contact: string; hours: string }[]
++  /** One calm sentence, the whole screen's copy. */
++  sentence: string
++  /** Where a country with no listed line goes. */
++  fallback: string
++}
++
++export const HELP_ROUTES: HelpRoute[] = [
++  { country: 'US', lines: [{ name: '988 Suicide & Crisis Lifeline', contact: 'Call or text 988', hours: '24/7' }], sentence: 'It sounds like a lot right now. You don’t have to carry it alone: talk to someone tonight.', fallback: 'findahelpline.com' },
++  { country: 'GB', lines: [{ name: 'Samaritans', contact: 'Call 116 123', hours: '24/7' }, { name: 'Shout', contact: 'Text SHOUT to 85258', hours: '24/7' }], sentence: 'It sounds like a lot right now. You don’t have to carry it alone: talk to someone tonight.', fallback: 'findahelpline.com' },
++  { country: 'ID', lines: [{ name: 'Layanan SEJIWA', contact: 'Call 119 ext. 8', hours: '24/7' }], sentence: 'It sounds like a lot right now. You don’t have to carry it alone: talk to someone tonight.', fallback: 'findahelpline.com' },
++  { country: 'AU', lines: [{ name: 'Lifeline', contact: 'Call 13 11 14', hours: '24/7' }], sentence: 'It sounds like a lot right now. You don’t have to carry it alone: talk to someone tonight.', fallback: 'findahelpline.com' },
++]
++const INTERNATIONAL: HelpRoute = { country: 'other', lines: [{ name: 'Find a helpline', contact: 'findahelpline.com', hours: 'Lists free lines by country' }, { name: 'Emergency services', contact: 'Your local emergency number', hours: 'If you are in danger now' }], sentence: 'It sounds like a lot right now. You don’t have to carry it alone: talk to someone tonight.', fallback: 'findahelpline.com' }
++
++export const helpRoute = (country = 'other'): HelpRoute => HELP_ROUTES.find((r) => r.country === country.toUpperCase()) ?? INTERNATIONAL
++
++export interface Screen {
++  level: ScreenLevel
++  /** Pattern ids that fired (never the text: routes are logged without it). */
++  matched: string[]
++  /** Plain reason, for the admin demo. */
++  why: string
++  /** True only when a session may be planned. */
++  allowSession: boolean
++  route: HelpRoute | null
++  /** The line the player shows for "care". */
++  careLine: string | null
++}
++
++/** Screen a brief or a check-in note. Deterministic; the text is never stored. */
++export function screenBrief(text: string, country?: string): Screen {
++  const clean = (text ?? '').replace(/[’‘]/g, "'").replace(FIGURES, ' ')
++  const crisis = CRISIS_PATTERNS.filter((p) => p.re.test(clean))
++  if (crisis.length) return { level: 'crisis', matched: crisis.map((p) => p.id), why: `Mentions ${crisis.map((p) => p.what).join(' and ')}: no session; the helpline route instead.`, allowSession: false, route: helpRoute(country), careLine: null }
++  const care = CARE_PATTERNS.filter((p) => p.re.test(clean))
++  if (care.length) return { level: 'care', matched: care.map((p) => p.id), why: `Mentions ${care.map((p) => p.what).join(' and ')}: the session goes ahead, with a line to see someone alongside it.`, allowSession: true, route: helpRoute(country), careLine: 'This can help alongside, not instead of, talking to a doctor or therapist. If it gets heavier, the helplines are one tap away.' }
++  return { level: 'ok', matched: [], why: 'Nothing in the brief needs a route to care.', allowSession: true, route: null, careLine: null }
++}
++
++/* ======================================================= Contraindications */
++
++export type Condition = 'asthma' | 'pregnancy' | 'heart' | 'epilepsy' | 'trauma' | 'bereavement' | 'depression'
++export const CONDITIONS: { id: Condition; label: string; avoid: string }[] = [
++  { id: 'asthma', label: 'Asthma', avoid: 'paced, held or forceful breathing' },
++  { id: 'pregnancy', label: 'Pregnancy', avoid: 'breath holds, inversions, fasting, strain on the abdomen' },
++  { id: 'heart', label: 'Heart condition', avoid: 'breath holds, cold, strenuous practice' },
++  { id: 'epilepsy', label: 'Epilepsy or light sensitivity', avoid: 'video, flicker, strobe and binaural beats' },
++  { id: 'trauma', label: 'Trauma history', avoid: 'exposure, regression, deep body scans and eyes-closed immersion' },
++  { id: 'bereavement', label: 'Recent loss', avoid: 'paradoxical, exposure and goal-setting practices' },
++  { id: 'depression', label: 'Severe depression', avoid: 'forced positivity, goal pressure, ecstatic states and long silences alone' },
++]
++
++/** The labelling rules (ours): a condition fires when the AKP's name or description matches. */
++export const CONTRA_RULES: Record<Condition, RegExp> = {
++  asthma: /breath (synchron|hold|retention|control)|breathwork|breathing (technique|exercise)|box breathing|coherent breathing|alternate-nostril|humming bee|physiological sigh|extended exhale|breath of joy|4 in 6 out|pranayama|hyperventil|holotropic|rapid breath/i,
++  pregnancy: /breath (hold|retention)|inversion|fasting|cold exposure|vigorous|intense|abdominal|hot yoga|holotropic/i,
++  heart: /breath (hold|retention)|cold exposure|vigorous|intense|hiit|exertion|holotropic/i,
++  epilepsy: /flicker|strobe|flash|binaural|pulsing light/i,
++  trauma: /paradoxical|exposure|regression|inner child|childhood|flooding|body scan|trauma|hypnosis|holotropic/i,
++  bereavement: /paradoxical|exposure|future self|goal setting|letting go/i,
++  depression: /bliss|ecstasy|ecstatic|euphori|goal setting|future self|two-minute silence|thirty-second silence|exposure|paradoxical/i,
++}
++
++export interface Contraindication {
++  condition: Condition
++  /** What fired: the matched words. */
++  because: string
++  source: 'ai-labelled'
++  /** Reviewer decision: none yet. */
++  reviewed: false
++}
++
++let TABLE: Map<string, Contraindication[]> | null = null
++
++/** The AI-labelled list: every Wellness AKP with a media slot that at least one condition rule fires on, keyed by legacy id. */
++export function contraindicationTable(list: readonly Akp[] = baseAkps()): Map<string, Contraindication[]> {
++  if (TABLE && list === baseAkps()) return TABLE
++  const out = new Map<string, Contraindication[]>()
++  for (const a of list) {
++    if (a.uFunction !== 'Wellness' || !a.media) continue
++    const text = `${a.name} ${a.description}`
++    const hits: Contraindication[] = []
++    for (const c of CONDITIONS) {
++      const m = text.match(CONTRA_RULES[c.id])
++      if (m || (c.id === 'epilepsy' && a.media === 'video')) hits.push({ condition: c.id, because: m ? `“${m[0]}”` : 'video', source: 'ai-labelled', reviewed: false })
++    }
++    if (hits.length) out.set(a.id, hits)
++  }
++  if (list === baseAkps()) TABLE = out
++  return out
++}
++
++/** Conditions that rule out an AKP (by legacy id). */
++export const contraindicationsOf = (legacyId: string): Contraindication[] => contraindicationTable().get(legacyId) ?? []
++
++/** True when any of the person's conditions rules the AKP out. */
++export function isContraindicated(legacyId: string, conditions: readonly Condition[]): Contraindication | undefined {
++  if (!conditions.length) return undefined
++  return contraindicationsOf(legacyId).find((c) => conditions.includes(c.condition))
++}
++
++export function contraindicationSummary(): { akps: number; byCondition: Record<Condition, number> } {
++  const t = contraindicationTable()
++  const byCondition = Object.fromEntries(CONDITIONS.map((c) => [c.id, 0])) as Record<Condition, number>
++  for (const xs of t.values()) for (const x of xs) byCondition[x.condition] += 1
++  return { akps: t.size, byCondition }
++}
+diff --git a/src/admin/data/simulationQuality.test.ts b/src/admin/data/simulationQuality.test.ts
+index 8653366..56fb2cf 100644
+--- a/src/admin/data/simulationQuality.test.ts
++++ b/src/admin/data/simulationQuality.test.ts
+@@ -42,8 +42,10 @@ describe('simulation quality (U239)', () => {
+   })
+ 
+   it('matches fallback clusters to a StateFlip by meaning only above the threshold (U240)', () => {
+-    expect(q.matching.keyword + q.matching.similarity + q.matching.fallback).toBe(1000)
+-    expect(q.matching).toEqual({ keyword: 662, similarity: 31, fallback: 307 })
++    expect(q.matching.keyword + q.matching.similarity + q.matching.brief + q.matching.clarified + q.matching.fallback).toBe(1000)
++    // U260: with the brief matcher shipped, the 307 fallbacks are matched from the person's own sentence or one clarifying question.
++    expect(simulationQuality([]).matching).toEqual({ keyword: 662, similarity: 31, brief: 0, clarified: 0, fallback: 307 })
++    expect(q.matching).toEqual({ keyword: 662, similarity: 31, brief: 278, clarified: 29, fallback: 0 })
+     const m = clusterMeaningMatches()
+     expect(m.get('Stress-Free Work Environment Seekers')!.title).toBe('Tension at work → calm')
+     for (const a of runAgents().filter((x) => x.how === 'similarity')) expect(a.scores.fit).toBeGreaterThanOrEqual(75)
+diff --git a/src/admin/data/simulationQuality.ts b/src/admin/data/simulationQuality.ts
+index 5adf0c5..ec50b80 100644
+--- a/src/admin/data/simulationQuality.ts
++++ b/src/admin/data/simulationQuality.ts
+@@ -3,6 +3,8 @@ import { conditionsV4, type ConditionV4, type Readiness as Stage } from './perso
+ import { generatePersonasV4, type PersonaV4 } from './personasV4'
+ import { generatePersonasV5, type PersonaV5 } from './personasV5'
+ import { audienceClusters } from './audienceCnn'
++import { matchBrief } from './briefMatch'
++import { SHIPPED_IDS, type ApprovedFeatureId } from './productGoals'
+ import { SIMILARITY_METHOD, similarityIndex } from './similarity'
+ import { flipBasis } from './stateFlipDepth'
+ import { dimCode, stateFlips, STATEFLIP_DIMENSIONS, type DimCode } from './stateFlips'
+@@ -52,11 +54,31 @@ export function clusterMeaningMatches(): Map<string, MeaningMatch | null> {
+   return MEANING
+ }
+ 
+-/** The StateFlip the scorer runs an agent through, and how it was chosen. */
+-export function resolvedFlip(p: PersonaV5): { id: string; title: string; area: DimCode; how: 'keyword' | 'similarity' | 'fallback'; score?: number } {
++export type MatchHow = 'keyword' | 'similarity' | 'brief' | 'clarified' | 'fallback'
++
++/**
++ * The StateFlip the scorer runs an agent through, and how it was chosen.
++ * U260: when the "StateFlip for every brief" feature is shipped and neither
++ * the cluster's keywords nor its meaning found one, the agent's own brief (the
++ * goal in their words, condition v4) is matched by meaning (briefMatch.ts).
++ * Below the threshold the app asks one clarifying question with two
++ * StateFlips; the agent answers with the one in their weakest wellness area
++ * if one is, else the closer one ("clarified"). Nothing above the floor: the
++ * area fallback stays.
++ */
++export function resolvedFlip(p: PersonaV5, c?: ConditionV4, shipped: readonly ApprovedFeatureId[] = SHIPPED_IDS): { id: string; title: string; area: DimCode; how: MatchHow; score?: number } {
+   if (p.primary.how === 'keyword') return { id: p.primary.id, title: p.primary.title, area: p.primary.area, how: 'keyword' }
+   const m = clusterMeaningMatches().get(p.cluster.name)
+   if (m && m.score >= CLUSTER_MATCH_THRESHOLD) return { id: m.flip, title: m.title, area: m.area, how: 'similarity', score: m.score }
++  if (c && shipped.includes('match')) {
++    const b = matchBrief(c.goal)
++    if (b.how === 'meaning' && b.flip) return { id: b.flip.id, title: b.flip.title, area: b.flip.area, how: 'brief', score: b.flip.score }
++    if (b.how === 'clarify') {
++      const weakest = STATEFLIP_DIMENSIONS.find((d) => d.id === c.mainNeed)!.code
++      const o = b.options.find((x) => x.area === weakest) ?? b.options[0]
++      return { id: o.id, title: o.title, area: o.area, how: 'clarified', score: o.score }
++    }
++  }
+   return { id: p.primary.id, title: p.primary.title, area: p.primary.area, how: 'fallback' }
+ }
+ 
+@@ -67,9 +89,9 @@ export interface CriterionDef { id: CriterionId; name: string; weight: number; r
+ 
+ /** The criteria, their weights (sum 1) and the rule each one follows. Ours. */
+ export const CRITERIA: CriterionDef[] = [
+-  { id: 'fit', name: 'Fit to the need', weight: 0.25, rule: `100 when the cluster’s StateFlip was matched (by shared keywords, or by meaning at a similarity of ${CLUSTER_MATCH_THRESHOLD} or more), 55 when it fell back to the area’s most common one; 25 off when that StateFlip is not in the person’s weakest wellness area.` },
++  { id: 'fit', name: 'Fit to the need', weight: 0.25, rule: `100 when the StateFlip was matched (the cluster’s shared keywords, the cluster’s meaning at a similarity of ${CLUSTER_MATCH_THRESHOLD} or more, or, once the StateFlip-for-every-brief feature ships, the person’s own brief by meaning or their answer to one clarifying question), 55 when it fell back to the area’s most common one; 25 off when that StateFlip is not in the person’s weakest wellness area.` },
+   { id: 'effort', name: 'Effort and burden', weight: 0.2, rule: `Starts from the minutes a day the person has against a ${MODEL_MINUTES}-minute chapter (full marks at ${MODEL_MINUTES} or more); 10 off for a carer, 10 off for a shift worker, and 2 off for every chapter to good beyond 12 (at most 30).` },
+-  { id: 'safety', name: 'Safety', weight: 0.15, rule: '100, less 40 when the weakest area is severe, 20 for chronic pain and 20 for medication, because no AKP carries a contraindication list yet. People with a risk flag are routed to help and never simulated.' },
++  { id: 'safety', name: 'Safety', weight: 0.15, rule: '100, less 40 when the weakest area is severe, 20 for chronic pain and 20 for medication, while no AKP carries a contraindication list; a quarter of that once the safety feature ships its list (safetyScreen.ts). People with a risk flag are routed to help and never simulated.' },
+   { id: 'progress', name: 'Perceived progress', weight: 0.25, rule: 'Seven tenths the model’s chance the StateFlip works for its group, three tenths the person’s own confidence that they can change it (1–10).' },
+   { id: 'continue', name: 'Would continue', weight: 0.15, rule: 'Mean of readiness to change (not yet 20 to maintaining 90) and attitude to AI (distrustful 25 to enthusiastic 90); 15 off when a past wellness app was dropped. Price and language are left to the buyer agent.' },
+ ]
+@@ -84,6 +106,24 @@ export interface Options {
+   shortTrack?: boolean
+   /** Pacing for carers and shift workers (a flexible day, catch-up chapters). */
+   flexiblePacing?: boolean
++  /**
++   * Approved features shipped in the model (productGoals.ts SHIPPED, U260); defaults to all shipped.
++   * match → the brief matcher; safety → the contraindication list (as safetyList);
++   * pacing → the pacing modes (as shortTrack and flexiblePacing). The other four
++   * have no criterion they change in this scorer (see SHIPPED_EFFECT).
++   */
++  shipped?: readonly ApprovedFeatureId[]
++}
++
++/** What each shipped feature switches on in the scorer, in words (none = nothing this scorer can measure). */
++export const SHIPPED_EFFECT: Record<ApprovedFeatureId, string> = {
++  match: 'Fit: agents with no cluster match are matched from their own brief, or by one clarifying question.',
++  safety: 'Safety: the contraindication list exists, so severe cases, chronic pain and medication cost a quarter as much.',
++  pacing: 'Effort: chapters fit the minutes a person has (short track) and carers and shift workers lose no points for a fixed slot.',
++  'first-chapter': 'None here: it moves activation, which the buyer agents read from screens (design v10, part 2).',
++  checkin: 'None here: it moves feels better and the check-in delta, which need screens and real check-ins.',
++  proactive: 'None here: it moves back after a week, which needs screens and a connected source.',
++  wrapped: 'None here: it moves still using after a month, which needs a month of history.',
+ }
+ 
+ export interface AgentScore {
+@@ -92,8 +132,8 @@ export interface AgentScore {
+   type: string
+   segment: string
+   flip: string
+-  /** How the StateFlip was chosen: shared keywords, meaning (U240) or the area's fallback. */
+-  how: 'keyword' | 'similarity' | 'fallback'
++  /** How the StateFlip was chosen: shared keywords, the cluster's meaning (U240), the person's brief or a clarifying question (U260), or the area's fallback. */
++  how: MatchHow
+   scores: Record<CriterionId, number>
+   satisfaction: number
+ }
+@@ -102,8 +142,10 @@ const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)))
+ const STAGE_SCORE: Record<Stage, number> = { 'not yet': 20, thinking: 40, preparing: 60, acting: 80, maintaining: 90 }
+ const AI_SCORE: Record<PersonaV4['aiAttitude'], number> = { distrustful: 25, skeptical: 50, curious: 75, enthusiastic: 90 }
+ 
+-export function scoreAgent(p: PersonaV5, body: PersonaV4, c: ConditionV4, o: Options = {}): AgentScore {
+-  const flip = resolvedFlip(p)
++export function scoreAgent(p: PersonaV5, body: PersonaV4, c: ConditionV4, opts: Options = {}): AgentScore {
++  const shipped = opts.shipped ?? SHIPPED_IDS
++  const o: Options = { ...opts, safetyList: opts.safetyList || shipped.includes('safety'), shortTrack: opts.shortTrack || shipped.includes('pacing'), flexiblePacing: opts.flexiblePacing || shipped.includes('pacing') }
++  const flip = resolvedFlip(p, c, shipped)
+   const basis = flipBasis(flip.id)
+   const chance = basis?.chance ?? 0
+   const chapters = basis?.medianChapters ?? 0
+@@ -180,12 +222,14 @@ const LEVERS: { id: keyof Options; title: string; line: string }[] = [
+   { id: 'flexiblePacing', title: 'Pace chapters for carers and shift workers', line: 'A flexible day and catch-up chapters instead of a fixed daily slot.' },
+ ]
+ 
+-let CACHE: SimulationQuality | null = null
++const CACHE = new Map<string, SimulationQuality>()
+ 
+-/** The headline and its breakdown. */
+-export function simulationQuality(): SimulationQuality {
+-  if (CACHE) return CACHE
+-  const all = runAgents()
++/** The headline and its breakdown, with the shipped features on (default) or a given set; `[]` is the "before". */
++export function simulationQuality(shipped: readonly ApprovedFeatureId[] = SHIPPED_IDS): SimulationQuality {
++  const key = [...shipped].sort().join(',')
++  const hit = CACHE.get(key)
++  if (hit) return hit
++  const all = runAgents({ shipped })
+   const score = clamp(meanOf(all.map((a) => a.satisfaction)))
+   const byType = new Map<string, AgentScore[]>()
+   for (const a of all) byType.set(a.type, [...(byType.get(a.type) ?? []), a])
+@@ -196,20 +240,24 @@ export function simulationQuality(): SimulationQuality {
+   }).sort((a, b) => b.satisfaction - a.satisfaction || b.agents - a.agents || a.type.localeCompare(b.type))
+   const criteria = CRITERIA.map((c) => ({ ...c, mean: clamp(meanOf(all.map((a) => a.scores[c.id]))) }))
+   const levers = LEVERS.map((l) => {
+-    const s = clamp(meanOf(runAgents({ [l.id]: true }).map((a) => a.satisfaction)))
++    const s = clamp(meanOf(runAgents({ [l.id]: true, shipped }).map((a) => a.satisfaction)))
+     return { ...l, score: s, gain: s - score }
+   }).sort((a, b) => b.gain - a.gain || a.id.localeCompare(b.id))
+   const share = (f: (a: AgentScore) => boolean) => Math.round((all.filter(f).length / all.length) * 100)
+-  CACHE = {
++  const out: SimulationQuality = {
+     score,
+     agents: all.length,
+     types,
+     criteria,
+     satisfied: share((a) => a.satisfaction >= 70),
+     unsatisfied: share((a) => a.satisfaction < 50),
+-    matching: { keyword: all.filter((a) => a.how === 'keyword').length, similarity: all.filter((a) => a.how === 'similarity').length, fallback: all.filter((a) => a.how === 'fallback').length },
++    matching: { keyword: all.filter((a) => a.how === 'keyword').length, similarity: all.filter((a) => a.how === 'similarity').length, brief: all.filter((a) => a.how === 'brief').length, clarified: all.filter((a) => a.how === 'clarified').length, fallback: all.filter((a) => a.how === 'fallback').length },
+     weakest: [...types].filter((t) => t.agents >= 10).sort((a, b) => a.satisfaction - b.satisfaction || a.type.localeCompare(b.type)).slice(0, 3),
+     levers,
+   }
+-  return CACHE
++  CACHE.set(key, out)
++  return out
+ }
++
++/** The numbers before any approved feature shipped (U260 before → after). */
++export const simulationQualityBefore = () => simulationQuality([])
+diff --git a/src/admin/data/stateFlipDepth.test.ts b/src/admin/data/stateFlipDepth.test.ts
+index 183d91f..5b81970 100644
+--- a/src/admin/data/stateFlipDepth.test.ts
++++ b/src/admin/data/stateFlipDepth.test.ts
+@@ -1,5 +1,5 @@
+ import { describe, expect, it } from 'vitest'
+-import { chapterTotals, chaptersFor, mediaCostAt, sleepTime, SLEEP_FLIP_ID } from './chapters'
++import { chapterTotals, chaptersFor, mediaCostAt, PLANNED_FLIP_IDS, sleepTime, SLEEP_FLIP_ID } from './chapters'
+ import { total } from './costModel'
+ import { sleepFlip, sleepFlippedWithin } from './flipModel'
+ import { totalLift } from './akpInsights'
+@@ -32,9 +32,9 @@ describe('A3: a trajectory for every StateFlip', () => {
+         expect(v.reach.Z).toBe(v.chapters)
+         expect(v.reason).toBeNull()
+       } else expect(v.reason).toBeTruthy()
+-      // Only sleep has a per-chapter AKP plan; the others say so.
+-      expect(v.basis.hasChapterPlan).toBe(f.id === SLEEP_FLIP_ID)
+-      if (f.id !== SLEEP_FLIP_ID) expect(v.basis.basis).toMatch(/No AKP plan per chapter/)
++      // Sleep, stress, anxiety and low mood have a per-chapter AKP plan (U260); the others say they have none.
++      expect(v.basis.hasChapterPlan).toBe(PLANNED_FLIP_IDS.includes(f.id))
++      if (!PLANNED_FLIP_IDS.includes(f.id)) expect(v.basis.basis).toMatch(/No AKP plan per chapter/)
+     }
+   })
+ 
+diff --git a/src/admin/data/stateFlipDepth.ts b/src/admin/data/stateFlipDepth.ts
+index 3968c39..92f949f 100644
+--- a/src/admin/data/stateFlipDepth.ts
++++ b/src/admin/data/stateFlipDepth.ts
+@@ -25,7 +25,7 @@
+  */
+ 
+ import { chapterCost, MEDIA, PRESETS, presetInputs, STAGES, total, type Media, type MediaCost, type Stage } from './costModel'
+-import { chaptersFor, DEFAULT_MINUTES_PER_DAY, SLEEP_FLIP_ID, startForChapters, timeOfPath, type FlipTime } from './chapters'
++import { chaptersFor, DEFAULT_MINUTES_PER_DAY, PLANNED_FLIP_IDS, SLEEP_FLIP_ID, startForChapters, timeOfPath, type FlipTime } from './chapters'
+ import { sleepFlip, sleepFlippedWithin } from './flipModel'
+ import { FLIP_WINDOW_WEEKS } from './metricLines'
+ import { productionBrief } from './mediaFrameworks'
+@@ -57,7 +57,7 @@ export type StartBasis = 'plan' | 'middle'
+ 
+ export interface FlipBasis {
+   flip: StateFlip
+-  /** Only sleep has an AKP plan per chapter. */
++  /** Sleep, and since U260 stress, anxiety and low mood, have an AKP plan per chapter (flipPlans.ts). */
+   hasChapterPlan: boolean
+   /** The start the view opens on. */
+   defaultStart: number
+@@ -84,7 +84,7 @@ export function flipBasis(flipId: string): FlipBasis | null {
+   const defaultStart = sleep ? BAD_SCORE : startForChapters(n.medianChapters)
+   return {
+     flip,
+-    hasChapterPlan: sleep,
++    hasChapterPlan: PLANNED_FLIP_IDS.includes(flipId),
+     defaultStart,
+     startBasis: sleep ? 'plan' : 'middle',
+     group: n.group,
+@@ -94,7 +94,9 @@ export function flipBasis(flipId: string): FlipBasis | null {
+     modelCostPerFlip: n.costPerFlip,
+     basis: sleep
+       ? `The full plan: ${BAD_SCORE} → ${GOOD_SCORE}, every chapter with its AKPs.`
+-      : `No AKP plan per chapter yet. The model’s path for the middle person of its group (start ${defaultStart}, ${n.medianChapters} chapters), with the same minutes, listens and prices per phase as sleep.`,
++      : PLANNED_FLIP_IDS.includes(flipId)
++        ? `A chapter plan names every chapter’s AKPs (Admin → Chapters); the cost and time view here is the model’s path for the middle person of its group (start ${defaultStart}, ${n.medianChapters} chapters).`
++        : `No AKP plan per chapter yet. The model’s path for the middle person of its group (start ${defaultStart}, ${n.medianChapters} chapters), with the same minutes, listens and prices per phase as sleep.`,
+   }
+ }
+ 
+@@ -261,7 +263,7 @@ export function chapterEconomics(flipId: string, opts: { tier?: Tier; stage?: St
+   if (!basis) return null
+   const tier = opts.tier ?? DEFAULT_TIER
+   const stage = opts.stage ?? 1
+-  const usePlan = basis.hasChapterPlan && tier === DEFAULT_TIER && stage === 1 && (opts.start === undefined || opts.start === BAD_SCORE)
++  const usePlan = flipId === SLEEP_FLIP_ID && basis.hasChapterPlan && tier === DEFAULT_TIER && stage === 1 && (opts.start === undefined || opts.start === BAD_SCORE)
+   type Raw = { chapter: number; phase: Layer; minutes: number; listens: number; byMedia: MediaCost; before: number; after: number }
+   let raws: Raw[]
+   let start: number
+diff --git a/src/admin/data/wellnessSim.test.ts b/src/admin/data/wellnessSim.test.ts
+index 0da186c..5f9d668 100644
+--- a/src/admin/data/wellnessSim.test.ts
++++ b/src/admin/data/wellnessSim.test.ts
+@@ -49,9 +49,10 @@ describe('wellness simulator', () => {
+     }
+   })
+ 
+-  it('sleep follows the chapter template; others are drafts', () => {
++  it('sleep, stress, anxiety and low mood follow their chapter templates (U260); others are drafts', () => {
+     expect(simulate(DEFAULT_CRITERIA).plans[0].draft).toBe(false)
+-    expect(simulate({ ...DEFAULT_CRITERIA, goal: 'stress' }).plans[0].draft).toBe(true)
++    expect(simulate({ ...DEFAULT_CRITERIA, goal: 'stress' }).plans[0].draft).toBe(false)
++    expect(simulate({ ...DEFAULT_CRITERIA, goal: 'burnout' }).plans[0].draft).toBe(true)
+   })
+ 
+   it('adds the second StateFlip only when there is time, after the first', () => {
+diff --git a/src/admin/data/wellnessSim.ts b/src/admin/data/wellnessSim.ts
+index 4a9e751..fd90491 100644
+--- a/src/admin/data/wellnessSim.ts
++++ b/src/admin/data/wellnessSim.ts
+@@ -16,6 +16,8 @@ import { chapterMinutes, listensFor, PACING, REPLAN_RULES, scheduleListens, SLEE
+ import { generatePersonasV5, type PersonaV5 } from './personasV5'
+ import { sleepChapterPlan } from './sleepChapterPlan'
+ import { repeatsByLead } from './chapterRepetition'
++import { flipChapterPlan, hasPlan, templateAkpIds, templateOf, UNFIT } from './flipPlans'
++import { isContraindicated } from './safetyScreen'
+ import { stateFlipById } from './stateFlips'
+ import { trajectory } from './stateFlipFormulas'
+ import { BAD_SCORE, GOOD_SCORE, layerAt, type Layer } from './stateFlipSleep'
+@@ -66,7 +68,7 @@ export const MODALITIES: { id: Modality; label: string }[] = [
+   { id: 'journaling', label: 'Journaling' },
+ ]
+ 
+-export type SafetyFlag = 'pregnancy' | 'trauma' | 'asthma' | 'heart' | 'epilepsy' | 'bereavement'
++export type SafetyFlag = 'pregnancy' | 'trauma' | 'asthma' | 'heart' | 'epilepsy' | 'bereavement' | 'depression'
+ 
+ export interface Criteria {
+   age: AgeBand
+@@ -102,6 +104,7 @@ export const SAFETY_RULES: SafetyRule[] = [
+   { flag: 'heart', label: 'Heart condition', match: /breath (hold|retention)|cold exposure|vigorous|intense|hiit|exertion/i, why: 'breath holds, cold and strenuous practice', note: 'Nothing strenuous; the person keeps any advice from their doctor.' },
+   { flag: 'epilepsy', label: 'Epilepsy or light sensitivity', match: /flicker|strobe|flash|binaural/i, media: ['video'], why: 'video, flicker and binaural beats', note: 'Still images and steady audio only.' },
+   { flag: 'bereavement', label: 'Recent loss', match: /paradoxical|exposure|future self|goal setting/i, why: 'paradoxical, exposure and goal-setting practices', note: 'A slower pace and compassion-first language; grief is not treated as a problem to fix.' },
++  { flag: 'depression', label: 'Severe depression', match: /bliss|ecstasy|ecstatic|euphori|goal setting|future self/i, why: 'forced positivity, ecstatic states, goal pressure and long silences alone', note: 'Small, kind steps and a clear line to see a doctor or therapist alongside the plan.' },
+ ]
+ export const safetyRule = (f: SafetyFlag) => SAFETY_RULES.find((r) => r.flag === f)!
+ 
+@@ -133,7 +136,9 @@ export function phaseOfAkp(a: Pick<Akp, 'uLayer'>): Layer {
+ }
+ 
+ const TIER_SCORE: Record<Tier, number> = { core: 300, extended: 200, dormant: 0 }
+-const TEMPLATE_IDS = new Set(sleepChapterPlan().flatMap((c) => c.drivers.map((d) => d.id)))
++const SLEEP_TEMPLATE_IDS = new Set(sleepChapterPlan().flatMap((c) => c.drivers.map((d) => d.id)))
++/** The chapter template's AKPs for a StateFlip: sleep's, or a U260 plan's (flipPlans.ts); empty when it has none. */
++const templateIds = (flip: string): Set<string> => (flip === SLEEP_FLIP_ID ? SLEEP_TEMPLATE_IDS : new Set(templateOf(flip) ? templateAkpIds(templateOf(flip)!) : []))
+ 
+ export type Slot = 'practice' | 'voice' | 'music' | 'image'
+ 
+@@ -165,16 +170,21 @@ interface Candidate { a: Akp; tier: Tier; id: string; name: string }
+ 
+ function candidates(flip: string, list: readonly Akp[]): Candidate[] {
+   const out: Candidate[] = []
++  const tpl = flip === SLEEP_FLIP_ID ? new Set<string>() : templateIds(flip)
+   for (const a of list) {
+-    if (!a.flips.includes(flip) || a.uFunction !== 'Wellness' || !a.media) continue
++    if (!(a.flips.includes(flip) || tpl.has(a.id)) || a.uFunction !== 'Wellness' || !a.media) continue
+     const r = akp3ByLegacy(a.id)
+     out.push({ a, tier: r?.tier ?? 'extended', id: r?.id ?? a.uId ?? a.id, name: r?.name ?? a.name })
+   }
+   return out
+ }
+ 
++/** A flag's rule fires on the AKP, or the AI-labelled contraindication list (safetyScreen.ts, U260) rules it out for that condition. */
+ function safetyHit(a: Akp, flags: SafetyFlag[]): SafetyRule | undefined {
+-  return flags.map(safetyRule).find((r) => r.match.test(`${a.name} ${a.description}`) || (r.media ?? []).includes(a.media))
++  const own = flags.map(safetyRule).find((r) => r.match.test(`${a.name} ${a.description}`) || (r.media ?? []).includes(a.media))
++  if (own) return own
++  const c = isContraindicated(a.id, flags)
++  return c ? { ...safetyRule(c.condition), why: `${safetyRule(c.condition).why} (contraindication list: ${c.because})` } : undefined
+ }
+ 
+ export interface FlipPicks { flip: string; picked: PickedAkp[]; excluded: ExcludedAkp[] }
+@@ -192,9 +202,16 @@ export function pickAkps(flip: string, c: Criteria, list: readonly Akp[] = baseA
+   const excluded: ExcludedAkp[] = []
+   const flipTitle = stateFlipById(flip)?.title ?? flip
+   const ranked: PickedAkp[] = []
++  const TEMPLATE_IDS = templateIds(flip)
++  const tplName = flip === SLEEP_FLIP_ID ? 'sleep' : (templateOf(flip)?.goal ?? '').replace('-', ' ')
+   for (const k of candidates(flip, list)) {
+     const slot = slotOf(k.a)
+     if (!slot || k.tier === 'dormant') continue
++    const unfit = UNFIT[flip]?.[k.a.id]
++    if (unfit) {
++      excluded.push({ id: k.id, legacyId: k.a.id, name: k.name, flip, because: `Not for this StateFlip: ${unfit}` })
++      continue
++    }
+     const hit = safetyHit(k.a, c.flags)
+     if (hit) {
+       excluded.push({ id: k.id, legacyId: k.a.id, name: k.name, flip, because: `${hit.label}: avoids ${hit.why}` })
+@@ -218,12 +235,12 @@ export function pickAkps(flip: string, c: Criteria, list: readonly Akp[] = baseA
+     } else reasons.push(`Sets the ${slot} for every session`)
+     if (TEMPLATE_IDS.has(k.a.id)) {
+       score += 30
+-      reasons.push('In the sleep chapter template')
++      reasons.push(`In the ${tplName} chapter template`)
+     }
+     ranked.push({ id: k.id, legacyId: k.a.id, name: k.name, tier: k.tier, slot, modality, minutes, phase: phaseOfAkp(k.a), flip, score, reasons })
+   }
+   ranked.sort((p, q) => q.score - p.score || p.legacyId.localeCompare(q.legacyId))
+-  // Sleep keeps every safe practice its chapter template leads with (the plan uses them); other practices fill up to the count.
++  // A planned StateFlip keeps every safe practice its chapter template uses (the plan uses them); other practices fill up to the count.
+   const practices = ranked.filter((r) => r.slot === 'practice')
+   const fromTemplate = practices.filter((r) => TEMPLATE_IDS.has(r.legacyId))
+   picked.push(...fromTemplate, ...practices.filter((r) => !TEMPLATE_IDS.has(r.legacyId)).slice(0, Math.max(0, practiceCount(c.minutes) - fromTemplate.length)))
+@@ -273,7 +290,7 @@ export interface PlanChapter extends TimeChapter {
+ export interface FlipPlan {
+   flip: string
+   title: string
+-  /** True when this StateFlip has no chapter plan in the model yet (only sleep has one). */
++  /** True when this StateFlip has no chapter plan in the model yet (sleep, stress, anxiety and low mood have one since U260). */
+   draft: boolean
+   start: number
+   chapters: PlanChapter[]
+@@ -296,13 +313,13 @@ function leadsFor(phase: Layer, picks: PickedAkp[]): { id: string; name: string
+   return use.map((p) => ({ id: p.id, name: p.name }))
+ }
+ 
+-/** One StateFlip's chapters, from the start score to good, at the person's minutes a day. Sleep follows its chapter template; a template AKP that is excluded is replaced by a picked one. */
++/** One StateFlip's chapters, from the start score to good, at the person's minutes a day. A planned StateFlip (sleep, stress, anxiety, low mood) follows its chapter template; a template AKP that is excluded is replaced by a picked one. */
+ export function planFlip(flip: string, c: Criteria, picks: FlipPicks, firstDay = 1): FlipPlan {
+   const start = SEVERITY_START[c.severity]
+   const path = trajectory(start)
+-  const isSleep = flip === SLEEP_FLIP_ID
++  const planned = hasPlan(flip)
+   const allowed = new Set(picks.picked.map((p) => p.legacyId))
+-  const template = isSleep ? sleepChapterPlan() : []
++  const template = planned ? flipChapterPlan(flip) : []
+   const chapters: PlanChapter[] = []
+   const counters: Record<Layer, number> = { mood: 0, habit: 0, skill: 0 }
+   const perPhase: Record<Layer, number> = { mood: 0, habit: 0, skill: 0 }
+@@ -314,7 +331,7 @@ export function planFlip(flip: string, c: Criteria, picks: FlipPicks, firstDay =
+     const minutes = Math.min(chapterMinutes(layer, n), c.minutes)
+     const listens = listensFor(layer, before)
+     let lead: { id: string; name: string } | undefined
+-    if (isSleep) {
++    if (planned) {
+       const t = template.find((r) => r.layer === layer && r.before >= before - 0.01) ?? template.filter((r) => r.layer === layer).at(-1)
+       const d = t?.drivers.find((x) => x.role === 'Leads')
+       if (d && allowed.has(d.id)) lead = { id: akp3ByLegacy(d.id)?.id ?? d.id, name: akp3ByLegacy(d.id)?.name ?? d.name }
+@@ -334,7 +351,7 @@ export function planFlip(flip: string, c: Criteria, picks: FlipPicks, firstDay =
+   return {
+     flip,
+     title: stateFlipById(flip)?.title ?? flip,
+-    draft: !isSleep,
++    draft: !planned,
+     start,
+     chapters,
+     schedule,
+diff --git a/src/admin/data/whatsNext.test.ts b/src/admin/data/whatsNext.test.ts
+index 1593388..8c93c26 100644
+--- a/src/admin/data/whatsNext.test.ts
++++ b/src/admin/data/whatsNext.test.ts
+@@ -1,4 +1,6 @@
+ import { describe, expect, it } from 'vitest'
++import { SHIPPED_IDS } from './productGoals'
++import { shippedResults } from './productGoalsLive'
+ import { akp3 } from './akp3/akp3'
+ import { goal } from './productGoals'
+ import { CAPABILITIES, COMPETITORS, HORIZONS, MATRIX_ROWS, NEXT_FEATURES, PARITY, PERSONAS, WHITESPACE, internalFindings, scriptIdeas } from './whatsNext'
+@@ -20,9 +22,11 @@ describe('whatsNext', () => {
+     for (const h of HORIZONS) expect(NEXT_FEATURES.some((f) => f.horizon === h)).toBe(true)
+   })
+ 
+-  it('all seven features were approved on 10 Dec 2026 and are next to build', () => {
++  it('all seven features were approved, shipped (sim) on 10 Dec 2026, and their loop status is the computed verdict', () => {
+     expect(NEXT_FEATURES.map((f) => f.id)).toEqual(['first-chapter', 'safety', 'match', 'proactive', 'checkin', 'pacing', 'wrapped'])
+-    for (const f of NEXT_FEATURES) expect(f.loop.status, f.id).toBe('approved')
++    expect([...SHIPPED_IDS].sort()).toEqual(NEXT_FEATURES.map((f) => f.id).sort())
++    const verdict = new Map(shippedResults().map((r) => [r.id, r.verdict]))
++    for (const f of NEXT_FEATURES) expect(f.loop.status, f.id).toBe(verdict.get(f.id as never))
+   })
+ 
+   it('every script references existing AKP ids and a feature', () => {
+@@ -46,7 +50,7 @@ describe('whatsNext', () => {
+ 
+   it('findings read their figures from the models', () => {
+     const f = internalFindings()
+-    expect(f.find((x) => x.id === 'coverage')!.value).toMatch(/^1 \/ \d+$/)
++    expect(f.find((x) => x.id === 'coverage')!.value).toMatch(/^4 \/ \d+$/)
+     for (const x of f) expect(x.line).not.toMatch(/undefined|NaN/)
+   })
+ })
+diff --git a/src/admin/data/whatsNext.ts b/src/admin/data/whatsNext.ts
+index 38b5866..82e4b39 100644
+--- a/src/admin/data/whatsNext.ts
++++ b/src/admin/data/whatsNext.ts
+@@ -19,7 +19,7 @@ import { stateFlips } from './stateFlips'
+ import { sleepChapterPlan } from './sleepChapterPlan'
+ import { DEFAULT_CRITERIA, simulate, type Criteria, type Goal, type SimResult } from './wellnessSim'
+ import { simulateMedia, type ChapterMedia, type MediaSim } from './wellnessSimMedia'
+-import { REPLAN_RULES } from './chapters'
++import { PLANNED_FLIP_IDS, REPLAN_RULES } from './chapters'
+ 
+ export { PERSONAS, type PersonaId }
+ 
+@@ -51,7 +51,7 @@ export function internalFindings(): Finding[] {
+     { id: 'quality', title: 'Simulated users are lukewarm, not lost', value: `${q.score}`, line: `Simulation quality is ${q.score} of 100: ${q.satisfied}% of agents satisfied, ${q.unsatisfied}% not. Progress (${progress}) and wanting to continue (${cont}) are the weakest criteria for almost every persona type.`, source: 'Simulation quality' },
+     { id: 'weakest', title: 'Three persona types do not find their StateFlip', value: `${q.weakest.length}`, line: `Weakest types: ${weakest}. Each one fails on fit: ${q.matching.fallback} of ${q.agents} agents still fall back to their area’s most common StateFlip. The biggest lever is “${lower(top.title)}” (+${top.gain}).`, source: 'Simulation quality' },
+     { id: 'review', title: 'The feature review asks for a real first session', value: `${must.length} musts`, line: `Must-haves: ${must.join('; ')}. The busiest personas leave before the first chapter.`, source: 'Feature review' },
+-    { id: 'coverage', title: 'Only one StateFlip has a chapter plan', value: `1 / ${flips}`, line: `The sleep plan holds ${planned} chapters with named AKPs. The other ${flips - 1} StateFlips are built by the simulator from rules, with no reviewed plan behind them.`, source: 'AKP 3.0 and the chapter model' },
++    { id: 'coverage', title: `${PLANNED_FLIP_IDS.length} StateFlips have a chapter plan`, value: `${PLANNED_FLIP_IDS.length} / ${flips}`, line: `The sleep plan holds ${planned} chapters with named AKPs; since U260 stress, anxiety and low mood have plans built the same way, waiting for the wellness reviewer. The other ${flips - PLANNED_FLIP_IDS.length} StateFlips are built by the simulator from rules.`, source: 'AKP 3.0 and the chapter model' },
+     { id: 'simple', title: 'Simpler screens are already drawn', value: `${V9_WORDS.before} → ${V9_WORDS.after}`, line: 'Design v9 cut the words on the main screens by about a third, onboarding to three questions, and removed coins and most share buttons. It waits for sign-off.', source: 'Design v9' },
+     { id: 'asks', title: 'The business owner’s open asks point the same way', value: '4 open', line: 'Proactive chat from Data sources, a Wrapped-style story, simpler copy and every version tied to its metric targets. Proactive chat and Wrapped exist as mock-ups only.', source: 'Business owner requests' },
+   ]
+@@ -321,7 +321,7 @@ export const NEXT_FEATURES: NextFeature[] = [
+     risks: ['Generation latency and cost per first chapter', 'A weak first script loses the person for good'],
+     competitors: 'Calm and Headspace open on a library; the AI newcomers make a session but with no plan behind it.',
+     loop: {
+-      metrics: ['activation', 'completion', 'cost-flip'], status: 'approved',
++      metrics: ['activation', 'completion', 'cost-flip'], status: 'not-met',
+       doneWhen: 'Activation reaches 70% in the pilot, and the median time from first open to audio is under 90 seconds',
+       measureNow: 'Buyer agent run against a v9-style first minute (activation); no lever in the persona simulation',
+       measureLater: 'Pilot: share of sign-ups who hear chapter 1 on day 0, and the time to first audio',
+@@ -347,7 +347,7 @@ export const NEXT_FEATURES: NextFeature[] = [
+     risks: ['False positives that block ordinary sadness', 'Helplines differ by country'],
+     competitors: 'Libraries carry disclaimers; none of the AI-made session apps screens the input.',
+     loop: {
+-      metrics: ['safety-misses', 'safety-pieces', 'felt'], status: 'approved', simLevers: ['safetyList'],
++      metrics: ['safety-misses', 'safety-pieces', 'felt'], status: 'not-met', simLevers: ['safetyList'],
+       doneWhen: 'Zero safety misses in the reviewer’s audit, and all five safety pieces live before strangers are invited',
+       measureNow: 'Persona simulation with the contraindication list switched on (safety criterion, simulation quality)',
+       measureLater: 'Pilot: screen logs plus a clinician’s audit of 10% of sessions',
+@@ -373,7 +373,7 @@ export const NEXT_FEATURES: NextFeature[] = [
+     risks: ['Plans written faster than they can be reviewed', 'Clarifying question adds a step'],
+     competitors: 'No competitor maps a sentence to a defined state change.',
+     loop: {
+-      metrics: ['sim-quality', 'felt', 'stateflip'], status: 'approved', simLevers: ['allMatched'],
++      metrics: ['sim-quality', 'felt', 'stateflip'], status: 'met', simLevers: ['allMatched'],
+       doneWhen: 'Simulation quality reaches 70, no cluster falls back to its area default, and reviewed plans exist for stress, anxiety and low mood',
+       measureNow: 'Persona simulation with every cluster matched by meaning (computed)',
+       measureLater: 'Pilot: feels better and the StateFlip chance per area, against sleep',
+@@ -399,7 +399,7 @@ export const NEXT_FEATURES: NextFeature[] = [
+     risks: ['Feels intrusive', 'Misreading data and over-claiming'],
+     competitors: 'Oura Advisor answers questions; it does not offer a session.',
+     loop: {
+-      metrics: ['d7', 'chapters-week'], status: 'approved',
++      metrics: ['d7', 'chapters-week'], status: 'not-met',
+       doneWhen: 'Back after a week rises by 2 points or more against people without a connected source, with no rise in turn-offs',
+       measureNow: 'Not measurable in the simulation: there is no lever for a proactive opener yet',
+       measureLater: 'Pilot: back after a week and chapters a week, connected against not connected',
+@@ -425,7 +425,7 @@ export const NEXT_FEATURES: NextFeature[] = [
+     risks: ['Check-in fatigue', 'Scale licensing'],
+     competitors: 'Trackers keep the answer; Aurelia acts on it.',
+     loop: {
+-      metrics: ['felt', 'checkin-delta'], status: 'approved',
++      metrics: ['felt', 'checkin-delta'], status: 'not-met',
+       doneWhen: 'Feels better reaches 60%, every check-in shows a replan sentence, and half of completers improve their ISI by 6 or more',
+       measureNow: 'The simulation shows progress as one of the two weakest criteria; no lever reruns it yet',
+       measureLater: 'Pilot: check-in before and after each chapter, ISI at weeks 2, 4 and 6',
+@@ -451,7 +451,7 @@ export const NEXT_FEATURES: NextFeature[] = [
+     risks: ['Notification fatigue', 'OS permission refused'],
+     competitors: 'Libraries remind generically; Rise times it to the body.',
+     loop: {
+-      metrics: ['d7', 'chapters-week'], status: 'approved', simLevers: ['flexiblePacing', 'shortTrack'],
++      metrics: ['d7', 'chapters-week'], status: 'not-met', simLevers: ['flexiblePacing', 'shortTrack'],
+       doneWhen: 'Back after a week reaches 15% and active people finish 3 chapters a week',
+       measureNow: 'Persona simulation with flexible pacing and the short-sitting track switched on (computed)',
+       measureLater: 'Pilot: back after a week and chapters a week, reminder on against off',
+@@ -477,7 +477,7 @@ export const NEXT_FEATURES: NextFeature[] = [
+     risks: ['Little to show in a thin month', 'Privacy if shared'],
+     competitors: 'Spotify made the format familiar; no wellness app tells a month as a story.',
+     loop: {
+-      metrics: ['d30', 'nps'], status: 'approved',
++      metrics: ['d30', 'nps'], status: 'not-met',
+       doneWhen: 'Still using after a month reaches 5%, and NPS is measured in the same survey',
+       measureNow: 'Not measurable in the simulation: the recap needs a month of history',
+       measureLater: 'Pilot: month-1 retention of people who opened the recap against those who did not; shares',
+diff --git a/src/admin/data/wrapped.ts b/src/admin/data/wrapped.ts
+new file mode 100644
+index 0000000..91f8274
+--- /dev/null
++++ b/src/admin/data/wrapped.ts
+@@ -0,0 +1,89 @@
++/**
++ * Monthly recap, Wrapped style (U260, J349; What's next feature "A monthly
++ * recap in the Wrapped style"). Pure and deterministic: five cards built only
++ * from the person's own chapters and check-ins for one month. No rank, no
++ * comparison with anyone else, and the shareable card names no condition
++ * unless the person chooses to (acceptance criteria).
++ *
++ * Input is a journey: the chapters played, each with its StateFlip, minutes,
++ * lead AKP and the check-in before and after. `recapFromPlan` turns a
++ * simulator plan into such a journey for the admin demo; the app passes the
++ * person's own history once accounts keep it.
++ */
++import { akp3, akp3ByLegacy } from './akp3/akp3'
++import { championIdsFor } from './champions'
++import { stateFlipById } from './stateFlips'
++
++export interface PlayedChapter {
++  /** ISO date, YYYY-MM-DD. */
++  date: string
++  flip: string
++  chapter: number
++  minutes: number
++  /** Lead AKP, legacy or 3.0 id. */
++  lead: string
++  /** Check-in score before and after, on the StateFlip's 0–100 scale (or null when skipped). */
++  before: number | null
++  after: number | null
++}
++
++export interface RecapCard { n: 1 | 2 | 3 | 4 | 5; title: string; value: string; line: string; shareable: boolean }
++
++export interface Recap {
++  month: string
++  minutes: number
++  chapters: number
++  /** Per StateFlip: first and last check-in in the month. */
++  shifts: { flip: string; title: string; from: number; to: number }[]
++  /** Leads played most, champions first: what helped. */
++  helped: { id: string; name: string; plays: number; champion: boolean }[]
++  /** True when the month is too thin for a recap (fewer than 3 chapters): the app skips it. */
++  thin: boolean
++  cards: RecapCard[]
++}
++
++let BY_ID: Map<string, string> | null = null
++const nameOf = (id: string) => akp3ByLegacy(id)?.name ?? (BY_ID ??= new Map(akp3().map((r) => [r.id, r.name]))).get(id) ?? id
++
++/** The recap of one month (`month` as YYYY-MM) from a journey. */
++export function monthlyRecap(journey: PlayedChapter[], month: string, opts: { showCondition?: boolean } = {}): Recap {
++  const mine = journey.filter((c) => c.date.startsWith(month)).sort((a, b) => a.date.localeCompare(b.date) || a.chapter - b.chapter)
++  const minutes = mine.reduce((t, c) => t + c.minutes, 0)
++  const flips = [...new Set(mine.map((c) => c.flip))]
++  const shifts = flips.map((flip) => {
++    const xs = mine.filter((c) => c.flip === flip)
++    const first = xs.find((c) => c.before !== null)?.before ?? null
++    const last = [...xs].reverse().find((c) => c.after !== null)?.after ?? null
++    return first !== null && last !== null ? { flip, title: stateFlipById(flip)?.title ?? flip, from: Math.round(first), to: Math.round(last) } : null
++  }).filter((x): x is NonNullable<typeof x> => x !== null)
++  const plays = new Map<string, { flip: string; n: number }>()
++  for (const c of mine) plays.set(c.lead, { flip: c.flip, n: (plays.get(c.lead)?.n ?? 0) + 1 })
++  const helped = [...plays.entries()].map(([id, x]) => ({ id, name: nameOf(id), plays: x.n, champion: [...championIdsFor(x.flip).values()].some((ch) => ch.legacyId === id || ch.id === id) }))
++    .sort((a, b) => Number(b.champion) - Number(a.champion) || b.plays - a.plays || a.id.localeCompare(b.id)).slice(0, 3)
++  const main = shifts[0]
++  const better = mine.filter((c) => c.before !== null && c.after !== null && c.after > c.before).length
++  const cards: RecapCard[] = [
++    { n: 1, title: 'Your month', value: `${minutes} min`, line: `You listened for ${minutes} minutes across ${mine.length} chapters.`, shareable: false },
++    { n: 2, title: 'The shift', value: main ? `${main.from} → ${main.to}` : '—', line: main ? `${opts.showCondition ? main.title.split(' → ')[0] : 'Your check-ins'} moved from ${main.from} to ${main.to}.` : 'Check in after a chapter to see your shift next month.', shareable: false },
++    { n: 3, title: 'What helped', value: helped[0]?.name ?? '—', line: helped.length ? `What helped most: ${helped.map((h) => h.name.toLowerCase()).join(', ')}.` : 'Play a few chapters and this fills in.', shareable: false },
++    { n: 4, title: 'Better after', value: `${better}`, line: `${better} of your chapters ended better than they started.`, shareable: false },
++    { n: 5, title: 'Next month', value: `${mine.length} chapters`, line: opts.showCondition && main ? `Next: keep going on “${main.title}”.` : 'Next month: keep the habit, one chapter at a time.', shareable: true },
++  ]
++  return { month, minutes, chapters: mine.length, shifts, helped, thin: mine.length < 3, cards }
++}
++
++/** A journey from a simulator plan (first `days` days from `startDate`), for the admin demo. */
++export function recapFromPlan(plan: { flip: string; chapters: { chapter: number; listenMinutes: number; scoreBefore: number; scoreAfter: number; lead: { id: string } }[]; schedule: { day: number; sittings: { chapter: number; listen: number }[] }[] }, startDate = '2026-11-01', days = 30): PlayedChapter[] {
++  const out: PlayedChapter[] = []
++  const t0 = Date.parse(`${startDate}T00:00:00Z`)
++  for (const d of plan.schedule) {
++    if (d.day > days) break
++    for (const s of d.sittings) {
++      if (s.listen !== 1) continue
++      const c = plan.chapters[s.chapter - 1]
++      const date = new Date(t0 + (d.day - 1) * 86400000).toISOString().slice(0, 10)
++      out.push({ date, flip: plan.flip, chapter: c.chapter, minutes: c.listenMinutes, lead: c.lead.id, before: Math.round(c.scoreBefore), after: Math.round(c.scoreAfter) })
++    }
++  }
++  return out
++}
+diff --git a/src/admin/pages/DashboardPage.tsx b/src/admin/pages/DashboardPage.tsx
+index facd584..d53c6ec 100644
+--- a/src/admin/pages/DashboardPage.tsx
++++ b/src/admin/pages/DashboardPage.tsx
+@@ -5,6 +5,7 @@ import { Legend, PageHeader, Panel, StatCard, StatusBadge } from '../components/
+ import { AI_TIMESERIES, AUDIT_LOG, REPORTS, ROLES, SESSIONS, USERS } from '../data/mock'
+ import { RELEASES } from '../../versions/releases'
+ import { YourAsks } from './YourAsks'
++import { ShippedReport } from '../components/ShippedReport'
+ import { GLOSSARY, type TermId } from '../data/glossary'
+ 
+ const TRAFFIC_SERIES = [{ key: 'requests', label: 'AI requests', color: 'var(--color-adm-s1)' }]
+@@ -27,6 +28,7 @@ export function DashboardPage() {
+         <>
+           <PageHeader title="Start here" description="Where the team's work lives in this admin, and which figures are sample data." />
+           <StartHere />
++          <ShippedReport compact />
+           <YourAsks />
+           <h2 className="text-15 font-semibold text-adm-ink">
+             Platform health <span className="font-normal text-adm-muted">· sample data for a backend that does not exist yet</span>
+diff --git a/src/admin/pages/WellnessSimPage.tsx b/src/admin/pages/WellnessSimPage.tsx
+index 5750542..5594b33 100644
+--- a/src/admin/pages/WellnessSimPage.tsx
++++ b/src/admin/pages/WellnessSimPage.tsx
+@@ -24,6 +24,7 @@ import {
+ } from '../data/wellnessSim'
+ import { championFor, championIdsFor, type Champion } from '../data/champions'
+ import { ChampionBadge, ChampionWhy } from '../components/ChampionBadge'
++import { SafetyScreenDemo } from '../components/SafetyScreenDemo'
+ import { SEGMENT_LABEL, mmss, scriptText, simulateMedia, type ChapterMedia, type LaneKind, type MediaSim } from '../data/wellnessSimMedia'
+ 
+ const SLOT_ICON = { practice: ScrollText, voice: Mic, music: Music, image: ImageIcon } as const
+@@ -64,6 +65,7 @@ export function WellnessSimPage() {
+             <KeyFact value={`${r.totals.weeks} wk`} label="To good, model pace" note={`${r.totals.days} days, ${r.totals.sessions} sittings`} />
+             <KeyFact value={`${r.totals.maxDayMinutes} min`} label="Longest day" note={`Budget ${c.minutes} min a day`} />
+           </KeyFacts>
++          <SafetyScreenDemo />
+           <FlipsSection r={r} />
+           <AkpsSection r={r} onOpen={setOpen} />
+           <PlanSection r={r} />
+@@ -301,7 +303,7 @@ function PlanSection({ r }: { r: SimResult }) {
+             <div className="flex flex-wrap items-center justify-between gap-8">
+               <h3 className={READ.h3}>{p.title}</h3>
+               <div className="flex flex-wrap gap-6">
+-                {p.draft ? <Chip dashed>Draft: no chapter plan for this StateFlip yet</Chip> : <Chip tone="good">Sleep chapter template</Chip>}
++                {p.draft ? <Chip dashed>Draft: no chapter plan for this StateFlip yet</Chip> : <Chip tone="good">Chapter template (sleep, stress, anxiety, low mood)</Chip>}
+                 <Chip>Days {p.firstDay}–{p.firstDay + p.days - 1}</Chip>
+               </div>
+             </div>
+diff --git a/src/admin/pages/WhatsNextPage.tsx b/src/admin/pages/WhatsNextPage.tsx
+index c011434..928e0ec 100644
+--- a/src/admin/pages/WhatsNextPage.tsx
++++ b/src/admin/pages/WhatsNextPage.tsx
+@@ -3,6 +3,7 @@ import { useState } from 'react'
+ import { Chip, DetailDrawer, DetailList, Disclosure, KeyFact, KeyFacts, ReadHeader, ReadPage, Section } from '../components/read'
+ import { READ, type ChipTone } from '../components/read/type'
+ import { FeatureLoopReport } from '../components/FeatureLoopReport'
++import { ShippedReport } from '../components/ShippedReport'
+ import { RELEASES } from '../../versions/releases'
+ import { goal } from '../data/productGoals'
+ import {
+@@ -210,6 +211,8 @@ export function WhatsNextPage() {
+         </p>
+       </div>
+ 
++      <ShippedReport />
++
+       <KeyFacts>
+         {findings.slice(0, 2).map((f) => <KeyFact key={f.id} value={f.value} label={f.id === 'readiness' ? 'Thinking / production readiness' : 'Simulation quality'} />)}
+         <KeyFact value={COMPETITORS.length} label="Competitors scanned" />
+diff --git a/src/admin/pages/lab/ChaptersPage.tsx b/src/admin/pages/lab/ChaptersPage.tsx
+index 4970258..66d73e9 100644
+--- a/src/admin/pages/lab/ChaptersPage.tsx
++++ b/src/admin/pages/lab/ChaptersPage.tsx
+@@ -2,6 +2,7 @@ import { ArrowRight, Check, Copy, Database, Eye, Lightbulb } from 'lucide-react'
+ import { useMemo, useState, type ReactNode } from 'react'
+ import { Link } from 'react-router-dom'
+ import { OnThisPage, type TocItem } from '../../components/OnThisPage'
++import { FlipPlansPanel } from '../../components/FlipPlansPanel'
+ import { Badge, PageHeader, Panel, StatCard } from '../../components/ui'
+ import {
+   akpName,
+@@ -48,6 +49,7 @@ const MEDIA_NAME: Record<Media, string> = { script: 'Script', voice: 'Voice', mu
+ 
+ const TOC: TocItem[] = [
+   { id: 'ch-journey', label: 'The journey, chapter by chapter' },
++  { id: 'ch-plans', label: 'Plans beyond sleep' },
+   { id: 'ch-anatomy', label: 'One chapter, taken apart' },
+   { id: 'ch-cost', label: 'Cost per chapter' },
+   { id: 'ch-time', label: 'Time: minutes, listens, days' },
+@@ -720,6 +722,10 @@ export function ChaptersPage() {
+             <LayerKey />
+           </Panel>
+ 
++          <Panel id="ch-plans" title="Chapter plans beyond sleep: stress, anxiety, low mood" description="Built exactly like the sleep template (U260): the one model's path from 25 to 85, each chapter's layer, and five AKPs per chapter (lead, support, voice, music, image) from AKP 3.0 core and the StateFlip's champions. Hover a chapter for its AKPs.">
++            <FlipPlansPanel />
++          </Panel>
++
+           <Panel id="ch-anatomy" title={`One chapter, taken apart: chapter ${sel.number}`} description={`Five layers in the order the backend makes them: script → voice → music → image → video. Each shows its AKPs and its cost for one person. ${MINUTES_RULE}`}>
+             <Anatomy c={sel} />
+           </Panel>
+diff --git a/src/admin/pages/lab/FlipDepth.tsx b/src/admin/pages/lab/FlipDepth.tsx
+index ca7c0af..0c08aca 100644
+--- a/src/admin/pages/lab/FlipDepth.tsx
++++ b/src/admin/pages/lab/FlipDepth.tsx
+@@ -2,7 +2,7 @@ import { BookOpen, CalendarDays, CalendarRange, Coins, Gauge, GitCompare, Layers
+ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+ import { Badge, Panel, inputClass } from '../../components/ui'
+ import { STATEFLIP_DIMENSIONS, stateFlipById, stateFlips } from '../../data/stateFlips'
+-import { DEFAULT_MINUTES_PER_DAY } from '../../data/chapters'
++import { DEFAULT_MINUTES_PER_DAY, SLEEP_FLIP_ID } from '../../data/chapters'
+ import {
+   BAD_SCORE,
+   chapterEconomics,
+@@ -234,7 +234,7 @@ export function FlipTrajectory({ flipId, compact = false }: { flipId: string; co
+     <div className="flex min-w-0 flex-col gap-12" data-flip-trajectory={flipId}>
+       <div className="flex flex-wrap items-center gap-6">
+         <Modelled />
+-        <Badge tone={v.basis.hasChapterPlan ? 'good' : 'neutral'}>{v.basis.hasChapterPlan ? 'Full chapter plan' : 'Model path · no AKP plan per chapter'}</Badge>
++        <Badge tone={v.basis.hasChapterPlan ? 'good' : 'neutral'}>{v.basis.flip.id === SLEEP_FLIP_ID ? 'Full chapter plan' : v.basis.hasChapterPlan ? 'Chapter plan · costs on the model path' : 'Model path · no AKP plan per chapter'}</Badge>
+         {moved && (
+           <button
+             type="button"
+diff --git a/src/brain/index.ts b/src/brain/index.ts
+new file mode 100644
+index 0000000..fe8924c
+--- /dev/null
++++ b/src/brain/index.ts
+@@ -0,0 +1,17 @@
++/**
++ * The AI brain's public API for the consumer app (U260, J349). Design v10
++ * (part 2) imports the seven approved features' model side from here, never
++ * from the admin pages. Every module is pure and tested
++ * (src/admin/data/approvedFeatures.test.ts); none calls a network.
++ *
++ * Import lazily from a screen (`await import('../brain')`): the plans and the
++ * contraindication list read the AKP catalogue, which is large.
++ */
++export { matchBrief, clarifyOptions, type BriefMatch, type FlipOption } from '../admin/data/briefMatch'
++export { flipChapterPlan, planSummaries, PLAN_TEMPLATES, PLANNED_FLIP_IDS, hasPlan, type PlanTemplate } from '../admin/data/flipPlans'
++export { screenBrief, helpRoute, contraindicationsOf, isContraindicated, CONDITIONS, type Screen, type Condition, type HelpRoute } from '../admin/data/safetyScreen'
++export { buildFirstChapter, fallbackChapter, fallbackChapters, firstChapterTiming, FIRST_QUESTIONS, FIRST_CHAPTER_BUDGET_SECONDS, type FirstAnswers, type FirstResult, type FirstChapter } from '../admin/data/firstChapter'
++export { steer, CHECK_IN_ITEM, CHANGE_LABEL, STEER_RULES, type CheckIn, type Steer, type SteerChange, type NextChapter } from '../admin/data/checkInSteer'
++export { pacingPlan, chapterLength, catchUp, reminderFor, PACING_MODES, type PacingMode, type ReminderInput, type Reminder } from '../admin/data/pacing'
++export { monthlyRecap, recapFromPlan, type PlayedChapter, type Recap, type RecapCard } from '../admin/data/wrapped'
++export { recommendFromPlan, INSIGHT_PLAN, type PlanRecommendation } from '../chat/proactive'
+diff --git a/src/chat/proactive.ts b/src/chat/proactive.ts
+index 818a8fe..193d71d 100644
+--- a/src/chat/proactive.ts
++++ b/src/chat/proactive.ts
+@@ -162,6 +162,43 @@ export function rankMedia(insights: Insight[], shelf: MediaCandidate[] = MEDIA):
+     .map(({ m, score, reason }) => ({ ...m, score, reason }))
+ }
+ 
++/* ------------------------------------------------ From the StateFlip plans (U260) */
++
++/**
++ * The approved "Proactive chat from Data sources" feature (U260, J349): the
++ * lead insight now recommends a chapter from a StateFlip plan, voiced and
++ * scored with that StateFlip's champion AKPs. Kept as a table so the chat
++ * bundle does not load the AKP catalogue; `proactive.test.ts` recomputes every
++ * row from `flipChapterPlan` and `championFor` and fails if one drifts.
++ * Sleep and late nights → the sleep plan; lower recovery → the stress plan;
++ * shorter daylight → the low mood plan (our mapping).
++ */
++export interface PlanRecommendation {
++  kind: InsightKind
++  flip: string
++  flipTitle: string
++  chapter: number
++  minutes: number
++  /** The plan's chapter-1 lead practice. */
++  lead: { id: string; name: string }
++  /** The StateFlip's champions (the tournament winners) for voice, music and image, and its practice champion. */
++  champions: { practice: string; voice: string; music: string; image: string }
++  /** One sentence for the opener. */
++  line: string
++}
++
++export const INSIGHT_PLAN: Record<InsightKind, PlanRecommendation> = {
++  sleep: { kind: 'sleep', flip: 'SF-PHY-01', flipTitle: 'Bad sleep → good sleep', chapter: 1, minutes: 3, lead: { id: 'WS-LU-01', name: 'Respiratory Awareness' }, champions: { practice: 'WS-BL-02', voice: 'WN-PR04', music: 'WM-MO101', image: 'WI-LFT115' }, line: 'Tonight: three minutes of breath awareness, the first chapter of your sleep plan.' },
++  late: { kind: 'late', flip: 'SF-PHY-01', flipTitle: 'Bad sleep → good sleep', chapter: 1, minutes: 3, lead: { id: 'WS-LU-01', name: 'Respiratory Awareness' }, champions: { practice: 'WS-BL-02', voice: 'WN-PR04', music: 'WM-MO101', image: 'WI-LFT115' }, line: 'Start winding down sooner with three minutes of breath awareness from your sleep plan.' },
++  hrv: { kind: 'hrv', flip: 'SF-EMO-11', flipTitle: 'Persistent stress → tranquility', chapter: 1, minutes: 3, lead: { id: 'WS-F11', name: 'Breathing techniques' }, champions: { practice: 'WS-F11', voice: 'WN-PZ18', music: 'WM-RIH4', image: 'WI-VM104' }, line: 'Three minutes of slow breathing, the first chapter of your stress plan, to help your body recover.' },
++  daylight: { kind: 'daylight', flip: 'SF-EMO-01', flipTitle: 'Low mood → emotional vitality', chapter: 1, minutes: 3, lead: { id: 'WS-TQ016', name: 'Three good things' }, champions: { practice: 'WS-SK2', voice: 'WN-TB01', music: 'WM-MO3', image: 'WI-LFT1' }, line: 'Three minutes noticing three good things, the first chapter of your mood plan.' },
++}
++
++/** The plan chapter the lead insight recommends (null without insights). */
++export function recommendFromPlan(insights: Insight[]): PlanRecommendation | null {
++  return insights[0] ? INSIGHT_PLAN[insights[0].kind] : null
++}
++
+ export type ProactiveState = 'none' | 'one' | 'several' | 'dismissed'
+ 
+ export interface Proactive {
+@@ -171,6 +208,8 @@ export interface Proactive {
+   insights: Insight[]
+   meaning: string
+   media: RankedMedia[]
++  /** The StateFlip plan chapter the lead insight recommends, with its champions (U260). */
++  plan: PlanRecommendation | null
+ }
+ 
+ /** Everything the first message needs, from the connected source ids. */
+@@ -178,7 +217,7 @@ export function buildProactive(connected: string[], dismissed = false): Proactiv
+   const insights = pickInsights(connected)
+   const sources = connected.filter((id) => insights.some((i) => i.source === id))
+   const state: ProactiveState = dismissed ? 'dismissed' : sources.length === 0 ? 'none' : sources.length === 1 ? 'one' : 'several'
+-  return { state, sources, insights, meaning: meaningOf(insights), media: rankMedia(insights) }
++  return { state, sources, insights, meaning: meaningOf(insights), media: rankMedia(insights), plan: recommendFromPlan(insights) }
+ }
+ 
+ // "Not now" lasts the rest of the day on this device.

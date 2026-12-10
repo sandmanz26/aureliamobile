@@ -717,6 +717,8 @@ approved the recommended features (section 9.1).**
 
 ### 9.1 NEW: approved on 10 December 2026, "Approved, next to build" (A99, O59)
 
+**Update, same day (U260, J349): part 1 built.** The seven What's next features exist on the model side as pure, tested modules (`src/brain/index.ts` re-exports them for the v10 UI) and are "Shipped (sim)" in `SHIPPED` (`productGoals.ts`). The models read it: simulation quality 66 → 74, thinking 67 → 69, design maturity 49 → 52, StateFlips with a chapter plan 1 → 4, production readiness 2 → 2, North Star 35 → 35. Loop status: StateFlip for every brief Met; the other six Not met with reasons (`shippedResults()`). Part 2 (design v10 consumer screens) is next. Report: `docs/research/approved-features-build.md`.
+
 On 10 Dec 2026 the business owner **approved the recommended features** (relayed
 by the product owner in chat). The approval covers the seven features of Admin →
 Overview → What's next and the top seven recommendations of Feature review v2. Nothing is built
