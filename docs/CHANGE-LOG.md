@@ -19,6 +19,10 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-10 — Feature review v2: simulated impact, mockups, PDF (U254, J343)
+
+Admin → Overview → Feature review, staging only: 21 consumer app features in depth (screens, versions v5–v9, problem, persona reasons, spec, effort, dependencies), each with a simulated impact on its product goal (median and P10–P90 from 2,000 draws, effect size, chance of target, agents served, confidence, sensitivity), charts, phone wireframes for the top 7 and a printable A4 report (`/admin/feature-review/print`, Export PDF). Static PDF in `docs/reports/`. Reached: `web_app`, `admin_cms`. Not `web_prod`.
+
 ### 2026-12-10 — AI speed and quality appendix and Champions (U253, J342)
 
 The business owner's A32 and A50, staging only. Admin → Integrations → AI speed and quality (`RELEASES.aiSpeedQuality`): the generation pipeline per session with the latency budget per step against 30–60 s, parallel steps and the critical path, suppliers per step from the API Hub with latency and cost, caching (pre-generated beds, streamed first segment, cache by AKP combination), streaming-level quality bars, voice rubric, QA checklist and the fallback; model `src/admin/data/aiSpeedQuality.ts` (Fast config P95 33.7 s, first audio 3.7 s, $0.21 a session). Champions (`RELEASES.champions`): `src/admin/data/champions.ts` computes the AKP tournament's winner per StateFlip slot (500 champions, 57% effectiveness, simulated), shown on Admin → AI brain → Champions, as badges in the Wellness simulator and as a Dashboard tile. Research `docs/research/ai-speed-quality.md`; goals in productGoals.ts.
