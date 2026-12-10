@@ -154,6 +154,18 @@ body:has(.frp) #root { display: none; }
   .frp-cover { min-height: 250mm; }
   .frp :is(figure, tr, li, .break-inside-avoid, .frp-mock) { break-inside: avoid; }
   .frp { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* Roadmap report (/admin/roadmap/print): the timeline sits on a landscape
+     A4 page and is scaled to its width; headings stay with what follows. */
+  @page rmland { size: A4 landscape; margin: 6mm; }
+  /* Chromium lays every page out at the first page's width, so the landscape
+     page is given its own printable width (297mm less the margins). */
+  .rmp-land { page: rmland; width: 285mm; max-width: none; }
+  @page rmport { size: A4; margin: 12mm 12mm 14mm; }
+  .rmp .frp-page:not(.rmp-land) { page: rmport; }
+  .rmp-gantt > div { overflow: visible; border: 0; border-radius: 0; background: transparent; }
+  .rmp-gantt svg { width: auto !important; height: 167mm !important; max-width: 100%; margin: 0 auto; }
+  .rmp :is(h2, h3) { break-after: avoid; }
+  .rmp .rmp-card { break-inside: avoid; }
 }
 .adm-root { color-scheme: light; }
 @media (prefers-color-scheme: dark) {
