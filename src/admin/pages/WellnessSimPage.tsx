@@ -1,3 +1,4 @@
+import { RELEASES } from '../../versions/releases'
 import { AlertTriangle, Copy, Download, Image as ImageIcon, Info, Mic, Music, Octagon, Play, ScrollText } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { AureliaLogo } from '../../components/ui/AureliaLogo'
@@ -299,7 +300,7 @@ function PlanSection({ r }: { r: SimResult }) {
                     <th className="py-6 pr-12 font-semibold">Phase</th>
                     <th className="py-6 pr-12 font-semibold">Chapters</th>
                     <th className="py-6 pr-12 font-semibold">Listening</th>
-                    <th className="py-6 font-semibold">Led by</th>
+                    <th className="py-6 font-semibold">Led by{RELEASES.chapterRepetition && <span className="font-normal"> (↻ spaced revisits)</span>}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -308,7 +309,17 @@ function PlanSection({ r }: { r: SimResult }) {
                       <td className="whitespace-nowrap py-8 pr-12"><span className={`mr-6 inline-block size-8 rounded-full ${PHASE_BAR[ph.phase]}`} />{PHASE_LABEL[ph.phase]}</td>
                       <td className="py-8 pr-12 tabular-nums">{ph.chapters}</td>
                       <td className="py-8 pr-12 tabular-nums">{ph.minutes} min</td>
-                      <td className="py-8 text-adm-ink-2">{ph.leads.join(', ')}</td>
+                      <td className="py-8 text-adm-ink-2">
+                        {RELEASES.chapterRepetition
+                          ? ph.leads.map((name, i) => (
+                              <span key={name}>
+                                {i > 0 && ', '}
+                                {name}
+                                {(p.repeats[name] ?? 0) > 0 && <span className="ml-4 whitespace-nowrap rounded-full bg-adm-hover px-6 text-[13px] tabular-nums text-adm-ink" title={`Revisited ${p.repeats[name]} times at growing gaps (chapter repetition)`}>↻{p.repeats[name]}</span>}
+                              </span>
+                            ))
+                          : ph.leads.join(', ')}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

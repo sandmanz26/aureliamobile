@@ -195,7 +195,7 @@ Hi! Five quick questions so we can keep moving:
 
 ### CH-2 · Apply the repetition rules
 - **Ask:** "From fitness, martial arts and sleep research we drafted six rules (rest day each week, easier first week, every 4th week lighter). They make sleep 79 days instead of 65. Apply them?"
-- **Today:** `docs/research/chapter-repetitions.md`, not applied (A76).
+- **Today:** modelled on staging (A76, Admin → Chapters → Repetition; `docs/research/chapter-repetition-model.md`): at 15 min and 6 days a week, sleep 71 days vs 75 linear, chance 56% vs 54%. Not applied to the live plan; the question is now whether to make it the live plan.
 - **Why:** makes the plan more realistic but longer.
 - **Default:** apply R1–R4, skip the deload weeks until real data.
 - **Priority:** Important.

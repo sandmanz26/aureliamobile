@@ -27,6 +27,10 @@ import { akpByIdAny } from '../../data/akps'
 import { MEDIA, type Media } from '../../data/costModel'
 import { BAD_SCORE, GOOD_SCORE, LAYER_TEXT, MILESTONES, type Layer } from '../../data/stateFlipSleep'
 import { flipNumbers, stateFlipById, type StateFlip } from '../../data/stateFlips'
+import { repetitionPlan, linearPlan, sleepLeads } from '../../data/chapterRepetition'
+import { sleepFlip } from '../../data/flipModel'
+import { RELEASES } from '../../../versions/releases'
+import { RepetitionSection } from './ChapterRepetition'
 
 /*
  * Admin → AI brain → Chapters (U170, J226). The business owner's one unit:
@@ -47,6 +51,7 @@ const TOC: TocItem[] = [
   { id: 'ch-anatomy', label: 'One chapter, taken apart' },
   { id: 'ch-cost', label: 'Cost per chapter' },
   { id: 'ch-time', label: 'Time: minutes, listens, days' },
+  ...(RELEASES.chapterRepetition ? [{ id: 'ch-repetition', label: 'Repetition: the dose of practice' }] : []),
   { id: 'ch-planner', label: 'Game plan simulator' },
 ]
 
@@ -573,6 +578,12 @@ function Planner() {
   const atN = Math.min(at, plan.chapters - 1)
   const re = useMemo(() => (check ? replan(plan, check, atN) : null), [plan, check, atN])
   const shown = re?.plan ?? plan
+  const rep = useMemo(() => {
+    if (!RELEASES.chapterRepetition) return null
+    const input = { start, minutesPerDay: mins, sessionsPerWeek: days, leadFor: sleepLeads }
+    const base = sleepFlip().chance
+    return { lin: linearPlan(input, base).outcome, rep: repetitionPlan(input, base).outcome }
+  }, [start, mins, days])
   const reset = () => setCheck(null)
   return (
     <div className="flex min-w-0 flex-col gap-16" data-planner>
@@ -610,6 +621,11 @@ function Planner() {
           Over {shown.calendarDays} calendar days ({shown.weeks} {shown.weeks === 1 ? 'week' : 'weeks'}) · cost {usd(shown.cost)} for one person · chance it works {pct(shown.chance)} (the sleep group’s average, from the one model)
           {re && ` · ${shown.played} already played`}
         </p>
+        {rep && (
+          <p className="mt-6 text-13 text-adm-ink" data-plan-repetition>
+            With chapter repetition at these minutes and days: <b className="tabular-nums">{rep.rep.days} calendar days</b> to flip against {rep.lin.days} for the linear model, chance it works {pct(rep.rep.chance)} against {pct(rep.lin.chance)} (spaced revisits, overload and deloads; see Repetition above).
+          </p>
+        )}
       </div>
 
       <div className="flex flex-wrap items-end gap-12">
@@ -755,6 +771,12 @@ export function ChaptersPage() {
           <Panel id="ch-time" title="Time: minutes, listens and days to flip" description="How much content the AI makes, how often each chapter is listened to, and how many days the StateFlip takes at a daily pace. Sleep in full (42 chapters from 25); the other StateFlips are model estimates from their chapters to flip.">
             <TimeSection />
           </Panel>
+
+          {RELEASES.chapterRepetition && (
+            <Panel id="ch-repetition" title="Repetition: the dose of practice" description="How training in fitness, martial arts and sport doses practice, applied to chapters: reps and minutes, practice days a week, overload as the score rises, spaced revisits, deloads, belts, the minimum dose and a streak that forgives a missed day. Sleep in full; the others by default.">
+              <RepetitionSection />
+            </Panel>
+          )}
 
           <Panel id="ch-planner" title="Game plan simulator (the Coach Planner)" description="Give a start score and the time someone has; the planner lays the chapters across days, lighter on busy days. Then answer a check-in and see how it re-plans.">
             <Planner />

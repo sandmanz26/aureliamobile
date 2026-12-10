@@ -3,7 +3,7 @@
  * /admin/next/chapters. Everything is read from the live data modules
  * (chapters.ts, sleepChapterPlan.ts, stateFlips.ts); nothing here changes
  * them. The one thing computed here is the repetitions PROPOSAL
- * (docs/research/chapter-repetitions.md, rules R1–R6), deferred by the
+ * (docs/research/chapter-repetition-model.md, rules R1–R6), deferred by the
  * product owner and not applied live: `proposalTime()` lays the same
  * chapters and the same listens out under those rules, so today and the
  * proposal compare like for like (same chapters, same minutes, different days).

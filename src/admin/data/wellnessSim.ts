@@ -15,6 +15,7 @@ import { akp3ByLegacy, type Tier } from './akp3/akp3'
 import { chapterMinutes, listensFor, PACING, REPLAN_RULES, scheduleListens, SLEEP_FLIP_ID, type TimeChapter, type TimeDay } from './chapters'
 import { generatePersonasV5, type PersonaV5 } from './personasV5'
 import { sleepChapterPlan } from './sleepChapterPlan'
+import { repeatsByLead } from './chapterRepetition'
 import { stateFlipById } from './stateFlips'
 import { trajectory } from './stateFlipFormulas'
 import { BAD_SCORE, GOOD_SCORE, layerAt, type Layer } from './stateFlipSleep'
@@ -281,6 +282,8 @@ export interface FlipPlan {
   firstDay: number
   days: number
   phases: { phase: Layer; chapters: number; minutes: number; leads: string[] }[]
+  /** Spaced revisits per practice name under the chapter repetition schedule (A76), for the plan's repeat markers. */
+  repeats: Record<string, number>
 }
 
 const PHASES: Layer[] = ['mood', 'habit', 'skill']
@@ -325,6 +328,9 @@ export function planFlip(flip: string, c: Criteria, picks: FlipPicks, firstDay =
     chapters.push({ chapter: n, layer, scoreBefore: before, scoreAfter: path[i + 1], minutes, listens, listenMinutes: minutes * listens, flip, lead })
   }
   const schedule = scheduleListens(chapters, c.minutes)
+  const byId = repeatsByLead(chapters, start, c.minutes)
+  const repeats: Record<string, number> = {}
+  for (const r of chapters) repeats[r.lead.name] = byId.get(r.lead.id) ?? 0
   return {
     flip,
     title: stateFlipById(flip)?.title ?? flip,
@@ -338,6 +344,7 @@ export function planFlip(flip: string, c: Criteria, picks: FlipPicks, firstDay =
       const mine = chapters.filter((r) => r.layer === phase)
       return { phase, chapters: mine.length, minutes: mine.reduce((s, r) => s + r.listenMinutes, 0), leads: [...new Set(mine.map((r) => r.lead.name))] }
     }).filter((p) => p.chapters > 0),
+    repeats,
   }
 }
 

@@ -1,6 +1,6 @@
-# Repetitions in the chapter model: what training models already know
+# Chapter repetition model: the dose of practice, from training
 
-> **Draft, not applied.** Deferred to "next" by the product owner (4 Dec 2026). The chapter model (`src/admin/data/chapters.ts`) is unchanged: no rule below is in the code, and the "Days now" column is what the rules *would* give, computed once on a branch that was not kept.
+> **Modelled on staging (A76, U251, J340, 10 Dec 2026).** The model is `src/admin/data/chapterRepetition.ts` (pure, tested in `chapterRepetition.test.ts`), shown on Admin → Chapters → Repetition (flag `RELEASES.chapterRepetition`, staging only). It is **not** the live plan: `chapters.ts` (the linear chapter time model) is unchanged, and the Coach Planner shows the repetition forecast beside its own. Sections 1–7 are the research of the first draft (J244, 4 Dec), extended; "The model" below is what was built from it.
 
 *J244, 4 Dec 2026. The business owner: "Chapter model needs mechanics for existing training process models.. like fitness world, martial arts or sport world. The repetitions - amounts of doing something for getting effect. Pls research this into this chapter model." Brief: `docs/briefs/2026-12-04-chapter-reps-business-dimensions.md`.*
 
@@ -25,6 +25,8 @@ Plain-English summaries; the numbers are from the sources linked. Where a source
 **For chapters:** a skill is heard more than once, and a step (X, Y, Z) is a grading that takes weeks, not days. Thousands of repetitions are for mastery of a physical form; a chapter is a guided practice, so the useful lesson is *time in grade*, not the count.
 
 ## 3. Sport and motor learning: deliberate practice, blocked vs varied, 10,000 hours
+
+- **Deliberate practice** (Ericsson, Krampe & Tesch-Römer 1993, [Psychological Review](https://doi.org/10.1037/0033-295X.100.3.363)): effortful practice aimed at a specific weakness, with feedback, at the edge of current ability, limited to about an hour at a time by fatigue. For chapters: each chapter aims at one practice (its lead AKP), the check-in is the feedback, and the difficulty steps up as the score rises.
 
 - **The 10,000-hour rule is a myth as a rule.** In a meta-analysis deliberate practice explained 18% of the difference in sport performance and 1% among elite athletes (Macnamara et al. 2014, [Psychological Science](https://www.psychologicalscience.org/journals/psychological-science/0956797614535810/); 2016 sports follow-up, [Purdue PDF](https://hhs.purdue.edu/skill-learning-and-performance-lab/wp-content/uploads/sites/43/2024/08/macnamara-et-al-2016-the-relationship-between-deliberate-practice-and-performance-in-sports-a-meta-analysis.pdf)). Practice matters; a fixed number of hours does not.
 - **Blocked vs varied practice (contextual interference).** Practising tasks mixed together feels worse during practice but is remembered and transferred better than one task in a block (Shea & Morgan 1979, [PDF](https://www.gwern.net/doc/psychology/spaced-repetition/1979-shea.pdf)). Replicated often, not always.
@@ -67,7 +69,7 @@ Plain-English summaries; the numbers are from the sources linked. Where a source
 | MBSR | 6×/week | daily | 1 day/week | — | 6 practice days, 1 rest |
 | CBT-I | 4 sessions | every 2 weeks | — | — | ~8 weeks for sleep; 1 dose already helps |
 
-## Recommended rule set for Aurelia (draft, not applied)
+## The first draft rule set (R1–R6, 4 Dec, superseded by the model below)
 
 | Rule | What | Source |
 | --- | --- | --- |
@@ -94,3 +96,58 @@ Against the business owner's mock-up "28 chapters · 150 min · 10 days": no tra
 ### Limits
 
 All rules are assumptions until Aurelia has real listening and check-in data; the deload ratio and the +3-day gap are conventions with thin direct evidence; listening to a guided chapter is not the same as lifting or a kata. The live plan re-plans from check-ins, which is how these numbers will be corrected.
+
+## The model (A76, 10 Dec 2026)
+
+One forward simulation, day by day: on each practice day, re-listens that are due go first, then new chapters while they fit the day's minutes (at most 3 sittings). A new chapter's dose is set by the score it starts from, so score and schedule move together. The uplift per chapter is still the one model's (`upliftAt`, the curve `trajectory` walks); the chance it works is still the StateFlip's own (flipModel, flipNumbers). Every constant is labelled **R** (a direct reading of a cited source) or **A** (our assumption).
+
+| Mechanic | Rule | Label | Basis |
+| --- | --- | --- | --- |
+| Dose: reps | Learn (mood) 1 listen; practise (habit) 2; automate (skill) 2, 3 from 75 | A | Kept from the chapter time model; Lally 2010, Cepeda 2006 |
+| Dose: minutes | Linear minutes (3 / 4 / 6 / 8) + overload; capped at the day's minutes | A | Progressive overload |
+| Frequency | 1–7 practice days a week, spread across the week; default 6 | R | MBSR 6 days a week (Parsons 2017) |
+| Frequency → chance | chance × (days ÷ 3)^0.4 ÷ 1, at most 1.1 (costModel's adherence factor); both models | A | Reused unchanged |
+| Progressive overload | +1 min and +1 difficulty per third of a stage, up to 2 steps; difficulty 1–9 | A | Overload; deliberate practice at the edge of ability |
+| Dose-response | uplift × (minutes ÷ linear minutes)^0.3 | A | r ≈ .26 for home practice (Parsons 2017); no robust dose-response (Strohmaier 2020) |
+| Spaced repetition | each practice revisited at 1, 3, 7, 14, 30 days; every gap ≥ the one before; ≤ 2 per chapter; +10% uplift for a chapter that revisits | A | Cepeda 2006 and 2008; gain a fifth of d ≈ 0.5 |
+| Interleaving | a practice is never revisited inside a chapter it leads | R | Shea & Morgan 1979 |
+| Re-listen gaps | listen 2 the next day, listen 3 three days later | A | Cepeda; draft R3 |
+| Deload | after 6 build chapters, one chapter at 60% minutes, 1 rep, 60% uplift, up to 3 revisits | A | Evans 2019; NSCA 2025; no trial of one ratio vs another |
+| Ramp-in | week 1 at two thirds of the minutes a day | A | Progressive overload |
+| Skill stages (belts) | White (start) → Yellow (learn, step X) → Green (practise, Y) → Blue (automate, Z = the flip) → Black (kept 4 weeks); minimum days in grade 3 / 10 / 18, held at the top of a stage with a consolidation re-listen until met | A | British Judo grading intervals; Lally 2010's 18-day floor |
+| Minimum effective dose | the fewest minutes a week that still flip within 112 days | A | Spiering 2021; CBT-I and MBSR near 8 weeks, doubled |
+| Plateau | under 2 points over 4 chapters → change the practice in the live plan | A | Evans 2019 (stagnation without variation) |
+| Streak tolerance | 2 missed practice days in a row cost nothing (the plan moves a day); then −0.5 a day, never below the stage earned; no reset | R / A | Lally 2010 (one missed day did not matter); the decay is ours |
+| Retention | deloads keep 8%, tolerance 7% of would-be drop-outs, who then flip at the same rate | A | The one model: 60% of failures are drop-outs |
+
+### Sleep, as scheduled (15 min a day, 6 days a week)
+
+40 chapters (the linear model makes 42): 5 deloads (chapters 7, 14, 21, 28, 35), 32 spaced revisits over 9 practices, each practice's gaps growing (for example Respiratory Awareness: 1, 3, 7, 14, 33 days). Belts: Yellow on day 5 (chapter 9), Green on day 22 (chapter 22, 17 days in grade), Blue on day 66 (chapter 40, 44 days in grade). No plateau in the planned path. The full chapters × practices calendar is on the page.
+
+### Linear vs repetition, like for like
+
+Both at the same minutes a day and practice days a week, on the same scheduler and the same score model; linear is today's chapter time model (its minutes, listens and next-day re-listens). Simulated, not measured.
+
+| Sleep, dose | Days, linear | Days, repetition | Chance, linear | Chance, repetition |
+| --- | --- | --- | --- | --- |
+| 10 min × 6 days | 93 | 85 | 54% | 56% |
+| **15 min × 6 days (default)** | **75** | **71** | **54%** | **56%** |
+| 20 min × 6 days | 44 | 44 | 54% | 56% |
+| 30 min × 6 days | 33 | 33 | 54% | 56% |
+| 15 min × 3 days | 150 | 134 | 49% | 51% |
+
+Default for the StateFlips without a chapter plan (practice slots per stage, from their chapters to flip, 15 min × 6 days): racing thoughts → stillness 48 → 50 days, anxiety waves → calm 48 → 50, overwhelm → stability 44 → 43, feeling stuck → adaptability 39 → 36; chance +2 points each. Repetition helps most when time is short (fewer minutes or fewer days), where linear's re-listens crowd the days; with 20 minutes or more both are bound by the number of chapters. It costs about the same AI-made minutes (279 vs 273) and slightly fewer listening minutes (576 vs 591).
+
+Minimum effective dose for sleep: 30 minutes a week (5 min × 6 days) flips in 103 days, inside the 112-day limit.
+
+### The goals it moves
+
+`CHAPTER_REPETITION_GOAL` in `src/admin/data/productGoals.ts`: **Reaches their StateFlip** (primary) and **Still using after a month**. Baseline = the linear model at the same dose; expected = the repetition model (`repetitionGoalNumbers`): StateFlip 54% → 56%; still practising on day 30 (a model proxy, of those who start) 89% → 90%. Done when: in the pilot the repetition arm reaches the StateFlip at least 2 points more often than the linear arm and at least 54% (stage 1), and still using after a month is at least 5% and not below the linear arm.
+
+### Limits
+
+- Every effect size above is labelled; most are assumptions. The +2 points of chance come only from the retention assumption; the day savings from the schedule and the small dose and spacing gains.
+- Listening to a guided chapter is not lifting or a kata; the transfer of the training literature is by analogy.
+- The chance model does not depend on calendar days, so a longer plan is not penalised for longer exposure (the same in both models).
+- Only sleep has its own practices; the others use practice slots until they get a chapter plan.
+- The live plan re-plans from check-ins; real check-ins will correct every constant here.

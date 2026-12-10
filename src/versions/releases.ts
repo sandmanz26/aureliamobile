@@ -116,6 +116,8 @@ export const RELEASES = {
   akpInsights: BUILD.environment !== 'production',
   /** StateFlip depth (U217, J304; asks A3, A52, A31): a trajectory with sliders for every StateFlip (StateFlips → Any StateFlip and each drawer), cost and predicted uplift for each chapter with today vs the repetitions proposal, and the Cost report's three metric lines over chapters or calendar weeks. Views over the one model only; no live number changes. Staging only until asked. */
   stateFlipDepth: BUILD.environment !== 'production',
+  /** Admin → Chapters → Repetition (A76): the chapter repetition model borrowed from training (dose, frequency, overload, spaced revisits, deloads, belts, minimum dose, streak tolerance), its schedule for sleep and the default for the others, linear vs repetition like for like, and repeat markers in the Wellness simulator's chapter plan. Staging only until asked. */
+  chapterRepetition: BUILD.environment !== 'production',
   /** Admin → AI brain → AKP Explorer (U218, J305; A37): the whole catalogue as a filterable graph (media, layer, function, source, usage, connection type) with saved snapshots, an AKP health monitor and the catalogue's version history. Staging only until asked. */
   akpExplorer: BUILD.environment !== 'production',
   /** Admin → AI brain → AKP 3.0 (U223, J312): the red-team roast of AKP 2.1 and the final structure it produced (3.0 ids and names, core / extended / dormant, evidence and review fields). On: the old AKP proposals 1.0, 2.0 and 2.1 leave the menu and redirect to /admin/akp-3, and AKPs, Explorer, Insights and Big picture show 3.0 ids and names. A view layer: the live AKP data is unchanged. Staging only until asked. */

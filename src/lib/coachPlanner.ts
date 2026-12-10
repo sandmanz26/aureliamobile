@@ -14,6 +14,7 @@
 
 import { z } from 'zod'
 import { DEFAULT_MINUTES_PER_DAY, SLEEP_FLIP_ID, livePlan, type LivePlan, type Sitting } from '../admin/data/chapters'
+import { repetitionForecast, type RepForecast } from '../admin/data/chapterRepetition'
 import { flipNumbers, stateFlipById, stateFlips, type StateFlip } from '../admin/data/stateFlips'
 import { readJson, writeJson } from './storage'
 
@@ -94,6 +95,8 @@ export interface PlanView {
   next: Sitting | null
   /** Sittings by calendar date (the plan now). */
   byDate: Map<string, Sitting[]>
+  /** The forecast with chapter repetition (A76): days to flip and chance beside the linear model, at this plan's minutes a day. */
+  repetition: RepForecast
 }
 
 /** A StateFlip's chapters to flip in the model; sleep uses the full 42-chapter plan. */
@@ -119,7 +122,9 @@ export function planView(entry: PlanEntry, index: number, all: PlannerCheckIn[],
   // Next sitting: the first of the plan day after the check-ins so far.
   const nextDay = live.now.schedule[Math.min(mine.length, live.now.schedule.length - 1)]
   const next = live.chaptersLeft > 0 ? (nextDay?.sittings.find((s) => s.listen === 1) ?? nextDay?.sittings[0] ?? null) : null
-  return { entry, flip, colour: PLAN_COLOURS[index % PLAN_COLOURS.length], title: flip.title, live, today: dayNow, checkIns: mine.length, next, byDate }
+  const n = flipNumbers(flip)
+  const repetition = repetitionForecast(chaptersOf(flip), n.meanChance, entry.minutesPerDay, flip.id === SLEEP_FLIP_ID)
+  return { entry, flip, colour: PLAN_COLOURS[index % PLAN_COLOURS.length], title: flip.title, live, today: dayNow, checkIns: mine.length, next, byDate, repetition }
 }
 
 export function plannerViews(state: PlannerState, today = isoDay()): PlanView[] {

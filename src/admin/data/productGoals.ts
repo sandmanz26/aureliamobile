@@ -336,6 +336,22 @@ export interface FeatureLoop {
 }
 
 /**
+ * Chapter repetition (A76): the goals it moves. Primary: reaches their
+ * StateFlip; secondary: still using after a month. The baseline is the
+ * linear chapter time model at the same dose, and the expected value the
+ * repetition model's, both computed in chapterRepetition.ts
+ * (`repetitionGoalNumbers`), never typed here.
+ */
+export const CHAPTER_REPETITION_GOAL: { metrics: MetricId[]; baseline: string; doneWhen: string; measureNow: string; measureLater: string; status: LoopStatus } = {
+  metrics: ['stateflip', 'd30'],
+  baseline: 'The linear chapter time model at the same minutes a day and practice days a week (today’s chapters, listens and pace).',
+  doneWhen: `In the pilot, the repetition arm reaches the StateFlip at least 2 points more often than the linear arm and at least ${pct(STAGES[1].success)} (stage 1), and still using after a month is at least ${pct(T.d30)} and not below the linear arm.`,
+  measureNow: 'Simulated with the one model on Admin → Chapters → Repetition (sleep in full, the others by default); not measured on people.',
+  measureLater: 'Two pilot arms (linear vs repetition): the StateFlip read from check-ins, day-30 activity from accounts.',
+  status: 'shipped-sim',
+}
+
+/**
  * The business owner's ten metrics (J150 shortlist, A20), each placed in the
  * tree: a goal id where one carries it, or `null` with where it waits.
  */
