@@ -134,4 +134,6 @@ export const RELEASES = {
   whatsNext: BUILD.environment !== 'production',
   /** Admin → Overview → Product goals (U249): the North Star, the metric tree with targets per phase, the feature loop on What's next and the Goals strip on the Dashboard. Staging only until asked. */
   productGoals: BUILD.environment !== 'production',
+  /** Admin → Overview → Predictions (U251; A51, A1, A5, A59): Product, Wellness and Business forecast over the roadmap phases with ranges, drivers and the chance of each target (targets from productGoals.ts); features ranked against the targets with a pick-and-see selector; the per-1,000 lens on the Dashboard too. Simulated. Staging only until asked. */
+  brainPredict: BUILD.environment !== 'production',
 } as const

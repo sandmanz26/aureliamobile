@@ -95,6 +95,12 @@ export const PAGE_HELP: Record<string, PageHelp> = {
     what: 'Plain meanings of every word used across the admin.',
     how: ['Search, or switch between By topic and A–Z.', 'Each row has one line and an everyday example; tap it for the full meaning and where it is used.'],
   },
+  '/admin/predictions': {
+    what: 'Product, Wellness and Business forecast the same way: a range for each roadmap phase, what drives it and the chance of reaching each target. Then which features raise that chance, and what 1,000 sessions buy.',
+    how: ['Read the four key facts first.', 'In each forecast row the coloured bar is the likely range, the dark tick the most likely value and the dashed line the target; tap a row for its drivers.', 'Tick features in the selector to see the chance change.', 'Per 1,000 switches between our model and the business owner’s plan.'],
+    terms: [['Simulated', 'From buyer or persona agents, or the StateFlips model: synthetic people, not real ones.'], ['Chance', 'The share of 2,000 simulated draws in which the target is reached.'], ['Session', 'One chapter played.'], ['StateFlip won', 'A person who reaches the good state.']],
+    note: 'Targets come from Product goals. Nothing here is measured on real people; the simulated → real gap and the feature uplifts are our assumptions.',
+  },
   '/admin/ai-brain': {
     what: 'Everything the AI knows, in one picture: the five functions (Wellness, Product, Business, Brand, Analysis), their targets, and how far each target is reached.',
     how: ['Read the top line first: it says how many StateFlips and AKPs exist.', 'Each card links to the page with the detail.'],

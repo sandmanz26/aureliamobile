@@ -31,6 +31,13 @@ export interface ElementVersion {
 
 export const ELEMENT_VERSIONS: ElementVersion[] = [
   {
+    key: '/admin/predictions',
+    name: 'Predictions',
+    history: [
+      { version: 'v1', date: '2026-12-10', uid: 'U251', change: 'Product, Wellness and Business forecast over the roadmap phases with ranges, drivers and the chance of each target; every feature ranked against the targets with a pick-and-see selector; cost and output per 1,000 sessions, StateFlips and sign-ups.' },
+    ],
+  },
+  {
     key: '/admin/reports/buyer-agent',
     name: 'Buyer agent report',
     history: [
