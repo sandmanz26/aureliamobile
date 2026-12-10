@@ -19,6 +19,10 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-10 — Weekly delivery report PDF (U257, J346)
+
+Docs only: `docs/reports/2026-12-10-weekly-delivery.pdf` (11 pages) for the business owner on the 7 items promised this week, built by `scripts/report/build-weekly-delivery.mjs` with fresh screenshots in `docs/reports/weekly-2026-12-10/`. Reached: `web_app`, `admin_cms`. Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-10 — Roadmap export: PDF report and CSV (U256, J345)
 
 Admin → Overview → Roadmap, staging only (`RELEASES.roadmap`): Export PDF opens `/admin/roadmap/print`, an A4 report with no admin chrome (cover, summary, the Gantt with the Aurelia Pro lane, gates and worst-case branches on a landscape page, two pages per phase, Aurelia Pro, marketing, risks and branches, milestones, targets, decisions, assumptions); Download CSV on Milestones and Metrics; static PDF `docs/reports/2026-12-10-roadmap.pdf` (30 pages) from `scripts/report/roadmap-pdf.mjs`. The Gantt is now a shared component. Reached: `web_app`, `admin_cms`. Not `web_prod`.
