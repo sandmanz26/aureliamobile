@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-10 — One .md file per request, `docs/requests/` (U259, J348)
+
+Docs plus one test; no app change. New standing rule from the product owner: every request or change has its own `.md` file. `docs/requests/README.md` (convention and template), `INDEX.md` (newest first), `J###-<slug>.md` for every journal entry (J300 to J347 detailed from the logs and git, J001 to J299 generated stubs), and `src/guides/records.test.ts` fails when a journal id from J300 on has no file or is not in the index. Rule added to CLAUDE.md, AI-KNOWLEDGE, HANDOFF §2 and §4 and HANDOFF-AI-2026-12-10 §2.
+
+Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-10 — Handoff snapshot and approved features (U258, J347)
 
 Docs plus a small data change, staging only for the app part. New `docs/HANDOFF-AI-2026-12-10.md` (supersedes the 9 Dec snapshot) so another AI can continue cold; the business owner's approval of the recommended features (A99, O59): `LoopStatus` gains `'approved'` ("Approved, next to build") on the seven What's next features and `AppFeature.approved` on the Feature review v2 top seven, with the tag on both pages. Reached: `web_app`, `admin_cms`. Not `web_prod`. Not `mobile_app`.

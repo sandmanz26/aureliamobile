@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J348 | 2026-12-10 | [One .md file per request in docs/requests/](J348-requests-folder.md) | Product owner | U259 |
 | J347 | 2026-12-10 | [Handoff snapshot of 10 Dec and approval of the recommended features](J347-handoff-snapshot-10-dec.md) | Product owner | U258 |
 | J346 | 2026-12-10 | [Weekly delivery report PDF](J346-weekly-delivery-report.md) | Product owner | U257 |
 | J345 | 2026-12-10 | [Roadmap export: PDF report and CSV](J345-roadmap-export.md) | Product owner | U256 |
