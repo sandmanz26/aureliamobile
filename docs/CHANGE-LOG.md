@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-10 — Predictions: forecasts, feature chances, per-1,000 lens (U251, J340)
+
+Admin → Overview → Predictions, staging only (`RELEASES.brainPredict`), for the business owner's asks A51, A1, A5 and A59. Product, Wellness and Business core metrics forecast over the roadmap phases as ranges with drivers and the chance of each target (targets from `productGoals.ts`); every feature ranked against the targets with a pick-features selector; cost, StateFlips won and value per 1,000 sessions, won StateFlips and sign-ups, also as a Dashboard strip. All simulated.
+
+Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-10 — v9: changes beside each preview, shift tiles, chapter block chart (U250, J339)
 
 Design v9 only (explicit mobile change; v1–v8 unchanged). The v8 → v9 "What changes" dialog shows each screen's own 2–4 bullets next to a smaller screenshot instead of a caption and a grouped list below. v9 Progress: "Your shifts" is a 2-column grid of tiles with a progress ring, the full label and a weekly delta pill; the line chart is replaced by one rounded block per chapter (done solid, now highlighted, forecast hatched up to the goal line), each opening a bottom sheet on a phone or a popover on desktop with that chapter's day, score and change, check-in, what was played, minutes, and for forecast chapters the likely range and what to do. Example labelling kept.

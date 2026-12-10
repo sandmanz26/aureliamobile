@@ -90,6 +90,15 @@ export const ASK_LINKS: Record<string, { to: string; label: string }> = {
     : {}),
   // U218 (J305): staging only, so linked only where the page exists.
   ...(RELEASES.akpExplorer ? { A37: { to: '/admin/akp-explorer', label: 'AKP Explorer' } } : {}),
+  // U251: staging only, so linked only where the page exists.
+  ...(RELEASES.brainPredict
+    ? {
+        A1: { to: '/admin/predictions', label: 'Predictions' },
+        A51: { to: '/admin/predictions', label: 'Predictions' },
+        A5: { to: '/admin/predictions#features', label: 'Predictions · Features' },
+        A59: { to: '/admin/predictions#per-1000', label: 'Predictions · Per 1,000' },
+      }
+    : {}),
 }
 
 export function statusOf(text: string): AskStatus {

@@ -22,6 +22,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { RouteVersionTag } from '../components/VersionTag'
 import { GoalsStrip } from '../components/GoalsStrip'
+import { Per1000Strip } from '../components/Per1000Strip'
 import { RELEASES } from '../../versions/releases'
 import { Chip, DetailDrawer, Disclosure } from '../components/read'
 import { READ } from '../components/read/type'
@@ -854,6 +855,8 @@ export function BrainDashboardPage() {
       <Hero r={r} q={q} onExplain={(k) => setOpen(k)} />
 
       {RELEASES.productGoals && <GoalsStrip />}
+
+      {RELEASES.brainPredict && <Per1000Strip />}
 
       <section aria-labelledby="dims-h" className="flex flex-col gap-10">
         <DashHead id="dims-h" eyebrow="Ten dimensions" title="Where each part stands" note="Big number: real. Faint bar: design. Tap for how it is scored" />

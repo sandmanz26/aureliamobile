@@ -54,7 +54,7 @@ import {
   X,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { ClipboardCheck, Gauge, GitCompareArrows, Milestone, Network, Plug, Share2, Swords, Target, Crosshair } from 'lucide-react'
+import { ClipboardCheck, Gauge, GitCompareArrows, Milestone, Network, Plug, Share2, Swords, Target, Crosshair, Dices } from 'lucide-react'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -279,6 +279,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
   '/admin/back-office': LayoutGrid,
   '/admin/brain-dashboard': Gauge,
   '/admin/product-goals': Crosshair,
+  '/admin/predictions': Dices,
   '/admin/reports/b2b2c': Handshake,
   '/admin/reports/competitors': Swords,
   '/admin/reports/metrics': Calculator,
@@ -330,6 +331,7 @@ const NAV2: NavGroup[] = [
     items: [
       ...(RELEASES.brainDashboard ? [{ to: '/admin/brain-dashboard', label: 'Dashboard', flag: 'admin', hint: 'How ready the AI brain is for the real market, what blocks it, and everything behind it' }] : []),
       ...(RELEASES.productGoals ? [{ to: '/admin/product-goals', label: 'Product goals', flag: 'admin', hint: 'The North Star, the metric tree and a target for every phase; which features move each goal' }] : []),
+      ...(RELEASES.brainPredict ? [{ to: '/admin/predictions', label: 'Predictions', flag: 'admin', hint: 'Product, Wellness and Business forecast with ranges and the chance of each target; features ranked; cost and output per 1,000 sessions' }] : []),
       ...(RELEASES.roadmap ? [{ to: '/admin/roadmap', label: 'Roadmap', flag: 'admin', hint: 'The proposed path from prototype to market: phases, gates, worst-case branches, marketing and the next two weeks' }] : []),
       ...(RELEASES.whatsNext ? [{ to: '/admin/whats-next', label: 'What’s next', flag: 'admin', hint: 'What to build next and why: our own data, competitors, detailed feature specs and draft scripts' }] : []),
       ...(RELEASES.featureReview ? [{ to: '/admin/feature-review', label: 'Feature review', flag: 'admin', hint: 'The app’s features walked through by personas and the AI brain’s models: what to build, improve or remove' }] : []),
