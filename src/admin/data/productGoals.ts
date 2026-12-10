@@ -350,9 +350,9 @@ export const NORTH_STAR = {
 
 /* ============================================================ Feature loop */
 
-export type LoopStatus = 'proposed' | 'in-build' | 'shipped-sim' | 'met' | 'not-met'
-export const LOOP_STATUSES: LoopStatus[] = ['proposed', 'in-build', 'shipped-sim', 'met', 'not-met']
-export const LOOP_STATUS_LABEL: Record<LoopStatus, string> = { proposed: 'Proposed', 'in-build': 'In build', 'shipped-sim': 'Shipped (sim)', met: 'Met', 'not-met': 'Not met' }
+export type LoopStatus = 'proposed' | 'approved' | 'in-build' | 'shipped-sim' | 'met' | 'not-met'
+export const LOOP_STATUSES: LoopStatus[] = ['proposed', 'approved', 'in-build', 'shipped-sim', 'met', 'not-met']
+export const LOOP_STATUS_LABEL: Record<LoopStatus, string> = { proposed: 'Proposed', approved: 'Approved, next to build', 'in-build': 'In build', 'shipped-sim': 'Shipped (sim)', met: 'Met', 'not-met': 'Not met' }
 
 /** A simulation lever the persona agents can rerun today (simulationQuality.ts Options). */
 export type SimLever = 'allMatched' | 'safetyList' | 'shortTrack' | 'flexiblePacing'

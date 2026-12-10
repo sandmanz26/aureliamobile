@@ -1,5 +1,7 @@
 # Aurelia: AI handoff snapshot, 9 December 2026
 
+> **Superseded by `docs/HANDOFF-AI-2026-12-10.md` (J347, U258).** Read that file first: it adds everything from J326 to J347 (feature review v2, predictions, repetition, AI speed, champions, Roadmap v4 with Aurelia Pro, the weekly report, and the business owner's approval of the recommended features) and corrects the three WIP branches (p1-predict is superseded by U251). This file stays as the 9 Dec history.
+
 A self-contained, structured snapshot for an AI that reads this cold and must
 continue the work. It is a snapshot of the day it was written: when it
 disagrees with `git log`, the logs or the code, believe those. Longer and more

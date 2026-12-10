@@ -1,4 +1,4 @@
-import { chanceText, impactOf, pctText, ptsText, ranked, weeksText, type AppFeature } from '../../data/featureReviewV2'
+import { APPROVAL, chanceText, impactOf, pctText, ptsText, ranked, weeksText, type AppFeature } from '../../data/featureReviewV2'
 import { METRIC_LABEL } from '../../data/productGoals'
 
 /**
@@ -14,7 +14,7 @@ export function FeatureTable({ onOpen, print }: { onOpen?: (id: string) => void;
   const name = (f: AppFeature, i: number) => (
     <span className="flex flex-col">
       <span className="text-[14px] font-semibold text-adm-ink">{i + 1}. {f.name}</span>
-      <span className="text-[13px] text-adm-muted">{f.status === 'new' ? 'New' : 'Existing'} · {f.priority}</span>
+      <span className="text-[13px] text-adm-muted">{f.status === 'new' ? 'New' : 'Existing'} · {f.priority}{f.approved ? ` · ${APPROVAL.label}` : ''}</span>
     </span>
   )
   return (

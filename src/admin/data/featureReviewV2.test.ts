@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { APP_FEATURES, COVERS, PERSONA_OF_TYPE, SCREENSHOTS, TOP_COUNT, agentsByPersona, impactOf, overallScore, ranked, topFeatures, waterfalls } from './featureReviewV2'
+import { APPROVAL, APP_FEATURES, approvedFeatures, COVERS, PERSONA_OF_TYPE, SCREENSHOTS, TOP_COUNT, agentsByPersona, impactOf, overallScore, ranked, topFeatures, waterfalls } from './featureReviewV2'
 import { FEATURES, PERSONAS, RECOMMENDATIONS } from './featureReview'
 import { MOCKUPS, mockupOf } from './featureMockups'
 import { GOALS, goal } from './productGoals'
@@ -57,6 +57,12 @@ describe('feature review v2', () => {
       expect(c, f.id).toBeTruthy()
       expect(impactOf(f).chance).toBe(c!.chance)
     }
+  })
+
+  it('marks the top seven as approved, next to build, from the decision of 10 Dec 2026', () => {
+    expect(APPROVAL.on).toBe('2026-12-10')
+    expect(approvedFeatures().map((f) => f.id).sort()).toEqual(['chapter', 'generate', 'onboarding', 'paywall', 'player', 'reminder', 'safety'])
+    for (const f of topFeatures()) expect(f.approved, f.id).toBe(true)
   })
 
   it('places every one of the 1,000 agents in a persona', () => {

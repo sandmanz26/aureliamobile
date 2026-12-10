@@ -321,7 +321,7 @@ export const NEXT_FEATURES: NextFeature[] = [
     risks: ['Generation latency and cost per first chapter', 'A weak first script loses the person for good'],
     competitors: 'Calm and Headspace open on a library; the AI newcomers make a session but with no plan behind it.',
     loop: {
-      metrics: ['activation', 'completion', 'cost-flip'], status: 'proposed',
+      metrics: ['activation', 'completion', 'cost-flip'], status: 'approved',
       doneWhen: 'Activation reaches 70% in the pilot, and the median time from first open to audio is under 90 seconds',
       measureNow: 'Buyer agent run against a v9-style first minute (activation); no lever in the persona simulation',
       measureLater: 'Pilot: share of sign-ups who hear chapter 1 on day 0, and the time to first audio',
@@ -347,7 +347,7 @@ export const NEXT_FEATURES: NextFeature[] = [
     risks: ['False positives that block ordinary sadness', 'Helplines differ by country'],
     competitors: 'Libraries carry disclaimers; none of the AI-made session apps screens the input.',
     loop: {
-      metrics: ['safety-misses', 'safety-pieces', 'felt'], status: 'proposed', simLevers: ['safetyList'],
+      metrics: ['safety-misses', 'safety-pieces', 'felt'], status: 'approved', simLevers: ['safetyList'],
       doneWhen: 'Zero safety misses in the reviewer’s audit, and all five safety pieces live before strangers are invited',
       measureNow: 'Persona simulation with the contraindication list switched on (safety criterion, simulation quality)',
       measureLater: 'Pilot: screen logs plus a clinician’s audit of 10% of sessions',
@@ -373,7 +373,7 @@ export const NEXT_FEATURES: NextFeature[] = [
     risks: ['Plans written faster than they can be reviewed', 'Clarifying question adds a step'],
     competitors: 'No competitor maps a sentence to a defined state change.',
     loop: {
-      metrics: ['sim-quality', 'felt', 'stateflip'], status: 'proposed', simLevers: ['allMatched'],
+      metrics: ['sim-quality', 'felt', 'stateflip'], status: 'approved', simLevers: ['allMatched'],
       doneWhen: 'Simulation quality reaches 70, no cluster falls back to its area default, and reviewed plans exist for stress, anxiety and low mood',
       measureNow: 'Persona simulation with every cluster matched by meaning (computed)',
       measureLater: 'Pilot: feels better and the StateFlip chance per area, against sleep',
@@ -399,7 +399,7 @@ export const NEXT_FEATURES: NextFeature[] = [
     risks: ['Feels intrusive', 'Misreading data and over-claiming'],
     competitors: 'Oura Advisor answers questions; it does not offer a session.',
     loop: {
-      metrics: ['d7', 'chapters-week'], status: 'proposed',
+      metrics: ['d7', 'chapters-week'], status: 'approved',
       doneWhen: 'Back after a week rises by 2 points or more against people without a connected source, with no rise in turn-offs',
       measureNow: 'Not measurable in the simulation: there is no lever for a proactive opener yet',
       measureLater: 'Pilot: back after a week and chapters a week, connected against not connected',
@@ -425,7 +425,7 @@ export const NEXT_FEATURES: NextFeature[] = [
     risks: ['Check-in fatigue', 'Scale licensing'],
     competitors: 'Trackers keep the answer; Aurelia acts on it.',
     loop: {
-      metrics: ['felt', 'checkin-delta'], status: 'proposed',
+      metrics: ['felt', 'checkin-delta'], status: 'approved',
       doneWhen: 'Feels better reaches 60%, every check-in shows a replan sentence, and half of completers improve their ISI by 6 or more',
       measureNow: 'The simulation shows progress as one of the two weakest criteria; no lever reruns it yet',
       measureLater: 'Pilot: check-in before and after each chapter, ISI at weeks 2, 4 and 6',
@@ -451,7 +451,7 @@ export const NEXT_FEATURES: NextFeature[] = [
     risks: ['Notification fatigue', 'OS permission refused'],
     competitors: 'Libraries remind generically; Rise times it to the body.',
     loop: {
-      metrics: ['d7', 'chapters-week'], status: 'proposed', simLevers: ['flexiblePacing', 'shortTrack'],
+      metrics: ['d7', 'chapters-week'], status: 'approved', simLevers: ['flexiblePacing', 'shortTrack'],
       doneWhen: 'Back after a week reaches 15% and active people finish 3 chapters a week',
       measureNow: 'Persona simulation with flexible pacing and the short-sitting track switched on (computed)',
       measureLater: 'Pilot: back after a week and chapters a week, reminder on against off',
@@ -477,7 +477,7 @@ export const NEXT_FEATURES: NextFeature[] = [
     risks: ['Little to show in a thin month', 'Privacy if shared'],
     competitors: 'Spotify made the format familiar; no wellness app tells a month as a story.',
     loop: {
-      metrics: ['d30', 'nps'], status: 'proposed',
+      metrics: ['d30', 'nps'], status: 'approved',
       doneWhen: 'Still using after a month reaches 5%, and NPS is measured in the same survey',
       measureNow: 'Not measurable in the simulation: the recap needs a month of history',
       measureLater: 'Pilot: month-1 retention of people who opened the recap against those who did not; shares',

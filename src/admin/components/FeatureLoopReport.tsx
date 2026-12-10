@@ -5,7 +5,7 @@ import { featureLoop, formatValue, iterationLog, type LoopRow } from '../data/pr
 
 /** What's next → Feature improvement report (U249): feature → goal → baseline → target → status → next. */
 
-const STATUS_TONE: Record<LoopStatus, ChipTone> = { proposed: 'neutral', 'in-build': 'info', 'shipped-sim': 'warning', met: 'good', 'not-met': 'accent' }
+const STATUS_TONE: Record<LoopStatus, ChipTone> = { proposed: 'neutral', approved: 'good', 'in-build': 'info', 'shipped-sim': 'warning', met: 'good', 'not-met': 'accent' }
 
 function expectedText(r: LoopRow) {
   if (r.sim) return `Simulation quality ${r.sim.before} → ${r.sim.after} with it on (computed)`

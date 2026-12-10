@@ -26,7 +26,7 @@ import {
   type Priority,
   type Recommendation,
 } from '../data/featureReview'
-import { APP_FEATURES, SCREENSHOTS, TOP_COUNT, impactOf, ptsText, topFeatures, waterfalls } from '../data/featureReviewV2'
+import { APPROVAL, APP_FEATURES, SCREENSHOTS, approvedFeatures, TOP_COUNT, impactOf, ptsText, topFeatures, waterfalls } from '../data/featureReviewV2'
 import { mockupOf } from '../data/featureMockups'
 import { FeatureDetail } from '../components/featureReview/FeatureDetail'
 import { FeatureTable } from '../components/featureReview/FeatureTable'
@@ -228,6 +228,7 @@ export function FeatureReviewPage() {
         <KeyFact value="1,000" label="Simulated people" note={`In ${PERSONAS.length} personas`} />
         <KeyFact value={TOP_COUNT} label="Top features with a mockup" />
         <KeyFact value={must} label="Must-haves" />
+        <KeyFact value={approvedFeatures().length} label={APPROVAL.label} note="The top features, approved 10 Dec" />
       </KeyFacts>
 
       <Section id="impact" eyebrow="Statistical impact" title="What each feature could move" summary="Mean uplift on the feature’s own goal against effort, the range across the draws, and how the top features add up per goal. Every number is simulated from our models, not measured.">

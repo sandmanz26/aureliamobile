@@ -20,6 +20,11 @@ describe('whatsNext', () => {
     for (const h of HORIZONS) expect(NEXT_FEATURES.some((f) => f.horizon === h)).toBe(true)
   })
 
+  it('all seven features were approved on 10 Dec 2026 and are next to build', () => {
+    expect(NEXT_FEATURES.map((f) => f.id)).toEqual(['first-chapter', 'safety', 'match', 'proactive', 'checkin', 'pacing', 'wrapped'])
+    for (const f of NEXT_FEATURES) expect(f.loop.status, f.id).toBe('approved')
+  })
+
   it('every script references existing AKP ids and a feature', () => {
     const ids = new Set(akp3().map((r) => r.id))
     const features = new Set(NEXT_FEATURES.map((f) => f.id))

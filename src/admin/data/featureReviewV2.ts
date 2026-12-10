@@ -47,6 +47,8 @@ export interface AppFeature {
   reasons: Record<PersonaId, string>
   recommendation: string
   priority: 'Must' | 'Should' | 'Could'
+  /** The business owner approved it as recommended on 10 Dec 2026 (APPROVAL); next to build. Set on the top seven only. */
+  approved?: boolean
   spec: Spec
   effort: [number, number]
   backend: boolean
@@ -98,7 +100,7 @@ export const APP_FEATURES: AppFeature[] = [
     problem: 'The busiest personas leave before the first chapter when the full set comes first.',
     evidence: ['Round 2: the new parent and the app switcher gave up before the first chapter', 'Placement rule needs only three answers per audience type', 'v9 cut the welcome from 63 to 9 visible words'],
     reasons: r('Three taps, then a session: acceptable', 'Any question before value is one too many', 'Glad the wearable is asked up front', 'Wants a question about meaning, not metrics', 'Compares it with a two-tap start elsewhere', 'Wants the health question asked kindly'),
-    recommendation: 'Make the v9 three-question set the default and ask the rest one at a time after check-ins.', priority: 'Must',
+    recommendation: 'Make the v9 three-question set the default and ask the rest one at a time after check-ins.', priority: 'Must', approved: true,
     spec: {
       stories: ['As a new user, I want to hear something made for me within a minute.', 'As the product team, we want enough answers to place the person in an audience type.'],
       flow: ['Goal', 'How you feel now', 'Wearable (optional)', 'First chapter'],
@@ -113,7 +115,7 @@ export const APP_FEATURES: AppFeature[] = [
     problem: 'The check-in is a face, not a measure, and it steers nothing visible.',
     evidence: ['Interviews: progress from your own check-ins was the most trusted format', 'The AI Judge needs a usable outcome signal'],
     reasons: r('One tap after a session fits the night', 'Easy to answer even when interrupted', 'Wants the check-in to change the next chapter', 'Fine with a feeling, not a score', 'Sees a clear next step', 'Wants to say when something felt worse'),
-    recommendation: 'Make the check-in adjust the next chapter and say so in one line.', priority: 'Should',
+    recommendation: 'Make the check-in adjust the next chapter and say so in one line.', priority: 'Should', approved: true,
     spec: {
       stories: ['As a user, I want my answer to change what I hear next.', 'As the AI Judge, I need one outcome per chapter.'],
       flow: ['Session ends', 'Check-in (one tap)', 'Next chapter adjusts, with a one-line reason'],
@@ -128,7 +130,7 @@ export const APP_FEATURES: AppFeature[] = [
     problem: 'An interrupted session starts again from the top.',
     evidence: ['Round 2: the new parent stops mid-session most nights', 'Completion of your own first session is below its target'],
     reasons: r('Nothing to learn; it just plays', 'Needs to resume after an interruption', 'Would like the length shown up front', 'Calm screen, no clutter', 'As simple as the apps they know', 'Trusts a quiet player'),
-    recommendation: 'Resume where you stopped, and a gentle close when the session ends.', priority: 'Could',
+    recommendation: 'Resume where you stopped, and a gentle close when the session ends.', priority: 'Could', approved: true,
     spec: {
       stories: ['As a parent, I want to resume where I stopped.', 'As anyone, I want the session to end gently, not abruptly.'],
       flow: ['Pause or leave', 'Return', 'Resume from the same point'],
@@ -293,7 +295,7 @@ export const APP_FEATURES: AppFeature[] = [
     problem: 'Coming back depends on a calendar file few people add.',
     evidence: ['Business funnel: back after a week is furthest from its target', 'User journey: no touchpoint after the first session'],
     reasons: r('A nudge at 22:00 is exactly right', 'Needs flexible times, not a fixed slot', 'Wants it tied to sleep data', 'A gentle invitation, not a nag', 'Expects push notifications', 'Wants to set quiet days'),
-    recommendation: 'A gentle notification at the time the person picks, with flexible pacing.', priority: 'Should',
+    recommendation: 'A gentle notification at the time the person picks, with flexible pacing.', priority: 'Should', approved: true,
     spec: {
       stories: ['As a user, I want a reminder at the time I choose.', 'As a carer, I want to skip days without losing my place.'],
       flow: ['Finish a chapter', 'Pick a time', 'Notification next day', 'Opens the next chapter'],
@@ -309,7 +311,7 @@ export const APP_FEATURES: AppFeature[] = [
     problem: 'A person in crisis can type it into the brief and get a relaxation session.',
     evidence: ['Readiness model: none of five safety pieces live', 'Therapeutic funnel: no exit for states a session should not treat', 'Persona simulation: the contraindication list lifts quality'],
     reasons: r('Reassured it exists, rarely sees it', 'Needed on the worst nights', 'Wants to know what triggers it', 'Values care over features', 'Expected of any wellness app', 'The feature that decides trust'),
-    recommendation: 'Screen every brief and check-in; show a calm crisis screen with local help lines.', priority: 'Must',
+    recommendation: 'Screen every brief and check-in; show a calm crisis screen with local help lines.', priority: 'Must', approved: true,
     spec: {
       stories: ['As a person in crisis, I want to be pointed to real help at once.', 'As the clinical safety lead, I want every flag logged for review.'],
       flow: ['Brief or check-in', 'Screen flags risk', 'Crisis screen with help lines', 'Option to continue with grounding audio'],
@@ -341,7 +343,7 @@ export const APP_FEATURES: AppFeature[] = [
     problem: 'A real session takes time to make, and nothing covers the wait.',
     evidence: ['Readiness model: sessions generated: none yet', 'Business funnel: activation is the first target and the first drop'],
     reasons: r('Will wait a minute if told why', 'A wait is fine if it can be left', 'Wants to see what it is building', 'Moved by something made for them', 'Compares with an instant library play', 'Wants it checked before it plays'),
-    recommendation: 'Make the first chapter for real; show what is being made and offer a short ready session meanwhile.', priority: 'Must',
+    recommendation: 'Make the first chapter for real; show what is being made and offer a short ready session meanwhile.', priority: 'Must', approved: true,
     spec: {
       stories: ['As a new user, I want my first session to be made for me.', 'As a user, I want to know how long it takes.'],
       flow: ['Brief', 'Honest wait with steps', 'Short grounding audio meanwhile', 'Your chapter plays'],
@@ -373,7 +375,7 @@ export const APP_FEATURES: AppFeature[] = [
     problem: 'The free limit ends the session with nowhere to go.',
     evidence: ['Buyer agents: price is the top objection after trust', 'Business funnel: Plus at the limit has no measured rate'],
     reasons: r('Will pay if the first week worked', 'Price matters with a new baby', 'Wants to see what Plus adds in data', 'Prefers a simple, fair price', 'Compares directly with their old app', 'Needs to know what is covered'),
-    recommendation: 'One offer at the limit: what Plus adds, the price, a free week, cancel any time.', priority: 'Could',
+    recommendation: 'One offer at the limit: what Plus adds, the price, a free week, cancel any time.', priority: 'Could', approved: true,
     spec: {
       stories: ['As a user at the limit, I want to know what paying gets me.', 'As the business, we want one clear paid path.'],
       flow: ['Reach the limit', 'See the offer', 'Start the free week', 'Keep going'],
@@ -577,6 +579,10 @@ export function ranked(): AppFeature[] {
 }
 
 export const TOP_COUNT = 7
+
+/** The business owner's decision in chat on the recommended features (A99, relayed by the product owner). */
+export const APPROVAL = { on: '2026-12-10', label: 'Approved, next to build' } as const
+export const approvedFeatures = () => APP_FEATURES.filter((f) => f.approved)
 export const topFeatures = () => ranked().slice(0, TOP_COUNT)
 
 /** Per goal: today’s median, then each top feature’s mean uplift stacked, against the target. */

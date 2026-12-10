@@ -1,6 +1,6 @@
 # Eugene: everything known about him and his requests
 
-**Last updated 2026-12-08: A98 red team → AKP 3.0 on staging (U223, J312); earlier: 2026-11-29, §0 re-verified and the foundation audit's P0 fixes made (U162, J216)** (covers his inputs up to timeline row 49, J201; §0 statuses checked against the code and pages by `docs/briefs/2026-11-28-foundation-audit.md`, and the 12 asks found in the transcripts added as A47–A58).
+**Last updated 2026-12-10: A99, he approved the recommended features (What's next and the Feature review's top seven), next to build (U258, J347); earlier 2026-12-08: A98 red team → AKP 3.0 on staging (U223, J312); earlier: 2026-11-29, §0 re-verified and the foundation audit's P0 fixes made (U162, J216)** (covers his inputs up to timeline row 49, J201; §0 statuses checked against the code and pages by `docs/briefs/2026-11-28-foundation-audit.md`, and the 12 asks found in the transcripts added as A47–A58).
 
 **Why this file exists.** The product owner asked on 24 Nov 2026: "tolong simpan semua context eugene yang sudah ada. jangan sampai terlewatkan, taruh dalam md file atau apapun itu." Eugene's material is spread across the work journal, four briefs, the B2B2C research, the handoff, AI-KNOWLEDGE and the session transcript. This is the single place to read it.
 
@@ -21,6 +21,7 @@
 
 | # | Ask | From | Status |
 | --- | --- | --- | --- |
+| A99 | Approved the recommended features: the seven What's next features (Now: a real first chapter in three minutes, a safety screen and route to care, a StateFlip for every brief with chapter plans beyond sleep; Next: proactive chat from Data sources, a check-in that steers the next chapter, flexible pacing and a gentle reminder; Later: a monthly Wrapped-style recap) and the Feature review's top seven (real first chapter, onboarding, reminder, a clear Plus offer, the player, the chapter card and check-in, the safety screen) | chat 10 Dec, relayed by the product owner | agreed (U258, J347): approved, next to build. Every one of them now has the status Approved in What's next and in the Feature review (staging). The order inside the list is the product owner's call; the recommended start is StateFlip plans for stress, anxiety and low mood, the safety screen and the three-question first chapter |
 | A58 | Use the UI/UX sheet's "Example 2 Transition Logic" (10 nudge features, e.g. "The Probability Ghost" = DP8 + NM6) as the first product-AKP feature cards | transcript, UI/UX sheet (audit T12) | open |
 | A57 | His persona screenshots ("persona screenshots to come", the owner's point 5) | J197 (audit T11) | waiting on him: never arrived |
 | A56 | "Remind Claude to understand our Product too … grounded in HOW this is done with real world users" | chat 24 Nov 19.59 (audit T10) | open: a process rule to write down |
@@ -245,8 +246,9 @@ Also: his "mathematical inevitability" thesis (meta-AI, momondo of AI, 5B state-
 | 60 | 2026-12-04 | "Damn forgot to include this one to a high level view of Our Personas.. check tab PersonalCluster here" (Google Sheet "Audience CNN") | `2026-12-04-audience-cnn.xlsx`, `2026-12-04-audience-cnn.md` | J264 / U194 | **draft on staging** (Audience CNN on Personas) |
 | 61 | 2026-12-05 | Asks (via the product owner) for a PDF about the newest AKP and everything he asked before: results, chapters and so on | `docs/reports/2026-12-05-akp-2-1-report.pdf` | J299 / U214 | **done** (PDF delivered to the product owner) |
 | 62 | 2026-12-05 | "Ask Claude to make a deep research and explain what next step for our AI brain and Admin. That makes sense for MVP market fit validation. Because we have directed it into substantial business AI system for wellness." | `2026-12-05-next-steps-ai-brain-admin.md`, `docs/research/next-steps-ai-brain-admin.md` | J301 / U216 | **done** (research + rebuilt PDF; pilot decisions waiting on him) |
+| 63 | 2026-12-10 | Approved the recommended features (relayed by the product owner): the seven What's next features and the Feature review's top seven are next to build (A99) | this file, WORK-JOURNAL O59 | J347 / U258 | **agreed**; status Approved in the data, build not started |
 
-**58 rows.**
+**63 rows** (rows 1–62 are his own inputs; row 63 is a decision of his relayed by the product owner).
 
 ---
 
@@ -380,6 +382,7 @@ Deep Dive (10 slides), Technical Architecture Documentation (6 pages), Wiki Aure
 | 2026-11-23 | Retreat-in-a-Box: build only Sprint 1 on sample data marked as targets, in our design system, under the existing Growth group; spec fonts/colours not used | J149, AI-KNOWLEDGE |
 | 2026-11-24 | Headline in Motion on every width, every version, both sites | U111, U112 |
 | **2026-11-24** | **The owner approved the B2B2C redesign of Retreat-in-a-Box** ("oke saya setuju untuk desain ulang"): split **70/30 plus a share of the Plus each cohort drives**; **one pre-produced journey in the creator's voice with personal inserts** instead of 24 fully personalised sessions; a **digital welcome kit** (physical box only as a paid add-on); **test €19.99 against €39**; targets **20–50% active at week 8** (not 76.5%), with **Plus measured per ticket buyer**; **no invented outcome claims** ("+85.7% sleep", "stress −50%" never used). Its funnel goes into the admin (U113, J159, in progress). Still Eugene's to confirm: Phase 0, creator interviews, first market, backend owner (O49). | J155, J159 |
+| **2026-12-10** | **The business owner approved the recommended features** (relayed by the product owner): the seven What's next features and the Feature review's top seven are marked Approved, next to build. The build order and the start date are not decided | A99, O59, U258, J347 |
 
 ---
 

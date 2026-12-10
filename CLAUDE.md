@@ -6,6 +6,8 @@ that will mislead you if nobody tells you.
 
 **Picking this project up cold, or taking it over? Read `docs/AI-KNOWLEDGE.md` (short, current) and then `docs/HANDOFF.md`**: the people, the standing rules, the current state of every branch and environment, the recording and release procedure, verification recipes, the traps, and the open decisions, in one place.
 
+**The newest complete cold-start snapshot is `docs/HANDOFF-AI-2026-12-10.md`** (J347, U258): orientation, every standing rule with its intent, workflow and traps, the full admin and consumer inventory, the key models and their values, the reports, the business owner's A-row ledger, the 10 Dec approval of the recommended features, pending decisions, prioritised next steps and the local WIP branches. Read it first; it supersedes `docs/HANDOFF-AI-2026-12-09.md`.
+
 **This branch is the React app.** The repository keeps one app per branch:
 
 | Branch | What is on it |
