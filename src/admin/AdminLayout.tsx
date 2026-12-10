@@ -150,6 +150,7 @@ const NAV: NavGroup[] = [
       ...(RELEASES.akpInsights ? [{ to: '/admin/akp-insights', label: 'AKP Insights', flag: 'admin', hint: 'Which AKPs drive the sleep StateFlip: what each adds, AKPs per chapter across the five media, the AKP journey and the causal network' }] : []),
       // U218 (J305): staging only (RELEASES).
       ...(RELEASES.akpExplorer ? [{ to: '/admin/akp-explorer', label: 'AKP Explorer', flag: 'admin', hint: 'Every AKP as a graph with filters and snapshots, the catalogue health monitor and its version history' }] : []),
+      ...(RELEASES.champions ? [{ to: '/admin/champions', label: 'Champions', flag: 'admin', hint: 'The AKP that wins each StateFlip slot in the AKP tournament, with its effectiveness and challengers (simulated)' }] : []),
       // U223 (J312): staging only (RELEASES). Replaces AKP proposal 1.0, 2.0 and 2.1 in the menu.
       ...(RELEASES.akp3 ? [{ to: '/admin/akp-3', label: 'AKP 3.0', flag: 'admin', hint: 'The final AKP structure after the red team: core, extended and dormant, the 3.0 names and ids, evidence levels and what changed from 2.1' }] : []),
       // U174 (J232): staging only (RELEASES).
@@ -271,6 +272,8 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
   '/admin/reports/combination': Layers,
   '/admin/reports/cost': BadgeDollarSign,
   '/admin/api-hub': Plug,
+  '/admin/ai-speed-quality': Gauge,
+  '/admin/champions': Trophy,
   '/admin/roadmap': Milestone,
   '/admin/wellness-simulator': FlaskConical,
   '/admin/feature-review': ClipboardCheck,
@@ -347,6 +350,7 @@ const NAV2: NavGroup[] = [
     items: [
       ...(RELEASES.akp3 ? [{ to: '/admin/akp-3', label: 'AKP 3.0', flag: 'admin', hint: 'The final AKP structure after the red team: core, extended and dormant, the 3.0 names and ids, evidence levels and what changed from 2.1' }] : []),
       ...(RELEASES.akpExplorer ? [{ to: '/admin/akp-explorer', label: 'AKP Explorer', flag: 'admin', hint: 'Every AKP as a graph with filters and snapshots, the catalogue health monitor and its version history' }] : []),
+      ...(RELEASES.champions ? [{ to: '/admin/champions', label: 'Champions', flag: 'admin', hint: 'The AKP that wins each StateFlip slot in the AKP tournament, with its effectiveness and challengers (simulated)' }] : []),
       ...(RELEASES.akpInsights ? [{ to: '/admin/akp-insights', label: 'AKP Insights', flag: 'admin', hint: 'Which AKPs drive the sleep StateFlip: what each adds, AKPs per chapter across the five media, the AKP journey and the causal network' }] : []),
       { to: '/admin/akps', label: 'AKPs', flag: 'admin', hint: 'The building blocks, the Foundation 1,000 marked: read, edit, link, see in a graph and download (xlsx, CSV)' },
       { to: '/admin/akps?family=brand#akp-all', label: 'Brand AKPs (drafted)', flag: 'admin', hint: 'Brand AKPs drafted from his marketing ReadMe types; his marketing sheet will replace them. No brand targets yet' },
@@ -395,6 +399,7 @@ const NAV2: NavGroup[] = [
     description: 'AI model suppliers and the tournament between them',
     items: [
       ...(RELEASES.apiHub ? [{ to: '/admin/api-hub', label: 'API Hub', flag: 'admin', hint: 'All our AI model suppliers per task, and the AI-model tournament that picks between them' }] : []),
+      ...(RELEASES.aiSpeedQuality ? [{ to: '/admin/ai-speed-quality', label: 'AI speed and quality', flag: 'admin', hint: 'Can a session be made in 30–60 s at streaming quality: latency budget, suppliers, caching, quality bars, fallback' }] : []),
     ],
   },
   {

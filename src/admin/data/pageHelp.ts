@@ -86,6 +86,16 @@ export const PAGE_HELP: Record<string, PageHelp> = {
     terms: [['Real', 'Works with real people or real data.'], ['Design', 'Exists as a design, a model or a simulation.'], ['Judgement', 'Our own score where the data cannot decide, always shown with its reason.']],
     note: 'Most indicators are computed from the live data. Weights and judgement scores are ours, kept in one config and reviewed whenever the AI brain changes.',
   },
+  '/admin/ai-speed-quality': {
+    what: 'Whether one personal session can be made in 30–60 seconds at streaming-level sound quality, and what it costs: the pipeline per session, the latency budget per step, the suppliers that fit, caching, the quality bars and the fallback.',
+    how: ['Read the four key facts: time to a ready session (P50 and P95), time to the first audio heard, and cost per session.', 'Switch configuration to compare Fast, Balanced and Premium. In the bar chart the solid bar is P50, the faint bar P95, the dashed line the 60 s ceiling; outlined steps are the critical path.', 'Suppliers lists the API Hub’s suppliers fastest first, with the cost of a 10-minute chapter.', 'Quality bars, the voice rubric and the QA checklist define what a session must pass; Fallback says what plays when the budget is missed.'],
+    note: 'Modelled. A few latencies are vendor claims (linked); the rest are our assumptions until measured. Costs come from the Cost report’s model. No supplier is called.',
+  },
+  '/admin/champions': {
+    what: 'The AKP tournament’s winners: for every StateFlip and slot (practice, voice, music, image), the AKP with the best evidence-weighted simulated uplift, its effectiveness and its challengers.',
+    how: ['Key facts: how many champions, how often a champion beats its closest challenger, how often it tops the whole field, and how many slots had only one candidate.', 'Top champions per slot lists the clearest wins; tap one for why it won.', 'Every champion is the full list; pick a slot to filter, tap a row for the challengers.'],
+    note: 'Simulated on the model, not measured on people. The prototype’s 127 champions at 94% are shown beside ours only for comparison.',
+  },
   '/admin/api-hub': {
     what: 'Every AI model supplier we price, per task (script, voice, music, image, video, analysis, embeddings), and the AI-model tournament (A47) that would pick between them, as a simulation.',
     how: ['Each tile is one task: what it does in our pipeline, how many suppliers, the planned default with its cost per chapter, and the status counts. Tap a tile for its suppliers.', '"All suppliers" lists every supplier by task with vendor, price and status; tap a row for its source, pipeline step and integration checklist.', '"Who uses what" shows which function uses each task as coloured dots; Matrix opens the table and each use in words.', 'The tournament card shows each task’s champion and its cost per chapter; Open simulation and move the quality vs cost slider to see the champions and costs change. The "i" explains the statuses and figure labels.'],

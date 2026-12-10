@@ -22,6 +22,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { RouteVersionTag } from '../components/VersionTag'
 import { GoalsStrip } from '../components/GoalsStrip'
+import { ChampionsTile } from '../components/ChampionsTile'
 import { Per1000Strip } from '../components/Per1000Strip'
 import { RELEASES } from '../../versions/releases'
 import { Chip, DetailDrawer, Disclosure } from '../components/read'
@@ -857,6 +858,8 @@ export function BrainDashboardPage() {
       {RELEASES.productGoals && <GoalsStrip />}
 
       {RELEASES.brainPredict && <Per1000Strip />}
+
+      {RELEASES.champions && <ChampionsTile />}
 
       <section aria-labelledby="dims-h" className="flex flex-col gap-10">
         <DashHead id="dims-h" eyebrow="Ten dimensions" title="Where each part stands" note="Big number: real. Faint bar: design. Tap for how it is scored" />

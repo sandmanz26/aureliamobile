@@ -138,4 +138,8 @@ export const RELEASES = {
   productGoals: BUILD.environment !== 'production',
   /** Admin → Overview → Predictions (U251; A51, A1, A5, A59): Product, Wellness and Business forecast over the roadmap phases with ranges, drivers and the chance of each target (targets from productGoals.ts); features ranked against the targets with a pick-and-see selector; the per-1,000 lens on the Dashboard too. Simulated. Staging only until asked. */
   brainPredict: BUILD.environment !== 'production',
+  /** Admin → Integrations → AI speed and quality (A32, O25): the generation pipeline per session with its latency budget against 30–60 s, the suppliers per step, caching, the streaming-level quality bars and the fallback. Model in src/admin/data/aiSpeedQuality.ts. Staging only until asked. */
+  aiSpeedQuality: BUILD.environment !== 'production',
+  /** Champions (A50): the AKP tournament's winner per StateFlip slot (practice, voice, music, image), simulated. Admin → AI brain → Champions, champion badges in the Wellness simulator, a Dashboard tile. Model in src/admin/data/champions.ts. Staging only until asked. */
+  champions: BUILD.environment !== 'production',
 } as const
