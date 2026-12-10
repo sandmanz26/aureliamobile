@@ -1,0 +1,2576 @@
+diff --git a/CLAUDE.md b/CLAUDE.md
+index daef331..99aab87 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -566,4 +566,5 @@ community without ranks. Production stays on v4 until asked.
+ **v6 = v5 + Data sources as one list with a connect flow, and Progress analytics read from the AI brain (U178), staging only** (`RELEASES.uiV6`; not in `PRODUCTION_VERSIONS`).
+ **v7 = v6 + the Coach Planner (U182), staging only** (`RELEASES.uiV7`; not in `PRODUCTION_VERSIONS`): Progress → Plan, up to 3 StateFlips with game plans from the chapter time model, re-planned after each check-in.
+ **v8 = v7 + a card-based, simple consumer experience (U222), staging only** (`RELEASES.uiV8`; not in `PRODUCTION_VERSIONS`): the "Your journey" story, the recommended-needs swipe deck, short copy on Plan and Data sources, each feature wired to an MVP metric target.
+-**v9 = v8 + simplicity (U244, A93), staging only** (`RELEASES.uiV9`; not in `PRODUCTION_VERSIONS`): onboarding in three questions, no coins, one Progress view, share only from the journey story, about two thirds fewer words. v8's CSS is widened to `:is([data-ui-version='8'], [data-ui-version='9'])`; v9's own rules are `[data-ui-version='9']` only.
++**v9 = v8 + simplicity (U244, A93), staging only** (`RELEASES.uiV9`; not in `PRODUCTION_VERSIONS`): onboarding in three questions, no coins, one Progress view, share only from the journey story, about two thirds fewer words. v8's CSS is widened to `:is([data-ui-version='8'], [data-ui-version='9'])`; v9's own rules are `[data-ui-version='9']` and, since U261, v10 (`:is('9','10')`; v8's and the tab bar's lists include 10 too).
++**v10 = v9 + the seven approved features on screen (U261, J350; A99), staging only** (`RELEASES.uiV10`; not in `PRODUCTION_VERSIONS`; code checks `useV10()` in `src/v10/useV10.ts` = `useUiVersion() >= 10 && RELEASES.uiV10`): onboarding is the first chapter in three minutes (three questions, crisis → route to care with no session, clarify question, honest wait on the Fast preset's timing, ready-made chapter after 40 s); a plan for every brief on Create and in chat; the check-in that steers in a portalled sheet over your own chapter (fills the daily check-in, once a day kept); pace, one reminder (.ics) and health notes in Settings; Get help now (`/help-now`, no sign-in) in Me and chat; safety notes on Session details; proactive chat opens with the plan chapter; Progress's story is the monthly recap (example month until three own check-ins). The screens live in `src/v10/` and are only ever `lazy()`-imported, because they import the AI brain (`src/brain`); pages may statically import only `useV10` and `store` (tested in `src/versions/v10.test.ts`). Admin → v10 before / after.
+diff --git a/docs/research/v10-approved-features.md b/docs/research/v10-approved-features.md
+new file mode 100644
+index 0000000..d82ba42
+--- /dev/null
++++ b/docs/research/v10-approved-features.md
+@@ -0,0 +1,47 @@
++# Design v10: the approved features on screen (part 2, U261, J350)
++
++10 December 2026. Part 2 of building the seven approved What's next features (A99). Part 1 (U260, `approved-features-build.md`) built the model side; this part puts each feature on a consumer screen as **design v10 = v9 + approved features**, staging only (`RELEASES.uiV10`, not in `PRODUCTION_VERSIONS`). v1 to v9 are unchanged.
++
++## What each screen does
++
++| Feature | Screen | What the person sees |
++| --- | --- | --- |
++| First chapter in three minutes | Onboarding (`/welcome`) | Three questions, one per screen (`FIRST_QUESTIONS`): "How are you, in a sentence?", "How strong does it feel?", "Minutes tonight?". `screenBrief` → a crisis shows the route to care and no session; otherwise `buildFirstChapter` (with "Which one is closer?" when the match is unsure). The wait counts real seconds up to a render time drawn from the Fast preset's P50/P95 (about 23 s / 34 s) and says so; past 40 s the ready-made chapter for that StateFlip is used. Play opens chapter 1. |
++| Safety and route to care | Route to care, `/help-now`, Me, chat, Session details | One calm sentence and the helplines for the browser's country (`helpRoute`), each a tap to call or text. "Get help now" in Me and beside the chat caveat (open without signing in). Session details shows "For your safety" when the person's health notes (Settings) match the session's own words by the AI-labelled contraindication rules. |
++| A StateFlip for every brief | Create, chat | What is typed (three words or more) is matched by meaning and shown as "Your plan: From persistent stress to tranquility, 42 short chapters, one a day", the first three practices with their chapters, and Start chapter 1. No "StateFlip", "AKP" or "lead" on screen. Plans exist for sleep, stress, anxiety and low mood; other matches say a full plan comes later. |
++| A check-in that steers | Player (your own chapter) | A sheet over the player: "How is your mood right now?" 0–10 before, a pill "I've finished · check in" while it plays, the same question after, then `steer()`'s one sentence ("You felt worse after this one, so the next chapter is shorter (8 minutes) and gentler.") and the next chapter. The answer also fills today's daily check-in and marks it asked, so the once-a-day rule holds. |
++| Flexible pacing and a reminder | Settings | Pace (standard, short track with minutes, carer, shift), one reminder time (shift end in shift mode) worded by `reminderFor`, "Add to my calendar" with the existing .ics, and optional health notes. |
++| Proactive chat | Chat opener | The readings card, then one plan card from `recommendFromPlan` ("Tonight: three minutes of breath awareness, the first chapter of your sleep plan.") with Start; Why? explains in plan words. |
++| Monthly recap | Progress | The journey story's cover and story become "Your month": five cards from `monthlyRecap` (minutes, the shift, what helped, better after, next month), only the last shareable. An example month from the simulator (`recapFromPlan`) is labelled Example until there are three own check-ins this month. |
++| (rework) Next for you | Create, signed in | One card: chapter N, minutes, the practice, Start. |
++
++## Words on screen (402px, whole page, staging bar and tab bar not counted)
++
++| Screen | v9 | v10 |
++| --- | --- | --- |
++| Onboarding (question 1) | 8 | 8 |
++| Making your chapter (new) | – | 37 |
++| Route to care (new) | – | 50 |
++| Create (with a typed brief; includes the shelves) | 1,007 | 1,053 |
++| Chat (opener) | 93 | 80 |
++| Player (with the check-in sheet) | 8 | 33 |
++| Settings | 18 | 104 |
++| Session details | 137 | 155 |
++| Progress | 118 | 117 |
++| Me | 23 | 19 |
++
++v10 adds features, so Settings, the player and Create carry more words; each new block is one sentence and one action. Measured with `document.body.innerText` in Chromium on a local staging build. Desktop 1280: Create 1,046, Settings 107, Progress 120, chat 84.
++
++## Scores
++
++Re-run after the screens: **nothing moves.** The buyer agents behind the North Star read production's design (agent v3 × production v3 = staging v5), and v10 is staging only, so the North Star stays 35, activation, back after a week and feels better stay as they were, and the per-feature verdicts are unchanged (StateFlip for every brief Met, the other six Not met). Simulation quality stays 74: the persona scorer already counted the shipped modules in part 1. Production readiness stays 2. The shipped report now shows "UI on staging (v10)" per feature (`SHIPPED[].ui` in `productGoals.ts`).
++
++## Bundle
++
++`npm run build`: main entry 383,991 → 386,614 bytes (+0.7%); the brain and every v10 screen are lazy chunks (`FirstChapterV10`, `FlipPlanCardV10`, …). `src/versions/v10.test.ts` fails if a page imports the brain or a v10 screen statically.
++
++## Honesty notes
++
++- Render time on the wait screen is a draw from the Fast preset's timing, not a real render; nothing is generated yet, and the chapter plays a catalogue recording as a stand-in.
++- Helplines and crisis wording are ours, to review with the clinical lead; contraindication rules are AI-labelled and unreviewed.
++- The recap's example month is simulated and says Example.
+diff --git a/src/App.tsx b/src/App.tsx
+index 291e34d..73e64ae 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -118,6 +118,8 @@ const V6BeforeAfterPage = lazy(() => import('./admin/pages/V6BeforeAfterPage').t
+ const V7BeforeAfterPage = lazy(() => import('./admin/pages/V7BeforeAfterPage').then((m) => ({ default: m.V7BeforeAfterPage })))
+ const V8BeforeAfterPage = lazy(() => import('./admin/pages/V8BeforeAfterPage').then((m) => ({ default: m.V8BeforeAfterPage })))
+ const V9BeforeAfterPage = lazy(() => import('./admin/pages/V9BeforeAfterPage').then((m) => ({ default: m.V9BeforeAfterPage })))
++const V10BeforeAfterPage = lazy(() => import('./admin/pages/V10BeforeAfterPage').then((m) => ({ default: m.V10BeforeAfterPage })))
++const HelpNowPageV10 = lazy(() => import('./v10/HelpNowPageV10'))
+ const NextHubPage = lazy(() => import('./admin/next/pages/NextHubPage').then((m) => ({ default: m.NextHubPage })))
+ const NamingV2Page = lazy(() => import('./admin/next/pages/NamingV2Page').then((m) => ({ default: m.NamingV2Page })))
+ const ChaptersExplainedPage = lazy(() => import('./admin/next/pages/ChaptersExplainedPage').then((m) => ({ default: m.ChaptersExplainedPage })))
+@@ -378,6 +380,14 @@ export default function App() {
+                 </ModuleGuard>
+               } />
+             )}
++            {/* U261 (J350): design v10 (the seven approved features) before / after, for sign-off. Staging only (RELEASES). */}
++            {RELEASES.uiV10 && (
++              <Route path="versions/v10" element={
++                <ModuleGuard module="admin">
++                  <V10BeforeAfterPage />
++                </ModuleGuard>
++              } />
++            )}
+             {/* U174 (J232): the AKP simplification proposal. Staging only (RELEASES). */}
+             {RELEASES.akpProposal && (
+               <Route path="akp-proposal" element={RELEASES.akp3 ? <Navigate to="/admin/akp-3" replace /> : (
+@@ -702,6 +712,8 @@ export default function App() {
+               }
+             />
+             {/* Help is open: someone locked out of their account still needs it. */}
++            {/* U261: "Get help now" (design v10). Open without signing in: help must never sit behind an account. */}
++            {RELEASES.uiV10 && <Route path="/help-now" element={<Suspense fallback={null}><HelpNowPageV10 /></Suspense>} />}
+             <Route
+               path="/help"
+               element={
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index e2a4012..1910840 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -421,6 +421,7 @@ const NAV2: NavGroup[] = [
+           ...(RELEASES.uiV6 ? [{ to: '/admin/versions/v6', label: 'v6 before / after', flag: 'admin', hint: 'Design version 6: Data sources and Progress analytics, before → after, with your decisions' }] : []),
+           ...(RELEASES.uiV7 ? [{ to: '/admin/versions/v7', label: 'v7 before / after', flag: 'admin', hint: 'Design version 7: the Coach Planner (3 game plans in parallel, re-planned after check-ins), before → after, with your decisions' }] : []),
+           ...(RELEASES.uiV8 ? [{ to: '/admin/versions/v8', label: 'v8 before / after', flag: 'admin', hidden: true, hint: 'Design version 8: the app made simple (journey story, swipe cards, fewer words), each feature wired to an MVP metric target' }] : []),
++          ...(RELEASES.uiV10 ? [{ to: '/admin/versions/v10', label: 'v10 before / after', flag: 'admin', hidden: true, hint: 'Design version 10: the seven approved features on screen (first chapter, safety, a plan per brief, check-in, pace, proactive chat, monthly recap)' }] : []),
+           ...(RELEASES.uiV9 ? [{ to: '/admin/versions/v9', label: 'v9 before / after', flag: 'admin', hidden: true, hint: 'Design version 9: the app made calm (three onboarding questions, no coins, one Progress view, half the words)' }] : []),
+           ...(RELEASES.buyerAgent ? [{ to: '/admin/buyer-agent', label: 'Buyer agent runs (older version)', flag: 'adminBuyerAgent', hidden: true, hint: 'Every buyer agent run in full; the Buyer agent report summarises it' }] : []),
+         ]
+diff --git a/src/admin/components/ShippedReport.tsx b/src/admin/components/ShippedReport.tsx
+index 4a1aa73..72674ad 100644
+--- a/src/admin/components/ShippedReport.tsx
++++ b/src/admin/components/ShippedReport.tsx
+@@ -1,6 +1,6 @@
+ import { CheckCircle2, CircleSlash } from 'lucide-react'
+ import { useMemo } from 'react'
+-import { SHIPPED } from '../data/productGoals'
++import { SHIPPED, shippedOf } from '../data/productGoals'
+ import { shippedBeforeAfter, shippedResults } from '../data/productGoalsLive'
+ import { shippedForecast } from '../data/predictions'
+ import { Badge } from './ui'
+@@ -45,7 +45,7 @@ export function ShippedReport({ compact = false }: { compact?: boolean }) {
+           <li key={r.id} className="flex min-w-0 gap-8 rounded-8 border border-adm-line p-10">
+             {r.verdict === 'met' ? <CheckCircle2 aria-hidden="true" className="mt-2 size-16 shrink-0 text-adm-good" /> : <CircleSlash aria-hidden="true" className="mt-2 size-16 shrink-0 text-adm-muted" />}
+             <div className="flex min-w-0 flex-col gap-4">
+-              <span className="flex flex-wrap items-center gap-6 text-13 font-semibold text-adm-ink">{r.title} <Badge tone="neutral">Shipped (sim)</Badge> <Badge tone={r.verdict === 'met' ? 'good' : 'warning'}>{r.verdict === 'met' ? 'Met' : 'Not met'}</Badge></span>
++              <span className="flex flex-wrap items-center gap-6 text-13 font-semibold text-adm-ink">{r.title} <Badge tone="neutral">Shipped (sim)</Badge> {shippedOf(r.id)?.ui && <Badge tone="info">UI on staging (v10)</Badge>} <Badge tone={r.verdict === 'met' ? 'good' : 'warning'}>{r.verdict === 'met' ? 'Met' : 'Not met'}</Badge></span>
+               {r.before !== null && <span className="text-12 tabular-nums text-adm-ink-2">{r.measure}: {r.before} → {r.after}</span>}
+               {!compact && <span className="text-12 leading-[1.5] text-adm-muted">{r.reason}</span>}
+             </div>
+diff --git a/src/admin/data/productGoals.ts b/src/admin/data/productGoals.ts
+index 9d7c9ff..4a40964 100644
+--- a/src/admin/data/productGoals.ts
++++ b/src/admin/data/productGoals.ts
+@@ -462,16 +462,22 @@ export interface ShippedFeature {
+   modules: string[]
+   /** What exists, in one line. */
+   what: string
++  /**
++   * The consumer screen (U261, J350): design v10, on staging only. Buyer
++   * agents read production's screens (production v3 = staging v5), so a
++   * staging-only screen moves no buyer-agent number.
++   */
++  ui: { version: 10; date: string; where: 'staging'; screens: string }
+ }
+ 
+ export const SHIPPED: ShippedFeature[] = [
+-  { id: 'match', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/flipPlans.ts', 'admin/data/briefMatch.ts'], what: 'Chapter plans for stress, anxiety and low mood like the sleep plan, a grounding first chapter for anxiety, and brief → StateFlip matching by meaning with a clarifying question.' },
+-  { id: 'safety', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/safetyScreen.ts'], what: 'A brief screener (crisis words and patterns stop and show the helpline route) and an AI-labelled contraindication list per AKP, applied by the simulator and the planner.' },
+-  { id: 'first-chapter', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/firstChapter.ts'], what: 'Three questions → a first chapter, with a pre-made fallback chapter per StateFlip when the Fast preset cannot finish inside 40 seconds.' },
+-  { id: 'checkin', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/checkInSteer.ts'], what: 'One single-item mood rating (0–10, cited) and rules that turn each answer into a dose, pace, AKP swap or referral, with one sentence of explanation.' },
+-  { id: 'pacing', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/pacing.ts'], what: 'Pacing modes (standard, short track, carer, shift) on the chapter repetition model and one gentle reminder a day.' },
+-  { id: 'proactive', status: 'shipped-sim', date: '2026-12-10', modules: ['chat/proactive.ts'], what: 'The Data sources insight now recommends a chapter from the StateFlip plans with that StateFlip’s champion AKPs.' },
+-  { id: 'wrapped', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/wrapped.ts'], what: 'Monthly recap data from a journey: minutes, chapters, the shift on each StateFlip and the champion AKPs that led it.' },
++  { id: 'match', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/flipPlans.ts', 'admin/data/briefMatch.ts'], what: 'Chapter plans for stress, anxiety and low mood like the sleep plan, a grounding first chapter for anxiety, and brief → StateFlip matching by meaning with a clarifying question.', ui: { version: 10, date: '2026-12-10', where: 'staging', screens: 'Create and chat: the brief’s plan in plain words, Start chapter 1' } },
++  { id: 'safety', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/safetyScreen.ts'], what: 'A brief screener (crisis words and patterns stop and show the helpline route) and an AI-labelled contraindication list per AKP, applied by the simulator and the planner.', ui: { version: 10, date: '2026-12-10', where: 'staging', screens: 'Route to care when a brief screens as a crisis; Get help now in Me and chat; safety notes on Session details' } },
++  { id: 'first-chapter', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/firstChapter.ts'], what: 'Three questions → a first chapter, with a pre-made fallback chapter per StateFlip when the Fast preset cannot finish inside 40 seconds.', ui: { version: 10, date: '2026-12-10', where: 'staging', screens: 'Onboarding: three questions, an honest wait with the real timing, the ready-made chapter after 40 s' } },
++  { id: 'checkin', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/checkInSteer.ts'], what: 'One single-item mood rating (0–10, cited) and rules that turn each answer into a dose, pace, AKP swap or referral, with one sentence of explanation.', ui: { version: 10, date: '2026-12-10', where: 'staging', screens: 'Player: one 0–10 question before and after, one sentence on the next chapter; fills the daily check-in' } },
++  { id: 'pacing', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/pacing.ts'], what: 'Pacing modes (standard, short track, carer, shift) on the chapter repetition model and one gentle reminder a day.', ui: { version: 10, date: '2026-12-10', where: 'staging', screens: 'Settings: pace, one daily reminder to the calendar (.ics), health notes' } },
++  { id: 'proactive', status: 'shipped-sim', date: '2026-12-10', modules: ['chat/proactive.ts'], what: 'The Data sources insight now recommends a chapter from the StateFlip plans with that StateFlip’s champion AKPs.', ui: { version: 10, date: '2026-12-10', where: 'staging', screens: 'Chat: the opener recommends the plan chapter, with Start' } },
++  { id: 'wrapped', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/wrapped.ts'], what: 'Monthly recap data from a journey: minutes, chapters, the shift on each StateFlip and the champion AKPs that led it.', ui: { version: 10, date: '2026-12-10', where: 'staging', screens: 'Progress: the month as the journey story, five cards, one shareable' } },
+ ]
+ export const SHIPPED_IDS: ApprovedFeatureId[] = SHIPPED.map((s) => s.id)
+ export const shippedOf = (id: string): ShippedFeature | undefined => SHIPPED.find((s) => s.id === id)
+diff --git a/src/admin/data/productGoalsLive.ts b/src/admin/data/productGoalsLive.ts
+index 5f3f5c1..52dda49 100644
+--- a/src/admin/data/productGoalsLive.ts
++++ b/src/admin/data/productGoalsLive.ts
+@@ -163,7 +163,7 @@ export function shippedResults(): ShippedResult[] {
+       id: 'safety', title: title('safety'), date: date('safety'), metric: 'safety-pieces', measure: 'Safety pieces live (real)', before: REAL_WORLD.safetyPiecesLive, after: REAL_WORLD.safetyPiecesLive, verdict: 'not-met',
+       reason: `The screener and the contraindication list work in code and their tests pass (the simulation’s safety criterion ${crit(q0, 'safety')} → ${crit(s, 'safety')}, quality ${q0.score} → ${s.score}), but “done when” is all five safety pieces live and zero misses in a clinician’s audit: ${REAL_WORLD.safetyPiecesLive} of ${REAL_WORLD.safetyPiecesNeeded} are live, because nothing runs before a backend.`,
+     },
+-    notMeasured('first-chapter', 'activation', `Chapter 1 is built from three answers in code, and the Fast preset’s P95 (${t.p95} s) ${t.p95 <= FIRST_CHAPTER_BUDGET_SECONDS ? 'fits' : 'does not fit'} the ${FIRST_CHAPTER_BUDGET_SECONDS} s budget (${Math.round(t.shareOverBudget * 100)}% of renders take the ready-made chapter). Activation is read by buyer agents from screens: it waits for design v10 (part 2) and then the pilot.`),
++    notMeasured('first-chapter', 'activation', `Chapter 1 is built from three answers in code, and the Fast preset’s P95 (${t.p95} s) ${t.p95 <= FIRST_CHAPTER_BUDGET_SECONDS ? 'fits' : 'does not fit'} the ${FIRST_CHAPTER_BUDGET_SECONDS} s budget (${Math.round(t.shareOverBudget * 100)}% of renders take the ready-made chapter). Activation is read by buyer agents from production’s screens: design v10 shows chapter 1 on staging only (U261), so it waits for v10 on production and then the pilot.`),
+     notMeasured('checkin', 'felt', 'The single-item check-in and its steering rules exist and are tested, but feels better after a session is read from screens and real check-ins; the simulation has no criterion it changes.'),
+     {
+       id: 'pacing', title: title('pacing'), date: date('pacing'), metric: 'd7', measure: 'Simulation quality, this feature alone (back after a week is not measurable)', before: q0.score, after: p.score, verdict: 'not-met',
+@@ -241,7 +241,7 @@ export function shippedBeforeAfter(): BeforeAfter[] {
+     { id: 'built', label: 'Design maturity', before: r0.built, after: r1.built, unit: '/ 100', note: 'Design side of the ten dimensions' },
+     { id: 'real', label: 'Production readiness', before: r0.real, after: r1.real, unit: '/ 100', note: 'Real side only: nothing real shipped, so it does not move' },
+     { id: 'plans', label: 'StateFlips with a chapter plan', before: plans(r0), after: plans(r1), unit: 'of 125', note: 'Sleep → sleep, stress, anxiety, low mood' },
+-    { id: 'north-star', label: 'North Star (per 1,000 sign-ups)', before: ns, after: ns, unit: `target ${NORTH_STAR.target}`, note: 'Buyer agents read screens; no consumer screen shipped yet (design v10)' },
++    { id: 'north-star', label: 'North Star (per 1,000 sign-ups)', before: ns, after: ns, unit: `target ${NORTH_STAR.target}`, note: 'Design v10 shows the seven on staging; buyer agents read production v3 (staging v5), so nothing moves until v10 reaches production or the pilot' },
+   ]
+ }
+ 
+diff --git a/src/admin/data/v10Features.ts b/src/admin/data/v10Features.ts
+new file mode 100644
+index 0000000..56cce76
+--- /dev/null
++++ b/src/admin/data/v10Features.ts
+@@ -0,0 +1,34 @@
++// Design v10 (U261, J350): v9 + the seven approved features on screen.
++// Visible words per screen at 402px (whole page; staging bar and tab bar not
++// counted), v9 → v10, measured in the browser on a local staging build (10 Dec
++// 2026). Wait and Route to care are new screens; their before is the v9
++// onboarding step they follow. Documented in docs/research/v10-approved-features.md.
++
++export interface V10Screen {
++  id: string
++  name: string
++  /** The approved feature (NEXT_FEATURES id) the screen carries. */
++  featureId: 'first-chapter' | 'safety' | 'match' | 'proactive' | 'checkin' | 'pacing' | 'wrapped'
++  feature: string
++  before: number
++  after: number
++  beforeShot: string
++  afterShot: string
++  change: string
++}
++
++const b = (id: string) => `/versions/v10/before-${id}.webp`
++const a = (id: string) => `/versions/v10/${id}.webp`
++
++export const V10_SCREENS: V10Screen[] = [
++  { id: 'onboarding', name: 'Onboarding', featureId: 'first-chapter', feature: 'First chapter in three minutes', before: 8, after: 8, beforeShot: b('onboarding'), afterShot: a('onboarding'), change: 'How are you, in a sentence? Then how strong it feels and minutes tonight: the three FIRST_QUESTIONS, one per screen.' },
++  { id: 'wait', name: 'Making your chapter', featureId: 'first-chapter', feature: 'First chapter in three minutes', before: 8, after: 37, beforeShot: b('onboarding'), afterShot: a('wait'), change: 'The practice, support, voice and music fill in as the seconds count; the Fast preset’s real timing is stated, and past 40 s the ready-made chapter for that StateFlip plays.' },
++  { id: 'help', name: 'Route to care', featureId: 'safety', feature: 'Safety and route to care', before: 8, after: 50, beforeShot: b('onboarding'), afterShot: a('help'), change: 'A brief that screens as a crisis gets one calm sentence and the helplines for the person’s country, and no session.' },
++  { id: 'create', name: 'Create', featureId: 'match', feature: 'A StateFlip for every brief', before: 1007, after: 1053, beforeShot: b('create'), afterShot: a('create'), change: 'What is typed is matched to a plan in plain words (from X to Y, chapters, the first three practices) with Start chapter 1.' },
++  { id: 'chat', name: 'Chat', featureId: 'proactive', feature: 'Proactive chat from Data sources', before: 93, after: 80, beforeShot: b('chat'), afterShot: a('chat'), change: 'Aurelia opens with the plan chapter the readings point to (recommendFromPlan) and one Start; Get help now sits beside the caveat.' },
++  { id: 'player', name: 'Check-in', featureId: 'checkin', feature: 'A check-in that steers', before: 8, after: 33, beforeShot: b('player'), afterShot: a('player'), change: 'One 0–10 mood question before and after, then steer()’s one sentence about the next chapter. It also fills today’s daily check-in.' },
++  { id: 'settings', name: 'Settings', featureId: 'pacing', feature: 'Flexible pacing and a reminder', before: 18, after: 104, beforeShot: b('settings'), afterShot: a('settings'), change: 'Pace (standard, short track, carer, shift), one reminder a day worded by reminderFor and added to the calendar (.ics), and optional health notes.' },
++  { id: 'session', name: 'Session details', featureId: 'safety', feature: 'Safety and route to care', before: 137, after: 155, beforeShot: b('session'), afterShot: a('session'), change: 'With health notes set, the session shows what to leave out, from the same contraindication rules the planner uses.' },
++  { id: 'progress', name: 'Progress', featureId: 'wrapped', feature: 'Monthly recap', before: 118, after: 117, beforeShot: b('progress'), afterShot: a('progress'), change: 'The journey story becomes the month: minutes, the shift, what helped, better after, next month; only the last card shares.' },
++  { id: 'me', name: 'Me', featureId: 'safety', feature: 'Safety and route to care', before: 23, after: 19, beforeShot: b('me'), afterShot: a('me'), change: 'Get help now, one tap from Me.' },
++]
+diff --git a/src/admin/pages/V10BeforeAfterPage.tsx b/src/admin/pages/V10BeforeAfterPage.tsx
+new file mode 100644
+index 0000000..a6a862c
+--- /dev/null
++++ b/src/admin/pages/V10BeforeAfterPage.tsx
+@@ -0,0 +1,82 @@
++import { ArrowDown, ArrowRight } from 'lucide-react'
++import { Badge, PageHeader } from '../components/ui'
++import { V10_SCREENS } from '../data/v10Features'
++
++/*
++ * Admin → v10 before / after (U261, J350). Design version 10 is v9 plus the
++ * seven approved features on screen. Screens are staging at 402px in v9
++ * (before) and v10 (after), saved in public/versions/v9|v10/. Word counts are
++ * the visible words on each screen, measured in the browser.
++ * Staging only (RELEASES.uiV10).
++ */
++
++export function V10BeforeAfterPage() {
++  const before = V10_SCREENS.reduce((n, s) => n + s.before, 0)
++  const after = V10_SCREENS.reduce((n, s) => n + s.after, 0)
++  return (
++    <div className="flex flex-col gap-40">
++      <PageHeader
++        title="v10 before / after"
++        description="Design version 10 on staging: v9 plus the seven approved features, each on one screen with one action."
++        actions={<Badge tone="warning">Staging only · for approval</Badge>}
++      />
++
++      <section aria-label="Words per screen" className="flex min-w-0 flex-col gap-12">
++        <h2 className="text-19 font-semibold text-adm-ink">Feature, screen and words on screen, v9 → v10</h2>
++        <div className="min-w-0 overflow-x-auto rounded-12 border border-adm-line bg-adm-surface">
++          <table className="w-full min-w-[620px] text-left text-13">
++            <thead className="border-b border-adm-line text-11 uppercase tracking-wider text-adm-muted">
++              <tr>
++                <th className="px-12 py-8 font-semibold">Screen</th>
++                <th className="px-12 py-8 font-semibold">Feature</th>
++                <th className="px-12 py-8 font-semibold">v9</th>
++                <th className="px-12 py-8 font-semibold">v10</th>
++                <th className="px-12 py-8 font-semibold">Change</th>
++              </tr>
++            </thead>
++            <tbody className="divide-y divide-adm-line">
++              {V10_SCREENS.map((s) => (
++                <tr key={s.id}>
++                  <td className="px-12 py-10 font-medium text-adm-ink">{s.name}</td>
++                  <td className="px-12 py-10 text-adm-ink-2">{s.feature}</td>
++                  <td className="px-12 py-10 tabular-nums text-adm-ink">{s.before}</td>
++                  <td className="px-12 py-10 tabular-nums text-adm-ink">{s.after}</td>
++                  <td className="px-12 py-10 tabular-nums text-adm-ink-2">{s.after >= s.before ? `+${s.after - s.before}` : `−${s.before - s.after}`}</td>
++                </tr>
++              ))}
++              <tr className="font-semibold">
++                <td className="px-12 py-10 text-adm-ink">All</td>
++                <td />
++                <td className="px-12 py-10 tabular-nums text-adm-ink">{before}</td>
++                <td className="px-12 py-10 tabular-nums text-adm-ink">{after}</td>
++                <td className="px-12 py-10 tabular-nums text-adm-ink">{after >= before ? `+${after - before}` : `−${before - after}`}</td>
++              </tr>
++            </tbody>
++          </table>
++        </div>
++        <p className="text-12 text-adm-ink-2">Visible words at 402px, measured in the browser; the staging bar and the tab bar are not counted. v10 adds features, so some screens have more words than v9; each new block is one sentence and one action.</p>
++      </section>
++
++      {V10_SCREENS.map((s) => (
++        <section key={s.id} aria-label={s.name} className="flex min-w-0 flex-col gap-12">
++          <h2 className="text-19 font-semibold text-adm-ink">
++            {s.name} <span className="text-13 font-normal text-adm-muted">· {s.feature}</span>
++          </h2>
++          <div className="grid min-w-0 items-start gap-12 lg:grid-cols-[minmax(0,1fr)_32px_minmax(0,1fr)]">
++            <figure className="flex min-w-0 flex-col gap-8 rounded-16 border border-adm-line bg-adm-hover p-16">
++              <figcaption className="text-11 font-semibold uppercase tracking-wider text-adm-muted">Before · v9</figcaption>
++              <img src={s.beforeShot} alt={`${s.name} in v9`} loading="lazy" width={402} height={874} className="mx-auto h-auto w-full max-w-[260px] rounded-16 border border-adm-line" />
++            </figure>
++            <ArrowRight className="mx-auto hidden self-center text-adm-muted lg:block" aria-hidden="true" />
++            <ArrowDown className="mx-auto text-adm-muted lg:hidden" size={20} aria-hidden="true" />
++            <figure className="flex min-w-0 flex-col gap-8 rounded-16 border border-adm-ink-2 bg-adm-surface p-16">
++              <figcaption className="text-11 font-semibold uppercase tracking-wider text-adm-muted">After · v10</figcaption>
++              <img src={s.afterShot} alt={`${s.name} in v10`} loading="lazy" width={402} height={874} className="mx-auto h-auto w-full max-w-[260px] rounded-16 border border-adm-line" />
++              <p className="text-13 text-adm-ink">{s.change}</p>
++            </figure>
++          </div>
++        </section>
++      ))}
++    </div>
++  )
++}
+diff --git a/src/brain/appHelpers.ts b/src/brain/appHelpers.ts
+new file mode 100644
+index 0000000..a8b9165
+--- /dev/null
++++ b/src/brain/appHelpers.ts
+@@ -0,0 +1,77 @@
++/**
++ * Small pure helpers design v10 needs on top of the seven features' modules
++ * (part 2, U261). They only combine what the brain already exports; nothing
++ * here is a new model.
++ */
++import { CONDITIONS, CONTRA_RULES, type Condition } from '../admin/data/safetyScreen'
++import { flipChapterPlan, hasPlan } from '../admin/data/flipPlans'
++import { DEFAULT_CRITERIA, simulate, type Goal } from '../admin/data/wellnessSim'
++import { monthlyRecap, recapFromPlan, type Recap } from '../admin/data/wrapped'
++
++export interface SessionCaution {
++  condition: Condition
++  label: string
++  /** What the person should leave out, in plain words. */
++  avoid: string
++  /** The words in the session's own text that fired the rule, if any. */
++  found: string | null
++}
++
++/**
++ * The person's flagged conditions against a session's own words (title,
++ * description, tags), with the same AI-labelled rules the AKP list uses. A
++ * condition with no matching words still returns its general note.
++ */
++export function sessionCautions(text: string, conditions: readonly Condition[]): SessionCaution[] {
++  return CONDITIONS.filter((c) => conditions.includes(c.id)).map((c) => {
++    const m = text.match(CONTRA_RULES[c.id])
++    return { condition: c.id, label: c.label, avoid: c.avoid, found: m ? m[0].toLowerCase() : null }
++  })
++}
++
++/** StateFlip id → the simulator goal its example month is drawn from. */
++const GOAL_OF: Record<string, Goal> = { 'SF-PHY-01': 'sleep', 'SF-EMO-11': 'stress', 'SF-EMO-02': 'anxiety', 'SF-EMO-01': 'low-mood' }
++
++/**
++ * An example month for the recap while there are no accounts: the
++ * simulator's plan for the person's StateFlip, played for 30 days, as
++ * `monthlyRecap` reads it. Labelled "Example" wherever it is shown.
++ */
++export function exampleRecap(flip: string, month = '2026-11'): Recap {
++  const goal = GOAL_OF[flip] ?? 'sleep'
++  const r = simulate({ ...DEFAULT_CRITERIA, goal, minutes: 15 })
++  return monthlyRecap(recapFromPlan(r.plans[0], `${month}-01`), month)
++}
++
++const leadOf = (drivers: { id: string; name: string; role: string }[]) => drivers.find((d) => d.role === 'Leads') ?? drivers[0]
++
++/**
++ * The plan in plain words: how many chapters, and its first few practices,
++ * each with the chapters it leads ("Ch. 1–3"), since a practice repeats
++ * before the next one starts.
++ */
++export function planOutline(flip: string, take = 3): { chapters: number; first: { from: number; to: number; lead: string }[] } | null {
++  if (!hasPlan(flip)) return null
++  const plan = flipChapterPlan(flip)
++  const runs: { from: number; to: number; lead: string }[] = []
++  for (const c of plan) {
++    const lead = leadOf(c.drivers).name
++    const last = runs.at(-1)
++    if (last && last.lead === lead) last.to = c.chapter
++    else if (runs.length < take) runs.push({ from: c.chapter, to: c.chapter, lead })
++    else break
++  }
++  return { chapters: plan.length, first: runs }
++}
++
++/** The lead practice of a planned chapter (1-based), the other leads to swap to, and every lead's name. */
++export function planLead(flip: string, chapter: number): { lead: string; name: string; alternates: string[]; names: Record<string, string> } | null {
++  const plan = flipChapterPlan(flip)
++  if (!plan.length) return null
++  const names: Record<string, string> = {}
++  for (const c of plan) for (const d of c.drivers) names[d.id] = d.name
++  const row = plan[Math.min(plan.length, Math.max(1, chapter)) - 1]
++  const lead = leadOf(row.drivers).id
++  const alternates = [...new Set(plan.flatMap((c) => c.drivers.filter((d) => d.role === 'Leads').map((d) => d.id)))].filter((id) => id !== lead)
++  return { lead, name: names[lead], alternates, names }
++}
+diff --git a/src/brain/index.ts b/src/brain/index.ts
+index fe8924c..739e6bd 100644
+--- a/src/brain/index.ts
++++ b/src/brain/index.ts
+@@ -15,3 +15,5 @@ export { steer, CHECK_IN_ITEM, CHANGE_LABEL, STEER_RULES, type CheckIn, type Ste
+ export { pacingPlan, chapterLength, catchUp, reminderFor, PACING_MODES, type PacingMode, type ReminderInput, type Reminder } from '../admin/data/pacing'
+ export { monthlyRecap, recapFromPlan, type PlayedChapter, type Recap, type RecapCard } from '../admin/data/wrapped'
+ export { recommendFromPlan, INSIGHT_PLAN, type PlanRecommendation } from '../chat/proactive'
++// Design v10 (U261): helpers that only combine the exports above.
++export { sessionCautions, exampleRecap, planOutline, planLead, type SessionCaution } from './appHelpers'
+diff --git a/src/components/chat/ProactiveMessage.tsx b/src/components/chat/ProactiveMessage.tsx
+index d21c6fc..772ffd3 100644
+--- a/src/components/chat/ProactiveMessage.tsx
++++ b/src/components/chat/ProactiveMessage.tsx
+@@ -5,10 +5,13 @@ import { findSession } from '../../lib/sessions'
+ import { V6_SOURCES, joinNames } from '../../lib/sourceSync'
+ import { CoverImage } from '../ui/CoverImage'
+ import { SourceTile } from '../wellness/SourceTile'
++import { standInSlug, writeFlip } from '../../v10/store'
+ 
+ interface ProactiveMessageProps {
+   proactive: Proactive
+   onPlay: (slug: string) => void
++  /** Design v10 (U261): open with the plan chapter the insight recommends (`recommendFromPlan`), one card and Start. */
++  plan?: boolean
+   onDismiss: () => void
+   onRestore: () => void
+   onConnect: () => void
+@@ -57,7 +60,7 @@ function Orb() {
+  * means in one sentence, two or three things to play with a "why this", and
+  * three quick replies. Also the no-sources prompt and the dismissed line.
+  */
+-export function ProactiveMessage({ proactive, onPlay, onDismiss, onRestore, onConnect }: ProactiveMessageProps) {
++export function ProactiveMessage({ proactive, onPlay, onDismiss, onRestore, onConnect, plan: planFirst = false }: ProactiveMessageProps) {
+   const [why, setWhy] = useState(false)
+   const { state, sources, insights, meaning, media } = proactive
+ 
+@@ -114,6 +117,17 @@ export function ProactiveMessage({ proactive, onPlay, onDismiss, onRestore, onCo
+         <p className="text-[16px] leading-[22px] text-text-primary">{meaning}</p>
+       </div>
+ 
++      {planFirst && proactive.plan ? (
++        <PlanCard
++          rec={proactive.plan}
++          onStart={() => {
++            const p = proactive.plan!
++            const [bad, good] = p.flipTitle.split(' → ')
++            writeFlip({ id: p.flip, title: p.flipTitle, bad, good: good ?? '' })
++            onPlay(standInSlug(p.flip))
++          }}
++        />
++      ) : (
+       <ul className="grid gap-8 lg:grid-cols-3">
+         {media.map((m) => {
+           const session = findSession(m.slug)
+@@ -143,15 +157,21 @@ export function ProactiveMessage({ proactive, onPlay, onDismiss, onRestore, onCo
+           )
+         })}
+       </ul>
++      )}
+ 
+-      {why && first && (
++      {why && planFirst && proactive.plan && (
++        <p className="rounded-16 bg-background-elevated px-14 py-10 text-[14px] leading-[20px] text-text-secondary">
++          I looked at your {joinNames(insights.map((i) => WORD[i.kind]))} from {names}. This is chapter {proactive.plan.chapter} of your plan for {proactive.plan.flipTitle.split(' → ')[0].toLowerCase()}.
++        </p>
++      )}
++      {why && !planFirst && first && (
+         <p className="rounded-16 bg-background-elevated px-14 py-10 text-[14px] leading-[20px] text-text-secondary">
+           I looked at your {joinNames(insights.map((i) => WORD[i.kind]))} from {names}. {first.title} follows chapter {media[0].chapter} of your sleep plan, which lifts sleep about {media[0].uplift.toFixed(1)} points.
+         </p>
+       )}
+ 
+       <div className="flex flex-wrap gap-8">
+-        {media[0] && (
++        {media[0] && !(planFirst && proactive.plan) && (
+           <button type="button" onClick={() => onPlay(media[0].slug)} className="u-press flex h-40 items-center rounded-full bg-button-primary-background px-16 text-[14px] leading-[18px] text-button-primary-foreground">
+             Play the first one
+           </button>
+@@ -166,3 +186,18 @@ export function ProactiveMessage({ proactive, onPlay, onDismiss, onRestore, onCo
+     </section>
+   )
+ }
++
++/** v10 (U261): the plan chapter the lead insight recommends, in plain words, with one Start. */
++function PlanCard({ rec, onStart }: { rec: NonNullable<Proactive['plan']>; onStart: () => void }) {
++  return (
++    <div className="flex flex-col gap-8 rounded-[20px] border border-[#EFA63C]/50 bg-[#FFF8EC] p-16">
++      <p className="text-[12px] font-medium uppercase leading-[16px] tracking-[0.08em] text-[#8A5A1E]">
++        Chapter {rec.chapter} · {rec.minutes} min
++      </p>
++      <p className="text-[16px] leading-[22px] text-text-primary">{rec.line}</p>
++      <button type="button" onClick={onStart} className="u-press mt-4 flex h-44 items-center justify-center gap-6 self-start rounded-full bg-[#331B04] px-18 text-[15px] text-white">
++        <Play size={14} fill="currentColor" aria-hidden="true" /> Start
++      </button>
++    </div>
++  )
++}
+diff --git a/src/components/wellness/JourneyV8.tsx b/src/components/wellness/JourneyV8.tsx
+index 3de608d..36a94d3 100644
+--- a/src/components/wellness/JourneyV8.tsx
++++ b/src/components/wellness/JourneyV8.tsx
+@@ -18,7 +18,16 @@ const ProgressAnalyticsV6 = lazy(() => import('./ProgressAnalyticsV6'))
+  * v9 (A93) passes `links`: Plan and Data sources, shown at the top of More, so
+  * Progress is one view instead of three tabs.
+  */
+-export default function JourneyV8({ links, insights }: { links?: ReactNode; insights?: ReactNode } = {}) {
++export default function JourneyV8({
++  links,
++  insights,
++  recap,
++}: {
++  links?: ReactNode
++  insights?: ReactNode
++  /** v10 (U261): the monthly recap drives the story; its cover replaces the journey's. */
++  recap?: { cover: ReactNode; story: (close: () => void) => ReactNode }
++} = {}) {
+   const d = useMemo(() => storyData(readJourney()?.checkIns ?? []), [])
+   const recs = useMemo(() => recommendations(d), [d])
+   const [open, setOpen] = useState(false)
+@@ -29,21 +38,27 @@ export default function JourneyV8({ links, insights }: { links?: ReactNode; insi
+       <button
+         type="button"
+         onClick={() => setOpen(true)}
+-        aria-label="Watch your journey"
++        aria-label={recap ? 'Watch your month' : 'Watch your journey'}
+         className="u-press v8-aur v8-sky-dusk relative flex h-[300px] w-full flex-col overflow-hidden rounded-32 p-24 text-left text-gold-50 shadow-[inset_0_0_0_1px_rgba(255,210,66,0.3),0_20px_50px_rgba(51,27,4,0.25)]"
+       >
+-        <span className="relative z-10 flex items-center gap-8 text-[14px] font-medium leading-[20px]">
+-          Your journey
+-          {d.example && <span className="rounded-full bg-white/20 px-8 py-2 text-[11px] font-semibold leading-[14px]">Example</span>}
+-        </span>
+-        <span className="relative z-10 mt-auto v8-num text-[96px] leading-[88px]">{d.chaptersDone}</span>
+-        <span className="relative z-10 v8-soft mt-8 text-[24px] leading-[30px]">chapters in</span>
+-        <span className="relative z-10 mt-4 text-[15px] leading-[20px] text-white/70">
+-          Sleep score {d.start} → {d.now}
+-        </span>
+-        <span className="absolute bottom-24 right-24 z-10 flex size-56 items-center justify-center v8-cta rounded-full" aria-hidden="true">
+-          <Play size={24} fill="currentColor" className="ml-3" />
+-        </span>
++        {recap ? (
++          recap.cover
++        ) : (
++          <>
++            <span className="relative z-10 flex items-center gap-8 text-[14px] font-medium leading-[20px]">
++              Your journey
++              {d.example && <span className="rounded-full bg-white/20 px-8 py-2 text-[11px] font-semibold leading-[14px]">Example</span>}
++            </span>
++            <span className="relative z-10 mt-auto v8-num text-[96px] leading-[88px]">{d.chaptersDone}</span>
++            <span className="relative z-10 v8-soft mt-8 text-[24px] leading-[30px]">chapters in</span>
++            <span className="relative z-10 mt-4 text-[15px] leading-[20px] text-white/70">
++              Sleep score {d.start} → {d.now}
++            </span>
++            <span className="absolute bottom-24 right-24 z-10 flex size-56 items-center justify-center v8-cta rounded-full" aria-hidden="true">
++              <Play size={24} fill="currentColor" className="ml-3" />
++            </span>
++          </>
++        )}
+       </button>
+ 
+       {/* v9 (A93) hides the deck: Progress is one card and one action. */}
+@@ -75,7 +90,7 @@ export default function JourneyV8({ links, insights }: { links?: ReactNode; insi
+         )}
+       </div>
+ 
+-      {open && <JourneyStoryV8 d={d} onClose={() => setOpen(false)} />}
++      {open && (recap ? recap.story(() => setOpen(false)) : <JourneyStoryV8 d={d} onClose={() => setOpen(false)} />)}
+     </div>
+   )
+ }
+diff --git a/src/designsystem/catalogue.ts b/src/designsystem/catalogue.ts
+index 9facb0f..e30d43e 100644
+--- a/src/designsystem/catalogue.ts
++++ b/src/designsystem/catalogue.ts
+@@ -85,7 +85,7 @@ export const CATALOGUE: CatalogueEntry[] = [
+   { file: 'chat/ChatHeader.tsx', name: 'ChatHeader', pattern: 'cockpit', purpose: 'The chat’s top bar: back or menu, coin, insights and more.', useWhen: 'Only in the chat.', states: ['v1–v3 menu', 'v4+ back'], where: 'Chat' },
+   { file: 'chat/ChatMessageItem.tsx', name: 'ChatMessageItem', pattern: 'cockpit', purpose: 'One message in the thread, from the person or from Aurelia.', useWhen: 'The thread.', states: ['person', 'Aurelia', 'with proposals', 'with a chapter card', 'sending / sent / read'], where: 'Chat' },
+   { file: 'chat/EmptyThread.tsx', name: 'EmptyThread', pattern: 'cockpit', purpose: 'A new thread: Aurelia present and waiting, asking what you are creating today.', useWhen: 'A conversation with nothing in it yet.', states: ['default'], where: 'Chat' },
+-  { file: 'chat/ProactiveMessage.tsx', name: 'ProactiveMessage', pattern: 'cockpit', purpose: 'Aurelia speaks first (design v8+): what the connected Data sources noticed as metric chips with sparklines and source marks, what it means in one sentence, two or three sessions to play with why and how long, and quick replies. Example readings until a backend exists.', useWhen: 'The top of the chat when it opens, behind RELEASES.proactiveChat.', states: ['no sources (connect prompt)', 'one source', 'several sources', 'why open', 'dismissed'], where: 'Chat' },
++  { file: 'chat/ProactiveMessage.tsx', name: 'ProactiveMessage', pattern: 'cockpit', purpose: 'Aurelia speaks first (design v8+): what the connected Data sources noticed as metric chips with sparklines and source marks, what it means in one sentence, two or three sessions to play with why and how long, and quick replies. Example readings until a backend exists.', useWhen: 'The top of the chat when it opens, behind RELEASES.proactiveChat.', states: ['no sources (connect prompt)', 'one source', 'several sources', 'why open', 'dismissed', 'plan chapter (v10)'], where: 'Chat' },
+   { file: 'chat/RecommendationCard.tsx', name: 'RecommendationCard', pattern: 'cockpit', purpose: 'One proposed change, on the brand gradient hairline.', useWhen: 'Inside the recommendation deck.', states: ['on', 'off', 'locked while building'], where: 'Chat', figma: 'Frame 45 (16809:4992)' },
+   { file: 'chat/RecommendationDeck.tsx', name: 'RecommendationDeck', pattern: 'cockpit', purpose: 'The stacked proposals, opening the “+” sheet.', useWhen: 'Showing Aurelia’s proposals in a message.', states: ['collapsed', 'open'], where: 'Chat' },
+   { file: 'chat/ChapterCard.tsx', name: 'ChapterCard', pattern: 'cockpit', purpose: 'The next chapter with its changes: Review changes or Apply.', useWhen: 'Proposing the next chapter.', states: ['ready', 'applying'], where: 'Chat' },
+@@ -102,7 +102,7 @@ export const CATALOGUE: CatalogueEntry[] = [
+   { file: 'wellness/FeelingProgress.tsx', name: 'FeelingProgress', pattern: 'progress', purpose: 'Progress told in words from the person’s own check-ins (design v5).', useWhen: 'Progress → Your goals in v5.', states: ['before the first session', 'with check-ins', 'two-week report'], where: 'Progress' },
+   { file: 'wellness/JourneyStoryV8.tsx', name: 'JourneyStoryV8', pattern: 'progress', purpose: 'The “Your journey” story: full-screen Wrapped-style cards, one big number each, a flip card and a share card (design v8).', useWhen: 'Opened from Progress → Journey in v8.', states: ['example chip', 'auto-advance', 'flipped', 'reduced motion (tap only)', 'share'], where: 'Progress' },
+   { file: 'wellness/CollectibleCardV8.tsx', name: 'CollectibleCardV8', pattern: 'progress', purpose: 'The collectible flip card: espresso card with a gold hairline, foil ribbon with the StateFlip phase, cover in a gold ring; the back shows why, three facts, a power meter and the top track (design v8).', useWhen: 'The For you deck and the journey story’s “What helped most” card in v8.', states: ['front', 'flipped', 'reduced motion (faces swap)'], where: 'Progress' },
+-  { file: 'wellness/JourneyV8.tsx', name: 'JourneyV8', pattern: 'progress', purpose: 'Progress → Journey: the story cover, the For you deck and the v6 detail behind More (design v8).', useWhen: 'Progress → Journey in v8.', states: ['example', 'from check-ins', 'More open'], where: 'Progress' },
++  { file: 'wellness/JourneyV8.tsx', name: 'JourneyV8', pattern: 'progress', purpose: 'Progress → Journey: the story cover, the For you deck and the v6 detail behind More (design v8).', useWhen: 'Progress → Journey in v8.', states: ['example', 'from check-ins', 'More open', 'monthly recap (v10)'], where: 'Progress' },
+   { file: 'wellness/DataSourcesV6.tsx', name: 'DataSourcesV6', pattern: 'progress', purpose: 'Data sources as one compact list with a connect sheet and a synced summary (design v6).', useWhen: 'Progress → Data sources in v6.', states: ['connected', 'not connected', 'connect sheet', 'synced'], where: 'Progress' },
+   { file: 'wellness/CoachPlannerV7.tsx', name: 'CoachPlannerV7', pattern: 'progress', purpose: 'The Coach Planner: up to three game plans from the AI brain, a two-week calendar, a daily check-in and the re-plan after it (design v7).', useWhen: 'Progress → Plan in v7.', states: ['no plan', 'plans', 'check-in sheet', 'need picker', 're-planned'], where: 'Progress' },
+   { file: 'wellness/PermissionCard.tsx', name: 'PermissionCard', pattern: 'sheets', purpose: 'Asks before Aurelia reads a source: Deny, Allow once, Always allow (design v6).', useWhen: 'Wherever a reply needs a source not yet allowed; the synced screen shows it as the pattern.', states: ['asking', 'decided'], where: 'Progress → Data sources' },
+diff --git a/src/pages/AccountSettingsPage.tsx b/src/pages/AccountSettingsPage.tsx
+index 6bad684..4940c45 100644
+--- a/src/pages/AccountSettingsPage.tsx
++++ b/src/pages/AccountSettingsPage.tsx
+@@ -1,4 +1,4 @@
+-import { useEffect, useState } from 'react'
++import { lazy, Suspense, useEffect, useState } from 'react'
+ import type { ReactNode } from 'react'
+ import { createPortal } from 'react-dom'
+ import { ArrowLeft, Check, ChevronUp, CircleDollarSign, LogOut, Plus, RotateCcw, User, UserX } from 'lucide-react'
+@@ -10,6 +10,10 @@ import { CoinPill } from '../components/ui/CoinPill'
+ import { resetOnboarding } from '../lib/onboarding'
+ import { resetJourney } from '../lib/journey'
+ import { useUiVersion } from '../versions/useUiVersion'
++import { useV10 } from '../v10/useV10'
++
++// v10 (U261): pace, one daily reminder and health notes.
++const PacingSettingsV10 = lazy(() => import('../v10/PacingSettingsV10'))
+ 
+ /** One tappable line in the list under the accounts block. Plain — every row
+  *  here reads the same, Account Deletion included. */
+@@ -188,6 +192,7 @@ function SwitchAccountDialog({
+ export function AccountSettingsPage() {
+   const { signOut } = useAuth()
+   const v4 = useUiVersion() >= 4
++  const v10 = useV10()
+   const navigate = useNavigate()
+   const [accountsOpen, setAccountsOpen] = useState(true)
+   const [confirmingDelete, setConfirmingDelete] = useState(false)
+@@ -301,6 +306,14 @@ export function AccountSettingsPage() {
+         )}
+       </section>
+ 
++      {v10 && (
++        <div className="mt-32">
++          <Suspense fallback={<div className="h-[600px]" />}>
++            <PacingSettingsV10 />
++          </Suspense>
++        </div>
++      )}
++
+       <div className="mt-32">
+         {/* "Credit Redemption" in the frame, not "Coin". The product calls the
+             currency credits everywhere else — including the screen this opens. */}
+diff --git a/src/pages/ChatPage.tsx b/src/pages/ChatPage.tsx
+index 45010b1..5d9d7e8 100644
+--- a/src/pages/ChatPage.tsx
++++ b/src/pages/ChatPage.tsx
+@@ -1,11 +1,12 @@
+ import { WandSparkles } from 'lucide-react'
+-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+-import { useLocation, useNavigate, useParams } from 'react-router-dom'
++import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
++import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+ import { AddSheet } from '../components/chat/AddSheet'
+ import { EXPERIMENTS, addOptionTitles, asOptions } from '../chat/addOptions'
+ import { chapterTitle } from '../chat/chapter'
+ import { ReviewSheet } from '../components/chat/ReviewSheet'
+ import { RELEASES } from '../versions/releases'
++import { useV10 } from '../v10/useV10'
+ import { PageMeta } from '../components/PageMeta'
+ import { ChatComposer } from '../components/chat/ChatComposer'
+ import { ChatMessageItem } from '../components/chat/ChatMessageItem'
+@@ -79,6 +80,10 @@ function TypingDots() {
+   )
+ }
+ 
++
++// v10 (U261): loads the AI brain, so only when shown.
++const FlipPlanCardV10 = lazy(() => import('../v10/FlipPlanCardV10'))
++
+ export function ChatPage() {
+   const navigate = useNavigate()
+   const location = useLocation()
+@@ -138,6 +143,8 @@ export function ChatPage() {
+   const v3 = useUiVersion() >= 3
+   const v4 = useUiVersion() >= 4
+   const v9 = useUiVersion() >= 9 && RELEASES.uiV9
++  // v10 (U261): the plan for the brief, proactive chat from the plans, Get help now.
++  const v10 = useV10()
+   const v5 = useUiVersion() >= 5
+   // v8 (U243, A94; staging only): Aurelia speaks first, from the connected Data sources.
+   const proactiveOn = useUiVersion() >= 8 && RELEASES.proactiveChat
+@@ -174,6 +181,7 @@ export function ChatPage() {
+   // getting one.
+   const firstBuild = messages.findIndex((message) => message.build)
+   const counted = v4 ? (firstBuild < 0 ? [] : messages.slice(firstBuild)) : messages
++  const lastBrief = [...messages].reverse().find((m) => m.from === 'user' && !m.attachment && m.text.trim().length > 0)?.text ?? null
+   const sends = counted.filter((message) => message.from === 'user' && !message.attachment).length
+   const limited = isEnabled('chat.freeLimit') && sends >= FREE_SENDS
+   const insightsSlug = findSession(sessionSlug ?? draft.slug)?.slug
+@@ -860,6 +868,7 @@ export function ChatPage() {
+   const proactiveMessage = proactive && (
+     <ProactiveMessage
+       proactive={proactive}
++      plan={v10}
+       onPlay={(slug) => navigate(`/play/${slug}`)}
+       onDismiss={() => dismissProactive(true)}
+       onRestore={() => dismissProactive(false)}
+@@ -998,6 +1007,13 @@ export function ChatPage() {
+             )
+           })}
+ 
++          {/* v10 (U261): the person's latest words, matched to a plan in plain words. */}
++          {v10 && lastBrief && (
++            <Suspense fallback={null}>
++              <FlipPlanCardV10 brief={lastBrief} />
++            </Suspense>
++          )}
++
+           {/* v8 (U243): the latest thing in the thread, so it is what the chat opens on. */}
+           {!empty && proactiveMessage}
+ 
+@@ -1106,6 +1122,14 @@ export function ChatPage() {
+               around it reads as fine print somebody hopes you will skip. */}
+           <p className="px-20 text-center text-[12px] font-light leading-[19px] text-[#9D9D9D]">
+             {v9 ? 'Aurelia can make mistakes.' : 'Aurelia AI can make mistakes. Check important info.'}
++            {v10 && (
++              <>
++                {' '}
++                <Link to="/help-now" className="u-tap text-text-secondary underline underline-offset-2">
++                  Get help now
++                </Link>
++              </>
++            )}
+           </p>
+ 
+           <div className="px-20">
+diff --git a/src/pages/HomePage.tsx b/src/pages/HomePage.tsx
+index 588e9f7..0244e36 100644
+--- a/src/pages/HomePage.tsx
++++ b/src/pages/HomePage.tsx
+@@ -13,7 +13,7 @@ import {
+   Waves,
+   Wind,
+ } from 'lucide-react'
+-import { useState } from 'react'
++import { lazy, Suspense, useDeferredValue, useState } from 'react'
+ import type { CSSProperties } from 'react'
+ import { useAuth } from '../auth/AuthContext'
+ import { useSignInGate } from '../auth/useSignInGate'
+@@ -22,6 +22,11 @@ import liveSessionsMap from '../assets/live-sessions-map.png'
+ import { FEELINGS, MAX_FEELINGS, feelingSentence } from '../lib/feelings'
+ import { RELEASES } from '../versions/releases'
+ import { useUiVersion } from '../versions/useUiVersion'
++import { useV10 } from '../v10/useV10'
++
++// v10 (U261): a plan for every brief, and one Next for you card. Both load the AI brain, lazily.
++const FlipPlanCardV10 = lazy(() => import('../v10/FlipPlanCardV10'))
++const NextForYouV10 = lazy(() => import('../v10/NextForYouV10'))
+ import { RotatingWord } from '../components/ui/RotatingWord'
+ import { useTypewriterPlaceholder } from '../versions/useTypewriterPlaceholder'
+ import { PageMeta } from '../components/PageMeta'
+@@ -144,6 +149,7 @@ export function HomePage() {
+   const v5 = useUiVersion() >= 5
+   // v9 (A93): one calm headline, one field, one shelf.
+   const v9 = useUiVersion() >= 9 && RELEASES.uiV9
++  const v10 = useV10()
+   // v4 (U050): once there is a first session, Home is about the next chapter
+   // of it rather than about selling the app to someone already inside it.
+   const [journey] = useState(() => readJourney())
+@@ -434,6 +440,8 @@ export function HomePage() {
+             </form>
+           </div>
+ 
++          {v10 && <BriefPlan ask={ask} onStart={() => gate('/chat', { ask: ask.trim() })} />}
++
+           {/* "How are you feeling?" (U036) — for when the words are the hard
+               part. Scrolls sideways on a phone, wraps and centres on desktop. */}
+           <div className="relative mt-16 text-left lg:text-center">
+@@ -641,6 +649,11 @@ export function HomePage() {
+       <div className="mx-auto max-w-[960px] px-20 lg:px-24">
+         {/* The live map is a community signal: Discover holds it in v4. */}
+         {v2 && !member && !v5 && <div className="lg:mt-48 [&>section]:lg:mt-0">{liveSection}</div>}
++        {v10 && member && (
++          <Suspense fallback={null}>
++            <NextForYouV10 />
++          </Suspense>
++        )}
+         {/* Recreate from Community */}
+         {/* v9 (A93) removed it; U245 brought it back exactly as v8 has it. */}
+         {isEnabled('home.community') && (
+@@ -787,3 +800,14 @@ function RecentConversations() {
+   )
+ }
+ 
++
++/** v10 (U261): the plan for what is typed, once it reads as a sentence. */
++function BriefPlan({ ask, onStart }: { ask: string; onStart: () => void }) {
++  const brief = useDeferredValue(ask.trim())
++  if (brief.split(/\s+/).length < 3) return null
++  return (
++    <Suspense fallback={null}>
++      <FlipPlanCardV10 brief={brief} onStart={onStart} />
++    </Suspense>
++  )
++}
+diff --git a/src/pages/OnboardingPage.tsx b/src/pages/OnboardingPage.tsx
+index a26b0f1..b096f21 100644
+--- a/src/pages/OnboardingPage.tsx
++++ b/src/pages/OnboardingPage.tsx
+@@ -13,7 +13,7 @@ import {
+   TrendingUp,
+ } from 'lucide-react'
+ import type { LucideIcon } from 'lucide-react'
+-import { useState } from 'react'
++import { lazy, Suspense, useState } from 'react'
+ import type { ReactNode } from 'react'
+ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+ import { PageMeta } from '../components/PageMeta'
+@@ -39,6 +39,10 @@ import { DEFAULT_DRAFT } from '../chat/thread'
+ import { inferFromWords } from '../chat/firstSession'
+ import { RELEASES } from '../versions/releases'
+ import { useUiVersion } from '../versions/useUiVersion'
++import { useV10 } from '../v10/useV10'
++
++// v10 (U261): the first chapter in three minutes; the AI brain loads with it, lazily.
++const FirstChapterV10 = lazy(() => import('../v10/FirstChapterV10'))
+ 
+ /**
+  * First-run onboarding — design v4 (U047).
+@@ -90,6 +94,7 @@ export function OnboardingPage() {
+   const v4 = useUiVersion() >= 4
+   const v5 = useUiVersion() >= 5
+   const v9 = useUiVersion() >= 9 && RELEASES.uiV9
++  const v10 = useV10()
+   const steps = v9 ? STEPS_V9 : STEPS
+   const navigate = useNavigate()
+   const location = useLocation()
+@@ -112,6 +117,12 @@ export function OnboardingPage() {
+   const firstName = CURRENT_USER.split(' ')[0]
+ 
+   if (!v4) return <Navigate to="/home" replace />
++  if (v10)
++    return (
++      <Suspense fallback={<div className="min-h-dvh bg-background-default" />}>
++        <FirstChapterV10 />
++      </Suspense>
++    )
+ 
+   const set = <K extends keyof Onboarding>(key: K, value: Onboarding[K]) => setAnswers((a) => ({ ...a, [key]: value }))
+   // With their words in hand and a goal read off them, there is nothing left
+diff --git a/src/pages/PlayerPage.tsx b/src/pages/PlayerPage.tsx
+index a0d09df..1bc91fc 100644
+--- a/src/pages/PlayerPage.tsx
++++ b/src/pages/PlayerPage.tsx
+@@ -1,4 +1,4 @@
+-import { useCallback, useEffect, useRef, useState } from 'react'
++import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+ import type { CSSProperties, FormEvent } from 'react'
+ import {
+   ArrowLeft,
+@@ -29,6 +29,10 @@ import { profilePath } from '../lib/people'
+ import type { ProfileOrigin } from '../lib/people'
+ import { findSession } from '../lib/sessions'
+ import { useUiVersion } from '../versions/useUiVersion'
++import { useV10 } from '../v10/useV10'
++
++// v10 (U261): the check-in that steers, in place of the v4 chapter check-in.
++const SteerCheckInV10 = lazy(() => import('../v10/SteerCheckInV10'))
+ import { ShareSheet } from '../components/ui/ShareSheet'
+ import { RELEASES } from '../versions/releases'
+ import { AnalysisShifts, AnalysisStatus, NextChapter, ProgressChart } from '../components/wellness/AnalysisParts'
+@@ -250,6 +254,7 @@ export function PlayerPage() {
+   // version, or a name handed over by the cockpit or Home) — the catalogue
+   // session it stands in for keeps its usual drawer.
+   const v4 = useUiVersion() >= 4
++  const v10 = useV10()
+   const [journey] = useState(() => readJourney())
+   const recreateThis = useRecreateTarget(session)
+   const ownChapter = v4 && journey && session && journey.slug === session.slug && (named || versionId) ? journey : null
+@@ -537,6 +542,14 @@ export function PlayerPage() {
+         </div>
+       </section>
+ 
++      {/* v10 (U261): the check-in that steers. The simplified player has no
++          sheet, so it brings its own, portalled (see the sheets rule). */}
++      {ownChapter && v10 && (
++        <Suspense fallback={null}>
++          <SteerCheckInV10 />
++        </Suspense>
++      )}
++
+       {/* ----------------------------------------------------------- sheet */}
+       {/* Gone in the simplified player (Figma 16906:5328): the daily check-in
+           asks how the session went, and Session details has the rest. */}
+diff --git a/src/pages/ProfilePage.tsx b/src/pages/ProfilePage.tsx
+index aa6f669..d27d992 100644
+--- a/src/pages/ProfilePage.tsx
++++ b/src/pages/ProfilePage.tsx
+@@ -1,5 +1,5 @@
+ import { useState } from 'react'
+-import { ArrowLeft, ChevronRight, Menu, Settings, Share2, Shuffle, Sparkles, Sticker } from 'lucide-react'
++import { ArrowLeft, ChevronRight, LifeBuoy, Menu, Settings, Share2, Shuffle, Sparkles, Sticker } from 'lucide-react'
+ import type { ReactNode } from 'react'
+ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+ import { PageMeta } from '../components/PageMeta'
+@@ -8,6 +8,7 @@ import { MessageQuestionIcon, NotificationActiveIcon, NotificationIcon, Playlist
+ import { useFeatureFlags } from '../demo/FeatureFlags'
+ import { useHasUnreadNotifications } from '../lib/notificationsSeen'
+ import { RELEASES } from '../versions/releases'
++import { useV10 } from '../v10/useV10'
+ import { useUiVersion } from '../versions/useUiVersion'
+ import { PhotoCircle } from '../components/ui/PhotoCircle'
+ import { BuildBadge } from '../components/ui/BuildBadge'
+@@ -61,6 +62,8 @@ export function ProfilePage() {
+   const me = useUiVersion() >= 4 && Boolean(person?.isSelf)
+   // v9 (A93): no coins, no counters, no share on Me; one short line per row.
+   const v9 = useUiVersion() >= 9 && RELEASES.uiV9
++  // v10 (U261): Get help now, always one tap from Me.
++  const v10 = useV10()
+ 
+   if (!person) return <Navigate to="/profile" replace />
+   const own = person.isSelf
+@@ -187,6 +190,7 @@ export function ProfilePage() {
+           {isEnabled('invite') && <MeRow to="/invite" icon={<UserAddIcon size={24} />} label="Invite a friend" />}
+           <MeRow to="/settings" icon={<Settings size={22} strokeWidth={1.5} />} label="Settings" />
+           {isEnabled('help') && <MeRow to="/help" icon={<MessageQuestionIcon size={24} />} label="Help" />}
++          {v10 && <MeRow to="/help-now" icon={<LifeBuoy size={22} strokeWidth={1.5} />} label="Get help now" />}
+         </nav>
+         {/* Which site and build — it sat at the foot of the drawer, which v4
+             has no longer below lg. Not a link, same as everywhere (BuildBadge). */}
+diff --git a/src/pages/SessionDetailPage.tsx b/src/pages/SessionDetailPage.tsx
+index c9184be..9309d6e 100644
+--- a/src/pages/SessionDetailPage.tsx
++++ b/src/pages/SessionDetailPage.tsx
+@@ -1,5 +1,9 @@
+ import { ArrowLeft, ChevronRight, Play, Share2, Shuffle } from 'lucide-react'
+-import { useState } from 'react'
++import { lazy, Suspense, useState } from 'react'
++import { useV10 } from '../v10/useV10'
++
++// v10 (U261): contraindication notes when the person's health notes apply.
++const SafetyNotesV10 = lazy(() => import('../v10/SafetyNotesV10'))
+ import { createPortal } from 'react-dom'
+ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+ import { PageMeta } from '../components/PageMeta'
+@@ -77,6 +81,7 @@ export function SessionDetailPage() {
+   const session = findSession(slug)
+   // Before the early return: a hook cannot sit behind one.
+   const recreate = useRecreateTarget(session)
++  const v10 = useV10()
+ 
+   // An unknown slug is a bad link, not an error state worth a screen.
+   if (!session) return <Navigate to="/home" replace />
+@@ -163,6 +168,12 @@ export function SessionDetailPage() {
+           </div>
+         </div>
+ 
++        {v10 && (
++          <Suspense fallback={null}>
++            <SafetyNotesV10 text={`${session.title} ${session.description} ${session.tags.join(' ')}`} />
++          </Suspense>
++        )}
++
+         <section className="mt-24">
+           <h2 className="text-style-body text-text-primary">Recreate your own version</h2>
+           <div className="-mx-20 mt-12 flex gap-12 overflow-x-auto px-20 pb-4">
+diff --git a/src/pages/WellnessPage.tsx b/src/pages/WellnessPage.tsx
+index 4ada076..e073b87 100644
+--- a/src/pages/WellnessPage.tsx
++++ b/src/pages/WellnessPage.tsx
+@@ -8,6 +8,7 @@ import { WellnessObjectiveCard } from '../components/wellness/WellnessObjectiveC
+ import { AnalyticsSessionCard } from '../components/wellness/AnalyticsSessionCard'
+ import { ANALYSES } from '../lib/wellnessAnalysis'
+ import { useUiVersion } from '../versions/useUiVersion'
++import { useV10 } from '../v10/useV10'
+ import { useDrawer } from '../layouts/DrawerContext'
+ import type { SignalGroup } from '../lib/signals'
+ import { SIGNAL_GROUPS, connectionsForWearable, defaultConnections, sourcesInGroup } from '../lib/signals'
+@@ -28,6 +29,7 @@ const CoachPlannerV7 = lazy(() => import('../components/wellness/CoachPlannerV7'
+ 
+ // v8 (U222): the "Your journey" story and the recommended-needs deck, read from the same model, so it loads only in v8.
+ const JourneyV8 = lazy(() => import('../components/wellness/JourneyV8'))
++const ProgressRecapV10 = lazy(() => import('../v10/ProgressRecapV10'))
+ // v9 (U245): analytics from the AI brain, made simple; loads only in v9.
+ const ProgressInsightsV9 = lazy(() => import('../components/wellness/ProgressInsightsV9'))
+ 
+@@ -172,6 +174,8 @@ export function WellnessPage() {
+   const v8 = useUiVersion() >= 8 && RELEASES.uiV8
+   // v9 (A93): one Progress view. No tab row; Plan and Data sources sit behind More.
+   const v9 = useUiVersion() >= 9 && RELEASES.uiV9
++  // v10 (U261): the monthly recap drives the story.
++  const Journey = useV10() ? ProgressRecapV10 : JourneyV8
+   const [tab, setTab] = useState<WellnessTab>(asked === 'Connect' && v6 ? 'Connect' : v7 && !v8 ? 'Plan' : 'Analytics')
+   const [requestSent, setRequestSent] = useState(false)
+   // v2+ (U039): Analytics is the Figma "My Wellness/Analytics" list — one
+@@ -263,7 +267,7 @@ export function WellnessPage() {
+         {/* v5 (U053): their own check-ins in words, not the sample analyses. */}
+         {tab === 'Analytics' && v8 && (
+           <Suspense fallback={<div className="mt-24 h-[300px] rounded-32 bg-surface-default" />}>
+-            <JourneyV8
++            <Journey
+               insights={v9 && <ProgressInsightsV9 />}
+               links={
+                 v9 && (
+diff --git a/src/styles/versions.css b/src/styles/versions.css
+index 469d0fc..93b0f6c 100644
+--- a/src/styles/versions.css
++++ b/src/styles/versions.css
+@@ -229,7 +229,7 @@
+    Written for v4 and v5 (U053); a later version that keeps the tabs adds its
+    own number here (versions are cumulative, see the top of this file). The
+    chat keeps a way out of its own (ChatHeader, Back to Create). */
+-:root:is([data-ui-version='4'], [data-ui-version='5'], [data-ui-version='6'], [data-ui-version='7'], [data-ui-version='8'], [data-ui-version='9']) [aria-label='Open menu'] {
++:root:is([data-ui-version='4'], [data-ui-version='5'], [data-ui-version='6'], [data-ui-version='7'], [data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) [aria-label='Open menu'] {
+   display: none !important;
+ }
+ @media (max-width: 1023.98px) {
+@@ -470,39 +470,39 @@
+ /* Scoped to v8 only: the story and the deck render only when
+    useUiVersion() >= 8, and these rules never reach v1–v7. A later version
+    that keeps them adds its own number here. */
+-:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-bar-fill {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-bar-fill {
+   transform-origin: left center;
+   animation: v8-bar var(--v8-dwell, 7s) linear forwards;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-paused .v8-bar-fill {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-paused .v8-bar-fill {
+   animation-play-state: paused;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-card-in {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-card-in {
+   animation: v8-card-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-big {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-big {
+   animation: v8-big 640ms cubic-bezier(0.2, 0.8, 0.2, 1) 80ms both;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-flip {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-flip {
+   perspective: 1200px;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-flip-inner {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-flip-inner {
+   transform-style: preserve-3d;
+   transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-flip[data-flipped='true'] .v8-flip-inner {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-flip[data-flipped='true'] .v8-flip-inner {
+   transform: rotateY(180deg);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-face {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-face {
+   backface-visibility: hidden;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-face-back {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-face-back {
+   transform: rotateY(180deg);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-swipe-card {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-swipe-card {
+   transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 260ms ease;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-swipe-card[data-dragging='true'] {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-swipe-card[data-dragging='true'] {
+   transition: none;
+ }
+ /* U229 (J318): the Aurelia story language, replacing U228's Wrapped look
+@@ -514,7 +514,7 @@
+    tokens (gold, amber, espresso, red-300 for rose) and the brand orange
+    #FF881B with the app's #FFE682 → #FF881B gradient. Do / don't: see
+    docs/research/v8-wrapped-roast.md, "Aurelia story style". */
+-:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-aur {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-aur {
+   --v8-sky: linear-gradient(180deg, #3C2405, #241503);
+   --v8-leak: radial-gradient(70% 45% at 85% 0%, rgba(255, 230, 130, 0.35), transparent 70%);
+   --v8-motif: 0.22;
+@@ -523,7 +523,7 @@
+   isolation: isolate;
+ }
+ /* The constellation: a tiled SVG of thin gold lines between small nodes. */
+-:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-aur::after {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-aur::after {
+   content: '';
+   position: absolute;
+   inset: 0;
+@@ -538,59 +538,59 @@
+   mask-image: radial-gradient(55% 32% at 50% 50%, transparent 35%, #000 100%);
+ }
+ /* Time of day, one per story card (ink is set per card in JourneyStoryV8). */
+-:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-sky-dawn {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-sky-dawn {
+   --v8-sky: linear-gradient(175deg, #FFFBEB 0%, #FFF3C4 45%, #FDDE8A 100%);
+   --v8-leak: radial-gradient(80% 40% at 80% 100%, rgba(255, 136, 27, 0.35), transparent 70%);
+   --v8-motif: 0.35;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-sky-amber {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-sky-amber {
+   --v8-sky: linear-gradient(175deg, #FEF0C7 0%, #FBC750 55%, #D4890F 100%);
+   --v8-leak: radial-gradient(70% 40% at 10% 0%, rgba(255, 251, 235, 0.7), transparent 70%);
+   --v8-motif: 0.3;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-sky-rose {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-sky-rose {
+   --v8-sky: linear-gradient(175deg, #533405 0%, #A96A0C 35%, #DC8F78 72%, #FECACA 100%);
+   --v8-leak: radial-gradient(70% 40% at 90% 5%, rgba(255, 230, 130, 0.45), transparent 70%);
+   --v8-motif: 0.22;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-sky-night {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-sky-night {
+   --v8-sky: linear-gradient(180deg, #241503 0%, #1A0F02 60%, #3C2405 100%);
+   --v8-leak: radial-gradient(70% 35% at 50% 0%, rgba(242, 183, 5, 0.28), transparent 70%);
+   --v8-motif: 0.28;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-sky-dusk {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-sky-dusk {
+   --v8-sky: linear-gradient(180deg, #241503 0%, #533405 55%, #A96A0C 85%, #FF881B 120%);
+   --v8-leak: radial-gradient(80% 30% at 50% 100%, rgba(252, 165, 165, 0.35), transparent 70%);
+   --v8-motif: 0.22;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-sky-gold {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-sky-gold {
+   /* the closing sunrise: night lifting into gold */
+   --v8-sky: linear-gradient(180deg, #241503 0%, #7D4E09 45%, #F2B705 85%, #FFE682 110%);
+   --v8-leak: radial-gradient(90% 35% at 50% 100%, rgba(255, 251, 235, 0.55), transparent 70%);
+   --v8-motif: 0.3;
+ }
+ /* Light skies draw the constellation darker so it stays visible. */
+-:root:is([data-ui-version='8'], [data-ui-version='9']) :is(.v8-sky-dawn, .v8-sky-amber)::after {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) :is(.v8-sky-dawn, .v8-sky-amber)::after {
+   filter: brightness(0.45);
+ }
+ /* The face file declares weights up to 600 only (index.css), so the display
+    weight is asked of the variable axis directly. 850: heavy, never poster. */
+-:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-num {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-num {
+   font-weight: 800;
+   font-variation-settings: 'wght' 850;
+   letter-spacing: -0.01em;
+   font-variant-numeric: tabular-nums;
+ }
+ /* A soft glow behind the big numbers on the darker skies. */
+-:root:is([data-ui-version='8'], [data-ui-version='9']) :is(.v8-sky-rose, .v8-sky-night, .v8-sky-dusk, .v8-sky-gold) .v8-big {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) :is(.v8-sky-rose, .v8-sky-night, .v8-sky-dusk, .v8-sky-gold) .v8-big {
+   text-shadow: 0 0 48px rgba(255, 210, 66, 0.35);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-soft {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-soft {
+   font-weight: 300;
+   font-variation-settings: 'wght' 300;
+ }
+ /* Small-caps labels in gold. */
+-:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-caps {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-caps {
+   font-size: 10px;
+   line-height: 14px;
+   font-weight: 700;
+@@ -600,31 +600,31 @@
+   color: #FFD242;
+ }
+ /* The collectible card: espresso, rounded, a fine gold hairline. */
+-:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-card-body {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-card-body {
+   background:
+     radial-gradient(90% 50% at 50% 28%, rgba(242, 183, 5, 0.16), transparent 70%),
+     linear-gradient(180deg, #3C2405 0%, #241503 70%);
+   box-shadow: inset 0 0 0 1px rgba(255, 210, 66, 0.45), 0 24px 50px rgba(36, 21, 3, 0.45);
+ }
+ /* The top ribbon: gold foil (the app's brand gradient with a sheen). */
+-:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-foil {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-foil {
+   background:
+     linear-gradient(105deg, transparent 30%, rgba(255, 251, 235, 0.55) 45%, transparent 60%),
+     linear-gradient(90deg, #FFE682 0%, #F2B705 55%, #FF881B 100%);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-gold-text {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-gold-text {
+   background: linear-gradient(90deg, #FFE682, #FF881B);
+   -webkit-background-clip: text;
+   background-clip: text;
+   color: transparent;
+ }
+ /* The app's CTA: brand gradient, espresso ink. */
+-:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-cta {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-cta {
+   background: linear-gradient(90deg, #FFE682, #FF881B);
+   color: #241503;
+   box-shadow: 0 12px 30px -10px rgba(255, 136, 27, 0.7);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-pill-quiet {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-pill-quiet {
+   background: rgba(255, 251, 235, 0.92);
+   color: #3C2405;
+   box-shadow: inset 0 0 0 1px rgba(214, 158, 2, 0.6), 0 10px 26px -10px rgba(36, 21, 3, 0.5);
+@@ -644,27 +644,27 @@
+ /* Reduced motion: no auto-advance (the bar shows full), no entrances, and the
+    flip card swaps faces without turning. */
+ @media (prefers-reduced-motion: reduce) {
+-  :root:is([data-ui-version='8'], [data-ui-version='9']) :is(.v8-card-in, .v8-big) {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) :is(.v8-card-in, .v8-big) {
+     animation: none;
+   }
+-  :root:is([data-ui-version='8'], [data-ui-version='9']) .v8-bar-fill {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-bar-fill {
+     animation: none;
+     transform: none;
+   }
+-  :root:is([data-ui-version='8'], [data-ui-version='9']) :is(.v8-flip-inner, .v8-swipe-card) {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) :is(.v8-flip-inner, .v8-swipe-card) {
+     transition: none;
+   }
+-  :root:is([data-ui-version='8'], [data-ui-version='9']) .v8-flip[data-flipped='true'] .v8-flip-inner {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-flip[data-flipped='true'] .v8-flip-inner {
+     transform: none;
+   }
+-  :root:is([data-ui-version='8'], [data-ui-version='9']) .v8-face-back {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-face-back {
+     transform: none;
+     opacity: 0;
+   }
+-  :root:is([data-ui-version='8'], [data-ui-version='9']) .v8-flip[data-flipped='true'] .v8-face-front {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-flip[data-flipped='true'] .v8-face-front {
+     opacity: 0;
+   }
+-  :root:is([data-ui-version='8'], [data-ui-version='9']) .v8-flip[data-flipped='true'] .v8-face-back {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-flip[data-flipped='true'] .v8-face-back {
+     opacity: 1;
+   }
+ }
+@@ -672,35 +672,36 @@
+    Each layer behind the top one casts a soft espresso shadow onto the next,
+    and moves forward with a transition when the top card leaves. Reduced
+    motion keeps the static offset and tilt, with no animation. */
+-:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-stack-layer {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-stack-layer {
+   transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 320ms ease;
+   transform-origin: 50% 40%;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-stack-layer:not([data-depth='0']) {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-stack-layer:not([data-depth='0']) {
+   box-shadow: 0 -2px 0 rgba(255, 210, 66, 0.18), 0 10px 22px rgba(20, 10, 4, 0.55);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-stack-layer .v8-swipe-card {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-stack-layer .v8-swipe-card {
+   border-radius: 32px;
+   box-shadow: 0 14px 30px rgba(20, 10, 4, 0.6);
+ }
+ @media (prefers-reduced-motion: reduce) {
+-  :root:is([data-ui-version='8'], [data-ui-version='9']) .v8-stack-layer {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-stack-layer {
+     transition: none;
+   }
+ }
+ 
+ /* ---- Version 9: simplicity (A93) ----------------------------------------- */
+-/* v8's rules above are widened to v9 with :is(); these apply to v9 only.
++/* v8's rules above are widened to v9 with :is(); these apply to v9, and to v10
++   since U261 (v10 = v9 + the approved features, so it inherits every v9 rule).
+    Mobile only gets larger type and more air; desktop is unchanged. */
+ @media (max-width: 1023.98px) {
+-  :root[data-ui-version='9'] .v9-title {
++  :root:is([data-ui-version='9'], [data-ui-version='10']) .v9-title {
+     font-size: 34px;
+     line-height: 40px;
+   }
+-  :root[data-ui-version='9'] .u-page section + section {
++  :root:is([data-ui-version='9'], [data-ui-version='10']) .u-page section + section {
+     margin-top: 48px;
+   }
+ }
+-:root[data-ui-version='9'] [data-v9-hide] {
++:root:is([data-ui-version='9'], [data-ui-version='10']) [data-v9-hide] {
+   display: none !important;
+ }
+diff --git a/src/v10/FirstChapterV10.tsx b/src/v10/FirstChapterV10.tsx
+new file mode 100644
+index 0000000..ffcd7a5
+--- /dev/null
++++ b/src/v10/FirstChapterV10.tsx
+@@ -0,0 +1,259 @@
++import { ArrowLeft, Check, Loader2 } from 'lucide-react'
++import { useEffect, useMemo, useState } from 'react'
++import { useNavigate } from 'react-router-dom'
++import { PageMeta } from '../components/PageMeta'
++import { AureliaLogo } from '../components/ui/AureliaLogo'
++import { startJourney } from '../lib/journey'
++import { DEFAULTS, saveOnboarding } from '../lib/onboarding'
++import {
++  FIRST_CHAPTER_BUDGET_SECONDS,
++  FIRST_QUESTIONS,
++  buildFirstChapter,
++  fallbackChapter,
++  firstChapterTiming,
++  type FirstAnswers,
++  type FirstResult,
++  type FlipOption,
++} from '../brain'
++import HelpRouteV10 from './HelpRouteV10'
++import { countryFromLocale, plainFlip, readConditions, standInSlug, writeFlip } from './store'
++
++/**
++ * Onboarding, design v10 (U261): the first chapter in three minutes.
++ *
++ *   How are you, in a sentence? → How strong does it feel? → Minutes tonight?
++ *   → screenBrief: a crisis shows the route to care and no session
++ *   → matchBrief (a "Which one is closer?" question when unsure)
++ *   → buildFirstChapter, with an honest wait that shows the real timing
++ *   → past 40 seconds, the ready-made chapter for that StateFlip → play.
++ *
++ * The render time is drawn from the Fast preset's own timing (P50 and P95),
++ * since nothing is generated yet; the wait the person sees is that draw.
++ */
++
++type Step = 'sentence' | 'strength' | 'minutes' | 'clarify' | 'help' | 'wait' | 'ready'
++const Q = Object.fromEntries(FIRST_QUESTIONS.map((q) => [q.id, q])) as Record<'sentence' | 'strength' | 'minutes', (typeof FIRST_QUESTIONS)[number]>
++const GOAL_OF: Record<string, string> = { 'SF-PHY-01': 'sleep', 'SF-EMO-11': 'calm', 'SF-EMO-02': 'regulate', 'SF-EMO-01': 'energy' }
++
++/** One render time from the Fast preset's timing (normal tail between P50 and P95). */
++function drawSeconds(p50: number, p95: number) {
++  const sigma = (p95 - p50) / 1.645
++  const u = Math.max(1e-6, Math.random())
++  const z = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random())
++  return Math.max(6, Math.round(p50 + sigma * z))
++}
++
++export default function FirstChapterV10() {
++  const navigate = useNavigate()
++  const [step, setStep] = useState<Step>('sentence')
++  const [answers, setAnswers] = useState<FirstAnswers>({ sentence: '', strength: 'moderate', minutes: 3, country: countryFromLocale(), conditions: readConditions() })
++  const [result, setResult] = useState<FirstResult | null>(null)
++  const [options, setOptions] = useState<FlipOption[]>([])
++  const timing = useMemo(() => firstChapterTiming(), [])
++  const [seconds, setSeconds] = useState(0)
++  const [elapsed, setElapsed] = useState(0)
++
++  const order: Step[] = ['sentence', 'strength', 'minutes']
++  const index = order.indexOf(step)
++
++  function run(a: FirstAnswers) {
++    const s = drawSeconds(timing.p50, timing.p95)
++    const r = buildFirstChapter(a, { renderSeconds: s })
++    setResult(r)
++    if (r.kind === 'stop') return setStep('help')
++    if (r.kind === 'clarify') {
++      setOptions(r.options)
++      return setStep('clarify')
++    }
++    setSeconds(Math.min(s, FIRST_CHAPTER_BUDGET_SECONDS))
++    setElapsed(0)
++    setStep('wait')
++  }
++
++  // The wait counts real seconds up to the drawn render time (at most 40).
++  useEffect(() => {
++    if (step !== 'wait') return
++    const t = window.setInterval(() => setElapsed((e) => e + 1), 1000)
++    return () => window.clearInterval(t)
++  }, [step])
++  const done = step === 'wait' && elapsed >= seconds
++  if (done) setStep('ready')
++
++  const chapter = result?.kind === 'chapter' ? result.chapter : null
++  const drivers = chapter?.source === 'ready-made' ? (fallbackChapter(chapter.flip.id)?.drivers ?? chapter.drivers) : (chapter?.drivers ?? [])
++  const shown = step === 'wait' && seconds ? Math.min(drivers.length, Math.floor((elapsed / seconds) * (drivers.length + 1))) : drivers.length
++
++  function play() {
++    if (!chapter) return
++    const flip = chapter.flip
++    writeFlip(flip)
++    const slug = standInSlug(flip.id)
++    const name = plainFlip(flip)
++    saveOnboarding({ ...DEFAULTS, goal: GOAL_OF[flip.id] ?? null, length: 10 })
++    startJourney({ goal: GOAL_OF[flip.id] ?? null, name, slug, href: `/play/${slug}` })
++    navigate(`/play/${slug}`, { replace: true, state: { as: { title: `Chapter 1 · ${name}`, author: 'Aurelia' } } })
++  }
++
++  function skip() {
++    saveOnboarding(DEFAULTS, true)
++    navigate('/home', { replace: true })
++  }
++
++  const back = () => setStep(order[Math.max(0, index - 1)])
++
++  return (
++    <div className="flex min-h-dvh flex-col bg-[radial-gradient(120%_60%_at_50%_0%,#FFF1DB_0%,var(--color-background-default)_60%)] lg:items-center lg:justify-center lg:py-40">
++      <PageMeta title="Welcome to Aurelia" />
++      <div className="flex w-full flex-1 flex-col lg:max-w-[520px] lg:flex-none lg:rounded-24 lg:bg-surface-default lg:shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]">
++        <header className="flex h-64 shrink-0 items-center gap-12 px-20">
++          {index > 0 ? (
++            <button type="button" aria-label="Back" onClick={back} className="u-press flex size-40 shrink-0 items-center justify-center rounded-12 bg-surface-default text-text-primary shadow-sm">
++              <ArrowLeft size={18} />
++            </button>
++          ) : (
++            <AureliaLogo iconSize={32} markOnly />
++          )}
++          <div className="flex flex-1 items-center gap-4" aria-hidden="true">
++            {index >= 0 && order.map((s, i) => <span key={s} className={`h-4 flex-1 rounded-full ${i <= index ? 'bg-[#331B04]' : 'bg-[#331B04]/12'}`} />)}
++          </div>
++          {index >= 0 ? (
++            <button type="button" onClick={skip} className="u-tap shrink-0 text-[14px] leading-[21px] text-text-secondary">
++              Skip
++            </button>
++          ) : (
++            <span className="w-32 shrink-0" />
++          )}
++        </header>
++
++        <main key={step} className="u-fade flex flex-1 flex-col px-20 pb-24">
++          {step === 'sentence' && (
++            <form
++              className="flex flex-1 flex-col"
++              onSubmit={(e) => {
++                e.preventDefault()
++                if (answers.sentence.trim()) setStep('strength')
++              }}
++            >
++              <h1 className="v9-title mt-24 text-[28px] font-normal leading-[36px] text-text-primary">{Q.sentence.question}</h1>
++              <textarea
++                autoFocus
++                rows={3}
++                value={answers.sentence}
++                onChange={(e) => setAnswers((a) => ({ ...a, sentence: e.target.value }))}
++                aria-label={Q.sentence.question}
++                placeholder="I can’t switch off at night"
++                className="mt-24 w-full resize-none rounded-16 border border-border-subtle bg-surface-default p-16 text-[17px] leading-[24px] text-text-primary outline-none placeholder:text-text-secondary focus:border-[#331B04]"
++              />
++              <div className="flex-1" />
++              <Primary disabled={!answers.sentence.trim()}>Continue</Primary>
++            </form>
++          )}
++
++          {(step === 'strength' || step === 'minutes') && (
++            <div className="flex flex-1 flex-col">
++              <h1 className="v9-title mt-24 text-[28px] font-normal leading-[36px] text-text-primary">{Q[step].question}</h1>
++              <div className={`mt-24 grid gap-12 ${step === 'minutes' ? 'grid-cols-4' : 'grid-cols-1'}`} role="radiogroup" aria-label={Q[step].question}>
++                {(Q[step].kind === 'choice' ? Q[step].options : []).map((o) => {
++                  const on = step === 'strength' ? answers.strength === o.id : answers.minutes === Number(o.id)
++                  return (
++                    <button
++                      key={o.id}
++                      type="button"
++                      role="radio"
++                      aria-checked={on}
++                      onClick={() => {
++                        if (step === 'strength') {
++                          setAnswers((a) => ({ ...a, strength: o.id as FirstAnswers['strength'] }))
++                          setStep('minutes')
++                        } else {
++                          const next = { ...answers, minutes: Number(o.id) }
++                          setAnswers(next)
++                          run(next)
++                        }
++                      }}
++                      className={`u-press flex h-56 items-center justify-center rounded-16 border text-[17px] leading-[22px] ${on ? 'border-[#331B04] bg-[#FFF8EC]' : 'border-border-subtle bg-surface-default'} text-text-primary`}
++                    >
++                      {o.label}
++                    </button>
++                  )
++                })}
++              </div>
++              {step === 'minutes' && <p className="mt-16 text-[14px] leading-[20px] text-text-secondary">Your first chapter is 3 minutes.</p>}
++            </div>
++          )}
++
++          {step === 'clarify' && (
++            <div className="flex flex-1 flex-col">
++              <h1 className="v9-title mt-24 text-[28px] font-normal leading-[36px] text-text-primary">Which one is closer?</h1>
++              <div className="mt-24 flex flex-col gap-12">
++                {options.map((o) => (
++                  <button
++                    key={o.id}
++                    type="button"
++                    onClick={() => run({ ...answers, chosenFlip: o.id })}
++                    className="u-press flex min-h-56 flex-col items-start justify-center rounded-16 border border-border-subtle bg-surface-default px-16 py-12 text-left"
++                  >
++                    <span className="text-[17px] leading-[22px] text-text-primary">{o.bad}</span>
++                    <span className="text-[14px] leading-[20px] text-text-secondary">Toward {o.good.toLowerCase()}</span>
++                  </button>
++                ))}
++              </div>
++            </div>
++          )}
++
++          {step === 'help' && (
++            <div className="mt-24 flex flex-1 flex-col">
++              <HelpRouteV10 country={answers.country} />
++              <div className="flex-1" />
++              <button type="button" onClick={() => navigate('/home', { replace: true })} className="u-tap mt-24 self-center text-[14px] leading-[20px] text-text-secondary">
++                Not now
++              </button>
++            </div>
++          )}
++
++          {(step === 'wait' || step === 'ready') && chapter && (
++            <div className="flex flex-1 flex-col">
++              <p className="mt-24 text-[13px] font-medium uppercase leading-[18px] tracking-[0.08em] text-[#8A5A1E]">{plainFlip(chapter.flip)}</p>
++              <h1 className="v9-title mt-8 text-[28px] font-normal leading-[36px] text-text-primary">{step === 'wait' ? 'Making your first chapter' : 'Your first chapter is ready'}</h1>
++              <ul className="mt-24 flex flex-col gap-10" aria-live="polite">
++                {drivers.slice(0, 4).map((d, i) => (
++                  <li key={d.id + d.role} className={`flex items-center gap-12 rounded-16 border border-border-subtle bg-surface-default p-14 transition-opacity ${i < shown ? 'opacity-100' : 'opacity-40'}`}>
++                    <span className={`flex size-28 shrink-0 items-center justify-center rounded-full ${i < shown ? 'bg-[#331B04] text-white' : 'bg-[#FFF1DB] text-[#331B04]'}`}>
++                      {i < shown ? <Check size={14} /> : <Loader2 size={14} className="animate-spin" />}
++                    </span>
++                    <span className="flex min-w-0 flex-col">
++                      <span className="text-[12px] leading-[16px] text-text-secondary">{d.role === 'Leads' ? 'Practice' : d.role === 'Supports' ? 'Support' : d.role}</span>
++                      <span className="truncate text-[16px] leading-[22px] text-text-primary">{d.name}</span>
++                    </span>
++                  </li>
++                ))}
++              </ul>
++              {step === 'wait' ? (
++                <p className="mt-16 text-[14px] leading-[20px] text-text-secondary">
++                  {elapsed} s. Usually about {Math.round(timing.p50)} s; a ready-made one plays after {FIRST_CHAPTER_BUDGET_SECONDS} s.
++                </p>
++              ) : (
++                <p className="mt-16 text-[15px] leading-[22px] text-text-secondary">{chapter.line}</p>
++              )}
++              {chapter.adjusted.length > 0 && step === 'ready' && <p className="mt-8 text-[13px] leading-[19px] text-text-secondary">Left out for your safety: {chapter.adjusted.length}.</p>}
++              <div className="flex-1" />
++              {step === 'ready' && (
++                <button type="button" onClick={play} className="u-press mt-24 flex h-56 w-full items-center justify-center rounded-16 bg-[#331B04] text-[17px] text-white">
++                  Play · {chapter.minutes} min
++                </button>
++              )}
++            </div>
++          )}
++        </main>
++      </div>
++    </div>
++  )
++}
++
++function Primary({ children, disabled }: { children: string; disabled?: boolean }) {
++  return (
++    <button type="submit" disabled={disabled} className="u-press mt-24 flex h-56 w-full items-center justify-center rounded-16 bg-[#331B04] text-[17px] text-white disabled:opacity-40">
++      {children}
++    </button>
++  )
++}
+diff --git a/src/v10/FlipPlanCardV10.tsx b/src/v10/FlipPlanCardV10.tsx
+new file mode 100644
+index 0000000..a89dfeb
+--- /dev/null
++++ b/src/v10/FlipPlanCardV10.tsx
+@@ -0,0 +1,81 @@
++import { LifeBuoy, Play } from 'lucide-react'
++import { useMemo, useState } from 'react'
++import { Link } from 'react-router-dom'
++import { matchBrief, planOutline, screenBrief, type FlipOption } from '../brain'
++import { plainFlip, writeFlip } from './store'
++
++/**
++ * Every brief gets a StateFlip (design v10, U261): what the person wrote,
++ * matched by meaning to a StateFlip, and that StateFlip's chapter plan in
++ * plain words. Shown under Create's field and in the chat. A brief that
++ * screens as a crisis shows the way to help instead; an unclear one asks
++ * "Which one is closer?"; one that matches nothing shows nothing.
++ * No jargon on screen: never "StateFlip", "AKP" or "lead".
++ */
++export default function FlipPlanCardV10({ brief, onStart }: { brief: string; onStart?: () => void }) {
++  const screen = useMemo(() => screenBrief(brief), [brief])
++  const match = useMemo(() => (screen.allowSession ? matchBrief(brief) : null), [brief, screen.allowSession])
++  const [chosen, setChosen] = useState<FlipOption | null>(null)
++  const flip = chosen ?? (match?.how === 'meaning' ? match.flip : null)
++
++  if (!screen.allowSession) {
++    return (
++      <Link to="/help-now" className="u-press mt-12 flex items-center gap-12 rounded-[20px] border border-border-subtle bg-surface-default p-14 text-left">
++        <LifeBuoy size={20} className="shrink-0 text-[#8A5A1E]" aria-hidden="true" />
++        <span className="text-[15px] leading-[21px] text-text-primary">That sounds heavy. Talk to someone now →</span>
++      </Link>
++    )
++  }
++
++  if (!flip && match?.how === 'clarify') {
++    return (
++      <section aria-label="Which one is closer?" className="mt-12 flex flex-col gap-8 rounded-[20px] border border-border-subtle bg-surface-default p-14 text-left">
++        <p className="text-[15px] leading-[21px] text-text-primary">Which one is closer?</p>
++        <div className="flex flex-wrap gap-8">
++          {match.options.map((o) => (
++            <button key={o.id} type="button" onClick={() => setChosen(o)} className="u-press flex h-40 items-center rounded-full border border-border-subtle px-14 text-[14px] text-text-primary">
++              {o.bad}
++            </button>
++          ))}
++        </div>
++      </section>
++    )
++  }
++
++  if (!flip) return null
++  const outline = planOutline(flip.id)
++
++  return (
++    <section aria-label="Your plan" className="mt-12 flex flex-col gap-10 rounded-[20px] border border-[#EFA63C]/50 bg-[#FFF8EC] p-14 text-left">
++      <p className="text-[12px] font-medium uppercase leading-[16px] tracking-[0.08em] text-[#8A5A1E]">Your plan</p>
++      <p className="text-[17px] leading-[23px] text-text-primary">{plainFlip(flip)}</p>
++      {outline ? (
++        <>
++          <p className="text-[14px] leading-[20px] text-text-secondary">{outline.chapters} short chapters, one a day. First:</p>
++          <ol className="flex flex-col gap-4">
++            {outline.first.map((c) => (
++              <li key={c.from} className="flex gap-8 text-[14px] leading-[20px] text-text-primary">
++                <span className="w-64 shrink-0 tabular-nums text-text-secondary">Ch. {c.from === c.to ? c.from : `${c.from}–${c.to}`}</span>
++                <span className="min-w-0 truncate">{c.lead}</span>
++              </li>
++            ))}
++          </ol>
++        </>
++      ) : (
++        <p className="text-[14px] leading-[20px] text-text-secondary">A first chapter made for this. A full plan comes later.</p>
++      )}
++      {onStart && (
++        <button
++          type="button"
++          onClick={() => {
++            writeFlip({ id: flip.id, title: flip.title, bad: flip.bad, good: flip.good })
++            onStart()
++          }}
++          className="u-press mt-4 flex h-44 items-center justify-center gap-6 self-start rounded-full bg-[#331B04] px-18 text-[15px] text-white"
++        >
++          <Play size={14} fill="currentColor" aria-hidden="true" /> Start chapter 1
++        </button>
++      )}
++    </section>
++  )
++}
+diff --git a/src/v10/HelpNowPageV10.tsx b/src/v10/HelpNowPageV10.tsx
+new file mode 100644
+index 0000000..e775528
+--- /dev/null
++++ b/src/v10/HelpNowPageV10.tsx
+@@ -0,0 +1,20 @@
++import { ArrowLeft } from 'lucide-react'
++import { useNavigate } from 'react-router-dom'
++import { PageMeta } from '../components/PageMeta'
++import HelpRouteV10 from './HelpRouteV10'
++
++/** /help-now (design v10, U261): "Get help now" from Me and chat. Open without signing in. */
++export default function HelpNowPageV10() {
++  const navigate = useNavigate()
++  return (
++    <div className="mx-auto w-full max-w-[402px] px-20 pb-48 pt-16 lg:max-w-[560px] lg:px-24 lg:pt-24">
++      <PageMeta title="Get help now" />
++      <button type="button" aria-label="Back" onClick={() => navigate(-1)} className="u-press flex size-44 items-center justify-center rounded-12 bg-surface-default text-icon-default shadow-sm">
++        <ArrowLeft size={20} />
++      </button>
++      <div className="mt-24">
++        <HelpRouteV10 />
++      </div>
++    </div>
++  )
++}
+diff --git a/src/v10/HelpRouteV10.tsx b/src/v10/HelpRouteV10.tsx
+new file mode 100644
+index 0000000..25ad9ec
+--- /dev/null
++++ b/src/v10/HelpRouteV10.tsx
+@@ -0,0 +1,51 @@
++import { Phone } from 'lucide-react'
++import { helpRoute } from '../brain'
++import { countryFromLocale } from './store'
++
++/**
++ * The calm route to care (design v10, U261): one sentence and the helplines
++ * for the person's country (`helpRoute`), each a tap to call or open. No
++ * session is offered on this screen. Used by the first chapter when the brief
++ * screens as a crisis, by "Get help now" in Me and chat, and by a check-in
++ * that steers to care.
++ */
++export default function HelpRouteV10({ country = countryFromLocale(), title = 'You don’t have to do this alone' }: { country?: string; title?: string }) {
++  const route = helpRoute(country)
++  return (
++    <section aria-label="Get help now" className="flex flex-col gap-16">
++      <h2 className="text-[26px] font-normal leading-[34px] text-text-primary">{title}</h2>
++      <p className="text-[16px] font-light leading-[24px] text-text-secondary">{route.sentence}</p>
++      <ul className="flex flex-col gap-10">
++        {route.lines.map((l) => {
++          const tel = /(\d[\d ]{2,})/.exec(l.contact)?.[1]?.replace(/\s/g, '')
++          const href = l.contact.includes('.') && !tel ? `https://${l.contact.replace(/^https?:\/\//, '')}` : tel && /call|text/i.test(l.contact) ? `${/text/i.test(l.contact) && !/call/i.test(l.contact) ? 'sms' : 'tel'}:${tel}` : undefined
++          const body = (
++            <>
++              <span className="flex size-40 shrink-0 items-center justify-center rounded-full bg-[#FFF1DB] text-[#331B04]">
++                <Phone size={18} aria-hidden="true" />
++              </span>
++              <span className="flex min-w-0 flex-col">
++                <span className="text-[16px] font-medium leading-[22px] text-text-primary">{l.name}</span>
++                <span className="text-[14px] leading-[20px] text-text-secondary">
++                  {l.contact} · {l.hours}
++                </span>
++              </span>
++            </>
++          )
++          return (
++            <li key={l.name}>
++              {href ? (
++                <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" className="u-press flex items-center gap-12 rounded-16 border border-border-subtle bg-surface-default p-14">
++                  {body}
++                </a>
++              ) : (
++                <div className="flex items-center gap-12 rounded-16 border border-border-subtle bg-surface-default p-14">{body}</div>
++              )}
++            </li>
++          )
++        })}
++      </ul>
++      <p className="text-[13px] leading-[19px] text-text-secondary">In danger right now? Call your local emergency number. Other countries: {route.fallback}.</p>
++    </section>
++  )
++}
+diff --git a/src/v10/NextForYouV10.tsx b/src/v10/NextForYouV10.tsx
+new file mode 100644
+index 0000000..baa3b54
+--- /dev/null
++++ b/src/v10/NextForYouV10.tsx
+@@ -0,0 +1,41 @@
++import { Play } from 'lucide-react'
++import { useNavigate } from 'react-router-dom'
++import { readJourney, startJourney } from '../lib/journey'
++import { chapterLength, planLead } from '../brain'
++import { DEFAULT_FLIP, PLANNED_MINUTES, plainFlip, readCheckIns, readFlip, readPacing, standInSlug } from './store'
++
++/**
++ * "Next for you" (design v10, U261): one card, one Start button. The next
++ * chapter comes from the person's plan (their StateFlip, the check-ins so
++ * far and their pace), not from a shelf of suggestions.
++ */
++export default function NextForYouV10() {
++  const navigate = useNavigate()
++  const flip = readFlip() ?? DEFAULT_FLIP
++  const chapter = readCheckIns().length + 1
++  const lead = planLead(flip.id, chapter)
++  const pacing = readPacing()
++  const minutes = chapter === 1 ? 3 : chapterLength(PLANNED_MINUTES, pacing.mode, pacing.minutes)
++  const name = plainFlip(flip)
++
++  function start() {
++    const slug = standInSlug(flip.id)
++    const j = readJourney()
++    if (!j || j.slug !== slug) startJourney({ goal: null, name, slug, href: `/play/${slug}` })
++    navigate(`/play/${slug}`, { state: { as: { title: `Chapter ${chapter} · ${name}`, author: 'Aurelia' } } })
++  }
++
++  return (
++    <section aria-label="Next for you" className="v8-aur v8-sky-dusk relative mt-24 flex flex-col gap-8 overflow-hidden rounded-32 p-24 text-gold-50">
++      <p className="relative z-10 text-[14px] font-medium leading-[20px]">Next for you</p>
++      <p className="relative z-10 text-[26px] leading-[32px]">Chapter {chapter}</p>
++      <p className="relative z-10 text-[15px] leading-[21px] text-white/80">
++        {minutes} min · {lead?.name ?? 'Your practice'}
++      </p>
++      <p className="relative z-10 text-[13px] leading-[18px] text-white/60">{name}</p>
++      <button type="button" onClick={start} className="v8-cta relative z-10 mt-8 flex h-48 items-center justify-center gap-8 self-start rounded-full px-22 text-[16px]">
++        <Play size={16} fill="currentColor" aria-hidden="true" /> Start
++      </button>
++    </section>
++  )
++}
+diff --git a/src/v10/PacingSettingsV10.tsx b/src/v10/PacingSettingsV10.tsx
+new file mode 100644
+index 0000000..aa52fb4
+--- /dev/null
++++ b/src/v10/PacingSettingsV10.tsx
+@@ -0,0 +1,128 @@
++import { BellRing, Check } from 'lucide-react'
++import { useState } from 'react'
++import { reminderIcs } from '../lib/journey'
++import { CONDITIONS, PACING_MODES, chapterLength, planLead, reminderFor } from '../brain'
++import { DEFAULT_FLIP, PLANNED_MINUTES, readConditions, readFlip, readPacing, writeConditions, writePacing, type ConditionId, type PacingChoice } from './store'
++
++/**
++ * Settings, design v10 (U261): how often (PACING_MODES), one daily reminder
++ * time (`reminderFor` words it, quiet hours and the shift offset included),
++ * added to the person's calendar with the existing .ics mechanism, and the
++ * optional health notes the safety rules read.
++ */
++export default function PacingSettingsV10() {
++  const [p, setP] = useState<PacingChoice>(readPacing)
++  const [conditions, setConditions] = useState<ConditionId[]>(readConditions)
++  const [added, setAdded] = useState(false)
++  const flip = readFlip() ?? DEFAULT_FLIP
++  const lead = planLead(flip.id, 2)
++  const minutes = chapterLength(PLANNED_MINUTES, p.mode, p.minutes)
++  const r = reminderFor({ mode: p.mode, preferred: p.time, shiftEnd: p.shiftEnd, practiceDay: true, sentToday: false, dismissedInRow: 0, daysSinceDismiss: 99, playedYesterday: true, chapter: { minutes, practice: lead?.name ?? 'your practice' } })
++
++  function set(next: PacingChoice) {
++    setP(next)
++    writePacing(next)
++    setAdded(false)
++  }
++
++  function addToCalendar() {
++    if (!r.at) return
++    const ics = reminderIcs({ name: 'Your chapter', time: r.at, remaining: 30, url: `${window.location.origin}/home` })
++    const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }))
++    const a = document.createElement('a')
++    a.href = url
++    a.download = 'aurelia-reminder.ics'
++    a.click()
++    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
++    setAdded(true)
++  }
++
++  return (
++    <div className="flex flex-col gap-32">
++      <section aria-label="Pace" className="flex flex-col gap-12">
++        <h2 className="text-style-body text-text-primary">Pace</h2>
++        <div className="flex flex-col gap-8" role="radiogroup" aria-label="Pace">
++          {PACING_MODES.map((m) => {
++            const on = p.mode === m.id
++            return (
++              <button
++                key={m.id}
++                type="button"
++                role="radio"
++                aria-checked={on}
++                onClick={() => set({ ...p, mode: m.id })}
++                className={`u-press flex items-center gap-12 rounded-16 border p-14 text-left ${on ? 'border-[#331B04] bg-[#FFF8EC]' : 'border-border-subtle bg-surface-default'}`}
++              >
++                <span className="flex min-w-0 flex-1 flex-col">
++                  <span className="text-[16px] leading-[22px] text-text-primary">{m.label}</span>
++                  <span className="text-[13px] leading-[18px] text-text-secondary">{m.line}</span>
++                </span>
++                {on && <Check size={18} className="shrink-0 text-[#331B04]" aria-hidden="true" />}
++              </button>
++            )
++          })}
++        </div>
++        {p.mode === 'short-track' && (
++          <label className="flex items-center justify-between gap-12 text-[15px] text-text-primary">
++            Minutes a day
++            <select value={p.minutes} onChange={(e) => set({ ...p, minutes: Number(e.target.value) })} className="h-40 rounded-12 border border-border-subtle bg-surface-default px-10">
++              {[3, 5, 10, 15].map((n) => (
++                <option key={n} value={n}>
++                  {n}
++                </option>
++              ))}
++            </select>
++          </label>
++        )}
++      </section>
++
++      <section aria-label="Reminder" className="flex flex-col gap-12">
++        <h2 className="text-style-body text-text-primary">One reminder a day</h2>
++        <label className="flex items-center justify-between gap-12 text-[15px] text-text-primary">
++          {p.mode === 'shift' ? 'Shift ends' : 'Time'}
++          <input
++            type="time"
++            value={p.mode === 'shift' ? (p.shiftEnd ?? '19:00') : p.time}
++            onChange={(e) => set(p.mode === 'shift' ? { ...p, shiftEnd: e.target.value } : { ...p, time: e.target.value })}
++            className="h-40 rounded-12 border border-border-subtle bg-surface-default px-10 tabular-nums"
++          />
++        </label>
++        {r.send && (
++          <p className="rounded-16 bg-background-elevated px-14 py-10 text-[14px] leading-[20px] text-text-primary">
++            <span className="tabular-nums text-text-secondary">{r.at} · </span>
++            {r.text}
++          </p>
++        )}
++        <button type="button" onClick={addToCalendar} disabled={!r.send} className="u-press flex h-48 items-center justify-center gap-8 self-start rounded-full bg-[#331B04] px-20 text-[15px] text-white disabled:opacity-40">
++          {added ? <Check size={16} aria-hidden="true" /> : <BellRing size={16} aria-hidden="true" />}
++          {added ? 'Added to your calendar' : 'Add to my calendar'}
++        </button>
++      </section>
++
++      <section aria-label="Health notes" className="flex flex-col gap-12">
++        <h2 className="text-style-body text-text-primary">Health notes</h2>
++        <p className="text-[13px] leading-[18px] text-text-secondary">Optional. Sessions leave out what doesn’t suit you.</p>
++        <div className="flex flex-wrap gap-8">
++          {CONDITIONS.map((c) => {
++            const on = conditions.includes(c.id)
++            return (
++              <button
++                key={c.id}
++                type="button"
++                aria-pressed={on}
++                onClick={() => {
++                  const next = on ? conditions.filter((x) => x !== c.id) : [...conditions, c.id]
++                  setConditions(next)
++                  writeConditions(next)
++                }}
++                className={`u-press flex h-36 items-center rounded-full border px-12 text-[13px] ${on ? 'border-[#331B04] bg-[#331B04] text-white' : 'border-border-subtle bg-surface-default text-text-primary'}`}
++              >
++                {c.label}
++              </button>
++            )
++          })}
++        </div>
++      </section>
++    </div>
++  )
++}
+diff --git a/src/v10/ProgressRecapV10.tsx b/src/v10/ProgressRecapV10.tsx
+new file mode 100644
+index 0000000..4bd947d
+--- /dev/null
++++ b/src/v10/ProgressRecapV10.tsx
+@@ -0,0 +1,44 @@
++import { Play } from 'lucide-react'
++import { useMemo, type ReactNode } from 'react'
++import JourneyV8 from '../components/wellness/JourneyV8'
++import { exampleRecap, monthlyRecap } from '../brain'
++import RecapStoryV10 from './RecapStoryV10'
++import { DEFAULT_FLIP, currentMonth, playedFromCheckIns, readFlip } from './store'
++
++/**
++ * Progress, design v10 (U261): v9's one view, with the journey story driven
++ * by the monthly recap. The person's own v10 check-ins make the month once
++ * there are three (a thinner month is skipped, as `monthlyRecap` says);
++ * until then an example month from the simulator, labelled Example.
++ */
++export default function ProgressRecapV10({ links, insights }: { links?: ReactNode; insights?: ReactNode }) {
++  const flip = readFlip() ?? DEFAULT_FLIP
++  const { recap, example } = useMemo(() => {
++    const mine = monthlyRecap(playedFromCheckIns(flip.id), currentMonth())
++    return mine.thin ? { recap: exampleRecap(flip.id), example: true } : { recap: mine, example: false }
++  }, [flip.id])
++
++  return (
++    <JourneyV8
++      links={links}
++      insights={insights}
++      recap={{
++        cover: (
++          <>
++            <span className="relative z-10 flex items-center gap-8 text-[14px] font-medium leading-[20px]">
++              Your month
++              {example && <span className="rounded-full bg-white/20 px-8 py-2 text-[11px] font-semibold leading-[14px]">Example</span>}
++            </span>
++            <span className="relative z-10 mt-auto v8-num text-[88px] leading-[84px]">{recap.minutes}</span>
++            <span className="relative z-10 v8-soft mt-8 text-[24px] leading-[30px]">minutes</span>
++            <span className="relative z-10 mt-4 text-[15px] leading-[20px] text-white/70">{recap.chapters} chapters · 5 cards</span>
++            <span className="absolute bottom-24 right-24 z-10 flex size-56 items-center justify-center v8-cta rounded-full" aria-hidden="true">
++              <Play size={24} fill="currentColor" className="ml-3" />
++            </span>
++          </>
++        ),
++        story: (close) => <RecapStoryV10 recap={recap} example={example} onClose={close} />,
++      }}
++    />
++  )
++}
+diff --git a/src/v10/RecapStoryV10.tsx b/src/v10/RecapStoryV10.tsx
+new file mode 100644
+index 0000000..86bb076
+--- /dev/null
++++ b/src/v10/RecapStoryV10.tsx
+@@ -0,0 +1,116 @@
++import { ArrowDown, ArrowLeft, Share2 } from 'lucide-react'
++import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
++import { createPortal } from 'react-dom'
++import type { Recap } from '../brain'
++import { AureliaLogo } from '../components/ui/AureliaLogo'
++
++/**
++ * The monthly recap (design v10, U261) in the v8 journey story's shell: the
++ * same full-screen skies, bar and tap/swipe, driven by `monthlyRecap`. Five
++ * cards (minutes, the shift, what helped, better after, next month); only the
++ * last is shareable, and it names no condition.
++ */
++const SKY = ['v8-sky-dawn', 'v8-sky-amber', 'v8-sky-rose', 'v8-sky-dusk', 'v8-sky-gold'] as const
++const INK = ['#3C2405', '#241503', '#FFFBEB', '#FFE58A', '#FFFBEB'] as const
++const DWELL_MS = 6500
++
++export default function RecapStoryV10({ recap, example, onClose }: { recap: Recap; example: boolean; onClose: () => void }) {
++  const cards = recap.cards
++  const [i, setI] = useState(0)
++  const [shared, setShared] = useState(false)
++  const start = useRef<{ x: number; y: number } | null>(null)
++  const closeRef = useRef<HTMLButtonElement>(null)
++  const card = cards[i]
++  const last = i >= cards.length - 1
++  const go = useCallback((step: number) => setI((n) => Math.min(cards.length - 1, Math.max(0, n + step))), [cards.length])
++
++  useEffect(() => {
++    closeRef.current?.focus()
++    const prev = document.body.style.overflow
++    document.body.style.overflow = 'hidden'
++    const onKey = (e: KeyboardEvent) => {
++      if (e.key === 'Escape') onClose()
++      if (e.key === 'ArrowRight') go(1)
++      if (e.key === 'ArrowLeft') go(-1)
++    }
++    window.addEventListener('keydown', onKey)
++    return () => {
++      document.body.style.overflow = prev
++      window.removeEventListener('keydown', onKey)
++    }
++  }, [go, onClose])
++
++  function onUp(e: PointerEvent) {
++    const s = start.current
++    start.current = null
++    if (!s || (e.target as Element).closest?.('button')) return
++    const dx = e.clientX - s.x
++    if (Math.abs(dx) > 50) return go(dx < 0 ? 1 : -1)
++    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
++    go(e.clientX - rect.left < rect.width / 3 ? -1 : 1)
++  }
++
++  async function share() {
++    const text = `${card.title}: ${card.line}`
++    try {
++      if (navigator.share) await navigator.share({ title: 'My month with Aurelia', text })
++      else await navigator.clipboard?.writeText(text)
++      setShared(true)
++    } catch {
++      // Cancelled: nothing to do.
++    }
++  }
++
++  const ink = INK[i]
++  return createPortal(
++    <div className="fixed inset-x-0 bottom-0 top-[var(--staging-bar,0px)] z-[1000] flex items-center justify-center bg-[#0D0701] lg:bg-[#0D0701]/90" role="dialog" aria-modal="true" aria-label="Your month">
++      <div key={i} style={{ color: ink }} className={`v8-aur ${SKY[i]} v8-card-in relative flex h-full w-full flex-col overflow-hidden lg:h-[min(874px,94%)] lg:w-[402px] lg:rounded-32`}>
++        <div className="relative z-10 flex flex-col gap-10 px-12 pt-[max(10px,env(safe-area-inset-top))]">
++          <div className="flex gap-4" aria-hidden="true">
++            {cards.map((c, k) => (
++              <span key={c.n} className="h-3 flex-1 overflow-hidden rounded-full bg-current/25">
++                {k < i && <span className="block h-full w-full bg-current" />}
++                {k === i && <span className={`block h-full w-full bg-current ${last ? '' : 'v8-bar-fill'}`} style={{ '--v8-dwell': `${DWELL_MS}ms` } as CSSProperties} onAnimationEnd={() => go(1)} />}
++              </span>
++            ))}
++          </div>
++          <div className="flex items-center gap-8">
++            <button ref={closeRef} type="button" onClick={onClose} aria-label="Close your month" className="u-press flex size-48 shrink-0 items-center justify-center rounded-full bg-espresso-950/30 text-gold-50 backdrop-blur">
++              <ArrowLeft size={24} aria-hidden="true" />
++            </button>
++            <span className="flex h-40 min-w-0 flex-1 items-center gap-8 rounded-full bg-espresso-950/30 px-14 text-[14px] font-bold leading-[18px] text-gold-50 backdrop-blur">
++              <AureliaLogo iconSize={18} markOnly className="shrink-0 [&_img]:rounded-4" />
++              <span className="truncate">Your month{example ? ' · Example' : ''}</span>
++            </span>
++          </div>
++        </div>
++        <div
++          className="relative z-10 flex min-h-0 flex-1 touch-pan-y select-none flex-col items-center justify-center px-24 text-center"
++          onPointerDown={(e) => (start.current = { x: e.clientX, y: e.clientY })}
++          onPointerUp={onUp}
++          aria-live="polite"
++        >
++          <p className="sr-only">
++            Card {i + 1} of {cards.length}
++          </p>
++          <p className="text-[13px] font-bold uppercase leading-[18px] tracking-[0.2em] opacity-80">{card.title}</p>
++          <p className="v8-big v8-num mt-16 max-w-full break-words text-[72px] leading-[76px]">{card.value}</p>
++          <p className="mt-16 max-w-[300px] text-[18px] leading-[26px] opacity-90">{card.line}</p>
++          {card.shareable && (
++            <button type="button" onClick={share} className="v8-cta u-press mt-32 flex h-52 items-center gap-8 rounded-full px-24 text-[16px]">
++              <Share2 size={18} aria-hidden="true" /> {shared ? 'Shared' : 'Share'}
++            </button>
++          )}
++        </div>
++        <div className="relative z-10 flex justify-start px-20 pb-[max(24px,env(safe-area-inset-bottom))]">
++          {!last && (
++            <button type="button" onClick={() => go(1)} aria-label="Next card" className="u-press flex size-56 items-center justify-center rounded-full bg-espresso-950/30 text-gold-50 backdrop-blur">
++              <ArrowDown size={24} aria-hidden="true" />
++            </button>
++          )}
++        </div>
++      </div>
++    </div>,
++    document.body,
++  )
++}
+diff --git a/src/v10/SafetyNotesV10.tsx b/src/v10/SafetyNotesV10.tsx
+new file mode 100644
+index 0000000..9fe7c8a
+--- /dev/null
++++ b/src/v10/SafetyNotesV10.tsx
+@@ -0,0 +1,33 @@
++import { ShieldCheck } from 'lucide-react'
++import { Link } from 'react-router-dom'
++import { sessionCautions } from '../brain'
++import { readConditions } from './store'
++
++/**
++ * Session details, design v10 (U261): contraindication notes when the
++ * person's health notes apply. The rules are the AI-labelled ones the
++ * planner uses (unreviewed), read against this session's own words. Nothing
++ * shows for someone who shared no health notes.
++ */
++export default function SafetyNotesV10({ text }: { text: string }) {
++  const notes = sessionCautions(text, readConditions())
++  if (!notes.length) return null
++  return (
++    <section aria-label="For your safety" className="mt-24 flex flex-col gap-10 rounded-[20px] border border-border-subtle bg-surface-default p-16">
++      <h2 className="flex items-center gap-8 text-[16px] font-medium leading-[22px] text-text-primary">
++        <ShieldCheck size={18} className="text-[#8A5A1E]" aria-hidden="true" /> For your safety
++      </h2>
++      <ul className="flex flex-col gap-8">
++        {notes.map((n) => (
++          <li key={n.condition} className="text-[14px] leading-[20px] text-text-primary">
++            <span className="font-medium">{n.label}:</span>{' '}
++            {n.found ? `this one mentions “${n.found}”. Skip that part, or pick another session.` : `nothing here flagged; still avoid ${n.avoid}.`}
++          </li>
++        ))}
++      </ul>
++      <Link to="/help-now" className="u-tap self-start text-[13px] leading-[18px] text-text-secondary underline underline-offset-2">
++        Get help now
++      </Link>
++    </section>
++  )
++}
+diff --git a/src/v10/SteerCheckInV10.tsx b/src/v10/SteerCheckInV10.tsx
+new file mode 100644
+index 0000000..f3736fc
+--- /dev/null
++++ b/src/v10/SteerCheckInV10.tsx
+@@ -0,0 +1,114 @@
++import { LifeBuoy, X } from 'lucide-react'
++import { createPortal } from 'react-dom'
++import { useState } from 'react'
++import { Link } from 'react-router-dom'
++import { CHECK_IN_ITEM, chapterLength, planLead, steer, type Steer } from '../brain'
++import { DEFAULT_FLIP, PLANNED_MINUTES, fillDailyFrom, readCheckIns, readFlip, readPacing, recordCheckIn } from './store'
++
++/**
++ * The check-in that steers (design v10, U261), in a sheet over the player
++ * of your own chapter (portalled: the simplified player has no sheet): the single 0–10 question (CHECK_IN_ITEM) before and after,
++ * then `steer()`'s one sentence about the next chapter. The answer also
++ * fills today's daily check-in, so the daily sheet does not ask again today
++ * (the once-a-day rule holds).
++ */
++type Phase = 'before' | 'listen' | 'after' | 'done'
++
++export default function SteerCheckInV10() {
++  const [history] = useState(readCheckIns)
++  const chapter = history.length + 1
++  const flip = readFlip() ?? DEFAULT_FLIP
++  const [phase, setPhase] = useState<Phase>('before')
++  const [before, setBefore] = useState<number | null>(null)
++  const [result, setResult] = useState<Steer | null>(null)
++  const [hidden, setHidden] = useState(false)
++
++  function answer(n: number) {
++    if (phase === 'before') {
++      setBefore(n)
++      setPhase('listen')
++      return
++    }
++    const now = planLead(flip.id, chapter)
++    const next = planLead(flip.id, chapter + 1)
++    const pacing = readPacing()
++    const all = recordCheckIn({ chapter, before: before ?? n, after: n, lead: now?.lead ?? 'unknown' })
++    const s = steer(all, {
++      next: { chapter: chapter + 1, minutes: chapterLength(PLANNED_MINUTES, pacing.mode, pacing.minutes), lead: next?.lead ?? now?.lead ?? 'unknown', skipRepeat: false },
++      alternates: now?.alternates ?? [],
++      leadName: (id) => now?.names[id] ?? next?.names[id] ?? id,
++    })
++    setResult(s)
++    setPhase('done')
++    // One answer serves the daily check-in too.
++    fillDailyFrom(n, before)
++  }
++
++  const names = result?.next ? (planLead(flip.id, result.next.chapter)?.names ?? {}) : {}
++
++  // While the chapter plays, the sheet steps aside: one pill brings it back.
++  if (phase === 'listen' || hidden) {
++    return createPortal(
++      <button
++        type="button"
++        onClick={() => (phase === 'listen' ? setPhase('after') : setHidden(false))}
++        className="u-press fixed bottom-[calc(96px+env(safe-area-inset-bottom))] left-1/2 z-30 flex h-48 -translate-x-1/2 items-center whitespace-nowrap rounded-full bg-surface-default px-20 text-[15px] text-text-primary shadow-lg"
++      >
++        {phase === 'listen' ? 'I’ve finished · check in' : 'Check in'}
++      </button>,
++      document.body,
++    )
++  }
++
++  return createPortal(
++    <section
++      className="u-fade fixed inset-x-0 bottom-0 z-30 mx-auto flex w-full flex-col gap-16 rounded-t-24 bg-surface-default px-20 pb-[max(24px,env(safe-area-inset-bottom))] pt-20 shadow-[0_-8px_30px_rgba(0,0,0,0.15)] lg:max-w-[640px]"
++      aria-label="Check-in"
++    >
++      <button type="button" aria-label="Close check-in" onClick={() => setHidden(true)} className="u-tap absolute right-16 top-16 text-text-secondary">
++        <X size={20} />
++      </button>
++      <p className="text-[12px] font-medium uppercase leading-[16px] tracking-[0.06em] text-[#8A5A1E]">Chapter {chapter}</p>
++      {(phase === 'before' || phase === 'after') && (
++        <div className="flex flex-col gap-12">
++          <p className="text-[14px] leading-[20px] text-text-secondary">{phase === 'before' ? 'Before you start' : 'After the chapter'}</p>
++          <h2 className="text-[20px] font-normal leading-[28px] text-text-primary">{CHECK_IN_ITEM.question}</h2>
++          <div className="grid grid-cols-11 gap-4" role="radiogroup" aria-label={CHECK_IN_ITEM.question}>
++            {Array.from({ length: 11 }, (_, n) => (
++              <button
++                key={n}
++                type="button"
++                role="radio"
++                aria-checked={false}
++                onClick={() => answer(n)}
++                className="u-press flex h-44 min-w-0 items-center justify-center rounded-8 border border-border-subtle bg-surface-default text-[15px] tabular-nums text-text-primary"
++              >
++                {n}
++              </button>
++            ))}
++          </div>
++          <div className="flex justify-between text-[12px] leading-[16px] text-text-secondary">
++            <span>{CHECK_IN_ITEM.scale.low}</span>
++            <span>{CHECK_IN_ITEM.scale.high}</span>
++          </div>
++        </div>
++      )}
++      {phase === 'done' && result && (
++        <div className="flex flex-col gap-12">
++          <h2 className="text-[20px] font-normal leading-[28px] text-text-primary">{result.sentence}</h2>
++          {result.next && (
++            <p className="text-[14px] leading-[20px] text-text-secondary">
++              Next: chapter {result.next.chapter} · {result.next.minutes} min · {(names[result.next.lead] ?? 'same practice').toLowerCase()}
++            </p>
++          )}
++          {result.change === 'referral' && (
++            <Link to="/help-now" className="u-press flex items-center gap-10 self-start rounded-full border border-border-subtle bg-surface-default px-16 py-10 text-[15px] text-text-primary">
++              <LifeBuoy size={18} aria-hidden="true" /> Get help now
++            </Link>
++          )}
++        </div>
++      )}
++    </section>,
++    document.body,
++  )
++}
+diff --git a/src/v10/store.ts b/src/v10/store.ts
+new file mode 100644
+index 0000000..0451164
+--- /dev/null
++++ b/src/v10/store.ts
+@@ -0,0 +1,88 @@
++import { z } from 'zod'
++import { markPrompted } from '../lib/chatActivity'
++import { dayKey, entryFor, readDaily, saveEntry } from '../lib/dailyCheckIn'
++import { readJson, writeJson } from '../lib/storage'
++
++/**
++ * Design v10 (U261): what the seven approved features keep in this browser
++ * until accounts exist. Light on purpose: the AI model modules (the model's public API) are
++ * imported lazily by the v10 screens, never from here.
++ */
++
++export const FLIP_KEY = 'aurelia.v10.flip'
++export const CONDITIONS_KEY = 'aurelia.v10.conditions'
++export const PACING_KEY = 'aurelia.v10.pacing'
++export const CHECKINS_KEY = 'aurelia.v10.checkins'
++
++/** The StateFlip the person's plan follows (from the first chapter or a brief). */
++export interface ChosenFlip { id: string; title: string; bad: string; good: string }
++const flipSchema = z.object({ id: z.string(), title: z.string(), bad: z.string(), good: z.string() }).nullable()
++export const readFlip = (): ChosenFlip | null => readJson(FLIP_KEY, flipSchema, null)
++export const writeFlip = (f: ChosenFlip) => writeJson(FLIP_KEY, f)
++
++/** The sleep StateFlip: the plan a person with no brief yet is shown. */
++export const DEFAULT_FLIP: ChosenFlip = { id: 'SF-PHY-01', title: 'Bad sleep → good sleep', bad: 'Bad sleep', good: 'Good sleep' }
++
++/** Health notes the person chose to share (never asked before chapter 1). */
++const CONDITION_IDS = ['asthma', 'pregnancy', 'heart', 'epilepsy', 'trauma', 'bereavement', 'depression'] as const
++export type ConditionId = (typeof CONDITION_IDS)[number]
++export const readConditions = (): ConditionId[] => readJson(CONDITIONS_KEY, z.array(z.enum(CONDITION_IDS)), [])
++export const writeConditions = (c: ConditionId[]) => writeJson(CONDITIONS_KEY, c)
++
++export type PacingId = 'standard' | 'short-track' | 'carer' | 'shift'
++export interface PacingChoice { mode: PacingId; time: string; minutes: number; shiftEnd?: string }
++const pacingSchema = z.object({ mode: z.enum(['standard', 'short-track', 'carer', 'shift']), time: z.string().regex(/^\d{2}:\d{2}$/), minutes: z.number().int().min(3).max(60), shiftEnd: z.string().regex(/^\d{2}:\d{2}$/).optional() })
++export const DEFAULT_PACING: PacingChoice = { mode: 'standard', time: '21:00', minutes: 10 }
++/** A chapter's planned length after chapter 1 (the plans' own default sitting). */
++export const PLANNED_MINUTES = 10
++export const readPacing = (): PacingChoice => readJson(PACING_KEY, pacingSchema, DEFAULT_PACING)
++export const writePacing = (p: PacingChoice) => writeJson(PACING_KEY, p)
++
++/** One 0–10 check-in, before and after a chapter (CHECK_IN_ITEM). */
++export interface V10CheckIn { chapter: number; before: number; after: number; lead: string; at: number }
++const checkInSchema = z.array(z.object({ chapter: z.number().int().min(1), before: z.number().min(0).max(10), after: z.number().min(0).max(10), lead: z.string(), at: z.number() }))
++export const readCheckIns = (): V10CheckIn[] => readJson(CHECKINS_KEY, checkInSchema, [])
++export function addV10CheckIn(c: V10CheckIn): V10CheckIn[] {
++  const next = [...readCheckIns(), c]
++  writeJson(CHECKINS_KEY, next)
++  return next
++}
++
++/** 0–10 → the daily check-in's five faces (1–5), so one answer serves both. */
++export const toDailyMood = (score: number) => Math.min(5, Math.max(1, Math.round(score / 2.5) + 1))
++
++/** The person's country for the helpline route, from the browser's language ("en-GB" → "GB"). */
++export function countryFromLocale(lang = typeof navigator === 'undefined' ? '' : navigator.language): string {
++  const m = /[-_]([A-Za-z]{2})\b/.exec(lang)
++  return m ? m[1].toUpperCase() : 'other'
++}
++
++/** The catalogue recording that stands in for each planned StateFlip's chapter until audio is generated. */
++const STAND_IN: Record<string, string> = { 'SF-PHY-01': 'night-rain-sleep', 'SF-EMO-11': 'ocean-breath', 'SF-EMO-02': 'deep-grounding', 'SF-EMO-01': 'golden-hour' }
++export const standInSlug = (flip: string) => STAND_IN[flip] ?? 'inner-frequency'
++
++/** Plain words for a StateFlip title: "Persistent stress → tranquility" → "From persistent stress to tranquility". */
++export function plainFlip(f: Pick<ChosenFlip, 'bad' | 'good'>): string {
++  return `From ${f.bad.toLowerCase()} to ${f.good.toLowerCase()}`
++}
++
++/** This month, YYYY-MM, local time. */
++export function currentMonth(now = new Date()) {
++  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
++}
++
++/** Today's daily check-in, from a v10 check-in (0–10), keeping any note; and the once-a-day mark. */
++export function fillDailyFrom(after: number, before: number | null, now = new Date()) {
++  const today = dayKey(now)
++  const prev = entryFor(readDaily(), today)
++  saveEntry({ date: today, mood: toDailyMood(after), helped: before === null ? null : after > before, note: prev?.note ?? '' })
++  markPrompted(today)
++}
++
++/** Records a check-in now; returns the whole history, newest last. */
++export const recordCheckIn = (c: Omit<V10CheckIn, 'at'>) => addV10CheckIn({ ...c, at: Date.now() })
++
++/** The person's v10 check-ins as played chapters, the shape `monthlyRecap` reads (0–10 → 0–100). */
++export function playedFromCheckIns(flip: string, list = readCheckIns()) {
++  return list.map((c) => ({ date: dayKey(new Date(c.at)), flip, chapter: c.chapter, minutes: c.chapter === 1 ? 3 : PLANNED_MINUTES, lead: c.lead, before: c.before * 10, after: c.after * 10 }))
++}
+diff --git a/src/v10/useV10.ts b/src/v10/useV10.ts
+new file mode 100644
+index 0000000..590b8a3
+--- /dev/null
++++ b/src/v10/useV10.ts
+@@ -0,0 +1,5 @@
++import { RELEASES } from '../versions/releases'
++import { useUiVersion } from '../versions/useUiVersion'
++
++/** Design v10 (U261) is on: staging, and the picker at 10 or above. */
++export const useV10 = () => useUiVersion() >= 10 && RELEASES.uiV10
+diff --git a/src/v10/v10.test.ts b/src/v10/v10.test.ts
+new file mode 100644
+index 0000000..f4129a8
+--- /dev/null
++++ b/src/v10/v10.test.ts
+@@ -0,0 +1,73 @@
++import { beforeEach, describe, expect, it } from 'vitest'
++import { exampleRecap, planLead, planOutline, sessionCautions } from '../brain'
++import { readDaily } from '../lib/dailyCheckIn'
++import { promptedOn } from '../lib/chatActivity'
++import { countryFromLocale, fillDailyFrom, plainFlip, playedFromCheckIns, readPacing, recordCheckIn, standInSlug, toDailyMood, writePacing } from './store'
++
++// Design v10 (U261): the light store and the brain helpers the screens use.
++beforeEach(() => localStorage.clear())
++
++describe('v10 store', () => {
++  it('maps a 0–10 check-in onto the daily five faces', () => {
++    expect([0, 2, 5, 8, 10].map(toDailyMood)).toEqual([1, 2, 3, 4, 5])
++  })
++
++  it('reads the helpline country from the browser language', () => {
++    expect(countryFromLocale('en-GB')).toBe('GB')
++    expect(countryFromLocale('id-ID')).toBe('ID')
++    expect(countryFromLocale('fr')).toBe('other')
++  })
++
++  it('says a StateFlip in plain words and has a recording for every planned one', () => {
++    expect(plainFlip({ bad: 'Persistent stress', good: 'Tranquility' })).toBe('From persistent stress to tranquility')
++    for (const id of ['SF-PHY-01', 'SF-EMO-11', 'SF-EMO-02', 'SF-EMO-01']) expect(standInSlug(id)).not.toBe('inner-frequency')
++  })
++
++  it('keeps the pace and falls back to the default on bad data', () => {
++    expect(readPacing().mode).toBe('standard')
++    writePacing({ mode: 'shift', time: '21:00', minutes: 5, shiftEnd: '18:00' })
++    expect(readPacing()).toMatchObject({ mode: 'shift', shiftEnd: '18:00' })
++    localStorage.setItem('aurelia.v10.pacing', '{"mode":"weekly"}')
++    expect(readPacing().mode).toBe('standard')
++  })
++
++  it('one check-in fills today’s daily check-in and marks it asked (once a day)', () => {
++    const now = new Date(2026, 11, 10, 21, 0)
++    fillDailyFrom(8, 4, now)
++    expect(readDaily()).toEqual([{ date: '2026-12-10', mood: 4, helped: true, note: '' }])
++    expect(promptedOn('2026-12-10')).toBe(true)
++  })
++
++  it('turns check-ins into the played chapters the recap reads', () => {
++    recordCheckIn({ chapter: 1, before: 4, after: 6, lead: 'WS-LU-01' })
++    expect(playedFromCheckIns('SF-PHY-01')[0]).toMatchObject({ flip: 'SF-PHY-01', chapter: 1, minutes: 3, before: 40, after: 60 })
++  })
++})
++
++describe('brain helpers for v10', () => {
++  it('outlines a plan for sleep, stress, anxiety and low mood, and none for an unplanned StateFlip', () => {
++    for (const id of ['SF-PHY-01', 'SF-EMO-11', 'SF-EMO-02', 'SF-EMO-01']) {
++      const o = planOutline(id)!
++      expect(o.chapters).toBeGreaterThan(20)
++      expect(o.first).toHaveLength(3)
++      expect(new Set(o.first.map((r) => r.lead)).size).toBeGreaterThan(1)
++      expect(o.first[0].from).toBe(1)
++      expect(planLead(id, 2)!.alternates.length).toBeGreaterThan(0)
++    }
++    expect(planOutline('SF-XXX-99')).toBeNull()
++  })
++
++  it('notes a session only for the person’s own health notes', () => {
++    expect(sessionCautions('Box breathing for calm', [])).toEqual([])
++    const [n] = sessionCautions('Box breathing for calm', ['asthma'])
++    expect(n).toMatchObject({ condition: 'asthma', found: 'box breathing' })
++    expect(sessionCautions('Rain sounds', ['asthma'])[0].found).toBeNull()
++  })
++
++  it('an example month gives five cards, one shareable, naming no condition', () => {
++    const r = exampleRecap('SF-EMO-11')
++    expect(r.cards.map((c) => c.n)).toEqual([1, 2, 3, 4, 5])
++    expect(r.cards.filter((c) => c.shareable)).toHaveLength(1)
++    expect(r.thin).toBe(false)
++  })
++})
+diff --git a/src/versions/previews.test.ts b/src/versions/previews.test.ts
+index 0258a2a..638e264 100644
+--- a/src/versions/previews.test.ts
++++ b/src/versions/previews.test.ts
+@@ -8,7 +8,7 @@ import { CAPTURED, UI_VERSIONS, hasPerScreenChanges, resolvePreviews } from './v
+ const file = (url: string) => resolve(process.cwd(), 'public', url.replace(/^\//, ''))
+ 
+ describe('version previews', () => {
+-  it('v8 and v9 ship previews; v1–v7 keep the dialog as it was', () => {
++  it('v8, v9 and v10 ship previews; v1–v7 keep the dialog as it was', () => {
+     for (const v of UI_VERSIONS) {
+       if (v.id >= 8) expect(v.previews?.length, `v${v.id}`).toBeGreaterThan(0)
+       else expect(v.previews).toBeUndefined()
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index d1c0463..0ca5e34 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -80,6 +80,8 @@ export const RELEASES = {
+   uiV8: BUILD.environment !== 'production',
+   /** Design v9 (A93): v8 + simplicity. Onboarding in three questions, no coins, one Progress view, sharing only from the journey story, and about half the words on the main screens. Admin → v9 before / after. Staging only until asked. */
+   uiV9: BUILD.environment !== 'production',
++  /** Design v10 (U261, J350): v9 + the seven approved features on screen (first chapter in three minutes, safety and Get help now, a plan for every brief, the check-in that steers, pace and one reminder, proactive chat from the plans, the monthly recap). Admin → v10 before / after. Staging only until asked. */
++  uiV10: BUILD.environment !== 'production',
+   /** Admin → AI brain → AKP proposal 2.0 (U179, J238): proposal 1.0 before → 2.0 after, with the business owner's 2–3 Dec feedback (universal naming, knowledge trees, Brand media for marketing, before/after rule). On production since U180 (J239, on request). */
+   akpProposal2: true,
+   /** Admin → AI brain → AKP proposal 2.1 (U199, J275): the business owner's four questions on 2.0 answered on the page (Wellness third level, 18 drafted Business dimensions, how a session and its prompt are built, our defaults). Staging only until asked. */
+diff --git a/src/versions/v10.test.ts b/src/versions/v10.test.ts
+new file mode 100644
+index 0000000..24167b0
+--- /dev/null
++++ b/src/versions/v10.test.ts
+@@ -0,0 +1,51 @@
++/// <reference types="node" />
++import { readFileSync, readdirSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { describe, expect, it } from 'vitest'
++import { RELEASES } from './releases'
++import { PRODUCTION_VERSIONS, UI_VERSIONS, hasPerScreenChanges } from './versions'
++
++// Design v10 (U261, J350): v9 + the seven approved features. Staging only, cumulative, v1–v9 unchanged.
++const css = readFileSync(resolve(process.cwd(), 'src/styles/versions.css'), 'utf8')
++const read = (p: string) => readFileSync(resolve(process.cwd(), p), 'utf8')
++
++describe('design version 10', () => {
++  it('is offered on staging after v9, behind RELEASES.uiV10, and not on production', () => {
++    expect(RELEASES.uiV10).toBe(true)
++    expect(UI_VERSIONS.map((v) => v.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
++    expect(PRODUCTION_VERSIONS.some((v) => v.ui === 10)).toBe(false)
++  })
++
++  it('inherits every v9 rule: each selector naming v9 also names v10, and none names v1–v3', () => {
++    const rules = css.split('}').map((r) => r.split('{')[0]).filter((x) => x.includes("[data-ui-version='9']"))
++    expect(rules.length).toBeGreaterThan(30)
++    for (const r of rules) expect(r, r).toContain("[data-ui-version='10']")
++    const tabs = css.split('\n').find((l) => l.includes("[aria-label='Open menu']"))!
++    for (const n of [1, 2, 3]) expect(tabs).not.toContain(`[data-ui-version='${n}']`)
++  })
++
++  it('ships a short dialog with a 402px capture and 2–4 short bullets beside every screen', () => {
++    const v10 = UI_VERSIONS.find((v) => v.id === 10)!
++    expect(hasPerScreenChanges(v10.previews)).toBe(true)
++    for (const p of v10.previews!) {
++      expect(p.after).toBe(`/versions/v10/${p.key}.webp`)
++      expect(p.changes!.length).toBeGreaterThanOrEqual(2)
++      expect(p.changes!.length).toBeLessThanOrEqual(4)
++      for (const c of p.changes!) expect(c.split(' ').length, c).toBeLessThanOrEqual(8)
++    }
++    expect(v10.changes.flatMap((c) => c.items).length).toBeLessThanOrEqual(8)
++  })
++
++  it('loads the AI brain lazily: only src/v10 screens import it, and pages import those with lazy()', () => {
++    for (const dir of ['src/pages', 'src/components/chat', 'src/components/wellness', 'src/layouts']) {
++      for (const f of readdirSync(resolve(process.cwd(), dir))) {
++        if (!/\.tsx?$/.test(f)) continue
++        const src = read(`${dir}/${f}`)
++        expect(src, `${dir}/${f}`).not.toMatch(/from '\.\.\/(\.\.\/)?brain'/)
++        // Static imports from src/v10 are limited to the light helpers.
++        for (const m of src.matchAll(/^import [^\n]* from '(?:\.\.\/)+v10\/([A-Za-z]+)'/gm)) expect(['useV10', 'store'], `${dir}/${f}`).toContain(m[1])
++      }
++    }
++    expect(read('src/v10/store.ts')).not.toMatch(/brain/)
++  })
++})
+diff --git a/src/versions/v8.test.ts b/src/versions/v8.test.ts
+index 1701a31..f197bc7 100644
+--- a/src/versions/v8.test.ts
++++ b/src/versions/v8.test.ts
+@@ -25,7 +25,7 @@ describe('design version 8', () => {
+     for (const line of wired.items) expect(line).toMatch(/\(assumed\)/)
+   })
+ 
+-  it('scopes every v8 rule to data-ui-version 8 and 9 only, so v1–v7 never match it', () => {
++  it('scopes every v8 rule to data-ui-version 8, 9 and 10 only, so v1–v7 never match it', () => {
+     const rules = css.split('}').filter((r) => /\.v8-/.test(r.split('{')[0] ?? ''))
+     expect(rules.length).toBeGreaterThan(5)
+     for (const r of rules) {
+@@ -33,8 +33,8 @@ describe('design version 8', () => {
+       if (!/\.v8-/.test(selector) || selector.includes('@keyframes')) continue
+       for (const part of selector.split(/,(?![^(]*\))/)) {
+         if (!/\.v8-/.test(part)) continue
+-        // v9 inherits v8 (A93): widened to :is('8', '9'), never to v1–v7.
+-        expect(part).toContain(":root:is([data-ui-version='8'], [data-ui-version='9'])")
++        // v9 inherits v8 (A93), v10 inherits v9 (U261): widened with :is(), never to v1–v7.
++        expect(part).toContain(":root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'])")
+       }
+     }
+   })
+diff --git a/src/versions/v9.test.ts b/src/versions/v9.test.ts
+index 70280ad..d2ae2bf 100644
+--- a/src/versions/v9.test.ts
++++ b/src/versions/v9.test.ts
+@@ -9,7 +9,7 @@ const css = readFileSync(resolve(process.cwd(), 'src/styles/versions.css'), 'utf
+ 
+ describe('design version 9', () => {
+   it('is offered on staging after v8, and not on production', () => {
+-    expect(UI_VERSIONS.map((v) => v.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9])
++    expect(UI_VERSIONS.map((v) => v.id).slice(0, 9)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9])
+     expect(PRODUCTION_VERSIONS.some((v) => v.ui === 9)).toBe(false)
+   })
+ 
+@@ -30,6 +30,10 @@ describe('design version 9', () => {
+     const own = css.slice(css.indexOf('Version 9: simplicity'))
+     const selectors = own.split('}').map((r) => r.split('{')[0]).filter((x) => /v9-|data-v9-hide/.test(x))
+     expect(selectors.length).toBeGreaterThan(0)
+-    for (const s of selectors) expect(s).toContain(":root[data-ui-version='9']")
++    // Widened to v10 in U261 (v10 inherits v9); never to v1–v8.
++    for (const s of selectors) {
++      expect(s).toContain("[data-ui-version='9']")
++      for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) expect(s).not.toContain(`[data-ui-version='${n}']`)
++    }
+   })
+ })
+diff --git a/src/versions/versions.ts b/src/versions/versions.ts
+index 22a2c66..ff905dd 100644
+--- a/src/versions/versions.ts
++++ b/src/versions/versions.ts
+@@ -55,6 +55,7 @@ export const CAPTURED: Record<number, string[]> = {
+   7: ['onboarding', 'create', 'progress', 'me'],
+   8: ['onboarding', 'create', 'progress', 'me'],
+   9: ['onboarding', 'create', 'progress', 'me'],
++  10: ['onboarding', 'create', 'chat', 'player', 'settings', 'progress', 'me'],
+ }
+ 
+ /** True when every preview carries its own changes (U250: bullets beside each screenshot, no grouped list). */
+@@ -396,6 +397,41 @@ export const UI_VERSIONS: UiVersion[] = [
+         },
+       ]
+     : []),
++  // v10 (U261, J350): v9 + the seven approved features on screen. Staging only (RELEASES.uiV10); not in PRODUCTION_VERSIONS.
++  ...(RELEASES.uiV10
++    ? [
++        {
++          id: 10,
++          name: 'Version 10',
++          summary: 'Everything in v9, plus the seven approved features: a first chapter in three minutes, help when it is needed, a plan for every brief, a check-in that steers, your pace, and a monthly recap.',
++          previews: [
++            { key: 'onboarding', screen: 'Onboarding', before: shot(9, 'onboarding'), after: shot(10, 'onboarding'), caption: 'Three questions, then your first chapter.', changes: ['How are you, in a sentence?', 'Then strength and minutes', 'An honest wait, real timing', 'Ready-made chapter after 40 s'] },
++            { key: 'create', screen: 'Create', before: shot(9, 'create'), after: shot(10, 'create'), caption: 'What you type gets a plan.', changes: ['Your words matched to a plan', 'First chapters in plain words', 'Next for you: one Start button'] },
++            { key: 'chat', screen: 'Chat', before: '/versions/v10/before-chat.webp', after: shot(10, 'chat'), caption: 'Aurelia opens with a chapter from your plan.', changes: ['Opens with your plan’s chapter', 'Your plan under your message', 'Get help now, one tap'] },
++            { key: 'player', screen: 'Check-in', before: '/versions/v10/before-player.webp', after: shot(10, 'player'), caption: 'One question before and after; one sentence back.', changes: ['Mood 0–10, before and after', 'One sentence on the next chapter', 'Counts as today’s check-in'] },
++            { key: 'settings', screen: 'Settings', before: '/versions/v10/before-settings.webp', after: shot(10, 'settings'), caption: 'Your pace and one reminder a day.', changes: ['Standard, short track, carer, shift', 'One reminder, to your calendar', 'Optional health notes'] },
++            { key: 'progress', screen: 'Progress', before: shot(9, 'progress'), after: shot(10, 'progress'), caption: 'Your month, in five cards.', changes: ['Your month as the story', 'Five cards, one to share', 'Example until you have a month'] },
++            { key: 'me', screen: 'Me', before: shot(9, 'me'), after: shot(10, 'me'), caption: 'Get help now, always in reach.', changes: ['Get help now in Me', 'Helplines for your country'] },
++          ],
++          changes: [
++            {
++              group: 'New',
++              items: [
++                'A first chapter in three minutes: three questions, an honest wait, then play.',
++                'A plan for every brief, in plain words, on Create and in chat.',
++                'A check-in after each chapter that says what changes next.',
++                'Your pace and one daily reminder in Settings; the monthly recap on Progress.',
++                'Get help now in Me and chat; safety notes on a session when your health notes apply.',
++              ],
++            },
++            {
++              group: 'Good to know',
++              items: ['Includes everything in Version 9.', 'Staging only. Switching to v9 restores it exactly.'],
++            },
++          ],
++        },
++      ]
++    : []),
+ ]
+ 
+ const KEY = 'aurelia.ui.version'

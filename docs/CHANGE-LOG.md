@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-10 — Design v10: the approved features on screen (U261, J350)
+
+Consumer app, staging only (`RELEASES.uiV10`; v1–v9 unchanged): v10 = v9 + the seven approved features — first chapter in three minutes with an honest wait and route to care, a plan for every brief on Create and chat, the steering check-in over your own chapter, pace and one reminder in Settings, Get help now and safety notes, the proactive opener from the plans, the monthly recap as the journey story, Next for you. Version dialog with 402px previews; Admin → v10 before / after; shipped report shows "UI on staging (v10)". Scores unchanged (buyer agents read production v3).
+
+Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-10 — Approved features, model side; scores read what shipped (U260, J349)
 
 Admin and data only, staging; no consumer screen changed (design v10 is part 2). The seven approved What's next features are pure, tested modules: chapter plans for stress, anxiety and low mood; brief → StateFlip matching by meaning; a safety screen with helpline routes and an AI-labelled contraindication list; the three-question first chapter with a ready-made fallback per StateFlip; a cited single-item check-in that steers; pacing modes and one reminder a day; proactive chat recommending plan chapters with champions; the monthly recap. `SHIPPED` in `productGoals.ts` drives simulation quality (66 → 74), readiness (thinking 67 → 69, design maturity 49 → 52, production 2 unchanged), predictions and the iteration log. One loop Met, six Not met with reasons. Admin: Dashboard and What's next shipped report, Chapters plans panel, Wellness simulator safety screen demo.
