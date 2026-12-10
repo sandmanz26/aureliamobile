@@ -1,0 +1,1470 @@
+From 1b0c69250829166a8d4ed1d9006f85f5bf218950 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 10 Dec 2026 01:17:24 +0000
+Subject: [PATCH] Chapter repetition model (A76): dose, frequency, overload,
+ spaced revisits, deloads, belts, minimum dose, streak tolerance; Admin
+ Chapters Repetition, Wellness simulator markers, Coach Planner forecast
+ (staging)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ docs/OPEN-QUESTIONS.md                        |   2 +-
+ docs/briefs/EUGENE-CONTEXT.md                 |   2 +-
+ ...titions.md => chapter-repetition-model.md} |  63 +-
+ src/admin/data/chapterRepetition.test.ts      | 152 +++++
+ src/admin/data/chapterRepetition.ts           | 609 ++++++++++++++++++
+ src/admin/data/productGoals.ts                |  16 +
+ src/admin/data/wellnessSim.ts                 |   7 +
+ src/admin/next/chapters/chapterModel.ts       |   2 +-
+ src/admin/pages/WellnessSimPage.tsx           |  15 +-
+ src/admin/pages/lab/ChapterRepetition.tsx     | 317 +++++++++
+ src/admin/pages/lab/ChaptersPage.tsx          |  22 +
+ src/lib/coachPlanner.ts                       |   7 +-
+ src/versions/releases.ts                      |   2 +
+ 13 files changed, 1207 insertions(+), 9 deletions(-)
+ rename docs/research/{chapter-repetitions.md => chapter-repetition-model.md} (57%)
+ create mode 100644 src/admin/data/chapterRepetition.test.ts
+ create mode 100644 src/admin/data/chapterRepetition.ts
+ create mode 100644 src/admin/pages/lab/ChapterRepetition.tsx
+
+diff --git a/docs/OPEN-QUESTIONS.md b/docs/OPEN-QUESTIONS.md
+index 19f3a99..8529774 100644
+--- a/docs/OPEN-QUESTIONS.md
++++ b/docs/OPEN-QUESTIONS.md
+@@ -195,7 +195,7 @@ Hi! Five quick questions so we can keep moving:
+ 
+ ### CH-2 · Apply the repetition rules
+ - **Ask:** "From fitness, martial arts and sleep research we drafted six rules (rest day each week, easier first week, every 4th week lighter). They make sleep 79 days instead of 65. Apply them?"
+-- **Today:** `docs/research/chapter-repetitions.md`, not applied (A76).
++- **Today:** modelled on staging (A76, Admin → Chapters → Repetition; `docs/research/chapter-repetition-model.md`): at 15 min and 6 days a week, sleep 71 days vs 75 linear, chance 56% vs 54%. Not applied to the live plan; the question is now whether to make it the live plan.
+ - **Why:** makes the plan more realistic but longer.
+ - **Default:** apply R1–R4, skip the deload weeks until real data.
+ - **Priority:** Important.
+diff --git a/docs/briefs/EUGENE-CONTEXT.md b/docs/briefs/EUGENE-CONTEXT.md
+index 921f78e..0d93779 100644
+--- a/docs/briefs/EUGENE-CONTEXT.md
++++ b/docs/briefs/EUGENE-CONTEXT.md
+@@ -75,7 +75,7 @@
+ | A73 | Import PathAtlas (methods, techniques, frameworks, categories, links) and the PATH layer differentiation into Path steps 4–10 and the AKPs | row 57 | on production (U184, U200): 737 Wellness AKPs, with the Tree and Pipeline views |
+ | A74 | Chapter model with time: AI-made minutes, listens per chapter, days to flip, per StateFlip | 2026-12-03 brief | draft: the chapter time model is on /admin/chapters (production); the app's use of it is design v7, staging only (U182) |
+ | A75 | Coach Planner: 3 StateFlips in parallel with dynamic game plans (predictions vs check-ins) | 2026-12-03 brief | draft: the Coach Planner is on /admin/chapters (production); in the app it is design v7, staging only (U182) |
+-| A76 | Chapter model with the repetition mechanics of training models (fitness, martial arts, sport): amounts of doing for an effect | 2026-12-04 brief | next: research drafted, not applied (`docs/research/chapter-repetitions.md`) |
++| A76 | Chapter model with the repetition mechanics of training models (fitness, martial arts, sport): amounts of doing for an effect | 2026-12-04 brief | on staging only (U251, J340): the repetition model (dose, frequency, overload, spaced revisits, deloads, belts, minimum dose, streak tolerance) in `src/admin/data/chapterRepetition.ts`, Admin → Chapters → Repetition, repeat markers in the Wellness simulator, the Coach Planner forecast; sleep 71 days vs 75 linear and 56% vs 54% at 15 min, 6 days a week; research `docs/research/chapter-repetition-model.md`. Not the live plan until asked |
+ | A77 | Business is one function; B2C, B2B etc. are inside it | 2026-12-04 brief | done (U184): B2C / B2B / B2B2C / Shared inside every Business branch of the 2.0 tree |
+ | A78 | Work as an AI engineering and AI research expert when redesigning AKPs: "AI that builds AI", everything composed the right way | 2026-12-04 brief | standing (J244) |
+ | A79 | Voice, music, image and video pipelines like Script's (Meta → Path → Script), solidified; one big prompt; suppliers' files assembled by the backend into an audiobook session in the app | 2026-12-01 brief (ask 1) | done, on production (U186): /admin/session-builder → Voice … Assembly |
+diff --git a/docs/research/chapter-repetitions.md b/docs/research/chapter-repetition-model.md
+similarity index 57%
+rename from docs/research/chapter-repetitions.md
+rename to docs/research/chapter-repetition-model.md
+index 1260e34..aa2d009 100644
+--- a/docs/research/chapter-repetitions.md
++++ b/docs/research/chapter-repetition-model.md
+@@ -1,6 +1,6 @@
+-# Repetitions in the chapter model: what training models already know
++# Chapter repetition model: the dose of practice, from training
+ 
+-> **Draft, not applied.** Deferred to "next" by the product owner (4 Dec 2026). The chapter model (`src/admin/data/chapters.ts`) is unchanged: no rule below is in the code, and the "Days now" column is what the rules *would* give, computed once on a branch that was not kept.
++> **Modelled on staging (A76, U251, J340, 10 Dec 2026).** The model is `src/admin/data/chapterRepetition.ts` (pure, tested in `chapterRepetition.test.ts`), shown on Admin → Chapters → Repetition (flag `RELEASES.chapterRepetition`, staging only). It is **not** the live plan: `chapters.ts` (the linear chapter time model) is unchanged, and the Coach Planner shows the repetition forecast beside its own. Sections 1–7 are the research of the first draft (J244, 4 Dec), extended; "The model" below is what was built from it.
+ 
+ *J244, 4 Dec 2026. The business owner: "Chapter model needs mechanics for existing training process models.. like fitness world, martial arts or sport world. The repetitions - amounts of doing something for getting effect. Pls research this into this chapter model." Brief: `docs/briefs/2026-12-04-chapter-reps-business-dimensions.md`.*
+ 
+@@ -26,6 +26,8 @@ Plain-English summaries; the numbers are from the sources linked. Where a source
+ 
+ ## 3. Sport and motor learning: deliberate practice, blocked vs varied, 10,000 hours
+ 
++- **Deliberate practice** (Ericsson, Krampe & Tesch-Römer 1993, [Psychological Review](https://doi.org/10.1037/0033-295X.100.3.363)): effortful practice aimed at a specific weakness, with feedback, at the edge of current ability, limited to about an hour at a time by fatigue. For chapters: each chapter aims at one practice (its lead AKP), the check-in is the feedback, and the difficulty steps up as the score rises.
++
+ - **The 10,000-hour rule is a myth as a rule.** In a meta-analysis deliberate practice explained 18% of the difference in sport performance and 1% among elite athletes (Macnamara et al. 2014, [Psychological Science](https://www.psychologicalscience.org/journals/psychological-science/0956797614535810/); 2016 sports follow-up, [Purdue PDF](https://hhs.purdue.edu/skill-learning-and-performance-lab/wp-content/uploads/sites/43/2024/08/macnamara-et-al-2016-the-relationship-between-deliberate-practice-and-performance-in-sports-a-meta-analysis.pdf)). Practice matters; a fixed number of hours does not.
+ - **Blocked vs varied practice (contextual interference).** Practising tasks mixed together feels worse during practice but is remembered and transferred better than one task in a block (Shea & Morgan 1979, [PDF](https://www.gwern.net/doc/psychology/spaced-repetition/1979-shea.pdf)). Replicated often, not always.
+ 
+@@ -67,7 +69,7 @@ Plain-English summaries; the numbers are from the sources linked. Where a source
+ | MBSR | 6×/week | daily | 1 day/week | — | 6 practice days, 1 rest |
+ | CBT-I | 4 sessions | every 2 weeks | — | — | ~8 weeks for sleep; 1 dose already helps |
+ 
+-## Recommended rule set for Aurelia (draft, not applied)
++## The first draft rule set (R1–R6, 4 Dec, superseded by the model below)
+ 
+ | Rule | What | Source |
+ | --- | --- | --- |
+@@ -94,3 +96,58 @@ Against the business owner's mock-up "28 chapters · 150 min · 10 days": no tra
+ ### Limits
+ 
+ All rules are assumptions until Aurelia has real listening and check-in data; the deload ratio and the +3-day gap are conventions with thin direct evidence; listening to a guided chapter is not the same as lifting or a kata. The live plan re-plans from check-ins, which is how these numbers will be corrected.
++
++## The model (A76, 10 Dec 2026)
++
++One forward simulation, day by day: on each practice day, re-listens that are due go first, then new chapters while they fit the day's minutes (at most 3 sittings). A new chapter's dose is set by the score it starts from, so score and schedule move together. The uplift per chapter is still the one model's (`upliftAt`, the curve `trajectory` walks); the chance it works is still the StateFlip's own (flipModel, flipNumbers). Every constant is labelled **R** (a direct reading of a cited source) or **A** (our assumption).
++
++| Mechanic | Rule | Label | Basis |
++| --- | --- | --- | --- |
++| Dose: reps | Learn (mood) 1 listen; practise (habit) 2; automate (skill) 2, 3 from 75 | A | Kept from the chapter time model; Lally 2010, Cepeda 2006 |
++| Dose: minutes | Linear minutes (3 / 4 / 6 / 8) + overload; capped at the day's minutes | A | Progressive overload |
++| Frequency | 1–7 practice days a week, spread across the week; default 6 | R | MBSR 6 days a week (Parsons 2017) |
++| Frequency → chance | chance × (days ÷ 3)^0.4 ÷ 1, at most 1.1 (costModel's adherence factor); both models | A | Reused unchanged |
++| Progressive overload | +1 min and +1 difficulty per third of a stage, up to 2 steps; difficulty 1–9 | A | Overload; deliberate practice at the edge of ability |
++| Dose-response | uplift × (minutes ÷ linear minutes)^0.3 | A | r ≈ .26 for home practice (Parsons 2017); no robust dose-response (Strohmaier 2020) |
++| Spaced repetition | each practice revisited at 1, 3, 7, 14, 30 days; every gap ≥ the one before; ≤ 2 per chapter; +10% uplift for a chapter that revisits | A | Cepeda 2006 and 2008; gain a fifth of d ≈ 0.5 |
++| Interleaving | a practice is never revisited inside a chapter it leads | R | Shea & Morgan 1979 |
++| Re-listen gaps | listen 2 the next day, listen 3 three days later | A | Cepeda; draft R3 |
++| Deload | after 6 build chapters, one chapter at 60% minutes, 1 rep, 60% uplift, up to 3 revisits | A | Evans 2019; NSCA 2025; no trial of one ratio vs another |
++| Ramp-in | week 1 at two thirds of the minutes a day | A | Progressive overload |
++| Skill stages (belts) | White (start) → Yellow (learn, step X) → Green (practise, Y) → Blue (automate, Z = the flip) → Black (kept 4 weeks); minimum days in grade 3 / 10 / 18, held at the top of a stage with a consolidation re-listen until met | A | British Judo grading intervals; Lally 2010's 18-day floor |
++| Minimum effective dose | the fewest minutes a week that still flip within 112 days | A | Spiering 2021; CBT-I and MBSR near 8 weeks, doubled |
++| Plateau | under 2 points over 4 chapters → change the practice in the live plan | A | Evans 2019 (stagnation without variation) |
++| Streak tolerance | 2 missed practice days in a row cost nothing (the plan moves a day); then −0.5 a day, never below the stage earned; no reset | R / A | Lally 2010 (one missed day did not matter); the decay is ours |
++| Retention | deloads keep 8%, tolerance 7% of would-be drop-outs, who then flip at the same rate | A | The one model: 60% of failures are drop-outs |
++
++### Sleep, as scheduled (15 min a day, 6 days a week)
++
++40 chapters (the linear model makes 42): 5 deloads (chapters 7, 14, 21, 28, 35), 32 spaced revisits over 9 practices, each practice's gaps growing (for example Respiratory Awareness: 1, 3, 7, 14, 33 days). Belts: Yellow on day 5 (chapter 9), Green on day 22 (chapter 22, 17 days in grade), Blue on day 66 (chapter 40, 44 days in grade). No plateau in the planned path. The full chapters × practices calendar is on the page.
++
++### Linear vs repetition, like for like
++
++Both at the same minutes a day and practice days a week, on the same scheduler and the same score model; linear is today's chapter time model (its minutes, listens and next-day re-listens). Simulated, not measured.
++
++| Sleep, dose | Days, linear | Days, repetition | Chance, linear | Chance, repetition |
++| --- | --- | --- | --- | --- |
++| 10 min × 6 days | 93 | 85 | 54% | 56% |
++| **15 min × 6 days (default)** | **75** | **71** | **54%** | **56%** |
++| 20 min × 6 days | 44 | 44 | 54% | 56% |
++| 30 min × 6 days | 33 | 33 | 54% | 56% |
++| 15 min × 3 days | 150 | 134 | 49% | 51% |
++
++Default for the StateFlips without a chapter plan (practice slots per stage, from their chapters to flip, 15 min × 6 days): racing thoughts → stillness 48 → 50 days, anxiety waves → calm 48 → 50, overwhelm → stability 44 → 43, feeling stuck → adaptability 39 → 36; chance +2 points each. Repetition helps most when time is short (fewer minutes or fewer days), where linear's re-listens crowd the days; with 20 minutes or more both are bound by the number of chapters. It costs about the same AI-made minutes (279 vs 273) and slightly fewer listening minutes (576 vs 591).
++
++Minimum effective dose for sleep: 30 minutes a week (5 min × 6 days) flips in 103 days, inside the 112-day limit.
++
++### The goals it moves
++
++`CHAPTER_REPETITION_GOAL` in `src/admin/data/productGoals.ts`: **Reaches their StateFlip** (primary) and **Still using after a month**. Baseline = the linear model at the same dose; expected = the repetition model (`repetitionGoalNumbers`): StateFlip 54% → 56%; still practising on day 30 (a model proxy, of those who start) 89% → 90%. Done when: in the pilot the repetition arm reaches the StateFlip at least 2 points more often than the linear arm and at least 54% (stage 1), and still using after a month is at least 5% and not below the linear arm.
++
++### Limits
++
++- Every effect size above is labelled; most are assumptions. The +2 points of chance come only from the retention assumption; the day savings from the schedule and the small dose and spacing gains.
++- Listening to a guided chapter is not lifting or a kata; the transfer of the training literature is by analogy.
++- The chance model does not depend on calendar days, so a longer plan is not penalised for longer exposure (the same in both models).
++- Only sleep has its own practices; the others use practice slots until they get a chapter plan.
++- The live plan re-plans from check-ins; real check-ins will correct every constant here.
+diff --git a/src/admin/data/chapterRepetition.test.ts b/src/admin/data/chapterRepetition.test.ts
+new file mode 100644
+index 0000000..e11c214
+--- /dev/null
++++ b/src/admin/data/chapterRepetition.test.ts
+@@ -0,0 +1,152 @@
++import { describe, expect, it } from 'vitest'
++import {
++  applyMissedDays, chanceAt, chanceWithRetention, DELOAD_AFTER, detectPlateaus, flipComparison, INTERVALS, linearPlan, MAX_DAYS,
++  MIN_DAYS_IN_STAGE, minimumEffectiveDose, repeatsByLead, repetitionForecast, sleepComparison, sleepLeads, sleepRepetition, TOLERANCE_DAYS,
++} from './chapterRepetition'
++import { sleepTime } from './chapters'
++import { sleepFlip } from './flipModel'
++import { BAD_SCORE, GOOD_SCORE } from './stateFlipSleep'
++import { planView } from '../../lib/coachPlanner'
++import { CHAPTER_REPETITION_GOAL, goal } from './productGoals'
++import { repetitionGoalNumbers } from './chapterRepetition'
++
++describe('chapter repetition (A76)', () => {
++  it('the planned intervals grow, and every practice’s real gaps never shrink', () => {
++    for (let i = 1; i < INTERVALS.length; i++) expect(INTERVALS[i]).toBeGreaterThan(INTERVALS[i - 1])
++    for (const [m, s] of [[15, 6], [10, 3], [30, 7]]) {
++      const p = sleepRepetition(m, s)
++      expect(p.revisits.some((r) => r.gaps.length >= 3)).toBe(true)
++      for (const r of p.revisits) {
++        r.gaps.forEach((g, i) => {
++          expect(g).toBeGreaterThanOrEqual(INTERVALS[Math.min(i, INTERVALS.length - 1)])
++          if (i) expect(g).toBeGreaterThanOrEqual(r.gaps[i - 1])
++        })
++      }
++    }
++  })
++
++  it('a deload follows every run of N build chapters, and never two in a row', () => {
++    const p = sleepRepetition()
++    expect(p.deloads.length).toBeGreaterThan(0)
++    let run = 0
++    for (const c of p.chapters) {
++      if (c.kind === 'deload') {
++        expect(run).toBe(DELOAD_AFTER)
++        expect(c.reps).toBe(1)
++        run = 0
++      } else {
++        expect(run).toBeLessThan(DELOAD_AFTER)
++        run += 1
++      }
++    }
++  })
++
++  it('every day stays within its minutes (two thirds in week 1), at most three sittings, rest days empty', () => {
++    for (const [m, s] of [[15, 6], [10, 4], [25, 7], [5, 2]]) {
++      const p = sleepRepetition(m, s)
++      for (const d of p.days) {
++        expect(d.minutes).toBeLessThanOrEqual(d.cap)
++        expect(d.cap).toBeLessThanOrEqual(m)
++        if (d.day <= 7 && m >= 10) expect(d.cap).toBeLessThan(m)
++        expect(d.sittings.length).toBeLessThanOrEqual(3)
++        if (d.rest) expect(d.sittings.length).toBe(0)
++      }
++    }
++  })
++
++  it('is deterministic', () => {
++    expect(JSON.stringify(sleepRepetition(20, 5))).toBe(JSON.stringify(sleepRepetition(20, 5)))
++    expect(sleepComparison()).toEqual(sleepComparison())
++  })
++
++  it('reaches good, with overload rising inside a stage and the belts in order with their time in grade', () => {
++    const p = sleepRepetition()
++    expect(p.chapters.at(-1)!.scoreAfter).toBeGreaterThanOrEqual(GOOD_SCORE)
++    const skill = p.chapters.filter((c) => c.layer === 'skill' && c.kind === 'build')
++    expect(skill.at(-1)!.overload).toBeGreaterThan(skill[0].overload)
++    expect(skill.at(-1)!.minutes).toBeGreaterThan(skill[0].minutes)
++    expect(p.belts.map((b) => b.belt)).toEqual(['White', 'Yellow', 'Green', 'Blue'])
++    expect(p.belts[2].daysInStage).toBeGreaterThanOrEqual(MIN_DAYS_IN_STAGE.habit)
++    expect(p.belts[3].daysInStage).toBeGreaterThanOrEqual(MIN_DAYS_IN_STAGE.skill)
++    for (const c of p.chapters) expect(c.revisits).not.toContain(c.lead.id)
++  })
++
++  it('linear is the current chapter time model on the same scheduler: same chapters and listening minutes', () => {
++    const lin = linearPlan({ start: BAD_SCORE, minutesPerDay: 15, sessionsPerWeek: 7, leadFor: sleepLeads }, 0.5)
++    const t = sleepTime(15)
++    expect(lin.outcome.chapters).toBe(t.chapters)
++    expect(lin.outcome.aiMinutes).toBe(t.aiMinutes)
++    expect(lin.outcome.listenMinutes).toBe(t.totalMinutes)
++  })
++
++  it('compares like for like: the same frequency gives the same base chance; repetition adds retention only', () => {
++    const c = sleepComparison()
++    expect(c.linear.chance).toBeCloseTo(chanceAt(sleepFlip().chance, 6), 10)
++    expect(c.repetition.chance).toBeCloseTo(chanceWithRetention(c.linear.chance, true), 10)
++    expect(c.repetition.chance).toBeGreaterThan(c.linear.chance)
++    expect(sleepComparison(15, 3).linear.days).toBeGreaterThan(c.linear.days)
++    expect(flipComparison(20, 0.5).linear.chapters).toBeGreaterThan(15)
++  })
++
++  it('more minutes or more days a week never make the StateFlip slower', () => {
++    let prev = Infinity
++    for (const m of [10, 15, 20, 30]) {
++      const d = sleepComparison(m, 6).repetition.days
++      expect(d).toBeLessThanOrEqual(prev)
++      prev = d
++    }
++    expect(sleepComparison(15, 7).repetition.days).toBeLessThanOrEqual(sleepComparison(15, 3).repetition.days)
++  })
++
++  it('minimum effective dose flips within the limit', () => {
++    const d = minimumEffectiveDose()!
++    expect(d.days).toBeLessThanOrEqual(MAX_DAYS)
++    expect(d.minutesPerWeek).toBe(d.minutesPerDay * d.sessionsPerWeek)
++  })
++
++  it('plateaus: flagged when the gain over the window is small', () => {
++    expect(detectPlateaus([50, 50.5, 51, 51.3, 51.6, 51.9])).toEqual([4, 5])
++    expect(detectPlateaus([25, 30, 35, 40, 45, 50])).toEqual([])
++  })
++
++  it('streak tolerance: a missed day costs no score; a reset would', () => {
++    const p = sleepRepetition()
++    const one = applyMissedDays(p, [10])
++    expect(one.score).toBe(one.planned)
++    expect(one.extraDays).toBe(1)
++    expect(applyMissedDays(p, Array.from({ length: TOLERANCE_DAYS }, (_, i) => 20 + i)).score).toBe(one.planned)
++    const many = applyMissedDays(p, [30, 31, 32, 33, 34])
++    expect(many.score).toBeLessThan(many.planned)
++    expect(many.score).toBeGreaterThanOrEqual(65)
++    expect(one.resetScore).toBe(BAD_SCORE)
++  })
++
++  it('Coach Planner forecast and the Wellness simulator markers', () => {
++    const f = repetitionForecast(42, sleepFlip().chance, 15, true)
++    const c = sleepComparison()
++    expect(f.days).toBe(c.repetition.days)
++    expect(f.linearDays).toBe(c.linear.days)
++    expect(f.deloads).toBeGreaterThan(0)
++    const rows = sleepRepetition().chapters.map((x) => ({ layer: x.layer, scoreBefore: x.scoreBefore, lead: x.lead }))
++    const m = repeatsByLead(rows, BAD_SCORE, 15)
++    expect([...m.values()].some((n) => n > 0)).toBe(true)
++  })
++
++  it('the Coach Planner’s plan carries the repetition forecast at its own minutes a day', () => {
++    const v = planView({ flipId: 'SF-PHY-01', startedAt: '2026-12-01', minutesPerDay: 15 }, 0, [], '2026-12-01')!
++    expect(v.repetition.days).toBe(sleepComparison(15).repetition.days)
++    expect(v.repetition.chance).toBeGreaterThan(v.repetition.linearChance)
++    const w = planView({ flipId: 'SF-EMO-12', startedAt: '2026-12-01', minutesPerDay: 20 }, 1, [], '2026-12-01')!
++    expect(w.repetition.days).toBeGreaterThan(0)
++  })
++
++  it('names the goals it moves (StateFlip reached, D30) with a baseline below the expected value', () => {
++    expect(CHAPTER_REPETITION_GOAL.metrics).toEqual(['stateflip', 'd30'])
++    for (const m of CHAPTER_REPETITION_GOAL.metrics) expect(goal(m)).toBeTruthy()
++    expect(CHAPTER_REPETITION_GOAL.doneWhen).toMatch(/\d+%/)
++    const g = repetitionGoalNumbers()
++    expect(g.stateflip.expected).toBeGreaterThan(g.stateflip.baseline)
++    expect(g.d30.expected).toBeGreaterThan(g.d30.baseline)
++    expect(g.d30.baseline).toBeLessThan(1)
++  })
++})
+diff --git a/src/admin/data/chapterRepetition.ts b/src/admin/data/chapterRepetition.ts
+new file mode 100644
+index 0000000..d54545e
+--- /dev/null
++++ b/src/admin/data/chapterRepetition.ts
+@@ -0,0 +1,609 @@
++/**
++ * Chapter repetition (A76): the dose of practice a chapter needs for an
++ * effect, borrowed from how training works in fitness, martial arts and
++ * sport. Research basis and every assumption: docs/research/chapter-repetition-model.md.
++ *
++ * It adds mechanics, not a second model. The uplift per chapter is still the
++ * one model's (`upliftAt` in stateFlipFormulas, the curve `trajectory` walks);
++ * the chance it works is still the StateFlip's own (flipModel / flipNumbers),
++ * adjusted by costModel's adherence factor. What this file changes is how the
++ * chapters are dosed and laid across days:
++ *
++ *   1. Dose: minutes and reps (listens) per chapter, by skill stage.
++ *   2. Frequency: practice days a week (the rest are rest days).
++ *   3. Progressive overload: length and difficulty rise as the score rises
++ *      inside a stage.
++ *   4. Spaced repetition: each practice (lead AKP) is revisited in later
++ *      chapters at growing intervals (1, 3, 7, 14, 30 days).
++ *   5. Deload: after DELOAD_AFTER build chapters, one lighter chapter that
++ *      consolidates earlier practices.
++ *   6. Skill stages (learn → practise → automate), like belts, each with a
++ *      minimum time in grade.
++ *   7. Minimum effective dose and plateau detection.
++ *   8. Streak tolerance: a missed day does not reset progress.
++ *
++ * The "linear" model it is compared with is the current chapter time model
++ * (chapters.ts: `timeOfPath` minutes and listens on the same score path),
++ * laid out by the same scheduler at the same minutes a day and practice days
++ * a week, so the comparison is like for like. Pure and deterministic.
++ */
++import { adherenceFactor, CHANCE_CAP, CHANCE_FLOOR, clamp, conditionFactor, STAGES, type Stage } from './costModel'
++import { chapterMinutes, listensFor, PACING, startForChapters } from './chapters'
++import { sleepFlip } from './flipModel'
++import { sleepChapterPlan } from './sleepChapterPlan'
++import { DROPOUT_SHARE, trajectory, upliftAt } from './stateFlipFormulas'
++import { BAD_SCORE, GOOD_SCORE, layerAt, type Layer } from './stateFlipSleep'
++
++/* ============================================================ Constants */
++
++/** Every constant carries a label: research = a direct reading of a cited source; assumption = ours. */
++export interface RepConstant {
++  id: string
++  name: string
++  value: string
++  label: 'research' | 'assumption'
++  basis: string
++}
++
++/** Spaced-repetition intervals in days, each later gap longer (assumption; shape from Cepeda et al. 2006, 2008). */
++export const INTERVALS = [1, 3, 7, 14, 30] as const
++/** Build chapters before a deload chapter (assumption; fitness's 3:1 block is convention, Evans 2019). */
++export const DELOAD_AFTER = 6
++/** A deload chapter: share of the stage's minutes, and share of the model uplift it adds (assumption). */
++export const DELOAD_MINUTES = 0.6
++export const DELOAD_UPLIFT = 0.6
++/** Overload: up to this many steps inside a stage, one more minute each (assumption). */
++export const OVERLOAD_STEPS = 2
++export const OVERLOAD_MINUTES = 1
++/** Dose-response exponent: twice the minutes buys 2^0.3 ≈ 1.23× the uplift (assumption; MBSR's weak dose-response, Parsons et al. 2017, r ≈ .26). */
++export const DOSE_EXPONENT = 0.3
++/** A chapter that revisits earlier practices at spaced gaps adds this much more (assumption; spacing effect d ≈ 0.5, taken at a fifth). */
++export const SPACING_GAIN = 0.1
++/** At most this many revisits fit into one chapter (a short recap each, inside its minutes). */
++export const MAX_REVISITS = 2
++/** Week 1 ramp-in: the daily minutes at two thirds (assumption; progressive overload). */
++export const RAMP_IN = 2 / 3
++/** Re-listen gaps inside a chapter's reps: listen 2 the next day, listen 3 three days after that (Cepeda; draft rule R3). */
++export const RELISTEN_GAP = [1, 3] as const
++/** Minimum days in each stage before the next belt (assumption; British Judo grading intervals, Lally 2010's 18-day floor). */
++export const MIN_DAYS_IN_STAGE: Record<Layer, number> = { mood: 3, habit: 10, skill: 18 }
++/** Streak tolerance: missed practice days in a row that cost nothing (Lally 2010: one missed day did not matter). */
++export const TOLERANCE_DAYS = 2
++/** Score lost per missed practice day beyond the tolerance, never below the stage's floor (assumption). */
++export const DECAY_PER_DAY = 0.5
++/** Share of would-be drop-outs that deloads and streak tolerance keep (assumption; 6 in 10 failures are drop-outs in the one model). */
++export const RETAINED = { deload: 0.08, tolerance: 0.07 } as const
++/** Plateau: under this many points over the last PLATEAU_WINDOW chapters (assumption). */
++export const PLATEAU_WINDOW = 4
++export const PLATEAU_GAIN = 2
++/** The longest a StateFlip may take and still count as within the dose (assumption: twice MBSR's and CBT-I's 8 weeks). */
++export const MAX_DAYS = 112
++export const DEFAULT_SESSIONS_PER_WEEK = 6
++export const DEFAULT_REP_MINUTES = 15
++
++export const REP_CONSTANTS: RepConstant[] = [
++  { id: 'reps', name: 'Reps per chapter', value: 'learn 1, practise 2, automate 2 (3 from 75)', label: 'assumption', basis: 'The chapter time model’s listens, kept: mood moves in hours, a habit is practised the next night, a skill is consolidated before good.' },
++  { id: 'frequency', name: 'Practice days a week', value: `${DEFAULT_SESSIONS_PER_WEEK} by default, 1–7`, label: 'research', basis: 'MBSR asks for 6 days a week of practice (Parsons et al. 2017).' },
++  { id: 'adherence', name: 'Frequency → chance it works', value: '(days a week ÷ 3)^0.4, at most 1.1', label: 'assumption', basis: 'costModel’s adherence factor, reused unchanged; both models get it.' },
++  { id: 'overload', name: 'Progressive overload', value: `+${OVERLOAD_MINUTES} min and +1 difficulty per third of a stage, up to ${OVERLOAD_STEPS} steps`, label: 'assumption', basis: 'Load rises from what the person can do now (progressive overload in strength training).' },
++  { id: 'dose', name: 'Dose-response', value: `uplift × (minutes ÷ linear minutes)^${DOSE_EXPONENT}`, label: 'assumption', basis: 'More home practice goes with slightly better outcomes, r ≈ .26 (Parsons et al. 2017); no robust dose-response for distress (Strohmaier 2020). Hence a small exponent.' },
++  { id: 'spacing', name: 'Spaced revisits', value: `${INTERVALS.join(', ')} days; up to ${MAX_REVISITS} per chapter; +${SPACING_GAIN * 100}% uplift`, label: 'assumption', basis: 'Spread practice beats massed practice (Cepeda et al. 2006, 400+ papers); longer gaps for longer retention (Cepeda et al. 2008). The gain is a fifth of the classroom effect size.' },
++  { id: 'interleave', name: 'Revisits between other chapters', value: 'never inside the chapter the practice leads', label: 'research', basis: 'Mixed practice is retained better than blocked practice (Shea & Morgan 1979).' },
++  { id: 'deload', name: 'Deload', value: `after ${DELOAD_AFTER} build chapters: ${DELOAD_MINUTES * 100}% minutes, 1 rep, ${DELOAD_UPLIFT * 100}% uplift`, label: 'assumption', basis: 'Planned lighter blocks limit fatigue (Evans 2019; NSCA 2025); no trial tests one ratio against another.' },
++  { id: 'stages', name: 'Skill stages', value: `learn ≥ ${MIN_DAYS_IN_STAGE.mood} days, practise ≥ ${MIN_DAYS_IN_STAGE.habit}, automate ≥ ${MIN_DAYS_IN_STAGE.skill}`, label: 'assumption', basis: 'Grades take weeks, not days (British Judo kyu intervals); automaticity takes 18–254 days, 66 on average (Lally et al. 2010).' },
++  { id: 'ramp', name: 'Ramp-in', value: 'week 1 at two thirds of the minutes a day', label: 'assumption', basis: 'Do not start a beginner at the target (progressive overload).' },
++  { id: 'tolerance', name: 'Streak tolerance', value: `${TOLERANCE_DAYS} missed days in a row cost nothing; then −${DECAY_PER_DAY} a day, never below the stage`, label: 'research', basis: 'Missing one day did not affect habit formation (Lally et al. 2010). The decay after it is ours.' },
++  { id: 'retention', name: 'Drop-outs kept', value: `deloads ${Math.round(RETAINED.deload * 100)}%, tolerance ${Math.round(RETAINED.tolerance * 100)}% of would-be drop-outs`, label: 'assumption', basis: 'Most failures are people stopping (the one model: 60%). A lighter week and a forgiving streak target exactly that; the size is ours until real data.' },
++  { id: 'med', name: 'Minimum effective dose', value: `the fewest minutes a week that still flip within ${MAX_DAYS} days`, label: 'assumption', basis: 'Keeping a gain needs far less than building it (Spiering et al. 2021); CBT-I and MBSR both land near 8 weeks.' },
++  { id: 'plateau', name: 'Plateau', value: `under ${PLATEAU_GAIN} points over ${PLATEAU_WINDOW} chapters → vary the practice`, label: 'assumption', basis: 'Long loading without variation stagnates (Evans 2019).' },
++]
++
++/* ============================================================ Stages (belts) */
++
++export type StageId = 'learn' | 'practise' | 'automate'
++export const STAGE_OF: Record<Layer, StageId> = { mood: 'learn', habit: 'practise', skill: 'automate' }
++export const STAGE_NAME: Record<StageId, string> = { learn: 'Learn', practise: 'Practise', automate: 'Automate' }
++const STAGE_BAND: Record<Layer, [number, number]> = { mood: [0, 45], habit: [45, 65], skill: [65, GOOD_SCORE] }
++const STAGE_INDEX: Record<Layer, number> = { mood: 0, habit: 1, skill: 2 }
++
++export interface Belt {
++  belt: string
++  stage: StageId | 'start' | 'flip'
++  /** What earning it means. */
++  means: string
++}
++
++export const BELTS: Belt[] = [
++  { belt: 'White', stage: 'start', means: 'Starts: the first chapter heard.' },
++  { belt: 'Yellow', stage: 'learn', means: 'Learnt: winds down before bed (step X, 45).' },
++  { belt: 'Green', stage: 'practise', means: 'Practised: a regular routine most nights (step Y, 65).' },
++  { belt: 'Blue', stage: 'automate', means: 'Automatic: settles back to sleep without effort (step Z, 85, the StateFlip).' },
++  { belt: 'Black', stage: 'flip', means: 'Kept: still good four weeks later on a maintenance dose.' },
++]
++
++/* ============================================================ Types */
++
++export interface RepInput {
++  start: number
++  minutesPerDay: number
++  sessionsPerWeek: number
++  stage?: Stage
++  /** The practice (lead AKP) that leads a chapter, by stage and its position in the stage (0–1). */
++  leadFor?: (layer: Layer, position: number) => { id: string; name: string }
++}
++
++export type ChapterKind = 'build' | 'deload'
++
++export interface RepChapter {
++  chapter: number
++  layer: Layer
++  stage: StageId
++  kind: ChapterKind
++  lead: { id: string; name: string }
++  /** Practices revisited in this chapter (earlier leads, at spaced gaps). */
++  revisits: string[]
++  minutes: number
++  /** Minutes the linear model gives this layer. */
++  linearMinutes: number
++  reps: number
++  /** 0 in the first third of a stage, up to OVERLOAD_STEPS. */
++  overload: number
++  /** 1–9: stage × 3 + overload step + 1; a deload is one lower. */
++  difficulty: number
++  scoreBefore: number
++  scoreAfter: number
++  uplift: number
++  /** uplift ÷ the one model's uplift at this score. */
++  multiplier: number
++  /** Day of the first listen. */
++  day: number
++  plateau: boolean
++}
++
++export interface RepSitting {
++  chapter: number
++  listen: number
++  minutes: number
++  kind: ChapterKind | 'hold'
++}
++
++export interface RepDay {
++  day: number
++  weekday: number
++  rest: boolean
++  cap: number
++  sittings: RepSitting[]
++  minutes: number
++}
++
++export interface Revisit {
++  akp: string
++  name: string
++  /** Chapter that introduced it, then each chapter that revisits it. */
++  chapters: number[]
++  days: number[]
++  /** Gaps in days between consecutive appearances. */
++  gaps: number[]
++}
++
++export interface BeltReached {
++  belt: string
++  stage: StageId | 'start'
++  chapter: number
++  day: number
++  /** Days spent in the stage this belt closes. */
++  daysInStage: number
++}
++
++export interface Outcome {
++  chapters: number
++  aiMinutes: number
++  listenMinutes: number
++  days: number
++  practiceDays: number
++  chance: number
++}
++
++export interface RepPlan {
++  input: Required<Omit<RepInput, 'leadFor'>>
++  chapters: RepChapter[]
++  days: RepDay[]
++  revisits: Revisit[]
++  deloads: number[]
++  belts: BeltReached[]
++  plateaus: number[]
++  outcome: Outcome
++}
++
++/* ============================================================ Helpers */
++
++/** Weekday indices (0 = Monday) that are practice days: spread across the week. */
++export function practiceDays(sessionsPerWeek: number): Set<number> {
++  const n = Math.max(1, Math.min(7, Math.round(sessionsPerWeek)))
++  const out = new Set<number>()
++  for (let k = 0; k < n; k++) out.add(Math.floor((k * 7) / n))
++  return out
++}
++
++/** The StateFlip's chance at a given frequency: its own chance × the adherence factor relative to 3 a week. */
++export function chanceAt(base: number, sessionsPerWeek: number): number {
++  return clamp((base * adherenceFactor(sessionsPerWeek)) / adherenceFactor(3), CHANCE_FLOOR, CHANCE_CAP)
++}
++
++/** Repetition's chance: the same, plus the share of would-be drop-outs that deloads and tolerance keep, who then flip at the same rate. */
++export function chanceWithRetention(chance: number, hasDeloads: boolean): number {
++  const kept = (hasDeloads ? RETAINED.deload : 0) + RETAINED.tolerance
++  return clamp(chance + (1 - chance) * DROPOUT_SHARE * kept * chance, CHANCE_FLOOR, CHANCE_CAP)
++}
++
++/** Chapters (indexes into scores) where the gain over the last PLATEAU_WINDOW chapters is under PLATEAU_GAIN. */
++export function detectPlateaus(scores: number[], window = PLATEAU_WINDOW, minGain = PLATEAU_GAIN): number[] {
++  const out: number[] = []
++  for (let i = window; i < scores.length; i++) if (scores[i] - scores[i - window] < minGain && scores[i] < GOOD_SCORE) out.push(i)
++  return out
++}
++
++const SLEEP_LEADS: Record<Layer, { id: string; name: string }[]> = (() => {
++  const out: Record<Layer, { id: string; name: string }[]> = { mood: [], habit: [], skill: [] }
++  for (const r of sleepChapterPlan()) {
++    const d = r.drivers.find((x) => x.role === 'Leads')
++    if (d && !out[r.layer].some((x) => x.id === d.id)) out[r.layer].push({ id: d.id, name: d.name })
++  }
++  return out
++})()
++
++/** Sleep's practices, in the order its chapter plan teaches them. */
++export const sleepLeads = (layer: Layer, position: number) => {
++  const list = SLEEP_LEADS[layer]
++  return list[Math.min(list.length - 1, Math.floor(position * list.length))]
++}
++
++/** Any other StateFlip: practice slots per stage (it has no per-chapter AKP plan yet). */
++export const slotLeads = (layer: Layer, position: number) => {
++  const k = Math.min(2, Math.floor(position * 3)) + 1
++  return { id: `${STAGE_NAME[STAGE_OF[layer]]} ${k}`, name: `${STAGE_NAME[STAGE_OF[layer]]} practice ${k}` }
++}
++
++/* ============================================================ The scheduler */
++
++interface Due {
++  s: RepSitting
++  from: number
++}
++
++/**
++ * One forward simulation, day by day. On each practice day: re-listens that
++ * are due go first, then new chapters while they fit the day's minutes (at
++ * most PACING.maxPerDay sittings). A new chapter's dose is set by the score it
++ * starts from, so the score and the schedule move together.
++ *
++ * `linear` runs the current chapter time model through the same scheduler:
++ * its minutes and listens, re-listens on consecutive days, no overload, no
++ * deload, no revisits, no ramp-in, no time in grade.
++ */
++function simulate(input: Required<Omit<RepInput, 'leadFor'>>, leadFor: NonNullable<RepInput['leadFor']>, linear: boolean): { chapters: RepChapter[]; days: RepDay[] } {
++  const { start, minutesPerDay, sessionsPerWeek, stage } = input
++  const active = practiceDays(sessionsPerWeek)
++  const cond = conditionFactor(start)
++  const u0 = STAGES[stage].uplift
++  const chapters: RepChapter[] = []
++  const days: RepDay[] = []
++  const due: Due[] = []
++  // Spaced revisits: practice id → { next day it is due, day last seen, revisits so far }.
++  const lastSeen = new Map<string, { dueDay: number; lastDay: number; step: number }>()
++  const stageStartDay: Record<Layer, number> = { mood: 1, habit: 0, skill: 0 }
++  // The linear path has a fixed length (the one model's trajectory), so positions inside a stage are known.
++  let score = start
++  let buildRun = 0
++  const stageCount: Record<Layer, number> = { mood: 0, habit: 0, skill: 0 }
++  const stageTotal: Record<Layer, number> = { mood: 0, habit: 0, skill: 0 }
++  for (const s of trajectory(start, { stage }).slice(0, -1)) stageTotal[layerAt(s)] += 1
++
++  for (let d = 1; (score < GOOD_SCORE || due.length) && d < 1500; d++) {
++    const weekday = (d - 1) % 7
++    const rest = !active.has(weekday)
++    const cap = Math.max(3, Math.round(linear || d > 7 ? minutesPerDay : minutesPerDay * RAMP_IN))
++    const day: RepDay = { day: d, weekday, rest, cap, sittings: [], minutes: 0 }
++    days.push(day)
++    if (rest) continue
++    const fits = (m: number) => day.sittings.length < PACING.maxPerDay && day.minutes + m <= cap
++    const later: Due[] = []
++    for (let i = 0; i < due.length; ) {
++      const q = due[i]
++      if (q.from <= d && fits(q.s.minutes)) {
++        day.sittings.push(q.s)
++        day.minutes += q.s.minutes
++        due.splice(i, 1)
++        const c = chapters[q.s.chapter - 1]
++        if (q.s.listen < c.reps) later.push({ s: { ...q.s, listen: q.s.listen + 1 }, from: d + (linear ? 1 : RELISTEN_GAP[Math.min(q.s.listen, RELISTEN_GAP.length - 1)]) })
++      } else i++
++    }
++    while (score < GOOD_SCORE) {
++      const layer = layerAt(score)
++      const [lo, hi] = STAGE_BAND[layer]
++      const lastLayer = chapters.length ? chapters[chapters.length - 1].layer : 'mood'
++      if (layer !== lastLayer && !stageStartDay[layer]) stageStartDay[layer] = d
++      const n = chapters.length + 1
++      const linMin = Math.min(chapterMinutes(layer, n), cap)
++      let kind: ChapterKind = 'build'
++      let overload = 0
++      let minutes = linMin
++      let reps = listensFor(layer, score)
++      if (!linear) {
++        overload = Math.min(OVERLOAD_STEPS, Math.floor(((score - Math.max(lo, start)) / Math.max(1, hi - Math.max(lo, start))) * (OVERLOAD_STEPS + 1)))
++        if (buildRun >= DELOAD_AFTER) kind = 'deload'
++        minutes = n === 1 ? linMin : kind === 'deload' ? Math.max(3, Math.round(chapterMinutes(layer, n) * DELOAD_MINUTES)) : chapterMinutes(layer, n) + overload * OVERLOAD_MINUTES
++        minutes = Math.min(minutes, cap)
++        if (kind === 'deload') reps = 1
++      }
++      if (!fits(minutes)) {
++        // Every practice day takes at least one sitting.
++        if (day.sittings.length) break
++      }
++      // Time in grade: crossing into the next stage waits until the stage's minimum days are done.
++      const position = stageTotal[layer] ? Math.min(0.999, stageCount[layer] / stageTotal[layer]) : 0
++      const lead = kind === 'deload' && chapters.length ? chapters[chapters.length - 1 - (buildRun % Math.max(1, chapters.length))].lead : leadFor(layer, position)
++      const model = upliftAt(score, u0, cond, 1)
++      let mult = 1
++      const revisits: string[] = []
++      if (!linear) {
++        for (const [id, v] of [...lastSeen.entries()].sort((a, b) => a[1].dueDay - b[1].dueDay)) {
++          if (revisits.length >= (kind === 'deload' ? MAX_REVISITS + 1 : MAX_REVISITS)) break
++          if (id === lead.id || v.dueDay > d || v.step >= INTERVALS.length) continue
++          revisits.push(id)
++        }
++        const dose = Math.pow(minutes / chapterMinutes(layer, n), DOSE_EXPONENT)
++        mult = (kind === 'deload' ? DELOAD_UPLIFT : dose) * (1 + SPACING_GAIN * Math.min(1, revisits.length / MAX_REVISITS))
++      }
++      let after = Math.round(Math.min(100, score + model * mult) * 100) / 100
++      const nextLayer = layerAt(after)
++      if (!linear && nextLayer !== layer && d - stageStartDay[layer] + 1 < MIN_DAYS_IN_STAGE[layer]) {
++        // Held at the top of the stage: the rest of the day is a consolidation re-listen, no new chapter.
++        const prev = chapters[chapters.length - 1]
++        if (prev && fits(prev.minutes) && !day.sittings.some((s) => s.chapter === prev.chapter)) {
++          day.sittings.push({ chapter: prev.chapter, listen: 0, minutes: prev.minutes, kind: 'hold' })
++          day.minutes += prev.minutes
++        }
++        break
++      }
++      after = Math.min(after, 100)
++      for (const id of revisits) {
++        // The next gap is the next interval, and never shorter than the gap just taken.
++        const v = lastSeen.get(id)!
++        const taken = d - v.lastDay
++        lastSeen.set(id, { dueDay: d + Math.max(INTERVALS[Math.min(v.step + 1, INTERVALS.length - 1)], taken), lastDay: d, step: v.step + 1 })
++      }
++      if (!linear && !lastSeen.has(lead.id)) lastSeen.set(lead.id, { dueDay: d + INTERVALS[0], lastDay: d, step: 0 })
++      const c: RepChapter = {
++        chapter: n, layer, stage: STAGE_OF[layer], kind, lead, revisits, minutes, linearMinutes: linMin, reps, overload,
++        difficulty: Math.max(1, STAGE_INDEX[layer] * 3 + overload + 1 - (kind === 'deload' ? 1 : 0)),
++        scoreBefore: score, scoreAfter: after, uplift: Math.round((after - score) * 100) / 100, multiplier: Math.round(mult * 1000) / 1000, day: d, plateau: false,
++      }
++      chapters.push(c)
++      stageCount[layer] += 1
++      buildRun = kind === 'deload' ? 0 : buildRun + 1
++      day.sittings.push({ chapter: n, listen: 1, minutes, kind })
++      day.minutes += minutes
++      if (reps > 1) later.push({ s: { chapter: n, listen: 2, minutes, kind }, from: d + (linear ? 1 : RELISTEN_GAP[0]) })
++      score = after
++      if (day.sittings.length >= PACING.maxPerDay) break
++    }
++    due.push(...later)
++  }
++  while (days.length && !days[days.length - 1].sittings.length) days.pop()
++  return { chapters, days }
++}
++
++function revisitsOf(chapters: RepChapter[]): Revisit[] {
++  const map = new Map<string, Revisit>()
++  for (const c of chapters) {
++    if (!map.has(c.lead.id)) map.set(c.lead.id, { akp: c.lead.id, name: c.lead.name, chapters: [c.chapter], days: [c.day], gaps: [] })
++    for (const id of c.revisits) {
++      const r = map.get(id)
++      if (!r) continue
++      r.gaps.push(c.day - r.days[r.days.length - 1])
++      r.chapters.push(c.chapter)
++      r.days.push(c.day)
++    }
++  }
++  return [...map.values()]
++}
++
++function beltsOf(chapters: RepChapter[]): BeltReached[] {
++  const out: BeltReached[] = [{ belt: 'White', stage: 'start', chapter: 1, day: 1, daysInStage: 0 }]
++  let from = 1
++  for (const [belt, layer] of [['Yellow', 'mood'], ['Green', 'habit'], ['Blue', 'skill']] as const) {
++    const last = chapters.filter((c) => c.layer === layer).at(-1)
++    if (!last) continue
++    out.push({ belt, stage: STAGE_OF[layer], chapter: last.chapter, day: last.day, daysInStage: last.day - from + 1 })
++    from = last.day + 1
++  }
++  return out
++}
++
++function outcomeOf(chapters: RepChapter[], days: RepDay[], chance: number): Outcome {
++  return {
++    chapters: chapters.length,
++    aiMinutes: chapters.reduce((t, c) => t + c.minutes, 0),
++    listenMinutes: days.reduce((t, d) => t + d.minutes, 0),
++    days: days.length,
++    practiceDays: days.filter((d) => d.sittings.length).length,
++    chance,
++  }
++}
++
++function full(input: RepInput): Required<Omit<RepInput, 'leadFor'>> {
++  return {
++    start: clamp(input.start, 0, GOOD_SCORE - 1),
++    minutesPerDay: clamp(Math.round(input.minutesPerDay), 5, 60),
++    sessionsPerWeek: clamp(Math.round(input.sessionsPerWeek), 1, 7),
++    stage: input.stage ?? 1,
++  }
++}
++
++/** The repetition schedule for one StateFlip. `baseChance` is the StateFlip's own chance (flipModel / flipNumbers). */
++export function repetitionPlan(input: RepInput, baseChance: number): RepPlan {
++  const inp = full(input)
++  const { chapters, days } = simulate(inp, input.leadFor ?? slotLeads, false)
++  const plateaus = detectPlateaus([inp.start, ...chapters.map((c) => c.scoreAfter)])
++  for (const i of plateaus) if (chapters[i - 1]) chapters[i - 1].plateau = true
++  const deloads = chapters.filter((c) => c.kind === 'deload').map((c) => c.chapter)
++  const chance = chanceWithRetention(chanceAt(baseChance, inp.sessionsPerWeek), deloads.length > 0)
++  return { input: inp, chapters, days, revisits: revisitsOf(chapters), deloads, belts: beltsOf(chapters), plateaus, outcome: outcomeOf(chapters, days, chance) }
++}
++
++/** The current linear chapter time model, on the same scheduler, minutes a day and practice days a week. */
++export function linearPlan(input: RepInput, baseChance: number): { chapters: RepChapter[]; days: RepDay[]; outcome: Outcome } {
++  const inp = full(input)
++  const { chapters, days } = simulate(inp, input.leadFor ?? slotLeads, true)
++  return { chapters, days, outcome: outcomeOf(chapters, days, chanceAt(baseChance, inp.sessionsPerWeek)) }
++}
++
++export interface Comparison {
++  linear: Outcome
++  repetition: Outcome
++  daysDelta: number
++  chanceDelta: number
++}
++
++export function compare(input: RepInput, baseChance: number): Comparison {
++  const linear = linearPlan(input, baseChance).outcome
++  const repetition = repetitionPlan(input, baseChance).outcome
++  return { linear, repetition, daysDelta: repetition.days - linear.days, chanceDelta: repetition.chance - linear.chance }
++}
++
++/* ============================================================ Sleep and the others */
++
++export function sleepRepetition(minutesPerDay = DEFAULT_REP_MINUTES, sessionsPerWeek = DEFAULT_SESSIONS_PER_WEEK, stage: Stage = 1): RepPlan {
++  return repetitionPlan({ start: BAD_SCORE, minutesPerDay, sessionsPerWeek, stage, leadFor: sleepLeads }, sleepFlip(stage).chance)
++}
++
++export function sleepComparison(minutesPerDay = DEFAULT_REP_MINUTES, sessionsPerWeek = DEFAULT_SESSIONS_PER_WEEK, stage: Stage = 1): Comparison {
++  return compare({ start: BAD_SCORE, minutesPerDay, sessionsPerWeek, stage, leadFor: sleepLeads }, sleepFlip(stage).chance)
++}
++
++/** Default for a StateFlip without a chapter plan: its chapters to flip set the start (chapters.startForChapters), practice slots per stage. */
++export function flipComparison(chapters: number, baseChance: number, minutesPerDay = DEFAULT_REP_MINUTES, sessionsPerWeek = DEFAULT_SESSIONS_PER_WEEK, stage: Stage = 1): Comparison {
++  return compare({ start: startForChapters(chapters, stage), minutesPerDay, sessionsPerWeek, stage }, baseChance)
++}
++
++/* ============================================================ Minimum effective dose */
++
++export interface Dose {
++  minutesPerDay: number
++  sessionsPerWeek: number
++  minutesPerWeek: number
++  days: number
++}
++
++/** The fewest minutes a week (then the fewest days) that still flip within MAX_DAYS. */
++export function minimumEffectiveDose(start = BAD_SCORE, stage: Stage = 1, leadFor: RepInput['leadFor'] = sleepLeads): Dose | null {
++  let best: Dose | null = null
++  for (let s = 1; s <= 7; s++) {
++    for (let m = 5; m <= 45; m += 5) {
++      const p = repetitionPlan({ start, minutesPerDay: m, sessionsPerWeek: s, stage, leadFor }, 0.5)
++      if (p.outcome.days > MAX_DAYS) continue
++      const w = m * s
++      if (!best || w < best.minutesPerWeek || (w === best.minutesPerWeek && p.outcome.days < best.days)) best = { minutesPerDay: m, sessionsPerWeek: s, minutesPerWeek: w, days: p.outcome.days }
++      break
++    }
++  }
++  return best
++}
++
++/* ============================================================ Streak tolerance */
++
++export interface MissedResult {
++  /** Score at the end of the plan after the missed days. */
++  score: number
++  /** The same plan without a miss. */
++  planned: number
++  /** Extra calendar days. */
++  extraDays: number
++  /** What a streak that resets to the start would leave. */
++  resetScore: number
++}
++
++/**
++ * What missed practice days cost. A missed day moves its sittings to the next
++ * practice day (the plan shifts by one day). Up to TOLERANCE_DAYS misses in a
++ * row cost no score; each one beyond costs DECAY_PER_DAY, never below the
++ * floor of the stage already earned (a belt is kept).
++ */
++export function applyMissedDays(plan: RepPlan, missed: number[]): MissedResult {
++  const planned = plan.chapters.at(-1)?.scoreAfter ?? plan.input.start
++  const sorted = [...new Set(missed)].sort((a, b) => a - b)
++  let decay = 0
++  let run = 0
++  let prev = -10
++  for (const d of sorted) {
++    run = d === prev + 1 ? run + 1 : 1
++    prev = d
++    if (run > TOLERANCE_DAYS) decay += DECAY_PER_DAY
++  }
++  const floor = STAGE_BAND[layerAt(Math.min(planned, GOOD_SCORE - 0.01))][0]
++  return { score: Math.max(floor, planned - decay), planned, extraDays: sorted.length, resetScore: plan.input.start }
++}
++
++/* ============================================================ Coach Planner forecast */
++
++export interface RepForecast {
++  linearDays: number
++  days: number
++  linearChance: number
++  chance: number
++  deloads: number
++  revisits: number
++}
++
++const FORECAST = new Map<string, RepForecast>()
++
++/** The Coach Planner's forecast with repetition: days to flip and chance, beside the linear model, for a StateFlip's chapters to flip. */
++export function repetitionForecast(chapters: number, baseChance: number, minutesPerDay = DEFAULT_REP_MINUTES, sleep = false, sessionsPerWeek = DEFAULT_SESSIONS_PER_WEEK): RepForecast {
++  const key = `${chapters}:${baseChance}:${minutesPerDay}:${sleep}:${sessionsPerWeek}`
++  const hit = FORECAST.get(key)
++  if (hit) return hit
++  const input: RepInput = sleep ? { start: BAD_SCORE, minutesPerDay, sessionsPerWeek, leadFor: sleepLeads } : { start: startForChapters(chapters), minutesPerDay, sessionsPerWeek }
++  const lin = linearPlan(input, baseChance).outcome
++  const rep = repetitionPlan(input, baseChance)
++  const out = { linearDays: lin.days, days: rep.outcome.days, linearChance: lin.chance, chance: rep.outcome.chance, deloads: rep.deloads.length, revisits: rep.chapters.reduce((t, c) => t + c.revisits.length, 0) }
++  FORECAST.set(key, out)
++  return out
++}
++
++/** Revisits per practice under the default schedule, for a list of chapters with layers and leads (the Wellness simulator's plan). */
++export function repeatsByLead(rows: { layer: Layer; scoreBefore: number; lead: { id: string; name: string } }[], start: number, minutesPerDay: number): Map<string, number> {
++  const byLayer: Record<Layer, { id: string; name: string }[]> = { mood: [], habit: [], skill: [] }
++  for (const r of rows) if (!byLayer[r.layer].some((x) => x.id === r.lead.id)) byLayer[r.layer].push(r.lead)
++  const leadFor = (layer: Layer, position: number) => {
++    const list = byLayer[layer].length ? byLayer[layer] : (rows[0] ? [rows[0].lead] : [slotLeads(layer, position)])
++    return list[Math.min(list.length - 1, Math.floor(position * list.length))]
++  }
++  const plan = repetitionPlan({ start, minutesPerDay, sessionsPerWeek: DEFAULT_SESSIONS_PER_WEEK, leadFor }, 0.5)
++  return new Map(plan.revisits.map((r) => [r.akp, r.gaps.length]))
++}
++
++/* ============================================================ Goals it moves */
++
++export interface GoalNumbers {
++  /** Reaches their StateFlip: the chance it works, linear (baseline) vs repetition (expected). */
++  stateflip: { baseline: number; expected: number }
++  /** Still in the journey on day 30, of the people who start (a model proxy for "still using after a month"). */
++  d30: { baseline: number; expected: number }
++}
++
++/** Share of starters still practising on a day: drop-outs spread evenly over the journey's days (assumption). */
++export function stillOnDay(day: number, chance: number, journeyDays: number, kept = 0): number {
++  const dropouts = DROPOUT_SHARE * (1 - chance) * (1 - kept)
++  return 1 - dropouts * Math.min(1, day / Math.max(1, journeyDays))
++}
++
++/** productGoals' CHAPTER_REPETITION_GOAL in numbers: sleep at a dose (default 15 min, 6 days a week). */
++export function repetitionGoalNumbers(minutesPerDay = DEFAULT_REP_MINUTES, sessionsPerWeek = DEFAULT_SESSIONS_PER_WEEK): GoalNumbers {
++  const c = sleepComparison(minutesPerDay, sessionsPerWeek)
++  const kept = RETAINED.deload + RETAINED.tolerance
++  return {
++    stateflip: { baseline: c.linear.chance, expected: c.repetition.chance },
++    d30: { baseline: stillOnDay(30, c.linear.chance, c.linear.days), expected: stillOnDay(30, c.linear.chance, c.repetition.days, kept) },
++  }
++}
+diff --git a/src/admin/data/productGoals.ts b/src/admin/data/productGoals.ts
+index c50e7f1..b6fba60 100644
+--- a/src/admin/data/productGoals.ts
++++ b/src/admin/data/productGoals.ts
+@@ -335,6 +335,22 @@ export interface FeatureLoop {
+   ifNotMet: string
+ }
+ 
++/**
++ * Chapter repetition (A76): the goals it moves. Primary: reaches their
++ * StateFlip; secondary: still using after a month. The baseline is the
++ * linear chapter time model at the same dose, and the expected value the
++ * repetition model's, both computed in chapterRepetition.ts
++ * (`repetitionGoalNumbers`), never typed here.
++ */
++export const CHAPTER_REPETITION_GOAL: { metrics: MetricId[]; baseline: string; doneWhen: string; measureNow: string; measureLater: string; status: LoopStatus } = {
++  metrics: ['stateflip', 'd30'],
++  baseline: 'The linear chapter time model at the same minutes a day and practice days a week (today’s chapters, listens and pace).',
++  doneWhen: `In the pilot, the repetition arm reaches the StateFlip at least 2 points more often than the linear arm and at least ${pct(STAGES[1].success)} (stage 1), and still using after a month is at least ${pct(T.d30)} and not below the linear arm.`,
++  measureNow: 'Simulated with the one model on Admin → Chapters → Repetition (sleep in full, the others by default); not measured on people.',
++  measureLater: 'Two pilot arms (linear vs repetition): the StateFlip read from check-ins, day-30 activity from accounts.',
++  status: 'shipped-sim',
++}
++
+ /**
+  * The business owner's ten metrics (J150 shortlist, A20), each placed in the
+  * tree: a goal id where one carries it, or `null` with where it waits.
+diff --git a/src/admin/data/wellnessSim.ts b/src/admin/data/wellnessSim.ts
+index fb5f537..4a9e751 100644
+--- a/src/admin/data/wellnessSim.ts
++++ b/src/admin/data/wellnessSim.ts
+@@ -15,6 +15,7 @@ import { akp3ByLegacy, type Tier } from './akp3/akp3'
+ import { chapterMinutes, listensFor, PACING, REPLAN_RULES, scheduleListens, SLEEP_FLIP_ID, type TimeChapter, type TimeDay } from './chapters'
+ import { generatePersonasV5, type PersonaV5 } from './personasV5'
+ import { sleepChapterPlan } from './sleepChapterPlan'
++import { repeatsByLead } from './chapterRepetition'
+ import { stateFlipById } from './stateFlips'
+ import { trajectory } from './stateFlipFormulas'
+ import { BAD_SCORE, GOOD_SCORE, layerAt, type Layer } from './stateFlipSleep'
+@@ -281,6 +282,8 @@ export interface FlipPlan {
+   firstDay: number
+   days: number
+   phases: { phase: Layer; chapters: number; minutes: number; leads: string[] }[]
++  /** Spaced revisits per practice name under the chapter repetition schedule (A76), for the plan's repeat markers. */
++  repeats: Record<string, number>
+ }
+ 
+ const PHASES: Layer[] = ['mood', 'habit', 'skill']
+@@ -325,6 +328,9 @@ export function planFlip(flip: string, c: Criteria, picks: FlipPicks, firstDay =
+     chapters.push({ chapter: n, layer, scoreBefore: before, scoreAfter: path[i + 1], minutes, listens, listenMinutes: minutes * listens, flip, lead })
+   }
+   const schedule = scheduleListens(chapters, c.minutes)
++  const byId = repeatsByLead(chapters, start, c.minutes)
++  const repeats: Record<string, number> = {}
++  for (const r of chapters) repeats[r.lead.name] = byId.get(r.lead.id) ?? 0
+   return {
+     flip,
+     title: stateFlipById(flip)?.title ?? flip,
+@@ -338,6 +344,7 @@ export function planFlip(flip: string, c: Criteria, picks: FlipPicks, firstDay =
+       const mine = chapters.filter((r) => r.layer === phase)
+       return { phase, chapters: mine.length, minutes: mine.reduce((s, r) => s + r.listenMinutes, 0), leads: [...new Set(mine.map((r) => r.lead.name))] }
+     }).filter((p) => p.chapters > 0),
++    repeats,
+   }
+ }
+ 
+diff --git a/src/admin/next/chapters/chapterModel.ts b/src/admin/next/chapters/chapterModel.ts
+index c281dbf..5b7816b 100644
+--- a/src/admin/next/chapters/chapterModel.ts
++++ b/src/admin/next/chapters/chapterModel.ts
+@@ -3,7 +3,7 @@
+  * /admin/next/chapters. Everything is read from the live data modules
+  * (chapters.ts, sleepChapterPlan.ts, stateFlips.ts); nothing here changes
+  * them. The one thing computed here is the repetitions PROPOSAL
+- * (docs/research/chapter-repetitions.md, rules R1–R6), deferred by the
++ * (docs/research/chapter-repetition-model.md, rules R1–R6), deferred by the
+  * product owner and not applied live: `proposalTime()` lays the same
+  * chapters and the same listens out under those rules, so today and the
+  * proposal compare like for like (same chapters, same minutes, different days).
+diff --git a/src/admin/pages/WellnessSimPage.tsx b/src/admin/pages/WellnessSimPage.tsx
+index d7b3627..fcb8418 100644
+--- a/src/admin/pages/WellnessSimPage.tsx
++++ b/src/admin/pages/WellnessSimPage.tsx
+@@ -1,3 +1,4 @@
++import { RELEASES } from '../../versions/releases'
+ import { AlertTriangle, Copy, Download, Image as ImageIcon, Info, Mic, Music, Octagon, Play, ScrollText } from 'lucide-react'
+ import { useMemo, useState, type ReactNode } from 'react'
+ import { AureliaLogo } from '../../components/ui/AureliaLogo'
+@@ -299,7 +300,7 @@ function PlanSection({ r }: { r: SimResult }) {
+                     <th className="py-6 pr-12 font-semibold">Phase</th>
+                     <th className="py-6 pr-12 font-semibold">Chapters</th>
+                     <th className="py-6 pr-12 font-semibold">Listening</th>
+-                    <th className="py-6 font-semibold">Led by</th>
++                    <th className="py-6 font-semibold">Led by{RELEASES.chapterRepetition && <span className="font-normal"> (↻ spaced revisits)</span>}</th>
+                   </tr>
+                 </thead>
+                 <tbody>
+@@ -308,7 +309,17 @@ function PlanSection({ r }: { r: SimResult }) {
+                       <td className="whitespace-nowrap py-8 pr-12"><span className={`mr-6 inline-block size-8 rounded-full ${PHASE_BAR[ph.phase]}`} />{PHASE_LABEL[ph.phase]}</td>
+                       <td className="py-8 pr-12 tabular-nums">{ph.chapters}</td>
+                       <td className="py-8 pr-12 tabular-nums">{ph.minutes} min</td>
+-                      <td className="py-8 text-adm-ink-2">{ph.leads.join(', ')}</td>
++                      <td className="py-8 text-adm-ink-2">
++                        {RELEASES.chapterRepetition
++                          ? ph.leads.map((name, i) => (
++                              <span key={name}>
++                                {i > 0 && ', '}
++                                {name}
++                                {(p.repeats[name] ?? 0) > 0 && <span className="ml-4 whitespace-nowrap rounded-full bg-adm-hover px-6 text-[13px] tabular-nums text-adm-ink" title={`Revisited ${p.repeats[name]} times at growing gaps (chapter repetition)`}>↻{p.repeats[name]}</span>}
++                              </span>
++                            ))
++                          : ph.leads.join(', ')}
++                      </td>
+                     </tr>
+                   ))}
+                 </tbody>
+diff --git a/src/admin/pages/lab/ChapterRepetition.tsx b/src/admin/pages/lab/ChapterRepetition.tsx
+new file mode 100644
+index 0000000..a245f05
+--- /dev/null
++++ b/src/admin/pages/lab/ChapterRepetition.tsx
+@@ -0,0 +1,317 @@
++import { useMemo, useState } from 'react'
++import {
++  BELTS, DEFAULT_REP_MINUTES, DEFAULT_SESSIONS_PER_WEEK, DELOAD_AFTER, flipComparison, INTERVALS, MAX_DAYS, MIN_DAYS_IN_STAGE, minimumEffectiveDose,
++  REP_CONSTANTS, repetitionGoalNumbers, sleepComparison, sleepRepetition, STAGE_NAME, TOLERANCE_DAYS, applyMissedDays, type Comparison, type RepPlan,
++} from '../../data/chapterRepetition'
++import { CHAPTER_REPETITION_GOAL, goal } from '../../data/productGoals'
++import { SLEEP_FLIP_ID } from '../../data/chapters'
++import { flipNumbers, stateFlipById, type StateFlip } from '../../data/stateFlips'
++import type { Layer } from '../../data/stateFlipSleep'
++
++/*
++ * Admin → Chapters → Repetition (A76). Every number is read from
++ * data/chapterRepetition.ts; nothing is typed in here. Text is 13px or more.
++ */
++
++const pct = (x: number) => `${Math.round(x * 100)}%`
++const signed = (n: number, unit = '') => `${n > 0 ? '+' : n < 0 ? '−' : '±'}${Math.abs(n)}${unit}`
++const weeks = (d: number) => `${(d / 7).toFixed(1)} weeks`
++
++const LAYER_FILL: Record<Layer, string> = { mood: 'var(--color-adm-s3)', habit: 'var(--color-adm-s4)', skill: 'var(--color-adm-s1)' }
++const BELT_FILL: Record<string, string> = { White: '#ffffff', Yellow: '#f2c14e', Green: '#1baf7a', Blue: '#2a78d6', Black: '#1c1a17' }
++const EXAMPLES = ['SF-MEN-01', 'SF-EMO-12', 'SF-REL-11', 'SF-SPI-10']
++
++function Slider({ label, value, min, max, step = 1, suffix, onChange }: { label: string; value: number; min: number; max: number; step?: number; suffix: string; onChange: (v: number) => void }) {
++  return (
++    <label className="flex min-w-0 flex-col gap-4">
++      <span className="flex justify-between text-13 font-medium text-adm-ink-2">
++        {label} <b className="tabular-nums text-adm-ink">{value}{suffix}</b>
++      </span>
++      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="w-full accent-adm-ink" />
++    </label>
++  )
++}
++
++function Tile({ label, value, sub }: { label: string; value: string; sub: string }) {
++  return (
++    <div className="flex min-w-0 flex-col gap-4 rounded-12 border border-adm-line bg-adm-surface p-12">
++      <span className="text-13 font-medium text-adm-muted">{label}</span>
++      <span className="text-22 font-semibold tabular-nums leading-tight text-adm-ink">{value}</span>
++      <span className="text-13 text-adm-ink-2">{sub}</span>
++    </div>
++  )
++}
++
++/* ------------------------------------------------------------ Heatmap */
++
++function Heatmap({ plan }: { plan: RepPlan }) {
++  const akps = plan.revisits
++  const cols = plan.chapters
++  const maxOver = 2
++  return (
++    <div className="flex min-w-0 flex-col gap-8">
++      <div className="overflow-x-auto" data-rep-heatmap>
++        <table className="border-separate border-spacing-[2px] text-13" aria-label="Practices by chapter: introduced, revisited, deload">
++          <thead>
++            <tr>
++              <th className="sticky left-0 z-10 min-w-[180px] bg-adm-surface pr-8 text-left font-medium text-adm-muted">Overload</th>
++              {cols.map((c) => (
++                <th key={c.chapter} className="h-28 w-16 min-w-16 p-0 align-bottom" title={`Chapter ${c.chapter}: ${c.minutes} min, ${c.reps} rep${c.reps > 1 ? 's' : ''}, difficulty ${c.difficulty}${c.kind === 'deload' ? ', deload' : ''}`}>
++                  <div className="mx-auto w-full rounded-t-2" style={{ height: `${c.kind === 'deload' ? 6 : 8 + (c.overload / maxOver) * 18}px`, background: c.kind === 'deload' ? 'var(--color-adm-line)' : LAYER_FILL[c.layer] }} />
++                </th>
++              ))}
++            </tr>
++          </thead>
++          <tbody>
++            {akps.map((r) => (
++              <tr key={r.akp}>
++                <th scope="row" className="sticky left-0 z-10 max-w-[220px] truncate bg-adm-surface pr-8 text-left font-normal text-adm-ink" title={r.name}>
++                  {r.name}
++                  <span className="ml-6 tabular-nums text-adm-muted">×{r.gaps.length}</span>
++                </th>
++                {cols.map((c) => {
++                  const lead = c.lead.id === r.akp
++                  const intro = r.chapters[0] === c.chapter
++                  const rev = c.revisits.includes(r.akp)
++                  const deload = c.kind === 'deload'
++                  const bg = intro ? 'var(--color-adm-ink)' : rev ? 'var(--color-adm-s5)' : lead ? 'var(--color-adm-ink-2)' : deload ? 'var(--color-adm-hover)' : 'transparent'
++                  return (
++                    <td
++                      key={c.chapter}
++                      className="h-20 w-16 min-w-16 rounded-2 p-0"
++                      style={{ background: bg, opacity: lead && !intro ? 0.45 : 1, outline: deload ? '1px dashed var(--color-adm-line)' : undefined }}
++                      title={intro ? `Introduced in chapter ${c.chapter} (day ${c.day})` : rev ? `Revisited in chapter ${c.chapter} (day ${c.day})` : lead ? `Leads chapter ${c.chapter}` : undefined}
++                    />
++                  )
++                })}
++              </tr>
++            ))}
++            <tr>
++              <th scope="row" className="sticky left-0 z-10 bg-adm-surface pr-8 text-left font-medium text-adm-muted">Chapter</th>
++              {cols.map((c) => (
++                <td key={c.chapter} className={`w-16 min-w-16 p-0 text-center tabular-nums ${c.kind === 'deload' ? 'font-semibold text-adm-ink' : 'text-adm-muted'}`}>
++                  {c.kind === 'deload' ? 'D' : c.chapter % 5 === 0 ? c.chapter : ''}
++                </td>
++              ))}
++            </tr>
++          </tbody>
++        </table>
++      </div>
++      <ul className="flex flex-wrap gap-x-16 gap-y-4 text-13 text-adm-ink-2">
++        <li className="flex items-center gap-6"><span className="inline-block size-12 rounded-2 bg-adm-ink" />First time (introduced)</li>
++        <li className="flex items-center gap-6"><span className="inline-block size-12 rounded-2 bg-adm-ink-2 opacity-45" />Leads again</li>
++        <li className="flex items-center gap-6"><span className="inline-block size-12 rounded-2 bg-adm-s5" />Spaced revisit</li>
++        <li className="flex items-center gap-6"><span className="inline-block size-12 rounded-2 border border-dashed border-adm-line bg-adm-hover" />Deload chapter (D)</li>
++        <li className="flex items-center gap-6"><span className="inline-block h-12 w-6 rounded-t-2 bg-adm-s1" />Bar height: overload step</li>
++      </ul>
++    </div>
++  )
++}
++
++/* ------------------------------------------------------------ Calendar */
++
++function Calendar({ plan }: { plan: RepPlan }) {
++  const deloadDays = new Set(plan.chapters.filter((c) => c.kind === 'deload').map((c) => c.day))
++  const max = Math.max(...plan.days.map((d) => d.cap))
++  const rows: (typeof plan.days)[] = []
++  for (let i = 0; i < plan.days.length; i += 7) rows.push(plan.days.slice(i, i + 7))
++  return (
++    <div className="flex min-w-0 flex-col gap-6" data-rep-calendar>
++      <div className="grid grid-cols-[48px_repeat(7,minmax(0,1fr))] gap-2 text-13 text-adm-muted">
++        <span />
++        {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => <span key={d} className="text-center">{d}</span>)}
++        {rows.map((w, i) => (
++          <div key={i} className="contents">
++            <span className="tabular-nums">Wk {i + 1}</span>
++            {w.map((d) => (
++              <span
++                key={d.day}
++                className="flex h-20 items-center justify-center rounded-2 text-13 tabular-nums"
++                title={`Day ${d.day}: ${d.rest ? 'rest' : `${d.minutes} of ${d.cap} min, ${d.sittings.length} sitting${d.sittings.length === 1 ? '' : 's'}`}${deloadDays.has(d.day) ? ', deload' : ''}`}
++                style={{
++                  background: d.rest ? 'var(--color-adm-hover)' : `color-mix(in srgb, var(--color-adm-s1) ${Math.round(20 + (d.minutes / max) * 70)}%, transparent)`,
++                  color: d.rest ? undefined : 'var(--color-adm-ink)',
++                  outline: deloadDays.has(d.day) ? '2px solid var(--color-adm-s5)' : undefined,
++                }}
++              >
++                {d.rest || !d.minutes ? '' : d.minutes}
++              </span>
++            ))}
++          </div>
++        ))}
++      </div>
++      <p className="text-13 text-adm-muted">Minutes per day; grey = rest day; a purple outline = a day with a deload chapter. Week 1 runs at two thirds of the minutes.</p>
++    </div>
++  )
++}
++
++/* ------------------------------------------------------------ Belts */
++
++function Ladder({ plan }: { plan: RepPlan }) {
++  const reached = new Map(plan.belts.map((b) => [b.belt, b]))
++  const minFor: Record<string, number | undefined> = { Yellow: MIN_DAYS_IN_STAGE.mood, Green: MIN_DAYS_IN_STAGE.habit, Blue: MIN_DAYS_IN_STAGE.skill }
++  return (
++    <ol className="flex min-w-0 flex-col gap-6" data-rep-ladder>
++      {[...BELTS].reverse().map((b) => {
++        const r = reached.get(b.belt)
++        const stage = b.stage === 'start' || b.stage === 'flip' ? null : STAGE_NAME[b.stage]
++        return (
++          <li key={b.belt} className="flex min-w-0 items-start gap-10 rounded-8 border border-adm-line p-10">
++            <span className="mt-2 inline-block h-12 w-32 shrink-0 rounded-2 border border-adm-line" style={{ background: BELT_FILL[b.belt] }} aria-hidden="true" />
++            <div className="flex min-w-0 flex-1 flex-col gap-2">
++              <span className="text-13 font-semibold text-adm-ink">{b.belt}{stage ? ` · ${stage}` : ''}</span>
++              <span className="text-13 text-adm-ink-2">{b.means}</span>
++            </div>
++            <span className="shrink-0 text-right text-13 tabular-nums text-adm-ink-2">
++              {r ? (r.belt === 'White' ? 'Day 1' : `Day ${r.day} · ch. ${r.chapter}`) : 'After the flip'}
++              {r && minFor[r.belt] !== undefined && <span className="block text-adm-muted">{r.daysInStage} days in grade (min {minFor[r.belt]})</span>}
++            </span>
++          </li>
++        )
++      })}
++    </ol>
++  )
++}
++
++/* ------------------------------------------------------------ Comparison */
++
++function CompareTable({ rows }: { rows: { name: string; c: Comparison; plan: boolean }[] }) {
++  return (
++    <div className="overflow-x-auto">
++      <table className="w-full min-w-[620px] text-left text-13" data-rep-compare>
++        <thead className="text-adm-muted">
++          <tr className="border-b border-adm-line">
++            <th className="py-6 pr-10 font-medium">StateFlip</th>
++            <th className="py-6 pr-10 text-right font-medium">Chapters</th>
++            <th className="py-6 pr-10 text-right font-medium">Days, linear</th>
++            <th className="py-6 pr-10 text-right font-medium">Days, repetition</th>
++            <th className="py-6 pr-10 text-right font-medium">Chance, linear</th>
++            <th className="py-6 text-right font-medium">Chance, repetition</th>
++          </tr>
++        </thead>
++        <tbody className="text-adm-ink">
++          {rows.map(({ name, c, plan }) => (
++            <tr key={name} className="border-b border-adm-line last:border-0">
++              <td className="py-6 pr-10">{name}{!plan && <span className="ml-6 text-adm-muted">(default)</span>}</td>
++              <td className="py-6 pr-10 text-right tabular-nums">{c.linear.chapters} → {c.repetition.chapters}</td>
++              <td className="py-6 pr-10 text-right tabular-nums">{c.linear.days}</td>
++              <td className="py-6 pr-10 text-right font-semibold tabular-nums">{c.repetition.days} <span className="font-normal text-adm-muted">({signed(c.daysDelta)})</span></td>
++              <td className="py-6 pr-10 text-right tabular-nums">{pct(c.linear.chance)}</td>
++              <td className="py-6 text-right font-semibold tabular-nums">{pct(c.repetition.chance)} <span className="font-normal text-adm-muted">({signed(Math.round(c.chanceDelta * 100), ' pts')})</span></td>
++            </tr>
++          ))}
++        </tbody>
++      </table>
++    </div>
++  )
++}
++
++/* ------------------------------------------------------------ Section */
++
++export function RepetitionSection() {
++  const [mins, setMins] = useState(DEFAULT_REP_MINUTES)
++  const [perWeek, setPerWeek] = useState(DEFAULT_SESSIONS_PER_WEEK)
++  const plan = useMemo(() => sleepRepetition(mins, perWeek), [mins, perWeek])
++  const cmp = useMemo(() => sleepComparison(mins, perWeek), [mins, perWeek])
++  const others = useMemo(
++    () =>
++      EXAMPLES.map((id) => stateFlipById(id))
++        .filter((f): f is StateFlip => f != null)
++        .map((f) => {
++          const n = flipNumbers(f)
++          return { name: f.title, c: flipComparison(n.medianChapters, n.meanChance, mins, perWeek), plan: false }
++        }),
++    [mins, perWeek],
++  )
++  const med = useMemo(() => minimumEffectiveDose(), [])
++  const goals = useMemo(() => repetitionGoalNumbers(mins, perWeek), [mins, perWeek])
++  const missedOne = applyMissedDays(plan, [10])
++  const sleepName = stateFlipById(SLEEP_FLIP_ID)?.title ?? 'Sleep'
++  const revisitCount = plan.chapters.reduce((t, c) => t + c.revisits.length, 0)
++  return (
++    <div className="flex min-w-0 flex-col gap-20" data-rep-section>
++      <div className="grid min-w-0 gap-16 lg:max-w-[640px] lg:grid-cols-2">
++        <Slider label="Listening a day" value={mins} min={5} max={45} step={5} suffix=" min" onChange={setMins} />
++        <Slider label="Practice days a week" value={perWeek} min={1} max={7} suffix="" onChange={setPerWeek} />
++      </div>
++
++      <div className="grid min-w-0 grid-cols-2 gap-12 lg:grid-cols-4">
++        <Tile label="Days to flip" value={`${cmp.repetition.days}`} sub={`linear ${cmp.linear.days} (${signed(cmp.daysDelta)}), ${weeks(cmp.repetition.days)}`} />
++        <Tile label="Chance it works" value={pct(cmp.repetition.chance)} sub={`linear ${pct(cmp.linear.chance)} (${signed(Math.round(cmp.chanceDelta * 100), ' pts')})`} />
++        <Tile label="Chapters made" value={`${cmp.repetition.chapters}`} sub={`linear ${cmp.linear.chapters}; ${plan.deloads.length} deloads`} />
++        <Tile label="Listening minutes" value={`${cmp.repetition.listenMinutes}`} sub={`linear ${cmp.linear.listenMinutes}; ${revisitCount} spaced revisits`} />
++      </div>
++
++      <div className="flex min-w-0 flex-col gap-8">
++        <h3 className="text-15 font-semibold text-adm-ink">Training calendar: practices × chapters, {sleepName.toLowerCase()}</h3>
++        <p className="text-13 text-adm-ink-2">
++          Each row is a practice (the lead technique of a chapter); each column a chapter. A practice is revisited inside later chapters at growing gaps ({INTERVALS.join(', ')} days), never inside a chapter it leads. Length and difficulty step up inside each stage; after {DELOAD_AFTER} build chapters comes a lighter deload chapter that consolidates.
++        </p>
++        <Heatmap plan={plan} />
++      </div>
++
++      <div className="grid min-w-0 gap-20 lg:grid-cols-2">
++        <div className="flex min-w-0 flex-col gap-8">
++          <h3 className="text-15 font-semibold text-adm-ink">Stage ladder</h3>
++          <p className="text-13 text-adm-ink-2">Learn, practise, automate: like belts, each with a minimum time in grade, so a step is earned over days, not in one evening.</p>
++          <Ladder plan={plan} />
++        </div>
++        <div className="flex min-w-0 flex-col gap-8">
++          <h3 className="text-15 font-semibold text-adm-ink">Day by day</h3>
++          <Calendar plan={plan} />
++        </div>
++      </div>
++
++      <div className="flex min-w-0 flex-col gap-8">
++        <h3 className="text-15 font-semibold text-adm-ink">Linear vs repetition, like for like</h3>
++        <p className="text-13 text-adm-ink-2">
++          Both at {mins} minutes a day and {perWeek} practice {perWeek === 1 ? 'day' : 'days'} a week, on the same scheduler and the same score model. Linear is today’s chapter time model; repetition adds the mechanics below. Sleep has its own practice plan; the others use the default (practice slots per stage), from their chapters to flip.
++        </p>
++        <CompareTable rows={[{ name: sleepName, c: cmp, plan: true }, ...others]} />
++      </div>
++
++      <div className="flex min-w-0 flex-col gap-6 rounded-12 border border-adm-line bg-adm-bg p-14" data-rep-goal>
++        <h3 className="text-15 font-semibold text-adm-ink">Goals it moves</h3>
++        <p className="text-13 text-adm-ink">
++          <b>{goal('stateflip').label}</b>: {pct(goals.stateflip.baseline)} with the linear model → {pct(goals.stateflip.expected)} with repetition. <b>{goal('d30').label}</b> (modelled as still practising on day 30, of those who start): {pct(goals.d30.baseline)} → {pct(goals.d30.expected)}. Sleep at {mins} min, {perWeek} days a week.
++        </p>
++        <p className="text-13 text-adm-ink-2">Done when: {CHAPTER_REPETITION_GOAL.doneWhen}</p>
++      </div>
++
++      <div className="grid min-w-0 gap-12 lg:grid-cols-3">
++        <Tile label="Minimum effective dose" value={med ? `${med.minutesPerWeek} min a week` : '–'} sub={med ? `${med.minutesPerDay} min × ${med.sessionsPerWeek} days still flips sleep in ${med.days} days (limit ${MAX_DAYS})` : 'No dose flips within the limit'} />
++        <Tile label="Plateaus in this plan" value={String(plan.plateaus.length)} sub="A plateau (under 2 points over 4 chapters) triggers a change of practice in the live plan" />
++        <Tile label="A missed day" value={missedOne.score === missedOne.planned ? 'No reset' : `−${(missedOne.planned - missedOne.score).toFixed(1)}`} sub={`Up to ${TOLERANCE_DAYS} missed days in a row cost nothing; the plan moves by a day. A streak that resets would go back to ${missedOne.resetScore}.`} />
++      </div>
++
++      <div className="flex min-w-0 flex-col gap-8">
++        <h3 className="text-15 font-semibold text-adm-ink">The mechanics and their basis</h3>
++        <div className="overflow-x-auto">
++          <table className="w-full min-w-[640px] text-left text-13" data-rep-rules>
++            <thead className="text-adm-muted">
++              <tr className="border-b border-adm-line">
++                <th className="py-6 pr-10 font-medium">Mechanic</th>
++                <th className="py-6 pr-10 font-medium">Value</th>
++                <th className="py-6 pr-10 font-medium">Label</th>
++                <th className="py-6 font-medium">Basis</th>
++              </tr>
++            </thead>
++            <tbody>
++              {REP_CONSTANTS.map((r) => (
++                <tr key={r.id} className="border-b border-adm-line align-top last:border-0">
++                  <td className="py-6 pr-10 font-medium text-adm-ink">{r.name}</td>
++                  <td className="py-6 pr-10 text-adm-ink">{r.value}</td>
++                  <td className="py-6 pr-10">
++                    <span className={`inline-block rounded-full px-8 py-2 text-13 ${r.label === 'research' ? 'bg-adm-good/15 text-adm-good-ink' : 'bg-adm-hover text-adm-ink-2'}`}>{r.label === 'research' ? 'Research' : 'Assumption'}</span>
++                  </td>
++                  <td className="py-6 text-adm-ink-2">{r.basis}</td>
++                </tr>
++              ))}
++            </tbody>
++          </table>
++        </div>
++        <p className="text-13 text-adm-muted">Simulated with the one model; not measured on real people. The live plan re-plans from check-ins, which is how these numbers will be corrected.</p>
++      </div>
++    </div>
++  )
++}
+diff --git a/src/admin/pages/lab/ChaptersPage.tsx b/src/admin/pages/lab/ChaptersPage.tsx
+index 5cd3453..4970258 100644
+--- a/src/admin/pages/lab/ChaptersPage.tsx
++++ b/src/admin/pages/lab/ChaptersPage.tsx
+@@ -27,6 +27,10 @@ import { akpByIdAny } from '../../data/akps'
+ import { MEDIA, type Media } from '../../data/costModel'
+ import { BAD_SCORE, GOOD_SCORE, LAYER_TEXT, MILESTONES, type Layer } from '../../data/stateFlipSleep'
+ import { flipNumbers, stateFlipById, type StateFlip } from '../../data/stateFlips'
++import { repetitionPlan, linearPlan, sleepLeads } from '../../data/chapterRepetition'
++import { sleepFlip } from '../../data/flipModel'
++import { RELEASES } from '../../../versions/releases'
++import { RepetitionSection } from './ChapterRepetition'
+ 
+ /*
+  * Admin → AI brain → Chapters (U170, J226). The business owner's one unit:
+@@ -47,6 +51,7 @@ const TOC: TocItem[] = [
+   { id: 'ch-anatomy', label: 'One chapter, taken apart' },
+   { id: 'ch-cost', label: 'Cost per chapter' },
+   { id: 'ch-time', label: 'Time: minutes, listens, days' },
++  ...(RELEASES.chapterRepetition ? [{ id: 'ch-repetition', label: 'Repetition: the dose of practice' }] : []),
+   { id: 'ch-planner', label: 'Game plan simulator' },
+ ]
+ 
+@@ -573,6 +578,12 @@ function Planner() {
+   const atN = Math.min(at, plan.chapters - 1)
+   const re = useMemo(() => (check ? replan(plan, check, atN) : null), [plan, check, atN])
+   const shown = re?.plan ?? plan
++  const rep = useMemo(() => {
++    if (!RELEASES.chapterRepetition) return null
++    const input = { start, minutesPerDay: mins, sessionsPerWeek: days, leadFor: sleepLeads }
++    const base = sleepFlip().chance
++    return { lin: linearPlan(input, base).outcome, rep: repetitionPlan(input, base).outcome }
++  }, [start, mins, days])
+   const reset = () => setCheck(null)
+   return (
+     <div className="flex min-w-0 flex-col gap-16" data-planner>
+@@ -610,6 +621,11 @@ function Planner() {
+           Over {shown.calendarDays} calendar days ({shown.weeks} {shown.weeks === 1 ? 'week' : 'weeks'}) · cost {usd(shown.cost)} for one person · chance it works {pct(shown.chance)} (the sleep group’s average, from the one model)
+           {re && ` · ${shown.played} already played`}
+         </p>
++        {rep && (
++          <p className="mt-6 text-13 text-adm-ink" data-plan-repetition>
++            With chapter repetition at these minutes and days: <b className="tabular-nums">{rep.rep.days} calendar days</b> to flip against {rep.lin.days} for the linear model, chance it works {pct(rep.rep.chance)} against {pct(rep.lin.chance)} (spaced revisits, overload and deloads; see Repetition above).
++          </p>
++        )}
+       </div>
+ 
+       <div className="flex flex-wrap items-end gap-12">
+@@ -756,6 +772,12 @@ export function ChaptersPage() {
+             <TimeSection />
+           </Panel>
+ 
++          {RELEASES.chapterRepetition && (
++            <Panel id="ch-repetition" title="Repetition: the dose of practice" description="How training in fitness, martial arts and sport doses practice, applied to chapters: reps and minutes, practice days a week, overload as the score rises, spaced revisits, deloads, belts, the minimum dose and a streak that forgives a missed day. Sleep in full; the others by default.">
++              <RepetitionSection />
++            </Panel>
++          )}
++
+           <Panel id="ch-planner" title="Game plan simulator (the Coach Planner)" description="Give a start score and the time someone has; the planner lays the chapters across days, lighter on busy days. Then answer a check-in and see how it re-plans.">
+             <Planner />
+           </Panel>
+diff --git a/src/lib/coachPlanner.ts b/src/lib/coachPlanner.ts
+index 2b358a3..4483853 100644
+--- a/src/lib/coachPlanner.ts
++++ b/src/lib/coachPlanner.ts
+@@ -14,6 +14,7 @@
+ 
+ import { z } from 'zod'
+ import { DEFAULT_MINUTES_PER_DAY, SLEEP_FLIP_ID, livePlan, type LivePlan, type Sitting } from '../admin/data/chapters'
++import { repetitionForecast, type RepForecast } from '../admin/data/chapterRepetition'
+ import { flipNumbers, stateFlipById, stateFlips, type StateFlip } from '../admin/data/stateFlips'
+ import { readJson, writeJson } from './storage'
+ 
+@@ -94,6 +95,8 @@ export interface PlanView {
+   next: Sitting | null
+   /** Sittings by calendar date (the plan now). */
+   byDate: Map<string, Sitting[]>
++  /** The forecast with chapter repetition (A76): days to flip and chance beside the linear model, at this plan's minutes a day. */
++  repetition: RepForecast
+ }
+ 
+ /** A StateFlip's chapters to flip in the model; sleep uses the full 42-chapter plan. */
+@@ -119,7 +122,9 @@ export function planView(entry: PlanEntry, index: number, all: PlannerCheckIn[],
+   // Next sitting: the first of the plan day after the check-ins so far.
+   const nextDay = live.now.schedule[Math.min(mine.length, live.now.schedule.length - 1)]
+   const next = live.chaptersLeft > 0 ? (nextDay?.sittings.find((s) => s.listen === 1) ?? nextDay?.sittings[0] ?? null) : null
+-  return { entry, flip, colour: PLAN_COLOURS[index % PLAN_COLOURS.length], title: flip.title, live, today: dayNow, checkIns: mine.length, next, byDate }
++  const n = flipNumbers(flip)
++  const repetition = repetitionForecast(chaptersOf(flip), n.meanChance, entry.minutesPerDay, flip.id === SLEEP_FLIP_ID)
++  return { entry, flip, colour: PLAN_COLOURS[index % PLAN_COLOURS.length], title: flip.title, live, today: dayNow, checkIns: mine.length, next, byDate, repetition }
+ }
+ 
+ export function plannerViews(state: PlannerState, today = isoDay()): PlanView[] {
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 8361d7d..7eab289 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -116,6 +116,8 @@ export const RELEASES = {
+   akpInsights: BUILD.environment !== 'production',
+   /** StateFlip depth (U217, J304; asks A3, A52, A31): a trajectory with sliders for every StateFlip (StateFlips → Any StateFlip and each drawer), cost and predicted uplift for each chapter with today vs the repetitions proposal, and the Cost report's three metric lines over chapters or calendar weeks. Views over the one model only; no live number changes. Staging only until asked. */
+   stateFlipDepth: BUILD.environment !== 'production',
++  /** Admin → Chapters → Repetition (A76): the chapter repetition model borrowed from training (dose, frequency, overload, spaced revisits, deloads, belts, minimum dose, streak tolerance), its schedule for sleep and the default for the others, linear vs repetition like for like, and repeat markers in the Wellness simulator's chapter plan. Staging only until asked. */
++  chapterRepetition: BUILD.environment !== 'production',
+   /** Admin → AI brain → AKP Explorer (U218, J305; A37): the whole catalogue as a filterable graph (media, layer, function, source, usage, connection type) with saved snapshots, an AKP health monitor and the catalogue's version history. Staging only until asked. */
+   akpExplorer: BUILD.environment !== 'production',
+   /** Admin → AI brain → AKP 3.0 (U223, J312): the red-team roast of AKP 2.1 and the final structure it produced (3.0 ids and names, core / extended / dormant, evidence and review fields). On: the old AKP proposals 1.0, 2.0 and 2.1 leave the menu and redirect to /admin/akp-3, and AKPs, Explorer, Insights and Big picture show 3.0 ids and names. A view layer: the live AKP data is unchanged. Staging only until asked. */
+-- 
+2.43.0
+

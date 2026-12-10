@@ -1,6 +1,6 @@
 # Chapter repetition model: the dose of practice, from training
 
-> **Modelled on staging (A76, U251, J340, 10 Dec 2026).** The model is `src/admin/data/chapterRepetition.ts` (pure, tested in `chapterRepetition.test.ts`), shown on Admin → Chapters → Repetition (flag `RELEASES.chapterRepetition`, staging only). It is **not** the live plan: `chapters.ts` (the linear chapter time model) is unchanged, and the Coach Planner shows the repetition forecast beside its own. Sections 1–7 are the research of the first draft (J244, 4 Dec), extended; "The model" below is what was built from it.
+> **Modelled on staging (A76, U252, J341, 10 Dec 2026).** The model is `src/admin/data/chapterRepetition.ts` (pure, tested in `chapterRepetition.test.ts`), shown on Admin → Chapters → Repetition (flag `RELEASES.chapterRepetition`, staging only). It is **not** the live plan: `chapters.ts` (the linear chapter time model) is unchanged, and the Coach Planner shows the repetition forecast beside its own. Sections 1–7 are the research of the first draft (J244, 4 Dec), extended; "The model" below is what was built from it.
 
 *J244, 4 Dec 2026. The business owner: "Chapter model needs mechanics for existing training process models.. like fitness world, martial arts or sport world. The repetitions - amounts of doing something for getting effect. Pls research this into this chapter model." Brief: `docs/briefs/2026-12-04-chapter-reps-business-dimensions.md`.*
 

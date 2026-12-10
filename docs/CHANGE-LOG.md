@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-10 — Chapter repetition model (U252, J341)
+
+The business owner's A76: training's repetition mechanics in the chapter model. `src/admin/data/chapterRepetition.ts` (pure, tested): dose (minutes and reps), frequency (practice days a week), progressive overload, spaced revisits at growing intervals, deload chapters, skill stages as belts with time in grade, minimum effective dose, plateau detection and streak tolerance, over the one model's uplift. Linear vs repetition like for like: sleep at 15 min × 6 days 71 vs 75 days, 56% vs 54% chance. Admin → Chapters → Repetition (heatmap, stage ladder, calendar, sliders, comparison, goals, mechanics), Wellness simulator repeat markers, the Coach Planner forecast, `CHAPTER_REPETITION_GOAL` in productGoals. Research: `docs/research/chapter-repetition-model.md` (the draft, renamed and rewritten). Staging only (`RELEASES.chapterRepetition`).
+
+Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-10 — Predictions: forecasts, feature chances, per-1,000 lens (U251, J340)
 
 Admin → Overview → Predictions, staging only (`RELEASES.brainPredict`), for the business owner's asks A51, A1, A5 and A59. Product, Wellness and Business core metrics forecast over the roadmap phases as ranges with drivers and the chance of each target (targets from `productGoals.ts`); every feature ranked against the targets with a pick-features selector; cost, StateFlips won and value per 1,000 sessions, won StateFlips and sign-ups, also as a Dashboard strip. All simulated.

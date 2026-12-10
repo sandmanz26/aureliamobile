@@ -1,6 +1,6 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J340** · updated 10 Dec 2026
+**Covers up to J341** · updated 10 Dec 2026
 
 The short, current working knowledge for any AI (or developer) picking this up.
 Read this, then `docs/HANDOFF.md` ("Start here for a new agent", then §4 for
@@ -448,3 +448,4 @@ The spec's progression numbers are simulated; show them as targets. The only mea
 - **Retreat landing (U167/U168):** /landing1–3 are live on staging and production (flag `retreatLanding` true); lo-fi, placeholders only.
 - **Per-chapter view (U165, J221):** `sleepChapterPlan.ts` derives chapters 1–42 from `trajectory(25)` (the one model) and assigns five AKPs per chapter (our draft). If the model changes, the table follows; keep the AKP ids in the catalogue (the test checks). When answering the business owner: more AKPs is not automatically better; reviewed, linked and measured AKPs are. He compares Aurelia to Insight Timer: library vs. path, content vs. outcome. A61 (brand design system, Kayak/Momondo + app, for Claude at scale) is open.
 - **Desktop alignment (U166, J222):** a page header outside the `max-w-[960px]` content wrapper must pad to that column (`lg:px-[max(24px,calc((100%-960px)/2+24px))]`) or the title drifts from the sections; Lucide `Play` sits 1/24 of its size right of centre (bbox 6–20), so a geometrically centred glyph needs that shift.
+- Chapter repetition (A76, J341, U252, staging): `chapterRepetition.ts` is a scheduler over the one model's uplift, not a second model; compare it with linear only through `compare` / `sleepComparison` (same scheduler, same minutes and practice days). Its chance gain is one labelled retention assumption. Other StateFlips use practice slots until they get a per-chapter AKP plan. The research doc is `docs/research/chapter-repetition-model.md` (the old chapter-repetitions.md, renamed). Not the live plan until the product owner asks.
