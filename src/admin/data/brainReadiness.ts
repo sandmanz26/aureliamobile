@@ -12,6 +12,7 @@ import { frameworkSummary } from './mediaFrameworks'
 import { OWNER_ASKS } from './ownerAsks'
 import { summaryV5 } from './personasV5'
 import { flipBasis } from './stateFlipDepth'
+import { SHIPPED_IDS, type ApprovedFeatureId } from './productGoals'
 import { stateFlips } from './stateFlips'
 
 /**
@@ -235,9 +236,12 @@ export const THINKING_REAL = new Set<DimensionId>(['knowledge'])
 
 /**
  * The one place to edit. Weights sum to 1. Judgement scores are 0–100 whole
- * numbers with a one-line reason; change them with the reason.
+ * numbers with a one-line reason; change them with the reason. This is the
+ * configuration before the approved features shipped (v5); `SHIPPED_JUDGEMENTS`
+ * below re-judges what a shipped feature changes, and `READINESS_CONFIG` is
+ * the result.
  */
-export const READINESS_CONFIG: ReadinessConfig = {
+export const READINESS_BEFORE: ReadinessConfig = {
   version: 'v5',
   lastReviewed: '2026-12-09',
   weights: {
@@ -326,6 +330,38 @@ export const READINESS_CONFIG: ReadinessConfig = {
   },
 }
 
+/**
+ * Judgements a shipped (sim) feature changes (U260, J349). Design side only:
+ * a module in the repo is a design that runs, not something real people use,
+ * so no real-side judgement moves and production readiness reads none of this.
+ */
+export const SHIPPED_JUDGEMENTS: { feature: ApprovedFeatureId; target: { dimension: DimensionId; side: Side } | 'design'; score: number; why: string }[] = [
+  { feature: 'match', target: { dimension: 'knowledge', side: 'built' }, score: 64, why: 'AKP 3.0 is the final structure after the red team: ids, names and tiers are fixed; chapter plans exist for sleep, stress, anxiety and low mood.' },
+  { feature: 'match', target: { dimension: 'wellness', side: 'built' }, score: 60, why: 'Sleep, stress, anxiety and low mood are planned chapter by chapter with named AKPs; the other 121 StateFlips run on the model’s average path; plans await the wellness reviewer.' },
+  { feature: 'match', target: { dimension: 'personal', side: 'built' }, score: 66, why: 'Onboarding questions place a person in a cluster, and the person’s own sentence is matched to a StateFlip by meaning with a clarifying question; the clusters and states are partly ours.' },
+  { feature: 'safety', target: { dimension: 'safety', side: 'built' }, score: 45, why: 'A brief screener with a helpline route and an AI-labelled contraindication list per AKP exist in code and are tested; neither is live and the wording is not yet reviewed by a clinician.' },
+  { feature: 'checkin', target: { dimension: 'measure', side: 'built' }, score: 40, why: 'A cited single-item mood rating and rules that steer the next chapter from it exist in code; four check-in questions and the ISI are chosen; nothing is stored yet.' },
+  { feature: 'checkin', target: 'design', score: 75, why: 'The brain’s structure survived a red team, and its loop now closes in code: a brief is screened, matched by meaning, planned chapter by chapter for four StateFlips and steered by a check-in; all simulated.' },
+]
+
+/** The configuration with a set of shipped features re-judged (an empty set is `READINESS_BEFORE`). */
+export function configFor(shipped: readonly ApprovedFeatureId[], base: ReadinessConfig = READINESS_BEFORE): ReadinessConfig {
+  const cfg: ReadinessConfig = structuredClone(base)
+  const hits = SHIPPED_JUDGEMENTS.filter((j) => shipped.includes(j.feature))
+  for (const j of hits) {
+    if (j.target === 'design') cfg.thinking.design = { score: j.score, why: j.why }
+    else cfg.judgements[j.target.dimension] = { ...cfg.judgements[j.target.dimension], [j.target.side]: { score: j.score, why: j.why } }
+  }
+  if (hits.length) {
+    cfg.version = 'v6'
+    cfg.lastReviewed = '2026-12-10'
+  }
+  return cfg
+}
+
+/** Today's configuration: the approved features shipped (sim) per productGoals.ts SHIPPED. */
+export const READINESS_CONFIG: ReadinessConfig = configFor(SHIPPED_IDS)
+
 /** One entry per review of the model. Append, never rewrite; the dashboard draws the trend from it. */
 export const READINESS_HISTORY: { version: string; date: string; real: number; built: number; thinking?: number; quality?: number; note: string }[] = [
   { version: 'v1', date: '2026-12-08', real: 4, built: 49, note: 'First readiness model: ten dimensions, built and real scored apart.' },
@@ -333,6 +369,7 @@ export const READINESS_HISTORY: { version: string; date: string; real: number; b
   { version: 'v3', date: '2026-12-09', real: 2, built: 49, thinking: 65, note: 'Split in two: model thinking readiness (AKP base, StateFlips, personas, AI Judge, recommendation, simulator, brain design) and production readiness (real side only, the knowledge base excluded so nothing counts twice).' },
   { version: 'v4', date: '2026-12-09', real: 2, built: 49, thinking: 65, quality: 66, note: 'A third headline number, simulation quality: how satisfied the 1,000 simulated persona agents are with their StateFlip and chapters, on five criteria. It reads no readiness score and neither of the other two reads it.' },
   { version: 'v5', date: '2026-12-09', real: 2, built: 49, thinking: 67, quality: 66, note: 'AKP backend readiness 84 → 95: the AKP 3.0 records ship as a JSON export with a JSON Schema, and the 383 orphans are mapped by meaning (119) or retired (264). Persona clusters with no shared keyword are matched to a StateFlip by meaning (31 agents); simulation quality stays 66. Production readiness does not read the knowledge base, so it stays 2.' },
+  { version: 'v6', date: '2026-12-10', real: 2, built: 52, thinking: 69, quality: 74, note: 'The seven approved What’s next features shipped (sim) as pure, tested modules (U260): chapter plans for stress, anxiety and low mood (1 → 4 of 125), brief matching by meaning (fallbacks 307 → 0), a safety screen and an AI-labelled contraindication list, the three-question first chapter, a steering check-in, pacing modes with one reminder, proactive chat from the plans and the monthly recap. Simulation quality 66 → 74. Design-side judgements re-made for knowledge, wellness, personalisation, safety, measurement and brain design. Production readiness stays 2: nothing reaches a real person without a backend.' },
 ]
 
 /* ================================================================= Model */
@@ -394,7 +431,7 @@ const DEFS: Record<DimensionId, DimensionDef> = {
     raise: 'Give the next StateFlips their own chapter plans, then measure sleep on real people.',
     indicators: (f) => [
       c('defined', 'built', 'StateFlips defined', fmt(f.flips), share(f.flips, 125), 'StateFlips with a bad state, a good state and milestones ÷ the 125 planned.'),
-      c('plans', 'built', 'StateFlips with a chapter plan', of(f.flipsWithPlan, f.flips), share(f.flipsWithPlan, f.flips), 'StateFlips whose every chapter names its AKPs ÷ all StateFlips. Only sleep has one.'),
+      c('plans', 'built', 'StateFlips with a chapter plan', of(f.flipsWithPlan, f.flips), share(f.flipsWithPlan, f.flips), 'StateFlips whose every chapter names its AKPs ÷ all StateFlips. Sleep, stress, anxiety and low mood have one (U260).'),
       c('outcome', 'real', 'Outcomes measured on people', fmt(f.realUsers), share(f.realUsers, 100), 'People with a before and after measure ÷ 100 (a first pilot).'),
     ],
   },
@@ -555,6 +592,14 @@ export function readiness(f: BrainFacts = brainFacts(), cfg: ReadinessConfig = R
     .map((b) => ({ ...b, impact: score({ ...f, ...b.done }, cfg).real - base.real, dimensionName: DEFS[b.dimension].name }))
     .sort((a, b) => b.impact - a.impact || a.id.localeCompare(b.id))
   return { version: cfg.version, lastReviewed: cfg.lastReviewed, real: base.real, built: base.built, thinking: base.thinking, thinkingParts: base.thinkingParts, stage: STAGES[si], next: STAGES[si + 1] ?? null, dimensions: base.dimensions, blockers }
+}
+
+/** StateFlips with a chapter plan before U260: sleep only. */
+export const PLANS_BEFORE = 1
+
+/** The readiness before the approved features shipped (U260 before → after): the v5 judgements and sleep as the only plan. */
+export function readinessBefore(): Readiness {
+  return readiness({ ...brainFacts(), flipsWithPlan: PLANS_BEFORE }, READINESS_BEFORE)
 }
 
 /* ======================================================== AKP readiness */

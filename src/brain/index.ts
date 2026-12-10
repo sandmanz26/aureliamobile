@@ -1,0 +1,17 @@
+/**
+ * The AI brain's public API for the consumer app (U260, J349). Design v10
+ * (part 2) imports the seven approved features' model side from here, never
+ * from the admin pages. Every module is pure and tested
+ * (src/admin/data/approvedFeatures.test.ts); none calls a network.
+ *
+ * Import lazily from a screen (`await import('../brain')`): the plans and the
+ * contraindication list read the AKP catalogue, which is large.
+ */
+export { matchBrief, clarifyOptions, type BriefMatch, type FlipOption } from '../admin/data/briefMatch'
+export { flipChapterPlan, planSummaries, PLAN_TEMPLATES, PLANNED_FLIP_IDS, hasPlan, type PlanTemplate } from '../admin/data/flipPlans'
+export { screenBrief, helpRoute, contraindicationsOf, isContraindicated, CONDITIONS, type Screen, type Condition, type HelpRoute } from '../admin/data/safetyScreen'
+export { buildFirstChapter, fallbackChapter, fallbackChapters, firstChapterTiming, FIRST_QUESTIONS, FIRST_CHAPTER_BUDGET_SECONDS, type FirstAnswers, type FirstResult, type FirstChapter } from '../admin/data/firstChapter'
+export { steer, CHECK_IN_ITEM, CHANGE_LABEL, STEER_RULES, type CheckIn, type Steer, type SteerChange, type NextChapter } from '../admin/data/checkInSteer'
+export { pacingPlan, chapterLength, catchUp, reminderFor, PACING_MODES, type PacingMode, type ReminderInput, type Reminder } from '../admin/data/pacing'
+export { monthlyRecap, recapFromPlan, type PlayedChapter, type Recap, type RecapCard } from '../admin/data/wrapped'
+export { recommendFromPlan, INSIGHT_PLAN, type PlanRecommendation } from '../chat/proactive'

@@ -33,11 +33,11 @@
  * deterministic. Low / high are the 10th and 90th percentiles.
  */
 
-import { goal, PHASE_IDS, PHASE_NAME, NORTH_STAR, type Goal, type MetricId, type PhaseId } from './productGoals'
+import { goal, PHASE_IDS, PHASE_NAME, NORTH_STAR, SHIPPED_IDS, type Goal, type MetricId, type PhaseId } from './productGoals'
 import { currentValues, qualityWith } from './productGoalsLive'
 import { NEXT_FEATURES, type Horizon } from './whatsNext'
 import { FEATURES as REVIEWED, RECOMMENDATIONS, featureScore, type Priority } from './featureReview'
-import { simulationQuality } from './simulationQuality'
+import { simulationQualityBefore } from './simulationQuality'
 import { sleepFlip } from './flipModel'
 
 /* ------------------------------------------------------------ Functions and core metrics */
@@ -128,7 +128,7 @@ let CANDS: Candidate[] | null = null
 
 export function candidates(): Candidate[] {
   if (CANDS) return CANDS
-  const q0 = simulationQuality().score
+  const q0 = simulationQualityBefore().score
   const reviewed = (id: string | undefined) => (id ? REVIEWED.find((f) => f.id === id) : undefined)
   const fromReview = (id: string | undefined): Pick<Candidate, 'chance' | 'chanceSource' | 'chanceNote'> | null => {
     const r = reviewed(id)
@@ -369,4 +369,31 @@ export function presets(): { id: string; label: string; ids: string[] }[] {
 export const targetText = (id: MetricId) => {
   const g = goal(id)
   return g.unit === 'share' ? `${Math.round(g.target * 1000) / 10}%` : g.unit === 'usd' ? `$${g.target.toFixed(2)}` : `${g.target}`
+}
+
+/* ------------------------------------------------------------ Shipped (sim), U260 */
+
+export interface ShippedForecast {
+  ids: string[]
+  before: SetResult
+  after: SetResult
+  /** Per core goal: chance before → after. */
+  goals: { id: MetricId; label: string; before: number; after: number }[]
+}
+
+let SHIPPED_F: ShippedForecast | null = null
+
+/**
+ * The chance per core goal with nothing new shipped, and with the approved
+ * features that are shipped (sim) counted as shipping, at the pilot's stage.
+ * A forecast, not a measurement: their uplift reaches people only through the
+ * v10 screens and the pilot, so "after" is what the plan now carries.
+ */
+export function shippedForecast(): ShippedForecast {
+  if (SHIPPED_F) return SHIPPED_F
+  const ids = candidates().filter((c) => (SHIPPED_IDS as readonly string[]).includes(c.id)).map((c) => c.id)
+  const before = evaluateSet([])
+  const after = evaluateSet(ids)
+  SHIPPED_F = { ids, before, after, goals: CORE_IDS.map((id) => ({ id, label: goal(id).label, before: before.metrics[id].chance, after: after.metrics[id].chance })) }
+  return SHIPPED_F
 }

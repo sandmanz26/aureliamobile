@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Chip, DetailDrawer, DetailList, Disclosure, KeyFact, KeyFacts, ReadHeader, ReadPage, Section } from '../components/read'
 import { READ, type ChipTone } from '../components/read/type'
 import { FeatureLoopReport } from '../components/FeatureLoopReport'
+import { ShippedReport } from '../components/ShippedReport'
 import { RELEASES } from '../../versions/releases'
 import { goal } from '../data/productGoals'
 import {
@@ -209,6 +210,8 @@ export function WhatsNextPage() {
           Build the first real chapter, the safety route and better StateFlip matching now; proactive chat, a check-in that steers and flexible pacing next; the monthly recap later.
         </p>
       </div>
+
+      <ShippedReport />
 
       <KeyFacts>
         {findings.slice(0, 2).map((f) => <KeyFact key={f.id} value={f.value} label={f.id === 'readiness' ? 'Thinking / production readiness' : 'Simulation quality'} />)}

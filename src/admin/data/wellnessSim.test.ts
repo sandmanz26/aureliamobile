@@ -49,9 +49,10 @@ describe('wellness simulator', () => {
     }
   })
 
-  it('sleep follows the chapter template; others are drafts', () => {
+  it('sleep, stress, anxiety and low mood follow their chapter templates (U260); others are drafts', () => {
     expect(simulate(DEFAULT_CRITERIA).plans[0].draft).toBe(false)
-    expect(simulate({ ...DEFAULT_CRITERIA, goal: 'stress' }).plans[0].draft).toBe(true)
+    expect(simulate({ ...DEFAULT_CRITERIA, goal: 'stress' }).plans[0].draft).toBe(false)
+    expect(simulate({ ...DEFAULT_CRITERIA, goal: 'burnout' }).plans[0].draft).toBe(true)
   })
 
   it('adds the second StateFlip only when there is time, after the first', () => {

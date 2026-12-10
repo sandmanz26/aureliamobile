@@ -2,6 +2,7 @@ import { ArrowRight, Check, Copy, Database, Eye, Lightbulb } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { OnThisPage, type TocItem } from '../../components/OnThisPage'
+import { FlipPlansPanel } from '../../components/FlipPlansPanel'
 import { Badge, PageHeader, Panel, StatCard } from '../../components/ui'
 import {
   akpName,
@@ -48,6 +49,7 @@ const MEDIA_NAME: Record<Media, string> = { script: 'Script', voice: 'Voice', mu
 
 const TOC: TocItem[] = [
   { id: 'ch-journey', label: 'The journey, chapter by chapter' },
+  { id: 'ch-plans', label: 'Plans beyond sleep' },
   { id: 'ch-anatomy', label: 'One chapter, taken apart' },
   { id: 'ch-cost', label: 'Cost per chapter' },
   { id: 'ch-time', label: 'Time: minutes, listens, days' },
@@ -718,6 +720,10 @@ export function ChaptersPage() {
           <Panel id="ch-journey" title="The journey, chapter by chapter" description={`Each tile is one chapter, coloured by the causal layer it works on; the line is the sleep score after it. Steps X, Y and Z are marked where the score crosses them. Click a tile to take that chapter apart below.`}>
             <Journey list={list} selected={sel.number} onSelect={select} />
             <LayerKey />
+          </Panel>
+
+          <Panel id="ch-plans" title="Chapter plans beyond sleep: stress, anxiety, low mood" description="Built exactly like the sleep template (U260): the one model's path from 25 to 85, each chapter's layer, and five AKPs per chapter (lead, support, voice, music, image) from AKP 3.0 core and the StateFlip's champions. Hover a chapter for its AKPs.">
+            <FlipPlansPanel />
           </Panel>
 
           <Panel id="ch-anatomy" title={`One chapter, taken apart: chapter ${sel.number}`} description={`Five layers in the order the backend makes them: script → voice → music → image → video. Each shows its AKPs and its cost for one person. ${MINUTES_RULE}`}>

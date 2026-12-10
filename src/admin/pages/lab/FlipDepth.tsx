@@ -2,7 +2,7 @@ import { BookOpen, CalendarDays, CalendarRange, Coins, Gauge, GitCompare, Layers
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Badge, Panel, inputClass } from '../../components/ui'
 import { STATEFLIP_DIMENSIONS, stateFlipById, stateFlips } from '../../data/stateFlips'
-import { DEFAULT_MINUTES_PER_DAY } from '../../data/chapters'
+import { DEFAULT_MINUTES_PER_DAY, SLEEP_FLIP_ID } from '../../data/chapters'
 import {
   BAD_SCORE,
   chapterEconomics,
@@ -234,7 +234,7 @@ export function FlipTrajectory({ flipId, compact = false }: { flipId: string; co
     <div className="flex min-w-0 flex-col gap-12" data-flip-trajectory={flipId}>
       <div className="flex flex-wrap items-center gap-6">
         <Modelled />
-        <Badge tone={v.basis.hasChapterPlan ? 'good' : 'neutral'}>{v.basis.hasChapterPlan ? 'Full chapter plan' : 'Model path · no AKP plan per chapter'}</Badge>
+        <Badge tone={v.basis.hasChapterPlan ? 'good' : 'neutral'}>{v.basis.flip.id === SLEEP_FLIP_ID ? 'Full chapter plan' : v.basis.hasChapterPlan ? 'Chapter plan · costs on the model path' : 'Model path · no AKP plan per chapter'}</Badge>
         {moved && (
           <button
             type="button"

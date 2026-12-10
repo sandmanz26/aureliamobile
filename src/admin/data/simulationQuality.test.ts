@@ -42,8 +42,10 @@ describe('simulation quality (U239)', () => {
   })
 
   it('matches fallback clusters to a StateFlip by meaning only above the threshold (U240)', () => {
-    expect(q.matching.keyword + q.matching.similarity + q.matching.fallback).toBe(1000)
-    expect(q.matching).toEqual({ keyword: 662, similarity: 31, fallback: 307 })
+    expect(q.matching.keyword + q.matching.similarity + q.matching.brief + q.matching.clarified + q.matching.fallback).toBe(1000)
+    // U260: with the brief matcher shipped, the 307 fallbacks are matched from the person's own sentence or one clarifying question.
+    expect(simulationQuality([]).matching).toEqual({ keyword: 662, similarity: 31, brief: 0, clarified: 0, fallback: 307 })
+    expect(q.matching).toEqual({ keyword: 662, similarity: 31, brief: 278, clarified: 29, fallback: 0 })
     const m = clusterMeaningMatches()
     expect(m.get('Stress-Free Work Environment Seekers')!.title).toBe('Tension at work → calm')
     for (const a of runAgents().filter((x) => x.how === 'similarity')) expect(a.scores.fit).toBeGreaterThanOrEqual(75)

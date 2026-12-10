@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { SHIPPED_IDS } from './productGoals'
+import { shippedResults } from './productGoalsLive'
 import { akp3 } from './akp3/akp3'
 import { goal } from './productGoals'
 import { CAPABILITIES, COMPETITORS, HORIZONS, MATRIX_ROWS, NEXT_FEATURES, PARITY, PERSONAS, WHITESPACE, internalFindings, scriptIdeas } from './whatsNext'
@@ -20,9 +22,11 @@ describe('whatsNext', () => {
     for (const h of HORIZONS) expect(NEXT_FEATURES.some((f) => f.horizon === h)).toBe(true)
   })
 
-  it('all seven features were approved on 10 Dec 2026 and are next to build', () => {
+  it('all seven features were approved, shipped (sim) on 10 Dec 2026, and their loop status is the computed verdict', () => {
     expect(NEXT_FEATURES.map((f) => f.id)).toEqual(['first-chapter', 'safety', 'match', 'proactive', 'checkin', 'pacing', 'wrapped'])
-    for (const f of NEXT_FEATURES) expect(f.loop.status, f.id).toBe('approved')
+    expect([...SHIPPED_IDS].sort()).toEqual(NEXT_FEATURES.map((f) => f.id).sort())
+    const verdict = new Map(shippedResults().map((r) => [r.id, r.verdict]))
+    for (const f of NEXT_FEATURES) expect(f.loop.status, f.id).toBe(verdict.get(f.id as never))
   })
 
   it('every script references existing AKP ids and a feature', () => {
@@ -46,7 +50,7 @@ describe('whatsNext', () => {
 
   it('findings read their figures from the models', () => {
     const f = internalFindings()
-    expect(f.find((x) => x.id === 'coverage')!.value).toMatch(/^1 \/ \d+$/)
+    expect(f.find((x) => x.id === 'coverage')!.value).toMatch(/^4 \/ \d+$/)
     for (const x of f) expect(x.line).not.toMatch(/undefined|NaN/)
   })
 })

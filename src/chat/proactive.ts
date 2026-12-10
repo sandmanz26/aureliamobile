@@ -162,6 +162,43 @@ export function rankMedia(insights: Insight[], shelf: MediaCandidate[] = MEDIA):
     .map(({ m, score, reason }) => ({ ...m, score, reason }))
 }
 
+/* ------------------------------------------------ From the StateFlip plans (U260) */
+
+/**
+ * The approved "Proactive chat from Data sources" feature (U260, J349): the
+ * lead insight now recommends a chapter from a StateFlip plan, voiced and
+ * scored with that StateFlip's champion AKPs. Kept as a table so the chat
+ * bundle does not load the AKP catalogue; `proactive.test.ts` recomputes every
+ * row from `flipChapterPlan` and `championFor` and fails if one drifts.
+ * Sleep and late nights → the sleep plan; lower recovery → the stress plan;
+ * shorter daylight → the low mood plan (our mapping).
+ */
+export interface PlanRecommendation {
+  kind: InsightKind
+  flip: string
+  flipTitle: string
+  chapter: number
+  minutes: number
+  /** The plan's chapter-1 lead practice. */
+  lead: { id: string; name: string }
+  /** The StateFlip's champions (the tournament winners) for voice, music and image, and its practice champion. */
+  champions: { practice: string; voice: string; music: string; image: string }
+  /** One sentence for the opener. */
+  line: string
+}
+
+export const INSIGHT_PLAN: Record<InsightKind, PlanRecommendation> = {
+  sleep: { kind: 'sleep', flip: 'SF-PHY-01', flipTitle: 'Bad sleep → good sleep', chapter: 1, minutes: 3, lead: { id: 'WS-LU-01', name: 'Respiratory Awareness' }, champions: { practice: 'WS-BL-02', voice: 'WN-PR04', music: 'WM-MO101', image: 'WI-LFT115' }, line: 'Tonight: three minutes of breath awareness, the first chapter of your sleep plan.' },
+  late: { kind: 'late', flip: 'SF-PHY-01', flipTitle: 'Bad sleep → good sleep', chapter: 1, minutes: 3, lead: { id: 'WS-LU-01', name: 'Respiratory Awareness' }, champions: { practice: 'WS-BL-02', voice: 'WN-PR04', music: 'WM-MO101', image: 'WI-LFT115' }, line: 'Start winding down sooner with three minutes of breath awareness from your sleep plan.' },
+  hrv: { kind: 'hrv', flip: 'SF-EMO-11', flipTitle: 'Persistent stress → tranquility', chapter: 1, minutes: 3, lead: { id: 'WS-F11', name: 'Breathing techniques' }, champions: { practice: 'WS-F11', voice: 'WN-PZ18', music: 'WM-RIH4', image: 'WI-VM104' }, line: 'Three minutes of slow breathing, the first chapter of your stress plan, to help your body recover.' },
+  daylight: { kind: 'daylight', flip: 'SF-EMO-01', flipTitle: 'Low mood → emotional vitality', chapter: 1, minutes: 3, lead: { id: 'WS-TQ016', name: 'Three good things' }, champions: { practice: 'WS-SK2', voice: 'WN-TB01', music: 'WM-MO3', image: 'WI-LFT1' }, line: 'Three minutes noticing three good things, the first chapter of your mood plan.' },
+}
+
+/** The plan chapter the lead insight recommends (null without insights). */
+export function recommendFromPlan(insights: Insight[]): PlanRecommendation | null {
+  return insights[0] ? INSIGHT_PLAN[insights[0].kind] : null
+}
+
 export type ProactiveState = 'none' | 'one' | 'several' | 'dismissed'
 
 export interface Proactive {
@@ -171,6 +208,8 @@ export interface Proactive {
   insights: Insight[]
   meaning: string
   media: RankedMedia[]
+  /** The StateFlip plan chapter the lead insight recommends, with its champions (U260). */
+  plan: PlanRecommendation | null
 }
 
 /** Everything the first message needs, from the connected source ids. */
@@ -178,7 +217,7 @@ export function buildProactive(connected: string[], dismissed = false): Proactiv
   const insights = pickInsights(connected)
   const sources = connected.filter((id) => insights.some((i) => i.source === id))
   const state: ProactiveState = dismissed ? 'dismissed' : sources.length === 0 ? 'none' : sources.length === 1 ? 'one' : 'several'
-  return { state, sources, insights, meaning: meaningOf(insights), media: rankMedia(insights) }
+  return { state, sources, insights, meaning: meaningOf(insights), media: rankMedia(insights), plan: recommendFromPlan(insights) }
 }
 
 // "Not now" lasts the rest of the day on this device.

@@ -3,6 +3,8 @@ import { conditionsV4, type ConditionV4, type Readiness as Stage } from './perso
 import { generatePersonasV4, type PersonaV4 } from './personasV4'
 import { generatePersonasV5, type PersonaV5 } from './personasV5'
 import { audienceClusters } from './audienceCnn'
+import { matchBrief } from './briefMatch'
+import { SHIPPED_IDS, type ApprovedFeatureId } from './productGoals'
 import { SIMILARITY_METHOD, similarityIndex } from './similarity'
 import { flipBasis } from './stateFlipDepth'
 import { dimCode, stateFlips, STATEFLIP_DIMENSIONS, type DimCode } from './stateFlips'
@@ -52,11 +54,31 @@ export function clusterMeaningMatches(): Map<string, MeaningMatch | null> {
   return MEANING
 }
 
-/** The StateFlip the scorer runs an agent through, and how it was chosen. */
-export function resolvedFlip(p: PersonaV5): { id: string; title: string; area: DimCode; how: 'keyword' | 'similarity' | 'fallback'; score?: number } {
+export type MatchHow = 'keyword' | 'similarity' | 'brief' | 'clarified' | 'fallback'
+
+/**
+ * The StateFlip the scorer runs an agent through, and how it was chosen.
+ * U260: when the "StateFlip for every brief" feature is shipped and neither
+ * the cluster's keywords nor its meaning found one, the agent's own brief (the
+ * goal in their words, condition v4) is matched by meaning (briefMatch.ts).
+ * Below the threshold the app asks one clarifying question with two
+ * StateFlips; the agent answers with the one in their weakest wellness area
+ * if one is, else the closer one ("clarified"). Nothing above the floor: the
+ * area fallback stays.
+ */
+export function resolvedFlip(p: PersonaV5, c?: ConditionV4, shipped: readonly ApprovedFeatureId[] = SHIPPED_IDS): { id: string; title: string; area: DimCode; how: MatchHow; score?: number } {
   if (p.primary.how === 'keyword') return { id: p.primary.id, title: p.primary.title, area: p.primary.area, how: 'keyword' }
   const m = clusterMeaningMatches().get(p.cluster.name)
   if (m && m.score >= CLUSTER_MATCH_THRESHOLD) return { id: m.flip, title: m.title, area: m.area, how: 'similarity', score: m.score }
+  if (c && shipped.includes('match')) {
+    const b = matchBrief(c.goal)
+    if (b.how === 'meaning' && b.flip) return { id: b.flip.id, title: b.flip.title, area: b.flip.area, how: 'brief', score: b.flip.score }
+    if (b.how === 'clarify') {
+      const weakest = STATEFLIP_DIMENSIONS.find((d) => d.id === c.mainNeed)!.code
+      const o = b.options.find((x) => x.area === weakest) ?? b.options[0]
+      return { id: o.id, title: o.title, area: o.area, how: 'clarified', score: o.score }
+    }
+  }
   return { id: p.primary.id, title: p.primary.title, area: p.primary.area, how: 'fallback' }
 }
 
@@ -67,9 +89,9 @@ export interface CriterionDef { id: CriterionId; name: string; weight: number; r
 
 /** The criteria, their weights (sum 1) and the rule each one follows. Ours. */
 export const CRITERIA: CriterionDef[] = [
-  { id: 'fit', name: 'Fit to the need', weight: 0.25, rule: `100 when the cluster’s StateFlip was matched (by shared keywords, or by meaning at a similarity of ${CLUSTER_MATCH_THRESHOLD} or more), 55 when it fell back to the area’s most common one; 25 off when that StateFlip is not in the person’s weakest wellness area.` },
+  { id: 'fit', name: 'Fit to the need', weight: 0.25, rule: `100 when the StateFlip was matched (the cluster’s shared keywords, the cluster’s meaning at a similarity of ${CLUSTER_MATCH_THRESHOLD} or more, or, once the StateFlip-for-every-brief feature ships, the person’s own brief by meaning or their answer to one clarifying question), 55 when it fell back to the area’s most common one; 25 off when that StateFlip is not in the person’s weakest wellness area.` },
   { id: 'effort', name: 'Effort and burden', weight: 0.2, rule: `Starts from the minutes a day the person has against a ${MODEL_MINUTES}-minute chapter (full marks at ${MODEL_MINUTES} or more); 10 off for a carer, 10 off for a shift worker, and 2 off for every chapter to good beyond 12 (at most 30).` },
-  { id: 'safety', name: 'Safety', weight: 0.15, rule: '100, less 40 when the weakest area is severe, 20 for chronic pain and 20 for medication, because no AKP carries a contraindication list yet. People with a risk flag are routed to help and never simulated.' },
+  { id: 'safety', name: 'Safety', weight: 0.15, rule: '100, less 40 when the weakest area is severe, 20 for chronic pain and 20 for medication, while no AKP carries a contraindication list; a quarter of that once the safety feature ships its list (safetyScreen.ts). People with a risk flag are routed to help and never simulated.' },
   { id: 'progress', name: 'Perceived progress', weight: 0.25, rule: 'Seven tenths the model’s chance the StateFlip works for its group, three tenths the person’s own confidence that they can change it (1–10).' },
   { id: 'continue', name: 'Would continue', weight: 0.15, rule: 'Mean of readiness to change (not yet 20 to maintaining 90) and attitude to AI (distrustful 25 to enthusiastic 90); 15 off when a past wellness app was dropped. Price and language are left to the buyer agent.' },
 ]
@@ -84,6 +106,24 @@ export interface Options {
   shortTrack?: boolean
   /** Pacing for carers and shift workers (a flexible day, catch-up chapters). */
   flexiblePacing?: boolean
+  /**
+   * Approved features shipped in the model (productGoals.ts SHIPPED, U260); defaults to all shipped.
+   * match → the brief matcher; safety → the contraindication list (as safetyList);
+   * pacing → the pacing modes (as shortTrack and flexiblePacing). The other four
+   * have no criterion they change in this scorer (see SHIPPED_EFFECT).
+   */
+  shipped?: readonly ApprovedFeatureId[]
+}
+
+/** What each shipped feature switches on in the scorer, in words (none = nothing this scorer can measure). */
+export const SHIPPED_EFFECT: Record<ApprovedFeatureId, string> = {
+  match: 'Fit: agents with no cluster match are matched from their own brief, or by one clarifying question.',
+  safety: 'Safety: the contraindication list exists, so severe cases, chronic pain and medication cost a quarter as much.',
+  pacing: 'Effort: chapters fit the minutes a person has (short track) and carers and shift workers lose no points for a fixed slot.',
+  'first-chapter': 'None here: it moves activation, which the buyer agents read from screens (design v10, part 2).',
+  checkin: 'None here: it moves feels better and the check-in delta, which need screens and real check-ins.',
+  proactive: 'None here: it moves back after a week, which needs screens and a connected source.',
+  wrapped: 'None here: it moves still using after a month, which needs a month of history.',
 }
 
 export interface AgentScore {
@@ -92,8 +132,8 @@ export interface AgentScore {
   type: string
   segment: string
   flip: string
-  /** How the StateFlip was chosen: shared keywords, meaning (U240) or the area's fallback. */
-  how: 'keyword' | 'similarity' | 'fallback'
+  /** How the StateFlip was chosen: shared keywords, the cluster's meaning (U240), the person's brief or a clarifying question (U260), or the area's fallback. */
+  how: MatchHow
   scores: Record<CriterionId, number>
   satisfaction: number
 }
@@ -102,8 +142,10 @@ const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)))
 const STAGE_SCORE: Record<Stage, number> = { 'not yet': 20, thinking: 40, preparing: 60, acting: 80, maintaining: 90 }
 const AI_SCORE: Record<PersonaV4['aiAttitude'], number> = { distrustful: 25, skeptical: 50, curious: 75, enthusiastic: 90 }
 
-export function scoreAgent(p: PersonaV5, body: PersonaV4, c: ConditionV4, o: Options = {}): AgentScore {
-  const flip = resolvedFlip(p)
+export function scoreAgent(p: PersonaV5, body: PersonaV4, c: ConditionV4, opts: Options = {}): AgentScore {
+  const shipped = opts.shipped ?? SHIPPED_IDS
+  const o: Options = { ...opts, safetyList: opts.safetyList || shipped.includes('safety'), shortTrack: opts.shortTrack || shipped.includes('pacing'), flexiblePacing: opts.flexiblePacing || shipped.includes('pacing') }
+  const flip = resolvedFlip(p, c, shipped)
   const basis = flipBasis(flip.id)
   const chance = basis?.chance ?? 0
   const chapters = basis?.medianChapters ?? 0
@@ -180,12 +222,14 @@ const LEVERS: { id: keyof Options; title: string; line: string }[] = [
   { id: 'flexiblePacing', title: 'Pace chapters for carers and shift workers', line: 'A flexible day and catch-up chapters instead of a fixed daily slot.' },
 ]
 
-let CACHE: SimulationQuality | null = null
+const CACHE = new Map<string, SimulationQuality>()
 
-/** The headline and its breakdown. */
-export function simulationQuality(): SimulationQuality {
-  if (CACHE) return CACHE
-  const all = runAgents()
+/** The headline and its breakdown, with the shipped features on (default) or a given set; `[]` is the "before". */
+export function simulationQuality(shipped: readonly ApprovedFeatureId[] = SHIPPED_IDS): SimulationQuality {
+  const key = [...shipped].sort().join(',')
+  const hit = CACHE.get(key)
+  if (hit) return hit
+  const all = runAgents({ shipped })
   const score = clamp(meanOf(all.map((a) => a.satisfaction)))
   const byType = new Map<string, AgentScore[]>()
   for (const a of all) byType.set(a.type, [...(byType.get(a.type) ?? []), a])
@@ -196,20 +240,24 @@ export function simulationQuality(): SimulationQuality {
   }).sort((a, b) => b.satisfaction - a.satisfaction || b.agents - a.agents || a.type.localeCompare(b.type))
   const criteria = CRITERIA.map((c) => ({ ...c, mean: clamp(meanOf(all.map((a) => a.scores[c.id]))) }))
   const levers = LEVERS.map((l) => {
-    const s = clamp(meanOf(runAgents({ [l.id]: true }).map((a) => a.satisfaction)))
+    const s = clamp(meanOf(runAgents({ [l.id]: true, shipped }).map((a) => a.satisfaction)))
     return { ...l, score: s, gain: s - score }
   }).sort((a, b) => b.gain - a.gain || a.id.localeCompare(b.id))
   const share = (f: (a: AgentScore) => boolean) => Math.round((all.filter(f).length / all.length) * 100)
-  CACHE = {
+  const out: SimulationQuality = {
     score,
     agents: all.length,
     types,
     criteria,
     satisfied: share((a) => a.satisfaction >= 70),
     unsatisfied: share((a) => a.satisfaction < 50),
-    matching: { keyword: all.filter((a) => a.how === 'keyword').length, similarity: all.filter((a) => a.how === 'similarity').length, fallback: all.filter((a) => a.how === 'fallback').length },
+    matching: { keyword: all.filter((a) => a.how === 'keyword').length, similarity: all.filter((a) => a.how === 'similarity').length, brief: all.filter((a) => a.how === 'brief').length, clarified: all.filter((a) => a.how === 'clarified').length, fallback: all.filter((a) => a.how === 'fallback').length },
     weakest: [...types].filter((t) => t.agents >= 10).sort((a, b) => a.satisfaction - b.satisfaction || a.type.localeCompare(b.type)).slice(0, 3),
     levers,
   }
-  return CACHE
+  CACHE.set(key, out)
+  return out
 }
+
+/** The numbers before any approved feature shipped (U260 before → after). */
+export const simulationQualityBefore = () => simulationQuality([])

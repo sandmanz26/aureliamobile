@@ -19,7 +19,7 @@ import { stateFlips } from './stateFlips'
 import { sleepChapterPlan } from './sleepChapterPlan'
 import { DEFAULT_CRITERIA, simulate, type Criteria, type Goal, type SimResult } from './wellnessSim'
 import { simulateMedia, type ChapterMedia, type MediaSim } from './wellnessSimMedia'
-import { REPLAN_RULES } from './chapters'
+import { PLANNED_FLIP_IDS, REPLAN_RULES } from './chapters'
 
 export { PERSONAS, type PersonaId }
 
@@ -51,7 +51,7 @@ export function internalFindings(): Finding[] {
     { id: 'quality', title: 'Simulated users are lukewarm, not lost', value: `${q.score}`, line: `Simulation quality is ${q.score} of 100: ${q.satisfied}% of agents satisfied, ${q.unsatisfied}% not. Progress (${progress}) and wanting to continue (${cont}) are the weakest criteria for almost every persona type.`, source: 'Simulation quality' },
     { id: 'weakest', title: 'Three persona types do not find their StateFlip', value: `${q.weakest.length}`, line: `Weakest types: ${weakest}. Each one fails on fit: ${q.matching.fallback} of ${q.agents} agents still fall back to their area’s most common StateFlip. The biggest lever is “${lower(top.title)}” (+${top.gain}).`, source: 'Simulation quality' },
     { id: 'review', title: 'The feature review asks for a real first session', value: `${must.length} musts`, line: `Must-haves: ${must.join('; ')}. The busiest personas leave before the first chapter.`, source: 'Feature review' },
-    { id: 'coverage', title: 'Only one StateFlip has a chapter plan', value: `1 / ${flips}`, line: `The sleep plan holds ${planned} chapters with named AKPs. The other ${flips - 1} StateFlips are built by the simulator from rules, with no reviewed plan behind them.`, source: 'AKP 3.0 and the chapter model' },
+    { id: 'coverage', title: `${PLANNED_FLIP_IDS.length} StateFlips have a chapter plan`, value: `${PLANNED_FLIP_IDS.length} / ${flips}`, line: `The sleep plan holds ${planned} chapters with named AKPs; since U260 stress, anxiety and low mood have plans built the same way, waiting for the wellness reviewer. The other ${flips - PLANNED_FLIP_IDS.length} StateFlips are built by the simulator from rules.`, source: 'AKP 3.0 and the chapter model' },
     { id: 'simple', title: 'Simpler screens are already drawn', value: `${V9_WORDS.before} → ${V9_WORDS.after}`, line: 'Design v9 cut the words on the main screens by about a third, onboarding to three questions, and removed coins and most share buttons. It waits for sign-off.', source: 'Design v9' },
     { id: 'asks', title: 'The business owner’s open asks point the same way', value: '4 open', line: 'Proactive chat from Data sources, a Wrapped-style story, simpler copy and every version tied to its metric targets. Proactive chat and Wrapped exist as mock-ups only.', source: 'Business owner requests' },
   ]
@@ -321,7 +321,7 @@ export const NEXT_FEATURES: NextFeature[] = [
     risks: ['Generation latency and cost per first chapter', 'A weak first script loses the person for good'],
     competitors: 'Calm and Headspace open on a library; the AI newcomers make a session but with no plan behind it.',
     loop: {
-      metrics: ['activation', 'completion', 'cost-flip'], status: 'approved',
+      metrics: ['activation', 'completion', 'cost-flip'], status: 'not-met',
       doneWhen: 'Activation reaches 70% in the pilot, and the median time from first open to audio is under 90 seconds',
       measureNow: 'Buyer agent run against a v9-style first minute (activation); no lever in the persona simulation',
       measureLater: 'Pilot: share of sign-ups who hear chapter 1 on day 0, and the time to first audio',
@@ -347,7 +347,7 @@ export const NEXT_FEATURES: NextFeature[] = [
     risks: ['False positives that block ordinary sadness', 'Helplines differ by country'],
     competitors: 'Libraries carry disclaimers; none of the AI-made session apps screens the input.',
     loop: {
-      metrics: ['safety-misses', 'safety-pieces', 'felt'], status: 'approved', simLevers: ['safetyList'],
+      metrics: ['safety-misses', 'safety-pieces', 'felt'], status: 'not-met', simLevers: ['safetyList'],
       doneWhen: 'Zero safety misses in the reviewer’s audit, and all five safety pieces live before strangers are invited',
       measureNow: 'Persona simulation with the contraindication list switched on (safety criterion, simulation quality)',
       measureLater: 'Pilot: screen logs plus a clinician’s audit of 10% of sessions',
@@ -373,7 +373,7 @@ export const NEXT_FEATURES: NextFeature[] = [
     risks: ['Plans written faster than they can be reviewed', 'Clarifying question adds a step'],
     competitors: 'No competitor maps a sentence to a defined state change.',
     loop: {
-      metrics: ['sim-quality', 'felt', 'stateflip'], status: 'approved', simLevers: ['allMatched'],
+      metrics: ['sim-quality', 'felt', 'stateflip'], status: 'met', simLevers: ['allMatched'],
       doneWhen: 'Simulation quality reaches 70, no cluster falls back to its area default, and reviewed plans exist for stress, anxiety and low mood',
       measureNow: 'Persona simulation with every cluster matched by meaning (computed)',
       measureLater: 'Pilot: feels better and the StateFlip chance per area, against sleep',
@@ -399,7 +399,7 @@ export const NEXT_FEATURES: NextFeature[] = [
     risks: ['Feels intrusive', 'Misreading data and over-claiming'],
     competitors: 'Oura Advisor answers questions; it does not offer a session.',
     loop: {
-      metrics: ['d7', 'chapters-week'], status: 'approved',
+      metrics: ['d7', 'chapters-week'], status: 'not-met',
       doneWhen: 'Back after a week rises by 2 points or more against people without a connected source, with no rise in turn-offs',
       measureNow: 'Not measurable in the simulation: there is no lever for a proactive opener yet',
       measureLater: 'Pilot: back after a week and chapters a week, connected against not connected',
@@ -425,7 +425,7 @@ export const NEXT_FEATURES: NextFeature[] = [
     risks: ['Check-in fatigue', 'Scale licensing'],
     competitors: 'Trackers keep the answer; Aurelia acts on it.',
     loop: {
-      metrics: ['felt', 'checkin-delta'], status: 'approved',
+      metrics: ['felt', 'checkin-delta'], status: 'not-met',
       doneWhen: 'Feels better reaches 60%, every check-in shows a replan sentence, and half of completers improve their ISI by 6 or more',
       measureNow: 'The simulation shows progress as one of the two weakest criteria; no lever reruns it yet',
       measureLater: 'Pilot: check-in before and after each chapter, ISI at weeks 2, 4 and 6',
@@ -451,7 +451,7 @@ export const NEXT_FEATURES: NextFeature[] = [
     risks: ['Notification fatigue', 'OS permission refused'],
     competitors: 'Libraries remind generically; Rise times it to the body.',
     loop: {
-      metrics: ['d7', 'chapters-week'], status: 'approved', simLevers: ['flexiblePacing', 'shortTrack'],
+      metrics: ['d7', 'chapters-week'], status: 'not-met', simLevers: ['flexiblePacing', 'shortTrack'],
       doneWhen: 'Back after a week reaches 15% and active people finish 3 chapters a week',
       measureNow: 'Persona simulation with flexible pacing and the short-sitting track switched on (computed)',
       measureLater: 'Pilot: back after a week and chapters a week, reminder on against off',
@@ -477,7 +477,7 @@ export const NEXT_FEATURES: NextFeature[] = [
     risks: ['Little to show in a thin month', 'Privacy if shared'],
     competitors: 'Spotify made the format familiar; no wellness app tells a month as a story.',
     loop: {
-      metrics: ['d30', 'nps'], status: 'approved',
+      metrics: ['d30', 'nps'], status: 'not-met',
       doneWhen: 'Still using after a month reaches 5%, and NPS is measured in the same survey',
       measureNow: 'Not measurable in the simulation: the recap needs a month of history',
       measureLater: 'Pilot: month-1 retention of people who opened the recap against those who did not; shares',

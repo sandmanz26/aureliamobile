@@ -34,6 +34,8 @@ import { trajectory } from './stateFlipFormulas'
 import { BAD_SCORE, GOOD_SCORE, layerAt, MARKERS, milestoneOf, type Layer, type MilestoneId } from './stateFlipSleep'
 
 export const SLEEP_FLIP_ID = 'SF-PHY-01'
+/** StateFlips with a chapter plan whose every chapter names its AKPs: sleep (sleepChapterPlan.ts) and, since U260, stress, anxiety and low mood (flipPlans.ts, which tests this list against its templates). */
+export const PLANNED_FLIP_IDS: readonly string[] = [SLEEP_FLIP_ID, 'SF-EMO-11', 'SF-EMO-02', 'SF-EMO-01']
 const BALANCED = PRESETS.find((p) => p.id === 'balanced')!
 /** The chapter length the one model prices (flipModel, stateFlipFormulas). */
 export const MODEL_MINUTES = 10

@@ -5,6 +5,7 @@ import { Legend, PageHeader, Panel, StatCard, StatusBadge } from '../components/
 import { AI_TIMESERIES, AUDIT_LOG, REPORTS, ROLES, SESSIONS, USERS } from '../data/mock'
 import { RELEASES } from '../../versions/releases'
 import { YourAsks } from './YourAsks'
+import { ShippedReport } from '../components/ShippedReport'
 import { GLOSSARY, type TermId } from '../data/glossary'
 
 const TRAFFIC_SERIES = [{ key: 'requests', label: 'AI requests', color: 'var(--color-adm-s1)' }]
@@ -27,6 +28,7 @@ export function DashboardPage() {
         <>
           <PageHeader title="Start here" description="Where the team's work lives in this admin, and which figures are sample data." />
           <StartHere />
+          <ShippedReport compact />
           <YourAsks />
           <h2 className="text-15 font-semibold text-adm-ink">
             Platform health <span className="font-normal text-adm-muted">· sample data for a backend that does not exist yet</span>

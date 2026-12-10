@@ -437,3 +437,41 @@ export const SHORTLIST: { n: number; label: string; goal: MetricId | null; note:
   { n: 9, label: 'Free limit to Plus', goal: 'plus', note: 'Pays for Plus.' },
   { n: 10, label: 'Acquisition cost and LTV:CAC by channel', goal: null, note: 'From the soft launch: the roadmap’s CAC target (under a third of first-year revenue).' },
 ]
+
+/* ============================================================ Shipped (sim) */
+
+/** The seven approved What's next features (A99), by their `NEXT_FEATURES` id. */
+export type ApprovedFeatureId = 'first-chapter' | 'safety' | 'match' | 'proactive' | 'checkin' | 'pacing' | 'wrapped'
+export const APPROVED_FEATURE_IDS: ApprovedFeatureId[] = ['first-chapter', 'safety', 'match', 'proactive', 'checkin', 'pacing', 'wrapped']
+
+/**
+ * What has been built of each approved feature (U260, J349). "Shipped (sim)"
+ * means the AI brain / model side exists as a pure, tested module and the
+ * simulation reads it; no consumer screen and no backend exist yet (part 2,
+ * design v10). The models read this list, never a copy of it:
+ * simulationQuality (fit, safety, effort), predictions (chance per goal),
+ * brainReadiness (judgements that name a shipped feature), productGoalsLive
+ * (current values and the iteration log). An empty list gives the "before"
+ * numbers; `SHIPPED_IDS` gives "after".
+ */
+export interface ShippedFeature {
+  id: ApprovedFeatureId
+  status: 'shipped-sim'
+  date: string
+  /** The pure modules that carry it (paths under src/). */
+  modules: string[]
+  /** What exists, in one line. */
+  what: string
+}
+
+export const SHIPPED: ShippedFeature[] = [
+  { id: 'match', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/flipPlans.ts', 'admin/data/briefMatch.ts'], what: 'Chapter plans for stress, anxiety and low mood like the sleep plan, a grounding first chapter for anxiety, and brief → StateFlip matching by meaning with a clarifying question.' },
+  { id: 'safety', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/safetyScreen.ts'], what: 'A brief screener (crisis words and patterns stop and show the helpline route) and an AI-labelled contraindication list per AKP, applied by the simulator and the planner.' },
+  { id: 'first-chapter', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/firstChapter.ts'], what: 'Three questions → a first chapter, with a pre-made fallback chapter per StateFlip when the Fast preset cannot finish inside 40 seconds.' },
+  { id: 'checkin', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/checkInSteer.ts'], what: 'One single-item mood rating (0–10, cited) and rules that turn each answer into a dose, pace, AKP swap or referral, with one sentence of explanation.' },
+  { id: 'pacing', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/pacing.ts'], what: 'Pacing modes (standard, short track, carer, shift) on the chapter repetition model and one gentle reminder a day.' },
+  { id: 'proactive', status: 'shipped-sim', date: '2026-12-10', modules: ['chat/proactive.ts'], what: 'The Data sources insight now recommends a chapter from the StateFlip plans with that StateFlip’s champion AKPs.' },
+  { id: 'wrapped', status: 'shipped-sim', date: '2026-12-10', modules: ['admin/data/wrapped.ts'], what: 'Monthly recap data from a journey: minutes, chapters, the shift on each StateFlip and the champion AKPs that led it.' },
+]
+export const SHIPPED_IDS: ApprovedFeatureId[] = SHIPPED.map((s) => s.id)
+export const shippedOf = (id: string): ShippedFeature | undefined => SHIPPED.find((s) => s.id === id)

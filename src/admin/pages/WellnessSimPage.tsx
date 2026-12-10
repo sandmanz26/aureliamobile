@@ -24,6 +24,7 @@ import {
 } from '../data/wellnessSim'
 import { championFor, championIdsFor, type Champion } from '../data/champions'
 import { ChampionBadge, ChampionWhy } from '../components/ChampionBadge'
+import { SafetyScreenDemo } from '../components/SafetyScreenDemo'
 import { SEGMENT_LABEL, mmss, scriptText, simulateMedia, type ChapterMedia, type LaneKind, type MediaSim } from '../data/wellnessSimMedia'
 
 const SLOT_ICON = { practice: ScrollText, voice: Mic, music: Music, image: ImageIcon } as const
@@ -64,6 +65,7 @@ export function WellnessSimPage() {
             <KeyFact value={`${r.totals.weeks} wk`} label="To good, model pace" note={`${r.totals.days} days, ${r.totals.sessions} sittings`} />
             <KeyFact value={`${r.totals.maxDayMinutes} min`} label="Longest day" note={`Budget ${c.minutes} min a day`} />
           </KeyFacts>
+          <SafetyScreenDemo />
           <FlipsSection r={r} />
           <AkpsSection r={r} onOpen={setOpen} />
           <PlanSection r={r} />
@@ -301,7 +303,7 @@ function PlanSection({ r }: { r: SimResult }) {
             <div className="flex flex-wrap items-center justify-between gap-8">
               <h3 className={READ.h3}>{p.title}</h3>
               <div className="flex flex-wrap gap-6">
-                {p.draft ? <Chip dashed>Draft: no chapter plan for this StateFlip yet</Chip> : <Chip tone="good">Sleep chapter template</Chip>}
+                {p.draft ? <Chip dashed>Draft: no chapter plan for this StateFlip yet</Chip> : <Chip tone="good">Chapter template (sleep, stress, anxiety, low mood)</Chip>}
                 <Chip>Days {p.firstDay}–{p.firstDay + p.days - 1}</Chip>
               </div>
             </div>

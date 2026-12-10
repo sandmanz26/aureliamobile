@@ -16,6 +16,8 @@ import { chapterMinutes, listensFor, PACING, REPLAN_RULES, scheduleListens, SLEE
 import { generatePersonasV5, type PersonaV5 } from './personasV5'
 import { sleepChapterPlan } from './sleepChapterPlan'
 import { repeatsByLead } from './chapterRepetition'
+import { flipChapterPlan, hasPlan, templateAkpIds, templateOf, UNFIT } from './flipPlans'
+import { isContraindicated } from './safetyScreen'
 import { stateFlipById } from './stateFlips'
 import { trajectory } from './stateFlipFormulas'
 import { BAD_SCORE, GOOD_SCORE, layerAt, type Layer } from './stateFlipSleep'
@@ -66,7 +68,7 @@ export const MODALITIES: { id: Modality; label: string }[] = [
   { id: 'journaling', label: 'Journaling' },
 ]
 
-export type SafetyFlag = 'pregnancy' | 'trauma' | 'asthma' | 'heart' | 'epilepsy' | 'bereavement'
+export type SafetyFlag = 'pregnancy' | 'trauma' | 'asthma' | 'heart' | 'epilepsy' | 'bereavement' | 'depression'
 
 export interface Criteria {
   age: AgeBand
@@ -102,6 +104,7 @@ export const SAFETY_RULES: SafetyRule[] = [
   { flag: 'heart', label: 'Heart condition', match: /breath (hold|retention)|cold exposure|vigorous|intense|hiit|exertion/i, why: 'breath holds, cold and strenuous practice', note: 'Nothing strenuous; the person keeps any advice from their doctor.' },
   { flag: 'epilepsy', label: 'Epilepsy or light sensitivity', match: /flicker|strobe|flash|binaural/i, media: ['video'], why: 'video, flicker and binaural beats', note: 'Still images and steady audio only.' },
   { flag: 'bereavement', label: 'Recent loss', match: /paradoxical|exposure|future self|goal setting/i, why: 'paradoxical, exposure and goal-setting practices', note: 'A slower pace and compassion-first language; grief is not treated as a problem to fix.' },
+  { flag: 'depression', label: 'Severe depression', match: /bliss|ecstasy|ecstatic|euphori|goal setting|future self/i, why: 'forced positivity, ecstatic states, goal pressure and long silences alone', note: 'Small, kind steps and a clear line to see a doctor or therapist alongside the plan.' },
 ]
 export const safetyRule = (f: SafetyFlag) => SAFETY_RULES.find((r) => r.flag === f)!
 
@@ -133,7 +136,9 @@ export function phaseOfAkp(a: Pick<Akp, 'uLayer'>): Layer {
 }
 
 const TIER_SCORE: Record<Tier, number> = { core: 300, extended: 200, dormant: 0 }
-const TEMPLATE_IDS = new Set(sleepChapterPlan().flatMap((c) => c.drivers.map((d) => d.id)))
+const SLEEP_TEMPLATE_IDS = new Set(sleepChapterPlan().flatMap((c) => c.drivers.map((d) => d.id)))
+/** The chapter template's AKPs for a StateFlip: sleep's, or a U260 plan's (flipPlans.ts); empty when it has none. */
+const templateIds = (flip: string): Set<string> => (flip === SLEEP_FLIP_ID ? SLEEP_TEMPLATE_IDS : new Set(templateOf(flip) ? templateAkpIds(templateOf(flip)!) : []))
 
 export type Slot = 'practice' | 'voice' | 'music' | 'image'
 
@@ -165,16 +170,21 @@ interface Candidate { a: Akp; tier: Tier; id: string; name: string }
 
 function candidates(flip: string, list: readonly Akp[]): Candidate[] {
   const out: Candidate[] = []
+  const tpl = flip === SLEEP_FLIP_ID ? new Set<string>() : templateIds(flip)
   for (const a of list) {
-    if (!a.flips.includes(flip) || a.uFunction !== 'Wellness' || !a.media) continue
+    if (!(a.flips.includes(flip) || tpl.has(a.id)) || a.uFunction !== 'Wellness' || !a.media) continue
     const r = akp3ByLegacy(a.id)
     out.push({ a, tier: r?.tier ?? 'extended', id: r?.id ?? a.uId ?? a.id, name: r?.name ?? a.name })
   }
   return out
 }
 
+/** A flag's rule fires on the AKP, or the AI-labelled contraindication list (safetyScreen.ts, U260) rules it out for that condition. */
 function safetyHit(a: Akp, flags: SafetyFlag[]): SafetyRule | undefined {
-  return flags.map(safetyRule).find((r) => r.match.test(`${a.name} ${a.description}`) || (r.media ?? []).includes(a.media))
+  const own = flags.map(safetyRule).find((r) => r.match.test(`${a.name} ${a.description}`) || (r.media ?? []).includes(a.media))
+  if (own) return own
+  const c = isContraindicated(a.id, flags)
+  return c ? { ...safetyRule(c.condition), why: `${safetyRule(c.condition).why} (contraindication list: ${c.because})` } : undefined
 }
 
 export interface FlipPicks { flip: string; picked: PickedAkp[]; excluded: ExcludedAkp[] }
@@ -192,9 +202,16 @@ export function pickAkps(flip: string, c: Criteria, list: readonly Akp[] = baseA
   const excluded: ExcludedAkp[] = []
   const flipTitle = stateFlipById(flip)?.title ?? flip
   const ranked: PickedAkp[] = []
+  const TEMPLATE_IDS = templateIds(flip)
+  const tplName = flip === SLEEP_FLIP_ID ? 'sleep' : (templateOf(flip)?.goal ?? '').replace('-', ' ')
   for (const k of candidates(flip, list)) {
     const slot = slotOf(k.a)
     if (!slot || k.tier === 'dormant') continue
+    const unfit = UNFIT[flip]?.[k.a.id]
+    if (unfit) {
+      excluded.push({ id: k.id, legacyId: k.a.id, name: k.name, flip, because: `Not for this StateFlip: ${unfit}` })
+      continue
+    }
     const hit = safetyHit(k.a, c.flags)
     if (hit) {
       excluded.push({ id: k.id, legacyId: k.a.id, name: k.name, flip, because: `${hit.label}: avoids ${hit.why}` })
@@ -218,12 +235,12 @@ export function pickAkps(flip: string, c: Criteria, list: readonly Akp[] = baseA
     } else reasons.push(`Sets the ${slot} for every session`)
     if (TEMPLATE_IDS.has(k.a.id)) {
       score += 30
-      reasons.push('In the sleep chapter template')
+      reasons.push(`In the ${tplName} chapter template`)
     }
     ranked.push({ id: k.id, legacyId: k.a.id, name: k.name, tier: k.tier, slot, modality, minutes, phase: phaseOfAkp(k.a), flip, score, reasons })
   }
   ranked.sort((p, q) => q.score - p.score || p.legacyId.localeCompare(q.legacyId))
-  // Sleep keeps every safe practice its chapter template leads with (the plan uses them); other practices fill up to the count.
+  // A planned StateFlip keeps every safe practice its chapter template uses (the plan uses them); other practices fill up to the count.
   const practices = ranked.filter((r) => r.slot === 'practice')
   const fromTemplate = practices.filter((r) => TEMPLATE_IDS.has(r.legacyId))
   picked.push(...fromTemplate, ...practices.filter((r) => !TEMPLATE_IDS.has(r.legacyId)).slice(0, Math.max(0, practiceCount(c.minutes) - fromTemplate.length)))
@@ -273,7 +290,7 @@ export interface PlanChapter extends TimeChapter {
 export interface FlipPlan {
   flip: string
   title: string
-  /** True when this StateFlip has no chapter plan in the model yet (only sleep has one). */
+  /** True when this StateFlip has no chapter plan in the model yet (sleep, stress, anxiety and low mood have one since U260). */
   draft: boolean
   start: number
   chapters: PlanChapter[]
@@ -296,13 +313,13 @@ function leadsFor(phase: Layer, picks: PickedAkp[]): { id: string; name: string 
   return use.map((p) => ({ id: p.id, name: p.name }))
 }
 
-/** One StateFlip's chapters, from the start score to good, at the person's minutes a day. Sleep follows its chapter template; a template AKP that is excluded is replaced by a picked one. */
+/** One StateFlip's chapters, from the start score to good, at the person's minutes a day. A planned StateFlip (sleep, stress, anxiety, low mood) follows its chapter template; a template AKP that is excluded is replaced by a picked one. */
 export function planFlip(flip: string, c: Criteria, picks: FlipPicks, firstDay = 1): FlipPlan {
   const start = SEVERITY_START[c.severity]
   const path = trajectory(start)
-  const isSleep = flip === SLEEP_FLIP_ID
+  const planned = hasPlan(flip)
   const allowed = new Set(picks.picked.map((p) => p.legacyId))
-  const template = isSleep ? sleepChapterPlan() : []
+  const template = planned ? flipChapterPlan(flip) : []
   const chapters: PlanChapter[] = []
   const counters: Record<Layer, number> = { mood: 0, habit: 0, skill: 0 }
   const perPhase: Record<Layer, number> = { mood: 0, habit: 0, skill: 0 }
@@ -314,7 +331,7 @@ export function planFlip(flip: string, c: Criteria, picks: FlipPicks, firstDay =
     const minutes = Math.min(chapterMinutes(layer, n), c.minutes)
     const listens = listensFor(layer, before)
     let lead: { id: string; name: string } | undefined
-    if (isSleep) {
+    if (planned) {
       const t = template.find((r) => r.layer === layer && r.before >= before - 0.01) ?? template.filter((r) => r.layer === layer).at(-1)
       const d = t?.drivers.find((x) => x.role === 'Leads')
       if (d && allowed.has(d.id)) lead = { id: akp3ByLegacy(d.id)?.id ?? d.id, name: akp3ByLegacy(d.id)?.name ?? d.name }
@@ -334,7 +351,7 @@ export function planFlip(flip: string, c: Criteria, picks: FlipPicks, firstDay =
   return {
     flip,
     title: stateFlipById(flip)?.title ?? flip,
-    draft: !isSleep,
+    draft: !planned,
     start,
     chapters,
     schedule,

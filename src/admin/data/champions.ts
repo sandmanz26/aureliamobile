@@ -21,6 +21,7 @@ import { baseAkps, type Akp } from './akps'
 import { akp3ByLegacy, type Evidence, type Tier } from './akp3/akp3'
 import { ROLE_SHARE, attributedChapters, totalLift } from './akpInsights'
 import { stateFlips } from './stateFlips'
+import { UNFIT } from './flipPlans'
 import type { Slot } from './wellnessSim'
 
 export const CHAMPION_SLOTS: Slot[] = ['practice', 'voice', 'music', 'image']
@@ -108,6 +109,8 @@ function contenders(flip: string, slot: Slot, list: readonly Akp[], base: number
   const out: Raw[] = []
   for (const a of list) {
     if (!a.flips.includes(flip) || a.uFunction !== 'Wellness' || slotOf(a) !== slot) continue
+    // U260: an AKP marked unfit for this StateFlip (e.g. an arousal practice for anxiety) does not compete.
+    if (UNFIT[flip]?.[a.id]) continue
     const r = akp3ByLegacy(a.id)
     const tier = r?.tier ?? 'extended'
     if (tier === 'dormant') continue

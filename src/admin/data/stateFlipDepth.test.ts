@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chapterTotals, chaptersFor, mediaCostAt, sleepTime, SLEEP_FLIP_ID } from './chapters'
+import { chapterTotals, chaptersFor, mediaCostAt, PLANNED_FLIP_IDS, sleepTime, SLEEP_FLIP_ID } from './chapters'
 import { total } from './costModel'
 import { sleepFlip, sleepFlippedWithin } from './flipModel'
 import { totalLift } from './akpInsights'
@@ -32,9 +32,9 @@ describe('A3: a trajectory for every StateFlip', () => {
         expect(v.reach.Z).toBe(v.chapters)
         expect(v.reason).toBeNull()
       } else expect(v.reason).toBeTruthy()
-      // Only sleep has a per-chapter AKP plan; the others say so.
-      expect(v.basis.hasChapterPlan).toBe(f.id === SLEEP_FLIP_ID)
-      if (f.id !== SLEEP_FLIP_ID) expect(v.basis.basis).toMatch(/No AKP plan per chapter/)
+      // Sleep, stress, anxiety and low mood have a per-chapter AKP plan (U260); the others say they have none.
+      expect(v.basis.hasChapterPlan).toBe(PLANNED_FLIP_IDS.includes(f.id))
+      if (!PLANNED_FLIP_IDS.includes(f.id)) expect(v.basis.basis).toMatch(/No AKP plan per chapter/)
     }
   })
 

@@ -25,7 +25,7 @@
  */
 
 import { chapterCost, MEDIA, PRESETS, presetInputs, STAGES, total, type Media, type MediaCost, type Stage } from './costModel'
-import { chaptersFor, DEFAULT_MINUTES_PER_DAY, SLEEP_FLIP_ID, startForChapters, timeOfPath, type FlipTime } from './chapters'
+import { chaptersFor, DEFAULT_MINUTES_PER_DAY, PLANNED_FLIP_IDS, SLEEP_FLIP_ID, startForChapters, timeOfPath, type FlipTime } from './chapters'
 import { sleepFlip, sleepFlippedWithin } from './flipModel'
 import { FLIP_WINDOW_WEEKS } from './metricLines'
 import { productionBrief } from './mediaFrameworks'
@@ -57,7 +57,7 @@ export type StartBasis = 'plan' | 'middle'
 
 export interface FlipBasis {
   flip: StateFlip
-  /** Only sleep has an AKP plan per chapter. */
+  /** Sleep, and since U260 stress, anxiety and low mood, have an AKP plan per chapter (flipPlans.ts). */
   hasChapterPlan: boolean
   /** The start the view opens on. */
   defaultStart: number
@@ -84,7 +84,7 @@ export function flipBasis(flipId: string): FlipBasis | null {
   const defaultStart = sleep ? BAD_SCORE : startForChapters(n.medianChapters)
   return {
     flip,
-    hasChapterPlan: sleep,
+    hasChapterPlan: PLANNED_FLIP_IDS.includes(flipId),
     defaultStart,
     startBasis: sleep ? 'plan' : 'middle',
     group: n.group,
@@ -94,7 +94,9 @@ export function flipBasis(flipId: string): FlipBasis | null {
     modelCostPerFlip: n.costPerFlip,
     basis: sleep
       ? `The full plan: ${BAD_SCORE} → ${GOOD_SCORE}, every chapter with its AKPs.`
-      : `No AKP plan per chapter yet. The model’s path for the middle person of its group (start ${defaultStart}, ${n.medianChapters} chapters), with the same minutes, listens and prices per phase as sleep.`,
+      : PLANNED_FLIP_IDS.includes(flipId)
+        ? `A chapter plan names every chapter’s AKPs (Admin → Chapters); the cost and time view here is the model’s path for the middle person of its group (start ${defaultStart}, ${n.medianChapters} chapters).`
+        : `No AKP plan per chapter yet. The model’s path for the middle person of its group (start ${defaultStart}, ${n.medianChapters} chapters), with the same minutes, listens and prices per phase as sleep.`,
   }
 }
 
@@ -261,7 +263,7 @@ export function chapterEconomics(flipId: string, opts: { tier?: Tier; stage?: St
   if (!basis) return null
   const tier = opts.tier ?? DEFAULT_TIER
   const stage = opts.stage ?? 1
-  const usePlan = basis.hasChapterPlan && tier === DEFAULT_TIER && stage === 1 && (opts.start === undefined || opts.start === BAD_SCORE)
+  const usePlan = flipId === SLEEP_FLIP_ID && basis.hasChapterPlan && tier === DEFAULT_TIER && stage === 1 && (opts.start === undefined || opts.start === BAD_SCORE)
   type Raw = { chapter: number; phase: Layer; minutes: number; listens: number; byMedia: MediaCost; before: number; after: number }
   let raws: Raw[]
   let start: number
