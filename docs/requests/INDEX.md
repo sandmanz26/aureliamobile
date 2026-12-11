@@ -16,6 +16,11 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J357 | 2026-12-11 | [Is the latest work recorded in the handoff?](J357-handoff-up-to-date.md) | Product owner | — |
+| J356 | 2026-12-11 | [Did we handle a landing page?](J356-landing-page-status.md) | Product owner | — |
+| J355 | 2026-12-11 | [Clarification: market validation via AI simulation](J355-simulated-validation-clarified.md) | Business owner (via the product owner) | — |
+| J354 | 2026-12-11 | [Simulation quality and readiness to 100%, and the path to market validation](J354-validation-path-and-targets.md) | Business owner (via the product owner) | — |
+| J353 | 2026-12-11 | [Is v11 planned yet?](J353-v11-planning.md) | Product owner | — |
 | J352 | 2026-12-11 | [Dashboard: simulated market validation, UX, persona and feature readiness](J352-dashboard-validation.md) | Product owner | U263 |
 | J351 | 2026-12-11 | [Scores computed on design v10](J351-scores-on-v10.md) | Product owner | U262 |
 | J350 | 2026-12-10 | [Approved features built, part 2: design v10 consumer screens](J350-approved-features-v10-screens.md) | Product owner | U261 |
