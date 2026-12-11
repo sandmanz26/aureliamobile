@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-12 — Design v11, v11 Dashboard scoring, and Design v12.1–12.4 app-wide luxury minimalist explorations (U264, J358)
+
+Consumer app and admin, staging only (`RELEASES.uiV11`, `RELEASES.uiV12`; v1–v10 and production unchanged): Design v11 adds rhythm without guilt, 3-minute welcome back, learning `.ics` reminder, real monthly recap from own check-ins, UpgradeV11 7-day trial, indirect crisis detection (12/12 probes), and accessible check-in dialog; Dashboard and models move to `CURRENT_DESIGN = 11` (6/6 simulated market validation, North Star 68/90, simulation quality 79, UX readiness 80, 7 of 125 StateFlips with chapter plans, production readiness 2). Design v12.1–12.4 (Paper, Night, Cover, Constellation) redesigns the consumer app end-to-end — pre-login Home, Sign In, Auth/Onboarding tokens, Today, Discover, Chat, Progress, Player, Me, Library, Session Detail, Upgrade, Daily Check-in, and frosted TabBar — in warm travertine alabaster (`12.1`/`12.3`) and full app-wide obsidian dark (`12.2`/`12.4`) with 10 bespoke editorial `.webp` photographs (no people on personal surfaces) and a procedural golden WebGL spiral constellation in `12.4`.
+
+Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-11 — Dashboard: simulated market validation, UX readiness, persona satisfaction, feature readiness (U263, J352)
 
 Admin and data only, staging (`RELEASES.dashValidation`): four new Dashboard sections, each from a pure tested module with an i drawer: a seeded 30-day journey for the 1,000 persona v5 agents on design v10 and production v5 (4 of 6 criteria pass on each; calibrated to published meditation-app medians, factor 0.48, mean absolute error 0.47 pts) with an A4 print route; UX readiness of the v10 screens (81); persona satisfaction for six personas and 38 types; feature readiness by stage. No consumer screen changed.

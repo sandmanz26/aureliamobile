@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J358 | 2026-12-12 | [Design v11, v11 Dashboard scoring, and Design v12.1–12.4 app-wide luxury minimalist explorations](J358-design-v11-and-v12-luxury-explorations.md) | Product owner | U264 |
 | J357 | 2026-12-11 | [Is the latest work recorded in the handoff?](J357-handoff-up-to-date.md) | Product owner | — |
 | J356 | 2026-12-11 | [Did we handle a landing page?](J356-landing-page-status.md) | Product owner | — |
 | J355 | 2026-12-11 | [Clarification: market validation via AI simulation](J355-simulated-validation-clarified.md) | Business owner (via the product owner) | — |
