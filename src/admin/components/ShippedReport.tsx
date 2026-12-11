@@ -6,6 +6,8 @@ import { shippedForecast } from '../data/predictions'
 import { Badge } from './ui'
 
 const pct = (x: number) => `${Math.round(x * 100)}%`
+/** Shares (0–1) as percent with one decimal; scores as they are. */
+const fmt = (x: number | null) => (x === null ? '—' : x > 0 && x < 1 ? `${Math.round(x * 1000) / 10}%` : `${x}`)
 
 /**
  * The approved features as shipped (sim), U260: every headline number before
@@ -21,15 +23,15 @@ export function ShippedReport({ compact = false }: { compact?: boolean }) {
     <section aria-labelledby="shipped-h" className="flex min-w-0 flex-col gap-12 rounded-12 border border-adm-line bg-adm-surface p-16">
       <div className="flex flex-wrap items-baseline justify-between gap-8">
         <h2 id="shipped-h" className="text-15 font-semibold text-adm-ink">Approved features · shipped (sim) {SHIPPED[0]?.date}</h2>
-        <span className="text-12 text-adm-muted">{SHIPPED.length} shipped in the model · {met} met · {results.length - met} not met · no consumer screen yet (design v10)</span>
+        <span className="text-12 text-adm-muted">{SHIPPED.length} shipped and on screen in design v10 (staging) · judged on v10 · {met} met · {results.length - met} not met</span>
       </div>
       <div className="min-w-0 overflow-x-auto">
         <table className="w-full min-w-[560px] text-left text-13">
           <thead className="text-11 uppercase tracking-wider text-adm-muted">
-            <tr><th className="py-6 pr-8 font-medium">Number</th><th className="py-6 pr-8 text-right font-medium">Before</th><th className="py-6 pr-8 text-right font-medium">After</th><th className="py-6 font-medium">Why</th></tr>
+            <tr><th className="py-6 pr-8 font-medium">Number</th><th className="py-6 pr-8 text-right font-medium">Live on production (v5)</th><th className="py-6 pr-8 text-right font-medium">Current design (v10, staging)</th><th className="py-6 font-medium">Why</th></tr>
           </thead>
           <tbody>
-            {rows.map((r) => (
+            {(compact ? rows.filter((r) => ['north-star', 'activation', 'd7', 'felt', 'quality', 'thinking', 'real'].includes(r.id)) : rows).map((r) => (
               <tr key={r.id} className="border-t border-adm-line">
                 <td className="py-6 pr-8 text-adm-ink">{r.label}</td>
                 <td className="py-6 pr-8 text-right tabular-nums text-adm-muted">{r.before}</td>
@@ -46,7 +48,7 @@ export function ShippedReport({ compact = false }: { compact?: boolean }) {
             {r.verdict === 'met' ? <CheckCircle2 aria-hidden="true" className="mt-2 size-16 shrink-0 text-adm-good" /> : <CircleSlash aria-hidden="true" className="mt-2 size-16 shrink-0 text-adm-muted" />}
             <div className="flex min-w-0 flex-col gap-4">
               <span className="flex flex-wrap items-center gap-6 text-13 font-semibold text-adm-ink">{r.title} <Badge tone="neutral">Shipped (sim)</Badge> {shippedOf(r.id)?.ui && <Badge tone="info">UI on staging (v10)</Badge>} <Badge tone={r.verdict === 'met' ? 'good' : 'warning'}>{r.verdict === 'met' ? 'Met' : 'Not met'}</Badge></span>
-              {r.before !== null && <span className="text-12 tabular-nums text-adm-ink-2">{r.measure}: {r.before} → {r.after}</span>}
+              {r.before !== null && <span className="text-12 tabular-nums text-adm-ink-2">{r.measure}: {fmt(r.before)} → {fmt(r.after)}</span>}
               {!compact && <span className="text-12 leading-[1.5] text-adm-muted">{r.reason}</span>}
             </div>
           </li>
@@ -54,8 +56,9 @@ export function ShippedReport({ compact = false }: { compact?: boolean }) {
       </ul>
       {fc && (
         <div className="min-w-0 overflow-x-auto">
-          <p className="mb-6 text-12 text-adm-muted">Chance of reaching each core target (predictions, 2,000 draws), nothing new shipped → the seven counted as shipping. A forecast: their uplift reaches people only through design v10 and the pilot.</p>
+          <p className="mb-6 text-12 text-adm-muted">Chance of reaching each core target (predictions, 2,000 draws, nothing new shipped), live on production (v5) → current design (v10, staging). A forecast from synthetic buyers: it reaches real people only when v10 goes to production and the pilot runs.</p>
           <table className="w-full min-w-[420px] text-left text-13">
+            <thead className="text-11 uppercase tracking-wider text-adm-muted"><tr><th className="py-4 pr-8 font-medium">Core target</th><th className="py-4 pr-8 text-right font-medium">v5</th><th className="py-4 text-right font-medium">v10</th></tr></thead>
             <tbody>
               {fc.goals.map((g) => (
                 <tr key={g.id} className="border-t border-adm-line"><td className="py-4 pr-8 text-adm-ink">{g.label}</td><td className="py-4 pr-8 text-right tabular-nums text-adm-muted">{pct(g.before)}</td><td className="py-4 text-right font-semibold tabular-nums text-adm-ink">{pct(g.after)}</td></tr>

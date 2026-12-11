@@ -359,8 +359,34 @@ export function configFor(shipped: readonly ApprovedFeatureId[], base: Readiness
   return cfg
 }
 
-/** Today's configuration: the approved features shipped (sim) per productGoals.ts SHIPPED. */
-export const READINESS_CONFIG: ReadinessConfig = configFor(SHIPPED_IDS)
+/**
+ * Judgements design v10's screens change (U262, J351). Design side only, like
+ * SHIPPED_JUDGEMENTS: a staging screen is a design that runs, not real use, so
+ * production readiness reads none of it.
+ */
+export const V10_JUDGEMENTS: { target: { dimension: DimensionId; side: 'built' } | 'design'; score: number; why: string }[] = [
+  { target: { dimension: 'product', side: 'built' }, score: 80, why: 'Ten design versions; v10 puts the seven approved features on screen on staging (three questions to chapter 1, the plan, the steering check-in, pacing, the route to care, the recap); every screen still runs on sample data and a stand-in recording.' },
+  { target: { dimension: 'safety', side: 'built' }, score: 50, why: 'The screener’s route to care, Get help now (one tap from Me and the chat) and the session safety notes are on screen in v10 (staging); nothing is live and the helplines, wording and AI-labelled rules are not reviewed by a clinician.' },
+  { target: { dimension: 'measure', side: 'built' }, score: 45, why: 'The single-item mood rating is on the player in v10 before and after each chapter, steers the next one and fills the daily check-in; the ISI is chosen; nothing is stored.' },
+  { target: 'design', score: 77, why: 'The brain’s structure survived a red team, and its loop closes in code and on screen: a brief is screened, matched by meaning, planned chapter by chapter for four StateFlips and steered by a check-in, all shown in design v10 on staging; all simulated.' },
+]
+
+/** The configuration with design v10's judgements on top (U262). */
+export function configForV10(base: ReadinessConfig): ReadinessConfig {
+  const cfg: ReadinessConfig = structuredClone(base)
+  for (const j of V10_JUDGEMENTS) {
+    if (j.target === 'design') cfg.thinking.design = { score: j.score, why: j.why }
+    else cfg.judgements[j.target.dimension] = { ...cfg.judgements[j.target.dimension], built: { score: j.score, why: j.why } }
+  }
+  cfg.version = 'v7'
+  cfg.lastReviewed = '2026-12-11'
+  return cfg
+}
+
+/** The approved features shipped (sim) on production's design (v5): U260's configuration. */
+export const READINESS_CONFIG_V5: ReadinessConfig = configFor(SHIPPED_IDS)
+/** Today's configuration: the current design, v10 (U262). */
+export const READINESS_CONFIG: ReadinessConfig = configForV10(READINESS_CONFIG_V5)
 
 /** One entry per review of the model. Append, never rewrite; the dashboard draws the trend from it. */
 export const READINESS_HISTORY: { version: string; date: string; real: number; built: number; thinking?: number; quality?: number; note: string }[] = [
@@ -370,6 +396,7 @@ export const READINESS_HISTORY: { version: string; date: string; real: number; b
   { version: 'v4', date: '2026-12-09', real: 2, built: 49, thinking: 65, quality: 66, note: 'A third headline number, simulation quality: how satisfied the 1,000 simulated persona agents are with their StateFlip and chapters, on five criteria. It reads no readiness score and neither of the other two reads it.' },
   { version: 'v5', date: '2026-12-09', real: 2, built: 49, thinking: 67, quality: 66, note: 'AKP backend readiness 84 → 95: the AKP 3.0 records ship as a JSON export with a JSON Schema, and the 383 orphans are mapped by meaning (119) or retired (264). Persona clusters with no shared keyword are matched to a StateFlip by meaning (31 agents); simulation quality stays 66. Production readiness does not read the knowledge base, so it stays 2.' },
   { version: 'v6', date: '2026-12-10', real: 2, built: 52, thinking: 69, quality: 74, note: 'The seven approved What’s next features shipped (sim) as pure, tested modules (U260): chapter plans for stress, anxiety and low mood (1 → 4 of 125), brief matching by meaning (fallbacks 307 → 0), a safety screen and an AI-labelled contraindication list, the three-question first chapter, a steering check-in, pacing modes with one reminder, proactive chat from the plans and the monthly recap. Simulation quality 66 → 74. Design-side judgements re-made for knowledge, wellness, personalisation, safety, measurement and brain design. Production readiness stays 2: nothing reaches a real person without a backend.' },
+  { version: 'v7', date: '2026-12-11', real: 2, built: 53, thinking: 70, quality: 77, note: 'Scored on design v10, the current design with the approved features on screen (U262), instead of production v3 (staging v5). Design-side judgements re-made for the product, safety, measurement and brain design; simulation quality 74 → 77 from what the v10 screens add, mock screens (example data, no real generation) at half weight. Production readiness stays 2: v10 is on staging and nothing real changed.' },
 ]
 
 /* ================================================================= Model */
@@ -592,6 +619,11 @@ export function readiness(f: BrainFacts = brainFacts(), cfg: ReadinessConfig = R
     .map((b) => ({ ...b, impact: score({ ...f, ...b.done }, cfg).real - base.real, dimensionName: DEFS[b.dimension].name }))
     .sort((a, b) => b.impact - a.impact || a.id.localeCompare(b.id))
   return { version: cfg.version, lastReviewed: cfg.lastReviewed, real: base.real, built: base.built, thinking: base.thinking, thinkingParts: base.thinkingParts, stage: STAGES[si], next: STAGES[si + 1] ?? null, dimensions: base.dimensions, blockers }
+}
+
+/** Readiness on a design (U262): 10 is today's configuration, anything else production's (v5). Production readiness is the same on both. */
+export function readinessOn(design: number): Readiness {
+  return readiness(brainFacts(), design === 10 ? READINESS_CONFIG : READINESS_CONFIG_V5)
 }
 
 /** StateFlips with a chapter plan before U260: sleep only. */

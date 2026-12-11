@@ -9,7 +9,7 @@ import { buildFirstChapter, fallbackChapters, firstChapterTiming, FIRST_CHAPTER_
 import { ANXIETY_FLIP_ID, buildPlan, flipChapterPlan, PLAN_TEMPLATES, planSummaries, templateAkpIds } from './flipPlans'
 import { catchUp, chapterLength, pacingPlan, PACING_MODES, reminderFor, type ReminderInput } from './pacing'
 import { SHIPPED, SHIPPED_IDS } from './productGoals'
-import { shippedBeforeAfter, shippedResults } from './productGoalsLive'
+import { modulesBeforeAfter, shippedResults } from './productGoalsLive'
 import { readiness, readinessBefore } from './brainReadiness'
 import { CONDITIONS, contraindicationsOf, isContraindicated, screenBrief, type Condition } from './safetyScreen'
 import { simulationQuality, simulationQualityBefore } from './simulationQuality'
@@ -205,8 +205,7 @@ describe('scores follow what shipped', () => {
     expect(simulationQuality().score).toBeGreaterThanOrEqual(70)
     expect(readiness().thinking).toBeGreaterThan(readinessBefore().thinking)
     expect(readiness().real).toBe(readinessBefore().real)
-    const plans = shippedBeforeAfter().find((x) => x.id === 'plans')!
-    expect([plans.before, plans.after]).toEqual([1, 4])
+    expect(modulesBeforeAfter().plans).toEqual([1, 4])
   })
   it('a feature is Met only when its bar is reached; the rest say why not', () => {
     for (const r of shippedResults()) {

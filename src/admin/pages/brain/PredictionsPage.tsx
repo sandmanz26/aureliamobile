@@ -8,6 +8,8 @@ import {
   AGENT_GAP, CORE, DRAWS, FUNCTION_LABEL, FUNCTIONS, MODEL_GAP, PHASE_STAGE, UNKNOWN_CHANCE,
   candidates, drivers, evaluateSet, phaseForecast, presets, rankFeatures, targetText, type Band, type FunctionId,
 } from '../../data/predictions'
+import { DesignCompare, DesignPicker } from '../../components/DesignCompare'
+import { CURRENT_DESIGN, scoreDesignLabel, type ScoreDesign } from '../../data/buyerSim'
 import { perThousandView, VALUE_PER_FLIP, type Per1000 } from '../../data/perThousand'
 
 /**
@@ -35,10 +37,10 @@ function BandBar({ id, b, max }: { id: MetricId; b: Band; max: number }) {
   )
 }
 
-function MetricRow({ id, onOpen }: { id: MetricId; onOpen: (id: MetricId) => void }) {
-  const fc = phaseForecast()
+function MetricRow({ id, design, onOpen }: { id: MetricId; design: ScoreDesign; onOpen: (id: MetricId) => void }) {
+  const fc = phaseForecast(design)
   const g = goal(id)
-  const now = currentValues()[id]
+  const now = currentValues(design)[id]
   const max = Math.max(g.target, ...fc.map((p) => p.result.metrics[id].high)) * 1.1
   return (
     <button type="button" data-metric={id} onClick={() => onOpen(id)} className="grid w-full min-w-0 grid-cols-1 gap-8 border-b border-adm-line px-4 py-10 text-left last:border-0 hover:bg-adm-hover lg:grid-cols-[220px_repeat(4,minmax(0,1fr))] lg:gap-12">
@@ -63,9 +65,9 @@ function MetricRow({ id, onOpen }: { id: MetricId; onOpen: (id: MetricId) => voi
   )
 }
 
-function DriverDrawer({ id, onClose }: { id: MetricId | null; onClose: () => void }) {
+function DriverDrawer({ id, design, onClose }: { id: MetricId | null; design: ScoreDesign; onClose: () => void }) {
   const g = id ? goal(id) : null
-  const ds = id ? drivers(id) : []
+  const ds = id ? drivers(id, design) : []
   const unit = g?.unit === 'share' ? 'points' : g?.unit === 'usd' ? 'dollars' : ''
   return (
     <DetailDrawer open={!!g} title={g?.label ?? ''} kicker="Drivers" icon={<TrendingUp size={20} />} meta={<Chip tone="warning">Simulated</Chip>} onClose={onClose}>
@@ -73,7 +75,7 @@ function DriverDrawer({ id, onClose }: { id: MetricId | null; onClose: () => voi
         <DetailList
           rows={[
             { label: 'Target', value: `${targetText(id)} (closed pilot, from Product goals)` },
-            { label: 'Now', value: `${currentValues()[id].note}` },
+            { label: 'Now', value: `${currentValues(design)[id].note}` },
             {
               label: `What moves it (expected, ${unit})`,
               value: (
@@ -94,11 +96,11 @@ function DriverDrawer({ id, onClose }: { id: MetricId | null; onClose: () => voi
   )
 }
 
-function Selector() {
+function Selector({ design }: { design: ScoreDesign }) {
   const cs = candidates()
-  const ps = presets()
+  const ps = presets(design)
   const [picked, setPicked] = useState<string[]>(ps[1].ids)
-  const r = useMemo(() => evaluateSet(picked), [picked])
+  const r = useMemo(() => evaluateSet(picked, 1, design), [picked, design])
   const toggle = (id: string) => setPicked((xs) => (xs.includes(id) ? xs.filter((x) => x !== id) : [...xs, id]))
   return (
     <div className={`${READ.card} flex min-w-0 flex-col gap-12 p-16`} data-selector="">
@@ -128,8 +130,8 @@ function Selector() {
   )
 }
 
-function Ranking() {
-  const rows = rankFeatures()
+function Ranking({ design }: { design: ScoreDesign }) {
+  const rows = rankFeatures(design)
   return (
     <ol className="flex min-w-0 flex-col rounded-12 border border-adm-line bg-adm-surface" data-ranking="">
       {rows.map((r, i) => {
@@ -206,10 +208,11 @@ function Per1000Table({ rows }: { rows: Per1000[] }) {
 export function PredictionsPage() {
   const [open, setOpen] = useState<MetricId | null>(null)
   const [lensSrc, setLensSrc] = useState<'model' | 'plan'>('model')
-  const fc = phaseForecast()
+  const [design, setDesign] = useState<ScoreDesign>(CURRENT_DESIGN)
+  const fc = phaseForecast(design)
   const pt = perThousandView()
-  const top = rankFeatures().slice(0, 3)
-  const topSet = useMemo(() => evaluateSet(top.map((r) => r.candidate.id)), [top])
+  const top = rankFeatures(design).slice(0, 3)
+  const topSet = useMemo(() => evaluateSet(top.map((r) => r.candidate.id), 1, design), [top, design])
   const last = fc[fc.length - 1].result
 
   return (
@@ -219,6 +222,12 @@ export function PredictionsPage() {
         purpose="Product, Wellness and Business forecast the same way: a range per roadmap phase, what drives it and the chance of reaching each target. Then which features raise that chance, and what each 1,000 sessions buys."
         meta={<Chip tone="warning">Simulated</Chip>}
       />
+
+      <div className="flex min-w-0 flex-col gap-8" data-design-scored={design}>
+        <span className="text-[13px] font-semibold text-adm-ink-2">Scored on: {scoreDesignLabel(design)}</span>
+        <DesignPicker value={design} onChange={setDesign} />
+      </div>
+      <DesignCompare only={['north-star', 'activation', 'completion', 'd7', 'd30', 'felt', 'ellis', 'plus', 'cap']} title="Today’s start values by design" />
 
       <KeyFacts>
         <KeyFact value={`${pct(fc[0].result.mean)} → ${pct(last.mean)}`} label="Average chance per target" note="Today → end of the roadmap" />
@@ -240,16 +249,16 @@ export function PredictionsPage() {
               <span className="text-[13px] text-adm-muted">{pct(fc[1].result.functions[f])} at the pilot → {pct(last.functions[f])} at scale</span>
             </div>
             <div className="min-w-0 rounded-12 border border-adm-line bg-adm-surface px-8">
-              {CORE[f].map((id) => <MetricRow key={id} id={id} onOpen={setOpen} />)}
+              {CORE[f].map((id) => <MetricRow key={id} id={id} design={design} onOpen={setOpen} />)}
             </div>
           </div>
         ))}
       </Section>
 
       <Section id="features" eyebrow="Features" title="Which features raise the chance" summary="Every feature from What’s next and the feature review, ranked by what it adds when the rest of the plan ships. The chance each one delivers comes from the persona agents.">
-        <Ranking />
+        <Ranking design={design} />
         <h3 className={READ.h2Compact}>Pick features, see the chance</h3>
-        <Selector />
+        <Selector key={design} design={design} />
       </Section>
 
       <Section
@@ -276,7 +285,7 @@ export function PredictionsPage() {
       <Disclosure label="How it is calculated" hint="Method and assumptions">
         <ul className="flex list-disc flex-col gap-6 pl-18 text-[14px] leading-[1.5] text-adm-ink-2">
           <li>Targets come from Product goals only (the closed pilot’s Gate 1); this page sets none.</li>
-          <li>Start values: buyer agents (agent v3 × production v3) for the funnel, the StateFlips model for the StateFlip chance and its cost.</li>
+          <li>Start values: buyer agents (agent v3) walking the chosen design for the funnel, design v10 on staging by default and production v3 (staging v5) beside it; the StateFlips model for the StateFlip chance and its cost. On v10 the seven approved features are on screen, so they are in the start and their uplift is not added again. Screens on example data or a stand-in count at half weight.</li>
           <li>Simulated is not real: each draw multiplies a buyer-agent value by {AGENT_GAP[0]}–{AGENT_GAP[2]} (most likely {AGENT_GAP[1]}), a model value by {MODEL_GAP[0]}–{MODEL_GAP[2]}. Our assumption.</li>
           <li>Each feature moves its goal by its assumed range with the chance it delivers: the feature review’s persona score, else the persona simulation’s quality gain, else {pct(UNKNOWN_CHANCE)}.</li>
           <li>Features reach people in the phase their horizon or priority names; the StateFlip chance and cost follow Causal AI stage 2 in scale and monetise.</li>
@@ -284,7 +293,7 @@ export function PredictionsPage() {
         </ul>
       </Disclosure>
 
-      <DriverDrawer id={open} onClose={() => setOpen(null)} />
+      <DriverDrawer id={open} design={design} onClose={() => setOpen(null)} />
     </ReadPage>
   )
 }

@@ -463,9 +463,9 @@ export interface ShippedFeature {
   /** What exists, in one line. */
   what: string
   /**
-   * The consumer screen (U261, J350): design v10, on staging only. Buyer
-   * agents read production's screens (production v3 = staging v5), so a
-   * staging-only screen moves no buyer-agent number.
+   * The consumer screen (U261, J350): design v10, on staging only. Since
+   * U262 (J351) the scores are computed on v10, the current design, with
+   * production v3 (staging v5) kept beside it (buyerSim.V10_OFFERS).
    */
   ui: { version: 10; date: string; where: 'staging'; screens: string }
 }

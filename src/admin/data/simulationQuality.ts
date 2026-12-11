@@ -5,6 +5,7 @@ import { generatePersonasV5, type PersonaV5 } from './personasV5'
 import { audienceClusters } from './audienceCnn'
 import { matchBrief } from './briefMatch'
 import { SHIPPED_IDS, type ApprovedFeatureId } from './productGoals'
+import { CURRENT_DESIGN, MOCK_WEIGHT, type ScoreDesign } from './buyerSim'
 import { SIMILARITY_METHOD, similarityIndex } from './similarity'
 import { flipBasis } from './stateFlipDepth'
 import { dimCode, stateFlips, STATEFLIP_DIMENSIONS, type DimCode } from './stateFlips'
@@ -113,17 +114,39 @@ export interface Options {
    * have no criterion they change in this scorer (see SHIPPED_EFFECT).
    */
   shipped?: readonly ApprovedFeatureId[]
+  /**
+   * U262: the design the agents meet. Only design v10 puts the shipped
+   * features on a screen, so only 10 adds SCREEN_CREDITS; anything else (or
+   * nothing) scores the modules alone, exactly as production v3 did.
+   */
+  design?: ScoreDesign
 }
+
+/**
+ * What design v10's screens add on top of the modules (U262), per shipped
+ * feature: points on one criterion, at full weight when the screen does it
+ * for real and at MOCK_WEIGHT when it runs on example data or a stand-in.
+ * Ours, labelled; docs/research/scoring-by-design-version.md.
+ */
+export const SCREEN_CREDITS: { feature: ApprovedFeatureId; criterion: CriterionId; points: number; credit: 'built' | 'mock'; who: 'all' | 'severe'; why: string }[] = [
+  { feature: 'checkin', criterion: 'progress', points: 4, credit: 'built', who: 'all', why: 'The player asks mood before and after and says in one sentence what the next chapter changes.' },
+  { feature: 'wrapped', criterion: 'progress', points: 4, credit: 'mock', who: 'all', why: 'Your month in five cards, an example month until three own check-ins.' },
+  { feature: 'proactive', criterion: 'continue', points: 6, credit: 'mock', who: 'all', why: 'The chat opens with tonight’s chapter from the plan, on example readings.' },
+  { feature: 'pacing', criterion: 'continue', points: 3, credit: 'built', who: 'all', why: 'One reminder a day, added to the calendar.' },
+  { feature: 'first-chapter', criterion: 'effort', points: 4, credit: 'mock', who: 'all', why: 'Three questions to chapter 1; the wait is a draw from the timing and a catalogue recording plays.' },
+  { feature: 'safety', criterion: 'safety', points: 5, credit: 'built', who: 'severe', why: 'Get help now one tap from Me and the chat, helplines for the country.' },
+]
+export const screenCreditPoints = (c: (typeof SCREEN_CREDITS)[number]) => c.points * (c.credit === 'built' ? 1 : MOCK_WEIGHT)
 
 /** What each shipped feature switches on in the scorer, in words (none = nothing this scorer can measure). */
 export const SHIPPED_EFFECT: Record<ApprovedFeatureId, string> = {
   match: 'Fit: agents with no cluster match are matched from their own brief, or by one clarifying question.',
   safety: 'Safety: the contraindication list exists, so severe cases, chronic pain and medication cost a quarter as much.',
   pacing: 'Effort: chapters fit the minutes a person has (short track) and carers and shift workers lose no points for a fixed slot.',
-  'first-chapter': 'None here: it moves activation, which the buyer agents read from screens (design v10, part 2).',
-  checkin: 'None here: it moves feels better and the check-in delta, which need screens and real check-ins.',
-  proactive: 'None here: it moves back after a week, which needs screens and a connected source.',
-  wrapped: 'None here: it moves still using after a month, which needs a month of history.',
+  'first-chapter': 'On design v10 only: effort, three questions to chapter 1 (mock wait, half weight). Activation is read by the buyer agents.',
+  checkin: 'On design v10 only: perceived progress, the player’s before and after with one sentence on the next chapter.',
+  proactive: 'On design v10 only: would continue, the chat opener’s plan chapter (example readings, half weight).',
+  wrapped: 'On design v10 only: perceived progress, the monthly recap (example month, half weight).',
 }
 
 export interface AgentScore {
@@ -167,7 +190,9 @@ export function scoreAgent(p: PersonaV5, body: PersonaV4, c: ConditionV4, opts: 
 
   const cont = (STAGE_SCORE[c.readiness] + AI_SCORE[body.aiAttitude]) / 2 - (body.priorAppOutcome === 'stopped' ? 15 : 0)
 
-  const scores: Record<CriterionId, number> = { fit: clamp(fit), effort: clamp(effort), safety: clamp(safety), progress: clamp(progress), continue: clamp(cont) }
+  const raw: Record<CriterionId, number> = { fit, effort, safety, progress, continue: cont }
+  if (opts.design === 10) for (const sc of SCREEN_CREDITS) if (shipped.includes(sc.feature) && (sc.who === 'all' || severe)) raw[sc.criterion] += screenCreditPoints(sc)
+  const scores: Record<CriterionId, number> = { fit: clamp(raw.fit), effort: clamp(raw.effort), safety: clamp(raw.safety), progress: clamp(raw.progress), continue: clamp(raw.continue) }
   const satisfaction = clamp(CRITERIA.reduce((t, x) => t + x.weight * scores[x.id], 0))
   return { id: p.id, name: p.name, type: p.cluster.type, segment: p.cluster.segment, flip: flip.title, how: flip.how, scores, satisfaction }
 }
@@ -224,12 +249,16 @@ const LEVERS: { id: keyof Options; title: string; line: string }[] = [
 
 const CACHE = new Map<string, SimulationQuality>()
 
-/** The headline and its breakdown, with the shipped features on (default) or a given set; `[]` is the "before". */
-export function simulationQuality(shipped: readonly ApprovedFeatureId[] = SHIPPED_IDS): SimulationQuality {
-  const key = [...shipped].sort().join(',')
+/**
+ * The headline and its breakdown, with the shipped features on (default) or a
+ * given set; `[]` is the "before". U262: on a design, v10 (the current design)
+ * by default; 3 is production v3 (staging v5), the modules alone.
+ */
+export function simulationQuality(shipped: readonly ApprovedFeatureId[] = SHIPPED_IDS, design: ScoreDesign = CURRENT_DESIGN): SimulationQuality {
+  const key = `${design}:${[...shipped].sort().join(',')}`
   const hit = CACHE.get(key)
   if (hit) return hit
-  const all = runAgents({ shipped })
+  const all = runAgents({ shipped, design })
   const score = clamp(meanOf(all.map((a) => a.satisfaction)))
   const byType = new Map<string, AgentScore[]>()
   for (const a of all) byType.set(a.type, [...(byType.get(a.type) ?? []), a])
@@ -240,7 +269,7 @@ export function simulationQuality(shipped: readonly ApprovedFeatureId[] = SHIPPE
   }).sort((a, b) => b.satisfaction - a.satisfaction || b.agents - a.agents || a.type.localeCompare(b.type))
   const criteria = CRITERIA.map((c) => ({ ...c, mean: clamp(meanOf(all.map((a) => a.scores[c.id]))) }))
   const levers = LEVERS.map((l) => {
-    const s = clamp(meanOf(runAgents({ [l.id]: true, shipped }).map((a) => a.satisfaction)))
+    const s = clamp(meanOf(runAgents({ [l.id]: true, shipped, design }).map((a) => a.satisfaction)))
     return { ...l, score: s, gain: s - score }
   }).sort((a, b) => b.gain - a.gain || a.id.localeCompare(b.id))
   const share = (f: (a: AgentScore) => boolean) => Math.round((all.filter(f).length / all.length) * 100)
@@ -260,4 +289,4 @@ export function simulationQuality(shipped: readonly ApprovedFeatureId[] = SHIPPE
 }
 
 /** The numbers before any approved feature shipped (U260 before → after). */
-export const simulationQualityBefore = () => simulationQuality([])
+export const simulationQualityBefore = () => simulationQuality([], 3)

@@ -28,6 +28,11 @@
  *             the Causal AI stage (stage 2 in scale and monetise; our reading
  *             of "10,000+ sessions").
  *
+ *   Design  U262: the start values are read on a design, design v10 (the
+ *           current design) by default, production v3 (staging v5) beside
+ *           it. On v10 the shipped features are already on screen, so their
+ *           start carries them and their uplift is not added again.
+ *
  * 2,000 seeded draws with the same random numbers for every feature set, so a
  * difference between sets comes from the features alone, and every output is
  * deterministic. Low / high are the 10th and 90th percentiles.
@@ -38,6 +43,7 @@ import { currentValues, qualityWith } from './productGoalsLive'
 import { NEXT_FEATURES, type Horizon } from './whatsNext'
 import { FEATURES as REVIEWED, RECOMMENDATIONS, featureScore, type Priority } from './featureReview'
 import { simulationQualityBefore } from './simulationQuality'
+import { CURRENT_DESIGN, LIVE_DESIGN, type ScoreDesign } from './buyerSim'
 import { sleepFlip } from './flipModel'
 
 /* ------------------------------------------------------------ Functions and core metrics */
@@ -196,11 +202,11 @@ function draws(): Draws {
 
 /** The start value of a core metric at a Causal AI stage (wellness and cost follow the stage). */
 const STARTS = new Map<string, number>()
-function startAt(id: MetricId, stage: 1 | 2): number {
-  const key = `${id}:${stage}`
+function startAt(id: MetricId, stage: 1 | 2, design: ScoreDesign = CURRENT_DESIGN): number {
+  const key = `${id}:${stage}:${design}`
   let v = STARTS.get(key)
   if (v === undefined) {
-    v = id === 'stateflip' ? sleepFlip(stage).chance : id === 'cost-flip' ? sleepFlip(stage).costPerFlip : currentValues()[id].value ?? 0
+    v = id === 'stateflip' ? sleepFlip(stage).chance : id === 'cost-flip' ? sleepFlip(stage).costPerFlip : currentValues(design)[id].value ?? 0
     STARTS.set(key, v)
   }
   return v
@@ -210,13 +216,16 @@ const GOALS_BY_ID = CORE_IDS.map((id) => goal(id))
 const meets = (g: Goal, v: number) => (g.better === 'up' ? v >= g.target : v <= g.target)
 
 /** Value of every core metric in one draw, with a set of shipped candidates. */
-function valuesIn(d: number, shipped: boolean[], stage: 1 | 2): number[] {
+/** On design v10 the shipped features are in the start value already (U262): their uplift is not added twice. */
+const inStart = (c: Candidate, design: ScoreDesign) => design === 10 && (SHIPPED_IDS as readonly string[]).includes(c.id)
+
+function valuesIn(d: number, shipped: boolean[], stage: 1 | 2, design: ScoreDesign): number[] {
   const D = draws()
   const cs = candidates()
   return CORE_IDS.map((id, m) => {
     const g = GOALS_BY_ID[m]
-    let v = startAt(id, stage) * D.gap[d][m]
-    for (let i = 0; i < cs.length; i++) if (shipped[i] && cs[i].metric === id) v += (g.unit === 'share' ? D.lift[d][i] / 100 : D.lift[d][i]) * (g.better === 'up' ? 1 : -1)
+    let v = startAt(id, stage, design) * D.gap[d][m]
+    for (let i = 0; i < cs.length; i++) if (shipped[i] && cs[i].metric === id && !inStart(cs[i], design)) v += (g.unit === 'share' ? D.lift[d][i] / 100 : D.lift[d][i]) * (g.better === 'up' ? 1 : -1)
     return g.unit === 'share' ? clamp(v, 0, 1) : Math.max(0, v)
   })
 }
@@ -264,30 +273,38 @@ function summarise(vals: number[][]): SetResult {
 }
 
 /** The chance to reach the targets if exactly these candidates ship (the pilot's stage). */
-export function evaluateSet(ids: string[], stage: 1 | 2 = 1): SetResult {
+export function evaluateSet(ids: string[], stage: 1 | 2 = 1, design: ScoreDesign = CURRENT_DESIGN): SetResult {
+  const key = `${design}:${stage}:${[...ids].sort().join(',')}`
+  const hit = SETS.get(key)
+  if (hit) return hit
   const cs = candidates()
   const shipped = cs.map((c) => ids.includes(c.id))
   const vals: number[][] = []
-  for (let d = 0; d < DRAWS; d++) vals.push(valuesIn(d, shipped, stage))
-  return summarise(vals)
+  for (let d = 0; d < DRAWS; d++) vals.push(valuesIn(d, shipped, stage, design))
+  const out = summarise(vals)
+  SETS.set(key, out)
+  return out
 }
+const SETS = new Map<string, SetResult>()
 
 /* ------------------------------------------------------------ Forecast over the phases */
 
 export interface PhaseForecast { phase: PhaseId; name: string; stage: 1 | 2; shipped: number; result: SetResult }
 
-let FORECAST: PhaseForecast[] | null = null
+const FORECAST = new Map<ScoreDesign, PhaseForecast[]>()
 
-/** Every planned candidate shipping in its phase; values at each phase's exit. */
-export function phaseForecast(): PhaseForecast[] {
-  if (FORECAST) return FORECAST
+/** Every planned candidate shipping in its phase; values at each phase's exit, from a design's start (v10 by default). */
+export function phaseForecast(design: ScoreDesign = CURRENT_DESIGN): PhaseForecast[] {
+  const hit = FORECAST.get(design)
+  if (hit) return hit
   const cs = candidates()
-  FORECAST = PHASE_IDS.map((p) => {
+  const out = PHASE_IDS.map((p) => {
     const by = PHASE_IDS.indexOf(p)
     const ids = p === 'p0' ? [] : cs.filter((c) => PHASE_IDS.indexOf(c.phase) <= by).map((c) => c.id)
-    return { phase: p, name: PHASE_NAME[p], stage: PHASE_STAGE[p], shipped: ids.length, result: evaluateSet(ids, PHASE_STAGE[p]) }
+    return { phase: p, name: PHASE_NAME[p], stage: PHASE_STAGE[p], shipped: ids.length, result: evaluateSet(ids, PHASE_STAGE[p], design) }
   })
-  return FORECAST
+  FORECAST.set(design, out)
+  return out
 }
 
 /* ------------------------------------------------------------ Drivers */
@@ -295,21 +312,21 @@ export function phaseForecast(): PhaseForecast[] {
 export interface Driver { id: string; label: string; kind: 'start' | 'gap' | 'feature' | 'stage'; /** Expected effect in the metric's own unit (points for shares). */ effect: number; note: string }
 
 /** What moves a core metric between today and the end of the roadmap, largest first. */
-export function drivers(id: MetricId): Driver[] {
+export function drivers(id: MetricId, design: ScoreDesign = CURRENT_DESIGN): Driver[] {
   const g = goal(id)
   const share = g.unit === 'share'
   const k = share ? 100 : 1
-  const start = startAt(id, 1)
+  const start = startAt(id, 1, design)
   const gapRange = currentValues()[id].kind === 'simulated' && id !== 'stateflip' && id !== 'cost-flip' ? AGENT_GAP : MODEL_GAP
   const gapMean = (gapRange[0] + gapRange[1] + gapRange[2]) / 3
   const out: Driver[] = [
     { id: 'gap', label: gapRange === AGENT_GAP ? 'Simulated → real gap (buyer agents)' : 'Model uncertainty', kind: 'gap', effect: start * (gapMean - 1) * k, note: `Each draw multiplies today’s value by ${gapRange[0]}–${gapRange[2]} (most likely ${gapRange[1]})` },
   ]
   if (id === 'stateflip' || id === 'cost-flip') {
-    const s2 = startAt(id, 2)
+    const s2 = startAt(id, 2, design)
     out.push({ id: 'stage', label: 'Causal AI stage 2 (10,000+ sessions)', kind: 'stage', effect: (s2 - start) * k, note: 'The StateFlips model at stage 2: more uplift a chapter, lower cost' })
   }
-  for (const c of candidates().filter((c) => c.metric === id)) {
+  for (const c of candidates().filter((c) => c.metric === id && !inStart(c, design))) {
     const mid = (c.uplift[0] + c.uplift[1]) / 2
     out.push({ id: c.id, label: c.title, kind: 'feature', effect: mid * c.chance * (g.better === 'up' ? 1 : -1), note: `${c.uplift[0]}–${c.uplift[1]} points × ${Math.round(c.chance * 100)}% chance it delivers (${c.chanceSource})` })
   }
@@ -330,33 +347,35 @@ export interface Ranked {
   gapClosed: number | null
 }
 
-let RANKED: Ranked[] | null = null
+const RANKED = new Map<ScoreDesign, Ranked[]>()
 
-export function rankFeatures(): Ranked[] {
-  if (RANKED) return RANKED
+export function rankFeatures(design: ScoreDesign = CURRENT_DESIGN): Ranked[] {
+  const hit = RANKED.get(design)
+  if (hit) return hit
   const cs = candidates()
   const allIds = cs.map((c) => c.id)
-  const all = evaluateSet(allIds)
-  const none = evaluateSet([])
-  RANKED = cs.map((c) => {
-    const without = evaluateSet(allIds.filter((x) => x !== c.id))
-    const alone = evaluateSet([c.id])
+  const all = evaluateSet(allIds, 1, design)
+  const none = evaluateSet([], 1, design)
+  const out = cs.map((c) => {
+    const without = evaluateSet(allIds.filter((x) => x !== c.id), 1, design)
+    const alone = evaluateSet([c.id], 1, design)
     let gapClosed: number | null = null
-    if (c.core) {
+    if (c.core && !inStart(c, design)) {
       const g = goal(c.metric)
-      const start = startAt(c.metric, 1)
+      const start = startAt(c.metric, 1, design)
       const gap = Math.abs(g.target - start)
       const effect = ((c.uplift[0] + c.uplift[1]) / 2) * c.chance / (g.unit === 'share' ? 100 : 1)
       gapClosed = gap > 0 ? clamp(effect / gap, 0, 1) : 1
     }
     return { candidate: c, gain: all.mean - without.mean, alone: alone.mean - none.mean, own: c.core ? { with: all.metrics[c.metric].chance, without: without.metrics[c.metric].chance } : null, gapClosed }
   }).sort((a, b) => b.gain - a.gain || (b.gapClosed ?? -1) - (a.gapClosed ?? -1) || a.candidate.id.localeCompare(b.candidate.id))
-  return RANKED
+  RANKED.set(design, out)
+  return out
 }
 
 /** Preset feature sets for the selector. */
-export function presets(): { id: string; label: string; ids: string[] }[] {
-  const r = rankFeatures()
+export function presets(design: ScoreDesign = CURRENT_DESIGN): { id: string; label: string; ids: string[] }[] {
+  const r = rankFeatures(design)
   const cs = candidates()
   return [
     { id: 'none', label: 'Nothing new', ids: [] },
@@ -384,16 +403,16 @@ export interface ShippedForecast {
 let SHIPPED_F: ShippedForecast | null = null
 
 /**
- * The chance per core goal with nothing new shipped, and with the approved
- * features that are shipped (sim) counted as shipping, at the pilot's stage.
- * A forecast, not a measurement: their uplift reaches people only through the
- * v10 screens and the pilot, so "after" is what the plan now carries.
+ * The chance per core goal with nothing new shipped, live on production (v5)
+ * → on the current design (v10), U262, at the pilot's stage. On v10 the seven
+ * are on screen, so their effect is in v10's start values (not added again).
+ * A forecast, not a measurement.
  */
 export function shippedForecast(): ShippedForecast {
   if (SHIPPED_F) return SHIPPED_F
   const ids = candidates().filter((c) => (SHIPPED_IDS as readonly string[]).includes(c.id)).map((c) => c.id)
-  const before = evaluateSet([])
-  const after = evaluateSet(ids)
+  const before = evaluateSet([], 1, LIVE_DESIGN)
+  const after = evaluateSet([], 1, CURRENT_DESIGN)
   SHIPPED_F = { ids, before, after, goals: CORE_IDS.map((id) => ({ id, label: goal(id).label, before: before.metrics[id].chance, after: after.metrics[id].chance })) }
   return SHIPPED_F
 }

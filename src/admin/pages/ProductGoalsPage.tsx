@@ -3,6 +3,8 @@ import { useMemo, useState } from 'react'
 import { Chip, DetailDrawer, DetailList, Disclosure, KeyFact, KeyFacts, ReadHeader, ReadPage, Section } from '../components/read'
 import { READ, type ChipTone } from '../components/read/type'
 import { GOALS, GROUPS, NORTH_STAR, PHASE_IDS, PHASE_NAME, SHORTLIST, goal, type Goal, type MetricId } from '../data/productGoals'
+import { DesignCompare } from '../components/DesignCompare'
+import { LIVE_DESIGN } from '../data/buyerSim'
 import { GOAL_STATUS_LABEL, currentValues, featuresFor, formatValue, northStarNow, statusOf, type GoalStatus } from '../data/productGoalsLive'
 
 /**
@@ -100,6 +102,7 @@ function Tree({ onOpen }: { onOpen: (id: MetricId) => void }) {
 export function ProductGoalsPage() {
   const [open, setOpen] = useState<MetricId | null>(null)
   const ns = useMemo(() => northStarNow(), [])
+  const ns5 = useMemo(() => northStarNow(LIVE_DESIGN), [])
   const cur = currentValues()
   const counts = GOALS.reduce((acc, g) => { const s = statusOf(g, cur[g.id].value); acc[s] = (acc[s] ?? 0) + 1; return acc }, {} as Record<GoalStatus, number>)
 
@@ -118,8 +121,9 @@ export function ProductGoalsPage() {
           <span className="text-[14px] text-adm-ink-2">{NORTH_STAR.short}</span>
           <span className="mt-4 flex items-baseline gap-8">
             <span className="text-[36px] font-semibold leading-none tabular-nums text-adm-ink">{ns.value}</span>
-            <span className="text-[14px] text-adm-muted">now (simulated) · target {NORTH_STAR.target}</span>
+            <span className="text-[14px] text-adm-muted">current design (v10, staging), simulated · target {NORTH_STAR.target}</span>
           </span>
+          <span data-live="" className="text-[14px] tabular-nums text-adm-muted">Live on production (v5): {ns5.value}</span>
         </div>
         <div className="flex min-w-0 flex-col gap-6">
           <p className="text-[14px] leading-[1.5] text-adm-ink-2"><span className="font-semibold text-adm-ink">How it is counted:</span> {NORTH_STAR.formula}. The target is back after a week (15%) × feels better (60%), the two goals it is built from.</p>
@@ -133,6 +137,8 @@ export function ProductGoalsPage() {
         <KeyFact value={(counts.below ?? 0) + (counts.alarm ?? 0)} label="Below target" note={`${counts.alarm ?? 0} past the guardrail`} />
         <KeyFact value={counts.unmeasured ?? 0} label="Not measured yet" note="Need the pilot" />
       </KeyFacts>
+
+      <DesignCompare title="Every simulated number, by design" />
 
       <Section id="tree" eyebrow="Metric tree" title="What moves the North Star" summary="Six groups under the North Star; safety is a guardrail, not a goal to grow. Tap a metric for its definition and targets.">
         <Tree onOpen={setOpen} />

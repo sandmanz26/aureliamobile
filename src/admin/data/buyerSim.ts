@@ -65,6 +65,81 @@ export const DESIGNS: Design[] = [
   },
 ]
 
+/* ------------------------------------------------- Scoring design (U262) */
+
+/**
+ * The design a score is computed on (U262, J351). The product owner: the
+ * scores must be computed from v10, the newest design with the approved
+ * features. `DesignId` 1–3 are production's designs and stay exactly as they
+ * were; 10 is staging v10 (v9 + the seven approved features on screen,
+ * `src/v10/`), the **current design** every headline defaults to.
+ * Production v3 (staging v5) stays beside it as "Live on production".
+ */
+export type ScoreDesign = DesignId | 10
+/** The default for every score: design v10 on staging. */
+export const CURRENT_DESIGN = 10 as const
+/** What production serves: production v3 = staging v5. */
+export const LIVE_DESIGN = 3 as const
+export const SCORE_DESIGNS: { id: ScoreDesign; label: string; short: string }[] = [
+  { id: 10, label: 'Current design (v10, staging)', short: 'v10' },
+  { id: 3, label: 'Live on production (v5)', short: 'v5' },
+]
+export const scoreDesignLabel = (d: ScoreDesign) => SCORE_DESIGNS.find((x) => x.id === d)?.label ?? DESIGNS[d - 1]?.name ?? `v${d}`
+
+/**
+ * How much a screen is credited. Built: the screen does it for real on
+ * staging, full weight. Mock: the screen shows it on example data or a
+ * stand-in (no real generation, example readings, an example month), so it
+ * counts at MOCK_WEIGHT. The rule (docs/research/scoring-by-design-version.md):
+ * a mock feature's effect on a probability is multiplied by MOCK_WEIGHT, and
+ * a mock feature never improves a step's outcome (only a built one can turn a
+ * leave into a stall or a stall into a pass).
+ */
+export const MOCK_WEIGHT = 0.5
+export type Credit = 'built' | 'mock'
+export const creditWeight = (c: Credit) => (c === 'built' ? 1 : MOCK_WEIGHT)
+
+export type V10OfferId = 'onboarding' | 'first-wait' | 'safety-route' | 'safety-notes' | 'plan' | 'steer' | 'pacing' | 'proactive' | 'recap' | 'next-card' | 'no-coins' | 'copy'
+
+export interface V10Offer {
+  id: V10OfferId
+  screen: string
+  /** What the screen offers, from the code. */
+  offers: string
+  credit: Credit
+  /** What the walk does with it. */
+  effect: string
+  source: string
+}
+
+/** What each v10 screen offers, in the same structured way the v5 facts are written, with its credit. */
+export const V10_OFFERS: V10Offer[] = [
+  { id: 'onboarding', screen: 'Onboarding', offers: 'Three questions, one per screen: a sentence, how strong it feels, minutes tonight. No wearable question.', credit: 'built', effect: 'Onboarding: nobody leaves for too many questions; impatient people still stall at the wait; slow readers pass (three short questions, larger type).', source: 'src/v10/FirstChapterV10.tsx (FIRST_QUESTIONS)' },
+  { id: 'first-wait', screen: 'Making your chapter', offers: 'An honest wait to about 23 s (the Fast preset’s P50), the ready-made chapter past 40 s. Nothing is generated yet: the wait is a draw from the timing and a catalogue recording plays.', credit: 'mock', effect: 'Counted at half weight: it cannot improve a step, so the wait is a stall for impatient people.', source: 'src/v10/FirstChapterV10.tsx, admin/data/firstChapter.ts' },
+  { id: 'safety-route', screen: 'Route to care, Get help now', offers: 'A brief that screens as a crisis shows helplines for the browser’s country, each a tap; Get help now in Me and beside the chat, open without signing in.', credit: 'built', effect: 'Struggling people: back after a week +2 points before the cap.', source: 'src/v10/HelpRouteV10.tsx, HelpNowPageV10.tsx' },
+  { id: 'safety-notes', screen: 'Session details', offers: '“For your safety” when the person’s health notes match the session by the contraindication rules, which are AI-labelled and unreviewed.', credit: 'mock', effect: 'Feels better +2 points × half weight for people with chronic pain or medication.', source: 'src/v10/SafetyNotesV10.tsx' },
+  { id: 'plan', screen: 'Create, chat', offers: 'What is typed is matched by meaning to a plan in plain words (sleep, stress, anxiety, low mood), the first three practices, Start chapter 1.', credit: 'built', effect: 'Back after a week +2 points; the first build reads as a plan.', source: 'src/v10/FlipPlanCardV10.tsx' },
+  { id: 'steer', screen: 'Player', offers: 'Mood 0–10 before and after, one sentence on the next chapter (shorter, gentler, or the same); the answer fills today’s daily check-in.', credit: 'built', effect: 'The daily sheet asks once a day, so an impatient person who hates nagging stalls instead of leaving; back after a week +2 points; feels better +3 points.', source: 'src/v10/SteerCheckInV10.tsx, store.ts' },
+  { id: 'pacing', screen: 'Settings', offers: 'Pace (standard, short track with minutes, carer, shift) and one reminder a day added to the calendar (.ics).', credit: 'built', effect: 'Twenty-minute sessions no longer stall people with ADHD (short track); back after a week +3 points for everyone who does not avoid reminders.', source: 'src/v10/PacingSettingsV10.tsx' },
+  { id: 'proactive', screen: 'Chat opener', offers: 'The readings card, then one chapter from the person’s plan with Start and a Why?. The readings are example readings until a source is connected.', credit: 'mock', effect: 'Wearable users: back after a week +3 points × half weight.', source: 'src/pages/ChatPage.tsx (v10), chat/proactive.ts' },
+  { id: 'recap', screen: 'Progress', offers: '“Your month” in five cards, the last shareable; an example month labelled Example until three own check-ins this month.', credit: 'mock', effect: 'Day 7 → day 30 carry-over 0.40 → 0.40 + 0.05 × half weight.', source: 'src/v10/ProgressRecapV10.tsx, RecapStoryV10.tsx' },
+  { id: 'next-card', screen: 'Create (signed in)', offers: 'One card: chapter N, minutes, the practice, Start.', credit: 'built', effect: 'Back after a week +1 point (Home already led with the next chapter since v4).', source: 'src/v10/NextForYouV10.tsx' },
+  { id: 'no-coins', screen: 'Create, Me', offers: 'No coins anywhere (since v9).', credit: 'built', effect: 'None: no step of the walk read the coins, so removing them moves nothing.', source: 'src/versions/versions.ts (v9)' },
+  { id: 'copy', screen: 'Every screen', offers: 'Fewer words on onboarding, Me, chat and Progress (v9); Settings, the player and Create carry more because v10 adds features. Still English only.', credit: 'built', effect: 'Counted only in onboarding (three short questions); a person who reads English as a second language still stalls on the first screen.', source: 'docs/research/v10-approved-features.md (words on screen)' },
+]
+
+export const DESIGN_V10 = {
+  id: 10 as const,
+  staging: 10 as const,
+  name: 'Design v10 (staging), the current design',
+  facts: [
+    'Everything in production v3 except the wearable question and the coins (removed in v9).',
+    ...V10_OFFERS.filter((o) => o.id !== 'no-coins' && o.id !== 'copy').map((o) => `${o.screen}: ${o.offers}${o.credit === 'mock' ? ' (mock: half weight)' : ''}`),
+  ],
+}
+
+const W = (id: V10OfferId) => creditWeight(V10_OFFERS.find((o) => o.id === id)!.credit)
+
 /** In every version (from the code), so every walk meets them. */
 export const ALL_VERSIONS = [
   'English only.',
@@ -133,7 +208,9 @@ export type LeaveTheme = 'AI distrust' | 'Language' | 'Account first' | 'Too man
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v))
 const r2 = (v: number) => Math.round(v * 100) / 100
 
-export function walk(p: Persona, design: DesignId, agent: AgentId, run: Pick<BuyerRun, 'version'>): Walk {
+export function walk(p: Persona, design: ScoreDesign, agent: AgentId, run: Pick<BuyerRun, 'version'>): Walk {
+  /** Design v10: v5's screens plus the approved features (V10_OFFERS). Every v1–v3 path below is unchanged. */
+  const v10 = design === 10
   const t = p.profile.testing
   const w = wellnessOf(p)
   const deal = (x: string) => p.profile.dealBreakers.includes(x)
@@ -178,7 +255,7 @@ export function walk(p: Persona, design: DesignId, agent: AgentId, run: Pick<Buy
   if (cannotRead) add('land', 'leave', `Reads ${p.language} first and cannot use an English first screen${p.age >= 60 ? ` at ${p.age}` : ''}.`, 'Language')
   else if (distrust) add('land', 'leave', 'Leaves at the pitch: it is an AI that writes the session.', 'AI distrust')
   else if (strugglesToRead) add('land', 'stall', `Reads ${p.language} first; the English screen is slow going.`)
-  else if (design === 3 && p.aiAttitude === 'skeptical') add('land', 'pass', 'Home says plainly what Aurelia is; enough to look further.')
+  else if (design >= 3 && p.aiAttitude === 'skeptical') add('land', 'pass', 'Home says plainly what Aurelia is; enough to look further.')
   else add('land', 'pass', english ? 'The pitch fits what they came for.' : 'Gets by in English on the first screen.')
 
   // 2 · Quick Start before an account
@@ -196,7 +273,11 @@ export function walk(p: Persona, design: DesignId, agent: AgentId, run: Pick<Buy
   // 4 · Onboarding
   const lowTechOld = p.techComfort === 'low' && p.age >= 65
   if (design === 1) add('onboarding', 'skip', 'No onboarding in this version.')
-  else {
+  else if (v10) {
+    if (impulse) add('onboarding', 'stall', 'Three questions, then a counted wait for their chapter; impatient, they wait it out.')
+    else if (lowTechOld) add('onboarding', 'pass', 'Three short questions in large type; manageable at their age.')
+    else add('onboarding', 'pass', 'Three questions; their sentence becomes their first chapter.')
+  } else {
     const questions = design === 3 ? 6 : 5
     const wearableAsk = design === 3 && p.wearable !== 'none'
     if (agent === 3 && impulse && design === 3) add('onboarding', 'leave', 'Six questions before their own session: impatient people delete here (the top leave reason in the research).', 'Too many questions')
@@ -210,20 +291,22 @@ export function walk(p: Persona, design: DesignId, agent: AgentId, run: Pick<Buy
   if (design === 1 && impulse) add('first-build', 'leave', 'The chat opens on someone else’s demo conversation; impatient, they close it.', 'Nothing brings them back')
   else if (design === 1) add('first-build', 'stall', 'The chat opens on a demo conversation before theirs; finds their way to their own.')
   else if (!english) add('first-build', 'stall', 'Their session is in English, not their first language.')
-  else add('first-build', 'pass', 'Their sentence becomes their first session.')
+  else add('first-build', 'pass', v10 ? 'Their sentence becomes a plan in plain words and chapter 1.' : 'Their sentence becomes their first session.')
   if (!gone && !activated) activated = true
 
   // 6 · Finishing it
   if (deal('a voice that sounds fake or salesy') && agent >= 2) add('finish', 'leave', 'The voice sounds like an advert to them, and they cannot choose another.', 'Voice and sound')
   else if (voiceRisk || sound) add('finish', 'stall', sound ? 'Music and bells are hard for them; there is no way to turn them off.' : 'The voice grates; there is no voice choice.')
+  else if (p.flags.includes('ADHD') && p.length >= 20 && v10) add('finish', 'pass', 'Twenty minutes is long for them; the short track fits the minutes they have.')
   else if (p.flags.includes('ADHD') && p.length >= 20) add('finish', 'stall', 'Twenty minutes is long for them.')
   else add('finish', 'pass', 'Listens to the end.')
 
   // 7 · The check-in
-  if (nag && agent === 3 && impulse) add('check-in', 'leave', 'The check-in sheet opens again on sign-in; they have deleted apps for less.', 'Nagging prompts')
+  if (nag && agent === 3 && impulse && v10) add('check-in', 'stall', 'The check-in after the chapter counts as the day’s; the sheet asks at most once a day, still a prompt they dislike.')
+  else if (nag && agent === 3 && impulse) add('check-in', 'leave', 'The check-in sheet opens again on sign-in; they have deleted apps for less.', 'Nagging prompts')
   else if (nag) add('check-in', 'stall', 'The check-in sheet opens on every sign-in; it feels like nagging.')
   else if (design === 1 && wantsProof) add('check-in', 'stall', 'The player shows sample numbers that are not theirs; it reads as invented.')
-  else add('check-in', 'pass', design === 1 ? 'Answers the check-in.' : 'Asked “How do you feel now?” after the session.')
+  else add('check-in', 'pass', design === 1 ? 'Answers the check-in.' : v10 ? 'Rates their mood before and after; one sentence says what the next chapter changes.' : 'Asked “How do you feel now?” after the session.')
 
   const completed = !gone || leftAt === 'check-in'
 
@@ -231,12 +314,17 @@ export function walk(p: Persona, design: DesignId, agent: AgentId, run: Pick<Buy
   const levelBonus = w.level === 'struggling' ? 0.1 : w.level === 'coping' ? -0.12 : 0
   const aiBonus = { enthusiastic: 0.05, curious: 0, skeptical: -0.03, distrustful: -0.1 }[p.aiAttitude as 'curious']
   const expBonus = p.experience === 'daily' ? 0.05 : p.experience === 'never' ? -0.02 : 0
-  const cue = design === 1 ? (w.level === 'struggling' ? -0.05 : 0) : design === 2 ? 0.08 : 0.12 + (wantsProof ? 0.04 : 0)
+  const cueV5 = design === 1 ? (w.level === 'struggling' ? -0.05 : 0) : design === 2 ? 0.08 : 0.12 + (wantsProof ? 0.04 : 0)
+  // v10's extra pull to come back, each offer at its credit weight (V10_OFFERS).
+  const cueV10 = !v10
+    ? 0
+    : 0.02 * W('plan') + 0.02 * W('steer') + 0.01 * W('next-card') + (nag ? 0 : 0.03 * W('pacing')) + (p.wearable !== 'none' ? 0.03 * W('proactive') : 0) + (w.level === 'struggling' ? 0.02 * W('safety-route') : 0)
+  const cue = cueV5 + cueV10
   const m = 0.19 + 0.04 * (t.pain - 5) + levelBonus + aiBonus + expBonus + cue - 0.04 * stalls - (nag ? 0.03 : 0)
   const inflate = agent === 1 ? 1.5 : 1
   let d1 = gone && !completed ? 0 : clamp(m * inflate * (completed ? 1 : 0.3), 0.02, 0.85)
   let d7 = d1 * (design === 1 ? 0.4 : 0.47)
-  let d30 = d7 * (design === 3 ? 0.4 : 0.35)
+  let d30 = d7 * (v10 ? 0.4 + 0.05 * W('recap') : design === 3 ? 0.4 : 0.35)
   if (agent === 3) d30 = Math.min(d30, 0.15)
   if (!activated) d1 = d7 = d30 = 0
   const plays = !activated ? 0 : completed ? r2(1 + 2 * d1 + 6 * d7) : 1
@@ -247,7 +335,8 @@ export function walk(p: Persona, design: DesignId, agent: AgentId, run: Pick<Buy
   }
   if (!gone && d7 >= 0.12) leaveReason = design === 1 ? 'Might come back on a bad night; nothing asks them to.' : 'Comes back for the next chapter.'
 
-  const feltBetter = completed ? r2(clamp(0.55 + (w.level === 'struggling' ? 0.08 : 0) - (voiceRisk ? 0.15 : 0) - (sound ? 0.1 : 0) - (design === 1 && wantsProof ? 0.05 : 0))) : 0
+  const feltV10 = v10 ? 0.03 * W('steer') + (p.flags.some((f) => /chronic pain|medication/i.test(f)) ? 0.02 * W('safety-notes') : 0) : 0
+  const feltBetter = completed ? r2(clamp(0.55 + (w.level === 'struggling' ? 0.08 : 0) - (voiceRisk ? 0.15 : 0) - (sound ? 0.1 : 0) - (design === 1 && wantsProof ? 0.05 : 0) + feltV10)) : 0
   const ellis: Walk['ellis'] = !activated || !completed ? 'not' : t.pain >= 7 && feltBetter >= 0.55 && d7 >= 0.15 ? 'very' : d7 >= 0.08 ? 'somewhat' : 'not'
 
   const local = priceSeen(run, p.country).usd
@@ -267,7 +356,7 @@ export function walk(p: Persona, design: DesignId, agent: AgentId, run: Pick<Buy
   // U108 · The free limit and the Upgrade screen ($10 a month, $100 a year), both in every version.
   // Production v1 counts the limit from the first message, so it can hit before their own session.
   const capChance = !activated || (gone && !completed) ? 0 : clamp(0.12 + 0.6 * d1 + (w.level === 'struggling' ? 0.12 : 0) + (design === 1 ? 0.2 : 0), 0, 0.9)
-  const plusChance = capChance === 0 ? 0 : clamp((pays === 'yes' ? 0.35 : pays === 'maybe' ? 0.12 : 0.02) * (design === 1 ? 0.6 : 1) * (design === 3 && wantsProof ? 1.15 : 1), 0, 0.6)
+  const plusChance = capChance === 0 ? 0 : clamp((pays === 'yes' ? 0.35 : pays === 'maybe' ? 0.12 : 0.02) * (design === 1 ? 0.6 : 1) * (design >= 3 && wantsProof ? 1.15 : 1), 0, 0.6)
   if (gone) {
     steps.push({ id: 'hits-cap', outcome: 'skip', reason: 'Left earlier.' }, { id: 'upgrade', outcome: 'skip', reason: 'Left earlier.' })
   } else if (capChance < 0.35) {
@@ -312,7 +401,7 @@ export interface Metric {
 
 export interface Report {
   agent: AgentId
-  design: DesignId
+  design: ScoreDesign
   run: BuyerRun
   walks: Walk[]
   funnel: { step: StepId; reached: number; stalled: number; left: number }[]
@@ -345,7 +434,7 @@ export function runOfAgent(agent: AgentId): BuyerRun {
   return BUYER_RUNS.find((r) => r.version === agent)!
 }
 
-export function report(agent: AgentId, design: DesignId): Report {
+export function report(agent: AgentId, design: ScoreDesign): Report {
   const run = runOfAgent(agent)
   const people = personasOf(run)
   const walks = run.panel.personaIds.map((id) => walk(people.get(id)!, design, agent, run))

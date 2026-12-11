@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { CURRENT_DESIGN } from './buyerSim'
 import { READINESS_HISTORY, brainFacts, readiness } from './brainReadiness'
 import { CLUSTER_MATCH_THRESHOLD, CRITERIA, CRITERION_IDS, clusterMeaningMatches, runAgents, simulationQuality } from './simulationQuality'
 
@@ -14,7 +15,7 @@ describe('simulation quality (U239)', () => {
   })
 
   it('scores every persona v5 agent with whole numbers, satisfaction the weighted sum', () => {
-    const all = runAgents()
+    const all = runAgents({ design: CURRENT_DESIGN })
     expect(all).toHaveLength(1000)
     expect(q.agents).toBe(1000)
     for (const a of all) {

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { report, type AgentId, type DesignId, type StepId } from './buyerSim'
+import { report, type AgentId, type ScoreDesign, type StepId } from './buyerSim'
 import { buildParticipants } from './study'
 import { targetOf } from './productGoals'
 
@@ -109,7 +109,7 @@ function study(week: number) {
 }
 
 /** Every metric, with the chosen buyer agent run and the study at `week`. */
-export function funnelMetrics(agent: AgentId, design: DesignId, week: number): FunnelMetric[] {
+export function funnelMetrics(agent: AgentId, design: ScoreDesign, week: number): FunnelMetric[] {
   const r = report(agent, design)
   const s = study(week)
   const done = r.walks.filter((w) => w.completed && w.activated)
