@@ -144,4 +144,6 @@ export const RELEASES = {
   aiSpeedQuality: BUILD.environment !== 'production',
   /** Champions (A50): the AKP tournament's winner per StateFlip slot (practice, voice, music, image), simulated. Admin → AI brain → Champions, champion badges in the Wellness simulator, a Dashboard tile. Model in src/admin/data/champions.ts. Staging only until asked. */
   champions: BUILD.environment !== 'production',
+  /** Admin → Dashboard (U263, J352): simulated market validation (a 30-day journey for the 1,000 agents, calibrated to published benchmarks, with a PDF), UX readiness of design v10, persona satisfaction and feature readiness. Models in src/admin/data/marketValidation.ts, uxReadiness.ts, personaSatisfaction.ts, featureReadiness.ts. Staging only until asked. */
+  dashValidation: BUILD.environment !== 'production',
 } as const

@@ -21,6 +21,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { RouteVersionTag } from '../components/VersionTag'
+import { ValidationSections } from '../components/dashboard/ValidationSections'
 import { GoalsStrip } from '../components/GoalsStrip'
 import { ChampionsTile } from '../components/ChampionsTile'
 import { Per1000Strip } from '../components/Per1000Strip'
@@ -70,6 +71,10 @@ import { simulationQuality, type CriterionId, type SimulationQuality } from '../
  * U239, v5: a third headline number, simulation quality: how satisfied the
  * 1,000 simulated persona agents are (data/simulationQuality.ts), with its own
  * drawer. It reads no readiness score and neither readiness number reads it.
+ *
+ * U263 (J352): four validation sections (components/dashboard/
+ * ValidationSections.tsx): simulated market validation, UX readiness, persona
+ * satisfaction and feature readiness, each with an "i" drawer.
  */
 
 const label12 = 'text-[12px] font-semibold uppercase leading-[16px] tracking-[0.08em]'
@@ -860,6 +865,9 @@ export function BrainDashboardPage() {
       {RELEASES.brainPredict && <Per1000Strip />}
 
       {RELEASES.champions && <ChampionsTile />}
+
+      {/* U263 (J352): market validation, UX readiness, persona satisfaction, feature readiness. */}
+      {RELEASES.dashValidation && <ValidationSections />}
 
       <section aria-labelledby="dims-h" className="flex flex-col gap-10">
         <DashHead id="dims-h" eyebrow="Ten dimensions" title="Where each part stands" note="Big number: real. Faint bar: design. Tap for how it is scored" />

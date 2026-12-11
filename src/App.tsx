@@ -93,6 +93,7 @@ const PredictionsPage = lazy(() => import('./admin/pages/brain/PredictionsPage')
 const ProductGoalsPage = lazy(() => import('./admin/pages/ProductGoalsPage').then((m) => ({ default: m.ProductGoalsPage })))
 const WhatsNextPage = lazy(() => import('./admin/pages/WhatsNextPage').then((m) => ({ default: m.WhatsNextPage })))
 const FeatureReviewPage = lazy(() => import('./admin/pages/FeatureReviewPage').then((m) => ({ default: m.FeatureReviewPage })))
+const MarketValidationPrintPage = lazy(() => import('./admin/pages/MarketValidationPrintPage').then((m) => ({ default: m.MarketValidationPrintPage })))
 const FeatureReviewPrintPage = lazy(() => import('./admin/pages/FeatureReviewPrintPage').then((m) => ({ default: m.FeatureReviewPrintPage })))
 const RoadmapPrintPage = lazy(() => import('./admin/pages/RoadmapPrintPage').then((m) => ({ default: m.RoadmapPrintPage })))
 const RoadmapPage = lazy(() => import('./admin/pages/RoadmapPage').then((m) => ({ default: m.RoadmapPage })))
@@ -211,6 +212,9 @@ export default function App() {
 
           {/* Feature review report: a portal outside the admin shell, staging only (RELEASES). */}
           {RELEASES.featureReview && <Route path="/admin/feature-review/print" element={<Suspense fallback={<PageSkeleton />}><FeatureReviewPrintPage /></Suspense>} />}
+
+          {/* U263: simulated market validation report, same approach, staging only (RELEASES.dashValidation). */}
+          {RELEASES.dashValidation && <Route path="/admin/brain-dashboard/market-validation/print" element={<Suspense fallback={<PageSkeleton />}><MarketValidationPrintPage /></Suspense>} />}
 
           {/* Roadmap report: same approach, staging only (RELEASES.roadmap). */}
           {RELEASES.roadmap && <Route path="/admin/roadmap/print" element={<Suspense fallback={<PageSkeleton />}><RoadmapPrintPage /></Suspense>} />}
