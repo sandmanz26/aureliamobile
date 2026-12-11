@@ -10,7 +10,9 @@ import { queryClient } from './lib/queryClient'
 import { applyVersion, readVersion } from './versions/versions'
 
 // Dev-only: the React Query devtools never reach a production bundle.
-const QueryDevtools = import.meta.env.DEV
+// The TanStack devtools button (the palm tree, bottom left) covered the app in reviews; it is off
+// unless a developer asks for it with VITE_QUERY_DEVTOOLS=1. It never shipped to staging or production.
+const QueryDevtools = import.meta.env.DEV && import.meta.env.VITE_QUERY_DEVTOOLS === '1'
   ? lazy(() => import('@tanstack/react-query-devtools').then((m) => ({ default: m.ReactQueryDevtools })))
   : null
 

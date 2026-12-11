@@ -26,7 +26,7 @@ export function StagingBar() {
   return (
     <div className="fixed inset-x-0 top-0 z-[90] flex h-28 items-center justify-between gap-12 bg-[#1B1006] px-12 text-white">
       <p className="text-style-caption flex min-w-0 items-center gap-8">
-        <span className={`rounded-full px-6 py-1 leading-none ${IS_PRODUCTION ? 'bg-white/15 text-white' : 'bg-brand-default text-text-strong'}`}>{BUILD.label}</span>
+        <span className={`rounded-full px-6 py-1 leading-none ${IS_PRODUCTION ? 'bg-white/15 text-white' : 'bg-brand-default text-[#1B1006]'}`}>{BUILD.label}</span>
         <span className="truncate font-mono text-white/55">{BUILD_VERSION}</span>
       </p>
       {!hidePicker && <div className="flex shrink-0 items-center gap-6">

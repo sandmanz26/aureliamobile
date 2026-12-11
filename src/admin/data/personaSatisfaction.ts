@@ -76,11 +76,11 @@ let CACHE: PersonaRow[] | null = null
 
 export function personaSatisfaction(): PersonaRow[] {
   if (CACHE) return CACHE
-  const agents10 = agentsOn('v10')
-  const leverRuns = LEVERS.map((l) => ({ ...l, scores: runAgents({ [l.id]: true, design: 10 }) }))
-  const loo = DRIVER_OFFERS.map((id) => ({ id, runs: LOO_SEEDS.map((s) => runJourneys('v10', s, undefined, [id])) }))
-  const base = LOO_SEEDS.map((s) => runJourneys('v10', s))
-  const real = LOO_SEEDS.map((s) => runJourneys('v10', s, { ...DEFAULT_PARAMS, mockWeight: 1 }))
+  const agents10 = agentsOn('v11')
+  const leverRuns = LEVERS.map((l) => ({ ...l, scores: runAgents({ [l.id]: true, design: 11 }) }))
+  const loo = DRIVER_OFFERS.map((id) => ({ id, runs: LOO_SEEDS.map((s) => runJourneys('v11', s, undefined, [id])) }))
+  const base = LOO_SEEDS.map((s) => runJourneys('v11', s))
+  const real = LOO_SEEDS.map((s) => runJourneys('v11', s, { ...DEFAULT_PARAMS, mockWeight: 1 }))
   CACHE = PERSONAS.map((p) => {
     const keep = (t: string) => groupOf(t) === p.id
     const idx = agents10.map((a, i) => (keep(a.p.cluster.type) ? i : -1)).filter((i) => i >= 0)
@@ -105,7 +105,7 @@ let TYPES: TypeRow[] | null = null
 /** The 38 audience types, the same numbers per type (the drawer). */
 export function audienceTypeSatisfaction(): TypeRow[] {
   if (TYPES) return TYPES
-  const types = [...new Set(agentsOn('v10').map((a) => a.p.cluster.type))]
+  const types = [...new Set(agentsOn('v11').map((a) => a.p.cluster.type))]
   TYPES = types.map((t) => ({ type: t, persona: groupOf(t), v5: numbers('v5', (x) => x === t), v10: numbers('v10', (x) => x === t) })).sort((a, b) => a.v10.satisfaction - b.v10.satisfaction || a.type.localeCompare(b.type))
   return TYPES
 }

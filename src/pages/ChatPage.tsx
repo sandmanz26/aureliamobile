@@ -7,6 +7,7 @@ import { chapterTitle } from '../chat/chapter'
 import { ReviewSheet } from '../components/chat/ReviewSheet'
 import { RELEASES } from '../versions/releases'
 import { useV10 } from '../v10/useV10'
+import { useV12 } from '../v12/useV12'
 import { PageMeta } from '../components/PageMeta'
 import { ChatComposer } from '../components/chat/ChatComposer'
 import { ChatMessageItem } from '../components/chat/ChatMessageItem'
@@ -83,6 +84,8 @@ function TypingDots() {
 
 // v10 (U261): loads the AI brain, so only when shown.
 const FlipPlanCardV10 = lazy(() => import('../v10/FlipPlanCardV10'))
+// v12 round six: the chat opens on the hour's photograph and three ways in with pictures.
+const ChatWelcomeV12 = lazy(() => import('../v12/ChatWelcomeV12'))
 
 export function ChatPage() {
   const navigate = useNavigate()
@@ -145,6 +148,7 @@ export function ChatPage() {
   const v9 = useUiVersion() >= 9 && RELEASES.uiV9
   // v10 (U261): the plan for the brief, proactive chat from the plans, Get help now.
   const v10 = useV10()
+  const v12 = useV12()
   const v5 = useUiVersion() >= 5
   // v8 (U243, A94; staging only): Aurelia speaks first, from the connected Data sources.
   const proactiveOn = useUiVersion() >= 8 && RELEASES.proactiveChat
@@ -560,7 +564,7 @@ export function ChatPage() {
   const pendingAsk = useRef<string | null>(null)
   // Reads the latest answerFor (and what it closes over) without making the
   // effect re-run whenever those change.
-  const replyToAsk = useEffectEvent((text: string, current: Message[]) => answerFor(text, current))
+  const replyToAsk = useEffectEvent((text: string) => answerFor(text, messages))
   if (ask && !askHandled.current && pendingAsk.current === null) pendingAsk.current = ask
   useEffect(() => {
     const text = pendingAsk.current
@@ -576,12 +580,10 @@ export function ChatPage() {
     setTyping(true)
     window.setTimeout(() => {
       setTyping(false)
-      // Answered like anything typed here (U036). It used to be one fixed
-      // line whatever was asked, which mattered once Home's feeling chips
-      // started composing the ask: "I can't sleep" and "I don't know what I'm
-      // feeling" deserve different first answers — the second gets the
-      // smaller questions, the first gets a proposal.
-      setMessages((current) => [...current, replyToAsk(text, current)])
+      // Answered like anything typed here (U036). Compute outside the state
+      // updater so React 19 never runs a useEffectEvent inside render.
+      const reply = replyToAsk(text)
+      setMessages((current) => [...current, reply])
     }, 1400)
     // Uncleared for the same reason as the fork's reply above.
     }, [ask, opened, sessionSlug, setMessages, nextMessageId])
@@ -955,7 +957,12 @@ export function ChatPage() {
 
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-20">
         <div className="mx-auto flex min-h-full max-w-[402px] flex-col gap-4 pb-16 lg:max-w-[800px]">
-          {empty && (!proactive || proactive.state === 'dismissed') && <EmptyThread name="Adam" />}
+          {empty && v12 && (
+            <Suspense fallback={null}>
+              <ChatWelcomeV12 onPrompt={sendMessage} />
+            </Suspense>
+          )}
+          {empty && !v12 && (!proactive || proactive.state === 'dismissed') && <EmptyThread name="Adam" />}
           {empty && proactiveMessage}
 
           {!empty && (
@@ -1086,7 +1093,7 @@ export function ChatPage() {
                 {sessionState === 'updating' ? 'Updating..' : `Apply new changes (${applied.length})`}
               </button>
             )}
-            {empty && !limited && <EmptyThreadPrompts prompts={OPENERS} onPrompt={sendMessage} />}
+            {empty && !limited && !v12 && <EmptyThreadPrompts prompts={OPENERS} onPrompt={sendMessage} />}
             {!empty &&
               !limited &&
               suggestions.map((suggestion) => (

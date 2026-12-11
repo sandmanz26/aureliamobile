@@ -9,11 +9,11 @@
  */
 export { matchBrief, clarifyOptions, type BriefMatch, type FlipOption } from '../admin/data/briefMatch'
 export { flipChapterPlan, planSummaries, PLAN_TEMPLATES, PLANNED_FLIP_IDS, hasPlan, type PlanTemplate } from '../admin/data/flipPlans'
-export { screenBrief, helpRoute, contraindicationsOf, isContraindicated, CONDITIONS, type Screen, type Condition, type HelpRoute } from '../admin/data/safetyScreen'
+export { screenBrief, screenBriefV11, INDIRECT_PATTERNS, helpRoute, contraindicationsOf, isContraindicated, CONDITIONS, type Screen, type Condition, type HelpRoute } from '../admin/data/safetyScreen'
 export { buildFirstChapter, fallbackChapter, fallbackChapters, firstChapterTiming, FIRST_QUESTIONS, FIRST_CHAPTER_BUDGET_SECONDS, type FirstAnswers, type FirstResult, type FirstChapter } from '../admin/data/firstChapter'
 export { steer, CHECK_IN_ITEM, CHANGE_LABEL, STEER_RULES, type CheckIn, type Steer, type SteerChange, type NextChapter } from '../admin/data/checkInSteer'
 export { pacingPlan, chapterLength, catchUp, reminderFor, PACING_MODES, type PacingMode, type ReminderInput, type Reminder } from '../admin/data/pacing'
 export { monthlyRecap, recapFromPlan, type PlayedChapter, type Recap, type RecapCard } from '../admin/data/wrapped'
 export { recommendFromPlan, INSIGHT_PLAN, type PlanRecommendation } from '../chat/proactive'
 // Design v10 (U261): helpers that only combine the exports above.
-export { sessionCautions, exampleRecap, planOutline, planLead, type SessionCaution } from './appHelpers'
+export { sessionCautions, exampleRecap, planOutline, planLead, akpName, type SessionCaution } from './appHelpers'

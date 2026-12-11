@@ -2,7 +2,8 @@ import { ArrowRight, Clock, Menu, Play, Podium, Sparkles, Users } from 'lucide-r
 import { JourneyCard } from '../components/journeys/JourneyCard'
 import { STORIES } from '../lib/journeys'
 import { RELEASES } from '../versions/releases'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useV12 } from '../v12/useV12'
 import { Link } from 'react-router-dom'
 import liveSessionsMap from '../assets/live-sessions-map.png'
 import { useUiVersion } from '../versions/useUiVersion'
@@ -33,6 +34,10 @@ import type { ChallengeRecord } from '../lib/challenges'
  */
 
 const TRUSTED_CREATORS = trustedCreators()
+
+// v12 round six/seven: the composer that docks above the tab bar as the page scrolls, and the editorial Discover surface (lazy, staging only).
+const ComposerV12 = lazy(() => import('../v12/ComposerV12'))
+const DiscoverV12 = lazy(() => import('../v12/DiscoverV12'))
 
 /**
  * Sessions in progress. The only shelf that carries a progress bar, because it
@@ -201,6 +206,7 @@ export function ExplorePage() {
   // v9 (simplicity): one hero, real stories, one shelf. Fewer cards per screen.
   const v9 = ui >= 9 && RELEASES.uiV9
   const name = v4 ? 'Discover' : 'Explore'
+  const v12 = useV12()
 
   // U056: the header follows the page down (Eugene: "This header has to
   // follow as you scroll down"). At rest it stays clear over the gradient
@@ -239,6 +245,28 @@ export function ExplorePage() {
       wide.removeEventListener('change', measure)
     }
   }, [])
+
+  if (v12) {
+    const dark = v12.variant === 2 || v12.variant === 4
+    return (
+      <>
+        <PageMeta
+          title={name}
+          description="Browse curated sessions, stories, and ways into your practice."
+        />
+        <Suspense fallback={<div className="min-h-dvh" />}>
+          <DiscoverV12
+            composer={
+              <ComposerV12
+                tone={dark ? 'dark' : 'light'}
+                title="Looking for something? Say it in your words."
+              />
+            }
+          />
+        </Suspense>
+      </>
+    )
+  }
 
   return (
     <div className="relative pb-48">

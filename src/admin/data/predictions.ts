@@ -217,7 +217,7 @@ const meets = (g: Goal, v: number) => (g.better === 'up' ? v >= g.target : v <= 
 
 /** Value of every core metric in one draw, with a set of shipped candidates. */
 /** On design v10 the shipped features are in the start value already (U262): their uplift is not added twice. */
-const inStart = (c: Candidate, design: ScoreDesign) => design === 10 && (SHIPPED_IDS as readonly string[]).includes(c.id)
+const inStart = (c: Candidate, design: ScoreDesign) => design >= 10 && (SHIPPED_IDS as readonly string[]).includes(c.id)
 
 function valuesIn(d: number, shipped: boolean[], stage: 1 | 2, design: ScoreDesign): number[] {
   const D = draws()

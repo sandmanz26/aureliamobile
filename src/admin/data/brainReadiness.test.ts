@@ -39,7 +39,7 @@ describe('brain readiness (U226)', () => {
     const f = brainFacts()
     expect(f.akpCore + f.akpExtended + f.akpDormant).toBe(f.akpTotal)
     expect(f.flips).toBe(125)
-    expect(f.flipsWithPlan).toBe(4)
+    expect(f.flipsWithPlan).toBe(7)
     expect(f.openQuestions).toBeGreaterThan(20)
     expect(countOpenQuestions('### FILE-1 · a\n### AKP-2 · b\n## 3 · c')).toBe(2)
   })

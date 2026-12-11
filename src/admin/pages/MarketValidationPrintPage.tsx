@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useSearchParams } from 'react-router-dom'
 import { FileDown } from 'lucide-react'
+import { RELEASES } from '../../versions/releases'
 import { ASSUMPTIONS, CALIBRATION_FACTOR, CROSS_CHECKS, DAYS, SEEDS, calibration, headline, sensitivity, validate, type Criterion } from '../data/marketValidation'
 import { BUILD } from '../../lib/build'
 
@@ -29,6 +30,8 @@ export function MarketValidationPrintPage() {
   const [date] = useState(() => new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))
   const v10 = validate('v10')
   const v5 = validate('v5')
+  // Design v11, proposed (staging only): the market-validation UX beside v10 and v5.
+  const v11 = RELEASES.uiV11 ? validate('v11') : null
   const cal = calibration()
   const sens = sensitivity()
 
@@ -58,12 +61,12 @@ export function MarketValidationPrintPage() {
         <Page>
           <span className="text-[13px] font-semibold uppercase tracking-[0.1em] text-adm-muted">Aurelia · AI brain dashboard</span>
           <h1 className="text-[34px] font-semibold leading-[1.15] tracking-[-0.02em] text-adm-ink">Simulated market validation</h1>
-          <p className="text-[18px] leading-[1.5] text-adm-ink">{headline(v10)}</p>
+          <p className="text-[18px] leading-[1.5] text-adm-ink">{headline(v11 ?? v10)}</p>
           <p className={p}>{date} · version {BUILD.version} · {BUILD.commit}</p>
           <p className="rounded-8 border border-adm-warning bg-adm-warning/10 px-10 py-8 text-[14px] leading-[1.5] text-adm-ink">Simulated agents, not real users. {v10.agents.toLocaleString('en-US')} persona v5 agents, a {DAYS}-day day-by-day journey (the 30-day window plus the days 30–36 that productGoals reads), {SEEDS.length} seeds. Targets from productGoals. Real validation has not been tested.</p>
           <H2>The six criteria</H2>
           <table className="w-full border-collapse text-left text-[13px]">
-            <thead><tr className="border-b border-adm-line text-adm-muted"><th className="py-4">Criterion</th><th>Target</th><th>v10 P50 (P10–P90)</th><th>v10</th><th>v5 P50 (P10–P90)</th><th>v5</th></tr></thead>
+            <thead><tr className="border-b border-adm-line text-adm-muted"><th className="py-4">Criterion</th><th>Target</th><th>v10 P50 (P10–P90)</th><th>v10</th><th>v5 P50 (P10–P90)</th><th>v5</th>{v11 && <><th>v11 P50 (P10–P90)</th><th>v11</th></>}</tr></thead>
             <tbody>
               {v10.criteria.map((c, i) => {
                 const b = v5.criteria[i]
@@ -75,11 +78,18 @@ export function MarketValidationPrintPage() {
                     <td className="font-semibold">{c.pass ? 'Pass' : 'Fail'}</td>
                     <td>{val(b, b.p50)} ({val(b, b.p10)}–{val(b, b.p90)})</td>
                     <td className="font-semibold">{b.pass ? 'Pass' : 'Fail'}</td>
+                    {v11 && (
+                      <>
+                        <td>{val(v11.criteria[i], v11.criteria[i].p50)} ({val(v11.criteria[i], v11.criteria[i].p10)}–{val(v11.criteria[i], v11.criteria[i].p90)})</td>
+                        <td className="font-semibold">{v11.criteria[i].pass ? 'Pass' : 'Fail'}</td>
+                      </>
+                    )}
                   </tr>
                 )
               })}
             </tbody>
           </table>
+          {v11 && <p className={p}>Design v11, the current design: {v11.passed} of 6 (v10, the previous design: {v10.passed} of 6). It is v10 plus your week, welcome back, a reminder that learns the hour, the change after each chapter and why, Plus offered after a chapter that helped with a 7-day trial, and indirect crisis phrases routed to help. Its effect sizes are assumed, not measured; the trial and the reminder are mock and count at the mock weight.</p>}
         </Page>
         <Page>
           <H2>Calibration</H2>

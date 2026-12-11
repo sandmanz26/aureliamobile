@@ -229,7 +229,7 @@
    Written for v4 and v5 (U053); a later version that keeps the tabs adds its
    own number here (versions are cumulative, see the top of this file). The
    chat keeps a way out of its own (ChatHeader, Back to Create). */
-:root:is([data-ui-version='4'], [data-ui-version='5'], [data-ui-version='6'], [data-ui-version='7'], [data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) [aria-label='Open menu'] {
+:root:is([data-ui-version='4'], [data-ui-version='5'], [data-ui-version='6'], [data-ui-version='7'], [data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) [aria-label='Open menu'] {
   display: none !important;
 }
 @media (max-width: 1023.98px) {
@@ -470,39 +470,39 @@
 /* Scoped to v8 only: the story and the deck render only when
    useUiVersion() >= 8, and these rules never reach v1–v7. A later version
    that keeps them adds its own number here. */
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-bar-fill {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-bar-fill {
   transform-origin: left center;
   animation: v8-bar var(--v8-dwell, 7s) linear forwards;
 }
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-paused .v8-bar-fill {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-paused .v8-bar-fill {
   animation-play-state: paused;
 }
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-card-in {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-card-in {
   animation: v8-card-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-big {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-big {
   animation: v8-big 640ms cubic-bezier(0.2, 0.8, 0.2, 1) 80ms both;
 }
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-flip {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-flip {
   perspective: 1200px;
 }
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-flip-inner {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-flip-inner {
   transform-style: preserve-3d;
   transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-flip[data-flipped='true'] .v8-flip-inner {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-flip[data-flipped='true'] .v8-flip-inner {
   transform: rotateY(180deg);
 }
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-face {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-face {
   backface-visibility: hidden;
 }
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-face-back {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-face-back {
   transform: rotateY(180deg);
 }
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-swipe-card {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-swipe-card {
   transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 260ms ease;
 }
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-swipe-card[data-dragging='true'] {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-swipe-card[data-dragging='true'] {
   transition: none;
 }
 /* U229 (J318): the Aurelia story language, replacing U228's Wrapped look
@@ -514,7 +514,7 @@
    tokens (gold, amber, espresso, red-300 for rose) and the brand orange
    #FF881B with the app's #FFE682 → #FF881B gradient. Do / don't: see
    docs/research/v8-wrapped-roast.md, "Aurelia story style". */
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-aur {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-aur {
   --v8-sky: linear-gradient(180deg, #3C2405, #241503);
   --v8-leak: radial-gradient(70% 45% at 85% 0%, rgba(255, 230, 130, 0.35), transparent 70%);
   --v8-motif: 0.22;
@@ -523,7 +523,7 @@
   isolation: isolate;
 }
 /* The constellation: a tiled SVG of thin gold lines between small nodes. */
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-aur::after {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-aur::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -538,59 +538,59 @@
   mask-image: radial-gradient(55% 32% at 50% 50%, transparent 35%, #000 100%);
 }
 /* Time of day, one per story card (ink is set per card in JourneyStoryV8). */
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-sky-dawn {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-sky-dawn {
   --v8-sky: linear-gradient(175deg, #FFFBEB 0%, #FFF3C4 45%, #FDDE8A 100%);
   --v8-leak: radial-gradient(80% 40% at 80% 100%, rgba(255, 136, 27, 0.35), transparent 70%);
   --v8-motif: 0.35;
 }
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-sky-amber {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-sky-amber {
   --v8-sky: linear-gradient(175deg, #FEF0C7 0%, #FBC750 55%, #D4890F 100%);
   --v8-leak: radial-gradient(70% 40% at 10% 0%, rgba(255, 251, 235, 0.7), transparent 70%);
   --v8-motif: 0.3;
 }
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-sky-rose {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-sky-rose {
   --v8-sky: linear-gradient(175deg, #533405 0%, #A96A0C 35%, #DC8F78 72%, #FECACA 100%);
   --v8-leak: radial-gradient(70% 40% at 90% 5%, rgba(255, 230, 130, 0.45), transparent 70%);
   --v8-motif: 0.22;
 }
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-sky-night {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-sky-night {
   --v8-sky: linear-gradient(180deg, #241503 0%, #1A0F02 60%, #3C2405 100%);
   --v8-leak: radial-gradient(70% 35% at 50% 0%, rgba(242, 183, 5, 0.28), transparent 70%);
   --v8-motif: 0.28;
 }
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-sky-dusk {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-sky-dusk {
   --v8-sky: linear-gradient(180deg, #241503 0%, #533405 55%, #A96A0C 85%, #FF881B 120%);
   --v8-leak: radial-gradient(80% 30% at 50% 100%, rgba(252, 165, 165, 0.35), transparent 70%);
   --v8-motif: 0.22;
 }
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-sky-gold {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-sky-gold {
   /* the closing sunrise: night lifting into gold */
   --v8-sky: linear-gradient(180deg, #241503 0%, #7D4E09 45%, #F2B705 85%, #FFE682 110%);
   --v8-leak: radial-gradient(90% 35% at 50% 100%, rgba(255, 251, 235, 0.55), transparent 70%);
   --v8-motif: 0.3;
 }
 /* Light skies draw the constellation darker so it stays visible. */
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) :is(.v8-sky-dawn, .v8-sky-amber)::after {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) :is(.v8-sky-dawn, .v8-sky-amber)::after {
   filter: brightness(0.45);
 }
 /* The face file declares weights up to 600 only (index.css), so the display
    weight is asked of the variable axis directly. 850: heavy, never poster. */
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-num {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-num {
   font-weight: 800;
   font-variation-settings: 'wght' 850;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
 }
 /* A soft glow behind the big numbers on the darker skies. */
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) :is(.v8-sky-rose, .v8-sky-night, .v8-sky-dusk, .v8-sky-gold) .v8-big {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) :is(.v8-sky-rose, .v8-sky-night, .v8-sky-dusk, .v8-sky-gold) .v8-big {
   text-shadow: 0 0 48px rgba(255, 210, 66, 0.35);
 }
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-soft {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-soft {
   font-weight: 300;
   font-variation-settings: 'wght' 300;
 }
 /* Small-caps labels in gold. */
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-caps {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-caps {
   font-size: 10px;
   line-height: 14px;
   font-weight: 700;
@@ -600,31 +600,31 @@
   color: #FFD242;
 }
 /* The collectible card: espresso, rounded, a fine gold hairline. */
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-card-body {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-card-body {
   background:
     radial-gradient(90% 50% at 50% 28%, rgba(242, 183, 5, 0.16), transparent 70%),
     linear-gradient(180deg, #3C2405 0%, #241503 70%);
   box-shadow: inset 0 0 0 1px rgba(255, 210, 66, 0.45), 0 24px 50px rgba(36, 21, 3, 0.45);
 }
 /* The top ribbon: gold foil (the app's brand gradient with a sheen). */
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-foil {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-foil {
   background:
     linear-gradient(105deg, transparent 30%, rgba(255, 251, 235, 0.55) 45%, transparent 60%),
     linear-gradient(90deg, #FFE682 0%, #F2B705 55%, #FF881B 100%);
 }
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-gold-text {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-gold-text {
   background: linear-gradient(90deg, #FFE682, #FF881B);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 /* The app's CTA: brand gradient, espresso ink. */
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-cta {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-cta {
   background: linear-gradient(90deg, #FFE682, #FF881B);
   color: #241503;
   box-shadow: 0 12px 30px -10px rgba(255, 136, 27, 0.7);
 }
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-pill-quiet {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-pill-quiet {
   background: rgba(255, 251, 235, 0.92);
   color: #3C2405;
   box-shadow: inset 0 0 0 1px rgba(214, 158, 2, 0.6), 0 10px 26px -10px rgba(36, 21, 3, 0.5);
@@ -644,27 +644,27 @@
 /* Reduced motion: no auto-advance (the bar shows full), no entrances, and the
    flip card swaps faces without turning. */
 @media (prefers-reduced-motion: reduce) {
-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) :is(.v8-card-in, .v8-big) {
+  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) :is(.v8-card-in, .v8-big) {
     animation: none;
   }
-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-bar-fill {
+  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-bar-fill {
     animation: none;
     transform: none;
   }
-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) :is(.v8-flip-inner, .v8-swipe-card) {
+  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) :is(.v8-flip-inner, .v8-swipe-card) {
     transition: none;
   }
-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-flip[data-flipped='true'] .v8-flip-inner {
+  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-flip[data-flipped='true'] .v8-flip-inner {
     transform: none;
   }
-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-face-back {
+  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-face-back {
     transform: none;
     opacity: 0;
   }
-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-flip[data-flipped='true'] .v8-face-front {
+  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-flip[data-flipped='true'] .v8-face-front {
     opacity: 0;
   }
-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-flip[data-flipped='true'] .v8-face-back {
+  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-flip[data-flipped='true'] .v8-face-back {
     opacity: 1;
   }
 }
@@ -672,19 +672,19 @@
    Each layer behind the top one casts a soft espresso shadow onto the next,
    and moves forward with a transition when the top card leaves. Reduced
    motion keeps the static offset and tilt, with no animation. */
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-stack-layer {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-stack-layer {
   transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 320ms ease;
   transform-origin: 50% 40%;
 }
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-stack-layer:not([data-depth='0']) {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-stack-layer:not([data-depth='0']) {
   box-shadow: 0 -2px 0 rgba(255, 210, 66, 0.18), 0 10px 22px rgba(20, 10, 4, 0.55);
 }
-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-stack-layer .v8-swipe-card {
+:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-stack-layer .v8-swipe-card {
   border-radius: 32px;
   box-shadow: 0 14px 30px rgba(20, 10, 4, 0.6);
 }
 @media (prefers-reduced-motion: reduce) {
-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10']) .v8-stack-layer {
+  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v8-stack-layer {
     transition: none;
   }
 }
@@ -694,14 +694,280 @@
    since U261 (v10 = v9 + the approved features, so it inherits every v9 rule).
    Mobile only gets larger type and more air; desktop is unchanged. */
 @media (max-width: 1023.98px) {
-  :root:is([data-ui-version='9'], [data-ui-version='10']) .v9-title {
+  :root:is([data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v9-title {
     font-size: 34px;
     line-height: 40px;
   }
-  :root:is([data-ui-version='9'], [data-ui-version='10']) .u-page section + section {
+  :root:is([data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .u-page section + section {
     margin-top: 48px;
   }
 }
-:root:is([data-ui-version='9'], [data-ui-version='10']) [data-v9-hide] {
+:root:is([data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) [data-v9-hide] {
   display: none !important;
+}
+
+/* ======================================================================
+   Design v12.1–12.4, round two (docs/research/v12-warmth-explorations.md).
+   The research's rules: cream ground, espresso ink, one flat gold per screen,
+   gradients only for light and the hour, slow eased motion, nothing that bounces.
+   ====================================================================== */
+
+/* 12.1 Morning light: a wash of light at the top that follows the hour. */
+:root[data-ui-version='121'] .v12-light-morning { background: linear-gradient(180deg, #fff3c4 0%, rgba(255, 251, 235, 0) 100%); }
+:root[data-ui-version='121'] .v12-light-afternoon { background: linear-gradient(180deg, #fff7e6 0%, rgba(255, 251, 235, 0) 100%); }
+:root[data-ui-version='121'] .v12-light-evening { background: linear-gradient(180deg, #ffe3b8 0%, rgba(255, 247, 230, 0) 100%); }
+:root[data-ui-version='121'] .v12-light-night { background: linear-gradient(180deg, #f2e6cf 0%, rgba(250, 250, 250, 0) 100%); }
+:root[data-ui-version='121'] .v12-care { background: transparent; padding-left: 0; padding-right: 0; }
+
+/* 12.2 Hearth: warmer cream, the glow breathes slowly (still when motion is reduced). */
+:root[data-ui-version='122'] .v12-today-2 { background: #fff7e6; }
+:root[data-ui-version='122'] .v12-care { background: #fff7e6; }
+:root[data-ui-version='122'] .v12-glow-breathe { transform-origin: center; animation: v12-breathe 6s ease-in-out infinite; }
+@keyframes v12-breathe { 0%, 100% { opacity: 0.85; transform: scale(0.96); } 50% { opacity: 1; transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { :root[data-ui-version='122'] .v12-glow-breathe { animation: none; } }
+
+/* 12.3 Evening ritual: candlelight in one corner of the espresso night. */
+:root[data-ui-version='123'] .v12-candle { background: radial-gradient(circle, rgba(255, 210, 66, 0.22) 0%, rgba(242, 183, 5, 0.06) 45%, rgba(36, 21, 3, 0) 70%); }
+
+/* 12.4 Emotional landscape: four warm neutrals that carry meaning, gold kept for "you". */
+:root[data-ui-version='124'] .v12-land-high-unpleasant { background: #f2e6cf; }
+:root[data-ui-version='124'] .v12-land-high-pleasant { background: #fff3c4; }
+:root[data-ui-version='124'] .v12-land-low-unpleasant { background: #e4e1dc; }
+:root[data-ui-version='124'] .v12-land-low-pleasant { background: #f2f1ef; }
+:root[data-ui-version='124'] .v12-land[aria-checked='true'] { box-shadow: inset 0 0 0 2px #331b04; }
+:root[data-ui-version='124'] .v12-care { background: #fffbeb; }
+/* 12.3 Evening ritual: the whole check-in sheet turns to night for the close. */
+:root[data-ui-version='123'] [data-v12-night] { background-color: #241503; }
+:root[data-ui-version='123'] [data-v12-night] .text-text-secondary { color: rgba(255, 247, 230, 0.7); }
+
+/*
+ * v12 round seven, app-wide ("Quiet Luxury Editorial", docs/research/v12-warmth-explorations.md).
+ * One disciplined luxury minimalist system across every page — Create, Discover,
+ * Chat, Progress, Player, Library, Session detail, Me, Upgrade, Settings, Story
+ * and Help. Light honed-travertine alabaster in 12.1 Paper & 12.3 Cover; full
+ * obsidian espresso dark mode app-wide in 12.2 Night & 12.4 Constellation, so
+ * dark variants never flash light on navigation or the tab bar.
+ */
+:root:is([data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Inter, system-ui, sans-serif;
+  --color-background-default: #f5f1ea;
+  --color-surface-default: #fdfbf7;
+  --color-background-elevated: #ece6dc;
+  --color-surface-sunken: #f5f1ea;
+  --color-text-primary: #1d1712;
+  --color-text-strong: #15100c;
+  --color-text-secondary: #6b6257;
+  --color-text-inverse: #fdfbf7;
+  --color-text-brand: #a6771c;
+  --color-brand-emphasis: #a6771c;
+  --color-icon-default: #1d1712;
+  --color-icon-strong: #15100c;
+  --color-icon-secondary: #6b6257;
+  --color-icon-inverse: #fdfbf7;
+  --color-interactive-primary: #1d1712;
+  --color-border-subtle: rgba(29, 23, 18, 0.09);
+  --color-border-default: rgba(29, 23, 18, 0.16);
+  --color-button-primary-background: #1d1712;
+  --color-button-primary-background-pressed: #2e241c;
+  --color-button-primary-foreground: #fdfbf7;
+  --color-button-secondary-background: #fdfbf7;
+  --color-button-secondary-foreground: #1d1712;
+  --color-button-secondary-border: rgba(29, 23, 18, 0.14);
+  --color-button-ghost-foreground: #1d1712;
+  --color-button-disabled-background: rgba(29, 23, 18, 0.1);
+  --color-button-disabled-foreground: rgba(29, 23, 18, 0.42);
+}
+/* Full app-wide obsidian luxury dark mode for 12.2 Night and 12.4 Constellation.
+   IMPORTANT: keep --color-text-inverse and --color-icon-inverse white (#fdfbf7)
+   because photo overlays, player controls, and dark cards rely on them. */
+:root:is([data-ui-version='122'], [data-ui-version='124']) {
+  --color-background-default: #0b0a09;
+  --color-surface-default: #151311;
+  --color-background-elevated: #1f1c19;
+  --color-surface-sunken: #0b0a09;
+  --color-text-primary: #f3eee6;
+  --color-text-strong: #faf6ef;
+  --color-text-secondary: #a89f94;
+  --color-text-inverse: #fdfbf7;
+  --color-text-brand: #e2b550;
+  --color-brand-emphasis: #e2b550;
+  --color-icon-default: #f3eee6;
+  --color-icon-strong: #faf6ef;
+  --color-icon-secondary: #a89f94;
+  --color-icon-inverse: #fdfbf7;
+  --color-interactive-primary: #f3eee6;
+  --color-border-subtle: rgba(243, 238, 230, 0.1);
+  --color-border-default: rgba(243, 238, 230, 0.18);
+  --color-button-primary-background: #f3eee6;
+  --color-button-primary-background-pressed: #e5dfd5;
+  --color-button-primary-foreground: #0b0a09;
+  --color-button-secondary-background: #151311;
+  --color-button-secondary-foreground: #f3eee6;
+  --color-button-secondary-border: rgba(243, 238, 230, 0.16);
+  --color-button-ghost-foreground: #f3eee6;
+  --color-button-disabled-background: rgba(243, 238, 230, 0.12);
+  --color-button-disabled-foreground: rgba(243, 238, 230, 0.42);
+  color-scheme: dark;
+}
+:root:is([data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) body {
+  background: var(--color-background-default);
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.011em;
+}
+/* Sentence case: calm editorial voice, never shouted labels. */
+:root:is([data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) main .uppercase {
+  text-transform: none;
+  letter-spacing: -0.005em;
+}
+/* Page titles: architectural scale and tight optical tracking. */
+:root:is([data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) :is(.text-style-title-large, .text-style-title-large-regular) {
+  font-size: 30px;
+  line-height: 35px;
+  font-weight: 500;
+  letter-spacing: -0.026em;
+}
+/* Specular hairlines instead of generic drop shadows. */
+:root:is([data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .shadow-sm {
+  box-shadow: 0 0 0 0.5px var(--color-border-subtle);
+}
+/* Frosted glass TabBar with refined burnished gold active state (light & obsidian dark). */
+:root:is([data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) nav[aria-label='Main'] {
+  background: rgba(245, 241, 234, 0.82);
+  border-top: 0.5px solid rgba(29, 23, 18, 0.09);
+  backdrop-filter: blur(26px) saturate(1.7);
+  -webkit-backdrop-filter: blur(26px) saturate(1.7);
+}
+:root:is([data-ui-version='122'], [data-ui-version='124']) nav[aria-label='Main'] {
+  background: rgba(14, 13, 11, 0.82);
+  border-top: 0.5px solid rgba(243, 238, 230, 0.1);
+}
+:root:is([data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) nav[aria-label='Main'] button[aria-current='page'] span {
+  color: #c89428;
+}
+:root:is([data-ui-version='122'], [data-ui-version='124']) nav[aria-label='Main'] button[aria-current='page'] span {
+  color: #e2b550;
+}
+/* Sticky headers adopt frosted travertine or obsidian glass cleanly. */
+:root:is([data-ui-version='121'], [data-ui-version='123']) .u-sticky-top {
+  background: rgba(245, 241, 234, 0.84);
+  backdrop-filter: blur(20px) saturate(1.5);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+}
+:root:is([data-ui-version='122'], [data-ui-version='124']) .u-sticky-top {
+  background: rgba(11, 10, 9, 0.84);
+  backdrop-filter: blur(20px) saturate(1.5);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+}
+/* Header icon buttons (Back, Share, Play, More): sculptural circles instead of boxy squares. */
+:root:is([data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) :is(header, [data-v12-hero]) :is(button, a)[aria-label]:is([aria-label='Back'], [aria-label='Share'], [aria-label='More options'], [aria-label='Play session']) {
+  border-radius: 9999px;
+  box-shadow: 0 0 0 0.5px var(--color-border-subtle);
+}
+/* Chat cockpit: fit cleanly inside dvh minus staging bar & status clearance so the composer never clips. */
+:root:is([data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .u-page > .h-screen {
+  height: calc(100dvh - var(--staging-bar, 0px) - 30px);
+}
+@media (min-width: 1024px) {
+  :root:is([data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .u-page > .h-screen {
+    height: calc(100dvh - var(--staging-bar, 0px));
+  }
+}
+/* Chat cockpit: refined capsule composer, quiet espresso/champagne user bubbles, editorial Aurelia prose. */
+:root:is([data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) [data-message-id] :is([style*='FFE270'], [style*='255, 226, 112']) {
+  background: #231a12 !important;
+  color: #f6f1e8;
+  border-radius: 22px 22px 6px 22px;
+  padding: 12px 17px;
+}
+:root:is([data-ui-version='122'], [data-ui-version='124']) [data-message-id] :is([style*='FFE270'], [style*='255, 226, 112']) {
+  background: #28211a !important;
+  color: #f6f1e8;
+  box-shadow: 0 0 0 0.5px rgba(226, 181, 80, 0.25);
+}
+:root:is([data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) [data-message-id] .text-style-body-small {
+  font-size: 16px;
+  line-height: 24px;
+}
+:root:is([data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) form.h-\[75px\] {
+  height: 56px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 16px;
+  padding-right: 10px;
+  background: var(--color-surface-default);
+  box-shadow: 0 0 0 0.5px var(--color-border-default), 0 12px 30px -18px rgba(0, 0, 0, 0.25);
+}
+:root:is([data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) form.h-\[75px\] button[aria-label='Voice input'] {
+  border-color: var(--color-border-default);
+  background: var(--color-background-elevated);
+}
+:root:is([data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) form.h-\[75px\] button[aria-label='Voice input'] .bg-brand-default,
+:root:is([data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) form.h-\[75px\] button[aria-label='Voice input'] .bg-primary-200 {
+  display: none;
+}
+:root:is([data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) form.h-\[75px\] button[aria-label='Send'] {
+  background: #c89428;
+  color: #14100b;
+}
+:root:is([data-ui-version='122'], [data-ui-version='124']) form.h-\[75px\] button[aria-label='Send'] {
+  background: #e2b550;
+  color: #14100b;
+}
+/* Dark-mode harmony on primary buttons, onboarding washes, and legacy cards (Settings, Story, Help, Credits, Onboarding). */
+:root:is([data-ui-version='122'], [data-ui-version='124']) :is(.bg-interactive-primary, .bg-\[\#331B04\], .bg-\[\#331b04\]) {
+  background: #f3eee6;
+  color: #0b0a09;
+}
+:root:is([data-ui-version='122'], [data-ui-version='124']) .bg-\[\#331B04\]\/12 {
+  background: rgba(243, 238, 230, 0.14);
+}
+:root:is([data-ui-version='122'], [data-ui-version='124']) .border-\[\#331B04\] {
+  border-color: #e2b550;
+}
+:root:is([data-ui-version='122'], [data-ui-version='124']) .bg-\[\#FFF8EC\] {
+  background: rgba(226, 181, 80, 0.14);
+}
+:root:is([data-ui-version='122'], [data-ui-version='124']) [class*='#FFF1DB'] {
+  background-image: none !important;
+  background-color: #0b0a09;
+}
+:root:is([data-ui-version='122'], [data-ui-version='124']) .border-\[\#D6D6D6\],
+:root:is([data-ui-version='122'], [data-ui-version='124']) .border-\[\#d6d6d6\] {
+  border-color: rgba(243, 238, 230, 0.14);
+}
+:root:is([data-ui-version='122'], [data-ui-version='124']) .bg-\[\#FFF1DB\] {
+  background: rgba(226, 181, 80, 0.14);
+}
+:root:is([data-ui-version='122'], [data-ui-version='124']) .text-\[\#525252\],
+:root:is([data-ui-version='122'], [data-ui-version='124']) .text-\[\#626262\] {
+  color: #a89f94;
+}
+:root:is([data-ui-version='122'], [data-ui-version='124']) .text-\[\#8A5A1E\] {
+  color: #e2b550;
+}
+:root:is([data-ui-version='122'], [data-ui-version='124']) .bg-\[\#F0F0F0\] {
+  background: rgba(243, 238, 230, 0.1);
+}
+:root:is([data-ui-version='122'], [data-ui-version='124']) blockquote[style*='FFF1DB'] {
+  background: linear-gradient(90deg, rgba(226, 181, 80, 0.14), rgba(226, 181, 80, 0)) !important;
+  border-left-color: #e2b550;
+}
+/* Discover's yellow wash belonged to the old look; v12 lets the photographs carry colour. */
+:root:is([data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) [aria-hidden='true'][style*='255, 230, 130'] {
+  display: none;
+}
+/* Player breathing aura when active in v12. */
+:root:is([data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v12-player-aura {
+  animation: v12-aura 6s ease-in-out infinite;
+}
+@keyframes v12-aura {
+  0%, 100% { transform: scale(1); opacity: 0.28; }
+  50% { transform: scale(1.22); opacity: 0.56; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:is([data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124']) .v12-player-aura {
+    animation: none;
+  }
 }

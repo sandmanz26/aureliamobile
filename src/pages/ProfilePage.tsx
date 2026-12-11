@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { ArrowLeft, ChevronRight, LifeBuoy, Menu, Settings, Share2, Shuffle, Sparkles, Sticker } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
@@ -9,6 +9,8 @@ import { useFeatureFlags } from '../demo/FeatureFlags'
 import { useHasUnreadNotifications } from '../lib/notificationsSeen'
 import { RELEASES } from '../versions/releases'
 import { useV10 } from '../v10/useV10'
+import { useV12 } from '../v12/useV12'
+import { COVER_PHOTOS, unsplash } from '../lib/photos'
 import { useUiVersion } from '../versions/useUiVersion'
 import { PhotoCircle } from '../components/ui/PhotoCircle'
 import { BuildBadge } from '../components/ui/BuildBadge'
@@ -17,6 +19,9 @@ import { SessionGridCard } from '../components/ui/SessionGridCard'
 import { findPerson } from '../lib/people'
 import { isRecreated } from '../lib/sessions'
 import { useDrawer } from '../layouts/DrawerContext'
+
+// v12 round six: Me opens on the hour's photograph with the person on it (lazy, staging only).
+const MeCoverV12 = lazy(() => import('../v12/MeCoverV12'))
 
 type ProfileTab = 'sessions' | 'recreated'
 
@@ -64,6 +69,7 @@ export function ProfilePage() {
   const v9 = useUiVersion() >= 9 && RELEASES.uiV9
   // v10 (U261): Get help now, always one tap from Me.
   const v10 = useV10()
+  const v12 = useV12()
 
   if (!person) return <Navigate to="/profile" replace />
   const own = person.isSelf
@@ -149,6 +155,11 @@ export function ProfilePage() {
           Body (16/Regular) and the location/stat label on Label Regular
           (12/Regular) — the smaller, lighter pairing the frame actually
           draws, not Title/Label's larger Medium weight. */}
+      {me && v12 ? (
+        <Suspense fallback={<div className="mt-20 h-[360px]" />}>
+          <MeCoverV12 name={person.name} place="Dubai, UAE" photo={unsplash(COVER_PHOTOS[person.photo], 160, 160)} />
+        </Suspense>
+      ) : (
       <div className="mt-24 flex items-start gap-20">
         <CoinFlip size={88}>
           <PhotoCircle
@@ -173,6 +184,7 @@ export function ProfilePage() {
           </div>
         </div>
       </div>
+      )}
 
       {me ? (
         <>

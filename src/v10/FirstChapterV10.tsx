@@ -11,11 +11,14 @@ import {
   buildFirstChapter,
   fallbackChapter,
   firstChapterTiming,
+  screenBriefV11,
   type FirstAnswers,
   type FirstResult,
   type FlipOption,
 } from '../brain'
 import HelpRouteV10 from './HelpRouteV10'
+import { useV11 } from '../v11/useV11'
+import StateNoticeV11 from '../v11/StateNoticeV11'
 import { countryFromLocale, plainFlip, readConditions, standInSlug, writeFlip } from './store'
 
 /**
@@ -52,11 +55,25 @@ export default function FirstChapterV10() {
   const timing = useMemo(() => firstChapterTiming(), [])
   const [seconds, setSeconds] = useState(0)
   const [elapsed, setElapsed] = useState(0)
+  const v11 = useV11()
+  const [offline, setOffline] = useState(() => typeof navigator !== 'undefined' && navigator.onLine === false)
+  useEffect(() => {
+    const on = () => setOffline(false)
+    const off = () => setOffline(true)
+    window.addEventListener('online', on)
+    window.addEventListener('offline', off)
+    return () => {
+      window.removeEventListener('online', on)
+      window.removeEventListener('offline', off)
+    }
+  }, [])
 
   const order: Step[] = ['sentence', 'strength', 'minutes']
   const index = order.indexOf(step)
 
   function run(a: FirstAnswers) {
+    // v11: the indirect ways of saying it stop here too, before any chapter.
+    if (v11 && screenBriefV11(a.sentence, a.country).level === 'crisis') return setStep('help')
     const s = drawSeconds(timing.p50, timing.p95)
     const r = buildFirstChapter(a, { renderSeconds: s })
     setResult(r)
@@ -235,6 +252,8 @@ export default function FirstChapterV10() {
               ) : (
                 <p className="mt-16 text-[15px] leading-[22px] text-text-secondary">{chapter.line}</p>
               )}
+              {v11 && offline && <StateNoticeV11 kind="offline" className="mt-16" />}
+              {v11 && !offline && step === 'ready' && chapter.source === 'ready-made' && <StateNoticeV11 kind="slow" className="mt-16" />}
               {chapter.adjusted.length > 0 && step === 'ready' && <p className="mt-8 text-[13px] leading-[19px] text-text-secondary">Left out for your safety: {chapter.adjusted.length}.</p>}
               <div className="flex-1" />
               {step === 'ready' && (

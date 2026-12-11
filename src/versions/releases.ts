@@ -82,6 +82,10 @@ export const RELEASES = {
   uiV9: BUILD.environment !== 'production',
   /** Design v10 (U261, J350): v9 + the seven approved features on screen (first chapter in three minutes, safety and Get help now, a plan for every brief, the check-in that steers, pace and one reminder, proactive chat from the plans, the monthly recap). Admin → v10 before / after. Staging only until asked. */
   uiV10: BUILD.environment !== 'production',
+  /** Design v11: v10 + the market-validation UX (rhythm without guilt, welcome back, a reminder that learns your hour, the mood change after each chapter with the reason, a Plus offer at the value moment with a 7-day trial, indirect crisis phrases caught, help on the check-in, and honest offline states). Staging only until asked. */
+  uiV11: BUILD.environment !== 'production',
+  /** Design v12.1–12.4: four warmth explorations on top of v11 (Hearth, Dawn, Letter, Garden), each its own style and layout, with a shared welcome, a soft close after a chapter, what helped you and gentle milestones (docs/research/v12-warmth-explorations.md). Staging only until asked. */
+  uiV12: BUILD.environment !== 'production',
   /** Admin → AI brain → AKP proposal 2.0 (U179, J238): proposal 1.0 before → 2.0 after, with the business owner's 2–3 Dec feedback (universal naming, knowledge trees, Brand media for marketing, before/after rule). On production since U180 (J239, on request). */
   akpProposal2: true,
   /** Admin → AI brain → AKP proposal 2.1 (U199, J275): the business owner's four questions on 2.0 answered on the page (Wellness third level, 18 drafted Business dimensions, how a session and its prompt are built, our defaults). Staging only until asked. */

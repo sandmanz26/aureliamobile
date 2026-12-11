@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronDown, Sparkles, X } from 'lucide-react'
-import { IS_PRODUCTION, OFFERED_VERSIONS, hasPerScreenChanges, readVersion, resolvePreviews, storeVersion } from './versions'
+import { IS_PRODUCTION, OFFERED_VERSIONS, hasPerScreenChanges, readVersion, resolvePreviews, storeVersion, versionLabel } from './versions'
 import { VersionPreviews } from './VersionPreviews'
 
 /**
@@ -45,8 +45,8 @@ export function VersionSwitcher({ dark = false }: { dark?: boolean }) {
           className="cursor-pointer appearance-none bg-transparent pr-12 outline-none"
         >
           {OFFERED_VERSIONS.map((v) => (
-            <option key={v.ui} value={v.ui} className="text-black">
-              v{v.id}
+            <option key={v.ui} value={v.ui} className={dark ? 'bg-[#1B1006] text-white' : 'bg-white text-black'}>
+              v{versionLabel(v)}
             </option>
           ))}
         </select>
@@ -71,7 +71,7 @@ export function VersionSwitcher({ dark = false }: { dark?: boolean }) {
               <div className="flex items-start justify-between gap-16">
                 <div>
                   <p className="text-style-caption flex items-center gap-6 text-text-brand">
-                    <Sparkles size={12} /> Switch from v{from?.id ?? current} to v{target.id}
+                    <Sparkles size={12} /> Switch from v{versionLabel(from, current)} to v{versionLabel(target)}
                   </p>
                   <h2 id="version-title" className="text-style-title-large mt-6 text-text-primary">
                     What changes in {target.name}
@@ -90,7 +90,7 @@ export function VersionSwitcher({ dark = false }: { dark?: boolean }) {
 
               {rich && (
                 <div className="-mr-8 mt-4 min-h-0 flex-1 overflow-y-auto pr-8">
-                  <VersionPreviews previews={previews} fromLabel={`v${from?.id ?? current}`} toLabel={`v${target.id}`} />
+                  <VersionPreviews previews={previews} fromLabel={`v${versionLabel(from, current)}`} toLabel={`v${versionLabel(target)}`} />
                   {/* U250: bullets beside each screenshot replace the grouped list. */}
                   {!hasPerScreenChanges(previews) && <Changes changes={target.changes} />}
                   <Note />

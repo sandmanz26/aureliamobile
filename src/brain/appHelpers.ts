@@ -7,6 +7,11 @@ import { CONDITIONS, CONTRA_RULES, type Condition } from '../admin/data/safetySc
 import { flipChapterPlan, hasPlan } from '../admin/data/flipPlans'
 import { DEFAULT_CRITERIA, simulate, type Goal } from '../admin/data/wellnessSim'
 import { monthlyRecap, recapFromPlan, type Recap } from '../admin/data/wrapped'
+import { baseAkpById } from '../admin/data/akps'
+import { akp3ByLegacy } from '../admin/data/akp3/akp3'
+
+/** An AKP's name by its legacy id (design v12's "what helped you"); the id itself when unknown. */
+export const akpName = (id: string) => akp3ByLegacy(id)?.name ?? baseAkpById(id)?.name ?? id
 
 export interface SessionCaution {
   condition: Condition

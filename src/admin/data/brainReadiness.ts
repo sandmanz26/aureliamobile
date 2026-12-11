@@ -378,7 +378,8 @@ export function configForV10(base: ReadinessConfig): ReadinessConfig {
     if (j.target === 'design') cfg.thinking.design = { score: j.score, why: j.why }
     else cfg.judgements[j.target.dimension] = { ...cfg.judgements[j.target.dimension], built: { score: j.score, why: j.why } }
   }
-  cfg.version = 'v7'
+  // v8: scored on design v11 (the current design); v10's judgements still apply, simulation quality reads the v11 screens.
+  cfg.version = 'v8'
   cfg.lastReviewed = '2026-12-11'
   return cfg
 }
@@ -397,6 +398,7 @@ export const READINESS_HISTORY: { version: string; date: string; real: number; b
   { version: 'v5', date: '2026-12-09', real: 2, built: 49, thinking: 67, quality: 66, note: 'AKP backend readiness 84 → 95: the AKP 3.0 records ship as a JSON export with a JSON Schema, and the 383 orphans are mapped by meaning (119) or retired (264). Persona clusters with no shared keyword are matched to a StateFlip by meaning (31 agents); simulation quality stays 66. Production readiness does not read the knowledge base, so it stays 2.' },
   { version: 'v6', date: '2026-12-10', real: 2, built: 52, thinking: 69, quality: 74, note: 'The seven approved What’s next features shipped (sim) as pure, tested modules (U260): chapter plans for stress, anxiety and low mood (1 → 4 of 125), brief matching by meaning (fallbacks 307 → 0), a safety screen and an AI-labelled contraindication list, the three-question first chapter, a steering check-in, pacing modes with one reminder, proactive chat from the plans and the monthly recap. Simulation quality 66 → 74. Design-side judgements re-made for knowledge, wellness, personalisation, safety, measurement and brain design. Production readiness stays 2: nothing reaches a real person without a backend.' },
   { version: 'v7', date: '2026-12-11', real: 2, built: 53, thinking: 70, quality: 77, note: 'Scored on design v10, the current design with the approved features on screen (U262), instead of production v3 (staging v5). Design-side judgements re-made for the product, safety, measurement and brain design; simulation quality 74 → 77 from what the v10 screens add, mock screens (example data, no real generation) at half weight. Production readiness stays 2: v10 is on staging and nothing real changed.' },
+  { version: 'v8', date: '2026-12-11', real: 2, built: 53, thinking: 70, quality: 79, note: 'Scored on design v11, the new current design: v10 plus the market-validation UX (your week, welcome back, a reminder that learns the hour, the change after each chapter and why, Plus offered at the value moment with a 7-day trial, indirect crisis phrases routed to help). Simulation quality 77 → 79 from what the v11 screens add (V11_SCREEN_CREDITS; the reminder is mock, half weight). Production readiness stays 2: v11 is on staging and nothing real changed.' },
 ]
 
 /* ================================================================= Model */
@@ -458,7 +460,7 @@ const DEFS: Record<DimensionId, DimensionDef> = {
     raise: 'Give the next StateFlips their own chapter plans, then measure sleep on real people.',
     indicators: (f) => [
       c('defined', 'built', 'StateFlips defined', fmt(f.flips), share(f.flips, 125), 'StateFlips with a bad state, a good state and milestones ÷ the 125 planned.'),
-      c('plans', 'built', 'StateFlips with a chapter plan', of(f.flipsWithPlan, f.flips), share(f.flipsWithPlan, f.flips), 'StateFlips whose every chapter names its AKPs ÷ all StateFlips. Sleep, stress, anxiety and low mood have one (U260).'),
+      c('plans', 'built', 'StateFlips with a chapter plan', of(f.flipsWithPlan, f.flips), share(f.flipsWithPlan, f.flips), 'StateFlips whose every chapter names its AKPs ÷ all StateFlips. Sleep, stress, anxiety and low mood have one (U260); loneliness, slow recovery after illness and stress in the body have drafts from the v11 round.'),
       c('outcome', 'real', 'Outcomes measured on people', fmt(f.realUsers), share(f.realUsers, 100), 'People with a before and after measure ÷ 100 (a first pilot).'),
     ],
   },
@@ -623,7 +625,7 @@ export function readiness(f: BrainFacts = brainFacts(), cfg: ReadinessConfig = R
 
 /** Readiness on a design (U262): 10 is today's configuration, anything else production's (v5). Production readiness is the same on both. */
 export function readinessOn(design: number): Readiness {
-  return readiness(brainFacts(), design === 10 ? READINESS_CONFIG : READINESS_CONFIG_V5)
+  return readiness(brainFacts(), design >= 10 ? READINESS_CONFIG : READINESS_CONFIG_V5)
 }
 
 /** StateFlips with a chapter plan before U260: sleep only. */

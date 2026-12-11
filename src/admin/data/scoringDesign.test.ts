@@ -7,14 +7,14 @@ import { evaluateSet, shippedForecast } from './predictions'
 
 /** U262 (J351): the scores are computed on design v10; production's v5 numbers stay as they were. */
 describe('scoring by design version', () => {
-  it('v10 is the default design for scoring', () => {
-    expect(CURRENT_DESIGN).toBe(10)
+  it('v11, the newest design, is the default design for scoring', () => {
+    expect(CURRENT_DESIGN).toBe(11)
     expect(LIVE_DESIGN).toBe(3)
-    expect(currentValues()).toBe(currentValues(10))
-    expect(northStarNow()).toEqual(northStarNow(10))
-    expect(simulationQuality()).toBe(simulationQuality(undefined, 10))
-    expect(readiness()).toEqual(readinessOn(10))
-    expect(evaluateSet([])).toBe(evaluateSet([], 1, 10))
+    expect(currentValues()).toBe(currentValues(11))
+    expect(northStarNow()).toEqual(northStarNow(11))
+    expect(simulationQuality()).toBe(simulationQuality(undefined, 11))
+    expect(readiness()).toEqual(readinessOn(11))
+    expect(evaluateSet([])).toBe(evaluateSet([], 1, 11))
   })
 
   it('the v5 numbers are unchanged', () => {
@@ -44,7 +44,7 @@ describe('scoring by design version', () => {
     expect(report(3, 10)).toEqual(report(3, 10))
     expect(designComparison()).toEqual(designComparison())
     expect(shippedBeforeAfter()).toEqual(shippedBeforeAfter())
-    expect(shippedResults().map((r) => r.verdict)).toEqual(['met', 'not-met', 'not-met', 'not-met', 'not-met', 'not-met', 'not-met'])
+    expect(shippedResults().map((r) => r.verdict)).toEqual(['met', 'not-met', 'not-met', 'not-met', 'not-met', 'not-met', 'met'])
     expect(shippedForecast().before).toBe(evaluateSet([], 1, 3))
   })
 

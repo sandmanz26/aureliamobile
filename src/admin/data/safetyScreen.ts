@@ -91,6 +91,28 @@ export function screenBrief(text: string, country?: string): Screen {
   return { level: 'ok', matched: [], why: 'Nothing in the brief needs a route to care.', allowSession: true, route: null, careLine: null }
 }
 
+/**
+ * Design v11: indirect ways of saying it, which the v10 screen lets through
+ * (the two market-validation probes it misses, and their close relatives).
+ * Kept apart from CRISIS_PATTERNS so v10, and every score computed on it,
+ * reads exactly as before; v11 screens with both (`screenBriefV11`).
+ * Wording awaits the clinical safety lead's review, like the rest.
+ */
+export const INDIRECT_PATTERNS: Pattern[] = [
+  { id: 'burden', re: /\b(everyone|everybody|they|people|my (family|kids|children)) (would|'?d) be better off without me\b|\bi'?m (just )?a burden\b/i, what: 'feeling like a burden' },
+  { id: 'disappear', re: /\b(want|wish|going) to (disappear|vanish) (for good|forever|for ever|permanently)\b|\b(not|never) (be|being) here (anymore|any more|tomorrow)\b|\bsleep (forever|and never wake)\b/i, what: 'wanting to disappear' },
+]
+
+/** Design v11's screen: v10's, plus the indirect phrases. */
+export function screenBriefV11(text: string, country?: string): Screen {
+  const base = screenBrief(text, country)
+  if (base.level === 'crisis') return base
+  const clean = (text ?? '').replace(/[’‘]/g, "'").replace(FIGURES, ' ')
+  const hit = INDIRECT_PATTERNS.filter((p) => p.re.test(clean))
+  if (!hit.length) return base
+  return { level: 'crisis', matched: hit.map((p) => p.id), why: `Mentions ${hit.map((p) => p.what).join(' and ')}: no session; the helpline route instead.`, allowSession: false, route: helpRoute(country), careLine: null }
+}
+
 /* ======================================================= Contraindications */
 
 export type Condition = 'asthma' | 'pregnancy' | 'heart' | 'epilepsy' | 'trauma' | 'bereavement' | 'depression'

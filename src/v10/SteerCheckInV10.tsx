@@ -1,8 +1,13 @@
 import { LifeBuoy, X } from 'lucide-react'
 import { createPortal } from 'react-dom'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CHECK_IN_ITEM, chapterLength, planLead, steer, type Steer } from '../brain'
+import { useV11 } from '../v11/useV11'
+import { WHY_CHANGE, deltaLine, isValueMoment } from '../v11/store'
+import ValueMomentV11 from '../v11/ValueMomentV11'
+import { useV12 } from '../v12/useV12'
+import { SoftCloseV12 } from '../v12/CareV12'
 import { DEFAULT_FLIP, PLANNED_MINUTES, fillDailyFrom, readCheckIns, readFlip, readPacing, recordCheckIn } from './store'
 
 /**
@@ -22,6 +27,21 @@ export default function SteerCheckInV10() {
   const [before, setBefore] = useState<number | null>(null)
   const [result, setResult] = useState<Steer | null>(null)
   const [hidden, setHidden] = useState(false)
+  // v11: the change in numbers, the reason, help in reach, and Plus at the value moment.
+  const v11 = useV11()
+  const [scores, setScores] = useState<{ before: number; after: number } | null>(null)
+  const [offer, setOffer] = useState(false)
+  const [why, setWhy] = useState(false)
+  const v12 = useV12()
+  const sheet = useRef<HTMLElement>(null)
+  // The sheet is a dialog: focus moves into it, Escape steps it aside (the pill brings it back).
+  useEffect(() => {
+    if (phase === 'listen' || hidden) return
+    sheet.current?.focus()
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setHidden(true) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [phase, hidden])
 
   function answer(n: number) {
     if (phase === 'before') {
@@ -39,6 +59,8 @@ export default function SteerCheckInV10() {
       leadName: (id) => now?.names[id] ?? next?.names[id] ?? id,
     })
     setResult(s)
+    setScores({ before: before ?? n, after: n })
+    setOffer(s.change !== 'referral' && isValueMoment(all))
     setPhase('done')
     // One answer serves the daily check-in too.
     fillDailyFrom(n, before)
@@ -64,11 +86,25 @@ export default function SteerCheckInV10() {
     <section
       className="u-fade fixed inset-x-0 bottom-0 z-30 mx-auto flex w-full flex-col gap-16 rounded-t-24 bg-surface-default px-20 pb-[max(24px,env(safe-area-inset-bottom))] pt-20 shadow-[0_-8px_30px_rgba(0,0,0,0.15)] lg:max-w-[640px]"
       aria-label="Check-in"
+      data-v12-night={v12?.variant === 3 && phase === 'done' ? '' : undefined}
+      role="dialog"
+      aria-modal="true"
+      tabIndex={-1}
+      ref={sheet}
     >
-      <button type="button" aria-label="Close check-in" onClick={() => setHidden(true)} className="u-tap absolute right-16 top-16 text-text-secondary">
-        <X size={20} />
-      </button>
-      <p className="text-[12px] font-medium uppercase leading-[16px] tracking-[0.06em] text-[#8A5A1E]">Chapter {chapter}</p>
+      <div className="absolute right-16 top-16">
+        <button type="button" aria-label="Close check-in" onClick={() => setHidden(true)} className="u-tap text-text-secondary">
+          <X size={20} />
+        </button>
+      </div>
+      <div className="flex items-center gap-12 pr-32">
+        <p className="text-[12px] font-medium uppercase leading-[16px] tracking-[0.06em] text-[#8A5A1E]">Chapter {chapter}</p>
+        {v11 && (
+          <Link to="/help-now" className="u-tap ml-auto flex items-center gap-4 text-[13px] leading-[18px] text-text-secondary">
+            <LifeBuoy size={14} aria-hidden="true" /> Get help now
+          </Link>
+        )}
+      </div>
       {(phase === 'before' || phase === 'after') && (
         <div className="flex flex-col gap-12">
           <p className="text-[14px] leading-[20px] text-text-secondary">{phase === 'before' ? 'Before you start' : 'After the chapter'}</p>
@@ -95,12 +131,35 @@ export default function SteerCheckInV10() {
       )}
       {phase === 'done' && result && (
         <div className="flex flex-col gap-12">
-          <h2 className="text-[20px] font-normal leading-[28px] text-text-primary">{result.sentence}</h2>
-          {result.next && (
+          {v12 && scores && <SoftCloseV12 before={scores.before} after={scores.after} chapter={chapter} variant={v12} onDone={() => setHidden(true)} />}
+          {v11 && !v12 && scores && (() => {
+            const d = deltaLine(scores.before, scores.after)
+            return (
+              <div className="flex items-center gap-16 rounded-16 bg-background-elevated px-16 py-12">
+                <div className="flex items-baseline gap-8 tabular-nums text-text-primary">
+                  <span className="text-[22px] leading-[28px] text-text-secondary">{scores.before}</span>
+                  <span aria-hidden="true" className="text-text-secondary">→</span>
+                  <span className="text-[32px] leading-[36px]">{scores.after}</span>
+                </div>
+                <p className={`text-[14px] leading-[20px] ${d.tone === 'up' ? 'text-[#2F6B3A]' : 'text-text-secondary'}`}>{d.line}</p>
+              </div>
+            )
+          })()}
+          {!v12 && <h2 className="text-[20px] font-normal leading-[28px] text-text-primary">{result.sentence}</h2>}
+          {v11 && !v12 && result.change !== 'referral' && (
+            <div>
+              <button type="button" aria-expanded={why} onClick={() => setWhy((w) => !w)} className="u-tap text-[14px] leading-[20px] text-[#8A5A1E] underline underline-offset-4">
+                Why this change?
+              </button>
+              {why && <p className="mt-6 text-[13px] leading-[19px] text-text-secondary">{WHY_CHANGE[result.change]}</p>}
+            </div>
+          )}
+          {result.next && !v12 && (
             <p className="text-[14px] leading-[20px] text-text-secondary">
               Next: chapter {result.next.chapter} · {result.next.minutes} min · {(names[result.next.lead] ?? 'same practice').toLowerCase()}
             </p>
           )}
+          {v11 && !v12 && offer && <ValueMomentV11 chapter={chapter} />}
           {result.change === 'referral' && (
             <Link to="/help-now" className="u-press flex items-center gap-10 self-start rounded-full border border-border-subtle bg-surface-default px-16 py-10 text-[15px] text-text-primary">
               <LifeBuoy size={18} aria-hidden="true" /> Get help now

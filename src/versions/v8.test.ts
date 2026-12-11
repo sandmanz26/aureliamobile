@@ -33,8 +33,8 @@ describe('design version 8', () => {
       if (!/\.v8-/.test(selector) || selector.includes('@keyframes')) continue
       for (const part of selector.split(/,(?![^(]*\))/)) {
         if (!/\.v8-/.test(part)) continue
-        // v9 inherits v8 (A93), v10 inherits v9 (U261): widened with :is(), never to v1–v7.
-        expect(part).toContain(":root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'])")
+        // v9 inherits v8 (A93), v10 inherits v9 (U261), v11 inherits v10: widened with :is(), never to v1–v7.
+        expect(part).toContain(":root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'])")
       }
     }
   })

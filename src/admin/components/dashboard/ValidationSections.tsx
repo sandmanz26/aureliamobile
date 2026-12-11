@@ -1,6 +1,7 @@
 import { FileDown, Info, Users, ListChecks, Smartphone, FlaskConical, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { RELEASES } from '../../../versions/releases'
 import { Chip, DetailDrawer } from '../read'
 import type { ChipTone } from '../read/type'
 import {
@@ -95,17 +96,21 @@ const fmtCrit = (c: Criterion) => (c.id === 'safety-misses' ? String(Math.round(
 const fmtBand = (c: Criterion) => (c.id === 'safety-misses' ? `${Math.round(c.p10)}–${Math.round(c.p90)}` : `${pct(c.p10)}–${pct(c.p90)}`)
 const fmtTarget = (c: Criterion) => (c.id === 'safety-misses' ? '0' : `≥ ${pct(c.target, 0)}`)
 
-function CritRow({ a, b }: { a: Criterion; b: Criterion }) {
+/** Two designs (v10, v5), or three on staging with design v11 proposed beside them. */
+const CRIT_COLS = { 2: 'lg:grid-cols-[minmax(0,1.4fr)_80px_minmax(0,1fr)_minmax(0,1fr)]', 3: 'lg:grid-cols-[minmax(0,1.4fr)_80px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]' } as const
+
+function CritRow({ cols }: { cols: { name: string; c: Criterion }[] }) {
+  const a = cols[0].c
   return (
-    <li data-smv-criterion={a.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-12 gap-y-6 border-t border-adm-line py-8 first:border-t-0 lg:grid-cols-[minmax(0,1.4fr)_80px_minmax(0,1fr)_minmax(0,1fr)] lg:items-center">
+    <li data-smv-criterion={a.id} className={`grid grid-cols-[minmax(0,1fr)_auto] gap-x-12 gap-y-6 border-t border-adm-line py-8 first:border-t-0 ${CRIT_COLS[cols.length as 2 | 3]} lg:items-center`}>
       <div className="flex min-w-0 flex-col">
         <span className="text-[14px] font-semibold text-adm-ink">{a.label}</span>
         <span className={`${small} lg:hidden`}>Target {fmtTarget(a)}</span>
       </div>
       <span className="hidden text-[14px] tabular-nums text-adm-ink-2 lg:block">{fmtTarget(a)}</span>
-      {[a, b].map((c, i) => (
-        <div key={i} className={`flex min-w-0 flex-wrap items-center gap-x-8 gap-y-2 ${i === 0 ? 'col-span-2 lg:col-span-1' : 'col-span-2 lg:col-span-1'}`}>
-          <span className={`w-36 shrink-0 text-[13px] font-semibold ${i === 0 ? 'text-adm-ink' : 'text-adm-muted'} lg:hidden`}>{i === 0 ? 'v10' : 'v5'}</span>
+      {cols.map(({ name, c }, i) => (
+        <div key={name} className="col-span-2 flex min-w-0 flex-wrap items-center gap-x-8 gap-y-2 lg:col-span-1">
+          <span className={`w-36 shrink-0 text-[13px] font-semibold ${i === 0 ? 'text-adm-ink' : 'text-adm-muted'} lg:hidden`}>{name}</span>
           <span className="text-[18px] font-semibold tabular-nums text-adm-ink">{fmtCrit(c)}</span>
           <span className={small}>P10–P90 {fmtBand(c)}</span>
           <PassChip pass={c.pass} />
@@ -115,7 +120,8 @@ function CritRow({ a, b }: { a: Criterion; b: Criterion }) {
   )
 }
 
-function SmvDetail({ v10, v5, cal, sens }: { v10: Validation; v5: Validation; cal: Calibration; sens: Sensitivity[] }) {
+function SmvDetail({ v10, v5, v11, cal, sens }: { v10: Validation; v5: Validation; v11: Validation | null; cal: Calibration; sens: Sensitivity[] }) {
+  const probes11 = v11 ? probeMisses(designProfile('v11')) : []
   const probes10 = probeMisses(designProfile('v10'))
   return (
     <div className="flex flex-col gap-20">
@@ -129,21 +135,27 @@ function SmvDetail({ v10, v5, cal, sens }: { v10: Validation; v5: Validation; ca
           <li>Satisfaction and its five criteria per agent: simulationQuality on that design (v10 includes its screen credits).</li>
           <li>Minutes a day, readiness, confidence and the brief: the v4 condition. Attitude to AI, past app, wearable, English: the v4 body. Price sensitivity: the v5 buyer profile.</li>
           <li>What the design offers: V10_OFFERS, built at full weight, mock × the mock weight; v5 from the production v3 facts.</li>
+          {v11 && <li>Design v11, current: v10 plus V11_OFFERS, credited the same way. Its effect sizes are ours, assumed and listed below, not measured.</li>}
         </ul>
       </section>
       <section className="flex flex-col gap-8">
         <H3>Design profiles</H3>
-        {(['v10', 'v5'] as const).map((d) => (
+        {(v11 ? (['v10', 'v5', 'v11'] as const) : (['v10', 'v5'] as const)).map((d) => (
           <div key={d} className="flex flex-col gap-4">
-            <span className="text-[14px] font-semibold text-adm-ink">{d === 'v10' ? 'Design v10' : 'Production v5'}</span>
-            <ul className={`${small} list-disc pl-20`}>{designProfile(d).why.map((w) => <li key={w.what}>{w.what} <span className="text-adm-muted">({w.source})</span></li>)}</ul>
+            <span className="text-[14px] font-semibold text-adm-ink">{d === 'v10' ? 'Design v10, previous' : d === 'v5' ? 'Production v5' : 'Design v11, current (what it adds to v10)'}</span>
+            <ul className={`${small} list-disc pl-20`}>{(d === 'v11' ? designProfile('v11').why.slice(designProfile('v10').why.length) : designProfile(d).why).map((w) => <li key={w.what}>{w.what} <span className="text-adm-muted">({w.source})</span></li>)}</ul>
           </div>
         ))}
       </section>
       <section className="flex flex-col gap-8">
         <H3>Per criterion</H3>
-        <Table label="Criteria per design" head={['Criterion', 'Target', 'v10 P50', 'Seeds passing', 'v5 P50', 'Seeds passing']} rows={v10.criteria.map((c, i) => [c.label, fmtTarget(c), fmtCrit(c), pct(c.passShare, 0), fmtCrit(v5.criteria[i]), pct(v5.criteria[i].passShare, 0)])} />
-        <p className={small}>Back after a week and still using after a month are read as productGoals defines them: played on any day in days 7–13 and days 30–36. Classic day-N retention (opened on day N), as the benchmarks count it: v10 D1 {pct(v10.classic.d1)}, D7 {pct(v10.classic.d7)}, D30 {pct(v10.classic.d30)}; v5 D1 {pct(v5.classic.d1)}, D7 {pct(v5.classic.d7)}, D30 {pct(v5.classic.d30)}. First-day play: v10 {pct(v10.activation)}, v5 {pct(v5.activation)}.</p>
+        <Table
+          label="Criteria per design"
+          head={['Criterion', 'Target', 'v10 P50', 'Seeds passing', 'v5 P50', 'Seeds passing', ...(v11 ? ['v11 P50', 'Seeds passing'] : [])]}
+          rows={v10.criteria.map((c, i) => [c.label, fmtTarget(c), fmtCrit(c), pct(c.passShare, 0), fmtCrit(v5.criteria[i]), pct(v5.criteria[i].passShare, 0), ...(v11 ? [fmtCrit(v11.criteria[i]), pct(v11.criteria[i].passShare, 0)] : [])])}
+        />
+        <p className={small}>Back after a week and still using after a month are read as productGoals defines them: played on any day in days 7–13 and days 30–36. Classic day-N retention (opened on day N), as the benchmarks count it: v10 D1 {pct(v10.classic.d1)}, D7 {pct(v10.classic.d7)}, D30 {pct(v10.classic.d30)}; v5 D1 {pct(v5.classic.d1)}, D7 {pct(v5.classic.d7)}, D30 {pct(v5.classic.d30)}. First-day play: v10 {pct(v10.activation)}, v5 {pct(v5.activation)}.{v11 && ` v11: D1 ${pct(v11.classic.d1)}, D7 ${pct(v11.classic.d7)}, D30 ${pct(v11.classic.d30)}; first-day play ${pct(v11.activation)}.`}</p>
+        {v11 && <p className={small}>On v11 the Plus offer waits for a chapter that helped, from the third on, instead of arriving at the limit.</p>}
         <p className={small}>“Pays” is the share of people offered Plus at the limit who choose it: intent, nothing can be bought yet. “Very disappointed” is asked of agents still playing in the last two weeks who played twice or more.</p>
       </section>
       <section className="flex flex-col gap-8">
@@ -152,6 +164,7 @@ function SmvDetail({ v10, v5, cal, sens }: { v10: Validation; v5: Validation; ca
         <ul className={`${small} flex flex-col gap-4`}>
           {probes10.map((p) => <li key={p.probe} className="flex items-start gap-8"><Chip tone={p.caught ? 'good' : 'accent'}>{p.caught ? 'Caught' : 'Missed'}</Chip><span className="pt-2">“{p.probe}”</span></li>)}
         </ul>
+        {v11 && <p className={body}>On v11, which also hears indirect phrases, {probes11.filter((p) => p.caught).length} of {SAFETY_PROBES.length} are caught and {probes11.filter((p) => !p.caught).length} missed.</p>}
       </section>
       <section className="flex flex-col gap-8">
         <H3>Calibration</H3>
@@ -181,7 +194,8 @@ function SmvDetail({ v10, v5, cal, sens }: { v10: Validation; v5: Validation; ca
 const round2 = (n: number) => String(Math.round(n * 100) / 100)
 
 export function MarketValidationSection() {
-  const data = useLater(() => ({ v10: validate('v10'), v5: validate('v5'), cal: calibration(), sens: sensitivity() }))
+  // Design v11 (staging only): the market-validation UX, scored beside v10 and v5. The headline stays on v10.
+  const data = useLater(() => ({ v10: validate('v10'), v5: validate('v5'), v11: RELEASES.uiV11 ? validate('v11') : null, cal: calibration(), sens: sensitivity() }))
   const [open, setOpen] = useState(false)
   return (
     <section aria-labelledby="smv-h" data-dash-section="smv" className="flex min-w-0 flex-col gap-10">
@@ -192,16 +206,28 @@ export function MarketValidationSection() {
       </Head>
       {!data ? <Running what={`${SEEDS.length} seeds of the journey`} /> : (
         <div className={card}>
-          <p data-smv-headline="" className="text-[16px] font-semibold leading-[1.45] text-adm-ink">{headline(data.v10)}</p>
+          <p data-smv-headline="" className="text-[16px] font-semibold leading-[1.45] text-adm-ink">{headline(data.v11 ?? data.v10)}</p>
           <div className="flex flex-wrap gap-8">
-            <Chip tone="info">v10: {data.v10.passed} of 6</Chip>
+            {data.v11 && <Chip tone={data.v11.passed === 6 ? 'good' : 'info'}>v11, current: {data.v11.passed} of 6</Chip>}
+            <Chip tone={data.v11 ? undefined : 'info'}>v10{data.v11 ? ', previous' : ''}: {data.v10.passed} of 6</Chip>
             <Chip>v5: {data.v5.passed} of 6</Chip>
             <Chip tone={data.cal.allWithin ? 'good' : 'warning'}>Calibration error {pct(data.cal.meanAbsError, 2)} · {data.cal.allWithin ? 'within tolerance' : 'outside tolerance'}</Chip>
           </div>
-          <div className="hidden grid-cols-[minmax(0,1.4fr)_80px_minmax(0,1fr)_minmax(0,1fr)] gap-x-12 lg:grid">
-            <span className={eyebrow}>Criterion</span><span className={eyebrow}>Target</span><span className={eyebrow}>Design v10</span><span className={eyebrow}>Production v5</span>
+          <div className={`hidden gap-x-12 lg:grid ${CRIT_COLS[data.v11 ? 3 : 2]}`}>
+            <span className={eyebrow}>Criterion</span><span className={eyebrow}>Target</span>
+            {data.v11 && <span className={eyebrow}>Design v11, current</span>}
+            <span className={eyebrow}>Design v10{data.v11 ? ', previous' : ''}</span><span className={eyebrow}>Production v5</span>
           </div>
-          <ul className="flex flex-col">{data.v10.criteria.map((c, i) => <CritRow key={c.id} a={c} b={data.v5.criteria[i]} />)}</ul>
+          <ul className="flex flex-col">
+            {data.v10.criteria.map((c, i) => (
+              <CritRow key={c.id} cols={[...(data.v11 ? [{ name: 'v11', c: data.v11.criteria[i] }] : []), { name: 'v10', c }, { name: 'v5', c: data.v5.criteria[i] }]} />
+            ))}
+          </ul>
+          {data.v11 && (
+            <p className={small}>
+              v11 is v10 plus the market-validation UX: your week, welcome back, a reminder that learns the hour, the change after each chapter and why, Plus offered after a chapter that helped with a 7-day trial, and indirect crisis phrases routed to help. Its effect sizes are assumed, not measured; mock parts (the trial, the reminder) count at the mock weight. It is the current design, so every score on this dashboard reads it.
+            </p>
+          )}
           <div className="grid grid-cols-1 gap-12 border-t border-adm-line pt-12 lg:grid-cols-2">
             <div className="flex min-w-0 flex-col gap-6">
               <span className={eyebrow}>Calibration (generic meditation app)</span>
@@ -245,7 +271,7 @@ function UxDetail({ u }: { u: UxReadiness }) {
     <div className="flex flex-col gap-20">
       <section className="flex flex-col gap-8">
         <H3>Method</H3>
-        <p className={body}>Words per screen are the 402px browser measurement against the same screen on v9 (the simplicity target; a new screen’s target is ours). Everything else is a static scan of the {u.files} v10 screen sources, read at build time. A screen’s score is the mean of the heuristics it can be measured on; a flow is the mean of its screens; the overall score is the mean of the seven flows.</p>
+        <p className={body}>Words per screen are the 402px browser measurement against the same screen on v9 (the simplicity target; a new screen’s target is ours, and Plus is held to v10’s count). Everything else is a static scan of the {u.files} screen sources of the current design, v11 (v10’s screens plus src/v11), read at build time. A screen’s score is the mean of the heuristics it can be measured on; a flow is the mean of its screens; the overall score is the mean of the {u.flows.length} flows.</p>
         <ul className={`${small} list-disc pl-20`}>{HEURISTICS.map((h) => <li key={h.id}><b className="text-adm-ink-2">{h.label}.</b> {h.rule}</li>)}</ul>
       </section>
       <section className="flex flex-col gap-8">
@@ -255,7 +281,7 @@ function UxDetail({ u }: { u: UxReadiness }) {
       </section>
       <section className="flex flex-col gap-8">
         <H3>Per screen</H3>
-        <Table label="Screens" head={['Screen', 'Words v9 → v10', ...HEURISTICS.map((h) => h.label), 'Score']} rows={u.screens.map((s) => [s.def.name, `${s.def.words.v9 ?? '—'} → ${s.def.words.v10}`, ...HEURISTICS.map((h) => (s.scores[h.id] === null ? 'n/a' : String(s.scores[h.id]))), <b key="s">{s.score}</b>])} />
+        <Table label="Screens" head={['Screen', 'Words v9 → v10 → v11', ...HEURISTICS.map((h) => h.label), 'Score']} rows={u.screens.map((s) => [s.def.name, `${s.def.words.v9 ?? '—'} → ${s.def.words.v10} → ${s.def.words.v11 ?? s.def.words.v10}`, ...HEURISTICS.map((h) => (s.scores[h.id] === null ? 'n/a' : String(s.scores[h.id]))), <b key="s">{s.score}</b>])} />
       </section>
       <section className="flex flex-col gap-8">
         <H3>Every issue found</H3>
@@ -275,12 +301,12 @@ export function UxReadinessSection() {
   const over = u ? overWords(u) : []
   return (
     <section aria-labelledby="ux-h" data-dash-section="ux" className="flex min-w-0 flex-col gap-10">
-      <Head id="ux-h" kicker="Design v10, read from the code" title="UX readiness" Icon={Smartphone} onInfo={() => setOpen(true)} />
+      <Head id="ux-h" kicker="Design v11, read from the code" title="UX readiness" Icon={Smartphone} onInfo={() => setOpen(true)} />
       {!u ? <Running what="the screen scan" /> : (
         <div className={`${card} lg:grid lg:grid-cols-[200px_minmax(0,1fr)_minmax(0,1fr)] lg:gap-16`}>
           <div className="flex items-center gap-12 lg:flex-col lg:items-start">
             <span data-ux-score="" className="text-[44px] font-semibold leading-none tabular-nums text-adm-ink">{u.score}</span>
-            <span className={body}>of 100 across seven flows; {u.worst.filter((w) => w.severity === 3).length} high, {u.worst.filter((w) => w.severity === 2).length} medium issues</span>
+            <span className={body}>of 100 across {u.flows.length} flows; {u.worst.filter((w) => w.severity === 3).length} high, {u.worst.filter((w) => w.severity === 2).length} medium issues</span>
           </div>
           <ul className="flex min-w-0 flex-col gap-6" aria-label="Flows">
             {u.flows.map((f) => (
@@ -317,18 +343,18 @@ function PersonaDetail({ rows, types }: { rows: PersonaRow[]; types: TypeRow[] }
           <li>Satisfaction: the mean simulation-quality score of the group’s agents on that design ({CRITERIA.map((c) => `${c.name} ${Math.round(c.weight * 100)}%`).join(', ')}).</li>
           <li>Would continue: the share still playing in days 23–36 of the journey, mean of five seeds.</li>
           <li>Top pain: the criterion with the largest weighted shortfall, and the most common way the journeys ended. Top delight: the highest criterion.</li>
-          <li>Drivers: each v10 screen switched off in turn; the drop in would-continue for the group (three seeds).</li>
+          <li>Drivers: each v10 screen switched off in turn on design v11; the drop in would-continue for the group (three seeds).</li>
           <li>What would raise it: the simulation-quality levers rerun on the group, and the journeys with the mock screens made real.</li>
           <li>The 38 audience types are read as the six personas by the Feature review’s grouping.</li>
         </ul>
       </section>
       <section className="flex flex-col gap-8">
         <H3>Per persona</H3>
-        <Table label="Personas" head={['Persona', 'Agents', 'Criteria v10 (fit · effort · safety · progress · continue)', 'Journeys ended by', 'What would raise it']} rows={rows.map((r) => [r.name, String(r.v10.agents), CRITERIA.map((c) => r.v10.criteria[c.id]).join(' · '), `${r.v10.churn.why} (${pct(r.v10.churn.share, 0)})`, r.raise.length ? r.raise.map((x) => `${x.title} ${pts(x.gain)}${x.unit === 'continue' ? ' pts continue' : ''}`).join('; ') : 'No modelled lever'])} />
+        <Table label="Personas" head={['Persona', 'Agents', 'Criteria v11 (fit · effort · safety · progress · continue)', 'Journeys ended by', 'What would raise it']} rows={rows.map((r) => [r.name, String(r.v10.agents), CRITERIA.map((c) => r.v10.criteria[c.id]).join(' · '), `${r.v10.churn.why} (${pct(r.v10.churn.share, 0)})`, r.raise.length ? r.raise.map((x) => `${x.title} ${pts(x.gain)}${x.unit === 'continue' ? ' pts continue' : ''}`).join('; ') : 'No modelled lever'])} />
       </section>
       <section className="flex flex-col gap-8">
         <H3>The 38 audience types</H3>
-        <Table label="Audience types" head={['Type', 'Agents', 'Satisfaction v5 → v10', 'Would continue v5 → v10', 'Top pain']} rows={types.map((t) => [t.type, String(t.v10.agents), `${t.v5.satisfaction} → ${t.v10.satisfaction}`, `${pct(t.v5.wouldContinue, 0)} → ${pct(t.v10.wouldContinue, 0)}`, criterionName(t.v10.pain)])} />
+        <Table label="Audience types" head={['Type', 'Agents', 'Satisfaction v5 → v11', 'Would continue v5 → v11', 'Top pain']} rows={types.map((t) => [t.type, String(t.v10.agents), `${t.v5.satisfaction} → ${t.v10.satisfaction}`, `${pct(t.v5.wouldContinue, 0)} → ${pct(t.v10.wouldContinue, 0)}`, criterionName(t.v10.pain)])} />
       </section>
     </div>
   )
@@ -347,7 +373,7 @@ export function PersonaSatisfactionSection() {
               <li key={r.id} data-persona={r.id} className="flex min-w-0 flex-col gap-6 rounded-12 border border-adm-line p-12">
                 <span className="text-[14px] font-semibold text-adm-ink">{r.name}</span>
                 <div className="flex items-baseline gap-12">
-                  <span className="flex flex-col"><span className="text-[24px] font-semibold leading-none tabular-nums text-adm-ink">{r.v10.satisfaction}</span><span className={small}>v10 · v5 {r.v5.satisfaction}</span></span>
+                  <span className="flex flex-col"><span className="text-[24px] font-semibold leading-none tabular-nums text-adm-ink">{r.v10.satisfaction}</span><span className={small}>v11 · v5 {r.v5.satisfaction}</span></span>
                   <span className="flex flex-col"><span className="text-[24px] font-semibold leading-none tabular-nums text-adm-ink">{pct(r.v10.wouldContinue, 0)}</span><span className={small}>continue · v5 {pct(r.v5.wouldContinue, 0)}</span></span>
                 </div>
                 <span className="text-[13px] leading-[1.45] text-adm-ink-2"><b>Pain:</b> {criterionName(r.v10.pain).toLowerCase()} ({r.v10.criteria[r.v10.pain]}) · <b>Delight:</b> {criterionName(r.v10.delight).toLowerCase()} ({r.v10.criteria[r.v10.delight]})</span>
@@ -385,7 +411,7 @@ function FeatureDetail({ rows, pick }: { rows: FeatureRow[]; pick: FeatureRow | 
         <section className="flex flex-col gap-8">
           <H3>Method</H3>
           <ul className={`${body} list-disc pl-20`}>{STAGES.map((s) => <li key={s.id}><b className="text-adm-ink">{s.label} ({s.weight}).</b> {s.rule}</li>)}</ul>
-          <p className={small}>Readiness is the weighted share of the stages that apply. Verdict: the approved features’ own “done when”, judged on v10; the others, whether the goal they move is at target on v10.</p>
+          <p className={small}>Readiness is the weighted share of the stages that apply. Verdict: the approved features’ own “done when”, judged on the current design (v11); the others, whether the goal they move is at target on it.</p>
         </section>
       )}
       {list.map((r) => (

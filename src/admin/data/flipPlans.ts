@@ -30,10 +30,14 @@ import { BAD_SCORE, GOOD_SCORE, layerAt, milestoneOf, type Layer } from './state
 export const STRESS_FLIP_ID = 'SF-EMO-11'
 export const ANXIETY_FLIP_ID = 'SF-EMO-02'
 export const LOW_MOOD_FLIP_ID = 'SF-EMO-01'
+/** Design v11 round, drafts: the StateFlips most agents meet without a plan. */
+export const LONELINESS_FLIP_ID = 'SF-REL-01'
+export const RECOVERY_FLIP_ID = 'SF-PHY-09'
+export const BODY_STRESS_FLIP_ID = 'SF-PHY-07'
 
 export interface PlanTemplate {
   flip: string
-  goal: 'sleep' | 'stress' | 'anxiety' | 'low-mood'
+  goal: 'sleep' | 'stress' | 'anxiety' | 'low-mood' | 'loneliness' | 'recovery' | 'body-stress'
   /** Script AKPs that lead each layer's chapters, in teaching order. */
   lead: Record<Layer, string[]>
   /** The AKP that supports the lead in every chapter of the layer. */
@@ -45,7 +49,7 @@ export interface PlanTemplate {
   alternates: Record<Layer, string[]>
 }
 
-/** The three new plans. Sleep keeps its own template in sleepChapterPlan.ts. */
+/** The plans beyond sleep (three from U260, three drafts from the v11 round). Sleep keeps its own template in sleepChapterPlan.ts. */
 export const PLAN_TEMPLATES: PlanTemplate[] = [
   {
     flip: STRESS_FLIP_ID,
@@ -85,6 +89,47 @@ export const PLAN_TEMPLATES: PlanTemplate[] = [
     },
     firstPick: { id: 'WS-TQ016', reasons: ['Core AKP (Three good things), already in the sleep template', 'Noticing three small good things is short, concrete and asks for no energy the person may not have', 'Positive-activity practices are among the best-studied self-help steps for low mood'] },
     alternates: { mood: ['WS-F26', 'WS-C3-03'], habit: ['WS-H3', 'WS-F27'], skill: ['WS-SK3', 'WS-SK2'] },
+  },
+  // Drafts for the wellness reviewer (design v11 round): the three StateFlips persona agents meet most
+  // often without a plan (loneliness 53, slow recovery 45, stress in the body 45 of 1,000 agents).
+  {
+    flip: LONELINESS_FLIP_ID,
+    goal: 'loneliness',
+    lead: { mood: ['WS-SK1', 'WS-C4-01', 'WS-M10'], habit: ['WS-F22', 'WS-HT-02', 'WS-C4-04'], skill: ['WS-HT-05', 'WS-C4-06', 'WS-HT-08'] },
+    support: { mood: 'WS-SP-01', habit: 'WS-SK1', skill: 'WS-F22' },
+    media: {
+      mood: { voice: 'WN-PZ07', music: 'WM-MES2', image: 'WI-VO2' },
+      habit: { voice: 'WN-PE04', music: 'WM-RIH109', image: 'WI-VMS114' },
+      skill: { voice: 'WN-PZ12', music: 'WM-SST1', image: 'WI-VST3' },
+    },
+    firstPick: { id: 'WS-SK1', reasons: ['Core AKP that serves this StateFlip (Grounding and centering), one of its practice champions', 'Loneliness often comes with a restless, on-guard body; settling first makes reaching out feel possible', 'Asks nothing of other people yet: the first chapter is safe to do alone, tonight'] },
+    alternates: { mood: ['WS-SP-01', 'WS-M10'], habit: ['WS-HT-02', 'WS-C4-04'], skill: ['WS-C4-06', 'WS-HT-05'] },
+  },
+  {
+    flip: RECOVERY_FLIP_ID,
+    goal: 'recovery',
+    lead: { mood: ['WS-SK7', 'WS-M9', 'WS-LU-01'], habit: ['WS-LU-02', 'WS-SK3', 'WS-M1'], skill: ['WS-SK10', 'WS-KI-01', 'WS-M1'] },
+    support: { mood: 'WS-M2', habit: 'WS-SK7', skill: 'WS-SK3' },
+    media: {
+      mood: { voice: 'WN-PE10', music: 'WM-MM4', image: 'WI-LFT106' },
+      habit: { voice: 'WN-ST05', music: 'WM-MES1', image: 'WI-VE1' },
+      skill: { voice: 'WN-PE02', music: 'WM-MO3', image: 'WI-VO3' },
+    },
+    firstPick: { id: 'WS-SK7', reasons: ['Core AKP that serves this StateFlip (Body awareness), one of its practice champions', 'Noticing the body without asking it to do more suits someone still low on strength', 'No exertion and no breath holds: safe alongside a heart condition or asthma, and it can be done lying down'] },
+    alternates: { mood: ['WS-LU-01', 'WS-M2'], habit: ['WS-M1', 'WS-SK3'], skill: ['WS-KI-01', 'WS-SK10'] },
+  },
+  {
+    flip: BODY_STRESS_FLIP_ID,
+    goal: 'body-stress',
+    lead: { mood: ['WS-SK9', 'WS-LU-01', 'WS-SK7'], habit: ['WS-BL-05', 'WS-LU-02', 'WS-PC-03'], skill: ['WS-SK10', 'WS-PC-09', 'WS-LU-06'] },
+    support: { mood: 'WS-M2', habit: 'WS-SK9', skill: 'WS-SK7' },
+    media: {
+      mood: { voice: 'WN-BR03', music: 'WM-MO102', image: 'WI-LFT109' },
+      habit: { voice: 'WN-BR01', music: 'WM-RIH104', image: 'WI-VE2' },
+      skill: { voice: 'WN-PE05', music: 'WM-MES1', image: 'WI-VMS2' },
+    },
+    firstPick: { id: 'WS-SK9', reasons: ['Core AKP that serves this StateFlip (Stress recovery), one of its practice champions', 'A racing heart and shallow breath settle fastest with a longer out-breath, which a 3-minute first chapter can show', 'Paired with the voice paced to the breath (4 in, 6 out) and music that lowers the heart rate'] },
+    alternates: { mood: ['WS-M2', 'WS-LU-01'], habit: ['WS-PC-03', 'WS-LU-02'], skill: ['WS-PC-09', 'WS-SK7'] },
   },
 ]
 

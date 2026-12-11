@@ -2,6 +2,8 @@ import { BellRing, Check } from 'lucide-react'
 import { useState } from 'react'
 import { reminderIcs } from '../lib/journey'
 import { CONDITIONS, PACING_MODES, chapterLength, planLead, reminderFor } from '../brain'
+import { useV11 } from '../v11/useV11'
+import { WELCOME_BACK_MINUTES, reminderSuggestion } from '../v11/store'
 import { DEFAULT_FLIP, PLANNED_MINUTES, readConditions, readFlip, readPacing, writeConditions, writePacing, type ConditionId, type PacingChoice } from './store'
 
 /**
@@ -14,6 +16,9 @@ export default function PacingSettingsV10() {
   const [p, setP] = useState<PacingChoice>(readPacing)
   const [conditions, setConditions] = useState<ConditionId[]>(readConditions)
   const [added, setAdded] = useState(false)
+  // v11: the reminder learns the hour you actually play.
+  const v11 = useV11()
+  const suggested = v11 && p.mode !== 'shift' ? reminderSuggestion(p.time) : null
   const flip = readFlip() ?? DEFAULT_FLIP
   const lead = planLead(flip.id, 2)
   const minutes = chapterLength(PLANNED_MINUTES, p.mode, p.minutes)
@@ -25,9 +30,9 @@ export default function PacingSettingsV10() {
     setAdded(false)
   }
 
-  function addToCalendar() {
-    if (!r.at) return
-    const ics = reminderIcs({ name: 'Your chapter', time: r.at, remaining: 30, url: `${window.location.origin}/home` })
+  function addToCalendar(at: string | null = r.at) {
+    if (!at) return
+    const ics = reminderIcs({ name: 'Your chapter', time: at, remaining: 30, url: `${window.location.origin}/home` })
     const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }))
     const a = document.createElement('a')
     a.href = url
@@ -93,7 +98,26 @@ export default function PacingSettingsV10() {
             {r.text}
           </p>
         )}
-        <button type="button" onClick={addToCalendar} disabled={!r.send} className="u-press flex h-48 items-center justify-center gap-8 self-start rounded-full bg-[#331B04] px-20 text-[15px] text-white disabled:opacity-40">
+        {suggested && (
+          <div className="flex flex-col gap-10 rounded-16 border border-[#EFA63C]/50 bg-[#FFF8EC] px-14 py-12">
+            <p className="text-[14px] leading-[20px] text-text-primary">You usually play around <span className="tabular-nums">{suggested}</span>. Move your reminder there?</p>
+            <button
+              type="button"
+              onClick={() => {
+                // v11: a real move. The reminder is rewritten for the new hour and goes to the calendar again (.ics).
+                const next = { ...p, time: suggested }
+                set(next)
+                const moved = reminderFor({ mode: next.mode, preferred: next.time, shiftEnd: next.shiftEnd, practiceDay: true, sentToday: false, dismissedInRow: 0, daysSinceDismiss: 99, playedYesterday: true, chapter: { minutes, practice: lead?.name ?? 'your practice' } })
+                addToCalendar(moved.at)
+              }}
+              className="u-press flex h-40 items-center self-start rounded-full bg-[#331B04] px-16 text-[14px] text-white"
+            >
+              Move to <span className="mx-4 tabular-nums">{suggested}</span> and update my calendar
+            </button>
+          </div>
+        )}
+        {v11 && <p className="text-[13px] leading-[18px] text-text-secondary">Skip two reminders and the next one offers a {WELCOME_BACK_MINUTES}-minute chapter instead.</p>}
+        <button type="button" onClick={() => addToCalendar()} disabled={!r.send} className="u-press flex h-48 items-center justify-center gap-8 self-start rounded-full bg-[#331B04] px-20 text-[15px] text-white disabled:opacity-40">
           {added ? <Check size={16} aria-hidden="true" /> : <BellRing size={16} aria-hidden="true" />}
           {added ? 'Added to your calendar' : 'Add to my calendar'}
         </button>

@@ -2,6 +2,7 @@ import { BUILD } from '../lib/build'
 import { readString, writeString } from '../lib/storage'
 import { RELEASES } from './releases'
 import { V8_FEATURES, featureLine } from './v8Features'
+import { V12_VARIANTS } from './v12Variants'
 
 /**
  * Design versions you can switch between on staging.
@@ -20,6 +21,8 @@ import { V8_FEATURES, featureLine } from './v8Features'
  */
 export interface UiVersion {
   id: number
+  /** Shown instead of the id where they differ (the v12 explorations: id 121 shows as 12.1). */
+  label?: string
   name: string
   summary: string
   /** Grouped so the dialog reads as a summary, not a wall of bullets. */
@@ -56,6 +59,11 @@ export const CAPTURED: Record<number, string[]> = {
   8: ['onboarding', 'create', 'progress', 'me'],
   9: ['onboarding', 'create', 'progress', 'me'],
   10: ['onboarding', 'create', 'chat', 'player', 'settings', 'progress', 'me'],
+  11: ['onboarding', 'create', 'player', 'settings', 'progress', 'upgrade'],
+  121: ['create', 'player', 'progress'],
+  122: ['create', 'player', 'progress'],
+  123: ['create', 'player', 'progress'],
+  124: ['create', 'player', 'progress'],
 }
 
 /** True when every preview carries its own changes (U250: bullets beside each screenshot, no grouped list). */
@@ -63,6 +71,8 @@ export const hasPerScreenChanges = (previews: VersionPreview[] | undefined): boo
   !!previews?.length && previews.every((p) => (p.changes?.length ?? 0) > 0)
 
 const shot = (v: number, key: string) => `/versions/v${v}/${key}.webp`
+/** The label a version is shown with: 12.1 for id 121, else its id. */
+export const versionLabel = (v: Pick<UiVersion, 'id' | 'label'> | undefined, fallback?: number) => v?.label ?? String(v?.id ?? fallback ?? '')
 
 /**
  * The previews as the dialog shows them: "before" is the version you are on
@@ -431,6 +441,61 @@ export const UI_VERSIONS: UiVersion[] = [
           ],
         },
       ]
+    : []),
+  // v11: v10 + the market-validation UX. Staging only (RELEASES.uiV11); not in PRODUCTION_VERSIONS.
+  ...(RELEASES.uiV11
+    ? [
+        {
+          id: 11,
+          name: 'Version 11',
+          summary: 'Everything in v10, plus what brings people back and lets them see it working: your week without guilt, a way back after quiet days, the change after each chapter and why, Plus at the right moment, and safety that hears indirect words.',
+          previews: [
+            { key: 'create', screen: 'Create', before: shot(10, 'create'), after: shot(11, 'create'), caption: 'Your week, and a way back.', changes: ['Your week as seven dots', 'Chapter 4 of 42', 'Welcome back after quiet days'] },
+            { key: 'player', screen: 'Check-in', before: shot(10, 'player'), after: shot(11, 'player'), caption: 'See what the chapter changed.', changes: ['Before and after, side by side', 'Why this change, in words', 'Get help now, always there'] },
+            { key: 'upgrade', screen: 'Plus', before: '/versions/v11/before-upgrade.webp', after: shot(11, 'upgrade'), caption: 'Your plan compared, then seven days free.', changes: ['Free and Plus, by your plan', 'Annual chosen, its saving shown', 'Offered after three good chapters', 'A reminder before any charge'] },
+            { key: 'settings', screen: 'Settings', before: shot(10, 'settings'), after: shot(11, 'settings'), caption: 'A reminder that learns your hour.', changes: ['Move it to your usual hour', 'Skip two, get three minutes'] },
+            { key: 'progress', screen: 'Progress', before: shot(10, 'progress'), after: shot(11, 'progress'), caption: 'Your rhythm on top.', changes: ['Your week before the story', 'No streak to lose'] },
+            { key: 'onboarding', screen: 'Safety', before: shot(10, 'onboarding'), after: shot(11, 'onboarding'), caption: 'Indirect words reach help too.', changes: ['“Better off without me” is heard', 'Offline and slow, said honestly'] },
+          ],
+          changes: [
+            {
+              group: 'New',
+              items: [
+                'Your week as seven dots and the chapter you are on, with no streak to lose.',
+                'A three-minute way back after three quiet days.',
+                'After each chapter: before and after, and why the next one changes.',
+                'Plus offered after three chapters that helped, as a 7-day trial with its timeline.',
+                'A reminder that moves to the hour you play; indirect crisis words reach help.',
+              ],
+            },
+            {
+              group: 'Good to know',
+              items: ['Includes everything in Version 10.', 'Staging only. Switching to v10 restores it exactly.'],
+            },
+          ],
+        },
+      ]
+    : []),
+  // v12.1–12.4: four warmth explorations on top of v11, side by side (not cumulative with each other). Staging only (RELEASES.uiV12).
+  ...(RELEASES.uiV12
+    ? V12_VARIANTS.map((x) => ({
+        id: x.id,
+        label: x.label,
+        name: `Version ${x.label}, ${x.name}`,
+        summary: `Everything in v11, made warm: ${x.idea} A welcome by name, a soft close after each chapter, what helped you, gentle milestones, and Plus no longer in the minute after a chapter.`,
+        previews: (['create', 'player', 'progress'] as const).map((key) => ({
+          key: `${key}`,
+          screen: key === 'create' ? 'Create' : key === 'player' ? 'Check-in' : 'Progress',
+          before: shot(11, key),
+          after: `/versions/v${x.id}/${key}.webp`,
+          caption: x.captions[key],
+          changes: x.changes[key],
+        })),
+        changes: [
+          { group: 'New', items: [x.idea, 'A welcome by name and time, and “How are you arriving?”.', 'A soft close after each chapter, with tomorrow’s chapter.', 'What helped you, and gentle milestones, on Progress.', 'Plus is offered on Create, never right after a chapter.'] },
+          { group: 'Good to know', items: ['Includes everything in Version 11.', 'One of four explorations; staging only.'] },
+        ],
+      }))
     : []),
 ]
 

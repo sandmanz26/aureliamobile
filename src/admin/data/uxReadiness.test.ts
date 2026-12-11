@@ -11,9 +11,10 @@ describe('UX readiness scan', () => {
   it('finds the known items in the v10 screens', () => {
     const steer = scanSource('SteerCheckInV10.tsx', sourceOf('SteerCheckInV10.tsx'))
     const kinds = steer.issues.map((i) => i.kind)
-    expect(kinds).toContain('sheet-dialog')
+    // Since the v12 round the check-in sheet is a dialog with Escape and focus handling; the radio state is still open.
+    expect(kinds).not.toContain('sheet-dialog')
+    expect(kinds).not.toContain('sheet-focus')
     expect(kinds).toContain('radio-state')
-    expect(kinds).toContain('sheet-focus')
     const recap = scanSource('RecapStoryV10.tsx', sourceOf('RecapStoryV10.tsx'))
     expect(recap.issues.map((i) => i.kind)).not.toContain('sheet-dialog')
     const first = scanSource('FirstChapterV10.tsx', sourceOf('FirstChapterV10.tsx'))

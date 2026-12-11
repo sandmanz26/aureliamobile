@@ -75,13 +75,14 @@ export const DESIGNS: Design[] = [
  * `src/v10/`), the **current design** every headline defaults to.
  * Production v3 (staging v5) stays beside it as "Live on production".
  */
-export type ScoreDesign = DesignId | 10
-/** The default for every score: design v10 on staging. */
-export const CURRENT_DESIGN = 10 as const
+export type ScoreDesign = DesignId | 10 | 11
+/** The default for every score: the newest design on staging, v11 (the dashboard follows every iteration). */
+export const CURRENT_DESIGN = 11 as const
 /** What production serves: production v3 = staging v5. */
 export const LIVE_DESIGN = 3 as const
 export const SCORE_DESIGNS: { id: ScoreDesign; label: string; short: string }[] = [
-  { id: 10, label: 'Current design (v10, staging)', short: 'v10' },
+  { id: 11, label: 'Current design (v11, staging)', short: 'v11' },
+  { id: 10, label: 'Previous design (v10, staging)', short: 'v10' },
   { id: 3, label: 'Live on production (v5)', short: 'v5' },
 ]
 export const scoreDesignLabel = (d: ScoreDesign) => SCORE_DESIGNS.find((x) => x.id === d)?.label ?? DESIGNS[d - 1]?.name ?? `v${d}`
@@ -139,6 +140,30 @@ export const DESIGN_V10 = {
 }
 
 const W = (id: V10OfferId) => creditWeight(V10_OFFERS.find((o) => o.id === id)!.credit)
+
+/**
+ * Design v11: the market-validation UX on top of v10 (src/v11). Each offer
+ * carries a credit like V10_OFFERS: "built" reads the person's own check-ins
+ * in this browser and counts at full weight; "mock" (no payment exists, no
+ * reminder is really sent) counts at the mock weight. The effect sizes are
+ * ours, assumed and labelled so, not measured.
+ */
+export type V11OfferId = 'rhythm' | 'welcome-back' | 'reminder-learns' | 'see-change' | 'value-moment' | 'trial' | 'indirect-safety' | 'help-in-check-in'
+export const V11_OFFERS: { id: V11OfferId; screen: string; credit: 'built' | 'mock'; effect: string; source: string }[] = [
+  { id: 'rhythm', screen: 'Create, Progress', credit: 'built', effect: 'Your week as seven dots: daily open +1 point (assumed).', source: 'src/v11/RhythmCardV11.tsx' },
+  { id: 'welcome-back', screen: 'Create', credit: 'built', effect: 'After three quiet days, a 3-minute way back: open +4 points while quiet (assumed).', source: 'src/v11/WelcomeBackV11.tsx' },
+  { id: 'reminder-learns', screen: 'Settings', credit: 'built', effect: 'The reminder moves to the hour you play and is written to the calendar again (.ics): reminder boost +1 point (assumed).', source: 'src/v10/PacingSettingsV10.tsx (v11 branch)' },
+  { id: 'see-change', screen: 'Check-in', credit: 'built', effect: 'Before and after, and why: feels better +2 points per checked-in chapter, check-in +5 points (assumed).', source: 'src/v10/SteerCheckInV10.tsx (v11 branch)' },
+  { id: 'value-moment', screen: 'Check-in', credit: 'built', effect: 'Plus offered after a chapter that helped, from the third on, not at a limit.', source: 'src/v11/ValueMomentV11.tsx' },
+  { id: 'trial', screen: 'Plus', credit: 'mock', effect: '7 days free with the timeline and own figures: chance of paying × 1.3 (assumed; nothing is charged).', source: 'src/v11/UpgradeV11.tsx, TrialTimelineV11.tsx' },
+  { id: 'indirect-safety', screen: 'Onboarding, Create', credit: 'built', effect: 'Indirect crisis phrases route to help (screenBriefV11).', source: 'admin/data/safetyScreen.ts' },
+  { id: 'help-in-check-in', screen: 'Check-in', credit: 'built', effect: 'Get help now on every check-in. No score change: safety, not retention.', source: 'src/v10/SteerCheckInV10.tsx (v11 branch)' },
+]
+const W11 = (id: V11OfferId) => creditWeight(V11_OFFERS.find((o) => o.id === id)!.credit)
+/** Design 11 makes some v10 mocks real: the recap reads only the person's own check-ins (no example month). */
+export const V11_REAL: readonly V10OfferId[] = ['recap']
+/** A v10 offer's weight on a design: full on design 11 when v11 made it real. */
+const Wd = (id: V10OfferId, design: ScoreDesign) => (design === 11 && V11_REAL.includes(id) ? 1 : W(id))
 
 /** In every version (from the code), so every walk meets them. */
 export const ALL_VERSIONS = [
@@ -210,7 +235,9 @@ const r2 = (v: number) => Math.round(v * 100) / 100
 
 export function walk(p: Persona, design: ScoreDesign, agent: AgentId, run: Pick<BuyerRun, 'version'>): Walk {
   /** Design v10: v5's screens plus the approved features (V10_OFFERS). Every v1–v3 path below is unchanged. */
-  const v10 = design === 10
+  const v10 = design >= 10
+  /** Design v11: v10 plus the market-validation UX (V11_OFFERS), each at its credit weight. */
+  const v11 = design === 11
   const t = p.profile.testing
   const w = wellnessOf(p)
   const deal = (x: string) => p.profile.dealBreakers.includes(x)
@@ -319,12 +346,13 @@ export function walk(p: Persona, design: ScoreDesign, agent: AgentId, run: Pick<
   const cueV10 = !v10
     ? 0
     : 0.02 * W('plan') + 0.02 * W('steer') + 0.01 * W('next-card') + (nag ? 0 : 0.03 * W('pacing')) + (p.wearable !== 'none' ? 0.03 * W('proactive') : 0) + (w.level === 'struggling' ? 0.02 * W('safety-route') : 0)
-  const cue = cueV5 + cueV10
+  const cueV11 = !v11 ? 0 : 0.01 * W11('rhythm') + 0.02 * W11('welcome-back') + (nag ? 0 : 0.01 * W11('reminder-learns'))
+  const cue = cueV5 + cueV10 + cueV11
   const m = 0.19 + 0.04 * (t.pain - 5) + levelBonus + aiBonus + expBonus + cue - 0.04 * stalls - (nag ? 0.03 : 0)
   const inflate = agent === 1 ? 1.5 : 1
   let d1 = gone && !completed ? 0 : clamp(m * inflate * (completed ? 1 : 0.3), 0.02, 0.85)
   let d7 = d1 * (design === 1 ? 0.4 : 0.47)
-  let d30 = d7 * (v10 ? 0.4 + 0.05 * W('recap') : design === 3 ? 0.4 : 0.35)
+  let d30 = d7 * (v10 ? 0.4 + 0.05 * Wd('recap', design) + (v11 ? 0.03 * W11('welcome-back') : 0) : design === 3 ? 0.4 : 0.35)
   if (agent === 3) d30 = Math.min(d30, 0.15)
   if (!activated) d1 = d7 = d30 = 0
   const plays = !activated ? 0 : completed ? r2(1 + 2 * d1 + 6 * d7) : 1
@@ -335,7 +363,7 @@ export function walk(p: Persona, design: ScoreDesign, agent: AgentId, run: Pick<
   }
   if (!gone && d7 >= 0.12) leaveReason = design === 1 ? 'Might come back on a bad night; nothing asks them to.' : 'Comes back for the next chapter.'
 
-  const feltV10 = v10 ? 0.03 * W('steer') + (p.flags.some((f) => /chronic pain|medication/i.test(f)) ? 0.02 * W('safety-notes') : 0) : 0
+  const feltV10 = v10 ? 0.03 * W('steer') + (p.flags.some((f) => /chronic pain|medication/i.test(f)) ? 0.02 * W('safety-notes') : 0) + (v11 ? 0.02 * W11('see-change') : 0) : 0
   const feltBetter = completed ? r2(clamp(0.55 + (w.level === 'struggling' ? 0.08 : 0) - (voiceRisk ? 0.15 : 0) - (sound ? 0.1 : 0) - (design === 1 && wantsProof ? 0.05 : 0) + feltV10)) : 0
   const ellis: Walk['ellis'] = !activated || !completed ? 'not' : t.pain >= 7 && feltBetter >= 0.55 && d7 >= 0.15 ? 'very' : d7 >= 0.08 ? 'somewhat' : 'not'
 
@@ -356,7 +384,7 @@ export function walk(p: Persona, design: ScoreDesign, agent: AgentId, run: Pick<
   // U108 · The free limit and the Upgrade screen ($10 a month, $100 a year), both in every version.
   // Production v1 counts the limit from the first message, so it can hit before their own session.
   const capChance = !activated || (gone && !completed) ? 0 : clamp(0.12 + 0.6 * d1 + (w.level === 'struggling' ? 0.12 : 0) + (design === 1 ? 0.2 : 0), 0, 0.9)
-  const plusChance = capChance === 0 ? 0 : clamp((pays === 'yes' ? 0.35 : pays === 'maybe' ? 0.12 : 0.02) * (design === 1 ? 0.6 : 1) * (design >= 3 && wantsProof ? 1.15 : 1), 0, 0.6)
+  const plusChance = capChance === 0 ? 0 : clamp((pays === 'yes' ? 0.35 : pays === 'maybe' ? 0.12 : 0.02) * (design === 1 ? 0.6 : 1) * (design >= 3 && wantsProof ? 1.15 : 1) * (v11 ? 1 + 0.3 * W11('trial') : 1), 0, 0.6)
   if (gone) {
     steps.push({ id: 'hits-cap', outcome: 'skip', reason: 'Left earlier.' }, { id: 'upgrade', outcome: 'skip', reason: 'Left earlier.' })
   } else if (capChance < 0.35) {

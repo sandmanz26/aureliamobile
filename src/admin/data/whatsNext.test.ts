@@ -50,7 +50,7 @@ describe('whatsNext', () => {
 
   it('findings read their figures from the models', () => {
     const f = internalFindings()
-    expect(f.find((x) => x.id === 'coverage')!.value).toMatch(/^4 \/ \d+$/)
+    expect(f.find((x) => x.id === 'coverage')!.value).toMatch(/^7 \/ \d+$/)
     for (const x of f) expect(x.line).not.toMatch(/undefined|NaN/)
   })
 })

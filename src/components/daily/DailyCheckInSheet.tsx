@@ -1,6 +1,10 @@
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
+import { useV12 } from '../../v12/useV12'
+
+// v12 round six: the same check-in, asked like a person (lazy, staging only).
+const DailyCheckInV12 = lazy(() => import('../../v12/DailyCheckInV12'))
 import { MOOD_WORDS, saveEntry, weekOf, type DailyEntry } from '../../lib/dailyCheckIn'
 import { MOOD_FACES, MOOD_LABELS } from './moods'
 import { WeekStrip } from './WeekStrip'
@@ -19,7 +23,18 @@ interface Props {
   onOpenJournal?: () => void
 }
 
-export function DailyCheckInSheet({ date, initial, onDone, onClose, onOpenJournal }: Props) {
+export function DailyCheckInSheet(props: Props) {
+  const v12 = useV12()
+  if (v12)
+    return (
+      <Suspense fallback={null}>
+        <DailyCheckInV12 {...props} />
+      </Suspense>
+    )
+  return <DailyCheckInClassic {...props} />
+}
+
+function DailyCheckInClassic({ date, initial, onDone, onClose, onOpenJournal }: Props) {
   const [mood, setMood] = useState<number | null>(initial?.mood ?? null)
   const [helped, setHelped] = useState<boolean | null>(initial?.helped ?? null)
   const [note, setNote] = useState(initial?.note ?? '')

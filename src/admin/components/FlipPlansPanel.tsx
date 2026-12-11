@@ -5,7 +5,7 @@ import type { Layer } from '../data/stateFlipSleep'
 import { Badge } from './ui'
 
 const LAYER_BG: Record<Layer, string> = { mood: 'bg-adm-s1/20', habit: 'bg-adm-s2/20', skill: 'bg-adm-s3/20' }
-const LABEL: Record<string, string> = { stress: 'Stress', anxiety: 'Anxiety', 'low-mood': 'Low mood' }
+const LABEL: Record<string, string> = { stress: 'Stress', anxiety: 'Anxiety', 'low-mood': 'Low mood', loneliness: 'Loneliness', recovery: 'Slow recovery after illness', 'body-stress': 'Stress in the body' }
 
 /** The U260 chapter plans for stress, anxiety and low mood (flipPlans.ts), one at a time. */
 export function FlipPlansPanel() {

@@ -35,7 +35,7 @@ export function currentValues(design: ScoreDesign = CURRENT_DESIGN): Record<Metr
   const hit = CUR.get(design)
   if (hit) return hit
   const f = Object.fromEntries(funnelMetrics(3, design, 1).map((m) => [m.id, m.agent]))
-  const where = design === 10 ? 'design v10 on staging' : 'production v3 (staging v5)'
+  const where = design >= 10 ? `design v${design} on staging` : 'production v3 (staging v5)'
   const agent = (id: string): Current => ({ value: f[id], kind: 'simulated', note: `Buyer agent run (agent v3 × ${where})` })
   const ps = buildParticipants(1)
   const week1 = ps.map((p) => p.sessionsByWeek[0] ?? 0).filter((n) => n > 0).sort((a, b) => a - b)

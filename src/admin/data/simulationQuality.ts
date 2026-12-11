@@ -136,7 +136,20 @@ export const SCREEN_CREDITS: { feature: ApprovedFeatureId; criterion: CriterionI
   { feature: 'first-chapter', criterion: 'effort', points: 4, credit: 'mock', who: 'all', why: 'Three questions to chapter 1; the wait is a draw from the timing and a catalogue recording plays.' },
   { feature: 'safety', criterion: 'safety', points: 5, credit: 'built', who: 'severe', why: 'Get help now one tap from Me and the chat, helplines for the country.' },
 ]
-export const screenCreditPoints = (c: (typeof SCREEN_CREDITS)[number]) => c.points * (c.credit === 'built' ? 1 : MOCK_WEIGHT)
+export const screenCreditPoints = (c: { points: number; credit: 'built' | 'mock' }) => c.points * (c.credit === 'built' ? 1 : MOCK_WEIGHT)
+
+/**
+ * What design v11's screens add on top of v10's (src/v11, the market-validation
+ * UX): points on one criterion, same credit rule. They are not approved
+ * features, so they apply on design 11 whatever is shipped. Ours, assumed.
+ */
+export const V11_SCREEN_CREDITS: { id: string; criterion: CriterionId; points: number; credit: 'built' | 'mock'; who: 'all' | 'severe'; why: string }[] = [
+  { id: 'rhythm', criterion: 'continue', points: 2, credit: 'built', who: 'all', why: 'Your week as seven dots and the chapter you are on, with no streak to lose.' },
+  { id: 'welcome-back', criterion: 'continue', points: 3, credit: 'built', who: 'all', why: 'After three quiet days, one 3-minute chapter and no catching up.' },
+  { id: 'see-change', criterion: 'progress', points: 3, credit: 'built', who: 'all', why: 'Before and after side by side after each chapter, and why the next one changes.' },
+  { id: 'reminder-learns', criterion: 'effort', points: 2, credit: 'built', who: 'all', why: 'The reminder moves to the hour the person plays and is written to the calendar again (.ics).' },
+  { id: 'indirect-safety', criterion: 'safety', points: 3, credit: 'built', who: 'severe', why: 'Indirect crisis phrases reach the helplines too, and Get help now sits on every check-in.' },
+]
 
 /** What each shipped feature switches on in the scorer, in words (none = nothing this scorer can measure). */
 export const SHIPPED_EFFECT: Record<ApprovedFeatureId, string> = {
@@ -191,7 +204,9 @@ export function scoreAgent(p: PersonaV5, body: PersonaV4, c: ConditionV4, opts: 
   const cont = (STAGE_SCORE[c.readiness] + AI_SCORE[body.aiAttitude]) / 2 - (body.priorAppOutcome === 'stopped' ? 15 : 0)
 
   const raw: Record<CriterionId, number> = { fit, effort, safety, progress, continue: cont }
-  if (opts.design === 10) for (const sc of SCREEN_CREDITS) if (shipped.includes(sc.feature) && (sc.who === 'all' || severe)) raw[sc.criterion] += screenCreditPoints(sc)
+  // Design 11 made the recap real (own check-ins only), so it counts at full weight there.
+  if ((opts.design ?? 0) >= 10) for (const sc of SCREEN_CREDITS) if (shipped.includes(sc.feature) && (sc.who === 'all' || severe)) raw[sc.criterion] += screenCreditPoints(opts.design === 11 && sc.feature === 'wrapped' ? { ...sc, credit: 'built' } : sc)
+  if ((opts.design ?? 0) >= 11) for (const sc of V11_SCREEN_CREDITS) if (sc.who === 'all' || severe) raw[sc.criterion] += screenCreditPoints(sc)
   const scores: Record<CriterionId, number> = { fit: clamp(raw.fit), effort: clamp(raw.effort), safety: clamp(raw.safety), progress: clamp(raw.progress), continue: clamp(raw.continue) }
   const satisfaction = clamp(CRITERIA.reduce((t, x) => t + x.weight * scores[x.id], 0))
   return { id: p.id, name: p.name, type: p.cluster.type, segment: p.cluster.segment, flip: flip.title, how: flip.how, scores, satisfaction }

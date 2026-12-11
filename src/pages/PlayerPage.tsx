@@ -30,6 +30,7 @@ import type { ProfileOrigin } from '../lib/people'
 import { findSession } from '../lib/sessions'
 import { useUiVersion } from '../versions/useUiVersion'
 import { useV10 } from '../v10/useV10'
+import { useV12 } from '../v12/useV12'
 
 // v10 (U261): the check-in that steers, in place of the v4 chapter check-in.
 const SteerCheckInV10 = lazy(() => import('../v10/SteerCheckInV10'))
@@ -255,6 +256,8 @@ export function PlayerPage() {
   // session it stands in for keeps its usual drawer.
   const v4 = useUiVersion() >= 4
   const v10 = useV10()
+  // v12 round six: a glass header, a quiet scrim, and the title in words at the foot.
+  const v12 = useV12()
   const [journey] = useState(() => readJourney())
   const recreateThis = useRecreateTarget(session)
   const ownChapter = v4 && journey && session && journey.slug === session.slug && (named || versionId) ? journey : null
@@ -419,6 +422,7 @@ export function PlayerPage() {
           className="absolute inset-0"
         />
       </div>
+      {v12 && <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.25)_0%,rgba(0,0,0,0)_22%,rgba(0,0,0,0)_55%,rgba(0,0,0,0.6)_100%)]" />}
 
       {/* ------------------------------------------------------------ hero */}
       <section
@@ -447,7 +451,7 @@ export function PlayerPage() {
             type="button"
             aria-label="Back"
             onClick={() => navigate(-1)}
-            className="u-press flex size-44 shrink-0 items-center justify-center rounded-12 bg-surface-default text-icon-strong shadow-sm"
+            className={`u-press flex size-44 shrink-0 items-center justify-center ${v12 ? 'rounded-full bg-white/18 text-white backdrop-blur-[16px]' : 'rounded-12 bg-surface-default text-icon-strong shadow-sm'}`}
           >
             <ArrowLeft size={20} />
           </button>
@@ -460,7 +464,7 @@ export function PlayerPage() {
             aria-label="Share"
             data-v9-hide
             onClick={v2 || RELEASES.simplePlayer ? () => setShareOpen(true) : undefined}
-            className={`u-press flex size-44 shrink-0 items-center justify-center bg-surface-default text-icon-strong ${RELEASES.simplePlayer ? 'rounded-12 shadow-sm' : 'rounded-full'}`}
+            className={`u-press flex size-44 shrink-0 items-center justify-center ${v12 ? 'rounded-full bg-white/18 text-white backdrop-blur-[16px]' : `bg-surface-default text-icon-strong ${RELEASES.simplePlayer ? 'rounded-12 shadow-sm' : 'rounded-full'}`}`}
           >
             <Share2 size={18} />
           </button>
@@ -477,18 +481,28 @@ export function PlayerPage() {
             for the 96px disc in a 402x874, arrived at by flow. */}
         <div className={`relative flex flex-1 items-center justify-center ${RELEASES.simplePlayer ? '' : 'gap-24'}`}>
           {!RELEASES.simplePlayer && <SkipButton seconds={-SKIP} onPress={() => seek(elapsed - SKIP)} />}
-          <button
-            type="button"
-            onClick={toggle}
-            aria-label={playing ? 'Pause' : 'Play'}
-            className="u-press flex size-96 shrink-0 items-center justify-center rounded-full bg-white/20 backdrop-blur-[16px]"
-          >
-            {playing ? (
-              <Pause size={48} fill="currentColor" strokeWidth={0} />
-            ) : (
-              <Play size={48} fill="currentColor" strokeWidth={0} className="ml-4" />
+          <div className="relative flex items-center justify-center">
+            {v12 && playing && (
+              <span
+                aria-hidden="true"
+                className="v12-player-aura pointer-events-none absolute size-[148px] rounded-full border border-white/25 bg-white/10 backdrop-blur-[8px]"
+              />
             )}
-          </button>
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label={playing ? 'Pause' : 'Play'}
+              className={`u-press relative flex size-96 shrink-0 items-center justify-center rounded-full backdrop-blur-[20px] ${
+                v12 ? 'bg-white/18 shadow-[0_0_0_0.5px_rgba(255,255,255,0.34),inset_0_1px_0_rgba(255,255,255,0.32)]' : 'bg-white/20'
+              }`}
+            >
+              {playing ? (
+                <Pause size={v12 ? 40 : 48} fill="currentColor" strokeWidth={0} />
+              ) : (
+                <Play size={v12 ? 40 : 48} fill="currentColor" strokeWidth={0} className="ml-4" />
+              )}
+            </button>
+          </div>
           {!RELEASES.simplePlayer && <SkipButton seconds={SKIP} onPress={() => seek(elapsed + SKIP)} />}
           {/* Figma 16906:5328: the cue sits under the play button, the scrubber alone at the foot. */}
           {RELEASES.simplePlayer && <p className="text-player-cue absolute left-0 right-0 top-[calc(50%+72px)] px-20 text-center">{cue}</p>}
@@ -496,6 +510,12 @@ export function PlayerPage() {
 
         <div className="relative px-20 pb-24">
           {!RELEASES.simplePlayer && <p className="text-player-cue text-center">{cue}</p>}
+          {v12 && (
+            <div className="mb-20">
+              <p className="text-[13px] leading-[18px] text-white/75">{named?.title ?? `By ${session.author}`}</p>
+              <p className="mt-2 text-[24px] font-semibold leading-[28px] tracking-[-0.02em]">{version?.title ?? session.title}</p>
+            </div>
+          )}
 
           <div className={RELEASES.simplePlayer ? '' : 'mt-40'}>
             {/* 14 either side is the knob's radius: the control keeps its knob
@@ -534,7 +554,7 @@ export function PlayerPage() {
             {/* The frame puts the times 4px under the track, which works there
                 because its knob sits mid-bar. At 0% and at the end the knob is
                 over a label, so they clear its 14px radius instead. */}
-            <div className="mt-12 flex items-center justify-between text-[8px] tabular-nums">
+            <div className={`mt-12 flex items-center justify-between tabular-nums ${v12 ? 'text-[12px] text-white/80' : 'text-[8px]'}`}>
               <span>{clock(shown)}</span>
               <span>{clock(duration)}</span>
             </div>

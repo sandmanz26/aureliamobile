@@ -1,7 +1,8 @@
 import { LifeBuoy, Play } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { matchBrief, planOutline, screenBrief, type FlipOption } from '../brain'
+import { matchBrief, planOutline, screenBrief, screenBriefV11, type FlipOption } from '../brain'
+import { useV11 } from '../v11/useV11'
 import { plainFlip, writeFlip } from './store'
 
 /**
@@ -13,7 +14,9 @@ import { plainFlip, writeFlip } from './store'
  * No jargon on screen: never "StateFlip", "AKP" or "lead".
  */
 export default function FlipPlanCardV10({ brief, onStart }: { brief: string; onStart?: () => void }) {
-  const screen = useMemo(() => screenBrief(brief), [brief])
+  // v11: indirect phrases ("better off without me") route to care too.
+  const v11 = useV11()
+  const screen = useMemo(() => (v11 ? screenBriefV11(brief) : screenBrief(brief)), [brief, v11])
   const match = useMemo(() => (screen.allowSession ? matchBrief(brief) : null), [brief, screen.allowSession])
   const [chosen, setChosen] = useState<FlipOption | null>(null)
   const flip = chosen ?? (match?.how === 'meaning' ? match.flip : null)

@@ -1,7 +1,14 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Check, Sparkles, X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { PageMeta } from '../components/PageMeta'
+import { useV11 } from '../v11/useV11'
+import { useV12 } from '../v12/useV12'
+
+// v11: Plus as a 7-day trial, with the timeline up front.
+const UpgradeV11 = lazy(() => import('../v11/UpgradeV11'))
+// v12 round seven: quiet luxury membership experience (lazy, staging only).
+const UpgradeV12 = lazy(() => import('../v12/UpgradeV12'))
 
 /** What the plan is worth, said as the product would say it. */
 const BENEFITS = [
@@ -40,8 +47,21 @@ const PRICES = {
  */
 export function UpgradePage() {
   const navigate = useNavigate()
+  const v11 = useV11()
+  const v12 = useV12()
   const [cycle, setCycle] = useState<'monthly' | 'annual'>('monthly')
   const price = PRICES[cycle]
+
+  if (v12) {
+    return (
+      <>
+        <PageMeta title="Upgrade" description="Keep your whole plan open with seven days free." />
+        <Suspense fallback={<div className="min-h-dvh" />}>
+          <UpgradeV12 />
+        </Suspense>
+      </>
+    )
+  }
 
   return (
     <div
@@ -63,6 +83,12 @@ export function UpgradePage() {
       </div>
 
       <div className="mx-auto flex w-full max-w-[402px] flex-col px-20 pb-40 lg:max-w-[640px] lg:px-24">
+        {v11 ? (
+          <Suspense fallback={null}>
+            <UpgradeV11 />
+          </Suspense>
+        ) : (
+          <>
         <h1 className="mt-16 text-center text-[28px] leading-[36px] text-text-primary">
           Upgrade for more access to <span className="text-[#FF881B]">Aurelia AI</span>
         </h1>
@@ -131,6 +157,8 @@ export function UpgradePage() {
             ))}
           </ul>
         </section>
+          </>
+        )}
       </div>
     </div>
   )

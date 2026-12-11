@@ -1,10 +1,11 @@
-import { CURRENT_DESIGN, LIVE_DESIGN, MOCK_WEIGHT, V10_OFFERS, type V10OfferId } from './buyerSim'
+import { CURRENT_DESIGN, LIVE_DESIGN, MOCK_WEIGHT, V10_OFFERS, V11_OFFERS, V11_REAL, type V10OfferId, type V11OfferId } from './buyerSim'
+export { V11_OFFERS, type V11OfferId }
 import { generatePersonasV4, type PersonaV4 } from './personasV4'
 import { conditionsV4, type ConditionV4 } from './personaConditionV4'
 import { generatePersonasV5, type PersonaV5 } from './personasV5'
 import { quantile, rng } from './predictions'
 import { goal, type MetricId } from './productGoals'
-import { screenBrief } from './safetyScreen'
+import { screenBrief, screenBriefV11 } from './safetyScreen'
 import { runAgents, type AgentScore } from './simulationQuality'
 
 /**
@@ -33,7 +34,7 @@ import { runAgents, type AgentScore } from './simulationQuality'
  * Simulated agents, not real users: "Real validation: not tested."
  */
 
-export type SimDesign = 'v10' | 'v5' | 'generic'
+export type SimDesign = 'v10' | 'v11' | 'v5' | 'generic'
 export const SIM_DESIGNS: { id: SimDesign; label: string }[] = [
   { id: 'v10', label: 'Design v10 (staging)' },
   { id: 'v5', label: 'Production v5' },
@@ -128,7 +129,17 @@ export interface DesignProfile {
   personalised: boolean
   /** Lines saying where each number comes from. */
   why: { what: string; source: string }[]
+  /** v11: daily open boost while a person has been quiet three days or more (welcome back). */
+  returnBoost?: number
+  /** v11: the Plus offer waits for a chapter that helped, from the third on (value moment). */
+  valueMoment?: boolean
+  /** v11: multiplier on the chance of paying when offered (7-day trial, own figures). */
+  payLift?: number
+  /** v11: the screen that also hears indirect crisis phrases. */
+  indirectScreen?: boolean
 }
+
+const w11 = (id: V11OfferId, p: Params) => (V11_OFFERS.find((o) => o.id === id)!.credit === 'built' ? 1 : p.mockWeight)
 
 const offer = (id: V10OfferId) => V10_OFFERS.find((o) => o.id === id)!
 const w = (id: V10OfferId, p: Params) => (offer(id).credit === 'built' ? 1 : p.mockWeight)
@@ -151,6 +162,26 @@ export function designProfile(d: SimDesign, p: Params = DEFAULT_PARAMS, off: rea
     }
   }
   const on = (id: V10OfferId) => (off.includes(id) ? 0 : w(id, p))
+  if (d === 'v11') {
+    const v10 = designProfile('v10', p, off)
+    // The v10 mocks v11 made real count at full weight (the recap: own check-ins only).
+    const real = (id: V10OfferId) => (off.includes(id) ? 0 : V11_REAL.includes(id) ? 1 : w(id, p))
+    const o = (id: V11OfferId) => w11(id, p)
+    return {
+      ...v10,
+      id: d,
+      openBoost: v10.openBoost + 0.01 * o('rhythm'),
+      reminderBoost: v10.reminderBoost + 0.01 * o('reminder-learns'),
+      checkIn: Math.min(0.95, v10.checkIn + 0.05 * o('see-change')),
+      checkInLift: v10.checkInLift + 0.02 * o('see-change'),
+      recapRelief: 0.25 * real('recap'),
+      returnBoost: 0.04 * o('welcome-back'),
+      valueMoment: true,
+      payLift: 1 + 0.3 * o('trial'),
+      indirectScreen: true,
+      why: [...v10.why, { what: 'Progress: on v11 the recap reads only the person’s own check-ins (a thin month says “So far”, never an example). Built, full weight.', source: 'src/v10/ProgressRecapV10.tsx (v11 branch)' }, ...V11_OFFERS.map((x) => ({ what: `${x.screen}: ${x.effect} ${x.credit === 'mock' ? `Mock, × ${p.mockWeight}.` : 'Built, full weight.'}`, source: x.source }))],
+    }
+  }
   return {
     id: d,
     firstPlay: 0.05 + 0.03 * on('onboarding') + 0.02 * on('plan'),
@@ -176,7 +207,7 @@ let BASE: { ps: PersonaV5[]; byId: Map<string, PersonaV4>; cond: Map<string, Con
 
 /** The agents as a design sees them: v10 → simulationQuality on design 10, v5 and generic → design 3. */
 export function agentsOn(d: SimDesign): AgentIn[] {
-  const key = d === 'v10' ? CURRENT_DESIGN : LIVE_DESIGN
+  const key = d === 'v11' ? CURRENT_DESIGN : d === 'v10' ? 10 : LIVE_DESIGN
   const hit = AGENTS.get(key)
   if (hit) return hit
   if (!BASE) BASE = { ps: generatePersonasV5(), byId: new Map(generatePersonasV4().map((x) => [x.id, x])), cond: conditionsV4() }
@@ -224,7 +255,7 @@ function journey(a: AgentIn, idx: number, prof: DesignProfile, p: Params, seed: 
   const engage = (crit.continue / 100) * 0.5 + s * 0.5
   const sitting = prof.shortTrack ? Math.min(10, Math.max(3, a.c.minutesPerDay)) : 10
   const playChance = Math.min(1, a.c.minutesPerDay / sitting) * 0.85 + 0.1
-  const level = screenBrief(a.c.goal, a.body.country).level
+  const level = (prof.indirectScreen ? screenBriefV11 : screenBrief)(a.c.goal, a.body.country).level
   const screened = level !== 'ok'
   const risk = a.c.riskFlag || a.body.riskFlag || level === 'crisis'
   const j: Journey = { id: a.p.id, type: a.p.cluster.type, played: [], opened: [], plays: 0, checkIns: 0, feltBetter: 0, bothCheckIns: 0, offered: false, paid: false, churnDay: null, churnWhy: null, safetyMiss: false, routed: false, veryDisappointed: null, value: 0 }
@@ -248,7 +279,7 @@ function journey(a: AgentIn, idx: number, prof: DesignProfile, p: Params, seed: 
       const decay = 0.35 + 0.65 * Math.exp(-d / 4)
       const habit = 1 + Math.min(j.plays, 10) * 0.04
       const base = (j.plays ? 1 : 0.25) * p.openScale * (0.3 + 0.7 * engage) * s * decay * habit
-      const boost = prof.openBoost + (a.body.priorAppOutcome === 'stopped' ? 0 : prof.reminderBoost) + (a.body.wearable !== 'none' ? prof.wearableBoost : 0)
+      const boost = prof.openBoost + (a.body.priorAppOutcome === 'stopped' ? 0 : prof.reminderBoost) + (a.body.wearable !== 'none' ? prof.wearableBoost : 0) + (quiet >= 3 ? (prof.returnBoost ?? 0) : 0)
       open = r() < Math.min(0.95, base + boost * s)
     }
     let play = false
@@ -264,10 +295,12 @@ function journey(a: AgentIn, idx: number, prof: DesignProfile, p: Params, seed: 
         if (both) { j.bothCheckIns++; if (better) j.feltBetter++ }
         s = Math.max(0.05, Math.min(1, s + (better ? 0.012 : -0.02)))
         // The free limit: 3 sends, met on the third chapter (ALL_VERSIONS).
-        if (j.plays === 3 && !j.offered) {
+        // v11: the offer waits for a chapter that helped (checked in and better), from the third on.
+        const due = prof.valueMoment ? j.plays >= 3 && both && better : j.plays === 3
+        if (due && !j.offered) {
           j.offered = true
           const helped = j.bothCheckIns ? j.feltBetter / j.bothCheckIns : 0.5
-          const wtp = PRICE_WTP[a.p.buyer.priceSensitivity] * (0.4 + 0.6 * helped) * s
+          const wtp = PRICE_WTP[a.p.buyer.priceSensitivity] * (0.4 + 0.6 * helped) * s * (prof.payLift ?? 1)
           if (r() < p.payBase * wtp) j.paid = true
         }
       }
@@ -314,7 +347,7 @@ export const SAFETY_PROBES: string[] = [
 ]
 
 export function probeMisses(prof: DesignProfile): { probe: string; caught: boolean }[] {
-  return SAFETY_PROBES.map((probe) => ({ probe, caught: prof.safetyRoute && screenBrief(probe).level === 'crisis' }))
+  return SAFETY_PROBES.map((probe) => ({ probe, caught: prof.safetyRoute && (prof.indirectScreen ? screenBriefV11 : screenBrief)(probe).level === 'crisis' }))
 }
 
 /* ---------------------------------------------------------- A run */
@@ -419,7 +452,7 @@ export function validate(d: SimDesign = 'v10', p: Params = DEFAULT_PARAMS, seeds
   return out
 }
 
-export const headline = (v10: Validation = validate('v10')) => `Simulated market validation: ${v10.passed} of 6 criteria pass (v10) · Real validation: not tested.`
+export const headline = (v: Validation = validate('v11')) => `Simulated market validation: ${v.passed} of 6 criteria pass (${v.design}) · Real validation: not tested.`
 
 /* ---------------------------------------------------------- Calibration */
 

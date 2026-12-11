@@ -23,10 +23,19 @@ import { FEELINGS, MAX_FEELINGS, feelingSentence } from '../lib/feelings'
 import { RELEASES } from '../versions/releases'
 import { useUiVersion } from '../versions/useUiVersion'
 import { useV10 } from '../v10/useV10'
+import { useV11 } from '../v11/useV11'
+import { isAway } from '../v11/store'
+import { useV12 } from '../v12/useV12'
 
 // v10 (U261): a plan for every brief, and one Next for you card. Both load the AI brain, lazily.
 const FlipPlanCardV10 = lazy(() => import('../v10/FlipPlanCardV10'))
 const NextForYouV10 = lazy(() => import('../v10/NextForYouV10'))
+// v11: your week without guilt, and the way back after a few quiet days.
+const RhythmCardV11 = lazy(() => import('../v11/RhythmCardV11'))
+const WelcomeBackV11 = lazy(() => import('../v11/WelcomeBackV11'))
+// v12 (the warmth explorations): Today for members and Welcome landing for visitors, in four styles.
+const TodayV12 = lazy(() => import('../v12/TodayV12'))
+const WelcomeHomeV12 = lazy(() => import('../v12/WelcomeHomeV12'))
 import { RotatingWord } from '../components/ui/RotatingWord'
 import { useTypewriterPlaceholder } from '../versions/useTypewriterPlaceholder'
 import { PageMeta } from '../components/PageMeta'
@@ -150,6 +159,8 @@ export function HomePage() {
   // v9 (A93): one calm headline, one field, one shelf.
   const v9 = useUiVersion() >= 9 && RELEASES.uiV9
   const v10 = useV10()
+  const v11 = useV11()
+  const v12 = useV12()
   // v4 (U050): once there is a first session, Home is about the next chapter
   // of it rather than about selling the app to someone already inside it.
   const [journey] = useState(() => readJourney())
@@ -306,6 +317,20 @@ export function HomePage() {
     )
   )
 
+  // v12 round seven: both signed-in Today and signed-out Welcome landing match 12.1–12.4 cleanly.
+  if (v12)
+    return (
+      <>
+        <PageMeta
+          title={member ? 'Today' : 'Home'}
+          description="Aurelia builds a personalized meditation, breathwork, or sleep session from a conversation — then remembers what helps you."
+        />
+        <Suspense fallback={<div className="min-h-dvh" />}>
+          {member ? <TodayV12 variant={v12} /> : <WelcomeHomeV12 variant={v12} />}
+        </Suspense>
+      </>
+    )
+
   return (
     // overflow-x-hidden: the decorative glows are deliberately larger than the
     // viewport and bleed past its right edge. Without the clip the document
@@ -360,7 +385,7 @@ export function HomePage() {
           both set the gap, the gap is their sum and neither number matches the
           frame. One rule, one gap. */}
       <div className="mx-auto max-w-[960px] px-20 lg:px-24">
-        {member && journey && <NextChapterCard journey={journey} />}
+        {member && journey && !v12 && <NextChapterCard journey={journey} />}
         {/* Hero */}
         <section className="relative pt-24 text-center">
           {/* Figma "Ellipse 6" — a 252 circle of #FFE682 at 60%, under a 224
@@ -649,9 +674,10 @@ export function HomePage() {
       <div className="mx-auto max-w-[960px] px-20 lg:px-24">
         {/* The live map is a community signal: Discover holds it in v4. */}
         {v2 && !member && !v5 && <div className="lg:mt-48 [&>section]:lg:mt-0">{liveSection}</div>}
-        {v10 && member && (
+        {v10 && member && !v12 && (
           <Suspense fallback={null}>
-            <NextForYouV10 />
+            {v11 && isAway() ? <WelcomeBackV11 /> : <NextForYouV10 />}
+            {v11 && <RhythmCardV11 className="mt-16" />}
           </Suspense>
         )}
         {/* Recreate from Community */}

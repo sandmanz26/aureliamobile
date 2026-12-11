@@ -1,7 +1,7 @@
 import { FIRST_QUESTIONS } from './firstChapter'
 
 /**
- * UX readiness of design v10 (U263, J352). Admin → Dashboard.
+ * UX readiness of the current design, v11 (v10's screens plus src/v11; first built for v10 in U263, J352). Admin → Dashboard.
  *
  * Every number is read from the code or from a recorded measurement, never
  * typed in as a score:
@@ -23,8 +23,9 @@ import { FIRST_QUESTIONS } from './firstChapter'
  * check), colour contrast, screen-reader order and real task time.
  */
 
-export const SOURCES = import.meta.glob(['../../v10/*.tsx', '!../../v10/*.test.tsx'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>
-export const sourceOf = (file: string) => SOURCES[`../../v10/${file}`] ?? ''
+// The current design is v11: its own screens (src/v11) are scanned beside the v10 screens it keeps.
+export const SOURCES = import.meta.glob(['../../v10/*.tsx', '!../../v10/*.test.tsx', '../../v11/*.tsx', '!../../v11/*.test.tsx'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+export const sourceOf = (file: string) => SOURCES[`../../v10/${file}`] ?? SOURCES[`../../v11/${file}`] ?? ''
 
 /* ---------------------------------------------------------- The scan */
 
@@ -143,25 +144,29 @@ export function scanSource(file: string, src: string): Scan {
 
 /* ---------------------------------------------------------- Screens and flows */
 
-export interface ScreenDef { id: string; name: string; files: string[]; /** Steps one file renders one at a time (primary actions are counted per step). */ steps?: number; words: { v9: number | null; v10: number }; wordTarget: number; targetNote: string }
+export interface ScreenDef { id: string; name: string; files: string[]; /** Steps one file renders one at a time (primary actions are counted per step). */ steps?: number; words: { v9: number | null; v10: number; /** The current design, v11, measured the same way (docs/research/v11-words-on-screen.md). */ v11?: number }; wordTarget: number; targetNote: string }
 
 /** A new screen with no v9 twin: ours, one sentence and one action is about 40 words. */
 export const NEW_SCREEN_WORDS = 40
 
-/** Words: the 402px browser measurement (docs/research/v10-approved-features.md). */
+/** The words a screen carries on the current design (v11 where it changed, else v10). */
+export const wordsNow = (d: ScreenDef) => d.words.v11 ?? d.words.v10
+
+/** Words: the 402px browser measurement (docs/research/v10-approved-features.md; v11 in docs/research/v11-words-on-screen.md). */
 export const SCREENS: ScreenDef[] = [
   { id: 'onboarding', name: 'Onboarding (question 1)', files: ['FirstChapterV10.tsx'], steps: FIRST_QUESTIONS.length + 2, words: { v9: 8, v10: 8 }, wordTarget: 8, targetNote: 'v9' },
-  { id: 'making', name: 'Making your chapter', files: ['FirstChapterV10.tsx'], steps: FIRST_QUESTIONS.length + 2, words: { v9: null, v10: 37 }, wordTarget: NEW_SCREEN_WORDS, targetNote: 'new screen (ours)' },
-  { id: 'create', name: 'Create', files: ['FlipPlanCardV10.tsx', 'NextForYouV10.tsx'], words: { v9: 1007, v10: 1053 }, wordTarget: 1007, targetNote: 'v9' },
-  { id: 'player', name: 'Player with the check-in', files: ['SteerCheckInV10.tsx'], words: { v9: 8, v10: 33 }, wordTarget: 8, targetNote: 'v9' },
+  { id: 'making', name: 'Making your chapter', files: ['FirstChapterV10.tsx', 'StateNoticeV11.tsx'], steps: FIRST_QUESTIONS.length + 2, words: { v9: null, v10: 37 }, wordTarget: NEW_SCREEN_WORDS, targetNote: 'new screen (ours)' },
+  { id: 'create', name: 'Create', files: ['FlipPlanCardV10.tsx', 'NextForYouV10.tsx', 'RhythmCardV11.tsx', 'WelcomeBackV11.tsx'], words: { v9: 1007, v10: 1053, v11: 1079 }, wordTarget: 1007, targetNote: 'v9' },
+  { id: 'player', name: 'Player with the check-in', files: ['SteerCheckInV10.tsx', 'ValueMomentV11.tsx'], words: { v9: 8, v10: 33, v11: 48 }, wordTarget: 8, targetNote: 'v9' },
   { id: 'chat', name: 'Chat (opener)', files: ['FlipPlanCardV10.tsx'], words: { v9: 93, v10: 80 }, wordTarget: 93, targetNote: 'v9' },
-  { id: 'progress', name: 'Progress', files: ['ProgressRecapV10.tsx', 'RecapStoryV10.tsx'], words: { v9: 118, v10: 117 }, wordTarget: 118, targetNote: 'v9' },
-  { id: 'settings', name: 'Settings', files: ['PacingSettingsV10.tsx'], words: { v9: 18, v10: 104 }, wordTarget: 18, targetNote: 'v9' },
+  { id: 'progress', name: 'Progress', files: ['ProgressRecapV10.tsx', 'RecapStoryV10.tsx', 'RhythmCardV11.tsx'], words: { v9: 118, v10: 117, v11: 143 }, wordTarget: 118, targetNote: 'v9' },
+  { id: 'settings', name: 'Settings', files: ['PacingSettingsV10.tsx'], words: { v9: 18, v10: 104, v11: 128 }, wordTarget: 18, targetNote: 'v9' },
   { id: 'route', name: 'Route to care', files: ['HelpRouteV10.tsx', 'HelpNowPageV10.tsx'], words: { v9: null, v10: 50 }, wordTarget: NEW_SCREEN_WORDS, targetNote: 'new screen (ours)' },
   { id: 'details', name: 'Session details (safety notes)', files: ['SafetyNotesV10.tsx'], words: { v9: 137, v10: 155 }, wordTarget: 137, targetNote: 'v9' },
+  { id: 'plus', name: 'Plus (trial)', files: ['UpgradeV11.tsx', 'TrialTimelineV11.tsx'], words: { v9: null, v10: 89, v11: 135 }, wordTarget: 89, targetNote: 'v10' },
 ]
 
-export type FlowId = 'first' | 'daily' | 'checkin' | 'progress' | 'chat' | 'settings' | 'safety'
+export type FlowId = 'first' | 'daily' | 'checkin' | 'progress' | 'chat' | 'settings' | 'safety' | 'plus'
 export const FLOWS: { id: FlowId; name: string; screens: string[] }[] = [
   { id: 'first', name: 'Onboarding → first chapter', screens: ['onboarding', 'making', 'player'] },
   { id: 'daily', name: 'Daily session', screens: ['create', 'player'] },
@@ -170,6 +175,7 @@ export const FLOWS: { id: FlowId; name: string; screens: string[] }[] = [
   { id: 'chat', name: 'Chat', screens: ['chat'] },
   { id: 'settings', name: 'Settings', screens: ['settings'] },
   { id: 'safety', name: 'Safety', screens: ['route', 'details'] },
+  { id: 'plus', name: 'Plus', screens: ['plus'] },
 ]
 
 /** Taps to the first own session: send the sentence, the account, one per question, Start. Target ours. */
@@ -214,7 +220,7 @@ export function scoreScreen(def: ScreenDef, scanOf: (f: string) => Scan): Screen
   const primaries = Math.ceil(Math.max(...scans.map((s) => s.primaries)) / (def.steps ?? 1))
   const data = scans.filter((s) => s.readsData)
   const scores: Record<HeuristicId, number | null> = {
-    words: round(def.words.v10 <= def.wordTarget ? 100 : (def.wordTarget / def.words.v10) * 100),
+    words: round(wordsNow(def) <= def.wordTarget ? 100 : (def.wordTarget / wordsNow(def)) * 100),
     primary: primaries <= 1 ? 100 : round(100 / primaries),
     a11y: Math.max(0, 100 - 15 * count(A11Y)),
     overflow: count(['overflow']) ? 0 : 100,
@@ -227,12 +233,12 @@ export function scoreScreen(def: ScreenDef, scanOf: (f: string) => Scan): Screen
 
 let CACHE: UxReadiness | null = null
 
-/** The overall score is the mean of the seven flows; a flow is the mean of its screens (and, for the first flow, the taps). */
+/** The overall score is the mean of the flows (eight since v11); a flow is the mean of its screens (and, for the first flow, the taps). */
 export function uxReadiness(sources: Record<string, string> = SOURCES): UxReadiness {
   if (CACHE && sources === SOURCES) return CACHE
   const scanned = new Map<string, Scan>()
   const scanOf = (f: string) => {
-    if (!scanned.has(f)) scanned.set(f, scanSource(f, sources[`../../v10/${f}`] ?? ''))
+    if (!scanned.has(f)) scanned.set(f, scanSource(f, sources[`../../v10/${f}`] ?? sources[`../../v11/${f}`] ?? ''))
     return scanned.get(f)!
   }
   const screens = SCREENS.map((d) => scoreScreen(d, scanOf))
@@ -258,4 +264,4 @@ export function uxReadiness(sources: Record<string, string> = SOURCES): UxReadin
 }
 
 /** Screens over their word target, most over first (part of the worst issues, shown apart). */
-export const overWords = (u: UxReadiness = uxReadiness()) => u.screens.filter((s) => s.def.words.v10 > s.def.wordTarget).map((s) => ({ name: s.def.name, words: s.def.words.v10, target: s.def.wordTarget, note: s.def.targetNote })).sort((a, b) => b.words / b.target - a.words / a.target)
+export const overWords = (u: UxReadiness = uxReadiness()) => u.screens.filter((s) => wordsNow(s.def) > s.def.wordTarget).map((s) => ({ name: s.def.name, words: wordsNow(s.def), target: s.def.wordTarget, note: s.def.targetNote })).sort((a, b) => b.words / b.target - a.words / a.target)

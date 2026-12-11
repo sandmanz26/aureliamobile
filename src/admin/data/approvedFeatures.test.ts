@@ -205,7 +205,7 @@ describe('scores follow what shipped', () => {
     expect(simulationQuality().score).toBeGreaterThanOrEqual(70)
     expect(readiness().thinking).toBeGreaterThan(readinessBefore().thinking)
     expect(readiness().real).toBe(readinessBefore().real)
-    expect(modulesBeforeAfter().plans).toEqual([1, 4])
+    expect(modulesBeforeAfter().plans).toEqual([1, 7])
   })
   it('a feature is Met only when its bar is reached; the rest say why not', () => {
     for (const r of shippedResults()) {

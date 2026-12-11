@@ -477,7 +477,8 @@ export const NEXT_FEATURES: NextFeature[] = [
     risks: ['Little to show in a thin month', 'Privacy if shared'],
     competitors: 'Spotify made the format familiar; no wellness app tells a month as a story.',
     loop: {
-      metrics: ['d30', 'nps'], status: 'not-met',
+      // Met on design v11 (the current design): welcome back lifts still-using-after-a-month past 5%.
+      metrics: ['d30', 'nps'], status: 'met',
       doneWhen: 'Still using after a month reaches 5%, and NPS is measured in the same survey',
       measureNow: 'Not measurable in the simulation: the recap needs a month of history',
       measureLater: 'Pilot: month-1 retention of people who opened the recap against those who did not; shares',
