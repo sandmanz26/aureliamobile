@@ -9,7 +9,7 @@ traps), `docs/HANDOFF.md` (§4 state now, §17 ledger), `docs/WORK-JOURNAL.md`
 (every request), `docs/UPDATE-LOG.md` (every change, with rollback),
 `docs/briefs/EUGENE-CONTEXT.md` (§0: every ask of the business owner, the A-rows).
 
-Covers the work through request J347 / change U258, with dated updates through J351 / U262. Never write the site-lock
+Covers the work through request J347 / change U258, with dated updates through J352 / U263. Never write the site-lock
 password, never copy `src/demo/siteLock.ts` into any document, and never put a
 personal name in a page or a document (write "the business owner", "the product
 owner", "the lead", or a role).
@@ -730,6 +730,8 @@ approved the recommended features (section 9.1).**
 **Update, same day (U261, J350): part 2 built.** Design v10 = v9 + the seven features on screen, staging only; the North Star and every score stay where they were because the buyer agents read production v3. Report: `docs/research/v10-approved-features.md`.
 
 **Update, 11 Dec (U262, J351): the scores are computed on v10.** The buyer agents, funnel, simulation quality, predictions and readiness default to design v10 (the current design), with production v3 (staging v5) kept beside it. Mock screens count at half weight. v5 → v10: North Star 35 → 61, D7 6.5% → 10.4%, feels better 54.5% → 58.4%, quality 74 → 77, thinking 69 → 70, production 2; verdicts unchanged (one Met, six Not met). Report: `docs/research/scoring-by-design-version.md`.
+
+**Update, 11 Dec (U263, J352): the Dashboard validates the product in simulation.** Four sections (`RELEASES.dashValidation`): simulated market validation (a 30-day journey for the 1,000 agents; 4 of 6 criteria pass on v10 and on v5; calibrated to published meditation-app medians with factor 0.48, mean absolute error 0.47 pts; Export PDF), UX readiness (81, from the 402px word counts and a static scan of `src/v10/`), persona satisfaction (six personas, 38 types) and feature readiness (model / UI / backend / reviewed). Real validation is not tested. Method and limits: `docs/research/simulated-market-validation.md`.
 
 On 10 Dec 2026 the business owner **approved the recommended features** (relayed
 by the product owner in chat). The approval covers the seven features of Admin →

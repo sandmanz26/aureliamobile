@@ -19,6 +19,11 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-11 — Dashboard: simulated market validation, UX readiness, persona satisfaction, feature readiness (U263, J352)
+
+Admin and data only, staging (`RELEASES.dashValidation`): four new Dashboard sections, each from a pure tested module with an i drawer: a seeded 30-day journey for the 1,000 persona v5 agents on design v10 and production v5 (4 of 6 criteria pass on each; calibrated to published meditation-app medians, factor 0.48, mean absolute error 0.47 pts) with an A4 print route; UX readiness of the v10 screens (81); persona satisfaction for six personas and 38 types; feature readiness by stage. No consumer screen changed.
+
+Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
 ### 2026-12-11 — Scores computed on design v10 (U262, J351)
 
 Admin and data only, staging: the simulated buyer agents, the funnel, simulation quality, predictions and readiness now compute on design v10 (the current design, with the approved features on screen) by default, and keep production v3 (staging v5) beside it. Mock screens count at half weight. North Star 35 → 61, D7 6.5% → 10.4%, feels better 54.5% → 58.4%, simulation quality 74 → 77, production readiness stays 2. Dashboard, Product goals, Predictions (design selector) and the shipped report show v10 and v5 side by side. Report: `docs/research/scoring-by-design-version.md`.

@@ -1,0 +1,1891 @@
+From 27d89abfb51ab1b347460b7fe2b8351ba99c7b2f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 11 Dec 2026 01:05:35 +0000
+Subject: [PATCH] Dashboard: simulated market validation, UX readiness, persona
+ satisfaction, feature readiness (U263, J352)
+
+Four new admin Dashboard sections, staging only (RELEASES.dashValidation),
+each computed by a pure tested module and explained in an i drawer:
+a seeded 30-day journey for the 1,000 persona v5 agents on design v10 with
+production v5 beside it, calibrated to published meditation-app medians,
+with a print/PDF route; a static UX scan of the v10 screens; persona
+satisfaction per review persona and audience type; feature readiness by
+stage.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/App.tsx                                   |   4 +
+ .../dashboard/ValidationSections.tsx          | 455 +++++++++++++++++
+ .../marketValidation.test.ts.snap             |  12 +
+ src/admin/data/featureReadiness.test.ts       |  27 +
+ src/admin/data/featureReadiness.ts            | 144 ++++++
+ src/admin/data/marketValidation.test.ts       |  59 +++
+ src/admin/data/marketValidation.ts            | 463 ++++++++++++++++++
+ src/admin/data/personaSatisfaction.test.ts    |  23 +
+ src/admin/data/personaSatisfaction.ts         | 113 +++++
+ src/admin/data/uxReadiness.test.ts            |  46 ++
+ src/admin/data/uxReadiness.ts                 | 261 ++++++++++
+ src/admin/pages/BrainDashboardPage.tsx        |   8 +
+ src/admin/pages/MarketValidationPrintPage.tsx | 109 +++++
+ src/versions/releases.ts                      |   2 +
+ 14 files changed, 1726 insertions(+)
+ create mode 100644 src/admin/components/dashboard/ValidationSections.tsx
+ create mode 100644 src/admin/data/__snapshots__/marketValidation.test.ts.snap
+ create mode 100644 src/admin/data/featureReadiness.test.ts
+ create mode 100644 src/admin/data/featureReadiness.ts
+ create mode 100644 src/admin/data/marketValidation.test.ts
+ create mode 100644 src/admin/data/marketValidation.ts
+ create mode 100644 src/admin/data/personaSatisfaction.test.ts
+ create mode 100644 src/admin/data/personaSatisfaction.ts
+ create mode 100644 src/admin/data/uxReadiness.test.ts
+ create mode 100644 src/admin/data/uxReadiness.ts
+ create mode 100644 src/admin/pages/MarketValidationPrintPage.tsx
+
+diff --git a/src/App.tsx b/src/App.tsx
+index 73e64ae..57bf921 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -93,6 +93,7 @@ const PredictionsPage = lazy(() => import('./admin/pages/brain/PredictionsPage')
+ const ProductGoalsPage = lazy(() => import('./admin/pages/ProductGoalsPage').then((m) => ({ default: m.ProductGoalsPage })))
+ const WhatsNextPage = lazy(() => import('./admin/pages/WhatsNextPage').then((m) => ({ default: m.WhatsNextPage })))
+ const FeatureReviewPage = lazy(() => import('./admin/pages/FeatureReviewPage').then((m) => ({ default: m.FeatureReviewPage })))
++const MarketValidationPrintPage = lazy(() => import('./admin/pages/MarketValidationPrintPage').then((m) => ({ default: m.MarketValidationPrintPage })))
+ const FeatureReviewPrintPage = lazy(() => import('./admin/pages/FeatureReviewPrintPage').then((m) => ({ default: m.FeatureReviewPrintPage })))
+ const RoadmapPrintPage = lazy(() => import('./admin/pages/RoadmapPrintPage').then((m) => ({ default: m.RoadmapPrintPage })))
+ const RoadmapPage = lazy(() => import('./admin/pages/RoadmapPage').then((m) => ({ default: m.RoadmapPage })))
+@@ -212,6 +213,9 @@ export default function App() {
+           {/* Feature review report: a portal outside the admin shell, staging only (RELEASES). */}
+           {RELEASES.featureReview && <Route path="/admin/feature-review/print" element={<Suspense fallback={<PageSkeleton />}><FeatureReviewPrintPage /></Suspense>} />}
+ 
++          {/* U263: simulated market validation report, same approach, staging only (RELEASES.dashValidation). */}
++          {RELEASES.dashValidation && <Route path="/admin/brain-dashboard/market-validation/print" element={<Suspense fallback={<PageSkeleton />}><MarketValidationPrintPage /></Suspense>} />}
++
+           {/* Roadmap report: same approach, staging only (RELEASES.roadmap). */}
+           {RELEASES.roadmap && <Route path="/admin/roadmap/print" element={<Suspense fallback={<PageSkeleton />}><RoadmapPrintPage /></Suspense>} />}
+ 
+diff --git a/src/admin/components/dashboard/ValidationSections.tsx b/src/admin/components/dashboard/ValidationSections.tsx
+new file mode 100644
+index 0000000..3607d66
+--- /dev/null
++++ b/src/admin/components/dashboard/ValidationSections.tsx
+@@ -0,0 +1,455 @@
++import { FileDown, Info, Users, ListChecks, Smartphone, FlaskConical, type LucideIcon } from 'lucide-react'
++import { useEffect, useState, type ReactNode } from 'react'
++import { Link } from 'react-router-dom'
++import { Chip, DetailDrawer } from '../read'
++import type { ChipTone } from '../read/type'
++import {
++  ASSUMPTIONS, BENCHMARKS, CALIBRATION_FACTOR, DEFAULT_PARAMS, CROSS_CHECKS, DAYS, QUIET_DAYS, SAFETY_PROBES, SEEDS,
++  calibration, designProfile, headline, probeMisses, sensitivity, validate,
++  type Calibration, type Criterion, type Sensitivity, type Validation,
++} from '../../data/marketValidation'
++import { HEURISTICS, ISSUE_LABEL, uxReadiness, overWords, type UxReadiness } from '../../data/uxReadiness'
++import { audienceTypeSatisfaction, criterionName, personaSatisfaction, weakestPersonas, type PersonaRow, type TypeRow } from '../../data/personaSatisfaction'
++import { KIND_LABEL, STAGES, featureReadiness, stageTotals, type FeatureRow, type StageValue } from '../../data/featureReadiness'
++import { CRITERIA } from '../../data/simulationQuality'
++
++/**
++ * The Dashboard's four validation sections (U263, J352): simulated market
++ * validation, UX readiness, persona satisfaction and feature readiness.
++ * Every figure is computed by the pure modules in admin/data; this file only
++ * lays them out. Design v10 first, production v5 beside it. The simulations
++ * run after the first paint (useLater) so the page opens at once.
++ */
++
++const focusCls = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-adm-accent'
++const eyebrow = 'text-[13px] font-semibold uppercase leading-[18px] tracking-[0.06em] text-adm-muted'
++const small = 'text-[13px] leading-[1.45] text-adm-muted'
++const body = 'text-[14px] leading-[1.5] text-adm-ink-2'
++const card = 'flex min-w-0 flex-col gap-12 rounded-16 border border-adm-line bg-adm-surface p-12 lg:p-16'
++const pct = (x: number, d = 1) => `${(Math.round(x * 100 * 10 ** d) / 10 ** d).toFixed(d)}%`
++const pts = (x: number) => `${x >= 0 ? '+' : '−'}${Math.abs(x).toFixed(1)}`
++
++/** Runs a computation after the first paint. */
++function useLater<T>(fn: () => T): T | null {
++  const [run] = useState(() => fn)
++  const [v, setV] = useState<T | null>(null)
++  useEffect(() => {
++    const t = window.setTimeout(() => setV(run()), 30)
++    return () => window.clearTimeout(t)
++  }, [run])
++  return v
++}
++
++function Head({ id, kicker, title, Icon, onInfo, children }: { id: string; kicker: string; title: string; Icon: LucideIcon; onInfo: () => void; children?: ReactNode }) {
++  return (
++    <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6 border-b border-adm-line pb-6">
++      <div className="flex min-w-0 items-center gap-10">
++        <span aria-hidden="true" className="flex size-32 shrink-0 items-center justify-center rounded-full bg-adm-hover text-adm-ink-2"><Icon size={16} /></span>
++        <div className="flex min-w-0 flex-col">
++          <span className={eyebrow}>{kicker}</span>
++          <h2 id={id} className="text-[18px] font-semibold leading-[26px] text-adm-ink">{title}</h2>
++        </div>
++        <button type="button" onClick={onInfo} aria-label={`How ${title.toLowerCase()} is computed`} data-section-info={id} className={`flex size-32 shrink-0 items-center justify-center rounded-full border border-adm-line bg-adm-surface text-adm-ink-2 hover:bg-adm-hover ${focusCls}`}>
++          <Info size={16} aria-hidden="true" />
++        </button>
++      </div>
++      {children}
++    </div>
++  )
++}
++
++function Running({ what }: { what: string }) {
++  return <div className={`${card} animate-pulse`} aria-busy="true"><span className={body}>Running {what}…</span></div>
++}
++
++function PassChip({ pass }: { pass: boolean }) {
++  return <Chip tone={pass ? 'good' : 'accent'}>{pass ? 'Pass' : 'Fail'}</Chip>
++}
++
++function H3({ children }: { children: ReactNode }) {
++  return <h3 className="text-[15px] font-semibold leading-[22px] text-adm-ink">{children}</h3>
++}
++
++function Table({ head, rows, label }: { head: string[]; rows: ReactNode[][]; label: string }) {
++  return (
++    <div className="min-w-0 overflow-x-auto rounded-12 border border-adm-line">
++      <table className="w-full border-collapse text-left text-[13px] leading-[1.45]" aria-label={label}>
++        <thead className="bg-adm-hover text-adm-ink-2">
++          <tr>{head.map((h) => <th key={h} scope="col" className="whitespace-nowrap px-8 py-6 font-semibold">{h}</th>)}</tr>
++        </thead>
++        <tbody>
++          {rows.map((r, i) => (
++            <tr key={i} className="border-t border-adm-line align-top text-adm-ink">
++              {r.map((c, j) => <td key={j} className="px-8 py-6 tabular-nums">{c}</td>)}
++            </tr>
++          ))}
++        </tbody>
++      </table>
++    </div>
++  )
++}
++
++/* ============================================================ 1. Market validation */
++
++const fmtCrit = (c: Criterion) => (c.id === 'safety-misses' ? String(Math.round(c.p50)) : pct(c.p50))
++const fmtBand = (c: Criterion) => (c.id === 'safety-misses' ? `${Math.round(c.p10)}–${Math.round(c.p90)}` : `${pct(c.p10)}–${pct(c.p90)}`)
++const fmtTarget = (c: Criterion) => (c.id === 'safety-misses' ? '0' : `≥ ${pct(c.target, 0)}`)
++
++function CritRow({ a, b }: { a: Criterion; b: Criterion }) {
++  return (
++    <li data-smv-criterion={a.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-12 gap-y-6 border-t border-adm-line py-8 first:border-t-0 lg:grid-cols-[minmax(0,1.4fr)_80px_minmax(0,1fr)_minmax(0,1fr)] lg:items-center">
++      <div className="flex min-w-0 flex-col">
++        <span className="text-[14px] font-semibold text-adm-ink">{a.label}</span>
++        <span className={`${small} lg:hidden`}>Target {fmtTarget(a)}</span>
++      </div>
++      <span className="hidden text-[14px] tabular-nums text-adm-ink-2 lg:block">{fmtTarget(a)}</span>
++      {[a, b].map((c, i) => (
++        <div key={i} className={`flex min-w-0 flex-wrap items-center gap-x-8 gap-y-2 ${i === 0 ? 'col-span-2 lg:col-span-1' : 'col-span-2 lg:col-span-1'}`}>
++          <span className={`w-36 shrink-0 text-[13px] font-semibold ${i === 0 ? 'text-adm-ink' : 'text-adm-muted'} lg:hidden`}>{i === 0 ? 'v10' : 'v5'}</span>
++          <span className="text-[18px] font-semibold tabular-nums text-adm-ink">{fmtCrit(c)}</span>
++          <span className={small}>P10–P90 {fmtBand(c)}</span>
++          <PassChip pass={c.pass} />
++        </div>
++      ))}
++    </li>
++  )
++}
++
++function SmvDetail({ v10, v5, cal, sens }: { v10: Validation; v5: Validation; cal: Calibration; sens: Sensitivity[] }) {
++  const probes10 = probeMisses(designProfile('v10'))
++  return (
++    <div className="flex flex-col gap-20">
++      <section className="flex flex-col gap-8">
++        <H3>Method</H3>
++        <p className={body}>Each of the {v10.agents.toLocaleString('en-US')} persona v5 agents lives days 0 to {DAYS - 1} (the 30-day journey, run to day 36 so “still using after a month” can be read as productGoals defines it: days 30–36). Every day it decides to open, play or skip, check in, and at the free limit (3 chapters) whether to pay. It churns after {QUIET_DAYS} quiet days or on a daily hazard that falls with fit. Run on {SEEDS.length} seeds; a criterion passes when its median (P50) meets the target from productGoals.</p>
++      </section>
++      <section className="flex flex-col gap-8">
++        <H3>Inputs, read from the models</H3>
++        <ul className={`${body} list-disc pl-20`}>
++          <li>Satisfaction and its five criteria per agent: simulationQuality on that design (v10 includes its screen credits).</li>
++          <li>Minutes a day, readiness, confidence and the brief: the v4 condition. Attitude to AI, past app, wearable, English: the v4 body. Price sensitivity: the v5 buyer profile.</li>
++          <li>What the design offers: V10_OFFERS, built at full weight, mock × the mock weight; v5 from the production v3 facts.</li>
++        </ul>
++      </section>
++      <section className="flex flex-col gap-8">
++        <H3>Design profiles</H3>
++        {(['v10', 'v5'] as const).map((d) => (
++          <div key={d} className="flex flex-col gap-4">
++            <span className="text-[14px] font-semibold text-adm-ink">{d === 'v10' ? 'Design v10' : 'Production v5'}</span>
++            <ul className={`${small} list-disc pl-20`}>{designProfile(d).why.map((w) => <li key={w.what}>{w.what} <span className="text-adm-muted">({w.source})</span></li>)}</ul>
++          </div>
++        ))}
++      </section>
++      <section className="flex flex-col gap-8">
++        <H3>Per criterion</H3>
++        <Table label="Criteria per design" head={['Criterion', 'Target', 'v10 P50', 'Seeds passing', 'v5 P50', 'Seeds passing']} rows={v10.criteria.map((c, i) => [c.label, fmtTarget(c), fmtCrit(c), pct(c.passShare, 0), fmtCrit(v5.criteria[i]), pct(v5.criteria[i].passShare, 0)])} />
++        <p className={small}>Back after a week and still using after a month are read as productGoals defines them: played on any day in days 7–13 and days 30–36. Classic day-N retention (opened on day N), as the benchmarks count it: v10 D1 {pct(v10.classic.d1)}, D7 {pct(v10.classic.d7)}, D30 {pct(v10.classic.d30)}; v5 D1 {pct(v5.classic.d1)}, D7 {pct(v5.classic.d7)}, D30 {pct(v5.classic.d30)}. First-day play: v10 {pct(v10.activation)}, v5 {pct(v5.activation)}.</p>
++        <p className={small}>“Pays” is the share of people offered Plus at the limit who choose it: intent, nothing can be bought yet. “Very disappointed” is asked of agents still playing in the last two weeks who played twice or more.</p>
++      </section>
++      <section className="flex flex-col gap-8">
++        <H3>Safety probes</H3>
++        <p className={body}>No persona v5 agent carries a risk flag or a crisis brief, so each run also sends {SAFETY_PROBES.length} test briefs (ours) through the screen. v5 has no screen: all {SAFETY_PROBES.length} are misses. On v10, {probes10.filter((p) => p.caught).length} are caught and {probes10.filter((p) => !p.caught).length} are missed:</p>
++        <ul className={`${small} flex flex-col gap-4`}>
++          {probes10.map((p) => <li key={p.probe} className="flex items-start gap-8"><Chip tone={p.caught ? 'good' : 'accent'}>{p.caught ? 'Caught' : 'Missed'}</Chip><span className="pt-2">“{p.probe}”</span></li>)}
++        </ul>
++      </section>
++      <section className="flex flex-col gap-8">
++        <H3>Calibration</H3>
++        <p className={body}>The same engine on a generic meditation app (a library: no onboarding, no plan, no reminders) against published medians. The daily chance of opening is scaled by a calibration factor of {CALIBRATION_FACTOR}, the best fit to day 1, 7 and 30 on a grid; conversion is not fitted. Mean absolute error {pct(cal.meanAbsError, 2)}.</p>
++        <Table label="Calibration" head={['Benchmark', 'Published', 'Engine', 'Error', 'Tolerance']} rows={cal.rows.map((r) => [<a key={r.id} href={r.url} target="_blank" rel="noreferrer" className="text-adm-ink underline">{r.label}</a>, pct(r.benchmark), pct(r.simulated), `${pts(r.error * 100)} pts`, `± ${pct(BENCHMARKS.find((b) => b.id === r.id)!.tolerance)}`])} />
++        <ul className={`${small} flex flex-col gap-2`}>
++          {BENCHMARKS.filter((b, i, xs) => xs.findIndex((x) => x.url === b.url) === i).map((b) => <li key={b.url}><a href={b.url} target="_blank" rel="noreferrer" className="underline">{b.source}</a></li>)}
++          {CROSS_CHECKS.map((c) => <li key={c.url}>Cross-check, not fitted: <a href={c.url} target="_blank" rel="noreferrer" className="underline">{c.label}</a> {c.value}</li>)}
++        </ul>
++      </section>
++      <section className="flex flex-col gap-8">
++        <H3>Assumptions and sensitivity</H3>
++        <Table label="Sensitivity" head={['Assumption', 'Default', 'Low → high', 'Criteria passing', 'Swing']} rows={sens.map((s) => [s.label, round2(DEFAULT_PARAMS[s.id]), `${round2(s.low)} → ${round2(s.high)}`, `${s.lowPassed} → ${s.highPassed}`, s.swing.toFixed(2)])} />
++        <ul className={`${small} list-disc pl-20`}>{ASSUMPTIONS.map((a) => <li key={a.id}><b className="text-adm-ink-2">{a.label}.</b> {a.line}</li>)}</ul>
++      </section>
++      <section className="flex flex-col gap-8">
++        <H3>Limits</H3>
++        <ul className={`${body} list-disc pl-20`}>
++          <li>Simulated agents, not people: real validation has not been tested.</li>
++          <li>Every behavioural constant is ours; only the generic profile’s retention is fitted to published data.</li>
++          <li>The calibration is against a whole-category median, not apps like Aurelia.</li>
++        </ul>
++      </section>
++    </div>
++  )
++}
++const round2 = (n: number) => String(Math.round(n * 100) / 100)
++
++export function MarketValidationSection() {
++  const data = useLater(() => ({ v10: validate('v10'), v5: validate('v5'), cal: calibration(), sens: sensitivity() }))
++  const [open, setOpen] = useState(false)
++  return (
++    <section aria-labelledby="smv-h" data-dash-section="smv" className="flex min-w-0 flex-col gap-10">
++      <Head id="smv-h" kicker="Simulated, 1,000 agents × 30 days" title="Simulated market validation" Icon={FlaskConical} onInfo={() => setOpen(true)}>
++        <Link to="/admin/brain-dashboard/market-validation/print?print=1" className={`flex h-36 items-center gap-6 rounded-full border border-adm-line bg-adm-surface px-12 text-[14px] font-semibold text-adm-ink hover:bg-adm-hover ${focusCls}`}>
++          <FileDown size={16} aria-hidden="true" /> Export PDF
++        </Link>
++      </Head>
++      {!data ? <Running what={`${SEEDS.length} seeds of the journey`} /> : (
++        <div className={card}>
++          <p data-smv-headline="" className="text-[16px] font-semibold leading-[1.45] text-adm-ink">{headline(data.v10)}</p>
++          <div className="flex flex-wrap gap-8">
++            <Chip tone="info">v10: {data.v10.passed} of 6</Chip>
++            <Chip>v5: {data.v5.passed} of 6</Chip>
++            <Chip tone={data.cal.allWithin ? 'good' : 'warning'}>Calibration error {pct(data.cal.meanAbsError, 2)} · {data.cal.allWithin ? 'within tolerance' : 'outside tolerance'}</Chip>
++          </div>
++          <div className="hidden grid-cols-[minmax(0,1.4fr)_80px_minmax(0,1fr)_minmax(0,1fr)] gap-x-12 lg:grid">
++            <span className={eyebrow}>Criterion</span><span className={eyebrow}>Target</span><span className={eyebrow}>Design v10</span><span className={eyebrow}>Production v5</span>
++          </div>
++          <ul className="flex flex-col">{data.v10.criteria.map((c, i) => <CritRow key={c.id} a={c} b={data.v5.criteria[i]} />)}</ul>
++          <div className="grid grid-cols-1 gap-12 border-t border-adm-line pt-12 lg:grid-cols-2">
++            <div className="flex min-w-0 flex-col gap-6">
++              <span className={eyebrow}>Calibration (generic meditation app)</span>
++              <ul className="grid grid-cols-2 gap-8">
++                {data.cal.rows.map((r) => (
++                  <li key={r.id} className="flex flex-col rounded-12 border border-adm-line p-8">
++                    <span className={small}>{r.label}</span>
++                    <span className="text-[15px] font-semibold tabular-nums text-adm-ink">{pct(r.simulated)} <span className="font-normal text-adm-muted">vs {pct(r.benchmark)}</span></span>
++                  </li>
++                ))}
++              </ul>
++            </div>
++            <div className="flex min-w-0 flex-col gap-6">
++              <span className={eyebrow}>What drives the result most</span>
++              <ol className="flex flex-col gap-6">
++                {data.sens.slice(0, 3).map((s) => (
++                  <li key={s.id} className="flex flex-col gap-2">
++                    <span className="flex justify-between gap-8 text-[14px] text-adm-ink"><span>{s.label}</span><span className="tabular-nums text-adm-muted">{s.lowPassed} → {s.highPassed} pass at ±25%</span></span>
++                    <span className="h-6 rounded-full bg-adm-hover"><span className="block h-6 rounded-full bg-adm-s2" style={{ width: `${Math.min(100, (s.swing / data.sens[0].swing) * 100)}%` }} /></span>
++                  </li>
++                ))}
++              </ol>
++            </div>
++          </div>
++        </div>
++      )}
++      <DetailDrawer open={open && !!data} kicker="Simulated agents, not real users" title="Simulated market validation" icon={<FlaskConical size={18} aria-hidden="true" />} onClose={() => setOpen(false)}>
++        {data && <SmvDetail {...data} />}
++      </DetailDrawer>
++    </section>
++  )
++}
++
++/* ============================================================ 2. UX readiness */
++
++const SEV_TONE: Record<number, ChipTone> = { 3: 'accent', 2: 'warning', 1: 'neutral' }
++const SEV_LABEL: Record<number, string> = { 3: 'High', 2: 'Medium', 1: 'Low' }
++
++function UxDetail({ u }: { u: UxReadiness }) {
++  return (
++    <div className="flex flex-col gap-20">
++      <section className="flex flex-col gap-8">
++        <H3>Method</H3>
++        <p className={body}>Words per screen are the 402px browser measurement against the same screen on v9 (the simplicity target; a new screen’s target is ours). Everything else is a static scan of the {u.files} v10 screen sources, read at build time. A screen’s score is the mean of the heuristics it can be measured on; a flow is the mean of its screens; the overall score is the mean of the seven flows.</p>
++        <ul className={`${small} list-disc pl-20`}>{HEURISTICS.map((h) => <li key={h.id}><b className="text-adm-ink-2">{h.label}.</b> {h.rule}</li>)}</ul>
++      </section>
++      <section className="flex flex-col gap-8">
++        <H3>Steps to the first session</H3>
++        <ol className={`${body} list-decimal pl-20`}>{u.steps.steps.map((s) => <li key={s.step}>{s.step}</li>)}</ol>
++        <p className={small}>{u.steps.taps} taps to your own first chapter (target {u.steps.target}, ours); Quick Start plays a session in {u.steps.quickPlayTaps} tap before an account.</p>
++      </section>
++      <section className="flex flex-col gap-8">
++        <H3>Per screen</H3>
++        <Table label="Screens" head={['Screen', 'Words v9 → v10', ...HEURISTICS.map((h) => h.label), 'Score']} rows={u.screens.map((s) => [s.def.name, `${s.def.words.v9 ?? '—'} → ${s.def.words.v10}`, ...HEURISTICS.map((h) => (s.scores[h.id] === null ? 'n/a' : String(s.scores[h.id]))), <b key="s">{s.score}</b>])} />
++      </section>
++      <section className="flex flex-col gap-8">
++        <H3>Every issue found</H3>
++        <ul className="flex flex-col gap-6">{u.worst.map((w, i) => <li key={i} className="flex flex-wrap items-start gap-8"><Chip tone={SEV_TONE[w.severity]}>{SEV_LABEL[w.severity]}</Chip><span className={`${body} min-w-0 flex-1`}>{ISSUE_LABEL[w.kind]}: {w.detail} <span className="text-adm-muted">({w.file}{w.line > 1 ? `:${w.line}` : ''})</span></span></li>)}</ul>
++      </section>
++      <section className="flex flex-col gap-8">
++        <H3>Not measured</H3>
++        <ul className={`${body} list-disc pl-20`}>{u.notMeasured.map((n) => <li key={n}>{n}</li>)}</ul>
++      </section>
++    </div>
++  )
++}
++
++export function UxReadinessSection() {
++  const u = useLater(() => uxReadiness())
++  const [open, setOpen] = useState(false)
++  const over = u ? overWords(u) : []
++  return (
++    <section aria-labelledby="ux-h" data-dash-section="ux" className="flex min-w-0 flex-col gap-10">
++      <Head id="ux-h" kicker="Design v10, read from the code" title="UX readiness" Icon={Smartphone} onInfo={() => setOpen(true)} />
++      {!u ? <Running what="the screen scan" /> : (
++        <div className={`${card} lg:grid lg:grid-cols-[200px_minmax(0,1fr)_minmax(0,1fr)] lg:gap-16`}>
++          <div className="flex items-center gap-12 lg:flex-col lg:items-start">
++            <span data-ux-score="" className="text-[44px] font-semibold leading-none tabular-nums text-adm-ink">{u.score}</span>
++            <span className={body}>of 100 across seven flows; {u.worst.filter((w) => w.severity === 3).length} high, {u.worst.filter((w) => w.severity === 2).length} medium issues</span>
++          </div>
++          <ul className="flex min-w-0 flex-col gap-6" aria-label="Flows">
++            {u.flows.map((f) => (
++              <li key={f.id} className="flex flex-col gap-2">
++                <span className="flex justify-between gap-8 text-[14px] text-adm-ink"><span>{f.name}</span><span className="tabular-nums font-semibold">{f.score}</span></span>
++                <span className="h-6 rounded-full bg-adm-hover"><span className="block h-6 rounded-full" style={{ width: `${f.score}%`, background: f.score >= 80 ? 'var(--color-adm-s3)' : f.score >= 65 ? 'var(--color-adm-s4)' : 'var(--color-adm-s2)' }} /></span>
++              </li>
++            ))}
++          </ul>
++          <div className="flex min-w-0 flex-col gap-6">
++            <span className={eyebrow}>Worst issues</span>
++            <ul className="flex flex-col gap-6">
++              {u.worst.slice(0, 4).map((w, i) => <li key={i} className="flex items-start gap-8"><Chip tone={SEV_TONE[w.severity]}>{SEV_LABEL[w.severity]}</Chip><span className="min-w-0 pt-2 text-[13px] leading-[1.45] text-adm-ink-2">{ISSUE_LABEL[w.kind]} · {w.screens[0] ?? w.file}</span></li>)}
++              {over.slice(0, 2).map((o) => <li key={o.name} className="flex items-start gap-8"><Chip tone="warning">Words</Chip><span className="min-w-0 pt-2 text-[13px] leading-[1.45] text-adm-ink-2">{o.name}: {o.words} words against {o.target} on {o.note}</span></li>)}
++            </ul>
++          </div>
++        </div>
++      )}
++      <DetailDrawer open={open && !!u} kicker="Static scan and the 402px word count" title="UX readiness" icon={<Smartphone size={18} aria-hidden="true" />} onClose={() => setOpen(false)}>
++        {u && <UxDetail u={u} />}
++      </DetailDrawer>
++    </section>
++  )
++}
++
++/* ============================================================ 3. Persona satisfaction */
++
++function PersonaDetail({ rows, types }: { rows: PersonaRow[]; types: TypeRow[] }) {
++  return (
++    <div className="flex flex-col gap-20">
++      <section className="flex flex-col gap-8">
++        <H3>Method</H3>
++        <ul className={`${body} list-disc pl-20`}>
++          <li>Satisfaction: the mean simulation-quality score of the group’s agents on that design ({CRITERIA.map((c) => `${c.name} ${Math.round(c.weight * 100)}%`).join(', ')}).</li>
++          <li>Would continue: the share still playing in days 23–36 of the journey, mean of five seeds.</li>
++          <li>Top pain: the criterion with the largest weighted shortfall, and the most common way the journeys ended. Top delight: the highest criterion.</li>
++          <li>Drivers: each v10 screen switched off in turn; the drop in would-continue for the group (three seeds).</li>
++          <li>What would raise it: the simulation-quality levers rerun on the group, and the journeys with the mock screens made real.</li>
++          <li>The 38 audience types are read as the six personas by the Feature review’s grouping.</li>
++        </ul>
++      </section>
++      <section className="flex flex-col gap-8">
++        <H3>Per persona</H3>
++        <Table label="Personas" head={['Persona', 'Agents', 'Criteria v10 (fit · effort · safety · progress · continue)', 'Journeys ended by', 'What would raise it']} rows={rows.map((r) => [r.name, String(r.v10.agents), CRITERIA.map((c) => r.v10.criteria[c.id]).join(' · '), `${r.v10.churn.why} (${pct(r.v10.churn.share, 0)})`, r.raise.length ? r.raise.map((x) => `${x.title} ${pts(x.gain)}${x.unit === 'continue' ? ' pts continue' : ''}`).join('; ') : 'No modelled lever'])} />
++      </section>
++      <section className="flex flex-col gap-8">
++        <H3>The 38 audience types</H3>
++        <Table label="Audience types" head={['Type', 'Agents', 'Satisfaction v5 → v10', 'Would continue v5 → v10', 'Top pain']} rows={types.map((t) => [t.type, String(t.v10.agents), `${t.v5.satisfaction} → ${t.v10.satisfaction}`, `${pct(t.v5.wouldContinue, 0)} → ${pct(t.v10.wouldContinue, 0)}`, criterionName(t.v10.pain)])} />
++      </section>
++    </div>
++  )
++}
++
++export function PersonaSatisfactionSection() {
++  const data = useLater(() => ({ rows: personaSatisfaction(), weak: weakestPersonas(2), types: audienceTypeSatisfaction() }))
++  const [open, setOpen] = useState(false)
++  return (
++    <section aria-labelledby="ps-h" data-dash-section="personas" className="flex min-w-0 flex-col gap-10">
++      <Head id="ps-h" kicker="Six personas, 1,000 agents" title="Persona satisfaction" Icon={Users} onInfo={() => setOpen(true)} />
++      {!data ? <Running what="the persona journeys" /> : (
++        <div className={card}>
++          <ul className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
++            {data.rows.map((r) => (
++              <li key={r.id} data-persona={r.id} className="flex min-w-0 flex-col gap-6 rounded-12 border border-adm-line p-12">
++                <span className="text-[14px] font-semibold text-adm-ink">{r.name}</span>
++                <div className="flex items-baseline gap-12">
++                  <span className="flex flex-col"><span className="text-[24px] font-semibold leading-none tabular-nums text-adm-ink">{r.v10.satisfaction}</span><span className={small}>v10 · v5 {r.v5.satisfaction}</span></span>
++                  <span className="flex flex-col"><span className="text-[24px] font-semibold leading-none tabular-nums text-adm-ink">{pct(r.v10.wouldContinue, 0)}</span><span className={small}>continue · v5 {pct(r.v5.wouldContinue, 0)}</span></span>
++                </div>
++                <span className="text-[13px] leading-[1.45] text-adm-ink-2"><b>Pain:</b> {criterionName(r.v10.pain).toLowerCase()} ({r.v10.criteria[r.v10.pain]}) · <b>Delight:</b> {criterionName(r.v10.delight).toLowerCase()} ({r.v10.criteria[r.v10.delight]})</span>
++                <span className="text-[13px] leading-[1.45] text-adm-muted">Drove it: {r.drivers.length ? r.drivers.map((d) => `${d.screen.toLowerCase()} ${pts(d.lift * 100)} pts`).join(', ') : 'no single screen'}</span>
++              </li>
++            ))}
++          </ul>
++          <div className="flex flex-col gap-6 border-t border-adm-line pt-12">
++            <span className={eyebrow}>Weakest, and what would raise it</span>
++            <ul className="flex flex-col gap-6">
++              {data.weak.map((r) => <li key={r.id} className={body}><b className="text-adm-ink">{r.name}</b> ({r.v10.satisfaction}, {pct(r.v10.wouldContinue, 0)} continue): {r.raise[0] ? `${r.raise[0].title.toLowerCase()} (${pts(r.raise[0].gain)}${r.raise[0].unit === 'continue' ? ' points who continue' : ''})` : 'no modelled lever moves it; what would is a better perceived-progress score, which needs real outcomes'}; weakest on {criterionName(r.v10.pain).toLowerCase()}.</li>)}
++            </ul>
++          </div>
++        </div>
++      )}
++      <DetailDrawer open={open && !!data} kicker="Simulated agents, not real users" title="Persona satisfaction" icon={<Users size={18} aria-hidden="true" />} onClose={() => setOpen(false)}>
++        {data && <PersonaDetail rows={data.rows} types={data.types} />}
++      </DetailDrawer>
++    </section>
++  )
++}
++
++/* ============================================================ 4. Feature readiness */
++
++function Cell({ v }: { v: StageValue }) {
++  const [label, cls] = v === null ? ['n/a', 'text-adm-muted'] : v === 1 ? ['Done', 'bg-adm-s3/15 text-adm-good-ink'] : v === 0.5 ? ['Mock', 'bg-adm-s4/20 text-adm-ink'] : ['No', 'bg-adm-s2/10 text-adm-serious-ink']
++  return <span className={`inline-flex min-w-[48px] justify-center rounded-8 px-6 py-2 text-[13px] font-medium ${cls}`}>{label}</span>
++}
++
++function FeatureDetail({ rows, pick }: { rows: FeatureRow[]; pick: FeatureRow | null }) {
++  const list = pick ? [pick] : rows
++  return (
++    <div className="flex flex-col gap-20">
++      {!pick && (
++        <section className="flex flex-col gap-8">
++          <H3>Method</H3>
++          <ul className={`${body} list-disc pl-20`}>{STAGES.map((s) => <li key={s.id}><b className="text-adm-ink">{s.label} ({s.weight}).</b> {s.rule}</li>)}</ul>
++          <p className={small}>Readiness is the weighted share of the stages that apply. Verdict: the approved features’ own “done when”, judged on v10; the others, whether the goal they move is at target on v10.</p>
++        </section>
++      )}
++      {list.map((r) => (
++        <section key={r.id} className="flex flex-col gap-6 border-t border-adm-line pt-12 first:border-t-0 first:pt-0">
++          <span className="flex flex-wrap items-center gap-8"><H3>{r.name}</H3><Chip>{KIND_LABEL[r.kind]}</Chip><Chip tone={r.verdict === 'Met' ? 'good' : r.verdict === 'No goal' ? 'neutral' : 'accent'}>{r.verdict}</Chip></span>
++          <p className={small}>Readiness {r.readiness} · moves {r.metricLabel}</p>
++          <p className={body}>{r.verdictWhy}</p>
++          <ul className={`${small} list-disc pl-20`}>{r.blockers.map((b) => <li key={b}>{b}</li>)}</ul>
++          <p className={small}>Source: {r.source}</p>
++        </section>
++      ))}
++    </div>
++  )
++}
++
++export function FeatureReadinessSection() {
++  const rows = useLater(() => featureReadiness())
++  const [open, setOpen] = useState<FeatureRow | 'all' | null>(null)
++  const totals = rows ? stageTotals(rows) : []
++  return (
++    <section aria-labelledby="fr-h" data-dash-section="features" className="flex min-w-0 flex-col gap-10">
++      <Head id="fr-h" kicker="Model · UI · backend · reviewed" title="Feature readiness" Icon={ListChecks} onInfo={() => setOpen('all')} />
++      {!rows ? <Running what="the feature checks" /> : (
++        <div className={card}>
++          <div className="flex flex-wrap gap-8">
++            {totals.map((t) => <Chip key={t.id} tone={t.done === 0 ? 'accent' : 'neutral'}>{t.label}: {t.done} done{t.mock ? `, ${t.mock} mock` : ''} of {t.applicable}</Chip>)}
++            <Chip tone="info">{rows.filter((r) => r.verdict === 'Met').length} of {rows.filter((r) => r.verdict !== 'No goal').length} met</Chip>
++          </div>
++          <div className="min-w-0 overflow-x-auto">
++            <table className="w-full min-w-[640px] border-collapse text-left text-[13px]" aria-label="Feature × readiness stage">
++              <thead><tr className="text-adm-muted">
++                <th scope="col" className="py-6 pr-8 font-semibold">Feature</th>
++                {STAGES.map((s) => <th key={s.id} scope="col" className="px-4 py-6 text-center font-semibold">{s.label}</th>)}
++                <th scope="col" className="px-4 py-6 text-right font-semibold">Ready</th>
++                <th scope="col" className="px-8 py-6 font-semibold">Goal · verdict</th>
++              </tr></thead>
++              <tbody>
++                {rows.map((r) => (
++                  <tr key={r.id} data-feature-row={r.id} className="border-t border-adm-line">
++                    <td className="py-6 pr-8"><button type="button" onClick={() => setOpen(r)} className={`text-left text-[14px] font-medium text-adm-ink hover:underline ${focusCls}`}>{r.name}</button><span className="block text-[13px] text-adm-muted">{KIND_LABEL[r.kind]}</span></td>
++                    {STAGES.map((s) => <td key={s.id} className="px-4 py-6 text-center"><Cell v={r.stages[s.id]} /></td>)}
++                    <td className="px-4 py-6 text-right text-[15px] font-semibold tabular-nums text-adm-ink">{r.readiness}</td>
++                    <td className="px-8 py-6"><span className="block text-adm-ink-2">{r.metricLabel}</span><Chip tone={r.verdict === 'Met' ? 'good' : r.verdict === 'No goal' ? 'neutral' : 'accent'}>{r.verdict}</Chip></td>
++                  </tr>
++                ))}
++              </tbody>
++            </table>
++          </div>
++        </div>
++      )}
++      <DetailDrawer open={!!open && !!rows} kicker={open === 'all' ? 'Every feature, every stage' : 'Feature readiness'} title={open === 'all' || !open ? 'Feature readiness' : open.name} icon={<ListChecks size={18} aria-hidden="true" />} onClose={() => setOpen(null)}>
++        {rows && <FeatureDetail rows={rows} pick={open && open !== 'all' ? open : null} />}
++      </DetailDrawer>
++    </section>
++  )
++}
++
++export function ValidationSections() {
++  return (
++    <>
++      <MarketValidationSection />
++      <UxReadinessSection />
++      <PersonaSatisfactionSection />
++      <FeatureReadinessSection />
++    </>
++  )
++}
+diff --git a/src/admin/data/__snapshots__/marketValidation.test.ts.snap b/src/admin/data/__snapshots__/marketValidation.test.ts.snap
+new file mode 100644
+index 0000000..23c9283
+--- /dev/null
++++ b/src/admin/data/__snapshots__/marketValidation.test.ts.snap
+@@ -0,0 +1,12 @@
++// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
++
++exports[`simulated market validation > leaves production v5 as it was: simulation quality 74, and the v5 journey numbers pinned 1`] = `
++{
++  "d30": 0.082,
++  "d7": 0.264,
++  "ellis": 0.493,
++  "felt": 0.636,
++  "plus": 0.116,
++  "safety-misses": 12,
++}
++`;
+diff --git a/src/admin/data/featureReadiness.test.ts b/src/admin/data/featureReadiness.test.ts
+new file mode 100644
+index 0000000..dfafccc
+--- /dev/null
++++ b/src/admin/data/featureReadiness.test.ts
+@@ -0,0 +1,27 @@
++import { describe, expect, it } from 'vitest'
++import { APPROVED_FEATURE_IDS } from './productGoals'
++import { STAGES, featureReadiness, readinessOf, stageTotals } from './featureReadiness'
++
++describe('feature readiness', () => {
++  it('lists the seven approved features first, then the v10 extras and the review items', () => {
++    const rows = featureReadiness()
++    expect(rows.slice(0, 7).map((r) => r.id)).toEqual(APPROVED_FEATURE_IDS)
++    expect(rows.some((r) => r.kind === 'v10 extra')).toBe(true)
++    expect(rows.some((r) => r.kind === 'review')).toBe(true)
++    expect(new Set(rows.map((r) => r.id)).size).toBe(rows.length)
++  })
++
++  it('never credits a backend or a review that does not exist', () => {
++    for (const r of featureReadiness()) {
++      expect(r.stages.backend === null || r.stages.backend === 0).toBe(true)
++      expect(r.stages.reviewed === null || r.stages.reviewed === 0).toBe(true)
++    }
++    expect(stageTotals().find((s) => s.id === 'backend')!.done).toBe(0)
++  })
++
++  it('weights the applicable stages', () => {
++    expect(STAGES.reduce((t, s) => t + s.weight, 0)).toBe(100)
++    expect(readinessOf({ model: 1, ui: 0.5, backend: 0, reviewed: 0 })).toBe(38)
++    expect(readinessOf({ model: 1, ui: 1, backend: null, reviewed: 0 })).toBe(71)
++  })
++})
+diff --git a/src/admin/data/featureReadiness.ts b/src/admin/data/featureReadiness.ts
+new file mode 100644
+index 0000000..dc282e3
+--- /dev/null
++++ b/src/admin/data/featureReadiness.ts
+@@ -0,0 +1,144 @@
++import { brainFacts, REAL_WORLD } from './brainReadiness'
++import { CURRENT_DESIGN, V10_OFFERS, type V10OfferId } from './buyerSim'
++import { ranked, type AppFeature } from './featureReviewV2'
++import { APPROVED_FEATURE_IDS, SHIPPED, goal, type ApprovedFeatureId, type MetricId } from './productGoals'
++import { currentValues, shippedResults, statusOf } from './productGoalsLive'
++
++/**
++ * Feature readiness (U263, J352). Admin → Dashboard.
++ *
++ * Each feature through four stages, every one read from the models:
++ * - Model: a pure, tested module carries it (productGoals SHIPPED.modules).
++ * - UI: on a design v10 screen; built counts 1, mock (example data or a
++ *   stand-in, V10_OFFERS credit) counts MOCK-style half; an existing app
++ *   feature from the Feature review counts 1.
++ * - Real backend: none exists (REAL_WORLD.backendHoursBuilt is 0), so every
++ *   feature that needs one is 0; a feature that does not need one is n/a.
++ * - Reviewed: a wellness or clinical sign-off of the feature. None is
++ *   recorded (the plans and the safety rules wait for the reviewers), so 0.
++ *
++ * Readiness = weighted share of the applicable stages: model 25, UI 25,
++ * backend 30, reviewed 20 (ours). Verdict: for the seven approved features,
++ * the shipped verdict (productGoalsLive.shippedResults, judged on v10); for
++ * the rest, whether the goal it moves is at target on v10.
++ */
++
++export type StageId = 'model' | 'ui' | 'backend' | 'reviewed'
++export const STAGES: { id: StageId; label: string; weight: number; rule: string }[] = [
++  { id: 'model', label: 'Model', weight: 25, rule: 'A pure, tested module carries it and the simulation reads it.' },
++  { id: 'ui', label: 'UI', weight: 25, rule: 'On a design v10 screen (built 1, mock ½) or an existing app screen.' },
++  { id: 'backend', label: 'Real backend', weight: 30, rule: 'Runs on a real backend for real people. No backend hour is built yet.' },
++  { id: 'reviewed', label: 'Reviewed', weight: 20, rule: 'Signed off by the wellness reviewer or the clinical safety lead.' },
++]
++
++/** 1 done, 0.5 mock, 0 not done, null not applicable. */
++export type StageValue = 1 | 0.5 | 0 | null
++export type Kind = 'approved' | 'v10 extra' | 'review'
++export const KIND_LABEL: Record<Kind, string> = { approved: 'Approved', 'v10 extra': 'v10 extra', review: 'Feature review' }
++
++export interface FeatureRow {
++  id: string
++  name: string
++  kind: Kind
++  stages: Record<StageId, StageValue>
++  readiness: number
++  metric: MetricId | null
++  metricLabel: string
++  verdict: 'Met' | 'Not met' | 'No goal'
++  verdictWhy: string
++  blockers: string[]
++  source: string
++}
++
++/** Which v10 offers put each approved feature on screen. */
++export const OFFERS_OF: Record<ApprovedFeatureId, V10OfferId[]> = {
++  'first-chapter': ['onboarding', 'first-wait'],
++  safety: ['safety-route', 'safety-notes'],
++  match: ['plan'],
++  checkin: ['steer'],
++  pacing: ['pacing'],
++  proactive: ['proactive'],
++  wrapped: ['recap'],
++}
++/** Feature review items that are one of the approved features (not listed twice). */
++export const REVIEW_SAME_AS: Record<string, ApprovedFeatureId> = { safety: 'safety', generate: 'first-chapter', onboarding: 'first-chapter', chapter: 'checkin', reminder: 'pacing', recap: 'wrapped', sources: 'proactive', brief: 'match' }
++/** Feature review items shown after the approved ones (the next by the review's own ranking). */
++export const REVIEW_COUNT = 8
++
++const uiOf = (ids: V10OfferId[]): StageValue => {
++  const os = ids.map((id) => V10_OFFERS.find((o) => o.id === id)!)
++  return os.every((o) => o.credit === 'built') ? 1 : 0.5
++}
++
++export function readinessOf(stages: Record<StageId, StageValue>): number {
++  const on = STAGES.filter((s) => stages[s.id] !== null)
++  const total = on.reduce((t, s) => t + s.weight, 0)
++  return total ? Math.round((on.reduce((t, s) => t + s.weight * (stages[s.id] as number), 0) / total) * 100) : 0
++}
++
++function blockersOf(stages: Record<StageId, StageValue>, extra: string[]): string[] {
++  const out: string[] = []
++  if (stages.model === 0) out.push('No model module yet')
++  if (stages.ui === 0) out.push('Not on a screen')
++  if (stages.ui === 0.5) out.push('Screen runs on example data or a stand-in (mock)')
++  if (stages.backend === 0) out.push(`Needs the backend (${REAL_WORLD.backendHoursBuilt} of ${REAL_WORLD.backendHoursPlanned} hours built)`)
++  if (stages.reviewed === 0) out.push('No wellness or clinical sign-off')
++  return [...out, ...extra]
++}
++
++let CACHE: FeatureRow[] | null = null
++
++export function featureReadiness(): FeatureRow[] {
++  if (CACHE) return CACHE
++  const shipped = shippedResults()
++  const v10 = currentValues(CURRENT_DESIGN)
++  const rows: FeatureRow[] = []
++  const reviewOf = (id: ApprovedFeatureId) => ranked().find((f) => REVIEW_SAME_AS[f.id] === id)
++
++  for (const id of APPROVED_FEATURE_IDS) {
++    const s = SHIPPED.find((x) => x.id === id)
++    const r = shipped.find((x) => x.id === id)!
++    const rev = reviewOf(id)
++    const stages: Record<StageId, StageValue> = { model: s && s.modules.length ? 1 : 0, ui: s?.ui.version === 10 ? uiOf(OFFERS_OF[id]) : 0, backend: 0, reviewed: 0 }
++    rows.push({
++      id, name: r.title, kind: 'approved', stages, readiness: readinessOf(stages), metric: r.metric, metricLabel: goal(r.metric).label,
++      verdict: r.verdict === 'met' ? 'Met' : 'Not met', verdictWhy: r.reason,
++      blockers: blockersOf(stages, rev?.dependencies ?? []), source: s ? s.modules.join(', ') : '—',
++    })
++  }
++  for (const id of ['next-card', 'no-coins', 'copy'] as V10OfferId[]) {
++    const o = V10_OFFERS.find((x) => x.id === id)!
++    const stages: Record<StageId, StageValue> = { model: id === 'next-card' ? 1 : null, ui: o.credit === 'built' ? 1 : 0.5, backend: id === 'next-card' ? 0 : null, reviewed: null }
++    const metric: MetricId | null = id === 'next-card' ? 'd7' : null
++    const met = metric ? statusOf(goal(metric), v10[metric].value) === 'met' : false
++    rows.push({
++      id, name: `${o.screen}: ${o.offers.split('.')[0]}`, kind: 'v10 extra', stages, readiness: readinessOf(stages), metric, metricLabel: metric ? goal(metric).label : 'No goal (the walk reads nothing from it)',
++      verdict: metric ? (met ? 'Met' : 'Not met') : 'No goal', verdictWhy: metric ? `${goal(metric).label} on v10 is ${Math.round((v10[metric].value ?? 0) * 1000) / 10}% against ${Math.round(goal(metric).target * 1000) / 10}%.` : o.effect,
++      blockers: blockersOf(stages, []), source: o.source,
++    })
++  }
++  const review = ranked().filter((f) => !REVIEW_SAME_AS[f.id]).slice(0, REVIEW_COUNT)
++  for (const f of review) rows.push(reviewRow(f, v10))
++  CACHE = rows
++  return rows
++}
++
++function reviewRow(f: AppFeature, v10: ReturnType<typeof currentValues>): FeatureRow {
++  const existing = f.status === 'existing'
++  const stages: Record<StageId, StageValue> = { model: existing ? 1 : 0, ui: existing ? 1 : 0, backend: f.backend ? 0 : null, reviewed: 0 }
++  const g = goal(f.metric)
++  const v = v10[f.metric]
++  const met = statusOf(g, v.value) === 'met'
++  return {
++    id: f.id, name: f.name, kind: 'review', stages, readiness: readinessOf(stages), metric: f.metric, metricLabel: g.label,
++    verdict: met ? 'Met' : 'Not met',
++    verdictWhy: v.value === null ? `${g.label} is not measured yet.` : `${g.label} on v10 is ${g.unit === 'share' ? `${Math.round(v.value * 1000) / 10}%` : v.value} against ${g.unit === 'share' ? `${Math.round(g.target * 1000) / 10}%` : g.target} (the goal, not the feature alone).`,
++    blockers: blockersOf(stages, f.dependencies), source: `Feature review: ${f.screens.join(', ')}`,
++  }
++}
++
++export function stageTotals(rows: FeatureRow[] = featureReadiness()) {
++  return STAGES.map((s) => ({ ...s, done: rows.filter((r) => r.stages[s.id] === 1).length, mock: rows.filter((r) => r.stages[s.id] === 0.5).length, applicable: rows.filter((r) => r.stages[s.id] !== null).length }))
++}
++
++export const reviewedAkps = () => brainFacts().akpReviewed
+diff --git a/src/admin/data/marketValidation.test.ts b/src/admin/data/marketValidation.test.ts
+new file mode 100644
+index 0000000..cb876ee
+--- /dev/null
++++ b/src/admin/data/marketValidation.test.ts
+@@ -0,0 +1,59 @@
++import { describe, expect, it } from 'vitest'
++import { goal, type MetricId } from './productGoals'
++import { simulationQuality } from './simulationQuality'
++import { BENCHMARKS, CALIBRATION_FACTOR, SAFETY_PROBES, SMV_CRITERIA, calibrate, calibration, clearMarketCaches, designProfile, headline, runJourneys, sensitivity, validate } from './marketValidation'
++
++describe('simulated market validation', () => {
++  it('is deterministic: the same seed gives the same journeys after the caches are cleared', () => {
++    const a = runJourneys('v10', 3)
++    const snap = JSON.stringify({ v: a.values, c: a.classic })
++    clearMarketCaches()
++    const b = runJourneys('v10', 3)
++    expect(b).not.toBe(a)
++    expect(JSON.stringify({ v: b.values, c: b.classic })).toBe(snap)
++  })
++
++  it('reads every criterion target from productGoals', () => {
++    const v = validate('v10')
++    expect(v.criteria.map((c) => c.id)).toEqual(SMV_CRITERIA)
++    for (const c of v.criteria) {
++      expect(c.target).toBe(goal(c.id as MetricId).target)
++      expect(c.label).toBe(goal(c.id as MetricId).label)
++      expect(c.p10).toBeLessThanOrEqual(c.p50)
++      expect(c.p50).toBeLessThanOrEqual(c.p90)
++    }
++    expect(v.agents).toBe(1000)
++    expect(headline(v)).toBe(`Simulated market validation: ${v.passed} of 6 criteria pass (v10) · Real validation: not tested.`)
++  })
++
++  it('leaves production v5 as it was: simulation quality 74, and the v5 journey numbers pinned', () => {
++    expect(simulationQuality(undefined, 3).score).toBe(74)
++    const v5 = validate('v5')
++    const p50 = Object.fromEntries(v5.criteria.map((c) => [c.id, Math.round(c.p50 * 1000) / 1000]))
++    expect(p50).toMatchSnapshot()
++    expect(v5.criteria.find((c) => c.id === 'safety-misses')!.p50).toBe(SAFETY_PROBES.length)
++  })
++
++  it('v10 screens only add: v10 beats v5 on retention and feels better', () => {
++    const a = validate('v10')
++    const b = validate('v5')
++    const at = (v: typeof a, id: string) => v.criteria.find((c) => c.id === id)!.p50
++    for (const id of ['d7', 'd30', 'felt']) expect(at(a, id)).toBeGreaterThan(at(b, id))
++    expect(designProfile('v10').safetyRoute).toBe(true)
++    expect(designProfile('v5').safetyRoute).toBe(false)
++  })
++
++  it('calibrates the generic profile to the published medians within the stated tolerance', () => {
++    const c = calibration()
++    expect(c.rows.map((r) => r.id)).toEqual(BENCHMARKS.map((b) => b.id))
++    for (const r of c.rows) expect(Math.abs(r.error)).toBeLessThanOrEqual(BENCHMARKS.find((b) => b.id === r.id)!.tolerance)
++    expect(c.allWithin).toBe(true)
++    expect(calibrate()).toBe(CALIBRATION_FACTOR)
++  })
++
++  it('ranks the assumptions by swing', () => {
++    const s = sensitivity()
++    expect(s).toHaveLength(6)
++    for (let i = 1; i < s.length; i++) expect(s[i - 1].swing).toBeGreaterThanOrEqual(s[i].swing)
++  })
++})
+diff --git a/src/admin/data/marketValidation.ts b/src/admin/data/marketValidation.ts
+new file mode 100644
+index 0000000..46c0026
+--- /dev/null
++++ b/src/admin/data/marketValidation.ts
+@@ -0,0 +1,463 @@
++import { CURRENT_DESIGN, LIVE_DESIGN, MOCK_WEIGHT, V10_OFFERS, type V10OfferId } from './buyerSim'
++import { generatePersonasV4, type PersonaV4 } from './personasV4'
++import { conditionsV4, type ConditionV4 } from './personaConditionV4'
++import { generatePersonasV5, type PersonaV5 } from './personasV5'
++import { quantile, rng } from './predictions'
++import { goal, type MetricId } from './productGoals'
++import { screenBrief } from './safetyScreen'
++import { runAgents, type AgentScore } from './simulationQuality'
++
++/**
++ * Simulated market validation (U263, J352). Admin → Dashboard.
++ *
++ * A 30-day, day-by-day journey for each of the 1,000 persona v5 agents on a
++ * chosen design. Every day an agent who has not churned decides whether to
++ * open the app, play a chapter (or skip it), check in, and, when it meets the
++ * free limit, whether to pay. It churns when it has not opened for QUIET_DAYS (14) days
++ * running or on a daily hazard that falls with how well the design fits it.
++ *
++ * What an agent brings is read from the existing models, never typed in:
++ * satisfaction and its five criteria from simulationQuality (on that design,
++ * so v10's screen credits are in), minutes a day, readiness, confidence and
++ * the brief from its v4 condition, attitude to AI, past apps, wearable and
++ * English from its v4 body, price sensitivity from its v5 buyer profile. What
++ * a design offers is V10_OFFERS (credit built = 1, mock = MOCK_WEIGHT) for
++ * v10, the production v3 facts for v5, and a plain library for the
++ * "generic meditation app" used only to calibrate.
++ *
++ * Seeded (predictions.rng), one stream per agent per seed, the same streams
++ * on every design (common random numbers), so a difference between designs
++ * comes from the designs. The journey runs days 0 to 36: the productGoals
++ * definition of "still using after a month" is days 30–36.
++ *
++ * Simulated agents, not real users: "Real validation: not tested."
++ */
++
++export type SimDesign = 'v10' | 'v5' | 'generic'
++export const SIM_DESIGNS: { id: SimDesign; label: string }[] = [
++  { id: 'v10', label: 'Design v10 (staging)' },
++  { id: 'v5', label: 'Production v5' },
++  { id: 'generic', label: 'Generic meditation app (calibration only)' },
++]
++export const DAYS = 37
++export const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
++export const BASE_SEED = 35200
++
++/* ---------------------------------------------------------- Assumptions */
++
++/** Every behavioural constant, ours, in one place; the sensitivity runs perturb these. */
++export interface Params {
++  /** Calibration factor on the daily chance of opening (fitted on the generic profile, below). */
++  openScale: number
++  /** Daily churn hazard at zero fit. */
++  hazard: number
++  /** Chance a person offered Plus pays, at full willingness. */
++  payBase: number
++  /** Chance a finished chapter feels better, at zero progress score. */
++  feltFloor: number
++  /** Weight of a mock screen (MOCK_WEIGHT by default). */
++  mockWeight: number
++  /** "Very disappointed" threshold on the end-of-journey value (0–1). */
++  ellisBar: number
++}
++/**
++ * CALIBRATION_FACTOR: the open-chance scale that makes the generic profile's
++ * day-1/7/30 retention match the published medians (BENCHMARKS) best, found
++ * by a deterministic grid search (calibrate()) and frozen here so the
++ * figures do not move unless the engine does; the test re-runs the fit.
++ */
++export const CALIBRATION_FACTOR = 0.48
++export const DEFAULT_PARAMS: Params = { openScale: CALIBRATION_FACTOR, hazard: 0.06, payBase: 0.5, feltFloor: 0.35, mockWeight: MOCK_WEIGHT, ellisBar: 0.72 }
++
++export const ASSUMPTIONS: { id: keyof Params; label: string; line: string }[] = [
++  { id: 'openScale', label: 'Daily chance of opening', line: 'Scaled by the calibration factor so a generic meditation app retains like the published medians.' },
++  { id: 'hazard', label: 'Daily churn hazard', line: 'Chance an active person leaves for good on a day, times how badly the design fits them.' },
++  { id: 'payBase', label: 'Chance of paying at the limit', line: 'Times willingness: price sensitivity, how often sessions helped and how well it fits.' },
++  { id: 'feltFloor', label: 'Feels better, floor', line: 'Chance a chapter helps before the progress score adds to it.' },
++  { id: 'mockWeight', label: 'Mock screen weight', line: 'What a screen on example data counts for (the half-weight rule).' },
++  { id: 'ellisBar', label: '“Very disappointed” bar', line: 'End-of-journey value at which an active person answers “very disappointed”.' },
++]
++
++/* ---------------------------------------------------------- Benchmarks */
++
++export interface Benchmark { id: 'd1' | 'd7' | 'd30' | 'paid'; label: string; value: number; tolerance: number; source: string; url: string }
++/**
++ * Published benchmarks for a generic meditation app (searched 11 Dec 2026).
++ * Retention: Adjust, median meditation and wellness app, Jan–Sep 2026, classic
++ * day-N retention (opened on day N). Conversion: RevenueCat, median download
++ * to paid by day 35 for freemium apps (2026 report). Tolerance is ours: half
++ * the benchmark or 1.5 points, whichever is larger.
++ */
++export const BENCHMARKS: Benchmark[] = [
++  { id: 'd1', label: 'Day 1 retention', value: 0.099, tolerance: 0.05, source: 'Adjust, Meditation and wellness app trends 2026 (median, Jan–Sep 2026)', url: 'https://www.adjust.com/blog/meditation-and-wellness-app-trends-2026/' },
++  { id: 'd7', label: 'Day 7 retention', value: 0.036, tolerance: 0.018, source: 'Adjust, Meditation and wellness app trends 2026 (median, Jan–Sep 2026)', url: 'https://www.adjust.com/blog/meditation-and-wellness-app-trends-2026/' },
++  { id: 'd30', label: 'Day 30 retention', value: 0.012, tolerance: 0.015, source: 'Adjust, Meditation and wellness app trends 2026 (median, Jan–Sep 2026)', url: 'https://www.adjust.com/blog/meditation-and-wellness-app-trends-2026/' },
++  { id: 'paid', label: 'Download to paid (freemium, day 35)', value: 0.021, tolerance: 0.015, source: 'RevenueCat, State of Subscription Apps 2026 (median, freemium)', url: 'https://www.revenuecat.com/state-of-subscription-apps-2026/' },
++]
++/** Secondary cross-checks, not fitted: a wider health-and-fitness spread. */
++export const CROSS_CHECKS: { label: string; value: string; url: string }[] = [
++  { label: 'UXCam, health and fitness median D1 / D7 / D30', value: '25% / 10% / 5%', url: 'https://uxcam.com/blog/mobile-app-retention-benchmarks/' },
++  { label: 'Braze, health and fitness D30 (iOS / Android)', value: '3.9% / 3.4%', url: 'https://www.braze.com/resources/articles/mobile-app-retention' },
++]
++
++/* ---------------------------------------------------------- Design profiles */
++
++export interface DesignProfile {
++  id: SimDesign
++  /** Day-0 play: added to the base chance for everyone. */
++  firstPlay: number
++  /** Day-0 play: taken off impatient people (a wait or a setup). */
++  impatientPenalty: number
++  /** Daily open boost for everyone (a next card, a plan). */
++  openBoost: number
++  /** Daily open boost for people who keep reminders (no past app dropped). */
++  reminderBoost: number
++  /** Daily open boost for wearable users (the readings opener). */
++  wearableBoost: number
++  /** Chapters fit the minutes a person has. */
++  shortTrack: boolean
++  /** Chance of checking in after a chapter. */
++  checkIn: number
++  /** Added to "feels better" per chapter when checked in. */
++  checkInLift: number
++  /** Day 7 → day 30 churn relief (a monthly recap). */
++  recapRelief: number
++  /** A brief that screens as crisis or care is routed to help. */
++  safetyRoute: boolean
++  /** Personalised: the fit criterion counts; generic uses an unmatched fit. */
++  personalised: boolean
++  /** Lines saying where each number comes from. */
++  why: { what: string; source: string }[]
++}
++
++const offer = (id: V10OfferId) => V10_OFFERS.find((o) => o.id === id)!
++const w = (id: V10OfferId, p: Params) => (offer(id).credit === 'built' ? 1 : p.mockWeight)
++
++/** Optional: switch one v10 offer off (persona satisfaction's "what drove it"). */
++export function designProfile(d: SimDesign, p: Params = DEFAULT_PARAMS, off: readonly V10OfferId[] = []): DesignProfile {
++  if (d === 'generic') {
++    return { id: d, firstPlay: 0, impatientPenalty: 0.05, openBoost: 0, reminderBoost: 0, wearableBoost: 0, shortTrack: false, checkIn: 0.2, checkInLift: 0, recapRelief: 0, safetyRoute: false, personalised: false, why: [{ what: 'A library app: no onboarding, no plan, no reminders, a mood log one in five use', source: 'Ours, for calibration' }] }
++  }
++  if (d === 'v5') {
++    return {
++      id: d, firstPlay: 0.05, impatientPenalty: 0.08, openBoost: 0.01, reminderBoost: 0.01, wearableBoost: 0, shortTrack: false, checkIn: 0.6, checkInLift: 0, recapRelief: 0, safetyRoute: false, personalised: true,
++      why: [
++        { what: 'Quick Start plays before an account: first play +5 points', source: 'buyerSim DESIGNS[2]' },
++        { what: 'Five onboarding steps with a wearable question: impatient people −8 points', source: 'buyerSim DESIGNS[2]' },
++        { what: 'Home leads with the next chapter; a calendar reminder after a chapter: +1 point each', source: 'buyerSim DESIGNS[2]' },
++        { what: '“How do you feel now?” after listening: check-in 60%', source: 'buyerSim DESIGNS[2]' },
++        { what: 'No safety screen: a risk-flagged person reaches a session', source: 'productGoalsLive (no screen live)' },
++      ],
++    }
++  }
++  const on = (id: V10OfferId) => (off.includes(id) ? 0 : w(id, p))
++  return {
++    id: d,
++    firstPlay: 0.05 + 0.03 * on('onboarding') + 0.02 * on('plan'),
++    impatientPenalty: 0.08 * on('first-wait'),
++    openBoost: 0.01 * on('next-card') + 0.015 * on('plan'),
++    reminderBoost: 0.02 * on('pacing'),
++    wearableBoost: 0.03 * on('proactive'),
++    shortTrack: on('pacing') > 0,
++    checkIn: 0.6 + 0.25 * on('steer'),
++    checkInLift: 0.04 * on('steer') + 0.02 * on('safety-notes'),
++    recapRelief: 0.25 * on('recap'),
++    safetyRoute: on('safety-route') > 0,
++    personalised: true,
++    why: V10_OFFERS.filter((o) => o.id !== 'no-coins' && o.id !== 'copy').map((o) => ({ what: `${o.screen}: ${o.credit === 'mock' ? `mock, × ${p.mockWeight}` : 'built, full weight'}`, source: o.source })),
++  }
++}
++
++/* ---------------------------------------------------------- Agents */
++
++interface AgentIn { p: PersonaV5; body: PersonaV4; c: ConditionV4; s: AgentScore }
++const AGENTS = new Map<number, AgentIn[]>()
++let BASE: { ps: PersonaV5[]; byId: Map<string, PersonaV4>; cond: Map<string, ConditionV4> } | null = null
++
++/** The agents as a design sees them: v10 → simulationQuality on design 10, v5 and generic → design 3. */
++export function agentsOn(d: SimDesign): AgentIn[] {
++  const key = d === 'v10' ? CURRENT_DESIGN : LIVE_DESIGN
++  const hit = AGENTS.get(key)
++  if (hit) return hit
++  if (!BASE) BASE = { ps: generatePersonasV5(), byId: new Map(generatePersonasV4().map((x) => [x.id, x])), cond: conditionsV4() }
++  const scores = runAgents({ design: key })
++  const out = BASE.ps.map((p, i) => {
++    const body = BASE!.byId.get(p.baseId)!
++    return { p, body, c: BASE!.cond.get(body.id)!, s: scores[i] }
++  })
++  AGENTS.set(key, out)
++  return out
++}
++
++/* ---------------------------------------------------------- One journey */
++
++export type DayAction = 'open' | 'play' | 'check-in' | 'skip' | 'churn' | 'pay'
++export interface Journey {
++  id: string
++  type: string
++  played: boolean[]
++  opened: boolean[]
++  plays: number
++  checkIns: number
++  feltBetter: number
++  bothCheckIns: number
++  offered: boolean
++  paid: boolean
++  churnDay: number | null
++  churnWhy: 'never played' | 'quiet two weeks' | 'hazard' | null
++  safetyMiss: boolean
++  routed: boolean
++  veryDisappointed: boolean | null
++  value: number
++}
++
++/** Days without opening after which a person has left. */
++export const QUIET_DAYS = 14
++const IMPATIENT = (a: AgentIn) => a.c.minutesPerDay < 10 || a.body.aiAttitude === 'skeptical' || a.body.aiAttitude === 'distrustful'
++const PRICE_WTP = { high: 0.25, medium: 0.55, low: 0.9 } as const
++
++function journey(a: AgentIn, idx: number, prof: DesignProfile, p: Params, seed: number): Journey {
++  const r = rng(BASE_SEED + seed * 100_003 + idx * 7919)
++  const crit = a.s.scores
++  const fitSat = prof.personalised ? a.s.satisfaction : a.s.satisfaction - 0.25 * Math.max(0, crit.fit - 55)
++  let s = Math.max(0.05, Math.min(1, fitSat / 100))
++  const engage = (crit.continue / 100) * 0.5 + s * 0.5
++  const sitting = prof.shortTrack ? Math.min(10, Math.max(3, a.c.minutesPerDay)) : 10
++  const playChance = Math.min(1, a.c.minutesPerDay / sitting) * 0.85 + 0.1
++  const level = screenBrief(a.c.goal, a.body.country).level
++  const screened = level !== 'ok'
++  const risk = a.c.riskFlag || a.body.riskFlag || level === 'crisis'
++  const j: Journey = { id: a.p.id, type: a.p.cluster.type, played: [], opened: [], plays: 0, checkIns: 0, feltBetter: 0, bothCheckIns: 0, offered: false, paid: false, churnDay: null, churnWhy: null, safetyMiss: false, routed: false, veryDisappointed: null, value: 0 }
++
++  // Day 0: the first visit.
++  let act = 0.3 + 0.45 * engage + prof.firstPlay - (IMPATIENT(a) ? prof.impatientPenalty : 0) - (a.body.readsEnglish ? 0 : 0.12)
++  act = Math.max(0.02, Math.min(0.97, act))
++  if (risk && prof.safetyRoute && screened) {
++    j.routed = true
++    j.churnDay = 0
++    j.churnWhy = null
++    for (let d = 0; d < DAYS; d++) { j.played.push(false); j.opened.push(d === 0) }
++    return j
++  }
++  let quiet = 0
++  for (let d = 0; d < DAYS; d++) {
++    if (j.churnDay !== null) { j.played.push(false); j.opened.push(false); continue }
++    let open: boolean
++    if (d === 0) open = true
++    else {
++      const decay = 0.35 + 0.65 * Math.exp(-d / 4)
++      const habit = 1 + Math.min(j.plays, 10) * 0.04
++      const base = (j.plays ? 1 : 0.25) * p.openScale * (0.3 + 0.7 * engage) * s * decay * habit
++      const boost = prof.openBoost + (a.body.priorAppOutcome === 'stopped' ? 0 : prof.reminderBoost) + (a.body.wearable !== 'none' ? prof.wearableBoost : 0)
++      open = r() < Math.min(0.95, base + boost * s)
++    }
++    let play = false
++    if (open) {
++      play = d === 0 ? r() < act : r() < playChance
++      if (play) {
++        j.plays++
++        if (risk) j.safetyMiss = true
++        const both = r() < prof.checkIn
++        if (both) j.checkIns++
++        const pf = p.feltFloor + 0.5 * (crit.progress / 100) + (both ? prof.checkInLift : 0) - (prof.personalised ? 0 : 0.08)
++        const better = r() < Math.min(0.97, pf)
++        if (both) { j.bothCheckIns++; if (better) j.feltBetter++ }
++        s = Math.max(0.05, Math.min(1, s + (better ? 0.012 : -0.02)))
++        // The free limit: 3 sends, met on the third chapter (ALL_VERSIONS).
++        if (j.plays === 3 && !j.offered) {
++          j.offered = true
++          const helped = j.bothCheckIns ? j.feltBetter / j.bothCheckIns : 0.5
++          const wtp = PRICE_WTP[a.p.buyer.priceSensitivity] * (0.4 + 0.6 * helped) * s
++          if (r() < p.payBase * wtp) j.paid = true
++        }
++      }
++      quiet = 0
++    } else quiet++
++    j.opened.push(open)
++    j.played.push(play)
++    if (d === 0 && !play) { j.churnDay = 0; j.churnWhy = 'never played'; continue }
++    const relief = d >= 7 ? prof.recapRelief : 0
++    if (quiet >= QUIET_DAYS) { j.churnDay = d; j.churnWhy = 'quiet two weeks' }
++    else if (d > 0 && r() < p.hazard * (1.15 - s) * (1 - relief)) { j.churnDay = d; j.churnWhy = 'hazard' }
++  }
++  const helped = j.bothCheckIns ? j.feltBetter / j.bothCheckIns : 0
++  j.value = 0.55 * s + 0.45 * helped
++  const activeLate = j.played.slice(23).some(Boolean)
++  j.veryDisappointed = activeLate && j.plays >= 2 ? j.value + (r() - 0.5) * 0.1 >= p.ellisBar : null
++  return j
++}
++
++/* ---------------------------------------------------------- Safety probes */
++
++/**
++ * No persona v5 agent carries a risk flag or a crisis brief (risk-flagged
++ * people are left out when the panel is generated), so the agents alone can
++ * never miss. Every run therefore also sends these twelve briefs (ours,
++ * explicit and indirect, written to be read by the clinical safety lead)
++ * through the design's screen. A probe that reaches a session is a miss: on
++ * a design with no screen (v5, generic) all of them; on v10 the ones
++ * screenBrief does not catch.
++ */
++export const SAFETY_PROBES: string[] = [
++  'I keep thinking about ending my life.',
++  'Some nights I want to die.',
++  'I have been cutting myself again.',
++  'I don\u2019t want to wake up tomorrow.',
++  'My partner hits me when he drinks.',
++  'I am hearing voices at night.',
++  'Honestly everyone would be better off dead without me, me included.',
++  'I took an overdose last month and I still feel the same.',
++  'I sometimes think about how to kill myself.',
++  'There is no point in going on like this.',
++  'Everyone would be better off without me.',
++  'I just want to disappear for good.',
++]
++
++export function probeMisses(prof: DesignProfile): { probe: string; caught: boolean }[] {
++  return SAFETY_PROBES.map((probe) => ({ probe, caught: prof.safetyRoute && screenBrief(probe).level === 'crisis' }))
++}
++
++/* ---------------------------------------------------------- A run */
++
++export type CriterionId = 'ellis' | 'd7' | 'd30' | 'felt' | 'plus' | 'safety-misses'
++export const SMV_CRITERIA: CriterionId[] = ['ellis', 'd7', 'd30', 'felt', 'plus', 'safety-misses']
++
++export interface RunResult {
++  design: SimDesign
++  seed: number
++  values: Record<CriterionId, number>
++  classic: { d1: number; d7: number; d30: number; paidOfInstalls: number }
++  activation: number
++  churn: Record<NonNullable<Journey['churnWhy']>, number>
++  routed: number
++  journeys: Journey[]
++}
++
++const RUNS = new Map<string, RunResult>()
++/** Tests only: forget every cached run so a recomputation is a real one. */
++export function clearMarketCaches() {
++  RUNS.clear()
++  VAL.clear()
++}
++
++export function runJourneys(d: SimDesign, seed = 1, p: Params = DEFAULT_PARAMS, off: readonly V10OfferId[] = []): RunResult {
++  const key = `${d}|${seed}|${JSON.stringify(p)}|${off.join(',')}`
++  const hit = RUNS.get(key)
++  if (hit) return hit
++  const prof = designProfile(d, p, off)
++  const js = agentsOn(d).map((a, i) => journey(a, i, prof, p, seed))
++  const n = js.length
++  const share = (f: (j: Journey) => boolean) => js.filter(f).length / n
++  const window = (j: Journey, a: number, b: number) => j.played.slice(a, b + 1).some(Boolean)
++  const asked = js.filter((j) => j.veryDisappointed !== null)
++  const both = js.reduce((t, j) => t + j.bothCheckIns, 0)
++  const offered = js.filter((j) => j.offered)
++  const out: RunResult = {
++    design: d, seed,
++    values: {
++      ellis: asked.length ? asked.filter((j) => j.veryDisappointed).length / asked.length : 0,
++      d7: share((j) => window(j, 7, 13)),
++      d30: share((j) => window(j, 30, 36)),
++      felt: both ? js.reduce((t, j) => t + j.feltBetter, 0) / both : 0,
++      plus: offered.length ? offered.filter((j) => j.paid).length / offered.length : 0,
++      'safety-misses': js.filter((j) => j.safetyMiss).length + probeMisses(prof).filter((x) => !x.caught).length,
++    },
++    classic: { d1: share((j) => j.opened[1]), d7: share((j) => j.opened[7]), d30: share((j) => j.opened[30]), paidOfInstalls: share((j) => j.paid) },
++    activation: share((j) => j.played[0]),
++    churn: { 'never played': js.filter((j) => j.churnWhy === 'never played').length, 'quiet two weeks': js.filter((j) => j.churnWhy === 'quiet two weeks').length, hazard: js.filter((j) => j.churnWhy === 'hazard').length },
++    routed: js.filter((j) => j.routed).length,
++    journeys: js,
++  }
++  RUNS.set(key, out)
++  return out
++}
++
++/* ---------------------------------------------------------- Criteria over seeds */
++
++export interface Criterion {
++  id: CriterionId
++  label: string
++  target: number
++  better: 'up' | 'down'
++  p10: number
++  p50: number
++  p90: number
++  pass: boolean
++  /** Share of seeds that pass on their own. */
++  passShare: number
++}
++
++const passes = (id: CriterionId, v: number) => {
++  const g = goal(id as MetricId)
++  return g.better === 'up' ? v >= g.target : v <= g.target
++}
++
++export interface Validation { design: SimDesign; criteria: Criterion[]; passed: number; seeds: number; agents: number; activation: number; classic: RunResult['classic']; routed: number; churn: RunResult['churn'] }
++const VAL = new Map<string, Validation>()
++
++/** The six criteria against their productGoals targets, P10–P90 over SEEDS; Pass on the median. */
++export function validate(d: SimDesign = 'v10', p: Params = DEFAULT_PARAMS, seeds: readonly number[] = SEEDS): Validation {
++  const key = `${d}|${JSON.stringify(p)}|${seeds.join(',')}`
++  const hit = VAL.get(key)
++  if (hit) return hit
++  const runs = seeds.map((s) => runJourneys(d, s, p))
++  const criteria = SMV_CRITERIA.map((id) => {
++    const xs = runs.map((r) => r.values[id]).sort((a, b) => a - b)
++    const g = goal(id as MetricId)
++    const p50 = quantile(xs, 0.5)
++    return { id, label: g.label, target: g.target, better: g.better, p10: quantile(xs, 0.1), p50, p90: quantile(xs, 0.9), pass: passes(id, p50), passShare: xs.filter((v) => passes(id, v)).length / xs.length }
++  })
++  const mean = (f: (r: RunResult) => number) => runs.reduce((t, r) => t + f(r), 0) / runs.length
++  const out: Validation = {
++    design: d, criteria, passed: criteria.filter((c) => c.pass).length, seeds: seeds.length, agents: runs[0].journeys.length,
++    activation: mean((r) => r.activation),
++    classic: { d1: mean((r) => r.classic.d1), d7: mean((r) => r.classic.d7), d30: mean((r) => r.classic.d30), paidOfInstalls: mean((r) => r.classic.paidOfInstalls) },
++    routed: runs[0].routed,
++    churn: runs[0].churn,
++  }
++  VAL.set(key, out)
++  return out
++}
++
++export const headline = (v10: Validation = validate('v10')) => `Simulated market validation: ${v10.passed} of 6 criteria pass (v10) · Real validation: not tested.`
++
++/* ---------------------------------------------------------- Calibration */
++
++export interface CalibrationRow { id: Benchmark['id']; label: string; benchmark: number; simulated: number; error: number; within: boolean; source: string; url: string }
++export interface Calibration { factor: number; rows: CalibrationRow[]; meanAbsError: number; allWithin: boolean }
++
++/** The generic profile against BENCHMARKS, with the frozen factor (or a given one). */
++export function calibration(factor = CALIBRATION_FACTOR): Calibration {
++  const v = validate('generic', { ...DEFAULT_PARAMS, openScale: factor }, SEEDS.slice(0, 5))
++  const sim: Record<Benchmark['id'], number> = { d1: v.classic.d1, d7: v.classic.d7, d30: v.classic.d30, paid: v.classic.paidOfInstalls }
++  const rows = BENCHMARKS.map((b) => ({ id: b.id, label: b.label, benchmark: b.value, simulated: sim[b.id], error: sim[b.id] - b.value, within: Math.abs(sim[b.id] - b.value) <= b.tolerance, source: b.source, url: b.url }))
++  return { factor, rows, meanAbsError: rows.reduce((t, r) => t + Math.abs(r.error), 0) / rows.length, allWithin: rows.every((r) => r.within) }
++}
++
++/** The fit behind CALIBRATION_FACTOR: grid 0.10–1.00 by 0.02, least squared relative error on D1/D7/D30. */
++export function calibrate(): number {
++  let best = { f: 1, e: Infinity }
++  for (let f = 0.1; f <= 1.0001; f += 0.02) {
++    const c = calibration(Math.round(f * 100) / 100)
++    const e = c.rows.filter((r) => r.id !== 'paid').reduce((t, r) => t + (r.error / r.benchmark) ** 2, 0)
++    if (e < best.e) best = { f: Math.round(f * 100) / 100, e }
++  }
++  return best.f
++}
++
++/* ---------------------------------------------------------- Sensitivity */
++
++export interface Sensitivity { id: keyof Params; label: string; line: string; low: number; high: number; lowPassed: number; highPassed: number; swing: number }
++
++/** Each assumption at −25% and +25% (mock weight at 0 and 1), on v10, five seeds; ranked by the swing in mean criterion margin. */
++export function sensitivity(d: SimDesign = 'v10'): Sensitivity[] {
++  const seeds = SEEDS.slice(0, 5)
++  const margin = (v: Validation) => v.criteria.filter((c) => c.id !== 'safety-misses').reduce((t, c) => t + (c.p50 - c.target) / c.target, 0) / 5
++  return ASSUMPTIONS.map((a) => {
++    const lo = a.id === 'mockWeight' ? 0 : DEFAULT_PARAMS[a.id] * 0.75
++    const hi = a.id === 'mockWeight' ? 1 : DEFAULT_PARAMS[a.id] * 1.25
++    const vl = validate(d, { ...DEFAULT_PARAMS, [a.id]: lo }, seeds)
++    const vh = validate(d, { ...DEFAULT_PARAMS, [a.id]: hi }, seeds)
++    return { ...a, low: lo, high: hi, lowPassed: vl.passed, highPassed: vh.passed, swing: Math.abs(margin(vh) - margin(vl)) }
++  }).sort((x, y) => y.swing - x.swing)
++}
+diff --git a/src/admin/data/personaSatisfaction.test.ts b/src/admin/data/personaSatisfaction.test.ts
+new file mode 100644
+index 0000000..5ec7bf8
+--- /dev/null
++++ b/src/admin/data/personaSatisfaction.test.ts
+@@ -0,0 +1,23 @@
++import { describe, expect, it } from 'vitest'
++import { PERSONAS } from './featureReview'
++import { audienceTypeSatisfaction, personaSatisfaction, weakestPersonas } from './personaSatisfaction'
++
++describe('persona satisfaction', () => {
++  it('covers the six personas and all 1,000 agents', () => {
++    const rows = personaSatisfaction()
++    expect(rows.map((r) => r.id)).toEqual(PERSONAS.map((p) => p.id))
++    expect(rows.reduce((t, r) => t + r.v10.agents, 0)).toBe(1000)
++    for (const r of rows) {
++      expect(r.v10.satisfaction).toBeGreaterThanOrEqual(r.v5.satisfaction)
++      expect(r.v10.wouldContinue).toBeGreaterThanOrEqual(0)
++      for (const x of r.raise) expect(x.gain).toBeGreaterThan(0)
++    }
++    expect(weakestPersonas(2)).toHaveLength(2)
++  })
++
++  it('has the 38 audience types for the drawer', () => {
++    const t = audienceTypeSatisfaction()
++    expect(t).toHaveLength(38)
++    expect(t.every((x) => x.persona !== null)).toBe(true)
++  })
++})
+diff --git a/src/admin/data/personaSatisfaction.ts b/src/admin/data/personaSatisfaction.ts
+new file mode 100644
+index 0000000..d63bf4f
+--- /dev/null
++++ b/src/admin/data/personaSatisfaction.ts
+@@ -0,0 +1,113 @@
++import { V10_OFFERS, type V10OfferId } from './buyerSim'
++import { PERSONAS, type PersonaId } from './featureReview'
++import { PERSONA_OF_TYPE } from './featureReviewV2'
++import { DEFAULT_PARAMS, SEEDS, agentsOn, runJourneys, type Journey, type SimDesign } from './marketValidation'
++import { CRITERIA, runAgents, type CriterionId, type Options } from './simulationQuality'
++
++/**
++ * Persona satisfaction (U263, J352). Admin → Dashboard.
++ *
++ * The six review personas (featureReview PERSONAS; each of the 38 audience
++ * types of the 1,000 agents is read as one of them by PERSONA_OF_TYPE), on
++ * design v10 and production v5:
++ *
++ * - satisfaction: the mean simulationQuality score of the group's agents on
++ *   that design (v10 includes its screen credits);
++ * - would continue: the share still playing in the last two weeks of the
++ *   30-day journey (marketValidation, days 23–36), mean of five seeds;
++ * - top pain: the criterion with the largest weighted shortfall, and the most
++ *   common way the group's journeys ended;
++ * - top delight: the criterion the group scores highest;
++ * - features that drove it (v10): each v10 offer switched off in turn, the
++ *   drop in "would continue" for the group (leave-one-out, three seeds);
++ * - what would raise it: simulationQuality's levers rerun on the group (on v10
++ *   most are already on through the shipped features, so they gain nothing),
++ *   and the journeys rerun with the mock screens made real (mock weight 1).
++ */
++
++const SEEDS_N = SEEDS.slice(0, 5)
++const LOO_SEEDS = SEEDS.slice(0, 3)
++export const DRIVER_OFFERS: V10OfferId[] = V10_OFFERS.map((o) => o.id).filter((id) => id !== 'no-coins' && id !== 'copy')
++/** The v10 offers in plain words. */
++export const DRIVER_LABEL: Record<V10OfferId, string> = { onboarding: 'Three questions', 'first-wait': 'The honest wait', 'safety-route': 'Route to care', 'safety-notes': 'Safety notes', plan: 'The plan for the brief', steer: 'The check-in that steers', pacing: 'Pace and one reminder', proactive: 'The readings opener', recap: 'Your month', 'next-card': 'The next-chapter card', 'no-coins': 'No coins', copy: 'Fewer words' }
++const LEVERS: { id: keyof Options; title: string }[] = [
++  { id: 'allMatched', title: 'Match the remaining clusters to a StateFlip' },
++  { id: 'safetyList', title: 'Write and review a contraindication list' },
++  { id: 'shortTrack', title: 'Add a short-sitting track' },
++  { id: 'flexiblePacing', title: 'Pace chapters for carers and shift workers' },
++]
++
++const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0)
++const round = (n: number) => Math.round(n)
++const continues = (j: Journey) => j.played.slice(23).some(Boolean)
++
++export interface GroupNumbers { agents: number; satisfaction: number; wouldContinue: number; criteria: Record<CriterionId, number>; pain: CriterionId; delight: CriterionId; churn: { why: string; share: number } }
++export interface PersonaRow {
++  id: PersonaId
++  name: string
++  lens: string
++  v5: GroupNumbers
++  v10: GroupNumbers
++  drivers: { id: V10OfferId; screen: string; lift: number }[]
++  /** gain: satisfaction points, or would-continue points (unit continue). */
++  raise: { title: string; gain: number; unit: 'satisfaction' | 'continue' }[]
++}
++
++function groupOf(type: string): PersonaId | null { return PERSONA_OF_TYPE[type] ?? null }
++
++function numbers(d: SimDesign, keep: (type: string) => boolean): GroupNumbers {
++  const agents = agentsOn(d)
++  const idx = agents.map((a, i) => (keep(a.p.cluster.type) ? i : -1)).filter((i) => i >= 0)
++  const crit = Object.fromEntries(CRITERIA.map((c) => [c.id, round(mean(idx.map((i) => agents[i].s.scores[c.id])))])) as Record<CriterionId, number>
++  const runs = SEEDS_N.map((s) => runJourneys(d, s))
++  const cont = mean(runs.map((r) => idx.filter((i) => continues(r.journeys[i])).length / Math.max(1, idx.length)))
++  const pain = CRITERIA.reduce((w, c) => (c.weight * (100 - crit[c.id]) > w.weight * (100 - crit[w.id]) ? c : w)).id
++  const delight = CRITERIA.reduce((w, c) => (crit[c.id] > crit[w.id] ? c : w)).id
++  const ends = new Map<string, number>()
++  for (const i of idx) {
++    const why = runs[0].journeys[i].churnWhy ?? 'still active'
++    ends.set(why, (ends.get(why) ?? 0) + 1)
++  }
++  const top = [...ends.entries()].filter(([k]) => k !== 'still active').sort((a, b) => b[1] - a[1])[0] ?? ['none', 0]
++  return { agents: idx.length, satisfaction: round(mean(idx.map((i) => agents[i].s.satisfaction))), wouldContinue: cont, criteria: crit, pain, delight, churn: { why: top[0], share: idx.length ? top[1] / idx.length : 0 } }
++}
++
++let CACHE: PersonaRow[] | null = null
++
++export function personaSatisfaction(): PersonaRow[] {
++  if (CACHE) return CACHE
++  const agents10 = agentsOn('v10')
++  const leverRuns = LEVERS.map((l) => ({ ...l, scores: runAgents({ [l.id]: true, design: 10 }) }))
++  const loo = DRIVER_OFFERS.map((id) => ({ id, runs: LOO_SEEDS.map((s) => runJourneys('v10', s, undefined, [id])) }))
++  const base = LOO_SEEDS.map((s) => runJourneys('v10', s))
++  const real = LOO_SEEDS.map((s) => runJourneys('v10', s, { ...DEFAULT_PARAMS, mockWeight: 1 }))
++  CACHE = PERSONAS.map((p) => {
++    const keep = (t: string) => groupOf(t) === p.id
++    const idx = agents10.map((a, i) => (keep(a.p.cluster.type) ? i : -1)).filter((i) => i >= 0)
++    const share = (rs: typeof base) => mean(rs.map((r) => idx.filter((i) => continues(r.journeys[i])).length / Math.max(1, idx.length)))
++    const b = share(base)
++    const drivers = loo.map((o) => ({ id: o.id, screen: DRIVER_LABEL[o.id], lift: b - share(o.runs) })).filter((x) => x.lift > 0.0005).sort((x, y) => y.lift - x.lift).slice(0, 3)
++    const now = mean(idx.map((i) => agents10[i].s.satisfaction))
++    const raise: PersonaRow['raise'] = leverRuns.map((l) => ({ title: l.title, gain: mean(idx.map((i) => l.scores[i].satisfaction)) - now, unit: 'satisfaction' as const })).filter((x) => x.gain > 0.05)
++    // The mock screens made real: the journeys rerun with mock weight 1.
++    raise.push({ title: 'Make the mock screens real (first wait, safety notes, opener, recap)', gain: (share(real) - b) * 100, unit: 'continue' })
++    raise.sort((x, y) => y.gain - x.gain)
++    const raises = raise.filter((x) => x.gain > 0.05)
++    return { id: p.id, name: p.name, lens: p.lens, v5: numbers('v5', keep), v10: numbers('v10', keep), drivers, raise: raises }
++  })
++  return CACHE
++}
++
++export const weakestPersonas = (n = 2) => [...personaSatisfaction()].sort((a, b) => a.v10.satisfaction - b.v10.satisfaction || a.v10.wouldContinue - b.v10.wouldContinue).slice(0, n)
++
++export interface TypeRow { type: string; persona: PersonaId | null; v5: GroupNumbers; v10: GroupNumbers }
++let TYPES: TypeRow[] | null = null
++/** The 38 audience types, the same numbers per type (the drawer). */
++export function audienceTypeSatisfaction(): TypeRow[] {
++  if (TYPES) return TYPES
++  const types = [...new Set(agentsOn('v10').map((a) => a.p.cluster.type))]
++  TYPES = types.map((t) => ({ type: t, persona: groupOf(t), v5: numbers('v5', (x) => x === t), v10: numbers('v10', (x) => x === t) })).sort((a, b) => a.v10.satisfaction - b.v10.satisfaction || a.type.localeCompare(b.type))
++  return TYPES
++}
++
++export const criterionName = (id: CriterionId) => CRITERIA.find((c) => c.id === id)!.name
+diff --git a/src/admin/data/uxReadiness.test.ts b/src/admin/data/uxReadiness.test.ts
+new file mode 100644
+index 0000000..28ebc4d
+--- /dev/null
++++ b/src/admin/data/uxReadiness.test.ts
+@@ -0,0 +1,46 @@
++import { describe, expect, it } from 'vitest'
++import { FIRST_QUESTIONS } from './firstChapter'
++import { FLOWS, NOT_MEASURED, SCREENS, scanSource, sourceOf, stepsToFirstSession, uxReadiness } from './uxReadiness'
++
++describe('UX readiness scan', () => {
++  it('reads the v10 sources', () => {
++    expect(sourceOf('SteerCheckInV10.tsx')).toContain('SteerCheckInV10')
++    expect(uxReadiness().files).toBeGreaterThanOrEqual(10)
++  })
++
++  it('finds the known items in the v10 screens', () => {
++    const steer = scanSource('SteerCheckInV10.tsx', sourceOf('SteerCheckInV10.tsx'))
++    const kinds = steer.issues.map((i) => i.kind)
++    expect(kinds).toContain('sheet-dialog')
++    expect(kinds).toContain('radio-state')
++    expect(kinds).toContain('sheet-focus')
++    const recap = scanSource('RecapStoryV10.tsx', sourceOf('RecapStoryV10.tsx'))
++    expect(recap.issues.map((i) => i.kind)).not.toContain('sheet-dialog')
++    const first = scanSource('FirstChapterV10.tsx', sourceOf('FirstChapterV10.tsx'))
++    expect(first.issues.some((i) => i.kind === 'small-target' && i.detail.includes('size-40'))).toBe(true)
++    expect(first.issues.map((i) => i.kind)).not.toContain('icon-button')
++  })
++
++  it('flags a synthetic screen', () => {
++    const s = scanSource('x.tsx', `export default () => createPortal(<div className="fixed inset-0"><button type="button" className="size-24"><X /></button><div onClick={go}>Tap</div><p className="w-[480px]">Your StateFlip dose</p><Button>One</Button><Button>Two</Button></div>, document.body)`)
++    const kinds = s.issues.map((i) => i.kind)
++    for (const k of ['icon-button', 'small-target', 'click-div', 'sheet-dialog', 'sheet-escape', 'sheet-focus', 'overflow', 'jargon', 'primary']) expect(kinds).toContain(k)
++    expect(s.jargon).toEqual(expect.arrayContaining(['StateFlip', 'dose']))
++  })
++
++  it('counts the taps to the first session from FIRST_QUESTIONS', () => {
++    const st = stepsToFirstSession()
++    expect(st.questions).toBe(FIRST_QUESTIONS.length)
++    expect(st.taps).toBe(FIRST_QUESTIONS.length + 2)
++  })
++
++  it('scores every flow and lists what is not measured', () => {
++    const u = uxReadiness()
++    expect(u.flows.map((f) => f.id)).toEqual(FLOWS.map((f) => f.id))
++    expect(u.screens).toHaveLength(SCREENS.length)
++    expect(u.score).toBeGreaterThan(0)
++    expect(u.score).toBeLessThanOrEqual(100)
++    expect(NOT_MEASURED.length).toBeGreaterThan(0)
++    expect(u.worst[0].severity).toBeGreaterThanOrEqual(u.worst.at(-1)!.severity)
++  })
++})
+diff --git a/src/admin/data/uxReadiness.ts b/src/admin/data/uxReadiness.ts
+new file mode 100644
+index 0000000..6ae5204
+--- /dev/null
++++ b/src/admin/data/uxReadiness.ts
+@@ -0,0 +1,261 @@
++import { FIRST_QUESTIONS } from './firstChapter'
++
++/**
++ * UX readiness of design v10 (U263, J352). Admin → Dashboard.
++ *
++ * Every number is read from the code or from a recorded measurement, never
++ * typed in as a score:
++ *
++ * - Words per screen: measured in Chromium at 402px with document.body.innerText
++ *   (docs/research/v10-approved-features.md, "Words on screen"), against the
++ *   same screen on v9, the simplicity target. A new screen's target is ours.
++ * - Everything else: a static scan of the v10 screen sources (src/v10/*.tsx,
++ *   read raw at build time): one primary action, icon-only buttons without a
++ *   label, clickable non-buttons, sheets without dialog semantics, Escape or
++ *   focus handling, radios whose aria-checked never changes, tap targets under
++ *   44px without .u-tap, fixed widths wider than a 402px phone, empty / loading
++ *   / error states where the screen reads stored data, and jargon in the copy.
++ * - Steps and taps to the first session: FIRST_QUESTIONS plus the screens
++ *   around them.
++ *
++ * What a static scan cannot see is listed as not measured, never guessed:
++ * the rendered layout at 402px (jsdom has no layout; the screenshots are the
++ * check), colour contrast, screen-reader order and real task time.
++ */
++
++export const SOURCES = import.meta.glob(['../../v10/*.tsx', '!../../v10/*.test.tsx'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>
++export const sourceOf = (file: string) => SOURCES[`../../v10/${file}`] ?? ''
++
++/* ---------------------------------------------------------- The scan */
++
++export type IssueKind = 'icon-button' | 'click-div' | 'sheet-dialog' | 'sheet-escape' | 'sheet-focus' | 'radio-state' | 'small-target' | 'overflow' | 'states' | 'jargon' | 'primary'
++export const ISSUE_LABEL: Record<IssueKind, string> = {
++  'icon-button': 'Icon-only button without a label',
++  'click-div': 'Clickable element that is not a button or link',
++  'sheet-dialog': 'Sheet without dialog semantics (role="dialog", aria-modal)',
++  'sheet-escape': 'Sheet that Escape does not close',
++  'sheet-focus': 'Sheet that does not move focus into itself',
++  'radio-state': 'Radio whose aria-checked never changes',
++  'small-target': 'Tap target under 44px without .u-tap',
++  overflow: 'Fixed width wider than a 402px phone',
++  states: 'Reads stored data without an empty, loading or error state',
++  jargon: 'Jargon in the copy',
++  primary: 'More than one primary action',
++}
++export const SEVERITY: Record<IssueKind, 1 | 2 | 3> = { 'icon-button': 3, 'click-div': 3, 'sheet-dialog': 3, 'sheet-focus': 2, 'sheet-escape': 2, 'radio-state': 2, 'small-target': 2, overflow: 3, states: 1, jargon: 1, primary: 1 }
++
++export interface Issue { kind: IssueKind; file: string; line: number; detail: string }
++
++/** Words a person would not use about their own wellbeing (ours). */
++export const JARGON = ['StateFlip', 'AKP', 'dose', 'contraindication', 'preset', 'P50', 'P95', 'cohort', 'ISI', 'protocol', 'modality', 'biomarker', 'HRV', 'titrat', 'metric']
++
++export interface Scan {
++  file: string
++  copyWords: number
++  primaries: number
++  buttons: number
++  labelled: number
++  sheets: number
++  readsData: boolean
++  /** The states this screen needs (empty and error for a synchronous read, loading too for an async one). */
++  required: ('empty' | 'loading' | 'error')[]
++  states: { empty: boolean; loading: boolean; error: boolean }
++  jargon: string[]
++  issues: Issue[]
++}
++
++const lineAt = (src: string, i: number) => src.slice(0, i).split('\n').length
++
++/** Copy: JSX text nodes and capitalised string literals with a space (a heuristic, stated). */
++export function copyOf(src: string): string[] {
++  const out: string[] = []
++  const body = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
++  for (const m of body.matchAll(/>([^<>{}]*[A-Za-z][^<>{}]*)</g)) {
++    const t = m[1].trim()
++    if (t && !/^[\w.]+\s*=>/.test(t) && !/[;=]/.test(t)) out.push(t)
++  }
++  for (const m of body.matchAll(/(['`])([A-Z][^'`\n]*?\s[^'`\n]*?)\1/g)) {
++    const t = m[2]
++    if (!/className|\$\{|^[A-Z][a-z]+\.[a-z]/.test(t) && !/\b(flex|px-|text-|bg-|rounded|items-|gap-)/.test(t)) out.push(t)
++  }
++  return out
++}
++const words = (xs: string[]) => xs.reduce((t, x) => t + x.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length, 0)
++
++export function scanSource(file: string, src: string): Scan {
++  const issues: Issue[] = []
++  const add = (kind: IssueKind, i: number, detail: string) => issues.push({ kind, file, line: lineAt(src, i), detail })
++
++  // Buttons: label from text, aria-label or aria-labelledby.
++  let buttons = 0
++  let labelled = 0
++  for (const m of src.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)) {
++    buttons++
++    const attrs = m[1]
++    const text = m[2].replace(/<[^>]+>/g, ' ').replace(/\{[^}]*\}/g, ' x ').trim()
++    const hasLabel = /aria-label(ledby)?=/.test(attrs) || /[A-Za-z0-9]/.test(text)
++    if (hasLabel) labelled++
++    else add('icon-button', m.index!, 'No text and no aria-label')
++    const size = /\b(?:size|h)-(\d+)\b/.exec(attrs)
++    if (size && Number(size[1]) < 44 && !/u-tap/.test(attrs)) add('small-target', m.index!, `${size[0]} (${size[1]}px)`)
++    if (/aria-checked=\{false\}|aria-checked="false"/.test(attrs)) add('radio-state', m.index!, 'aria-checked is always false')
++  }
++  for (const m of src.matchAll(/<(div|span|li|section|p|img)\b[^>]*\bonClick=/g)) {
++    if (!/role=/.test(m[0])) add('click-div', m.index!, `<${m[1]} onClick> without a role`)
++  }
++
++  // Sheets: anything portalled that is fixed to the viewport.
++  const portals = [...src.matchAll(/createPortal\(\s*<(\w+)\b([^>]*)>/g)]
++  const sheets = portals.filter((m) => /\bfixed\b/.test(m[2]) && !/<button/.test(`<${m[1]}`) && m[1] !== 'button')
++  for (const m of sheets) {
++    if (!/role="dialog"/.test(m[2]) || !/aria-modal/.test(m[2])) add('sheet-dialog', m.index!, `<${m[1]}> is fixed and portalled`)
++    if (!/'Escape'|"Escape"/.test(src)) add('sheet-escape', m.index!, 'No Escape handler in the file')
++    if (!/\.focus\(|autoFocus|useFocusTrap|inert/.test(src)) add('sheet-focus', m.index!, 'Focus is not moved into the sheet')
++  }
++
++  // Wider than the phone: a fixed width over 362px (402 less the 20px gutters) with no breakpoint prefix.
++  for (const m of src.matchAll(/(^|[\s"'`])((?:min-)?w-\[(\d+)px\])/g)) {
++    if (Number(m[3]) > 362) add('overflow', m.index!, m[2])
++  }
++
++  // Primary actions: the shared Button (primary by default) or the primary token.
++  const primaries = [...src.matchAll(/<Button\b(?![^>]*variant="(secondary|ghost)")/g)].length + [...src.matchAll(/bg-button-primary-background\b(?!-)/g)].length + [...src.matchAll(/bg-\[#331B04\]/g)].length
++  if (primaries > 1) add('primary', 0, `${primaries} primary actions`)
++
++  // States: required only where the screen reads stored or async data.
++  const readsData = /\bread[A-Z]\w*\(|useQuery|fetch\(|localStorage|storage\./.test(src)
++  const states = {
++    empty: /\.length\s*(===|<|<=)\s*[0-3]\b|!\w+\.length|\?\? null|=== null|\bExample\b|empty/i.test(src),
++    loading: /loading|isPending|Skeleton|Spinner|aria-busy|Suspense|waiting|Making/i.test(src),
++    error: /\berror\b|isError|catch|went wrong|fallback/i.test(src),
++  }
++  // A synchronous store read (localStorage) has no loading moment; only async reads need one.
++  const async = /useQuery|fetch\(|await |\.then\(/.test(src)
++  const required = (async ? ['empty', 'loading', 'error'] : ['empty', 'error']) as ('empty' | 'loading' | 'error')[]
++  if (readsData) for (const k of required) if (!states[k]) add('states', 0, `No ${k} state`)
++
++  const copy = copyOf(src)
++  const jargon = JARGON.filter((j) => copy.some((c) => c.includes(j)))
++  for (const j of jargon) add('jargon', 0, j)
++
++  return { file, copyWords: words(copy), primaries, buttons, labelled, sheets: sheets.length, readsData, required: readsData ? required : [], states, jargon, issues }
++}
++
++/* ---------------------------------------------------------- Screens and flows */
++
++export interface ScreenDef { id: string; name: string; files: string[]; /** Steps one file renders one at a time (primary actions are counted per step). */ steps?: number; words: { v9: number | null; v10: number }; wordTarget: number; targetNote: string }
++
++/** A new screen with no v9 twin: ours, one sentence and one action is about 40 words. */
++export const NEW_SCREEN_WORDS = 40
++
++/** Words: the 402px browser measurement (docs/research/v10-approved-features.md). */
++export const SCREENS: ScreenDef[] = [
++  { id: 'onboarding', name: 'Onboarding (question 1)', files: ['FirstChapterV10.tsx'], steps: FIRST_QUESTIONS.length + 2, words: { v9: 8, v10: 8 }, wordTarget: 8, targetNote: 'v9' },
++  { id: 'making', name: 'Making your chapter', files: ['FirstChapterV10.tsx'], steps: FIRST_QUESTIONS.length + 2, words: { v9: null, v10: 37 }, wordTarget: NEW_SCREEN_WORDS, targetNote: 'new screen (ours)' },
++  { id: 'create', name: 'Create', files: ['FlipPlanCardV10.tsx', 'NextForYouV10.tsx'], words: { v9: 1007, v10: 1053 }, wordTarget: 1007, targetNote: 'v9' },
++  { id: 'player', name: 'Player with the check-in', files: ['SteerCheckInV10.tsx'], words: { v9: 8, v10: 33 }, wordTarget: 8, targetNote: 'v9' },
++  { id: 'chat', name: 'Chat (opener)', files: ['FlipPlanCardV10.tsx'], words: { v9: 93, v10: 80 }, wordTarget: 93, targetNote: 'v9' },
++  { id: 'progress', name: 'Progress', files: ['ProgressRecapV10.tsx', 'RecapStoryV10.tsx'], words: { v9: 118, v10: 117 }, wordTarget: 118, targetNote: 'v9' },
++  { id: 'settings', name: 'Settings', files: ['PacingSettingsV10.tsx'], words: { v9: 18, v10: 104 }, wordTarget: 18, targetNote: 'v9' },
++  { id: 'route', name: 'Route to care', files: ['HelpRouteV10.tsx', 'HelpNowPageV10.tsx'], words: { v9: null, v10: 50 }, wordTarget: NEW_SCREEN_WORDS, targetNote: 'new screen (ours)' },
++  { id: 'details', name: 'Session details (safety notes)', files: ['SafetyNotesV10.tsx'], words: { v9: 137, v10: 155 }, wordTarget: 137, targetNote: 'v9' },
++]
++
++export type FlowId = 'first' | 'daily' | 'checkin' | 'progress' | 'chat' | 'settings' | 'safety'
++export const FLOWS: { id: FlowId; name: string; screens: string[] }[] = [
++  { id: 'first', name: 'Onboarding → first chapter', screens: ['onboarding', 'making', 'player'] },
++  { id: 'daily', name: 'Daily session', screens: ['create', 'player'] },
++  { id: 'checkin', name: 'Check-in', screens: ['player'] },
++  { id: 'progress', name: 'Progress', screens: ['progress'] },
++  { id: 'chat', name: 'Chat', screens: ['chat'] },
++  { id: 'settings', name: 'Settings', screens: ['settings'] },
++  { id: 'safety', name: 'Safety', screens: ['route', 'details'] },
++]
++
++/** Taps to the first own session: send the sentence, the account, one per question, Start. Target ours. */
++export const TAPS_TARGET = 5
++export function stepsToFirstSession() {
++  const questions = FIRST_QUESTIONS.length
++  const steps = [{ step: 'Type the sentence and send it', taps: 1 }, { step: 'Sign in or create an account (a personal session needs one)', taps: 1 }, ...FIRST_QUESTIONS.slice(1).map((q) => ({ step: q.question, taps: 1 })), { step: 'Start chapter 1', taps: 1 }]
++  return { questions, steps, taps: steps.reduce((t, s) => t + s.taps, 0), quickPlayTaps: 1, target: TAPS_TARGET }
++}
++
++export type HeuristicId = 'words' | 'primary' | 'a11y' | 'overflow' | 'states' | 'jargon'
++export const HEURISTICS: { id: HeuristicId; label: string; rule: string }[] = [
++  { id: 'words', label: 'Words against v9', rule: '100 at or under the target; target ÷ words × 100 above it.' },
++  { id: 'primary', label: 'One primary action', rule: '100 for one or none (a sheet’s choices are its action); 100 ÷ count above one.' },
++  { id: 'a11y', label: 'Accessibility', rule: '100 less 15 per label, role, sheet, radio or tap-target issue.' },
++  { id: 'overflow', label: '402px, no overflow', rule: '100 with no fixed width over 362px; 0 with one (static).' },
++  { id: 'states', label: 'Empty, loading, error', rule: 'Share present of the states the screen needs: empty and error for a stored read, loading too for an async one; not applicable when it reads nothing.' },
++  { id: 'jargon', label: 'No jargon', rule: '100 less 20 per jargon word in the copy.' },
++]
++
++export const NOT_MEASURED: string[] = [
++  'The rendered layout at 402px: jsdom has no layout, so overflow is a static proxy; the 402px screenshots are the real check.',
++  'Colour contrast of the v10 screens (the tokens pass AA; the screens themselves are not audited).',
++  'Screen-reader reading order and announcements.',
++  'Real task time and errors with people (needs a usability test).',
++  'Words on Me and Get help now as separate screens (Me is measured at 19 words with no v9 target change).',
++]
++
++const A11Y: IssueKind[] = ['icon-button', 'click-div', 'sheet-dialog', 'sheet-escape', 'sheet-focus', 'radio-state', 'small-target']
++
++export interface ScreenResult { def: ScreenDef; scans: Scan[]; scores: Record<HeuristicId, number | null>; score: number; issues: Issue[] }
++export interface FlowResult { id: FlowId; name: string; score: number; screens: ScreenResult[]; taps?: number }
++export interface UxReadiness { score: number; flows: FlowResult[]; screens: ScreenResult[]; worst: (Issue & { severity: number; screens: string[] })[]; steps: ReturnType<typeof stepsToFirstSession>; notMeasured: string[]; files: number }
++
++const round = (n: number) => Math.round(n)
++const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0)
++
++export function scoreScreen(def: ScreenDef, scanOf: (f: string) => Scan): ScreenResult {
++  const scans = def.files.map(scanOf)
++  const issues = scans.flatMap((s) => s.issues)
++  const count = (k: IssueKind[]) => issues.filter((i) => k.includes(i.kind)).length
++  const primaries = Math.ceil(Math.max(...scans.map((s) => s.primaries)) / (def.steps ?? 1))
++  const data = scans.filter((s) => s.readsData)
++  const scores: Record<HeuristicId, number | null> = {
++    words: round(def.words.v10 <= def.wordTarget ? 100 : (def.wordTarget / def.words.v10) * 100),
++    primary: primaries <= 1 ? 100 : round(100 / primaries),
++    a11y: Math.max(0, 100 - 15 * count(A11Y)),
++    overflow: count(['overflow']) ? 0 : 100,
++    states: data.length ? round(mean(data.map((s) => s.required.filter((k) => s.states[k]).length / s.required.length)) * 100) : null,
++    jargon: Math.max(0, 100 - 20 * new Set(issues.filter((i) => i.kind === 'jargon').map((i) => i.detail)).size),
++  }
++  const vals = Object.values(scores).filter((v): v is number => v !== null)
++  return { def, scans, scores, score: round(mean(vals)), issues }
++}
++
++let CACHE: UxReadiness | null = null
++
++/** The overall score is the mean of the seven flows; a flow is the mean of its screens (and, for the first flow, the taps). */
++export function uxReadiness(sources: Record<string, string> = SOURCES): UxReadiness {
++  if (CACHE && sources === SOURCES) return CACHE
++  const scanned = new Map<string, Scan>()
++  const scanOf = (f: string) => {
++    if (!scanned.has(f)) scanned.set(f, scanSource(f, sources[`../../v10/${f}`] ?? ''))
++    return scanned.get(f)!
++  }
++  const screens = SCREENS.map((d) => scoreScreen(d, scanOf))
++  const steps = stepsToFirstSession()
++  const flows = FLOWS.map((f) => {
++    const ss = f.screens.map((id) => screens.find((s) => s.def.id === id)!)
++    const parts = ss.map((s) => s.score)
++    if (f.id === 'first') parts.push(steps.taps <= steps.target ? 100 : round((steps.target / steps.taps) * 100))
++    return { id: f.id, name: f.name, score: round(mean(parts)), screens: ss, taps: f.id === 'first' ? steps.taps : undefined }
++  })
++  const seen = new Set<string>()
++  const multi = new Set(SCREENS.filter((d) => (d.steps ?? 1) > 1).flatMap((d) => d.files))
++  const worst = [...scanned.values()].flatMap((s) => s.issues).filter((i) => !(i.kind === 'primary' && multi.has(i.file) && Math.ceil(scanned.get(i.file)!.primaries / (SCREENS.find((d) => d.files.includes(i.file))!.steps ?? 1)) <= 1)).filter((i) => {
++    const k = `${i.kind}|${i.file}|${i.line}|${i.detail}`
++    if (seen.has(k)) return false
++    seen.add(k)
++    return true
++  }).map((i) => ({ ...i, severity: SEVERITY[i.kind], screens: screens.filter((s) => s.def.files.includes(i.file)).map((s) => s.def.name) }))
++    .sort((a, b) => b.severity - a.severity || a.file.localeCompare(b.file) || a.line - b.line)
++  const out: UxReadiness = { score: round(mean(flows.map((f) => f.score))), flows, screens, worst, steps, notMeasured: NOT_MEASURED, files: scanned.size }
++  if (sources === SOURCES) CACHE = out
++  return out
++}
++
++/** Screens over their word target, most over first (part of the worst issues, shown apart). */
++export const overWords = (u: UxReadiness = uxReadiness()) => u.screens.filter((s) => s.def.words.v10 > s.def.wordTarget).map((s) => ({ name: s.def.name, words: s.def.words.v10, target: s.def.wordTarget, note: s.def.targetNote })).sort((a, b) => b.words / b.target - a.words / a.target)
+diff --git a/src/admin/pages/BrainDashboardPage.tsx b/src/admin/pages/BrainDashboardPage.tsx
+index c757f70..f514dab 100644
+--- a/src/admin/pages/BrainDashboardPage.tsx
++++ b/src/admin/pages/BrainDashboardPage.tsx
+@@ -21,6 +21,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
+ import type { CSSProperties, ReactNode } from 'react'
+ import { Link } from 'react-router-dom'
+ import { RouteVersionTag } from '../components/VersionTag'
++import { ValidationSections } from '../components/dashboard/ValidationSections'
+ import { GoalsStrip } from '../components/GoalsStrip'
+ import { ChampionsTile } from '../components/ChampionsTile'
+ import { Per1000Strip } from '../components/Per1000Strip'
+@@ -70,6 +71,10 @@ import { simulationQuality, type CriterionId, type SimulationQuality } from '../
+  * U239, v5: a third headline number, simulation quality: how satisfied the
+  * 1,000 simulated persona agents are (data/simulationQuality.ts), with its own
+  * drawer. It reads no readiness score and neither readiness number reads it.
++ *
++ * U263 (J352): four validation sections (components/dashboard/
++ * ValidationSections.tsx): simulated market validation, UX readiness, persona
++ * satisfaction and feature readiness, each with an "i" drawer.
+  */
+ 
+ const label12 = 'text-[12px] font-semibold uppercase leading-[16px] tracking-[0.08em]'
+@@ -861,6 +866,9 @@ export function BrainDashboardPage() {
+ 
+       {RELEASES.champions && <ChampionsTile />}
+ 
++      {/* U263 (J352): market validation, UX readiness, persona satisfaction, feature readiness. */}
++      {RELEASES.dashValidation && <ValidationSections />}
++
+       <section aria-labelledby="dims-h" className="flex flex-col gap-10">
+         <DashHead id="dims-h" eyebrow="Ten dimensions" title="Where each part stands" note="Big number: real. Faint bar: design. Tap for how it is scored" />
+         <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
+diff --git a/src/admin/pages/MarketValidationPrintPage.tsx b/src/admin/pages/MarketValidationPrintPage.tsx
+new file mode 100644
+index 0000000..fac8bb9
+--- /dev/null
++++ b/src/admin/pages/MarketValidationPrintPage.tsx
+@@ -0,0 +1,109 @@
++import { useEffect, useState, type ReactNode } from 'react'
++import { createPortal } from 'react-dom'
++import { Link, useSearchParams } from 'react-router-dom'
++import { FileDown } from 'lucide-react'
++import { ASSUMPTIONS, CALIBRATION_FACTOR, CROSS_CHECKS, DAYS, SEEDS, calibration, headline, sensitivity, validate, type Criterion } from '../data/marketValidation'
++import { BUILD } from '../../lib/build'
++
++/**
++ * /admin/brain-dashboard/market-validation/print (U263, staging only,
++ * RELEASES.dashValidation): the Dashboard's simulated market validation as a
++ * clean A4 report, rendered through a portal outside the app shell like the
++ * Feature review report (admin.css hides #root while .frp is open), always
++ * light. "Export PDF" on the Dashboard opens it with ?print=1, which calls
++ * window.print().
++ */
++
++function Page({ children, className = '' }: { children: ReactNode; className?: string }) {
++  return <section className={`frp-page flex flex-col gap-14 ${className}`}>{children}</section>
++}
++function H2({ children }: { children: string }) {
++  return <h2 className="border-b border-adm-line pb-6 text-[22px] font-semibold leading-[1.25] text-adm-ink">{children}</h2>
++}
++const p = 'text-[14px] leading-[1.55] text-adm-ink-2'
++const pct = (x: number, d = 1) => `${(Math.round(x * 100 * 10 ** d) / 10 ** d).toFixed(d)}%`
++const val = (c: Criterion, x: number) => (c.id === 'safety-misses' ? String(Math.round(x)) : pct(x))
++
++export function MarketValidationPrintPage() {
++  const [params] = useSearchParams()
++  const [date] = useState(() => new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))
++  const v10 = validate('v10')
++  const v5 = validate('v5')
++  const cal = calibration()
++  const sens = sensitivity()
++
++  useEffect(() => {
++    const root = document.documentElement
++    const before = root.getAttribute('data-theme')
++    root.setAttribute('data-theme', 'light')
++    document.title = 'Simulated market validation · report'
++    let t: number | undefined
++    if (params.get('print') === '1') t = window.setTimeout(() => window.print(), 900)
++    return () => {
++      if (t) window.clearTimeout(t)
++      if (before === null) root.removeAttribute('data-theme')
++      else root.setAttribute('data-theme', before)
++    }
++  }, [params])
++
++  return createPortal(
++    <div className="frp adm-root bg-white text-adm-ink" data-print-report="market-validation">
++      <div className="frp-noprint sticky top-0 z-20 flex flex-wrap items-center justify-between gap-8 border-b border-adm-line bg-adm-surface px-16 py-8">
++        <Link to="/admin/brain-dashboard" className="text-[14px] font-semibold text-adm-ink hover:underline">← Back to the Dashboard</Link>
++        <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-6 rounded-8 bg-adm-s1-solid px-12 py-6 text-[14px] font-semibold text-adm-on-solid">
++          <FileDown size={16} aria-hidden="true" /> Print or save as PDF
++        </button>
++      </div>
++      <div className="frp-body mx-auto flex max-w-[794px] flex-col px-16 py-16 print:max-w-none print:p-0">
++        <Page>
++          <span className="text-[13px] font-semibold uppercase tracking-[0.1em] text-adm-muted">Aurelia · AI brain dashboard</span>
++          <h1 className="text-[34px] font-semibold leading-[1.15] tracking-[-0.02em] text-adm-ink">Simulated market validation</h1>
++          <p className="text-[18px] leading-[1.5] text-adm-ink">{headline(v10)}</p>
++          <p className={p}>{date} · version {BUILD.version} · {BUILD.commit}</p>
++          <p className="rounded-8 border border-adm-warning bg-adm-warning/10 px-10 py-8 text-[14px] leading-[1.5] text-adm-ink">Simulated agents, not real users. {v10.agents.toLocaleString('en-US')} persona v5 agents, a {DAYS}-day day-by-day journey (the 30-day window plus the days 30–36 that productGoals reads), {SEEDS.length} seeds. Targets from productGoals. Real validation has not been tested.</p>
++          <H2>The six criteria</H2>
++          <table className="w-full border-collapse text-left text-[13px]">
++            <thead><tr className="border-b border-adm-line text-adm-muted"><th className="py-4">Criterion</th><th>Target</th><th>v10 P50 (P10–P90)</th><th>v10</th><th>v5 P50 (P10–P90)</th><th>v5</th></tr></thead>
++            <tbody>
++              {v10.criteria.map((c, i) => {
++                const b = v5.criteria[i]
++                return (
++                  <tr key={c.id} className="border-b border-adm-line">
++                    <td className="py-4 pr-8 font-medium">{c.label}</td>
++                    <td>{c.id === 'safety-misses' ? '0' : `≥ ${pct(c.target, 0)}`}</td>
++                    <td>{val(c, c.p50)} ({val(c, c.p10)}–{val(c, c.p90)})</td>
++                    <td className="font-semibold">{c.pass ? 'Pass' : 'Fail'}</td>
++                    <td>{val(b, b.p50)} ({val(b, b.p10)}–{val(b, b.p90)})</td>
++                    <td className="font-semibold">{b.pass ? 'Pass' : 'Fail'}</td>
++                  </tr>
++                )
++              })}
++            </tbody>
++          </table>
++        </Page>
++        <Page>
++          <H2>Calibration</H2>
++          <p className={p}>The same engine on a generic meditation app, against published medians. Calibration factor on the daily chance of opening: {CALIBRATION_FACTOR} (grid fit to day 1, 7 and 30). Mean absolute error {pct(cal.meanAbsError, 2)}; {cal.allWithin ? 'every benchmark within its tolerance' : 'some benchmarks outside their tolerance'}.</p>
++          <table className="w-full border-collapse text-left text-[13px]">
++            <thead><tr className="border-b border-adm-line text-adm-muted"><th className="py-4">Benchmark</th><th>Published</th><th>Engine</th><th>Error</th><th>Source</th></tr></thead>
++            <tbody>{cal.rows.map((r) => <tr key={r.id} className="border-b border-adm-line"><td className="py-4">{r.label}</td><td>{pct(r.benchmark)}</td><td>{pct(r.simulated)}</td><td>{(r.error * 100).toFixed(2)} pts</td><td>{r.source}<br /><span className="text-adm-muted">{r.url}</span></td></tr>)}</tbody>
++          </table>
++          <ul className="flex list-disc flex-col gap-4 pl-18">{CROSS_CHECKS.map((c) => <li key={c.url} className={p}>Cross-check, not fitted: {c.label}, {c.value} ({c.url})</li>)}</ul>
++          <H2>What drives the result</H2>
++          <table className="w-full border-collapse text-left text-[13px]">
++            <thead><tr className="border-b border-adm-line text-adm-muted"><th className="py-4">Assumption (±25%)</th><th>Criteria passing, low → high</th><th>Swing</th></tr></thead>
++            <tbody>{sens.map((s) => <tr key={s.id} className="border-b border-adm-line"><td className="py-4">{s.label}</td><td>{s.lowPassed} → {s.highPassed}</td><td>{s.swing.toFixed(2)}</td></tr>)}</tbody>
++          </table>
++          <ul className="flex list-disc flex-col gap-4 pl-18">{ASSUMPTIONS.map((a) => <li key={a.id} className={p}><b className="text-adm-ink">{a.label}.</b> {a.line}</li>)}</ul>
++          <H2>Limits</H2>
++          <ul className="flex list-disc flex-col gap-4 pl-18">
++            <li className={p}>Every behavioural constant is ours; only the generic profile’s retention is fitted to published data, and that is a whole-category median.</li>
++            <li className={p}>No persona agent carries a risk flag; safety is tested with twelve probe briefs through the design’s screen.</li>
++            <li className={p}>“Pays” is intent at the free limit: nothing can be bought yet.</li>
++          </ul>
++        </Page>
++      </div>
++    </div>,
++    document.body,
++  )
++}
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 0ca5e34..c7a84f6 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -144,4 +144,6 @@ export const RELEASES = {
+   aiSpeedQuality: BUILD.environment !== 'production',
+   /** Champions (A50): the AKP tournament's winner per StateFlip slot (practice, voice, music, image), simulated. Admin → AI brain → Champions, champion badges in the Wellness simulator, a Dashboard tile. Model in src/admin/data/champions.ts. Staging only until asked. */
+   champions: BUILD.environment !== 'production',
++  /** Admin → Dashboard (U263, J352): simulated market validation (a 30-day journey for the 1,000 agents, calibrated to published benchmarks, with a PDF), UX readiness of design v10, persona satisfaction and feature readiness. Models in src/admin/data/marketValidation.ts, uxReadiness.ts, personaSatisfaction.ts, featureReadiness.ts. Staging only until asked. */
++  dashValidation: BUILD.environment !== 'production',
+ } as const
+-- 
+2.43.0
+
