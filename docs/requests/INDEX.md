@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J351 | 2026-12-11 | [Scores computed on design v10](J351-scores-on-v10.md) | Product owner | U262 |
 | J350 | 2026-12-10 | [Approved features built, part 2: design v10 consumer screens](J350-approved-features-v10-screens.md) | Product owner | U261 |
 | J349 | 2026-12-10 | [Approved features built, part 1: the AI brain side](J349-approved-features-build-part1.md) | Product owner | U260 |
 | J348 | 2026-12-10 | [One .md file per request in docs/requests/](J348-requests-folder.md) | Product owner | U259 |

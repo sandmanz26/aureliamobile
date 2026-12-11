@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-11 — Scores computed on design v10 (U262, J351)
+
+Admin and data only, staging: the simulated buyer agents, the funnel, simulation quality, predictions and readiness now compute on design v10 (the current design, with the approved features on screen) by default, and keep production v3 (staging v5) beside it. Mock screens count at half weight. North Star 35 → 61, D7 6.5% → 10.4%, feels better 54.5% → 58.4%, simulation quality 74 → 77, production readiness stays 2. Dashboard, Product goals, Predictions (design selector) and the shipped report show v10 and v5 side by side. Report: `docs/research/scoring-by-design-version.md`.
+
+Reached: `web_app`, `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-10 — Design v10: the approved features on screen (U261, J350)
 
 Consumer app, staging only (`RELEASES.uiV10`; v1–v9 unchanged): v10 = v9 + the seven approved features — first chapter in three minutes with an honest wait and route to care, a plan for every brief on Create and chat, the steering check-in over your own chapter, pace and one reminder in Settings, Get help now and safety notes, the proactive opener from the plans, the monthly recap as the journey story, Next for you. Version dialog with 402px previews; Admin → v10 before / after; shipped report shows "UI on staging (v10)". Scores unchanged (buyer agents read production v3).

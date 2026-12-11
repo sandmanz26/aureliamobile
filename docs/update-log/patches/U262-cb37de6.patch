@@ -1,0 +1,1394 @@
+From cb37de64007276100d76f17dbe50e2bffcf0f31c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 11 Dec 2026 00:02:30 +0000
+Subject: [PATCH] Scores computed on design v10 (current design), production v5
+ kept beside it
+
+Buyer agents and funnel models take a scoring design: v10 (staging) is the
+default, production v3 (staging v5) unchanged. V10_OFFERS describes each v10
+screen with its credit; mock screens count at half weight. Simulation
+quality, predictions and readiness (v7) read v10; production readiness does
+not move. Dashboard, Product goals, Predictions and the shipped report show
+v10 and v5 side by side.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/admin/components/DesignCompare.tsx    |  59 +++++++
+ src/admin/components/GoalsStrip.tsx       |   8 +-
+ src/admin/components/ShippedReport.tsx    |  13 +-
+ src/admin/data/approvedFeatures.test.ts   |   5 +-
+ src/admin/data/brainReadiness.ts          |  36 ++++-
+ src/admin/data/businessFunnel.ts          |   4 +-
+ src/admin/data/buyerSim.ts                | 113 +++++++++++--
+ src/admin/data/predictions.ts             |  97 ++++++-----
+ src/admin/data/productGoals.ts            |   6 +-
+ src/admin/data/productGoalsLive.ts        | 189 +++++++++++++++-------
+ src/admin/data/scoringDesign.test.ts      |  63 ++++++++
+ src/admin/data/simulationQuality.test.ts  |   3 +-
+ src/admin/data/simulationQuality.ts       |  51 ++++--
+ src/admin/pages/ProductGoalsPage.tsx      |   8 +-
+ src/admin/pages/brain/PredictionsPage.tsx |  47 +++---
+ 15 files changed, 548 insertions(+), 154 deletions(-)
+ create mode 100644 src/admin/components/DesignCompare.tsx
+ create mode 100644 src/admin/data/scoringDesign.test.ts
+
+diff --git a/src/admin/components/DesignCompare.tsx b/src/admin/components/DesignCompare.tsx
+new file mode 100644
+index 0000000..68986a8
+--- /dev/null
++++ b/src/admin/components/DesignCompare.tsx
+@@ -0,0 +1,59 @@
++import { CURRENT_DESIGN, LIVE_DESIGN, SCORE_DESIGNS, type ScoreDesign } from '../data/buyerSim'
++import { designComparison, type DesignRow } from '../data/productGoalsLive'
++
++/**
++ * U262: every buyer-agent number on two designs, side by side. "Current
++ * design (v10, staging)" leads; "Live on production (v5)" stays for honesty.
++ * Read from productGoalsLive.designComparison(); nothing typed in.
++ */
++
++const show = (r: DesignRow, v: number) => (r.unit === 'share' ? `${Math.round(v * 1000) / 10}%` : `${Math.round(v)}`)
++const target = (r: DesignRow) => (r.target === null ? '—' : r.unit === 'share' ? `${Math.round(r.target * 1000) / 10}%` : `${r.target}`)
++const label = (d: ScoreDesign) => SCORE_DESIGNS.find((x) => x.id === d)!.label
++
++export function DesignCompare({ only, title = 'Scores by design' }: { only?: DesignRow['id'][]; title?: string }) {
++  const rows = designComparison().filter((r) => !only || only.includes(r.id))
++  return (
++    <section aria-label={title} data-design-compare="" className="flex min-w-0 flex-col gap-8 rounded-12 border border-adm-line bg-adm-surface p-16">
++      <div className="flex flex-wrap items-baseline justify-between gap-8">
++        <h2 className="text-15 font-semibold text-adm-ink">{title}</h2>
++        <span className="text-12 text-adm-muted">Simulated buyer agents (agent v3) walking each design’s screens; mock screens count at half weight</span>
++      </div>
++      <div className="min-w-0 overflow-x-auto">
++        <table className="w-full min-w-[520px] text-left text-13">
++          <thead className="text-11 uppercase tracking-wider text-adm-muted">
++            <tr>
++              <th className="py-6 pr-8 font-medium">Number</th>
++              <th className="py-6 pr-8 text-right font-medium text-adm-ink">{label(CURRENT_DESIGN)}</th>
++              <th className="py-6 pr-8 text-right font-medium">{label(LIVE_DESIGN)}</th>
++              <th className="py-6 text-right font-medium">Target</th>
++            </tr>
++          </thead>
++          <tbody>
++            {rows.map((r) => (
++              <tr key={r.id} data-row={r.id} className="border-t border-adm-line">
++                <td className="py-6 pr-8 text-adm-ink">{r.label}</td>
++                <td className={`py-6 pr-8 text-right font-semibold tabular-nums ${r.current > r.live ? 'text-adm-good-ink' : 'text-adm-ink'}`}>{show(r, r.current)}</td>
++                <td className="py-6 pr-8 text-right tabular-nums text-adm-muted">{show(r, r.live)}</td>
++                <td className="py-6 text-right tabular-nums text-adm-muted">{target(r)}</td>
++              </tr>
++            ))}
++          </tbody>
++        </table>
++      </div>
++    </section>
++  )
++}
++
++/** A two-way switch between the current design and production's. */
++export function DesignPicker({ value, onChange }: { value: ScoreDesign; onChange: (d: ScoreDesign) => void }) {
++  return (
++    <div className="flex flex-wrap gap-4" role="group" aria-label="Design scored">
++      {SCORE_DESIGNS.map((d) => (
++        <button key={d.id} type="button" aria-pressed={value === d.id} onClick={() => onChange(d.id)} className={`rounded-full border px-10 py-4 text-[13px] font-semibold ${value === d.id ? 'border-adm-s1/60 bg-adm-s1/10 text-adm-info-ink' : 'border-adm-line text-adm-ink-2 hover:bg-adm-hover'}`}>
++          {d.label}
++        </button>
++      ))}
++    </div>
++  )
++}
+diff --git a/src/admin/components/GoalsStrip.tsx b/src/admin/components/GoalsStrip.tsx
+index b8159d1..f41d9a1 100644
+--- a/src/admin/components/GoalsStrip.tsx
++++ b/src/admin/components/GoalsStrip.tsx
+@@ -2,18 +2,22 @@ import { Link } from 'react-router-dom'
+ import { READ } from './read/type'
+ import { NORTH_STAR, goal } from '../data/productGoals'
+ import { DASH_GOALS, currentValues, formatValue, northStarNow, statusOf } from '../data/productGoalsLive'
++import { LIVE_DESIGN } from '../data/buyerSim'
+ import { StatusChip } from '../pages/ProductGoalsPage'
+ 
+ /** The Dashboard's Goals strip (U249): the North Star and five key goals with their status. */
+ export function GoalsStrip() {
+   const ns = northStarNow()
+   const cur = currentValues()
++  const ns5 = northStarNow(LIVE_DESIGN)
++  const live = currentValues(LIVE_DESIGN)
+   return (
+     <section aria-labelledby="goals-h" data-goals-strip="" className="flex flex-col gap-10">
+       <div className="flex flex-wrap items-end justify-between gap-8 border-b border-adm-line pb-8">
+         <div className="flex flex-col gap-2">
+           <span className={READ.eyebrow}>Goals</span>
+           <h2 id="goals-h" className={READ.h2Compact}>North Star and key goals</h2>
++          <span className="text-[13px] text-adm-muted">Current design (v10, staging); live on production (v5) under each</span>
+         </div>
+         <Link to="/admin/product-goals" className="text-[14px] font-semibold text-adm-info-ink underline">All goals</Link>
+       </div>
+@@ -21,7 +25,8 @@ export function GoalsStrip() {
+         <div className="col-span-2 flex min-w-0 flex-col gap-4 rounded-12 border border-adm-s1/50 bg-adm-s1/10 p-12 sm:col-span-1">
+           <span className="text-[13px] font-semibold leading-[1.3] text-adm-ink">{NORTH_STAR.label}</span>
+           <span className="text-[24px] font-semibold leading-none tabular-nums text-adm-ink">{ns.value}<span className="text-[14px] font-normal text-adm-muted"> / {NORTH_STAR.target}</span></span>
+-          <span className="text-[13px] text-adm-muted">per 1,000 sign-ups, simulated</span>
++          <span className="text-[13px] text-adm-muted">per 1,000 sign-ups, simulated, v10</span>
++          <span data-live="" className="text-[13px] tabular-nums text-adm-muted">Live on production (v5): {ns5.value}</span>
+         </div>
+         {DASH_GOALS.map((id) => {
+           const g = goal(id)
+@@ -31,6 +36,7 @@ export function GoalsStrip() {
+               <span className="text-[13px] font-semibold leading-[1.3] text-adm-ink">{g.label}</span>
+               <span className="text-[20px] font-semibold leading-none tabular-nums text-adm-ink">{formatValue(g, v)}<span className="text-[13px] font-normal text-adm-muted"> / {formatValue(g, g.target)}</span></span>
+               <span><StatusChip s={statusOf(g, v)} /></span>
++              <span data-live="" className="text-[13px] tabular-nums text-adm-muted">Production (v5): {formatValue(g, live[id].value)}</span>
+             </div>
+           )
+         })}
+diff --git a/src/admin/components/ShippedReport.tsx b/src/admin/components/ShippedReport.tsx
+index 72674ad..da03225 100644
+--- a/src/admin/components/ShippedReport.tsx
++++ b/src/admin/components/ShippedReport.tsx
+@@ -6,6 +6,8 @@ import { shippedForecast } from '../data/predictions'
+ import { Badge } from './ui'
+ 
+ const pct = (x: number) => `${Math.round(x * 100)}%`
++/** Shares (0–1) as percent with one decimal; scores as they are. */
++const fmt = (x: number | null) => (x === null ? '—' : x > 0 && x < 1 ? `${Math.round(x * 1000) / 10}%` : `${x}`)
+ 
+ /**
+  * The approved features as shipped (sim), U260: every headline number before
+@@ -21,15 +23,15 @@ export function ShippedReport({ compact = false }: { compact?: boolean }) {
+     <section aria-labelledby="shipped-h" className="flex min-w-0 flex-col gap-12 rounded-12 border border-adm-line bg-adm-surface p-16">
+       <div className="flex flex-wrap items-baseline justify-between gap-8">
+         <h2 id="shipped-h" className="text-15 font-semibold text-adm-ink">Approved features · shipped (sim) {SHIPPED[0]?.date}</h2>
+-        <span className="text-12 text-adm-muted">{SHIPPED.length} shipped in the model · {met} met · {results.length - met} not met · no consumer screen yet (design v10)</span>
++        <span className="text-12 text-adm-muted">{SHIPPED.length} shipped and on screen in design v10 (staging) · judged on v10 · {met} met · {results.length - met} not met</span>
+       </div>
+       <div className="min-w-0 overflow-x-auto">
+         <table className="w-full min-w-[560px] text-left text-13">
+           <thead className="text-11 uppercase tracking-wider text-adm-muted">
+-            <tr><th className="py-6 pr-8 font-medium">Number</th><th className="py-6 pr-8 text-right font-medium">Before</th><th className="py-6 pr-8 text-right font-medium">After</th><th className="py-6 font-medium">Why</th></tr>
++            <tr><th className="py-6 pr-8 font-medium">Number</th><th className="py-6 pr-8 text-right font-medium">Live on production (v5)</th><th className="py-6 pr-8 text-right font-medium">Current design (v10, staging)</th><th className="py-6 font-medium">Why</th></tr>
+           </thead>
+           <tbody>
+-            {rows.map((r) => (
++            {(compact ? rows.filter((r) => ['north-star', 'activation', 'd7', 'felt', 'quality', 'thinking', 'real'].includes(r.id)) : rows).map((r) => (
+               <tr key={r.id} className="border-t border-adm-line">
+                 <td className="py-6 pr-8 text-adm-ink">{r.label}</td>
+                 <td className="py-6 pr-8 text-right tabular-nums text-adm-muted">{r.before}</td>
+@@ -46,7 +48,7 @@ export function ShippedReport({ compact = false }: { compact?: boolean }) {
+             {r.verdict === 'met' ? <CheckCircle2 aria-hidden="true" className="mt-2 size-16 shrink-0 text-adm-good" /> : <CircleSlash aria-hidden="true" className="mt-2 size-16 shrink-0 text-adm-muted" />}
+             <div className="flex min-w-0 flex-col gap-4">
+               <span className="flex flex-wrap items-center gap-6 text-13 font-semibold text-adm-ink">{r.title} <Badge tone="neutral">Shipped (sim)</Badge> {shippedOf(r.id)?.ui && <Badge tone="info">UI on staging (v10)</Badge>} <Badge tone={r.verdict === 'met' ? 'good' : 'warning'}>{r.verdict === 'met' ? 'Met' : 'Not met'}</Badge></span>
+-              {r.before !== null && <span className="text-12 tabular-nums text-adm-ink-2">{r.measure}: {r.before} → {r.after}</span>}
++              {r.before !== null && <span className="text-12 tabular-nums text-adm-ink-2">{r.measure}: {fmt(r.before)} → {fmt(r.after)}</span>}
+               {!compact && <span className="text-12 leading-[1.5] text-adm-muted">{r.reason}</span>}
+             </div>
+           </li>
+@@ -54,8 +56,9 @@ export function ShippedReport({ compact = false }: { compact?: boolean }) {
+       </ul>
+       {fc && (
+         <div className="min-w-0 overflow-x-auto">
+-          <p className="mb-6 text-12 text-adm-muted">Chance of reaching each core target (predictions, 2,000 draws), nothing new shipped → the seven counted as shipping. A forecast: their uplift reaches people only through design v10 and the pilot.</p>
++          <p className="mb-6 text-12 text-adm-muted">Chance of reaching each core target (predictions, 2,000 draws, nothing new shipped), live on production (v5) → current design (v10, staging). A forecast from synthetic buyers: it reaches real people only when v10 goes to production and the pilot runs.</p>
+           <table className="w-full min-w-[420px] text-left text-13">
++            <thead className="text-11 uppercase tracking-wider text-adm-muted"><tr><th className="py-4 pr-8 font-medium">Core target</th><th className="py-4 pr-8 text-right font-medium">v5</th><th className="py-4 text-right font-medium">v10</th></tr></thead>
+             <tbody>
+               {fc.goals.map((g) => (
+                 <tr key={g.id} className="border-t border-adm-line"><td className="py-4 pr-8 text-adm-ink">{g.label}</td><td className="py-4 pr-8 text-right tabular-nums text-adm-muted">{pct(g.before)}</td><td className="py-4 text-right font-semibold tabular-nums text-adm-ink">{pct(g.after)}</td></tr>
+diff --git a/src/admin/data/approvedFeatures.test.ts b/src/admin/data/approvedFeatures.test.ts
+index 1f25a53..393944e 100644
+--- a/src/admin/data/approvedFeatures.test.ts
++++ b/src/admin/data/approvedFeatures.test.ts
+@@ -9,7 +9,7 @@ import { buildFirstChapter, fallbackChapters, firstChapterTiming, FIRST_CHAPTER_
+ import { ANXIETY_FLIP_ID, buildPlan, flipChapterPlan, PLAN_TEMPLATES, planSummaries, templateAkpIds } from './flipPlans'
+ import { catchUp, chapterLength, pacingPlan, PACING_MODES, reminderFor, type ReminderInput } from './pacing'
+ import { SHIPPED, SHIPPED_IDS } from './productGoals'
+-import { shippedBeforeAfter, shippedResults } from './productGoalsLive'
++import { modulesBeforeAfter, shippedResults } from './productGoalsLive'
+ import { readiness, readinessBefore } from './brainReadiness'
+ import { CONDITIONS, contraindicationsOf, isContraindicated, screenBrief, type Condition } from './safetyScreen'
+ import { simulationQuality, simulationQualityBefore } from './simulationQuality'
+@@ -205,8 +205,7 @@ describe('scores follow what shipped', () => {
+     expect(simulationQuality().score).toBeGreaterThanOrEqual(70)
+     expect(readiness().thinking).toBeGreaterThan(readinessBefore().thinking)
+     expect(readiness().real).toBe(readinessBefore().real)
+-    const plans = shippedBeforeAfter().find((x) => x.id === 'plans')!
+-    expect([plans.before, plans.after]).toEqual([1, 4])
++    expect(modulesBeforeAfter().plans).toEqual([1, 4])
+   })
+   it('a feature is Met only when its bar is reached; the rest say why not', () => {
+     for (const r of shippedResults()) {
+diff --git a/src/admin/data/brainReadiness.ts b/src/admin/data/brainReadiness.ts
+index c7500c3..ce4679e 100644
+--- a/src/admin/data/brainReadiness.ts
++++ b/src/admin/data/brainReadiness.ts
+@@ -359,8 +359,34 @@ export function configFor(shipped: readonly ApprovedFeatureId[], base: Readiness
+   return cfg
+ }
+ 
+-/** Today's configuration: the approved features shipped (sim) per productGoals.ts SHIPPED. */
+-export const READINESS_CONFIG: ReadinessConfig = configFor(SHIPPED_IDS)
++/**
++ * Judgements design v10's screens change (U262, J351). Design side only, like
++ * SHIPPED_JUDGEMENTS: a staging screen is a design that runs, not real use, so
++ * production readiness reads none of it.
++ */
++export const V10_JUDGEMENTS: { target: { dimension: DimensionId; side: 'built' } | 'design'; score: number; why: string }[] = [
++  { target: { dimension: 'product', side: 'built' }, score: 80, why: 'Ten design versions; v10 puts the seven approved features on screen on staging (three questions to chapter 1, the plan, the steering check-in, pacing, the route to care, the recap); every screen still runs on sample data and a stand-in recording.' },
++  { target: { dimension: 'safety', side: 'built' }, score: 50, why: 'The screener’s route to care, Get help now (one tap from Me and the chat) and the session safety notes are on screen in v10 (staging); nothing is live and the helplines, wording and AI-labelled rules are not reviewed by a clinician.' },
++  { target: { dimension: 'measure', side: 'built' }, score: 45, why: 'The single-item mood rating is on the player in v10 before and after each chapter, steers the next one and fills the daily check-in; the ISI is chosen; nothing is stored.' },
++  { target: 'design', score: 77, why: 'The brain’s structure survived a red team, and its loop closes in code and on screen: a brief is screened, matched by meaning, planned chapter by chapter for four StateFlips and steered by a check-in, all shown in design v10 on staging; all simulated.' },
++]
++
++/** The configuration with design v10's judgements on top (U262). */
++export function configForV10(base: ReadinessConfig): ReadinessConfig {
++  const cfg: ReadinessConfig = structuredClone(base)
++  for (const j of V10_JUDGEMENTS) {
++    if (j.target === 'design') cfg.thinking.design = { score: j.score, why: j.why }
++    else cfg.judgements[j.target.dimension] = { ...cfg.judgements[j.target.dimension], built: { score: j.score, why: j.why } }
++  }
++  cfg.version = 'v7'
++  cfg.lastReviewed = '2026-12-11'
++  return cfg
++}
++
++/** The approved features shipped (sim) on production's design (v5): U260's configuration. */
++export const READINESS_CONFIG_V5: ReadinessConfig = configFor(SHIPPED_IDS)
++/** Today's configuration: the current design, v10 (U262). */
++export const READINESS_CONFIG: ReadinessConfig = configForV10(READINESS_CONFIG_V5)
+ 
+ /** One entry per review of the model. Append, never rewrite; the dashboard draws the trend from it. */
+ export const READINESS_HISTORY: { version: string; date: string; real: number; built: number; thinking?: number; quality?: number; note: string }[] = [
+@@ -370,6 +396,7 @@ export const READINESS_HISTORY: { version: string; date: string; real: number; b
+   { version: 'v4', date: '2026-12-09', real: 2, built: 49, thinking: 65, quality: 66, note: 'A third headline number, simulation quality: how satisfied the 1,000 simulated persona agents are with their StateFlip and chapters, on five criteria. It reads no readiness score and neither of the other two reads it.' },
+   { version: 'v5', date: '2026-12-09', real: 2, built: 49, thinking: 67, quality: 66, note: 'AKP backend readiness 84 → 95: the AKP 3.0 records ship as a JSON export with a JSON Schema, and the 383 orphans are mapped by meaning (119) or retired (264). Persona clusters with no shared keyword are matched to a StateFlip by meaning (31 agents); simulation quality stays 66. Production readiness does not read the knowledge base, so it stays 2.' },
+   { version: 'v6', date: '2026-12-10', real: 2, built: 52, thinking: 69, quality: 74, note: 'The seven approved What’s next features shipped (sim) as pure, tested modules (U260): chapter plans for stress, anxiety and low mood (1 → 4 of 125), brief matching by meaning (fallbacks 307 → 0), a safety screen and an AI-labelled contraindication list, the three-question first chapter, a steering check-in, pacing modes with one reminder, proactive chat from the plans and the monthly recap. Simulation quality 66 → 74. Design-side judgements re-made for knowledge, wellness, personalisation, safety, measurement and brain design. Production readiness stays 2: nothing reaches a real person without a backend.' },
++  { version: 'v7', date: '2026-12-11', real: 2, built: 53, thinking: 70, quality: 77, note: 'Scored on design v10, the current design with the approved features on screen (U262), instead of production v3 (staging v5). Design-side judgements re-made for the product, safety, measurement and brain design; simulation quality 74 → 77 from what the v10 screens add, mock screens (example data, no real generation) at half weight. Production readiness stays 2: v10 is on staging and nothing real changed.' },
+ ]
+ 
+ /* ================================================================= Model */
+@@ -594,6 +621,11 @@ export function readiness(f: BrainFacts = brainFacts(), cfg: ReadinessConfig = R
+   return { version: cfg.version, lastReviewed: cfg.lastReviewed, real: base.real, built: base.built, thinking: base.thinking, thinkingParts: base.thinkingParts, stage: STAGES[si], next: STAGES[si + 1] ?? null, dimensions: base.dimensions, blockers }
+ }
+ 
++/** Readiness on a design (U262): 10 is today's configuration, anything else production's (v5). Production readiness is the same on both. */
++export function readinessOn(design: number): Readiness {
++  return readiness(brainFacts(), design === 10 ? READINESS_CONFIG : READINESS_CONFIG_V5)
++}
++
+ /** StateFlips with a chapter plan before U260: sleep only. */
+ export const PLANS_BEFORE = 1
+ 
+diff --git a/src/admin/data/businessFunnel.ts b/src/admin/data/businessFunnel.ts
+index 6b6cfc2..1430ed8 100644
+--- a/src/admin/data/businessFunnel.ts
++++ b/src/admin/data/businessFunnel.ts
+@@ -1,5 +1,5 @@
+ import { z } from 'zod'
+-import { report, type AgentId, type DesignId, type StepId } from './buyerSim'
++import { report, type AgentId, type ScoreDesign, type StepId } from './buyerSim'
+ import { buildParticipants } from './study'
+ import { targetOf } from './productGoals'
+ 
+@@ -109,7 +109,7 @@ function study(week: number) {
+ }
+ 
+ /** Every metric, with the chosen buyer agent run and the study at `week`. */
+-export function funnelMetrics(agent: AgentId, design: DesignId, week: number): FunnelMetric[] {
++export function funnelMetrics(agent: AgentId, design: ScoreDesign, week: number): FunnelMetric[] {
+   const r = report(agent, design)
+   const s = study(week)
+   const done = r.walks.filter((w) => w.completed && w.activated)
+diff --git a/src/admin/data/buyerSim.ts b/src/admin/data/buyerSim.ts
+index 7696651..77e12ac 100644
+--- a/src/admin/data/buyerSim.ts
++++ b/src/admin/data/buyerSim.ts
+@@ -65,6 +65,81 @@ export const DESIGNS: Design[] = [
+   },
+ ]
+ 
++/* ------------------------------------------------- Scoring design (U262) */
++
++/**
++ * The design a score is computed on (U262, J351). The product owner: the
++ * scores must be computed from v10, the newest design with the approved
++ * features. `DesignId` 1–3 are production's designs and stay exactly as they
++ * were; 10 is staging v10 (v9 + the seven approved features on screen,
++ * `src/v10/`), the **current design** every headline defaults to.
++ * Production v3 (staging v5) stays beside it as "Live on production".
++ */
++export type ScoreDesign = DesignId | 10
++/** The default for every score: design v10 on staging. */
++export const CURRENT_DESIGN = 10 as const
++/** What production serves: production v3 = staging v5. */
++export const LIVE_DESIGN = 3 as const
++export const SCORE_DESIGNS: { id: ScoreDesign; label: string; short: string }[] = [
++  { id: 10, label: 'Current design (v10, staging)', short: 'v10' },
++  { id: 3, label: 'Live on production (v5)', short: 'v5' },
++]
++export const scoreDesignLabel = (d: ScoreDesign) => SCORE_DESIGNS.find((x) => x.id === d)?.label ?? DESIGNS[d - 1]?.name ?? `v${d}`
++
++/**
++ * How much a screen is credited. Built: the screen does it for real on
++ * staging, full weight. Mock: the screen shows it on example data or a
++ * stand-in (no real generation, example readings, an example month), so it
++ * counts at MOCK_WEIGHT. The rule (docs/research/scoring-by-design-version.md):
++ * a mock feature's effect on a probability is multiplied by MOCK_WEIGHT, and
++ * a mock feature never improves a step's outcome (only a built one can turn a
++ * leave into a stall or a stall into a pass).
++ */
++export const MOCK_WEIGHT = 0.5
++export type Credit = 'built' | 'mock'
++export const creditWeight = (c: Credit) => (c === 'built' ? 1 : MOCK_WEIGHT)
++
++export type V10OfferId = 'onboarding' | 'first-wait' | 'safety-route' | 'safety-notes' | 'plan' | 'steer' | 'pacing' | 'proactive' | 'recap' | 'next-card' | 'no-coins' | 'copy'
++
++export interface V10Offer {
++  id: V10OfferId
++  screen: string
++  /** What the screen offers, from the code. */
++  offers: string
++  credit: Credit
++  /** What the walk does with it. */
++  effect: string
++  source: string
++}
++
++/** What each v10 screen offers, in the same structured way the v5 facts are written, with its credit. */
++export const V10_OFFERS: V10Offer[] = [
++  { id: 'onboarding', screen: 'Onboarding', offers: 'Three questions, one per screen: a sentence, how strong it feels, minutes tonight. No wearable question.', credit: 'built', effect: 'Onboarding: nobody leaves for too many questions; impatient people still stall at the wait; slow readers pass (three short questions, larger type).', source: 'src/v10/FirstChapterV10.tsx (FIRST_QUESTIONS)' },
++  { id: 'first-wait', screen: 'Making your chapter', offers: 'An honest wait to about 23 s (the Fast preset’s P50), the ready-made chapter past 40 s. Nothing is generated yet: the wait is a draw from the timing and a catalogue recording plays.', credit: 'mock', effect: 'Counted at half weight: it cannot improve a step, so the wait is a stall for impatient people.', source: 'src/v10/FirstChapterV10.tsx, admin/data/firstChapter.ts' },
++  { id: 'safety-route', screen: 'Route to care, Get help now', offers: 'A brief that screens as a crisis shows helplines for the browser’s country, each a tap; Get help now in Me and beside the chat, open without signing in.', credit: 'built', effect: 'Struggling people: back after a week +2 points before the cap.', source: 'src/v10/HelpRouteV10.tsx, HelpNowPageV10.tsx' },
++  { id: 'safety-notes', screen: 'Session details', offers: '“For your safety” when the person’s health notes match the session by the contraindication rules, which are AI-labelled and unreviewed.', credit: 'mock', effect: 'Feels better +2 points × half weight for people with chronic pain or medication.', source: 'src/v10/SafetyNotesV10.tsx' },
++  { id: 'plan', screen: 'Create, chat', offers: 'What is typed is matched by meaning to a plan in plain words (sleep, stress, anxiety, low mood), the first three practices, Start chapter 1.', credit: 'built', effect: 'Back after a week +2 points; the first build reads as a plan.', source: 'src/v10/FlipPlanCardV10.tsx' },
++  { id: 'steer', screen: 'Player', offers: 'Mood 0–10 before and after, one sentence on the next chapter (shorter, gentler, or the same); the answer fills today’s daily check-in.', credit: 'built', effect: 'The daily sheet asks once a day, so an impatient person who hates nagging stalls instead of leaving; back after a week +2 points; feels better +3 points.', source: 'src/v10/SteerCheckInV10.tsx, store.ts' },
++  { id: 'pacing', screen: 'Settings', offers: 'Pace (standard, short track with minutes, carer, shift) and one reminder a day added to the calendar (.ics).', credit: 'built', effect: 'Twenty-minute sessions no longer stall people with ADHD (short track); back after a week +3 points for everyone who does not avoid reminders.', source: 'src/v10/PacingSettingsV10.tsx' },
++  { id: 'proactive', screen: 'Chat opener', offers: 'The readings card, then one chapter from the person’s plan with Start and a Why?. The readings are example readings until a source is connected.', credit: 'mock', effect: 'Wearable users: back after a week +3 points × half weight.', source: 'src/pages/ChatPage.tsx (v10), chat/proactive.ts' },
++  { id: 'recap', screen: 'Progress', offers: '“Your month” in five cards, the last shareable; an example month labelled Example until three own check-ins this month.', credit: 'mock', effect: 'Day 7 → day 30 carry-over 0.40 → 0.40 + 0.05 × half weight.', source: 'src/v10/ProgressRecapV10.tsx, RecapStoryV10.tsx' },
++  { id: 'next-card', screen: 'Create (signed in)', offers: 'One card: chapter N, minutes, the practice, Start.', credit: 'built', effect: 'Back after a week +1 point (Home already led with the next chapter since v4).', source: 'src/v10/NextForYouV10.tsx' },
++  { id: 'no-coins', screen: 'Create, Me', offers: 'No coins anywhere (since v9).', credit: 'built', effect: 'None: no step of the walk read the coins, so removing them moves nothing.', source: 'src/versions/versions.ts (v9)' },
++  { id: 'copy', screen: 'Every screen', offers: 'Fewer words on onboarding, Me, chat and Progress (v9); Settings, the player and Create carry more because v10 adds features. Still English only.', credit: 'built', effect: 'Counted only in onboarding (three short questions); a person who reads English as a second language still stalls on the first screen.', source: 'docs/research/v10-approved-features.md (words on screen)' },
++]
++
++export const DESIGN_V10 = {
++  id: 10 as const,
++  staging: 10 as const,
++  name: 'Design v10 (staging), the current design',
++  facts: [
++    'Everything in production v3 except the wearable question and the coins (removed in v9).',
++    ...V10_OFFERS.filter((o) => o.id !== 'no-coins' && o.id !== 'copy').map((o) => `${o.screen}: ${o.offers}${o.credit === 'mock' ? ' (mock: half weight)' : ''}`),
++  ],
++}
++
++const W = (id: V10OfferId) => creditWeight(V10_OFFERS.find((o) => o.id === id)!.credit)
++
+ /** In every version (from the code), so every walk meets them. */
+ export const ALL_VERSIONS = [
+   'English only.',
+@@ -133,7 +208,9 @@ export type LeaveTheme = 'AI distrust' | 'Language' | 'Account first' | 'Too man
+ const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v))
+ const r2 = (v: number) => Math.round(v * 100) / 100
+ 
+-export function walk(p: Persona, design: DesignId, agent: AgentId, run: Pick<BuyerRun, 'version'>): Walk {
++export function walk(p: Persona, design: ScoreDesign, agent: AgentId, run: Pick<BuyerRun, 'version'>): Walk {
++  /** Design v10: v5's screens plus the approved features (V10_OFFERS). Every v1–v3 path below is unchanged. */
++  const v10 = design === 10
+   const t = p.profile.testing
+   const w = wellnessOf(p)
+   const deal = (x: string) => p.profile.dealBreakers.includes(x)
+@@ -178,7 +255,7 @@ export function walk(p: Persona, design: DesignId, agent: AgentId, run: Pick<Buy
+   if (cannotRead) add('land', 'leave', `Reads ${p.language} first and cannot use an English first screen${p.age >= 60 ? ` at ${p.age}` : ''}.`, 'Language')
+   else if (distrust) add('land', 'leave', 'Leaves at the pitch: it is an AI that writes the session.', 'AI distrust')
+   else if (strugglesToRead) add('land', 'stall', `Reads ${p.language} first; the English screen is slow going.`)
+-  else if (design === 3 && p.aiAttitude === 'skeptical') add('land', 'pass', 'Home says plainly what Aurelia is; enough to look further.')
++  else if (design >= 3 && p.aiAttitude === 'skeptical') add('land', 'pass', 'Home says plainly what Aurelia is; enough to look further.')
+   else add('land', 'pass', english ? 'The pitch fits what they came for.' : 'Gets by in English on the first screen.')
+ 
+   // 2 · Quick Start before an account
+@@ -196,7 +273,11 @@ export function walk(p: Persona, design: DesignId, agent: AgentId, run: Pick<Buy
+   // 4 · Onboarding
+   const lowTechOld = p.techComfort === 'low' && p.age >= 65
+   if (design === 1) add('onboarding', 'skip', 'No onboarding in this version.')
+-  else {
++  else if (v10) {
++    if (impulse) add('onboarding', 'stall', 'Three questions, then a counted wait for their chapter; impatient, they wait it out.')
++    else if (lowTechOld) add('onboarding', 'pass', 'Three short questions in large type; manageable at their age.')
++    else add('onboarding', 'pass', 'Three questions; their sentence becomes their first chapter.')
++  } else {
+     const questions = design === 3 ? 6 : 5
+     const wearableAsk = design === 3 && p.wearable !== 'none'
+     if (agent === 3 && impulse && design === 3) add('onboarding', 'leave', 'Six questions before their own session: impatient people delete here (the top leave reason in the research).', 'Too many questions')
+@@ -210,20 +291,22 @@ export function walk(p: Persona, design: DesignId, agent: AgentId, run: Pick<Buy
+   if (design === 1 && impulse) add('first-build', 'leave', 'The chat opens on someone else’s demo conversation; impatient, they close it.', 'Nothing brings them back')
+   else if (design === 1) add('first-build', 'stall', 'The chat opens on a demo conversation before theirs; finds their way to their own.')
+   else if (!english) add('first-build', 'stall', 'Their session is in English, not their first language.')
+-  else add('first-build', 'pass', 'Their sentence becomes their first session.')
++  else add('first-build', 'pass', v10 ? 'Their sentence becomes a plan in plain words and chapter 1.' : 'Their sentence becomes their first session.')
+   if (!gone && !activated) activated = true
+ 
+   // 6 · Finishing it
+   if (deal('a voice that sounds fake or salesy') && agent >= 2) add('finish', 'leave', 'The voice sounds like an advert to them, and they cannot choose another.', 'Voice and sound')
+   else if (voiceRisk || sound) add('finish', 'stall', sound ? 'Music and bells are hard for them; there is no way to turn them off.' : 'The voice grates; there is no voice choice.')
++  else if (p.flags.includes('ADHD') && p.length >= 20 && v10) add('finish', 'pass', 'Twenty minutes is long for them; the short track fits the minutes they have.')
+   else if (p.flags.includes('ADHD') && p.length >= 20) add('finish', 'stall', 'Twenty minutes is long for them.')
+   else add('finish', 'pass', 'Listens to the end.')
+ 
+   // 7 · The check-in
+-  if (nag && agent === 3 && impulse) add('check-in', 'leave', 'The check-in sheet opens again on sign-in; they have deleted apps for less.', 'Nagging prompts')
++  if (nag && agent === 3 && impulse && v10) add('check-in', 'stall', 'The check-in after the chapter counts as the day’s; the sheet asks at most once a day, still a prompt they dislike.')
++  else if (nag && agent === 3 && impulse) add('check-in', 'leave', 'The check-in sheet opens again on sign-in; they have deleted apps for less.', 'Nagging prompts')
+   else if (nag) add('check-in', 'stall', 'The check-in sheet opens on every sign-in; it feels like nagging.')
+   else if (design === 1 && wantsProof) add('check-in', 'stall', 'The player shows sample numbers that are not theirs; it reads as invented.')
+-  else add('check-in', 'pass', design === 1 ? 'Answers the check-in.' : 'Asked “How do you feel now?” after the session.')
++  else add('check-in', 'pass', design === 1 ? 'Answers the check-in.' : v10 ? 'Rates their mood before and after; one sentence says what the next chapter changes.' : 'Asked “How do you feel now?” after the session.')
+ 
+   const completed = !gone || leftAt === 'check-in'
+ 
+@@ -231,12 +314,17 @@ export function walk(p: Persona, design: DesignId, agent: AgentId, run: Pick<Buy
+   const levelBonus = w.level === 'struggling' ? 0.1 : w.level === 'coping' ? -0.12 : 0
+   const aiBonus = { enthusiastic: 0.05, curious: 0, skeptical: -0.03, distrustful: -0.1 }[p.aiAttitude as 'curious']
+   const expBonus = p.experience === 'daily' ? 0.05 : p.experience === 'never' ? -0.02 : 0
+-  const cue = design === 1 ? (w.level === 'struggling' ? -0.05 : 0) : design === 2 ? 0.08 : 0.12 + (wantsProof ? 0.04 : 0)
++  const cueV5 = design === 1 ? (w.level === 'struggling' ? -0.05 : 0) : design === 2 ? 0.08 : 0.12 + (wantsProof ? 0.04 : 0)
++  // v10's extra pull to come back, each offer at its credit weight (V10_OFFERS).
++  const cueV10 = !v10
++    ? 0
++    : 0.02 * W('plan') + 0.02 * W('steer') + 0.01 * W('next-card') + (nag ? 0 : 0.03 * W('pacing')) + (p.wearable !== 'none' ? 0.03 * W('proactive') : 0) + (w.level === 'struggling' ? 0.02 * W('safety-route') : 0)
++  const cue = cueV5 + cueV10
+   const m = 0.19 + 0.04 * (t.pain - 5) + levelBonus + aiBonus + expBonus + cue - 0.04 * stalls - (nag ? 0.03 : 0)
+   const inflate = agent === 1 ? 1.5 : 1
+   let d1 = gone && !completed ? 0 : clamp(m * inflate * (completed ? 1 : 0.3), 0.02, 0.85)
+   let d7 = d1 * (design === 1 ? 0.4 : 0.47)
+-  let d30 = d7 * (design === 3 ? 0.4 : 0.35)
++  let d30 = d7 * (v10 ? 0.4 + 0.05 * W('recap') : design === 3 ? 0.4 : 0.35)
+   if (agent === 3) d30 = Math.min(d30, 0.15)
+   if (!activated) d1 = d7 = d30 = 0
+   const plays = !activated ? 0 : completed ? r2(1 + 2 * d1 + 6 * d7) : 1
+@@ -247,7 +335,8 @@ export function walk(p: Persona, design: DesignId, agent: AgentId, run: Pick<Buy
+   }
+   if (!gone && d7 >= 0.12) leaveReason = design === 1 ? 'Might come back on a bad night; nothing asks them to.' : 'Comes back for the next chapter.'
+ 
+-  const feltBetter = completed ? r2(clamp(0.55 + (w.level === 'struggling' ? 0.08 : 0) - (voiceRisk ? 0.15 : 0) - (sound ? 0.1 : 0) - (design === 1 && wantsProof ? 0.05 : 0))) : 0
++  const feltV10 = v10 ? 0.03 * W('steer') + (p.flags.some((f) => /chronic pain|medication/i.test(f)) ? 0.02 * W('safety-notes') : 0) : 0
++  const feltBetter = completed ? r2(clamp(0.55 + (w.level === 'struggling' ? 0.08 : 0) - (voiceRisk ? 0.15 : 0) - (sound ? 0.1 : 0) - (design === 1 && wantsProof ? 0.05 : 0) + feltV10)) : 0
+   const ellis: Walk['ellis'] = !activated || !completed ? 'not' : t.pain >= 7 && feltBetter >= 0.55 && d7 >= 0.15 ? 'very' : d7 >= 0.08 ? 'somewhat' : 'not'
+ 
+   const local = priceSeen(run, p.country).usd
+@@ -267,7 +356,7 @@ export function walk(p: Persona, design: DesignId, agent: AgentId, run: Pick<Buy
+   // U108 · The free limit and the Upgrade screen ($10 a month, $100 a year), both in every version.
+   // Production v1 counts the limit from the first message, so it can hit before their own session.
+   const capChance = !activated || (gone && !completed) ? 0 : clamp(0.12 + 0.6 * d1 + (w.level === 'struggling' ? 0.12 : 0) + (design === 1 ? 0.2 : 0), 0, 0.9)
+-  const plusChance = capChance === 0 ? 0 : clamp((pays === 'yes' ? 0.35 : pays === 'maybe' ? 0.12 : 0.02) * (design === 1 ? 0.6 : 1) * (design === 3 && wantsProof ? 1.15 : 1), 0, 0.6)
++  const plusChance = capChance === 0 ? 0 : clamp((pays === 'yes' ? 0.35 : pays === 'maybe' ? 0.12 : 0.02) * (design === 1 ? 0.6 : 1) * (design >= 3 && wantsProof ? 1.15 : 1), 0, 0.6)
+   if (gone) {
+     steps.push({ id: 'hits-cap', outcome: 'skip', reason: 'Left earlier.' }, { id: 'upgrade', outcome: 'skip', reason: 'Left earlier.' })
+   } else if (capChance < 0.35) {
+@@ -312,7 +401,7 @@ export interface Metric {
+ 
+ export interface Report {
+   agent: AgentId
+-  design: DesignId
++  design: ScoreDesign
+   run: BuyerRun
+   walks: Walk[]
+   funnel: { step: StepId; reached: number; stalled: number; left: number }[]
+@@ -345,7 +434,7 @@ export function runOfAgent(agent: AgentId): BuyerRun {
+   return BUYER_RUNS.find((r) => r.version === agent)!
+ }
+ 
+-export function report(agent: AgentId, design: DesignId): Report {
++export function report(agent: AgentId, design: ScoreDesign): Report {
+   const run = runOfAgent(agent)
+   const people = personasOf(run)
+   const walks = run.panel.personaIds.map((id) => walk(people.get(id)!, design, agent, run))
+diff --git a/src/admin/data/predictions.ts b/src/admin/data/predictions.ts
+index 8cc8916..d8366fc 100644
+--- a/src/admin/data/predictions.ts
++++ b/src/admin/data/predictions.ts
+@@ -28,6 +28,11 @@
+  *             the Causal AI stage (stage 2 in scale and monetise; our reading
+  *             of "10,000+ sessions").
+  *
++ *   Design  U262: the start values are read on a design, design v10 (the
++ *           current design) by default, production v3 (staging v5) beside
++ *           it. On v10 the shipped features are already on screen, so their
++ *           start carries them and their uplift is not added again.
++ *
+  * 2,000 seeded draws with the same random numbers for every feature set, so a
+  * difference between sets comes from the features alone, and every output is
+  * deterministic. Low / high are the 10th and 90th percentiles.
+@@ -38,6 +43,7 @@ import { currentValues, qualityWith } from './productGoalsLive'
+ import { NEXT_FEATURES, type Horizon } from './whatsNext'
+ import { FEATURES as REVIEWED, RECOMMENDATIONS, featureScore, type Priority } from './featureReview'
+ import { simulationQualityBefore } from './simulationQuality'
++import { CURRENT_DESIGN, LIVE_DESIGN, type ScoreDesign } from './buyerSim'
+ import { sleepFlip } from './flipModel'
+ 
+ /* ------------------------------------------------------------ Functions and core metrics */
+@@ -196,11 +202,11 @@ function draws(): Draws {
+ 
+ /** The start value of a core metric at a Causal AI stage (wellness and cost follow the stage). */
+ const STARTS = new Map<string, number>()
+-function startAt(id: MetricId, stage: 1 | 2): number {
+-  const key = `${id}:${stage}`
++function startAt(id: MetricId, stage: 1 | 2, design: ScoreDesign = CURRENT_DESIGN): number {
++  const key = `${id}:${stage}:${design}`
+   let v = STARTS.get(key)
+   if (v === undefined) {
+-    v = id === 'stateflip' ? sleepFlip(stage).chance : id === 'cost-flip' ? sleepFlip(stage).costPerFlip : currentValues()[id].value ?? 0
++    v = id === 'stateflip' ? sleepFlip(stage).chance : id === 'cost-flip' ? sleepFlip(stage).costPerFlip : currentValues(design)[id].value ?? 0
+     STARTS.set(key, v)
+   }
+   return v
+@@ -210,13 +216,16 @@ const GOALS_BY_ID = CORE_IDS.map((id) => goal(id))
+ const meets = (g: Goal, v: number) => (g.better === 'up' ? v >= g.target : v <= g.target)
+ 
+ /** Value of every core metric in one draw, with a set of shipped candidates. */
+-function valuesIn(d: number, shipped: boolean[], stage: 1 | 2): number[] {
++/** On design v10 the shipped features are in the start value already (U262): their uplift is not added twice. */
++const inStart = (c: Candidate, design: ScoreDesign) => design === 10 && (SHIPPED_IDS as readonly string[]).includes(c.id)
++
++function valuesIn(d: number, shipped: boolean[], stage: 1 | 2, design: ScoreDesign): number[] {
+   const D = draws()
+   const cs = candidates()
+   return CORE_IDS.map((id, m) => {
+     const g = GOALS_BY_ID[m]
+-    let v = startAt(id, stage) * D.gap[d][m]
+-    for (let i = 0; i < cs.length; i++) if (shipped[i] && cs[i].metric === id) v += (g.unit === 'share' ? D.lift[d][i] / 100 : D.lift[d][i]) * (g.better === 'up' ? 1 : -1)
++    let v = startAt(id, stage, design) * D.gap[d][m]
++    for (let i = 0; i < cs.length; i++) if (shipped[i] && cs[i].metric === id && !inStart(cs[i], design)) v += (g.unit === 'share' ? D.lift[d][i] / 100 : D.lift[d][i]) * (g.better === 'up' ? 1 : -1)
+     return g.unit === 'share' ? clamp(v, 0, 1) : Math.max(0, v)
+   })
+ }
+@@ -264,30 +273,38 @@ function summarise(vals: number[][]): SetResult {
+ }
+ 
+ /** The chance to reach the targets if exactly these candidates ship (the pilot's stage). */
+-export function evaluateSet(ids: string[], stage: 1 | 2 = 1): SetResult {
++export function evaluateSet(ids: string[], stage: 1 | 2 = 1, design: ScoreDesign = CURRENT_DESIGN): SetResult {
++  const key = `${design}:${stage}:${[...ids].sort().join(',')}`
++  const hit = SETS.get(key)
++  if (hit) return hit
+   const cs = candidates()
+   const shipped = cs.map((c) => ids.includes(c.id))
+   const vals: number[][] = []
+-  for (let d = 0; d < DRAWS; d++) vals.push(valuesIn(d, shipped, stage))
+-  return summarise(vals)
++  for (let d = 0; d < DRAWS; d++) vals.push(valuesIn(d, shipped, stage, design))
++  const out = summarise(vals)
++  SETS.set(key, out)
++  return out
+ }
++const SETS = new Map<string, SetResult>()
+ 
+ /* ------------------------------------------------------------ Forecast over the phases */
+ 
+ export interface PhaseForecast { phase: PhaseId; name: string; stage: 1 | 2; shipped: number; result: SetResult }
+ 
+-let FORECAST: PhaseForecast[] | null = null
++const FORECAST = new Map<ScoreDesign, PhaseForecast[]>()
+ 
+-/** Every planned candidate shipping in its phase; values at each phase's exit. */
+-export function phaseForecast(): PhaseForecast[] {
+-  if (FORECAST) return FORECAST
++/** Every planned candidate shipping in its phase; values at each phase's exit, from a design's start (v10 by default). */
++export function phaseForecast(design: ScoreDesign = CURRENT_DESIGN): PhaseForecast[] {
++  const hit = FORECAST.get(design)
++  if (hit) return hit
+   const cs = candidates()
+-  FORECAST = PHASE_IDS.map((p) => {
++  const out = PHASE_IDS.map((p) => {
+     const by = PHASE_IDS.indexOf(p)
+     const ids = p === 'p0' ? [] : cs.filter((c) => PHASE_IDS.indexOf(c.phase) <= by).map((c) => c.id)
+-    return { phase: p, name: PHASE_NAME[p], stage: PHASE_STAGE[p], shipped: ids.length, result: evaluateSet(ids, PHASE_STAGE[p]) }
++    return { phase: p, name: PHASE_NAME[p], stage: PHASE_STAGE[p], shipped: ids.length, result: evaluateSet(ids, PHASE_STAGE[p], design) }
+   })
+-  return FORECAST
++  FORECAST.set(design, out)
++  return out
+ }
+ 
+ /* ------------------------------------------------------------ Drivers */
+@@ -295,21 +312,21 @@ export function phaseForecast(): PhaseForecast[] {
+ export interface Driver { id: string; label: string; kind: 'start' | 'gap' | 'feature' | 'stage'; /** Expected effect in the metric's own unit (points for shares). */ effect: number; note: string }
+ 
+ /** What moves a core metric between today and the end of the roadmap, largest first. */
+-export function drivers(id: MetricId): Driver[] {
++export function drivers(id: MetricId, design: ScoreDesign = CURRENT_DESIGN): Driver[] {
+   const g = goal(id)
+   const share = g.unit === 'share'
+   const k = share ? 100 : 1
+-  const start = startAt(id, 1)
++  const start = startAt(id, 1, design)
+   const gapRange = currentValues()[id].kind === 'simulated' && id !== 'stateflip' && id !== 'cost-flip' ? AGENT_GAP : MODEL_GAP
+   const gapMean = (gapRange[0] + gapRange[1] + gapRange[2]) / 3
+   const out: Driver[] = [
+     { id: 'gap', label: gapRange === AGENT_GAP ? 'Simulated → real gap (buyer agents)' : 'Model uncertainty', kind: 'gap', effect: start * (gapMean - 1) * k, note: `Each draw multiplies today’s value by ${gapRange[0]}–${gapRange[2]} (most likely ${gapRange[1]})` },
+   ]
+   if (id === 'stateflip' || id === 'cost-flip') {
+-    const s2 = startAt(id, 2)
++    const s2 = startAt(id, 2, design)
+     out.push({ id: 'stage', label: 'Causal AI stage 2 (10,000+ sessions)', kind: 'stage', effect: (s2 - start) * k, note: 'The StateFlips model at stage 2: more uplift a chapter, lower cost' })
+   }
+-  for (const c of candidates().filter((c) => c.metric === id)) {
++  for (const c of candidates().filter((c) => c.metric === id && !inStart(c, design))) {
+     const mid = (c.uplift[0] + c.uplift[1]) / 2
+     out.push({ id: c.id, label: c.title, kind: 'feature', effect: mid * c.chance * (g.better === 'up' ? 1 : -1), note: `${c.uplift[0]}–${c.uplift[1]} points × ${Math.round(c.chance * 100)}% chance it delivers (${c.chanceSource})` })
+   }
+@@ -330,33 +347,35 @@ export interface Ranked {
+   gapClosed: number | null
+ }
+ 
+-let RANKED: Ranked[] | null = null
++const RANKED = new Map<ScoreDesign, Ranked[]>()
+ 
+-export function rankFeatures(): Ranked[] {
+-  if (RANKED) return RANKED
++export function rankFeatures(design: ScoreDesign = CURRENT_DESIGN): Ranked[] {
++  const hit = RANKED.get(design)
++  if (hit) return hit
+   const cs = candidates()
+   const allIds = cs.map((c) => c.id)
+-  const all = evaluateSet(allIds)
+-  const none = evaluateSet([])
+-  RANKED = cs.map((c) => {
+-    const without = evaluateSet(allIds.filter((x) => x !== c.id))
+-    const alone = evaluateSet([c.id])
++  const all = evaluateSet(allIds, 1, design)
++  const none = evaluateSet([], 1, design)
++  const out = cs.map((c) => {
++    const without = evaluateSet(allIds.filter((x) => x !== c.id), 1, design)
++    const alone = evaluateSet([c.id], 1, design)
+     let gapClosed: number | null = null
+-    if (c.core) {
++    if (c.core && !inStart(c, design)) {
+       const g = goal(c.metric)
+-      const start = startAt(c.metric, 1)
++      const start = startAt(c.metric, 1, design)
+       const gap = Math.abs(g.target - start)
+       const effect = ((c.uplift[0] + c.uplift[1]) / 2) * c.chance / (g.unit === 'share' ? 100 : 1)
+       gapClosed = gap > 0 ? clamp(effect / gap, 0, 1) : 1
+     }
+     return { candidate: c, gain: all.mean - without.mean, alone: alone.mean - none.mean, own: c.core ? { with: all.metrics[c.metric].chance, without: without.metrics[c.metric].chance } : null, gapClosed }
+   }).sort((a, b) => b.gain - a.gain || (b.gapClosed ?? -1) - (a.gapClosed ?? -1) || a.candidate.id.localeCompare(b.candidate.id))
+-  return RANKED
++  RANKED.set(design, out)
++  return out
+ }
+ 
+ /** Preset feature sets for the selector. */
+-export function presets(): { id: string; label: string; ids: string[] }[] {
+-  const r = rankFeatures()
++export function presets(design: ScoreDesign = CURRENT_DESIGN): { id: string; label: string; ids: string[] }[] {
++  const r = rankFeatures(design)
+   const cs = candidates()
+   return [
+     { id: 'none', label: 'Nothing new', ids: [] },
+@@ -384,16 +403,16 @@ export interface ShippedForecast {
+ let SHIPPED_F: ShippedForecast | null = null
+ 
+ /**
+- * The chance per core goal with nothing new shipped, and with the approved
+- * features that are shipped (sim) counted as shipping, at the pilot's stage.
+- * A forecast, not a measurement: their uplift reaches people only through the
+- * v10 screens and the pilot, so "after" is what the plan now carries.
++ * The chance per core goal with nothing new shipped, live on production (v5)
++ * → on the current design (v10), U262, at the pilot's stage. On v10 the seven
++ * are on screen, so their effect is in v10's start values (not added again).
++ * A forecast, not a measurement.
+  */
+ export function shippedForecast(): ShippedForecast {
+   if (SHIPPED_F) return SHIPPED_F
+   const ids = candidates().filter((c) => (SHIPPED_IDS as readonly string[]).includes(c.id)).map((c) => c.id)
+-  const before = evaluateSet([])
+-  const after = evaluateSet(ids)
++  const before = evaluateSet([], 1, LIVE_DESIGN)
++  const after = evaluateSet([], 1, CURRENT_DESIGN)
+   SHIPPED_F = { ids, before, after, goals: CORE_IDS.map((id) => ({ id, label: goal(id).label, before: before.metrics[id].chance, after: after.metrics[id].chance })) }
+   return SHIPPED_F
+ }
+diff --git a/src/admin/data/productGoals.ts b/src/admin/data/productGoals.ts
+index 4a40964..573d74f 100644
+--- a/src/admin/data/productGoals.ts
++++ b/src/admin/data/productGoals.ts
+@@ -463,9 +463,9 @@ export interface ShippedFeature {
+   /** What exists, in one line. */
+   what: string
+   /**
+-   * The consumer screen (U261, J350): design v10, on staging only. Buyer
+-   * agents read production's screens (production v3 = staging v5), so a
+-   * staging-only screen moves no buyer-agent number.
++   * The consumer screen (U261, J350): design v10, on staging only. Since
++   * U262 (J351) the scores are computed on v10, the current design, with
++   * production v3 (staging v5) kept beside it (buyerSim.V10_OFFERS).
+    */
+   ui: { version: 10; date: string; where: 'staging'; screens: string }
+ }
+diff --git a/src/admin/data/productGoalsLive.ts b/src/admin/data/productGoalsLive.ts
+index 52dda49..4417fee 100644
+--- a/src/admin/data/productGoalsLive.ts
++++ b/src/admin/data/productGoalsLive.ts
+@@ -1,6 +1,7 @@
+ import { akpBackendReadiness } from './akp3/backendReadiness'
+ import { akpSummary } from './akps'
+-import { REAL_WORLD, readiness, readinessBefore } from './brainReadiness'
++import { REAL_WORLD, readinessBefore, readinessOn } from './brainReadiness'
++import { CURRENT_DESIGN, LIVE_DESIGN, report, scoreDesignLabel, type ScoreDesign } from './buyerSim'
+ import { DEFAULT_DECISIONS, funnelMetrics } from './businessFunnel'
+ import { v9Tallies } from './buyerRunV9'
+ import { sleepFlip } from './flipModel'
+@@ -23,20 +24,26 @@ export interface Current { value: number | null; kind: ValueKind; note: string }
+ export type GoalStatus = 'met' | 'below' | 'alarm' | 'unmeasured'
+ export const GOAL_STATUS_LABEL: Record<GoalStatus, string> = { met: 'At target', below: 'Below target', alarm: 'Past guardrail', unmeasured: 'Not measured' }
+ 
+-let CUR: Record<MetricId, Current> | null = null
++const CUR = new Map<ScoreDesign, Record<MetricId, Current>>()
+ 
+-/** Every goal's current value. Funnel readings: buyer agent v3 × production v3, as the Business funnel opens. */
+-export function currentValues(): Record<MetricId, Current> {
+-  if (CUR) return CUR
+-  const f = Object.fromEntries(funnelMetrics(3, 3, 1).map((m) => [m.id, m.agent]))
+-  const agent = (id: string): Current => ({ value: f[id], kind: 'simulated', note: 'Buyer agent run (agent v3 × production v3)' })
++/**
++ * Every goal's current value on a design (U262): design v10, the current
++ * design, by default; `LIVE_DESIGN` (3) is production v3 = staging v5.
++ * Funnel readings: buyer agent v3 × that design.
++ */
++export function currentValues(design: ScoreDesign = CURRENT_DESIGN): Record<MetricId, Current> {
++  const hit = CUR.get(design)
++  if (hit) return hit
++  const f = Object.fromEntries(funnelMetrics(3, design, 1).map((m) => [m.id, m.agent]))
++  const where = design === 10 ? 'design v10 on staging' : 'production v3 (staging v5)'
++  const agent = (id: string): Current => ({ value: f[id], kind: 'simulated', note: `Buyer agent run (agent v3 × ${where})` })
+   const ps = buildParticipants(1)
+   const week1 = ps.map((p) => p.sessionsByWeek[0] ?? 0).filter((n) => n > 0).sort((a, b) => a - b)
+   const median = week1.length ? week1[Math.floor(week1.length / 2)] : null
+   const x9 = v9Tallies()
+   const ak = akpSummary()
+-  const r = readiness()
+-  CUR = {
++  const r = readinessOn(design)
++  const cur: Record<MetricId, Current> = {
+     activation: agent('activation'),
+     completion: agent('completion'),
+     d7: agent('d7'),
+@@ -52,7 +59,7 @@ export function currentValues(): Record<MetricId, Current> {
+     'cost-flip': { value: sleepFlip().costPerFlip, kind: 'simulated', note: 'Cost model, sleep, stage 1' },
+     'safety-misses': { value: null, kind: 'not measured', note: 'No screen is live, so there is nothing to miss or audit yet' },
+     'safety-pieces': { value: REAL_WORLD.safetyPiecesLive, kind: 'real', note: `${REAL_WORLD.safetyPiecesLive} of ${REAL_WORLD.safetyPiecesNeeded} working today` },
+-    'sim-quality': { value: simulationQuality().score, kind: 'computed', note: 'Persona agents, simulated' },
++    'sim-quality': { value: simulationQuality(undefined, design).score, kind: 'computed', note: 'Persona agents, simulated' },
+     'akp-readiness': { value: akpBackendReadiness().score, kind: 'computed', note: 'Ten checks on the AKP 3.0 records' },
+     'real-readiness': { value: r.real, kind: 'computed', note: 'Readiness model, real side' },
+     'flip-coverage': { value: ak.flips ? ak.flipsCovered / ak.flips : 0, kind: 'computed', note: 'AKP catalogue' },
+@@ -61,7 +68,8 @@ export function currentValues(): Record<MetricId, Current> {
+     'pro-pilot-paid': { value: null, kind: 'not measured', note: 'No pilot has run yet' },
+     'pro-renewal': { value: null, kind: 'not measured', note: 'No HR sponsor asked yet' },
+   }
+-  return CUR
++  CUR.set(design, cur)
++  return cur
+ }
+ 
+ export function statusOf(g: Goal, v: number | null): GoalStatus {
+@@ -72,12 +80,32 @@ export function statusOf(g: Goal, v: number | null): GoalStatus {
+   return past ? 'alarm' : 'below'
+ }
+ 
+-export const goalStatus = (id: MetricId) => statusOf(goal(id), currentValues()[id].value)
++export const goalStatus = (id: MetricId, design: ScoreDesign = CURRENT_DESIGN) => statusOf(goal(id), currentValues(design)[id].value)
++
++/** The North Star now on a design (v10 by default): 1,000 × back after a week × feels better, both simulated. */
++export function northStarNow(design: ScoreDesign = CURRENT_DESIGN): Current {
++  const c = currentValues(design)
++  return { value: Math.round(1000 * (c.d7.value ?? 0) * (c.felt.value ?? 0)), kind: 'simulated', note: `Buyer agent run on ${scoreDesignLabel(design).toLowerCase()}: 1,000 × back after a week × feels better` }
++}
+ 
+-/** The North Star now: 1,000 × back after a week × feels better, both simulated. */
+-export function northStarNow(): Current {
+-  const c = currentValues()
+-  return { value: Math.round(1000 * (c.d7.value ?? 0) * (c.felt.value ?? 0)), kind: 'simulated', note: 'Buyer agent run: 1,000 × back after a week × feels better' }
++/** Share of the agent v3 panel who say yes to paying after a week, on a design. */
++export const paysYesShare = (design: ScoreDesign = CURRENT_DESIGN) => {
++  const r = report(3, design)
++  return r.paysYes / r.walks.length
++}
++
++export interface DesignRow { id: MetricId | 'north-star' | 'pays'; label: string; live: number; current: number; unit: 'share' | 'count' | 'score'; target: number | null }
++
++/** Every buyer-agent number side by side (U262): live on production (v5) and the current design (v10). */
++export function designComparison(): DesignRow[] {
++  const v5 = currentValues(LIVE_DESIGN)
++  const v10 = currentValues(CURRENT_DESIGN)
++  const ids: MetricId[] = ['activation', 'completion', 'd7', 'd30', 'felt', 'ellis', 'plus', 'cap', 'sim-quality']
++  return [
++    { id: 'north-star', label: NORTH_STAR.label, live: northStarNow(LIVE_DESIGN).value ?? 0, current: northStarNow(CURRENT_DESIGN).value ?? 0, unit: 'count', target: NORTH_STAR.target },
++    ...ids.map((id) => ({ id, label: goal(id).label, live: v5[id].value ?? 0, current: v10[id].value ?? 0, unit: (goal(id).unit === 'share' ? 'share' : 'score') as DesignRow['unit'], target: goal(id).target })),
++    { id: 'pays', label: 'Says yes to paying after a week', live: paysYesShare(LIVE_DESIGN), current: paysYesShare(CURRENT_DESIGN), unit: 'share', target: null },
++  ]
+ }
+ 
+ export function formatValue(g: Pick<Goal, 'unit'>, v: number | null): string {
+@@ -124,7 +152,7 @@ export interface ShippedResult {
+   title: string
+   date: string
+   metric: MetricId
+-  /** What was measured, before → after (null when the simulation cannot measure it). */
++  /** What was measured, live on production (v5) → the current design (v10); null when the simulation cannot measure it. */
+   measure: string
+   before: number | null
+   after: number | null
+@@ -135,42 +163,55 @@ export interface ShippedResult {
+ 
+ let SHIPPED_RES: ShippedResult[] | null = null
+ 
++const pc = (v: number | null) => (v === null ? '—' : `${Math.round(v * 1000) / 10}%`)
++
+ /**
+- * Every shipped feature against its own "done when" (U260). Met only when the
+- * number it claimed actually reached its bar in what can be computed today;
+- * otherwise Not met with the reason. Nothing here is typed in.
++ * Every shipped feature against its own "done when", judged on the current
++ * design (U262: design v10, where the features are on screen; U260 judged the
++ * modules alone). Before → after is live on production (v5) → v10. Met only
++ * when the number it claimed reaches its bar in what can be computed today;
++ * a bar that names the pilot or a real person stays Not met. Nothing typed in.
+  */
+ export function shippedResults(): ShippedResult[] {
+   if (SHIPPED_RES) return SHIPPED_RES
+-  const q0 = simulationQualityBefore()
+-  const alone = (id: ApprovedFeatureId) => simulationQuality([id])
++  const q5 = simulationQuality(undefined, LIVE_DESIGN)
++  const q10 = simulationQuality(undefined, CURRENT_DESIGN)
+   const target = goal('sim-quality').target
+   const t = firstChapterTiming()
++  const v5 = currentValues(LIVE_DESIGN)
++  const v10 = currentValues(CURRENT_DESIGN)
+   const title = (id: string) => NEXT_FEATURES.find((f) => f.id === id)!.title
+   const date = (id: string) => SHIPPED.find((x) => x.id === id)!.date
+-  const notMeasured = (id: ApprovedFeatureId, metric: MetricId, why: string): ShippedResult => ({ id, title: title(id), date: date(id), metric, measure: `${goal(metric).label}: not measurable in the simulation`, before: null, after: null, verdict: 'not-met', reason: why })
+-  const crit = (q: typeof q0, id: string) => q.criteria.find((c) => c.id === id)!.mean
+-  const m = alone('match')
+-  const s = alone('safety')
+-  const p = alone('pacing')
++  const crit = (q: typeof q5, id: string) => q.criteria.find((c) => c.id === id)!.mean
++  const share = (id: ApprovedFeatureId, metric: MetricId, bar: number, extra: string, pilot: boolean): ShippedResult => {
++    const before = v5[metric].value
++    const after = v10[metric].value
++    const reached = after !== null && after >= bar
++    return {
++      id, title: title(id), date: date(id), metric, measure: `${goal(metric).label} (simulated, v5 → v10)`, before, after,
++      verdict: reached && !pilot ? 'met' : 'not-met',
++      reason: `${goal(metric).label} ${pc(before)} on production (v5) → ${pc(after)} on design v10, against the bar of ${pc(bar)}${reached ? (pilot ? ', reached in the simulation but the bar is set for the pilot' : '') : ''}. ${extra}`,
++    }
++  }
++  const d7Delta = (v10.d7.value ?? 0) - (v5.d7.value ?? 0)
+   SHIPPED_RES = [
+     {
+-      id: 'match', title: title('match'), date: date('match'), metric: 'sim-quality', measure: 'Simulation quality, this feature alone', before: q0.score, after: m.score,
+-      verdict: m.score >= target && m.matching.fallback === 0 && PLANNED_FLIP_IDS.length >= 4 ? 'met' : 'not-met',
+-      reason: `Fallbacks ${q0.matching.fallback} → ${m.matching.fallback} (${m.matching.brief} matched from the person’s brief, ${m.matching.clarified} by the clarifying question); chapter plans 1 → ${PLANNED_FLIP_IDS.length}; quality ${q0.score} → ${m.score} against the bar of ${target}. The plans still wait for the wellness reviewer.`,
++      id: 'match', title: title('match'), date: date('match'), metric: 'sim-quality', measure: 'Simulation quality (v5 → v10)', before: q5.score, after: q10.score,
++      verdict: q10.score >= target && q10.matching.fallback === 0 && PLANNED_FLIP_IDS.length >= 4 ? 'met' : 'not-met',
++      reason: `On design v10 fallbacks are ${q10.matching.fallback} (${q10.matching.brief} matched from the person’s brief, ${q10.matching.clarified} by the clarifying question), chapter plans exist for ${PLANNED_FLIP_IDS.length} StateFlips and Create shows the plan in plain words; quality ${q5.score} → ${q10.score} against the bar of ${target}. The plans still wait for the wellness reviewer.`,
+     },
+     {
+       id: 'safety', title: title('safety'), date: date('safety'), metric: 'safety-pieces', measure: 'Safety pieces live (real)', before: REAL_WORLD.safetyPiecesLive, after: REAL_WORLD.safetyPiecesLive, verdict: 'not-met',
+-      reason: `The screener and the contraindication list work in code and their tests pass (the simulation’s safety criterion ${crit(q0, 'safety')} → ${crit(s, 'safety')}, quality ${q0.score} → ${s.score}), but “done when” is all five safety pieces live and zero misses in a clinician’s audit: ${REAL_WORLD.safetyPiecesLive} of ${REAL_WORLD.safetyPiecesNeeded} are live, because nothing runs before a backend.`,
++      reason: `Design v10 shows the route to care, Get help now and the session safety notes (the simulation’s safety criterion ${crit(q5, 'safety')} → ${crit(q10, 'safety')}), but “done when” is all five safety pieces live and zero misses in a clinician’s audit: ${REAL_WORLD.safetyPiecesLive} of ${REAL_WORLD.safetyPiecesNeeded} are live, because nothing runs before a backend, and the helplines and rules are not reviewed.`,
+     },
+-    notMeasured('first-chapter', 'activation', `Chapter 1 is built from three answers in code, and the Fast preset’s P95 (${t.p95} s) ${t.p95 <= FIRST_CHAPTER_BUDGET_SECONDS ? 'fits' : 'does not fit'} the ${FIRST_CHAPTER_BUDGET_SECONDS} s budget (${Math.round(t.shareOverBudget * 100)}% of renders take the ready-made chapter). Activation is read by buyer agents from production’s screens: design v10 shows chapter 1 on staging only (U261), so it waits for v10 on production and then the pilot.`),
+-    notMeasured('checkin', 'felt', 'The single-item check-in and its steering rules exist and are tested, but feels better after a session is read from screens and real check-ins; the simulation has no criterion it changes.'),
++    share('first-chapter', 'activation', goal('activation').target, `v10 does not move it: Quick Start already plays before an account on v5. The three questions are built (completion ${pc(v5.completion.value)} → ${pc(v10.completion.value)}: nobody leaves for too many questions), but the wait is a draw from the Fast preset’s timing (P95 ${t.p95} s against ${FIRST_CHAPTER_BUDGET_SECONDS} s) and nothing is generated, so it counts at half weight; “done when” is set for the pilot.`, true),
++    share('checkin', 'felt', 0.6, 'The player shows the replan sentence after every check-in (built); the ISI half of the bar needs the pilot.', true),
++    share('pacing', 'd7', 0.15, 'The short track and one calendar reminder are built; three chapters a week needs real people.', false),
+     {
+-      id: 'pacing', title: title('pacing'), date: date('pacing'), metric: 'd7', measure: 'Simulation quality, this feature alone (back after a week is not measurable)', before: q0.score, after: p.score, verdict: 'not-met',
+-      reason: `The pacing modes lift the effort criterion (${crit(q0, 'effort')} → ${crit(p, 'effort')}) and quality ${q0.score} → ${p.score}; its own bar is back after a week at 15%, which needs screens, notifications and the pilot.`,
++      id: 'proactive', title: title('proactive'), date: date('proactive'), metric: 'd7', measure: 'Back after a week (simulated, v5 → v10)', before: v5.d7.value, after: v10.d7.value, verdict: 'not-met',
++      reason: `Back after a week ${pc(v5.d7.value)} → ${pc(v10.d7.value)} (${(d7Delta * 100).toFixed(1)} points, every v10 feature together). The opener’s own share is small: it runs on example readings, so it counts at half weight, and its bar is a rise against people without a connected source, which needs a real source and the pilot.`,
+     },
+-    notMeasured('proactive', 'd7', 'The opener now recommends a plan chapter with the StateFlip’s champions, but it still runs on example readings; back after a week needs a connected, consented source and the pilot.'),
+-    notMeasured('wrapped', 'd30', 'The recap is built from a journey in code; still using after a month needs a month of real history (accounts).'),
++    share('wrapped', 'd30', 0.05, 'The recap is on Progress, but it shows an example month until there are three own check-ins, so it counts at half weight; NPS is not measured.', false),
+   ]
+   return SHIPPED_RES
+ }
+@@ -201,7 +242,7 @@ export function iterationLog(): Iteration[] {
+     date: r.date,
+     what: `${r.title}: shipped (sim)`,
+     metric: r.metric,
+-    result: r.before !== null ? `${r.measure} ${r.before} → ${r.after}. ${r.reason}` : r.reason,
++    result: r.reason,
+     outcome: r.verdict,
+     next: r.verdict === 'met' ? loopOf(r.id).ifMet : loopOf(r.id).ifNotMet,
+   }))
+@@ -213,38 +254,76 @@ export function iterationLog(): Iteration[] {
+     outcome: 'simulated',
+     next: r.sim!.after >= r.sim!.target ? r.feature.loop.ifMet : r.feature.loop.ifNotMet,
+   }))
+-  return [...shipped, ...fromFunnel, ...sims].sort((a, b) => b.date.localeCompare(a.date))
++  const ba = shippedBeforeAfter()
++  const at = (id: string) => ba.find((x) => x.id === id)!
++  const ns = at('north-star')
++  const scored: Iteration[] = [
++    {
++      date: '2026-12-11',
++      what: 'Scores computed on design v10 (the current design) instead of production v3 (staging v5)',
++      metric: 'd7',
++      result: `North Star ${ns.before} → ${ns.after} (target ${NORTH_STAR.target}); back after a week ${at('d7').before}% → ${at('d7').after}%; feels better ${at('felt').before}% → ${at('felt').after}%; simulation quality ${at('quality').before} → ${at('quality').after}. Mock screens count at half weight.`,
++      outcome: 'simulated',
++      next: 'Take v10 to production on request and run the pilot: these are synthetic buyers walking staging screens.',
++    },
++  ]
++  return [...scored, ...shipped, ...fromFunnel, ...sims].sort((a, b) => b.date.localeCompare(a.date))
+ }
+ 
+ /* ============================================================ Before → after (U260) */
+ 
+ export interface BeforeAfter { id: string; label: string; before: number; after: number; unit: string; note: string }
+ 
+-/** The headline numbers before the approved features shipped and now. */
++/**
++ * The headline numbers live on production (v5) → on the current design (v10),
++ * U262. Simulation quality and readiness on v5 count the modules alone (U260's
++ * "after"); v10 adds what its screens do. Production readiness reads only real
++ * things, so it does not move.
++ */
+ export function shippedBeforeAfter(): BeforeAfter[] {
+-  const q0 = simulationQualityBefore()
+-  const q1 = simulationQuality()
+-  const r0 = readinessBefore()
+-  const r1 = readiness()
+-  const plans = (r: typeof r0) => Number(r.dimensions.find((d) => d.id === 'wellness')!.indicators.find((i) => i.id === 'plans')!.value.split(' ')[0])
++  const q0 = simulationQuality(undefined, LIVE_DESIGN)
++  const q1 = simulationQuality(undefined, CURRENT_DESIGN)
++  const r0 = readinessOn(LIVE_DESIGN)
++  const r1 = readinessOn(CURRENT_DESIGN)
+   const crit = (q: typeof q0, id: string) => q.criteria.find((c) => c.id === id)!.mean
+-  const ns = northStarNow().value ?? 0
++  const v5 = currentValues(LIVE_DESIGN)
++  const v10 = currentValues(CURRENT_DESIGN)
++  const p = (v: number | null) => Math.round((v ?? 0) * 1000) / 10
++  const funnel = (id: MetricId, note: string): BeforeAfter => ({ id, label: goal(id).label, before: p(v5[id].value), after: p(v10[id].value), unit: `% · target ${Math.round(goal(id).target * 1000) / 10}%`, note })
+   return [
+-    { id: 'quality', label: 'Simulation quality', before: q0.score, after: q1.score, unit: '/ 100', note: `Target ${goal('sim-quality').target}; ${SHIPPED_IDS.length} features shipped (sim)` },
++    { id: 'north-star', label: 'North Star (per 1,000 sign-ups)', before: northStarNow(LIVE_DESIGN).value ?? 0, after: northStarNow(CURRENT_DESIGN).value ?? 0, unit: `target ${NORTH_STAR.target}`, note: 'Buyer agents (agent v3) on each design: 1,000 × back after a week × feels better' },
++    funnel('activation', 'Quick Start already plays before an account on v5'),
++    funnel('completion', 'Three questions instead of six; short track'),
++    funnel('d7', 'Plan, steering check-in, one reminder, Next for you; proactive chat at half weight'),
++    funnel('d30', 'The monthly recap at half weight (example month)'),
++    funnel('felt', 'The steering check-in; safety notes at half weight'),
++    funnel('ellis', 'Follows back after a week and feels better'),
++    funnel('plus', 'No price or Upgrade change in v10'),
++    funnel('cap', 'More people finish their first session'),
++    { id: 'pays', label: 'Says yes to paying after a week', before: p(paysYesShare(LIVE_DESIGN)), after: p(paysYesShare(CURRENT_DESIGN)), unit: '%', note: 'Agent v3 panel, asked directly' },
++    { id: 'quality', label: 'Simulation quality', before: q0.score, after: q1.score, unit: '/ 100', note: `Target ${goal('sim-quality').target}; v10’s screens on top of the ${SHIPPED_IDS.length} modules` },
+     { id: 'fit', label: 'Fit to the need', before: crit(q0, 'fit'), after: crit(q1, 'fit'), unit: '/ 100', note: `Fallbacks ${q0.matching.fallback} → ${q1.matching.fallback}` },
+-    { id: 'safety', label: 'Safety (simulated)', before: crit(q0, 'safety'), after: crit(q1, 'safety'), unit: '/ 100', note: 'The contraindication list exists' },
+-    { id: 'effort', label: 'Effort and burden', before: crit(q0, 'effort'), after: crit(q1, 'effort'), unit: '/ 100', note: 'Pacing modes' },
+-    { id: 'progress', label: 'Perceived progress', before: crit(q0, 'progress'), after: crit(q1, 'progress'), unit: '/ 100', note: 'Moves only through better matches' },
+-    { id: 'continue', label: 'Would continue', before: crit(q0, 'continue'), after: crit(q1, 'continue'), unit: '/ 100', note: 'No shipped feature changes it in the simulation' },
++    { id: 'safety', label: 'Safety (simulated)', before: crit(q0, 'safety'), after: crit(q1, 'safety'), unit: '/ 100', note: 'Get help now on screen' },
++    { id: 'effort', label: 'Effort and burden', before: crit(q0, 'effort'), after: crit(q1, 'effort'), unit: '/ 100', note: 'Three questions to chapter 1, at half weight' },
++    { id: 'progress', label: 'Perceived progress', before: crit(q0, 'progress'), after: crit(q1, 'progress'), unit: '/ 100', note: 'Steering check-in; the recap at half weight' },
++    { id: 'continue', label: 'Would continue', before: crit(q0, 'continue'), after: crit(q1, 'continue'), unit: '/ 100', note: 'One reminder; proactive chat at half weight' },
+     { id: 'satisfied', label: 'Agents satisfied (70+)', before: q0.satisfied, after: q1.satisfied, unit: '%', note: '1,000 persona agents' },
+-    { id: 'thinking', label: 'Model thinking readiness', before: r0.thinking, after: r1.thinking, unit: '/ 100', note: 'Chapter plans and the re-judged design side' },
++    { id: 'thinking', label: 'Model thinking readiness', before: r0.thinking, after: r1.thinking, unit: '/ 100', note: 'Design judgements re-made for what v10 shows' },
+     { id: 'built', label: 'Design maturity', before: r0.built, after: r1.built, unit: '/ 100', note: 'Design side of the ten dimensions' },
+-    { id: 'real', label: 'Production readiness', before: r0.real, after: r1.real, unit: '/ 100', note: 'Real side only: nothing real shipped, so it does not move' },
+-    { id: 'plans', label: 'StateFlips with a chapter plan', before: plans(r0), after: plans(r1), unit: 'of 125', note: 'Sleep → sleep, stress, anxiety, low mood' },
+-    { id: 'north-star', label: 'North Star (per 1,000 sign-ups)', before: ns, after: ns, unit: `target ${NORTH_STAR.target}`, note: 'Design v10 shows the seven on staging; buyer agents read production v3 (staging v5), so nothing moves until v10 reaches production or the pilot' },
++    { id: 'real', label: 'Production readiness', before: r0.real, after: r1.real, unit: '/ 100', note: 'Real side only: v10 is a staging design, so it does not move' },
+   ]
+ }
+ 
++/** U260's before → after: nothing shipped → the modules shipped, on production's design (v5). Kept for the record. */
++export function modulesBeforeAfter(): { quality: [number, number]; thinking: [number, number]; built: [number, number]; real: [number, number]; plans: [number, number] } {
++  const q0 = simulationQualityBefore()
++  const q1 = simulationQuality(undefined, LIVE_DESIGN)
++  const r0 = readinessBefore()
++  const r1 = readinessOn(LIVE_DESIGN)
++  const plans = (r: typeof r0) => Number(r.dimensions.find((d) => d.id === 'wellness')!.indicators.find((i) => i.id === 'plans')!.value.split(' ')[0])
++  return { quality: [q0.score, q1.score], thinking: [r0.thinking, r1.thinking], built: [r0.built, r1.built], real: [r0.real, r1.real], plans: [plans(r0), plans(r1)] }
++}
++
+ /** Goals in the order the page and the dashboard strip show them. */
+ export const DASH_GOALS: MetricId[] = ['activation', 'd7', 'felt', 'ellis', 'safety-misses']
+ export { GOALS, NORTH_STAR }
+diff --git a/src/admin/data/scoringDesign.test.ts b/src/admin/data/scoringDesign.test.ts
+new file mode 100644
+index 0000000..006a32d
+--- /dev/null
++++ b/src/admin/data/scoringDesign.test.ts
+@@ -0,0 +1,63 @@
++import { describe, expect, it } from 'vitest'
++import { CURRENT_DESIGN, LIVE_DESIGN, MOCK_WEIGHT, V10_OFFERS, creditWeight, report } from './buyerSim'
++import { currentValues, designComparison, northStarNow, shippedBeforeAfter, shippedResults } from './productGoalsLive'
++import { SCREEN_CREDITS, screenCreditPoints, simulationQuality } from './simulationQuality'
++import { readiness, readinessOn } from './brainReadiness'
++import { evaluateSet, shippedForecast } from './predictions'
++
++/** U262 (J351): the scores are computed on design v10; production's v5 numbers stay as they were. */
++describe('scoring by design version', () => {
++  it('v10 is the default design for scoring', () => {
++    expect(CURRENT_DESIGN).toBe(10)
++    expect(LIVE_DESIGN).toBe(3)
++    expect(currentValues()).toBe(currentValues(10))
++    expect(northStarNow()).toEqual(northStarNow(10))
++    expect(simulationQuality()).toBe(simulationQuality(undefined, 10))
++    expect(readiness()).toEqual(readinessOn(10))
++    expect(evaluateSet([])).toBe(evaluateSet([], 1, 10))
++  })
++
++  it('the v5 numbers are unchanged', () => {
++    const v5 = currentValues(LIVE_DESIGN)
++    expect(northStarNow(LIVE_DESIGN).value).toBe(35)
++    expect(v5.activation.value).toBeCloseTo(0.8889, 3)
++    expect(v5.completion.value).toBeCloseTo(0.53125, 4)
++    expect(v5.d7.value).toBeCloseTo(0.06472, 4)
++    expect(v5.d30.value).toBeCloseTo(0.02556, 4)
++    expect(v5.felt.value).toBeCloseTo(0.54529, 4)
++    expect(v5.ellis.value).toBeCloseTo(0.43348, 4)
++    expect(v5.cap.value).toBeCloseTo(0.15222, 4)
++    expect(v5.plus.value).toBeCloseTo(0.08969, 4)
++    expect(simulationQuality(undefined, LIVE_DESIGN).score).toBe(74)
++    const r = readinessOn(LIVE_DESIGN)
++    expect([r.real, r.built, r.thinking]).toEqual([2, 52, 69])
++  })
++
++  it('v10 moves the funnel up and production readiness not at all', () => {
++    const rows = Object.fromEntries(designComparison().map((x) => [x.id, x]))
++    expect(rows['north-star'].current).toBeGreaterThan(rows['north-star'].live)
++    for (const id of ['completion', 'd7', 'felt'] as const) expect(rows[id].current).toBeGreaterThan(rows[id].live)
++    expect(readinessOn(10).real).toBe(readinessOn(3).real)
++  })
++
++  it('is deterministic', () => {
++    expect(report(3, 10)).toEqual(report(3, 10))
++    expect(designComparison()).toEqual(designComparison())
++    expect(shippedBeforeAfter()).toEqual(shippedBeforeAfter())
++    expect(shippedResults().map((r) => r.verdict)).toEqual(['met', 'not-met', 'not-met', 'not-met', 'not-met', 'not-met', 'not-met'])
++    expect(shippedForecast().before).toBe(evaluateSet([], 1, 3))
++  })
++
++  it('gives mock features reduced weight', () => {
++    expect(MOCK_WEIGHT).toBeLessThan(1)
++    for (const o of V10_OFFERS) expect(creditWeight(o.credit)).toBe(o.credit === 'mock' ? MOCK_WEIGHT : 1)
++    for (const id of ['first-wait', 'proactive', 'recap', 'safety-notes']) expect(V10_OFFERS.find((o) => o.id === id)!.credit).toBe('mock')
++    for (const c of SCREEN_CREDITS) expect(screenCreditPoints(c)).toBe(c.credit === 'mock' ? c.points * MOCK_WEIGHT : c.points)
++    // The recap is mock: day 7 → day 30 carries 0.40 + 0.05 × MOCK_WEIGHT where the cap does not bind.
++    const w = report(3, 10).walks.find((x) => x.d7 > 0 && x.d7 * 0.5 < 0.15)!
++    expect(w.d30 / w.d7).toBeCloseTo(0.4 + 0.05 * MOCK_WEIGHT, 1)
++    // A mock screen never improves a step: impatient people still stall at the counted wait.
++    const stalls = report(3, 10).walks.flatMap((x) => x.steps.filter((s) => s.id === 'onboarding' && s.reason.includes('counted wait')))
++    expect(stalls.every((s) => s.outcome === 'stall')).toBe(true)
++  })
++})
+diff --git a/src/admin/data/simulationQuality.test.ts b/src/admin/data/simulationQuality.test.ts
+index 56fb2cf..66c4929 100644
+--- a/src/admin/data/simulationQuality.test.ts
++++ b/src/admin/data/simulationQuality.test.ts
+@@ -1,4 +1,5 @@
+ import { describe, expect, it } from 'vitest'
++import { CURRENT_DESIGN } from './buyerSim'
+ import { READINESS_HISTORY, brainFacts, readiness } from './brainReadiness'
+ import { CLUSTER_MATCH_THRESHOLD, CRITERIA, CRITERION_IDS, clusterMeaningMatches, runAgents, simulationQuality } from './simulationQuality'
+ 
+@@ -14,7 +15,7 @@ describe('simulation quality (U239)', () => {
+   })
+ 
+   it('scores every persona v5 agent with whole numbers, satisfaction the weighted sum', () => {
+-    const all = runAgents()
++    const all = runAgents({ design: CURRENT_DESIGN })
+     expect(all).toHaveLength(1000)
+     expect(q.agents).toBe(1000)
+     for (const a of all) {
+diff --git a/src/admin/data/simulationQuality.ts b/src/admin/data/simulationQuality.ts
+index ec50b80..f5325d1 100644
+--- a/src/admin/data/simulationQuality.ts
++++ b/src/admin/data/simulationQuality.ts
+@@ -5,6 +5,7 @@ import { generatePersonasV5, type PersonaV5 } from './personasV5'
+ import { audienceClusters } from './audienceCnn'
+ import { matchBrief } from './briefMatch'
+ import { SHIPPED_IDS, type ApprovedFeatureId } from './productGoals'
++import { CURRENT_DESIGN, MOCK_WEIGHT, type ScoreDesign } from './buyerSim'
+ import { SIMILARITY_METHOD, similarityIndex } from './similarity'
+ import { flipBasis } from './stateFlipDepth'
+ import { dimCode, stateFlips, STATEFLIP_DIMENSIONS, type DimCode } from './stateFlips'
+@@ -113,17 +114,39 @@ export interface Options {
+    * have no criterion they change in this scorer (see SHIPPED_EFFECT).
+    */
+   shipped?: readonly ApprovedFeatureId[]
++  /**
++   * U262: the design the agents meet. Only design v10 puts the shipped
++   * features on a screen, so only 10 adds SCREEN_CREDITS; anything else (or
++   * nothing) scores the modules alone, exactly as production v3 did.
++   */
++  design?: ScoreDesign
+ }
+ 
++/**
++ * What design v10's screens add on top of the modules (U262), per shipped
++ * feature: points on one criterion, at full weight when the screen does it
++ * for real and at MOCK_WEIGHT when it runs on example data or a stand-in.
++ * Ours, labelled; docs/research/scoring-by-design-version.md.
++ */
++export const SCREEN_CREDITS: { feature: ApprovedFeatureId; criterion: CriterionId; points: number; credit: 'built' | 'mock'; who: 'all' | 'severe'; why: string }[] = [
++  { feature: 'checkin', criterion: 'progress', points: 4, credit: 'built', who: 'all', why: 'The player asks mood before and after and says in one sentence what the next chapter changes.' },
++  { feature: 'wrapped', criterion: 'progress', points: 4, credit: 'mock', who: 'all', why: 'Your month in five cards, an example month until three own check-ins.' },
++  { feature: 'proactive', criterion: 'continue', points: 6, credit: 'mock', who: 'all', why: 'The chat opens with tonight’s chapter from the plan, on example readings.' },
++  { feature: 'pacing', criterion: 'continue', points: 3, credit: 'built', who: 'all', why: 'One reminder a day, added to the calendar.' },
++  { feature: 'first-chapter', criterion: 'effort', points: 4, credit: 'mock', who: 'all', why: 'Three questions to chapter 1; the wait is a draw from the timing and a catalogue recording plays.' },
++  { feature: 'safety', criterion: 'safety', points: 5, credit: 'built', who: 'severe', why: 'Get help now one tap from Me and the chat, helplines for the country.' },
++]
++export const screenCreditPoints = (c: (typeof SCREEN_CREDITS)[number]) => c.points * (c.credit === 'built' ? 1 : MOCK_WEIGHT)
++
+ /** What each shipped feature switches on in the scorer, in words (none = nothing this scorer can measure). */
+ export const SHIPPED_EFFECT: Record<ApprovedFeatureId, string> = {
+   match: 'Fit: agents with no cluster match are matched from their own brief, or by one clarifying question.',
+   safety: 'Safety: the contraindication list exists, so severe cases, chronic pain and medication cost a quarter as much.',
+   pacing: 'Effort: chapters fit the minutes a person has (short track) and carers and shift workers lose no points for a fixed slot.',
+-  'first-chapter': 'None here: it moves activation, which the buyer agents read from screens (design v10, part 2).',
+-  checkin: 'None here: it moves feels better and the check-in delta, which need screens and real check-ins.',
+-  proactive: 'None here: it moves back after a week, which needs screens and a connected source.',
+-  wrapped: 'None here: it moves still using after a month, which needs a month of history.',
++  'first-chapter': 'On design v10 only: effort, three questions to chapter 1 (mock wait, half weight). Activation is read by the buyer agents.',
++  checkin: 'On design v10 only: perceived progress, the player’s before and after with one sentence on the next chapter.',
++  proactive: 'On design v10 only: would continue, the chat opener’s plan chapter (example readings, half weight).',
++  wrapped: 'On design v10 only: perceived progress, the monthly recap (example month, half weight).',
+ }
+ 
+ export interface AgentScore {
+@@ -167,7 +190,9 @@ export function scoreAgent(p: PersonaV5, body: PersonaV4, c: ConditionV4, opts:
+ 
+   const cont = (STAGE_SCORE[c.readiness] + AI_SCORE[body.aiAttitude]) / 2 - (body.priorAppOutcome === 'stopped' ? 15 : 0)
+ 
+-  const scores: Record<CriterionId, number> = { fit: clamp(fit), effort: clamp(effort), safety: clamp(safety), progress: clamp(progress), continue: clamp(cont) }
++  const raw: Record<CriterionId, number> = { fit, effort, safety, progress, continue: cont }
++  if (opts.design === 10) for (const sc of SCREEN_CREDITS) if (shipped.includes(sc.feature) && (sc.who === 'all' || severe)) raw[sc.criterion] += screenCreditPoints(sc)
++  const scores: Record<CriterionId, number> = { fit: clamp(raw.fit), effort: clamp(raw.effort), safety: clamp(raw.safety), progress: clamp(raw.progress), continue: clamp(raw.continue) }
+   const satisfaction = clamp(CRITERIA.reduce((t, x) => t + x.weight * scores[x.id], 0))
+   return { id: p.id, name: p.name, type: p.cluster.type, segment: p.cluster.segment, flip: flip.title, how: flip.how, scores, satisfaction }
+ }
+@@ -224,12 +249,16 @@ const LEVERS: { id: keyof Options; title: string; line: string }[] = [
+ 
+ const CACHE = new Map<string, SimulationQuality>()
+ 
+-/** The headline and its breakdown, with the shipped features on (default) or a given set; `[]` is the "before". */
+-export function simulationQuality(shipped: readonly ApprovedFeatureId[] = SHIPPED_IDS): SimulationQuality {
+-  const key = [...shipped].sort().join(',')
++/**
++ * The headline and its breakdown, with the shipped features on (default) or a
++ * given set; `[]` is the "before". U262: on a design, v10 (the current design)
++ * by default; 3 is production v3 (staging v5), the modules alone.
++ */
++export function simulationQuality(shipped: readonly ApprovedFeatureId[] = SHIPPED_IDS, design: ScoreDesign = CURRENT_DESIGN): SimulationQuality {
++  const key = `${design}:${[...shipped].sort().join(',')}`
+   const hit = CACHE.get(key)
+   if (hit) return hit
+-  const all = runAgents({ shipped })
++  const all = runAgents({ shipped, design })
+   const score = clamp(meanOf(all.map((a) => a.satisfaction)))
+   const byType = new Map<string, AgentScore[]>()
+   for (const a of all) byType.set(a.type, [...(byType.get(a.type) ?? []), a])
+@@ -240,7 +269,7 @@ export function simulationQuality(shipped: readonly ApprovedFeatureId[] = SHIPPE
+   }).sort((a, b) => b.satisfaction - a.satisfaction || b.agents - a.agents || a.type.localeCompare(b.type))
+   const criteria = CRITERIA.map((c) => ({ ...c, mean: clamp(meanOf(all.map((a) => a.scores[c.id]))) }))
+   const levers = LEVERS.map((l) => {
+-    const s = clamp(meanOf(runAgents({ [l.id]: true, shipped }).map((a) => a.satisfaction)))
++    const s = clamp(meanOf(runAgents({ [l.id]: true, shipped, design }).map((a) => a.satisfaction)))
+     return { ...l, score: s, gain: s - score }
+   }).sort((a, b) => b.gain - a.gain || a.id.localeCompare(b.id))
+   const share = (f: (a: AgentScore) => boolean) => Math.round((all.filter(f).length / all.length) * 100)
+@@ -260,4 +289,4 @@ export function simulationQuality(shipped: readonly ApprovedFeatureId[] = SHIPPE
+ }
+ 
+ /** The numbers before any approved feature shipped (U260 before → after). */
+-export const simulationQualityBefore = () => simulationQuality([])
++export const simulationQualityBefore = () => simulationQuality([], 3)
+diff --git a/src/admin/pages/ProductGoalsPage.tsx b/src/admin/pages/ProductGoalsPage.tsx
+index f5b0dbf..5480c30 100644
+--- a/src/admin/pages/ProductGoalsPage.tsx
++++ b/src/admin/pages/ProductGoalsPage.tsx
+@@ -3,6 +3,8 @@ import { useMemo, useState } from 'react'
+ import { Chip, DetailDrawer, DetailList, Disclosure, KeyFact, KeyFacts, ReadHeader, ReadPage, Section } from '../components/read'
+ import { READ, type ChipTone } from '../components/read/type'
+ import { GOALS, GROUPS, NORTH_STAR, PHASE_IDS, PHASE_NAME, SHORTLIST, goal, type Goal, type MetricId } from '../data/productGoals'
++import { DesignCompare } from '../components/DesignCompare'
++import { LIVE_DESIGN } from '../data/buyerSim'
+ import { GOAL_STATUS_LABEL, currentValues, featuresFor, formatValue, northStarNow, statusOf, type GoalStatus } from '../data/productGoalsLive'
+ 
+ /**
+@@ -100,6 +102,7 @@ function Tree({ onOpen }: { onOpen: (id: MetricId) => void }) {
+ export function ProductGoalsPage() {
+   const [open, setOpen] = useState<MetricId | null>(null)
+   const ns = useMemo(() => northStarNow(), [])
++  const ns5 = useMemo(() => northStarNow(LIVE_DESIGN), [])
+   const cur = currentValues()
+   const counts = GOALS.reduce((acc, g) => { const s = statusOf(g, cur[g.id].value); acc[s] = (acc[s] ?? 0) + 1; return acc }, {} as Record<GoalStatus, number>)
+ 
+@@ -118,8 +121,9 @@ export function ProductGoalsPage() {
+           <span className="text-[14px] text-adm-ink-2">{NORTH_STAR.short}</span>
+           <span className="mt-4 flex items-baseline gap-8">
+             <span className="text-[36px] font-semibold leading-none tabular-nums text-adm-ink">{ns.value}</span>
+-            <span className="text-[14px] text-adm-muted">now (simulated) · target {NORTH_STAR.target}</span>
++            <span className="text-[14px] text-adm-muted">current design (v10, staging), simulated · target {NORTH_STAR.target}</span>
+           </span>
++          <span data-live="" className="text-[14px] tabular-nums text-adm-muted">Live on production (v5): {ns5.value}</span>
+         </div>
+         <div className="flex min-w-0 flex-col gap-6">
+           <p className="text-[14px] leading-[1.5] text-adm-ink-2"><span className="font-semibold text-adm-ink">How it is counted:</span> {NORTH_STAR.formula}. The target is back after a week (15%) × feels better (60%), the two goals it is built from.</p>
+@@ -134,6 +138,8 @@ export function ProductGoalsPage() {
+         <KeyFact value={counts.unmeasured ?? 0} label="Not measured yet" note="Need the pilot" />
+       </KeyFacts>
+ 
++      <DesignCompare title="Every simulated number, by design" />
++
+       <Section id="tree" eyebrow="Metric tree" title="What moves the North Star" summary="Six groups under the North Star; safety is a guardrail, not a goal to grow. Tap a metric for its definition and targets.">
+         <Tree onOpen={setOpen} />
+       </Section>
+diff --git a/src/admin/pages/brain/PredictionsPage.tsx b/src/admin/pages/brain/PredictionsPage.tsx
+index 9077259..dcb728a 100644
+--- a/src/admin/pages/brain/PredictionsPage.tsx
++++ b/src/admin/pages/brain/PredictionsPage.tsx
+@@ -8,6 +8,8 @@ import {
+   AGENT_GAP, CORE, DRAWS, FUNCTION_LABEL, FUNCTIONS, MODEL_GAP, PHASE_STAGE, UNKNOWN_CHANCE,
+   candidates, drivers, evaluateSet, phaseForecast, presets, rankFeatures, targetText, type Band, type FunctionId,
+ } from '../../data/predictions'
++import { DesignCompare, DesignPicker } from '../../components/DesignCompare'
++import { CURRENT_DESIGN, scoreDesignLabel, type ScoreDesign } from '../../data/buyerSim'
+ import { perThousandView, VALUE_PER_FLIP, type Per1000 } from '../../data/perThousand'
+ 
+ /**
+@@ -35,10 +37,10 @@ function BandBar({ id, b, max }: { id: MetricId; b: Band; max: number }) {
+   )
+ }
+ 
+-function MetricRow({ id, onOpen }: { id: MetricId; onOpen: (id: MetricId) => void }) {
+-  const fc = phaseForecast()
++function MetricRow({ id, design, onOpen }: { id: MetricId; design: ScoreDesign; onOpen: (id: MetricId) => void }) {
++  const fc = phaseForecast(design)
+   const g = goal(id)
+-  const now = currentValues()[id]
++  const now = currentValues(design)[id]
+   const max = Math.max(g.target, ...fc.map((p) => p.result.metrics[id].high)) * 1.1
+   return (
+     <button type="button" data-metric={id} onClick={() => onOpen(id)} className="grid w-full min-w-0 grid-cols-1 gap-8 border-b border-adm-line px-4 py-10 text-left last:border-0 hover:bg-adm-hover lg:grid-cols-[220px_repeat(4,minmax(0,1fr))] lg:gap-12">
+@@ -63,9 +65,9 @@ function MetricRow({ id, onOpen }: { id: MetricId; onOpen: (id: MetricId) => voi
+   )
+ }
+ 
+-function DriverDrawer({ id, onClose }: { id: MetricId | null; onClose: () => void }) {
++function DriverDrawer({ id, design, onClose }: { id: MetricId | null; design: ScoreDesign; onClose: () => void }) {
+   const g = id ? goal(id) : null
+-  const ds = id ? drivers(id) : []
++  const ds = id ? drivers(id, design) : []
+   const unit = g?.unit === 'share' ? 'points' : g?.unit === 'usd' ? 'dollars' : ''
+   return (
+     <DetailDrawer open={!!g} title={g?.label ?? ''} kicker="Drivers" icon={<TrendingUp size={20} />} meta={<Chip tone="warning">Simulated</Chip>} onClose={onClose}>
+@@ -73,7 +75,7 @@ function DriverDrawer({ id, onClose }: { id: MetricId | null; onClose: () => voi
+         <DetailList
+           rows={[
+             { label: 'Target', value: `${targetText(id)} (closed pilot, from Product goals)` },
+-            { label: 'Now', value: `${currentValues()[id].note}` },
++            { label: 'Now', value: `${currentValues(design)[id].note}` },
+             {
+               label: `What moves it (expected, ${unit})`,
+               value: (
+@@ -94,11 +96,11 @@ function DriverDrawer({ id, onClose }: { id: MetricId | null; onClose: () => voi
+   )
+ }
+ 
+-function Selector() {
++function Selector({ design }: { design: ScoreDesign }) {
+   const cs = candidates()
+-  const ps = presets()
++  const ps = presets(design)
+   const [picked, setPicked] = useState<string[]>(ps[1].ids)
+-  const r = useMemo(() => evaluateSet(picked), [picked])
++  const r = useMemo(() => evaluateSet(picked, 1, design), [picked, design])
+   const toggle = (id: string) => setPicked((xs) => (xs.includes(id) ? xs.filter((x) => x !== id) : [...xs, id]))
+   return (
+     <div className={`${READ.card} flex min-w-0 flex-col gap-12 p-16`} data-selector="">
+@@ -128,8 +130,8 @@ function Selector() {
+   )
+ }
+ 
+-function Ranking() {
+-  const rows = rankFeatures()
++function Ranking({ design }: { design: ScoreDesign }) {
++  const rows = rankFeatures(design)
+   return (
+     <ol className="flex min-w-0 flex-col rounded-12 border border-adm-line bg-adm-surface" data-ranking="">
+       {rows.map((r, i) => {
+@@ -206,10 +208,11 @@ function Per1000Table({ rows }: { rows: Per1000[] }) {
+ export function PredictionsPage() {
+   const [open, setOpen] = useState<MetricId | null>(null)
+   const [lensSrc, setLensSrc] = useState<'model' | 'plan'>('model')
+-  const fc = phaseForecast()
++  const [design, setDesign] = useState<ScoreDesign>(CURRENT_DESIGN)
++  const fc = phaseForecast(design)
+   const pt = perThousandView()
+-  const top = rankFeatures().slice(0, 3)
+-  const topSet = useMemo(() => evaluateSet(top.map((r) => r.candidate.id)), [top])
++  const top = rankFeatures(design).slice(0, 3)
++  const topSet = useMemo(() => evaluateSet(top.map((r) => r.candidate.id), 1, design), [top, design])
+   const last = fc[fc.length - 1].result
+ 
+   return (
+@@ -220,6 +223,12 @@ export function PredictionsPage() {
+         meta={<Chip tone="warning">Simulated</Chip>}
+       />
+ 
++      <div className="flex min-w-0 flex-col gap-8" data-design-scored={design}>
++        <span className="text-[13px] font-semibold text-adm-ink-2">Scored on: {scoreDesignLabel(design)}</span>
++        <DesignPicker value={design} onChange={setDesign} />
++      </div>
++      <DesignCompare only={['north-star', 'activation', 'completion', 'd7', 'd30', 'felt', 'ellis', 'plus', 'cap']} title="Today’s start values by design" />
++
+       <KeyFacts>
+         <KeyFact value={`${pct(fc[0].result.mean)} → ${pct(last.mean)}`} label="Average chance per target" note="Today → end of the roadmap" />
+         <KeyFact value={`${num(fc[1].result.northStar.low)}–${num(fc[2].result.northStar.high)}`} label="North Star, pilot to soft launch" note={`Target ${NORTH_STAR.target} per 1,000 sign-ups`} />
+@@ -240,16 +249,16 @@ export function PredictionsPage() {
+               <span className="text-[13px] text-adm-muted">{pct(fc[1].result.functions[f])} at the pilot → {pct(last.functions[f])} at scale</span>
+             </div>
+             <div className="min-w-0 rounded-12 border border-adm-line bg-adm-surface px-8">
+-              {CORE[f].map((id) => <MetricRow key={id} id={id} onOpen={setOpen} />)}
++              {CORE[f].map((id) => <MetricRow key={id} id={id} design={design} onOpen={setOpen} />)}
+             </div>
+           </div>
+         ))}
+       </Section>
+ 
+       <Section id="features" eyebrow="Features" title="Which features raise the chance" summary="Every feature from What’s next and the feature review, ranked by what it adds when the rest of the plan ships. The chance each one delivers comes from the persona agents.">
+-        <Ranking />
++        <Ranking design={design} />
+         <h3 className={READ.h2Compact}>Pick features, see the chance</h3>
+-        <Selector />
++        <Selector key={design} design={design} />
+       </Section>
+ 
+       <Section
+@@ -276,7 +285,7 @@ export function PredictionsPage() {
+       <Disclosure label="How it is calculated" hint="Method and assumptions">
+         <ul className="flex list-disc flex-col gap-6 pl-18 text-[14px] leading-[1.5] text-adm-ink-2">
+           <li>Targets come from Product goals only (the closed pilot’s Gate 1); this page sets none.</li>
+-          <li>Start values: buyer agents (agent v3 × production v3) for the funnel, the StateFlips model for the StateFlip chance and its cost.</li>
++          <li>Start values: buyer agents (agent v3) walking the chosen design for the funnel, design v10 on staging by default and production v3 (staging v5) beside it; the StateFlips model for the StateFlip chance and its cost. On v10 the seven approved features are on screen, so they are in the start and their uplift is not added again. Screens on example data or a stand-in count at half weight.</li>
+           <li>Simulated is not real: each draw multiplies a buyer-agent value by {AGENT_GAP[0]}–{AGENT_GAP[2]} (most likely {AGENT_GAP[1]}), a model value by {MODEL_GAP[0]}–{MODEL_GAP[2]}. Our assumption.</li>
+           <li>Each feature moves its goal by its assumed range with the chance it delivers: the feature review’s persona score, else the persona simulation’s quality gain, else {pct(UNKNOWN_CHANCE)}.</li>
+           <li>Features reach people in the phase their horizon or priority names; the StateFlip chance and cost follow Causal AI stage 2 in scale and monetise.</li>
+@@ -284,7 +293,7 @@ export function PredictionsPage() {
+         </ul>
+       </Disclosure>
+ 
+-      <DriverDrawer id={open} onClose={() => setOpen(null)} />
++      <DriverDrawer id={open} design={design} onClose={() => setOpen(null)} />
+     </ReadPage>
+   )
+ }
+-- 
+2.43.0
+

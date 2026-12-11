@@ -9,7 +9,7 @@ traps), `docs/HANDOFF.md` (§4 state now, §17 ledger), `docs/WORK-JOURNAL.md`
 (every request), `docs/UPDATE-LOG.md` (every change, with rollback),
 `docs/briefs/EUGENE-CONTEXT.md` (§0: every ask of the business owner, the A-rows).
 
-Covers the work through request J347 / change U258. Never write the site-lock
+Covers the work through request J347 / change U258, with dated updates through J351 / U262. Never write the site-lock
 password, never copy `src/demo/siteLock.ts` into any document, and never put a
 personal name in a page or a document (write "the business owner", "the product
 owner", "the lead", or a role).
@@ -501,6 +501,12 @@ chapter content) is shown collapsed as information only.
 
 ### 6.4 North Star and goals (`data/productGoals.ts`, `productGoalsLive.ts`)
 
+**Update 11 Dec (U262, J351):** every value below is now computed on design v10 by
+default (North Star 61, completion 62.5%, back after a week 10.4%, still using at a
+month 4.4%, feels better 58.4%, very disappointed 51.2%, Plus 12.8%, free limit
+21.9%, simulation quality 77), with production v3 (staging v5) kept beside it; the
+figures in this paragraph are the v5 ones. `docs/research/scoring-by-design-version.md`.
+
 North Star: weekly better-feeling listeners per 1,000 sign-ups, **target 90,
 simulated now 35** (1,000 x back after a week x feels better). Current simulated
 values (buyer agents x production v3, and the StateFlips model): activation 89%
@@ -722,6 +728,8 @@ approved the recommended features (section 9.1).**
 **Update, same day (U260, J349): part 1 built.** The seven What's next features exist on the model side as pure, tested modules (`src/brain/index.ts` re-exports them for the v10 UI) and are "Shipped (sim)" in `SHIPPED` (`productGoals.ts`). The models read it: simulation quality 66 → 74, thinking 67 → 69, design maturity 49 → 52, StateFlips with a chapter plan 1 → 4, production readiness 2 → 2, North Star 35 → 35. Loop status: StateFlip for every brief Met; the other six Not met with reasons (`shippedResults()`). Part 2 (design v10 consumer screens) is next. Report: `docs/research/approved-features-build.md`.
 
 **Update, same day (U261, J350): part 2 built.** Design v10 = v9 + the seven features on screen, staging only; the North Star and every score stay where they were because the buyer agents read production v3. Report: `docs/research/v10-approved-features.md`.
+
+**Update, 11 Dec (U262, J351): the scores are computed on v10.** The buyer agents, funnel, simulation quality, predictions and readiness default to design v10 (the current design), with production v3 (staging v5) kept beside it. Mock screens count at half weight. v5 → v10: North Star 35 → 61, D7 6.5% → 10.4%, feels better 54.5% → 58.4%, quality 74 → 77, thinking 69 → 70, production 2; verdicts unchanged (one Met, six Not met). Report: `docs/research/scoring-by-design-version.md`.
 
 On 10 Dec 2026 the business owner **approved the recommended features** (relayed
 by the product owner in chat). The approval covers the seven features of Admin →
