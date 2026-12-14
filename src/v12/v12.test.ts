@@ -15,7 +15,7 @@ const ci = (chapter: number, before: number, after: number, at: number, lead = '
 describe('design v12.1–12.4, the warmth explorations', () => {
   it('four siblings on staging, labelled 12.1–12.4, not on production', () => {
     expect(RELEASES.uiV12).toBe(true)
-    const v12 = UI_VERSIONS.filter((v) => v.id > 100)
+    const v12 = UI_VERSIONS.filter((v) => V12_VARIANTS.some((x) => x.id === v.id))
     expect(v12.map((v) => versionLabel(v))).toEqual(['12.1', '12.2', '12.3', '12.4'])
     expect(V12_VARIANTS.map((v) => v.name)).toEqual(['Paper', 'Night', 'Cover', 'Constellation'])
     for (const v of v12) expect(PRODUCTION_VERSIONS.some((p) => p.ui === v.id)).toBe(false)

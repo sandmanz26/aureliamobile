@@ -1,5 +1,5 @@
-import { WandSparkles } from 'lucide-react'
-import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
+import { WandSparkles, X } from 'lucide-react'
+import { lazy, Suspense, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AddSheet } from '../components/chat/AddSheet'
 import { EXPERIMENTS, addOptionTitles, asOptions } from '../chat/addOptions'
@@ -8,6 +8,11 @@ import { ReviewSheet } from '../components/chat/ReviewSheet'
 import { RELEASES } from '../versions/releases'
 import { useV10 } from '../v10/useV10'
 import { useV12 } from '../v12/useV12'
+import { DEFAULT_SENT_DEMO_ASK, feelingLabelFor, parseChatSearch } from '../v13/chatParams'
+import type { ParsedChatSearch } from '../v13/chatParams'
+import { ChatDummyMusicStripV13 } from '../v13/ChatDummyMusicStripV13'
+import { useV13 } from '../v13/useV13'
+import { resolveDummyAudioSrc } from '../audio/dummyTracks'
 import { PageMeta } from '../components/PageMeta'
 import { ChatComposer } from '../components/chat/ChatComposer'
 import { ChatMessageItem } from '../components/chat/ChatMessageItem'
@@ -35,7 +40,7 @@ import { SessionProgressCardV2 } from '../components/chat/SessionProgressCardV2'
 import { VoiceRecorder } from '../components/chat/VoiceRecorder'
 import { AureliaLogo } from '../components/ui/AureliaLogo'
 import { useFeatureFlags } from '../demo/FeatureFlags'
-import { useUiVersion } from '../versions/useUiVersion'
+import { useUiVersion, useV9 } from '../versions/useUiVersion'
 import { useDrawer } from '../layouts/DrawerContext'
 import { CURRENT_USER } from '../lib/people'
 import { findSession, publishSession, unpublishSession } from '../lib/sessions'
@@ -143,21 +148,48 @@ export function ChatPage() {
     reset,
   } = useChatSession()
   const [typing, setTyping] = useState(false)
-  const v3 = useUiVersion() >= 3
-  const v4 = useUiVersion() >= 4
-  const v9 = useUiVersion() >= 9 && RELEASES.uiV9
+  const uiVersion = useUiVersion()
+  const v3 = uiVersion >= 3
+  const v4 = uiVersion >= 4
+  const v9 = useV9()
   // v10 (U261): the plan for the brief, proactive chat from the plans, Get help now.
   const v10 = useV10()
   const v12 = useV12()
-  const v5 = useUiVersion() >= 5
+  const v13 = useV13()
+  const v5 = uiVersion >= 5
+  // Shareable `/chat?state=empty|sent|session|proactive&ask=...&feelings=...` URL parameters
+  // (v13 Home / Start from a feeling entry points + stakeholder demo links).
+  const chatQuery = useMemo(() => parseChatSearch(location.search), [location.search])
+  const [dismissedFeelingSearch, setDismissedFeelingSearch] = useState<string | null>(null)
+  const [draftClearSeq, setDraftClearSeq] = useState(0)
+  const activeFeelingLabels = useMemo(
+    () =>
+      chatQuery.state === 'empty' && dismissedFeelingSearch !== location.search
+        ? chatQuery.feelings.map(feelingLabelFor).filter(Boolean)
+        : [],
+    [chatQuery, dismissedFeelingSearch, location.search],
+  )
   // v8 (U243, A94; staging only): Aurelia speaks first, from the connected Data sources.
-  const proactiveOn = useUiVersion() >= 8 && RELEASES.proactiveChat
+  // Explicitly suppressed on `?state=empty` so the clean empty state is always shown;
+  // forced visible on `?state=proactive` for one-link stakeholder demos.
+  const proactiveOn =
+    chatQuery.state === 'empty'
+      ? false
+      : chatQuery.state === 'proactive'
+        ? true
+        : uiVersion >= 8 && RELEASES.proactiveChat
   const [proactiveDismissed, setProactiveDismissed] = useState(() => readDismissed())
   const [proactiveSources] = useState(() => {
     const state = readSources(onboardingAnswers()?.wearable)
     return V6_SOURCES.filter((s) => state[s.id] != null).map((s) => s.id)
   })
-  const proactive = proactiveOn ? buildProactive(proactiveSources, proactiveDismissed) : null
+  const proactiveSourceIds =
+    chatQuery.state === 'proactive' && proactiveSources.length === 0
+      ? [V6_SOURCES[0].id]
+      : proactiveSources
+  const proactive = proactiveOn
+    ? buildProactive(proactiveSourceIds, chatQuery.state === 'proactive' ? false : proactiveDismissed)
+    : null
   const dismissProactive = (on: boolean) => {
     writeDismissed(on)
     setProactiveDismissed(on)
@@ -166,7 +198,20 @@ export function ChatPage() {
   // What onboarding stored (v4). Read once: this screen is never open while
   // onboarding is, so it cannot change under it.
   const [answers] = useState(() => onboardingAnswers())
-  const { track, playing } = useAudioPlayer()
+  const { track, playing, playTrack } = useAudioPlayer()
+
+  function previewSessionAudio(slug: string, title: string, href: string, author?: string) {
+    const catalogue = findSession(slug)
+    playTrack({
+      slug: `chat-${slug}-${title}`,
+      href,
+      title,
+      author: author ?? catalogue?.author ?? CURRENT_USER,
+      photo: catalogue?.photo ?? 'sleep',
+      gradient: catalogue?.gradient ?? 'linear-gradient(135deg, #2D2539 0%, #16111F 100%)',
+      audioSrc: resolveDummyAudioSrc(slug, title),
+    })
+  }
   // The session Insights should open: this thread's if it has one, otherwise
   // the one the draft stands in for — the same fallback `playTo` uses.
   /**
@@ -265,10 +310,11 @@ export function ChatPage() {
   // door led here. Doors that write their own opening reset it themselves.
   useEffect(() => {
     if (!v4 || slug || messages !== OPENING_MESSAGES) return
+    if (chatQuery.state) return
     if (routeState?.fresh || routeState?.start || routeState?.recreate || routeState?.challenge) return
     reset([])
     ownThreadEvent(routeState?.ask)
-  }, [v4, slug, messages, routeState, reset])
+  }, [v4, slug, messages, routeState, chatQuery.state, reset])
 
   // Onboarding's "Build my first session" builds as soon as Aurelia has
   // proposed: they have answered everything already, so a second "Apply"
@@ -588,6 +634,55 @@ export function ChatPage() {
     // Uncleared for the same reason as the fork's reply above.
     }, [ask, opened, sessionSlug, setMessages, nextMessageId])
 
+  // Shareable `/chat?state=...` URL handler (v13 empty entry from Home / Start from a feeling,
+  // plus direct links for `empty`, `sent`, `session`, and `proactive` demo states).
+  const urlStateHandled = useRef<string | null>(null)
+  const applyUrlState = useEffectEvent((query: ParsedChatSearch) => {
+    if (!query.state) return
+    if (query.state === 'empty') {
+      setTyping(false)
+      reset([])
+      ownThreadEvent(query.ask ?? undefined)
+      return
+    }
+    if (query.state === 'proactive') {
+      setTyping(false)
+      reset([])
+      ownThreadEvent()
+      writeDismissed(false)
+      setProactiveDismissed(false)
+      return
+    }
+    if (query.state === 'session') {
+      setTyping(false)
+      reset(OPENING_MESSAGES)
+      return
+    }
+    if (query.state === 'sent') {
+      const prompt = query.ask || DEFAULT_SENT_DEMO_ASK
+      setTyping(false)
+      reset([])
+      ownThreadEvent(prompt)
+      setMessages([
+        { id: nextMessageId(), from: 'user', at: Date.now(), status: 'read', text: prompt },
+      ])
+      setTyping(true)
+      window.setTimeout(() => {
+        setTyping(false)
+        const reply = replyToAsk(prompt)
+        setMessages((current) => [...current, reply])
+      }, 900)
+    }
+  })
+
+  useEffect(() => {
+    if (!chatQuery.state || slug) return
+    const key = `${location.key}:${location.search}`
+    if (urlStateHandled.current === key) return
+    urlStateHandled.current = key
+    applyUrlState(chatQuery)
+  }, [chatQuery, location.key, location.search, slug])
+
   /**
    * A door's state is spent once it has been played out.
    *
@@ -849,6 +944,9 @@ export function ChatPage() {
   const resultInThread = v3 && messages.some((m) => m.build?.versionId === currentVersionId)
   function buildCard(made: NonNullable<Message['build']>) {
     const latest = made.versionId === currentVersionId
+    const playHref = `/play/${made.slug}?v=${made.versionId}`
+    const cardKey = `chat-${made.slug}-${made.label}`
+    const cardPreviewing = Boolean(v13 && track?.slug === cardKey && playing)
     return (
       <div className="u-message mt-12">
         {latest && sessionState === 'generating' ? (
@@ -857,8 +955,14 @@ export function ChatPage() {
           <SessionReasoningCard
             title={made.label}
             status={latest ? readyStatus : 'Earlier version — tap to play'}
-            to={`/play/${made.slug}?v=${made.versionId}`}
+            to={playHref}
             by={sessionSlug ? undefined : CURRENT_USER}
+            onQuickPreview={
+              v13
+                ? () => previewSessionAudio(made.slug, made.label, playHref, sessionSlug ? undefined : CURRENT_USER)
+                : undefined
+            }
+            previewing={cardPreviewing}
           />
         )}
       </div>
@@ -879,7 +983,7 @@ export function ChatPage() {
   )
 
   return (
-    <div className="flex h-screen flex-col bg-background-default">
+    <div className="flex h-[calc(100dvh-var(--staging-bar,0px))] flex-col bg-background-default">
       <PageMeta title="Aurelia Chat" />
       <ChatHeader
         points="1,323"
@@ -963,6 +1067,7 @@ export function ChatPage() {
             </Suspense>
           )}
           {empty && !v12 && (!proactive || proactive.state === 'dismissed') && <EmptyThread name="Adam" />}
+          {empty && v13 && <ChatDummyMusicStripV13 />}
           {empty && proactiveMessage}
 
           {!empty && (
@@ -1038,6 +1143,18 @@ export function ChatPage() {
                      cut, left her session on the deck under the previous draft's
                      name. */
                   by={sessionSlug ? undefined : CURRENT_USER}
+                  onQuickPreview={
+                    v13
+                      ? () =>
+                          previewSessionAudio(
+                            draft.slug,
+                            draft.title,
+                            `/play/${draft.slug}`,
+                            sessionSlug ? undefined : CURRENT_USER,
+                          )
+                      : undefined
+                  }
+                  previewing={Boolean(v13 && track?.slug === `chat-${draft.slug}-${draft.title}` && playing)}
                 />
               ) : (
                 /* The animated build card is the only one now (U026). The
@@ -1065,7 +1182,7 @@ export function ChatPage() {
       {listening ? (
         <VoiceRecorder onSend={sendVoice} onCancel={() => setListening(false)} />
       ) : (
-        <div className="flex flex-col gap-8 pb-8 pt-8">
+        <div className="flex flex-col gap-8 pb-[max(20px,env(safe-area-inset-bottom))] pt-8">
           <div className="flex gap-8 overflow-x-auto px-20 pb-4 lg:mx-auto lg:w-full lg:max-w-[840px]">
             {/* Not while paused: applying changes starts a build, which is the
                 one thing the limit exists to stop. Leaving it live would make
@@ -1139,9 +1256,50 @@ export function ChatPage() {
             )}
           </p>
 
+          {empty && activeFeelingLabels.length > 0 && (
+            <div className="px-20">
+              <div
+                data-v13-chat-feelings=""
+                className="mx-auto flex max-w-[402px] items-center justify-between gap-10 rounded-16 border border-[#EAE2D6] bg-[#FCF8F2] px-14 py-8 lg:max-w-[800px]"
+              >
+                <div className="flex min-w-0 items-center gap-8">
+                  <span aria-hidden="true" className="size-7 shrink-0 rounded-full bg-[#E58A1F]" />
+                  <p className="truncate text-[13px] leading-[18px] text-[#7A6B5C]">
+                    Starting with{' '}
+                    <span className="font-medium text-[#231910]">{activeFeelingLabels.join(' · ')}</span>
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Clear selected feelings"
+                  onClick={() => {
+                    setDismissedFeelingSearch(location.search)
+                    setDraftClearSeq((n) => n + 1)
+                  }}
+                  className="u-press -mr-4 flex shrink-0 items-center gap-4 rounded-full px-8 py-4 text-[12px] font-medium text-[#6B5A49] transition-colors hover:bg-[#F2E9DC]"
+                >
+                  <X size={13} aria-hidden="true" />
+                  Clear
+                </button>
+              </div>
+            </div>
+          )}
+
           <div className="px-20">
             <div className="mx-auto max-w-[402px] lg:max-w-[800px]">
               <ChatComposer
+                key={
+                  chatQuery.state === 'empty'
+                    ? dismissedFeelingSearch === location.search
+                      ? `cleared:${draftClearSeq}`
+                      : `empty:${location.search}`
+                    : 'default'
+                }
+                initialValue={
+                  chatQuery.state === 'empty' && dismissedFeelingSearch !== location.search
+                    ? (chatQuery.ask ?? '')
+                    : undefined
+                }
                 onSend={sendTyped}
                 replyingTo={replyingTo}
                 onCancelReply={() => setReplyTarget(null)}

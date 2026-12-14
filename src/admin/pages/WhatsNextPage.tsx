@@ -15,6 +15,7 @@ import {
   MATRIX_ROWS,
   METRIC_LABEL,
   NEXT_FEATURES,
+  NEXT_WAVE_FEATURES,
   PARITY,
   PERSONAS,
   SCRIPT_KIND_LABEL,
@@ -39,7 +40,8 @@ const HORIZON_TONE: Record<Horizon, ChipTone> = { Now: 'accent', Next: 'warning'
 const weeks = (r: [number, number]) => (r[0] === r[1] ? `${r[0]} weeks` : `${r[0]}–${r[1]} weeks`)
 const pts = (r: [number, number]) => `+${r[0]} to ${r[1]} pts`
 const personaName = (id: string) => PERSONAS.find((p) => p.id === id)!.name
-const featureTitle = (id: string) => NEXT_FEATURES.find((f) => f.id === id)!.title
+const ALL_FEATURES = [...NEXT_FEATURES, ...NEXT_WAVE_FEATURES]
+const featureTitle = (id: string) => ALL_FEATURES.find((f) => f.id === id)!.title
 
 function LevelCell({ level }: { level: Level }) {
   return (
@@ -191,7 +193,7 @@ export function WhatsNextPage() {
   const [compId, setCompId] = useState<string | null>(null)
   const findings = internalFindings()
   const scripts = scriptIdeas()
-  const feature = NEXT_FEATURES.find((f) => f.id === featureId) ?? null
+  const feature = ALL_FEATURES.find((f) => f.id === featureId) ?? null
   const nowCount = NEXT_FEATURES.filter((f) => f.horizon === 'Now').length
 
   return (
@@ -216,7 +218,7 @@ export function WhatsNextPage() {
       <KeyFacts>
         {findings.slice(0, 2).map((f) => <KeyFact key={f.id} value={f.value} label={f.id === 'readiness' ? 'Thinking / production readiness' : 'Simulation quality'} />)}
         <KeyFact value={COMPETITORS.length} label="Competitors scanned" />
-        <KeyFact value={`${nowCount} now`} label={`of ${NEXT_FEATURES.length} features`} />
+        <KeyFact value={`${NEXT_FEATURES.length} + ${NEXT_WAVE_FEATURES.length}`} label={`Approved (${nowCount} now) + next wave`} />
       </KeyFacts>
 
       <Section id="internal" eyebrow="Internal analysis" title="What our own data says" summary="Read live from the readiness, simulation-quality, feature-review and chapter models.">
@@ -280,6 +282,30 @@ export function WhatsNextPage() {
             </div>
           ))}
         </div>
+      </Section>
+
+      <Section id="next-wave" eyebrow="Next wave · proposed" title="Five strategic candidates" summary="Proposed next-wave features following the approved baseline: Path vs Quick Relief routing, 3-layer outcome triangulation, personal causal memory, AKP media caching economics and the live pilot AI Judge loop. Tap any card for its full spec.">
+        <ul className="grid min-w-0 gap-10 lg:grid-cols-2">
+          {NEXT_WAVE_FEATURES.map((f) => (
+            <li key={f.id} data-next-wave-feature={f.id}>
+              <button type="button" onClick={() => setFeatureId(f.id)} className={`${READ.card} flex h-full w-full min-w-0 flex-col justify-between gap-10 p-14 text-left hover:bg-adm-hover`}>
+                <div className="flex min-w-0 flex-col gap-6">
+                  <span className="flex flex-wrap items-center gap-6">
+                    <Chip tone="warning">Proposed</Chip>
+                    <Chip tone={HORIZON_TONE[f.horizon]}>{f.horizon}</Chip>
+                  </span>
+                  <span className="text-[16px] font-semibold leading-[1.35] text-adm-ink">{f.title}</span>
+                  <span className="text-[14px] leading-[1.5] text-adm-ink-2">{f.oneLine}</span>
+                </div>
+                <span className="flex flex-wrap gap-6">
+                  <Chip tone="info">{METRIC_LABEL[f.metric]}{goal(f.metric).unit === 'share' ? ` ${pts(f.uplift)}` : ''}</Chip>
+                  <Chip>{weeks(f.effort)}</Chip>
+                  <Chip tone={f.backend ? 'warning' : 'good'} dashed={!f.backend}>{f.backend ? 'Needs backend' : 'No backend'}</Chip>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
       </Section>
 
       {RELEASES.productGoals && (

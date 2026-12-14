@@ -4,9 +4,12 @@ import { STORIES } from '../lib/journeys'
 import { RELEASES } from '../versions/releases'
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useV12 } from '../v12/useV12'
+import { DiscoverSearchBarV13 } from '../v13/DiscoverSearchBarV13'
+import { resolveIdentityAkpHints } from '../v13/identityAkp'
+import { useV13 } from '../v13/useV13'
 import { Link } from 'react-router-dom'
 import liveSessionsMap from '../assets/live-sessions-map.png'
-import { useUiVersion } from '../versions/useUiVersion'
+import { isV9Branch, useUiVersion } from '../versions/useUiVersion'
 import { PageMeta } from '../components/PageMeta'
 import { Chip } from '../components/ui/Chip'
 import { CountUp } from '../components/ui/CountUp'
@@ -34,6 +37,13 @@ import type { ChallengeRecord } from '../lib/challenges'
  */
 
 const TRUSTED_CREATORS = trustedCreators()
+
+/** Live activity dot coordinates on `live-sessions-map.png`, in % of the card. */
+const LIVE_DOTS: readonly [number, number][] = [
+  [32.8, 12.1], [64.8, 16.9], [85.2, 18.8], [51.7, 19.7], [24.1, 20.6], [74.3, 23.0],
+  [49.1, 26.6], [27.7, 28.7], [58.2, 30.6], [44.5, 34.9], [66.6, 35.1], [75.0, 41.6],
+  [32.8, 43.5], [53.2, 43.4], [80.1, 50.6], [51.7, 52.9], [31.3, 56.8],
+]
 
 // v12 round six/seven: the composer that docks above the tab bar as the page scrolls, and the editorial Discover surface (lazy, staging only).
 const ComposerV12 = lazy(() => import('../v12/ComposerV12'))
@@ -165,7 +175,27 @@ function RecentCard({ slug, minutes, progress }: { slug: string; minutes: number
  * entrance animation, so a filter change reads as the list being replaced
  * rather than cards silently swapping underneath the chips.
  */
-function SessionShelf({ shelf, category = 'All' }: { shelf: Shelf; category?: CategoryFilter }) {
+/** Concise 2-word specialty subtitle for Trusted Creators in Design v13 Discover. */
+function creatorSpecialty(categories: readonly string[]): string {
+  const unique = [...new Set(categories)]
+  if (unique.includes('Sleep') && unique.includes('Calm')) return 'Sleep & calm'
+  if (unique.includes('Sleep')) return 'Deep sleep'
+  if (unique.includes('Calm') && unique.includes('Meditations')) return 'Somatic calm'
+  if (unique.includes('Music')) return 'Soundscapes'
+  if (unique.includes('Energy')) return 'Focus & energy'
+  if (unique.includes('Meditations')) return 'Mindfulness'
+  return unique[0] ?? 'Guided audio'
+}
+
+function SessionShelf({
+  shelf,
+  category = 'All',
+  inlinePreview = false,
+}: {
+  shelf: Shelf
+  category?: CategoryFilter
+  inlinePreview?: boolean
+}) {
   const sessions = sessionsOnShelf(shelf, category)
 
   if (sessions.length === 0) {
@@ -185,6 +215,7 @@ function SessionShelf({ shelf, category = 'All' }: { shelf: Shelf; category?: Ca
         <SessionGridCard
           key={session.slug}
           session={session}
+          inlinePreview={inlinePreview}
           className="aspect-[228/303] w-[228px] shrink-0"
         />
       ))}
@@ -204,9 +235,11 @@ export function ExplorePage() {
   const ui = useUiVersion()
   const v4 = ui >= 4
   // v9 (simplicity): one hero, real stories, one shelf. Fewer cards per screen.
-  const v9 = ui >= 9 && RELEASES.uiV9
+  const v9 = isV9Branch(ui) && RELEASES.uiV9
   const name = v4 ? 'Discover' : 'Explore'
   const v12 = useV12()
+  const v13 = useV13()
+  const identityHints = v13 ? resolveIdentityAkpHints() : null
 
   // U056: the header follows the page down (Eugene: "This header has to
   // follow as you scroll down"). At rest it stays clear over the gradient
@@ -269,7 +302,18 @@ export function ExplorePage() {
   }
 
   return (
-    <div className="relative pb-48">
+    <div
+      className={
+        v13
+          ? 'relative -mb-72 -mt-[30px] min-h-dvh overflow-x-clip pb-[112px] pt-[30px] lg:mb-0 lg:mt-0 lg:pb-48 lg:pt-0'
+          : 'relative pb-48'
+      }
+      style={
+        v13
+          ? { background: 'linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 68%, #FFF1DB 100%)' }
+          : undefined
+      }
+    >
       <PageMeta
         title={name}
         description={
@@ -278,25 +322,24 @@ export function ExplorePage() {
             : 'Browse sessions by category and discover trusted creators.'
         }
       />
-      {/* Figma 16744:6839's "Top Header" is its own 122px band — status bar
-          plus header row — filled with this gradient; everything below sits
-          on the page's own flat #FAFAFA rather than a wash carried down the
-          whole screen. The bleed (-mt/pt-30) carries that band into the
-          status-bar clearance added in AppLayout, so the gradient reaches
-          the true top of the viewport instead of stopping at this div's
-          normal position. */}
-      {/* U056: the band is painted behind (absolute) rather than wrapping the
-          header, because a sticky element can only stick inside its parent —
-          wrapped in a 122px band it would scroll away with it. Same box as
-          before: from -30px (mobile) or 0 (lg), 122px tall, and the spacer
-          after the header keeps the hero where it was (92 / 122px down).
-          `lg:top-[0px]`, not `lg:top-0`: versions.css moves every
-          `.lg:top-0` under the staging bar, which is for sticky columns. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -top-[30px] h-[122px] lg:top-[0px]"
-        style={{ background: 'linear-gradient(180deg, rgba(255,230,130,0.6), rgba(255,255,255,0))' }}
-      />
+      {v13 ? (
+        <div
+          aria-hidden="true"
+          data-v13-discover-glow=""
+          className="pointer-events-none absolute -top-64 left-1/2 size-252 -translate-x-1/4 rounded-full"
+          style={{
+            background: 'radial-gradient(circle, #FFE682 0%, #FFB25E 55%, rgba(255,230,130,0) 100%)',
+            opacity: 0.55,
+            filter: 'blur(80px)',
+          }}
+        />
+      ) : (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 -top-[30px] h-[122px] lg:top-[0px]"
+          style={{ background: 'linear-gradient(180deg, rgba(255,230,130,0.6), rgba(255,255,255,0))' }}
+        />
+      )}
       <div ref={sentinel} aria-hidden="true" className="h-0" />
         <div
           ref={header}
@@ -322,7 +365,9 @@ export function ExplorePage() {
       <div aria-hidden="true" style={{ height: gap }} />
 
       <div className="mx-auto max-w-[960px] px-20 lg:px-24">
-        {/* Hero banner — the one thing the app wants you to press today. */}
+        {v13 && <DiscoverSearchBarV13 />}
+
+        {/* Hero video banner — the one thing the app wants you to press today. */}
         {isEnabled('sessions.hero') && (
         <Link
           to="/chat"
@@ -413,8 +458,19 @@ export function ExplorePage() {
         )}
 
         {isEnabled('sessions.liveSessions') && !v9 && (
-          <section className="mt-32">
-            <SectionHeader title="Ongoing Live Sessions" />
+          <section className="mt-32" data-v13-live-sessions={v13 ? '' : undefined}>
+            <div className="flex items-center justify-between gap-12">
+              <SectionHeader title="Ongoing Live Sessions" />
+              {v13 && (
+                <span className="inline-flex shrink-0 items-center gap-6 rounded-full border border-[#EFA63C]/40 bg-[#FFF8EA] px-10 py-4 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8A5A1E]">
+                  <span aria-hidden="true" className="relative flex size-8">
+                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#34A853] opacity-60" />
+                    <span className="relative inline-flex size-8 rounded-full bg-[#34A853]" />
+                  </span>
+                  Live now
+                </span>
+              )}
+            </div>
             {/* The asset's own gradient margin above and below the dot-map
                 (28% top, 22.5% bottom) is the design, not slack to crop out
                 — cover shows it at exactly zero crop because the card and
@@ -423,17 +479,31 @@ export function ExplorePage() {
               className="relative mx-auto mt-16 flex aspect-[362/320] w-full max-w-[440px] lg:aspect-auto lg:h-[440px] lg:max-w-none lg:bg-[position:center_56%] flex-col justify-end overflow-hidden rounded-24 bg-cover bg-center px-20 pb-20 pt-40"
               style={{ backgroundImage: `url(${liveSessionsMap})` }}
             >
+              {v13 && (
+                <span aria-hidden="true" className="pointer-events-none absolute inset-0">
+                  {LIVE_DOTS.map(([x, y], index) => (
+                    <span
+                      key={index}
+                      className="v2-live-dot"
+                      style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${(index * 0.37) % 2.8}s` }}
+                    />
+                  ))}
+                </span>
+              )}
               <div className="relative z-10 flex gap-12">
                 {[
                   { label: 'People', value: 87000 },
                   { label: 'Today', value: 20000 },
-                  { label: 'Now', value: 50 },
+                  { label: 'Now', value: 50, live: true },
                 ].map((stat) => (
                   <div
                     key={stat.label}
                     className="flex-1 rounded-16 bg-surface-default/25 py-12 text-center backdrop-blur-sm"
                   >
-                    <p className="text-style-title-large text-text-inverse">
+                    <p className="text-style-title-large flex items-center justify-center gap-6 text-text-inverse">
+                      {v13 && stat.live && (
+                        <span aria-hidden="true" className="inline-block size-8 rounded-full bg-[#4ADE80] shadow-[0_0_8px_rgba(74,222,128,0.9)]" />
+                      )}
                       <CountUp value={stat.value} />
                     </p>
                     <p className="text-style-caption text-text-inverse">{stat.label}</p>
@@ -473,14 +543,14 @@ export function ExplorePage() {
                 />
               ))}
             </div>
-            <SessionShelf shelf="community" category={category} />
+            <SessionShelf shelf="community" category={category} inlinePreview={v13} />
           </section>
         )}
 
         {isEnabled('sessions.creators') && !v9 && (
-          <section className="mt-32">
+          <section className="mt-32" data-v13-trusted-creators={v13 ? '' : undefined}>
             <SectionHeader title="Trusted Creators" />
-            <div className="-mx-20 mt-16 flex gap-20 overflow-x-auto px-20 pb-4 lg:-mx-24 lg:px-24">
+            <div className="-mx-20 mt-16 flex gap-16 overflow-x-auto px-20 pb-4 lg:-mx-24 lg:px-24">
               {/* Real people, counted rather than claimed. The shelf used to name
                   four, two of whom were in no session at all — so tapping them
                   could only ever go nowhere. */}
@@ -488,7 +558,7 @@ export function ExplorePage() {
                 <Link
                   key={creator.slug}
                   to={`/profile/${creator.slug}`}
-                  className="u-press flex w-[84px] shrink-0 flex-col items-center gap-8 text-center"
+                  className="u-press flex w-[92px] shrink-0 flex-col items-center gap-6 text-center"
                 >
                   <PhotoCircle
                     photo={creator.photo}
@@ -496,8 +566,16 @@ export function ExplorePage() {
                     gradient="conic-gradient(from 200deg, var(--color-gold-300), var(--color-blue-300), var(--color-gold-300))"
                     alt={creator.name}
                   />
-                  <span className="min-w-0">
-                    <span className="text-style-body block truncate text-text-primary">{creator.name}</span>
+                  <span className="w-full min-w-0">
+                    <span className="text-style-body-small block w-full truncate font-medium text-text-primary">{creator.name}</span>
+                    {v13 && (
+                      <span
+                        data-v13-creator-specialty=""
+                        className="mt-1 block w-full truncate text-[11px] text-[#8A7C6D]"
+                      >
+                        {creatorSpecialty(creator.sessions.map((s) => s.category))}
+                      </span>
+                    )}
                   </span>
                 </Link>
               ))}
@@ -554,15 +632,23 @@ export function ExplorePage() {
 
         {isEnabled('sessions.picked') && (
           <section className="mt-32">
+            {v13 && identityHints && (
+              <p
+                data-v13-discover-identity=""
+                className="mb-4 text-[12px] font-medium text-[#8A5A1E]"
+              >
+                {identityHints.suggestionsTitle}
+              </p>
+            )}
             <SectionHeader title={v9 ? 'For you' : 'Picked for You'} seeAllTo="/see-all/picked" />
-            <SessionShelf shelf="picked" />
+            <SessionShelf shelf="picked" inlinePreview={v13} />
           </section>
         )}
 
         {isEnabled('sessions.impact') && !v9 && (
           <section className="mt-32">
             <SectionHeader title="Sessions with Biggest Impact" seeAllTo="/see-all/impact" />
-            <SessionShelf shelf="impact" />
+            <SessionShelf shelf="impact" inlinePreview={v13} />
           </section>
         )}
       </div>

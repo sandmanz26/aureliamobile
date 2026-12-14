@@ -25,7 +25,7 @@
  */
 
 import { chapterCost, MEDIA, PRESETS, presetInputs, STAGES, total, type Media, type MediaCost, type Stage } from './costModel'
-import { chaptersFor, DEFAULT_MINUTES_PER_DAY, PLANNED_FLIP_IDS, SLEEP_FLIP_ID, startForChapters, timeOfPath, type FlipTime } from './chapters'
+import { chaptersFor, CURATED_FLIP_IDS, DEFAULT_MINUTES_PER_DAY, PLANNED_FLIP_IDS, SLEEP_FLIP_ID, startForChapters, timeOfPath, type FlipTime } from './chapters'
 import { sleepFlip, sleepFlippedWithin } from './flipModel'
 import { FLIP_WINDOW_WEEKS } from './metricLines'
 import { productionBrief } from './mediaFrameworks'
@@ -94,9 +94,11 @@ export function flipBasis(flipId: string): FlipBasis | null {
     modelCostPerFlip: n.costPerFlip,
     basis: sleep
       ? `The full plan: ${BAD_SCORE} → ${GOOD_SCORE}, every chapter with its AKPs.`
-      : PLANNED_FLIP_IDS.includes(flipId)
-        ? `A chapter plan names every chapter’s AKPs (Admin → Chapters); the cost and time view here is the model’s path for the middle person of its group (start ${defaultStart}, ${n.medianChapters} chapters).`
-        : `No AKP plan per chapter yet. The model’s path for the middle person of its group (start ${defaultStart}, ${n.medianChapters} chapters), with the same minutes, listens and prices per phase as sleep.`,
+      : CURATED_FLIP_IDS.includes(flipId)
+        ? `A curated chapter plan names every chapter’s AKPs (Admin → Chapters); the cost and time view here is the model’s path for the middle person of its group (start ${defaultStart}, ${n.medianChapters} chapters).`
+        : PLANNED_FLIP_IDS.includes(flipId)
+          ? `A model-composed draft chapter plan names every chapter’s AKPs (awaiting wellness review); the cost and time view here is the model’s path for the middle person of its group (start ${defaultStart}, ${n.medianChapters} chapters).`
+          : `No AKP plan per chapter yet. The model’s path for the middle person of its group (start ${defaultStart}, ${n.medianChapters} chapters), with the same minutes, listens and prices per phase as sleep.`,
   }
 }
 

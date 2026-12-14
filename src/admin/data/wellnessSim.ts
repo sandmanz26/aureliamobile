@@ -16,7 +16,7 @@ import { chapterMinutes, listensFor, PACING, REPLAN_RULES, scheduleListens, SLEE
 import { generatePersonasV5, type PersonaV5 } from './personasV5'
 import { sleepChapterPlan } from './sleepChapterPlan'
 import { repeatsByLead } from './chapterRepetition'
-import { flipChapterPlan, hasPlan, templateAkpIds, templateOf, UNFIT } from './flipPlans'
+import { flipChapterPlan, isCuratedPlan, templateAkpIds, templateOf, UNFIT } from './flipPlans'
 import { isContraindicated } from './safetyScreen'
 import { stateFlipById } from './stateFlips'
 import { trajectory } from './stateFlipFormulas'
@@ -317,9 +317,9 @@ function leadsFor(phase: Layer, picks: PickedAkp[]): { id: string; name: string 
 export function planFlip(flip: string, c: Criteria, picks: FlipPicks, firstDay = 1): FlipPlan {
   const start = SEVERITY_START[c.severity]
   const path = trajectory(start)
-  const planned = hasPlan(flip)
+  const curated = isCuratedPlan(flip)
   const allowed = new Set(picks.picked.map((p) => p.legacyId))
-  const template = planned ? flipChapterPlan(flip) : []
+  const template = curated ? flipChapterPlan(flip) : []
   const chapters: PlanChapter[] = []
   const counters: Record<Layer, number> = { mood: 0, habit: 0, skill: 0 }
   const perPhase: Record<Layer, number> = { mood: 0, habit: 0, skill: 0 }
@@ -331,7 +331,7 @@ export function planFlip(flip: string, c: Criteria, picks: FlipPicks, firstDay =
     const minutes = Math.min(chapterMinutes(layer, n), c.minutes)
     const listens = listensFor(layer, before)
     let lead: { id: string; name: string } | undefined
-    if (planned) {
+    if (curated) {
       const t = template.find((r) => r.layer === layer && r.before >= before - 0.01) ?? template.filter((r) => r.layer === layer).at(-1)
       const d = t?.drivers.find((x) => x.role === 'Leads')
       if (d && allowed.has(d.id)) lead = { id: akp3ByLegacy(d.id)?.id ?? d.id, name: akp3ByLegacy(d.id)?.name ?? d.name }
@@ -351,7 +351,7 @@ export function planFlip(flip: string, c: Criteria, picks: FlipPicks, firstDay =
   return {
     flip,
     title: stateFlipById(flip)?.title ?? flip,
-    draft: !planned,
+    draft: !curated,
     start,
     chapters,
     schedule,

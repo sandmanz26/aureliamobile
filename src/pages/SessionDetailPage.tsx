@@ -2,6 +2,7 @@ import { ArrowLeft, ChevronRight, Play, Share2, Shuffle } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { useV10 } from '../v10/useV10'
 import { useV12 } from '../v12/useV12'
+import { useV13 } from '../v13/useV13'
 
 // v10 (U261): contraindication notes when the person's health notes apply.
 const SafetyNotesV10 = lazy(() => import('../v10/SafetyNotesV10'))
@@ -86,6 +87,7 @@ export function SessionDetailPage() {
   const recreate = useRecreateTarget(session)
   const v10 = useV10()
   const v12 = useV12()
+  const v13 = useV13()
 
   // An unknown slug is a bad link, not an error state worth a screen.
   if (!session) return <Navigate to="/home" replace />
@@ -102,7 +104,10 @@ export function SessionDetailPage() {
   }
 
   return (
-    <div data-above-tabbar-page className="min-h-screen bg-background-default pb-96">
+    <div
+      data-above-tabbar-page={v13 ? undefined : ''}
+      className={`min-h-screen bg-background-default ${v13 ? 'pb-[104px]' : 'pb-96'}`}
+    >
       <PageMeta title={session.title} description={session.description} />
       {/* Cover: the artwork alone. Back, Share and Play float on it rather
           than a separate header bar — there is nowhere else on this screen
@@ -218,8 +223,13 @@ export function SessionDetailPage() {
         // data-above-tabbar: portalled, so versions.css's `.u-page … .fixed.bottom-0`
         // rule never reached it and the v4/v5 tab bar covered it (U169).
         <div
-          data-above-tabbar
-          className="fixed inset-x-0 bottom-0 z-30 bg-background-default px-20 pb-20 pt-12 lg:left-(--app-sidebar) lg:px-24"
+          data-above-tabbar={v13 ? undefined : ''}
+          data-v13-recreate-bar={v13 ? '' : undefined}
+          className={`fixed inset-x-0 bottom-0 z-40 px-20 pt-12 lg:left-(--app-sidebar) lg:px-24 ${
+            v13
+              ? 'border-t border-border-subtle/80 bg-background-default/95 pb-[max(16px,env(safe-area-inset-bottom))] backdrop-blur-md'
+              : 'bg-background-default pb-20'
+          }`}
         >
           <div className="mx-auto w-full max-w-[402px] lg:max-w-[960px]">
             <Link

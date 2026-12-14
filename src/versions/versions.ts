@@ -64,6 +64,7 @@ export const CAPTURED: Record<number, string[]> = {
   122: ['create', 'player', 'progress'],
   123: ['create', 'player', 'progress'],
   124: ['create', 'player', 'progress'],
+  13: ['create', 'library'],
 }
 
 /** True when every preview carries its own changes (U250: bullets beside each screenshot, no grouped list). */
@@ -497,6 +498,61 @@ export const UI_VERSIONS: UiVersion[] = [
         ],
       }))
     : []),
+  // v13: branched cleanly off v8 (not v9–v12). Staging only (RELEASES.uiV13).
+  ...(RELEASES.uiV13
+    ? [
+        {
+          id: 13,
+          name: 'Version 13',
+          summary:
+            'Built on Version 8 (without v9–v12 changes): adds subtle Identity AKP hints when signed in, a 6-card “Start from a feeling” shelf on Home, real-time Live Sessions & Trusted Creators on Discover, Spotify-style track numbers in Library, and a simplified Progress page with a v1–v4 style switcher.',
+          previews: [
+            {
+              key: 'create',
+              screen: 'Create',
+              before: shot(8, 'create'),
+              after: shot(13, 'create'),
+              caption: 'Version 8 with an Identity AKP hint and 6-card Start from a feeling.',
+              changes: ['Branched cleanly from v8', 'Identity AKP personalized heading', '6-card Start from a feeling'],
+            },
+            {
+              key: 'library',
+              screen: 'Library',
+              before: '/versions/v13/before-library.webp',
+              after: shot(13, 'library'),
+              caption: 'Spotify-style track numbers with a live playing indicator.',
+              changes: ['Track numbers on each row', 'Play indicator on active track', 'Same v8 Library cards'],
+            },
+          ],
+          changes: [
+            {
+              group: 'Create & Home',
+              items: [
+                'Subtle Identity AKP personalized heading hints when signed in (e.g. “Adam, your evening suggestions”).',
+                '“Start from a feeling” photo cards (Sleep, Breathe, Calm, Focus, Reset, Unwind) added directly to the Homepage.',
+              ],
+            },
+            {
+              group: 'Discover & Library',
+              items: [
+                'Real-time Ongoing Live Sessions & Trusted Creators preserved and polished under Discover.',
+                'Spotify-style sequential track numbers on Library and Recent rows, switching to a play icon while playing.',
+              ],
+            },
+            {
+              group: 'Progress (v1–v4 switcher)',
+              items: [
+                'Simplified Journey, Plan, and Data sources tabs with an in-page v1–v4 switcher (Clarity, Sanctuary, Focus, Nocturne).',
+              ],
+            },
+            {
+              group: 'Good to know',
+              items: ['Branched directly from Version 8 — does not inherit v9–v12 changes.', 'Staging only. Switching to v8 restores it exactly.'],
+            },
+          ],
+        },
+      ]
+    : []),
 ]
 
 const KEY = 'aurelia.ui.version'
@@ -554,7 +610,9 @@ export const OFFERED_VERSIONS = IS_PRODUCTION ? PRODUCTION_VERSIONS : UI_VERSION
 export const DEFAULT_VERSION = IS_PRODUCTION ? PRODUCTION_VERSION : 1
 
 export function readVersion(): number {
-  const n = Number(readString(KEY))
+  const raw = Number(readString(KEY))
+  // Map temporary 131–134 ids back to single v13 cleanly.
+  const n = raw >= 131 && raw <= 134 && OFFERED_VERSIONS.some((v) => v.ui === 13) ? 13 : raw
   return OFFERED_VERSIONS.some((v) => v.ui === n) ? n : DEFAULT_VERSION
 }
 

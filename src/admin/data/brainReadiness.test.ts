@@ -39,7 +39,7 @@ describe('brain readiness (U226)', () => {
     const f = brainFacts()
     expect(f.akpCore + f.akpExtended + f.akpDormant).toBe(f.akpTotal)
     expect(f.flips).toBe(125)
-    expect(f.flipsWithPlan).toBe(7)
+    expect(f.flipsWithPlan).toBe(125)
     expect(f.openQuestions).toBeGreaterThan(20)
     expect(countOpenQuestions('### FILE-1 · a\n### AKP-2 · b\n## 3 · c')).toBe(2)
   })
@@ -47,15 +47,15 @@ describe('brain readiness (U226)', () => {
   it('changes when the data changes', () => {
     const f = brainFacts()
     const knowledge = (x: typeof r) => x.dimensions.find((d) => d.id === 'knowledge')!
-    const reviewed = readiness({ ...f, akpBackendScore: 100 })
-    expect(knowledge(reviewed).real).toBeGreaterThan(knowledge(r).real)
-    expect(reviewed.thinking).toBeGreaterThan(r.thinking)
-    expect(reviewed.real).toBe(r.real)
+    const degraded = readiness({ ...f, akpBackendScore: 60 })
+    expect(knowledge(degraded).real).toBeLessThan(knowledge(r).real)
+    expect(degraded.thinking).toBeLessThan(r.thinking)
+    expect(degraded.real).toBe(r.real)
     const users = readiness({ ...f, realUsers: 100, validatedScalesLive: 1 })
     expect(users.real).toBeGreaterThan(r.real)
     expect(users.built).toBe(r.built)
     const fewerPlans = readiness({ ...f, flipsWithPlan: 60 })
-    expect(fewerPlans.built).toBeGreaterThan(r.built)
+    expect(fewerPlans.built).toBeLessThan(r.built)
   })
 
   it('built is ahead of real today, and the stage follows', () => {
@@ -137,7 +137,8 @@ describe('AKP readiness for the backend (U233)', () => {
     expect(a.levers.length).toBe(b.criteria.filter((c) => c.score < 100).length)
     for (let i = 1; i < a.levers.length; i++) expect(a.levers[i - 1].points).toBeGreaterThanOrEqual(a.levers[i].points)
     expect(a.levers.some((l) => /orphans/.test(l.title))).toBe(false)
-    expect(a.levers.some((l) => /chapter plans/.test(l.title))).toBe(true)
+    expect(a.levers.some((l) => /chapter plans/.test(l.title))).toBe(false)
+    expect(a.score).toBe(100)
   })
   it('lists the validation checklist and what AKP covers as information', () => {
     expect(a.validation.map((v) => v.id)).toEqual(['review', 'evidence', 'safety', 'chapters'])

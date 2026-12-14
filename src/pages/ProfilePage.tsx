@@ -7,11 +7,10 @@ import { CoinMark, CoinPill } from '../components/ui/CoinPill'
 import { MessageQuestionIcon, NotificationActiveIcon, NotificationIcon, PlaylistIcon, UserAddIcon } from '../components/ui/AureliaIcons'
 import { useFeatureFlags } from '../demo/FeatureFlags'
 import { useHasUnreadNotifications } from '../lib/notificationsSeen'
-import { RELEASES } from '../versions/releases'
 import { useV10 } from '../v10/useV10'
 import { useV12 } from '../v12/useV12'
 import { COVER_PHOTOS, unsplash } from '../lib/photos'
-import { useUiVersion } from '../versions/useUiVersion'
+import { useUiVersion, useV9 } from '../versions/useUiVersion'
 import { PhotoCircle } from '../components/ui/PhotoCircle'
 import { BuildBadge } from '../components/ui/BuildBadge'
 import { CoinFlip } from '../versions/CoinFlip'
@@ -66,7 +65,7 @@ export function ProfilePage() {
   // unchanged: it is their public page, reached from Discover.
   const me = useUiVersion() >= 4 && Boolean(person?.isSelf)
   // v9 (A93): no coins, no counters, no share on Me; one short line per row.
-  const v9 = useUiVersion() >= 9 && RELEASES.uiV9
+  const v9 = useV9()
   // v10 (U261): Get help now, always one tap from Me.
   const v10 = useV10()
   const v12 = useV12()

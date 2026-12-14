@@ -37,8 +37,7 @@ import { CURRENT_USER } from '../lib/people'
 import { writeObjective } from '../lib/progress'
 import { DEFAULT_DRAFT } from '../chat/thread'
 import { inferFromWords } from '../chat/firstSession'
-import { RELEASES } from '../versions/releases'
-import { useUiVersion } from '../versions/useUiVersion'
+import { useUiVersion, useV9 } from '../versions/useUiVersion'
 import { useV10 } from '../v10/useV10'
 
 // v10 (U261): the first chapter in three minutes; the AI brain loads with it, lazily.
@@ -93,7 +92,7 @@ interface From {
 export function OnboardingPage() {
   const v4 = useUiVersion() >= 4
   const v5 = useUiVersion() >= 5
-  const v9 = useUiVersion() >= 9 && RELEASES.uiV9
+  const v9 = useV9()
   const v10 = useV10()
   const steps = v9 ? STEPS_V9 : STEPS
   const navigate = useNavigate()

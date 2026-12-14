@@ -52,15 +52,15 @@ export function ConfidenceBadge({ c }: { c: Confidence }) {
 function BlockLabel({ n, icon: Icon, children }: { n: number; icon?: LucideIcon; children: ReactNode }) {
   if (Icon) {
     return (
-      <h2 className="flex items-center gap-8 text-13 font-semibold text-adm-ink-2">
-        <Icon size={16} strokeWidth={2} aria-hidden="true" className="shrink-0 text-adm-ink-2" />
+      <h2 className="flex items-center gap-8 text-[12px] font-semibold uppercase tracking-[0.07em] text-adm-brand-ink">
+        <Icon size={15} strokeWidth={2.1} aria-hidden="true" className="shrink-0 text-adm-brand-ink" />
         {children}
       </h2>
     )
   }
   return (
-    <h2 className="flex items-center gap-8 text-12 font-semibold uppercase tracking-wider text-adm-muted">
-      <span aria-hidden="true" className="flex size-20 shrink-0 items-center justify-center rounded-full bg-adm-ink text-11 text-adm-surface tabular-nums">
+    <h2 className="flex items-center gap-8 text-[12px] font-semibold uppercase tracking-[0.07em] text-adm-brand-ink">
+      <span aria-hidden="true" className="flex size-22 shrink-0 items-center justify-center rounded-full bg-adm-brand-soft text-[11px] font-bold text-adm-brand-ink tabular-nums">
         {n}
       </span>
       {children}
@@ -140,30 +140,30 @@ export function ReportHeaderCard({ route, brief, visual }: { route: string; brie
       )}
 
       <div className="grid min-w-0 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <div data-block="conclusion" className="flex min-w-0 flex-col gap-12 border-b border-adm-line p-16 lg:border-r lg:border-b-0 lg:px-20">
+        <div data-block="conclusion" className="flex min-w-0 flex-col gap-14 border-b border-adm-line p-18 lg:border-r lg:border-b-0 lg:px-22">
           <BlockLabel n={2} icon={icon('conclusion')}>{words.conclusion}</BlockLabel>
-          <p className={tool ? 'text-14 leading-snug text-adm-ink' : 'text-16 font-semibold leading-snug text-adm-ink'}>
+          <p className={tool ? 'text-[15px] leading-[1.55] text-adm-ink' : 'text-[18px] font-semibold leading-[1.35] tracking-[-0.015em] text-adm-ink lg:text-[20px]'}>
             <RichText text={brief.answer} />
           </p>
-          <dl className="grid gap-8 sm:grid-cols-3">
+          <dl className="grid gap-10 sm:grid-cols-3">
             {brief.numbers.slice(0, 3).map((x) => (
-              <div key={x.label} data-key-number className="flex min-w-0 flex-col gap-4 rounded-8 border border-adm-line bg-adm-bg p-10">
-                <dt className="text-12 leading-snug text-adm-muted">
+              <div key={x.label} data-key-number className="flex min-w-0 flex-col gap-6 rounded-10 border border-adm-line bg-adm-bg/70 p-12">
+                <dt className="text-[12px] font-medium leading-snug text-adm-muted">
                   <RichText text={x.label} />
                 </dt>
-                <dd className="text-20 font-semibold leading-tight tabular-nums text-adm-ink">{x.value}</dd>
+                <dd className="text-[24px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-adm-ink">{x.value}</dd>
                 <dd>
                   <ConfidenceBadge c={x.confidence} />
                 </dd>
               </div>
             ))}
           </dl>
-          <p className="rounded-8 border-l-4 border-adm-ink bg-adm-bg px-12 py-8 text-13 text-adm-ink" data-meaning>
-            <span className="font-semibold">What it means for us: </span>
+          <p className="rounded-10 border-l-4 border-adm-gold bg-adm-brand-soft px-14 py-10 text-[13.5px] leading-[1.55] text-adm-ink" data-meaning>
+            <span className="font-semibold text-adm-brand-ink">What it means for us: </span>
             <RichText text={brief.meaning} />
           </p>
           <div className="flex flex-col gap-6">
-            <h3 className="text-13 font-semibold text-adm-ink">Next steps</h3>
+            <h3 className="text-[12px] font-semibold uppercase tracking-[0.07em] text-adm-muted">Next steps</h3>
             <ol className="flex flex-col gap-6">
               {brief.next.slice(0, 2).map((s, i) => (
                 <li key={s.text} className="flex flex-col gap-4 text-13 text-adm-ink lg:flex-row lg:items-baseline lg:justify-between lg:gap-12">

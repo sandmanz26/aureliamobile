@@ -1,7 +1,7 @@
 import { useSignInGate } from '../../auth/useSignInGate'
 import coinIcon from '../../assets/coin-icon.png'
 import { RELEASES } from '../../versions/releases'
-import { useUiVersion } from '../../versions/useUiVersion'
+import { isV9Branch, useUiVersion } from '../../versions/useUiVersion'
 import { CountUp } from './CountUp'
 
 /**
@@ -74,8 +74,8 @@ export function CoinPill({
   )
 
   if (version >= 4 && !always) return null
-  // v9 (A93): no coins anywhere, not even where they were earned.
-  if (version >= 9 && RELEASES.uiV9) return null
+  // v9 (A93): no coins anywhere, not even where they were earned (v13 branches off v8 and keeps them).
+  if (isV9Branch(version) && RELEASES.uiV9) return null
 
   const shape = `flex h-44 shrink-0 items-center gap-8 rounded-12 bg-surface-default px-16 ${className}`
 

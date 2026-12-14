@@ -2,6 +2,8 @@ import { plainText } from '../../data/glossary'
 import { PageTabs } from '../../components/PageTabs'
 import { costBrief } from '../../data/reportBriefs'
 import { ReportHeaderCard } from './ReportHeaderCard'
+import { DonutChart, GroupedColumnChart } from './ReportCharts'
+import { CHART_TONES } from './reportColors'
 import { DataSources } from './DataSources'
 import { AlertTriangle, ExternalLink } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
@@ -115,6 +117,15 @@ function CostReport() {
   const modelCost = (st: Stage) => models[st].costPerFlip * scale(st)
 
   const brief = useMemo(() => costBrief(), [])
+  const currentChapter = chapterCost(state.cost)
+  const chapterTotal = total(currentChapter)
+  const mediaColors: Record<Media, string> = {
+    script: CHART_TONES.info,
+    voice: CHART_TONES.gold,
+    music: CHART_TONES.good,
+    image: CHART_TONES.violet,
+    video: CHART_TONES.critical,
+  }
   const summaryBlock = (
       <SummaryBlock s={summary} />
   )
@@ -122,11 +133,54 @@ function CostReport() {
   return (
     <div className="flex flex-col gap-16">
       <PageHeader
+        eyebrow="Reports · Unit Economics"
         title="Cost report"
         description={plainText(summary.intro ?? '')}
       />
 
-      <PageTabs summary={<ReportHeaderCard route="/admin/reports/cost" brief={brief} />}>
+      <PageTabs
+        summary={
+          <div className="flex flex-col gap-16">
+            <ReportHeaderCard route="/admin/reports/cost" brief={brief} />
+            <div className="grid gap-16 lg:grid-cols-2">
+              <DonutChart
+                title="Chapter cost breakdown by media"
+                subtitle={`10-minute chapter (${usd(chapterTotal)}) with active supplier selection.`}
+                centerValue={usd(chapterTotal)}
+                centerLabel="Per chapter"
+                formatValue={(v) => usd(v)}
+                slices={MEDIA.map((m) => ({
+                  id: m,
+                  label: MEDIA_LABEL[m],
+                  value: Number(currentChapter[m].toFixed(4)),
+                  displayValue: usd(currentChapter[m]),
+                  color: mediaColors[m],
+                }))}
+              />
+              <GroupedColumnChart
+                title="Cost vs profit per StateFlip"
+                subtitle="Across Causal AI learning stages 1 → 3 ($ USD per flip)."
+                categories={stages.map(({ st }) => `Stage ${st}`)}
+                formatValue={(v) => `$${v.toFixed(0)}`}
+                series={[
+                  {
+                    id: 'cost',
+                    label: 'Cost / flip',
+                    color: CHART_TONES.critical,
+                    values: stages.map(({ r }) => Number(r.costPerFlip.toFixed(1))),
+                  },
+                  {
+                    id: 'profit',
+                    label: 'Profit / flip',
+                    color: CHART_TONES.good,
+                    values: stages.map(({ r }) => Math.max(0, Number(r.profitPerFlip.toFixed(1)))),
+                  },
+                ]}
+              />
+            </div>
+          </div>
+        }
+      >
       {summaryBlock}
 
       <section id="cost-function" className="scroll-mt-16">

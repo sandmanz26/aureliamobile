@@ -31,11 +31,14 @@ import { chapterCost, MEDIA, PRESETS, presetInputs, STAGES, total, type Media, t
 import { sleepFlip } from './flipModel'
 import { sleepChapterPlan, type ChapterDriver } from './sleepChapterPlan'
 import { trajectory } from './stateFlipFormulas'
+import { stateFlips } from './stateFlips'
 import { BAD_SCORE, GOOD_SCORE, layerAt, MARKERS, milestoneOf, type Layer, type MilestoneId } from './stateFlipSleep'
 
 export const SLEEP_FLIP_ID = 'SF-PHY-01'
-/** StateFlips with a chapter plan whose every chapter names its AKPs: sleep (sleepChapterPlan.ts) and, since U260, stress, anxiety and low mood (flipPlans.ts, which tests this list against its templates). */
-export const PLANNED_FLIP_IDS: readonly string[] = [SLEEP_FLIP_ID, 'SF-EMO-11', 'SF-EMO-02', 'SF-EMO-01', 'SF-REL-01', 'SF-PHY-09', 'SF-PHY-07']
+/** The seven hand-curated chapter plans: sleep (sleepChapterPlan.ts) plus the six curated templates in flipPlans.ts. */
+export const CURATED_FLIP_IDS: readonly string[] = [SLEEP_FLIP_ID, 'SF-EMO-11', 'SF-EMO-02', 'SF-EMO-01', 'SF-REL-01', 'SF-PHY-09', 'SF-PHY-07']
+/** Every StateFlip with a chapter plan naming its AKPs: all 125 StateFlips (7 hand-curated + 118 model-composed drafts awaiting wellness review in flipPlans.ts). */
+export const PLANNED_FLIP_IDS: readonly string[] = stateFlips().map((f) => f.id)
 const BALANCED = PRESETS.find((p) => p.id === 'balanced')!
 /** The chapter length the one model prices (flipModel, stateFlipFormulas). */
 export const MODEL_MINUTES = 10

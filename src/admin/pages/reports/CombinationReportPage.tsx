@@ -2,6 +2,8 @@ import { plainText } from '../../data/glossary'
 import { PageTabs } from '../../components/PageTabs'
 import { combinationBrief } from '../../data/reportBriefs'
 import { ReportHeaderCard } from './ReportHeaderCard'
+import { DonutChart, GroupedColumnChart } from './ReportCharts'
+import { CHART_TONES } from './reportColors'
 import { useMemo, useState } from 'react'
 import { Badge, PageHeader, Panel } from '../../components/ui'
 import { DESIGNS } from '../../data/buyerSim'
@@ -126,11 +128,61 @@ function CombinationReport() {
   return (
     <div className="flex flex-col gap-16">
       <PageHeader
+        eyebrow="Reports · Cross-Source Synthesis"
         title="Combination report"
         description={plainText(summary.intro ?? '')}
       />
 
-      <PageTabs summary={<ReportHeaderCard route="/admin/reports/combination" brief={brief} />}>
+      <PageTabs
+        summary={
+          <div className="flex flex-col gap-16">
+            <ReportHeaderCard route="/admin/reports/combination" brief={brief} />
+            <div className="grid gap-16 lg:grid-cols-[1.4fr_1fr]">
+              <GroupedColumnChart
+                title="5-stage funnel: simulated vs target"
+                subtitle="Weakest conversion metric per stage (%) compared against MVP target."
+                categories={strip.map((c) => c.title)}
+                maxValue={100}
+                formatValue={(v) => `${Math.round(v)}%`}
+                series={[
+                  {
+                    id: 'simulated',
+                    label: 'Simulated',
+                    color: CHART_TONES.gold,
+                    values: strip.map((c) => Math.round(c.value * 100)),
+                  },
+                  {
+                    id: 'target',
+                    label: 'MVP Target',
+                    color: CHART_TONES.info,
+                    values: strip.map((c) => Math.round(c.target * 100)),
+                  },
+                ]}
+              />
+              <DonutChart
+                title="Funnel health split"
+                subtitle="Share of funnel stages currently meeting target."
+                centerValue={`${strip.filter((c) => c.status === 'on-track').length}/${strip.length}`}
+                centerLabel="On target"
+                slices={[
+                  {
+                    id: 'on-track',
+                    label: 'On track',
+                    value: strip.filter((c) => c.status === 'on-track').length,
+                    color: CHART_TONES.good,
+                  },
+                  {
+                    id: 'below',
+                    label: 'Below target',
+                    value: strip.filter((c) => c.status !== 'on-track').length,
+                    color: CHART_TONES.critical,
+                  },
+                ]}
+              />
+            </div>
+          </div>
+        }
+      >
       {summaryBlock}
 
       <Details id="stages" title="Stage by stage" hint="what each source says, where they agree and conflict">

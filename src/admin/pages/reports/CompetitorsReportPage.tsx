@@ -1,4 +1,5 @@
-import { ExternalLink } from 'lucide-react'
+import { Compass, ExternalLink, FileDown } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { Badge, PageHeader, Panel } from '../../components/ui'
 import {
   AURELIA_BEHIND,
@@ -15,6 +16,8 @@ import {
 import { DataSources } from './DataSources'
 import { competitorsBrief } from '../../data/reportBriefs'
 import { ReportHeaderCard } from './ReportHeaderCard'
+import { GroupedColumnChart, HorizontalBarChart } from './ReportCharts'
+import { CHART_TONES } from './reportColors'
 import { PageTabs } from '../../components/PageTabs'
 
 /**
@@ -82,12 +85,60 @@ function List({ items }: { items: string[] }) {
 export function CompetitorsReportPage() {
   return (
     <div className="flex flex-col gap-16">
-      <PageHeader title="Competitors" description="Calm, Headspace and Waking Up, against Aurelia’s model: where we are different, where we are behind, and what to borrow." />
+      <PageHeader
+        eyebrow="Reports · Direct Benchmark"
+        title="Competitors"
+        description="Calm, Headspace and Waking Up, against Aurelia’s model: where we are different, where we are behind, and what to borrow."
+        actions={
+          <div className="flex flex-wrap items-center gap-8">
+            <Link
+              to="/admin/reports/competitor-research"
+              className="inline-flex h-36 items-center gap-6 rounded-8 border border-adm-line bg-adm-surface px-12 text-12 font-medium text-adm-ink hover:bg-adm-hover"
+            >
+              <Compass size={14} aria-hidden="true" />
+              Full 2026 research (8 rivals)
+            </Link>
+            <Link
+              to="/admin/reports/competitor-research/print?print=1"
+              className="inline-flex h-36 items-center gap-6 rounded-8 bg-adm-s1-solid px-14 text-13 font-semibold text-adm-on-solid hover:opacity-95"
+            >
+              <FileDown size={15} aria-hidden="true" />
+              Export PDF
+            </Link>
+          </div>
+        }
+      />
 
       <PageTabs
         summary={
           <div className="flex flex-col gap-16">
             <ReportHeaderCard route="/admin/reports/competitors" brief={competitorsBrief()} />
+            <div className="grid gap-16 lg:grid-cols-2">
+              <HorizontalBarChart
+                title="Annual subscription price ($/yr)"
+                subtitle="Published US annual pricing vs Aurelia target tier."
+                maxValue={130}
+                items={[
+                  { id: 'wakingup', label: 'Waking Up', value: 120, displayValue: '$119.99/yr', color: CHART_TONES.violet },
+                  { id: 'aurelia', label: 'Aurelia (Target)', value: 89, displayValue: '$79–$99/yr', highlight: true, color: CHART_TONES.gold },
+                  { id: 'calm', label: 'Calm', value: 70, displayValue: '$69.99/yr', color: CHART_TONES.info },
+                  { id: 'headspace', label: 'Headspace', value: 70, displayValue: '$69.99/yr', color: CHART_TONES.info },
+                ]}
+              />
+              <GroupedColumnChart
+                title="Closed-loop product depth (0–5)"
+                subtitle="Comparing personalization, adaptive audio generation, and outcome proof."
+                categories={['Personalization', 'Adaptive audio', 'Outcome proof']}
+                maxValue={5}
+                formatValue={(v) => `${v}/5`}
+                series={[
+                  { id: 'calm', label: 'Calm', color: CHART_TONES.slate, values: [2, 1, 1] },
+                  { id: 'headspace', label: 'Headspace', color: CHART_TONES.info, values: [3, 2, 3] },
+                  { id: 'wakingup', label: 'Waking Up', color: CHART_TONES.violet, values: [1, 1, 1] },
+                  { id: 'aurelia', label: 'Aurelia', color: CHART_TONES.gold, values: [5, 5, 5] },
+                ]}
+              />
+            </div>
             <Panel title="Key findings" description={`Public information read ${COMPETITORS_DATE}. Company figures are their own claims or analysts’ estimates.`}>
               <ol className="flex list-decimal flex-col gap-8 pl-18 text-13 leading-relaxed text-adm-ink-2">
                 {COMPETITOR_SUMMARY.map((s) => (

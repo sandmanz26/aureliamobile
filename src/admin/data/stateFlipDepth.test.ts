@@ -32,9 +32,9 @@ describe('A3: a trajectory for every StateFlip', () => {
         expect(v.reach.Z).toBe(v.chapters)
         expect(v.reason).toBeNull()
       } else expect(v.reason).toBeTruthy()
-      // Sleep, stress, anxiety and low mood have a per-chapter AKP plan (U260); the others say they have none.
+      // All 125 StateFlips have a chapter plan (7 hand-curated + 118 model-composed drafts awaiting wellness review).
       expect(v.basis.hasChapterPlan).toBe(PLANNED_FLIP_IDS.includes(f.id))
-      if (!PLANNED_FLIP_IDS.includes(f.id)) expect(v.basis.basis).toMatch(/No AKP plan per chapter/)
+      expect(v.basis.hasChapterPlan).toBe(true)
     }
   })
 

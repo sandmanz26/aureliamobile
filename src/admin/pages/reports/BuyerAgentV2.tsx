@@ -1,5 +1,7 @@
 import { useMemo } from 'react'
 import { Panel } from '../../components/ui'
+import { DonutChart, GroupedColumnChart, HorizontalBarChart } from './ReportCharts'
+import { CHART_PALETTE, CHART_TONES } from './reportColors'
 import {
   ASSUMPTIONS, BUYER_AGENT_VERSIONS, CHANGED_ASSUMPTIONS, NEW_VARIABLES, OBJECTION_LABEL, OFFER_OF, buyerStateRows, v2Deltas, v2Findings, v2Tallies, type BusinessSegment, type RankRow,
 } from '../../data/buyerAgentV2'
@@ -82,20 +84,69 @@ export function BuyerAgentV2() {
         Buyer agent v2. Every figure is simulated: {x.n} synthetic buyers ({x.clusters} Audience CNN clusters × 5 v4 personas each), seeded, so every run gives the same answer. Nothing here is measured.
       </p>
 
-      <dl className="grid grid-cols-2 gap-8 lg:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-10 lg:grid-cols-4">
         {[
           ['Buy (simulated)', `${pc(x.conversion)}`, `${x.buyers} of ${x.n}`],
           ['Best tested price', `$${x.bestPrice}/yr`, 'most expected revenue per buyer'],
           ['Best offer', bestOffer ? OFFER_OF[bestOffer.key as BusinessSegment] : '—', bestOffer ? `${usd(bestOffer.score)} margin × likelihood` : ''],
           ['Expected margin', `${usd(x.expectedMarginPerBuyer)}`, 'per buyer, one year'],
         ].map(([l, v, n]) => (
-          <div key={l} className="flex min-w-0 flex-col gap-2 rounded-8 border border-adm-line bg-adm-surface p-12">
-            <dt className="text-11 text-adm-muted">{l}</dt>
-            <dd className="text-16 font-semibold tabular-nums text-adm-ink">{v}</dd>
-            <dd className="text-11 text-adm-ink-2">{n}</dd>
+          <div key={l} className="flex min-w-0 flex-col gap-4 rounded-12 border border-adm-line bg-adm-surface p-14 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+            <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-adm-muted">{l}</dt>
+            <dd className="text-[24px] font-semibold leading-tight tracking-[-0.02em] tabular-nums text-adm-ink">{v}</dd>
+            <dd className="text-12 text-adm-ink-2">{n}</dd>
           </div>
         ))}
       </dl>
+
+      <div className="grid gap-16 lg:grid-cols-2">
+        <GroupedColumnChart
+          title="Price sensitivity across annual tiers"
+          subtitle="Share of buyers willing to pay (%) vs expected revenue per buyer ($)."
+          categories={x.prices.map((p) => `$${p.price}/yr`)}
+          formatValue={(v) => `${Math.round(v)}`}
+          series={[
+            {
+              id: 'willing-pct',
+              label: 'Willing %',
+              color: CHART_TONES.info,
+              values: x.prices.map((p) => Math.round((p.willing / Math.max(1, p.n)) * 100)),
+            },
+            {
+              id: 'rev',
+              label: 'Rev / buyer ($)',
+              color: CHART_TONES.gold,
+              values: x.prices.map((p) => Number(p.revenuePerBuyer.toFixed(1))),
+            },
+          ]}
+        />
+        <DonutChart
+          title="Why non-buyers say no"
+          subtitle="Primary objection recorded for each synthetic buyer who declines."
+          centerValue={`${x.objections.reduce((sum, o) => sum + o.count, 0)}`}
+          centerLabel="Non-buyers"
+          slices={x.objections.map((o, idx) => ({
+            id: o.objection,
+            label: OBJECTION_LABEL[o.objection],
+            value: o.count,
+            color: CHART_PALETTE[idx % CHART_PALETTE.length],
+          }))}
+        />
+      </div>
+
+      <HorizontalBarChart
+        title="Offer performance by business segment"
+        subtitle="Expected yearly margin × likelihood per buyer ($ USD)."
+        items={x.business.map((r, idx) => ({
+          id: r.key,
+          label: OFFER_OF[r.key as BusinessSegment],
+          value: Number(r.score.toFixed(2)),
+          displayValue: usd(r.score),
+          note: `${pc(r.conversion)} buy · ${r.n} buyers`,
+          highlight: idx === 0,
+          color: idx === 0 ? CHART_TONES.gold : CHART_TONES.info,
+        }))}
+      />
 
       <Panel id="v2-findings" title="What v2 finds (simulated)" description="Computed from the buyers below.">
         <ul className="flex list-disc flex-col gap-6 pl-16 text-13 text-adm-ink">{findings.map((f) => <li key={f}>{f}</li>)}</ul>

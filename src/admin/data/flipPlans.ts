@@ -19,11 +19,13 @@
  * Repetition: listens per chapter and spaced revisits come from the chapter
  * model and chapterRepetition.ts (`repeatsByLead`), unchanged.
  */
-import { baseAkpById } from './akps'
-import { akp3ByLegacy } from './akp3/akp3'
-import { listensFor, SLEEP_FLIP_ID, DEFAULT_MINUTES_PER_DAY, chapterMinutes, PLANNED_FLIP_IDS } from './chapters'
+import { baseAkpById, baseAkps, type Akp } from './akps'
+import { akp3ByLegacy, type Evidence, type Tier } from './akp3/akp3'
+import { listensFor, SLEEP_FLIP_ID, DEFAULT_MINUTES_PER_DAY, chapterMinutes, CURATED_FLIP_IDS, PLANNED_FLIP_IDS } from './chapters'
 import { repeatsByLead } from './chapterRepetition'
+import { contraindicationsOf } from './safetyScreen'
 import { sleepChapterPlan, type ChapterDriver, type PlannedChapter } from './sleepChapterPlan'
+import { stateFlipById, stateFlips } from './stateFlips'
 import { trajectory } from './stateFlipFormulas'
 import { BAD_SCORE, GOOD_SCORE, layerAt, milestoneOf, type Layer } from './stateFlipSleep'
 
@@ -35,9 +37,13 @@ export const LONELINESS_FLIP_ID = 'SF-REL-01'
 export const RECOVERY_FLIP_ID = 'SF-PHY-09'
 export const BODY_STRESS_FLIP_ID = 'SF-PHY-07'
 
+export type PlanOrigin = 'curated' | 'model-composed'
+
 export interface PlanTemplate {
   flip: string
-  goal: 'sleep' | 'stress' | 'anxiety' | 'low-mood' | 'loneliness' | 'recovery' | 'body-stress'
+  goal: 'sleep' | 'stress' | 'anxiety' | 'low-mood' | 'loneliness' | 'recovery' | 'body-stress' | 'composed'
+  /** Curated by hand (7 priority plans) or deterministically model-composed draft awaiting wellness review (118 plans). */
+  origin?: PlanOrigin
   /** Script AKPs that lead each layer's chapters, in teaching order. */
   lead: Record<Layer, string[]>
   /** The AKP that supports the lead in every chapter of the layer. */
@@ -143,9 +149,11 @@ export const EXTENDED_USED: Record<string, string> = {
   'WS-TQ040': 'Behavioural activation micro-step: the best-studied self-help step for low mood has no core AKP',
 }
 
-/** StateFlips with a chapter plan: sleep and the three above (the list lives in chapters.ts so the depth model can read it without a cycle). */
-export { PLANNED_FLIP_IDS }
+/** StateFlips with a chapter plan: all 125 (7 hand-curated + 118 model-composed drafts awaiting wellness review). */
+export { CURATED_FLIP_IDS, PLANNED_FLIP_IDS }
 export const hasPlan = (flip: string) => PLANNED_FLIP_IDS.includes(flip)
+export const isCuratedPlan = (flip: string) => CURATED_FLIP_IDS.includes(flip)
+export const planOrigin = (flip: string): PlanOrigin => (isCuratedPlan(flip) ? 'curated' : 'model-composed')
 export const templateOf = (flip: string): PlanTemplate | undefined => PLAN_TEMPLATES.find((t) => t.flip === flip)
 
 const driver = (id: string, role: ChapterDriver['role']): ChapterDriver => ({ id, role, name: akp3ByLegacy(id)?.name ?? baseAkpById(id)?.name ?? id })
@@ -153,6 +161,155 @@ const r2 = (n: number) => Math.round(n * 100) / 100
 
 /** Every AKP id a template uses (leads, supports, media, alternates). */
 export const templateAkpIds = (t: PlanTemplate) => [...new Set([...Object.values(t.lead).flat(), ...Object.values(t.support), ...Object.values(t.media).flatMap((m) => [m.voice, m.music, m.image]), ...Object.values(t.alternates).flat()])]
+
+/* --------------------------------- Deterministic AKP 3.0 draft plan composer */
+
+const EVIDENCE_RANK: Record<Evidence, number> = { 'evidence-backed': 1, 'practice-based': 0.8, draft: 0.6 }
+const TIER_RANK: Record<Exclude<Tier, 'dormant'>, number> = { core: 1, extended: 0.85 }
+const PHASE_LAYERS: Record<Layer, string[]> = {
+  mood: ['Technique', 'Method', 'Mechanism', 'Skill'],
+  habit: ['Method', 'Mechanism', 'Technique', 'Skill'],
+  skill: ['Skill', 'Method', 'Mechanism', 'Technique'],
+}
+
+let SAFE_CORE_SCRIPTS: string[] | undefined
+function safeCoreScripts(): string[] {
+  if (SAFE_CORE_SCRIPTS) return SAFE_CORE_SCRIPTS
+  SAFE_CORE_SCRIPTS = baseAkps()
+    .filter((a) => a.uFunction === 'Wellness' && a.media === 'script' && akp3ByLegacy(a.id)?.tier === 'core' && contraindicationsOf(a.id).length === 0)
+    .sort((p, q) => q.flips.length - p.flips.length || p.id.localeCompare(q.id))
+    .map((a) => a.id)
+  return SAFE_CORE_SCRIPTS
+}
+
+interface RankedAkp { akp: Akp; score: number; tier: Exclude<Tier, 'dormant'>; safe: boolean }
+
+function rankMediaPool(flip: string, media: 'script' | 'voice' | 'music' | 'image'): RankedAkp[] {
+  const unfit = UNFIT[flip]
+  const out: RankedAkp[] = []
+  for (const a of baseAkps()) {
+    if (!a.flips.includes(flip) || a.uFunction !== 'Wellness' || a.media !== media) continue
+    if (unfit?.[a.id]) continue
+    const r = akp3ByLegacy(a.id)
+    const tier = r?.tier ?? 'extended'
+    if (tier === 'dormant') continue
+    const ew = EVIDENCE_RANK[r?.evidence ?? 'draft']
+    const fit = TIER_RANK[tier] * ((r?.chapters ?? 0) > 0 ? 1.1 : 1) * (1 + 0.15 / Math.max(1, a.flips.length))
+    out.push({ akp: a, score: fit * ew, tier, safe: contraindicationsOf(a.id).length === 0 })
+  }
+  return out.sort((p, q) => (p.tier === 'core' ? 0 : 1) - (q.tier === 'core' ? 0 : 1) || q.score - p.score || p.akp.id.localeCompare(q.akp.id))
+}
+
+function pickPhaseLeads(pool: RankedAkp[], layer: Layer, usedFirst: Set<string>): string[] {
+  const order = PHASE_LAYERS[layer]
+  const sorted = [...pool].sort((p, q) => {
+    const lp = order.indexOf(p.akp.uLayer ?? 'Method')
+    const lq = order.indexOf(q.akp.uLayer ?? 'Method')
+    const pRank = lp < 0 ? 9 : lp
+    const qRank = lq < 0 ? 9 : lq
+    // Mood chapter 1 prefers zero-contraindication core practices when available.
+    const safeBias = layer === 'mood' ? (q.safe ? 1 : 0) - (p.safe ? 1 : 0) : 0
+    return (p.tier === 'core' ? 0 : 1) - (q.tier === 'core' ? 0 : 1) || safeBias || pRank - qRank || q.score - p.score || p.akp.id.localeCompare(q.akp.id)
+  })
+  const fresh = sorted.filter((x) => !usedFirst.has(x.akp.id))
+  const ordered = [...fresh, ...sorted.filter((x) => usedFirst.has(x.akp.id))]
+  const ids: string[] = []
+  for (const item of ordered) {
+    if (!ids.includes(item.akp.id)) ids.push(item.akp.id)
+    if (ids.length === 3) break
+  }
+  const fallback = safeCoreScripts()
+  for (const id of fallback) {
+    if (ids.length >= 3) break
+    if (!ids.includes(id)) ids.push(id)
+  }
+  if (ids[0]) usedFirst.add(ids[0])
+  return ids
+}
+
+const COMPOSED_CACHE = new Map<string, PlanTemplate>()
+
+/**
+ * Deterministically composes a safety-filtered, phase-structured (Mood → Habit → Skill)
+ * draft chapter plan for any of the 118 non-curated StateFlips from its own AKP 3.0
+ * core/champion picks. Clearly marked `origin: 'model-composed'` (awaiting wellness review).
+ */
+export function composedTemplateFor(flip: string): PlanTemplate | undefined {
+  if (flip === SLEEP_FLIP_ID || templateOf(flip)) return undefined
+  const hit = COMPOSED_CACHE.get(flip)
+  if (hit) return hit
+  const sf = stateFlipById(flip)
+  if (!sf) return undefined
+
+  const scripts = rankMediaPool(flip, 'script')
+  const voices = rankMediaPool(flip, 'voice')
+  const musics = rankMediaPool(flip, 'music')
+  const images = rankMediaPool(flip, 'image')
+
+  const usedFirst = new Set<string>()
+  const moodLeads = pickPhaseLeads(scripts, 'mood', usedFirst)
+  const habitLeads = pickPhaseLeads(scripts, 'habit', usedFirst)
+  const skillLeads = pickPhaseLeads(scripts, 'skill', usedFirst)
+
+  const pickSupport = (leads: string[], prevLead?: string): string => {
+    if (prevLead && !leads.includes(prevLead)) return prevLead
+    const fromPool = scripts.find((x) => !leads.includes(x.akp.id))?.akp.id
+    if (fromPool) return fromPool
+    return safeCoreScripts().find((id) => !leads.includes(id)) ?? safeCoreScripts()[0]
+  }
+
+  const pickAlternates = (leads: string[]): string[] => {
+    const out: string[] = []
+    for (const x of scripts) {
+      if (x.safe && !leads.includes(x.akp.id) && !out.includes(x.akp.id)) out.push(x.akp.id)
+      if (out.length === 2) break
+    }
+    for (const id of safeCoreScripts()) {
+      if (out.length >= 2) break
+      if (!out.includes(id)) out.push(id)
+    }
+    return out
+  }
+
+  const mediaAt = (pool: RankedAkp[], idx: number): string => pool[idx % pool.length].akp.id
+
+  const tpl: PlanTemplate = {
+    flip,
+    goal: 'composed',
+    origin: 'model-composed',
+    lead: { mood: moodLeads, habit: habitLeads, skill: skillLeads },
+    support: {
+      mood: pickSupport(moodLeads),
+      habit: pickSupport(habitLeads, moodLeads[0]),
+      skill: pickSupport(skillLeads, habitLeads[0]),
+    },
+    media: {
+      mood: { voice: mediaAt(voices, 0), music: mediaAt(musics, 0), image: mediaAt(images, 0) },
+      habit: { voice: mediaAt(voices, 1), music: mediaAt(musics, 1), image: mediaAt(images, 1) },
+      skill: { voice: mediaAt(voices, 2), music: mediaAt(musics, 2), image: mediaAt(images, 2) },
+    },
+    firstPick: {
+      id: moodLeads[0],
+      reasons: [
+        'Model-composed draft plan awaiting wellness review',
+        `Top-ranked core practice serving ${sf.title} by tier, evidence and specificity`,
+        'Phase-structured (Mood → Habit → Skill) with safety-filtered alternates',
+      ],
+    },
+    alternates: {
+      mood: pickAlternates(moodLeads),
+      habit: pickAlternates(habitLeads),
+      skill: pickAlternates(skillLeads),
+    },
+  }
+  COMPOSED_CACHE.set(flip, tpl)
+  return tpl
+}
+
+/** Curated template when hand-authored, else the deterministic model-composed draft template. */
+export function planTemplateFor(flip: string): PlanTemplate | undefined {
+  return templateOf(flip) ?? composedTemplateFor(flip)
+}
 
 /**
  * A plan's chapters, built like the sleep template. `avoid` drops leads and
@@ -191,14 +348,49 @@ export function buildPlan(t: PlanTemplate, avoid: (legacyId: string) => boolean 
 
 const CACHE = new Map<string, PlannedChapter[]>()
 
-/** The chapter plan of any planned StateFlip (sleep reads its own template); [] when it has none. */
+/** The chapter plan of any StateFlip (sleep reads its own template; curated and model-composed read planTemplateFor); [] only for unknown ids. */
 export function flipChapterPlan(flip: string): PlannedChapter[] {
   if (flip === SLEEP_FLIP_ID) return sleepChapterPlan()
-  const t = templateOf(flip)
+  const t = planTemplateFor(flip)
   if (!t) return []
   let p = CACHE.get(flip)
   if (!p) CACHE.set(flip, (p = buildPlan(t)))
   return p
+}
+
+export interface FlipPlanEntry {
+  flip: string
+  title: string
+  dimension: string
+  origin: PlanOrigin
+  chapters: number
+  firstLeadId: string
+  firstLeadName: string
+  coreLeadsShare: number
+}
+
+let CATALOG_CACHE: FlipPlanEntry[] | undefined
+
+/** Metadata for all 125 StateFlip chapter plans (7 hand-curated + 118 model-composed drafts). */
+export function allPlanCatalog(): FlipPlanEntry[] {
+  if (CATALOG_CACHE) return CATALOG_CACHE
+  CATALOG_CACHE = stateFlips().map((f) => {
+    const rows = flipChapterPlan(f.id)
+    const firstLead = rows[0]?.drivers.find((d) => d.role === 'Leads')
+    const leadIds = [...new Set(rows.flatMap((r) => r.drivers.filter((d) => d.role === 'Leads' || d.role === 'Supports').map((d) => d.id)))]
+    const coreCount = leadIds.filter((id) => akp3ByLegacy(id)?.tier === 'core').length
+    return {
+      flip: f.id,
+      title: f.title,
+      dimension: f.dimension,
+      origin: planOrigin(f.id),
+      chapters: rows.length,
+      firstLeadId: firstLead?.id ?? '',
+      firstLeadName: firstLead?.name ?? '',
+      coreLeadsShare: leadIds.length ? coreCount / leadIds.length : 0,
+    }
+  })
+  return CATALOG_CACHE
 }
 
 export interface PlanSummaryRow {

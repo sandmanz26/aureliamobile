@@ -22,9 +22,14 @@ export function useSignInGate() {
   return useCallback(
     (destination?: string, state?: unknown) => {
       if (!signedIn) {
-        navigate('/login', {
-          state: { from: destination ? { pathname: destination, state } : location },
-        })
+        let from: unknown = location
+        if (destination) {
+          const queryIndex = destination.indexOf('?')
+          const pathname = queryIndex >= 0 ? destination.slice(0, queryIndex) : destination
+          const search = queryIndex >= 0 ? destination.slice(queryIndex) : ''
+          from = { pathname, search, state }
+        }
+        navigate('/login', { state: { from } })
         return false
       }
       if (destination) navigate(destination, { state })

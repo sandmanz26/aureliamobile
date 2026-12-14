@@ -7,10 +7,12 @@ import { PageMeta } from '../components/PageMeta'
 import { WellnessObjectiveCard } from '../components/wellness/WellnessObjectiveCard'
 import { AnalyticsSessionCard } from '../components/wellness/AnalyticsSessionCard'
 import { ANALYSES } from '../lib/wellnessAnalysis'
-import { useUiVersion } from '../versions/useUiVersion'
+import { useUiVersion, useV9 } from '../versions/useUiVersion'
 import { useV10 } from '../v10/useV10'
 import { useV11 } from '../v11/useV11'
 import { useV12 } from '../v12/useV12'
+import { useV13 } from '../v13/useV13'
+import type { ProgressDemoState } from '../v13/progressSessions'
 import { useDrawer } from '../layouts/DrawerContext'
 import type { SignalGroup } from '../lib/signals'
 import { SIGNAL_GROUPS, connectionsForWearable, defaultConnections, sourcesInGroup } from '../lib/signals'
@@ -24,7 +26,7 @@ import { DataSourcesV6 } from '../components/wellness/DataSourcesV6'
 // v6 (U178): read from the AI brain's chapter plan, so it loads only in v6.
 const ProgressAnalyticsV6 = lazy(() => import('../components/wellness/ProgressAnalyticsV6'))
 
-type WellnessTab = 'Analytics' | 'Connect' | 'Plan'
+type WellnessTab = 'Overview' | 'Analytics' | 'Connect' | 'Plan'
 
 // v7 (U182): the Coach Planner, read from the AI brain's chapter time model, so it loads only in v7.
 const CoachPlannerV7 = lazy(() => import('../components/wellness/CoachPlannerV7'))
@@ -34,6 +36,7 @@ const JourneyV8 = lazy(() => import('../components/wellness/JourneyV8'))
 const ProgressRecapV10 = lazy(() => import('../v10/ProgressRecapV10'))
 const RhythmCardV11 = lazy(() => import('../v11/RhythmCardV11'))
 const CareProgressV12 = lazy(() => import('../v12/CareV12').then((m) => ({ default: m.CareProgressV12 })))
+const ProgressV13 = lazy(() => import('../v13/ProgressV13'))
 // v9 (U245): analytics from the AI brain, made simple; loads only in v9.
 const ProgressInsightsV9 = lazy(() => import('../components/wellness/ProgressInsightsV9'))
 
@@ -172,17 +175,27 @@ export function WellnessPage() {
   const [requestOpen, setRequestOpen] = useState(false)
   // v7 (U182, staging only): the Coach Planner opens Progress, as its first tab.
   const v7 = useUiVersion() >= 7 && RELEASES.uiV7
+  const location = useLocation()
   // U243: the proactive chat's "Connect a source" opens Data sources directly.
-  const asked = (useLocation().state as { tab?: WellnessTab } | null)?.tab
+  const asked = (location.state as { tab?: WellnessTab } | null)?.tab
   // v8 (U222, staging only): a card-based, simple Progress. It opens on the story, not the planner.
   const v8 = useUiVersion() >= 8 && RELEASES.uiV8
   // v9 (A93): one Progress view. No tab row; Plan and Data sources sit behind More.
-  const v9 = useUiVersion() >= 9 && RELEASES.uiV9
+  const v9 = useV9()
   // v10 (U261): the monthly recap drives the story.
   const Journey = useV10() ? ProgressRecapV10 : JourneyV8
   const v11 = useV11()
   const v12 = useV12()
-  const [tab, setTab] = useState<WellnessTab>(asked === 'Connect' && v6 ? 'Connect' : v7 && !v8 ? 'Plan' : 'Analytics')
+  const v13 = useV13()
+  const [demoState, setDemoState] = useState<ProgressDemoState>(() => {
+    const param = new URLSearchParams(location.search).get('demo')
+    if (param === 'first_time' || param === 'new') return 'first_time'
+    if (param === 'rough' || param === 'dip') return 'rough'
+    return 'active'
+  })
+  const [tab, setTab] = useState<WellnessTab>(
+    asked === 'Connect' && v6 ? 'Connect' : v13 ? 'Overview' : v7 && !v8 ? 'Plan' : 'Analytics',
+  )
   const [requestSent, setRequestSent] = useState(false)
   // v2+ (U039): Analytics is the Figma "My Wellness/Analytics" list — one
   // card per session with its progress, opening the full analysis. v1 keeps
@@ -199,12 +212,32 @@ export function WellnessPage() {
   const countIn = (group: SignalGroup) => sourcesInGroup(group, v5).filter((source) => connections[source.id]).length
 
   return (
-    <div className="bg-background-default pb-48">
+    <div
+      className={
+        v13
+          ? 'relative -mb-72 -mt-[30px] min-h-dvh overflow-x-clip pb-[112px] pt-[30px] lg:mb-0 lg:mt-0 lg:pb-48 lg:pt-0'
+          : 'bg-background-default pb-48'
+      }
+      style={
+        v13
+          ? { background: 'linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 68%, #FFF1DB 100%)' }
+          : undefined
+      }
+    >
+      {/* Signature Aurelia top sunrise brand aura (shared with Home) */}
+      {v13 && (
+        <div
+          aria-hidden="true"
+          data-v13-brand-glow=""
+          className="pointer-events-none absolute -top-64 left-1/2 size-252 -translate-x-1/4 rounded-full"
+          style={{ background: 'radial-gradient(circle, #FFE682 0%, #FFB25E 55%, rgba(255,230,130,0) 100%)', opacity: 0.55, filter: 'blur(80px)' }}
+        />
+      )}
       <PageMeta
         title={v4 ? 'Progress' : 'My Wellness'}
         description="Track what's helping your goals progress, and the signal sources Aurelia may read to figure that out."
       />
-      <header className="u-sticky-top flex items-center justify-between gap-12 px-20 py-16 lg:px-24">
+      <header className="u-sticky-top z-20 flex items-center justify-between gap-10 px-20 py-16 lg:px-24">
         <div className="flex min-w-0 items-center gap-8">
           <button
             type="button"
@@ -222,10 +255,57 @@ export function WellnessPage() {
             {v4 ? 'Progress' : 'My Wellness'}
           </h1>
         </div>
-        <CoinPill points="1,323" className="shadow-sm" />
+        {v13 ? (
+          <div
+            role="group"
+            aria-label="Progress demo state"
+            data-v13-state-switcher=""
+            className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#E7DEC9] bg-white/85 p-3 shadow-xs backdrop-blur-md"
+          >
+            {(
+              [
+                { id: 'first_time', label: 'First time' },
+                { id: 'active', label: 'Active' },
+                { id: 'rough', label: 'Rough' },
+              ] as const
+            ).map((item) => {
+              const active = item.id === demoState
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setDemoState(item.id)}
+                  className={`u-press h-26 whitespace-nowrap rounded-full px-9 text-[11px] font-semibold transition-all ${
+                    active
+                      ? item.id === 'rough'
+                        ? 'bg-[#B4532A] text-white shadow-xs'
+                        : 'bg-[#331B04] text-white shadow-xs'
+                      : 'text-[#6B5A45] hover:text-text-primary'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              )
+            })}
+          </div>
+        ) : (
+          <CoinPill points="1,323" className="shadow-sm" />
+        )}
       </header>
 
-      <div className="mx-auto w-full max-w-[402px] px-20 lg:max-w-[960px] lg:px-24">
+      <div className="relative z-10 mx-auto w-full max-w-[402px] px-20 lg:max-w-[960px] lg:px-24">
+        {v13 ? (
+          <Suspense fallback={<div className="mt-24 h-[360px] rounded-24 bg-surface-default/40" />}>
+            <ProgressV13
+              demoState={demoState}
+              tab={tab}
+              onTabChange={setTab}
+              onRequestSource={() => setRequestOpen(true)}
+            />
+          </Suspense>
+        ) : (
+          <>
         {v9 && tab !== 'Analytics' && (
           <button type="button" onClick={() => setTab('Analytics')} className="u-press text-style-body text-text-secondary">
             ← Your journey
@@ -421,6 +501,8 @@ export function WellnessPage() {
           </span>
           <ChevronRight size={18} className="shrink-0 text-icon-secondary" />
         </button>
+          </>
+        )}
           </>
         )}
       </div>

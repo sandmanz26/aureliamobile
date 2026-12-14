@@ -2,6 +2,8 @@ import { DataSources } from './DataSources'
 import { PageTabs } from '../../components/PageTabs'
 import { metricsBrief } from '../../data/reportBriefs'
 import { ReportHeaderCard } from './ReportHeaderCard'
+import { DonutChart, HorizontalBarChart } from './ReportCharts'
+import { CHART_TONES } from './reportColors'
 import { ArrowDownRight, ArrowUpRight, Minus, PanelRightOpen } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Badge, PageHeader, Panel, type Tone } from '../../components/ui'
@@ -205,7 +207,7 @@ function MetricsView() {
   const summary = useMemo(() => metricsReportSummary(rows), [rows])
   const [report, setReport] = useState<MetricReport | typeof ALL>(ALL)
   const [quality, setQuality] = useState<Quality | 'warn' | typeof ALL>(ALL)
-  const reports = [...new Set(rows.map((r) => r.def.report))]
+  const reports = useMemo(() => [...new Set(rows.map((r) => r.def.report))], [rows])
   const shown = rows.filter((r) => (report === ALL || r.def.report === report) && (quality === ALL || (quality === 'warn' ? warnCount(r) > 0 : r.quality === quality)))
   const series = useMemo(() => {
     const m = new Map<string, MetricResult[]>()
@@ -216,14 +218,72 @@ function MetricsView() {
   const selectCls = 'h-32 min-w-0 rounded-8 border border-adm-line bg-adm-surface px-8 text-13 text-adm-ink'
 
   const brief = useMemo(() => metricsBrief(week), [week])
+  const qualityCounts = useMemo(() => {
+    let consistent = 0
+    let mismatch = 0
+    let untraceable = 0
+    for (const r of rows) {
+      if (r.quality === 'consistent') consistent += 1
+      else if (r.quality === 'mismatch') mismatch += 1
+      else untraceable += 1
+    }
+    return { consistent, mismatch, untraceable }
+  }, [rows])
+
+  const reportCountBars = useMemo(
+    () =>
+      reports
+        .map((rep) => {
+          const items = rows.filter((r) => r.def.report === rep)
+          const ok = items.filter((r) => r.quality === 'consistent').length
+          return {
+            id: rep,
+            label: REPORT_NAME[rep],
+            value: items.length,
+            displayValue: `${items.length} checks`,
+            note: `${ok} consistent`,
+            color: ok === items.length ? CHART_TONES.good : CHART_TONES.gold,
+          }
+        })
+        .sort((a, b) => b.value - a.value),
+    [reports, rows],
+  )
   const summaryBlock = (
       <SummaryBlock s={summary} />
   )
 
   return (
     <div className="flex min-w-0 flex-col gap-16">
-      <PageHeader title="Number checks" description={plainText(summary.intro ?? '')} />
-      <PageTabs summary={<ReportHeaderCard route="/admin/reports/metrics" brief={brief} />}>
+      <PageHeader
+        eyebrow="Reports · Data Audit"
+        title="Number checks"
+        description={plainText(summary.intro ?? '')}
+      />
+      <PageTabs
+        summary={
+          <div className="flex flex-col gap-16">
+            <ReportHeaderCard route="/admin/reports/metrics" brief={brief} />
+            <div className="grid gap-16 lg:grid-cols-2">
+              <DonutChart
+                title="Data quality audit split"
+                subtitle={`Every published report metric recomputed against source files (${rows.length} total).`}
+                centerValue={`${Math.round((qualityCounts.consistent / Math.max(1, rows.length)) * 100)}%`}
+                centerLabel="Consistent"
+                slices={[
+                  { id: 'consistent', label: 'Consistent', value: qualityCounts.consistent, color: CHART_TONES.good },
+                  { id: 'mismatch', label: 'Mismatch', value: qualityCounts.mismatch, color: CHART_TONES.critical },
+                  { id: 'untraceable', label: 'Untraceable / assumption', value: qualityCounts.untraceable, color: CHART_TONES.gold },
+                ]}
+              />
+              <HorizontalBarChart
+                title="Audited figures by report"
+                subtitle="Number of tracked KPIs verified per analytical report."
+                items={reportCountBars}
+              />
+            </div>
+          </div>
+        }
+      >
       {summaryBlock}
 
       <Panel title="How to read the quality" description="Each number gets one of three labels, plus checks for things that look wrong.">
@@ -279,11 +339,12 @@ function MetricsView() {
       </Panel>
 
       <section id="metrics-table" aria-labelledby="metrics-title" className="flex min-w-0 scroll-mt-16 flex-col gap-12 rounded-12 border border-adm-line bg-adm-surface p-16">
-        <div className="flex flex-col gap-2">
-          <h2 id="metrics-title" className="text-15 font-semibold text-adm-ink">
+        <div className="flex flex-col gap-4 border-b border-adm-line/70 pb-12">
+          <h2 id="metrics-title" className="flex items-center gap-8 text-[18px] font-semibold leading-[1.3] tracking-[-0.015em] text-adm-ink">
+            <span className="h-[16px] w-[3px] shrink-0 rounded-full bg-adm-gold" aria-hidden="true" />
             Every number, with its quality
           </h2>
-          <p className="text-12 text-adm-muted">Click a row for the formula, the inputs, the calculation and who counted.</p>
+          <p className="text-13 text-adm-muted">Click a row for the formula, the inputs, the calculation and who counted.</p>
         </div>
         <div className="flex flex-wrap items-end gap-8">
           <label className="flex min-w-0 flex-col gap-2 text-11 font-medium text-adm-muted">

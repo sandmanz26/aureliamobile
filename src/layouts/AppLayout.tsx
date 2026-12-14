@@ -3,6 +3,7 @@ import { Suspense, useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { FloatingPlayer, PullIndicator, usePullToRefresh, useSheetDrag } from '../versions/V2Shell'
 import { useUiVersion } from '../versions/useUiVersion'
+import { useV13 } from '../v13/useV13'
 import { useAuth } from '../auth/AuthContext'
 import { useHiddenScrollbars } from '../hooks/useHiddenScrollbars'
 import { useSignInGate } from '../auth/useSignInGate'
@@ -342,8 +343,13 @@ export function AppLayout() {
   useHiddenScrollbars()
   // Design Version 2 (staging only): directional page transitions, pull to
   // refresh, draggable sheets and a player that follows you. See V2Shell.
+  const { signedIn } = useAuth()
   const v2 = useUiVersion() >= 2
   const v4 = useUiVersion() >= 4
+  const v13 = useV13()
+  const hideTabBar =
+    location.pathname.startsWith('/chat') ||
+    (v13 && (!signedIn || location.pathname.startsWith('/session/')))
   const navType = useNavigationType()
   const { pull, refreshing, key: refreshKey } = usePullToRefresh(v2)
   useSheetDrag(v2)
@@ -420,9 +426,10 @@ export function AppLayout() {
               <Outlet />
             </Suspense>
             {v2 && <FloatingPlayer pathname={location.pathname} />}
-            {/* v4 (U051): four tabs below lg. Not in the cockpit, which is a
-                full-screen task with its own way back. */}
-            {v4 && !location.pathname.startsWith('/chat') && <TabBar />}
+            {/* v4 (U051): four tabs below lg. Not in the cockpit; in v13 also
+                hidden while signed out and on Session Detail (which replaces the
+                bar with a sticky Recreate CTA). */}
+            {v4 && !hideTabBar && <TabBar />}
           </div>
         </div>
       </div>

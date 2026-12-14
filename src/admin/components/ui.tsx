@@ -56,13 +56,13 @@ export function StatCard({ label, value, delta, inverse, hint }: StatCardProps) 
   const rising = (delta ?? 0) >= 0
   const good = inverse ? !rising : rising
   return (
-    <div className="flex flex-col gap-6 rounded-12 border border-adm-line bg-adm-surface p-14">
-      <span data-stat-label="" className="text-11 font-medium uppercase tracking-wider text-adm-muted">{label}</span>
-      <span className="text-26 font-semibold tabular-nums leading-none text-adm-ink">{value}</span>
+    <div className="flex flex-col gap-6 rounded-12 border border-adm-line bg-adm-surface p-16 shadow-[0_1px_2px_rgba(28,26,23,0.04)]">
+      <span data-stat-label="" className="text-11 font-semibold uppercase tracking-[0.06em] text-adm-muted">{label}</span>
+      <span className="text-[28px] font-semibold tracking-[-0.025em] tabular-nums leading-none text-adm-ink">{value}</span>
       <div className="flex items-center gap-6 text-12">
         {delta !== undefined && (
-          <span className={`inline-flex items-center gap-2 tabular-nums ${good ? 'text-adm-good-ink' : 'text-adm-critical-ink'}`}>
-            {rising ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
+          <span className={`inline-flex items-center gap-2 font-medium tabular-nums ${good ? 'text-adm-good-ink' : 'text-adm-critical-ink'}`}>
+            {rising ? <ArrowUpRight size={13} /> : <ArrowDownRight size={13} />}
             {Math.abs(delta).toFixed(1)}%
           </span>
         )}
@@ -93,11 +93,19 @@ export function Panel({
     // min-width:auto lets a wide child (a chart with a min-width, a table)
     // push the whole column past the viewport instead of scrolling inside
     // its own container.
-    <section id={id} className={`flex min-w-0 flex-col gap-14 rounded-12 border border-adm-line bg-adm-surface p-16 ${id ? SCROLL_MT : ''}`}>
-      <div className="flex flex-wrap items-start justify-between gap-8">
-        <div>
-          <h2 className="text-15 font-semibold text-adm-ink">{title}</h2>
-          {description && <p className="mt-2 text-12 text-adm-muted">{description}</p>}
+    <section
+      id={id}
+      className={`flex min-w-0 flex-col gap-16 rounded-14 border border-adm-line bg-adm-surface p-18 shadow-[0_1px_3px_rgba(28,26,23,0.04)] lg:p-20 ${id ? SCROLL_MT : ''}`}
+    >
+      <div className="flex flex-wrap items-start justify-between gap-10 border-b border-adm-line/70 pb-12">
+        <div className="min-w-0">
+          <div className="flex items-center gap-8">
+            <span aria-hidden="true" className="h-16 w-[3px] shrink-0 rounded-full bg-adm-gold" />
+            <h2 className="text-[18px] font-semibold leading-[1.28] tracking-[-0.015em] text-adm-ink">{title}</h2>
+          </div>
+          {description && (
+            <p className="mt-4 pl-11 text-[13px] leading-[1.5] text-adm-muted">{description}</p>
+          )}
         </div>
         {actions}
       </div>
@@ -111,22 +119,32 @@ export function PageHeader({
   description,
   actions,
   version,
+  eyebrow,
 }: {
   title: string
   description: string
   actions?: ReactNode
   /** U194: the version tag's registry key; default the current route, false for none. */
   version?: string | false
+  /** Optional warm editorial eyebrow above the page H1. */
+  eyebrow?: string
 }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-12 border-b border-adm-line pb-16">
-      <div>
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
-          <h1 className="text-19 font-semibold text-adm-ink">{title}</h1>
+    <div className="flex flex-wrap items-end justify-between gap-14 border-b border-adm-line pb-18">
+      <div className="min-w-0">
+        {eyebrow && (
+          <p className="mb-4 text-[11.5px] font-semibold uppercase tracking-[0.09em] text-adm-brand-ink">
+            {eyebrow}
+          </p>
+        )}
+        <div className="flex flex-wrap items-center gap-x-10 gap-y-4">
+          <h1 className="text-[26px] font-semibold leading-[1.15] tracking-[-0.025em] text-adm-ink lg:text-[30px]">
+            {title}
+          </h1>
           {/* U194: the page's version label, from elementVersions.ts (staging only). */}
           {version === false ? null : version ? <VersionTag id={version} /> : <RouteVersionTag />}
         </div>
-        <p className="mt-4 max-w-[640px] text-13 text-adm-ink-2">{description}</p>
+        <p className="mt-6 max-w-[700px] text-[14px] leading-[1.55] text-adm-ink-2">{description}</p>
       </div>
       {actions}
     </div>

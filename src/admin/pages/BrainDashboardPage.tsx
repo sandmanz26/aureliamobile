@@ -21,6 +21,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { RouteVersionTag } from '../components/VersionTag'
+import { AkpValueSections } from '../components/dashboard/AkpValueSections'
 import { ValidationSections } from '../components/dashboard/ValidationSections'
 import { GoalsStrip } from '../components/GoalsStrip'
 import { ChampionsTile } from '../components/ChampionsTile'
@@ -28,6 +29,7 @@ import { Per1000Strip } from '../components/Per1000Strip'
 import { RELEASES } from '../../versions/releases'
 import { Chip, DetailDrawer, Disclosure } from '../components/read'
 import { READ } from '../components/read/type'
+import { CURATED_FLIP_IDS } from '../data/chapters'
 import { shortDate } from '../data/elementVersions'
 import {
   READINESS_CONFIG,
@@ -732,7 +734,7 @@ function Overview() {
       <DashHead id="overview-h" eyebrow="Overview" title="Everything at a glance" note="Each tile opens its page" />
       <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:grid-cols-2">
         <Fact to="/admin/akp-3" value={fmt(f.akpCore)} label="Core AKPs" note={`${fmt(f.akpExtended)} extended · ${fmt(f.akpDormant)} dormant`} />
-        <Fact to="/admin/stateflips" value={fmt(f.flips)} label="StateFlips" note={`${fmt(f.flipsWithPlan)} with a chapter plan (sleep)`} />
+        <Fact to="/admin/stateflips" value={fmt(f.flips)} label="StateFlips" note={`${fmt(f.flipsWithPlan)} with a chapter plan (${CURATED_FLIP_IDS.length} curated, ${fmt(f.flipsWithPlan - CURATED_FLIP_IDS.length)} draft)`} />
         <Fact to="/admin/personas" value={fmt(f.personas)} label="Personas" note={`${fmt(f.personaClusters)} clusters · simulated`} />
         <Fact to="/admin/api-hub" value={fmt(f.suppliers)} label="AI suppliers priced" note={`${fmt(f.suppliersConnected)} connected`} />
         <Fact to="/admin/versions/v8" value={`${f.productionVersions} · ${f.stagingVersions}`} label="Design versions" note="Production · staging" />
@@ -865,6 +867,8 @@ export function BrainDashboardPage() {
       {RELEASES.brainPredict && <Per1000Strip />}
 
       {RELEASES.champions && <ChampionsTile />}
+
+      <AkpValueSections />
 
       {/* U263 (J352): market validation, UX readiness, persona satisfaction, feature readiness. */}
       {RELEASES.dashValidation && <ValidationSections />}

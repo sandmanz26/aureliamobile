@@ -35,3 +35,24 @@ export const INPUT_DOT: Record<InputKind, string> = {
 
 /** Badge tone per label. */
 export const LABEL_TONE: Record<SourceLabel, Tone> = { measured: 'good', prediction: 'info', sample: 'neutral', estimate: 'serious', document: 'warning', 'company-price': 'good', 'third-party': 'neutral', scenario: 'critical' }
+
+/** Editorial SVG chart palette shared by ReportCharts across all Admin Reports. */
+export const CHART_PALETTE = [
+  '#d98a0f', // Aurelia warm gold
+  '#2563eb', // Cobalt
+  '#059669', // Sage emerald
+  '#7c3aed', // Violet
+  '#dc5838', // Terracotta
+  '#0891b2', // Cyan-teal
+  '#64748b', // Slate
+] as const
+
+export const CHART_TONES = {
+  gold: '#d98a0f',
+  good: '#10b981',
+  info: '#3b82f6',
+  warning: '#f59e0b',
+  critical: '#e05a3a',
+  violet: '#8b5cf6',
+  slate: '#64748b',
+} as const

@@ -73,6 +73,7 @@ function BuyerAgentReport() {
   return (
     <div className="flex flex-col gap-16">
       <PageHeader
+        eyebrow="Reports · Market & Pricing"
         title="Buyer agent report"
         description={plainText(summary.intro ?? '')}
         actions={

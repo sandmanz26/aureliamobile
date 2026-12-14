@@ -182,12 +182,27 @@ const NAV: NavGroup[] = [
           { to: '/admin/reports/cost', label: 'Cost report', flag: 'adminReportCost' },
           { to: '/admin/reports/b2b2c', label: 'B2B2C report', flag: 'adminReportB2b2c' },
           // U195 (J265, A13): staging only (RELEASES).
-          ...(RELEASES.competitorsReport ? [{ to: '/admin/reports/competitors', label: 'Competitors', flag: 'adminReportCompetitors' }] : []),
+          ...(RELEASES.competitorsReport
+            ? [
+                { to: '/admin/reports/competitor-research', label: 'Competitor research', flag: 'adminReportCompetitors' },
+                { to: '/admin/reports/competitors', label: 'Competitors', flag: 'adminReportCompetitors' },
+              ]
+            : []),
           // U135 (J186): staging only (RELEASES).
           ...(RELEASES.reportMetrics ? [{ to: '/admin/reports/metrics', label: 'Number checks', flag: 'adminReportMetrics' }] : []),
         ]
       : [],
   },
+  ...(RELEASES.uiV13 || RELEASES.uiV6
+    ? [
+        {
+          section: 'Changelog',
+          icon: GitCompareArrows,
+          flat: true,
+          items: [{ to: '/admin/changelog', label: 'Changelog', flag: 'admin', hint: 'All design versions (v13, v10, v9, v8, v7, v6) with visual before/after screens and UI states' }],
+        },
+      ]
+    : []),
   {
     section: 'Content',
     icon: FileText,
@@ -284,12 +299,15 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
   '/admin/product-goals': Crosshair,
   '/admin/predictions': Dices,
   '/admin/reports/b2b2c': Handshake,
+  '/admin/reports/competitor-research': Compass,
   '/admin/reports/competitors': Swords,
   '/admin/reports/metrics': Calculator,
+  '/admin/changelog': GitCompareArrows,
   '/admin/versions/v6': GitCompareArrows,
   '/admin/versions/v7': GitCompareArrows,
   '/admin/versions/v8': GitCompareArrows,
   '/admin/versions/v9': GitCompareArrows,
+  '/admin/versions/v13': GitCompareArrows,
   '/admin/buyer-agent': ShoppingCart,
   '/wiki/research': FlaskRound,
   '/wiki/b2b2c': Handshake,
@@ -415,18 +433,44 @@ const NAV2: NavGroup[] = [
           { to: '/admin/reports/cost', label: 'Cost', flag: 'adminReportCost', hint: 'What one user costs to serve, and the cost per StateFlip' },
           { to: '/admin/reports/b2b2c', label: 'B2B2C', flag: 'adminReportB2b2c', hint: 'Which partner channels to test first' },
           // U204 (J283): was only in the old menu, so the new rail never reached it.
-          ...(RELEASES.competitorsReport ? [{ to: '/admin/reports/competitors', label: 'Competitors', flag: 'adminReportCompetitors', hint: 'Calm, Headspace and Waking Up compared with Aurelia' }] : []),
+          ...(RELEASES.competitorsReport
+            ? [
+                {
+                  to: '/admin/reports/competitor-research',
+                  label: 'Competitor research',
+                  flag: 'adminReportCompetitors',
+                  hint: 'Deep 2025–2026 competitive intelligence across 4 wellness arenas with A4 PDF export',
+                },
+                {
+                  to: '/admin/reports/competitors',
+                  label: 'Competitors',
+                  flag: 'adminReportCompetitors',
+                  hint: 'Calm, Headspace and Waking Up compared with Aurelia',
+                },
+              ]
+            : []),
           ...(RELEASES.reportMetrics ? [{ to: '/admin/reports/metrics', label: 'Number checks', flag: 'adminReportMetrics', hint: 'Each report number traced to its data and formula' }] : []),
-          // U178 (J237): every version update gets a before / after page to sign off. Staging only (RELEASES).
-          ...(RELEASES.uiV6 ? [{ to: '/admin/versions/v6', label: 'v6 before / after', flag: 'admin', hint: 'Design version 6: Data sources and Progress analytics, before → after, with your decisions' }] : []),
-          ...(RELEASES.uiV7 ? [{ to: '/admin/versions/v7', label: 'v7 before / after', flag: 'admin', hint: 'Design version 7: the Coach Planner (3 game plans in parallel, re-planned after check-ins), before → after, with your decisions' }] : []),
-          ...(RELEASES.uiV8 ? [{ to: '/admin/versions/v8', label: 'v8 before / after', flag: 'admin', hidden: true, hint: 'Design version 8: the app made simple (journey story, swipe cards, fewer words), each feature wired to an MVP metric target' }] : []),
-          ...(RELEASES.uiV10 ? [{ to: '/admin/versions/v10', label: 'v10 before / after', flag: 'admin', hidden: true, hint: 'Design version 10: the seven approved features on screen (first chapter, safety, a plan per brief, check-in, pace, proactive chat, monthly recap)' }] : []),
-          ...(RELEASES.uiV9 ? [{ to: '/admin/versions/v9', label: 'v9 before / after', flag: 'admin', hidden: true, hint: 'Design version 9: the app made calm (three onboarding questions, no coins, one Progress view, half the words)' }] : []),
           ...(RELEASES.buyerAgent ? [{ to: '/admin/buyer-agent', label: 'Buyer agent runs (older version)', flag: 'adminBuyerAgent', hidden: true, hint: 'Every buyer agent run in full; the Buyer agent report summarises it' }] : []),
         ]
       : [],
   },
+  ...(RELEASES.uiV13 || RELEASES.uiV10 || RELEASES.uiV9 || RELEASES.uiV8 || RELEASES.uiV7 || RELEASES.uiV6
+    ? [
+        {
+          section: 'Changelog',
+          icon: GitCompareArrows,
+          flat: true,
+          items: [
+            {
+              to: '/admin/changelog',
+              label: 'Changelog',
+              flag: 'admin',
+              hint: 'All design versions (v13, v10, v9, v8, v7, v6) with visual before/after screens and UI states',
+            },
+          ],
+        },
+      ]
+    : []),
   {
     section: 'Research',
     icon: BookOpen,
@@ -680,7 +724,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                   : 'text-white/70 hover:bg-white/6 hover:text-white'
             }`}
         >
-          {Icon && <Icon size={18} aria-hidden="true" className="shrink-0" />}
+          {Icon && <Icon size={18} aria-hidden="true" className="shrink-0 text-adm-gold" />}
           {ChildIcon && <ChildIcon size={16} aria-hidden="true" className="shrink-0 opacity-80" />}
           <span className="min-w-0 flex-1 truncate">{item.label}</span>
           {item.external && <ExternalLink size={13} aria-label="opens the wiki" className="shrink-0 text-white/65" />}
@@ -716,7 +760,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
           {visible.map((group) => {
             // A section folds open by default only while no section holds the page (Start here, the wiki).
             const anyCurrent = visible.some((g) => !g.flat && g.items.some((item) => matches(item, pathname, search)))
-            if (group.flat) return <div key={group.section} className="flex flex-col">{group.items.map((item) => item2(item, group.icon))}</div>
+            if (group.flat) return <div key={group.section} className={`flex flex-col ${group.section !== 'Start here' ? 'mt-12' : ''}`}>{group.items.map((item) => item2(item, group.icon))}</div>
             const current = group.items.some((item) => matches(item, pathname, search))
             const isOpen = q !== '' || current || (folds[group.section] ?? (!anyCurrent && !!group.defaultOpen))
             const locked = q !== '' || current

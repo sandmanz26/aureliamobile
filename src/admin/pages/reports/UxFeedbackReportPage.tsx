@@ -1,13 +1,15 @@
 import { PageTabs } from '../../components/PageTabs'
 import { uxBrief } from '../../data/reportBriefs'
 import { ReportHeaderCard } from './ReportHeaderCard'
+import { DonutChart, HorizontalBarChart } from './ReportCharts'
+import { CHART_TONES } from './reportColors'
 import { useMemo, useState } from 'react'
 import { PageHeader, Panel } from '../../components/ui'
 import { plainText } from '../../data/glossary'
 import { buildIterationMap, mapFor } from '../../data/iterationMap'
 import { UX_FEEDBACK_FINDINGS } from '../../data/reportSources'
 import { uxFeedbackSummary } from '../../data/reportSummaries'
-import { buildParticipants, studyWeek } from '../../data/study'
+import { COHORTS, buildParticipants, studyWeek } from '../../data/study'
 import { FeedbackGroupViews } from '../ExperimentationV2Page'
 import { DetailDrawerProvider } from './DetailDrawer'
 import { IterationMapView } from './IterationMapView'
@@ -28,6 +30,38 @@ export function UxFeedbackReportPage() {
   const map = useMemo(() => mapFor(buildIterationMap(Math.max(1, week)), 'ux'), [week])
 
   const brief = useMemo(() => uxBrief(participants, week), [participants, week])
+  const statusSlices = useMemo(() => {
+    const counts = { active: 0, completed: 0, paused: 0, withdrawn: 0 }
+    for (const p of participants) counts[p.status] += 1
+    return [
+      { id: 'active', label: 'Active', value: counts.active, color: CHART_TONES.good },
+      { id: 'completed', label: 'Completed', value: counts.completed, color: CHART_TONES.gold },
+      { id: 'paused', label: 'Paused', value: counts.paused, color: CHART_TONES.warning },
+      { id: 'withdrawn', label: 'Withdrawn', value: counts.withdrawn, color: CHART_TONES.critical },
+    ]
+  }, [participants])
+
+  const cohortBars = useMemo(
+    () =>
+      COHORTS.map((c, idx) => {
+        const members = participants.filter((p) => p.cohort === c.id)
+        const totalSessions = members.reduce(
+          (sum, p) => sum + p.sessionsByWeek.reduce((a, b) => a + b, 0),
+          0,
+        )
+        const lifts = members.map((p) => p.moodLift).filter((x): x is number => x !== null)
+        const avgLift = lifts.length ? lifts.reduce((a, b) => a + b, 0) / lifts.length : null
+        return {
+          id: c.id,
+          label: c.goal,
+          value: totalSessions,
+          displayValue: `${totalSessions} sessions`,
+          note: avgLift !== null ? `avg lift +${avgLift.toFixed(1)}` : `${members.length} users`,
+          highlight: idx === 0,
+        }
+      }).sort((a, b) => b.value - a.value),
+    [participants],
+  )
   const summaryBlock = (
         <SummaryBlock s={summary} />
   )
@@ -35,9 +69,33 @@ export function UxFeedbackReportPage() {
   return (
     <DetailDrawerProvider>
       <div className="flex flex-col gap-16">
-        <PageHeader title="UX feedback report" description={plainText(summary.intro ?? '')} />
+        <PageHeader
+          eyebrow="Reports · User Experience"
+          title="UX feedback report"
+          description={plainText(summary.intro ?? '')}
+        />
 
-        <PageTabs summary={<ReportHeaderCard route="/admin/reports/ux-feedback" brief={brief} />}>
+        <PageTabs
+          summary={
+            <div className="flex flex-col gap-16">
+              <ReportHeaderCard route="/admin/reports/ux-feedback" brief={brief} />
+              <div className="grid gap-16 lg:grid-cols-2">
+                <DonutChart
+                  title="Pilot participant status"
+                  subtitle={`Week ${week} snapshot across ${participants.length} enrolled participants (sample).`}
+                  centerValue={`${participants.length}`}
+                  centerLabel="Enrolled"
+                  slices={statusSlices}
+                />
+                <HorizontalBarChart
+                  title="Sessions played by wellness cohort"
+                  subtitle="Cumulative listening activity & average session mood lift."
+                  items={cohortBars}
+                />
+              </div>
+            </div>
+          }
+        >
       {summaryBlock}
 
         <section id="ux-views" className="flex min-w-0 scroll-mt-16 flex-col gap-16">

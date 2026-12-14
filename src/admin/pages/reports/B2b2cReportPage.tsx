@@ -1,6 +1,8 @@
 import { PageTabs } from '../../components/PageTabs'
 import { b2b2cBrief } from '../../data/reportBriefs'
 import { ReportHeaderCard } from './ReportHeaderCard'
+import { DonutChart, HorizontalBarChart } from './ReportCharts'
+import { CHART_TONES } from './reportColors'
 import { ExternalLink } from 'lucide-react'
 import { DetailsCue } from './ReportParts'
 import { useMemo, useState } from 'react'
@@ -258,9 +260,63 @@ export function B2b2cReportPage() {
   return (
     <DetailDrawerProvider>
       <div className="flex flex-col gap-16">
-        <PageHeader title="B2B2C report" description={plainText(summary.intro ?? '')} />
+        <PageHeader
+          eyebrow="Reports · Partner Channels"
+          title="B2B2C report"
+          description={plainText(summary.intro ?? '')}
+        />
 
-        <PageTabs summary={<ReportHeaderCard route="/admin/reports/b2b2c" brief={brief} />}>
+        <PageTabs
+          summary={
+            <div className="flex flex-col gap-16">
+              <ReportHeaderCard route="/admin/reports/b2b2c" brief={brief} />
+              <div className="grid gap-16 lg:grid-cols-2">
+                <HorizontalBarChart
+                  title="Partner channel scorecard (of 21)"
+                  subtitle="Round 1 criteria (18 pts) + simulated demand (3 pts)."
+                  maxValue={21}
+                  items={[
+                    ...CHANNELS.map((c) => ({
+                      id: c.id,
+                      label: `${c.rank}. ${c.name}`,
+                      value: c.score18 + c.sim,
+                      displayValue: `${c.score18 + c.sim} / 21`,
+                      highlight: c.rank === 1,
+                      color: c.rank === 1 ? CHART_TONES.gold : CHART_TONES.info,
+                    })),
+                    {
+                      id: 'moved-0',
+                      label: MOVED_DOWN[0].name,
+                      value: 15,
+                      displayValue: '15 / 21',
+                      note: 'Moved down',
+                      color: CHART_TONES.slate,
+                    },
+                    {
+                      id: 'moved-1',
+                      label: MOVED_DOWN[1].name,
+                      value: 14,
+                      displayValue: '14 / 21',
+                      note: 'Moved down',
+                      color: CHART_TONES.slate,
+                    },
+                  ]}
+                />
+                <DonutChart
+                  title="Partner feature roadmap mix"
+                  subtitle={`Priority split across ${FEATURES.length} planned B2B2C features.`}
+                  centerValue={`${FEATURES.length}`}
+                  centerLabel="Features"
+                  slices={[
+                    { id: 'now', label: 'Now (Pilot)', value: FEATURES.filter((f) => f.priority === 'Now').length, color: CHART_TONES.critical },
+                    { id: 'next', label: 'Next wave', value: FEATURES.filter((f) => f.priority === 'Next').length, color: CHART_TONES.gold },
+                    { id: 'later', label: 'Later', value: FEATURES.filter((f) => f.priority === 'Later').length, color: CHART_TONES.slate },
+                  ]}
+                />
+              </div>
+            </div>
+          }
+        >
       {summaryBlock}
 
         <section id="b2b2c-how" className="min-w-0 scroll-mt-16">

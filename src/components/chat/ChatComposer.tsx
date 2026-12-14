@@ -13,13 +13,15 @@ interface ChatComposerProps {
   /** The line being replied to (U036), shown above the field until sent or cancelled. */
   replyingTo?: Message | null
   onCancelReply?: () => void
+  /** Optional pre-filled text when arriving from Home / shareable `?state=empty&ask=...` links. */
+  initialValue?: string
 }
 
 // Figma "Container" — 356x59, radius 70, surface/default on a 0.5px
 // #e4e4e4 hairline. Plus / field / voice orb / send. 75px since U056: 8px
 // more above and below, on request, so the box reads as the place to type.
-export function ChatComposer({ onSend, onVoice, onAdd, disabled, canVoice = true, replyingTo, onCancelReply }: ChatComposerProps) {
-  const [value, setValue] = useState('')
+export function ChatComposer({ onSend, onVoice, onAdd, disabled, canVoice = true, replyingTo, onCancelReply, initialValue }: ChatComposerProps) {
+  const [value, setValue] = useState(() => initialValue ?? '')
   const input = useRef<HTMLInputElement>(null)
 
   // Choosing Reply means "I'm about to type" — put the caret there.

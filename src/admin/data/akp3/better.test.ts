@@ -23,10 +23,10 @@ describe('AKP 2.1 against 3.0, like for like (U239)', () => {
     expect(s.orphanMap.mapped + s.orphanMap.retired).toBe(383)
   })
 
-  it('covers all 125 StateFlips from the core, and carries the backend score of 95', () => {
+  it('covers all 125 StateFlips from the core, and carries the backend score of 100', () => {
     expect(row('coverage').after).toBe('125 of 125 from the core alone')
     expect(b.backend.score).toBe(akpBackendReadiness().score)
-    expect(b.backend.score).toBe(95)
+    expect(b.backend.score).toBe(100)
     expect(b.backend.checks).toHaveLength(10)
   })
 

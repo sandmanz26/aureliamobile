@@ -1,5 +1,4 @@
-import { RELEASES } from '../../versions/releases'
-import { useUiVersion } from '../../versions/useUiVersion'
+import { useV9 } from '../../versions/useUiVersion'
 interface EmptyThreadPromptsProps {
   prompts: string[]
   onPrompt: (prompt: string) => void
@@ -16,7 +15,7 @@ interface EmptyThreadPromptsProps {
  */
 export function EmptyThread({ name }: { name: string }) {
   // v9 (A93): one short, calm question.
-  const v9 = useUiVersion() >= 9 && RELEASES.uiV9
+  const v9 = useV9()
   return (
     <div className="v2-empty flex flex-1 flex-col items-center pt-32">
       {/* Version 2 only (hidden in v1 by versions.css): a soft warm field

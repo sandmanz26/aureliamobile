@@ -115,11 +115,14 @@ const BuyerAgentReportPage = lazy(() => import('./admin/pages/reports/BuyerAgent
 const SessionBuilderPage = lazy(() => import('./admin/pages/lab/SessionBuilderPage').then((m) => ({ default: m.SessionBuilderPage })))
 const TherapeuticFunnelPage = lazy(() => import('./admin/pages/lab/TherapeuticFunnelPage').then((m) => ({ default: m.TherapeuticFunnelPage })))
 const AkpProposalPage = lazy(() => import('./admin/pages/lab/AkpProposalPage').then((m) => ({ default: m.AkpProposalPage })))
+const ChangelogPage = lazy(() => import('./admin/pages/ChangelogPage').then((m) => ({ default: m.ChangelogPage })))
 const V6BeforeAfterPage = lazy(() => import('./admin/pages/V6BeforeAfterPage').then((m) => ({ default: m.V6BeforeAfterPage })))
 const V7BeforeAfterPage = lazy(() => import('./admin/pages/V7BeforeAfterPage').then((m) => ({ default: m.V7BeforeAfterPage })))
 const V8BeforeAfterPage = lazy(() => import('./admin/pages/V8BeforeAfterPage').then((m) => ({ default: m.V8BeforeAfterPage })))
 const V9BeforeAfterPage = lazy(() => import('./admin/pages/V9BeforeAfterPage').then((m) => ({ default: m.V9BeforeAfterPage })))
 const V10BeforeAfterPage = lazy(() => import('./admin/pages/V10BeforeAfterPage').then((m) => ({ default: m.V10BeforeAfterPage })))
+const V13BeforeAfterPage = lazy(() => import('./admin/pages/V13BeforeAfterPage').then((m) => ({ default: m.V13BeforeAfterPage })))
+const V13BeforeAfterPrintPage = lazy(() => import('./admin/pages/V13BeforeAfterPrintPage').then((m) => ({ default: m.V13BeforeAfterPrintPage })))
 const HelpNowPageV10 = lazy(() => import('./v10/HelpNowPageV10'))
 const NextHubPage = lazy(() => import('./admin/next/pages/NextHubPage').then((m) => ({ default: m.NextHubPage })))
 const NamingV2Page = lazy(() => import('./admin/next/pages/NamingV2Page').then((m) => ({ default: m.NamingV2Page })))
@@ -138,6 +141,8 @@ const CostReportPage = lazy(() => import('./admin/pages/reports/CostReportPage')
 const ReportsOverviewPage = lazy(() => import('./admin/pages/reports/ReportsOverviewPage').then((m) => ({ default: m.ReportsOverviewPage })))
 const UxFeedbackReportPage = lazy(() => import('./admin/pages/reports/UxFeedbackReportPage').then((m) => ({ default: m.UxFeedbackReportPage })))
 const CompetitorsReportPage = lazy(() => import('./admin/pages/reports/CompetitorsReportPage').then((m) => ({ default: m.CompetitorsReportPage })))
+const CompetitorResearchPage = lazy(() => import('./admin/pages/reports/CompetitorResearchPage').then((m) => ({ default: m.CompetitorResearchPage })))
+const CompetitorResearchPrintPage = lazy(() => import('./admin/pages/reports/CompetitorResearchPrintPage').then((m) => ({ default: m.CompetitorResearchPrintPage })))
 const CombinationReportPage = lazy(() => import('./admin/pages/reports/CombinationReportPage').then((m) => ({ default: m.CombinationReportPage })))
 // Retreat landing wireframes (U167): own chunks, outside every layout.
 const Landing1 = lazy(() => import('./landing/Landing1').then((m) => ({ default: m.Landing1 })))
@@ -218,6 +223,12 @@ export default function App() {
 
           {/* Roadmap report: same approach, staging only (RELEASES.roadmap). */}
           {RELEASES.roadmap && <Route path="/admin/roadmap/print" element={<Suspense fallback={<PageSkeleton />}><RoadmapPrintPage /></Suspense>} />}
+
+          {/* Competitor research A4 PDF export: rendered through portal outside AdminLayout. */}
+          {RELEASES.competitorsReport && <Route path="/admin/reports/competitor-research/print" element={<Suspense fallback={<PageSkeleton />}><CompetitorResearchPrintPage /></Suspense>} />}
+
+          {/* Design v13 visual before/after A4 PDF export: rendered through portal outside AdminLayout. */}
+          {RELEASES.uiV13 && <Route path="/admin/versions/v13/print" element={<Suspense fallback={<PageSkeleton />}><V13BeforeAfterPrintPage /></Suspense>} />}
 
           {/* Super-admin CMS — its own shell, outside the consumer app layout */}
           <Route path="/admin" element={<AdminLayout />}>
@@ -392,6 +403,18 @@ export default function App() {
                 </ModuleGuard>
               } />
             )}
+            <Route path="changelog" element={
+              <ModuleGuard module="admin">
+                <ChangelogPage />
+              </ModuleGuard>
+            } />
+            {RELEASES.uiV13 && (
+              <Route path="versions/v13" element={
+                <ModuleGuard module="admin">
+                  <V13BeforeAfterPage />
+                </ModuleGuard>
+              } />
+            )}
             {/* U174 (J232): the AKP simplification proposal. Staging only (RELEASES). */}
             {RELEASES.akpProposal && (
               <Route path="akp-proposal" element={RELEASES.akp3 ? <Navigate to="/admin/akp-3" replace /> : (
@@ -475,11 +498,18 @@ export default function App() {
                 } />
                 {/* U195 (J265, A13): staging only (RELEASES). */}
                 {RELEASES.competitorsReport && (
-                  <Route path="reports/competitors" element={
-                    <ModuleGuard module="adminReportCompetitors">
-                      <CompetitorsReportPage />
-                    </ModuleGuard>
-                  } />
+                  <>
+                    <Route path="reports/competitors" element={
+                      <ModuleGuard module="adminReportCompetitors">
+                        <CompetitorsReportPage />
+                      </ModuleGuard>
+                    } />
+                    <Route path="reports/competitor-research" element={
+                      <ModuleGuard module="adminReportCompetitors">
+                        <CompetitorResearchPage />
+                      </ModuleGuard>
+                    } />
+                  </>
                 )}
                 {/* U135 (J186): staging only (RELEASES). */}
                 {RELEASES.reportMetrics && (

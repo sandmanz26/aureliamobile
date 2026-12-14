@@ -14,18 +14,25 @@ import {
   Wind,
 } from 'lucide-react'
 import { lazy, Suspense, useDeferredValue, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { CSSProperties } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { useSignInGate } from '../auth/useSignInGate'
 import aureliaNetwork from '../assets/aurelia-network.png'
 import liveSessionsMap from '../assets/live-sessions-map.png'
 import { FEELINGS, MAX_FEELINGS, feelingSentence } from '../lib/feelings'
-import { RELEASES } from '../versions/releases'
-import { useUiVersion } from '../versions/useUiVersion'
+import { useUiVersion, useV9 } from '../versions/useUiVersion'
 import { useV10 } from '../v10/useV10'
 import { useV11 } from '../v11/useV11'
 import { isAway } from '../v11/store'
 import { useV12 } from '../v12/useV12'
+import { resolveIdentityAkpHints } from '../v13/identityAkp'
+import { buildChatStateUrl } from '../v13/chatParams'
+import { HomeAmbientToggleV13 } from '../v13/HomeAmbientAudioV13'
+import { HOME_AMBIENT_SRC, useHomeAmbientAudio } from '../v13/useHomeAmbientAudio'
+import { SignedOutStickyBarV13 } from '../v13/SignedOutStickyBarV13'
+import { StartFromFeelingV13 } from '../v13/StartFromFeelingV13'
+import { useV13 } from '../v13/useV13'
 
 // v10 (U261): a plan for every brief, and one Next for you card. Both load the AI brain, lazily.
 const FlipPlanCardV10 = lazy(() => import('../v10/FlipPlanCardV10'))
@@ -156,16 +163,26 @@ export function HomePage() {
   const v2 = useUiVersion() >= 2
   const v4 = useUiVersion() >= 4
   const v5 = useUiVersion() >= 5
-  // v9 (A93): one calm headline, one field, one shelf.
-  const v9 = useUiVersion() >= 9 && RELEASES.uiV9
+  // v9 (A93): one calm headline, one field, one shelf (excluded in v13, which branches off v8).
+  const v9 = useV9()
   const v10 = useV10()
   const v11 = useV11()
   const v12 = useV12()
+  const v13 = useV13()
   // v4 (U050): once there is a first session, Home is about the next chapter
   // of it rather than about selling the app to someone already inside it.
   const [journey] = useState(() => readJourney())
   const member = v4 && signedIn
+  const identityHints = v13 && member ? resolveIdentityAkpHints({ journey }) : null
   const { track, playing, load, toggle } = useAudioPlayer()
+  // Design v13: 20s calm sanctuary ambient soundtrack on signed-out /home; yields
+  // immediately if the visitor signs in or plays a Quick Start audio preview.
+  const {
+    audioRef: homeAudioRef,
+    playing: homeAudioPlaying,
+    muted: homeAudioMuted,
+    toggle: toggleHomeAudio,
+  } = useHomeAmbientAudio(v13 && !signedIn && !playing)
 
   function playQuickStart(title: string) {
     const session = findSession(QUICK_START_PLAYS[title])
@@ -187,6 +204,8 @@ export function HomePage() {
   // is put in front of them on send.
   const [feelings, setFeelings] = useState<string[]>([])
   const [autoAsk, setAutoAsk] = useState('')
+  const selectedFeelingLabels = FEELINGS.filter((f) => feelings.includes(f.id)).map((f) => f.label)
+  const selectedFeelingSummary = selectedFeelingLabels.join(' · ')
 
   function toggleFeeling(id: string) {
     const next =
@@ -203,14 +222,35 @@ export function HomePage() {
     setAutoAsk(sentence)
   }
 
-  function askAurelia(event: React.FormEvent) {
-    event.preventDefault()
+  function clearFeelings() {
+    setFeelings([])
+    if (ask === autoAsk) setAsk('')
+    setAutoAsk('')
+  }
+
+  function submitAsk() {
     const typed = ask.trim()
     const sentence = feelingSentence(feelings)
     const text = !sentence || typed === sentence ? typed : typed === '' || ask === autoAsk ? sentence : `${sentence} ${typed}`
+    if (v13) {
+      gate(
+        buildChatStateUrl({
+          state: 'empty',
+          from: 'home',
+          feelings,
+          ask: text || undefined,
+        }),
+      )
+      return
+    }
     // An empty send still opens chat — there is nothing to carry, but the tap
     // clearly meant "take me there".
     gate('/chat', text ? { ask: text } : undefined)
+  }
+
+  function askAurelia(event: React.FormEvent) {
+    event.preventDefault()
+    submitAsk()
   }
 
   // Ongoing Live Sessions and Quick Start are built once and placed by
@@ -346,7 +386,9 @@ export function HomePage() {
     // was never seen at all, instead of easing in just above it as the frame
     // draws it.
     <div
-      className="-mt-[30px] overflow-x-hidden pb-48 pt-[30px] lg:mt-0 lg:pt-0"
+      className={`-mt-[30px] overflow-x-hidden pt-[30px] lg:mt-0 lg:pt-0 ${
+        v13 && signedIn ? '-mb-72 pb-[112px] lg:mb-0 lg:pb-48' : 'pb-48'
+      }`}
       style={{ background: 'linear-gradient(180deg, #FFFFFF 77%, #FFF1DB 100%)' }}
     >
       <PageMeta
@@ -355,29 +397,51 @@ export function HomePage() {
       />
       {/* Header */}
       {!member && (
-      <div className="flex items-center justify-between px-20 py-16 lg:px-24">
-        <button
-          type="button"
-          aria-label="Open menu"
-          onClick={openDrawer}
-          className="flex size-44 items-center justify-center rounded-12 bg-surface-default text-icon-default shadow-sm lg:hidden"
-        >
-          <Menu size={20} />
-        </button>
-        <span className="hidden lg:block" />
+      <div className="flex items-center justify-between gap-12 px-20 py-16 lg:px-24">
+        {v13 && !signedIn ? (
+          <HomeAmbientToggleV13
+            playing={homeAudioPlaying}
+            muted={homeAudioMuted}
+            onToggle={toggleHomeAudio}
+          />
+        ) : (
+          <>
+            <button
+              type="button"
+              aria-label="Open menu"
+              onClick={openDrawer}
+              className="flex size-44 items-center justify-center rounded-12 bg-surface-default text-icon-default shadow-sm lg:hidden"
+            >
+              <Menu size={20} />
+            </button>
+            <span className="hidden lg:block" />
+          </>
+        )}
         {signedIn ? (
           <CoinPill points="1,323" className="shadow-sm" />
         ) : (
-          /* A visitor has no coin balance yet — the header offers the account instead. */
+          /* A visitor has no coin balance yet — the header offers Sign in aligned cleanly on the right. */
           <button
             type="button"
             onClick={() => gate()}
-            className="text-style-label flex h-44 items-center rounded-full bg-surface-default px-20 font-medium text-text-primary shadow-sm"
+            className="text-style-label ml-auto flex h-44 items-center rounded-full bg-surface-default px-20 font-medium text-text-primary shadow-sm"
           >
             Sign in
           </button>
         )}
       </div>
+      )}
+      {v13 && !signedIn && (
+        <audio
+          ref={homeAudioRef}
+          src={HOME_AMBIENT_SRC}
+          loop
+          preload="auto"
+          aria-hidden="true"
+          data-v13-home-audio-el=""
+        >
+          <source src={HOME_AMBIENT_SRC} type="audio/mpeg" />
+        </audio>
       )}
 
       {/* No bottom padding. This column is not the last block on the page —
@@ -405,6 +469,17 @@ export function HomePage() {
               48px bitmap scaled up, which is what made the mark blurry. */}
           <img src={logoHomepage} alt="Aurelia" width={64} height={64} className="relative mx-auto block size-64" />
 
+          {identityHints && (
+            <p
+              data-v13-identity-hint=""
+              data-identity-akp={identityHints.akpCodes.join(',')}
+              className="relative mt-14 inline-flex items-center gap-6 text-[13px] font-medium leading-[18px] tracking-[-0.01em] text-text-secondary"
+            >
+              <span aria-hidden="true" className="size-6 rounded-full bg-[#E9A93A]" />
+              <span>{identityHints.heroHint}</span>
+            </p>
+          )}
+
           {/* Eugene's "Headline in Motion" (U111 desktop, J157; U112 phones,
               J158 on request). The word cycles peace → mind → energy → state,
               500ms ease-in-out, in every version and at every width. It also
@@ -413,7 +488,7 @@ export function HomePage() {
           {v9 ? (
             <h1 className="text-style-title-large v9-title relative mt-26 text-text-primary">How do you want to feel?</h1>
           ) : (
-          <h1 className="text-style-title-large relative mt-26 text-text-primary">
+          <h1 className={`text-style-title-large relative text-text-primary ${identityHints ? 'mt-10' : 'mt-26'}`}>
             Create the{' '}
             <em className="italic" style={{ color: '#E9A93A' }}>
               <RotatingWord words={HEADLINE_WORDS} label="peace, mind, energy and state" />
@@ -496,8 +571,105 @@ export function HomePage() {
                 )
               })}
             </div>
+            {v13 && feelings.length > 0 && (
+              <div
+                data-v13-feeling-cta-desktop=""
+                className="mt-14 hidden flex-wrap items-center justify-center gap-10 lg:flex"
+              >
+                <span className="inline-flex items-center gap-8 rounded-full border border-[#EAE2D6] bg-[#FCF8F2] px-14 py-8 text-[13px] text-[#7A6B5C]">
+                  <span aria-hidden="true" className="size-6 rounded-full bg-[#E58A1F]" />
+                  <span>
+                    Starting with{' '}
+                    <strong className="font-medium text-[#231910]">{selectedFeelingSummary}</strong>
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={submitAsk}
+                  className="u-press inline-flex h-44 items-center gap-8 rounded-full bg-[#331B04] px-24 text-[14px] font-semibold text-white shadow-sm"
+                >
+                  <Sparkles size={15} aria-hidden="true" />
+                  Start Session Chat
+                </button>
+                <button
+                  type="button"
+                  onClick={clearFeelings}
+                  aria-label="Cancel selected feelings"
+                  className="u-press inline-flex h-44 items-center rounded-full border border-[#E5DDD0] bg-surface-default px-18 text-[14px] font-medium text-[#6B5A49] transition-colors hover:bg-[#F7F1E7]"
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
           </div>
         </section>
+
+        {v13 && !signedIn && (
+          <SignedOutStickyBarV13
+            onStart={() => gate(buildChatStateUrl({ state: 'empty', from: 'home' }))}
+            audioControl={
+              <HomeAmbientToggleV13
+                compact
+                playing={homeAudioPlaying}
+                muted={homeAudioMuted}
+                onToggle={toggleHomeAudio}
+              />
+            }
+          />
+        )}
+
+        {v13 && (
+          <StartFromFeelingV13
+            onPick={(prompt, feelingId) =>
+              gate(
+                buildChatStateUrl({
+                  state: 'empty',
+                  from: 'feeling',
+                  feelings: [feelingId],
+                  ask: prompt,
+                }),
+              )
+            }
+          />
+        )}
+
+        {v13 &&
+          feelings.length > 0 &&
+          typeof document !== 'undefined' &&
+          createPortal(
+            <div
+              data-v13-feeling-cta=""
+              className="fixed inset-x-0 bottom-0 z-50 border-t border-[#EAE2D6] bg-surface-default/95 px-20 pb-[max(14px,env(safe-area-inset-bottom))] pt-12 shadow-[0_-10px_28px_-14px_rgba(51,27,4,0.16)] backdrop-blur-md lg:hidden"
+            >
+              <div className="mx-auto flex w-full max-w-[402px] flex-col gap-10">
+                <div className="flex items-center justify-between gap-12">
+                  <div className="flex min-w-0 items-center gap-8">
+                    <span aria-hidden="true" className="size-7 shrink-0 rounded-full bg-[#E58A1F]" />
+                    <p data-v13-feeling-summary="" className="truncate text-[13px] leading-[18px] text-[#7A6B5C]">
+                      Starting with <span className="font-medium text-[#231910]">{selectedFeelingSummary}</span>
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={clearFeelings}
+                    aria-label="Cancel selected feelings"
+                    className="u-press shrink-0 rounded-full px-10 py-4 text-[13px] font-medium text-[#6B5A49] transition-colors hover:bg-[#F5EFE6]"
+                  >
+                    Cancel
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={submitAsk}
+                  className="u-press flex h-48 w-full items-center justify-center gap-8 rounded-16 bg-[#331B04] text-[15px] font-semibold text-white"
+                >
+                  <Sparkles size={16} aria-hidden="true" />
+                  Start Session Chat
+                </button>
+              </div>
+            </div>,
+            document.body,
+          )}
 
         {/* Ongoing Live Sessions + Quick Start — stacked on mobile (each
             section's own mt-40 does the spacing), side by side on desktop.
@@ -511,7 +683,7 @@ export function HomePage() {
           // v4 (U051): Create keeps one way to start (Ask) and the
           // conversations in progress. Quick Start's kinds live on as the
           // rotating examples in Ask; visitors still get the cards.
-          <RecentConversations />
+          <RecentConversations numbered={v13} />
         ) : v2 ? (
           <div className="lg:mt-40 [&>section]:lg:mt-0">{quickStartSection}</div>
         ) : (
@@ -684,7 +856,18 @@ export function HomePage() {
         {/* v9 (A93) removed it; U245 brought it back exactly as v8 has it. */}
         {isEnabled('home.community') && (
         <section className="mt-24">
-          <h2 className="text-style-body text-text-primary">{member ? 'For you, from the community' : 'Recreate from Community'}</h2>
+          {identityHints ? (
+            <div data-v13-suggestions-heading="" data-identity-akp={identityHints.akpCodes.join(',')}>
+              <h2 className="text-[19px] font-medium leading-[25px] tracking-[-0.015em] text-text-primary">
+                {identityHints.suggestionsTitle}
+              </h2>
+              <p className="mt-3 text-[13px] font-normal leading-[18px] text-text-secondary">
+                {identityHints.suggestionsCue}
+              </p>
+            </div>
+          ) : (
+            <h2 className="text-style-body text-text-primary">{member ? 'For you, from the community' : 'Recreate from Community'}</h2>
+          )}
           <div className="-mx-20 mt-16 flex gap-8 overflow-x-auto px-20 pb-4 lg:-mx-24 lg:px-24">
             {CATEGORY_FILTERS.map((filter) => (
               <Chip
@@ -799,28 +982,49 @@ export function HomePage() {
  * Create's "Recent" (v4, U051): the drawer's Latest, moved to where you would
  * look for a conversation once the drawer is gone. Each opens its own thread.
  */
-function RecentConversations() {
+function RecentConversations({ numbered = false }: { numbered?: boolean }) {
   const recent = recentSessions()
+  const { track, playing } = useAudioPlayer()
   return (
     // Below lg only: the desktop sidebar already lists the same three.
     <section className="mt-40 lg:hidden" aria-label="Recent conversations">
       <h2 className="text-style-body text-text-primary">Recent</h2>
       <ul className="mt-16 flex flex-col gap-12">
-        {recent.map((session) => (
-          <li key={session.slug}>
-            <Link to={`/chat/${session.slug}`} className="u-press flex items-center gap-12">
-              <PhotoCircle
-                photo={session.photo}
-                size={40}
-                gradient="conic-gradient(from 180deg, var(--color-blue-300), var(--color-gold-300), var(--color-blue-300))"
-              />
-              <span className="flex min-w-0 flex-1 flex-col gap-2 text-left">
-                <span className="text-style-body-small truncate text-text-primary">{session.title}</span>
-                <span className="text-style-caption truncate text-text-secondary">{session.author}</span>
-              </span>
-            </Link>
-          </li>
-        ))}
+        {recent.map((session, index) => {
+          const isNowPlaying = numbered && track?.slug === session.slug && playing
+          return (
+            <li key={session.slug}>
+              <Link to={`/chat/${session.slug}`} className="u-press flex items-center gap-12">
+                {numbered && (
+                  <span
+                    data-track-number={index + 1}
+                    data-track-playing={isNowPlaying ? 'true' : undefined}
+                    className={`flex w-20 shrink-0 items-center justify-end text-[13px] font-medium tabular-nums ${
+                      isNowPlaying ? 'text-[#E58A1F]' : 'text-text-secondary'
+                    }`}
+                  >
+                    {isNowPlaying ? <Play size={12} fill="currentColor" aria-label="Now playing" /> : index + 1}
+                  </span>
+                )}
+                <PhotoCircle
+                  photo={session.photo}
+                  size={40}
+                  gradient="conic-gradient(from 180deg, var(--color-blue-300), var(--color-gold-300), var(--color-blue-300))"
+                />
+                <span className="flex min-w-0 flex-1 flex-col gap-2 text-left">
+                  <span
+                    className={`text-style-body-small truncate ${
+                      isNowPlaying ? 'font-medium text-[#8A5A1E]' : 'text-text-primary'
+                    }`}
+                  >
+                    {session.title}
+                  </span>
+                  <span className="text-style-caption truncate text-text-secondary">{session.author}</span>
+                </span>
+              </Link>
+            </li>
+          )
+        })}
       </ul>
     </section>
   )

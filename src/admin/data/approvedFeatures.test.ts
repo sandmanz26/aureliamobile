@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { akp3ByLegacy } from './akp3/akp3'
 import { baseAkpById } from './akps'
 import { BRIEF_MATCH_THRESHOLD, matchBrief } from './briefMatch'
-import { PLANNED_FLIP_IDS, SLEEP_FLIP_ID } from './chapters'
+import { CURATED_FLIP_IDS, PLANNED_FLIP_IDS, SLEEP_FLIP_ID } from './chapters'
 import { CHECK_IN_ITEM, steer, type CheckIn } from './checkInSteer'
 import { championFor } from './champions'
 import { buildFirstChapter, fallbackChapters, firstChapterTiming, FIRST_CHAPTER_BUDGET_SECONDS } from './firstChapter'
@@ -20,7 +20,8 @@ import { INSIGHT_PLAN } from '../../chat/proactive'
 
 describe('1 · a StateFlip for every brief', () => {
   it('stress, anxiety and low mood have plans built like sleep, every AKP real and never dormant', () => {
-    expect(PLANNED_FLIP_IDS).toEqual([SLEEP_FLIP_ID, ...PLAN_TEMPLATES.map((t) => t.flip)])
+    expect(CURATED_FLIP_IDS).toEqual([SLEEP_FLIP_ID, ...PLAN_TEMPLATES.map((t) => t.flip)])
+    expect(PLANNED_FLIP_IDS).toHaveLength(125)
     const sleepLen = flipChapterPlan(SLEEP_FLIP_ID).length
     for (const t of PLAN_TEMPLATES) {
       const p = flipChapterPlan(t.flip)

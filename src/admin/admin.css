@@ -17,6 +17,9 @@
   --color-adm-sidebar: #241503;
   /* adminNav2 rail: the active marker and focus ring (U143) */
   --color-adm-gold: #f2c14e;
+  /* Warm editorial accent ink & tint for report headings, eyebrows, and callouts (AA safe) */
+  --color-adm-brand-ink: #9a5b0c;
+  --color-adm-brand-soft: rgba(217, 138, 15, 0.09);
 
   /* Categorical series (validated: adjacent ΔE 9.1 CVD / 22.9 normal on #fff) */
   --color-adm-s1: #2a78d6;
@@ -72,6 +75,8 @@
     --color-adm-muted: #a3a097;
     --color-adm-accent: #ffd242;
     --color-adm-sidebar: #0e0d0c;
+    --color-adm-brand-ink: #f5c451;
+    --color-adm-brand-soft: rgba(245, 196, 81, 0.12);
 
     --color-adm-good-ink: #5acb5a;
     --color-adm-critical-ink: #f28a8a;
@@ -102,6 +107,8 @@
   --color-adm-muted: #a3a097;
   --color-adm-accent: #ffd242;
   --color-adm-sidebar: #0e0d0c;
+  --color-adm-brand-ink: #f5c451;
+  --color-adm-brand-soft: rgba(245, 196, 81, 0.12);
 
   --color-adm-good-ink: #5acb5a;
   --color-adm-critical-ink: #f28a8a;
@@ -199,11 +206,17 @@ body:has(.frp) #root { display: none; }
 .adm-root[data-nav2] [data-stat-label] {
   text-transform: none;
   letter-spacing: normal;
-  font-size: 13px;
+  font-size: 12px;
 }
-.adm-root :is(.text-10, .text-11) {
-  font-size: 13px;
-  line-height: 18px;
+/* Keep small eyebrow kickers & badges crisply differentiated from 14px body text
+   while preserving readable 12px floor (instead of flattening all 11px labels up to 13px). */
+.adm-root .text-10 {
+  font-size: 11.5px;
+  line-height: 16px;
+}
+.adm-root .text-11 {
+  font-size: 12px;
+  line-height: 16px;
 }
 
 /* U235 (J324): admin density. The product owner found the admin too airy:

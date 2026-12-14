@@ -1,11 +1,11 @@
-import { Sparkles } from 'lucide-react'
+import { CircleUserRound, Sparkles } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useSignInGate } from '../../auth/useSignInGate'
 import { useHasUnreadNotifications } from '../../lib/notificationsSeen'
-import { ChartMediumIcon, NoteIcon, UserIcon } from './AureliaIcons'
+import { ChartMediumIcon, NoteIcon } from './AureliaIcons'
 
 /**
  * The four core features as four tabs (design v4, U051 — simplification D1).
@@ -23,7 +23,7 @@ const TABS: { id: TabId; to: string; label: string; icon: (active: boolean) => R
   { id: 'create', to: '/home', label: 'Create', open: true, icon: (a) => <Sparkles size={22} strokeWidth={a ? 2 : 1.5} /> },
   { id: 'discover', to: '/explore', label: 'Discover', icon: () => <NoteIcon size={24} /> },
   { id: 'progress', to: '/wellness', label: 'Progress', icon: () => <ChartMediumIcon size={24} /> },
-  { id: 'me', to: '/profile', label: 'Me', icon: () => <UserIcon size={24} /> },
+  { id: 'me', to: '/profile', label: 'Me', icon: (a) => <CircleUserRound size={22} strokeWidth={a ? 1.9 : 1.5} /> },
 ]
 
 /** Which tab a screen belongs to — where it sits in the four, not only its own URL. */

@@ -181,6 +181,38 @@ and the evening and missed-night reminders.
 (WL-MET-CON-021), a poor first step for someone on edge. The anxiety picks
 should go to the AKP review before that plan is written (feature 3).
 
+## 5 · Next wave · five strategic candidates (December 2026, proposed)
+
+Added alongside the seven already-approved features (`NEXT_WAVE_FEATURES` in
+`src/admin/data/whatsNext.ts`, all `proposed` so none overwrites the approved
+baseline). Every target is read from `src/admin/data/productGoals.ts`.
+
+1. **3-layer progress triangulation & 14-day validated anchors (`Now`).** Pairs
+   daily low-friction Pre→Post micro-signals with 14-day clinical-grade light
+   checks (ISI-2 for sleep, PHQ-4/GAD-2 for stress & anxiety, plus one
+   daily-function item) and 7-day consented wearable trends. Moves
+   `checkin-delta`, `stateflip`, and `felt`.
+2. **AKP media caching & unit economics (`Now`).** Pre-generates and caches 375
+   StateFlip × phase cover images and licensed music beds while logging actual
+   per-slot supplier cost against Pre→Post uplift. Moves `cost-flip` and
+   `completion`.
+3. **Path Chat vs Quick Relief routing (`Next`).** Separates 1–3 turn
+   longitudinal StateFlip Path chats from immediate 3-minute Quick Relief
+   moments so acute calm-downs never overwrite active chapter progress or drift
+   into open-ended venting. Moves `chapters-week`, `d7`, and `felt`.
+4. **Personal causal memory — “Why it works for you” (`Next`).** Translates
+   winning AKP attribution into plain human language on Consumer Progress with
+   zero raw AKP codes, letting users reinforce or vary their calming mix. Moves
+   `ellis`, `d30`, and `felt`.
+5. **Pilot launch gate & live AI Judge calibration loop (`Later`).** Connects
+   60-user sleep pilot check-ins and 14-day anchors into weekly Predicted-vs-
+   Actual AI Judge calibration and contested-champion review. Moves `stateflip`,
+   `real-readiness`, and `checkin-delta`.
+
+Two additional draft scripts (`path-vs-relief-route` and
+`causal-memory-insight`) are generated from live AKP 3.0 picks in
+`scriptIdeas()`.
+
 ## Sources
 
 - Calm reviews: https://www.trustpilot.com/review/www.calm.com

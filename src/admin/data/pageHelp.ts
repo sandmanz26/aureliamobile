@@ -208,6 +208,11 @@ export const PAGE_HELP: Record<string, PageHelp> = {
   '/admin/reports/combination': { what: 'Journey, personas and buyer results read together, to find where they agree.' },
   '/admin/reports/cost': { what: 'What one user costs to serve (AI, voice, music, image), and the cost per StateFlip.', note: 'Supplier prices are list prices; usage is modelled.' },
   '/admin/reports/b2b2c': { what: 'Which partner channels (clinics, insurers, employers) to test first, and why.' },
+  '/admin/reports/competitor-research': {
+    what: 'Deep 2025–2026 competitive intelligence across 4 wellness arenas (8 rivals vs Aurelia), including macro retention benchmarks, positioning map, 4-pillar capability matrix, and A4 PDF export.',
+    how: ['Filter competitors by arena or inspect the 2×2 whitespace quadrant.', 'Click Export PDF in the top right to open the print-ready A4 executive report.'],
+    note: 'Public company disclosures, pricing audits, and published 2025–2026 market reports.',
+  },
   '/admin/reports/competitors': { what: 'Calm, Headspace and Waking Up compared with Aurelia: where we differ, where we are behind, what to borrow.', how: ['Read the summary first; scroll the table sideways on a phone.'], note: 'Public information; company figures are their own claims or estimates.' },
   '/admin/reports/metrics': { what: 'Every number used in the reports, traced to its data and formula, so any figure can be checked.' },
   '/admin/versions/v6': {
@@ -219,6 +224,16 @@ export const PAGE_HELP: Record<string, PageHelp> = {
     what: 'Design version 7 of the app, before → after: the Coach Planner.',
     how: ['Compare each pair of screens; reply in chat with what to keep or change.'],
     note: 'v7 is on staging only.',
+  },
+  '/admin/changelog': {
+    what: 'Unified visual Changelog for every design release (v13, v10, v9, v8, v7, v6), with live before/after comparisons and interactive UI state screenshots.',
+    how: ['Use the version pills at the top to switch between releases.', 'On v13, inspect every UI state visually or click Export PDF to save an A4 review brief.'],
+    note: 'Staging only.',
+  },
+  '/admin/versions/v13': {
+    what: 'Design version 13 visual before/after review with live 402×874 mobile UI state screenshots, rationale, UX impact, and market validation lift.',
+    how: ['Scroll through each workstream’s visual UI states or jump directly to the live routes.', 'Click Export PDF to save a clean light-mode A4 visual brief.'],
+    note: 'v13 is on staging only.',
   },
 }
 

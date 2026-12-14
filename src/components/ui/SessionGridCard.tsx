@@ -1,5 +1,7 @@
-import { Play, Repeat2 } from 'lucide-react'
+import { Pause, Play, Repeat2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useAudioPlayer } from '../../audio/AudioPlayerContext'
+import { resolveDummyAudioSrc } from '../../audio/dummyTracks'
 import { useRecreateTarget } from '../../chat/recreate'
 import type { ProfileOrigin } from '../../lib/people'
 import type { SessionRecord } from '../../lib/sessions'
@@ -27,18 +29,38 @@ export function SessionGridCard({
   /** Where the player's own byline should point back to — 'own' from your
    *  own profile, 'community' everywhere else this card is used. */
   playOrigin = 'community',
+  /** Design v13 Discover: 1-tap inline calm audio preview without leaving the shelf. */
+  inlinePreview = false,
 }: {
   session: SessionRecord
   className?: string
   guard?: () => boolean
   showAuthor?: boolean
   playOrigin?: ProfileOrigin
+  inlinePreview?: boolean
 }) {
   const recreate = useRecreateTarget(session)
   const v5 = useUiVersion() >= 5
+  const { track, playing, playTrack } = useAudioPlayer()
+  const isPreviewPlaying = Boolean(inlinePreview && track?.slug === session.slug && playing)
 
   function handleClick(event: React.MouseEvent) {
     if (guard && !guard()) event.preventDefault()
+  }
+
+  function handleInlinePreview(event: React.MouseEvent) {
+    event.preventDefault()
+    event.stopPropagation()
+    if (guard && !guard()) return
+    playTrack({
+      slug: session.slug,
+      href: `/play/${session.slug}`,
+      title: session.title,
+      author: session.author,
+      photo: session.photo,
+      gradient: session.gradient,
+      audioSrc: resolveDummyAudioSrc(session.slug, session.title),
+    })
   }
 
   return (
@@ -57,15 +79,43 @@ export function SessionGridCard({
       />
 
       <div className="relative z-20 flex items-start justify-between gap-8">
-        <Link
-          to={`/play/${session.slug}`}
-          state={{ origin: playOrigin }}
-          aria-label={`Play ${session.title}`}
-          onClick={handleClick}
-          className="flex size-32 shrink-0 items-center justify-center rounded-full bg-black/45 backdrop-blur-sm"
-        >
-          <Play size={14} fill="currentColor" />
-        </Link>
+        {inlinePreview ? (
+          <button
+            type="button"
+            data-discover-audio-preview={session.slug}
+            aria-pressed={isPreviewPlaying}
+            aria-label={isPreviewPlaying ? `Pause ${session.title} preview` : `Preview ${session.title}`}
+            onClick={handleInlinePreview}
+            className={`u-press inline-flex h-32 shrink-0 items-center justify-center rounded-full backdrop-blur-md transition-all ${
+              isPreviewPlaying
+                ? 'gap-6 bg-[#331B04]/92 px-10 text-[#FFE682] ring-1 ring-[#FFE682]/60'
+                : 'size-32 bg-black/45 text-text-inverse hover:bg-black/60'
+            }`}
+          >
+            {isPreviewPlaying ? (
+              <>
+                <Pause size={12} fill="currentColor" aria-hidden="true" />
+                <span aria-hidden="true" className="inline-flex h-10 items-end gap-[2px]">
+                  <span className="u-eq-bar h-full w-[2px] rounded-full bg-[#FFE682]" />
+                  <span className="u-eq-bar h-full w-[2px] rounded-full bg-[#FFB84D]" style={{ animationDelay: '180ms' }} />
+                  <span className="u-eq-bar h-full w-[2px] rounded-full bg-[#FFE682]" style={{ animationDelay: '360ms' }} />
+                </span>
+              </>
+            ) : (
+              <Play size={14} fill="currentColor" className="translate-x-[0.5px]" aria-hidden="true" />
+            )}
+          </button>
+        ) : (
+          <Link
+            to={`/play/${session.slug}`}
+            state={{ origin: playOrigin }}
+            aria-label={`Play ${session.title}`}
+            onClick={handleClick}
+            className="flex size-32 shrink-0 items-center justify-center rounded-full bg-black/45 backdrop-blur-sm"
+          >
+            <Play size={14} fill="currentColor" />
+          </Link>
+        )}
         {/* Below ~152px of card the word does not fit beside Play, and a
             truncated "Rec…" reads as broken where the glyph alone reads as a
             button. Keyed on the card, not the viewport, so the challenge

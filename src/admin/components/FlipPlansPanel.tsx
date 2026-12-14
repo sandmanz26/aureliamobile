@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { flipChapterPlan, PLAN_TEMPLATES, planSummaries } from '../data/flipPlans'
+import { CURATED_FLIP_IDS, flipChapterPlan, PLAN_TEMPLATES, PLANNED_FLIP_IDS, planSummaries } from '../data/flipPlans'
 import { stateFlipById } from '../data/stateFlips'
 import type { Layer } from '../data/stateFlipSleep'
 import { Badge } from './ui'
@@ -7,7 +7,7 @@ import { Badge } from './ui'
 const LAYER_BG: Record<Layer, string> = { mood: 'bg-adm-s1/20', habit: 'bg-adm-s2/20', skill: 'bg-adm-s3/20' }
 const LABEL: Record<string, string> = { stress: 'Stress', anxiety: 'Anxiety', 'low-mood': 'Low mood', loneliness: 'Loneliness', recovery: 'Slow recovery after illness', 'body-stress': 'Stress in the body' }
 
-/** The U260 chapter plans for stress, anxiety and low mood (flipPlans.ts), one at a time. */
+/** Hand-curated chapter plans beyond sleep (flipPlans.ts), plus summary of all 125 planned StateFlips. */
 export function FlipPlansPanel() {
   const sums = useMemo(() => planSummaries(), [])
   const [flip, setFlip] = useState(PLAN_TEMPLATES[1].flip)
@@ -16,6 +16,9 @@ export function FlipPlansPanel() {
   const f = stateFlipById(flip)!
   return (
     <div className="flex min-w-0 flex-col gap-12">
+      <p className="text-13 text-adm-ink-2">
+        All <strong className="text-adm-ink">{PLANNED_FLIP_IDS.length} StateFlips</strong> now have 42-chapter plans ({CURATED_FLIP_IDS.length} hand-curated priority plans + {PLANNED_FLIP_IDS.length - CURATED_FLIP_IDS.length} deterministic safety-filtered model-composed drafts awaiting wellness review). Curated plans beyond sleep:
+      </p>
       <div role="tablist" aria-label="StateFlip" className="flex flex-wrap gap-6">
         {sums.map((x) => (
           <button key={x.flip} role="tab" aria-selected={x.flip === flip} onClick={() => setFlip(x.flip)} className={`rounded-full border px-12 py-4 text-13 ${x.flip === flip ? 'border-adm-ink bg-adm-ink text-adm-surface' : 'border-adm-line text-adm-ink'}`}>{LABEL[x.goal]} · {x.flip}</button>

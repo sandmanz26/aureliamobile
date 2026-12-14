@@ -139,6 +139,10 @@ export const REPORT_DATA_SOURCES: Record<string, ReportDataSources> = {
       { id: 'owner-chat', feeds: 'The retreat brief.' },
     ],
   },
+  '/admin/reports/competitor-research': {
+    title: 'Competitor research (2025–2026)',
+    uses: [{ id: 'competitors', feeds: 'Eight wellness rivals across four arenas, pricing audits, churn benchmarks and whitespace map.' }],
+  },
   '/admin/reports/competitors': {
     title: 'Competitors report',
     uses: [{ id: 'competitors', feeds: 'Every competitor fact, price and figure, and the comparison.' }],

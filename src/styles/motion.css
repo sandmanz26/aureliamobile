@@ -166,6 +166,96 @@
   overflow: hidden;
 }
 
+/* Organic SVG trajectory draw (pathLength="1"), gentle live-point beacon, and
+   horizontal progress bar reveal — all governed by prefers-reduced-motion below. */
+@keyframes u-draw-curve {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.u-draw-curve {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: u-draw-curve 720ms var(--ease-out) both;
+}
+
+@keyframes u-beacon {
+  0%,
+  100% {
+    opacity: 0.24;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.42;
+    transform: scale(1.28);
+  }
+}
+.u-beacon {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: u-beacon 3.6s var(--ease-in-out) infinite;
+}
+
+@keyframes u-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.u-bar-grow {
+  transform-origin: left center;
+  animation: u-bar-grow 540ms var(--ease-out) both;
+}
+
+@keyframes u-ken-burns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.07);
+  }
+}
+.u-ken-burns {
+  animation: u-ken-burns 7s ease-out forwards;
+}
+
+@keyframes u-story-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.u-story-fill {
+  transform-origin: left center;
+  animation: u-story-fill var(--story-dwell, 6500ms) linear forwards;
+}
+.u-story-paused .u-story-fill,
+.u-story-paused .u-ken-burns {
+  animation-play-state: paused;
+}
+
+/* Soft 3-bar audio wave indicator for Home ambient sound and Chat dummy preview. */
+@keyframes u-eq {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+.u-eq-bar {
+  transform-origin: center bottom;
+  animation: u-eq 1.15s var(--ease-in-out) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

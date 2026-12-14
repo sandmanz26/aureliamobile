@@ -19,7 +19,7 @@ import { stateFlips } from './stateFlips'
 import { sleepChapterPlan } from './sleepChapterPlan'
 import { DEFAULT_CRITERIA, simulate, type Criteria, type Goal, type SimResult } from './wellnessSim'
 import { simulateMedia, type ChapterMedia, type MediaSim } from './wellnessSimMedia'
-import { PLANNED_FLIP_IDS, REPLAN_RULES } from './chapters'
+import { CURATED_FLIP_IDS, PLANNED_FLIP_IDS, REPLAN_RULES } from './chapters'
 
 export { PERSONAS, type PersonaId }
 
@@ -51,7 +51,7 @@ export function internalFindings(): Finding[] {
     { id: 'quality', title: 'Simulated users are lukewarm, not lost', value: `${q.score}`, line: `Simulation quality is ${q.score} of 100: ${q.satisfied}% of agents satisfied, ${q.unsatisfied}% not. Progress (${progress}) and wanting to continue (${cont}) are the weakest criteria for almost every persona type.`, source: 'Simulation quality' },
     { id: 'weakest', title: 'Three persona types do not find their StateFlip', value: `${q.weakest.length}`, line: `Weakest types: ${weakest}. Each one fails on fit: ${q.matching.fallback} of ${q.agents} agents still fall back to their area’s most common StateFlip. The biggest lever is “${lower(top.title)}” (+${top.gain}).`, source: 'Simulation quality' },
     { id: 'review', title: 'The feature review asks for a real first session', value: `${must.length} musts`, line: `Must-haves: ${must.join('; ')}. The busiest personas leave before the first chapter.`, source: 'Feature review' },
-    { id: 'coverage', title: `${PLANNED_FLIP_IDS.length} StateFlips have a chapter plan`, value: `${PLANNED_FLIP_IDS.length} / ${flips}`, line: `The sleep plan holds ${planned} chapters with named AKPs; since U260 stress, anxiety and low mood have plans built the same way, waiting for the wellness reviewer. The other ${flips - PLANNED_FLIP_IDS.length} StateFlips are built by the simulator from rules.`, source: 'AKP 3.0 and the chapter model' },
+    { id: 'coverage', title: `${PLANNED_FLIP_IDS.length} StateFlips have a chapter plan`, value: `${PLANNED_FLIP_IDS.length} / ${flips}`, line: `${CURATED_FLIP_IDS.length} priority StateFlips have hand-curated plans (including sleep’s ${planned}-chapter template) and ${PLANNED_FLIP_IDS.length - CURATED_FLIP_IDS.length} have deterministic safety-filtered model-composed drafts awaiting wellness review.`, source: 'AKP 3.0 and the chapter model' },
     { id: 'simple', title: 'Simpler screens are already drawn', value: `${V9_WORDS.before} → ${V9_WORDS.after}`, line: 'Design v9 cut the words on the main screens by about a third, onboarding to three questions, and removed coins and most share buttons. It waits for sign-off.', source: 'Design v9' },
     { id: 'asks', title: 'The business owner’s open asks point the same way', value: '4 open', line: 'Proactive chat from Data sources, a Wrapped-style story, simpler copy and every version tied to its metric targets. Proactive chat and Wrapped exist as mock-ups only.', source: 'Business owner requests' },
   ]
@@ -488,6 +488,257 @@ export const NEXT_FEATURES: NextFeature[] = [
   },
 ]
 
+/**
+ * Next-wave strategic candidates (proposed, December 2026). Kept alongside
+ * `NEXT_FEATURES` so the seven already-approved features stay untouched.
+ * Every candidate reads its target dynamically from `productGoals.ts`.
+ */
+const pctTarget = (id: MetricId) => `${Math.round(goalTarget(id) * 1000) / 10}%`
+
+export const NEXT_WAVE_FEATURES: NextFeature[] = [
+  {
+    id: 'outcome-triangulation',
+    horizon: 'Now',
+    title: '3-layer progress triangulation & 14-day validated anchors',
+    oneLine: 'Pair daily Pre→Post micro-signals with 14-day clinical-grade light checks (ISI-2, PHQ-4/GAD-2) and 7-day wearable trends.',
+    problem: 'Daily check-ins capture mood right after audio, not whether sleep or anxiety genuinely shifted over two weeks. Streaks alone reward listening without proving improvement.',
+    evidence: {
+      internal: ['Pilot gate tracker: validated scale improvement is unmeasured until pilot anchors ship', 'Simulation quality: perceived progress remains one of the lowest criteria across personas'],
+      competitor: ['Whoop and Bearable correlate habits over weeks; meditation libraries rarely verify clinical-grade shift'],
+    },
+    personas: ['tracker', 'health', 'stretched'],
+    stories: [
+      'As a self-tracker, I want a 20-second check every two weeks that confirms whether my sleep actually improved, not just my listening streak.',
+      'As someone living with a health challenge, I want progress verified by trusted sleep and mood items alongside my wearable trend.',
+    ],
+    flow: [
+      'Daily chapter ends with a < 10 s Pre→Post 0–10 rating (Layer 1)',
+      'On Day 0, Day 14, Day 28 and Day 42, a light two-question anchor appears (ISI-2 for sleep, PHQ-4/GAD-2 for stress & anxiety, plus one daily-function item) (Layer 2)',
+      'When consented, 7-day wearable sleep and HRV trends sit beside the anchor (Layer 3)',
+      'Progress summarises all three layers in one plain-language line and feeds the AI Judge',
+    ],
+    screens: [
+      { name: 'Two-week check', what: 'Two validated questions plus one daily-function tap, under 20 seconds.' },
+      { name: 'Progress proof', what: 'Daily shift, 14-day anchor delta and 7-day wearable trend in plain words.' },
+    ],
+    acceptance: [
+      'Baseline and 14-day anchor stored per user journey',
+      'At least half of pilot completers meet the validated check-in improvement bar',
+      'No clinical-sounding cure claims; scale wording reviewed before pilot',
+      'Wearable layer stays strictly opt-in and degrades gracefully without hardware',
+    ],
+    metric: 'checkin-delta',
+    uplift: [4, 8],
+    qualityLever: 'Progress (verified multi-layer outcome)',
+    backend: true,
+    dependency: 'Backend: anchor schedule, encrypted score storage, scale licence check',
+    effort: [2, 4],
+    risks: ['Survey fatigue if anchors feel long', 'Divergence between short-term mood lift and 14-day anchor'],
+    competitors: 'Trackers log symptoms without interventions; meditation apps track streaks without validated anchors.',
+    loop: {
+      metrics: ['checkin-delta', 'stateflip', 'felt'],
+      status: 'proposed',
+      doneWhen: `Validated improvement reaches ${pctTarget('checkin-delta')} of pilot completers across baseline → week 6 anchors`,
+      measureNow: '3-layer specification and 6-gate tracker verified in Admin; awaits live pilot storage',
+      measureLater: 'Pilot: baseline, day-14, day-28 and day-42 anchors cross-checked with daily Pre→Post and 7-day wearable trends',
+      ifMet: 'Feed 14-day anchor deltas as the primary ground-truth label into the live AI Judge',
+      ifNotMet: 'Audit whether drop-off happens at day-14 prompt or whether Mood-phase chapters need stronger Habit transitions',
+    },
+  },
+  {
+    id: 'media-caching-econ',
+    horizon: 'Now',
+    title: 'AKP media caching & unit economics',
+    oneLine: 'Cache cover images per StateFlip × phase and pre-render music beds while tracking uplift per dollar per AKP slot.',
+    problem: 'Generating fresh cover art and music beds on every session adds avoidable variable cost and latency for slots that contribute a smaller share of therapeutic uplift than the script.',
+    evidence: {
+      internal: ['AKP unit economics: script delivers ~64% of modelled uplift for < 1% of cost; phase cover caching cuts Fast render cost ~4.5% (and music + cover caching cuts Balanced chapter cost further) with 100% uplift preserved', 'Cost per StateFlip needs sustained discipline across Stage 1 → Stage 3'],
+      competitor: ['AI-made newcomers regenerate everything per prompt and struggle with latency and unit margins'],
+    },
+    personas: ['stretched', 'parent'],
+    stories: [
+      'As a stretched professional, I want chapters to start fast without waiting for redundant media rendering.',
+      'As a busy parent, I want reliable quality on every 3-minute session without glitches or timeouts.',
+    ],
+    flow: [
+      'Pre-generate and QA 375 cover images (125 StateFlips × 3 phases) and licensed music beds',
+      'Cache whole renders keyed by StateFlip chapter + AKP set + voice tier',
+      'Log per-slot supplier cost against Pre→Post uplift per chapter in Admin',
+      'Surface uplift-per-dollar anomalies whenever a supplier tier shifts',
+    ],
+    screens: [
+      { name: 'Admin unit economics', what: 'Live vs modelled cost per slot and cache-hit savings per 1,000 sessions.' },
+      { name: 'Fast-start player', what: 'Instant cover and cached bed while personal voice streams first segment.' },
+    ],
+    acceptance: [
+      'Cover image cache hit rate ≥ 90% across pilot sessions with zero visual regressions',
+      'Cost per StateFlip trends towards the canonical stage target without lowering feels-better share',
+      'Every render logs actual per-slot supplier cost for reconciliation',
+    ],
+    metric: 'cost-flip',
+    uplift: [1, 2],
+    qualityLever: 'Effort (faster render time via cached media)',
+    backend: true,
+    dependency: 'Backend: CDN asset cache keyed by StateFlip × phase and render cost telemetry',
+    effort: [2, 3],
+    risks: ['Repeated cover art feeling static across long journeys', 'Cache invalidation when a wellness reviewer edits a plan'],
+    competitors: 'Libraries cache everything and lose personalisation; prompt-only AI apps cache nothing and burn margin.',
+    loop: {
+      metrics: ['cost-flip', 'completion'],
+      status: 'proposed',
+      doneWhen: `Cost per StateFlip moves towards $${goalTarget('cost-flip')} while first-session completion stays at or above ${pctTarget('completion')}`,
+      measureNow: 'Modelled in AKP unit economics (Fast and Balanced caching scenarios)',
+      measureLater: 'Pilot: real supplier invoice cost per slot and P95 time-to-first-audio',
+      ifMet: 'Extend AKP-combo voice caching for high-frequency opening chapters',
+      ifNotMet: 'Test 2-variant phase covers per StateFlip and audit voice chunking latency',
+    },
+  },
+  {
+    id: 'path-vs-relief',
+    horizon: 'Next',
+    title: 'Path Chat vs Quick Relief routing',
+    oneLine: 'Separate 1–3 turn StateFlip Path chats from 3-minute Quick Relief moments so multi-turn chats never derail longitudinal progress.',
+    problem: 'People open chat both to work through their weekly StateFlip plan and to calm an acute spike at 2 pm. Mixing both in one thread loses plan continuity or invites endless venting.',
+    evidence: {
+      internal: ['Feature review: busy personas need a 3-minute relief option without resetting their chapter plan', 'Wellness model: longitudinal Mood → Habit → Skill progress requires consistent chapter cadence'],
+      competitor: ['General AI assistants encourage open-ended venting with no structured finish; libraries offer no chat routing'],
+    },
+    personas: ['stretched', 'parent', 'switcher'],
+    stories: [
+      'As a stretched professional, I want a 3-minute calm-down before a tense meeting without losing my place in my sleep plan.',
+      'As a new parent, I want chat to stay brief (1–3 turns) and hand me something to play instead of keeping me typing at midnight.',
+    ],
+    flow: [
+      'User types a brief in chat; safety screen runs first',
+      'Router classifies intent: longitudinal Path step (1–3 turns → next chapter) vs acute Quick Relief (1 turn → 3-min Moment audio)',
+      'Quick Relief plays immediately and logs as a Moment without overwriting the Path chapter index',
+      'After 3 turns without playing, chat gently offers one concrete 3-minute practice instead of looping',
+    ],
+    screens: [
+      { name: 'Chat mode pill', what: 'Subtle indicator showing “On your path · Chapter N” or “Quick relief · 3 min”.' },
+      { name: 'Relief handoff card', what: 'One-tap 3-minute audio card that returns cleanly to the weekly rhythm.' },
+    ],
+    acceptance: [
+      'Quick Relief sessions never overwrite or reset the user’s active StateFlip chapter index',
+      'Path chats resolve to an actionable chapter card within 3 turns at the median',
+      'Crisis and care safety screens run identically on both routes',
+    ],
+    metric: 'chapters-week',
+    uplift: [1, 2],
+    qualityLever: 'Continue (clear separation of acute relief and steady path)',
+    backend: true,
+    dependency: 'Backend: lightweight intent classifier and separate Path vs Moment session history',
+    effort: [2, 4],
+    risks: ['Misclassifying a genuine goal change as a one-off relief moment', 'Adding UI clutter if mode choice feels technical'],
+    competitors: 'General AI chats drift into long text threads; wellness libraries separate chat and audio poorly.',
+    loop: {
+      metrics: ['chapters-week', 'd7', 'felt'],
+      status: 'proposed',
+      doneWhen: `Active users reach ${goalTarget('chapters-week')} chapters a week and back-after-a-week reaches ${pctTarget('d7')}`,
+      measureNow: 'Draft routing script and conversation turn cap specified; awaits pilot chat telemetry',
+      measureLater: 'Pilot: Path chapter completion rate and turns-to-play for routed vs unrouted chats',
+      ifMet: 'Promote recurring Quick Relief themes into a gentle suggestion to start a secondary StateFlip',
+      ifNotMet: 'Add a one-tap “Quick calm” / “My plan” chip above the chat input and measure turn drop-off',
+    },
+  },
+  {
+    id: 'causal-memory',
+    horizon: 'Next',
+    title: 'Personal causal memory (“Why it works for you”)',
+    oneLine: 'Translate winning AKP attribution into plain human language on Consumer Progress with zero raw codes.',
+    problem: 'Even when chapters help, users rarely know why Tuesday worked better than Monday. Showing raw internal codes breaks trust; showing nothing leaves personalisation feeling like a black box.',
+    evidence: {
+      internal: ['AKP Insights: every chapter already models which practice, voice and music drove uplift', 'Identity audit: closing the loop between regulation preferences and user insight builds retention'],
+      competitor: ['Endel never explains what adapted; Bearable and Whoop earn loyalty with plain-language “what helped” insights'],
+    },
+    personas: ['tracker', 'switcher', 'seeker'],
+    stories: [
+      'As a self-tracker, I want to see in plain English which breathing style and soundscape calm me fastest.',
+      'As an app switcher, I want proof that Aurelia actually learned what works for me rather than replaying generic audio.',
+    ],
+    flow: [
+      'After 3+ checked-in chapters, rank the user’s top practice, voice tone and music tempo by Pre→Post delta',
+      'Translate top internal AKP winners into warm, code-free sentences (e.g. “Slow out-breaths with low-tempo rain helped you settle 4 of 5 nights”)',
+      'Display one “What works for you” card inside Progress and reference it gently when introducing Habit chapters',
+      'Let the user tap “More like this” or “Try something new” to steer future picks',
+    ],
+    screens: [
+      { name: 'What works for you', what: 'One calm card naming the two techniques and sound mood that lifted check-ins most, zero jargon.' },
+      { name: 'Preference nudge', what: 'Two simple buttons: “Keep this mix” or “Explore a new angle”.' },
+    ],
+    acceptance: [
+      'Zero raw AKP IDs, internal phase labels or technical jargon ever appear in consumer copy',
+      'Card only renders once the user has at least 3 own checked-in chapters',
+      'User override (“Try something new”) updates the next chapter’s lead selection',
+    ],
+    metric: 'ellis',
+    uplift: [3, 6],
+    qualityLever: 'Continue and progress (visible personal learning)',
+    backend: true,
+    dependency: 'Backend: per-user chapter check-in history linked to played AKP attributes',
+    effort: [2, 3],
+    risks: ['Over-claiming causality from small sample sizes (3–5 sessions)', 'Repeating the same summary text week after week'],
+    competitors: 'Whoop and Bearable correlate habits; no guided audio app explains which therapeutic building blocks worked for you.',
+    loop: {
+      metrics: ['ellis', 'd30', 'felt'],
+      status: 'proposed',
+      doneWhen: `“Very disappointed” reaches ${pctTarget('ellis')} and month-1 retention holds at or above ${pctTarget('d30')}`,
+      measureNow: 'Attribution mapping and code-free recap phrasing drafted; requires multi-session user history',
+      measureLater: 'Pilot: day-14 Ellis survey and day-30 retention for users who view their causal memory card',
+      ifMet: 'Carry personal causal memory across StateFlips when a user starts their second goal',
+      ifNotMet: 'Simplify the card to one single sentence naming the top calming practice and re-test comprehension',
+    },
+  },
+  {
+    id: 'pilot-judge-loop',
+    horizon: 'Later',
+    title: 'Pilot launch gate & live AI Judge calibration loop',
+    oneLine: 'Connect 60-user sleep pilot check-ins and 14-day anchors into the live Predicted-vs-Actual AI Judge calibration loop.',
+    problem: 'Today all 500 champion rankings and chapter uplifts are simulated. Without wiring live pilot check-ins into the AI Judge, the model cannot replace assumptions with real human outcomes.',
+    evidence: {
+      internal: ['Brain readiness: production readiness stays at 2 until real pilot users and learning events flow', 'AKP watchlist: contested draft-won champion slots need real head-to-head outcome data'],
+      competitor: ['Static libraries never self-calibrate; AI newcomers lack a structured tournament or clinical outcome anchor'],
+    },
+    personas: ['tracker', 'health', 'switcher'],
+    stories: [
+      'As a wellness reviewer, I want to see where real pilot check-ins agree or disagree with modelled chapter predictions before scaling.',
+      'As a clinical safety lead, I want automated gate stops if any safety miss or adverse check-in trend appears during the pilot.',
+    ],
+    flow: [
+      'Ingest anonymised pilot Pre→Post deltas, 14-day anchors and completion flags per chapter',
+      'Compare predicted vs actual uplift per StateFlip chapter and update champion win rates weekly',
+      'Auto-flag contested draft champions whose real uplift trails the runner-up for wellness review',
+      'Update Admin Pilot Launch Gate tracker live from pilot telemetry until all 6 gates clear',
+    ],
+    screens: [
+      { name: 'Predicted vs actual calibration', what: 'Cohort chart showing modelled trajectory vs real pilot mean and confidence band.' },
+      { name: 'Live tournament diff', what: 'Champions promoted or demoted by real check-ins, awaiting human sign-off.' },
+    ],
+    acceptance: [
+      'Live telemetry updates the 6-gate Pilot Tracker without manual spreadsheet entry',
+      'Every champion promotion requires minimum sample floor and zero safety flags',
+      'Any safety miss automatically pauses new pilot invites until reviewed',
+    ],
+    metric: 'stateflip',
+    uplift: [3, 7],
+    qualityLever: 'Progress (calibrated real-world champion picks)',
+    backend: true,
+    dependency: 'Backend: event pipeline, 60-user sleep pilot cohort, weekly calibration job',
+    effort: [4, 6],
+    risks: ['Noisy updates from small pilot cohorts if shrinkage is too weak', 'Delayed 14-day anchors slowing iteration'],
+    competitors: 'No consumer meditation app runs a human-reviewed, outcome-calibrated causal tournament over therapeutic building blocks.',
+    loop: {
+      metrics: ['stateflip', 'real-readiness', 'checkin-delta'],
+      status: 'proposed',
+      doneWhen: `Pilot cohort reaches ${pctTarget('stateflip')} StateFlip attainment and production readiness crosses ${goalTarget('real-readiness')}`,
+      measureNow: 'Tournament engine, 6-gate tracker and shrinkage rules built and tested on simulated data',
+      measureLater: 'Closed sleep pilot (60 users): predicted vs actual calibration error and champion win-rate lift',
+      ifMet: 'Expand live AI Judge calibration from sleep to stress, anxiety and low mood cohorts',
+      ifNotMet: 'Increase shrinkage prior towards curated plans and inspect lowest-performing chapter transitions with wellness lead',
+    },
+  },
+]
+
 export const METRIC_LABEL: Record<MetricId, string> = GOAL_LABEL
 export const targetOf = (m: MetricId) => goalTarget(m)
 
@@ -648,6 +899,28 @@ export function scriptIdeas(): ScriptIdea[] {
         `3 · What helped most: ${usedNames.map(lower).join(', ')}.`,
         '4 · The night you said “better” for the first time, you’d listened two nights in a row.',
         '5 · Next month: keep the habit, then start the skill chapters.',
+      ].join('\n'),
+    },
+    {
+      id: 'path-vs-relief-route', feature: 'path-vs-relief', kind: 'chat', title: 'Quick relief moment without losing your path',
+      akps: [a1.practice.id, s1.practice.id], media: mediaOf(a1),
+      text: [
+        'Sounds like your chest is tight right now — let’s not wait for tonight’s sleep chapter.',
+        `I’ve queued a 3-minute ${lower(a1.practice.name)} moment for right now.`,
+        `Your sleep path stays right where you left it (${lower(s1.practice.name)} tonight), untouched.`,
+        '',
+        '[Play 3-min relief now] [Stay on my sleep path]',
+      ].join('\n'),
+    },
+    {
+      id: 'causal-memory-insight', feature: 'causal-memory', kind: 'recap', title: 'What works for you (plain-language causal memory)',
+      akps: akpsOf(s1), media: mediaOf(s1),
+      text: [
+        'From your last five check-ins:',
+        `• Slow ${lower(s1.practice.name)} settled your evenings fastest (4 of 5 nights rated calmer).`,
+        `• ${s1.music.name} (${s1.music.bpm[0]}–${s1.music.bpm[1]} BPM) paired with a ${lower(s1.voice.name)} voice worked better than silence.`,
+        '',
+        '[Keep this mix] [Try a new angle next]',
       ].join('\n'),
     },
   ]

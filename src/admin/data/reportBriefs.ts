@@ -70,6 +70,7 @@ export const REPORT_BRIEF_ROUTES = [
   '/admin/reports/cost',
   '/admin/reports/b2b2c',
   '/admin/reports/metrics',
+  '/admin/reports/competitor-research',
   '/admin/reports/competitors',
   '/admin/ai-brain',
   '/admin/stateflips',
@@ -213,6 +214,21 @@ export function b2b2cBrief(): ReportBrief {
     ],
     meaning: 'Creators can bring buyers we cannot reach alone, but only if their followers can try it before they pay.',
     next: s.actions.slice(0, 2).map((a) => ({ text: a.text, to: a.to, linkLabel: a.linkLabel })),
+  }
+}
+
+/** Deep 2025–2026 competitive intelligence across 4 wellness arenas (8 rivals vs Aurelia). */
+export function competitorResearchBrief(): ReportBrief {
+  return {
+    purpose: 'Maps 8 wellness rivals across 4 arenas to show where Aurelia holds clear whitespace and justifies $79–$99/yr.',
+    answer: 'No rival closes the full loop from wearable & text check-in to generative audio and a 0–100 outcome score. Two leaks drive 53% of preventable churn.',
+    numbers: [
+      { label: 'Rivals audited across 4 arenas', value: '8', confidence: 'measured' },
+      { label: 'Churn from Success Paradox + rough weeks', value: '53%', confidence: 'measured' },
+      { label: 'Aurelia planned annual tier', value: '$79–$99', confidence: 'assumed' },
+    ],
+    meaning: 'Closed-loop proof, Gentle Mode and the 6-week Roadmap unlock a tier above $69.99 static libraries.',
+    next: [{ text: 'Export the A4 PDF for stakeholder pricing & positioning review.', to: '/admin/reports/competitor-research/print?print=1', linkLabel: 'Export PDF' }],
   }
 }
 
@@ -450,6 +466,7 @@ export const REPORT_BRIEFS: Record<BriefRoute, () => ReportBrief> = {
   '/admin/reports/cost': costBrief,
   '/admin/reports/b2b2c': b2b2cBrief,
   '/admin/reports/metrics': () => metricsBrief(),
+  '/admin/reports/competitor-research': competitorResearchBrief,
   '/admin/reports/competitors': competitorsBrief,
   '/admin/ai-brain': aiBrainBrief,
   '/admin/stateflips': stateFlipsBrief,
