@@ -125,6 +125,16 @@ export const V13_COMPARISONS: readonly V13ScreenComparison[] = [
         stateTag: 'State · Chips selected',
         caption: 'TabBar swaps to sticky Start Session Chat + Cancel',
       },
+      {
+        src: '/versions/v13/home-recent.webp',
+        stateTag: 'State · Recent chats',
+        caption: 'Your last three chats: first brief, when, what it made (U272)',
+      },
+      {
+        src: '/versions/v13/home-numbers.webp',
+        stateTag: 'State · Page end',
+        caption: 'Your numbers and Need someone now? close the page, as on v12.4 (U272)',
+      },
     ],
   },
   {
@@ -288,15 +298,15 @@ export const V13_COMPARISONS: readonly V13ScreenComparison[] = [
     area: 'Journey & Plan',
     title: 'Active dip case in Journey & 6-week Plan Roadmap',
     reason: 'Users needed realistic dips and a visible multi-week graduation path.',
-    uxImpact: 'Multi-chapter sessions with active 8m dip recovery + Mood → Habit → Skill Roadmap.',
+    uxImpact: 'Journeys open in a pop-up with Talk about this in chat (U272) + Mood → Habit → Skill Roadmap.',
     validationLift: 'Solves the 31% Success Paradox churn.',
     liveLinks: [{ label: 'Open /wellness', to: '/wellness' }],
     afterLabel: 'v13 UI States',
     afterShots: [
       {
-        src: '/versions/v13/progress-journey-dip.png',
-        stateTag: 'State · Journey dip',
-        caption: 'Unwind After Work dip curve + 8m gentle adjustment',
+        src: '/versions/v13/journey-popup.webp',
+        stateTag: 'State · Journey pop-up',
+        caption: 'Mood in plain words, chapters, what helped, Talk about this in chat (U272)',
       },
       {
         src: '/versions/v13/progress-plan-roadmap.png',

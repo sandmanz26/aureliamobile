@@ -35,6 +35,8 @@ import { StartFromFeelingV13 } from '../v13/StartFromFeelingV13'
 import { useV13 } from '../v13/useV13'
 // v13 (U268): "Your numbers" for a signed-in person, in Aurelia's light tone.
 const HomeNumbersV13 = lazy(() => import('../v13/HomeNumbersV13'))
+// v13 (U272): Create's Recent lists your own chats, not catalogue sessions.
+const RecentChatsV13 = lazy(() => import('../v13/RecentChatsV13'))
 
 // v10 (U261): a plan for every brief, and one Next for you card. Both load the AI brain, lazily.
 const FlipPlanCardV10 = lazy(() => import('../v10/FlipPlanCardV10'))
@@ -452,11 +454,6 @@ export function HomePage() {
           frame. One rule, one gap. */}
       <div className="mx-auto max-w-[960px] px-20 lg:px-24">
         {member && journey && !v12 && <NextChapterCard journey={journey} />}
-        {v13 && member && (
-          <Suspense fallback={null}>
-            <HomeNumbersV13 />
-          </Suspense>
-        )}
         {/* Hero */}
         <section className="relative pt-24 text-center">
           {/* Figma "Ellipse 6" — a 252 circle of #FFE682 at 60%, under a 224
@@ -690,7 +687,14 @@ export function HomePage() {
           // v4 (U051): Create keeps one way to start (Ask) and the
           // conversations in progress. Quick Start's kinds live on as the
           // rotating examples in Ask; visitors still get the cards.
-          <RecentConversations numbered={v13} />
+          v13 ? (
+            // v13 (U272): your own recent chats, not catalogue sessions.
+            <Suspense fallback={null}>
+              <RecentChatsV13 />
+            </Suspense>
+          ) : (
+            <RecentConversations />
+          )
         ) : v2 ? (
           <div className="lg:mt-40 [&>section]:lg:mt-0">{quickStartSection}</div>
         ) : (
@@ -979,6 +983,13 @@ export function HomePage() {
             </button>
           </div>
         </section>
+        )}
+        {/* v13 (U272): Your numbers and its help list close the page, where
+            v12.4's Today keeps them; U268 had them above the hero. */}
+        {v13 && member && (
+          <Suspense fallback={null}>
+            <HomeNumbersV13 />
+          </Suspense>
         )}
       </div>
     </div>

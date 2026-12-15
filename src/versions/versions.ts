@@ -536,8 +536,24 @@ export const UI_VERSIONS: UiVersion[] = [
               screen: 'Create (signed in)',
               before: '/versions/v13/before-home-numbers.webp',
               after: '/versions/v13/home-numbers.webp',
-              caption: 'Your numbers from the v12.4 Today, in Aurelia’s light tone: one white card, gold glyphs, espresso figures.',
-              changes: ['How you left, change per chapter, time for you, chapters', 'Same totals as Me, from your own check-ins', 'Need someone now? and Explore other sessions'],
+              caption: 'Your numbers from the v12.4 Today, in Aurelia’s light tone, now closing the page as v12.4 does.',
+              changes: ['Moved to the bottom of Create, after your suggestions', 'Same totals as Me, from your own check-ins', 'Need someone now? and Explore other sessions right under it'],
+            },
+            {
+              key: 'home-recent',
+              screen: 'Create · Recent',
+              before: '/versions/v13/before-home-recent.webp',
+              after: '/versions/v13/home-recent.webp',
+              caption: 'Recent now lists your own conversations with Aurelia, not catalogue sessions.',
+              changes: ['Your first brief, when, and what it made', 'Tap to reopen the thread', 'A quiet line until you have one'],
+            },
+            {
+              key: 'journey-popup',
+              screen: 'Progress · Journey',
+              before: '/versions/v13/before-journey.webp',
+              after: '/versions/v13/journey-popup.webp',
+              caption: 'Journeys open in a pop-up instead of unfolding in the list.',
+              changes: ['Mood in plain words, chapters, what helped', 'Talk about this in chat, pre-filled', 'Same for When you tend to dip and Full trajectory'],
             },
             {
               key: 'discover',
@@ -562,7 +578,8 @@ export const UI_VERSIONS: UiVersion[] = [
               items: [
                 'Subtle Identity AKP personalized heading hints when signed in (e.g. “Adam, your evening suggestions”).',
                 '“Start from a feeling” photo cards (Sleep, Breathe, Calm, Focus, Reset, Unwind) added directly to the Homepage.',
-                '“Your numbers” for signed-in people: four rows from their own check-ins (the same totals as Me), then Need someone now? and Explore other sessions.',
+                '“Your numbers” for signed-in people: four rows from their own check-ins (the same totals as Me), then Need someone now? and Explore other sessions, at the bottom of the page as on v12.4.',
+                '“Recent” lists your last three conversations with Aurelia (first brief, when, what it made) and reopens the one you tap.',
               ],
             },
             {
@@ -580,6 +597,7 @@ export const UI_VERSIONS: UiVersion[] = [
               group: 'Progress (v1–v4 switcher)',
               items: [
                 'Simplified Journey, Plan, and Data sources tabs with an in-page v1–v4 switcher (Clarity, Sanctuary, Focus, Nocturne).',
+                'Journey items (each journey, When you tend to dip, Full trajectory & check-ins) open a pop-up with the details and Talk about this in chat, instead of an accordion.',
                 'Overview tells one calm story: how you’ve been feeling in plain words, a soft curve from 4 weeks ago to now, two facts and one next step. The range toggle, points, scale and stat cards are gone; patterns moved to Journey.',
               ],
             },

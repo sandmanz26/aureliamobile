@@ -498,7 +498,10 @@ describe('v13 ProgressPage: v2 Sanctuary with First time / Active / Rough state 
     act(() => fireEvent.click(screen.getByRole('tab', { name: 'Journey' })))
     expect(container.querySelector('[data-v13-journey-list="rough"]')).toBeTruthy()
     expect(container.querySelector('[data-journey-session="night-rain-sleep"][data-journey-mood="dip"]')).toBeTruthy()
-    expect(container.querySelector('[data-v13-graph][data-graph-mood="dip"]')).toBeTruthy()
+    // U272: the graph lives in the Journey pop-up now, not an accordion.
+    act(() => fireEvent.click(container.querySelector('[data-journey-session="night-rain-sleep"] button')!))
+    expect(document.querySelector('[data-v13-dialog="journey-night-rain-sleep"] [data-v13-graph][data-graph-mood="dip"]')).toBeTruthy()
+    act(() => fireEvent.click(screen.getAllByRole('button', { name: 'Close' })[0]))
 
     // Plan in Rough state displays Gentle pacing banner.
     act(() => fireEvent.click(screen.getByRole('tab', { name: 'Plan' })))
@@ -1039,8 +1042,11 @@ describe('v13 polish: signed-out 20s ambient audio, clear Progress metrics & dip
     expect(dippedCard?.getAttribute('data-journey-mood')).toBe('dip')
     expect(dippedCard?.textContent).toContain('Dipping')
     act(() => fireEvent.click(dippedCard!.querySelector('button')!))
-    expect(dippedCard?.querySelector('[data-journey-dip-note]')?.textContent).toContain('Gentle adjustment active')
-    expect(dippedCard?.textContent).toContain('Gentle Ch. 4 · 8m')
+    const sheet = screen.getByRole('dialog')
+    expect(sheet.querySelector('[data-journey-dip-note]')?.textContent).toBeTruthy()
+    expect(sheet.textContent).toContain('Gentle Ch 4 · 8 min')
+    act(() => fireEvent.keyDown(document, { key: 'Escape' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
 
     // Plan tab displays the visual 3-phase Mood -> Habit -> Skill roadmap.
     act(() => fireEvent.click(screen.getByRole('tab', { name: 'Plan' })))

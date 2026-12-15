@@ -1,10 +1,11 @@
 import {
   ArrowRight,
   Check,
-  ChevronDown,
+  ChevronRight,
   Clock,
   Compass,
   Feather,
+  MessageCircle,
   Moon,
   Play,
   Sparkles,
@@ -42,6 +43,8 @@ import { buildCalmOverview, sourceNoteText } from './calmOverview'
 import { CalmOverviewV13 } from './CalmOverviewV13'
 import { StoryV13 } from './StoryV13'
 import { WellnessGraphV13 } from './WellnessGraphV13'
+import { V13Dialog } from './V13Dialog'
+import { TRAJECTORY_CHAT_URL, journeyChatUrl, journeyDates, moodInWords, patternChatUrl } from './journeyDetail'
 
 const ProgressAnalyticsV6 = lazy(() => import('../components/wellness/ProgressAnalyticsV6'))
 
@@ -151,19 +154,17 @@ function TabsBarSanctuary({
   )
 }
 
-/** Organic photographic multi-chapter Journey card with expressive interactive spline & timeline. */
+/**
+ * A Journey row (U272): the summary only, one tap opens its pop-up. It used
+ * to unfold in place as an accordion; the details now live in
+ * `JourneyDetailSheet`, so the list stays a list.
+ */
 function SanctuaryJourneyCard({
   session,
-  expanded,
-  onToggle,
-  onContinue,
-  onWatchStory,
+  onOpen,
 }: {
   session: JourneyChatSession
-  expanded: boolean
-  onToggle: () => void
-  onContinue: () => void
-  onWatchStory?: () => void
+  onOpen: () => void
 }) {
   const delta = session.nowScore - session.startScore
   const dip = session.mood === 'dip'
@@ -175,58 +176,41 @@ function SanctuaryJourneyCard({
     <article
       data-journey-session={session.id}
       data-journey-mood={session.mood}
-      className={`scroll-mt-[112px] overflow-hidden rounded-[24px] border transition-all ${
-        expanded
-          ? dip
-            ? 'border-[#E7C6B3] bg-[#FFFDFB] shadow-[0_18px_40px_-28px_rgba(110,48,20,0.28)]'
-            : 'border-[#E6D7C2] bg-[#FFFDF9] shadow-[0_18px_40px_-28px_rgba(44,27,10,0.3)]'
-          : 'border-[#EDE5D9] bg-surface-default shadow-[0_8px_24px_-20px_rgba(44,27,10,0.2)]'
-      }`}
+      className="overflow-hidden rounded-[24px] border border-[#EDE5D9] bg-surface-default shadow-[0_8px_24px_-20px_rgba(44,27,10,0.2)]"
     >
       <button
         type="button"
-        aria-expanded={expanded}
-        onClick={(e) => {
-          const card = e.currentTarget.closest('article')
-          onToggle()
-          if (!expanded && card && typeof card.scrollIntoView === 'function') {
-            window.requestAnimationFrame(() => card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }))
-          }
-        }}
-        className="flex w-full items-center gap-14 p-16 text-left"
+        aria-haspopup="dialog"
+        onClick={onOpen}
+        className="u-press block w-full text-left"
       >
-        <div className="relative size-54 shrink-0 overflow-hidden rounded-[16px] bg-[#241503] shadow-sm">
-          <img src={visual.photo} alt="" className="size-full object-cover" />
-          <span
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent"
-          />
-          <span
-            aria-hidden="true"
-            className="absolute bottom-5 right-5 flex size-20 items-center justify-center rounded-full bg-white/92 text-[#331B04] shadow-sm"
-          >
-            <DomainIcon size={11} strokeWidth={2.2} />
+        <span className="flex w-full items-center gap-14 p-16">
+          <span className="relative size-54 shrink-0 overflow-hidden rounded-[16px] bg-[#241503] shadow-sm">
+            <img src={visual.photo} alt="" className="size-full object-cover" />
+            <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
+            <span
+              aria-hidden="true"
+              className="absolute bottom-5 right-5 flex size-20 items-center justify-center rounded-full bg-white/92 text-[#331B04] shadow-sm"
+            >
+              <DomainIcon size={11} strokeWidth={2.2} />
+            </span>
           </span>
-        </div>
 
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-6">
-            <span className={`text-[11px] font-semibold ${dip ? 'text-[#B4532A]' : 'text-[#9A5B0C]'}`}>
-              {session.phase}
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-6">
+              <span className={`text-[11px] font-semibold ${dip ? 'text-[#B4532A]' : 'text-[#9A5B0C]'}`}>{session.phase}</span>
+              <span aria-hidden="true" className="text-[11px] text-[#C8BAA6]">·</span>
+              <span className="truncate text-[12px] tabular-nums text-text-secondary">
+                {session.chaptersDone} of {session.totalChapters} chapters
+              </span>
             </span>
-            <span aria-hidden="true" className="text-[11px] text-[#C8BAA6]">·</span>
-            <span className="truncate text-[12px] tabular-nums text-text-secondary">
-              {session.chaptersDone} of {session.totalChapters} chapters
+            <span className="mt-2 block truncate text-[17px] font-medium leading-[22px] tracking-[-0.015em] text-[#231910]">
+              {session.title}
             </span>
-          </div>
-          <h3 className="mt-2 truncate text-[17px] font-medium leading-[22px] tracking-[-0.015em] text-[#231910]">
-            {session.title}
-          </h3>
-          <p className="mt-2 truncate text-[12px] text-[#7A6B5C]">{session.flipLabel}</p>
-        </div>
+            <span className="mt-2 block truncate text-[12px] text-[#7A6B5C]">{session.flipLabel}</span>
+          </span>
 
-        <div className="flex shrink-0 flex-col items-end gap-6">
-          {!expanded && (
+          <span className="flex shrink-0 flex-col items-end gap-6">
             <span
               className={`inline-flex items-center gap-4 rounded-full px-9 py-3 text-[11px] font-semibold ${
                 dip ? 'bg-[#FBEAE2] text-[#A84820]' : 'bg-[#EAF5EC] text-[#2E6F3E]'
@@ -234,22 +218,14 @@ function SanctuaryJourneyCard({
             >
               {dip && <TrendingDown size={11} strokeWidth={2.3} aria-hidden="true" />}
               {dip ? 'Dipping' : delta >= 10 ? 'Improving' : 'Steadier'}
-              <span className="font-medium tabular-nums opacity-75">{session.nowScore}/100</span>
             </span>
-          )}
-          <ChevronDown
-            size={15}
-            aria-hidden="true"
-            className={`text-[#8A7C6D] transition-transform ${expanded ? 'rotate-180' : ''}`}
-          />
-        </div>
-      </button>
-
-      {!expanded && (
-        <div className="px-16 pb-14">
-          <div className="h-5 w-full overflow-hidden rounded-full bg-[#F2EAE0]">
-            <div
-              className="h-full rounded-full transition-all"
+            <ChevronRight size={16} aria-hidden="true" className="text-[#B09B82]" />
+          </span>
+        </span>
+        <span className="block px-16 pb-14">
+          <span className="block h-5 w-full overflow-hidden rounded-full bg-[#F2EAE0]">
+            <span
+              className="block h-full rounded-full"
               style={{
                 width: `${pct}%`,
                 background: dip
@@ -257,135 +233,109 @@ function SanctuaryJourneyCard({
                   : `linear-gradient(90deg, ${visual.barFrom}, ${visual.barTo})`,
               }}
             />
-          </div>
+          </span>
+        </span>
+      </button>
+    </article>
+  )
+}
+
+/** The Journey pop-up (U272): summary, mood in words, chapters, what helped, then chat. */
+function JourneyDetailSheet({
+  session,
+  onClose,
+  onChat,
+  onContinue,
+  onWatchStory,
+}: {
+  session: JourneyChatSession
+  onClose: () => void
+  onChat: () => void
+  onContinue: () => void
+  onWatchStory?: () => void
+}) {
+  const dip = session.mood === 'dip'
+  return (
+    <V13Dialog
+      name={`journey-${session.id}`}
+      eyebrow={journeyDates(session)}
+      title={session.title}
+      onClose={onClose}
+      footer={<DialogActions label="Talk about this in chat" onChat={onChat} onClose={onClose} />}
+    >
+      <p className="text-[14px] leading-[20px] text-[#5C4D3D]">{session.flipLabel}</p>
+
+      <div className={`mt-14 rounded-[18px] px-14 py-12 ${dip ? 'bg-[#FCF3ED]' : 'bg-[#FAF5EC]'}`}>
+        <p className="text-[12px] font-medium text-[#7A6B5C]">How it has felt</p>
+        <p data-journey-mood-words="" className="mt-2 text-[15px] leading-[21px] text-[#231910]">
+          {moodInWords(session)}
+        </p>
+        <div className="mt-8">
+          <WellnessGraphV13 points={session.points} tone="light" mood={session.mood} compact />
+        </div>
+      </div>
+
+      {dip && session.recoveryNote && (
+        <div data-journey-dip-note="" className="mt-12 flex items-start gap-10 rounded-[16px] bg-[#FDF4EE] px-13 py-11">
+          <Feather size={14} strokeWidth={2} aria-hidden="true" className="mt-2 shrink-0 text-[#A84820]" />
+          <p className="text-[13px] leading-[18px] text-[#7D5642]">{session.recoveryNote}</p>
         </div>
       )}
 
-      <div className="u-collapse" data-open={expanded ? 'true' : 'false'}>
-        <div>
-          {expanded && (
-            <div className="flex flex-col gap-16 px-16 pb-18">
-              {/* Expressive interactive spline graph inside warm sanctuary well */}
-              <div className={`rounded-[18px] px-14 py-12 ${dip ? 'bg-[#FCF3ED]' : 'bg-[#FAF5EC]'}`}>
-                <WellnessGraphV13 points={session.points} tone="light" mood={session.mood} compact />
-              </div>
+      <p className="mt-18 text-[12px] font-medium text-[#7A6B5C]">Chapters</p>
+      <ol className="mt-6">
+        {session.chapterLog.map((ch, i) => (
+          <li
+            key={ch.number}
+            className={`flex min-h-[52px] items-center gap-12 py-8 ${i ? 'border-t border-[#EFE8DD]' : ''}`}
+          >
+            <span
+              aria-hidden="true"
+              className={`flex size-24 shrink-0 items-center justify-center rounded-full ${
+                ch.dipped ? 'bg-[#FBE4D8] text-[#B4532A]' : 'bg-[#FFF2D8] text-[#9A5B0C]'
+              }`}
+            >
+              {ch.dipped ? <TrendingDown size={12} strokeWidth={2.4} /> : <Check size={12} strokeWidth={3} />}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[14px] text-[#231910]">
+                Ch {ch.number} · {ch.title}
+              </span>
+              <span className={`block text-[12px] ${ch.dipped ? 'text-[#A85A3A]' : 'text-[#8A7C6D]'}`}>{ch.shift}</span>
+            </span>
+            <span className="shrink-0 text-[12px] tabular-nums text-[#8A7C6D]">{ch.minutes} min</span>
+          </li>
+        ))}
+        <li className="flex min-h-[52px] items-center gap-12 border-t border-[#EFE8DD] py-8">
+          <span aria-hidden="true" className="flex size-24 shrink-0 items-center justify-center rounded-full border border-dashed border-[#C79A52]">
+            <span className="size-6 rounded-full bg-[#D69E02]" />
+          </span>
+          <span className="min-w-0 flex-1 truncate text-[14px] text-[#7A4A0B]">
+            Up next · Ch {session.nextChapter.number} · {session.nextChapter.title}
+          </span>
+          <span className="shrink-0 text-[12px] tabular-nums text-[#9A5B0C]">{session.nextChapter.minutes} min</span>
+        </li>
+      </ol>
 
-              {/* Compassionate recovery note whenever a journey dips */}
-              {dip && session.recoveryNote && (
-                <div
-                  data-journey-dip-note=""
-                  className="flex items-start gap-10 rounded-[16px] border border-[#EBC9B5] bg-[#FDF4EE] px-13 py-11"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="mt-1 flex size-26 shrink-0 items-center justify-center rounded-full bg-[#F7DEC9] text-[#A84820]"
-                  >
-                    <Feather size={13} strokeWidth={2} />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[12px] font-semibold text-[#7A3214]">Gentle adjustment active</p>
-                    <p className="mt-2 text-[12px] leading-[17px] text-[#7D5642]">{session.recoveryNote}</p>
-                  </div>
-                </div>
-              )}
-
-              {/* Connected vertical chapter timeline */}
-              <div className="flex flex-col gap-10">
-                <p className="text-[12px] font-medium text-[#7A6B5C]">Chapter journey</p>
-                <ol className="relative flex flex-col gap-12 pl-26">
-                  <span
-                    aria-hidden="true"
-                    className={`absolute bottom-10 left-[8px] top-10 w-[1.5px] ${
-                      dip
-                        ? 'bg-gradient-to-b from-[#E5B35C] via-[#DF8D66] to-[#E5DDD0]'
-                        : 'bg-gradient-to-b from-[#E5B35C] via-[#E5B35C]/70 to-[#E5DDD0]'
-                    }`}
-                  />
-                  {session.chapterLog.map((ch) => (
-                    <li key={ch.number} className="relative flex items-start justify-between gap-10">
-                      <span
-                        aria-hidden="true"
-                        className={`absolute -left-26 top-1 flex size-18 items-center justify-center rounded-full ring-2 ring-[#FFFDF9] ${
-                          ch.dipped
-                            ? 'bg-[#FBE4D8] text-[#B4532A]'
-                            : 'bg-[#FFF2D8] text-[#9A5B0C]'
-                        }`}
-                      >
-                        {ch.dipped ? <TrendingDown size={10} strokeWidth={2.5} /> : <Check size={10} strokeWidth={3} />}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-[13px] font-medium leading-[18px] text-[#231910]">
-                          <span
-                            className={`mr-5 font-semibold tabular-nums ${
-                              ch.dipped ? 'text-[#B4532A]' : 'text-[#9A5B0C]'
-                            }`}
-                          >
-                            Ch {ch.number}
-                          </span>
-                          {ch.title}
-                        </p>
-                        <p className={`mt-1 text-[11px] ${ch.dipped ? 'text-[#A85A3A]' : 'text-[#8A7C6D]'}`}>
-                          {ch.shift}
-                        </p>
-                      </div>
-                      <span className="mt-1 inline-flex shrink-0 items-center gap-3 rounded-full bg-[#F6EFE4] px-8 py-2 text-[11px] tabular-nums text-[#6B5A49]">
-                        <Clock size={10} aria-hidden="true" />
-                        {ch.minutes}m
-                      </span>
-                    </li>
-                  ))}
-                  <li className="relative flex items-center justify-between gap-10">
-                    <span
-                      aria-hidden="true"
-                      className="absolute -left-26 flex size-18 items-center justify-center rounded-full border border-dashed border-[#C79A52] bg-[#FFFDF9]"
-                    >
-                      <span className="size-5 rounded-full bg-[#D69E02]" />
-                    </span>
-                    <p className="truncate text-[13px] font-medium text-[#7A4A0B]">
-                      Up next · Ch {session.nextChapter.number}: {session.nextChapter.title}
-                    </p>
-                    <span className="shrink-0 text-[11px] font-medium tabular-nums text-[#9A5B0C]">
-                      {session.nextChapter.minutes}m
-                    </span>
-                  </li>
-                </ol>
-              </div>
-
-              <div className="flex items-center gap-10 rounded-[14px] bg-[#FAF5EC] px-12 py-10 text-[12px]">
-                <span className="flex size-24 shrink-0 items-center justify-center rounded-full bg-[#FFF1D4] text-[#A86209]">
-                  <Sparkles size={12} aria-hidden="true" />
-                </span>
-                <span className="min-w-0 flex-1 truncate text-[#6B5A49]">
-                  Helping most: <strong className="font-semibold text-[#231910]">{session.topDriver}</strong>
-                </span>
-              </div>
-
-              <div className="flex items-center gap-8">
-                <button
-                  type="button"
-                  onClick={onContinue}
-                  className="u-press inline-flex h-44 flex-1 items-center justify-center gap-7 rounded-full bg-[#331B04] px-16 text-[13px] font-semibold text-white shadow-[0_8px_20px_-10px_rgba(51,27,4,0.55)]"
-                >
-                  <Play size={12} fill="currentColor" aria-hidden="true" />
-                  {dip
-                    ? `Gentle Ch. ${session.nextChapter.number} · ${session.nextChapter.minutes}m`
-                    : `Continue Ch. ${session.nextChapter.number} · ${session.nextChapter.minutes}m`}
-                </button>
-                {onWatchStory && (
-                  <button
-                    type="button"
-                    onClick={onWatchStory}
-                    className="u-press inline-flex h-44 items-center gap-5 rounded-full border border-[#E2D8C8] bg-[#FAF6EF] px-14 text-[12px] font-medium text-[#331B04]"
-                  >
-                    Story
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
+      <div className="mt-16 flex items-center gap-10 rounded-[14px] bg-[#FAF5EC] px-12 py-10 text-[13px]">
+        <Sparkles size={14} aria-hidden="true" className="shrink-0 text-[#A86209]" />
+        <span className="min-w-0 flex-1 text-[#6B5A49]">
+          What helped most: <strong className="font-semibold text-[#231910]">{session.topDriver}</strong>
+        </span>
       </div>
-    </article>
+
+      <div className="mt-14 flex flex-wrap gap-x-18 gap-y-4">
+        <button type="button" onClick={onContinue} className="u-press inline-flex min-h-[44px] items-center gap-6 text-[13px] font-medium text-[#8A4B08]">
+          <Play size={12} fill="currentColor" aria-hidden="true" />
+          {dip ? 'Gentle' : 'Continue'} Ch {session.nextChapter.number} · {session.nextChapter.minutes} min
+        </button>
+        {onWatchStory && (
+          <button type="button" onClick={onWatchStory} className="u-press inline-flex min-h-[44px] items-center text-[13px] font-medium text-[#8A4B08]">
+            Watch your story
+          </button>
+        )}
+      </div>
+    </V13Dialog>
   )
 }
 
@@ -407,7 +357,10 @@ export default function ProgressV13({
 }) {
   const navigate = useNavigate()
   const [storyOpen, setStoryOpen] = useState(false)
+  // U272: Journey details open as pop-ups, not accordions.
   const [detailsOpen, setDetailsOpen] = useState(false)
+  const [patternOpen, setPatternOpen] = useState(false)
+  const [openJourneyId, setOpenJourneyId] = useState<string | null>(null)
   const [adaptation, setAdaptation] = useState<AdaptationNotice | null>(() =>
     summarizeAdaptationNotice(onboardingAnswers()?.wearable),
   )
@@ -429,7 +382,7 @@ export default function ProgressV13({
   const calm = useMemo(() => buildCalmOverview(overview), [overview])
 
 
-  const [expandedJourneyId, setExpandedJourneyId] = useState<string>('night-rain-sleep')
+  const openJourney = overview.journeys.find((j) => j.id === openJourneyId) ?? null
 
   function resumePausedSources() {
     if (!adaptation?.pausedIds.length) return
@@ -592,16 +545,7 @@ export default function ProgressV13({
 
               <div className="flex flex-col gap-12">
                 {overview.journeys.map((session) => (
-                  <SanctuaryJourneyCard
-                    key={session.id}
-                    session={session}
-                    expanded={expandedJourneyId === session.id}
-                    onToggle={() =>
-                      setExpandedJourneyId((current) => (current === session.id ? '' : session.id))
-                    }
-                    onContinue={() => navigate(`/chat/${session.slug}`)}
-                    onWatchStory={session.isPrimary ? () => setStoryOpen(true) : undefined}
-                  />
+                  <SanctuaryJourneyCard key={session.id} session={session} onOpen={() => setOpenJourneyId(session.id)} />
                 ))}
               </div>
 
@@ -615,7 +559,13 @@ export default function ProgressV13({
                 data-v13-patterns=""
                 className="overflow-hidden rounded-[24px] border border-[#EDE5D9] bg-surface-default shadow-[0_12px_32px_-24px_rgba(44,27,10,0.2)]"
               >
-                <div className="flex items-start gap-12 p-16">
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  data-v13-pattern-open=""
+                  onClick={() => setPatternOpen(true)}
+                  className="u-press flex w-full items-start gap-12 p-16 text-left"
+                >
                   <span
                     aria-hidden="true"
                     className={`flex size-38 shrink-0 items-center justify-center rounded-[13px] ${
@@ -624,18 +574,19 @@ export default function ProgressV13({
                   >
                     <Clock size={17} strokeWidth={1.85} />
                   </span>
-                  <div className="min-w-0 flex-1">
-                    <p className={`text-[11px] font-semibold ${isRough ? 'text-[#B4532A]' : 'text-[#9A5B0C]'}`}>
+                  <span className="block min-w-0 flex-1">
+                    <span className={`block text-[11px] font-semibold ${isRough ? 'text-[#B4532A]' : 'text-[#9A5B0C]'}`}>
                       When you tend to dip
-                    </p>
-                    <p className="mt-2 text-[15px] font-medium leading-[20px] text-[#231910]">
+                    </span>
+                    <span className="block mt-2 text-[15px] font-medium leading-[20px] text-[#231910]">
                       {overview.triggerPattern.window}
-                    </p>
-                    <p className="mt-3 text-[12px] leading-[17px] text-[#7A6B5C]">
+                    </span>
+                    <span className="block mt-3 line-clamp-2 text-[12px] leading-[17px] text-[#7A6B5C]">
                       {overview.triggerPattern.detail}
-                    </p>
-                  </div>
-                </div>
+                    </span>
+                  </span>
+                  <ChevronRight size={16} aria-hidden="true" className="mt-2 shrink-0 text-[#B09B82]" />
+                </button>
 
                 <div className="border-t border-[#F1E9DD] bg-[#FCF9F3] px-16 py-13">
                   <p className="text-[11px] font-medium text-[#8A7C6D]">In your words</p>
@@ -663,35 +614,17 @@ export default function ProgressV13({
                 </div>
               </section>
 
-              {/* Quiet enclosed deep dive */}
-              <div className="rounded-[22px] border border-[#EDE5D9] bg-surface-default px-16 py-14">
-                <button
-                  type="button"
-                  onClick={() => setDetailsOpen((o) => !o)}
-                  aria-expanded={detailsOpen}
-                  className="u-press flex w-full items-center justify-between text-[13px] font-medium text-[#5C4D3D]"
-                >
-                  <span>Full trajectory &amp; check-ins</span>
-                  <ChevronDown
-                    size={16}
-                    aria-hidden="true"
-                    className={`transition-transform ${detailsOpen ? 'rotate-180' : ''}`}
-                  />
-                </button>
-                <div className="u-collapse" data-open={detailsOpen ? 'true' : 'false'}>
-                  <div>
-                    {detailsOpen && (
-                      <div className="mt-16 rounded-20 bg-background-default p-12 text-text-primary">
-                        <Suspense fallback={<div className="h-[320px] rounded-16 bg-surface-default" />}>
-                          <ProgressAnalyticsV6 />
-                        </Suspense>
-                        <h3 className="mt-20 text-[16px] font-medium text-text-primary">In your words</h3>
-                        <FeelingProgress />
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
+              {/* Full trajectory & check-ins: a row that opens a pop-up (U272) */}
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                data-v13-trajectory-open=""
+                onClick={() => setDetailsOpen(true)}
+                className="u-press flex min-h-[56px] w-full items-center justify-between rounded-[22px] border border-[#EDE5D9] bg-surface-default px-16 text-left text-[14px] font-medium text-[#5C4D3D]"
+              >
+                <span>Full trajectory &amp; check-ins</span>
+                <ChevronRight size={16} aria-hidden="true" className="text-[#B09B82]" />
+              </button>
             </>
           )}
         </div>
@@ -703,7 +636,87 @@ export default function ProgressV13({
       {/* TAB 4 — DATA SOURCES (v2 Sanctuary with universal toggles) */}
       {tab === 'Connect' && <DataSourcesV13 variant={2} onRequest={onRequestSource} />}
 
+      {openJourney && (
+        <JourneyDetailSheet
+          session={openJourney}
+          onClose={() => setOpenJourneyId(null)}
+          onChat={() => navigate(journeyChatUrl(openJourney))}
+          onContinue={() => navigate(`/chat/${openJourney.slug}`)}
+          onWatchStory={
+            openJourney.isPrimary
+              ? () => {
+                  setOpenJourneyId(null)
+                  setStoryOpen(true)
+                }
+              : undefined
+          }
+        />
+      )}
+
+      {patternOpen && (
+        <V13Dialog
+          name="pattern"
+          eyebrow="When you tend to dip"
+          title={overview.triggerPattern.window}
+          onClose={() => setPatternOpen(false)}
+          footer={<DialogActions label="Talk about this in chat" onChat={() => navigate(patternChatUrl(overview.triggerPattern))} onClose={() => setPatternOpen(false)} />}
+        >
+          <p className="text-[15px] leading-[22px] text-[#231910]">{overview.triggerPattern.detail}</p>
+          <p className="mt-18 text-[12px] font-medium text-[#7A6B5C]">In your words</p>
+          <p className="mt-4 text-[14px] leading-[20px] text-[#5C4D3D]">
+            Earlier you said {listWords(overview.wordShift.earlier)}; lately, {listWords(overview.wordShift.now)}.
+          </p>
+          <p className="mt-14 text-[13px] leading-[19px] text-[#7A6B5C]">
+            Nothing here is a verdict. Aurelia uses it to time the gentler chapters for when they help most.
+          </p>
+        </V13Dialog>
+      )}
+
+      {detailsOpen && (
+        <V13Dialog
+          name="trajectory"
+          eyebrow="From your own check-ins"
+          title="Full trajectory & check-ins"
+          onClose={() => setDetailsOpen(false)}
+          footer={<DialogActions label="Talk about this in chat" onChat={() => navigate(TRAJECTORY_CHAT_URL)} onClose={() => setDetailsOpen(false)} />}
+        >
+          <Suspense fallback={<div className="h-[320px] rounded-16 bg-surface-default" />}>
+            <ProgressAnalyticsV6 />
+          </Suspense>
+          <h3 className="mt-20 text-[16px] font-medium text-text-primary">In your words</h3>
+          <FeelingProgress />
+        </V13Dialog>
+      )}
+
       {storyOpen && <StoryV13 overview={overview} onClose={() => setStoryOpen(false)} />}
+    </div>
+  )
+}
+
+function listWords(words: readonly string[]): string {
+  const low = words.map((w) => `“${w.toLowerCase()}”`)
+  return low.length > 1 ? `${low.slice(0, -1).join(', ')} and ${low[low.length - 1]}` : (low[0] ?? '')
+}
+
+function DialogActions({ label, onChat, onClose }: { label: string; onChat: () => void; onClose: () => void }) {
+  return (
+    <div className="flex flex-col gap-8">
+      <button
+        type="button"
+        data-autofocus=""
+        onClick={onChat}
+        className="u-press inline-flex h-48 w-full items-center justify-center gap-8 rounded-full bg-[#331B04] text-[14px] font-semibold text-white"
+      >
+        <MessageCircle size={16} aria-hidden="true" />
+        {label}
+      </button>
+      <button
+        type="button"
+        onClick={onClose}
+        className="u-press inline-flex h-44 w-full items-center justify-center rounded-full text-[14px] font-medium text-[#5C4D3D]"
+      >
+        Close
+      </button>
     </div>
   )
 }

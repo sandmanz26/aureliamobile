@@ -12,6 +12,7 @@ import { DEFAULT_SENT_DEMO_ASK, feelingLabelFor, parseChatSearch } from '../v13/
 import type { ParsedChatSearch } from '../v13/chatParams'
 import { ChatDummyMusicStripV13 } from '../v13/ChatDummyMusicStripV13'
 import { useV13 } from '../v13/useV13'
+import { chatRecordFrom, findRecentChat, madeLabel, messagesOf, recordRecentChat } from '../v13/recentChats'
 import { resolveDummyAudioSrc } from '../audio/dummyTracks'
 import { PageMeta } from '../components/PageMeta'
 import { ChatComposer } from '../components/chat/ChatComposer'
@@ -311,10 +312,12 @@ export function ChatPage() {
   useEffect(() => {
     if (!v4 || slug || messages !== OPENING_MESSAGES) return
     if (chatQuery.state) return
+    // v13 (U272): /chat?thread=<id> reopens a recorded thread below instead.
+    if (v13 && new URLSearchParams(location.search).has('thread')) return
     if (routeState?.fresh || routeState?.start || routeState?.recreate || routeState?.challenge) return
     reset([])
     ownThreadEvent(routeState?.ask)
-  }, [v4, slug, messages, routeState, chatQuery.state, reset])
+  }, [v4, v13, slug, messages, routeState, chatQuery.state, location.search, reset])
 
   // Onboarding's "Build my first session" builds as soon as Aurelia has
   // proposed: they have answered everything already, so a second "Apply"
@@ -682,6 +685,34 @@ export function ChatPage() {
     urlStateHandled.current = key
     applyUrlState(chatQuery)
   }, [chatQuery, location.key, location.search, slug])
+
+  // v13 (U272): Home's "Recent" lists your own conversations. /chat?thread=<id>
+  // reopens one from its record; every thread with something you said is
+  // recorded as it changes, with what it made.
+  const threadId = v13 && !slug ? new URLSearchParams(location.search).get('thread') : null
+  const threadHandled = useRef<string | null>(null)
+  const reopenThread = useEffectEvent((id: string) => {
+    const chat = findRecentChat(id)
+    if (!chat) return
+    setTyping(false)
+    reset(messagesOf(chat))
+  })
+  useEffect(() => {
+    if (!threadId) return
+    const key = `${location.key}:${threadId}`
+    if (threadHandled.current === key) return
+    threadHandled.current = key
+    reopenThread(threadId)
+  }, [threadId, location.key])
+
+  useEffect(() => {
+    // The demo conversation is nobody's own thread.
+    if (!v13 || messages === OPENING_MESSAGES) return
+    const built = sessionSlug ? versions.length > 1 : versions.length > 0
+    const made = built ? madeLabel(findSession(draft.slug), sessionNameOf(draft.title)) : null
+    const record = chatRecordFrom(messages, made, sessionSlug)
+    if (record) recordRecentChat(record)
+  }, [v13, messages, versions, draft, sessionSlug])
 
   /**
    * A door's state is spent once it has been played out.
