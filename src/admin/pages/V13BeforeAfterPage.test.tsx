@@ -39,8 +39,8 @@ describe('Admin Changelog -> v13 visual UI states & PDF export', () => {
 
     expect(container.querySelector('[data-admin-v13-brief]')).toBeTruthy()
     expect(container.querySelectorAll('[data-v13-compare]').length).toBe(11)
-    expect(container.querySelectorAll('[data-v13-state-shot]').length).toBe(26)
-    expect(container.querySelectorAll('img').length).toBe(30)
+    expect(container.querySelectorAll('[data-v13-state-shot]').length).toBe(27)
+    expect(container.querySelectorAll('img').length).toBe(31)
     expect(container.querySelector('table')).toBeNull()
 
     const pdfLink = container.querySelector('[data-v13-export-pdf]') as HTMLAnchorElement | null
@@ -75,7 +75,7 @@ describe('Admin Changelog -> v13 visual UI states & PDF export', () => {
 
     const report = document.querySelector('[data-print-report="v13-before-after"]')
     expect(report).toBeTruthy()
-    expect(report?.querySelectorAll('img').length).toBe(30)
+    expect(report?.querySelectorAll('img').length).toBe(31)
     expect(report?.textContent).toContain('Design v13 — Visual Upgrade & UI States')
 
     act(() => fireEvent.click(screen.getByRole('button', { name: /Print or save as PDF/i })))

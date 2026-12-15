@@ -547,6 +547,14 @@ export const UI_VERSIONS: UiVersion[] = [
               caption: 'The hero card now plays the business owner’s film, with their image as the poster.',
               changes: ['Film plays inline on tap, with sound', 'Poster image until then', 'Same card size, radius and play button'],
             },
+            {
+              key: 'progress',
+              screen: 'Progress',
+              before: '/versions/v13/before-progress-overview.webp',
+              after: '/versions/v13/progress-overview-calm.webp',
+              caption: 'Overview as one calm story: how you’ve felt, a soft curve, one next step.',
+              changes: ['A greeting in plain words, no scores', 'A soft 4-week curve with where you’re heading', 'Two facts and one Continue'],
+            },
           ],
           changes: [
             {
@@ -572,6 +580,7 @@ export const UI_VERSIONS: UiVersion[] = [
               group: 'Progress (v1–v4 switcher)',
               items: [
                 'Simplified Journey, Plan, and Data sources tabs with an in-page v1–v4 switcher (Clarity, Sanctuary, Focus, Nocturne).',
+                'Overview tells one calm story: how you’ve been feeling in plain words, a soft curve from 4 weeks ago to now, two facts and one next step. The range toggle, points, scale and stat cards are gone; patterns moved to Journey.',
               ],
             },
             {

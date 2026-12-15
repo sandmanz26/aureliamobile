@@ -22,6 +22,9 @@ every time — that is the whole point of it existing.
 ### 2026-12-15 — Design v13 Discover: the business owner's film in the hero card (U270, J364)
 
 Consumer, staging only, v13 only: the Discover hero card shows the business owner's image and plays their film inline, with sound, on tap. Media in `public/media/v13/`, not precached. v1–v12 and the other v13 cards unchanged.
+### 2026-12-15 — Design v13 Progress Overview as one calm story (U269, J363)
+
+Consumer, staging only, v13 only: Progress → Overview is a greeting in plain words, one soft curve without numbers, two facts and one next step, for First time, Active and Rough. The range toggle, points, scale, guide and stat cards are gone; patterns moved to Journey. v1–v12 unchanged.
 
 Reached: `web_app` and `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
 

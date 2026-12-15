@@ -246,3 +246,17 @@
   - **Competitor Research (`/admin/reports/competitor-research`):** Annual Subscription Price Positioning Horizontal Bar (8 rivals + Aurelia `$89/yr` target line) + Why Subscribers Churn Donut (`31%` Success Paradox · `22%` Rough Week · `47%` Other).
   - **Competitors (`/admin/reports/competitors`):** Core 4 Annual Price Horizontal Bar + Closed-Loop Product Depth Grouped Column (`0–5`).
   - **Number Checks (`/admin/reports/metrics`):** Data Quality Audit Split Donut (`Consistent`/`Mismatch`/`Untraceable`) + Audited Figures per Report Horizontal Bar.
+
+---
+
+## 19. Progress → Overview as one calm story (U269, J363; `src/v13/CalmOverviewV13.tsx`, `src/v13/calmOverview.ts`)
+
+The business owner read the Overview as a widget dashboard. It is now one story per state: a greeting in plain words, one soft curve with no numbers (4 weeks ago → Now, a faint "where you're heading" marker), two facts, one next step. The range toggle, "Synthesised from…", the points pill, the 0–100 axis, the How-to-read guide and the stat cards left the Overview; patterns and the full trajectory moved to Journey. The source line is a tiny sentence under the story ("This is based on your daily check-ins. Data sources"). The state switcher sits under the title. Copy follows `docs/research/v9-simplicity.md`: second person, short sentences, feelings and moments, no metrics words.
+
+**Visible words on the Overview at 402px (whole tab, signed in, measured in the browser):**
+
+| State | Before | After |
+| --- | --- | --- |
+| First time | 112 | 77 |
+| Active | 284 | 69 |
+| Rough | 303 | 90 |
