@@ -1,5 +1,5 @@
 import { ArrowRight, Play } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import type { CalmOverview } from './calmOverview'
 
 /**
@@ -19,7 +19,6 @@ export function CalmOverviewV13({
   onNext: () => void
   onStory?: () => void
 }) {
-  const [aboutOpen, setAboutOpen] = useState(false)
   const first = calm.demoState === 'first_time'
   const rough = calm.demoState === 'rough'
 
@@ -52,32 +51,22 @@ export function CalmOverviewV13({
 
         <CalmCurve curve={calm.curve} goal={calm.goal} rough={rough} />
 
-        {!first && (
+        {!first && onStory && (
           <div className="mt-14 flex flex-wrap items-center gap-x-16 gap-y-6 text-[13px]">
-            {onStory && (
-              <button
-                type="button"
-                onClick={onStory}
-                aria-label="Watch your journey"
-                className="u-press inline-flex items-center gap-6 font-medium text-[#8A4B08]"
-              >
-                <Play size={10} fill="currentColor" aria-hidden="true" />
-                Watch your month
-              </button>
-            )}
             <button
               type="button"
-              aria-expanded={aboutOpen}
-              data-v13-calm-about=""
-              onClick={() => setAboutOpen((o) => !o)}
-              className="u-press font-medium text-[#7A6B5C] underline decoration-[#D9CEBE] underline-offset-4"
+              onClick={onStory}
+              aria-label="Watch your journey"
+              className="u-press inline-flex items-center gap-6 font-medium text-[#8A4B08]"
             >
-              About this
+              <Play size={10} fill="currentColor" aria-hidden="true" />
+              Watch your month
             </button>
           </div>
         )}
-        {aboutOpen && (
-          <p data-v13-calm-about-text="" className="mt-8 text-[13px] leading-[19px] text-[#6B5A49]">
+        {/* U273: the note is always visible, quiet caption text, no disclosure. */}
+        {!first && (
+          <p data-v13-calm-about-text="" className="mt-10 text-[12px] leading-[18px] text-[#8A7C6D]">
             This picture comes from your check-ins and the words you use in chats. It’s a gentle guide, never a grade.
           </p>
         )}

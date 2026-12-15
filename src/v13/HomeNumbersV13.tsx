@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 import { readJourney } from '../lib/journey'
 import { V13_GOLD_TEXT } from './meCover'
-import { v13NumberRows, type V13NumberRow } from './homeNumbers'
+import { v13HomeNumbers, type V13NumberRow } from './homeNumbers'
 
 const GOLD = '#F2B705'
 const GOLD_SOFT = '#FBE3A1'
@@ -45,20 +45,29 @@ function Glyph({ row }: { row: V13NumberRow }) {
  * tinted by the gold gradient), gold glyphs, then help and Discover.
  */
 export default function HomeNumbersV13() {
-  const list = readJourney()?.checkIns ?? []
-  const rows = v13NumberRows(list)
-  const empty = list.length === 0
+  // U273: no check-ins yet → a fixed, labelled example (never dashes); the
+  // person's own figures replace it from the first check-in.
+  const { rows, example } = v13HomeNumbers(readJourney()?.checkIns ?? [])
 
   return (
     <section data-v13-numbers="" aria-labelledby="v13-numbers" className="mt-32 text-left">
       <div className="flex items-baseline justify-between gap-12">
-        <h2 id="v13-numbers" className="text-style-title-large text-text-primary">Your numbers</h2>
+        <h2 id="v13-numbers" className="flex items-center gap-8 text-style-title-large text-text-primary">
+          Your numbers
+          {example && (
+            <span data-v13-numbers-example="" className="rounded-full bg-[#F6EFE4] px-8 py-2 text-[11px] font-medium leading-[15px] tracking-normal text-[#7A6B5C]">
+              Example
+            </span>
+          )}
+        </h2>
         <Link to="/wellness" className="u-tap text-style-label shrink-0 font-semibold text-[#C98A00]">
           See all
         </Link>
       </div>
       <p className="text-style-label-regular mt-4 text-text-secondary">
-        {empty ? 'Your first check-in will show here, after your first chapter.' : 'From your own check-ins. Nothing here is a score to keep.'}
+        {example
+          ? 'What this looks like after a few chapters. Yours replaces it after your first check-in.'
+          : 'From your own check-ins. Nothing here is a score to keep.'}
       </p>
       <div className="mt-14 rounded-[20px] border border-border-subtle bg-surface-default px-16 shadow-[0_8px_24px_-18px_rgba(51,27,4,0.25)]">
         {rows.map((r, i) => (
@@ -71,8 +80,8 @@ export default function HomeNumbersV13() {
               <p className="text-style-label-regular text-text-secondary">{r.label}</p>
               <p className="mt-2 flex flex-wrap items-baseline gap-x-6">
                 <span
-                  className={`text-style-headline tabular-nums ${r.id === 'left' && !empty ? 'bg-clip-text text-transparent' : 'text-text-primary'}`}
-                  style={r.id === 'left' && !empty ? { backgroundImage: V13_GOLD_TEXT } : undefined}
+                  className={`text-style-headline tabular-nums ${r.id === 'left' ? 'bg-clip-text text-transparent' : 'text-text-primary'}`}
+                  style={r.id === 'left' ? { backgroundImage: V13_GOLD_TEXT } : undefined}
                 >
                   {r.value}
                 </span>
