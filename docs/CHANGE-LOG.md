@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-15 — Design v13: fixed-height Home hero, no feeling shelf, Example numbers, About as a caption (U273, J369)
+
+Consumer, staging only, v13 only: the Start from a feeling photo shelf is gone (the feeling chips stay); the hero's personal line is one line with an ellipsis and the headline always two lines, signed in or out; Your numbers shows a labelled Example until the first check-in; Progress → Overview shows where the picture comes from as a caption instead of an About this disclosure. v1–v12 unchanged.
+
+Reached: `web_app` and `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-15 — Design v13: Recent chats, Your numbers at the end, Journey pop-ups (U272, J368)
 
 Consumer, staging only, v13 only: Home's Recent lists your last three chats and reopens them; Your numbers and its help list close the page as on v12.4; Progress → Journey details open in a pop-up (sheet on mobile, dialog on desktop) with Talk about this in chat. v1–v12 unchanged.
