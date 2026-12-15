@@ -1,6 +1,6 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J362** · updated 15 Dec 2026
+**Covers up to J363** · updated 15 Dec 2026
 
 The short, current working knowledge for any AI (or developer) picking this up.
 Read this, then `docs/HANDOFF.md` ("Start here for a new agent", then §4 for
@@ -10,6 +10,7 @@ the state now). History lives in HANDOFF §17, `WORK-JOURNAL.md`,
 **Cold start: read `docs/HANDOFF-AI-2026-12-10.md` first** (J347, U258; it supersedes `HANDOFF-AI-2026-12-09.md`): one self-contained snapshot of the orientation (branches, the deploy check, production probably still on `4a26cab`, `web_prod` 125 commits behind), every standing rule with its intent, workflow and traps, the full admin and consumer inventory, the key models and values, the reports and how to rebuild them, every A-row, the decisions (approved and pending), prioritised next steps and the local WIP branches. This file stays the short, current rulebook beside it.
 
 ## 0 · Standing rules (deduplicated, current)
+- **v13 Progress Overview (U269, J363, staging):** one calm story in `CalmOverviewV13` with copy and curve in `src/v13/calmOverview.ts` (pure, tested). No scores, ranges, axis numbers or metrics words on the Overview ("pts", "synthesised", "comfort scale", "multi-chapter journeys"); the test checks it. Patterns and the full trajectory live on Journey now. The state switcher sits under the title so the review pen cannot cover it.
 - **v13 Home Your numbers (U268, J362, staging):** signed-in v13 Home shows `HomeNumbersV13` above the composer; rows come from `src/v13/homeNumbers.ts`, reading `aurelia.journey` (mood 1–5, kept on its own scale) and `v13MonthTotals`, so Home and Me never disagree. A dip is espresso with "a softer stretch", never red. Not for v12 or below, not for signed-out Home.
 - **v13 Me (U267, J361, staging):** your own Me on v13 is `MeCoverV13` (v12 cover layout, white surfaces, gold gradient from v8's CTA stops; helpers in `src/v13/meCover.ts`). Counts read `aurelia.journey` check-ins this month, not the v10 store. Do not widen it to v12 or below.
 - **Design v13, AI Brain v9 and Admin Changelog (U265–U266, J359–J360, 14–15 Dec, staging only):** v13 (`RELEASES.uiV13`, `src/v13/`) is branched off **v8**, not v12: `isV9Branch(ui)` (`ui >= 9 && ui !== 13`) keeps `useV9`…`useV12` false on 13, so v9–v12 CSS and screens must never be widened to 13. Progress has its own in-page v1–v4 switcher; the top Design picker stays a single `v13`. AI Brain v9: thinking 96, built 73, AKP backend 100, 125/125 StateFlip plans, but 118 are `origin: 'model-composed'` drafts awaiting wellness review — never present them as reviewed; production stays 2 and `REAL_WORLD` stays honest. The Dashboard still scores **v11** (`CURRENT_DESIGN = 11`); moving it to 13 is a separate request that must update every Dashboard section at once. `/admin/changelog` is the one place for v6–v13 before / after (old `/admin/versions/v*` routes still work) and sits second in the sidebar. Trap: U265 was pushed without its records; write J/U, patch, CHANGE-LOG, HANDOFF §4/§17, this file and `docs/requests/` in the same push. `admin_cms` is still at `d419e8f`.

@@ -21,6 +21,7 @@
 
 | # | Ask | From | Status |
 | --- | --- | --- | --- |
+| A103 | The v13 Progress Overview feels like a widget dashboard: simplify it, keep it meaningful, and write it as a calm, warm wellness app about how the person feels | relayed by the product owner, J363 | on staging (U269, J363): StagingBar → v13 → Progress → Overview (First time / Active / Rough) |
 | A102 | Add the v12.4 "Your numbers" section to the v13 Home for signed-in people, in Aurelia's light branding (white, gold gradient, espresso, Mulish), not the dark look | relayed by the product owner, J362 | on staging (U268, J362): StagingBar → v13 → sign in → Create |
 | A101 | Use the v12 "Me" cover layout for the v13 profile, in Aurelia's tone: white and the yellow/gold gradient | relayed by the product owner, J361 | on staging (U267, J361): StagingBar → v13 → Me |
 | A100 | Validate the market fit of the product through AI simulation, as the stand-in until real users exist | relayed by the product owner, J352 | on staging (U263, J352): Admin → Dashboard, simulated market validation (1,000 agents × 30 days, six criteria against the product goals, calibrated to published benchmarks, PDF); real validation not tested |
