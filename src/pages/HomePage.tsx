@@ -33,6 +33,8 @@ import { HOME_AMBIENT_SRC, useHomeAmbientAudio } from '../v13/useHomeAmbientAudi
 import { SignedOutStickyBarV13 } from '../v13/SignedOutStickyBarV13'
 import { StartFromFeelingV13 } from '../v13/StartFromFeelingV13'
 import { useV13 } from '../v13/useV13'
+// v13 (U268): "Your numbers" for a signed-in person, in Aurelia's light tone.
+const HomeNumbersV13 = lazy(() => import('../v13/HomeNumbersV13'))
 
 // v10 (U261): a plan for every brief, and one Next for you card. Both load the AI brain, lazily.
 const FlipPlanCardV10 = lazy(() => import('../v10/FlipPlanCardV10'))
@@ -450,6 +452,11 @@ export function HomePage() {
           frame. One rule, one gap. */}
       <div className="mx-auto max-w-[960px] px-20 lg:px-24">
         {member && journey && !v12 && <NextChapterCard journey={journey} />}
+        {v13 && member && (
+          <Suspense fallback={null}>
+            <HomeNumbersV13 />
+          </Suspense>
+        )}
         {/* Hero */}
         <section className="relative pt-24 text-center">
           {/* Figma "Ellipse 6" — a 252 circle of #FFE682 at 60%, under a 224

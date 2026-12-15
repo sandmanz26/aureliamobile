@@ -532,6 +532,14 @@ export const UI_VERSIONS: UiVersion[] = [
               changes: ['Cover photo with your avatar on a gold ring', 'This month and Working on cards', 'Gold edit button'],
             },
             {
+              key: 'home-numbers',
+              screen: 'Create (signed in)',
+              before: '/versions/v13/before-home-numbers.webp',
+              after: '/versions/v13/home-numbers.webp',
+              caption: 'Your numbers from the v12.4 Today, in Aurelia’s light tone: one white card, gold glyphs, espresso figures.',
+              changes: ['How you left, change per chapter, time for you, chapters', 'Same totals as Me, from your own check-ins', 'Need someone now? and Explore other sessions'],
+            },
+            {
               key: 'progress',
               screen: 'Progress',
               before: '/versions/v13/before-progress-overview.webp',
@@ -546,6 +554,7 @@ export const UI_VERSIONS: UiVersion[] = [
               items: [
                 'Subtle Identity AKP personalized heading hints when signed in (e.g. “Adam, your evening suggestions”).',
                 '“Start from a feeling” photo cards (Sleep, Breathe, Calm, Focus, Reset, Unwind) added directly to the Homepage.',
+                '“Your numbers” for signed-in people: four rows from their own check-ins (the same totals as Me), then Need someone now? and Explore other sessions.',
               ],
             },
             {

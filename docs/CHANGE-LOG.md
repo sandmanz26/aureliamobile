@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-15 — Design v13 Home: Your numbers in white and gold (U268, J362)
+
+Consumer, staging only, v13 only, signed in: Home shows "Your numbers" (how you left, change per chapter, time for you, chapters, from your own check-ins, the same totals as Me) in one white card with gold glyphs, then Need someone now? and Explore other sessions, above the composer. Signed-out Home and v1–v12 unchanged.
+
+Reached: `web_app` and `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-15 — Design v13 Me: cover layout in white and gold (U267, J361)
 
 Consumer, staging only, v13 only: own Me opens on the sanctuary cover photo with the avatar on a gold ring, This month and Working on cards, and a gold edit button. v1–v12 unchanged.
