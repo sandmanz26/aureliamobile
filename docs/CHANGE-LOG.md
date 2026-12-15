@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-15 — Design v13: Recent chats, Your numbers at the end, Journey pop-ups (U272, J368)
+
+Consumer, staging only, v13 only: Home's Recent lists your last three chats and reopens them; Your numbers and its help list close the page as on v12.4; Progress → Journey details open in a pop-up (sheet on mobile, dialog on desktop) with Talk about this in chat. v1–v12 unchanged.
+
+Reached: `web_app` and `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-15 — Handoff snapshot of 15 Dec, and the chat-only answers recorded (U271, J365 to J367)
 
 Documents only, no app code: `docs/HANDOFF-AI-2026-12-15.md` (supersedes the 10 Dec snapshot, which points to it), the status check of other agents' work (J365), the business owner's decision to keep four bottom tabs (J366, A105, no code change) and this entry's own request (J367); O63 to O65 marked addressed by v11, O66 to O68 added.

@@ -260,3 +260,15 @@ The business owner read the Overview as a widget dashboard. It is now one story 
 | First time | 112 | 77 |
 | Active | 284 | 69 |
 | Rough | 303 | 90 |
+
+---
+
+## 20. Recent chats, Your numbers at the end, Journey pop-ups (U272, J368; `src/v13/RecentChatsV13.tsx`, `src/v13/recentChats.ts`, `src/v13/V13Dialog.tsx`, `src/v13/journeyDetail.ts`)
+
+**Home reads top to bottom as: next chapter, ask, feelings, Recent, suggestions, then Your numbers and help.** Doing comes first and reflection last, which is where v12.4's Today puts the numbers; the help list stays directly under them so "Need someone now?" is never far from a low number.
+
+**Recent is your conversations, not the catalogue.** One white card, rows of at least 60px with hairline dividers: the gold mark in a pale gold circle, the first brief on one truncated line, then "2h ago · made a 10-min sleep session" (or "still talking"), and a gold chevron. Three rows at most. No "See all", because no list of chats exists yet; adding one is the natural next step once there is a backend.
+
+**Empty: keep the heading, one quiet line** ("Your conversations with Aurelia will appear here."). Hiding it was the alternative; keeping it wins because Create is where conversations start, the line tells a new person that Aurelia keeps them, and the page does not change shape after the first chat. It costs one line, no card, no illustration.
+
+**Journey: a row opens a pop-up; nothing unfolds in the list.** The list stays scannable (three rows fit on one screen at 402px), and the details get a whole sheet: the arc ("Restless mind → Deep sleep"), how it has felt in plain words with the curve, chapters with minutes and the next one, what helped most, then "Talk about this in chat" (primary, pre-fills the composer with the journey, never sends) and Close. Continue and Story stay as quiet links inside. "When you tend to dip" and "Full trajectory & check-ins" use the same pop-up. Sheet below `lg`, centred dialog from `lg`, through a portal; focus moves to the primary action, Tab is trapped, Escape and the backdrop close it, focus returns to the row.

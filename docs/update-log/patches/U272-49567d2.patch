@@ -1,0 +1,1500 @@
+From 49567d2560e635ef3431de59dce4d8ebedbbe49f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 15 Dec 2026 17:15:17 +0000
+Subject: [PATCH] v13 Home Recent chats, Your numbers at the end, Journey
+ pop-ups (U272, J368)
+
+Home (v13, signed in): "Recent" lists your last three chats from a small
+per-thread record (first brief, when, what it made) and reopens the thread
+at /chat?thread=<id>; an empty state is one quiet line. "Your numbers" and
+its help list moved to the bottom of the page, as on v12.4.
+Progress -> Journey (v13): journeys, "When you tend to dip" and "Full
+trajectory & check-ins" open a portal pop-up (sheet below lg, dialog from
+lg; focus trap, Escape, backdrop, focus return) with "Talk about this in
+chat", which opens /chat pre-filled through chatParams.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/admin/data/v13Brief.ts                  |  18 +-
+ src/admin/pages/V13BeforeAfterPage.test.tsx |   6 +-
+ src/pages/ChatPage.tsx                      |  33 +-
+ src/pages/HomePage.tsx                      |  23 +-
+ src/v13/ProgressV13.tsx                     | 497 ++++++++++----------
+ src/v13/RecentChatsV13.tsx                  |  54 +++
+ src/v13/V13Dialog.tsx                       | 119 +++++
+ src/v13/journeyDetail.ts                    |  47 ++
+ src/v13/journeyDialog.test.tsx              | 103 ++++
+ src/v13/recentChats.test.ts                 |  78 +++
+ src/v13/recentChats.ts                      | 142 ++++++
+ src/v13/v13.test.tsx                        |  12 +-
+ src/versions/versions.ts                    |  24 +-
+ 13 files changed, 894 insertions(+), 262 deletions(-)
+ create mode 100644 src/v13/RecentChatsV13.tsx
+ create mode 100644 src/v13/V13Dialog.tsx
+ create mode 100644 src/v13/journeyDetail.ts
+ create mode 100644 src/v13/journeyDialog.test.tsx
+ create mode 100644 src/v13/recentChats.test.ts
+ create mode 100644 src/v13/recentChats.ts
+
+diff --git a/src/admin/data/v13Brief.ts b/src/admin/data/v13Brief.ts
+index efd1a14..1a7ac63 100644
+--- a/src/admin/data/v13Brief.ts
++++ b/src/admin/data/v13Brief.ts
+@@ -125,6 +125,16 @@ export const V13_COMPARISONS: readonly V13ScreenComparison[] = [
+         stateTag: 'State · Chips selected',
+         caption: 'TabBar swaps to sticky Start Session Chat + Cancel',
+       },
++      {
++        src: '/versions/v13/home-recent.webp',
++        stateTag: 'State · Recent chats',
++        caption: 'Your last three chats: first brief, when, what it made (U272)',
++      },
++      {
++        src: '/versions/v13/home-numbers.webp',
++        stateTag: 'State · Page end',
++        caption: 'Your numbers and Need someone now? close the page, as on v12.4 (U272)',
++      },
+     ],
+   },
+   {
+@@ -288,15 +298,15 @@ export const V13_COMPARISONS: readonly V13ScreenComparison[] = [
+     area: 'Journey & Plan',
+     title: 'Active dip case in Journey & 6-week Plan Roadmap',
+     reason: 'Users needed realistic dips and a visible multi-week graduation path.',
+-    uxImpact: 'Multi-chapter sessions with active 8m dip recovery + Mood → Habit → Skill Roadmap.',
++    uxImpact: 'Journeys open in a pop-up with Talk about this in chat (U272) + Mood → Habit → Skill Roadmap.',
+     validationLift: 'Solves the 31% Success Paradox churn.',
+     liveLinks: [{ label: 'Open /wellness', to: '/wellness' }],
+     afterLabel: 'v13 UI States',
+     afterShots: [
+       {
+-        src: '/versions/v13/progress-journey-dip.png',
+-        stateTag: 'State · Journey dip',
+-        caption: 'Unwind After Work dip curve + 8m gentle adjustment',
++        src: '/versions/v13/journey-popup.webp',
++        stateTag: 'State · Journey pop-up',
++        caption: 'Mood in plain words, chapters, what helped, Talk about this in chat (U272)',
+       },
+       {
+         src: '/versions/v13/progress-plan-roadmap.png',
+diff --git a/src/admin/pages/V13BeforeAfterPage.test.tsx b/src/admin/pages/V13BeforeAfterPage.test.tsx
+index 2a6c3d9..549a394 100644
+--- a/src/admin/pages/V13BeforeAfterPage.test.tsx
++++ b/src/admin/pages/V13BeforeAfterPage.test.tsx
+@@ -39,8 +39,8 @@ describe('Admin Changelog -> v13 visual UI states & PDF export', () => {
+ 
+     expect(container.querySelector('[data-admin-v13-brief]')).toBeTruthy()
+     expect(container.querySelectorAll('[data-v13-compare]').length).toBe(11)
+-    expect(container.querySelectorAll('[data-v13-state-shot]').length).toBe(27)
+-    expect(container.querySelectorAll('img').length).toBe(31)
++    expect(container.querySelectorAll('[data-v13-state-shot]').length).toBe(29)
++    expect(container.querySelectorAll('img').length).toBe(33)
+     expect(container.querySelector('table')).toBeNull()
+ 
+     const pdfLink = container.querySelector('[data-v13-export-pdf]') as HTMLAnchorElement | null
+@@ -75,7 +75,7 @@ describe('Admin Changelog -> v13 visual UI states & PDF export', () => {
+ 
+     const report = document.querySelector('[data-print-report="v13-before-after"]')
+     expect(report).toBeTruthy()
+-    expect(report?.querySelectorAll('img').length).toBe(31)
++    expect(report?.querySelectorAll('img').length).toBe(33)
+     expect(report?.textContent).toContain('Design v13 — Visual Upgrade & UI States')
+ 
+     act(() => fireEvent.click(screen.getByRole('button', { name: /Print or save as PDF/i })))
+diff --git a/src/pages/ChatPage.tsx b/src/pages/ChatPage.tsx
+index 9768621..b5d23a6 100644
+--- a/src/pages/ChatPage.tsx
++++ b/src/pages/ChatPage.tsx
+@@ -12,6 +12,7 @@ import { DEFAULT_SENT_DEMO_ASK, feelingLabelFor, parseChatSearch } from '../v13/
+ import type { ParsedChatSearch } from '../v13/chatParams'
+ import { ChatDummyMusicStripV13 } from '../v13/ChatDummyMusicStripV13'
+ import { useV13 } from '../v13/useV13'
++import { chatRecordFrom, findRecentChat, madeLabel, messagesOf, recordRecentChat } from '../v13/recentChats'
+ import { resolveDummyAudioSrc } from '../audio/dummyTracks'
+ import { PageMeta } from '../components/PageMeta'
+ import { ChatComposer } from '../components/chat/ChatComposer'
+@@ -311,10 +312,12 @@ export function ChatPage() {
+   useEffect(() => {
+     if (!v4 || slug || messages !== OPENING_MESSAGES) return
+     if (chatQuery.state) return
++    // v13 (U272): /chat?thread=<id> reopens a recorded thread below instead.
++    if (v13 && new URLSearchParams(location.search).has('thread')) return
+     if (routeState?.fresh || routeState?.start || routeState?.recreate || routeState?.challenge) return
+     reset([])
+     ownThreadEvent(routeState?.ask)
+-  }, [v4, slug, messages, routeState, chatQuery.state, reset])
++  }, [v4, v13, slug, messages, routeState, chatQuery.state, location.search, reset])
+ 
+   // Onboarding's "Build my first session" builds as soon as Aurelia has
+   // proposed: they have answered everything already, so a second "Apply"
+@@ -683,6 +686,34 @@ export function ChatPage() {
+     applyUrlState(chatQuery)
+   }, [chatQuery, location.key, location.search, slug])
+ 
++  // v13 (U272): Home's "Recent" lists your own conversations. /chat?thread=<id>
++  // reopens one from its record; every thread with something you said is
++  // recorded as it changes, with what it made.
++  const threadId = v13 && !slug ? new URLSearchParams(location.search).get('thread') : null
++  const threadHandled = useRef<string | null>(null)
++  const reopenThread = useEffectEvent((id: string) => {
++    const chat = findRecentChat(id)
++    if (!chat) return
++    setTyping(false)
++    reset(messagesOf(chat))
++  })
++  useEffect(() => {
++    if (!threadId) return
++    const key = `${location.key}:${threadId}`
++    if (threadHandled.current === key) return
++    threadHandled.current = key
++    reopenThread(threadId)
++  }, [threadId, location.key])
++
++  useEffect(() => {
++    // The demo conversation is nobody's own thread.
++    if (!v13 || messages === OPENING_MESSAGES) return
++    const built = sessionSlug ? versions.length > 1 : versions.length > 0
++    const made = built ? madeLabel(findSession(draft.slug), sessionNameOf(draft.title)) : null
++    const record = chatRecordFrom(messages, made, sessionSlug)
++    if (record) recordRecentChat(record)
++  }, [v13, messages, versions, draft, sessionSlug])
++
+   /**
+    * A door's state is spent once it has been played out.
+    *
+diff --git a/src/pages/HomePage.tsx b/src/pages/HomePage.tsx
+index c820789..ccdc44c 100644
+--- a/src/pages/HomePage.tsx
++++ b/src/pages/HomePage.tsx
+@@ -35,6 +35,8 @@ import { StartFromFeelingV13 } from '../v13/StartFromFeelingV13'
+ import { useV13 } from '../v13/useV13'
+ // v13 (U268): "Your numbers" for a signed-in person, in Aurelia's light tone.
+ const HomeNumbersV13 = lazy(() => import('../v13/HomeNumbersV13'))
++// v13 (U272): Create's Recent lists your own chats, not catalogue sessions.
++const RecentChatsV13 = lazy(() => import('../v13/RecentChatsV13'))
+ 
+ // v10 (U261): a plan for every brief, and one Next for you card. Both load the AI brain, lazily.
+ const FlipPlanCardV10 = lazy(() => import('../v10/FlipPlanCardV10'))
+@@ -452,11 +454,6 @@ export function HomePage() {
+           frame. One rule, one gap. */}
+       <div className="mx-auto max-w-[960px] px-20 lg:px-24">
+         {member && journey && !v12 && <NextChapterCard journey={journey} />}
+-        {v13 && member && (
+-          <Suspense fallback={null}>
+-            <HomeNumbersV13 />
+-          </Suspense>
+-        )}
+         {/* Hero */}
+         <section className="relative pt-24 text-center">
+           {/* Figma "Ellipse 6" — a 252 circle of #FFE682 at 60%, under a 224
+@@ -690,7 +687,14 @@ export function HomePage() {
+           // v4 (U051): Create keeps one way to start (Ask) and the
+           // conversations in progress. Quick Start's kinds live on as the
+           // rotating examples in Ask; visitors still get the cards.
+-          <RecentConversations numbered={v13} />
++          v13 ? (
++            // v13 (U272): your own recent chats, not catalogue sessions.
++            <Suspense fallback={null}>
++              <RecentChatsV13 />
++            </Suspense>
++          ) : (
++            <RecentConversations />
++          )
+         ) : v2 ? (
+           <div className="lg:mt-40 [&>section]:lg:mt-0">{quickStartSection}</div>
+         ) : (
+@@ -980,6 +984,13 @@ export function HomePage() {
+           </div>
+         </section>
+         )}
++        {/* v13 (U272): Your numbers and its help list close the page, where
++            v12.4's Today keeps them; U268 had them above the hero. */}
++        {v13 && member && (
++          <Suspense fallback={null}>
++            <HomeNumbersV13 />
++          </Suspense>
++        )}
+       </div>
+     </div>
+   )
+diff --git a/src/v13/ProgressV13.tsx b/src/v13/ProgressV13.tsx
+index 7afd829..f688c40 100644
+--- a/src/v13/ProgressV13.tsx
++++ b/src/v13/ProgressV13.tsx
+@@ -1,10 +1,11 @@
+ import {
+   ArrowRight,
+   Check,
+-  ChevronDown,
++  ChevronRight,
+   Clock,
+   Compass,
+   Feather,
++  MessageCircle,
+   Moon,
+   Play,
+   Sparkles,
+@@ -42,6 +43,8 @@ import { buildCalmOverview, sourceNoteText } from './calmOverview'
+ import { CalmOverviewV13 } from './CalmOverviewV13'
+ import { StoryV13 } from './StoryV13'
+ import { WellnessGraphV13 } from './WellnessGraphV13'
++import { V13Dialog } from './V13Dialog'
++import { TRAJECTORY_CHAT_URL, journeyChatUrl, journeyDates, moodInWords, patternChatUrl } from './journeyDetail'
+ 
+ const ProgressAnalyticsV6 = lazy(() => import('../components/wellness/ProgressAnalyticsV6'))
+ 
+@@ -151,19 +154,17 @@ function TabsBarSanctuary({
+   )
+ }
+ 
+-/** Organic photographic multi-chapter Journey card with expressive interactive spline & timeline. */
++/**
++ * A Journey row (U272): the summary only, one tap opens its pop-up. It used
++ * to unfold in place as an accordion; the details now live in
++ * `JourneyDetailSheet`, so the list stays a list.
++ */
+ function SanctuaryJourneyCard({
+   session,
+-  expanded,
+-  onToggle,
+-  onContinue,
+-  onWatchStory,
++  onOpen,
+ }: {
+   session: JourneyChatSession
+-  expanded: boolean
+-  onToggle: () => void
+-  onContinue: () => void
+-  onWatchStory?: () => void
++  onOpen: () => void
+ }) {
+   const delta = session.nowScore - session.startScore
+   const dip = session.mood === 'dip'
+@@ -175,58 +176,41 @@ function SanctuaryJourneyCard({
+     <article
+       data-journey-session={session.id}
+       data-journey-mood={session.mood}
+-      className={`scroll-mt-[112px] overflow-hidden rounded-[24px] border transition-all ${
+-        expanded
+-          ? dip
+-            ? 'border-[#E7C6B3] bg-[#FFFDFB] shadow-[0_18px_40px_-28px_rgba(110,48,20,0.28)]'
+-            : 'border-[#E6D7C2] bg-[#FFFDF9] shadow-[0_18px_40px_-28px_rgba(44,27,10,0.3)]'
+-          : 'border-[#EDE5D9] bg-surface-default shadow-[0_8px_24px_-20px_rgba(44,27,10,0.2)]'
+-      }`}
++      className="overflow-hidden rounded-[24px] border border-[#EDE5D9] bg-surface-default shadow-[0_8px_24px_-20px_rgba(44,27,10,0.2)]"
+     >
+       <button
+         type="button"
+-        aria-expanded={expanded}
+-        onClick={(e) => {
+-          const card = e.currentTarget.closest('article')
+-          onToggle()
+-          if (!expanded && card && typeof card.scrollIntoView === 'function') {
+-            window.requestAnimationFrame(() => card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }))
+-          }
+-        }}
+-        className="flex w-full items-center gap-14 p-16 text-left"
++        aria-haspopup="dialog"
++        onClick={onOpen}
++        className="u-press block w-full text-left"
+       >
+-        <div className="relative size-54 shrink-0 overflow-hidden rounded-[16px] bg-[#241503] shadow-sm">
+-          <img src={visual.photo} alt="" className="size-full object-cover" />
+-          <span
+-            aria-hidden="true"
+-            className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent"
+-          />
+-          <span
+-            aria-hidden="true"
+-            className="absolute bottom-5 right-5 flex size-20 items-center justify-center rounded-full bg-white/92 text-[#331B04] shadow-sm"
+-          >
+-            <DomainIcon size={11} strokeWidth={2.2} />
++        <span className="flex w-full items-center gap-14 p-16">
++          <span className="relative size-54 shrink-0 overflow-hidden rounded-[16px] bg-[#241503] shadow-sm">
++            <img src={visual.photo} alt="" className="size-full object-cover" />
++            <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
++            <span
++              aria-hidden="true"
++              className="absolute bottom-5 right-5 flex size-20 items-center justify-center rounded-full bg-white/92 text-[#331B04] shadow-sm"
++            >
++              <DomainIcon size={11} strokeWidth={2.2} />
++            </span>
+           </span>
+-        </div>
+ 
+-        <div className="min-w-0 flex-1">
+-          <div className="flex items-center gap-6">
+-            <span className={`text-[11px] font-semibold ${dip ? 'text-[#B4532A]' : 'text-[#9A5B0C]'}`}>
+-              {session.phase}
++          <span className="min-w-0 flex-1">
++            <span className="flex items-center gap-6">
++              <span className={`text-[11px] font-semibold ${dip ? 'text-[#B4532A]' : 'text-[#9A5B0C]'}`}>{session.phase}</span>
++              <span aria-hidden="true" className="text-[11px] text-[#C8BAA6]">·</span>
++              <span className="truncate text-[12px] tabular-nums text-text-secondary">
++                {session.chaptersDone} of {session.totalChapters} chapters
++              </span>
+             </span>
+-            <span aria-hidden="true" className="text-[11px] text-[#C8BAA6]">·</span>
+-            <span className="truncate text-[12px] tabular-nums text-text-secondary">
+-              {session.chaptersDone} of {session.totalChapters} chapters
++            <span className="mt-2 block truncate text-[17px] font-medium leading-[22px] tracking-[-0.015em] text-[#231910]">
++              {session.title}
+             </span>
+-          </div>
+-          <h3 className="mt-2 truncate text-[17px] font-medium leading-[22px] tracking-[-0.015em] text-[#231910]">
+-            {session.title}
+-          </h3>
+-          <p className="mt-2 truncate text-[12px] text-[#7A6B5C]">{session.flipLabel}</p>
+-        </div>
++            <span className="mt-2 block truncate text-[12px] text-[#7A6B5C]">{session.flipLabel}</span>
++          </span>
+ 
+-        <div className="flex shrink-0 flex-col items-end gap-6">
+-          {!expanded && (
++          <span className="flex shrink-0 flex-col items-end gap-6">
+             <span
+               className={`inline-flex items-center gap-4 rounded-full px-9 py-3 text-[11px] font-semibold ${
+                 dip ? 'bg-[#FBEAE2] text-[#A84820]' : 'bg-[#EAF5EC] text-[#2E6F3E]'
+@@ -234,22 +218,14 @@ function SanctuaryJourneyCard({
+             >
+               {dip && <TrendingDown size={11} strokeWidth={2.3} aria-hidden="true" />}
+               {dip ? 'Dipping' : delta >= 10 ? 'Improving' : 'Steadier'}
+-              <span className="font-medium tabular-nums opacity-75">{session.nowScore}/100</span>
+             </span>
+-          )}
+-          <ChevronDown
+-            size={15}
+-            aria-hidden="true"
+-            className={`text-[#8A7C6D] transition-transform ${expanded ? 'rotate-180' : ''}`}
+-          />
+-        </div>
+-      </button>
+-
+-      {!expanded && (
+-        <div className="px-16 pb-14">
+-          <div className="h-5 w-full overflow-hidden rounded-full bg-[#F2EAE0]">
+-            <div
+-              className="h-full rounded-full transition-all"
++            <ChevronRight size={16} aria-hidden="true" className="text-[#B09B82]" />
++          </span>
++        </span>
++        <span className="block px-16 pb-14">
++          <span className="block h-5 w-full overflow-hidden rounded-full bg-[#F2EAE0]">
++            <span
++              className="block h-full rounded-full"
+               style={{
+                 width: `${pct}%`,
+                 background: dip
+@@ -257,135 +233,109 @@ function SanctuaryJourneyCard({
+                   : `linear-gradient(90deg, ${visual.barFrom}, ${visual.barTo})`,
+               }}
+             />
+-          </div>
+-        </div>
+-      )}
+-
+-      <div className="u-collapse" data-open={expanded ? 'true' : 'false'}>
+-        <div>
+-          {expanded && (
+-            <div className="flex flex-col gap-16 px-16 pb-18">
+-              {/* Expressive interactive spline graph inside warm sanctuary well */}
+-              <div className={`rounded-[18px] px-14 py-12 ${dip ? 'bg-[#FCF3ED]' : 'bg-[#FAF5EC]'}`}>
+-                <WellnessGraphV13 points={session.points} tone="light" mood={session.mood} compact />
+-              </div>
++          </span>
++        </span>
++      </button>
++    </article>
++  )
++}
+ 
+-              {/* Compassionate recovery note whenever a journey dips */}
+-              {dip && session.recoveryNote && (
+-                <div
+-                  data-journey-dip-note=""
+-                  className="flex items-start gap-10 rounded-[16px] border border-[#EBC9B5] bg-[#FDF4EE] px-13 py-11"
+-                >
+-                  <span
+-                    aria-hidden="true"
+-                    className="mt-1 flex size-26 shrink-0 items-center justify-center rounded-full bg-[#F7DEC9] text-[#A84820]"
+-                  >
+-                    <Feather size={13} strokeWidth={2} />
+-                  </span>
+-                  <div className="min-w-0 flex-1">
+-                    <p className="text-[12px] font-semibold text-[#7A3214]">Gentle adjustment active</p>
+-                    <p className="mt-2 text-[12px] leading-[17px] text-[#7D5642]">{session.recoveryNote}</p>
+-                  </div>
+-                </div>
+-              )}
++/** The Journey pop-up (U272): summary, mood in words, chapters, what helped, then chat. */
++function JourneyDetailSheet({
++  session,
++  onClose,
++  onChat,
++  onContinue,
++  onWatchStory,
++}: {
++  session: JourneyChatSession
++  onClose: () => void
++  onChat: () => void
++  onContinue: () => void
++  onWatchStory?: () => void
++}) {
++  const dip = session.mood === 'dip'
++  return (
++    <V13Dialog
++      name={`journey-${session.id}`}
++      eyebrow={journeyDates(session)}
++      title={session.title}
++      onClose={onClose}
++      footer={<DialogActions label="Talk about this in chat" onChat={onChat} onClose={onClose} />}
++    >
++      <p className="text-[14px] leading-[20px] text-[#5C4D3D]">{session.flipLabel}</p>
++
++      <div className={`mt-14 rounded-[18px] px-14 py-12 ${dip ? 'bg-[#FCF3ED]' : 'bg-[#FAF5EC]'}`}>
++        <p className="text-[12px] font-medium text-[#7A6B5C]">How it has felt</p>
++        <p data-journey-mood-words="" className="mt-2 text-[15px] leading-[21px] text-[#231910]">
++          {moodInWords(session)}
++        </p>
++        <div className="mt-8">
++          <WellnessGraphV13 points={session.points} tone="light" mood={session.mood} compact />
++        </div>
++      </div>
+ 
+-              {/* Connected vertical chapter timeline */}
+-              <div className="flex flex-col gap-10">
+-                <p className="text-[12px] font-medium text-[#7A6B5C]">Chapter journey</p>
+-                <ol className="relative flex flex-col gap-12 pl-26">
+-                  <span
+-                    aria-hidden="true"
+-                    className={`absolute bottom-10 left-[8px] top-10 w-[1.5px] ${
+-                      dip
+-                        ? 'bg-gradient-to-b from-[#E5B35C] via-[#DF8D66] to-[#E5DDD0]'
+-                        : 'bg-gradient-to-b from-[#E5B35C] via-[#E5B35C]/70 to-[#E5DDD0]'
+-                    }`}
+-                  />
+-                  {session.chapterLog.map((ch) => (
+-                    <li key={ch.number} className="relative flex items-start justify-between gap-10">
+-                      <span
+-                        aria-hidden="true"
+-                        className={`absolute -left-26 top-1 flex size-18 items-center justify-center rounded-full ring-2 ring-[#FFFDF9] ${
+-                          ch.dipped
+-                            ? 'bg-[#FBE4D8] text-[#B4532A]'
+-                            : 'bg-[#FFF2D8] text-[#9A5B0C]'
+-                        }`}
+-                      >
+-                        {ch.dipped ? <TrendingDown size={10} strokeWidth={2.5} /> : <Check size={10} strokeWidth={3} />}
+-                      </span>
+-                      <div className="min-w-0 flex-1">
+-                        <p className="truncate text-[13px] font-medium leading-[18px] text-[#231910]">
+-                          <span
+-                            className={`mr-5 font-semibold tabular-nums ${
+-                              ch.dipped ? 'text-[#B4532A]' : 'text-[#9A5B0C]'
+-                            }`}
+-                          >
+-                            Ch {ch.number}
+-                          </span>
+-                          {ch.title}
+-                        </p>
+-                        <p className={`mt-1 text-[11px] ${ch.dipped ? 'text-[#A85A3A]' : 'text-[#8A7C6D]'}`}>
+-                          {ch.shift}
+-                        </p>
+-                      </div>
+-                      <span className="mt-1 inline-flex shrink-0 items-center gap-3 rounded-full bg-[#F6EFE4] px-8 py-2 text-[11px] tabular-nums text-[#6B5A49]">
+-                        <Clock size={10} aria-hidden="true" />
+-                        {ch.minutes}m
+-                      </span>
+-                    </li>
+-                  ))}
+-                  <li className="relative flex items-center justify-between gap-10">
+-                    <span
+-                      aria-hidden="true"
+-                      className="absolute -left-26 flex size-18 items-center justify-center rounded-full border border-dashed border-[#C79A52] bg-[#FFFDF9]"
+-                    >
+-                      <span className="size-5 rounded-full bg-[#D69E02]" />
+-                    </span>
+-                    <p className="truncate text-[13px] font-medium text-[#7A4A0B]">
+-                      Up next · Ch {session.nextChapter.number}: {session.nextChapter.title}
+-                    </p>
+-                    <span className="shrink-0 text-[11px] font-medium tabular-nums text-[#9A5B0C]">
+-                      {session.nextChapter.minutes}m
+-                    </span>
+-                  </li>
+-                </ol>
+-              </div>
++      {dip && session.recoveryNote && (
++        <div data-journey-dip-note="" className="mt-12 flex items-start gap-10 rounded-[16px] bg-[#FDF4EE] px-13 py-11">
++          <Feather size={14} strokeWidth={2} aria-hidden="true" className="mt-2 shrink-0 text-[#A84820]" />
++          <p className="text-[13px] leading-[18px] text-[#7D5642]">{session.recoveryNote}</p>
++        </div>
++      )}
+ 
+-              <div className="flex items-center gap-10 rounded-[14px] bg-[#FAF5EC] px-12 py-10 text-[12px]">
+-                <span className="flex size-24 shrink-0 items-center justify-center rounded-full bg-[#FFF1D4] text-[#A86209]">
+-                  <Sparkles size={12} aria-hidden="true" />
+-                </span>
+-                <span className="min-w-0 flex-1 truncate text-[#6B5A49]">
+-                  Helping most: <strong className="font-semibold text-[#231910]">{session.topDriver}</strong>
+-                </span>
+-              </div>
++      <p className="mt-18 text-[12px] font-medium text-[#7A6B5C]">Chapters</p>
++      <ol className="mt-6">
++        {session.chapterLog.map((ch, i) => (
++          <li
++            key={ch.number}
++            className={`flex min-h-[52px] items-center gap-12 py-8 ${i ? 'border-t border-[#EFE8DD]' : ''}`}
++          >
++            <span
++              aria-hidden="true"
++              className={`flex size-24 shrink-0 items-center justify-center rounded-full ${
++                ch.dipped ? 'bg-[#FBE4D8] text-[#B4532A]' : 'bg-[#FFF2D8] text-[#9A5B0C]'
++              }`}
++            >
++              {ch.dipped ? <TrendingDown size={12} strokeWidth={2.4} /> : <Check size={12} strokeWidth={3} />}
++            </span>
++            <span className="min-w-0 flex-1">
++              <span className="block truncate text-[14px] text-[#231910]">
++                Ch {ch.number} · {ch.title}
++              </span>
++              <span className={`block text-[12px] ${ch.dipped ? 'text-[#A85A3A]' : 'text-[#8A7C6D]'}`}>{ch.shift}</span>
++            </span>
++            <span className="shrink-0 text-[12px] tabular-nums text-[#8A7C6D]">{ch.minutes} min</span>
++          </li>
++        ))}
++        <li className="flex min-h-[52px] items-center gap-12 border-t border-[#EFE8DD] py-8">
++          <span aria-hidden="true" className="flex size-24 shrink-0 items-center justify-center rounded-full border border-dashed border-[#C79A52]">
++            <span className="size-6 rounded-full bg-[#D69E02]" />
++          </span>
++          <span className="min-w-0 flex-1 truncate text-[14px] text-[#7A4A0B]">
++            Up next · Ch {session.nextChapter.number} · {session.nextChapter.title}
++          </span>
++          <span className="shrink-0 text-[12px] tabular-nums text-[#9A5B0C]">{session.nextChapter.minutes} min</span>
++        </li>
++      </ol>
++
++      <div className="mt-16 flex items-center gap-10 rounded-[14px] bg-[#FAF5EC] px-12 py-10 text-[13px]">
++        <Sparkles size={14} aria-hidden="true" className="shrink-0 text-[#A86209]" />
++        <span className="min-w-0 flex-1 text-[#6B5A49]">
++          What helped most: <strong className="font-semibold text-[#231910]">{session.topDriver}</strong>
++        </span>
++      </div>
+ 
+-              <div className="flex items-center gap-8">
+-                <button
+-                  type="button"
+-                  onClick={onContinue}
+-                  className="u-press inline-flex h-44 flex-1 items-center justify-center gap-7 rounded-full bg-[#331B04] px-16 text-[13px] font-semibold text-white shadow-[0_8px_20px_-10px_rgba(51,27,4,0.55)]"
+-                >
+-                  <Play size={12} fill="currentColor" aria-hidden="true" />
+-                  {dip
+-                    ? `Gentle Ch. ${session.nextChapter.number} · ${session.nextChapter.minutes}m`
+-                    : `Continue Ch. ${session.nextChapter.number} · ${session.nextChapter.minutes}m`}
+-                </button>
+-                {onWatchStory && (
+-                  <button
+-                    type="button"
+-                    onClick={onWatchStory}
+-                    className="u-press inline-flex h-44 items-center gap-5 rounded-full border border-[#E2D8C8] bg-[#FAF6EF] px-14 text-[12px] font-medium text-[#331B04]"
+-                  >
+-                    Story
+-                  </button>
+-                )}
+-              </div>
+-            </div>
+-          )}
+-        </div>
++      <div className="mt-14 flex flex-wrap gap-x-18 gap-y-4">
++        <button type="button" onClick={onContinue} className="u-press inline-flex min-h-[44px] items-center gap-6 text-[13px] font-medium text-[#8A4B08]">
++          <Play size={12} fill="currentColor" aria-hidden="true" />
++          {dip ? 'Gentle' : 'Continue'} Ch {session.nextChapter.number} · {session.nextChapter.minutes} min
++        </button>
++        {onWatchStory && (
++          <button type="button" onClick={onWatchStory} className="u-press inline-flex min-h-[44px] items-center text-[13px] font-medium text-[#8A4B08]">
++            Watch your story
++          </button>
++        )}
+       </div>
+-    </article>
++    </V13Dialog>
+   )
+ }
+ 
+@@ -407,7 +357,10 @@ export default function ProgressV13({
+ }) {
+   const navigate = useNavigate()
+   const [storyOpen, setStoryOpen] = useState(false)
++  // U272: Journey details open as pop-ups, not accordions.
+   const [detailsOpen, setDetailsOpen] = useState(false)
++  const [patternOpen, setPatternOpen] = useState(false)
++  const [openJourneyId, setOpenJourneyId] = useState<string | null>(null)
+   const [adaptation, setAdaptation] = useState<AdaptationNotice | null>(() =>
+     summarizeAdaptationNotice(onboardingAnswers()?.wearable),
+   )
+@@ -429,7 +382,7 @@ export default function ProgressV13({
+   const calm = useMemo(() => buildCalmOverview(overview), [overview])
+ 
+ 
+-  const [expandedJourneyId, setExpandedJourneyId] = useState<string>('night-rain-sleep')
++  const openJourney = overview.journeys.find((j) => j.id === openJourneyId) ?? null
+ 
+   function resumePausedSources() {
+     if (!adaptation?.pausedIds.length) return
+@@ -592,16 +545,7 @@ export default function ProgressV13({
+ 
+               <div className="flex flex-col gap-12">
+                 {overview.journeys.map((session) => (
+-                  <SanctuaryJourneyCard
+-                    key={session.id}
+-                    session={session}
+-                    expanded={expandedJourneyId === session.id}
+-                    onToggle={() =>
+-                      setExpandedJourneyId((current) => (current === session.id ? '' : session.id))
+-                    }
+-                    onContinue={() => navigate(`/chat/${session.slug}`)}
+-                    onWatchStory={session.isPrimary ? () => setStoryOpen(true) : undefined}
+-                  />
++                  <SanctuaryJourneyCard key={session.id} session={session} onOpen={() => setOpenJourneyId(session.id)} />
+                 ))}
+               </div>
+ 
+@@ -615,7 +559,13 @@ export default function ProgressV13({
+                 data-v13-patterns=""
+                 className="overflow-hidden rounded-[24px] border border-[#EDE5D9] bg-surface-default shadow-[0_12px_32px_-24px_rgba(44,27,10,0.2)]"
+               >
+-                <div className="flex items-start gap-12 p-16">
++                <button
++                  type="button"
++                  aria-haspopup="dialog"
++                  data-v13-pattern-open=""
++                  onClick={() => setPatternOpen(true)}
++                  className="u-press flex w-full items-start gap-12 p-16 text-left"
++                >
+                   <span
+                     aria-hidden="true"
+                     className={`flex size-38 shrink-0 items-center justify-center rounded-[13px] ${
+@@ -624,18 +574,19 @@ export default function ProgressV13({
+                   >
+                     <Clock size={17} strokeWidth={1.85} />
+                   </span>
+-                  <div className="min-w-0 flex-1">
+-                    <p className={`text-[11px] font-semibold ${isRough ? 'text-[#B4532A]' : 'text-[#9A5B0C]'}`}>
++                  <span className="block min-w-0 flex-1">
++                    <span className={`block text-[11px] font-semibold ${isRough ? 'text-[#B4532A]' : 'text-[#9A5B0C]'}`}>
+                       When you tend to dip
+-                    </p>
+-                    <p className="mt-2 text-[15px] font-medium leading-[20px] text-[#231910]">
++                    </span>
++                    <span className="block mt-2 text-[15px] font-medium leading-[20px] text-[#231910]">
+                       {overview.triggerPattern.window}
+-                    </p>
+-                    <p className="mt-3 text-[12px] leading-[17px] text-[#7A6B5C]">
++                    </span>
++                    <span className="block mt-3 line-clamp-2 text-[12px] leading-[17px] text-[#7A6B5C]">
+                       {overview.triggerPattern.detail}
+-                    </p>
+-                  </div>
+-                </div>
++                    </span>
++                  </span>
++                  <ChevronRight size={16} aria-hidden="true" className="mt-2 shrink-0 text-[#B09B82]" />
++                </button>
+ 
+                 <div className="border-t border-[#F1E9DD] bg-[#FCF9F3] px-16 py-13">
+                   <p className="text-[11px] font-medium text-[#8A7C6D]">In your words</p>
+@@ -663,35 +614,17 @@ export default function ProgressV13({
+                 </div>
+               </section>
+ 
+-              {/* Quiet enclosed deep dive */}
+-              <div className="rounded-[22px] border border-[#EDE5D9] bg-surface-default px-16 py-14">
+-                <button
+-                  type="button"
+-                  onClick={() => setDetailsOpen((o) => !o)}
+-                  aria-expanded={detailsOpen}
+-                  className="u-press flex w-full items-center justify-between text-[13px] font-medium text-[#5C4D3D]"
+-                >
+-                  <span>Full trajectory &amp; check-ins</span>
+-                  <ChevronDown
+-                    size={16}
+-                    aria-hidden="true"
+-                    className={`transition-transform ${detailsOpen ? 'rotate-180' : ''}`}
+-                  />
+-                </button>
+-                <div className="u-collapse" data-open={detailsOpen ? 'true' : 'false'}>
+-                  <div>
+-                    {detailsOpen && (
+-                      <div className="mt-16 rounded-20 bg-background-default p-12 text-text-primary">
+-                        <Suspense fallback={<div className="h-[320px] rounded-16 bg-surface-default" />}>
+-                          <ProgressAnalyticsV6 />
+-                        </Suspense>
+-                        <h3 className="mt-20 text-[16px] font-medium text-text-primary">In your words</h3>
+-                        <FeelingProgress />
+-                      </div>
+-                    )}
+-                  </div>
+-                </div>
+-              </div>
++              {/* Full trajectory & check-ins: a row that opens a pop-up (U272) */}
++              <button
++                type="button"
++                aria-haspopup="dialog"
++                data-v13-trajectory-open=""
++                onClick={() => setDetailsOpen(true)}
++                className="u-press flex min-h-[56px] w-full items-center justify-between rounded-[22px] border border-[#EDE5D9] bg-surface-default px-16 text-left text-[14px] font-medium text-[#5C4D3D]"
++              >
++                <span>Full trajectory &amp; check-ins</span>
++                <ChevronRight size={16} aria-hidden="true" className="text-[#B09B82]" />
++              </button>
+             </>
+           )}
+         </div>
+@@ -703,7 +636,87 @@ export default function ProgressV13({
+       {/* TAB 4 — DATA SOURCES (v2 Sanctuary with universal toggles) */}
+       {tab === 'Connect' && <DataSourcesV13 variant={2} onRequest={onRequestSource} />}
+ 
++      {openJourney && (
++        <JourneyDetailSheet
++          session={openJourney}
++          onClose={() => setOpenJourneyId(null)}
++          onChat={() => navigate(journeyChatUrl(openJourney))}
++          onContinue={() => navigate(`/chat/${openJourney.slug}`)}
++          onWatchStory={
++            openJourney.isPrimary
++              ? () => {
++                  setOpenJourneyId(null)
++                  setStoryOpen(true)
++                }
++              : undefined
++          }
++        />
++      )}
++
++      {patternOpen && (
++        <V13Dialog
++          name="pattern"
++          eyebrow="When you tend to dip"
++          title={overview.triggerPattern.window}
++          onClose={() => setPatternOpen(false)}
++          footer={<DialogActions label="Talk about this in chat" onChat={() => navigate(patternChatUrl(overview.triggerPattern))} onClose={() => setPatternOpen(false)} />}
++        >
++          <p className="text-[15px] leading-[22px] text-[#231910]">{overview.triggerPattern.detail}</p>
++          <p className="mt-18 text-[12px] font-medium text-[#7A6B5C]">In your words</p>
++          <p className="mt-4 text-[14px] leading-[20px] text-[#5C4D3D]">
++            Earlier you said {listWords(overview.wordShift.earlier)}; lately, {listWords(overview.wordShift.now)}.
++          </p>
++          <p className="mt-14 text-[13px] leading-[19px] text-[#7A6B5C]">
++            Nothing here is a verdict. Aurelia uses it to time the gentler chapters for when they help most.
++          </p>
++        </V13Dialog>
++      )}
++
++      {detailsOpen && (
++        <V13Dialog
++          name="trajectory"
++          eyebrow="From your own check-ins"
++          title="Full trajectory & check-ins"
++          onClose={() => setDetailsOpen(false)}
++          footer={<DialogActions label="Talk about this in chat" onChat={() => navigate(TRAJECTORY_CHAT_URL)} onClose={() => setDetailsOpen(false)} />}
++        >
++          <Suspense fallback={<div className="h-[320px] rounded-16 bg-surface-default" />}>
++            <ProgressAnalyticsV6 />
++          </Suspense>
++          <h3 className="mt-20 text-[16px] font-medium text-text-primary">In your words</h3>
++          <FeelingProgress />
++        </V13Dialog>
++      )}
++
+       {storyOpen && <StoryV13 overview={overview} onClose={() => setStoryOpen(false)} />}
+     </div>
+   )
+ }
++
++function listWords(words: readonly string[]): string {
++  const low = words.map((w) => `“${w.toLowerCase()}”`)
++  return low.length > 1 ? `${low.slice(0, -1).join(', ')} and ${low[low.length - 1]}` : (low[0] ?? '')
++}
++
++function DialogActions({ label, onChat, onClose }: { label: string; onChat: () => void; onClose: () => void }) {
++  return (
++    <div className="flex flex-col gap-8">
++      <button
++        type="button"
++        data-autofocus=""
++        onClick={onChat}
++        className="u-press inline-flex h-48 w-full items-center justify-center gap-8 rounded-full bg-[#331B04] text-[14px] font-semibold text-white"
++      >
++        <MessageCircle size={16} aria-hidden="true" />
++        {label}
++      </button>
++      <button
++        type="button"
++        onClick={onClose}
++        className="u-press inline-flex h-44 w-full items-center justify-center rounded-full text-[14px] font-medium text-[#5C4D3D]"
++      >
++        Close
++      </button>
++    </div>
++  )
++}
+diff --git a/src/v13/RecentChatsV13.tsx b/src/v13/RecentChatsV13.tsx
+new file mode 100644
+index 0000000..e58a908
+--- /dev/null
++++ b/src/v13/RecentChatsV13.tsx
+@@ -0,0 +1,54 @@
++import { ChevronRight } from 'lucide-react'
++import { useState } from 'react'
++import { Link } from 'react-router-dom'
++import { AureliaLogo } from '../components/ui/AureliaLogo'
++import { readRecentChats, recentChatRows } from './recentChats'
++
++/**
++ * v13 Home / Create "Recent" (U272): your last three conversations with
++ * Aurelia, each a 60px row on one white card with hairline dividers: the gold
++ * mark, the first brief on one line, when and what it made, a chevron.
++ *
++ * Empty keeps the heading and one quiet line rather than hiding: Create is
++ * where conversations start, and saying they will collect here is what tells
++ * someone Aurelia keeps them. No "See all": there is no list of chats yet.
++ */
++export default function RecentChatsV13() {
++  const [rows] = useState(() => recentChatRows(readRecentChats(), Date.now()))
++  return (
++    <section data-v13-recent-chats={rows.length ? 'list' : 'empty'} aria-labelledby="v13-recent" className="mt-32 text-left">
++      <h2 id="v13-recent" className="text-style-title-large text-text-primary">
++        Recent
++      </h2>
++      {rows.length === 0 ? (
++        <p className="text-style-label-regular mt-4 text-text-secondary">
++          Your conversations with Aurelia will appear here.
++        </p>
++      ) : (
++        <ul className="mt-14 rounded-[20px] border border-border-subtle bg-surface-default px-16">
++          {rows.map((row, i) => (
++            <li key={row.id} className={i ? 'border-t border-[#EFE8DD]' : ''}>
++              <Link
++                to={row.href}
++                data-v13-recent-chat={row.id}
++                className="u-press flex min-h-[60px] items-center gap-12 py-10 text-text-primary"
++              >
++                <span
++                  aria-hidden="true"
++                  className="flex size-32 shrink-0 items-center justify-center rounded-full bg-[#FFF6E0]"
++                >
++                  <AureliaLogo markOnly iconSize={18} />
++                </span>
++                <span className="flex min-w-0 flex-1 flex-col">
++                  <span className="text-style-body-small truncate">{row.title}</span>
++                  <span className="text-style-caption mt-2 truncate text-text-secondary">{row.meta}</span>
++                </span>
++                <ChevronRight size={17} className="shrink-0 text-[#C98A00]" aria-hidden="true" />
++              </Link>
++            </li>
++          ))}
++        </ul>
++      )}
++    </section>
++  )
++}
+diff --git a/src/v13/V13Dialog.tsx b/src/v13/V13Dialog.tsx
+new file mode 100644
+index 0000000..49487ec
+--- /dev/null
++++ b/src/v13/V13Dialog.tsx
+@@ -0,0 +1,119 @@
++import { X } from 'lucide-react'
++import { useEffect, useId, useRef, type ReactNode } from 'react'
++import { createPortal } from 'react-dom'
++
++const FOCUSABLE =
++  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
++
++/**
++ * v13's detail pop-up (U272): a bottom sheet below `lg`, a centred dialog
++ * from `lg` up. Rendered through a portal (a routed page is transformed, so
++ * `fixed` inside it would pin to the page box). role="dialog" + aria-modal,
++ * focus moves in and is trapped, Escape and the backdrop close it, and focus
++ * goes back to whatever opened it.
++ */
++export function V13Dialog({
++  title,
++  eyebrow,
++  onClose,
++  children,
++  footer,
++  name,
++}: {
++  title: string
++  eyebrow?: string
++  onClose: () => void
++  children: ReactNode
++  footer?: ReactNode
++  /** data-v13-dialog value, for tests and probes. */
++  name?: string
++}) {
++  const titleId = useId()
++  const panel = useRef<HTMLDivElement>(null)
++  const closeRef = useRef(onClose)
++  useEffect(() => {
++    closeRef.current = onClose
++  }, [onClose])
++
++  useEffect(() => {
++    const opener = document.activeElement as HTMLElement | null
++    const node = panel.current
++    const start = node?.querySelector<HTMLElement>('[data-autofocus]') ?? node
++    start?.focus()
++    const prevOverflow = document.body.style.overflow
++    document.body.style.overflow = 'hidden'
++    const onKey = (e: KeyboardEvent) => {
++      if (e.key === 'Escape') {
++        e.stopPropagation()
++        closeRef.current()
++        return
++      }
++      if (e.key !== 'Tab' || !node) return
++      const items = [...node.querySelectorAll<HTMLElement>(FOCUSABLE)]
++      if (!items.length) return
++      const first = items[0]
++      const last = items[items.length - 1]
++      const active = document.activeElement
++      if (e.shiftKey && (active === first || active === node)) {
++        e.preventDefault()
++        last.focus()
++      } else if (!e.shiftKey && active === last) {
++        e.preventDefault()
++        first.focus()
++      }
++    }
++    document.addEventListener('keydown', onKey)
++    return () => {
++      document.removeEventListener('keydown', onKey)
++      document.body.style.overflow = prevOverflow
++      if (opener && typeof opener.focus === 'function' && opener.isConnected) opener.focus()
++    }
++  }, [])
++
++  if (typeof document === 'undefined') return null
++
++  return createPortal(
++    <div
++      data-v13-dialog-backdrop=""
++      className="fixed inset-0 z-[70] flex items-end justify-center bg-[#1B1006]/40 backdrop-blur-[2px] lg:items-center lg:p-24"
++      onClick={(e) => {
++        if (e.target === e.currentTarget) onClose()
++      }}
++    >
++      <div
++        ref={panel}
++        role="dialog"
++        aria-modal="true"
++        aria-labelledby={titleId}
++        tabIndex={-1}
++        data-v13-dialog={name ?? ''}
++        className="flex max-h-[88dvh] w-full max-w-[480px] flex-col rounded-t-[28px] bg-[#FCF9F4] text-[#231910] shadow-[0_-18px_48px_-24px_rgba(27,16,6,0.45)] outline-none lg:max-h-[80dvh] lg:rounded-[28px]"
++      >
++        <div aria-hidden="true" className="mx-auto mt-10 h-4 w-36 shrink-0 rounded-full bg-[#D9CEBE] lg:hidden" />
++        <div className="flex shrink-0 items-start justify-between gap-12 px-20 pt-14 lg:pt-22">
++          <div className="min-w-0">
++            {eyebrow && <p className="text-[12px] font-medium text-[#9A5B0C]">{eyebrow}</p>}
++            <h2 id={titleId} className="mt-2 text-[20px] font-medium leading-[26px] tracking-[-0.015em]">
++              {title}
++            </h2>
++          </div>
++          <button
++            type="button"
++            onClick={onClose}
++            aria-label="Close"
++            className="u-press -mr-6 flex size-40 shrink-0 items-center justify-center rounded-full text-[#7A6B5C] hover:bg-[#EFE8DE]"
++          >
++            <X size={18} aria-hidden="true" />
++          </button>
++        </div>
++        <div className="min-h-0 flex-1 overflow-y-auto px-20 pb-16 pt-14">{children}</div>
++        {footer && (
++          <div className="shrink-0 border-t border-[#EFE8DD] px-20 pb-[max(16px,env(safe-area-inset-bottom))] pt-12 lg:pb-20">
++            {footer}
++          </div>
++        )}
++      </div>
++    </div>,
++    document.body,
++  )
++}
+diff --git a/src/v13/journeyDetail.ts b/src/v13/journeyDetail.ts
+new file mode 100644
+index 0000000..4c03f74
+--- /dev/null
++++ b/src/v13/journeyDetail.ts
+@@ -0,0 +1,47 @@
++import { buildChatStateUrl } from './chatParams'
++import type { JourneyChatSession, WellnessOverviewModel } from './progressSessions'
++
++/**
++ * v13 Progress → Journey pop-ups (U272): the words and the chat hand-off.
++ * Pure; the sheets in ProgressV13 render these.
++ */
++
++/** The mood change in plain words, no score to keep. */
++export function moodInWords(session: JourneyChatSession): string {
++  const delta = session.nowScore - session.startScore
++  if (session.mood === 'dip') return 'A harder stretch lately. That is part of it, and the pace has eased to match.'
++  if (delta >= 20) return 'Noticeably lighter than when you started.'
++  if (delta >= 10) return 'A little lighter than when you started.'
++  return 'Steadier than when you started.'
++}
++
++/** "3 of 5 chapters · last active Yesterday". */
++export function journeyDates(session: JourneyChatSession): string {
++  return `${session.chaptersDone} of ${session.totalChapters} chapters · last active ${session.lastActive.toLowerCase()}`
++}
++
++/** What the composer is pre-filled with when you take a journey to chat. */
++export function journeyChatAsk(session: JourneyChatSession): string {
++  const where = `I'm on chapter ${session.chaptersDone} of ${session.totalChapters} of ${session.title}`
++  return session.mood === 'dip'
++    ? `${where}, and it has felt harder lately. Can we talk about it and adjust what comes next?`
++    : `${where}. ${session.topDriver} has helped most. Can we talk about what comes next?`
++}
++
++export function journeyChatUrl(session: JourneyChatSession): string {
++  return buildChatStateUrl({ state: 'empty', from: 'journey', ask: journeyChatAsk(session) })
++}
++
++export function patternChatUrl(pattern: WellnessOverviewModel['triggerPattern']): string {
++  return buildChatStateUrl({
++    state: 'empty',
++    from: 'journey',
++    ask: `My check-ins tend to dip around ${pattern.window}. Can we talk about what might help then?`,
++  })
++}
++
++export const TRAJECTORY_CHAT_URL = buildChatStateUrl({
++  state: 'empty',
++  from: 'journey',
++  ask: 'Can we look back at how my check-ins have gone and what has helped?',
++})
+diff --git a/src/v13/journeyDialog.test.tsx b/src/v13/journeyDialog.test.tsx
+new file mode 100644
+index 0000000..b754dc9
+--- /dev/null
++++ b/src/v13/journeyDialog.test.tsx
+@@ -0,0 +1,103 @@
++import { act, fireEvent, render, screen } from '@testing-library/react'
++import { useState } from 'react'
++import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
++import { describe, expect, it } from 'vitest'
++import { parseChatSearch } from './chatParams'
++import { journeyChatAsk, journeyChatUrl, moodInWords } from './journeyDetail'
++import type { JourneyChatSession } from './progressSessions'
++import ProgressV13 from './ProgressV13'
++import { V13Dialog } from './V13Dialog'
++
++function Harness() {
++  const [open, setOpen] = useState(false)
++  return (
++    <>
++      <button type="button" onClick={() => setOpen(true)}>Open details</button>
++      {open && (
++        <V13Dialog title="Night Rain Sleep" onClose={() => setOpen(false)} footer={<button type="button" data-autofocus="">Go to chat</button>}>
++          <p>Body</p>
++        </V13Dialog>
++      )}
++    </>
++  )
++}
++
++const SESSION = {
++  id: 'x',
++  slug: 'night-rain-sleep',
++  title: 'Night Rain Sleep',
++  flipLabel: 'Restless → Rested',
++  phase: 'Habit',
++  mood: 'dip',
++  chaptersDone: 3,
++  totalChapters: 6,
++  startScore: 40,
++  nowScore: 38,
++  targetScore: 70,
++  points: [],
++  topDriver: 'Rain textures',
++  lastActive: 'Yesterday',
++  nextChapter: { number: 4, title: 'Softer', minutes: 8 },
++  chapterLog: [],
++} as JourneyChatSession
++
++describe('v13 Journey pop-up (U272)', () => {
++  it('is a modal dialog in a portal: focus moves in, Tab is trapped, Escape closes, focus returns', () => {
++    const { container } = render(<Harness />)
++    const opener = screen.getByRole('button', { name: 'Open details' })
++    opener.focus()
++    act(() => fireEvent.click(opener))
++    const dialog = screen.getByRole('dialog', { name: 'Night Rain Sleep' })
++    expect(dialog.getAttribute('aria-modal')).toBe('true')
++    expect(container.contains(dialog)).toBe(false)
++    const primary = screen.getByRole('button', { name: 'Go to chat' })
++    expect(document.activeElement).toBe(primary)
++    act(() => fireEvent.keyDown(document, { key: 'Tab' }))
++    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Close' }))
++    act(() => fireEvent.keyDown(document, { key: 'Escape' }))
++    expect(screen.queryByRole('dialog')).toBeNull()
++    expect(document.activeElement).toBe(opener)
++  })
++
++  it('closes on the backdrop but not on a tap inside', () => {
++    render(<Harness />)
++    act(() => fireEvent.click(screen.getByRole('button', { name: 'Open details' })))
++    act(() => fireEvent.click(screen.getByText('Body')))
++    expect(screen.getByRole('dialog')).toBeTruthy()
++    act(() => fireEvent.click(document.querySelector('[data-v13-dialog-backdrop]')!))
++    expect(screen.queryByRole('dialog')).toBeNull()
++  })
++
++  it('hands the journey to chat as an empty thread with the composer pre-filled', () => {
++    const parsed = parseChatSearch(journeyChatUrl(SESSION).slice('/chat'.length))
++    expect(parsed.state).toBe('empty')
++    expect(parsed.from).toBe('journey')
++    expect(parsed.ask).toBe(journeyChatAsk(SESSION))
++    expect(parsed.ask).toContain('chapter 3 of 6 of Night Rain Sleep')
++    expect(moodInWords(SESSION)).toMatch(/harder stretch/)
++  })
++
++  it('opens from a Journey row and Talk about this in chat lands on /chat with the context', () => {
++    function Where() {
++      const l = useLocation()
++      return <p data-testid="where">{l.pathname + l.search}</p>
++    }
++    render(
++      <MemoryRouter initialEntries={['/wellness']}>
++        <Routes>
++          <Route path="/wellness" element={<ProgressV13 tab="Analytics" onTabChange={() => {}} onRequestSource={() => {}} />} />
++          <Route path="/chat" element={<Where />} />
++        </Routes>
++      </MemoryRouter>,
++    )
++    const row = document.querySelector('[data-journey-session] button') as HTMLElement
++    expect(row.getAttribute('aria-haspopup')).toBe('dialog')
++    expect(row.getAttribute('aria-expanded')).toBeNull()
++    act(() => fireEvent.click(row))
++    act(() => fireEvent.click(screen.getByRole('button', { name: /Talk about this in chat/ })))
++    const parsed = parseChatSearch(new URL(screen.getByTestId('where').textContent!, 'http://x').search)
++    expect(parsed.state).toBe('empty')
++    expect(parsed.from).toBe('journey')
++    expect(parsed.ask).toMatch(/^I'm on chapter \d+ of \d+ of /)
++  })
++})
+diff --git a/src/v13/recentChats.test.ts b/src/v13/recentChats.test.ts
+new file mode 100644
+index 0000000..e973c1b
+--- /dev/null
++++ b/src/v13/recentChats.test.ts
+@@ -0,0 +1,78 @@
++import { beforeEach, describe, expect, it } from 'vitest'
++import type { Message } from '../chat/thread'
++import { findSession } from '../lib/sessions'
++import {
++  RECENT_CHATS_KEY,
++  chatRecordFrom,
++  madeLabel,
++  messagesOf,
++  readRecentChats,
++  recentChatRows,
++  recordRecentChat,
++  relativeTime,
++  upsertRecentChat,
++  type RecentChat,
++} from './recentChats'
++
++const NOW = Date.UTC(2026, 11, 15, 12)
++const H = 3_600_000
++
++function chat(id: string, at: number, extra: Partial<RecentChat> = {}): RecentChat {
++  return { id, title: `Brief ${id}`, at, messages: [], ...extra }
++}
++
++describe('v13 recent chats (U272)', () => {
++  beforeEach(() => localStorage.clear())
++
++  it('has no record for a thread you have not said anything in', () => {
++    const demo: Message[] = [{ id: 1, from: 'aurelia', text: 'Good morning.', at: NOW }]
++    expect(chatRecordFrom(demo)).toBeNull()
++    expect(chatRecordFrom([])).toBeNull()
++  })
++
++  it('titles a thread by its first brief, on one line, keyed by when it was sent', () => {
++    const thread: Message[] = [
++      { id: 1, from: 'user', text: '  I can’t sleep\n and I’m stressed ', at: NOW - 2 * H },
++      { id: 2, from: 'aurelia', text: 'Let’s start there.', at: NOW - H },
++    ]
++    const record = chatRecordFrom(thread, 'a 10-min sleep session')!
++    expect(record.id).toBe(`t${NOW - 2 * H}`)
++    expect(record.title).toBe('I can’t sleep and I’m stressed')
++    expect(record.at).toBe(NOW - H)
++    expect(record.made).toBe('a 10-min sleep session')
++    expect(messagesOf(record).map((m) => m.from)).toEqual(['user', 'aurelia'])
++  })
++
++  it('maps the newest three to rows with time, what they made, and where they reopen', () => {
++    const list = [
++      chat('t1', NOW - 2 * H, { made: 'a 10-min sleep session' }),
++      chat('t2', NOW - 26 * H),
++      chat('t3', NOW - 5 * 60_000, { slug: 'night-rain-sleep' }),
++      chat('t4', NOW - 80 * H),
++    ]
++    const rows = recentChatRows(list, NOW)
++    expect(rows.map((r) => r.id)).toEqual(['t3', 't1', 't2'])
++    expect(rows[1].meta).toBe('2h ago · made a 10-min sleep session')
++    expect(rows[2].meta).toBe('Yesterday · still talking')
++    expect(rows[0].href).toBe('/chat/night-rain-sleep')
++    expect(rows[1].href).toBe('/chat?thread=t1')
++  })
++
++  it('keeps one row per thread, newest first, through storage', () => {
++    recordRecentChat(chat('t1', NOW - H))
++    recordRecentChat(chat('t2', NOW))
++    recordRecentChat(chat('t1', NOW + H, { made: 'x' }))
++    expect(readRecentChats().map((c) => c.id)).toEqual(['t1', 't2'])
++    expect(upsertRecentChat([], chat('a', 1))).toHaveLength(1)
++    localStorage.setItem(RECENT_CHATS_KEY, '{broken')
++    expect(readRecentChats()).toEqual([])
++  })
++
++  it('says time and what was made in plain words', () => {
++    expect(relativeTime(NOW, NOW)).toBe('just now')
++    expect(relativeTime(NOW - 12 * 60_000, NOW)).toBe('12m ago')
++    expect(relativeTime(NOW - 3 * 24 * H, NOW)).toBe('3d ago')
++    expect(madeLabel(undefined, 'Sleep better')).toBe('“Sleep better”')
++    expect(madeLabel(findSession('night-rain-sleep'), 'x')).toMatch(/^a \d+-min /)
++  })
++})
+diff --git a/src/v13/recentChats.ts b/src/v13/recentChats.ts
+new file mode 100644
+index 0000000..77ec6be
+--- /dev/null
++++ b/src/v13/recentChats.ts
+@@ -0,0 +1,142 @@
++import { z } from 'zod'
++import type { Message } from '../chat/thread'
++import { totalMinutes, type SessionRecord } from '../lib/sessions'
++import { readJson, writeJson } from '../lib/storage'
++
++/**
++ * v13 Home's "Recent" (U272): the person's own conversations with Aurelia,
++ * not catalogue sessions.
++ *
++ * The chat session store holds one thread in memory, so v13's /chat writes a
++ * small record of each thread it has had here: its first brief, when it was
++ * last touched, what it made, and the words said (no attachments). Home reads
++ * the newest three back; tapping one reopens it at `/chat?thread=<id>`, or at
++ * `/chat/<slug>` when the thread is a catalogue session's conversation.
++ *
++ * Pure apart from storage; no React.
++ */
++
++export const RECENT_CHATS_KEY = 'aurelia.v13.recentChats'
++const MAX_KEPT = 12
++const MAX_MESSAGES = 40
++
++export interface RecentChat {
++  /** `t<epoch of the first message you sent>`, stable for a thread. */
++  id: string
++  /** The first brief, as typed. */
++  title: string
++  /** Last activity, epoch ms. */
++  at: number
++  /** What the thread made, e.g. "a 12-min sleep session". Absent when nothing yet. */
++  made?: string
++  /** A catalogue session's conversation reopens at /chat/<slug>. */
++  slug?: string
++  messages: { from: 'aurelia' | 'user'; text: string; at: number }[]
++}
++
++const schema = z.array(
++  z.object({
++    id: z.string(),
++    title: z.string(),
++    at: z.number(),
++    made: z.string().optional(),
++    slug: z.string().optional(),
++    messages: z.array(z.object({ from: z.enum(['aurelia', 'user']), text: z.string(), at: z.number() })),
++  }),
++)
++
++export function readRecentChats(): RecentChat[] {
++  return readJson<RecentChat[]>(RECENT_CHATS_KEY, schema, [])
++}
++
++/**
++ * The record a thread should have, or null when it is not a conversation of
++ * yours yet (nothing you sent: the demo thread, or an empty one).
++ */
++export function chatRecordFrom(
++  messages: readonly Message[],
++  made?: string | null,
++  slug?: string | null,
++): RecentChat | null {
++  const first = messages.find((m) => m.from === 'user' && m.text.trim())
++  if (!first) return null
++  const said = messages.filter((m) => m.text.trim()).slice(-MAX_MESSAGES)
++  return {
++    id: `t${first.at}`,
++    title: oneLine(first.text),
++    at: Math.max(...messages.map((m) => m.at)),
++    ...(made ? { made } : {}),
++    ...(slug ? { slug } : {}),
++    messages: said.map((m) => ({ from: m.from, text: m.text, at: m.at })),
++  }
++}
++
++/** Newest first, one row per thread, capped. */
++export function upsertRecentChat(list: readonly RecentChat[], record: RecentChat): RecentChat[] {
++  const rest = list.filter((c) => c.id !== record.id)
++  return [record, ...rest].sort((a, b) => b.at - a.at).slice(0, MAX_KEPT)
++}
++
++export function recordRecentChat(record: RecentChat): void {
++  writeJson(RECENT_CHATS_KEY, upsertRecentChat(readRecentChats(), record))
++}
++
++export function findRecentChat(id: string): RecentChat | undefined {
++  return readRecentChats().find((c) => c.id === id)
++}
++
++/** The thread's words, back as messages the cockpit can open on. */
++export function messagesOf(chat: RecentChat): Message[] {
++  return chat.messages.map((m, i) => ({
++    id: i + 1,
++    from: m.from,
++    text: m.text,
++    at: m.at,
++    ...(m.from === 'user' ? { status: 'read' as const } : {}),
++  }))
++}
++
++/** "just now", "12m ago", "2h ago", "Yesterday", "3d ago", then "4 Dec". */
++export function relativeTime(at: number, now: number): string {
++  const mins = Math.max(0, Math.round((now - at) / 60_000))
++  if (mins < 1) return 'just now'
++  if (mins < 60) return `${mins}m ago`
++  const hours = Math.round(mins / 60)
++  if (hours < 24) return `${hours}h ago`
++  const days = Math.round(hours / 24)
++  if (days === 1) return 'Yesterday'
++  if (days < 7) return `${days}d ago`
++  return new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
++}
++
++export interface RecentChatRow {
++  id: string
++  title: string
++  /** "2h ago · made a 10-min sleep chapter", or "2h ago · still talking". */
++  meta: string
++  href: string
++}
++
++/** The rows Home shows: the newest three. */
++export function recentChatRows(list: readonly RecentChat[], now: number, limit = 3): RecentChatRow[] {
++  return [...list]
++    .sort((a, b) => b.at - a.at)
++    .slice(0, limit)
++    .map((c) => ({
++      id: c.id,
++      title: c.title,
++      meta: `${relativeTime(c.at, now)} · ${c.made ? `made ${c.made}` : 'still talking'}`,
++      href: c.slug ? `/chat/${c.slug}` : `/chat?thread=${encodeURIComponent(c.id)}`,
++    }))
++}
++
++/** What a build made, in a few words: "a 12-min sleep session", else its name. */
++export function madeLabel(session: SessionRecord | undefined, name: string): string {
++  if (!session) return `“${name}”`
++  const kind = session.category === 'Meditations' ? 'meditation' : `${session.category.toLowerCase()} session`
++  return `a ${totalMinutes(session)}-min ${kind}`
++}
++
++function oneLine(text: string): string {
++  return text.replace(/\s+/g, ' ').trim()
++}
+diff --git a/src/v13/v13.test.tsx b/src/v13/v13.test.tsx
+index 31be7dd..8acac96 100644
+--- a/src/v13/v13.test.tsx
++++ b/src/v13/v13.test.tsx
+@@ -498,7 +498,10 @@ describe('v13 ProgressPage: v2 Sanctuary with First time / Active / Rough state
+     act(() => fireEvent.click(screen.getByRole('tab', { name: 'Journey' })))
+     expect(container.querySelector('[data-v13-journey-list="rough"]')).toBeTruthy()
+     expect(container.querySelector('[data-journey-session="night-rain-sleep"][data-journey-mood="dip"]')).toBeTruthy()
+-    expect(container.querySelector('[data-v13-graph][data-graph-mood="dip"]')).toBeTruthy()
++    // U272: the graph lives in the Journey pop-up now, not an accordion.
++    act(() => fireEvent.click(container.querySelector('[data-journey-session="night-rain-sleep"] button')!))
++    expect(document.querySelector('[data-v13-dialog="journey-night-rain-sleep"] [data-v13-graph][data-graph-mood="dip"]')).toBeTruthy()
++    act(() => fireEvent.click(screen.getAllByRole('button', { name: 'Close' })[0]))
+ 
+     // Plan in Rough state displays Gentle pacing banner.
+     act(() => fireEvent.click(screen.getByRole('tab', { name: 'Plan' })))
+@@ -1039,8 +1042,11 @@ describe('v13 polish: signed-out 20s ambient audio, clear Progress metrics & dip
+     expect(dippedCard?.getAttribute('data-journey-mood')).toBe('dip')
+     expect(dippedCard?.textContent).toContain('Dipping')
+     act(() => fireEvent.click(dippedCard!.querySelector('button')!))
+-    expect(dippedCard?.querySelector('[data-journey-dip-note]')?.textContent).toContain('Gentle adjustment active')
+-    expect(dippedCard?.textContent).toContain('Gentle Ch. 4 · 8m')
++    const sheet = screen.getByRole('dialog')
++    expect(sheet.querySelector('[data-journey-dip-note]')?.textContent).toBeTruthy()
++    expect(sheet.textContent).toContain('Gentle Ch 4 · 8 min')
++    act(() => fireEvent.keyDown(document, { key: 'Escape' }))
++    expect(screen.queryByRole('dialog')).toBeNull()
+ 
+     // Plan tab displays the visual 3-phase Mood -> Habit -> Skill roadmap.
+     act(() => fireEvent.click(screen.getByRole('tab', { name: 'Plan' })))
+diff --git a/src/versions/versions.ts b/src/versions/versions.ts
+index df3cb02..7dad411 100644
+--- a/src/versions/versions.ts
++++ b/src/versions/versions.ts
+@@ -536,8 +536,24 @@ export const UI_VERSIONS: UiVersion[] = [
+               screen: 'Create (signed in)',
+               before: '/versions/v13/before-home-numbers.webp',
+               after: '/versions/v13/home-numbers.webp',
+-              caption: 'Your numbers from the v12.4 Today, in Aurelia’s light tone: one white card, gold glyphs, espresso figures.',
+-              changes: ['How you left, change per chapter, time for you, chapters', 'Same totals as Me, from your own check-ins', 'Need someone now? and Explore other sessions'],
++              caption: 'Your numbers from the v12.4 Today, in Aurelia’s light tone, now closing the page as v12.4 does.',
++              changes: ['Moved to the bottom of Create, after your suggestions', 'Same totals as Me, from your own check-ins', 'Need someone now? and Explore other sessions right under it'],
++            },
++            {
++              key: 'home-recent',
++              screen: 'Create · Recent',
++              before: '/versions/v13/before-home-recent.webp',
++              after: '/versions/v13/home-recent.webp',
++              caption: 'Recent now lists your own conversations with Aurelia, not catalogue sessions.',
++              changes: ['Your first brief, when, and what it made', 'Tap to reopen the thread', 'A quiet line until you have one'],
++            },
++            {
++              key: 'journey-popup',
++              screen: 'Progress · Journey',
++              before: '/versions/v13/before-journey.webp',
++              after: '/versions/v13/journey-popup.webp',
++              caption: 'Journeys open in a pop-up instead of unfolding in the list.',
++              changes: ['Mood in plain words, chapters, what helped', 'Talk about this in chat, pre-filled', 'Same for When you tend to dip and Full trajectory'],
+             },
+             {
+               key: 'discover',
+@@ -562,7 +578,8 @@ export const UI_VERSIONS: UiVersion[] = [
+               items: [
+                 'Subtle Identity AKP personalized heading hints when signed in (e.g. “Adam, your evening suggestions”).',
+                 '“Start from a feeling” photo cards (Sleep, Breathe, Calm, Focus, Reset, Unwind) added directly to the Homepage.',
+-                '“Your numbers” for signed-in people: four rows from their own check-ins (the same totals as Me), then Need someone now? and Explore other sessions.',
++                '“Your numbers” for signed-in people: four rows from their own check-ins (the same totals as Me), then Need someone now? and Explore other sessions, at the bottom of the page as on v12.4.',
++                '“Recent” lists your last three conversations with Aurelia (first brief, when, what it made) and reopens the one you tap.',
+               ],
+             },
+             {
+@@ -580,6 +597,7 @@ export const UI_VERSIONS: UiVersion[] = [
+               group: 'Progress (v1–v4 switcher)',
+               items: [
+                 'Simplified Journey, Plan, and Data sources tabs with an in-page v1–v4 switcher (Clarity, Sanctuary, Focus, Nocturne).',
++                'Journey items (each journey, When you tend to dip, Full trajectory & check-ins) open a pop-up with the details and Talk about this in chat, instead of an accordion.',
+                 'Overview tells one calm story: how you’ve been feeling in plain words, a soft curve from 4 weeks ago to now, two facts and one next step. The range toggle, points, scale and stat cards are gone; patterns moved to Journey.',
+               ],
+             },
+-- 
+2.43.0
+
