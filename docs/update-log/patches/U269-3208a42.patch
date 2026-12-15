@@ -1,0 +1,167 @@
+diff --git a/src/pages/ExplorePage.tsx b/src/pages/ExplorePage.tsx
+index 6327f36..218bb7f 100644
+--- a/src/pages/ExplorePage.tsx
++++ b/src/pages/ExplorePage.tsx
+@@ -4,6 +4,7 @@ import { STORIES } from '../lib/journeys'
+ import { RELEASES } from '../versions/releases'
+ import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react'
+ import { useV12 } from '../v12/useV12'
++import { DiscoverHeroVideoV13 } from '../v13/DiscoverHeroVideoV13'
+ import { DiscoverSearchBarV13 } from '../v13/DiscoverSearchBarV13'
+ import { resolveIdentityAkpHints } from '../v13/identityAkp'
+ import { useV13 } from '../v13/useV13'
+@@ -368,7 +369,8 @@ export function ExplorePage() {
+         {v13 && <DiscoverSearchBarV13 />}
+ 
+         {/* Hero video banner — the one thing the app wants you to press today. */}
+-        {isEnabled('sessions.hero') && (
++        {isEnabled('sessions.hero') && v13 && <DiscoverHeroVideoV13 />}
++        {isEnabled('sessions.hero') && !v13 && (
+         <Link
+           to="/chat"
+           aria-label="Play today’s session"
+diff --git a/src/v13/DiscoverHeroVideoV13.tsx b/src/v13/DiscoverHeroVideoV13.tsx
+new file mode 100644
+index 0000000..ea2166a
+--- /dev/null
++++ b/src/v13/DiscoverHeroVideoV13.tsx
+@@ -0,0 +1,70 @@
++import { useRef, useState } from 'react'
++
++/**
++ * Design v13 Discover hero: the business owner's film in the hero card.
++ *
++ * Same box, 20px radius and centred white play disc as the photo hero it
++ * replaces in v13 only. Nothing loads but the poster until the play tap
++ * (`preload="none"`), and it never autoplays, so reduced motion is respected
++ * by construction. The tap is the user gesture, so it plays with sound;
++ * native controls appear once it is playing. Media lives in
++ * `public/media/v13/` and is never precached by the service worker.
++ */
++export const DISCOVER_HERO_VIDEO = '/media/v13/discover-hero.mp4'
++export const DISCOVER_HERO_POSTER = '/media/v13/discover-hero-poster.webp'
++
++export function DiscoverHeroVideoV13() {
++  const ref = useRef<HTMLVideoElement>(null)
++  const [started, setStarted] = useState(false)
++
++  const play = () => {
++    const video = ref.current
++    if (!video) return
++    video.muted = false
++    setStarted(true)
++    void video.play().catch(() => {
++      // A browser that still refuses sound plays muted; controls unmute.
++      video.muted = true
++      void video.play().catch(() => {})
++    })
++  }
++
++  return (
++    <div
++      data-tablet="explore-hero"
++      data-testid="discover-hero-video"
++      className="relative block aspect-[362/244] w-full overflow-hidden rounded-[20px]"
++      style={{ background: 'linear-gradient(160deg, var(--color-info-900), var(--color-danger-500))' }}
++    >
++      <video
++        ref={ref}
++        src={DISCOVER_HERO_VIDEO}
++        poster={DISCOVER_HERO_POSTER}
++        preload="none"
++        playsInline
++        muted
++        controls={started}
++        className="absolute inset-0 size-full object-cover"
++      />
++      {!started && (
++        <button
++          type="button"
++          onClick={play}
++          aria-label="Play today’s film"
++          className="absolute inset-0 flex items-center justify-center"
++        >
++          <span className="flex size-56 items-center justify-center rounded-full bg-white/80 backdrop-blur-sm">
++            <span
++              className="ml-2 size-0"
++              style={{
++                borderTop: '10px solid transparent',
++                borderBottom: '10px solid transparent',
++                borderLeft: '15px solid rgba(0,0,0,0.8)',
++              }}
++            />
++          </span>
++        </button>
++      )}
++    </div>
++  )
++}
+diff --git a/src/v13/discoverHeroVideo.test.tsx b/src/v13/discoverHeroVideo.test.tsx
+new file mode 100644
+index 0000000..22f751c
+--- /dev/null
++++ b/src/v13/discoverHeroVideo.test.tsx
+@@ -0,0 +1,30 @@
++/// <reference types="node" />
++import { readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { fireEvent, render, screen } from '@testing-library/react'
++import { describe, expect, it, vi } from 'vitest'
++import { DISCOVER_HERO_POSTER, DISCOVER_HERO_VIDEO, DiscoverHeroVideoV13 } from './DiscoverHeroVideoV13'
++
++describe('DiscoverHeroVideoV13 (U269)', () => {
++  it('shows the poster, loads nothing and plays with sound on tap', () => {
++    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
++    const { container } = render(<DiscoverHeroVideoV13 />)
++    const video = container.querySelector('video')!
++    expect(video.getAttribute('poster')).toBe(DISCOVER_HERO_POSTER)
++    expect(video.getAttribute('src')).toBe(DISCOVER_HERO_VIDEO)
++    expect(video.getAttribute('preload')).toBe('none')
++    expect(video.autoplay).toBe(false)
++    expect(video.muted).toBe(true)
++    fireEvent.click(screen.getByRole('button', { name: /play today/i }))
++    expect(play).toHaveBeenCalled()
++    expect(video.muted).toBe(false)
++    expect(video.controls).toBe(true)
++    play.mockRestore()
++  })
++
++  it('keeps the film and poster out of the service worker precache', () => {
++    const config = readFileSync(resolve(__dirname, '../../vite.config.ts'), 'utf8')
++    expect(config).toMatch(/globIgnores:[^\n]*'media\/\*\*'/)
++    expect(config).not.toMatch(/globPatterns:[^\n]*mp4/)
++  })
++})
+diff --git a/src/versions/versions.ts b/src/versions/versions.ts
+index bf4ccbd..f0d2295 100644
+--- a/src/versions/versions.ts
++++ b/src/versions/versions.ts
+@@ -539,6 +539,14 @@ export const UI_VERSIONS: UiVersion[] = [
+               caption: 'Your numbers from the v12.4 Today, in Aurelia’s light tone: one white card, gold glyphs, espresso figures.',
+               changes: ['How you left, change per chapter, time for you, chapters', 'Same totals as Me, from your own check-ins', 'Need someone now? and Explore other sessions'],
+             },
++            {
++              key: 'discover',
++              screen: 'Discover',
++              before: '/versions/v13/before-discover-hero.webp',
++              after: '/versions/v13/discover-hero.webp',
++              caption: 'The hero card now plays the business owner’s film, with their image as the poster.',
++              changes: ['Film plays inline on tap, with sound', 'Poster image until then', 'Same card size, radius and play button'],
++            },
+           ],
+           changes: [
+             {
+diff --git a/vite.config.ts b/vite.config.ts
+index d32ae7f..51a92b9 100644
+--- a/vite.config.ts
++++ b/vite.config.ts
+@@ -100,7 +100,8 @@ export default defineConfig({
+         // The retreat landing photographs (public/landing, ~1.9 MB, U171) are for
+         // /landing1–3 visitors only: cached as seen (route below), not installed for everyone.
+         // The version dialog's before/after screenshots (public/versions, U247) load when the dialog opens.
+-        globIgnores: ['**/networkScene-*.js', '**/GuidePage-*', '**/mermaid-vendor-*', 'landing/**', 'versions/**'],
++        // The v13 Discover hero film and its poster (public/media, U269) stream on tap; never installed.
++        globIgnores: ['**/networkScene-*.js', '**/GuidePage-*', '**/mermaid-vendor-*', 'landing/**', 'versions/**', 'media/**'],
+         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+         navigateFallback: '/index.html',
+         navigateFallbackDenylist: [/^\/api\//, /^\/__/],

@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-15 — Design v13 Discover: the business owner's film in the hero card (U269, J363)
+
+Consumer, staging only, v13 only: the Discover hero card shows the business owner's image and plays their film inline, with sound, on tap. Media in `public/media/v13/`, not precached. v1–v12 and the other v13 cards unchanged.
+
+Reached: `web_app` and `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-15 — Design v13 Home: Your numbers in white and gold (U268, J362)
 
 Consumer, staging only, v13 only, signed in: Home shows "Your numbers" (how you left, change per chapter, time for you, chapters, from your own check-ins, the same totals as Me) in one white card with gold glyphs, then Need someone now? and Explore other sessions, above the composer. Signed-out Home and v1–v12 unchanged.
