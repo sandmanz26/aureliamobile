@@ -23,7 +23,7 @@ Use the v12 Night "Me" cover layout (large rounded cover photo, avatar overlappi
 
 - `src/v13/MeCoverV13.tsx` (lazy) and `src/v13/meCover.ts` (gradients, month totals, with `meCover.test.ts`).
 - `src/pages/ProfilePage.tsx`: renders the cover and the gold edit button on v13 Me.
-- `src/versions/versions.ts`: a v13 "Me" preview and changelog group; `public/versions/v13/before-me.png`, `me.png`.
+- `src/versions/versions.ts`: a v13 "Me" preview and changelog group; `public/versions/v13/before-me.webp`, `me.webp`.
 
 ## Staging location
 

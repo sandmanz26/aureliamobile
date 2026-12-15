@@ -239,3 +239,34 @@ index 6d15921..2f849c7 100644
              {
                group: 'Progress (v1–v4 switcher)',
                items: [
+diff --git a/public/versions/v13/before-me.png b/public/versions/v13/before-me.png
+deleted file mode 100644
+index 51a2d5c..0000000
+Binary files a/public/versions/v13/before-me.png and /dev/null differ
+diff --git a/public/versions/v13/before-me.webp b/public/versions/v13/before-me.webp
+new file mode 100644
+index 0000000..ca5a788
+Binary files /dev/null and b/public/versions/v13/before-me.webp differ
+diff --git a/public/versions/v13/me.png b/public/versions/v13/me.png
+deleted file mode 100644
+index 9910cfa..0000000
+Binary files a/public/versions/v13/me.png and /dev/null differ
+diff --git a/public/versions/v13/me.webp b/public/versions/v13/me.webp
+new file mode 100644
+index 0000000..cae518c
+Binary files /dev/null and b/public/versions/v13/me.webp differ
+diff --git a/src/versions/versions.ts b/src/versions/versions.ts
+index 2f849c7..c72318b 100644
+--- a/src/versions/versions.ts
++++ b/src/versions/versions.ts
+@@ -526,8 +526,8 @@ export const UI_VERSIONS: UiVersion[] = [
+             {
+               key: 'me',
+               screen: 'Me',
+-              before: '/versions/v13/before-me.png',
+-              after: '/versions/v13/me.png',
++              before: '/versions/v13/before-me.webp',
++              after: '/versions/v13/me.webp',
+               caption: 'The v12 cover layout in Aurelia’s light tone: white surfaces and the gold gradient.',
+               changes: ['Cover photo with your avatar on a gold ring', 'This month and Working on cards', 'Gold edit button'],
+             },
