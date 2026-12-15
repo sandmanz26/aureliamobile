@@ -1,5 +1,5 @@
 import { Suspense, lazy, useState } from 'react'
-import { ArrowLeft, ChevronRight, LifeBuoy, Menu, Settings, Share2, Shuffle, Sparkles, Sticker } from 'lucide-react'
+import { ArrowLeft, ChevronRight, LifeBuoy, Menu, Pencil, Settings, Share2, Shuffle, Sparkles, Sticker } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { PageMeta } from '../components/PageMeta'
@@ -9,6 +9,8 @@ import { useFeatureFlags } from '../demo/FeatureFlags'
 import { useHasUnreadNotifications } from '../lib/notificationsSeen'
 import { useV10 } from '../v10/useV10'
 import { useV12 } from '../v12/useV12'
+import { useV13 } from '../v13/useV13'
+import { V13_GOLD } from '../v13/meCover'
 import { COVER_PHOTOS, unsplash } from '../lib/photos'
 import { useUiVersion, useV9 } from '../versions/useUiVersion'
 import { PhotoCircle } from '../components/ui/PhotoCircle'
@@ -21,6 +23,8 @@ import { useDrawer } from '../layouts/DrawerContext'
 
 // v12 round six: Me opens on the hour's photograph with the person on it (lazy, staging only).
 const MeCoverV12 = lazy(() => import('../v12/MeCoverV12'))
+// v13 (U267): the v12 cover layout in Aurelia's light tone, white and gold (lazy, staging only).
+const MeCoverV13 = lazy(() => import('../v13/MeCoverV13'))
 
 type ProfileTab = 'sessions' | 'recreated'
 
@@ -69,6 +73,7 @@ export function ProfilePage() {
   // v10 (U261): Get help now, always one tap from Me.
   const v10 = useV10()
   const v12 = useV12()
+  const v13Me = useV13() && me
 
   if (!person) return <Navigate to="/profile" replace />
   const own = person.isSelf
@@ -117,7 +122,16 @@ export function ProfilePage() {
           </h1>
         </div>
         <div className="flex shrink-0 items-center gap-12">
-          {own ? (
+          {v13Me ? (
+            <Link
+              to="/settings"
+              aria-label="Edit profile"
+              className="u-press flex size-44 items-center justify-center rounded-full text-text-on-brand shadow-sm"
+              style={{ background: V13_GOLD }}
+            >
+              <Pencil size={18} />
+            </Link>
+          ) : own ? (
             <CoinPill points="1,323" className="shadow-sm" />
           ) : (
             <button
@@ -127,14 +141,14 @@ export function ProfilePage() {
               Follow
             </button>
           )}
-          <button
+          {!v13Me && <button
             type="button"
             aria-label={own ? 'Share profile' : `Share ${person.name}`}
             data-v9-hide
             className="flex size-44 items-center justify-center rounded-12 bg-surface-default text-icon-default shadow-sm"
           >
             <Share2 size={20} />
-          </button>
+          </button>}
           {/* Only on your own profile: there is nothing of a stranger's to
               configure. */}
           {own && !me && (
@@ -154,7 +168,11 @@ export function ProfilePage() {
           Body (16/Regular) and the location/stat label on Label Regular
           (12/Regular) — the smaller, lighter pairing the frame actually
           draws, not Title/Label's larger Medium weight. */}
-      {me && v12 ? (
+      {v13Me ? (
+        <Suspense fallback={<div className="mt-20 h-[380px]" />}>
+          <MeCoverV13 name={person.name} place="Dubai, UAE" photo={unsplash(COVER_PHOTOS[person.photo], 160, 160)} />
+        </Suspense>
+      ) : me && v12 ? (
         <Suspense fallback={<div className="mt-20 h-[360px]" />}>
           <MeCoverV12 name={person.name} place="Dubai, UAE" photo={unsplash(COVER_PHOTOS[person.photo], 160, 160)} />
         </Suspense>
@@ -187,7 +205,7 @@ export function ProfilePage() {
 
       {me ? (
         <>
-        <nav aria-label="Your account" className="mt-32 flex flex-col overflow-hidden rounded-[20px] border border-border-subtle bg-surface-default">
+        <nav aria-label="Your account" className={`${v13Me ? 'mt-24 shadow-sm' : 'mt-32'} flex flex-col overflow-hidden rounded-[20px] border border-border-subtle bg-surface-default`}>
           <MeRow to="/sessions" icon={<PlaylistIcon size={24} />} label="Library" hint={v9 ? undefined : 'Sessions you made and played'} />
           <MeRow to="/credits" icon={v9 ? <Sparkles size={22} strokeWidth={1.5} /> : <CoinMark size={24} />} label={v9 ? 'Plan' : 'Credits & plan'} value={v9 ? undefined : '1,323'} />
           {isEnabled('notifications') && (

@@ -523,6 +523,14 @@ export const UI_VERSIONS: UiVersion[] = [
               caption: 'Spotify-style track numbers with a live playing indicator.',
               changes: ['Track numbers on each row', 'Play indicator on active track', 'Same v8 Library cards'],
             },
+            {
+              key: 'me',
+              screen: 'Me',
+              before: '/versions/v13/before-me.png',
+              after: '/versions/v13/me.png',
+              caption: 'The v12 cover layout in Aurelia’s light tone: white surfaces and the gold gradient.',
+              changes: ['Cover photo with your avatar on a gold ring', 'This month and Working on cards', 'Gold edit button'],
+            },
           ],
           changes: [
             {
@@ -538,6 +546,10 @@ export const UI_VERSIONS: UiVersion[] = [
                 'Real-time Ongoing Live Sessions & Trusted Creators preserved and polished under Discover.',
                 'Spotify-style sequential track numbers on Library and Recent rows, switching to a play icon while playing.',
               ],
+            },
+            {
+              group: 'Me',
+              items: ['A cover photo with your avatar on a gold ring, this month’s chapters and minutes, and what you are working on, in white and Aurelia gold.'],
             },
             {
               group: 'Progress (v1–v4 switcher)',
