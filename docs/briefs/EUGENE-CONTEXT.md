@@ -1,6 +1,6 @@
 # Eugene: everything known about him and his requests
 
-**Last updated 2026-12-11: A100, market validation through AI simulation, on staging (U263, J352); earlier 2026-12-10: A99, he approved the recommended features (What's next and the Feature review's top seven), next to build (U258, J347); earlier 2026-12-08: A98 red team → AKP 3.0 on staging (U223, J312); earlier: 2026-11-29, §0 re-verified and the foundation audit's P0 fixes made (U162, J216)** (covers his inputs up to timeline row 49, J201; §0 statuses checked against the code and pages by `docs/briefs/2026-11-28-foundation-audit.md`, and the 12 asks found in the transcripts added as A47–A58).
+**Last updated 2026-12-15: A105, keep four bottom tabs (J366); earlier 2026-12-11: A100, market validation through AI simulation, on staging (U263, J352); earlier 2026-12-10: A99, he approved the recommended features (What's next and the Feature review's top seven), next to build (U258, J347); earlier 2026-12-08: A98 red team → AKP 3.0 on staging (U223, J312); earlier: 2026-11-29, §0 re-verified and the foundation audit's P0 fixes made (U162, J216)** (covers his inputs up to timeline row 49, J201; §0 statuses checked against the code and pages by `docs/briefs/2026-11-28-foundation-audit.md`, and the 12 asks found in the transcripts added as A47–A58).
 
 **Why this file exists.** The product owner asked on 24 Nov 2026: "tolong simpan semua context eugene yang sudah ada. jangan sampai terlewatkan, taruh dalam md file atau apapun itu." Eugene's material is spread across the work journal, four briefs, the B2B2C research, the handoff, AI-KNOWLEDGE and the session transcript. This is the single place to read it.
 
@@ -21,6 +21,7 @@
 
 | # | Ask | From | Status |
 | --- | --- | --- | --- |
+| A105 | Keep four bottom tabs, not five: Create, Discover, Progress, Me (his WhatsApp message "No for is the way to go no?", read as "No, four is the way to go") | WhatsApp relayed by the product owner, J366, `docs/briefs/2026-12-15-four-tabs.md` | done (J366): decided, no code change needed; every design from v4 up already has exactly four tabs; our reading of the typo is stated in the brief and should be confirmed if a fifth tab was ever meant |
 | A104 | Replace the v13 Discover hero card's photo with his video, with his image as the thumbnail | relayed by the product owner, J364 | on staging (U270, J364): StagingBar → v13 → Discover, tap play |
 | A103 | The v13 Progress Overview feels like a widget dashboard: simplify it, keep it meaningful, and write it as a calm, warm wellness app about how the person feels | relayed by the product owner, J363 | on staging (U269, J363): StagingBar → v13 → Progress → Overview (First time / Active / Rough) |
 | A102 | Add the v12.4 "Your numbers" section to the v13 Home for signed-in people, in Aurelia's light branding (white, gold gradient, espresso, Mulish), not the dark look | relayed by the product owner, J362 | on staging (U268, J362): StagingBar → v13 → sign in → Create |
@@ -253,8 +254,9 @@ Also: his "mathematical inevitability" thesis (meta-AI, momondo of AI, 5B state-
 | 62 | 2026-12-05 | "Ask Claude to make a deep research and explain what next step for our AI brain and Admin. That makes sense for MVP market fit validation. Because we have directed it into substantial business AI system for wellness." | `2026-12-05-next-steps-ai-brain-admin.md`, `docs/research/next-steps-ai-brain-admin.md` | J301 / U216 | **done** (research + rebuilt PDF; pilot decisions waiting on him) |
 | 63 | 2026-12-10 | Approved the recommended features (relayed by the product owner): the seven What's next features and the Feature review's top seven are next to build (A99) | this file, WORK-JOURNAL O59 | J347 / U258 | **agreed**; status Approved in the data, build not started |
 | 64 | 2026-12-11 | Wants market validation through AI simulation (relayed by the product owner, A100) | this file, WORK-JOURNAL J352 | J352 / U263 | **on staging**: Dashboard sections; real validation not tested |
+| 65 | 2026-12-15 | WhatsApp "No for is the way to go no?", read as "No, four is the way to go": keep four bottom tabs, not five (relayed by the product owner, A105) | `docs/briefs/2026-12-15-four-tabs.md` | J366 | **done**: decision recorded, no code change |
 
-**63 rows** (rows 1–62 are his own inputs; row 63 is a decision of his relayed by the product owner).
+**65 rows** (rows 1–62 are his own inputs; rows 63 to 65 are decisions and asks of his relayed by the product owner).
 
 ---
 
@@ -389,6 +391,7 @@ Deep Dive (10 slides), Technical Architecture Documentation (6 pages), Wiki Aure
 | 2026-11-24 | Headline in Motion on every width, every version, both sites | U111, U112 |
 | **2026-11-24** | **The owner approved the B2B2C redesign of Retreat-in-a-Box** ("oke saya setuju untuk desain ulang"): split **70/30 plus a share of the Plus each cohort drives**; **one pre-produced journey in the creator's voice with personal inserts** instead of 24 fully personalised sessions; a **digital welcome kit** (physical box only as a paid add-on); **test €19.99 against €39**; targets **20–50% active at week 8** (not 76.5%), with **Plus measured per ticket buyer**; **no invented outcome claims** ("+85.7% sleep", "stress −50%" never used). Its funnel goes into the admin (U113, J159, in progress). Still Eugene's to confirm: Phase 0, creator interviews, first market, backend owner (O49). | J155, J159 |
 | **2026-12-10** | **The business owner approved the recommended features** (relayed by the product owner): the seven What's next features and the Feature review's top seven are marked Approved, next to build. The build order and the start date are not decided | A99, O59, U258, J347 |
+| **2026-12-15** | **The business owner decided to keep four bottom tabs, not five** (Create, Discover, Progress, Me; WhatsApp "No for is the way to go no?", read as "No, four is the way to go"). No code change: every design from v4 up already has four | A105, J366 |
 
 ---
 

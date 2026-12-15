@@ -1,5 +1,7 @@
 # Aurelia: AI handoff snapshot, 10 December 2026
 
+> **Superseded by `docs/HANDOFF-AI-2026-12-15.md` (J367, U271).** Read that file first: it carries everything here that is still true and adds J353 to J367 (design v11, the v12 explorations, design v13 and the business owner's A101 to A105, AI Brain v9, the Changelog, the Dashboard validation sections, the current numbers, open items O59 to O68 and the pending decisions). Kept for history.
+
 This file supersedes `docs/HANDOFF-AI-2026-12-09.md`. It is a self-contained,
 structured snapshot for an AI that reads it cold and must continue the work. It
 describes the day it was written: when it disagrees with `git log`, the logs or
