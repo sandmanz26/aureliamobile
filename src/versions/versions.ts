@@ -539,6 +539,14 @@ export const UI_VERSIONS: UiVersion[] = [
               caption: 'Your numbers from the v12.4 Today, in Aurelia’s light tone: one white card, gold glyphs, espresso figures.',
               changes: ['How you left, change per chapter, time for you, chapters', 'Same totals as Me, from your own check-ins', 'Need someone now? and Explore other sessions'],
             },
+            {
+              key: 'discover',
+              screen: 'Discover',
+              before: '/versions/v13/before-discover-hero.webp',
+              after: '/versions/v13/discover-hero.webp',
+              caption: 'The hero card now plays the business owner’s film, with their image as the poster.',
+              changes: ['Film plays inline on tap, with sound', 'Poster image until then', 'Same card size, radius and play button'],
+            },
           ],
           changes: [
             {

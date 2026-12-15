@@ -4,6 +4,7 @@ import { STORIES } from '../lib/journeys'
 import { RELEASES } from '../versions/releases'
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useV12 } from '../v12/useV12'
+import { DiscoverHeroVideoV13 } from '../v13/DiscoverHeroVideoV13'
 import { DiscoverSearchBarV13 } from '../v13/DiscoverSearchBarV13'
 import { resolveIdentityAkpHints } from '../v13/identityAkp'
 import { useV13 } from '../v13/useV13'
@@ -368,7 +369,8 @@ export function ExplorePage() {
         {v13 && <DiscoverSearchBarV13 />}
 
         {/* Hero video banner — the one thing the app wants you to press today. */}
-        {isEnabled('sessions.hero') && (
+        {isEnabled('sessions.hero') && v13 && <DiscoverHeroVideoV13 />}
+        {isEnabled('sessions.hero') && !v13 && (
         <Link
           to="/chat"
           aria-label="Play today’s session"
