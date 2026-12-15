@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-15 — Handoff snapshot of 15 Dec, and the chat-only answers recorded (U271, J365 to J367)
+
+Documents only, no app code: `docs/HANDOFF-AI-2026-12-15.md` (supersedes the 10 Dec snapshot, which points to it), the status check of other agents' work (J365), the business owner's decision to keep four bottom tabs (J366, A105, no code change) and this entry's own request (J367); O63 to O65 marked addressed by v11, O66 to O68 added.
+
+Reached: `web_app` and `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-15 — Design v13 Discover: the business owner's film in the hero card (U270, J364)
 
 Consumer, staging only, v13 only: the Discover hero card shows the business owner's image and plays their film inline, with sound, on tap. Media in `public/media/v13/`, not precached. v1–v12 and the other v13 cards unchanged.
