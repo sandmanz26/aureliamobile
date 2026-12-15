@@ -526,8 +526,8 @@ export const UI_VERSIONS: UiVersion[] = [
             {
               key: 'me',
               screen: 'Me',
-              before: '/versions/v13/before-me.png',
-              after: '/versions/v13/me.png',
+              before: '/versions/v13/before-me.webp',
+              after: '/versions/v13/me.webp',
               caption: 'The v12 cover layout in Aurelia’s light tone: white surfaces and the gold gradient.',
               changes: ['Cover photo with your avatar on a gold ring', 'This month and Working on cards', 'Gold edit button'],
             },
