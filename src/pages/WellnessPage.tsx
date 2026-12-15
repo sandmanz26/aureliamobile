@@ -237,7 +237,15 @@ export function WellnessPage() {
         title={v4 ? 'Progress' : 'My Wellness'}
         description="Track what's helping your goals progress, and the signal sources Aurelia may read to figure that out."
       />
-      <header className="u-sticky-top z-20 flex items-center justify-between gap-10 px-20 py-16 lg:px-24">
+      {/* U269 (v13): the state switcher sits under the title, so the right edge (where the
+          floating review pen lives) never covers it. */}
+      <header
+        className={
+          v13
+            ? 'u-sticky-top z-20 flex flex-col items-start gap-10 px-20 py-16 lg:flex-row lg:items-center lg:justify-between lg:px-24'
+            : 'u-sticky-top z-20 flex items-center justify-between gap-10 px-20 py-16 lg:px-24'
+        }
+      >
         <div className="flex min-w-0 items-center gap-8">
           <button
             type="button"

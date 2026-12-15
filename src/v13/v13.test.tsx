@@ -483,18 +483,16 @@ describe('v13 ProgressPage: v2 Sanctuary with First time / Active / Rough state 
 
     // Active state (default): upward interactive spline, 3 journeys, universal toggles with zero "1 of 7" counter.
     expect(container.querySelector('[data-v13-overview="active"]')).toBeTruthy()
-    expect(container.querySelector('[data-v13-graph][data-graph-mood="up"]')).toBeTruthy()
-    expect(container.textContent).toContain('Steadier nights, one tense workweek.')
+    expect(container.querySelector('[data-v13-calm-curve="up"]')).toBeTruthy()
+    expect(container.textContent).toContain('You’ve been sleeping a little more steadily this month.')
 
     // Switch to Rough (negative case): downward spline, Strain Signal banner, empathetic dip labels.
     act(() => fireEvent.click(screen.getByRole('button', { name: 'Rough' })))
     expect(container.querySelector('[data-v13-overview="rough"]')).toBeTruthy()
-    expect(container.querySelector('[data-v13-graph][data-graph-mood="dip"]')).toBeTruthy()
-    expect(container.querySelector('[data-v13-strain-signal]')).toBeTruthy()
-    expect(container.textContent).toContain('A heavier week')
-    expect(container.textContent).toContain('-9 pts')
-    expect(container.textContent).toContain('vs Mon')
-    expect(container.textContent).toContain('Dipped')
+    expect(container.querySelector('[data-v13-calm-curve="dip"]')).toBeTruthy()
+    expect(container.querySelector('[data-v13-strain-signal]')?.textContent).toContain('shorter for now')
+    expect(container.textContent).toContain('This week has asked a lot of you.')
+    expect(container.textContent).not.toMatch(/pts|0–100|Synthesised/)
 
     // Journey in Rough state shows dipped sessions with Gentle CTA & interactive graph.
     act(() => fireEvent.click(screen.getByRole('tab', { name: 'Journey' })))
@@ -872,8 +870,7 @@ describe('v13 Data Sources protection: universal toggles, complete state matrix,
     act(() => fireEvent.click(screen.getByRole('tab', { name: 'Overview' })))
     const cue = container.querySelector('[data-v13-adaptation-cue="paused"]')
     expect(cue).toBeTruthy()
-    expect(cue?.textContent).toContain('Adapting from your check-ins')
-    expect(cue?.textContent).toContain('Apple Watch paused')
+    expect(cue?.textContent).toContain('Apple Watch is paused, so this is based on your check-ins for now.')
 
     // Resume directly from Overview -> cue clears immediately.
     const resumeFromOverview = cue?.querySelector('button')
@@ -916,8 +913,8 @@ describe('v13 Data Sources protection: universal toggles, complete state matrix,
   })
 })
 
-describe('v13 v2 Sanctuary Overview: horizon switcher, StoryV13, patterns & toolkit, and pattern nudge', () => {
-  it('switches 7d/30d/All horizons, opens cinematic StoryV13, dismisses pattern nudge, and launches toolkit prompts into /chat?state=empty', async () => {
+describe('v13 Overview as one calm story (U269): greeting, soft curve, facts, one next step', () => {
+  it('drops the horizon toggle and scales, keeps Story and About this as small links, moves patterns to Journey, and continues the journey', async () => {
     storeVersion(13)
     function LocationProbe() {
       const loc = useLocation()
@@ -942,43 +939,37 @@ describe('v13 v2 Sanctuary Overview: horizon switcher, StoryV13, patterns & tool
       </QueryClientProvider>,
     )
 
-    // Default v2 Sanctuary on Overview (Active state).
-    expect(await screen.findByText('Steadier nights, one tense workweek.', {}, { timeout: 4000 })).toBeTruthy()
-    expect(container.querySelector('[data-v13-horizon]')).toBeTruthy()
+    // U269: the Overview is one calm story: no horizon toggle, no points, no 0–100 scale.
+    expect(await screen.findByText('You’ve been sleeping a little more steadily this month.', {}, { timeout: 4000 })).toBeTruthy()
+    expect(container.querySelector('[data-v13-horizon]')).toBeNull()
+    expect(container.querySelector('[data-v13-overview-guide-toggle]')).toBeNull()
+    expect(container.textContent).toContain('4 weeks ago')
+    expect(container.textContent).toContain('Where you’re heading')
+    expect(container.textContent).toContain('What helped most: slow evening breathing')
+    expect(screen.getAllByText('Example').length).toBeGreaterThan(0)
 
-    // Horizon toggle: 7d and All update headline cleanly.
-    act(() => fireEvent.click(screen.getByRole('button', { name: '7d' })))
-    expect(screen.getByText('Calmer evenings this week.')).toBeTruthy()
-    act(() => fireEvent.click(screen.getByRole('button', { name: 'All' })))
-    expect(screen.getByText('Building steadier ground.')).toBeTruthy()
+    // One small "About this" instead of the guide.
+    act(() => fireEvent.click(screen.getByRole('button', { name: 'About this' })))
+    expect(container.querySelector('[data-v13-calm-about-text]')?.textContent).toContain('never a grade')
 
-    // Open cinematic StoryV13 modal, step through slides, and close cleanly.
+    // Open cinematic StoryV13 modal from the small secondary link, and close cleanly.
     act(() => fireEvent.click(screen.getByRole('button', { name: 'Watch your journey' })))
     expect(document.querySelector('[data-v13-story]')).toBeTruthy()
     expect(screen.getByText('30 days of showing up for yourself.')).toBeTruthy()
     act(() => fireEvent.click(screen.getByRole('button', { name: 'Close your wellness story' })))
     expect(document.querySelector('[data-v13-story]')).toBeNull()
 
-    // Patterns & word shift + Personal Toolkit + Pattern Nudge are present.
+    // Patterns & word shift moved to the Journey tab.
+    act(() => fireEvent.click(screen.getByRole('tab', { name: 'Journey' })))
     expect(container.querySelector('[data-v13-patterns]')?.textContent).toContain('Tue–Thu evenings')
     expect(container.querySelector('[data-v13-patterns]')?.textContent).toContain('Restless')
-    expect(container.querySelector('[data-v13-patterns]')?.textContent).toContain('Steadier')
-    expect(container.querySelector('[data-v13-toolkit]')?.textContent).toContain('Slow exhale breathwork')
-    expect(container.querySelector('[data-v13-pattern-nudge]')?.textContent).toContain('Afternoon focus')
+    act(() => fireEvent.click(screen.getByRole('tab', { name: 'Overview' })))
 
-    // Dismiss pattern nudge cleanly.
-    act(() => fireEvent.click(screen.getByRole('button', { name: 'Dismiss suggestion' })))
-    expect(container.querySelector('[data-v13-pattern-nudge]')).toBeNull()
-
-    // Clicking a toolkit Try 3m button routes directly to /chat?state=empty with pre-filled prompt.
-    act(() => fireEvent.click(screen.getByRole('button', { name: /Try 3m/i })))
-    expect(screen.getByText('Chat from toolkit')).toBeTruthy()
-    const dest = screen.getByTestId('ov-loc').textContent ?? ''
-    expect(dest).toContain('/chat?state=empty')
-    expect(dest).toContain('feelings=breathe')
+    // The one next step continues the primary journey.
+    act(() => fireEvent.click(container.querySelector('[data-v13-calm-next]') as HTMLButtonElement))
+    expect(screen.getByTestId('ov-loc').textContent).toContain('/chat/')
   })
 })
-
 describe('v13 polish: signed-out 20s ambient audio, clear Progress metrics & dips, Plan roadmap, and Chat dummy music', () => {
   it('renders 20s calm ambient audio + top Sound on/off control on signed-out /home and removes it on sign-in', () => {
     storeVersion(13)
@@ -1037,18 +1028,10 @@ describe('v13 polish: signed-out 20s ambient audio, clear Progress metrics & dip
       </QueryClientProvider>,
     )
 
-    // Overview uses explicit 0–100 comfort scale, breathable separated delta pill, and expandable user guide.
-    expect((await screen.findAllByText(/0–100 comfort index/i, {}, { timeout: 8000 })).length).toBeGreaterThan(0)
-    expect(container.querySelector('[data-v13-graph-delta]')?.textContent).toContain('+13 pts')
-    expect(screen.getByText('vs W1')).toBeTruthy()
-    const guideBtn = container.querySelector('[data-v13-overview-guide-toggle]') as HTMLButtonElement | null
-    expect(guideBtn).toBeTruthy()
-    expect(guideBtn?.getAttribute('aria-expanded')).toBe('false')
-    act(() => fireEvent.click(guideBtn!))
-    expect(guideBtn?.getAttribute('aria-expanded')).toBe('true')
-    expect(container.querySelector('[data-v13-overview-guide]')?.textContent).toContain('Built from all your sessions')
-    expect(screen.getAllByText('Improving').length).toBeGreaterThan(0)
-    expect(screen.getByText('Dipped')).toBeTruthy()
+    // U269: the Overview speaks in plain words; scores and scales are gone from it.
+    expect(await screen.findByText('Tonight’s chapter', {}, { timeout: 8000 })).toBeTruthy()
+    expect(container.querySelector('[data-v13-graph-delta]')).toBeNull()
+    expect(container.querySelector('[data-v13-overview="active"]')?.textContent).not.toMatch(/pts|\/100|comfort|Synthesised|multi-chapter/)
 
     // Journey tab in default Active mode includes a realistic dipped journey with recovery note.
     act(() => fireEvent.click(screen.getByRole('tab', { name: 'Journey' })))
