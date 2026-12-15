@@ -55,6 +55,8 @@ interface ChatHeaderProps {
   onBack?: () => void
   /** v4 names the two menu rows for where they now go (Session details, Edit session). */
   menuLabels?: { insights: string; settings: string }
+  /** v13 (U273): opens this chat's Summary; shown as a header button and a menu row. */
+  onSummary?: () => void
 }
 
 // Figma "Top Header" — 44px circular surface buttons either side of a
@@ -74,6 +76,7 @@ export function ChatHeader({
   onInsights,
   onBack,
   menuLabels = { insights: 'Insights', settings: 'Settings' },
+  onSummary,
 }: ChatHeaderProps) {
   const [open, setOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -128,6 +131,18 @@ export function ChatHeader({
           </Link>
         )}
 
+        {onSummary && (
+          <button
+            type="button"
+            onClick={onSummary}
+            aria-haspopup="dialog"
+            data-chat-summary-open=""
+            className="u-press flex h-44 items-center rounded-12 bg-surface-default px-14 text-[14px] font-medium text-text-primary shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]"
+          >
+            Summary
+          </button>
+        )}
+
         <CoinPill points={points} className="shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]" />
 
         <div className="relative" ref={menuRef}>
@@ -153,6 +168,7 @@ export function ChatHeader({
                   // Insights is the door.
                   { label: menuLabels.insights, icon: InsightsIcon, run: onInsights },
                   { label: menuLabels.settings, icon: SettingsIcon, run: onSettings },
+                  ...(onSummary ? [{ label: 'Summary', icon: InsightsIcon, run: onSummary }] : []),
                 ] satisfies { label: string; icon: MenuIcon; run?: () => void }[]
               ).map((item) => {
                 const Icon = item.icon

@@ -12,8 +12,11 @@ export function CalmOverviewV13({
   sourceNote,
   onNext,
   onStory,
+  voice,
 }: {
   calm: CalmOverview
+  /** U273: Aurelia's own voice (What I noticed / What I'll adjust next), in place of "Lately". */
+  voice?: ReactNode
   /** The tiny data-source note (and its one action, if any). */
   sourceNote?: ReactNode
   onNext: () => void
@@ -83,6 +86,7 @@ export function CalmOverviewV13({
         )}
       </section>
 
+      {voice ?? (
       <section aria-label="Lately" className="px-4">
         <h3 className="text-[13px] font-medium text-[#8A7560]">{first ? 'Good to know' : 'Lately'}</h3>
         <ul className="mt-10 flex flex-col gap-10">
@@ -99,6 +103,7 @@ export function CalmOverviewV13({
           </p>
         )}
       </section>
+      )}
 
       <section aria-label="Your next step" className="px-4">
         <h3 className="text-[13px] font-medium text-[#8A7560]">{calm.next.eyebrow}</h3>

@@ -1,20 +1,23 @@
-import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AureliaLogo } from '../components/ui/AureliaLogo'
-import { readRecentChats, recentChatRows } from './recentChats'
+import { ChatSummaryV13 } from './ChatSummaryV13'
+import { readRecentChats, recentChatRows, type RecentChat } from './recentChats'
 
 /**
  * v13 Home / Create "Recent" (U272): your last three conversations with
  * Aurelia, each a 60px row on one white card with hairline dividers: the gold
- * mark, the first brief on one line, when and what it made, a chevron.
+ * mark, the first brief on one line, when and what it made, Summary (U273: the chevron gave way to it).
  *
  * Empty keeps the heading and one quiet line rather than hiding: Create is
  * where conversations start, and saying they will collect here is what tells
  * someone Aurelia keeps them. No "See all": there is no list of chats yet.
  */
 export default function RecentChatsV13() {
-  const [rows] = useState(() => recentChatRows(readRecentChats(), Date.now()))
+  const [chats] = useState(() => readRecentChats())
+  const [rows] = useState(() => recentChatRows(chats, Date.now()))
+  // U273: each row also opens that chat's Summary.
+  const [summaryOf, setSummaryOf] = useState<RecentChat | null>(null)
   return (
     <section data-v13-recent-chats={rows.length ? 'list' : 'empty'} aria-labelledby="v13-recent" className="mt-32 text-left">
       <h2 id="v13-recent" className="text-style-title-large text-text-primary">
@@ -27,11 +30,11 @@ export default function RecentChatsV13() {
       ) : (
         <ul className="mt-14 rounded-[20px] border border-border-subtle bg-surface-default px-16">
           {rows.map((row, i) => (
-            <li key={row.id} className={i ? 'border-t border-[#EFE8DD]' : ''}>
+            <li key={row.id} className={`flex items-center gap-4 ${i ? 'border-t border-[#EFE8DD]' : ''}`}>
               <Link
                 to={row.href}
                 data-v13-recent-chat={row.id}
-                className="u-press flex min-h-[60px] items-center gap-12 py-10 text-text-primary"
+                className="u-press flex min-h-[60px] min-w-0 flex-1 items-center gap-12 py-10 text-text-primary"
               >
                 <span
                   aria-hidden="true"
@@ -43,12 +46,22 @@ export default function RecentChatsV13() {
                   <span className="text-style-body-small truncate">{row.title}</span>
                   <span className="text-style-caption mt-2 truncate text-text-secondary">{row.meta}</span>
                 </span>
-                <ChevronRight size={17} className="shrink-0 text-[#C98A00]" aria-hidden="true" />
               </Link>
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                aria-label={`Summary of “${row.title}”`}
+                data-v13-recent-summary={row.id}
+                onClick={() => setSummaryOf(chats.find((c) => c.id === row.id) ?? null)}
+                className="u-press -mr-8 flex h-44 shrink-0 items-center rounded-full px-10 text-[12px] font-semibold text-[#8A4B08]"
+              >
+                Summary
+              </button>
             </li>
           ))}
         </ul>
       )}
+      {summaryOf && <ChatSummaryV13 chat={summaryOf} onClose={() => setSummaryOf(null)} />}
     </section>
   )
 }

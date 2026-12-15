@@ -237,12 +237,12 @@ export function WellnessPage() {
         title={v4 ? 'Progress' : 'My Wellness'}
         description="Track what's helping your goals progress, and the signal sources Aurelia may read to figure that out."
       />
-      {/* U269 (v13): the state switcher sits under the title, so the right edge (where the
-          floating review pen lives) never covers it. */}
+      {/* U273 (v13): the header holds only the title, so its right side stays clear for the
+          floating review pen; the demo state switcher moved to "Preview state" at the foot. */}
       <header
         className={
           v13
-            ? 'u-sticky-top z-20 flex flex-col items-start gap-10 px-20 py-16 lg:flex-row lg:items-center lg:justify-between lg:px-24'
+            ? 'u-sticky-top z-20 flex items-center gap-10 px-20 py-16 lg:px-24'
             : 'u-sticky-top z-20 flex items-center justify-between gap-10 px-20 py-16 lg:px-24'
         }
       >
@@ -263,41 +263,7 @@ export function WellnessPage() {
             {v4 ? 'Progress' : 'My Wellness'}
           </h1>
         </div>
-        {v13 ? (
-          <div
-            role="group"
-            aria-label="Progress demo state"
-            data-v13-state-switcher=""
-            className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#E7DEC9] bg-white/85 p-3 shadow-xs backdrop-blur-md"
-          >
-            {(
-              [
-                { id: 'first_time', label: 'First time' },
-                { id: 'active', label: 'Active' },
-                { id: 'rough', label: 'Rough' },
-              ] as const
-            ).map((item) => {
-              const active = item.id === demoState
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setDemoState(item.id)}
-                  className={`u-press h-26 whitespace-nowrap rounded-full px-9 text-[11px] font-semibold transition-all ${
-                    active
-                      ? item.id === 'rough'
-                        ? 'bg-[#B4532A] text-white shadow-xs'
-                        : 'bg-[#331B04] text-white shadow-xs'
-                      : 'text-[#6B5A45] hover:text-text-primary'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              )
-            })}
-          </div>
-        ) : (
+        {!v13 && (
           <CoinPill points="1,323" className="shadow-sm" />
         )}
       </header>
@@ -311,6 +277,7 @@ export function WellnessPage() {
               onTabChange={setTab}
               onRequestSource={() => setRequestOpen(true)}
             />
+            <PreviewStateMenu value={demoState} onChange={setDemoState} />
           </Suspense>
         ) : (
           <>
@@ -667,5 +634,40 @@ function RequestSheet({ onClose, onSent }: { onClose: () => void; onSent: (name:
       </div>
     </div>,
     document.body,
+  )
+}
+
+/**
+ * v13 (U273): the First time / Active / Rough switch is a demo control, so it
+ * is a small collapsed "Preview state" menu at the foot of Progress rather
+ * than a segmented control under the title that read as product UI.
+ */
+function PreviewStateMenu({ value, onChange }: { value: ProgressDemoState; onChange: (next: ProgressDemoState) => void }) {
+  const options = [
+    { id: 'first_time', label: 'First time' },
+    { id: 'active', label: 'Active' },
+    { id: 'rough', label: 'Rough' },
+  ] as const
+  const current = options.find((o) => o.id === value)?.label
+  return (
+    <details data-v13-state-switcher="" className="mt-40 rounded-[16px] border border-dashed border-[#E2D7C6] px-14 text-[13px] text-[#8A7C6D]">
+      <summary className="u-press flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-8">
+        <span>Preview state (demo) · {current}</span>
+        <span aria-hidden="true">▾</span>
+      </summary>
+      <div role="group" aria-label="Progress demo state" className="flex flex-wrap gap-6 pb-12">
+        {options.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            aria-pressed={o.id === value}
+            onClick={() => onChange(o.id)}
+            className={`u-press h-44 rounded-full px-16 text-[13px] font-medium ${o.id === value ? 'bg-[#331B04] text-white' : 'bg-[#F5EEE3] text-[#5C4D3D]'}`}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </details>
   )
 }

@@ -90,7 +90,7 @@ describe('v13 Journey pop-up (U272)', () => {
         </Routes>
       </MemoryRouter>,
     )
-    const row = document.querySelector('[data-journey-session] button') as HTMLElement
+    const row = document.querySelector('[data-v13-journey-card] button[aria-haspopup]') as HTMLElement
     expect(row.getAttribute('aria-haspopup')).toBe('dialog')
     expect(row.getAttribute('aria-expanded')).toBeNull()
     act(() => fireEvent.click(row))

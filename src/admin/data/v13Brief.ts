@@ -298,11 +298,16 @@ export const V13_COMPARISONS: readonly V13ScreenComparison[] = [
     area: 'Journey & Plan',
     title: 'Active dip case in Journey & 6-week Plan Roadmap',
     reason: 'Users needed realistic dips and a visible multi-week graduation path.',
-    uxImpact: 'Journeys open in a pop-up with Talk about this in chat (U272) + Mood → Habit → Skill Roadmap.',
+    uxImpact: 'Journey and Plan merged into one Journeys list (U273): one card per journey with Continue; the plan, chapters and Talk about this in chat live in its pop-up.',
     validationLift: 'Solves the 31% Success Paradox churn.',
     liveLinks: [{ label: 'Open /wellness', to: '/wellness' }],
     afterLabel: 'v13 UI States',
     afterShots: [
+      {
+        src: '/versions/v13/progress-journeys.webp',
+        stateTag: 'State · Journeys (U273)',
+        caption: 'One card per journey: plain name, chapter, a soft bar, a status word, Continue',
+      },
       {
         src: '/versions/v13/journey-popup.webp',
         stateTag: 'State · Journey pop-up',

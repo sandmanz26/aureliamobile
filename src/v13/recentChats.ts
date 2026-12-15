@@ -31,6 +31,8 @@ export interface RecentChat {
   made?: string
   /** A catalogue session's conversation reopens at /chat/<slug>. */
   slug?: string
+  /** A built draft's catalogue slug, so the chat's Summary can offer Play (U273). */
+  playSlug?: string
   messages: { from: 'aurelia' | 'user'; text: string; at: number }[]
 }
 
@@ -41,6 +43,7 @@ const schema = z.array(
     at: z.number(),
     made: z.string().optional(),
     slug: z.string().optional(),
+    playSlug: z.string().optional(),
     messages: z.array(z.object({ from: z.enum(['aurelia', 'user']), text: z.string(), at: z.number() })),
   }),
 )
@@ -57,6 +60,7 @@ export function chatRecordFrom(
   messages: readonly Message[],
   made?: string | null,
   slug?: string | null,
+  playSlug?: string | null,
 ): RecentChat | null {
   const first = messages.find((m) => m.from === 'user' && m.text.trim())
   if (!first) return null
@@ -67,6 +71,7 @@ export function chatRecordFrom(
     at: Math.max(...messages.map((m) => m.at)),
     ...(made ? { made } : {}),
     ...(slug ? { slug } : {}),
+    ...(made && playSlug ? { playSlug } : {}),
     messages: said.map((m) => ({ from: m.from, text: m.text, at: m.at })),
   }
 }
@@ -75,6 +80,19 @@ export function chatRecordFrom(
 export function upsertRecentChat(list: readonly RecentChat[], record: RecentChat): RecentChat[] {
   const rest = list.filter((c) => c.id !== record.id)
   return [record, ...rest].sort((a, b) => b.at - a.at).slice(0, MAX_KEPT)
+}
+
+/**
+ * A reopened thread (`?thread=`) starts with no build of its own on the deck,
+ * so the live record would forget what the thread made. Keep what was stored
+ * unless the live thread says something newer (U273).
+ */
+export function withStored(record: RecentChat, stored: RecentChat | undefined): RecentChat {
+  if (!stored || stored.id !== record.id) return record
+  const made = record.made ?? stored.made
+  const slug = record.slug ?? stored.slug
+  const playSlug = record.made ? record.playSlug : stored.playSlug
+  return { ...record, ...(made ? { made } : {}), ...(slug ? { slug } : {}), ...(playSlug ? { playSlug } : {}) }
 }
 
 export function recordRecentChat(record: RecentChat): void {

@@ -12,7 +12,8 @@ import { DEFAULT_SENT_DEMO_ASK, feelingLabelFor, parseChatSearch } from '../v13/
 import type { ParsedChatSearch } from '../v13/chatParams'
 import { ChatDummyMusicStripV13 } from '../v13/ChatDummyMusicStripV13'
 import { useV13 } from '../v13/useV13'
-import { chatRecordFrom, findRecentChat, madeLabel, messagesOf, recordRecentChat } from '../v13/recentChats'
+import { chatRecordFrom, findRecentChat, madeLabel, messagesOf, recordRecentChat, withStored } from '../v13/recentChats'
+import { ChatSummaryV13 } from '../v13/ChatSummaryV13'
 import { resolveDummyAudioSrc } from '../audio/dummyTracks'
 import { PageMeta } from '../components/PageMeta'
 import { ChatComposer } from '../components/chat/ChatComposer'
@@ -691,6 +692,15 @@ export function ChatPage() {
   // recorded as it changes, with what it made.
   const threadId = v13 && !slug ? new URLSearchParams(location.search).get('thread') : null
   const threadHandled = useRef<string | null>(null)
+  // v13 (U273): this chat's Summary pop-up, built from the same record Recent keeps.
+  const [summaryOpen, setSummaryOpen] = useState(false)
+  function currentChatRecord() {
+    const built = sessionSlug ? versions.length > 1 : versions.length > 0
+    const made = built ? madeLabel(findSession(draft.slug), sessionNameOf(draft.title)) : null
+    const live = chatRecordFrom(messages, made, sessionSlug, sessionSlug ?? draft.slug)
+    if (live) return withStored(live, findRecentChat(live.id))
+    return { id: 'current', title: 'Nothing asked yet', at: Date.now(), messages: [] }
+  }
   const reopenThread = useEffectEvent((id: string) => {
     const chat = findRecentChat(id)
     if (!chat) return
@@ -710,8 +720,8 @@ export function ChatPage() {
     if (!v13 || messages === OPENING_MESSAGES) return
     const built = sessionSlug ? versions.length > 1 : versions.length > 0
     const made = built ? madeLabel(findSession(draft.slug), sessionNameOf(draft.title)) : null
-    const record = chatRecordFrom(messages, made, sessionSlug)
-    if (record) recordRecentChat(record)
+    const record = chatRecordFrom(messages, made, sessionSlug, sessionSlug ?? draft.slug)
+    if (record) recordRecentChat(withStored(record, findRecentChat(record.id)))
   }, [v13, messages, versions, draft, sessionSlug])
 
   /**
@@ -1016,6 +1026,13 @@ export function ChatPage() {
   return (
     <div className="flex h-[calc(100dvh-var(--staging-bar,0px))] flex-col bg-background-default">
       <PageMeta title="Aurelia Chat" />
+      {summaryOpen && (
+        <ChatSummaryV13
+          chat={currentChatRecord()}
+          onClose={() => setSummaryOpen(false)}
+          onContinue={() => setSummaryOpen(false)}
+        />
+      )}
       <ChatHeader
         points="1,323"
         /* Once a session is on the deck the card below carries the transport,
@@ -1057,6 +1074,7 @@ export function ChatPage() {
             : undefined
         }
         onMenu={openDrawer}
+        onSummary={v13 ? () => setSummaryOpen(true) : undefined}
         onBack={v4 ? () => navigate('/home') : undefined}
         menuLabels={v4 ? { insights: RELEASES.aboutPage ? 'About' : 'Session details', settings: 'Edit session' } : undefined}
         publishLabel={publishLabel}
