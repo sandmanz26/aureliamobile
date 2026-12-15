@@ -19,6 +19,18 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-15 — Admin sidebar: Changelog with v13 badge under Start here (U266, J360)
+
+Admin only, staging: the Changelog page moved out of the Reports group to the second sidebar item with a gold `v13` badge.
+
+Reached: `web_app` (staging). Not `admin_cms` yet. Not `web_prod`. Not `mobile_app`.
+
+### 2026-12-14 — Design v13, AI Brain v9 (96%), Competitor Research PDF, unified Changelog and Report Charts (U265, J359)
+
+Consumer app and admin, staging only (`RELEASES.uiV13`; v1–v12 and production unchanged): Design v13, branched off v8, reworks Create/Home (Identity AKP hints, "Start from a feeling", feeling chips → sticky Start Session Chat, signed-out sticky bar and ambient audio), Discover (trusted creators, live sessions, inline preview, intent search), Library, Session Detail and Progress (in-page v1–v4, Overview / Journey / Plan, data-source protection). Admin: AI Brain v9 (thinking 96, built 73, AKP backend 100, 125 of 125 StateFlip plans, production 2), Competitor Research report with PDF, v13 before / after with real screenshots, one Changelog page for v6–v13, and charts on all 9 Reports. Records written late, on 15 Dec.
+
+Reached: `web_app` (staging). Not `admin_cms` yet. Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-12 — Design v11, v11 Dashboard scoring, and Design v12.1–12.4 app-wide luxury minimalist explorations (U264, J358)
 
 Consumer app and admin, staging only (`RELEASES.uiV11`, `RELEASES.uiV12`; v1–v10 and production unchanged): Design v11 adds rhythm without guilt, 3-minute welcome back, learning `.ics` reminder, real monthly recap from own check-ins, UpgradeV11 7-day trial, indirect crisis detection (12/12 probes), and accessible check-in dialog; Dashboard and models move to `CURRENT_DESIGN = 11` (6/6 simulated market validation, North Star 68/90, simulation quality 79, UX readiness 80, 7 of 125 StateFlips with chapter plans, production readiness 2). Design v12.1–12.4 (Paper, Night, Cover, Constellation) redesigns the consumer app end-to-end — pre-login Home, Sign In, Auth/Onboarding tokens, Today, Discover, Chat, Progress, Player, Me, Library, Session Detail, Upgrade, Daily Check-in, and frosted TabBar — in warm travertine alabaster (`12.1`/`12.3`) and full app-wide obsidian dark (`12.2`/`12.4`) with 10 bespoke editorial `.webp` photographs (no people on personal surfaces) and a procedural golden WebGL spiral constellation in `12.4`.
