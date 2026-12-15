@@ -5,7 +5,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { DISCOVER_HERO_POSTER, DISCOVER_HERO_VIDEO, DiscoverHeroVideoV13 } from './DiscoverHeroVideoV13'
 
-describe('DiscoverHeroVideoV13 (U269)', () => {
+describe('DiscoverHeroVideoV13 (U270)', () => {
   it('shows the poster, loads nothing and plays with sound on tap', () => {
     const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
     const { container } = render(<DiscoverHeroVideoV13 />)

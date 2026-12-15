@@ -100,7 +100,7 @@ export default defineConfig({
         // The retreat landing photographs (public/landing, ~1.9 MB, U171) are for
         // /landing1–3 visitors only: cached as seen (route below), not installed for everyone.
         // The version dialog's before/after screenshots (public/versions, U247) load when the dialog opens.
-        // The v13 Discover hero film and its poster (public/media, U269) stream on tap; never installed.
+        // The v13 Discover hero film and its poster (public/media, U270) stream on tap; never installed.
         globIgnores: ['**/networkScene-*.js', '**/GuidePage-*', '**/mermaid-vendor-*', 'landing/**', 'versions/**', 'media/**'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: '/index.html',

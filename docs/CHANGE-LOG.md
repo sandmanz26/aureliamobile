@@ -19,7 +19,7 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
-### 2026-12-15 — Design v13 Discover: the business owner's film in the hero card (U269, J363)
+### 2026-12-15 — Design v13 Discover: the business owner's film in the hero card (U270, J364)
 
 Consumer, staging only, v13 only: the Discover hero card shows the business owner's image and plays their film inline, with sound, on tap. Media in `public/media/v13/`, not precached. v1–v12 and the other v13 cards unchanged.
 

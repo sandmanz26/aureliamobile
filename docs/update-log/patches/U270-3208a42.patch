@@ -109,7 +109,7 @@ index 0000000..22f751c
 +import { describe, expect, it, vi } from 'vitest'
 +import { DISCOVER_HERO_POSTER, DISCOVER_HERO_VIDEO, DiscoverHeroVideoV13 } from './DiscoverHeroVideoV13'
 +
-+describe('DiscoverHeroVideoV13 (U269)', () => {
++describe('DiscoverHeroVideoV13 (U270)', () => {
 +  it('shows the poster, loads nothing and plays with sound on tap', () => {
 +    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
 +    const { container } = render(<DiscoverHeroVideoV13 />)
@@ -160,7 +160,7 @@ index d32ae7f..51a92b9 100644
          // /landing1–3 visitors only: cached as seen (route below), not installed for everyone.
          // The version dialog's before/after screenshots (public/versions, U247) load when the dialog opens.
 -        globIgnores: ['**/networkScene-*.js', '**/GuidePage-*', '**/mermaid-vendor-*', 'landing/**', 'versions/**'],
-+        // The v13 Discover hero film and its poster (public/media, U269) stream on tap; never installed.
++        // The v13 Discover hero film and its poster (public/media, U270) stream on tap; never installed.
 +        globIgnores: ['**/networkScene-*.js', '**/GuidePage-*', '**/mermaid-vendor-*', 'landing/**', 'versions/**', 'media/**'],
          maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
          navigateFallback: '/index.html',

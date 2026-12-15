@@ -1,12 +1,12 @@
-# J363 · Design v13 Discover: the business owner's film in the hero card
+# J364 · Design v13 Discover: the business owner's film in the hero card
 
 | | |
 | --- | --- |
 | **Date** | 2026-12-15 |
 | **Requested by** | Business owner (relayed by the product owner; the product owner explicitly asked for this mobile change) |
 | **Kind** | Code |
-| **Journal** | J363 in `docs/WORK-JOURNAL.md` |
-| **Update** | U269 (`3208a42`) in `docs/UPDATE-LOG.md` |
+| **Journal** | J364 in `docs/WORK-JOURNAL.md` |
+| **Update** | U270 (`3208a42`) in `docs/UPDATE-LOG.md` |
 
 ## Original request
 
