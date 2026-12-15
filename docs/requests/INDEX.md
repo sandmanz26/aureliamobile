@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J361 | 2026-12-15 | [Design v13 Me: the v12 cover layout in white and gold](J361-v13-me-cover-light.md) | Business owner (via the product owner) | U267 |
 | J360 | 2026-12-15 | [Changelog in the Admin sidebar, and the missing records](J360-changelog-sidebar-and-records.md) | Product owner | U266 |
 | J359 | 2026-12-14 | [Design v13, AI Brain v9 (96%), Competitor Research PDF, Changelog and Report Charts](J359-design-v13-ai-brain-v9-reports.md) | Product owner | U265 |
 | J358 | 2026-12-12 | [Design v11, v11 Dashboard scoring, and Design v12.1–12.4 app-wide luxury minimalist explorations](J358-design-v11-and-v12-luxury-explorations.md) | Product owner | U264 |

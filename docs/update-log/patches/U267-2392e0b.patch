@@ -1,0 +1,241 @@
+diff --git a/public/versions/v13/before-me.png b/public/versions/v13/before-me.png
+new file mode 100644
+index 0000000..51a2d5c
+Binary files /dev/null and b/public/versions/v13/before-me.png differ
+diff --git a/public/versions/v13/me.png b/public/versions/v13/me.png
+new file mode 100644
+index 0000000..9910cfa
+Binary files /dev/null and b/public/versions/v13/me.png differ
+diff --git a/src/pages/ProfilePage.tsx b/src/pages/ProfilePage.tsx
+index 9162fee..c50bdd1 100644
+--- a/src/pages/ProfilePage.tsx
++++ b/src/pages/ProfilePage.tsx
+@@ -1,5 +1,5 @@
+ import { Suspense, lazy, useState } from 'react'
+-import { ArrowLeft, ChevronRight, LifeBuoy, Menu, Settings, Share2, Shuffle, Sparkles, Sticker } from 'lucide-react'
++import { ArrowLeft, ChevronRight, LifeBuoy, Menu, Pencil, Settings, Share2, Shuffle, Sparkles, Sticker } from 'lucide-react'
+ import type { ReactNode } from 'react'
+ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+ import { PageMeta } from '../components/PageMeta'
+@@ -9,6 +9,8 @@ import { useFeatureFlags } from '../demo/FeatureFlags'
+ import { useHasUnreadNotifications } from '../lib/notificationsSeen'
+ import { useV10 } from '../v10/useV10'
+ import { useV12 } from '../v12/useV12'
++import { useV13 } from '../v13/useV13'
++import { V13_GOLD } from '../v13/meCover'
+ import { COVER_PHOTOS, unsplash } from '../lib/photos'
+ import { useUiVersion, useV9 } from '../versions/useUiVersion'
+ import { PhotoCircle } from '../components/ui/PhotoCircle'
+@@ -21,6 +23,8 @@ import { useDrawer } from '../layouts/DrawerContext'
+ 
+ // v12 round six: Me opens on the hour's photograph with the person on it (lazy, staging only).
+ const MeCoverV12 = lazy(() => import('../v12/MeCoverV12'))
++// v13 (U267): the v12 cover layout in Aurelia's light tone, white and gold (lazy, staging only).
++const MeCoverV13 = lazy(() => import('../v13/MeCoverV13'))
+ 
+ type ProfileTab = 'sessions' | 'recreated'
+ 
+@@ -69,6 +73,7 @@ export function ProfilePage() {
+   // v10 (U261): Get help now, always one tap from Me.
+   const v10 = useV10()
+   const v12 = useV12()
++  const v13Me = useV13() && me
+ 
+   if (!person) return <Navigate to="/profile" replace />
+   const own = person.isSelf
+@@ -117,7 +122,16 @@ export function ProfilePage() {
+           </h1>
+         </div>
+         <div className="flex shrink-0 items-center gap-12">
+-          {own ? (
++          {v13Me ? (
++            <Link
++              to="/settings"
++              aria-label="Edit profile"
++              className="u-press flex size-44 items-center justify-center rounded-full text-text-on-brand shadow-sm"
++              style={{ background: V13_GOLD }}
++            >
++              <Pencil size={18} />
++            </Link>
++          ) : own ? (
+             <CoinPill points="1,323" className="shadow-sm" />
+           ) : (
+             <button
+@@ -127,14 +141,14 @@ export function ProfilePage() {
+               Follow
+             </button>
+           )}
+-          <button
++          {!v13Me && <button
+             type="button"
+             aria-label={own ? 'Share profile' : `Share ${person.name}`}
+             data-v9-hide
+             className="flex size-44 items-center justify-center rounded-12 bg-surface-default text-icon-default shadow-sm"
+           >
+             <Share2 size={20} />
+-          </button>
++          </button>}
+           {/* Only on your own profile: there is nothing of a stranger's to
+               configure. */}
+           {own && !me && (
+@@ -154,7 +168,11 @@ export function ProfilePage() {
+           Body (16/Regular) and the location/stat label on Label Regular
+           (12/Regular) — the smaller, lighter pairing the frame actually
+           draws, not Title/Label's larger Medium weight. */}
+-      {me && v12 ? (
++      {v13Me ? (
++        <Suspense fallback={<div className="mt-20 h-[380px]" />}>
++          <MeCoverV13 name={person.name} place="Dubai, UAE" photo={unsplash(COVER_PHOTOS[person.photo], 160, 160)} />
++        </Suspense>
++      ) : me && v12 ? (
+         <Suspense fallback={<div className="mt-20 h-[360px]" />}>
+           <MeCoverV12 name={person.name} place="Dubai, UAE" photo={unsplash(COVER_PHOTOS[person.photo], 160, 160)} />
+         </Suspense>
+@@ -187,7 +205,7 @@ export function ProfilePage() {
+ 
+       {me ? (
+         <>
+-        <nav aria-label="Your account" className="mt-32 flex flex-col overflow-hidden rounded-[20px] border border-border-subtle bg-surface-default">
++        <nav aria-label="Your account" className={`${v13Me ? 'mt-24 shadow-sm' : 'mt-32'} flex flex-col overflow-hidden rounded-[20px] border border-border-subtle bg-surface-default`}>
+           <MeRow to="/sessions" icon={<PlaylistIcon size={24} />} label="Library" hint={v9 ? undefined : 'Sessions you made and played'} />
+           <MeRow to="/credits" icon={v9 ? <Sparkles size={22} strokeWidth={1.5} /> : <CoinMark size={24} />} label={v9 ? 'Plan' : 'Credits & plan'} value={v9 ? undefined : '1,323'} />
+           {isEnabled('notifications') && (
+diff --git a/src/v13/MeCoverV13.tsx b/src/v13/MeCoverV13.tsx
+new file mode 100644
+index 0000000..4aa9343
+--- /dev/null
++++ b/src/v13/MeCoverV13.tsx
+@@ -0,0 +1,58 @@
++import { readJourney } from '../lib/journey'
++import { V13_GOLD, V13_GOLD_TEXT, v13MonthTotals } from './meCover'
++import { DEFAULT_FLIP, readFlip } from '../v10/store'
++import { SANCTUARY_PHOTO } from '../v12/photos'
++
++/**
++ * Me, design v13 (U267): the v12 cover layout in Aurelia's own light tone.
++ * The travertine colonnade photo (no person) with a warm wash at its foot,
++ * the person's own avatar on a gold ring overlapping it, and two quiet stat
++ * cards. White surfaces, espresso text, the gold → orange gradient as accent.
++ */
++export default function MeCoverV13({ name, place, photo }: { name: string; place: string; photo: string }) {
++  const totals = v13MonthTotals(readJourney()?.checkIns ?? [])
++  const working = (readFlip() ?? DEFAULT_FLIP).good
++
++  return (
++    <div data-v13-me-cover className="mt-20">
++      <div className="relative h-[264px] overflow-hidden rounded-[20px] bg-background-elevated">
++        <img src={SANCTUARY_PHOTO} alt="" className="absolute inset-0 size-full object-cover" />
++        {/* Soft scrim so the white name stays legible, then a gold wash at the foot. */}
++        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(60,36,5,0)_40%,rgba(60,36,5,0.55)_100%)]" />
++        <div
++          aria-hidden="true"
++          className="absolute inset-x-0 bottom-0 h-[96px] opacity-45 mix-blend-soft-light"
++          style={{ background: 'linear-gradient(0deg, #FFD242 0%, rgba(255,136,27,0.4) 45%, rgba(255,230,130,0) 100%)' }}
++        />
++        <div className="absolute inset-x-0 bottom-0 flex items-end gap-14 p-20">
++          <span className="shrink-0 rounded-full p-[3px] shadow-md" style={{ background: V13_GOLD }}>
++            <img src={photo} alt="" className="block size-[64px] rounded-full border-2 border-surface-default object-cover" />
++          </span>
++          <div className="min-w-0 pb-4 text-white">
++            <p className="text-style-title-large truncate">{name}</p>
++            <p className="text-style-label-regular mt-2 text-white/85">{place}</p>
++          </div>
++        </div>
++      </div>
++
++      <div className="mt-16 grid grid-cols-2 gap-12">
++        <div className="rounded-[20px] border border-border-subtle bg-surface-default p-16">
++          <p className="text-style-label-regular text-text-secondary">This month</p>
++          <p className="mt-6 flex flex-wrap items-baseline gap-x-6">
++            <span className="text-style-headline bg-clip-text text-transparent tabular-nums" style={{ backgroundImage: V13_GOLD_TEXT }}>
++              {totals.chapters}
++            </span>
++            <span className="text-style-label-regular text-text-secondary">
++              {totals.chapters === 1 ? 'chapter' : 'chapters'} · {totals.minutes} min
++            </span>
++          </p>
++        </div>
++        <div className="relative overflow-hidden rounded-[20px] border border-border-subtle bg-surface-default p-16 pl-20">
++          <span aria-hidden="true" className="absolute inset-y-0 left-0 w-4" style={{ background: V13_GOLD }} />
++          <p className="text-style-label-regular text-text-secondary">Working on</p>
++          <p className="text-style-body mt-6 font-semibold text-text-primary">{working}</p>
++        </div>
++      </div>
++    </div>
++  )
++}
+diff --git a/src/v13/meCover.test.ts b/src/v13/meCover.test.ts
+new file mode 100644
+index 0000000..0514009
+--- /dev/null
++++ b/src/v13/meCover.test.ts
+@@ -0,0 +1,16 @@
++import { describe, expect, it } from 'vitest'
++import { v13MonthTotals } from './meCover'
++
++describe('v13 Me cover totals (U267)', () => {
++  const now = new Date(2026, 11, 15)
++  it('counts only this month, 3 min for the first chapter and 10 after', () => {
++    const list = [
++      { at: new Date(2026, 10, 30).getTime(), mood: 3 },
++      { at: new Date(2026, 11, 2).getTime(), mood: 4 },
++      { at: new Date(2026, 11, 9).getTime(), mood: 4 },
++    ]
++    expect(v13MonthTotals(list, now)).toEqual({ chapters: 2, minutes: 20 })
++    expect(v13MonthTotals(list.slice(1), now)).toEqual({ chapters: 2, minutes: 13 })
++  })
++  it('is zero with no journey', () => expect(v13MonthTotals([], now)).toEqual({ chapters: 0, minutes: 0 }))
++})
+diff --git a/src/v13/meCover.ts b/src/v13/meCover.ts
+new file mode 100644
+index 0000000..aecb076
+--- /dev/null
++++ b/src/v13/meCover.ts
+@@ -0,0 +1,17 @@
++import type { CheckIn } from '../lib/journey'
++
++/** Aurelia's brand gradient (gold → orange), the same stops as v8's CTA. */
++export const V13_GOLD = 'linear-gradient(135deg, #FFE682 0%, #F2B705 55%, #FF881B 100%)'
++
++/** This month's chapters and minutes from the person's own journey check-ins (3 min for the first, 10 after). */
++export function v13MonthTotals(list: CheckIn[], now = new Date()): { chapters: number; minutes: number } {
++  const mine = list.filter((c) => {
++    const d = new Date(c.at)
++    return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()
++  })
++  const first = list.length ? Math.min(...list.map((c) => c.at)) : 0
++  return { chapters: mine.length, minutes: mine.reduce((t, c) => t + (c.at === first ? 3 : 10), 0) }
++}
++
++/** The same gradient taken a step deeper so a figure on white stays legible. */
++export const V13_GOLD_TEXT = 'linear-gradient(135deg, #D69E02 0%, #FF881B 100%)'
+diff --git a/src/versions/versions.ts b/src/versions/versions.ts
+index 6d15921..2f849c7 100644
+--- a/src/versions/versions.ts
++++ b/src/versions/versions.ts
+@@ -523,6 +523,14 @@ export const UI_VERSIONS: UiVersion[] = [
+               caption: 'Spotify-style track numbers with a live playing indicator.',
+               changes: ['Track numbers on each row', 'Play indicator on active track', 'Same v8 Library cards'],
+             },
++            {
++              key: 'me',
++              screen: 'Me',
++              before: '/versions/v13/before-me.png',
++              after: '/versions/v13/me.png',
++              caption: 'The v12 cover layout in Aurelia’s light tone: white surfaces and the gold gradient.',
++              changes: ['Cover photo with your avatar on a gold ring', 'This month and Working on cards', 'Gold edit button'],
++            },
+           ],
+           changes: [
+             {
+@@ -539,6 +547,10 @@ export const UI_VERSIONS: UiVersion[] = [
+                 'Spotify-style sequential track numbers on Library and Recent rows, switching to a play icon while playing.',
+               ],
+             },
++            {
++              group: 'Me',
++              items: ['A cover photo with your avatar on a gold ring, this month’s chapters and minutes, and what you are working on, in white and Aurelia gold.'],
++            },
+             {
+               group: 'Progress (v1–v4 switcher)',
+               items: [

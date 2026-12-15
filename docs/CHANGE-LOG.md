@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-15 — Design v13 Me: cover layout in white and gold (U267, J361)
+
+Consumer, staging only, v13 only: own Me opens on the sanctuary cover photo with the avatar on a gold ring, This month and Working on cards, and a gold edit button. v1–v12 unchanged.
+
+Reached: `web_app` and `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-15 — Admin sidebar: Changelog with v13 badge under Start here (U266, J360)
 
 Admin only, staging: the Changelog page moved out of the Reports group to the second sidebar item with a gold `v13` badge.
