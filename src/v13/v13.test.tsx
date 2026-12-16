@@ -213,8 +213,8 @@ describe('v13 Identity AKP personalized hints', () => {
   })
 })
 
-describe('v13 HomePage: Identity AKP hint (signed-in only) + Start from a feeling', () => {
-  it('renders Start from a feeling in v13 and shows Identity AKP hints ONLY when signed in', () => {
+describe('v13 HomePage: fixed-height hero (U273), no Start from a feeling shelf', () => {
+  it('keeps one personal line and a two-line headline signed out and signed in, with no photo shelf', () => {
     storeVersion(13)
     const { container } = renderWithProviders(
       <>
@@ -223,27 +223,33 @@ describe('v13 HomePage: Identity AKP hint (signed-in only) + Start from a feelin
       </>,
     )
 
-    // Signed out: Start from a feeling is present (6 feeling cards); Identity AKP signed-in hints are absent.
-    expect(screen.getByRole('heading', { name: 'Start from a feeling' })).toBeTruthy()
-    expect(screen.getByText('Sleep')).toBeTruthy()
-    expect(screen.getByText('Breathe')).toBeTruthy()
-    expect(screen.getByText('Calm')).toBeTruthy()
-    expect(screen.getByText('Focus')).toBeTruthy()
-    expect(screen.getByText('Reset')).toBeTruthy()
-    expect(screen.getByText('Unwind')).toBeTruthy()
-    expect(container.querySelector('[data-v13-identity-hint]')).toBeNull()
+    // The shelf is gone (U273); the feeling chips stay.
+    expect(screen.queryByRole('heading', { name: 'Start from a feeling' })).toBeNull()
+    expect(screen.queryByText('Let the day go')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Hard to sleep' })).toBeTruthy()
+
+    // Signed out: the personal line is there without a name, so the hero keeps its height.
+    const hint = () => container.querySelector('[data-v13-identity-hint]')
+    expect(hint()).toBeTruthy()
+    expect(hint()?.textContent).not.toContain('Adam')
+    expect(hint()?.className).toContain('h-18')
+    expect(hint()?.querySelector('.truncate')).toBeTruthy()
+    const h1 = container.querySelector('[data-v13-hero-headline]')
+    expect(h1?.className).toContain('line-clamp-2')
+    expect(h1?.className).toContain('min-h-[2lh]')
+    expect(h1?.querySelector('br')).toBeTruthy()
     expect(container.querySelector('[data-v13-suggestions-heading]')).toBeNull()
 
-    // Sign in: subtle Identity AKP hints appear on Create, while v8 headline stays intact.
+    // Signed in: the same slot carries the name; suggestions get their heading.
     act(() => fireEvent.click(screen.getByRole('button', { name: 'Test Sign In' })))
-    expect(container.querySelector('[data-v13-identity-hint]')).toBeTruthy()
+    expect(hint()?.textContent).toContain('Adam')
     expect(container.querySelector('[data-v13-suggestions-heading]')).toBeTruthy()
     expect(screen.getByText(/Adam, your .* suggestions/)).toBeTruthy()
     // v8 rotating headline is preserved (NOT v9's "How do you want to feel?").
     expect(screen.queryByText('How do you want to feel?')).toBeNull()
   })
 
-  it('does not add Start from a feeling or v13 Identity AKP hints in v8', () => {
+  it('does not add the v13 hero line or the clamp in v8', () => {
     storeVersion(8)
     const { container } = renderWithProviders(
       <>
@@ -252,8 +258,8 @@ describe('v13 HomePage: Identity AKP hint (signed-in only) + Start from a feelin
       </>,
     )
     act(() => fireEvent.click(screen.getByRole('button', { name: 'Test Sign In' })))
-    expect(screen.queryByRole('heading', { name: 'Start from a feeling' })).toBeNull()
     expect(container.querySelector('[data-v13-identity-hint]')).toBeNull()
+    expect(container.querySelector('[data-v13-hero-headline]')).toBeNull()
   })
 
   it('shows selected feelings summary + Cancel option in Start Session Chat bar and navigates to /chat?state=empty', () => {
@@ -317,45 +323,6 @@ describe('v13 HomePage: Identity AKP hint (signed-in only) + Start from a feelin
     expect(parsed.feelings).toEqual(['sleep', 'stressed'])
     expect(parsed.ask).toContain('sleep')
     expect(parsed.ask).toContain('stressed')
-  })
-
-  it('routes Start from a feeling cards to /chat?state=empty&from=feeling with feeling & ask params', () => {
-    storeVersion(13)
-    function LocationProbe() {
-      const loc = useLocation()
-      return <output data-testid="feeling-loc">{`${loc.pathname}${loc.search}`}</output>
-    }
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-    render(
-      <QueryClientProvider client={client}>
-        <FeatureFlagsProvider>
-          <AuthProvider>
-            <AudioPlayerProvider>
-              <MemoryRouter initialEntries={['/home']}>
-                <SignInTrigger />
-                <LocationProbe />
-                <Routes>
-                  <Route path="/home" element={<HomePage />} />
-                  <Route path="/chat" element={<div>Chat destination</div>} />
-                </Routes>
-              </MemoryRouter>
-            </AudioPlayerProvider>
-          </AuthProvider>
-        </FeatureFlagsProvider>
-      </QueryClientProvider>,
-    )
-
-    act(() => fireEvent.click(screen.getByRole('button', { name: 'Test Sign In' })))
-    act(() => fireEvent.click(screen.getByRole('button', { name: /Sleep\s*Let the day go/i })))
-    expect(screen.getByText('Chat destination')).toBeTruthy()
-    const destination = screen.getByTestId('feeling-loc').textContent ?? ''
-    const parsed = parseChatSearch(destination.slice('/chat'.length))
-    expect(parsed).toEqual({
-      state: 'empty',
-      from: 'feeling',
-      feelings: ['sleep_card'],
-      ask: 'Help me sleep better tonight',
-    })
   })
 })
 
@@ -474,7 +441,7 @@ describe('v13 DiscoverPage: Trusted Creators + Real-Time Ongoing Live Sessions',
 })
 
 describe('v13 ProgressPage: v2 Sanctuary with First time / Active / Rough state switcher & brand glow', () => {
-  it('U273: two tabs (Overview, Journeys), the state switch is a Preview menu, and First time / Active / Rough all render without affecting v8', async () => {
+  it('U274: two tabs (Overview, Journeys), the state switch is a Preview menu, and First time / Active / Rough all render without affecting v8', async () => {
     storeVersion(13)
     const { container, unmount } = renderWithProviders(<WellnessPage />)
     expect(await screen.findByRole('tab', { name: 'Overview' }, { timeout: 8000 })).toBeTruthy()
@@ -838,7 +805,7 @@ describe('v13 Data Sources protection: universal toggles, complete state matrix,
     )
 
     // Switch to Data sources tab inside Progress v13.
-    // U273: Data sources is a quiet row at the foot of Overview, not a tab.
+    // U274: Data sources is a quiet row at the foot of Overview, not a tab.
     expect(screen.queryByRole('tab', { name: 'Data sources' })).toBeNull()
     const dataSourcesRow = await screen.findByRole('button', { name: 'Data sources' }, { timeout: 4000 })
     act(() => fireEvent.click(dataSourcesRow))
@@ -944,8 +911,8 @@ describe('v13 Overview as one calm story (U269): greeting, soft curve, facts, on
     expect(container.textContent).toContain('Where you’re heading')
     expect(screen.getAllByText('Example').length).toBeGreaterThan(0)
 
-    // One small "About this" instead of the guide.
-    act(() => fireEvent.click(screen.getByRole('button', { name: 'About this' })))
+    // U273: the note is shown directly as a caption, no "About this" disclosure.
+    expect(screen.queryByRole('button', { name: 'About this' })).toBeNull()
     expect(container.querySelector('[data-v13-calm-about-text]')?.textContent).toContain('never a grade')
 
     // Open cinematic StoryV13 modal from the small secondary link, and close cleanly.
@@ -955,7 +922,7 @@ describe('v13 Overview as one calm story (U269): greeting, soft curve, facts, on
     act(() => fireEvent.click(screen.getByRole('button', { name: 'Close your wellness story' })))
     expect(document.querySelector('[data-v13-story]')).toBeNull()
 
-    // U273: Overview speaks in Aurelia's voice: what it noticed (with sources), a one-tap check, what it will adjust.
+    // U274: Overview speaks in Aurelia's voice: what it noticed (with sources), a one-tap check, what it will adjust.
     const noticed = container.querySelector('[data-v13-noticed="active"]')!
     expect(noticed.textContent).toContain('What I noticed')
     expect(noticed.textContent).toMatch(/from \d+ check-ins and \d+ chats/)
@@ -1015,7 +982,7 @@ describe('v13 polish: signed-out 20s ambient audio, clear Progress metrics & dip
     expect(container.querySelector('[data-v13-home-audio="header"]')).toBeNull()
   })
 
-  it('U273: Journeys shows one card per journey with a status word, never a score, and the plan inside its pop-up', async () => {
+  it('U274: Journeys shows one card per journey with a status word, never a score, and the plan inside its pop-up', async () => {
     storeVersion(13)
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
     const { container } = render(

@@ -505,15 +505,15 @@ export const UI_VERSIONS: UiVersion[] = [
           id: 13,
           name: 'Version 13',
           summary:
-            'Built on Version 8 (without v9–v12 changes): adds subtle Identity AKP hints when signed in, a 6-card “Start from a feeling” shelf on Home, real-time Live Sessions & Trusted Creators on Discover, Spotify-style track numbers in Library, and a simplified Progress page with a v1–v4 style switcher.',
+            'Built on Version 8 (without v9–v12 changes): adds subtle Identity AKP hints in a fixed-height Home hero, real-time Live Sessions & Trusted Creators on Discover, Spotify-style track numbers in Library, and a simplified Progress page with a v1–v4 style switcher.',
           previews: [
             {
               key: 'create',
               screen: 'Create',
               before: shot(8, 'create'),
               after: shot(13, 'create'),
-              caption: 'Version 8 with an Identity AKP hint and 6-card Start from a feeling.',
-              changes: ['Branched cleanly from v8', 'Identity AKP personalized heading', '6-card Start from a feeling'],
+              caption: 'Version 8 with a one-line personal hint and a two-line headline that never move what is below.',
+              changes: ['Branched cleanly from v8', 'Personal line clamped to one line; headline always two lines', 'No “Start from a feeling” photo shelf; the feeling chips stay'],
             },
             {
               key: 'library',
@@ -537,7 +537,7 @@ export const UI_VERSIONS: UiVersion[] = [
               before: '/versions/v13/before-home-numbers.webp',
               after: '/versions/v13/home-numbers.webp',
               caption: 'Your numbers from the v12.4 Today, in Aurelia’s light tone, now closing the page as v12.4 does.',
-              changes: ['Moved to the bottom of Create, after your suggestions', 'Same totals as Me, from your own check-ins', 'Need someone now? and Explore other sessions right under it'],
+              changes: ['Moved to the bottom of Create, after your suggestions', 'A labelled Example until your first check-in, then your own figures', 'Need someone now? and Explore other sessions right under it'],
             },
             {
               key: 'home-recent',
@@ -552,7 +552,7 @@ export const UI_VERSIONS: UiVersion[] = [
               screen: 'Progress · Journeys',
               before: '/versions/v13/before-journeys-plan.webp',
               after: '/versions/v13/progress-journeys.webp',
-              caption: 'Journey and Plan are one list now: one card per journey, its plan inside its pop-up (U273).',
+              caption: 'Journey and Plan are one list now: one card per journey, its plan inside its pop-up (U274).',
               changes: ['Plain name, Chapter 4 of 20, one soft bar, a status word', 'One action on the card: Continue', 'Plan, chapters done, what helped and Remove in the pop-up'],
             },
             {
@@ -560,7 +560,7 @@ export const UI_VERSIONS: UiVersion[] = [
               screen: 'Chat · Summary',
               before: '/versions/v13/before-chat-summary.webp',
               after: '/versions/v13/chat-summary.webp',
-              caption: 'Every chat has a Summary: what you asked, what Aurelia made, how you felt, the journey and the next step (U273).',
+              caption: 'Every chat has a Summary: what you asked, what Aurelia made, how you felt, the journey and the next step (U274).',
               changes: ['Summary in the chat header and on each Recent row', 'Honest lines when there is no check-in yet', 'Continue this chat, and Play when a session exists'],
             },
             {
@@ -576,8 +576,8 @@ export const UI_VERSIONS: UiVersion[] = [
               screen: 'Progress',
               before: '/versions/v13/before-progress-voice.webp',
               after: '/versions/v13/progress-overview-voice.webp',
-              caption: 'Two tabs, Overview and Journeys, and an Overview in Aurelia’s own voice (U273).',
-              changes: ['What I noticed, with where it came from, and Did I get that right?', 'What I’ll adjust next, then one next step', 'Data sources a quiet row; the state switch a Preview menu'],
+              caption: 'Two tabs, Overview and Journeys, and an Overview in Aurelia’s own voice (U274).',
+              changes: ['What I noticed, with where it came from, and Did I get that right?', 'What I’ll adjust next, then one next step', 'Data sources a quiet row; the state switch a Preview menu', 'Where the picture comes from, as a quiet caption (no About this)'],
             },
           ],
           changes: [
@@ -585,7 +585,8 @@ export const UI_VERSIONS: UiVersion[] = [
               group: 'Create & Home',
               items: [
                 'Subtle Identity AKP personalized heading hints when signed in (e.g. “Adam, your evening suggestions”).',
-                '“Start from a feeling” photo cards (Sleep, Breathe, Calm, Focus, Reset, Unwind) added directly to the Homepage.',
+                'A fixed-height hero: the personal line is one line with an ellipsis and the headline is always two lines, signed in or out, so nothing below jumps (U273). The “Start from a feeling” photo shelf was removed; the feeling chips stay.',
+                'Until the first check-in, “Your numbers” shows a labelled Example set (4 of 5, +0.5, 42 min, 6 chapters) so a first visit sees what the card becomes (U273).',
                 '“Your numbers” for signed-in people: four rows from their own check-ins (the same totals as Me), then Need someone now? and Explore other sessions, at the bottom of the page as on v12.4.',
                 '“Recent” lists your last three conversations with Aurelia (first brief, when, what it made) and reopens the one you tap.',
               ],

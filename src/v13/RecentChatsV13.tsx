@@ -7,7 +7,7 @@ import { readRecentChats, recentChatRows, type RecentChat } from './recentChats'
 /**
  * v13 Home / Create "Recent" (U272): your last three conversations with
  * Aurelia, each a 60px row on one white card with hairline dividers: the gold
- * mark, the first brief on one line, when and what it made, Summary (U273: the chevron gave way to it).
+ * mark, the first brief on one line, when and what it made, Summary (U274: the chevron gave way to it).
  *
  * Empty keeps the heading and one quiet line rather than hiding: Create is
  * where conversations start, and saying they will collect here is what tells
@@ -16,7 +16,7 @@ import { readRecentChats, recentChatRows, type RecentChat } from './recentChats'
 export default function RecentChatsV13() {
   const [chats] = useState(() => readRecentChats())
   const [rows] = useState(() => recentChatRows(chats, Date.now()))
-  // U273: each row also opens that chat's Summary.
+  // U274: each row also opens that chat's Summary.
   const [summaryOf, setSummaryOf] = useState<RecentChat | null>(null)
   return (
     <section data-v13-recent-chats={rows.length ? 'list' : 'empty'} aria-labelledby="v13-recent" className="mt-32 text-left">

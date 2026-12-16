@@ -237,7 +237,7 @@ export function WellnessPage() {
         title={v4 ? 'Progress' : 'My Wellness'}
         description="Track what's helping your goals progress, and the signal sources Aurelia may read to figure that out."
       />
-      {/* U273 (v13): the header holds only the title, so its right side stays clear for the
+      {/* U274 (v13): the header holds only the title, so its right side stays clear for the
           floating review pen; the demo state switcher moved to "Preview state" at the foot. */}
       <header
         className={
@@ -638,7 +638,7 @@ function RequestSheet({ onClose, onSent }: { onClose: () => void; onSent: (name:
 }
 
 /**
- * v13 (U273): the First time / Active / Rough switch is a demo control, so it
+ * v13 (U274): the First time / Active / Rough switch is a demo control, so it
  * is a small collapsed "Preview state" menu at the foot of Progress rather
  * than a segmented control under the title that read as product UI.
  */

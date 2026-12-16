@@ -12,7 +12,7 @@ const modelFor = (state: ProgressDemoState) => {
   return buildProgressV13Model(m, storyData([], m), [], state)
 }
 
-describe('v13 Journeys (U273): Journey and Plan merged, no duplicate content', () => {
+describe('v13 Journeys (U274): Journey and Plan merged, no duplicate content', () => {
   it('gives one card per journey, even when the same journey arrives twice', () => {
     const { journeys } = modelFor('active')
     const cards = journeyCards([...journeys, ...journeys])
@@ -49,7 +49,7 @@ describe('v13 Journeys (U273): Journey and Plan merged, no duplicate content', (
   })
 })
 
-describe('v13 Overview voice (U273)', () => {
+describe('v13 Overview voice (U274)', () => {
   beforeEach(() => localStorage.clear())
 
   it('says what it noticed with a source line, for every state, without scores or analytics words', () => {
@@ -93,7 +93,7 @@ const CHAT: RecentChat = {
   messages: [],
 }
 
-describe('v13 chat Summary (U273)', () => {
+describe('v13 chat Summary (U274)', () => {
   it('maps a thread that made something and belongs to a journey', () => {
     const journeys = [{ slug: 'night-rain-sleep', name: 'Sleeping more deeply', where: 'Chapter 6 of 20' }]
     const s = buildChatSummary(CHAT, { journeys, checkIn: checkInFromJourney({ startScore: 45, nowScore: 64, topDriver: 'Slow exhale', chaptersDone: 5 }) })
@@ -126,7 +126,7 @@ describe('v13 chat Summary (U273)', () => {
   })
 })
 
-describe('v13 reopened thread keeps what it made (U273)', () => {
+describe('v13 reopened thread keeps what it made (U274)', () => {
   it('merges the stored record into the live one', async () => {
     const { withStored } = await import('./recentChats')
     const live: RecentChat = { id: 't1', title: 'x', at: 2, messages: [] }

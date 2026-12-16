@@ -23,7 +23,7 @@ import { CalmOverviewV13 } from './CalmOverviewV13'
 import { StoryV13 } from './StoryV13'
 
 /**
- * U273 (J369): two tabs, Overview and Journeys. Journey and Plan were the same
+ * U274 (J370): two tabs, Overview and Journeys. Journey and Plan were the same
  * journeys twice, so they are one list now; Data sources is a quiet row at the
  * foot of Overview that opens its own view with a way back, not a tab.
  * `'Plan'` still arrives from older links and lands on Journeys.
@@ -61,7 +61,7 @@ function TabsBar({ tab, onChange }: { tab: ProgressTabV13; onChange: (next: Prog
 }
 
 /**
- * Design v13 Progress (U273, J369): Overview, a calm story in Aurelia's own
+ * Design v13 Progress (U274, J370): Overview, a calm story in Aurelia's own
  * voice, and Journeys, one card per journey with its plan inside it. The
  * First time / Active / Rough preview is a demo control and lives in the
  * page's quiet "Preview state" menu, not here.

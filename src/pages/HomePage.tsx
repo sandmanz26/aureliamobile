@@ -31,7 +31,6 @@ import { buildChatStateUrl } from '../v13/chatParams'
 import { HomeAmbientToggleV13 } from '../v13/HomeAmbientAudioV13'
 import { HOME_AMBIENT_SRC, useHomeAmbientAudio } from '../v13/useHomeAmbientAudio'
 import { SignedOutStickyBarV13 } from '../v13/SignedOutStickyBarV13'
-import { StartFromFeelingV13 } from '../v13/StartFromFeelingV13'
 import { useV13 } from '../v13/useV13'
 // v13 (U268): "Your numbers" for a signed-in person, in Aurelia's light tone.
 const HomeNumbersV13 = lazy(() => import('../v13/HomeNumbersV13'))
@@ -178,6 +177,9 @@ export function HomePage() {
   const [journey] = useState(() => readJourney())
   const member = v4 && signedIn
   const identityHints = v13 && member ? resolveIdentityAkpHints({ journey }) : null
+  // v13 (U273): the hero's personal line is always there, signed in or out, so
+  // the hero has one fixed height. Signed out it is the same quiet line without a name.
+  const heroHint = v13 ? (identityHints ?? resolveIdentityAkpHints({ userName: '', journey })).heroHint : null
   const { track, playing, load, toggle } = useAudioPlayer()
   // Design v13: 20s calm sanctuary ambient soundtrack on signed-out /home; yields
   // immediately if the visitor signs in or plays a Quick Start audio preview.
@@ -473,14 +475,17 @@ export function HomePage() {
               48px bitmap scaled up, which is what made the mark blurry. */}
           <img src={logoHomepage} alt="Aurelia" width={64} height={64} className="relative mx-auto block size-64" />
 
-          {identityHints && (
+          {heroHint !== null && (
+            /* v13 (U273): one line, always 18px tall, ellipsis when long, so a
+               long name or a longer hint never moves the headline. */
             <p
               data-v13-identity-hint=""
-              data-identity-akp={identityHints.akpCodes.join(',')}
-              className="relative mt-14 inline-flex items-center gap-6 text-[13px] font-medium leading-[18px] tracking-[-0.01em] text-text-secondary"
+              data-identity-akp={identityHints?.akpCodes.join(',') ?? ''}
+              title={heroHint}
+              className="relative mx-auto mt-14 flex h-18 w-fit max-w-full items-center gap-6 text-[13px] font-medium leading-[18px] tracking-[-0.01em] text-text-secondary"
             >
-              <span aria-hidden="true" className="size-6 rounded-full bg-[#E9A93A]" />
-              <span>{identityHints.heroHint}</span>
+              <span aria-hidden="true" className="size-6 shrink-0 rounded-full bg-[#E9A93A]" />
+              <span className="min-w-0 truncate">{heroHint}</span>
             </p>
           )}
 
@@ -492,11 +497,19 @@ export function HomePage() {
           {v9 ? (
             <h1 className="text-style-title-large v9-title relative mt-26 text-text-primary">How do you want to feel?</h1>
           ) : (
-          <h1 className={`text-style-title-large relative text-text-primary ${identityHints ? 'mt-10' : 'mt-26'}`}>
+          <h1
+            data-v13-hero-headline={v13 ? '' : undefined}
+            className={`text-style-title-large relative text-text-primary ${
+              v13 ? 'mt-10 line-clamp-2 min-h-[2lh]' : identityHints ? 'mt-10' : 'mt-26'
+            }`}
+          >
             Create the{' '}
             <em className="italic" style={{ color: '#E9A93A' }}>
               <RotatingWord words={HEADLINE_WORDS} label="peace, mind, energy and state" />
-            </em>{' '}
+            </em>
+            {/* v13 (U273): always two lines, the break after the cycling word,
+                so the headline's height never depends on the word or the width. */}
+            {v13 ? <br /> : ' '}
             you imagine.
           </h1>
           )}
@@ -622,20 +635,6 @@ export function HomePage() {
           />
         )}
 
-        {v13 && (
-          <StartFromFeelingV13
-            onPick={(prompt, feelingId) =>
-              gate(
-                buildChatStateUrl({
-                  state: 'empty',
-                  from: 'feeling',
-                  feelings: [feelingId],
-                  ask: prompt,
-                }),
-              )
-            }
-          />
-        )}
 
         {v13 &&
           feelings.length > 0 &&

@@ -9,7 +9,7 @@ import type { JourneyChatSession, ProgressDemoState } from './progressSessions'
 import { V13Dialog } from './V13Dialog'
 
 /**
- * v13 Progress → Journeys (U273, J369): Journey and Plan merged. One card per
+ * v13 Progress → Journeys (U274, J370): Journey and Plan merged. One card per
  * journey (plain name, where you are, one soft bar, a status word, Continue),
  * the plan and the details in its pop-up, and the daily check-in as one
  * quiet row at the top: the only place it appears on Progress.

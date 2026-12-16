@@ -31,7 +31,7 @@ export interface RecentChat {
   made?: string
   /** A catalogue session's conversation reopens at /chat/<slug>. */
   slug?: string
-  /** A built draft's catalogue slug, so the chat's Summary can offer Play (U273). */
+  /** A built draft's catalogue slug, so the chat's Summary can offer Play (U274). */
   playSlug?: string
   messages: { from: 'aurelia' | 'user'; text: string; at: number }[]
 }
@@ -85,7 +85,7 @@ export function upsertRecentChat(list: readonly RecentChat[], record: RecentChat
 /**
  * A reopened thread (`?thread=`) starts with no build of its own on the deck,
  * so the live record would forget what the thread made. Keep what was stored
- * unless the live thread says something newer (U273).
+ * unless the live thread says something newer (U274).
  */
 export function withStored(record: RecentChat, stored: RecentChat | undefined): RecentChat {
   if (!stored || stored.id !== record.id) return record

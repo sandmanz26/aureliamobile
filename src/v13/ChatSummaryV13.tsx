@@ -11,7 +11,7 @@ import type { RecentChat } from './recentChats'
 import { V13Dialog } from './V13Dialog'
 
 /**
- * v13 per-chat Summary (U273, J369): one pop-up (a sheet below `lg`) that says
+ * v13 per-chat Summary (U274, J370): one pop-up (a sheet below `lg`) that says
  * what a conversation amounted to: what you asked, what Aurelia made, how you
  * felt before and after, what helped, which journey it belongs to and the next
  * step, then Continue this chat and Play. Opened from the chat header and from

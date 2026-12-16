@@ -11,7 +11,7 @@ function Where() {
 
 const CHAT: RecentChat = { id: 't42', title: 'Help me wind down after work', at: Date.now() - 60_000, messages: [{ from: 'user', text: 'Help me wind down after work', at: 1 }] }
 
-describe('v13 chat Summary pop-up (U273)', () => {
+describe('v13 chat Summary pop-up (U274)', () => {
   beforeEach(() => {
     localStorage.clear()
     localStorage.setItem(RECENT_CHATS_KEY, JSON.stringify([CHAT]))

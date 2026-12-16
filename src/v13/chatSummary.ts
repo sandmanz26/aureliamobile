@@ -1,5 +1,5 @@
 /**
- * v13 per-chat Summary (U273, J369): what one conversation with Aurelia
+ * v13 per-chat Summary (U274, J370): what one conversation with Aurelia
  * amounted to, built only from what the thread stored.
  *
  * Read from a `RecentChat` record (Home's Recent rows, `/chat?thread=`) or

@@ -108,17 +108,17 @@ export const V13_COMPARISONS: readonly V13ScreenComparison[] = [
     id: 'home-feelings',
     number: '02',
     area: 'Home · Signed-In',
-    title: 'Feeling CTA + Cancel, 6 feeling cards & personal hint',
-    reason: 'Chip picks needed clear confirmation; bright photos washed out white text.',
-    uxImpact: 'Sticky Start Session Chat + Cancel, 6 dark-scrim cards, Identity AKP time hint.',
+    title: 'Feeling CTA + Cancel, fixed-height hero & personal hint',
+    reason: 'Chip picks needed clear confirmation; the hero moved whenever the personal line or the headline changed length.',
+    uxImpact: 'Sticky Start Session Chat + Cancel, a fixed-height hero (one-line hint, two-line headline), Identity AKP time hint.',
     validationLift: 'Zero blank-page friction into first chat.',
     liveLinks: [{ label: 'Open /home', to: '/home' }],
     afterLabel: 'v13 UI States',
     afterShots: [
       {
-        src: '/versions/v13/home-signedin.png',
-        stateTag: 'State · Idle + 6 cards',
-        caption: 'Personal hint, flush snap rail & dark scrim',
+        src: '/versions/v13/create.webp',
+        stateTag: 'State · Fixed hero',
+        caption: 'One-line personal hint, two-line headline, no photo shelf (U273)',
       },
       {
         src: '/versions/v13/home-feeling-cta.png',
@@ -133,7 +133,7 @@ export const V13_COMPARISONS: readonly V13ScreenComparison[] = [
       {
         src: '/versions/v13/home-numbers.webp',
         stateTag: 'State · Page end',
-        caption: 'Your numbers and Need someone now? close the page, as on v12.4 (U272)',
+        caption: 'Your numbers close the page; a labelled Example until the first check-in (U273)',
       },
     ],
   },
@@ -228,7 +228,7 @@ export const V13_COMPARISONS: readonly V13ScreenComparison[] = [
       {
         src: '/versions/v13/progress-overview-calm.webp',
         stateTag: 'State · Steady',
-        caption: 'Greeting in plain words, soft 4-week curve, “where you’re heading”',
+        caption: 'Soft 4-week curve, Watch your month, and where the picture comes from as a caption (U273)',
       },
       {
         src: '/versions/v13/progress-overview-calm-next.webp',
@@ -298,14 +298,14 @@ export const V13_COMPARISONS: readonly V13ScreenComparison[] = [
     area: 'Journey & Plan',
     title: 'Active dip case in Journey & 6-week Plan Roadmap',
     reason: 'Users needed realistic dips and a visible multi-week graduation path.',
-    uxImpact: 'Journey and Plan merged into one Journeys list (U273): one card per journey with Continue; the plan, chapters and Talk about this in chat live in its pop-up.',
+    uxImpact: 'Journey and Plan merged into one Journeys list (U274): one card per journey with Continue; the plan, chapters and Talk about this in chat live in its pop-up.',
     validationLift: 'Solves the 31% Success Paradox churn.',
     liveLinks: [{ label: 'Open /wellness', to: '/wellness' }],
     afterLabel: 'v13 UI States',
     afterShots: [
       {
         src: '/versions/v13/progress-journeys.webp',
-        stateTag: 'State · Journeys (U273)',
+        stateTag: 'State · Journeys (U274)',
         caption: 'One card per journey: plain name, chapter, a soft bar, a status word, Continue',
       },
       {

@@ -1,5 +1,5 @@
 /**
- * v13 Progress → Journeys (U273, J369): one card per journey, its plan inside it.
+ * v13 Progress → Journeys (U274, J370): one card per journey, its plan inside it.
  *
  * The business owner read the old Journey and Plan tabs as "the same content
  * with slight different data and CTAs": the same three journeys shown twice,

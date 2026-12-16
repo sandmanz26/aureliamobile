@@ -55,7 +55,7 @@ interface ChatHeaderProps {
   onBack?: () => void
   /** v4 names the two menu rows for where they now go (Session details, Edit session). */
   menuLabels?: { insights: string; settings: string }
-  /** v13 (U273): opens this chat's Summary; shown as a header button and a menu row. */
+  /** v13 (U274): opens this chat's Summary; shown as a header button and a menu row. */
   onSummary?: () => void
 }
 

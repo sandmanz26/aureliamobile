@@ -692,7 +692,7 @@ export function ChatPage() {
   // recorded as it changes, with what it made.
   const threadId = v13 && !slug ? new URLSearchParams(location.search).get('thread') : null
   const threadHandled = useRef<string | null>(null)
-  // v13 (U273): this chat's Summary pop-up, built from the same record Recent keeps.
+  // v13 (U274): this chat's Summary pop-up, built from the same record Recent keeps.
   const [summaryOpen, setSummaryOpen] = useState(false)
   function currentChatRecord() {
     const built = sessionSlug ? versions.length > 1 : versions.length > 0

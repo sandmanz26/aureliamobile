@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { changeWord, v13NumberRows } from './homeNumbers'
+import { changeWord, v13HomeNumbers, v13NumberRows, v13SampleNumberRows } from './homeNumbers'
 import { v13MonthTotals } from './meCover'
 
 describe('v13 Home "Your numbers" (U268)', () => {
@@ -30,5 +30,22 @@ describe('v13 Home "Your numbers" (U268)', () => {
 
   it('never calls a dip alarming', () => {
     expect([changeWord(1), changeWord(0), changeWord(-1)]).toEqual(['lifting', 'steady', 'a softer stretch'])
+  })
+
+  it('shows a fixed, labelled example until the first check-in (U273)', () => {
+    const rows = v13SampleNumberRows()
+    expect(rows.map((r) => `${r.value} ${r.unit}`)).toEqual(['4 of 5', '+0.5 average', '42 min', '6 this month'])
+    expect(rows[0].word).toBe('Pleasant')
+    expect(rows[1].word).toBe('lifting')
+    expect(rows.every((r) => r.points.length > 0 && r.points.every((p) => p >= 0 && p <= 1))).toBe(true)
+    expect(v13SampleNumberRows()).toEqual(rows)
+    expect(v13HomeNumbers([], now)).toEqual({ rows, example: true })
+  })
+
+  it('replaces the example with real rows as soon as one check-in exists', () => {
+    const list = [{ at: now.getTime() - 1000, mood: 3 }]
+    const got = v13HomeNumbers(list, now)
+    expect(got.example).toBe(false)
+    expect(got.rows).toEqual(v13NumberRows(list, now))
   })
 })
