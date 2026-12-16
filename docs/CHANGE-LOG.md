@@ -19,6 +19,14 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-16 — v14: one ask bar on every menu (U289, J385)
+
+Consumer, staging only:
+
+- U289 (J385): v14: one ask bar docked above the tab bar on every menu, words per menu, opens the chat with the same words; v14 Progress’s ask field removed.
+
+Reached: `web_app` and `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-16 — UI Playground runs the real app (U288, J384)
 
 Playground build only (`npm run build:playground`); staging and production behave as before:

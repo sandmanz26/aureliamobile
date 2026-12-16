@@ -30,7 +30,7 @@ const RELEASE_TABS: readonly ReleaseTab[] = [
     id: 'v14',
     label: 'v14',
     tag: 'Latest',
-    summary: 'A new Progress: one answer, one thing to do, ask, and three quiet rows. Chosen from five concepts read by the personas.',
+    summary: 'A new Progress: one answer, one thing to do and three quiet rows, chosen from five concepts read by the personas; one ask bar docked above the tabs on every menu.',
     latest: true,
     enabled: RELEASES.uiV14,
   },

@@ -426,3 +426,18 @@ The same WhatsApp feedback (Journey and Plan twice; Progress overwhelms) was ans
 **Kept.** Summary in every v13 and v14 chat header and its menu (`ChatSummaryV13.tsx`, `chatSummary.ts`): what you asked, what Aurelia made, how you felt, what helped, the journey, the next step, then Continue this chat and Play. It is honest when there is no check-in. Changed on merging: journeys carry the names Your journeys uses; on lists it sits on `/recent`, not on Create's three rows, which stay to two targets; names and answers stay out of click insights.
 
 **Not kept.** `AiVoiceV13`, `aiVoice.ts`, `JourneysV13`, `journeys.ts` and their screenshots. They are in git at `74cfc6e`, with the rationale in that commit's version of these notes.
+
+## 34. One ask bar on every menu (v14; `src/v14/askDock.ts`, `src/v14/AskDockV14.tsx`)
+
+**The business owner:** "Keep the ask for progress chat at the bottom as I asked you for it on create when user scrolls down. So we keep same concept across menus." The reference is the v12.4 composer that docks above the tab bar ("Tell Aurelia what you need", a gold mic).
+
+**Who, what job, which moment.** A signed-in person on any of the four menus who has just read something (their progress, a shelf on Discover, their profile) and has a question about it. The moment is "I'm looking at this, and I want to ask about it", which happens mid-scroll, not at the top of a page. v14 answered it in three different ways: a composer at the top of Create that scrolls away, a field in the middle of Progress, and nothing on Discover or Me.
+
+**Why this design.**
+- *Consistency and standards (Nielsen 4), recognition over recall (6).* One bar, one place, one look on every menu: learned once, found everywhere. It sits where the thumb already is, just above the tabs.
+- *Context in the words, not in the shape.* The bar is identical; only the words change: Create "Tell Aurelia what you need", Discover "Find something for tonight", Progress "Ask about your progress", Me "Ask Aurelia anything". Tapping it opens the chat with `from=<menu>`, and the chat's field carries the same words with the caret in it, so the question continues instead of restarting.
+- *One ask pattern.* Progress's field in the page is gone (it duplicated the bar). Create keeps its hero composer, the page's main action; the bar appears only once that composer has scrolled above the screen, exactly the v12.4 behaviour. Discover's search stays: it filters the catalogue, a different job.
+- *Never in the way.* It is in the page's flow and sticks to the bottom, so the room it needs is always at the end of the page: the last row can never sit under it (checked at 402 and 1280). It respects the safe-area inset, moves above the floating player, and steps aside while a field has focus (the keyboard), while any dialog or sheet is open (Create's feeling bar included), on the chat itself and inside a screen of a menu (a session, Settings).
+- *Desktop.* No tab bar, so it floats 24 px above the bottom of the content column, 560 px wide; the page makes room for it.
+
+**v13 is unchanged** (its Overview keeps the ask at the end of the page). v15 inherits the bar.

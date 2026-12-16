@@ -1,6 +1,6 @@
 # Eugene: everything known about him and his requests
 
-**Last updated 2026-12-15: A105, keep four bottom tabs (J366); earlier 2026-12-11: A100, market validation through AI simulation, on staging (U263, J352); earlier 2026-12-10: A99, he approved the recommended features (What's next and the Feature review's top seven), next to build (U258, J347); earlier 2026-12-08: A98 red team → AKP 3.0 on staging (U223, J312); earlier: 2026-11-29, §0 re-verified and the foundation audit's P0 fixes made (U162, J216)** (covers his inputs up to timeline row 49, J201; §0 statuses checked against the code and pages by `docs/briefs/2026-11-28-foundation-audit.md`, and the 12 asks found in the transcripts added as A47–A58).
+**Last updated 2026-12-16: A113, one ask bar on every menu (J385); earlier 2026-12-15: A105, keep four bottom tabs (J366); earlier 2026-12-11: A100, market validation through AI simulation, on staging (U263, J352); earlier 2026-12-10: A99, he approved the recommended features (What's next and the Feature review's top seven), next to build (U258, J347); earlier 2026-12-08: A98 red team → AKP 3.0 on staging (U223, J312); earlier: 2026-11-29, §0 re-verified and the foundation audit's P0 fixes made (U162, J216)** (covers his inputs up to timeline row 49, J201; §0 statuses checked against the code and pages by `docs/briefs/2026-11-28-foundation-audit.md`, and the 12 asks found in the transcripts added as A47–A58).
 
 **Why this file exists.** The product owner asked on 24 Nov 2026: "tolong simpan semua context eugene yang sudah ada. jangan sampai terlewatkan, taruh dalam md file atau apapun itu." Eugene's material is spread across the work journal, four briefs, the B2B2C research, the handoff, AI-KNOWLEDGE and the session transcript. This is the single place to read it.
 
@@ -21,6 +21,7 @@
 
 | # | Ask | From | Status |
 | --- | --- | --- | --- |
+| A113 | Keep the ask docked at the bottom on every menu, the same concept as on Create when scrolling (“Keep the ask for progress chat at the bottom as I asked you for it on create when user scrolls down. So we keep same concept across menus.”) | WhatsApp relayed by the product owner, J385 | on staging (U289, J385): StagingBar → v14 → sign in → any menu |
 | A112 | Drop the Details section on a session, show the date as a small tag, add play and heart icons; show the chapter card on Discover sometimes instead of the film | WhatsApp relayed by the product owner, J382 | on staging (U286, J382) |
 | A111 | Explore many Progress solutions with the personas and keep it as simple as Claude, Apple and ChatGPT Health | WhatsApp relayed by the product owner, J381 | on staging (U285, J381) |
 | A110 | Call Library Sessions, and a calmer, zen thinking animation | WhatsApp relayed by the product owner, J380 | on staging (U284, J380) |
@@ -262,8 +263,9 @@ Also: his "mathematical inevitability" thesis (meta-AI, momondo of AI, 5B state-
 | 63 | 2026-12-10 | Approved the recommended features (relayed by the product owner): the seven What's next features and the Feature review's top seven are next to build (A99) | this file, WORK-JOURNAL O59 | J347 / U258 | **agreed**; status Approved in the data, build not started |
 | 64 | 2026-12-11 | Wants market validation through AI simulation (relayed by the product owner, A100) | this file, WORK-JOURNAL J352 | J352 / U263 | **on staging**: Dashboard sections; real validation not tested |
 | 65 | 2026-12-15 | WhatsApp "No for is the way to go no?", read as "No, four is the way to go": keep four bottom tabs, not five (relayed by the product owner, A105) | `docs/briefs/2026-12-15-four-tabs.md` | J366 | **done**: decision recorded, no code change |
+| 66 | 2026-12-16 | WhatsApp: “Keep the ask for progress chat at the bottom as I asked you for it on create when user scrolls down. So we keep same concept across menus.” (relayed by the product owner) | `docs/requests/J385-v14-one-ask-bar-every-menu.md` | J385 / U289 | **on staging** |
 
-**65 rows** (rows 1–62 are his own inputs; rows 63 to 65 are decisions and asks of his relayed by the product owner).
+**66 rows** (rows 1–62 are his own inputs; rows 63 to 66 are decisions and asks of his relayed by the product owner).
 
 ---
 

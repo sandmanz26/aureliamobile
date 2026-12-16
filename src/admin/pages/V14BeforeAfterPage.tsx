@@ -11,6 +11,14 @@ const SHOTS = [
   { src: '/versions/v14/progress-journeys.webp', tag: 'After · Your journeys', caption: 'Every day says what it is; the road is three steps' },
 ]
 
+const ASK_SHOTS = [
+  { src: '/versions/v14/ask-create.webp', tag: 'Create, scrolled', caption: 'Past the composer, the bar waits above the tabs' },
+  { src: '/versions/v14/ask-discover.webp', tag: 'Discover', caption: 'Find something for tonight' },
+  { src: '/versions/v14/progress.webp', tag: 'Progress', caption: 'Ask about your progress, no longer a field in the page' },
+  { src: '/versions/v14/ask-me.webp', tag: 'Me', caption: 'Ask Aurelia anything; the last row stays clear' },
+  { src: '/versions/v14/ask-chat.webp', tag: 'Chat', caption: 'Opens with the same words, ready to type' },
+]
+
 const pct = (n: number) => `${Math.round(n * 100)}%`
 
 /** Admin → Changelog → v14: Progress before and after, and how the direction was chosen (U285). */
@@ -28,6 +36,21 @@ export function V14BeforeAfterPage() {
               <div className="h-[460px] overflow-y-auto rounded-12 border border-adm-line">
                 <img src={s.src} alt={s.caption} loading="lazy" className="w-full" />
               </div>
+              <p className="text-13 text-adm-ink-2">{s.caption}</p>
+            </li>
+          ))}
+        </ul>
+      </Panel>
+
+      <Panel title="One ask bar on every menu">
+        <p className="mb-16 max-w-[760px] text-13 leading-[1.6] text-adm-ink-2">
+          The business owner asked for the ask on Create, docked at the bottom once you scroll, to be the same concept on every menu. One bar, one look, words that fit the menu; tapping it opens the chat with the same words. It steps aside while you type or a sheet is open, and the page always leaves room for it.
+        </p>
+        <ul data-v14-ask-shots="" className="grid grid-cols-2 gap-16 lg:grid-cols-5">
+          {ASK_SHOTS.map((s) => (
+            <li key={s.src} className="flex flex-col gap-8">
+              <p className="text-13 font-semibold text-adm-ink">{s.tag}</p>
+              <img src={s.src} alt={s.caption} loading="lazy" className="w-full rounded-12 border border-adm-line" />
               <p className="text-13 text-adm-ink-2">{s.caption}</p>
             </li>
           ))}
