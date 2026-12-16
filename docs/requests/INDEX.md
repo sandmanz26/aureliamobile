@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J388 | 2026-12-16 | [Design v15: guided journeys](J388-design-v15-guided-journeys.md) | The business owner (via the product owner) | U291 |
 | J387 | 2026-12-16 | [v14: the whole journey as an interactive prototype on a scenario graph](J387-v14-journey-prototype-scenario-graph.md) | The business owner (via the product owner) | U290 |
 | J386 | 2026-12-16 | [Business-owner brief: coach loop, song UX, universal chat](J386-business-owner-brief-coach-loop-universal-chat.md) | The business owner (via the product owner) | none |
 | J385 | 2026-12-16 | [v14: one ask bar on every menu](J385-v14-one-ask-bar-every-menu.md) | The business owner (via the product owner) | U289 |
