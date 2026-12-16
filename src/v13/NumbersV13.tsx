@@ -1,7 +1,6 @@
-import { Link } from 'react-router-dom'
-import { ChevronRight } from 'lucide-react'
 import { readJourney } from '../lib/journey'
 import { V13_GOLD_TEXT } from './meCover'
+import { SectionHeaderV13 } from './SectionHeaderV13'
 import { v13HomeNumbers, type V13NumberRow } from './homeNumbers'
 
 const GOLD = '#F2B705'
@@ -40,36 +39,30 @@ function Glyph({ row }: { row: V13NumberRow }) {
 }
 
 /**
- * "Your numbers" on v13 Home (U268): the v12.4 list in Aurelia's light tone.
+ * "Your numbers" (U268), at the end of Progress → Overview since U280: the v12.4 list in Aurelia's light tone.
  * One white card with hairline rows, espresso figures (the latest feeling
- * tinted by the gold gradient), gold glyphs, then help and Discover.
+ * tinted by the gold gradient) and gold glyphs.
  */
-export default function HomeNumbersV13() {
+export function NumbersV13() {
   // U273: no check-ins yet → a fixed, labelled example (never dashes); the
   // person's own figures replace it from the first check-in.
   const { rows, example } = v13HomeNumbers(readJourney()?.checkIns ?? [])
 
   return (
-    <section data-v13-numbers="" aria-labelledby="v13-numbers" className="mt-32 text-left">
-      <div className="flex items-baseline justify-between gap-12">
-        <h2 id="v13-numbers" className="flex items-center gap-8 text-style-title-large text-text-primary">
-          Your numbers
-          {example && (
-            <span data-v13-numbers-example="" className="rounded-full bg-[#F6EFE4] px-8 py-2 text-[11px] font-medium leading-[15px] tracking-normal text-[#7A6B5C]">
-              Example
-            </span>
-          )}
-        </h2>
-        <Link to="/wellness" className="u-tap text-style-label shrink-0 font-semibold text-[#C98A00]">
-          See all
-        </Link>
+    <section data-v13-numbers="" aria-labelledby="v13-numbers" className="text-left">
+      <div data-v13-numbers-example={example ? '' : undefined}>
+        <SectionHeaderV13
+          id="v13-numbers"
+          title="Your numbers"
+          example={example}
+          caption={
+            example
+              ? 'What this looks like after a few chapters. Yours replaces it after your first check-in.'
+              : 'From your own check-ins. Nothing here is a score to keep.'
+          }
+        />
       </div>
-      <p className="text-style-label-regular mt-4 text-text-secondary">
-        {example
-          ? 'What this looks like after a few chapters. Yours replaces it after your first check-in.'
-          : 'From your own check-ins. Nothing here is a score to keep.'}
-      </p>
-      <div className="mt-14 rounded-[20px] border border-border-subtle bg-surface-default px-16 shadow-[0_8px_24px_-18px_rgba(51,27,4,0.25)]">
+      <div className="mt-16 rounded-[20px] border border-border-subtle bg-surface-default px-16 shadow-[0_8px_24px_-18px_rgba(51,27,4,0.25)]">
         {rows.map((r, i) => (
           <div
             key={r.id}
@@ -95,17 +88,6 @@ export default function HomeNumbersV13() {
           </div>
         ))}
       </div>
-
-      <nav aria-label="More" className="mt-16 rounded-[20px] border border-border-subtle bg-surface-default px-16">
-        <Link to="/help-now" className="flex min-h-[54px] items-center justify-between text-text-primary">
-          <span className="text-style-body">Need someone now?</span>
-          <ChevronRight size={17} className="text-[#C98A00]" aria-hidden="true" />
-        </Link>
-        <Link to="/explore" className="flex min-h-[54px] items-center justify-between border-t border-[#EFE8DD] text-text-primary">
-          <span className="text-style-body">Explore other sessions</span>
-          <ChevronRight size={17} className="text-[#C98A00]" aria-hidden="true" />
-        </Link>
-      </nav>
     </section>
   )
 }

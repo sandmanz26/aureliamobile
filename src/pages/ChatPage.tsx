@@ -12,6 +12,7 @@ import { DEFAULT_SENT_DEMO_ASK, feelingLabelFor, parseChatSearch } from '../v13/
 import type { ParsedChatSearch } from '../v13/chatParams'
 import { ChatDummyMusicStripV13 } from '../v13/ChatDummyMusicStripV13'
 import { useV13 } from '../v13/useV13'
+import { ThinkingV13 } from '../v13/ThinkingV13'
 import { chatRecordFrom, findRecentChat, madeLabel, messagesOf, recordRecentChat } from '../v13/recentChats'
 import { resolveDummyAudioSrc } from '../audio/dummyTracks'
 import { PageMeta } from '../components/PageMeta'
@@ -173,8 +174,10 @@ export function ChatPage() {
   // v8 (U243, A94; staging only): Aurelia speaks first, from the connected Data sources.
   // Explicitly suppressed on `?state=empty` so the clean empty state is always shown;
   // forced visible on `?state=proactive` for one-link stakeholder demos.
+  // v13 (U275): going back to a conversation opens on that conversation, with nothing in between.
+  const reopening = v13 && new URLSearchParams(location.search).has('thread')
   const proactiveOn =
-    chatQuery.state === 'empty'
+    chatQuery.state === 'empty' || reopening
       ? false
       : chatQuery.state === 'proactive'
         ? true
@@ -710,7 +713,7 @@ export function ChatPage() {
     if (!v13 || messages === OPENING_MESSAGES) return
     const built = sessionSlug ? versions.length > 1 : versions.length > 0
     const made = built ? madeLabel(findSession(draft.slug), sessionNameOf(draft.title)) : null
-    const record = chatRecordFrom(messages, made, sessionSlug)
+    const record = chatRecordFrom(messages, made, sessionSlug, built ? draft.slug : sessionSlug)
     if (record) recordRecentChat(record)
   }, [v13, messages, versions, draft, sessionSlug])
 
@@ -1009,7 +1012,7 @@ export function ChatPage() {
       onPlay={(slug) => navigate(`/play/${slug}`)}
       onDismiss={() => dismissProactive(true)}
       onRestore={() => dismissProactive(false)}
-      onConnect={() => navigate('/wellness', { state: { tab: 'Connect' } })}
+      onConnect={() => navigate('/wellness', { state: { tab: 'Connect', returnToChat: slug ? `/chat/${slug}` : '/chat' } })}
     />
   )
 
@@ -1196,7 +1199,8 @@ export function ChatPage() {
             </div>
           )}
 
-          {typing && (
+          {typing && v13 && <ThinkingV13 />}
+          {typing && !v13 && (
             <div className="u-message mt-12 flex items-center gap-10">
               <span className="w-24 shrink-0">
                 <AureliaLogo iconSize={24} markOnly />

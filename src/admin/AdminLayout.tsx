@@ -199,7 +199,7 @@ const NAV: NavGroup[] = [
           section: 'Changelog',
           icon: GitCompareArrows,
           flat: true,
-          items: [{ to: '/admin/changelog', label: 'Changelog', flag: 'admin', hint: 'All design versions (v13, v10, v9, v8, v7, v6) with visual before/after screens and UI states' }],
+          items: [{ to: '/admin/changelog', label: 'Changelog', flag: 'admin', hint: 'All design versions (v14, v13, v10, v9, v8, v7, v6) with visual before/after screens and UI states' }],
         },
       ]
     : []),
@@ -346,13 +346,13 @@ const NAV2: NavGroup[] = [
           section: 'Changelog',
           icon: GitCompareArrows,
           flat: true,
-          chip: RELEASES.uiV13 ? 'v13' : undefined,
+          chip: RELEASES.uiV14 ? 'v14' : RELEASES.uiV13 ? 'v13' : undefined,
           items: [
             {
               to: '/admin/changelog',
               label: 'Changelog',
               flag: 'admin',
-              hint: 'All design versions (v13, v10, v9, v8, v7, v6) with visual before/after screens and UI states',
+              hint: 'All design versions (v14, v13, v10, v9, v8, v7, v6) with visual before/after screens and UI states',
             },
           ],
         },

@@ -4,6 +4,7 @@ import { SourceTile } from '../components/wellness/SourceTile'
 import type { SignalSource } from '../lib/signals'
 import { V6_SOURCES, readSources, type SourceState } from '../lib/sourceSync'
 import { onboardingAnswers } from '../lib/onboarding'
+import { SectionHeaderV13 } from './SectionHeaderV13'
 import type { V13Variant } from '../versions/v13Variants'
 import { ManageConnectionSheet } from './ManageConnectionSheet'
 import {
@@ -103,9 +104,12 @@ function statusColorClass(health: ResolvedSourceHealth, dark: boolean): string {
 export function DataSourcesV13({
   variant,
   onRequest,
+  fromChat = false,
 }: {
   variant: V13Variant
   onRequest: () => void
+  /** A chat sent the person here to do this one thing (U281). */
+  fromChat?: boolean
 }) {
   const [state, setState] = useState<SourceState>(() => readSources(onboardingAnswers()?.wearable))
   const [guard, setGuard] = useState<SourceGuardMap>(() => readSourceGuard())
@@ -201,7 +205,7 @@ export function DataSourcesV13({
           <p className={`truncate text-[15px] font-medium ${dark ? 'text-[#F7F2EA]' : 'text-text-primary'}`}>
             {source.name}
           </p>
-          <p className={`truncate text-[12px] ${statusColorClass(health, dark)}`}>{statusLineFor(source, health)}</p>
+          <p className={`text-[12px] leading-[17px] ${statusColorClass(health, dark)}`}>{statusLineFor(source, health)}</p>
         </div>
       </>
     )
@@ -255,14 +259,14 @@ export function DataSourcesV13({
   if (variant === 2) {
     return (
       <div data-v13-sources={variant} className="mt-20 flex flex-col gap-18">
-        <p className="inline-flex items-center gap-6 text-[13px] text-text-secondary">
-          <Lock size={13} className="shrink-0 text-[#B8680B]" aria-hidden="true" />
-          Summaries only · pause anytime without losing your baseline.
-        </p>
+        <SectionHeaderV13
+          title={fromChat ? 'Choose what Aurelia can read' : 'Your sources'}
+          caption="Summaries only, never raw messages. Pause any time."
+        />
 
         {activeGroup.length > 0 && (
           <section aria-label="Active sources" className="flex flex-col gap-8">
-            <h2 className="text-[12px] font-semibold uppercase tracking-[0.07em] text-[#8A5A1E]">Active</h2>
+            <h3 className="text-style-label text-text-secondary">Active</h3>
             <ul className="flex flex-col gap-8">
               {activeGroup.map(({ source: s, health }) => {
                 const attention = health.kind === 'stale' || health.kind === 'permission_needed'
@@ -285,7 +289,7 @@ export function DataSourcesV13({
 
         {pausedGroup.length > 0 && (
           <section aria-label="Paused sources" className="flex flex-col gap-8">
-            <h2 className="text-[12px] font-semibold uppercase tracking-[0.07em] text-[#A85F08]">Paused</h2>
+            <h3 className="text-style-label text-text-secondary">Paused</h3>
             <ul className="flex flex-col gap-8">
               {pausedGroup.map(({ source: s, health }) => (
                 <li
@@ -303,7 +307,7 @@ export function DataSourcesV13({
 
         {offGroup.length > 0 && (
           <section aria-label="Available sources" className="flex flex-col gap-8">
-            <h2 className="text-[12px] font-semibold uppercase tracking-[0.07em] text-text-secondary">Available</h2>
+            <h3 className="text-style-label text-text-secondary">Available</h3>
             <ul className="divide-y divide-[#EFE8DE] overflow-hidden rounded-[20px] border border-[#EAE2D6] bg-surface-default">
               {offGroup.map(({ source: s, health }) => (
                 <li key={s.id} data-source-state={health.kind} className="flex items-center gap-12 px-14 py-12">

@@ -1,50 +1,33 @@
-import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { AureliaLogo } from '../components/ui/AureliaLogo'
-import { readRecentChats, recentChatRows } from './recentChats'
+import { RecentRowV13 } from './RecentRowV13'
+import { SectionHeaderV13 } from './SectionHeaderV13'
+import { recentChatRows, recentChatsToShow } from './recentChats'
 
 /**
- * v13 Home / Create "Recent" (U272): your last three conversations with
- * Aurelia, each a 60px row on one white card with hairline dividers: the gold
- * mark, the first brief on one line, when and what it made, a chevron.
- *
- * Empty keeps the heading and one quiet line rather than hiding: Create is
- * where conversations start, and saying they will collect here is what tells
- * someone Aurelia keeps them. No "See all": there is no list of chats yet.
+ * v13 Home / Create "Recent" (U272, U275): your last three conversations.
+ * Each goes back to the chat, or plays what it made. "See all" opens /recent.
+ * Before the first conversation it shows labelled examples (U278); only
+ * someone who removed every conversation sees the one quiet line.
  */
 export default function RecentChatsV13() {
-  const [rows] = useState(() => recentChatRows(readRecentChats(), Date.now()))
+  const [{ rows, example }] = useState(() => {
+    const shown = recentChatsToShow()
+    return { rows: recentChatRows(shown.chats, Date.now()), example: shown.example }
+  })
   return (
-    <section data-v13-recent-chats={rows.length ? 'list' : 'empty'} aria-labelledby="v13-recent" className="mt-32 text-left">
-      <h2 id="v13-recent" className="text-style-title-large text-text-primary">
-        Recent
-      </h2>
-      {rows.length === 0 ? (
-        <p className="text-style-label-regular mt-4 text-text-secondary">
-          Your conversations with Aurelia will appear here.
-        </p>
-      ) : (
-        <ul className="mt-14 rounded-[20px] border border-border-subtle bg-surface-default px-16">
+    <section data-v13-recent-chats={example ? 'example' : rows.length ? 'list' : 'empty'} aria-labelledby="v13-recent" className="mt-32 text-left">
+      <SectionHeaderV13
+        id="v13-recent"
+        title="Recent"
+        example={example}
+        caption={rows.length ? 'Go back to a conversation, or play it again.' : 'Your conversations with Aurelia will appear here.'}
+        seeAll={rows.length ? { to: '/recent', label: 'See all recent conversations' } : undefined}
+      />
+      {rows.length > 0 && (
+        <ul className="mt-16 rounded-[20px] border border-border-subtle bg-surface-default px-16">
           {rows.map((row, i) => (
             <li key={row.id} className={i ? 'border-t border-[#EFE8DD]' : ''}>
-              <Link
-                to={row.href}
-                data-v13-recent-chat={row.id}
-                className="u-press flex min-h-[60px] items-center gap-12 py-10 text-text-primary"
-              >
-                <span
-                  aria-hidden="true"
-                  className="flex size-32 shrink-0 items-center justify-center rounded-full bg-[#FFF6E0]"
-                >
-                  <AureliaLogo markOnly iconSize={18} />
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-style-body-small truncate">{row.title}</span>
-                  <span className="text-style-caption mt-2 truncate text-text-secondary">{row.meta}</span>
-                </span>
-                <ChevronRight size={17} className="shrink-0 text-[#C98A00]" aria-hidden="true" />
-              </Link>
+              <RecentRowV13 row={row} />
             </li>
           ))}
         </ul>

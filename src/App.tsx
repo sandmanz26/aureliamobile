@@ -34,6 +34,7 @@ import { SignUpPage } from './pages/auth/SignUpPage'
 const ChallengeDetailPage = lazy(() => import('./pages/ChallengeDetailPage').then((m) => ({ default: m.ChallengeDetailPage })))
 const ChatPage = lazy(() => import('./pages/ChatPage').then((m) => ({ default: m.ChatPage })))
 const ProgressPage = lazy(() => import('./pages/ProgressPage').then((m) => ({ default: m.ProgressPage })))
+const RecentPage = lazy(() => import('./pages/RecentPage').then((m) => ({ default: m.RecentPage })))
 const HelpPage = lazy(() => import('./pages/HelpPage').then((m) => ({ default: m.HelpPage })))
 const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })))
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage })))
@@ -792,6 +793,17 @@ export default function App() {
                 <RequireAuth>
                   <ModuleGuard module="explore">
                     <ExplorePage />
+                  </ModuleGuard>
+                </RequireAuth>
+              }
+            />
+            {/* v13 (U275): your conversations with Aurelia; other designs go to Library. */}
+            <Route
+              path="/recent"
+              element={
+                <RequireAuth>
+                  <ModuleGuard module="chat">
+                    <RecentPage />
                   </ModuleGuard>
                 </RequireAuth>
               }

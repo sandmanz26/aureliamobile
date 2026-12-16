@@ -3,6 +3,7 @@ import { lazy, Suspense, useState } from 'react'
 import { useV10 } from '../v10/useV10'
 import { useV12 } from '../v12/useV12'
 import { useV13 } from '../v13/useV13'
+import { SessionCountsV13, SessionDateTagV13 } from '../v13/SessionFactsV13'
 
 // v10 (U261): contraindication notes when the person's health notes apply.
 const SafetyNotesV10 = lazy(() => import('../v10/SafetyNotesV10'))
@@ -158,15 +159,30 @@ export function SessionDetailPage() {
       <div className="mx-auto w-full max-w-[402px] px-20 lg:max-w-[960px]">
         {/* Figma 16744:9657 — a 24 avatar with an 8px gap, Body (not Body
             Small/Medium) for the name, and a 12 chevron, not 40/12/18. */}
-        <Link to={profilePath(session.author)} className="u-press mt-20 flex items-center gap-8">
-          <PhotoCircle
-            photo={session.authorPhoto}
-            size={24}
-            gradient="conic-gradient(from 180deg, var(--color-blue-300), var(--color-gold-300), var(--color-blue-300))"
-          />
-          <span className="text-style-body flex-1 text-text-primary">{session.author}</span>
-          <ChevronRight size={12} className="text-icon-strong" />
-        </Link>
+        {v13 ? (
+          <div className="mt-20 flex items-center justify-between gap-12">
+            <Link to={profilePath(session.author)} className="u-press u-tap flex min-w-0 items-center gap-8">
+              <PhotoCircle
+                photo={session.authorPhoto}
+                size={24}
+                gradient="conic-gradient(from 180deg, var(--color-blue-300), var(--color-gold-300), var(--color-blue-300))"
+              />
+              <span className="text-style-body min-w-0 truncate text-text-primary">{session.author}</span>
+              <ChevronRight size={12} className="shrink-0 text-icon-strong" />
+            </Link>
+            <SessionDateTagV13 session={session} />
+          </div>
+        ) : (
+          <Link to={profilePath(session.author)} className="u-press mt-20 flex items-center gap-8">
+            <PhotoCircle
+              photo={session.authorPhoto}
+              size={24}
+              gradient="conic-gradient(from 180deg, var(--color-blue-300), var(--color-gold-300), var(--color-blue-300))"
+            />
+            <span className="text-style-body flex-1 text-text-primary">{session.author}</span>
+            <ChevronRight size={12} className="text-icon-strong" />
+          </Link>
+        )}
 
         {/* Figma 16744:9649 — the session name is Title (20/Medium), not
             Title Large (24/SemiBold); that's reserved for the sticky page
@@ -177,16 +193,20 @@ export function SessionDetailPage() {
           <TagRow tags={session.tags} />
         </div>
 
-        <div className="mt-16 grid grid-cols-2 gap-12">
-          <div className="rounded-16 border border-border-subtle p-14 text-center">
-            <p className="text-style-title-large-regular tabular-nums text-text-primary">{session.plays}</p>
-            <p className="text-style-label-regular mt-2 text-text-secondary">Played</p>
+        {v13 ? (
+          <SessionCountsV13 session={session} />
+        ) : (
+          <div className="mt-16 grid grid-cols-2 gap-12">
+            <div className="rounded-16 border border-border-subtle p-14 text-center">
+              <p className="text-style-title-large-regular tabular-nums text-text-primary">{session.plays}</p>
+              <p className="text-style-label-regular mt-2 text-text-secondary">Played</p>
+            </div>
+            <div className="rounded-16 border border-border-subtle p-14 text-center">
+              <p className="text-style-title-large-regular tabular-nums text-text-primary">{session.recreated}</p>
+              <p className="text-style-label-regular mt-2 text-text-secondary">Recreated</p>
+            </div>
           </div>
-          <div className="rounded-16 border border-border-subtle p-14 text-center">
-            <p className="text-style-title-large-regular tabular-nums text-text-primary">{session.recreated}</p>
-            <p className="text-style-label-regular mt-2 text-text-secondary">Recreated</p>
-          </div>
-        </div>
+        )}
 
         {v10 && (
           <Suspense fallback={null}>
@@ -203,10 +223,13 @@ export function SessionDetailPage() {
           </div>
         </section>
 
-        <section className="mt-24">
-          <h2 className="text-style-body text-text-primary">Details</h2>
-          <SessionDetails session={session} />
-        </section>
+        {/* U285: no Details on v13 and v14 for now; its date is the tag beside the maker. */}
+        {!v13 && (
+          <section className="mt-24">
+            <h2 className="text-style-body text-text-primary">Details</h2>
+            <SessionDetails session={session} />
+          </section>
+        )}
       </div>
 
       {/* Portalled to the body: `.u-page` animates with a transform, which

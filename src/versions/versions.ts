@@ -532,20 +532,28 @@ export const UI_VERSIONS: UiVersion[] = [
               changes: ['Cover photo with your avatar on a gold ring', 'This month and Working on cards', 'Gold edit button'],
             },
             {
-              key: 'home-numbers',
-              screen: 'Create (signed in)',
-              before: '/versions/v13/before-home-numbers.webp',
-              after: '/versions/v13/home-numbers.webp',
-              caption: 'Your numbers from the v12.4 Today, in Aurelia’s light tone, now closing the page as v12.4 does.',
-              changes: ['Moved to the bottom of Create, after your suggestions', 'A labelled Example until your first check-in, then your own figures', 'Need someone now? and Explore other sessions right under it'],
-            },
-            {
               key: 'home-recent',
               screen: 'Create · Recent',
               before: '/versions/v13/before-home-recent.webp',
               after: '/versions/v13/home-recent.webp',
-              caption: 'Recent now lists your own conversations with Aurelia, not catalogue sessions.',
-              changes: ['Your first brief, when, and what it made', 'Tap to reopen the thread', 'A quiet line until you have one'],
+              caption: 'Your own conversations: go back to one, or play what it made again.',
+              changes: ['Labelled examples until your first conversation', 'Recreated sessions show the original’s cover and creator', 'Tap to go back to it, or play it again', 'See all opens the new Recent page'],
+            },
+            {
+              key: 'recent-page',
+              screen: 'Recent',
+              before: '/versions/v13/before-home-recent.webp',
+              after: '/versions/v13/recent-page.webp',
+              caption: 'A page for every conversation, so nothing has to be explained twice.',
+              changes: ['Grouped by day, with play on the ones that made something', 'Search anything you said', 'Edit removes a conversation, with Undo'],
+            },
+            {
+              key: 'journey-week',
+              screen: 'Progress · Journey',
+              before: '/versions/v13/before-plan.webp',
+              after: '/versions/v13/journey-week.webp',
+              caption: 'Plan is now the week at the top of Journey: three tabs, not four.',
+              changes: ['Each day says minutes or rest', 'Where is this going? opens three plain steps', 'Change it in a chat'],
             },
             {
               key: 'journey-popup',
@@ -564,28 +572,45 @@ export const UI_VERSIONS: UiVersion[] = [
               changes: ['Film plays inline on tap, with sound', 'Poster image until then', 'Same card size, radius and play button'],
             },
             {
+              key: 'discover-chapter',
+              screen: 'Discover',
+              before: '/versions/v13/discover-hero.webp',
+              after: '/versions/v13/discover-chapter.webp',
+              caption: 'The hero takes turns: tonight’s chapter one day, the film the next.',
+              changes: ['The same chapter Progress offers tonight', 'Begin opens it in one tap', 'It never swaps during the day'],
+            },
+            {
+              key: 'session-detail',
+              screen: 'Session details',
+              before: '/versions/v13/session-detail.png',
+              after: '/versions/v13/session-detail-simple.webp',
+              caption: 'The date is a small tag beside the maker; the Details section is gone.',
+              changes: ['Published date in words', 'Play and heart beside the counts', 'No publishing, version or lineage cards'],
+            },
+            {
               key: 'progress',
               screen: 'Progress',
               before: '/versions/v13/before-progress-overview.webp',
-              after: '/versions/v13/progress-overview-calm.webp',
-              caption: 'Overview as one calm story: how you’ve felt, a soft curve, one next step.',
-              changes: ['A greeting in plain words, no scores', 'A soft 4-week curve with where you’re heading', 'Where the picture comes from, as a quiet caption (no About this)'],
+              after: '/versions/v13/overview-full.webp',
+              caption: 'Your month, what Aurelia noticed, your numbers, then a place to ask.',
+              changes: ['Three insights: when it works, what works, what gets in the way, each with one action', 'Your numbers moved here from Create', 'Ask about your progress closes the page'],
             },
           ],
           changes: [
             {
               group: 'Create & Home',
               items: [
+                '“Your numbers” moved to Progress → Overview; Need someone now? and Explore other sessions still close the page.',
                 'Subtle Identity AKP personalized heading hints when signed in (e.g. “Adam, your evening suggestions”).',
                 'A fixed-height hero: the personal line is one line with an ellipsis and the headline is always two lines, signed in or out, so nothing below jumps (U273). The “Start from a feeling” photo shelf was removed; the feeling chips stay.',
-                'Until the first check-in, “Your numbers” shows a labelled Example set (4 of 5, +0.5, 42 min, 6 chapters) so a first visit sees what the card becomes (U273).',
-                '“Your numbers” for signed-in people: four rows from their own check-ins (the same totals as Me), then Need someone now? and Explore other sessions, at the bottom of the page as on v12.4.',
-                '“Recent” lists your last three conversations with Aurelia (first brief, when, what it made) and reopens the one you tap.',
+                '“Recent” lists your last three conversations with Aurelia: tap to go back, or play what it made again. See all opens /recent: every conversation by day, with search, and Edit to remove one (with Undo).',
               ],
             },
             {
               group: 'Discover & Library',
               items: [
+                'The hero alternates by day between the film and tonight’s chapter, with Begin.',
+                'Session details is shorter: a date tag beside the maker, icons on Played and Recreated, no Details section for now.',
                 'Real-time Ongoing Live Sessions & Trusted Creators preserved and polished under Discover.',
                 'Spotify-style sequential track numbers on Library and Recent rows, switching to a play icon while playing.',
               ],
@@ -599,13 +624,44 @@ export const UI_VERSIONS: UiVersion[] = [
               items: [
                 'Simplified Journey, Plan, and Data sources tabs with an in-page v1–v4 switcher (Clarity, Sanctuary, Focus, Nocturne).',
                 'Journey items (each journey, When you tend to dip, Full trajectory & check-ins) open a pop-up with the details and Talk about this in chat, instead of an accordion.',
-                'Overview tells one calm story: how you’ve been feeling in plain words, a soft curve from 4 weeks ago to now, two facts and one next step. The range toggle, points, scale and stat cards are gone; patterns moved to Journey.',
+                'Overview: the calm four-week picture, three insights with labelled evidence and one action each (set a reminder, play it, plan for a harder day), Your numbers, tonight, and Ask about your progress at the end.',
               ],
             },
             {
               group: 'Good to know',
               items: ['Branched directly from Version 8 — does not inherit v9–v12 changes.', 'Staging only. Switching to v8 restores it exactly.'],
             },
+          ],
+        },
+      ]
+    : []),
+  ...(RELEASES.uiV14
+    ? [
+        {
+          id: 14,
+          name: 'Version 14',
+          summary: 'Version 13 with a new Progress: one answer, one thing to do about it, a place to ask, and three quiet rows for whoever wants more.',
+          previews: [
+            {
+              key: 'progress',
+              screen: 'Progress',
+              before: '/versions/v13/overview-full.webp',
+              after: '/versions/v14/progress.webp',
+              caption: 'Everything on one page became one sentence, one line and one thing to do.',
+              changes: ['One sentence over your four weeks', 'Tonight, with the reason for it', 'Ask, then three quiet rows', 'No tabs, no figures to measure up to'],
+            },
+            {
+              key: 'progress-works',
+              screen: 'Progress · What works for you',
+              before: '/versions/v13/overview-full.webp',
+              after: '/versions/v14/progress-works.webp',
+              caption: 'The insights and your numbers, one tap away.',
+              changes: ['A screen of its own, with a way back', 'Same insights and numbers as Version 13'],
+            },
+          ],
+          changes: [
+            { group: 'Progress', items: ['One sentence, the line of your four weeks, tonight ready to play with the reason for it, and a place to ask.', 'What works for you, Your journeys and Data sources each open from a quiet row.'] },
+            { group: 'Good to know', items: ['Everything outside Progress is Version 13.', 'Chosen from five concepts read by our simulated personas; not tested with real people.', 'Staging only.'] },
           ],
         },
       ]

@@ -1,6 +1,7 @@
 import { ChevronDown, ChevronRight, ChevronUp, Pause, Play } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useV13 } from '../../v13/useV13'
 import sessionThumb from '../../assets/session-thumb.png'
 
 /** Placeholder until there's a brief/changes history to compose a real one
@@ -34,6 +35,7 @@ export function SessionReasoningCard({
   previewing = false,
 }: SessionReasoningCardProps) {
   const [open, setOpen] = useState(false)
+  const v13 = useV13()
 
   return (
     <div className="flex w-full flex-col gap-12">
@@ -51,7 +53,7 @@ export function SessionReasoningCard({
       </div>
 
       {open && (
-        <p className="text-style-body-small border-l-2 border-border-default py-2 pl-12 text-text-secondary">
+        <p className={`text-style-body-small text-text-secondary ${v13 ? 'rounded-16 bg-[#FAF5EC] px-16 py-12' : 'border-l-2 border-border-default py-2 pl-12'}`}>
           {PLACEHOLDER_REASON}
         </p>
       )}

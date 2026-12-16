@@ -1,5 +1,5 @@
 import { buildChatStateUrl } from './chatParams'
-import type { JourneyChatSession, WellnessOverviewModel } from './progressSessions'
+import type { JourneyChatSession } from './progressSessions'
 
 /**
  * v13 Progress → Journey pop-ups (U272): the words and the chat hand-off.
@@ -13,6 +13,15 @@ export function moodInWords(session: JourneyChatSession): string {
   if (delta >= 20) return 'Noticeably lighter than when you started.'
   if (delta >= 10) return 'A little lighter than when you started.'
   return 'Steadier than when you started.'
+}
+
+/** One short line for the Journey list (U274). */
+export function moodShort(session: JourneyChatSession): string {
+  if (session.mood === 'dip') return 'Harder lately, so the pace is gentler'
+  const delta = session.nowScore - session.startScore
+  if (delta >= 20) return 'Noticeably lighter than at the start'
+  if (delta >= 10) return 'A little lighter than at the start'
+  return 'Steadier than at the start'
 }
 
 /** "3 of 5 chapters · last active Yesterday". */
@@ -30,14 +39,6 @@ export function journeyChatAsk(session: JourneyChatSession): string {
 
 export function journeyChatUrl(session: JourneyChatSession): string {
   return buildChatStateUrl({ state: 'empty', from: 'journey', ask: journeyChatAsk(session) })
-}
-
-export function patternChatUrl(pattern: WellnessOverviewModel['triggerPattern']): string {
-  return buildChatStateUrl({
-    state: 'empty',
-    from: 'journey',
-    ask: `My check-ins tend to dip around ${pattern.window}. Can we talk about what might help then?`,
-  })
 }
 
 export const TRAJECTORY_CHAT_URL = buildChatStateUrl({

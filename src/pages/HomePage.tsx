@@ -31,9 +31,10 @@ import { buildChatStateUrl } from '../v13/chatParams'
 import { HomeAmbientToggleV13 } from '../v13/HomeAmbientAudioV13'
 import { HOME_AMBIENT_SRC, useHomeAmbientAudio } from '../v13/useHomeAmbientAudio'
 import { SignedOutStickyBarV13 } from '../v13/SignedOutStickyBarV13'
+import { SectionHeaderV13 } from '../v13/SectionHeaderV13'
 import { useV13 } from '../v13/useV13'
-// v13 (U268): "Your numbers" for a signed-in person, in Aurelia's light tone.
-const HomeNumbersV13 = lazy(() => import('../v13/HomeNumbersV13'))
+// v13 (U280): help and Discover close the page; Your numbers moved to Progress.
+const HomeMoreV13 = lazy(() => import('../v13/HomeMoreV13'))
 // v13 (U272): Create's Recent lists your own chats, not catalogue sessions.
 const RecentChatsV13 = lazy(() => import('../v13/RecentChatsV13'))
 
@@ -865,15 +866,10 @@ export function HomePage() {
         {/* Recreate from Community */}
         {/* v9 (A93) removed it; U245 brought it back exactly as v8 has it. */}
         {isEnabled('home.community') && (
-        <section className="mt-24">
+        <section className={identityHints ? 'mt-32' : 'mt-24'}>
           {identityHints ? (
             <div data-v13-suggestions-heading="" data-identity-akp={identityHints.akpCodes.join(',')}>
-              <h2 className="text-[19px] font-medium leading-[25px] tracking-[-0.015em] text-text-primary">
-                {identityHints.suggestionsTitle}
-              </h2>
-              <p className="mt-3 text-[13px] font-normal leading-[18px] text-text-secondary">
-                {identityHints.suggestionsCue}
-              </p>
+              <SectionHeaderV13 title={identityHints.suggestionsTitle} caption={identityHints.suggestionsCue} />
             </div>
           ) : (
             <h2 className="text-style-body text-text-primary">{member ? 'For you, from the community' : 'Recreate from Community'}</h2>
@@ -983,11 +979,10 @@ export function HomePage() {
           </div>
         </section>
         )}
-        {/* v13 (U272): Your numbers and its help list close the page, where
-            v12.4's Today keeps them; U268 had them above the hero. */}
+        {/* v13 (U280): help and Discover close the page. */}
         {v13 && member && (
           <Suspense fallback={null}>
-            <HomeNumbersV13 />
+            <HomeMoreV13 />
           </Suspense>
         )}
       </div>

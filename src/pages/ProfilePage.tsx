@@ -18,6 +18,8 @@ import { BuildBadge } from '../components/ui/BuildBadge'
 import { CoinFlip } from '../versions/CoinFlip'
 import { SessionGridCard } from '../components/ui/SessionGridCard'
 import { findPerson } from '../lib/people'
+import { StoryAuthorProfile } from '../components/journeys/StoryAuthorProfile'
+import { findStoryAuthor } from '../lib/journeys'
 import { isRecreated } from '../lib/sessions'
 import { useDrawer } from '../layouts/DrawerContext'
 
@@ -75,7 +77,11 @@ export function ProfilePage() {
   const v12 = useV12()
   const v13Me = useV13() && me
 
-  if (!person) return <Navigate to="/profile" replace />
+  if (!person) {
+    // U282: someone who has told a story but published no session still has a profile.
+    const author = findStoryAuthor(personSlugParam)
+    return author ? <StoryAuthorProfile author={author} /> : <Navigate to="/profile" replace />
+  }
   const own = person.isSelf
 
   // The signed-in profile keeps its designed figures and shelf. Anyone else's
@@ -206,7 +212,7 @@ export function ProfilePage() {
       {me ? (
         <>
         <nav aria-label="Your account" className={`${v13Me ? 'mt-24 shadow-sm' : 'mt-32'} flex flex-col overflow-hidden rounded-[20px] border border-border-subtle bg-surface-default`}>
-          <MeRow to="/sessions" icon={<PlaylistIcon size={24} />} label="Library" hint={v9 ? undefined : 'Sessions you made and played'} />
+          <MeRow to="/sessions" icon={<PlaylistIcon size={24} />} label={v13Me ? 'Sessions' : 'Library'} hint={v9 ? undefined : v13Me ? 'Made by you, and the ones you played' : 'Sessions you made and played'} />
           <MeRow to="/credits" icon={v9 ? <Sparkles size={22} strokeWidth={1.5} /> : <CoinMark size={24} />} label={v9 ? 'Plan' : 'Credits & plan'} value={v9 ? undefined : '1,323'} />
           {isEnabled('notifications') && (
             <MeRow

@@ -1,5 +1,6 @@
 import { Fragment, useRef, useState } from 'react'
 import { Reply } from 'lucide-react'
+import { useV13 } from '../../v13/useV13'
 import type { Message } from '../../chat/thread'
 import type { Recommendation } from './RecommendationCard'
 import { AttachedSession } from './AttachedSession'
@@ -121,18 +122,19 @@ function Replyable({
 
 /** The quoted line inside a reply — tap to go to the original. */
 function Quote({ reply, onJumpTo, tone }: { reply: NonNullable<Message['replyTo']>; onJumpTo?: (id: number) => void; tone: 'bubble' | 'plain' }) {
+  const v13 = useV13()
   return (
     <button
       type="button"
       onClick={() => onJumpTo?.(reply.id)}
-      className={`mb-6 block w-full rounded-8 border-l-2 px-8 py-4 text-left ${
+      className={`mb-6 block w-full px-8 py-4 text-left ${v13 ? 'rounded-12' : 'rounded-8 border-l-2'} ${
         tone === 'bubble' ? 'border-[#8A4B0F]/50 bg-white/35' : 'border-[#EFA63C] bg-background-elevated'
       }`}
     >
       <span className="block text-[11px] font-medium leading-[14px] text-text-strong">
         {reply.from === 'aurelia' ? 'Aurelia' : 'You'}
       </span>
-      <span className="line-clamp-2 text-[12px] leading-[16px] text-text-strong/80">{reply.text}</span>
+      <span data-insights-label="Chat message" className="line-clamp-2 text-[12px] leading-[16px] text-text-strong/80">{reply.text}</span>
     </button>
   )
 }
@@ -242,7 +244,7 @@ export function ChatMessageItem({
           <Replyable side="left" onReply={reply}>
             <div className={flashRing}>
               {message.replyTo && <Quote reply={message.replyTo} onJumpTo={onJumpTo} tone="plain" />}
-              <p className="text-style-body-small whitespace-pre-line text-text-primary">{message.text}</p>
+              <p data-insights-label="Chat message" className="text-style-body-small whitespace-pre-line text-text-primary">{message.text}</p>
             </div>
           </Replyable>
         </div>
@@ -269,7 +271,7 @@ export function ChatMessageItem({
           style={{ background: 'linear-gradient(135deg, #FFE270, #FF993B)' }}
         >
           {message.replyTo && <Quote reply={message.replyTo} onJumpTo={onJumpTo} tone="bubble" />}
-          <p>{message.text}</p>
+          <p data-insights-label="Chat message">{message.text}</p>
         </div>
       )}
       </Replyable>

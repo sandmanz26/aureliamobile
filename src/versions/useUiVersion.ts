@@ -15,9 +15,9 @@ export function useUiVersion() {
 
 /**
  * True for the v9→v12 simplification branch (9, 10, 11, 12.1–12.4).
- * Excludes v13, which branches directly from v8 so v9–v12 overrides never leak into it.
+ * Excludes v13 and v14 (v13 + a new Progress), which branch from v8 so v9–v12 overrides never leak into them.
  */
-export const isV9Branch = (ui: number) => ui >= 9 && ui !== 13
+export const isV9Branch = (ui: number) => ui >= 9 && ui !== 13 && ui !== 14
 
 /** Design v9 (and its descendants v10–v12) is on; false for v1–v8 and v13. */
 export const useV9 = () => isV9Branch(useUiVersion()) && RELEASES.uiV9

@@ -7,13 +7,14 @@ import { Badge, PageHeader } from '../components/ui'
 import { V13_BRIEF_DATE } from '../data/v13Brief'
 import { V13BeforeAfterPage } from './V13BeforeAfterPage'
 
+const V14BeforeAfterPage = lazy(() => import('./V14BeforeAfterPage').then((m) => ({ default: m.V14BeforeAfterPage })))
 const V10BeforeAfterPage = lazy(() => import('./V10BeforeAfterPage').then((m) => ({ default: m.V10BeforeAfterPage })))
 const V9BeforeAfterPage = lazy(() => import('./V9BeforeAfterPage').then((m) => ({ default: m.V9BeforeAfterPage })))
 const V8BeforeAfterPage = lazy(() => import('./V8BeforeAfterPage').then((m) => ({ default: m.V8BeforeAfterPage })))
 const V7BeforeAfterPage = lazy(() => import('./V7BeforeAfterPage').then((m) => ({ default: m.V7BeforeAfterPage })))
 const V6BeforeAfterPage = lazy(() => import('./V6BeforeAfterPage').then((m) => ({ default: m.V6BeforeAfterPage })))
 
-type ReleaseId = 'v13' | 'v10' | 'v9' | 'v8' | 'v7' | 'v6'
+type ReleaseId = 'v14' | 'v13' | 'v10' | 'v9' | 'v8' | 'v7' | 'v6'
 
 interface ReleaseTab {
   id: ReleaseId
@@ -26,11 +27,18 @@ interface ReleaseTab {
 
 const RELEASE_TABS: readonly ReleaseTab[] = [
   {
+    id: 'v14',
+    label: 'v14',
+    tag: 'Latest',
+    summary: 'A new Progress: one answer, one thing to do, ask, and three quiet rows. Chosen from five concepts read by the personas.',
+    latest: true,
+    enabled: RELEASES.uiV14,
+  },
+  {
     id: 'v13',
     label: 'v13',
-    tag: 'Latest',
+    tag: 'Full app',
     summary: `11 visual workstreams (${V13_BRIEF_DATE}) · Home audio, Discover preview, Chat states, Progress Sanctuary & Admin intelligence.`,
-    latest: true,
     enabled: RELEASES.uiV13,
   },
   {
@@ -80,7 +88,7 @@ function resolveVersion(raw: string | null, available: readonly ReleaseTab[]): R
 /**
  * Admin → Changelog (`/admin/changelog`).
  *
- * Single home for every design release before / after review (`v13`, `v10`,
+ * Single home for every design release before / after review (`v14`, `v13`, `v10`,
  * `v9`, `v8`, `v7`, `v6`), controlled via `?v=...` so Reports stays focused on
  * analytical reports.
  */
@@ -123,7 +131,7 @@ export function ChangelogPage() {
               </Link>
             </div>
           ) : (
-            <Badge tone="neutral">Archive · {activeId}</Badge>
+            <Badge tone="neutral">{activeId === 'v14' ? 'Staging' : 'Archive'} · {activeId}</Badge>
           )
         }
       />
@@ -187,6 +195,7 @@ export function ChangelogPage() {
           <V13BeforeAfterPage embedded />
         ) : (
           <Suspense fallback={<PageSkeleton />}>
+            {activeId === 'v14' && <V14BeforeAfterPage />}
             {activeId === 'v10' && <V10BeforeAfterPage />}
             {activeId === 'v9' && <V9BeforeAfterPage />}
             {activeId === 'v8' && <V8BeforeAfterPage />}

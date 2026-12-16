@@ -284,3 +284,137 @@ The business owner read the Overview as a widget dashboard. It is now one story 
 **Your numbers shows an Example until there is something real.** A first visit saw four rows of dashes, which says nothing about what the card is for. Now anyone with zero check-ins sees a fixed sample (seven sample chapters over four weeks, run through the same formulas as the real rows): How you left 4 of 5, pleasant; Change per chapter +0.5, lifting; Time for you 42 min this month; Chapters 6, by week, with the gold glyphs. An "Example" chip sits beside the heading (the same chip Progress → Overview uses for its demo data) and the line under it says "What this looks like after a few chapters. Yours replaces it after your first check-in." The first real check-in replaces the whole set; nothing mixes sample and real. Decision on the empty state: the labelled sample wins over the honest-empty rows for every zero-data person, because Home's numbers are already signed-in only, and the caption keeps the honest part (your own figures will replace this). The empty-row code path stays in `v13NumberRows([])` and its test.
 
 **About this is not a disclosure any more.** The sentence "This picture comes from your check-ins and the words you use in chats. It's a gentle guide, never a grade." sits under Watch your month as 12px caption text in the same warm grey as the curve's labels. One tap to read one sentence cost more than the sentence.
+
+---
+
+## 22. Journey looks back, Plan looks ahead (U274; `src/v13/weekPlan.ts`, `src/v13/WeekPlanV13.tsx`, `src/v13/ProgressV13.tsx`)
+
+**The business owner's feedback, on build `b307307`:** "Here again Journey and Plan is having the same content with slight different data and CTAs ... this is really not good UX" and "When I enter Progress.. I feel overwhelmed.. this is my first impression." The Overview had already been rewritten as one calm story (section 19, U269) after that build. Journey and Plan had not.
+
+**The cause was two data sources, not only two layouts.** Journey listed the sample chat sessions (Night Rain Sleep, ...); Plan listed Coach Planner paths (Mental stillness, Calm, Stability). Same card, different names and counts. Plan is now computed from the Journey tab's own list (`buildWeekPlan`), so they cannot disagree, and today's chapter is the one the Overview offers (tested).
+
+**One question per tab.** Journey: how has each one felt. A row is the photo, the name in full, one line in words, and how far along; scores, bars, phase labels and status pills are gone. Plan: what comes next. Seven rows from today, rest days included, one Begin button. Past days are not shown, so nothing can look missed.
+
+**Moved or removed.** The 6-week roadmap is a row that opens a pop-up. The check-in card is a row. The calendar strip, the path cards, "Add another path" and the remove (x) buttons are gone from v13; "Start something new" (Journey) and "Change this week" (Plan) open a chat with the composer pre-filled, not sent. Coach Planner data in storage is untouched and v7 to v12 still use it. `PlanV13.tsx` and its three unreachable variants were deleted.
+
+---
+
+## 23. Recent is the way back (U275; `src/v13/RecentPageV13.tsx`, `src/v13/RecentRowV13.tsx`, `src/v13/recentChats.ts`)
+
+**The job.** Aurelia's bet is one sentence instead of a library. The sentence costs the most when someone feels bad, so nobody should have to say it twice. Recent answers one question: how do I get back to that? Library holds what you made, Progress holds how it has felt; Recent holds the conversations and adds neither a score nor a mood. It serves return and completion: last night's session is one tap from Create.
+
+**One row, two targets.** The words go back to the conversation. Play replays what it made. A conversation that made nothing has a chevron and no status: "still talking" read as unfinished business and was removed.
+
+**The page (`/recent`).** Today, Yesterday, Earlier this week, Before that. Search appears from seven conversations. Edit removes a conversation with Undo instead of a warning. "Kept on this device only" is true of this build (localStorage) and must be rewritten when accounts exist. On the expanded desktop sidebar, one "Recent conversations" link replaces three catalogue sessions labelled Recent. v1 to v12 redirect `/recent` to Library and are unchanged.
+
+**Three defects fixed on the way.** (1) Click insights stores the text of what is tapped, so a Recent row or a chat bubble sent up to 80 characters of the person's own words to `/api/clicks`. `data-insights-label` now gives such elements a fixed name; use it on anything whose text is the person's own. (2) Reopening a conversation rewrote its record without what it had made. (3) A conversation over 40 messages lost its first brief, so reopening it made a duplicate.
+
+**Reopening opens on the conversation.** The proactive "Connect a source" card no longer sits on top of `/chat?thread=`.
+
+---
+
+## 24. Overview: the picture, then ask (U276, replaced the same day by U279; `src/v13/askProgress.ts`, `src/v13/AskProgressV13.tsx`)
+
+**First attempt (U276), rejected by the product owner.** The graph was replaced by one insight, a twelve-dot night chart as evidence and "Does that sound right?". "I don't understand it", "too heavy on text", "I prefer the previous one". They are right: it asked a tired person to read a chart the way an analyst does, and it needed facts (what happened before each night) that a check-in does not record. The code was removed.
+
+**What stays.** The greeting and the soft four-week curve.
+
+**What changed is under the graph, which did not look like an AI app.** The business owner's reference is ChatGPT Health, whose home (as described in their audit brief of 2026-12-01 and OpenAI's own page) is recent trends with sparklines, suggested prompts and an always-there message bar. Ours, in order: two suggested questions answered in place, three trend rows (a name, one word, a line; a tap opens the journey), tonight as one playable card, and "Ask about your progress", which sends to a chat. The "Lately" facts are gone.
+
+**The answers are written, not generated.** There is no model behind the demo. They are short, use the same journeys as the Journey tab, and the Example chip is on the picture above.
+
+---
+
+## 25. Discover poster: both eyes (U277; `src/v13/DiscoverHeroVideoV13.tsx`)
+
+The business owner: "Maybe you should see both eyes?" The card is 362:244 and the poster 16:9, so a centred crop lost the left eye. The poster now crops from its left edge; the play disc falls between the eyes. The image itself ends just beside the left iris, so a little more of that eye would need a wider original. The film still plays centred.
+
+---
+
+## 26. One section heading, and Recent is never blank (U278; `src/v13/SectionHeaderV13.tsx`, `src/v13/recentChats.ts`)
+
+**The product owner's note:** Recent and "Adam, your late-night suggestions" right under it did not match. Measured: Recent and Your numbers 24/32 semibold, the suggestions 19/25 medium; 24 was also the size of the page's own headline. "See all" had two colours and the gaps were 24 and 32.
+
+**The rule.** Every section heading on v13 is `text-style-title` (20/28 medium), the size Discover already used, through `SectionHeaderV13` (title, caption, Example chip, See all). `homeHeadings.test.ts` fails if a Home section writes its own `<h2>`. Journey, Plan and the Recent page use the same class. Recent's rows use the page's own body and label styles. The signed-out Home is unchanged.
+
+**Recent starts full.** Five labelled examples that open and play like real ones. They are never stored: opening one keeps nothing, saying something in one makes it yours, and the first conversation replaces the set. Someone who removes all their conversations sees an empty list, never the examples again.
+
+---
+
+## 27. Overview: graph, noticed, numbers, ask (U280; `src/v13/noticed.ts`, `src/v13/NoticedV13.tsx`, `src/v13/NumbersV13.tsx`, `src/v13/AskBarV13.tsx`; replaces what section 24 put under the graph)
+
+**The product owner's direction.** Suggested questions with fixed answers are no use: remove them. Under the graph, a dashboard of other data we can extract; then Your numbers, moved from Create; Ask about your progress is good but must not float; hide the demo chips for now.
+
+**One job per page.** Create starts something; Progress shows what came of it. "Need someone now?" was attached to Your numbers and deliberately stayed on Create: help belongs on the first page.
+
+**What Aurelia noticed.** Four cards, one conclusion and one small picture each: best time (hour and mood of check-ins, at least five and two parts of the day), what you come for (first words of conversations, at least three), in your words (feeling words in check-in notes), what helps most. No scores, no sentences. Example until the first check-in; then only what is really known, else "Still learning". **What helps most cannot be worked out yet:** a check-in does not record which session it was about.
+
+**The risk we accepted knowingly.** The business owner once rejected this page as a "widget dashboard" (section 19). The limit is four cards; a fifth should replace one.
+
+**Demo states** show only on `/wellness?demo=active`, `rough` or `new`.
+
+---
+
+## 28. Insights that lead somewhere, a way back from Connect, and remakes in Recent (U281)
+
+The product owner on section 27's four cards: "do you think that is meaningful?" It was not. They are replaced.
+
+**The test every insight must pass: what can someone decide with this tonight?** "What you come for" failed (people know why they came) and "In your words" failed (nice, nothing follows). Three questions pass, and each ends in one action:
+
+| Insight | Evidence | Action | Computed from |
+| --- | --- | --- | --- |
+| When it works | four named parts of the day | Remind me at 9 pm (calendar file) | hour and mood of check-ins, at least 5 over two parts |
+| What works | named kinds, side by side | Play one now | daily check-in's "did yesterday's session help?" joined with what Recent says was made yesterday |
+| What gets in the way | seven named days | Plan something short (chat, pre-filled) | mood by weekday, at least 7, one day 0.75 below the person's usual |
+
+**Principles used.** Explainable AI: conclusion, evidence, action, in that order. Label the data itself (Tufte), so no bar needs a legend or a guess. Hick's law: one action per insight, three insights. Honesty over filler: what cannot be computed is absent, never an empty "Still learning" card. No duplicates: "When you tend to dip" left Journey, because the Overview now says it.
+
+**Connect a source from a chat (`returnToChat`).** Nielsen's user control and freedom, and visibility of status. The person came to do one thing, so the tabs are gone, Back is on the left and Done on the right of a header that stays in view, and both return to the same conversation, where Aurelia immediately uses the new source.
+
+**Data sources' privacy line.** The lock hung between two lines and "without losing your baseline" was our word, not theirs. It is now a standard section heading with one line: "Summaries only, never raw messages. Pause any time." Descriptions wrap instead of ending in "…".
+
+**Recent: yours or a remake.** Recognition over reading: Aurelia's mark for something you started; the original's cover with the app's Recreate sign, and "recreated from <creator>", for a remake. Reopening keeps the attached original and its credit.
+
+---
+
+## 29. One Journey with a calendar, and two story-page bugs (U282; `src/v13/RhythmV13.tsx`, `src/v13/DayFeelingV13.tsx`, `src/components/journeys/StoryAuthorProfile.tsx`)
+
+**The business owner:** "Overview + Journey + Plan, these 3 can be simplified a bit. They are a bit overwhelming for normal user. It's too much copy." "Maybe merge roadmap into rhythm calendar view, and make it expanded if user want to know roadmap." "Great AI apps today is not using old application with sections of content, all is moved to Chat more or less." The product owner: apply it to Journey.
+
+**Three tabs.** Plan is gone; its calendar opens Journey. Keeping both would have repeated the complaint section 22 answered (the same thing twice).
+
+**One grid, two distances.** Closed, it is this week. "See the whole road" opens the same calendar to six weeks in three named phases, with "You are here" on the current one. Progressive disclosure: the roadmap costs nothing until someone asks for it, and nobody has to learn a second picture. Full dots are the next seven days, where the chapter is known; pale dots carry the rhythm on and cannot be tapped, because later chapters depend on how these go. Past days carry no mark: a gap must not read as something missed.
+
+**Chat carries the change.** There are no controls for moving days; "Change it" opens a chat with the request started.
+
+**"How did today feel?" now saves to the app's daily check-in.** The old Plan kept a private copy that nothing else read; what Aurelia notices (section 28) learns from this one.
+
+**Story page, all designs.** (1) The sheet looked see-through over the photo. The scroll reveal fades a block in as it enters the screen; this one is taller than the screen, so at the top of the page it was never finished. It is switched off there, and the reveal now also respects reduced motion everywhere. (2) A storyteller's name had a chevron but no link when they had published no session. Everyone who has told a story now has a profile: their stories and the sessions that helped them. The chevron is never shown without a destination.
+
+---
+
+## 30. The week says itself; Sessions; Aurelia thinking (U283)
+
+**The week.** The product owner, reading section 29's calendar as a user: "I'm confused and don't understand it." It made people decode dots, faded dates and forty-two numbers. Each of the next seven days now says what it is: minutes, or rest; one line above says how to read it. "Where is this going?" opens three outcomes in plain words with "You are here", instead of more dates and our phase names.
+
+**Sessions, not Library** (the business owner), with "Made by you, and the ones you played". v13 and v14 only.
+
+**Thinking (`ThinkingV13`, `.u-bloom`).** The business owner: "a nicer thinking loading icon, close in quality to the one when computing an audio track, something for wellbeing, calmness, zen." Six translucent petals open and close over 3.6 seconds, the pace of a slow breath, turning almost unnoticeably, with "Listening", "Taking it in", "Finding what helps". With reduced motion it rests open.
+
+## 31. Design v14: a new Progress (U284; `src/v14/`, `src/admin/data/progressConcepts.ts`)
+
+**The business owner:** "Explore various tests on this matter using our personas, and explore many different solutions, with the goal to keep it simple as Claude itself, Apple simplicity, ChatGPT Health. Progress is the only section we have not yet nailed. The others are good, MVP wise." So v14 is v13 with one screen changed.
+
+**The test, and its limits.** Five concepts (everything on one page, trend rows, only a conversation, one picture, a story) against the 1,000 v4 personas' tiredness, worry, doubt and need. The weights are ours. A sixth, our hybrid, won everything on the first run, which showed only that we had built it to; it was taken out of the contest. Among the five, trend rows (ChatGPT Health) come first and stay first in 98% of 300 runs with every weight moved by up to 75%. v13's page was too much for everyone. Removing one part at a time from the hybrid: the action matters most, then asking, then the line; putting v13's content back costs almost all of it. None of this is evidence from people.
+
+**The screen.** One sentence over the line of four weeks; tonight, with the reason; ask; three quiet rows (What works for you, Your journeys, Data sources), each a screen with a way back. About 32 words, no scroll at 402 x 874. The line draws itself and today glows.
+
+**Where it lives.** `useV13()` is true on 14, so v14 inherits everything; `useV14()` switches Progress. v13's CSS lists carry 14. The Dashboard still scores v11; scoring v13 or v14 is a separate decision (O66).
+
+## 32. A shorter session page, a hero that takes turns, no one-sided bars (U285; v13 and v14)
+
+**Session details.** The business owner: "Remove the detailed section for now, figure out a simple nice UI tag in start to show date, and add play and heart icons where you see how many listed and recreated." The published date is now a tag beside the maker (`SessionFactsV13.tsx`), in words; a draft says so. Played has a play icon, Recreated a heart. Publishing, version history and the lineage tree are off this page on v13 and v14, also on your own sessions; v12 and earlier keep them. `SessionDetails` is untouched, so it can come back.
+
+**Discover's hero.** The business owner, on v12.4's chapter card: "This one is good to have somewhere, maybe Discover sometimes instead of the Flower video banner on top." The hero alternates by calendar day (`discoverHero.ts`), so it never swaps during a visit; even days since 1970 show the chapter. `/explore?hero=chapter` and `?hero=film` show one for a review. The chapter is the one Progress offers tonight, from the same journeys (`tonightChapter.ts`), not v12's own plan: two screens must not name two different chapters. The picture is a place, not a person.
+
+**No solid bar on one side of a box.** The product owner does not like it. Removed on v13 and v14 from Me's Working on card, story quotes, quoted chat messages and the Reasoning note; a soft fill does the job.

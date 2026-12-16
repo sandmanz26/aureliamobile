@@ -256,6 +256,37 @@
   animation: u-eq 1.15s var(--ease-in-out) infinite;
 }
 
+/* Aurelia thinking (U283): six petals of light opening and closing at the pace
+   of a slow breath, the whole turning almost too slowly to see. */
+@keyframes bloom-breathe {
+  0%, 100% { transform: rotate(var(--turn)) translateX(3px) scale(0.72); opacity: 0.75; }
+  50% { transform: rotate(var(--turn)) translateX(9px) scale(1); opacity: 0.5; }
+}
+@keyframes bloom-turn {
+  to { transform: rotate(360deg); }
+}
+.u-bloom {
+  animation: bloom-turn 18s linear infinite;
+}
+.u-bloom-petal {
+  position: absolute;
+  inset: 11px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #ffe682, #ffb03a 60%, #ff881b);
+  mix-blend-mode: multiply;
+  transform: rotate(var(--turn)) translateX(7px);
+  opacity: 0.55;
+  animation: bloom-breathe 3.6s ease-in-out infinite;
+}
+
+/* v14 Progress (U284): the line draws itself, then today begins to glow. */
+@keyframes v14-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes v14-now { from { opacity: 0; } to { opacity: 1; } }
+@keyframes v14-glow { 0%, 100% { transform: scale(0.8); } 50% { transform: scale(1.25); } }
+.u-v14-draw { stroke-dasharray: 1; animation: v14-draw 1400ms var(--ease-out) both; }
+.u-v14-now { animation: v14-now 400ms 1200ms var(--ease-out) both; }
+.u-v14-glow { transform-box: fill-box; transform-origin: center; animation: v14-glow 4s ease-in-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -268,5 +299,11 @@
   .u-press:active,
   .u-lift:active {
     transform: none;
+  }
+  /* A loop at 1ms flickers; these rest open instead. */
+  .u-bloom,
+  .u-v14-glow,
+  .u-bloom-petal {
+    animation: none;
   }
 }

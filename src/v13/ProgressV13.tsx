@@ -2,7 +2,6 @@ import {
   ArrowRight,
   Check,
   ChevronRight,
-  Clock,
   Compass,
   Feather,
   MessageCircle,
@@ -19,6 +18,7 @@ import calmImg from '../assets/v12/calm.webp'
 import morningImg from '../assets/v12/morning.webp'
 import sleepImg from '../assets/v12/sleep.webp'
 import { FeelingProgress } from '../components/wellness/FeelingProgress'
+import { readDaily } from '../lib/dailyCheckIn'
 import { readJourney } from '../lib/journey'
 import { storyData } from '../lib/journeyStory'
 import { onboardingAnswers } from '../lib/onboarding'
@@ -26,7 +26,14 @@ import { progressModel } from '../lib/progressModel'
 import { readSources } from '../lib/sourceSync'
 import { buildChatStateUrl } from './chatParams'
 import { DataSourcesV13 } from './DataSourcesV13'
-import { PlanV13 } from './PlanV13'
+import { NoticedV13 } from './NoticedV13'
+import { NumbersV13 } from './NumbersV13'
+import { ProgressHomeV14 } from '../v14/ProgressHomeV14'
+import { progressHome } from '../v14/progressHome'
+import { useV14 } from '../v14/useV14'
+import { RhythmV13 } from './RhythmV13'
+import { DayFeelingV13 } from './DayFeelingV13'
+import { NEW_JOURNEY_URL } from './weekPlan'
 import {
   buildProgressV13Model,
   type JourneyChatSession,
@@ -39,21 +46,22 @@ import {
   summarizeAdaptationNotice,
   type AdaptationNotice,
 } from './sourceGuard'
+import { whatWasNoticed } from './noticed'
+import { readRecentChats } from './recentChats'
 import { buildCalmOverview, sourceNoteText } from './calmOverview'
 import { CalmOverviewV13 } from './CalmOverviewV13'
 import { StoryV13 } from './StoryV13'
 import { WellnessGraphV13 } from './WellnessGraphV13'
 import { V13Dialog } from './V13Dialog'
-import { TRAJECTORY_CHAT_URL, journeyChatUrl, journeyDates, moodInWords, patternChatUrl } from './journeyDetail'
+import { TRAJECTORY_CHAT_URL, journeyChatUrl, journeyDates, moodInWords, moodShort } from './journeyDetail'
 
 const ProgressAnalyticsV6 = lazy(() => import('../components/wellness/ProgressAnalyticsV6'))
 
-export type ProgressTabV13 = 'Overview' | 'Analytics' | 'Plan' | 'Connect'
+export type ProgressTabV13 = 'Overview' | 'Analytics' | 'Plan' | 'Connect' | 'Noticed'
 
 const TABS: readonly { id: ProgressTabV13; label: string }[] = [
   { id: 'Overview', label: 'Overview' },
   { id: 'Analytics', label: 'Journey' },
-  { id: 'Plan', label: 'Plan' },
   { id: 'Connect', label: 'Data sources' },
 ]
 
@@ -87,36 +95,10 @@ const STARTER_JOURNEYS = [
   },
 ] as const
 
-/** Domain visual identity (sanctuary photo, icon, and cohesive warm Sanctuary tint). */
-function domainVisualOf(id: string) {
-  if (id.includes('sleep')) {
-    return {
-      photo: sleepImg,
-      Icon: Moon,
-      badgeBg: 'bg-[#F3ECE4]',
-      badgeFg: 'text-[#6A4F37]',
-      barFrom: '#C7A27C',
-      barTo: '#7A593B',
-    }
-  }
-  if (id.includes('unwind') || id.includes('calm') || id.includes('stress')) {
-    return {
-      photo: calmImg,
-      Icon: Wind,
-      badgeBg: 'bg-[#EBF4EC]',
-      badgeFg: 'text-[#2E6F3E]',
-      barFrom: '#74B882',
-      barTo: '#3D824E',
-    }
-  }
-  return {
-    photo: morningImg,
-    Icon: Sun,
-    badgeBg: 'bg-[#FFF2D6]',
-    badgeFg: 'text-[#A86209]',
-    barFrom: '#F5B73B',
-    barTo: '#D48A14',
-  }
+function domainPhotoOf(id: string) {
+  if (id.includes('sleep')) return sleepImg
+  if (id.includes('unwind') || id.includes('calm') || id.includes('stress')) return calmImg
+  return morningImg
 }
 
 /** v2 Sanctuary 4-tab floating capsule bar (Overview / Journey / Plan / Data sources). */
@@ -155,9 +137,8 @@ function TabsBarSanctuary({
 }
 
 /**
- * A Journey row (U272): the summary only, one tap opens its pop-up. It used
- * to unfold in place as an accordion; the details now live in
- * `JourneyDetailSheet`, so the list stays a list.
+ * A Journey row (U272, quieter in U274): how it has felt, in words, and how far
+ * along. No score, bar or "next chapter" here; what comes next is the Plan tab.
  */
 function SanctuaryJourneyCard({
   session,
@@ -166,75 +147,23 @@ function SanctuaryJourneyCard({
   session: JourneyChatSession
   onOpen: () => void
 }) {
-  const delta = session.nowScore - session.startScore
-  const dip = session.mood === 'dip'
-  const visual = domainVisualOf(session.id)
-  const DomainIcon = visual.Icon
-  const pct = Math.min(100, Math.max(8, Math.round((session.chaptersDone / Math.max(session.totalChapters, 1)) * 100)))
-
   return (
-    <article
-      data-journey-session={session.id}
-      data-journey-mood={session.mood}
-      className="overflow-hidden rounded-[24px] border border-[#EDE5D9] bg-surface-default shadow-[0_8px_24px_-20px_rgba(44,27,10,0.2)]"
-    >
+    <article data-journey-session={session.id} data-journey-mood={session.mood}>
       <button
         type="button"
         aria-haspopup="dialog"
         onClick={onOpen}
-        className="u-press block w-full text-left"
+        className="u-press flex w-full items-center gap-14 py-14 text-left"
       >
-        <span className="flex w-full items-center gap-14 p-16">
-          <span className="relative size-54 shrink-0 overflow-hidden rounded-[16px] bg-[#241503] shadow-sm">
-            <img src={visual.photo} alt="" className="size-full object-cover" />
-            <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
-            <span
-              aria-hidden="true"
-              className="absolute bottom-5 right-5 flex size-20 items-center justify-center rounded-full bg-white/92 text-[#331B04] shadow-sm"
-            >
-              <DomainIcon size={11} strokeWidth={2.2} />
-            </span>
-          </span>
-
-          <span className="min-w-0 flex-1">
-            <span className="flex items-center gap-6">
-              <span className={`text-[11px] font-semibold ${dip ? 'text-[#B4532A]' : 'text-[#9A5B0C]'}`}>{session.phase}</span>
-              <span aria-hidden="true" className="text-[11px] text-[#C8BAA6]">·</span>
-              <span className="truncate text-[12px] tabular-nums text-text-secondary">
-                {session.chaptersDone} of {session.totalChapters} chapters
-              </span>
-            </span>
-            <span className="mt-2 block truncate text-[17px] font-medium leading-[22px] tracking-[-0.015em] text-[#231910]">
-              {session.title}
-            </span>
-            <span className="mt-2 block truncate text-[12px] text-[#7A6B5C]">{session.flipLabel}</span>
-          </span>
-
-          <span className="flex shrink-0 flex-col items-end gap-6">
-            <span
-              className={`inline-flex items-center gap-4 rounded-full px-9 py-3 text-[11px] font-semibold ${
-                dip ? 'bg-[#FBEAE2] text-[#A84820]' : 'bg-[#EAF5EC] text-[#2E6F3E]'
-              }`}
-            >
-              {dip && <TrendingDown size={11} strokeWidth={2.3} aria-hidden="true" />}
-              {dip ? 'Dipping' : delta >= 10 ? 'Improving' : 'Steadier'}
-            </span>
-            <ChevronRight size={16} aria-hidden="true" className="text-[#B09B82]" />
+        <img src={domainPhotoOf(session.id)} alt="" className="size-56 shrink-0 rounded-16 object-cover" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[16px] font-medium leading-[21px] tracking-[-0.01em] text-[#231910]">{session.title}</span>
+          <span className="mt-2 block text-[13px] leading-[18px] text-[#6B5A49]">{moodShort(session)}</span>
+          <span className="mt-2 block text-[12px] leading-[17px] tabular-nums text-[#8A7560]">
+            {session.chaptersDone} of {session.totalChapters} chapters
           </span>
         </span>
-        <span className="block px-16 pb-14">
-          <span className="block h-5 w-full overflow-hidden rounded-full bg-[#F2EAE0]">
-            <span
-              className="block h-full rounded-full"
-              style={{
-                width: `${pct}%`,
-                background: dip
-                  ? 'linear-gradient(90deg, #E07A4B, #C55628)'
-                  : `linear-gradient(90deg, ${visual.barFrom}, ${visual.barTo})`,
-              }}
-            />
-          </span>
-        </span>
+        <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-[#B09B82]" />
       </button>
     </article>
   )
@@ -346,20 +275,25 @@ function JourneyDetailSheet({
  */
 export default function ProgressV13({
   demoState = 'active',
-  tab,
+  tab: asked,
   onTabChange,
   onRequestSource,
+  fromChat = false,
 }: {
   demoState?: ProgressDemoState
   tab: ProgressTabV13
   onTabChange: (next: ProgressTabV13) => void
   onRequestSource: () => void
+  /** Arrived from a chat to connect a source: one task, so no tabs (U281). */
+  fromChat?: boolean
 }) {
   const navigate = useNavigate()
+  const v14 = useV14()
+  // U282: Plan became the calendar at the top of Journey; old links to it land there.
+  const tab = asked === 'Plan' ? 'Analytics' : asked
   const [storyOpen, setStoryOpen] = useState(false)
   // U272: Journey details open as pop-ups, not accordions.
   const [detailsOpen, setDetailsOpen] = useState(false)
-  const [patternOpen, setPatternOpen] = useState(false)
   const [openJourneyId, setOpenJourneyId] = useState<string | null>(null)
   const [adaptation, setAdaptation] = useState<AdaptationNotice | null>(() =>
     summarizeAdaptationNotice(onboardingAnswers()?.wearable),
@@ -379,6 +313,7 @@ export default function ProgressV13({
     () => buildProgressV13Model(model, story, checkIns, demoState),
     [model, story, checkIns, demoState],
   )
+  const noticed = useMemo(() => whatWasNoticed(demoState, checkIns, readDaily(), readRecentChats()), [demoState, checkIns])
   const calm = useMemo(() => buildCalmOverview(overview), [overview])
 
 
@@ -399,7 +334,6 @@ export default function ProgressV13({
   }
 
   const isFirstTime = demoState === 'first_time'
-  const isRough = demoState === 'rough'
 
   // U269: a tiny, untruncated note under the Overview story, not a card at the top.
   const adaptationStrip = !isFirstTime && adaptation && (
@@ -430,13 +364,39 @@ export default function ProgressV13({
 
   return (
     <div data-v13-progress="v2" data-v13-variant="sanctuary" data-v13-demo-state={demoState}>
-      <TabsBarSanctuary tab={tab} onChange={onTabChange} />
+      {!fromChat && !v14 && <TabsBarSanctuary tab={tab} onChange={onTabChange} />}
+
+      {/* v14 (U284): one answer, and the rest one tap behind it. */}
+      {v14 && tab === 'Overview' && (
+        <div className="mt-20">
+          <ProgressHomeV14
+            key={demoState}
+            calm={calm}
+            home={progressHome(calm, noticed)}
+            photo={domainPhotoOf(calm.next.slug ?? 'sleep')}
+            journeys={overview.journeys.length}
+            sources={Object.values(readSources(onboardingAnswers()?.wearable)).filter((at) => at !== null).length}
+            onOpen={onTabChange}
+            onNext={() => navigate(calm.next.slug ? `/chat/${calm.next.slug}` : buildChatStateUrl({ state: 'empty', from: 'home' }))}
+            onAsk={(ask) => navigate(buildChatStateUrl({ state: 'sent', from: 'progress', ask }))}
+          />
+        </div>
+      )}
+      {v14 && tab === 'Noticed' && (
+        <div data-v14-noticed="" className="mt-16 flex flex-col gap-32">
+          {noticed && <NoticedV13 {...noticed} />}
+          <NumbersV13 />
+        </div>
+      )}
 
       {/* TAB 1 — OVERVIEW */}
-      {tab === 'Overview' && (
+      {!v14 && tab === 'Overview' && (
         <div key={`overview-${demoState}`} data-v13-overview={demoState} className="u-stagger mt-20 flex flex-col gap-18">
           <CalmOverviewV13
             calm={calm}
+            noticed={noticed}
+            photo={domainPhotoOf(calm.next.slug ?? 'sleep')}
+            onAsk={(ask) => navigate(buildChatStateUrl({ state: 'sent', from: 'progress', ask }))}
             onStory={isFirstTime ? undefined : () => setStoryOpen(true)}
             onNext={() =>
               calm.next.slug
@@ -477,16 +437,16 @@ export default function ProgressV13({
                 >
                   <Compass size={19} strokeWidth={1.85} />
                 </span>
-                <h2 className="mt-14 text-[20px] font-medium leading-[26px] text-[#231910]">
-                  No multi-chapter journeys yet
+                <h2 className="mt-14 text-style-title text-text-primary">
+                  Nothing here yet
                 </h2>
                 <p className="mt-6 text-[13px] leading-[19px] text-[#7A6B5C]">
-                  Once a chat reaches 2+ chapters, it unlocks its own trajectory and chapter timeline here. Pick a starting point below or chat freely.
+                  Once you’ve had a couple of chapters, you’ll see how they’ve felt here. Start with one of these, or just chat.
                 </p>
               </section>
 
               <div className="flex flex-col gap-10">
-                <p className="text-[12px] font-medium text-[#7A6B5C]">Popular places to start</p>
+                <p className="text-[12px] font-medium text-[#7A6B5C]">Places to start</p>
                 {STARTER_JOURNEYS.map((starter) => (
                   <button
                     key={starter.id}
@@ -525,116 +485,53 @@ export default function ProgressV13({
             </>
           ) : (
             <>
-              {adaptationStrip}
+              <RhythmV13 journeys={overview.journeys} demoState={demoState} />
 
-              <div className="flex items-baseline justify-between gap-10">
-                <p className="text-[13px] text-text-secondary">
-                  <strong className="font-medium text-text-primary">
-                    {overview.journeys.length} multi-chapter chat sessions
-                  </strong>{' '}
-                  {isRough ? 'in gentle recovery' : 'in progress'}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => onTabChange('Overview')}
-                  className="u-press shrink-0 text-[12px] font-medium text-[#8A5A1E]"
-                >
-                  All chats →
-                </button>
-              </div>
-
-              <div className="flex flex-col gap-12">
-                {overview.journeys.map((session) => (
-                  <SanctuaryJourneyCard key={session.id} session={session} onOpen={() => setOpenJourneyId(session.id)} />
-                ))}
-              </div>
-
-              <p className="text-[12px] leading-[17px] text-text-secondary">
-                Only chat sessions with 2+ completed chapters appear here. Quick or exploratory chats are accumulated in Overview.
-              </p>
-
-              {/* Patterns & Emotional Word Shift */}
               <section
-                aria-label="Your rhythm and word shift"
-                data-v13-patterns=""
-                className="overflow-hidden rounded-[24px] border border-[#EDE5D9] bg-surface-default shadow-[0_12px_32px_-24px_rgba(44,27,10,0.2)]"
+                aria-label="How each journey has felt"
+                className="rounded-[28px] bg-white px-20 pb-6 pt-20 shadow-[0_18px_40px_-28px_rgba(44,27,10,0.35)]"
               >
-                <button
-                  type="button"
-                  aria-haspopup="dialog"
-                  data-v13-pattern-open=""
-                  onClick={() => setPatternOpen(true)}
-                  className="u-press flex w-full items-start gap-12 p-16 text-left"
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`flex size-38 shrink-0 items-center justify-center rounded-[13px] ${
-                      isRough ? 'bg-[#FBEAE2] text-[#A84820]' : 'bg-[#FFF2D6] text-[#9A5B0C]'
-                    }`}
-                  >
-                    <Clock size={17} strokeWidth={1.85} />
-                  </span>
-                  <span className="block min-w-0 flex-1">
-                    <span className={`block text-[11px] font-semibold ${isRough ? 'text-[#B4532A]' : 'text-[#9A5B0C]'}`}>
-                      When you tend to dip
-                    </span>
-                    <span className="block mt-2 text-[15px] font-medium leading-[20px] text-[#231910]">
-                      {overview.triggerPattern.window}
-                    </span>
-                    <span className="block mt-3 line-clamp-2 text-[12px] leading-[17px] text-[#7A6B5C]">
-                      {overview.triggerPattern.detail}
-                    </span>
-                  </span>
-                  <ChevronRight size={16} aria-hidden="true" className="mt-2 shrink-0 text-[#B09B82]" />
-                </button>
-
-                <div className="border-t border-[#F1E9DD] bg-[#FCF9F3] px-16 py-13">
-                  <p className="text-[11px] font-medium text-[#8A7C6D]">In your words</p>
-                  <div className="mt-8 flex flex-wrap items-center gap-6">
-                    {overview.wordShift.earlier.map((word) => (
-                      <span
-                        key={word}
-                        className="rounded-full bg-[#EFE7DB] px-10 py-4 text-[12px] font-medium text-[#6B5A49]"
-                      >
-                        {word}
-                      </span>
-                    ))}
-                    <ArrowRight size={13} className="mx-2 text-[#B09B82]" aria-hidden="true" />
-                    {overview.wordShift.now.map((word) => (
-                      <span
-                        key={word}
-                        className={`rounded-full px-10 py-4 text-[12px] font-semibold ${
-                          isRough ? 'bg-[#FBEAE2] text-[#A84820]' : 'bg-[#E8F4EA] text-[#2E6F3E]'
-                        }`}
-                      >
-                        {word}
-                      </span>
-                    ))}
-                  </div>
+                <div className="flex items-center justify-between gap-8">
+                  <h2 className="text-style-title text-text-primary">How each one has felt</h2>
+                  <span className="shrink-0 rounded-full bg-[#F6EFE4] px-8 py-2 text-[11px] font-medium text-[#7A6B5C]">Example</span>
+                </div>
+                <div className="mt-6 divide-y divide-[#F1E9DD]">
+                  {overview.journeys.map((session) => (
+                    <SanctuaryJourneyCard key={session.id} session={session} onOpen={() => setOpenJourneyId(session.id)} />
+                  ))}
                 </div>
               </section>
 
-              {/* Full trajectory & check-ins: a row that opens a pop-up (U272) */}
-              <button
-                type="button"
-                aria-haspopup="dialog"
-                data-v13-trajectory-open=""
-                onClick={() => setDetailsOpen(true)}
-                className="u-press flex min-h-[56px] w-full items-center justify-between rounded-[22px] border border-[#EDE5D9] bg-surface-default px-16 text-left text-[14px] font-medium text-[#5C4D3D]"
-              >
-                <span>Full trajectory &amp; check-ins</span>
-                <ChevronRight size={16} aria-hidden="true" className="text-[#B09B82]" />
-              </button>
+              {/* The full history and a new start: quiet rows. The dip pattern moved to the Overview (U281). */}
+              <div className="px-4">
+                <DayFeelingV13 />
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  data-v13-trajectory-open=""
+                  onClick={() => setDetailsOpen(true)}
+                  className="u-press flex min-h-[52px] w-full items-center justify-between border-t border-[#EFE6D8] text-left text-[14px] text-[#231910]"
+                >
+                  <span>All your check-ins</span>
+                  <ChevronRight size={15} aria-hidden="true" className="text-[#B09B82]" />
+                </button>
+                <button
+                  type="button"
+                  data-v13-new-journey=""
+                  onClick={() => navigate(NEW_JOURNEY_URL)}
+                  className="u-press flex min-h-[52px] w-full items-center justify-between border-t border-[#EFE6D8] text-left text-[14px] text-[#231910]"
+                >
+                  <span>Start something new</span>
+                  <ChevronRight size={15} aria-hidden="true" className="text-[#B09B82]" />
+                </button>
+              </div>
             </>
           )}
         </div>
       )}
 
-      {/* TAB 3 — PLAN (v2 Sanctuary) */}
-      {tab === 'Plan' && <PlanV13 variant={2} demoState={demoState} />}
-
-      {/* TAB 4 — DATA SOURCES (v2 Sanctuary with universal toggles) */}
-      {tab === 'Connect' && <DataSourcesV13 variant={2} onRequest={onRequestSource} />}
+      {/* TAB 3 — DATA SOURCES (v2 Sanctuary with universal toggles) */}
+      {tab === 'Connect' && <DataSourcesV13 variant={2} onRequest={onRequestSource} fromChat={fromChat} />}
 
       {openJourney && (
         <JourneyDetailSheet
@@ -653,30 +550,11 @@ export default function ProgressV13({
         />
       )}
 
-      {patternOpen && (
-        <V13Dialog
-          name="pattern"
-          eyebrow="When you tend to dip"
-          title={overview.triggerPattern.window}
-          onClose={() => setPatternOpen(false)}
-          footer={<DialogActions label="Talk about this in chat" onChat={() => navigate(patternChatUrl(overview.triggerPattern))} onClose={() => setPatternOpen(false)} />}
-        >
-          <p className="text-[15px] leading-[22px] text-[#231910]">{overview.triggerPattern.detail}</p>
-          <p className="mt-18 text-[12px] font-medium text-[#7A6B5C]">In your words</p>
-          <p className="mt-4 text-[14px] leading-[20px] text-[#5C4D3D]">
-            Earlier you said {listWords(overview.wordShift.earlier)}; lately, {listWords(overview.wordShift.now)}.
-          </p>
-          <p className="mt-14 text-[13px] leading-[19px] text-[#7A6B5C]">
-            Nothing here is a verdict. Aurelia uses it to time the gentler chapters for when they help most.
-          </p>
-        </V13Dialog>
-      )}
-
       {detailsOpen && (
         <V13Dialog
           name="trajectory"
           eyebrow="From your own check-ins"
-          title="Full trajectory & check-ins"
+          title="All your check-ins"
           onClose={() => setDetailsOpen(false)}
           footer={<DialogActions label="Talk about this in chat" onChat={() => navigate(TRAJECTORY_CHAT_URL)} onClose={() => setDetailsOpen(false)} />}
         >
@@ -691,11 +569,6 @@ export default function ProgressV13({
       {storyOpen && <StoryV13 overview={overview} onClose={() => setStoryOpen(false)} />}
     </div>
   )
-}
-
-function listWords(words: readonly string[]): string {
-  const low = words.map((w) => `“${w.toLowerCase()}”`)
-  return low.length > 1 ? `${low.slice(0, -1).join(', ')} and ${low[low.length - 1]}` : (low[0] ?? '')
 }
 
 function DialogActions({ label, onChat, onClose }: { label: string; onChat: () => void; onClose: () => void }) {

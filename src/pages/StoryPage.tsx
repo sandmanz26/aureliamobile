@@ -6,8 +6,9 @@ import { PageMeta } from '../components/PageMeta'
 import { CoverImage } from '../components/ui/CoverImage'
 import { PhotoCircle } from '../components/ui/PhotoCircle'
 import { findStory, storyDate, type StoryBlock } from '../lib/journeys'
-import { findPerson, personSlug, profilePath } from '../lib/people'
+import { profilePath } from '../lib/people'
 import { findSession } from '../lib/sessions'
+import { useV13 } from '../v13/useV13'
 
 /**
  * A personal journey (U066, Figma Session Detail 16906:8333): the photo full
@@ -21,8 +22,6 @@ export function StoryPage() {
   const story = findStory(slug)
   if (!story) return <Navigate to="/explore" replace />
   const session = findSession(story.session)
-  // The author links to their profile only where one exists in the catalogue.
-  const profile = findPerson(personSlug(story.author)) ? profilePath(story.author) : null
 
   async function share() {
     const url = window.location.href
@@ -47,21 +46,15 @@ export function StoryPage() {
         </button>
       </div>
 
-      <article className="relative -mt-32 rounded-t-32 bg-background-default lg:mx-auto lg:mt-0 lg:max-w-[960px] lg:rounded-none">
+      {/* No scroll reveal here: it fades a block in as it enters, and this sheet is taller
+          than the screen, so it opened half see-through over the photo (U282). */}
+      <article style={{ animation: 'none' }} className="relative -mt-32 rounded-t-32 bg-background-default lg:mx-auto lg:mt-0 lg:max-w-[960px] lg:rounded-none">
         <div className="mx-auto w-full max-w-[402px] px-20 pt-24 lg:max-w-[720px]">
-          {profile ? (
-            <Link to={profile} className="u-press flex items-center gap-8">
-              <img src={story.avatar} alt="" className="size-24 rounded-full object-cover" />
-              <span className="text-style-body text-text-primary">{story.author}</span>
-              <ChevronRight size={12} className="text-icon-strong" />
-            </Link>
-          ) : (
-            <p className="flex items-center gap-8">
-              <img src={story.avatar} alt="" className="size-24 rounded-full object-cover" />
-              <span className="text-style-body text-text-primary">{story.author}</span>
-              <ChevronRight size={12} className="text-icon-strong" aria-hidden="true" />
-            </p>
-          )}
+          <Link to={profilePath(story.author)} className="u-press u-tap inline-flex items-center gap-8">
+            <img src={story.avatar} alt="" className="size-24 rounded-full object-cover" />
+            <span className="text-style-body text-text-primary">{story.author}</span>
+            <ChevronRight size={12} className="text-icon-strong" aria-hidden="true" />
+          </Link>
           <h1 className="text-style-title-large-regular mt-16 text-text-primary">{story.title}</h1>
           <p className="text-style-caption mt-12 flex items-center gap-8 text-text-secondary">
             <span>{storyDate(story.date)}</span>
@@ -106,6 +99,7 @@ function Paragraphs({ text }: { text: string[] }) {
 }
 
 function Block({ block }: { block: StoryBlock }) {
+  const v13 = useV13()
   switch (block.kind) {
     case 'p':
       return <Paragraphs text={[block.text]} />
@@ -119,8 +113,8 @@ function Block({ block }: { block: StoryBlock }) {
     case 'quote':
       return (
         <blockquote
-          className="text-style-body my-8 border-l-2 border-[#FF881B] px-20 py-16 text-text-primary"
-          style={{ background: 'linear-gradient(90deg, #FFF1DB, rgba(255, 241, 219, 0))' }}
+          className={`text-style-body my-8 px-20 py-16 text-text-primary ${v13 ? 'rounded-[20px] bg-[#FFF6E6]' : 'border-l-2 border-[#FF881B]'}`}
+          style={v13 ? undefined : { background: 'linear-gradient(90deg, #FFF1DB, rgba(255, 241, 219, 0))' }}
         >
           {block.text}
         </blockquote>

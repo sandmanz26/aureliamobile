@@ -47,10 +47,10 @@ export default function MeCoverV13({ name, place, photo }: { name: string; place
             </span>
           </p>
         </div>
-        <div className="relative overflow-hidden rounded-[20px] border border-border-subtle bg-surface-default p-16 pl-20">
-          <span aria-hidden="true" className="absolute inset-y-0 left-0 w-4" style={{ background: V13_GOLD }} />
+        <div className="rounded-[20px] border border-border-subtle bg-surface-default p-16">
           <p className="text-style-label-regular text-text-secondary">Working on</p>
-          <p className="text-style-body mt-6 font-semibold text-text-primary">{working}</p>
+          {/* As tall as the figure beside it, so both cards sit on one line. */}
+          <p className="text-style-body mt-6 flex min-h-40 items-end pb-5 text-text-primary">{working}</p>
         </div>
       </div>
     </div>

@@ -28,7 +28,7 @@ const TABS: { id: TabId; to: string; label: string; icon: (active: boolean) => R
 
 /** Which tab a screen belongs to — where it sits in the four, not only its own URL. */
 function tabFor(pathname: string): TabId | null {
-  if (pathname === '/home') return 'create'
+  if (pathname === '/home' || pathname === '/recent') return 'create'
   if (pathname === '/profile' || /^\/(sessions|settings|credits|upgrade|invite|notifications|help|session-settings)/.test(pathname)) return 'me'
   if (/^\/(wellness|progress)/.test(pathname)) return 'progress'
   if (/^\/(explore|see-all|challenge|session\/|recreate|profile\/|journeys)/.test(pathname)) return 'discover'

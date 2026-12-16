@@ -5,6 +5,7 @@ import lucas from '../assets/journeys/lucas.png'
 import olivia from '../assets/journeys/olivia.png'
 import pause from '../assets/journeys/pause.jpg'
 import phone from '../assets/journeys/phone.jpg'
+import { personSlug } from './people'
 
 /**
  * Personal journeys (U066, Figma Changes → Explore 16906:5640 and Session
@@ -114,6 +115,19 @@ export const STORIES: Story[] = [
 
 export function findStory(slug: string | undefined) {
   return STORIES.find((s) => s.slug === slug)
+}
+
+export interface StoryAuthor {
+  name: string
+  slug: string
+  avatar: string
+  stories: Story[]
+}
+
+/** Someone who has told a story, whether or not they have published a session (U282). */
+export function findStoryAuthor(slug: string | undefined): StoryAuthor | undefined {
+  const stories = STORIES.filter((s) => personSlug(s.author) === slug)
+  return slug && stories.length ? { name: stories[0].author, slug, avatar: stories[0].avatar, stories } : undefined
 }
 
 export function storyDate(iso: string) {

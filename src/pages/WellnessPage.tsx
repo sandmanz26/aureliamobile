@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom'
-import { CalendarDays, ChartPie, ChevronRight, Link2, Menu, X } from 'lucide-react'
+import { ArrowLeft, CalendarDays, ChartPie, ChevronRight, Link2, Menu, X } from 'lucide-react'
 import { RELEASES } from '../versions/releases'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -12,6 +12,7 @@ import { useV10 } from '../v10/useV10'
 import { useV11 } from '../v11/useV11'
 import { useV12 } from '../v12/useV12'
 import { useV13 } from '../v13/useV13'
+import { useV14 } from '../v14/useV14'
 import type { ProgressDemoState } from '../v13/progressSessions'
 import { useDrawer } from '../layouts/DrawerContext'
 import type { SignalGroup } from '../lib/signals'
@@ -26,7 +27,10 @@ import { DataSourcesV6 } from '../components/wellness/DataSourcesV6'
 // v6 (U178): read from the AI brain's chapter plan, so it loads only in v6.
 const ProgressAnalyticsV6 = lazy(() => import('../components/wellness/ProgressAnalyticsV6'))
 
-type WellnessTab = 'Overview' | 'Analytics' | 'Connect' | 'Plan'
+type WellnessTab = 'Overview' | 'Analytics' | 'Connect' | 'Plan' | 'Noticed'
+
+/** v14 (U284): the three quiet rows open as screens of their own, each with a way back. */
+const V14_TITLES: Partial<Record<WellnessTab, string>> = { Analytics: 'Your journeys', Plan: 'Your journeys', Connect: 'Data sources', Noticed: 'What works for you' }
 
 // v7 (U182): the Coach Planner, read from the AI brain's chapter time model, so it loads only in v7.
 const CoachPlannerV7 = lazy(() => import('../components/wellness/CoachPlannerV7'))
@@ -178,6 +182,8 @@ export function WellnessPage() {
   const location = useLocation()
   // U243: the proactive chat's "Connect a source" opens Data sources directly.
   const asked = (location.state as { tab?: WellnessTab } | null)?.tab
+  // U281: where a chat wants its person back after connecting a source.
+  const [chatReturn] = useState(() => (location.state as { returnToChat?: string } | null)?.returnToChat ?? null)
   // v8 (U222, staging only): a card-based, simple Progress. It opens on the story, not the planner.
   const v8 = useUiVersion() >= 8 && RELEASES.uiV8
   // v9 (A93): one Progress view. No tab row; Plan and Data sources sit behind More.
@@ -187,15 +193,20 @@ export function WellnessPage() {
   const v11 = useV11()
   const v12 = useV12()
   const v13 = useV13()
+  const fromChat = v13 && chatReturn !== null
+  const v14 = useV14()
   const [demoState, setDemoState] = useState<ProgressDemoState>(() => {
     const param = new URLSearchParams(location.search).get('demo')
     if (param === 'first_time' || param === 'new') return 'first_time'
     if (param === 'rough' || param === 'dip') return 'rough'
     return 'active'
   })
+  // U280: the demo states are a review tool, so they show only on /wellness?demo=active|rough|new.
+  const [showStates] = useState(() => new URLSearchParams(location.search).has('demo'))
   const [tab, setTab] = useState<WellnessTab>(
     asked === 'Connect' && v6 ? 'Connect' : v13 ? 'Overview' : v7 && !v8 ? 'Plan' : 'Analytics',
   )
+  const detail = v14 && !fromChat ? V14_TITLES[tab] : undefined
   const [requestSent, setRequestSent] = useState(false)
   // v2+ (U039): Analytics is the Figma "My Wellness/Analytics" list — one
   // card per session with its progress, opening the full analysis. v1 keeps
@@ -242,11 +253,27 @@ export function WellnessPage() {
       <header
         className={
           v13
-            ? 'u-sticky-top z-20 flex flex-col items-start gap-10 px-20 py-16 lg:flex-row lg:items-center lg:justify-between lg:px-24'
+            ? fromChat
+              ? 'u-sticky-top z-20 flex items-center justify-between gap-10 px-20 py-10 lg:px-24'
+              : 'u-sticky-top z-20 flex flex-col items-start gap-10 px-20 py-16 lg:flex-row lg:items-center lg:justify-between lg:px-24'
             : 'u-sticky-top z-20 flex items-center justify-between gap-10 px-20 py-16 lg:px-24'
         }
       >
         <div className="flex min-w-0 items-center gap-8">
+          {(fromChat || detail) && (
+            <button
+              type="button"
+              aria-label={fromChat ? 'Back to chat' : 'Back to Progress'}
+              onClick={() => {
+                if (fromChat) navigate(chatReturn)
+                else setTab('Overview')
+                window.scrollTo(0, 0)
+              }}
+              className="u-press -ml-10 flex size-44 shrink-0 items-center justify-center rounded-full text-text-primary"
+            >
+              <ArrowLeft size={20} aria-hidden="true" />
+            </button>
+          )}
           <button
             type="button"
             aria-label="Open menu"
@@ -260,10 +287,21 @@ export function WellnessPage() {
                 Wellness, Analytics, Insights, Analysis), and the tabs named
                 for what they hold. Data sources stay here, beside the
                 analytics they feed (D3). */}
-            {v4 ? 'Progress' : 'My Wellness'}
+            {fromChat ? 'Connect a source' : detail ? detail : v4 ? 'Progress' : 'My Wellness'}
           </h1>
         </div>
-        {v13 ? (
+        {/* U281: the finish of this one task stays in view however long the list is. */}
+        {fromChat && (
+          <button
+            type="button"
+            data-v13-sources-finish=""
+            onClick={() => navigate(chatReturn)}
+            className="u-press text-style-body-small h-40 shrink-0 rounded-full bg-[#331B04] px-20 text-white"
+          >
+            Done
+          </button>
+        )}
+        {fromChat ? null : v13 ? showStates && (
           <div
             role="group"
             aria-label="Progress demo state"
@@ -308,8 +346,12 @@ export function WellnessPage() {
             <ProgressV13
               demoState={demoState}
               tab={tab}
-              onTabChange={setTab}
+              onTabChange={(next) => {
+                setTab(next)
+                if (v14) window.scrollTo(0, 0)
+              }}
               onRequestSource={() => setRequestOpen(true)}
+              fromChat={Boolean(fromChat)}
             />
           </Suspense>
         ) : (

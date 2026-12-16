@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { STORIES, findStory, storyDate } from './journeys'
+import { STORIES, findStory, findStoryAuthor, storyDate } from './journeys'
+import { personSlug } from './people'
 import { findSession } from './sessions'
 
 describe('personal journeys', () => {
@@ -8,6 +9,11 @@ describe('personal journeys', () => {
       expect(findSession(s.session), s.slug).toBeTruthy()
       for (const b of s.blocks) if (b.kind === 'session') expect(findSession(b.slug), s.slug).toBeTruthy()
     }
+  })
+  it('every storyteller has a profile to open (U282)', () => {
+    for (const s of STORIES) expect(findStoryAuthor(personSlug(s.author))?.stories, s.author).toContain(s)
+    expect(findStoryAuthor('nobody')).toBeUndefined()
+    expect(findStoryAuthor(undefined)).toBeUndefined()
   })
   it('finds by slug and formats the date', () => {
     expect(findStory('i-needed-a-pause')?.author).toBe('Olivia Bennett')

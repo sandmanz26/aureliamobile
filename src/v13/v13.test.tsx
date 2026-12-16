@@ -118,14 +118,14 @@ function PlayTrigger({ slug }: { slug: string }) {
   )
 }
 
-function renderWithProviders(ui: React.ReactNode) {
+function renderWithProviders(ui: React.ReactNode, path = '/home') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <QueryClientProvider client={client}>
       <FeatureFlagsProvider>
         <AuthProvider>
           <AudioPlayerProvider>
-            <MemoryRouter initialEntries={['/home']}>{ui}</MemoryRouter>
+            <MemoryRouter initialEntries={[path]}>{ui}</MemoryRouter>
           </AudioPlayerProvider>
         </AuthProvider>
       </FeatureFlagsProvider>
@@ -348,6 +348,10 @@ describe('v13 SessionDetailPage: sticky Recreate bar without TabBar or excess bo
     expect(container.querySelector('[data-above-tabbar-page]')).toBeNull()
     expect(document.querySelector('[data-v13-recreate-bar]')).toBeTruthy()
     expect(document.querySelector('[data-v13-recreate-bar]')?.textContent).toContain('Recreate')
+    // U285: the date is a tag at the top, counts have icons, and Details is gone.
+    expect(container.querySelector('[data-v13-session-date]')?.textContent).toMatch(/Published \d{1,2} [A-Z][a-z]{2} \d{4}/)
+    expect(container.querySelectorAll('[data-v13-session-counts] svg')).toHaveLength(2)
+    expect(container.textContent).not.toContain('Lineage Tree')
     unmount()
 
     storeVersion(8)
@@ -368,6 +372,7 @@ describe('v13 SessionDetailPage: sticky Recreate bar without TabBar or excess bo
       </QueryClientProvider>,
     )
     expect(v8Render.container.querySelector('[data-above-tabbar-page]')).toBeTruthy()
+    expect(v8Render.container.textContent).toContain('Lineage Tree')
     expect(document.querySelector('[data-v13-recreate-bar]')).toBeNull()
     v8Render.unmount()
   })
@@ -443,7 +448,7 @@ describe('v13 DiscoverPage: Trusted Creators + Real-Time Ongoing Live Sessions',
 describe('v13 ProgressPage: v2 Sanctuary with First time / Active / Rough state switcher & brand glow', () => {
   it('switches cleanly between First time, Active, and Rough week across Overview, Journey, Plan, and Data sources without affecting v8', async () => {
     storeVersion(13)
-    const { container, unmount } = renderWithProviders(<WellnessPage />)
+    const { container, unmount } = renderWithProviders(<WellnessPage />, '/wellness?demo=active')
     expect(await screen.findByRole('tab', { name: 'Overview' }, { timeout: 8000 })).toBeTruthy()
     expect(container.querySelector('[data-v13-state-switcher]')).toBeTruthy()
     expect(container.querySelector('[data-v13-brand-glow]')).toBeTruthy()
@@ -457,7 +462,7 @@ describe('v13 ProgressPage: v2 Sanctuary with First time / Active / Rough state 
     act(() => fireEvent.click(screen.getByRole('button', { name: 'Rough' })))
     expect(container.querySelector('[data-v13-overview="rough"]')).toBeTruthy()
     expect(container.querySelector('[data-v13-calm-curve="dip"]')).toBeTruthy()
-    expect(container.querySelector('[data-v13-strain-signal]')?.textContent).toContain('shorter for now')
+    expect(container.querySelector('[data-v13-noticed]')?.textContent).toContain('Short breathing breaks')
     expect(container.textContent).toContain('This week has asked a lot of you.')
     expect(container.textContent).not.toMatch(/pts|0–100|Synthesised/)
 
@@ -470,14 +475,12 @@ describe('v13 ProgressPage: v2 Sanctuary with First time / Active / Rough state 
     expect(document.querySelector('[data-v13-dialog="journey-night-rain-sleep"] [data-v13-graph][data-graph-mood="dip"]')).toBeTruthy()
     act(() => fireEvent.click(screen.getAllByRole('button', { name: 'Close' })[0]))
 
-    // Plan in Rough state displays Gentle pacing banner.
-    act(() => fireEvent.click(screen.getByRole('tab', { name: 'Plan' })))
-    expect(container.querySelector('[data-v13-plan-gentle]')).toBeTruthy()
+    // U282: the calendar sits on Journey and is gentler on a rough week; there is no Plan tab.
+    expect(screen.queryByRole('tab', { name: 'Plan' })).toBeNull()
+    expect(container.querySelector('[data-v13-plan-gentle]')?.textContent).toContain('A gentler week')
 
     // Switch to First time state: warm welcoming empty states on Overview, Journey, and Plan.
     act(() => fireEvent.click(screen.getByRole('button', { name: 'First time' })))
-    expect(container.querySelector('[data-plan-empty]')).toBeTruthy()
-    act(() => fireEvent.click(screen.getByRole('tab', { name: 'Journey' })))
     expect(container.querySelector('[data-v13-journey-empty]')).toBeTruthy()
     act(() => fireEvent.click(screen.getByRole('tab', { name: 'Overview' })))
     expect(container.querySelector('[data-v13-first-time-hero]')).toBeTruthy()
@@ -915,12 +918,15 @@ describe('v13 Overview as one calm story (U269): greeting, soft curve, facts, on
     expect(container.querySelector('[data-v13-overview-guide-toggle]')).toBeNull()
     expect(container.textContent).toContain('4 weeks ago')
     expect(container.textContent).toContain('Where you’re heading')
-    expect(container.textContent).toContain('What helped most: slow evening breathing')
     expect(screen.getAllByText('Example').length).toBeGreaterThan(0)
 
-    // U273: the note is shown directly as a caption, no "About this" disclosure.
-    expect(screen.queryByRole('button', { name: 'About this' })).toBeNull()
-    expect(container.querySelector('[data-v13-calm-about-text]')?.textContent).toContain('never a grade')
+    // U280: graph, then what Aurelia noticed, your numbers, tonight, and Ask at the end; demo states hidden.
+    expect(container.querySelector('[data-v13-state-switcher]')).toBeNull()
+    const order = ['[data-v13-calm-curve]', '[data-v13-noticed]', '[data-v13-numbers]', '[data-v13-calm-next]', '[data-v13-ask-bar]'].map((q) => container.querySelector(q)!)
+    for (let i = 1; i < order.length; i++) expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(container.querySelectorAll('[data-v13-insight]')).toHaveLength(3)
+    expect(container.querySelector('[data-v13-insight="hard"]')?.textContent).toContain('Tuesday to Thursday is harder')
+    expect(container.querySelector('[data-v13-ask-bar]')?.className).not.toMatch(/sticky|fixed/)
 
     // Open cinematic StoryV13 modal from the small secondary link, and close cleanly.
     act(() => fireEvent.click(screen.getByRole('button', { name: 'Watch your journey' })))
@@ -931,8 +937,7 @@ describe('v13 Overview as one calm story (U269): greeting, soft curve, facts, on
 
     // Patterns & word shift moved to the Journey tab.
     act(() => fireEvent.click(screen.getByRole('tab', { name: 'Journey' })))
-    expect(container.querySelector('[data-v13-patterns]')?.textContent).toContain('Tue–Thu evenings')
-    expect(container.querySelector('[data-v13-patterns]')?.textContent).toContain('Restless')
+    expect(container.querySelector('[data-v13-journey-list]')?.textContent).not.toContain('When you tend to dip')
     act(() => fireEvent.click(screen.getByRole('tab', { name: 'Overview' })))
 
     // The one next step continues the primary journey.
@@ -940,6 +945,36 @@ describe('v13 Overview as one calm story (U269): greeting, soft curve, facts, on
     expect(screen.getByTestId('ov-loc').textContent).toContain('/chat/')
   })
 })
+describe('v13 connecting a source from a chat (U281)', () => {
+  it('is one task with a way back and a finish, and returns to the chat', async () => {
+    storeVersion(13)
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const { container } = render(
+      <QueryClientProvider client={client}>
+        <FeatureFlagsProvider>
+          <AuthProvider>
+            <AudioPlayerProvider>
+              <MemoryRouter initialEntries={[{ pathname: '/wellness', state: { tab: 'Connect', returnToChat: '/chat' } }]}>
+                <Routes>
+                  <Route path="/wellness" element={<WellnessPage />} />
+                  <Route path="/chat" element={<p>The chat</p>} />
+                </Routes>
+              </MemoryRouter>
+            </AudioPlayerProvider>
+          </AuthProvider>
+        </FeatureFlagsProvider>
+      </QueryClientProvider>,
+    )
+    expect(await screen.findByRole('switch', { name: 'Enable Apple Watch' }, { timeout: 4000 })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Connect a source' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Back to chat' })).toBeTruthy()
+    expect(container.querySelector('[role="tablist"]')).toBeNull()
+    act(() => fireEvent.click(screen.getByRole('switch', { name: 'Enable Apple Watch' })))
+    act(() => fireEvent.click(screen.getByRole('button', { name: 'Done' })))
+    expect(screen.getByText('The chat')).toBeTruthy()
+  })
+})
+
 describe('v13 polish: signed-out 20s ambient audio, clear Progress metrics & dips, Plan roadmap, and Chat dummy music', () => {
   it('renders 20s calm ambient audio + top Sound on/off control on signed-out /home and removes it on sign-in', () => {
     storeVersion(13)
@@ -999,7 +1034,7 @@ describe('v13 polish: signed-out 20s ambient audio, clear Progress metrics & dip
     )
 
     // U269: the Overview speaks in plain words; scores and scales are gone from it.
-    expect(await screen.findByText('Tonight’s chapter', {}, { timeout: 8000 })).toBeTruthy()
+    expect(await screen.findByText(/^Tonight/, {}, { timeout: 8000 })).toBeTruthy()
     expect(container.querySelector('[data-v13-graph-delta]')).toBeNull()
     expect(container.querySelector('[data-v13-overview="active"]')?.textContent).not.toMatch(/pts|\/100|comfort|Synthesised|multi-chapter/)
 
@@ -1007,7 +1042,7 @@ describe('v13 polish: signed-out 20s ambient audio, clear Progress metrics & dip
     act(() => fireEvent.click(screen.getByRole('tab', { name: 'Journey' })))
     const dippedCard = container.querySelector('[data-journey-session="unwind-after-work"]')
     expect(dippedCard?.getAttribute('data-journey-mood')).toBe('dip')
-    expect(dippedCard?.textContent).toContain('Dipping')
+    expect(dippedCard?.textContent).toContain('Harder lately')
     act(() => fireEvent.click(dippedCard!.querySelector('button')!))
     const sheet = screen.getByRole('dialog')
     expect(sheet.querySelector('[data-journey-dip-note]')?.textContent).toBeTruthy()
@@ -1015,15 +1050,22 @@ describe('v13 polish: signed-out 20s ambient audio, clear Progress metrics & dip
     act(() => fireEvent.keyDown(document, { key: 'Escape' }))
     expect(screen.queryByRole('dialog')).toBeNull()
 
-    // Plan tab displays the visual 3-phase Mood -> Habit -> Skill roadmap.
-    act(() => fireEvent.click(screen.getByRole('tab', { name: 'Plan' })))
-    const roadmap = container.querySelector('[data-v13-plan-roadmap]')
-    expect(roadmap).toBeTruthy()
-    expect(roadmap?.textContent).toContain('Your 6-week roadmap')
-    expect(roadmap?.textContent).toContain('Phase 1 · Mood')
-    expect(roadmap?.textContent).toContain('Phase 2 · Habit')
-    expect(roadmap?.textContent).toContain('Phase 3 · Skill')
-    expect(roadmap?.textContent).toContain('You are here')
+    // U282: this week as a calendar; the six-week road opens in the same grid.
+    const rhythm = () => container.querySelector('[data-v13-rhythm]')!
+    expect(rhythm().getAttribute('data-v13-rhythm')).toBe('week')
+    expect(container.querySelector('[data-v13-road]')).toBeNull()
+    const detail = () => container.querySelector('[data-v13-day-detail]')!.textContent
+    expect(detail()).toContain('Today')
+    act(() => fireEvent.click(screen.getByRole('button', { name: 'Where is this going?' })))
+    expect(container.querySelectorAll('[data-v13-road] > li')).toHaveLength(3)
+    expect(container.querySelector('[data-v13-road] [aria-current="step"]')?.textContent).toContain('You are here')
+    const days = [...container.querySelectorAll('[data-v13-day]')]
+    expect(days).toHaveLength(7)
+    act(() => fireEvent.click(days[2]))
+    expect(detail()).toContain('Nothing to do')
+    expect(container.querySelector('[data-v13-plan-begin]')).toBeNull()
+    act(() => fireEvent.click(screen.getByRole('button', { name: 'Close' })))
+    expect(rhythm().getAttribute('data-v13-rhythm')).toBe('week')
   })
 
   it('resolves mood-matched calm dummy audio files and lets users preview soothing music directly inside Chat', async () => {

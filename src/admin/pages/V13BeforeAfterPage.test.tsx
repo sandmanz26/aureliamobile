@@ -39,15 +39,15 @@ describe('Admin Changelog -> v13 visual UI states & PDF export', () => {
 
     expect(container.querySelector('[data-admin-v13-brief]')).toBeTruthy()
     expect(container.querySelectorAll('[data-v13-compare]').length).toBe(11)
-    expect(container.querySelectorAll('[data-v13-state-shot]').length).toBe(29)
-    expect(container.querySelectorAll('img').length).toBe(33)
+    expect(container.querySelectorAll('[data-v13-state-shot]').length).toBe(32)
+    expect(container.querySelectorAll('img').length).toBe(36)
     expect(container.querySelector('table')).toBeNull()
 
     const pdfLink = container.querySelector('[data-v13-export-pdf]') as HTMLAnchorElement | null
     expect(pdfLink?.getAttribute('href')).toBe('/admin/versions/v13/print?print=1')
   })
 
-  it('renders unified ChangelogPage with v13 default and switches across releases', async () => {
+  it('renders unified ChangelogPage with the newest version first and switches across releases', async () => {
     const { container } = render(
       <MemoryRouter initialEntries={['/admin/changelog']}>
         <ChangelogPage />
@@ -55,6 +55,8 @@ describe('Admin Changelog -> v13 visual UI states & PDF export', () => {
     )
 
     expect(container.querySelector('[data-admin-changelog]')).toBeTruthy()
+    expect(container.querySelector('[data-changelog-panel="v14"]')).toBeTruthy()
+    act(() => fireEvent.click(container.querySelector('[data-changelog-tab="v13"]')!))
     expect(container.querySelector('[data-changelog-panel="v13"]')).toBeTruthy()
     expect(container.querySelectorAll('[data-changelog-tab]').length).toBeGreaterThanOrEqual(1)
 
@@ -75,7 +77,7 @@ describe('Admin Changelog -> v13 visual UI states & PDF export', () => {
 
     const report = document.querySelector('[data-print-report="v13-before-after"]')
     expect(report).toBeTruthy()
-    expect(report?.querySelectorAll('img').length).toBe(33)
+    expect(report?.querySelectorAll('img').length).toBe(36)
     expect(report?.textContent).toContain('Design v13 — Visual Upgrade & UI States')
 
     act(() => fireEvent.click(screen.getByRole('button', { name: /Print or save as PDF/i })))

@@ -1,29 +1,41 @@
-import { ArrowRight, Play } from 'lucide-react'
+import { Play } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { AskBarV13 } from './AskBarV13'
 import type { CalmOverview } from './calmOverview'
+import { NoticedV13 } from './NoticedV13'
+import type { whatWasNoticed } from './noticed'
+import { NumbersV13 } from './NumbersV13'
 
 /**
  * The v13 Progress → Overview as one calm story (U269, J363): a greeting, one
- * soft curve with no numbers, one or two facts, one next step. One hero
- * surface and plain sections, not a stack of bordered widgets.
+ * soft curve with no numbers, then (U280) what Aurelia noticed,
+ * your numbers, tonight's chapter, and a place to ask about it.
  */
 export function CalmOverviewV13({
   calm,
+  noticed,
+  photo,
   sourceNote,
   onNext,
   onStory,
+  onAsk,
 }: {
   calm: CalmOverview
+  noticed: ReturnType<typeof whatWasNoticed>
+  /** Tonight's cover. */
+  photo: string
   /** The tiny data-source note (and its one action, if any). */
   sourceNote?: ReactNode
   onNext: () => void
   onStory?: () => void
+  onAsk: (text: string) => void
 }) {
   const first = calm.demoState === 'first_time'
   const rough = calm.demoState === 'rough'
+  const [chapter, minutes] = calm.next.title.split(' · ')
 
   return (
-    <div data-v13-calm-overview={calm.demoState} className="flex flex-col gap-24">
+    <div data-v13-calm-overview={calm.demoState} className="flex flex-col gap-32">
       <section
         aria-label="How you’ve been feeling"
         data-v13-first-time-hero={first ? '' : undefined}
@@ -44,7 +56,7 @@ export function CalmOverviewV13({
             <span className="rounded-full bg-[#F6EFE4] px-8 py-2 text-[11px] font-medium text-[#7A6B5C]">Example</span>
           )}
         </div>
-        <h2 className="relative mt-10 text-[24px] font-medium leading-[31px] tracking-[-0.02em] text-[#231910]">
+        <h2 className="relative mt-10 text-balance text-[24px] font-medium leading-[31px] tracking-[-0.02em] text-[#231910]">
           {calm.greeting}
         </h2>
         <p className="mt-8 text-[14px] leading-[21px] text-[#6B5A49]">{calm.line}</p>
@@ -72,39 +84,30 @@ export function CalmOverviewV13({
         )}
       </section>
 
-      <section aria-label="Lately" className="px-4">
-        <h3 className="text-[13px] font-medium text-[#8A7560]">{first ? 'Good to know' : 'Lately'}</h3>
-        <ul className="mt-10 flex flex-col gap-10">
-          {calm.facts.map((fact) => (
-            <li key={fact} className="flex items-start gap-10 text-[15px] leading-[22px] text-[#231910]">
-              <span aria-hidden="true" className="mt-8 size-6 shrink-0 rounded-full bg-[#E9A23B]" />
-              <span>{fact}</span>
-            </li>
-          ))}
-        </ul>
-        {calm.gentleNote && (
-          <p data-v13-strain-signal="" className="mt-12 text-[14px] leading-[21px] text-[#8A4A28]">
-            {calm.gentleNote}
-          </p>
-        )}
-      </section>
+      {noticed && <NoticedV13 {...noticed} />}
 
-      <section aria-label="Your next step" className="px-4">
-        <h3 className="text-[13px] font-medium text-[#8A7560]">{calm.next.eyebrow}</h3>
-        <p className="mt-6 text-[16px] font-medium leading-[23px] text-[#231910]">{calm.next.title}</p>
+      <NumbersV13 />
+
+      <section aria-label="Your next step">
         <button
           type="button"
           data-v13-calm-next=""
           onClick={onNext}
-          className="u-press mt-14 inline-flex h-48 w-full items-center justify-center gap-8 rounded-full text-[15px] font-semibold text-[#1A1105] shadow-[0_10px_24px_-14px_rgba(154,91,12,0.7)]"
-          style={{ background: 'linear-gradient(135deg, #FF9E2C 0%, #FFE682 100%)' }}
+          className="u-press flex w-full items-center gap-14 rounded-[20px] bg-[#331B04] p-12 pr-16 text-left text-white"
         >
-          {calm.next.cta}
-          <ArrowRight size={15} aria-hidden="true" />
+          <img src={photo} alt="" className="size-56 shrink-0 rounded-12 object-cover" />
+          <span className="min-w-0 flex-1">
+            <span className="text-style-label-regular block text-[#FFE0A8]">{first ? 'Your first step' : `Tonight${minutes ? `, ${minutes}` : ''}`}</span>
+            <span className="text-style-body mt-2 block">{first ? calm.next.cta : chapter}</span>
+          </span>
+          <span aria-hidden="true" className="flex size-40 shrink-0 items-center justify-center rounded-full text-[#331B04]" style={{ background: 'linear-gradient(135deg, #FFB25E 0%, #FFE682 100%)' }}>
+            <Play size={15} fill="currentColor" strokeWidth={0} />
+          </span>
         </button>
       </section>
 
       {sourceNote}
+      <AskBarV13 onAsk={onAsk} />
     </div>
   )
 }
@@ -137,7 +140,7 @@ function CalmCurve({ curve, goal, rough }: { curve: number[]; goal: number | nul
   const gradientId = `calm-fill-${rough ? 'r' : 'u'}`
 
   return (
-    <figure data-v13-calm-curve={empty ? 'empty' : rough ? 'dip' : 'up'} className="mt-18">
+    <figure data-v13-calm-curve={empty ? 'empty' : rough ? 'dip' : 'up'} className="mt-18 lg:max-w-[560px]">
       <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={empty ? 'Your curve begins after your first chat' : 'How you’ve felt over the last 4 weeks'}>
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">

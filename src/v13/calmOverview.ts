@@ -5,7 +5,8 @@
  * 7d/30d/All toggle, "Synthesised from…", a points pill, a 0–100 axis and a
  * stack of stat cards. This module holds the plain-words copy for each
  * Progress state and the four-week curve the screen draws without numbers:
- * a greeting, one gentle visual, one or two facts, one next step.
+ * a greeting, one gentle visual, one next step. What sits under the graph is
+ * in `askProgress.ts` (U279).
  *
  * Pure data: no React, so it can be tested and Fast Refresh keeps working.
  */
@@ -23,33 +24,12 @@ export interface CalmOverview {
   curve: number[]
   /** The soft "where you're heading" marker, on the same scale. */
   goal: number | null
-  facts: string[]
-  /** A soft reassurance shown on a rough week; null otherwise. */
-  gentleNote: string | null
   next: {
     eyebrow: string
     title: string
     cta: string
     slug: string | null
   }
-}
-
-/** "about 1h 40m", "about 45m": quiet time in plain words. */
-export function quietTime(minutes: number): string {
-  const rounded = Math.max(5, Math.round(minutes / 5) * 5)
-  const h = Math.floor(rounded / 60)
-  const m = rounded % 60
-  if (h === 0) return `about ${m}m`
-  return m === 0 ? `about ${h}h` : `about ${h}h ${m}m`
-}
-
-/** Minutes spent in completed chapters across the person's journeys. */
-export function quietMinutes(model: WellnessOverviewModel): number {
-  return model.journeys.reduce((sum, journey) => {
-    const logged = journey.chapterLog.reduce((s, c) => s + c.minutes, 0)
-    const unlogged = Math.max(0, journey.chaptersDone - journey.chapterLog.length)
-    return sum + logged + unlogged * journey.nextChapter.minutes
-  }, 0)
 }
 
 export function buildCalmOverview(model: WellnessOverviewModel): CalmOverview {
@@ -63,14 +43,10 @@ export function buildCalmOverview(model: WellnessOverviewModel): CalmOverview {
       line: 'After a few quiet sessions, you’ll see how your nights and days are changing, in plain words.',
       curve: [],
       goal: null,
-      facts: ['Every chat counts, even three minutes.', 'A hard week makes your plan gentler, never a broken streak.'],
-      gentleNote: null,
       next: { eyebrow: 'Your first step', title: 'A short chat about how you feel', cta: 'Start your first chat', slug: null },
     }
   }
 
-  const chapters = model.totalChaptersCompleted
-  const time = quietTime(quietMinutes(model))
   const month = model.horizons['30d'].points
   const now = month.filter((p) => !p.future)
   const ahead = month.find((p) => p.future)
@@ -84,8 +60,6 @@ export function buildCalmOverview(model: WellnessOverviewModel): CalmOverview {
       line: 'Your nights were shorter and the workdays felt tense. That’s okay. The calm you built this month is still there.',
       curve: now.map((p) => p.value),
       goal: ahead?.value ?? null,
-      facts: [`${chapters} chapters so far, ${time} of quiet time`, 'What helped most: short breathing breaks'],
-      gentleNote: 'We’ve made your next chapters shorter for now.',
       next: {
         eyebrow: 'Tonight, something gentle',
         title: gentle ? `${gentle.nextChapter.title} · ${gentle.nextChapter.minutes} min` : 'A short wind-down',
@@ -103,8 +77,6 @@ export function buildCalmOverview(model: WellnessOverviewModel): CalmOverview {
     line: 'One workweek felt tense, and you found your way back.',
     curve: now.map((p) => p.value),
     goal: ahead?.value ?? null,
-    facts: [`${chapters} chapters, ${time} of quiet time`, 'What helped most: slow evening breathing'],
-    gentleNote: null,
     next: {
       eyebrow: 'Tonight’s chapter',
       title: primary ? `${primary.nextChapter.title} · ${primary.nextChapter.minutes} min` : 'Your next chapter',

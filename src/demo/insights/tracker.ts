@@ -115,7 +115,11 @@ const CONTROL =
   'a, button, [role="button"], [role="tab"], [role="link"], [role="switch"], [role="checkbox"], [role="menuitem"], [role="option"], input, select, textarea, label, summary'
 
 /** A short human name for what was tapped — never a field's value. */
-function labelFor(el: Element): string {
+export function labelFor(el: Element): string {
+  // A fixed name for an element whose text is the person's own words (U275).
+  // Around one counts too: a bubble's padding has the same text as its words.
+  const fixed = (el.closest('[data-insights-label]') ?? el.querySelector('[data-insights-label]'))?.getAttribute('data-insights-label')
+  if (fixed) return fixed.slice(0, 120)
   const aria = el.getAttribute('aria-label')
   if (aria) return aria.trim().slice(0, 120)
   if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {

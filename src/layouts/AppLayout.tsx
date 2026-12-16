@@ -34,6 +34,7 @@ function SidebarContent({ onNavigate, onCollapse, compact = false }: { onNavigat
   const { signedIn } = useAuth()
   const gate = useSignInGate()
   const navigate = useNavigate()
+  const v13 = useV13()
   const v4 = useUiVersion() >= 4
   // Signed in, the account itself is an item and wears the user's face;
   // signed out, the same slot is the way in. First in v1–v3; in v4 it is
@@ -126,7 +127,13 @@ function SidebarContent({ onNavigate, onCollapse, compact = false }: { onNavigat
       {/* Figma "Frame 25" — Latest and the button are one block, 20 inside and
           32 between them, rather than two things that happen to be adjacent. */}
       <div className={`flex flex-col ${compact ? 'gap-20 p-12' : 'gap-32 p-20'}`}>
-        {signedIn && (
+        {/* v13 (U275): your own conversations, one tap away, not three catalogue sessions. */}
+        {signedIn && v13 && (
+          <Link to="/recent" onClick={onNavigate} className="u-press u-tap text-style-body-small text-text-primary">
+            Recent conversations
+          </Link>
+        )}
+        {signedIn && !v13 && (
           <div className="flex flex-col gap-20">
             <p className="text-style-body-small text-text-secondary">{v4 ? 'Recent' : 'Latest'}</p>
             {/* Real sessions, and each one opens its own thread. These were three
