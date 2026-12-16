@@ -1,16 +1,16 @@
-import { ChevronRight, Minus, Play, Repeat2 } from 'lucide-react'
+import { ChevronRight, FileText, Minus, Play, Repeat2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { AureliaLogo } from '../components/ui/AureliaLogo'
 import { PhotoCircle } from '../components/ui/PhotoCircle'
 import type { RecentChatRow } from './recentChats'
 
 /**
- * One conversation (U275): tap the words to go back to it, tap play to hear
+ * One conversation (U276): tap the words to go back to it, tap play to hear
  * what it made again. `data-insights-label` keeps the person's own words out
  * of click insights, which would otherwise record the row's text; the names
  * are by reference for the same reason (an aria-label is recorded too).
  */
-export function RecentRowV13({ row, lines = 1, onRemove }: { row: RecentChatRow; lines?: 1 | 2; onRemove?: () => void }) {
+export function RecentRowV13({ row, lines = 1, onRemove, onSummary }: { row: RecentChatRow; lines?: 1 | 2; onRemove?: () => void; onSummary?: () => void }) {
   const titleId = `recent-${row.id}`
   return (
     <div className="flex min-h-[64px] items-center gap-12">
@@ -28,6 +28,20 @@ export function RecentRowV13({ row, lines = 1, onRemove }: { row: RecentChatRow;
           {row.meta && <span className="text-style-label-regular mt-2 truncate text-text-secondary">{row.meta}</span>}
         </span>
       </Link>
+      {onSummary && !onRemove && (
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          data-v13-recent-summary={row.id}
+          data-insights-label="Conversation summary"
+          aria-labelledby={`${titleId}-summary ${titleId}`}
+          onClick={onSummary}
+          className="u-press flex size-44 shrink-0 items-center justify-center text-[#8A4B08]"
+        >
+          <span id={`${titleId}-summary`} className="sr-only">Summary of</span>
+          <FileText size={18} strokeWidth={1.8} aria-hidden="true" />
+        </button>
+      )}
       {onRemove ? (
         <button
           type="button"
@@ -66,7 +80,7 @@ export function RecentRowV13({ row, lines = 1, onRemove }: { row: RecentChatRow;
 
 /**
  * Where it came from, before a word is read: Aurelia's mark for something you
- * started, the original's cover with the app's Recreate sign for a remake (U281).
+ * started, the original's cover with the app's Recreate sign for a remake (U282).
  */
 function Origin({ from }: { from: RecentChatRow['from'] }) {
   if (!from) {

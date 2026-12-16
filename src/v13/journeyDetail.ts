@@ -15,7 +15,7 @@ export function moodInWords(session: JourneyChatSession): string {
   return 'Steadier than when you started.'
 }
 
-/** One short line for the Journey list (U274). */
+/** One short line for the Journey list (U275). */
 export function moodShort(session: JourneyChatSession): string {
   if (session.mood === 'dip') return 'Harder lately, so the pace is gentler'
   const delta = session.nowScore - session.startScore

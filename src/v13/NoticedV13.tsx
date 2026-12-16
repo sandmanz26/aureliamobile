@@ -11,7 +11,7 @@ const CLAY = '#D98A5F'
 const CLAY_SOFT = '#EBCFBC'
 const ACTION = 'u-press -mb-8 mt-8 inline-flex min-h-[44px] items-center gap-8 text-style-body-small text-[#8A4B08]'
 
-/** Three insights on one card: the conclusion, its labelled evidence, one thing to do about it (U281). */
+/** Three insights on one card: the conclusion, its labelled evidence, one thing to do about it (U282). */
 export function NoticedV13({ insights, example }: Noticed) {
   return (
     <section data-v13-noticed={example ? 'example' : insights.length ? 'own' : 'learning'} aria-labelledby="v13-noticed">

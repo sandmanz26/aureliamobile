@@ -5,7 +5,7 @@ import { useV13 } from '../v13/useV13'
 
 const RecentPageV13 = lazy(() => import('../v13/RecentPageV13'))
 
-/** /recent (U275) is v13's; every other design keeps its Library. */
+/** /recent (U276) is v13's; every other design keeps its Library. */
 export function RecentPage() {
   if (!useV13()) return <Navigate to="/sessions" replace />
   return (

@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J370 | 2026-12-16 | [Design v13: Progress as Overview + Journeys with Aurelia's voice, and a chat Summary](J370-v13-progress-ia-chat-summary.md) | The business owner (via the product owner) | U274 |
 | J369 | 2026-12-15 | [Design v13: fixed-height Home hero, no feeling shelf, Example numbers, About as a caption](J369-v13-hero-height-sample-numbers.md) | Product owner | U273 |
 | J368 | 2026-12-15 | [Design v13: Recent chats on Home, Your numbers at the end, Journey pop-ups](J368-v13-recent-chats-journey-popups.md) | Product owner | U272 |
 | J367 | 2026-12-15 | [Is everything recorded? The 15 Dec handoff snapshot and the chat-only records](J367-everything-recorded-15-dec.md) | Product owner | U271 |

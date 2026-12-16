@@ -24,7 +24,7 @@ import { useV9 } from '../versions/useUiVersion'
 import { PRODUCTION_VERSIONS, storeVersion } from '../versions/versions'
 import { useV14 } from './useV14'
 
-describe('design version 14 (U284)', () => {
+describe('design version 14 (U285)', () => {
   afterEach(() => localStorage.clear())
 
   it('is v13 with a new Progress: v13 on, v9 to v12 off, never on production', () => {

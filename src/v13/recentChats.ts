@@ -29,11 +29,11 @@ export interface RecentChat {
   at: number
   /** What the thread made, e.g. "a 12-min sleep session". Absent when nothing yet. */
   made?: string
-  /** The session to play again: what the thread made, or the one it is about (U275). */
+  /** The session to play again: what the thread made, or the one it is about (U276). */
   play?: string
   /** A catalogue session's conversation reopens at /chat/<slug>. */
   slug?: string
-  /** Recreated from someone else's session: its slug (U281). */
+  /** Recreated from someone else's session: its slug (U282). */
   from?: string
   messages: { from: 'aurelia' | 'user'; text: string; at: number }[]
 }
@@ -55,7 +55,7 @@ const HOUR = 3_600_000
 const LOADED_AT = Date.now()
 
 /**
- * What Recent shows before the first conversation (U278): five labelled
+ * What Recent shows before the first conversation (U279): five labelled
  * examples that open and play like the real thing. Made up, never stored.
  */
 const EXAMPLES: RecentChat[] = (
@@ -128,19 +128,23 @@ function recreatedFrom(first: Message): SessionRecord | undefined {
   return attached && first.text.startsWith('Recreate ') ? findSession(attached) : undefined
 }
 
-/**
- * Newest first, one row per thread, capped. A reopened thread comes back as
- * words only, so what it made is carried over rather than forgotten (U275).
- */
-export function upsertRecentChat(list: readonly RecentChat[], record: RecentChat): RecentChat[] {
-  const rest = list.filter((c) => c.id !== record.id)
-  const before = list.find((c) => c.id === record.id)
-  const kept: RecentChat = {
+/** A live record with what the stored one had made, unless the live one says something newer. */
+export function keepWhatWasMade(record: RecentChat, before: RecentChat | undefined): RecentChat {
+  return {
     ...record,
     ...(!record.made && before?.made ? { made: before.made } : {}),
     ...(!record.play && before?.play ? { play: before.play } : {}),
   }
-  return [kept, ...rest].sort((a, b) => b.at - a.at).slice(0, MAX_KEPT)
+}
+
+/**
+ * Newest first, one row per thread, capped. A reopened thread comes back as
+ * words only, so what it made is carried over rather than forgotten (U276).
+ */
+export function upsertRecentChat(list: readonly RecentChat[], record: RecentChat): RecentChat[] {
+  const rest = list.filter((c) => c.id !== record.id)
+  const before = list.find((c) => c.id === record.id)
+  return [keepWhatWasMade(record, before), ...rest].sort((a, b) => b.at - a.at).slice(0, MAX_KEPT)
 }
 
 /**

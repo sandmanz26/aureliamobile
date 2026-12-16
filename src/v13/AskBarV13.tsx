@@ -1,7 +1,7 @@
 import { ArrowUp } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 
-/** The end of the Overview: once you have seen it, ask about it. Sends to a chat; in the page, never floating (U280). */
+/** The end of the Overview: once you have seen it, ask about it. Sends to a chat; in the page, never floating (U281). */
 export function AskBarV13({ onAsk }: { onAsk: (text: string) => void }) {
   const [text, setText] = useState('')
   function submit(e: FormEvent) {

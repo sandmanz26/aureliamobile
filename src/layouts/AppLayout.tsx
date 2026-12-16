@@ -127,7 +127,7 @@ function SidebarContent({ onNavigate, onCollapse, compact = false }: { onNavigat
       {/* Figma "Frame 25" — Latest and the button are one block, 20 inside and
           32 between them, rather than two things that happen to be adjacent. */}
       <div className={`flex flex-col ${compact ? 'gap-20 p-12' : 'gap-32 p-20'}`}>
-        {/* v13 (U275): your own conversations, one tap away, not three catalogue sessions. */}
+        {/* v13 (U276): your own conversations, one tap away, not three catalogue sessions. */}
         {signedIn && v13 && (
           <Link to="/recent" onClick={onNavigate} className="u-press u-tap text-style-body-small text-text-primary">
             Recent conversations

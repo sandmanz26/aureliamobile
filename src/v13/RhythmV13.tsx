@@ -7,7 +7,7 @@ import { ExampleChip } from './SectionHeaderV13'
 import { CHANGE_WEEK_URL, ROAD, ROAD_WEEK, buildWeekPlan, weekPlanLine } from './weekPlan'
 
 /**
- * Journey's week (U282, redrawn in U283). The first version was a calendar of
+ * Journey's week (U283, redrawn in U284). The first version was a calendar of
  * numbers with dots; the product owner, reading it as a user, could not tell
  * what it said. Now every day says it itself: how many minutes, or rest. The
  * roadmap opens underneath as three plain steps, not forty-two more numbers.

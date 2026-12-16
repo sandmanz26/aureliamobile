@@ -287,7 +287,7 @@ The business owner read the Overview as a widget dashboard. It is now one story 
 
 ---
 
-## 22. Journey looks back, Plan looks ahead (U274; `src/v13/weekPlan.ts`, `src/v13/WeekPlanV13.tsx`, `src/v13/ProgressV13.tsx`)
+## 22. Journey looks back, Plan looks ahead (U275; `src/v13/weekPlan.ts`, `src/v13/WeekPlanV13.tsx`, `src/v13/ProgressV13.tsx`)
 
 **The business owner's feedback, on build `b307307`:** "Here again Journey and Plan is having the same content with slight different data and CTAs ... this is really not good UX" and "When I enter Progress.. I feel overwhelmed.. this is my first impression." The Overview had already been rewritten as one calm story (section 19, U269) after that build. Journey and Plan had not.
 
@@ -299,7 +299,7 @@ The business owner read the Overview as a widget dashboard. It is now one story 
 
 ---
 
-## 23. Recent is the way back (U275; `src/v13/RecentPageV13.tsx`, `src/v13/RecentRowV13.tsx`, `src/v13/recentChats.ts`)
+## 23. Recent is the way back (U276; `src/v13/RecentPageV13.tsx`, `src/v13/RecentRowV13.tsx`, `src/v13/recentChats.ts`)
 
 **The job.** Aurelia's bet is one sentence instead of a library. The sentence costs the most when someone feels bad, so nobody should have to say it twice. Recent answers one question: how do I get back to that? Library holds what you made, Progress holds how it has felt; Recent holds the conversations and adds neither a score nor a mood. It serves return and completion: last night's session is one tap from Create.
 
@@ -313,9 +313,9 @@ The business owner read the Overview as a widget dashboard. It is now one story 
 
 ---
 
-## 24. Overview: the picture, then ask (U276, replaced the same day by U279; `src/v13/askProgress.ts`, `src/v13/AskProgressV13.tsx`)
+## 24. Overview: the picture, then ask (U277, replaced the same day by U280; `src/v13/askProgress.ts`, `src/v13/AskProgressV13.tsx`)
 
-**First attempt (U276), rejected by the product owner.** The graph was replaced by one insight, a twelve-dot night chart as evidence and "Does that sound right?". "I don't understand it", "too heavy on text", "I prefer the previous one". They are right: it asked a tired person to read a chart the way an analyst does, and it needed facts (what happened before each night) that a check-in does not record. The code was removed.
+**First attempt (U277), rejected by the product owner.** The graph was replaced by one insight, a twelve-dot night chart as evidence and "Does that sound right?". "I don't understand it", "too heavy on text", "I prefer the previous one". They are right: it asked a tired person to read a chart the way an analyst does, and it needed facts (what happened before each night) that a check-in does not record. The code was removed.
 
 **What stays.** The greeting and the soft four-week curve.
 
@@ -325,13 +325,13 @@ The business owner read the Overview as a widget dashboard. It is now one story 
 
 ---
 
-## 25. Discover poster: both eyes (U277; `src/v13/DiscoverHeroVideoV13.tsx`)
+## 25. Discover poster: both eyes (U278; `src/v13/DiscoverHeroVideoV13.tsx`)
 
 The business owner: "Maybe you should see both eyes?" The card is 362:244 and the poster 16:9, so a centred crop lost the left eye. The poster now crops from its left edge; the play disc falls between the eyes. The image itself ends just beside the left iris, so a little more of that eye would need a wider original. The film still plays centred.
 
 ---
 
-## 26. One section heading, and Recent is never blank (U278; `src/v13/SectionHeaderV13.tsx`, `src/v13/recentChats.ts`)
+## 26. One section heading, and Recent is never blank (U279; `src/v13/SectionHeaderV13.tsx`, `src/v13/recentChats.ts`)
 
 **The product owner's note:** Recent and "Adam, your late-night suggestions" right under it did not match. Measured: Recent and Your numbers 24/32 semibold, the suggestions 19/25 medium; 24 was also the size of the page's own headline. "See all" had two colours and the gaps were 24 and 32.
 
@@ -341,7 +341,7 @@ The business owner: "Maybe you should see both eyes?" The card is 362:244 and th
 
 ---
 
-## 27. Overview: graph, noticed, numbers, ask (U280; `src/v13/noticed.ts`, `src/v13/NoticedV13.tsx`, `src/v13/NumbersV13.tsx`, `src/v13/AskBarV13.tsx`; replaces what section 24 put under the graph)
+## 27. Overview: graph, noticed, numbers, ask (U281; `src/v13/noticed.ts`, `src/v13/NoticedV13.tsx`, `src/v13/NumbersV13.tsx`, `src/v13/AskBarV13.tsx`; replaces what section 24 put under the graph)
 
 **The product owner's direction.** Suggested questions with fixed answers are no use: remove them. Under the graph, a dashboard of other data we can extract; then Your numbers, moved from Create; Ask about your progress is good but must not float; hide the demo chips for now.
 
@@ -355,7 +355,7 @@ The business owner: "Maybe you should see both eyes?" The card is 362:244 and th
 
 ---
 
-## 28. Insights that lead somewhere, a way back from Connect, and remakes in Recent (U281)
+## 28. Insights that lead somewhere, a way back from Connect, and remakes in Recent (U282)
 
 The product owner on section 27's four cards: "do you think that is meaningful?" It was not. They are replaced.
 
@@ -377,7 +377,7 @@ The product owner on section 27's four cards: "do you think that is meaningful?"
 
 ---
 
-## 29. One Journey with a calendar, and two story-page bugs (U282; `src/v13/RhythmV13.tsx`, `src/v13/DayFeelingV13.tsx`, `src/components/journeys/StoryAuthorProfile.tsx`)
+## 29. One Journey with a calendar, and two story-page bugs (U283; `src/v13/RhythmV13.tsx`, `src/v13/DayFeelingV13.tsx`, `src/components/journeys/StoryAuthorProfile.tsx`)
 
 **The business owner:** "Overview + Journey + Plan, these 3 can be simplified a bit. They are a bit overwhelming for normal user. It's too much copy." "Maybe merge roadmap into rhythm calendar view, and make it expanded if user want to know roadmap." "Great AI apps today is not using old application with sections of content, all is moved to Chat more or less." The product owner: apply it to Journey.
 
@@ -393,7 +393,7 @@ The product owner on section 27's four cards: "do you think that is meaningful?"
 
 ---
 
-## 30. The week says itself; Sessions; Aurelia thinking (U283)
+## 30. The week says itself; Sessions; Aurelia thinking (U284)
 
 **The week.** The product owner, reading section 29's calendar as a user: "I'm confused and don't understand it." It made people decode dots, faded dates and forty-two numbers. Each of the next seven days now says what it is: minutes, or rest; one line above says how to read it. "Where is this going?" opens three outcomes in plain words with "You are here", instead of more dates and our phase names.
 
@@ -401,7 +401,7 @@ The product owner on section 27's four cards: "do you think that is meaningful?"
 
 **Thinking (`ThinkingV13`, `.u-bloom`).** The business owner: "a nicer thinking loading icon, close in quality to the one when computing an audio track, something for wellbeing, calmness, zen." Six translucent petals open and close over 3.6 seconds, the pace of a slow breath, turning almost unnoticeably, with "Listening", "Taking it in", "Finding what helps". With reduced motion it rests open.
 
-## 31. Design v14: a new Progress (U284; `src/v14/`, `src/admin/data/progressConcepts.ts`)
+## 31. Design v14: a new Progress (U285; `src/v14/`, `src/admin/data/progressConcepts.ts`)
 
 **The business owner:** "Explore various tests on this matter using our personas, and explore many different solutions, with the goal to keep it simple as Claude itself, Apple simplicity, ChatGPT Health. Progress is the only section we have not yet nailed. The others are good, MVP wise." So v14 is v13 with one screen changed.
 
@@ -411,10 +411,18 @@ The product owner on section 27's four cards: "do you think that is meaningful?"
 
 **Where it lives.** `useV13()` is true on 14, so v14 inherits everything; `useV14()` switches Progress. v13's CSS lists carry 14. The Dashboard still scores v11; scoring v13 or v14 is a separate decision (O66).
 
-## 32. A shorter session page, a hero that takes turns, no one-sided bars (U285; v13 and v14)
+## 32. A shorter session page, a hero that takes turns, no one-sided bars (U286; v13 and v14)
 
 **Session details.** The business owner: "Remove the detailed section for now, figure out a simple nice UI tag in start to show date, and add play and heart icons where you see how many listed and recreated." The published date is now a tag beside the maker (`SessionFactsV13.tsx`), in words; a draft says so. Played has a play icon, Recreated a heart. Publishing, version history and the lineage tree are off this page on v13 and v14, also on your own sessions; v12 and earlier keep them. `SessionDetails` is untouched, so it can come back.
 
 **Discover's hero.** The business owner, on v12.4's chapter card: "This one is good to have somewhere, maybe Discover sometimes instead of the Flower video banner on top." The hero alternates by calendar day (`discoverHero.ts`), so it never swaps during a visit; even days since 1970 show the chapter. `/explore?hero=chapter` and `?hero=film` show one for a review. The chapter is the one Progress offers tonight, from the same journeys (`tonightChapter.ts`), not v12's own plan: two screens must not name two different chapters. The picture is a place, not a person.
 
 **No solid bar on one side of a box.** The product owner does not like it. Removed on v13 and v14 from Me's Working on card, story quotes, quoted chat messages and the Reasoning note; a soft fill does the job.
+
+## 33. Two answers to one message, and what was kept (U274, J370; merged in U287)
+
+The same WhatsApp feedback (Journey and Plan twice; Progress overwhelms) was answered in two sessions on 16 Dec. One reached staging first (U274): two tabs, "What I noticed" in Aurelia's voice, one card per journey with a Continue button. The other is sections 22 to 32 above. The product owner chose the second for v13 and asked to keep the first one's **chat Summary**.
+
+**Kept.** Summary in every v13 and v14 chat header and its menu (`ChatSummaryV13.tsx`, `chatSummary.ts`): what you asked, what Aurelia made, how you felt, what helped, the journey, the next step, then Continue this chat and Play. It is honest when there is no check-in. Changed on merging: journeys carry the names Your journeys uses; on lists it sits on `/recent`, not on Create's three rows, which stay to two targets; names and answers stay out of click insights.
+
+**Not kept.** `AiVoiceV13`, `aiVoice.ts`, `JourneysV13`, `journeys.ts` and their screenshots. They are in git at `74cfc6e`, with the rationale in that commit's version of these notes.

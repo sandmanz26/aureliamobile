@@ -7,7 +7,7 @@ import type { ProgressHome } from './progressHome'
 export type DetailView = 'Analytics' | 'Noticed' | 'Connect'
 
 /**
- * v14's Progress (U284). One answer over its line, one thing to do about it, a
+ * v14's Progress (U285). One answer over its line, one thing to do about it, a
  * place to ask, and three quiet rows for whoever wants more. No tabs, no cards
  * to compare, no figures. Everything v13 had on this page is one tap behind a
  * row. Chosen from five concepts read by the personas (progressConcepts.ts).

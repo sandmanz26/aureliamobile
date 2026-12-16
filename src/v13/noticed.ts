@@ -7,7 +7,7 @@ import type { ProgressDemoState } from './progressSessions'
 import type { RecentChat } from './recentChats'
 
 /**
- * "What Aurelia noticed" (U281). An insight is here only if it helps someone
+ * "What Aurelia noticed" (U282). An insight is here only if it helps someone
  * decide something tonight, so there are three questions and no more:
  *
  *   when  works  → set a reminder for that hour

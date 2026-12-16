@@ -223,7 +223,7 @@ export function SessionDetailPage() {
           </div>
         </section>
 
-        {/* U285: no Details on v13 and v14 for now; its date is the tag beside the maker. */}
+        {/* U286: no Details on v13 and v14 for now; its date is the tag beside the maker. */}
         {!v13 && (
           <section className="mt-24">
             <h2 className="text-style-body text-text-primary">Details</h2>

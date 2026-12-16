@@ -82,7 +82,7 @@ describe('v13 recent chats (U272)', () => {
     expect(madeLabel(findSession('night-rain-sleep'), 'x')).toMatch(/^a \d+-min /)
   })
 
-  it('plays again what a thread made, and keeps it when the thread is reopened as words only (U275)', () => {
+  it('plays again what a thread made, and keeps it when the thread is reopened as words only (U276)', () => {
     recordRecentChat(chat('t1', NOW, { made: 'a 10-min sleep session', play: 'night-rain-sleep' }))
     recordRecentChat(chat('t1', NOW))
     const [row] = recentChatRows(readRecentChats(), NOW)
@@ -128,7 +128,7 @@ describe('v13 recent chats (U272)', () => {
     expect(readRecentChats()).toHaveLength(1)
   })
 
-  it('shows examples until a first conversation, and never after everything is removed (U278)', () => {
+  it('shows examples until a first conversation, and never after everything is removed (U279)', () => {
     const { chats, example } = recentChatsToShow()
     expect(example).toBe(true)
     expect(chats.filter((c) => c.play).every((c) => findSession(c.play!))).toBe(true)
@@ -143,7 +143,7 @@ describe('v13 recent chats (U272)', () => {
     expect(recentChatsToShow()).toEqual({ chats: [], example: false })
   })
 
-  it('tells a remake from something you started, and keeps the credit when reopened (U281)', () => {
+  it('tells a remake from something you started, and keeps the credit when reopened (U282)', () => {
     const thread: Message[] = [{ id: 1, from: 'user', text: 'Recreate “Ocean Breath” by Maya.', at: NOW, attachment: { session: 'ocean-breath' } }]
     const record = chatRecordFrom(thread)!
     const source = findSession('ocean-breath')!

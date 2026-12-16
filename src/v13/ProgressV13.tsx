@@ -137,7 +137,7 @@ function TabsBarSanctuary({
 }
 
 /**
- * A Journey row (U272, quieter in U274): how it has felt, in words, and how far
+ * A Journey row (U272, quieter in U275): how it has felt, in words, and how far
  * along. No score, bar or "next chapter" here; what comes next is the Plan tab.
  */
 function SanctuaryJourneyCard({
@@ -284,12 +284,12 @@ export default function ProgressV13({
   tab: ProgressTabV13
   onTabChange: (next: ProgressTabV13) => void
   onRequestSource: () => void
-  /** Arrived from a chat to connect a source: one task, so no tabs (U281). */
+  /** Arrived from a chat to connect a source: one task, so no tabs (U282). */
   fromChat?: boolean
 }) {
   const navigate = useNavigate()
   const v14 = useV14()
-  // U282: Plan became the calendar at the top of Journey; old links to it land there.
+  // U283: Plan became the calendar at the top of Journey; old links to it land there.
   const tab = asked === 'Plan' ? 'Analytics' : asked
   const [storyOpen, setStoryOpen] = useState(false)
   // U272: Journey details open as pop-ups, not accordions.
@@ -366,7 +366,7 @@ export default function ProgressV13({
     <div data-v13-progress="v2" data-v13-variant="sanctuary" data-v13-demo-state={demoState}>
       {!fromChat && !v14 && <TabsBarSanctuary tab={tab} onChange={onTabChange} />}
 
-      {/* v14 (U284): one answer, and the rest one tap behind it. */}
+      {/* v14 (U285): one answer, and the rest one tap behind it. */}
       {v14 && tab === 'Overview' && (
         <div className="mt-20">
           <ProgressHomeV14
@@ -502,7 +502,7 @@ export default function ProgressV13({
                 </div>
               </section>
 
-              {/* The full history and a new start: quiet rows. The dip pattern moved to the Overview (U281). */}
+              {/* The full history and a new start: quiet rows. The dip pattern moved to the Overview (U282). */}
               <div className="px-4">
                 <DayFeelingV13 />
                 <button

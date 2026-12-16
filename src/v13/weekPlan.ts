@@ -2,7 +2,7 @@ import { buildChatStateUrl } from './chatParams'
 import type { JourneyChatSession, ProgressDemoState } from './progressSessions'
 
 /**
- * v13 Progress → Journey's calendar (U274, U282): the next seven days, and
+ * v13 Progress → Journey's calendar (U275, U283): the next seven days, and
  * where six weeks of them lead.
  * Built from the SAME journeys the tab lists, so they can never show different
  * names or chapter counts. Pure; `RhythmV13` renders it.

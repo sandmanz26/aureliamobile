@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 
 /**
- * The one section heading on v13 (U278). Sections that sit side by side on a
+ * The one section heading on v13 (U279). Sections that sit side by side on a
  * page used to set their own type: Recent and Your numbers at 24 semibold,
  * the suggestions between them at 19 medium. Title, caption, "See all" and the
  * Example chip now come from here, at Discover's size, below the page's h1.

@@ -546,6 +546,8 @@ asked to rework the v9 "For you" card into a "Next for you" recommendation; the
 options A and B were proposed in chat, **not decided and not written into the
 repo**. Do not build it before the product owner picks (section 9).
 
+**v13 update after this snapshot (U274, J370, 16 Dec):** Progress is two tabs, Overview (Aurelia's voice: What I noticed with a source line, Did I get that right?, What I'll adjust next from `steer()`, one next step, a quiet Data sources row) and Journeys (one daily check-in row, one card per journey with Continue; plan, chapters and Remove in the V13Dialog). The Plan and Data sources tabs are gone; the First time / Active / Rough switch is a Preview state menu at the foot of Progress. Every v13 chat has a Summary (header button and Home's Recent rows), built by `src/v13/chatSummary.ts`. Business owner feedback A106.
+
 ### 5.2 The RELEASES flags (`src/versions/releases.ts`)
 
 `true` = on for staging and production. `BUILD.environment !== 'production'` =

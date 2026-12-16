@@ -348,7 +348,7 @@ describe('v13 SessionDetailPage: sticky Recreate bar without TabBar or excess bo
     expect(container.querySelector('[data-above-tabbar-page]')).toBeNull()
     expect(document.querySelector('[data-v13-recreate-bar]')).toBeTruthy()
     expect(document.querySelector('[data-v13-recreate-bar]')?.textContent).toContain('Recreate')
-    // U285: the date is a tag at the top, counts have icons, and Details is gone.
+    // U286: the date is a tag at the top, counts have icons, and Details is gone.
     expect(container.querySelector('[data-v13-session-date]')?.textContent).toMatch(/Published \d{1,2} [A-Z][a-z]{2} \d{4}/)
     expect(container.querySelectorAll('[data-v13-session-counts] svg')).toHaveLength(2)
     expect(container.textContent).not.toContain('Lineage Tree')
@@ -475,7 +475,7 @@ describe('v13 ProgressPage: v2 Sanctuary with First time / Active / Rough state 
     expect(document.querySelector('[data-v13-dialog="journey-night-rain-sleep"] [data-v13-graph][data-graph-mood="dip"]')).toBeTruthy()
     act(() => fireEvent.click(screen.getAllByRole('button', { name: 'Close' })[0]))
 
-    // U282: the calendar sits on Journey and is gentler on a rough week; there is no Plan tab.
+    // U283: the calendar sits on Journey and is gentler on a rough week; there is no Plan tab.
     expect(screen.queryByRole('tab', { name: 'Plan' })).toBeNull()
     expect(container.querySelector('[data-v13-plan-gentle]')?.textContent).toContain('A gentler week')
 
@@ -920,7 +920,7 @@ describe('v13 Overview as one calm story (U269): greeting, soft curve, facts, on
     expect(container.textContent).toContain('Where you’re heading')
     expect(screen.getAllByText('Example').length).toBeGreaterThan(0)
 
-    // U280: graph, then what Aurelia noticed, your numbers, tonight, and Ask at the end; demo states hidden.
+    // U281: graph, then what Aurelia noticed, your numbers, tonight, and Ask at the end; demo states hidden.
     expect(container.querySelector('[data-v13-state-switcher]')).toBeNull()
     const order = ['[data-v13-calm-curve]', '[data-v13-noticed]', '[data-v13-numbers]', '[data-v13-calm-next]', '[data-v13-ask-bar]'].map((q) => container.querySelector(q)!)
     for (let i = 1; i < order.length; i++) expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -945,7 +945,7 @@ describe('v13 Overview as one calm story (U269): greeting, soft curve, facts, on
     expect(screen.getByTestId('ov-loc').textContent).toContain('/chat/')
   })
 })
-describe('v13 connecting a source from a chat (U281)', () => {
+describe('v13 connecting a source from a chat (U282)', () => {
   it('is one task with a way back and a finish, and returns to the chat', async () => {
     storeVersion(13)
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -1050,7 +1050,7 @@ describe('v13 polish: signed-out 20s ambient audio, clear Progress metrics & dip
     act(() => fireEvent.keyDown(document, { key: 'Escape' }))
     expect(screen.queryByRole('dialog')).toBeNull()
 
-    // U282: this week as a calendar; the six-week road opens in the same grid.
+    // U283: this week as a calendar; the six-week road opens in the same grid.
     const rhythm = () => container.querySelector('[data-v13-rhythm]')!
     expect(rhythm().getAttribute('data-v13-rhythm')).toBe('week')
     expect(container.querySelector('[data-v13-road]')).toBeNull()

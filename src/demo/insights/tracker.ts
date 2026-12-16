@@ -116,7 +116,7 @@ const CONTROL =
 
 /** A short human name for what was tapped — never a field's value. */
 export function labelFor(el: Element): string {
-  // A fixed name for an element whose text is the person's own words (U275).
+  // A fixed name for an element whose text is the person's own words (U276).
   // Around one counts too: a bubble's padding has the same text as its words.
   const fixed = (el.closest('[data-insights-label]') ?? el.querySelector('[data-insights-label]'))?.getAttribute('data-insights-label')
   if (fixed) return fixed.slice(0, 120)

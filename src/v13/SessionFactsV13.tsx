@@ -3,7 +3,7 @@ import { createdOn, publishInfo } from '../lib/sessionHistory'
 import type { SessionRecord } from '../lib/sessions'
 import { plainDate } from './plainDate'
 
-/** When it came out, as one small tag beside its maker (U285). It replaces the Details section. */
+/** When it came out, as one small tag beside its maker (U286). It replaces the Details section. */
 export function SessionDateTagV13({ session }: { session: SessionRecord }) {
   const live = publishInfo(session) !== null
   const date = plainDate(createdOn(session))

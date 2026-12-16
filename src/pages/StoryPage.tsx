@@ -47,7 +47,7 @@ export function StoryPage() {
       </div>
 
       {/* No scroll reveal here: it fades a block in as it enters, and this sheet is taller
-          than the screen, so it opened half see-through over the photo (U282). */}
+          than the screen, so it opened half see-through over the photo (U283). */}
       <article style={{ animation: 'none' }} className="relative -mt-32 rounded-t-32 bg-background-default lg:mx-auto lg:mt-0 lg:max-w-[960px] lg:rounded-none">
         <div className="mx-auto w-full max-w-[402px] px-20 pt-24 lg:max-w-[720px]">
           <Link to={profilePath(story.author)} className="u-press u-tap inline-flex items-center gap-8">

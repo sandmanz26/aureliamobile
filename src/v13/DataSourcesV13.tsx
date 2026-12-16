@@ -108,7 +108,7 @@ export function DataSourcesV13({
 }: {
   variant: V13Variant
   onRequest: () => void
-  /** A chat sent the person here to do this one thing (U281). */
+  /** A chat sent the person here to do this one thing (U282). */
   fromChat?: boolean
 }) {
   const [state, setState] = useState<SourceState>(() => readSources(onboardingAnswers()?.wearable))

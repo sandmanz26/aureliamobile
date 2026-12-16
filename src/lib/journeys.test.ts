@@ -10,7 +10,7 @@ describe('personal journeys', () => {
       for (const b of s.blocks) if (b.kind === 'session') expect(findSession(b.slug), s.slug).toBeTruthy()
     }
   })
-  it('every storyteller has a profile to open (U282)', () => {
+  it('every storyteller has a profile to open (U283)', () => {
     for (const s of STORIES) expect(findStoryAuthor(personSlug(s.author))?.stories, s.author).toContain(s)
     expect(findStoryAuthor('nobody')).toBeUndefined()
     expect(findStoryAuthor(undefined)).toBeUndefined()

@@ -8,7 +8,7 @@ import { NumbersV13 } from './NumbersV13'
 
 /**
  * The v13 Progress → Overview as one calm story (U269, J363): a greeting, one
- * soft curve with no numbers, then (U280) what Aurelia noticed,
+ * soft curve with no numbers, then (U281) what Aurelia noticed,
  * your numbers, tonight's chapter, and a place to ask about it.
  */
 export function CalmOverviewV13({

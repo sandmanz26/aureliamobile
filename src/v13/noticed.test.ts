@@ -8,7 +8,7 @@ const ci = (day: number, hour: number, mood: number): CheckIn => ({ at: at(day, 
 const day = (d: number, helped: boolean | null, mood: number | null = 3) => ({ date: `2026-12-${String(d).padStart(2, '0')}`, mood, helped, note: '' })
 const chat = (d: number, play: string) => ({ id: `c${d}`, title: 'x', at: at(d, 22), play, messages: [] })
 
-describe('v13 What Aurelia noticed (U281)', () => {
+describe('v13 What Aurelia noticed (U282)', () => {
   it('when: the kindest part of the day, only by comparison, with a reminder for it', () => {
     const list = [ci(1, 22, 5), ci(2, 23, 4), ci(3, 1, 5), ci(4, 8, 2), ci(5, 9, 3)]
     expect(whenItWorks(list)).toMatchObject({ title: 'You settle best after 9 pm', time: '21:00', action: 'Remind me at 9 pm' })

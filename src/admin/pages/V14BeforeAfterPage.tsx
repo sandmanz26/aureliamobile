@@ -13,7 +13,7 @@ const SHOTS = [
 
 const pct = (n: number) => `${Math.round(n * 100)}%`
 
-/** Admin → Changelog → v14: Progress before and after, and how the direction was chosen (U284). */
+/** Admin → Changelog → v14: Progress before and after, and how the direction was chosen (U285). */
 export function V14BeforeAfterPage() {
   const results = useMemo(() => testConcepts(), [])
   const stable = useMemo(() => robustness(), [])

@@ -1,4 +1,4 @@
-// Which Progress? (U283.) The business owner: "explore various tests on this
+// Which Progress? (U284.) The business owner: "explore various tests on this
 // matter using our personas, and let Claude explore many different solutions,
 // with the goal to keep it simple as Claude itself, Apple simplicity, ChatGPT
 // Health." Five first screens, read by the 1,000 people of persona set v4.

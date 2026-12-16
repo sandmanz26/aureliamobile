@@ -124,7 +124,7 @@ export interface StoryAuthor {
   stories: Story[]
 }
 
-/** Someone who has told a story, whether or not they have published a session (U282). */
+/** Someone who has told a story, whether or not they have published a session (U283). */
 export function findStoryAuthor(slug: string | undefined): StoryAuthor | undefined {
   const stories = STORIES.filter((s) => personSlug(s.author) === slug)
   return slug && stories.length ? { name: stories[0].author, slug, avatar: stories[0].avatar, stories } : undefined

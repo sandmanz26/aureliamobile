@@ -1,6 +1,7 @@
 import { ArrowLeft, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useNavigationType } from 'react-router-dom'
+import { ChatSummaryV13 } from './ChatSummaryV13'
 import { RecentRowV13 } from './RecentRowV13'
 import { ExampleChip } from './SectionHeaderV13'
 import { groupRecentChats, readRecentChats, recentChatsToShow, removeRecentChat, restoreRecentChat, searchRecentChats, type RecentChat } from './recentChats'
@@ -9,7 +10,7 @@ import { groupRecentChats, readRecentChats, recentChatsToShow, removeRecentChat,
 const SEARCH_FROM = 7
 
 /**
- * /recent (U275): every conversation you have had with Aurelia on this device.
+ * /recent (U276): every conversation you have had with Aurelia on this device.
  *
  * Its one job is the way back: reopen a conversation, or play again what it
  * made, without explaining yourself a second time. What you made lives in
@@ -29,6 +30,7 @@ export default function RecentPageV13() {
   const [query, setQuery] = useState('')
   const [editing, setEditing] = useState(false)
   const [removed, setRemoved] = useState<RecentChat | null>(null)
+  const [summaryOf, setSummaryOf] = useState<RecentChat | null>(null)
   const groups = useMemo(() => groupRecentChats(searchRecentChats(chats, query), now), [chats, query, now])
 
   function remove(id: string) {
@@ -116,7 +118,7 @@ export default function RecentPageV13() {
                 <ul className="mt-4">
                   {group.rows.map((row, i) => (
                     <li key={row.id} className={i ? 'border-t border-[#EFE6D8]' : ''}>
-                      <RecentRowV13 row={row} lines={2} onRemove={editing ? () => remove(row.id) : undefined} />
+                      <RecentRowV13 row={row} lines={2} onRemove={editing ? () => remove(row.id) : undefined} onSummary={() => setSummaryOf(chats.find((c) => c.id === row.id) ?? null)} />
                     </li>
                   ))}
                 </ul>
@@ -130,6 +132,8 @@ export default function RecentPageV13() {
             <p className="mt-28 text-[12px] leading-[18px] text-[#7A6B5C]">{example ? 'These are examples. Your first conversation replaces them.' : 'Kept on this device only.'}</p>
           </>
         )}
+
+        {summaryOf && <ChatSummaryV13 chat={summaryOf} onClose={() => setSummaryOf(null)} />}
 
         {removed && (
           <div

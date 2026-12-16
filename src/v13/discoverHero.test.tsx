@@ -8,7 +8,7 @@ import { tonightChapter } from './tonightChapter'
 
 const show = (search: string) => render(<MemoryRouter initialEntries={[`/explore${search}`]}><DiscoverHeroV13 /></MemoryRouter>)
 
-describe('Discover hero takes turns (U285)', () => {
+describe('Discover hero takes turns (U286)', () => {
   afterEach(() => localStorage.clear())
 
   it('swaps every day, also across a month end, and stays put within one', () => {

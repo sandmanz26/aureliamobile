@@ -78,7 +78,7 @@ export function ProfilePage() {
   const v13Me = useV13() && me
 
   if (!person) {
-    // U282: someone who has told a story but published no session still has a profile.
+    // U283: someone who has told a story but published no session still has a profile.
     const author = findStoryAuthor(personSlugParam)
     return author ? <StoryAuthorProfile author={author} /> : <Navigate to="/profile" replace />
   }

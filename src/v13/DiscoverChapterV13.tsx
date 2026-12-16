@@ -5,7 +5,7 @@ import { CoverImage } from '../components/ui/CoverImage'
 import { DiscoverHeroVideoV13 } from './DiscoverHeroVideoV13'
 import { tonightChapter } from './tonightChapter'
 
-/** Tonight's chapter as Discover's hero, after v12.4's card (U285). Lazy: it reads the sleep plan. */
+/** Tonight's chapter as Discover's hero, after v12.4's card (U286). Lazy: it reads the sleep plan. */
 export default function DiscoverChapterV13() {
   const [chapter] = useState(tonightChapter)
   if (!chapter) return <DiscoverHeroVideoV13 />

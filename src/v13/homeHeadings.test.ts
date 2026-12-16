@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-describe('v13 Home and Overview section headings (U278)', () => {
+describe('v13 Home and Overview section headings (U279)', () => {
   it('all come from SectionHeaderV13, so neighbours cannot drift apart', () => {
     for (const file of ['RecentChatsV13', 'NumbersV13', 'NoticedV13']) {
       const source = readFileSync(`src/v13/${file}.tsx`, 'utf8')

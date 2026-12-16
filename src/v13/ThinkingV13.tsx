@@ -3,7 +3,7 @@ import { RotatingStatus } from '../components/chat/RotatingStatus'
 const LINES = ['Listening', 'Taking it in', 'Finding what helps']
 
 /**
- * Aurelia thinking (U283). The business owner asked for something as good as
+ * Aurelia thinking (U284). The business owner asked for something as good as
  * the mark that builds a track, but calm. Three bouncing dots say "someone is
  * typing"; this is six petals of light that open and close at the pace of a
  * slow breath, so waiting is already a little of the thing you came for.

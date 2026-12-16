@@ -548,6 +548,14 @@ export const UI_VERSIONS: UiVersion[] = [
               changes: ['Grouped by day, with play on the ones that made something', 'Search anything you said', 'Edit removes a conversation, with Undo'],
             },
             {
+              key: 'chat-summary',
+              screen: 'Chat · Summary',
+              before: '/versions/v13/before-chat-summary.webp',
+              after: '/versions/v13/chat-summary.webp',
+              caption: 'Every chat has a Summary: what you asked, what Aurelia made, how you felt, the journey and the next step.',
+              changes: ['In the chat header and on each conversation in Recent', 'Honest lines when there is no check-in yet', 'Continue this chat, and Play when a session exists'],
+            },
+            {
               key: 'journey-week',
               screen: 'Progress · Journey',
               before: '/versions/v13/before-plan.webp',

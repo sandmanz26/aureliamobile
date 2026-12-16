@@ -4,9 +4,9 @@ import { SectionHeaderV13 } from './SectionHeaderV13'
 import { recentChatRows, recentChatsToShow } from './recentChats'
 
 /**
- * v13 Home / Create "Recent" (U272, U275): your last three conversations.
+ * v13 Home / Create "Recent" (U272, U276): your last three conversations.
  * Each goes back to the chat, or plays what it made. "See all" opens /recent.
- * Before the first conversation it shows labelled examples (U278); only
+ * Before the first conversation it shows labelled examples (U279); only
  * someone who removed every conversation sees the one quiet line.
  */
 export default function RecentChatsV13() {

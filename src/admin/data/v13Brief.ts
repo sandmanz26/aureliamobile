@@ -128,17 +128,17 @@ export const V13_COMPARISONS: readonly V13ScreenComparison[] = [
       {
         src: '/versions/v13/home-recent.webp',
         stateTag: 'State · Recent chats',
-        caption: 'Yours carry Aurelia’s mark; a recreated one shows the original’s cover and credit (U281)',
+        caption: 'Yours carry Aurelia’s mark; a recreated one shows the original’s cover and credit (U282)',
       },
       {
         src: '/versions/v13/recent-page.webp',
         stateTag: 'State · Recent page',
-        caption: 'Every conversation by day, with search (U275)',
+        caption: 'Every conversation by day, with search (U276)',
       },
       {
         src: '/versions/v13/recent-edit.webp',
         stateTag: 'State · Recent, removing',
-        caption: 'Remove a conversation, with Undo (U275)',
+        caption: 'Remove a conversation, with Undo (U276)',
       },
     ],
   },
@@ -233,7 +233,7 @@ export const V13_COMPARISONS: readonly V13ScreenComparison[] = [
     area: 'Progress · Overview',
     title: 'The month, what Aurelia noticed, your numbers, then ask',
     reason: 'First a widget dashboard, then calm but not recognisably an AI app. The business owner’s reference is ChatGPT Health.',
-    uxImpact: 'Three insights, each with labelled evidence and one action; Your numbers (moved from Create), tonight, and Ask at the end (U281).',
+    uxImpact: 'Three insights, each with labelled evidence and one action; Your numbers (moved from Create), tonight, and Ask at the end (U282).',
     validationLift: 'Feels like a wellness app, so people come back to it, not away from it.',
     liveLinks: [{ label: 'Open /wellness', to: '/wellness' }],
     beforeLabel: 'Before · v13 dashboard Overview',
@@ -243,7 +243,7 @@ export const V13_COMPARISONS: readonly V13ScreenComparison[] = [
       {
         src: '/versions/v13/overview-full.webp',
         stateTag: 'State · Active',
-        caption: 'Graph, what Aurelia noticed, Your numbers, tonight, Ask (U280)',
+        caption: 'Graph, what Aurelia noticed, Your numbers, tonight, Ask (U281)',
       },
       {
         src: '/versions/v13/overview-rough.webp',
@@ -308,7 +308,7 @@ export const V13_COMPARISONS: readonly V13ScreenComparison[] = [
     area: 'Journey',
     title: 'One Journey: the calendar, the road, and how each one has felt',
     reason: 'Business owner: Overview, Journey and Plan are “a bit overwhelming” for a normal user; merge the roadmap into the rhythm calendar and expand it on request.',
-    uxImpact: 'Three tabs, not four. The next seven days each say minutes or rest; Where is this going? opens three plain steps (U283).',
+    uxImpact: 'Three tabs, not four. The next seven days each say minutes or rest; Where is this going? opens three plain steps (U284).',
     validationLift: 'Solves the 31% Success Paradox churn.',
     liveLinks: [{ label: 'Open /wellness', to: '/wellness' }],
     afterLabel: 'v13 UI States',
@@ -349,7 +349,7 @@ export const V13_COMPARISONS: readonly V13ScreenComparison[] = [
       {
         src: '/versions/v13/connect-from-chat.webp',
         stateTag: 'State · Connect from chat',
-        caption: 'One task: Back and Done always in view, and the conversation is kept (U281)',
+        caption: 'One task: Back and Done always in view, and the conversation is kept (U282)',
       },
       {
         src: '/versions/v13/progress-sources.png',

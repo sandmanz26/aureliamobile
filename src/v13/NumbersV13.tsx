@@ -39,7 +39,7 @@ function Glyph({ row }: { row: V13NumberRow }) {
 }
 
 /**
- * "Your numbers" (U268), at the end of Progress → Overview since U280: the v12.4 list in Aurelia's light tone.
+ * "Your numbers" (U268), at the end of Progress → Overview since U281: the v12.4 list in Aurelia's light tone.
  * One white card with hairline rows, espresso figures (the latest feeling
  * tinted by the gold gradient) and gold glyphs.
  */

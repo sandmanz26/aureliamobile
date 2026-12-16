@@ -1,5 +1,5 @@
 /**
- * Discover's hero takes turns (U285): the business owner liked v12.4's chapter
+ * Discover's hero takes turns (U286): the business owner liked v12.4's chapter
  * card and asked to have it here "sometimes instead of the flower video". It
  * changes by the day, so it never swaps under someone during a visit.
  */

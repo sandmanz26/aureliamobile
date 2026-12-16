@@ -11,7 +11,7 @@ const modelOf = (state: ProgressDemoState) => {
   return buildProgressV13Model(m, storyData([], m), [], state)
 }
 
-describe('v13 Plan: the next seven days (U274)', () => {
+describe('v13 Plan: the next seven days (U275)', () => {
   it('starts today, crosses the year end and never looks back', () => {
     const days = buildWeekPlan(modelOf('active').journeys, 'active', TODAY)
     expect(days.map((d) => d.date)).toEqual(['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03', '2027-01-04', '2027-01-05'])
@@ -43,7 +43,7 @@ describe('v13 Plan: the next seven days (U274)', () => {
     expect(buildWeekPlan(modelOf('first_time').journeys, 'first_time', TODAY)).toEqual([])
   })
 
-  it('says the week in one line, and the road in three outcomes (U283)', () => {
+  it('says the week in one line, and the road in three outcomes (U284)', () => {
     expect(weekPlanLine(buildWeekPlan(modelOf('active').journeys, 'active', TODAY))).toBe('5 short chapters, 2 days to rest.')
     expect(weekPlanLine(buildWeekPlan(modelOf('rough').journeys, 'rough', TODAY))).toBe('3 short chapters, 4 days to rest.')
     expect(ROAD).toHaveLength(3)

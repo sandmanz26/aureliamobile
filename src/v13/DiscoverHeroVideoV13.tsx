@@ -45,7 +45,7 @@ export function DiscoverHeroVideoV13() {
         muted
         controls={started}
         // The card is narrower than the poster: a centred crop cut the left eye off
-        // (business owner, U277). From the left edge both eyes show, play disc between
+        // (business owner, U278). From the left edge both eyes show, play disc between
         // them. The film itself stays centred.
         className={`absolute inset-0 size-full object-cover ${started ? 'object-center' : 'object-left'}`}
       />

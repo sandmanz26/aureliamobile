@@ -7,10 +7,10 @@ import { recordRecentChat } from './recentChats'
 const show = () => render(<MemoryRouter><RecentPageV13 /></MemoryRouter>)
 const add = (id: string, extra = {}) => recordRecentChat({ id, title: `Brief ${id}`, at: Date.now(), messages: [], ...extra })
 
-describe('/recent (U275)', () => {
+describe('/recent (U276)', () => {
   beforeEach(() => localStorage.clear())
 
-  it('before the first conversation: labelled examples that open, with nothing to edit (U278)', () => {
+  it('before the first conversation: labelled examples that open, with nothing to edit (U279)', () => {
     const { container } = show()
     expect(container.querySelector('[data-v13-recent-page="example"]')).toBeTruthy()
     expect(screen.getByText('Example')).toBeTruthy()

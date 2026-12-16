@@ -6,7 +6,7 @@
  * stack of stat cards. This module holds the plain-words copy for each
  * Progress state and the four-week curve the screen draws without numbers:
  * a greeting, one gentle visual, one next step. What sits under the graph is
- * in `askProgress.ts` (U279).
+ * in `askProgress.ts` (U280).
  *
  * Pure data: no React, so it can be tested and Fast Refresh keeps working.
  */

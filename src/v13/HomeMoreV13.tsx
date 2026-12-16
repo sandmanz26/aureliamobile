@@ -1,7 +1,7 @@
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-/** The end of v13 Home: help first, then Discover. Help stays on the first page (U280). */
+/** The end of v13 Home: help first, then Discover. Help stays on the first page (U281). */
 export default function HomeMoreV13() {
   return (
     <nav aria-label="More" data-v13-home-more="" className="mt-32 rounded-[20px] border border-border-subtle bg-surface-default px-16">

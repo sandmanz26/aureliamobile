@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { CONCEPTS, HYBRID, ablation, overload, readerOf, robustness, testConcepts } from './progressConcepts'
 import { generatePersonasV4 } from './personasV4'
 
-describe('which Progress? five concepts, 1,000 personas (U284)', () => {
+describe('which Progress? five concepts, 1,000 personas (U285)', () => {
   it('trend rows lead the five, and keep the lead when every weight is moved', () => {
     expect(testConcepts()[0].concept.id).toBe('trends')
     expect(robustness()[testConcepts()[0].concept.id]).toBeGreaterThan(0.9)

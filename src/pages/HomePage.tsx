@@ -33,7 +33,7 @@ import { HOME_AMBIENT_SRC, useHomeAmbientAudio } from '../v13/useHomeAmbientAudi
 import { SignedOutStickyBarV13 } from '../v13/SignedOutStickyBarV13'
 import { SectionHeaderV13 } from '../v13/SectionHeaderV13'
 import { useV13 } from '../v13/useV13'
-// v13 (U280): help and Discover close the page; Your numbers moved to Progress.
+// v13 (U281): help and Discover close the page; Your numbers moved to Progress.
 const HomeMoreV13 = lazy(() => import('../v13/HomeMoreV13'))
 // v13 (U272): Create's Recent lists your own chats, not catalogue sessions.
 const RecentChatsV13 = lazy(() => import('../v13/RecentChatsV13'))
@@ -979,7 +979,7 @@ export function HomePage() {
           </div>
         </section>
         )}
-        {/* v13 (U280): help and Discover close the page. */}
+        {/* v13 (U281): help and Discover close the page. */}
         {v13 && member && (
           <Suspense fallback={null}>
             <HomeMoreV13 />

@@ -29,7 +29,7 @@ const ProgressAnalyticsV6 = lazy(() => import('../components/wellness/ProgressAn
 
 type WellnessTab = 'Overview' | 'Analytics' | 'Connect' | 'Plan' | 'Noticed'
 
-/** v14 (U284): the three quiet rows open as screens of their own, each with a way back. */
+/** v14 (U285): the three quiet rows open as screens of their own, each with a way back. */
 const V14_TITLES: Partial<Record<WellnessTab, string>> = { Analytics: 'Your journeys', Plan: 'Your journeys', Connect: 'Data sources', Noticed: 'What works for you' }
 
 // v7 (U182): the Coach Planner, read from the AI brain's chapter time model, so it loads only in v7.
@@ -182,7 +182,7 @@ export function WellnessPage() {
   const location = useLocation()
   // U243: the proactive chat's "Connect a source" opens Data sources directly.
   const asked = (location.state as { tab?: WellnessTab } | null)?.tab
-  // U281: where a chat wants its person back after connecting a source.
+  // U282: where a chat wants its person back after connecting a source.
   const [chatReturn] = useState(() => (location.state as { returnToChat?: string } | null)?.returnToChat ?? null)
   // v8 (U222, staging only): a card-based, simple Progress. It opens on the story, not the planner.
   const v8 = useUiVersion() >= 8 && RELEASES.uiV8
@@ -201,7 +201,7 @@ export function WellnessPage() {
     if (param === 'rough' || param === 'dip') return 'rough'
     return 'active'
   })
-  // U280: the demo states are a review tool, so they show only on /wellness?demo=active|rough|new.
+  // U281: the demo states are a review tool, so they show only on /wellness?demo=active|rough|new.
   const [showStates] = useState(() => new URLSearchParams(location.search).has('demo'))
   const [tab, setTab] = useState<WellnessTab>(
     asked === 'Connect' && v6 ? 'Connect' : v13 ? 'Overview' : v7 && !v8 ? 'Plan' : 'Analytics',
@@ -290,7 +290,7 @@ export function WellnessPage() {
             {fromChat ? 'Connect a source' : detail ? detail : v4 ? 'Progress' : 'My Wellness'}
           </h1>
         </div>
-        {/* U281: the finish of this one task stays in view however long the list is. */}
+        {/* U282: the finish of this one task stays in view however long the list is. */}
         {fromChat && (
           <button
             type="button"

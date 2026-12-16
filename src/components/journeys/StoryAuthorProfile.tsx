@@ -8,7 +8,7 @@ import { JourneyCard } from './JourneyCard'
 
 /**
  * The profile of someone who has told their story but published no session
- * (U282). Their name had a chevron and led nowhere; this is what they have:
+ * (U283). Their name had a chevron and led nowhere; this is what they have:
  * their stories, and the sessions those stories are about.
  */
 export function StoryAuthorProfile({ author }: { author: StoryAuthor }) {

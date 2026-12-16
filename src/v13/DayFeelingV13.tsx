@@ -7,7 +7,7 @@ const FEELING_WORDS = ['Heavy', 'Low', 'Okay', 'Good', 'Light'] as const
 
 /**
  * "How did today feel?" on Journey. It saves to the app's one daily check-in
- * (U282; the old Plan kept its own), so what Aurelia notices learns from it.
+ * (U283; the old Plan kept its own), so what Aurelia notices learns from it.
  */
 export function DayFeelingV13() {
   const [today] = useState(() => dayKey(new Date()))

@@ -88,7 +88,7 @@ export const RELEASES = {
   uiV12: BUILD.environment !== 'production',
   /** Design v13: branched cleanly from v8 (without v9–v12 overrides), adding subtle signed-in Identity AKP personalized H1 hints on Create, the "Start from a feeling" section on Home, and Spotify-style track numbers on Library and Recent lists. Staging only until asked. */
   uiV13: BUILD.environment !== 'production',
-  /** Design v14 (U284): v13 with a new Progress: one answer, one thing to do, ask, and three quiet rows. Staging only until asked. */
+  /** Design v14 (U285): v13 with a new Progress: one answer, one thing to do, ask, and three quiet rows. Staging only until asked. */
   uiV14: BUILD.environment !== 'production',
   /** Admin → AI brain → AKP proposal 2.0 (U179, J238): proposal 1.0 before → 2.0 after, with the business owner's 2–3 Dec feedback (universal naming, knowledge trees, Brand media for marketing, before/after rule). On production since U180 (J239, on request). */
   akpProposal2: true,
