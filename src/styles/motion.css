@@ -287,6 +287,89 @@
 .u-v14-now { animation: v14-now 400ms 1200ms var(--ease-out) both; }
 .u-v14-glow { transform-box: fill-box; transform-origin: center; animation: v14-glow 4s ease-in-out infinite; }
 
+/* v14 and v15 (AskDockV14): one ask bar on every menu, docked above the tab bar.
+   Sticky in the page's flow, so the room it needs is always at the end of the
+   page (nothing can sit under it) and it follows the content column on desktop. */
+.u-ask-dock {
+  position: sticky;
+  z-index: 35;
+  bottom: calc(72px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  padding: 8px 20px 0;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(14px) scale(0.97);
+  transition: opacity 260ms ease, transform 420ms var(--ease-out);
+}
+.u-ask-dock[data-on] {
+  opacity: 1;
+  transform: none;
+}
+:root[data-floating-player] .u-ask-dock {
+  bottom: calc(160px + env(safe-area-inset-bottom));
+}
+.u-ask-dock-pill {
+  display: flex;
+  width: 100%;
+  max-width: 362px;
+  height: 52px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 0 0;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.86);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow:
+    0 0 0 0.5px rgba(201, 138, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 14px 32px -14px rgba(51, 27, 4, 0.38);
+}
+.u-ask-dock[data-on] .u-ask-dock-pill {
+  pointer-events: auto;
+}
+.u-ask-dock-text {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding-left: 20px;
+  overflow: hidden;
+  border-radius: 9999px;
+  color: var(--color-text-secondary);
+  font-size: 15px;
+  line-height: 20px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.u-ask-dock-mic {
+  display: flex;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #ffe682 0%, #f2b705 55%, #ff881b 100%);
+  color: #331b04;
+}
+@media (min-width: 1024px) {
+  .u-ask-dock,
+  :root[data-floating-player] .u-ask-dock {
+    bottom: 0;
+    margin-top: -84px;
+    padding: 8px 24px 24px;
+  }
+  /* No tab bar here: the bar floats over the page's own end, which makes room for it. */
+  .u-page:has(> [data-ask-dock]) > :first-child {
+    padding-bottom: 108px;
+  }
+  .u-ask-dock-pill {
+    max-width: 560px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

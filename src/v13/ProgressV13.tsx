@@ -378,7 +378,6 @@ export default function ProgressV13({
             sources={Object.values(readSources(onboardingAnswers()?.wearable)).filter((at) => at !== null).length}
             onOpen={onTabChange}
             onNext={() => navigate(calm.next.slug ? `/chat/${calm.next.slug}` : buildChatStateUrl({ state: 'empty', from: 'home' }))}
-            onAsk={(ask) => navigate(buildChatStateUrl({ state: 'sent', from: 'progress', ask }))}
           />
         </div>
       )}

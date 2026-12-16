@@ -9,6 +9,8 @@ import { RELEASES } from '../versions/releases'
 import { useV10 } from '../v10/useV10'
 import { useV12 } from '../v12/useV12'
 import { DEFAULT_SENT_DEMO_ASK, feelingLabelFor, parseChatSearch } from '../v13/chatParams'
+import { askPlaceholderFor } from '../v14/askDock'
+import { useV14 } from '../v14/useV14'
 import type { ParsedChatSearch } from '../v13/chatParams'
 import { ChatDummyMusicStripV13 } from '../v13/ChatDummyMusicStripV13'
 import { useV13 } from '../v13/useV13'
@@ -159,6 +161,8 @@ export function ChatPage() {
   const v10 = useV10()
   const v12 = useV12()
   const v13 = useV13()
+  // v14: opened from the ask bar on a menu, the field carries the bar's words.
+  const v14 = useV14()
   const v5 = uiVersion >= 5
   // Shareable `/chat?state=empty|sent|session|proactive&ask=...&feelings=...` URL parameters
   // (v13 Home / Start from a feeling entry points + stakeholder demo links).
@@ -1351,6 +1355,7 @@ export function ChatPage() {
                 onSend={sendTyped}
                 replyingTo={replyingTo}
                 onCancelReply={() => setReplyTarget(null)}
+                askedAs={v14 && chatQuery.state === 'empty' && !chatQuery.ask ? askPlaceholderFor(chatQuery.from) : null}
                 onVoice={() => isEnabled('chat.voice') && setListening(true)}
                 onAdd={() => setAddOpen(true)}
                 canVoice={isEnabled('chat.voice')}

@@ -648,8 +648,48 @@ export const UI_VERSIONS: UiVersion[] = [
         {
           id: 14,
           name: 'Version 14',
-          summary: 'Version 13 with a new Progress: one answer, one thing to do about it, a place to ask, and three quiet rows for whoever wants more.',
+          summary: 'Version 13 with a new Progress (one answer, one thing to do, three quiet rows) and one ask bar docked above the tabs on every menu.',
           previews: [
+            {
+              key: 'ask-create',
+              screen: 'Create',
+              before: '/versions/v14/before-ask-create.webp',
+              after: '/versions/v14/ask-create.webp',
+              caption: 'Scroll past the composer and it waits above the tabs.',
+              changes: ['Appears once the composer scrolls away', 'Same bar on every menu', 'Gold mic to speak instead'],
+            },
+            {
+              key: 'ask-progress',
+              screen: 'Progress',
+              before: '/versions/v14/before-ask-progress.webp',
+              after: '/versions/v14/progress.webp',
+              caption: 'Ask about your progress moved from the page to the bar.',
+              changes: ['One way to ask, not two', 'Always in reach, never in the way'],
+            },
+            {
+              key: 'ask-discover',
+              screen: 'Discover',
+              before: '/versions/v14/before-ask-discover.webp',
+              after: '/versions/v14/ask-discover.webp',
+              caption: 'On Discover it offers to find something for tonight.',
+              changes: ['Words follow the menu', 'Search and filters stay as they were'],
+            },
+            {
+              key: 'ask-me',
+              screen: 'Me',
+              before: '/versions/v14/before-ask-me.webp',
+              after: '/versions/v14/ask-me.webp',
+              caption: 'On Me, ask Aurelia anything.',
+              changes: ['The last row stays clear of it', 'Hidden while typing or in a sheet'],
+            },
+            {
+              key: 'ask-chat',
+              screen: 'Chat',
+              before: '/versions/v14/before-ask-progress.webp',
+              after: '/versions/v14/ask-chat.webp',
+              caption: 'The chat opens with the same words, ready to type.',
+              changes: ['Knows which menu you asked from', 'The caret is already in the field'],
+            },
             {
               key: 'progress',
               screen: 'Progress',
@@ -668,8 +708,9 @@ export const UI_VERSIONS: UiVersion[] = [
             },
           ],
           changes: [
-            { group: 'Progress', items: ['One sentence, the line of your four weeks, tonight ready to play with the reason for it, and a place to ask.', 'What works for you, Your journeys and Data sources each open from a quiet row.'] },
-            { group: 'Good to know', items: ['Everything outside Progress is Version 13.', 'Chosen from five concepts read by our simulated personas; not tested with real people.', 'Staging only.'] },
+            { group: 'Progress', items: ['One sentence, the line of your four weeks, and tonight ready to play with the reason for it.', 'What works for you, Your journeys and Data sources each open from a quiet row.'] },
+            { group: 'Asking', items: ['One ask bar docked above the tabs on Create (once you scroll past the composer), Discover, Progress and Me, with words that fit each menu; it opens the chat with the same words.', 'Hidden while you type, while a sheet is open and in the chat itself.'] },
+            { group: 'Good to know', items: ['Apart from Progress and the ask bar, this is Version 13.', 'Chosen from five concepts read by our simulated personas; not tested with real people.', 'Staging only.'] },
           ],
         },
       ]

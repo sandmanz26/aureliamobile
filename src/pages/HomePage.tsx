@@ -525,6 +525,7 @@ export function HomePage() {
               someone stopped before saying anything, and what they typed
               travels with them so they never have to write it twice. */}
           <div
+            data-ask-dock-anchor={v13 ? '' : undefined}
             className="relative mt-24 rounded-24 border-[1.5px] bg-surface-default px-16 pb-10 pt-14 text-left"
             style={{ borderColor: '#EFA63C' }}
           >

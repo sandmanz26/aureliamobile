@@ -1,5 +1,4 @@
 import { ChevronRight, Play } from 'lucide-react'
-import { AskBarV13 } from '../v13/AskBarV13'
 import type { CalmOverview } from '../v13/calmOverview'
 import { ExampleChip } from '../v13/SectionHeaderV13'
 import type { ProgressHome } from './progressHome'
@@ -10,7 +9,8 @@ export type DetailView = 'Analytics' | 'Noticed' | 'Connect'
  * v14's Progress (U285). One answer over its line, one thing to do about it, a
  * place to ask, and three quiet rows for whoever wants more. No tabs, no cards
  * to compare, no figures. Everything v13 had on this page is one tap behind a
- * row. Chosen from five concepts read by the personas (progressConcepts.ts).
+ * row. Asking is the bar docked above the tab bar (AskDockV14), not a field
+ * in the page. Chosen from five concepts read by the personas (progressConcepts.ts).
  */
 export function ProgressHomeV14({
   calm,
@@ -19,7 +19,6 @@ export function ProgressHomeV14({
   journeys,
   sources,
   onNext,
-  onAsk,
   onOpen,
 }: {
   calm: CalmOverview
@@ -28,7 +27,6 @@ export function ProgressHomeV14({
   journeys: number
   sources: number
   onNext: () => void
-  onAsk: (text: string) => void
   onOpen: (view: DetailView) => void
 }) {
   const first = calm.demoState === 'first_time'
@@ -68,10 +66,7 @@ export function ProgressHomeV14({
         </span>
       </button>
 
-      <div className="mt-16">
-        <AskBarV13 onAsk={onAsk} />
-      </div>
-
+      {/* Asking moved to the bar docked above the tab bar, the same on every menu (AskDockV14). */}
       <ul data-v14-rows="" className="mt-16">
         {rows.map((r, i) => (
           <li key={r.view} className={i ? 'border-t border-[#EFE6D8]' : ''}>

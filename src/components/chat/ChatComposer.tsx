@@ -15,12 +15,14 @@ interface ChatComposerProps {
   onCancelReply?: () => void
   /** Optional pre-filled text when arriving from Home / shareable `?state=empty&ask=...` links. */
   initialValue?: string
+  /** v14: the words of the ask bar it was opened from ("Ask about your progress"), with the caret in the field. */
+  askedAs?: string | null
 }
 
 // Figma "Container" — 356x59, radius 70, surface/default on a 0.5px
 // #e4e4e4 hairline. Plus / field / voice orb / send. 75px since U056: 8px
 // more above and below, on request, so the box reads as the place to type.
-export function ChatComposer({ onSend, onVoice, onAdd, disabled, canVoice = true, replyingTo, onCancelReply, initialValue }: ChatComposerProps) {
+export function ChatComposer({ onSend, onVoice, onAdd, disabled, canVoice = true, replyingTo, onCancelReply, initialValue, askedAs }: ChatComposerProps) {
   const [value, setValue] = useState(() => initialValue ?? '')
   const input = useRef<HTMLInputElement>(null)
 
@@ -28,6 +30,11 @@ export function ChatComposer({ onSend, onVoice, onAdd, disabled, canVoice = true
   useEffect(() => {
     if (replyingTo) input.current?.focus()
   }, [replyingTo])
+
+  // v14: tapping the ask bar meant "I want to ask"; the field is ready for it.
+  useEffect(() => {
+    if (askedAs) input.current?.focus({ preventScroll: true })
+  }, [askedAs])
 
   function submit(event: React.FormEvent) {
     event.preventDefault()
@@ -79,7 +86,7 @@ export function ChatComposer({ onSend, onVoice, onAdd, disabled, canVoice = true
         ref={input}
         value={value}
         onChange={(event) => setValue(event.target.value)}
-        placeholder={replyingTo ? 'Say what to change about this' : 'Type here'}
+        placeholder={replyingTo ? 'Say what to change about this' : (askedAs ?? 'Type here')}
         disabled={disabled}
         className="text-style-body min-w-0 flex-1 bg-transparent font-light text-text-primary outline-none placeholder:text-text-secondary"
       />
