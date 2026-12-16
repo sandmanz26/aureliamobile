@@ -65,7 +65,7 @@ function routeOf(node: ScenarioNode, s: ProtoState): string | null {
 const AUTO_SHEET = new Set(['discover', 'player', 'checkin', 'safety', 'none'])
 
 /**
- * The v14 journey prototype (U290, J386): walks the scenario graph over the
+ * The v14 journey prototype (U290, J387): walks the scenario graph over the
  * real v14 screens. It owns the tag, the intro, the choice pop-ups, the
  * notification, the milestone moments, the time controls and the journey log;
  * the real screens read what it writes (protoStore, `aurelia.journey`).

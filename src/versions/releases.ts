@@ -144,7 +144,7 @@ export const RELEASES = {
   proactiveChat: BUILD.environment !== 'production',
   /** Admin → Overview → What's next: internal findings, a competitor scan, the prioritised next features with full specs, and draft scripts from the AI brain. Staging only until asked. */
   whatsNext: BUILD.environment !== 'production',
-  /** Admin → Overview → Journey graph (U290, J386): the v14 journey prototype's scenario graph drawn as the product sitemap from the first visit to the StateFlip and beyond, with drop-offs, milestones, a sample path and the simulated conversion pathway. Data in src/v14/proto/scenarioGraph.ts. Staging only until asked. */
+  /** Admin → Overview → Journey graph (U290, J387): the v14 journey prototype's scenario graph drawn as the product sitemap from the first visit to the StateFlip and beyond, with drop-offs, milestones, a sample path and the simulated conversion pathway. Data in src/v14/proto/scenarioGraph.ts. Staging only until asked. */
   journeyGraph: BUILD.environment !== 'production',
   /** Admin → Overview → Product goals (U249): the North Star, the metric tree with targets per phase, the feature loop on What's next and the Goals strip on the Dashboard. Staging only until asked. */
   productGoals: BUILD.environment !== 'production',

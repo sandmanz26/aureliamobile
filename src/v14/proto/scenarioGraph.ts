@@ -1,5 +1,5 @@
 /**
- * The v14 journey prototype's scenario graph (U290, J386): the single source
+ * The v14 journey prototype's scenario graph (U290, J387): the single source
  * of truth for every moment from a first open to the StateFlip and four weeks
  * beyond it. Pure and deterministic. The prototype in the app walks it, the
  * admin's Journey graph draws it, `public/proto/scenario-graph.json` exports

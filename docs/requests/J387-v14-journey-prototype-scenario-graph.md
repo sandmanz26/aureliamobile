@@ -1,11 +1,11 @@
-# J386 · v14: the whole journey as an interactive prototype on a scenario graph
+# J387 · v14: the whole journey as an interactive prototype on a scenario graph
 
 | | |
 | --- | --- |
 | **Date** | 2026-12-16 |
 | **Requested by** | The business owner (via the product owner) |
 | **Kind** | Code |
-| **Journal** | J386 in `docs/WORK-JOURNAL.md` |
+| **Journal** | J387 in `docs/WORK-JOURNAL.md` |
 | **Update** | U290 (`3d5af63`) in `docs/UPDATE-LOG.md` |
 
 ## Original request
@@ -36,7 +36,7 @@ Staging, Design picker → v14 → "Try the journey" on Create or Me. Admin → 
 
 ## Goal, baseline and "done when"
 
-Goal: D7 and the StateFlip rate (`d7`, `stateflip` in `productGoals.ts`). Baseline: no path from chapter 1 onward existed on screen. Done when the business owner can walk from a first open to the StateFlip in minutes and the graph is the input for the Simulation Alpha MVP (A114). Next iteration: persona v5 weights in the simulation artifact.
+Goal: D7 and the StateFlip rate (`d7`, `stateflip` in `productGoals.ts`). Baseline: no path from chapter 1 onward existed on screen. Done when the business owner can walk from a first open to the StateFlip in minutes and the graph is the input for the Simulation Alpha MVP (A128). Next iteration: persona v5 weights in the simulation artifact.
 
 ## Results and numbers
 
@@ -52,7 +52,7 @@ Typecheck, lint, the full suite (176 files) and the build pass. Driven at 402×8
 
 ## Open questions and follow-ups
 
-The simulation artifact should traverse this graph with persona v5 behaviour (A114). Weights and words to review with the product owner.
+The simulation artifact should traverse this graph with persona v5 behaviour (the Simulation Alpha, A114; this is its groundwork, A128). Weights and words to review with the product owner.
 
 ## Related research, reports and patches
 

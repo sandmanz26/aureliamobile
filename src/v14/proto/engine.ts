@@ -1,5 +1,5 @@
 /**
- * The prototype's engine (U290, J386): walks the scenario graph. Pure: every
+ * The prototype's engine (U290, J387): walks the scenario graph. Pure: every
  * function takes a state and returns a new one with the log lines it wrote.
  * The app (ProtoRunnerV14), the admin's sample traversal and the tests all
  * run this same code; the simulation can port it as is.

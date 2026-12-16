@@ -16,7 +16,8 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
-| J386 | 2026-12-16 | [v14: the whole journey as an interactive prototype on a scenario graph](J386-v14-journey-prototype-scenario-graph.md) | The business owner (via the product owner) | U290 |
+| J387 | 2026-12-16 | [v14: the whole journey as an interactive prototype on a scenario graph](J387-v14-journey-prototype-scenario-graph.md) | The business owner (via the product owner) | U290 |
+| J386 | 2026-12-16 | [Business-owner brief: coach loop, song UX, universal chat](J386-business-owner-brief-coach-loop-universal-chat.md) | The business owner (via the product owner) | none |
 | J385 | 2026-12-16 | [v14: one ask bar on every menu](J385-v14-one-ask-bar-every-menu.md) | The business owner (via the product owner) | U289 |
 | J384 | 2026-12-16 | [UI Playground runs the real app, v13 and v14, with an override layer](J384-ui-playground-real-app.md) | Product owner | U288 |
 | J383 | 2026-12-16 | [Merge with U274: our v13 Progress, with its chat Summary](J383-merge-progress-keep-chat-summary.md) | Product owner | U287 |

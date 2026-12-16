@@ -19,11 +19,11 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
-### 2026-12-16 — v14: the journey prototype and Admin Journey graph (U290, J386)
+### 2026-12-16 — v14: the journey prototype and Admin Journey graph (U290, J387)
 
 Consumer and admin, staging only:
 
-- U290 (J386): v14 "Try the journey": an interactive, labelled prototype from the first open to the StateFlip on a scenario graph (choice pop-ups, coach messages, milestones, time skips, rough week, route to care, journey log); Admin → Overview → Journey graph; `public/proto/scenario-graph.json`.
+- U290 (J387): v14 "Try the journey": an interactive, labelled prototype from the first open to the StateFlip on a scenario graph (choice pop-ups, coach messages, milestones, time skips, rough week, route to care, journey log); Admin → Overview → Journey graph; `public/proto/scenario-graph.json`.
 
 Reached: `web_app` and `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
 

@@ -10,7 +10,7 @@ const FLIP_NAME: Record<FlipKey, string> = { sleep: 'Sleep', stress: 'Stress', a
 const BRIEF_PICK: Record<FlipKey, string> = { sleep: 'sleep', stress: 'stress', anxiety: 'anxiety', 'low-mood': 'low' }
 
 /**
- * Admin → Overview → Journey graph (U290, J386): the v14 prototype's scenario
+ * Admin → Overview → Journey graph (U290, J387): the v14 prototype's scenario
  * graph as the product sitemap from the first visit to the StateFlip and four
  * weeks beyond. Moments grouped by stage, choices as lines, drop-offs in red,
  * milestones in gold, a sample path drawn over it, and the conversion pathway

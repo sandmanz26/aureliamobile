@@ -1,4 +1,4 @@
-# v14 journey prototype: the scenario graph (U290, J386)
+# v14 journey prototype: the scenario graph (U290, J387)
 
 **Status:** staging only, design v14. Simulated responses, no backend. Everything here is our design and our assumptions unless it says it comes from the AI brain.
 
