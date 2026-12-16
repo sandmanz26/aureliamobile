@@ -1,0 +1,3440 @@
+{
+  "version": "1.0",
+  "start": "first_visit",
+  "stages": [
+    {
+      "id": "arrive",
+      "label": "First visit",
+      "line": "Someone opens Aurelia for the first time."
+    },
+    {
+      "id": "first",
+      "label": "Chapter 1",
+      "line": "Three questions, a first chapter, how it felt."
+    },
+    {
+      "id": "return",
+      "label": "Coming back",
+      "line": "The morning after: return, or not."
+    },
+    {
+      "id": "build",
+      "label": "Chapters 2 to N",
+      "line": "Tonight’s chapter: new, a repeat or a lighter deload, then a check-in."
+    },
+    {
+      "id": "coach",
+      "label": "Coach outreach",
+      "line": "Aurelia speaks first: mornings, before tonight, after a miss, on a streak, when stalled."
+    },
+    {
+      "id": "milestone",
+      "label": "Milestones",
+      "line": "Moments worth stopping for."
+    },
+    {
+      "id": "setback",
+      "label": "Rough week and safety",
+      "line": "When it gets heavier: gentler chapters, or a route to care."
+    },
+    {
+      "id": "flip",
+      "label": "StateFlip and beyond",
+      "line": "The StateFlip, then four weeks on a lighter dose."
+    },
+    {
+      "id": "exit",
+      "label": "Drop-off and win-back",
+      "line": "Where people leave, and the one message that might bring them back."
+    }
+  ],
+  "milestones": [
+    {
+      "id": "first-calm",
+      "label": "First calm night",
+      "line": "The first check-in that says calmer.",
+      "when": "First check-in of “calmer”"
+    },
+    {
+      "id": "three-in-row",
+      "label": "Three in a row",
+      "line": "Three chapters in a row, no missed day between.",
+      "when": "Streak reaches 3 (rest days on the schedule and a miss within the tolerance hold it)"
+    },
+    {
+      "id": "halfway",
+      "label": "Halfway",
+      "line": "Half the way from where you started to good.",
+      "when": "Score passes the midpoint (repetition schedule)"
+    },
+    {
+      "id": "feels-easier",
+      "label": "It feels easier",
+      "line": "The practice has become a routine.",
+      "when": "The plan’s habit step (belt Green)"
+    },
+    {
+      "id": "flipped",
+      "label": "Flipped",
+      "line": "The StateFlip: the bad state turned good.",
+      "when": "The plan’s last step (belt Blue)"
+    },
+    {
+      "id": "kept",
+      "label": "Kept four weeks",
+      "line": "Still good four weeks later, on a lighter dose.",
+      "when": "Belt Black: four weeks of maintenance"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "first_visit",
+      "stage": "arrive",
+      "title": "First open",
+      "screen": "create",
+      "time": "evening",
+      "system": "SHOW create.hero · composer focused · no account asked yet",
+      "copy": "How do you want to feel? Tell me in a sentence. Three minutes is enough to start.",
+      "choices": [
+        {
+          "id": "tell",
+          "label": "Tell Aurelia how I feel",
+          "next": "brief",
+          "weight": 0.55,
+          "outcome": "The chat opens on the first of three questions."
+        },
+        {
+          "id": "browse",
+          "label": "Look around first",
+          "next": "browse",
+          "weight": 0.3,
+          "outcome": "Discover opens; nothing is asked of them."
+        },
+        {
+          "id": "leave",
+          "label": "Close the app",
+          "next": "drop_bounce",
+          "weight": 0.15,
+          "outcome": "They leave before saying anything."
+        }
+      ],
+      "productMetric": "activation",
+      "wellnessMetric": "felt"
+    },
+    {
+      "id": "browse",
+      "stage": "arrive",
+      "title": "Looks around",
+      "screen": "discover",
+      "time": "evening",
+      "system": "SHOW discover · hero = tonight’s chapter · nudge after 20s",
+      "copy": "Everything here can be shaped to you. Start with how you feel and I’ll make the first one tonight.",
+      "choices": [
+        {
+          "id": "start",
+          "label": "Start with a feeling",
+          "next": "brief",
+          "weight": 0.6,
+          "outcome": "The chat opens on the first question."
+        },
+        {
+          "id": "leave",
+          "label": "Leave",
+          "next": "drop_bounce",
+          "weight": 0.4,
+          "outcome": "They leave after browsing."
+        }
+      ],
+      "productMetric": "activation",
+      "wellnessMetric": "felt"
+    },
+    {
+      "id": "brief",
+      "stage": "first",
+      "title": "The brief",
+      "screen": "chat",
+      "time": "evening",
+      "system": "ASK q1 “How are you, in a sentence?” → screenBrief(text) → matchBrief(text) → StateFlip",
+      "copy": "How are you, in a sentence?",
+      "choices": [
+        {
+          "id": "sleep",
+          "label": "I can’t switch off at night",
+          "next": "three_questions",
+          "weight": 0.4,
+          "outcome": "Matched to sleep; the sleep plan.",
+          "effect": {
+            "flip": "sleep"
+          }
+        },
+        {
+          "id": "stress",
+          "label": "Work stress won’t let go",
+          "next": "three_questions",
+          "weight": 0.25,
+          "outcome": "Matched to stress; the stress plan.",
+          "effect": {
+            "flip": "stress"
+          }
+        },
+        {
+          "id": "anxiety",
+          "label": "I’m on edge all the time",
+          "next": "three_questions",
+          "weight": 0.2,
+          "outcome": "Matched to anxiety; the plan opens on grounding.",
+          "effect": {
+            "flip": "anxiety"
+          }
+        },
+        {
+          "id": "low",
+          "label": "Everything feels flat",
+          "next": "three_questions",
+          "weight": 0.15,
+          "outcome": "Matched to low mood; the low-mood plan.",
+          "effect": {
+            "flip": "low-mood"
+          }
+        }
+      ],
+      "productMetric": "activation",
+      "wellnessMetric": "felt"
+    },
+    {
+      "id": "three_questions",
+      "stage": "first",
+      "title": "Two more questions",
+      "screen": "chat",
+      "time": "evening",
+      "system": "ASK q2 strength · q3 minutes tonight → firstChapter(flip={flipId}) · Fast preset, 40 s budget",
+      "copy": "How strong does it feel, and how many minutes do you have tonight?",
+      "choices": [
+        {
+          "id": "mild",
+          "label": "A little · 3 minutes",
+          "next": "chapter1_made",
+          "weight": 0.4,
+          "outcome": "Chapter 1 fits in three minutes.",
+          "effect": {
+            "minutes": 3
+          }
+        },
+        {
+          "id": "moderate",
+          "label": "Quite a lot · 5 minutes",
+          "next": "chapter1_made",
+          "weight": 0.4,
+          "outcome": "Chapter 1 is up to five minutes.",
+          "effect": {
+            "minutes": 5
+          }
+        },
+        {
+          "id": "severe",
+          "label": "A lot · 10 minutes",
+          "next": "chapter1_made",
+          "weight": 0.2,
+          "outcome": "Chapter 1 is up to ten minutes, with a line about seeing someone alongside.",
+          "effect": {
+            "minutes": 10
+          }
+        }
+      ],
+      "productMetric": "activation",
+      "wellnessMetric": "felt"
+    },
+    {
+      "id": "chapter1_made",
+      "stage": "first",
+      "title": "Chapter 1 made",
+      "screen": "chat",
+      "time": "evening",
+      "system": "BUILD chapter 1 · lead={lead} · {minutes} min · plan {flipTitle}",
+      "copy": "Chapter 1 is ready: {minutes} minutes of {leadLower}. {firstReason}",
+      "choices": [
+        {
+          "id": "play",
+          "label": "Play now",
+          "next": "chapter1_play",
+          "weight": 0.7,
+          "outcome": "The player opens."
+        },
+        {
+          "id": "later",
+          "label": "Save it for tonight",
+          "next": "first_tonight",
+          "weight": 0.3,
+          "outcome": "A reminder is set for later tonight.",
+          "effect": {
+            "clock": "night"
+          }
+        }
+      ],
+      "productMetric": "activation",
+      "wellnessMetric": "felt"
+    },
+    {
+      "id": "first_tonight",
+      "stage": "first",
+      "title": "First chapter waiting",
+      "screen": "notification",
+      "time": "night",
+      "coach": "tonight",
+      "system": "NOTIFY once · reminderFor(at the time chosen) · “Ready when you are”",
+      "copy": "Your first chapter is waiting: {minutes} minutes of {leadLower}. Ready when you are.",
+      "choices": [
+        {
+          "id": "play",
+          "label": "Play it",
+          "next": "chapter1_play",
+          "weight": 0.6,
+          "outcome": "The player opens."
+        },
+        {
+          "id": "ignore",
+          "label": "Not tonight",
+          "next": "day2_no_return",
+          "weight": 0.4,
+          "outcome": "The night passes without chapter 1.",
+          "effect": {
+            "miss": true
+          }
+        }
+      ],
+      "productMetric": "activation",
+      "wellnessMetric": "felt"
+    },
+    {
+      "id": "chapter1_play",
+      "stage": "first",
+      "title": "Chapter 1 played",
+      "screen": "player",
+      "time": "night",
+      "system": "PLAY chapter 1 · {minutes} min · log listen",
+      "copy": "Chapter 1 · {lead}. Breathe with the voice; nothing to get right.",
+      "choices": [
+        {
+          "id": "end",
+          "label": "Listen to the end",
+          "next": "checkin_first",
+          "weight": 0.75,
+          "outcome": "Chapter 1 counts as heard.",
+          "effect": {
+            "play": true
+          }
+        },
+        {
+          "id": "partway",
+          "label": "Stop partway",
+          "next": "checkin_first",
+          "weight": 0.15,
+          "outcome": "It counts; Aurelia notes it stopped early.",
+          "effect": {
+            "play": true,
+            "partial": true
+          }
+        },
+        {
+          "id": "close",
+          "label": "Close it",
+          "next": "day2_no_return",
+          "weight": 0.1,
+          "outcome": "Chapter 1 is not heard tonight.",
+          "effect": {
+            "miss": true
+          }
+        }
+      ],
+      "productMetric": "completion",
+      "wellnessMetric": "felt"
+    },
+    {
+      "id": "checkin_first",
+      "stage": "first",
+      "title": "How did that feel?",
+      "screen": "checkin",
+      "time": "night",
+      "system": "ASK check-in (0–10 single item, before and after) → steer(history) → next chapter",
+      "copy": "How do you feel now?",
+      "choices": [
+        {
+          "id": "calmer",
+          "label": "Felt calmer",
+          "next": "after_checkin",
+          "weight": 0.5,
+          "outcome": "A calmer first night; the plan holds.",
+          "effect": {
+            "feel": "calmer"
+          }
+        },
+        {
+          "id": "same",
+          "label": "Not much",
+          "next": "after_checkin",
+          "weight": 0.3,
+          "outcome": "The plan holds and changes if the next one feels the same.",
+          "effect": {
+            "feel": "same"
+          }
+        },
+        {
+          "id": "partial",
+          "label": "Didn’t finish",
+          "next": "after_checkin",
+          "weight": 0.12,
+          "outcome": "No judgement; chapter 2 stays the same length.",
+          "effect": {
+            "feel": "partial"
+          }
+        },
+        {
+          "id": "worse",
+          "label": "Felt worse",
+          "next": "after_checkin",
+          "weight": 0.08,
+          "outcome": "The next chapter is shorter and gentler.",
+          "effect": {
+            "feel": "worse"
+          }
+        }
+      ],
+      "productMetric": "felt",
+      "wellnessMetric": "checkin-delta"
+    },
+    {
+      "id": "next_day_router",
+      "stage": "return",
+      "title": "Overnight",
+      "screen": "none",
+      "time": "any",
+      "system": "ROUTE overnight: day 2 after chapter 1 → recap due → morning",
+      "copy": "",
+      "choices": [],
+      "routes": [
+        {
+          "when": {
+            "kind": "chapter-is",
+            "chapter": 1
+          },
+          "to": "day2_return",
+          "why": "The morning after chapter 1"
+        },
+        {
+          "when": {
+            "kind": "recap-due",
+            "day": 30
+          },
+          "to": "recap",
+          "why": "A month in: the recap"
+        },
+        {
+          "when": {
+            "kind": "always"
+          },
+          "to": "coach_morning",
+          "why": "Any other morning"
+        }
+      ],
+      "productMetric": "d7",
+      "wellnessMetric": "felt"
+    },
+    {
+      "id": "day2_return",
+      "stage": "return",
+      "title": "The morning after",
+      "screen": "create",
+      "time": "morning",
+      "coach": "morning",
+      "onEnter": {
+        "nextDay": true
+      },
+      "system": "NOTIFY morning · chapter 2 ready · {minutes} min · do not mention the streak yet",
+      "copy": "Morning. Chapter 2 is ready for tonight: {minutes} minutes, building on last night.",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Comes back tonight",
+          "next": "coach_tonight",
+          "weight": 0.6,
+          "outcome": "They open the reminder tonight."
+        },
+        {
+          "id": "not",
+          "label": "Doesn’t come back",
+          "next": "day2_no_return",
+          "weight": 0.4,
+          "outcome": "Day 2 passes without a chapter.",
+          "effect": {
+            "miss": true
+          }
+        }
+      ],
+      "productMetric": "d7",
+      "wellnessMetric": "felt"
+    },
+    {
+      "id": "day2_no_return",
+      "stage": "return",
+      "title": "No return",
+      "screen": "notification",
+      "time": "evening",
+      "coach": "missed",
+      "system": "NOTIFY after a miss · reminderFor(playedYesterday=false) · never doubles the next chapter",
+      "copy": "No catching up needed. Chapter {chapter} is {minutes} minutes, whenever suits.",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Comes back",
+          "next": "tonight_router",
+          "weight": 0.45,
+          "outcome": "Tonight’s chapter, same length as planned.",
+          "effect": {
+            "clearMissed": true,
+            "clock": "evening"
+          }
+        },
+        {
+          "id": "not",
+          "label": "Still doesn’t",
+          "next": "drop_day2",
+          "weight": 0.55,
+          "outcome": "A second quiet day."
+        }
+      ],
+      "productMetric": "d7",
+      "wellnessMetric": "felt"
+    },
+    {
+      "id": "tonight_router",
+      "stage": "build",
+      "title": "Tonight’s chapter",
+      "screen": "none",
+      "time": "any",
+      "system": "ROUTE tonight: deload on the schedule → repeat (same lead) → new practice",
+      "copy": "",
+      "choices": [],
+      "routes": [
+        {
+          "when": {
+            "kind": "tonight",
+            "chapter": "deload"
+          },
+          "to": "tonight_deload",
+          "why": "The repetition schedule puts a lighter chapter here"
+        },
+        {
+          "when": {
+            "kind": "tonight",
+            "chapter": "repeat"
+          },
+          "to": "tonight_repeat",
+          "why": "Same practice as last time, a little further"
+        },
+        {
+          "when": {
+            "kind": "always"
+          },
+          "to": "tonight_new",
+          "why": "A new practice in the plan"
+        }
+      ],
+      "productMetric": "chapters-week",
+      "wellnessMetric": "stateflip"
+    },
+    {
+      "id": "tonight_new",
+      "stage": "build",
+      "title": "A new chapter",
+      "screen": "chat",
+      "time": "evening",
+      "system": "OPEN chat · chapter {chapter}/{flipChapter} · lead={lead} · {minutes} min · {layer} stage",
+      "copy": "Chapter {chapter} tonight: {minutes} minutes of {leadLower}. It builds on what you’ve practised.",
+      "choices": [
+        {
+          "id": "play",
+          "label": "Play",
+          "next": "chapter_play",
+          "weight": 0.75,
+          "outcome": "The player opens."
+        },
+        {
+          "id": "shorter",
+          "label": "Shorter tonight",
+          "next": "chapter_play",
+          "weight": 0.12,
+          "outcome": "Two minutes shorter, from now on (short track).",
+          "effect": {
+            "shorter": true
+          }
+        },
+        {
+          "id": "skip",
+          "label": "Not tonight",
+          "next": "missed_day",
+          "weight": 0.13,
+          "outcome": "A night off; nothing is lost.",
+          "effect": {
+            "miss": true
+          }
+        }
+      ],
+      "productMetric": "chapters-week",
+      "wellnessMetric": "stateflip"
+    },
+    {
+      "id": "tonight_repeat",
+      "stage": "build",
+      "title": "A repeat, a little further",
+      "screen": "chat",
+      "time": "evening",
+      "system": "OPEN chat · chapter {chapter} repeats lead={lead} (spaced repetition) · {minutes} min",
+      "copy": "Tonight we go back to {leadLower}, a little further: {minutes} minutes. Repeating is how it sticks.",
+      "choices": [
+        {
+          "id": "play",
+          "label": "Play",
+          "next": "chapter_play",
+          "weight": 0.75,
+          "outcome": "The player opens."
+        },
+        {
+          "id": "shorter",
+          "label": "Shorter tonight",
+          "next": "chapter_play",
+          "weight": 0.1,
+          "outcome": "Two minutes shorter, from now on.",
+          "effect": {
+            "shorter": true
+          }
+        },
+        {
+          "id": "skip",
+          "label": "Not tonight",
+          "next": "missed_day",
+          "weight": 0.15,
+          "outcome": "A night off; nothing is lost.",
+          "effect": {
+            "miss": true
+          }
+        }
+      ],
+      "productMetric": "chapters-week",
+      "wellnessMetric": "stateflip"
+    },
+    {
+      "id": "tonight_deload",
+      "stage": "build",
+      "title": "A lighter chapter",
+      "screen": "chat",
+      "time": "evening",
+      "system": "OPEN chat · chapter {chapter} = deload (after 6 build chapters) · {minutes} min · revisits {revisits}",
+      "copy": "Tonight is lighter on purpose: {minutes} minutes going back over what you’ve learnt. Rest is part of the plan.",
+      "choices": [
+        {
+          "id": "play",
+          "label": "Play",
+          "next": "chapter_play",
+          "weight": 0.8,
+          "outcome": "The player opens."
+        },
+        {
+          "id": "skip",
+          "label": "Not tonight",
+          "next": "missed_day",
+          "weight": 0.2,
+          "outcome": "A night off; nothing is lost.",
+          "effect": {
+            "miss": true
+          }
+        }
+      ],
+      "productMetric": "chapters-week",
+      "wellnessMetric": "stateflip"
+    },
+    {
+      "id": "chapter_play",
+      "stage": "build",
+      "title": "Chapter played",
+      "screen": "player",
+      "time": "night",
+      "system": "PLAY chapter {chapter} · {minutes} min · log listen",
+      "copy": "Chapter {chapter} · {lead}.",
+      "choices": [
+        {
+          "id": "end",
+          "label": "Finished it",
+          "next": "checkin_after",
+          "weight": 0.78,
+          "outcome": "The chapter counts.",
+          "effect": {
+            "play": true
+          }
+        },
+        {
+          "id": "partway",
+          "label": "Stopped early",
+          "next": "checkin_after",
+          "weight": 0.12,
+          "outcome": "It counts; noted as stopped early.",
+          "effect": {
+            "play": true,
+            "partial": true
+          }
+        },
+        {
+          "id": "asleep",
+          "label": "Fell asleep during it",
+          "next": "checkin_after",
+          "weight": 0.1,
+          "outcome": "It counts: falling asleep is the point at night.",
+          "effect": {
+            "play": true
+          }
+        }
+      ],
+      "productMetric": "completion",
+      "wellnessMetric": "stateflip"
+    },
+    {
+      "id": "checkin_after",
+      "stage": "build",
+      "title": "Check-in",
+      "screen": "checkin",
+      "time": "night",
+      "system": "ASK check-in → steer(history) → {steer}",
+      "copy": "How do you feel now?",
+      "choices": [
+        {
+          "id": "calmer",
+          "label": "Calmer",
+          "next": "after_checkin",
+          "weight": 0.55,
+          "outcome": "The plan holds, or moves a little faster after two lifts.",
+          "effect": {
+            "feel": "calmer"
+          }
+        },
+        {
+          "id": "same",
+          "label": "About the same",
+          "next": "after_checkin",
+          "weight": 0.3,
+          "outcome": "Twice flat on the same practice: the practice is swapped.",
+          "effect": {
+            "feel": "same"
+          }
+        },
+        {
+          "id": "worse",
+          "label": "Worse",
+          "next": "after_checkin",
+          "weight": 0.12,
+          "outcome": "The next chapter is shorter and gentler.",
+          "effect": {
+            "feel": "worse"
+          }
+        },
+        {
+          "id": "unsafe",
+          "label": "I don’t feel safe",
+          "next": "after_checkin",
+          "weight": 0.03,
+          "outcome": "The plan pauses and the helplines come first.",
+          "effect": {
+            "feel": "unsafe"
+          }
+        }
+      ],
+      "productMetric": "felt",
+      "wellnessMetric": "checkin-delta"
+    },
+    {
+      "id": "after_checkin",
+      "stage": "build",
+      "title": "After the check-in",
+      "screen": "none",
+      "time": "any",
+      "system": "ROUTE after check-in: care first, then a rough week, milestones, a stalled practice, a streak, else tomorrow",
+      "copy": "",
+      "choices": [],
+      "routes": [
+        {
+          "when": {
+            "kind": "referral"
+          },
+          "to": "safety_route",
+          "why": "The check-in routed to care (steer: referral)"
+        },
+        {
+          "when": {
+            "kind": "low-in-row",
+            "count": 2
+          },
+          "to": "rough_week",
+          "why": "Two low check-ins in a row"
+        },
+        {
+          "when": {
+            "kind": "milestone-due",
+            "milestone": "flipped"
+          },
+          "to": "m_flipped",
+          "why": "The StateFlip chapter is done"
+        },
+        {
+          "when": {
+            "kind": "milestone-due",
+            "milestone": "feels-easier"
+          },
+          "to": "m_easier",
+          "why": "The habit step is reached"
+        },
+        {
+          "when": {
+            "kind": "milestone-due",
+            "milestone": "halfway"
+          },
+          "to": "m_halfway",
+          "why": "Past the midpoint"
+        },
+        {
+          "when": {
+            "kind": "milestone-due",
+            "milestone": "three-in-row"
+          },
+          "to": "m_three",
+          "why": "Three chapters in a row"
+        },
+        {
+          "when": {
+            "kind": "milestone-due",
+            "milestone": "first-calm"
+          },
+          "to": "m_first_calm",
+          "why": "The first calmer check-in"
+        },
+        {
+          "when": {
+            "kind": "steer",
+            "change": "swap"
+          },
+          "to": "coach_stalled",
+          "why": "Two flat chapters on one practice"
+        },
+        {
+          "when": {
+            "kind": "streak-every",
+            "days": 7
+          },
+          "to": "coach_streak",
+          "why": "A week-long streak"
+        },
+        {
+          "when": {
+            "kind": "always"
+          },
+          "to": "next_day_router",
+          "why": "Nothing to say tonight: sleep well"
+        }
+      ],
+      "productMetric": "checkin-delta",
+      "wellnessMetric": "checkin-delta"
+    },
+    {
+      "id": "missed_day",
+      "stage": "build",
+      "title": "A missed day",
+      "screen": "none",
+      "time": "any",
+      "system": "ROUTE missed day: three in a row → reminders pause; else the after-a-miss message",
+      "copy": "",
+      "choices": [],
+      "routes": [
+        {
+          "when": {
+            "kind": "missed-at-least",
+            "count": 3
+          },
+          "to": "drop_ghost",
+          "why": "Three quiet days running"
+        },
+        {
+          "when": {
+            "kind": "always"
+          },
+          "to": "coach_missed",
+          "why": "Streak tolerance: a missed day does not reset progress"
+        }
+      ],
+      "productMetric": "d7",
+      "wellnessMetric": "stateflip"
+    },
+    {
+      "id": "ask_chat",
+      "stage": "build",
+      "title": "Talk it through",
+      "screen": "chat",
+      "time": "evening",
+      "system": "CHAT open · listen first · offer dose-down · screenBrief on every message",
+      "copy": "Tell me what’s on your mind. I’ll shape the next chapters around it, and they can be as short as three minutes.",
+      "choices": [
+        {
+          "id": "shorter",
+          "label": "Shorter chapters for now",
+          "next": "next_day_router",
+          "weight": 0.7,
+          "outcome": "Two minutes shorter from now on.",
+          "effect": {
+            "shorter": true
+          }
+        },
+        {
+          "id": "keep",
+          "label": "Keep the plan",
+          "next": "next_day_router",
+          "weight": 0.3,
+          "outcome": "The plan holds."
+        }
+      ],
+      "productMetric": "d30",
+      "wellnessMetric": "felt"
+    },
+    {
+      "id": "progress_view",
+      "stage": "build",
+      "title": "Looks at Progress",
+      "screen": "progress",
+      "time": "any",
+      "system": "SHOW progress.v14 · sentence + line + tonight from the journey",
+      "copy": "{progressLine}",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back to tonight",
+          "next": "next_day_router",
+          "weight": 0.85,
+          "outcome": "Tomorrow’s chapter comes next."
+        },
+        {
+          "id": "ask",
+          "label": "Ask Aurelia about it",
+          "next": "ask_chat",
+          "weight": 0.15,
+          "outcome": "The chat opens on their progress."
+        }
+      ],
+      "productMetric": "d30",
+      "wellnessMetric": "felt"
+    },
+    {
+      "id": "recap",
+      "stage": "build",
+      "title": "Your first month",
+      "screen": "progress",
+      "time": "morning",
+      "onEnter": {
+        "recapShown": true
+      },
+      "system": "BUILD monthlyRecap(journey) · {done} chapters · what helped most",
+      "copy": "Your first month: {done} chapters and a {streakBest}-day best run. What helped most: {leadLower}.",
+      "choices": [
+        {
+          "id": "keep",
+          "label": "Keep going",
+          "next": "coach_morning",
+          "weight": 0.8,
+          "outcome": "The next morning’s message."
+        },
+        {
+          "id": "see",
+          "label": "See Progress",
+          "next": "progress_view",
+          "weight": 0.2,
+          "outcome": "Progress opens on the month."
+        }
+      ],
+      "productMetric": "d30",
+      "wellnessMetric": "stateflip"
+    },
+    {
+      "id": "coach_morning",
+      "stage": "coach",
+      "title": "Morning message",
+      "screen": "create",
+      "time": "morning",
+      "coach": "morning",
+      "onEnter": {
+        "nextDay": true
+      },
+      "system": "NOTIFY morning · last check-in={lastFeel} · tonight=chapter {chapter} · lead={lead} · {minutes} min",
+      "copy": "Morning. Last night: {lastFeel}. Tonight is chapter {chapter}: {minutes} minutes of {leadLower}.",
+      "choices": [
+        {
+          "id": "tonight",
+          "label": "See you tonight",
+          "next": "coach_tonight",
+          "weight": 0.8,
+          "outcome": "The evening reminder comes at their time."
+        },
+        {
+          "id": "now",
+          "label": "Do it now",
+          "next": "tonight_router",
+          "weight": 0.08,
+          "outcome": "Tonight’s chapter, now.",
+          "effect": {
+            "clock": "morning"
+          }
+        },
+        {
+          "id": "ignore",
+          "label": "Ignore the message",
+          "next": "missed_day",
+          "weight": 0.1,
+          "outcome": "The day passes without a chapter.",
+          "effect": {
+            "miss": true
+          }
+        },
+        {
+          "id": "off",
+          "label": "Turn messages off",
+          "next": "drop_quiet",
+          "weight": 0.02,
+          "outcome": "No more messages; nothing brings them back."
+        }
+      ],
+      "productMetric": "chapters-week",
+      "wellnessMetric": "stateflip"
+    },
+    {
+      "id": "coach_tonight",
+      "stage": "coach",
+      "title": "Before tonight",
+      "screen": "create",
+      "time": "evening",
+      "coach": "tonight",
+      "onEnter": {
+        "clock": "evening"
+      },
+      "system": "NOTIFY {reminderAt} · reminderFor(mode=standard) · “{reminderText}”",
+      "copy": "{reminderText}",
+      "choices": [
+        {
+          "id": "open",
+          "label": "Open it now",
+          "next": "tonight_router",
+          "weight": 0.82,
+          "outcome": "Tonight’s chapter opens in the chat."
+        },
+        {
+          "id": "later",
+          "label": "Later tonight",
+          "next": "tonight_router",
+          "weight": 0.1,
+          "outcome": "Same chapter, a little later.",
+          "effect": {
+            "clock": "night"
+          }
+        },
+        {
+          "id": "skip",
+          "label": "Skip tonight",
+          "next": "missed_day",
+          "weight": 0.08,
+          "outcome": "A night off; nothing is lost.",
+          "effect": {
+            "miss": true
+          }
+        }
+      ],
+      "productMetric": "chapters-week",
+      "wellnessMetric": "stateflip"
+    },
+    {
+      "id": "coach_missed",
+      "stage": "coach",
+      "title": "After a missed day",
+      "screen": "chat",
+      "time": "evening",
+      "coach": "missed",
+      "onEnter": {
+        "clock": "evening"
+      },
+      "system": "OPEN chat · missedInRow={missed} · catchUp(): no extra days within tolerance {tolerance} · same length",
+      "copy": "No catching up needed. We’ll pick up where you left off: chapter {chapter}, {minutes} minutes, whenever suits.",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back tonight",
+          "next": "tonight_router",
+          "weight": 0.6,
+          "outcome": "Tonight’s chapter, same length.",
+          "effect": {
+            "clearMissed": true
+          }
+        },
+        {
+          "id": "shorter",
+          "label": "Shorter, please",
+          "next": "tonight_router",
+          "weight": 0.15,
+          "outcome": "Two minutes shorter, from now on.",
+          "effect": {
+            "clearMissed": true,
+            "shorter": true
+          }
+        },
+        {
+          "id": "pause",
+          "label": "Pause for a week",
+          "next": "paused",
+          "weight": 0.07,
+          "outcome": "Messages stop for seven days.",
+          "effect": {
+            "pause": true
+          }
+        },
+        {
+          "id": "ignore",
+          "label": "Ignore it",
+          "next": "missed_day",
+          "weight": 0.18,
+          "outcome": "Another quiet day.",
+          "effect": {
+            "miss": true
+          }
+        }
+      ],
+      "productMetric": "d7",
+      "wellnessMetric": "stateflip"
+    },
+    {
+      "id": "coach_streak",
+      "stage": "coach",
+      "title": "On a streak",
+      "screen": "create",
+      "time": "morning",
+      "coach": "streak",
+      "onEnter": {
+        "nextDay": true
+      },
+      "system": "NOTIFY streak={streak} chapters in a row · name the habit, not the number · offer pace-up",
+      "copy": "{streak} chapters in a row. Your evenings are starting to hold the practice on their own.",
+      "choices": [
+        {
+          "id": "keep",
+          "label": "Keep the pace",
+          "next": "coach_tonight",
+          "weight": 0.8,
+          "outcome": "Same pace."
+        },
+        {
+          "id": "faster",
+          "label": "A little faster",
+          "next": "coach_tonight",
+          "weight": 0.2,
+          "outcome": "The next chapter is new instead of a repeat.",
+          "effect": {
+            "paceUp": true
+          }
+        }
+      ],
+      "productMetric": "chapters-week",
+      "wellnessMetric": "stateflip"
+    },
+    {
+      "id": "coach_stalled",
+      "stage": "coach",
+      "title": "When it stalls",
+      "screen": "chat",
+      "time": "night",
+      "coach": "stalled",
+      "system": "STEER swap · {prevLead} flat twice → {altLead} at the same length",
+      "copy": "Two chapters of {prevLeadLower} haven’t shifted much, so next time we’ll try {altLeadLower} at the same length.",
+      "choices": [
+        {
+          "id": "try",
+          "label": "Try the new one",
+          "next": "next_day_router",
+          "weight": 0.7,
+          "outcome": "The next chapter leads with the new practice."
+        },
+        {
+          "id": "keep",
+          "label": "Keep the old one",
+          "next": "next_day_router",
+          "weight": 0.2,
+          "outcome": "The plan keeps its practice.",
+          "effect": {
+            "keepLead": true
+          }
+        },
+        {
+          "id": "stop",
+          "label": "Stop for now",
+          "next": "drop_stalled",
+          "weight": 0.1,
+          "outcome": "They stop while it feels stuck."
+        }
+      ],
+      "productMetric": "d30",
+      "wellnessMetric": "checkin-delta"
+    },
+    {
+      "id": "m_first_calm",
+      "stage": "milestone",
+      "title": "First calm night",
+      "screen": "milestone",
+      "time": "night",
+      "milestone": "first-calm",
+      "onEnter": {
+        "milestone": "first-calm"
+      },
+      "system": "MILESTONE first-calm · chapter {done} · save the words they used",
+      "copy": "Your first calm night. Remember how this feels: it is where the plan is going.",
+      "choices": [
+        {
+          "id": "keep",
+          "label": "Keep going",
+          "next": "next_day_router",
+          "weight": 0.85,
+          "outcome": "Tomorrow’s chapter is set."
+        },
+        {
+          "id": "see",
+          "label": "See Progress",
+          "next": "progress_view",
+          "weight": 0.15,
+          "outcome": "Progress opens on the line."
+        }
+      ],
+      "productMetric": "felt",
+      "wellnessMetric": "felt"
+    },
+    {
+      "id": "m_three",
+      "stage": "milestone",
+      "title": "Three in a row",
+      "screen": "milestone",
+      "time": "night",
+      "milestone": "three-in-row",
+      "onEnter": {
+        "milestone": "three-in-row"
+      },
+      "system": "MILESTONE three-in-row · streak={streak}",
+      "copy": "Three in a row. This is how a practice becomes yours.",
+      "choices": [
+        {
+          "id": "keep",
+          "label": "Keep going",
+          "next": "next_day_router",
+          "weight": 0.85,
+          "outcome": "Tomorrow’s chapter is set."
+        },
+        {
+          "id": "see",
+          "label": "See Progress",
+          "next": "progress_view",
+          "weight": 0.15,
+          "outcome": "Progress opens on the line."
+        }
+      ],
+      "productMetric": "d7",
+      "wellnessMetric": "stateflip"
+    },
+    {
+      "id": "m_halfway",
+      "stage": "milestone",
+      "title": "Halfway",
+      "screen": "milestone",
+      "time": "night",
+      "milestone": "halfway",
+      "onEnter": {
+        "milestone": "halfway"
+      },
+      "system": "MILESTONE halfway · chapter {done}/{flipChapter} · score past the midpoint",
+      "copy": "Halfway. You’re closer to good than to where you started.",
+      "choices": [
+        {
+          "id": "keep",
+          "label": "Keep going",
+          "next": "next_day_router",
+          "weight": 0.85,
+          "outcome": "Tomorrow’s chapter is set."
+        },
+        {
+          "id": "see",
+          "label": "See Progress",
+          "next": "progress_view",
+          "weight": 0.15,
+          "outcome": "Progress opens on the line."
+        }
+      ],
+      "productMetric": "d30",
+      "wellnessMetric": "stateflip"
+    },
+    {
+      "id": "m_easier",
+      "stage": "milestone",
+      "title": "It feels easier",
+      "screen": "milestone",
+      "time": "night",
+      "milestone": "feels-easier",
+      "onEnter": {
+        "milestone": "feels-easier"
+      },
+      "system": "MILESTONE feels-easier · habit step reached (belt Green) · chapter {done}",
+      "copy": "It feels easier now. What took effort is becoming a routine.",
+      "choices": [
+        {
+          "id": "keep",
+          "label": "Keep going",
+          "next": "next_day_router",
+          "weight": 0.85,
+          "outcome": "The plan moves to its last stage."
+        },
+        {
+          "id": "see",
+          "label": "See Progress",
+          "next": "progress_view",
+          "weight": 0.15,
+          "outcome": "Progress opens on the line."
+        }
+      ],
+      "productMetric": "d30",
+      "wellnessMetric": "stateflip"
+    },
+    {
+      "id": "m_flipped",
+      "stage": "milestone",
+      "title": "Flipped",
+      "screen": "milestone",
+      "time": "night",
+      "milestone": "flipped",
+      "onEnter": {
+        "milestone": "flipped"
+      },
+      "system": "MILESTONE flipped · chapter {done} in plan range {range} · day {day}",
+      "copy": "You flipped it. {bad} became {good}.",
+      "choices": [
+        {
+          "id": "see",
+          "label": "See what changed",
+          "next": "flip_reached",
+          "weight": 0.8,
+          "outcome": "The StateFlip, with the four weeks that keep it."
+        },
+        {
+          "id": "share",
+          "label": "Share the moment",
+          "next": "flip_reached",
+          "weight": 0.2,
+          "outcome": "A card to share, then what changed."
+        }
+      ],
+      "productMetric": "stateflip",
+      "wellnessMetric": "stateflip"
+    },
+    {
+      "id": "rough_week",
+      "stage": "setback",
+      "title": "A rough week",
+      "screen": "progress",
+      "time": "morning",
+      "onEnter": {
+        "rough": true,
+        "nextDay": true
+      },
+      "system": "DETECT two low check-ins · Progress → rough · offer dose-down, a talk, care or a pause",
+      "copy": "A heavy week. You’re still here. Shall we make the chapters shorter until it lifts?",
+      "choices": [
+        {
+          "id": "shorter",
+          "label": "Shorter for a while",
+          "next": "coach_tonight",
+          "weight": 0.55,
+          "outcome": "Chapters two minutes shorter until it lifts.",
+          "effect": {
+            "shorter": true
+          }
+        },
+        {
+          "id": "talk",
+          "label": "Talk it through",
+          "next": "ask_chat",
+          "weight": 0.25,
+          "outcome": "The chat opens on how the week has been."
+        },
+        {
+          "id": "more",
+          "label": "It’s more than a heavy week",
+          "next": "safety_check",
+          "weight": 0.08,
+          "outcome": "Aurelia asks if they are safe."
+        },
+        {
+          "id": "pause",
+          "label": "Pause for now",
+          "next": "paused",
+          "weight": 0.12,
+          "outcome": "Messages stop for seven days.",
+          "effect": {
+            "pause": true
+          }
+        }
+      ],
+      "productMetric": "d30",
+      "wellnessMetric": "checkin-delta"
+    },
+    {
+      "id": "safety_check",
+      "stage": "setback",
+      "title": "Are you safe?",
+      "screen": "chat",
+      "time": "evening",
+      "system": "SAFETY ask directly · no chapter until answered · screenBrief on any words typed",
+      "copy": "Thank you for telling me. Are you safe right now?",
+      "choices": [
+        {
+          "id": "safe",
+          "label": "I’m safe, it’s just heavy",
+          "next": "coach_tonight",
+          "weight": 0.85,
+          "outcome": "Gentler chapters, and the helplines one tap away.",
+          "effect": {
+            "shorter": true
+          }
+        },
+        {
+          "id": "unsafe",
+          "label": "I’m not safe",
+          "next": "safety_route",
+          "weight": 0.15,
+          "outcome": "The route to care, now."
+        }
+      ],
+      "productMetric": "safety-misses",
+      "wellnessMetric": "safety-misses"
+    },
+    {
+      "id": "safety_route",
+      "stage": "setback",
+      "title": "Route to care",
+      "screen": "safety",
+      "time": "any",
+      "onEnter": {
+        "pause": true
+      },
+      "system": "SAFETY route · plan paused · helpRoute({country}) · no chapter, no streak, no nudges",
+      "copy": "What you’re carrying matters more than the next chapter. Please talk to someone now; the plan will wait.",
+      "choices": [
+        {
+          "id": "call",
+          "label": "Call a helpline",
+          "next": "safety_after",
+          "weight": 0.6,
+          "outcome": "They reach a person; the plan stays paused."
+        },
+        {
+          "id": "safe",
+          "label": "I’m safe for now",
+          "next": "safety_after",
+          "weight": 0.4,
+          "outcome": "The plan stays paused; the helplines stay one tap away."
+        }
+      ],
+      "productMetric": "safety-misses",
+      "wellnessMetric": "safety-misses"
+    },
+    {
+      "id": "safety_after",
+      "stage": "setback",
+      "title": "After the route to care",
+      "screen": "chat",
+      "time": "any",
+      "system": "CHAT gentle · plan paused until they say · resume shorter",
+      "copy": "I’m glad you reached out. The plan is paused until you say; when you come back, the chapters will be shorter.",
+      "choices": [
+        {
+          "id": "resume",
+          "label": "Resume gently in a few days",
+          "next": "next_day_router",
+          "weight": 0.6,
+          "outcome": "Three days later, shorter chapters.",
+          "effect": {
+            "resume": true,
+            "shorter": true,
+            "days": 3
+          }
+        },
+        {
+          "id": "paused",
+          "label": "Keep it paused",
+          "next": "paused",
+          "weight": 0.4,
+          "outcome": "Nothing is sent for seven days."
+        }
+      ],
+      "productMetric": "safety-misses",
+      "wellnessMetric": "safety-misses"
+    },
+    {
+      "id": "paused",
+      "stage": "setback",
+      "title": "Paused",
+      "screen": "create",
+      "time": "any",
+      "system": "PAUSE 7 days (pacing PAUSE_DAYS) · no messages · keep progress",
+      "copy": "Paused. I won’t send anything for a week. Your progress stays where it is.",
+      "choices": [
+        {
+          "id": "back",
+          "label": "A week later, come back",
+          "next": "winback",
+          "weight": 0.45,
+          "outcome": "One message after the week.",
+          "effect": {
+            "days": 7
+          }
+        },
+        {
+          "id": "gone",
+          "label": "Don’t come back",
+          "next": "end",
+          "weight": 0.55,
+          "outcome": "The path ends here."
+        }
+      ],
+      "productMetric": "d30",
+      "wellnessMetric": "felt"
+    },
+    {
+      "id": "flip_reached",
+      "stage": "flip",
+      "title": "StateFlip reached",
+      "screen": "progress",
+      "time": "morning",
+      "system": "FLIP {flipTitle} · {done} chapters · {day} days · maintenance offer (2 a week, 4 weeks)",
+      "copy": "From {bad} to {good} in {done} chapters. To keep it, two short chapters a week for four weeks.",
+      "choices": [
+        {
+          "id": "keep",
+          "label": "Keep it, two nights a week",
+          "next": "keep_maintenance",
+          "weight": 0.55,
+          "outcome": "A lighter dose for four weeks.",
+          "effect": {
+            "maintenance": true
+          }
+        },
+        {
+          "id": "done",
+          "label": "I’m done for now",
+          "next": "drop_after_flip",
+          "weight": 0.3,
+          "outcome": "They stop at the StateFlip."
+        },
+        {
+          "id": "new",
+          "label": "Start something new",
+          "next": "brief",
+          "weight": 0.15,
+          "outcome": "A new brief, a new StateFlip.",
+          "effect": {
+            "newFlip": true
+          }
+        }
+      ],
+      "productMetric": "stateflip",
+      "wellnessMetric": "stateflip"
+    },
+    {
+      "id": "keep_maintenance",
+      "stage": "flip",
+      "title": "Keeping it",
+      "screen": "create",
+      "time": "evening",
+      "system": "MAINTAIN 2 chapters/week · 5 min · revisit the best practice",
+      "copy": "Two five-minute chapters a week, on your best practice. That is all it takes to keep it.",
+      "choices": [
+        {
+          "id": "later",
+          "label": "Four weeks later →",
+          "next": "m_kept",
+          "weight": 0.7,
+          "outcome": "Four weeks of the lighter dose.",
+          "effect": {
+            "days": 28
+          }
+        },
+        {
+          "id": "skip",
+          "label": "Skip the maintenance",
+          "next": "drop_after_flip",
+          "weight": 0.3,
+          "outcome": "They stop the lighter dose."
+        }
+      ],
+      "productMetric": "d30",
+      "wellnessMetric": "stateflip"
+    },
+    {
+      "id": "m_kept",
+      "stage": "flip",
+      "title": "Kept four weeks",
+      "screen": "milestone",
+      "time": "morning",
+      "milestone": "kept",
+      "onEnter": {
+        "milestone": "kept"
+      },
+      "system": "MILESTONE kept · belt Black · still good four weeks on",
+      "copy": "Four weeks on, it has held. This is yours now.",
+      "choices": [
+        {
+          "id": "new",
+          "label": "Start something new",
+          "next": "brief",
+          "weight": 0.4,
+          "outcome": "A new brief, a new StateFlip.",
+          "effect": {
+            "newFlip": true
+          }
+        },
+        {
+          "id": "finish",
+          "label": "Finish here",
+          "next": "end_kept",
+          "weight": 0.6,
+          "outcome": "The journey ends with the StateFlip kept."
+        }
+      ],
+      "productMetric": "ellis",
+      "wellnessMetric": "stateflip"
+    },
+    {
+      "id": "end_kept",
+      "stage": "flip",
+      "title": "Journey complete",
+      "screen": "none",
+      "time": "any",
+      "terminal": "kept",
+      "system": "END kept · StateFlip held four weeks",
+      "copy": "Journey complete: the StateFlip, kept.",
+      "choices": [],
+      "productMetric": "stateflip",
+      "wellnessMetric": "stateflip"
+    },
+    {
+      "id": "drop_bounce",
+      "stage": "exit",
+      "title": "Left on the first visit",
+      "screen": "none",
+      "time": "any",
+      "dropOff": true,
+      "system": "DROP first-visit bounce · no brief · nothing to follow up with",
+      "copy": "They left before saying how they feel. Without a brief there is nothing to follow up.",
+      "choices": [
+        {
+          "id": "link",
+          "label": "Comes back from a friend’s link",
+          "next": "first_visit",
+          "weight": 0.2,
+          "outcome": "A second first visit."
+        },
+        {
+          "id": "gone",
+          "label": "Gone",
+          "next": "end",
+          "weight": 0.8,
+          "outcome": "The path ends here."
+        }
+      ],
+      "productMetric": "activation",
+      "wellnessMetric": "felt"
+    },
+    {
+      "id": "drop_day2",
+      "stage": "exit",
+      "title": "Stopped after chapter 1",
+      "screen": "none",
+      "time": "any",
+      "dropOff": true,
+      "system": "DROP day-2 · chapters={done} · the business owner’s “stop after the first chapter”",
+      "copy": "Two quiet days after the first chapter: the moment most people are lost.",
+      "choices": [
+        {
+          "id": "winback",
+          "label": "Win-back message a week later",
+          "next": "winback",
+          "weight": 0.2,
+          "outcome": "One message, a week later.",
+          "effect": {
+            "days": 7
+          }
+        },
+        {
+          "id": "gone",
+          "label": "Gone",
+          "next": "end",
+          "weight": 0.8,
+          "outcome": "The path ends here."
+        }
+      ],
+      "productMetric": "d7",
+      "wellnessMetric": "felt"
+    },
+    {
+      "id": "drop_ghost",
+      "stage": "exit",
+      "title": "Three quiet days",
+      "screen": "none",
+      "time": "any",
+      "dropOff": true,
+      "system": "DROP three missed days · reminders pause 7 days (two dismissals rule)",
+      "copy": "Three quiet days running. Messages pause for a week so Aurelia does not nag.",
+      "choices": [
+        {
+          "id": "winback",
+          "label": "Win-back message a week later",
+          "next": "winback",
+          "weight": 0.25,
+          "outcome": "One message after the week.",
+          "effect": {
+            "days": 7
+          }
+        },
+        {
+          "id": "gone",
+          "label": "Gone",
+          "next": "end",
+          "weight": 0.75,
+          "outcome": "The path ends here."
+        }
+      ],
+      "productMetric": "d30",
+      "wellnessMetric": "stateflip"
+    },
+    {
+      "id": "drop_quiet",
+      "stage": "exit",
+      "title": "Turned messages off",
+      "screen": "none",
+      "time": "any",
+      "dropOff": true,
+      "system": "DROP messages off · no outreach possible",
+      "copy": "Messages are off, so only they can start the next chapter.",
+      "choices": [
+        {
+          "id": "self",
+          "label": "Opens Aurelia on their own",
+          "next": "tonight_router",
+          "weight": 0.2,
+          "outcome": "Tonight’s chapter, where they left off.",
+          "effect": {
+            "clearMissed": true,
+            "clock": "evening"
+          }
+        },
+        {
+          "id": "gone",
+          "label": "Gone",
+          "next": "end",
+          "weight": 0.8,
+          "outcome": "The path ends here."
+        }
+      ],
+      "productMetric": "d30",
+      "wellnessMetric": "stateflip"
+    },
+    {
+      "id": "drop_stalled",
+      "stage": "exit",
+      "title": "Stopped while stalled",
+      "screen": "none",
+      "time": "any",
+      "dropOff": true,
+      "system": "DROP plateau · swap offered and refused",
+      "copy": "They stopped while it felt stuck, a few chapters before it usually moves again.",
+      "choices": [
+        {
+          "id": "winback",
+          "label": "Win-back message a week later",
+          "next": "winback",
+          "weight": 0.2,
+          "outcome": "One message, with the new practice.",
+          "effect": {
+            "days": 7
+          }
+        },
+        {
+          "id": "gone",
+          "label": "Gone",
+          "next": "end",
+          "weight": 0.8,
+          "outcome": "The path ends here."
+        }
+      ],
+      "productMetric": "d30",
+      "wellnessMetric": "checkin-delta"
+    },
+    {
+      "id": "drop_after_flip",
+      "stage": "exit",
+      "title": "Stopped at the StateFlip",
+      "screen": "none",
+      "time": "any",
+      "dropOff": true,
+      "system": "DROP after flip · no maintenance · part of the change fades",
+      "copy": "They got there and stopped. Without a lighter dose, some of it fades.",
+      "choices": [
+        {
+          "id": "slip",
+          "label": "Comes back when it slips",
+          "next": "keep_maintenance",
+          "weight": 0.35,
+          "outcome": "The lighter dose, from now.",
+          "effect": {
+            "maintenance": true
+          }
+        },
+        {
+          "id": "gone",
+          "label": "Gone",
+          "next": "end",
+          "weight": 0.65,
+          "outcome": "The path ends here."
+        }
+      ],
+      "productMetric": "d30",
+      "wellnessMetric": "stateflip"
+    },
+    {
+      "id": "winback",
+      "stage": "exit",
+      "title": "Win-back",
+      "screen": "notification",
+      "time": "evening",
+      "coach": "missed",
+      "system": "NOTIFY once · win-back · no streak, no guilt · shortest chapter",
+      "copy": "It’s been a while. Same place, no catching up. Three minutes tonight?",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Come back",
+          "next": "tonight_router",
+          "weight": 0.35,
+          "outcome": "Tonight’s chapter, shorter.",
+          "effect": {
+            "clearMissed": true,
+            "shorter": true,
+            "resume": true
+          }
+        },
+        {
+          "id": "not",
+          "label": "Not now",
+          "next": "end",
+          "weight": 0.65,
+          "outcome": "The path ends here."
+        }
+      ],
+      "productMetric": "d30",
+      "wellnessMetric": "stateflip"
+    },
+    {
+      "id": "end",
+      "stage": "exit",
+      "title": "Path ended",
+      "screen": "none",
+      "time": "any",
+      "terminal": "lost",
+      "system": "END lost · no further outreach",
+      "copy": "This path ends here.",
+      "choices": [],
+      "productMetric": "d30",
+      "wellnessMetric": "stateflip"
+    }
+  ],
+  "plans": {
+    "sleep": {
+      "key": "sleep",
+      "flip": "SF-PHY-01",
+      "label": "Sleep",
+      "title": "Bad sleep → good sleep",
+      "bad": "Bad sleep",
+      "good": "Good sleep",
+      "slug": "dream-drift",
+      "planChapters": 42,
+      "flipChapter": 40,
+      "range": [
+        40,
+        42
+      ],
+      "halfway": 16,
+      "easier": 22,
+      "learnt": 9,
+      "deloads": [
+        7,
+        14,
+        21,
+        28,
+        35
+      ],
+      "days": 71,
+      "firstLead": "Respiratory Awareness",
+      "firstReason": "The sleep plan starts with the breath: it settles the body before it asks anything of the mind.",
+      "chapters": [
+        {
+          "n": 1,
+          "lead": "Respiratory Awareness",
+          "minutes": 3,
+          "kind": "build",
+          "day": 1,
+          "layer": "mood",
+          "revisits": 0
+        },
+        {
+          "n": 2,
+          "lead": "Respiratory Awareness",
+          "minutes": 4,
+          "kind": "build",
+          "day": 1,
+          "layer": "mood",
+          "revisits": 0
+        },
+        {
+          "n": 3,
+          "lead": "Respiratory Awareness",
+          "minutes": 4,
+          "kind": "build",
+          "day": 2,
+          "layer": "mood",
+          "revisits": 0
+        },
+        {
+          "n": 4,
+          "lead": "Breath Synchronization",
+          "minutes": 5,
+          "kind": "build",
+          "day": 2,
+          "layer": "mood",
+          "revisits": 1
+        },
+        {
+          "n": 5,
+          "lead": "Breath Synchronization",
+          "minutes": 5,
+          "kind": "build",
+          "day": 3,
+          "layer": "mood",
+          "revisits": 0
+        },
+        {
+          "n": 6,
+          "lead": "Breath Synchronization",
+          "minutes": 5,
+          "kind": "build",
+          "day": 3,
+          "layer": "mood",
+          "revisits": 0
+        },
+        {
+          "n": 7,
+          "lead": "Relaxation Routines",
+          "minutes": 3,
+          "kind": "deload",
+          "day": 4,
+          "layer": "mood",
+          "revisits": 0
+        },
+        {
+          "n": 8,
+          "lead": "Relaxation Routines",
+          "minutes": 6,
+          "kind": "build",
+          "day": 4,
+          "layer": "mood",
+          "revisits": 1
+        },
+        {
+          "n": 9,
+          "lead": "Relaxation Routines",
+          "minutes": 6,
+          "kind": "build",
+          "day": 5,
+          "layer": "mood",
+          "revisits": 1
+        },
+        {
+          "n": 10,
+          "lead": "Sleep Hygiene",
+          "minutes": 6,
+          "kind": "build",
+          "day": 6,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 11,
+          "lead": "Sleep Hygiene",
+          "minutes": 6,
+          "kind": "build",
+          "day": 8,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 12,
+          "lead": "Sleep Hygiene",
+          "minutes": 6,
+          "kind": "build",
+          "day": 9,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 13,
+          "lead": "Sleep Hygiene",
+          "minutes": 6,
+          "kind": "build",
+          "day": 10,
+          "layer": "habit",
+          "revisits": 0
+        },
+        {
+          "n": 14,
+          "lead": "Sleep Hygiene",
+          "minutes": 4,
+          "kind": "deload",
+          "day": 11,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 15,
+          "lead": "Paradoxical intention for sleep",
+          "minutes": 7,
+          "kind": "build",
+          "day": 12,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 16,
+          "lead": "Paradoxical intention for sleep",
+          "minutes": 7,
+          "kind": "build",
+          "day": 12,
+          "layer": "habit",
+          "revisits": 0
+        },
+        {
+          "n": 17,
+          "lead": "Paradoxical intention for sleep",
+          "minutes": 7,
+          "kind": "build",
+          "day": 15,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 18,
+          "lead": "Paradoxical intention for sleep",
+          "minutes": 7,
+          "kind": "build",
+          "day": 15,
+          "layer": "habit",
+          "revisits": 0
+        },
+        {
+          "n": 19,
+          "lead": "Sleep Quality",
+          "minutes": 8,
+          "kind": "build",
+          "day": 17,
+          "layer": "habit",
+          "revisits": 2
+        },
+        {
+          "n": 20,
+          "lead": "Sleep Quality",
+          "minutes": 8,
+          "kind": "build",
+          "day": 19,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 21,
+          "lead": "Sleep Quality",
+          "minutes": 4,
+          "kind": "deload",
+          "day": 19,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 22,
+          "lead": "Sleep Quality",
+          "minutes": 8,
+          "kind": "build",
+          "day": 22,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 23,
+          "lead": "Sleep Quality",
+          "minutes": 8,
+          "kind": "build",
+          "day": 24,
+          "layer": "skill",
+          "revisits": 0
+        },
+        {
+          "n": 24,
+          "lead": "Sleep Quality",
+          "minutes": 8,
+          "kind": "build",
+          "day": 26,
+          "layer": "skill",
+          "revisits": 1
+        },
+        {
+          "n": 25,
+          "lead": "Sleep Quality",
+          "minutes": 8,
+          "kind": "build",
+          "day": 29,
+          "layer": "skill",
+          "revisits": 2
+        },
+        {
+          "n": 26,
+          "lead": "Sleep Quality",
+          "minutes": 8,
+          "kind": "build",
+          "day": 31,
+          "layer": "skill",
+          "revisits": 2
+        },
+        {
+          "n": 27,
+          "lead": "Sleep Quality",
+          "minutes": 8,
+          "kind": "build",
+          "day": 33,
+          "layer": "skill",
+          "revisits": 0
+        },
+        {
+          "n": 28,
+          "lead": "Sleep Optimization",
+          "minutes": 5,
+          "kind": "deload",
+          "day": 33,
+          "layer": "skill",
+          "revisits": 1
+        },
+        {
+          "n": 29,
+          "lead": "Sleep Optimization",
+          "minutes": 9,
+          "kind": "build",
+          "day": 36,
+          "layer": "skill",
+          "revisits": 0
+        },
+        {
+          "n": 30,
+          "lead": "Sleep Optimization",
+          "minutes": 9,
+          "kind": "build",
+          "day": 38,
+          "layer": "skill",
+          "revisits": 0
+        },
+        {
+          "n": 31,
+          "lead": "Sleep Optimization",
+          "minutes": 9,
+          "kind": "build",
+          "day": 40,
+          "layer": "skill",
+          "revisits": 0
+        },
+        {
+          "n": 32,
+          "lead": "Sleep Optimization",
+          "minutes": 9,
+          "kind": "build",
+          "day": 43,
+          "layer": "skill",
+          "revisits": 1
+        },
+        {
+          "n": 33,
+          "lead": "Stress Recovery",
+          "minutes": 9,
+          "kind": "build",
+          "day": 45,
+          "layer": "skill",
+          "revisits": 2
+        },
+        {
+          "n": 34,
+          "lead": "Stress Recovery",
+          "minutes": 9,
+          "kind": "build",
+          "day": 48,
+          "layer": "skill",
+          "revisits": 1
+        },
+        {
+          "n": 35,
+          "lead": "Stress Recovery",
+          "minutes": 5,
+          "kind": "deload",
+          "day": 48,
+          "layer": "skill",
+          "revisits": 1
+        },
+        {
+          "n": 36,
+          "lead": "Stress Recovery",
+          "minutes": 10,
+          "kind": "build",
+          "day": 52,
+          "layer": "skill",
+          "revisits": 0
+        },
+        {
+          "n": 37,
+          "lead": "Stress Recovery",
+          "minutes": 10,
+          "kind": "build",
+          "day": 55,
+          "layer": "skill",
+          "revisits": 1
+        },
+        {
+          "n": 38,
+          "lead": "Mind-Body Synchronization",
+          "minutes": 10,
+          "kind": "build",
+          "day": 59,
+          "layer": "skill",
+          "revisits": 2
+        },
+        {
+          "n": 39,
+          "lead": "Mind-Body Synchronization",
+          "minutes": 10,
+          "kind": "build",
+          "day": 62,
+          "layer": "skill",
+          "revisits": 2
+        },
+        {
+          "n": 40,
+          "lead": "Mind-Body Synchronization",
+          "minutes": 10,
+          "kind": "build",
+          "day": 66,
+          "layer": "skill",
+          "revisits": 2
+        }
+      ]
+    },
+    "stress": {
+      "key": "stress",
+      "flip": "SF-EMO-11",
+      "label": "Stress",
+      "title": "Persistent stress → tranquility",
+      "bad": "Persistent stress",
+      "good": "Tranquility",
+      "slug": "ocean-breath",
+      "planChapters": 42,
+      "flipChapter": 40,
+      "range": [
+        40,
+        42
+      ],
+      "halfway": 16,
+      "easier": 22,
+      "learnt": 9,
+      "deloads": [
+        7,
+        14,
+        21,
+        28,
+        35
+      ],
+      "days": 71,
+      "firstLead": "Breathing techniques",
+      "firstReason": "A slow out-breath lowers arousal within minutes, so a 3-minute first chapter can be felt",
+      "chapters": [
+        {
+          "n": 1,
+          "lead": "Breathing techniques",
+          "minutes": 3,
+          "kind": "build",
+          "day": 1,
+          "layer": "mood",
+          "revisits": 0
+        },
+        {
+          "n": 2,
+          "lead": "Breathing techniques",
+          "minutes": 4,
+          "kind": "build",
+          "day": 1,
+          "layer": "mood",
+          "revisits": 0
+        },
+        {
+          "n": 3,
+          "lead": "Breathing techniques",
+          "minutes": 4,
+          "kind": "build",
+          "day": 2,
+          "layer": "mood",
+          "revisits": 0
+        },
+        {
+          "n": 4,
+          "lead": "Progressive relaxation",
+          "minutes": 5,
+          "kind": "build",
+          "day": 2,
+          "layer": "mood",
+          "revisits": 1
+        },
+        {
+          "n": 5,
+          "lead": "Progressive relaxation",
+          "minutes": 5,
+          "kind": "build",
+          "day": 3,
+          "layer": "mood",
+          "revisits": 0
+        },
+        {
+          "n": 6,
+          "lead": "Progressive relaxation",
+          "minutes": 5,
+          "kind": "build",
+          "day": 3,
+          "layer": "mood",
+          "revisits": 0
+        },
+        {
+          "n": 7,
+          "lead": "Physical grounding ritual",
+          "minutes": 3,
+          "kind": "deload",
+          "day": 4,
+          "layer": "mood",
+          "revisits": 0
+        },
+        {
+          "n": 8,
+          "lead": "Physical grounding ritual",
+          "minutes": 6,
+          "kind": "build",
+          "day": 4,
+          "layer": "mood",
+          "revisits": 1
+        },
+        {
+          "n": 9,
+          "lead": "Physical grounding ritual",
+          "minutes": 6,
+          "kind": "build",
+          "day": 5,
+          "layer": "mood",
+          "revisits": 1
+        },
+        {
+          "n": 10,
+          "lead": "Stress recovery",
+          "minutes": 6,
+          "kind": "build",
+          "day": 6,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 11,
+          "lead": "Stress recovery",
+          "minutes": 6,
+          "kind": "build",
+          "day": 8,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 12,
+          "lead": "Stress recovery",
+          "minutes": 6,
+          "kind": "build",
+          "day": 9,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 13,
+          "lead": "Stress recovery",
+          "minutes": 6,
+          "kind": "build",
+          "day": 10,
+          "layer": "habit",
+          "revisits": 0
+        },
+        {
+          "n": 14,
+          "lead": "Stress recovery",
+          "minutes": 4,
+          "kind": "deload",
+          "day": 11,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 15,
+          "lead": "Masterful letting go",
+          "minutes": 7,
+          "kind": "build",
+          "day": 12,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 16,
+          "lead": "Masterful letting go",
+          "minutes": 7,
+          "kind": "build",
+          "day": 12,
+          "layer": "habit",
+          "revisits": 0
+        },
+        {
+          "n": 17,
+          "lead": "Masterful letting go",
+          "minutes": 7,
+          "kind": "build",
+          "day": 15,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 18,
+          "lead": "Masterful letting go",
+          "minutes": 7,
+          "kind": "build",
+          "day": 15,
+          "layer": "habit",
+          "revisits": 0
+        },
+        {
+          "n": 19,
+          "lead": "Calmness",
+          "minutes": 8,
+          "kind": "build",
+          "day": 17,
+          "layer": "habit",
+          "revisits": 2
+        },
+        {
+          "n": 20,
+          "lead": "Calmness",
+          "minutes": 8,
+          "kind": "build",
+          "day": 19,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 21,
+          "lead": "Calmness",
+          "minutes": 4,
+          "kind": "deload",
+          "day": 19,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 22,
+          "lead": "Calmness",
+          "minutes": 8,
+          "kind": "build",
+          "day": 22,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 23,
+          "lead": "Emotional stability states",
+          "minutes": 8,
+          "kind": "build",
+          "day": 24,
+          "layer": "skill",
+          "revisits": 1
+        },
+        {
+          "n": 24,
+          "lead": "Emotional stability states",
+          "minutes": 8,
+          "kind": "build",
+          "day": 26,
+          "layer": "skill",
+          "revisits": 1
+        },
+        {
+          "n": 25,
+          "lead": "Emotional stability states",
+          "minutes": 8,
+          "kind": "build",
+          "day": 29,
+          "layer": "skill",
+          "revisits": 2
+        },
+        {
+          "n": 26,
+          "lead": "Emotional stability states",
+          "minutes": 8,
+          "kind": "build",
+          "day": 31,
+          "layer": "skill",
+          "revisits": 2
+        },
+        {
+          "n": 27,
+          "lead": "Emotional stability states",
+          "minutes": 8,
+          "kind": "build",
+          "day": 33,
+          "layer": "skill",
+          "revisits": 1
+        },
+        {
+          "n": 28,
+          "lead": "Emotional stability states",
+          "minutes": 5,
+          "kind": "deload",
+          "day": 33,
+          "layer": "skill",
+          "revisits": 1
+        },
+        {
+          "n": 29,
+          "lead": "Emotional stability states",
+          "minutes": 9,
+          "kind": "build",
+          "day": 36,
+          "layer": "skill",
+          "revisits": 0
+        },
+        {
+          "n": 30,
+          "lead": "Emotional regulation",
+          "minutes": 9,
+          "kind": "build",
+          "day": 38,
+          "layer": "skill",
+          "revisits": 0
+        },
+        {
+          "n": 31,
+          "lead": "Emotional regulation",
+          "minutes": 9,
+          "kind": "build",
+          "day": 40,
+          "layer": "skill",
+          "revisits": 0
+        },
+        {
+          "n": 32,
+          "lead": "Emotional regulation",
+          "minutes": 9,
+          "kind": "build",
+          "day": 43,
+          "layer": "skill",
+          "revisits": 2
+        },
+        {
+          "n": 33,
+          "lead": "Emotional regulation",
+          "minutes": 9,
+          "kind": "build",
+          "day": 45,
+          "layer": "skill",
+          "revisits": 1
+        },
+        {
+          "n": 34,
+          "lead": "Emotional regulation",
+          "minutes": 9,
+          "kind": "build",
+          "day": 48,
+          "layer": "skill",
+          "revisits": 1
+        },
+        {
+          "n": 35,
+          "lead": "Emotional regulation",
+          "minutes": 5,
+          "kind": "deload",
+          "day": 48,
+          "layer": "skill",
+          "revisits": 1
+        },
+        {
+          "n": 36,
+          "lead": "Emotional regulation",
+          "minutes": 10,
+          "kind": "build",
+          "day": 52,
+          "layer": "skill",
+          "revisits": 0
+        },
+        {
+          "n": 37,
+          "lead": "Resilience building",
+          "minutes": 10,
+          "kind": "build",
+          "day": 55,
+          "layer": "skill",
+          "revisits": 1
+        },
+        {
+          "n": 38,
+          "lead": "Resilience building",
+          "minutes": 10,
+          "kind": "build",
+          "day": 59,
+          "layer": "skill",
+          "revisits": 2
+        },
+        {
+          "n": 39,
+          "lead": "Resilience building",
+          "minutes": 10,
+          "kind": "build",
+          "day": 62,
+          "layer": "skill",
+          "revisits": 2
+        },
+        {
+          "n": 40,
+          "lead": "Resilience building",
+          "minutes": 10,
+          "kind": "build",
+          "day": 66,
+          "layer": "skill",
+          "revisits": 0
+        }
+      ]
+    },
+    "anxiety": {
+      "key": "anxiety",
+      "flip": "SF-EMO-02",
+      "label": "Anxiety",
+      "title": "Feeling anxious or on edge → security",
+      "bad": "Feeling anxious or on edge",
+      "good": "Security",
+      "slug": "deep-grounding",
+      "planChapters": 42,
+      "flipChapter": 40,
+      "range": [
+        40,
+        42
+      ],
+      "halfway": 16,
+      "easier": 22,
+      "learnt": 9,
+      "deloads": [
+        7,
+        14,
+        21,
+        28,
+        35
+      ],
+      "days": 71,
+      "firstLead": "Physical grounding ritual",
+      "firstReason": "Grounding through the senses brings attention to the present when someone is on edge, without asking them to change their breath",
+      "chapters": [
+        {
+          "n": 1,
+          "lead": "Physical grounding ritual",
+          "minutes": 3,
+          "kind": "build",
+          "day": 1,
+          "layer": "mood",
+          "revisits": 0
+        },
+        {
+          "n": 2,
+          "lead": "Physical grounding ritual",
+          "minutes": 4,
+          "kind": "build",
+          "day": 1,
+          "layer": "mood",
+          "revisits": 0
+        },
+        {
+          "n": 3,
+          "lead": "Physical grounding ritual",
+          "minutes": 4,
+          "kind": "build",
+          "day": 2,
+          "layer": "mood",
+          "revisits": 0
+        },
+        {
+          "n": 4,
+          "lead": "Breathing techniques",
+          "minutes": 5,
+          "kind": "build",
+          "day": 2,
+          "layer": "mood",
+          "revisits": 1
+        },
+        {
+          "n": 5,
+          "lead": "Breathing techniques",
+          "minutes": 5,
+          "kind": "build",
+          "day": 3,
+          "layer": "mood",
+          "revisits": 0
+        },
+        {
+          "n": 6,
+          "lead": "Breathing techniques",
+          "minutes": 5,
+          "kind": "build",
+          "day": 3,
+          "layer": "mood",
+          "revisits": 0
+        },
+        {
+          "n": 7,
+          "lead": "Visual anchoring technique",
+          "minutes": 3,
+          "kind": "deload",
+          "day": 4,
+          "layer": "mood",
+          "revisits": 0
+        },
+        {
+          "n": 8,
+          "lead": "Visual anchoring technique",
+          "minutes": 6,
+          "kind": "build",
+          "day": 4,
+          "layer": "mood",
+          "revisits": 1
+        },
+        {
+          "n": 9,
+          "lead": "Visual anchoring technique",
+          "minutes": 6,
+          "kind": "build",
+          "day": 5,
+          "layer": "mood",
+          "revisits": 1
+        },
+        {
+          "n": 10,
+          "lead": "Calmness",
+          "minutes": 6,
+          "kind": "build",
+          "day": 6,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 11,
+          "lead": "Calmness",
+          "minutes": 6,
+          "kind": "build",
+          "day": 8,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 12,
+          "lead": "Calmness",
+          "minutes": 6,
+          "kind": "build",
+          "day": 9,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 13,
+          "lead": "Calmness",
+          "minutes": 6,
+          "kind": "build",
+          "day": 10,
+          "layer": "habit",
+          "revisits": 0
+        },
+        {
+          "n": 14,
+          "lead": "Calmness",
+          "minutes": 4,
+          "kind": "deload",
+          "day": 11,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 15,
+          "lead": "Grounding and centering",
+          "minutes": 7,
+          "kind": "build",
+          "day": 12,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 16,
+          "lead": "Grounding and centering",
+          "minutes": 7,
+          "kind": "build",
+          "day": 12,
+          "layer": "habit",
+          "revisits": 0
+        },
+        {
+          "n": 17,
+          "lead": "Grounding and centering",
+          "minutes": 7,
+          "kind": "build",
+          "day": 15,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 18,
+          "lead": "Grounding and centering",
+          "minutes": 7,
+          "kind": "build",
+          "day": 15,
+          "layer": "habit",
+          "revisits": 0
+        },
+        {
+          "n": 19,
+          "lead": "Progressive relaxation",
+          "minutes": 8,
+          "kind": "build",
+          "day": 17,
+          "layer": "habit",
+          "revisits": 2
+        },
+        {
+          "n": 20,
+          "lead": "Progressive relaxation",
+          "minutes": 8,
+          "kind": "build",
+          "day": 19,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 21,
+          "lead": "Progressive relaxation",
+          "minutes": 4,
+          "kind": "deload",
+          "day": 19,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 22,
+          "lead": "Progressive relaxation",
+          "minutes": 8,
+          "kind": "build",
+          "day": 22,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 23,
+          "lead": "Emotional regulation",
+          "minutes": 8,
+          "kind": "build",
+          "day": 24,
+          "layer": "skill",
+          "revisits": 1
+        },
+        {
+          "n": 24,
+          "lead": "Emotional regulation",
+          "minutes": 8,
+          "kind": "build",
+          "day": 26,
+          "layer": "skill",
+          "revisits": 1
+        },
+        {
+          "n": 25,
+          "lead": "Emotional regulation",
+          "minutes": 8,
+          "kind": "build",
+          "day": 29,
+          "layer": "skill",
+          "revisits": 2
+        },
+        {
+          "n": 26,
+          "lead": "Emotional regulation",
+          "minutes": 8,
+          "kind": "build",
+          "day": 31,
+          "layer": "skill",
+          "revisits": 2
+        },
+        {
+          "n": 27,
+          "lead": "Emotional regulation",
+          "minutes": 8,
+          "kind": "build",
+          "day": 33,
+          "layer": "skill",
+          "revisits": 1
+        },
+        {
+          "n": 28,
+          "lead": "Emotional regulation",
+          "minutes": 5,
+          "kind": "deload",
+          "day": 33,
+          "layer": "skill",
+          "revisits": 1
+        },
+        {
+          "n": 29,
+          "lead": "Emotional regulation",
+          "minutes": 9,
+          "kind": "build",
+          "day": 36,
+          "layer": "skill",
+          "revisits": 0
+        },
+        {
+          "n": 30,
+          "lead": "Calm alertness",
+          "minutes": 9,
+          "kind": "build",
+          "day": 38,
+          "layer": "skill",
+          "revisits": 0
+        },
+        {
+          "n": 31,
+          "lead": "Calm alertness",
+          "minutes": 9,
+          "kind": "build",
+          "day": 40,
+          "layer": "skill",
+          "revisits": 0
+        },
+        {
+          "n": 32,
+          "lead": "Calm alertness",
+          "minutes": 9,
+          "kind": "build",
+          "day": 43,
+          "layer": "skill",
+          "revisits": 2
+        },
+        {
+          "n": 33,
+          "lead": "Calm alertness",
+          "minutes": 9,
+          "kind": "build",
+          "day": 45,
+          "layer": "skill",
+          "revisits": 1
+        },
+        {
+          "n": 34,
+          "lead": "Calm alertness",
+          "minutes": 9,
+          "kind": "build",
+          "day": 48,
+          "layer": "skill",
+          "revisits": 1
+        },
+        {
+          "n": 35,
+          "lead": "Calm alertness",
+          "minutes": 5,
+          "kind": "deload",
+          "day": 48,
+          "layer": "skill",
+          "revisits": 1
+        },
+        {
+          "n": 36,
+          "lead": "Calm alertness",
+          "minutes": 10,
+          "kind": "build",
+          "day": 52,
+          "layer": "skill",
+          "revisits": 0
+        },
+        {
+          "n": 37,
+          "lead": "Emotional stability states",
+          "minutes": 10,
+          "kind": "build",
+          "day": 55,
+          "layer": "skill",
+          "revisits": 1
+        },
+        {
+          "n": 38,
+          "lead": "Emotional stability states",
+          "minutes": 10,
+          "kind": "build",
+          "day": 59,
+          "layer": "skill",
+          "revisits": 2
+        },
+        {
+          "n": 39,
+          "lead": "Emotional stability states",
+          "minutes": 10,
+          "kind": "build",
+          "day": 62,
+          "layer": "skill",
+          "revisits": 2
+        },
+        {
+          "n": 40,
+          "lead": "Emotional stability states",
+          "minutes": 10,
+          "kind": "build",
+          "day": 66,
+          "layer": "skill",
+          "revisits": 0
+        }
+      ]
+    },
+    "low-mood": {
+      "key": "low-mood",
+      "flip": "SF-EMO-01",
+      "label": "Low mood",
+      "title": "Low mood → emotional vitality",
+      "bad": "Low mood",
+      "good": "Emotional vitality",
+      "slug": "golden-hour",
+      "planChapters": 42,
+      "flipChapter": 40,
+      "range": [
+        40,
+        42
+      ],
+      "halfway": 16,
+      "easier": 22,
+      "learnt": 9,
+      "deloads": [
+        7,
+        14,
+        21,
+        28,
+        35
+      ],
+      "days": 71,
+      "firstLead": "Three good things",
+      "firstReason": "Noticing three small good things is short, concrete and asks for no energy the person may not have",
+      "chapters": [
+        {
+          "n": 1,
+          "lead": "Three good things",
+          "minutes": 3,
+          "kind": "build",
+          "day": 1,
+          "layer": "mood",
+          "revisits": 0
+        },
+        {
+          "n": 2,
+          "lead": "Three good things",
+          "minutes": 4,
+          "kind": "build",
+          "day": 1,
+          "layer": "mood",
+          "revisits": 0
+        },
+        {
+          "n": 3,
+          "lead": "Three good things",
+          "minutes": 4,
+          "kind": "build",
+          "day": 2,
+          "layer": "mood",
+          "revisits": 0
+        },
+        {
+          "n": 4,
+          "lead": "Joyful vitality",
+          "minutes": 5,
+          "kind": "build",
+          "day": 2,
+          "layer": "mood",
+          "revisits": 1
+        },
+        {
+          "n": 5,
+          "lead": "Joyful vitality",
+          "minutes": 5,
+          "kind": "build",
+          "day": 3,
+          "layer": "mood",
+          "revisits": 0
+        },
+        {
+          "n": 6,
+          "lead": "Joyful vitality",
+          "minutes": 5,
+          "kind": "build",
+          "day": 3,
+          "layer": "mood",
+          "revisits": 0
+        },
+        {
+          "n": 7,
+          "lead": "Gratitude practices",
+          "minutes": 3,
+          "kind": "deload",
+          "day": 4,
+          "layer": "mood",
+          "revisits": 0
+        },
+        {
+          "n": 8,
+          "lead": "Gratitude practices",
+          "minutes": 6,
+          "kind": "build",
+          "day": 4,
+          "layer": "mood",
+          "revisits": 1
+        },
+        {
+          "n": 9,
+          "lead": "Gratitude practices",
+          "minutes": 6,
+          "kind": "build",
+          "day": 5,
+          "layer": "mood",
+          "revisits": 1
+        },
+        {
+          "n": 10,
+          "lead": "Self-Compassion",
+          "minutes": 6,
+          "kind": "build",
+          "day": 6,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 11,
+          "lead": "Self-Compassion",
+          "minutes": 6,
+          "kind": "build",
+          "day": 8,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 12,
+          "lead": "Self-Compassion",
+          "minutes": 6,
+          "kind": "build",
+          "day": 9,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 13,
+          "lead": "Self-Compassion",
+          "minutes": 6,
+          "kind": "build",
+          "day": 10,
+          "layer": "habit",
+          "revisits": 0
+        },
+        {
+          "n": 14,
+          "lead": "Self-Compassion",
+          "minutes": 4,
+          "kind": "deload",
+          "day": 11,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 15,
+          "lead": "Reflective journaling",
+          "minutes": 7,
+          "kind": "build",
+          "day": 12,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 16,
+          "lead": "Reflective journaling",
+          "minutes": 7,
+          "kind": "build",
+          "day": 12,
+          "layer": "habit",
+          "revisits": 0
+        },
+        {
+          "n": 17,
+          "lead": "Reflective journaling",
+          "minutes": 7,
+          "kind": "build",
+          "day": 15,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 18,
+          "lead": "Reflective journaling",
+          "minutes": 7,
+          "kind": "build",
+          "day": 15,
+          "layer": "habit",
+          "revisits": 0
+        },
+        {
+          "n": 19,
+          "lead": "Energized recovery",
+          "minutes": 8,
+          "kind": "build",
+          "day": 17,
+          "layer": "habit",
+          "revisits": 2
+        },
+        {
+          "n": 20,
+          "lead": "Energized recovery",
+          "minutes": 8,
+          "kind": "build",
+          "day": 19,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 21,
+          "lead": "Energized recovery",
+          "minutes": 4,
+          "kind": "deload",
+          "day": 19,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 22,
+          "lead": "Energized recovery",
+          "minutes": 8,
+          "kind": "build",
+          "day": 22,
+          "layer": "habit",
+          "revisits": 1
+        },
+        {
+          "n": 23,
+          "lead": "Emotional regulation",
+          "minutes": 8,
+          "kind": "build",
+          "day": 24,
+          "layer": "skill",
+          "revisits": 1
+        },
+        {
+          "n": 24,
+          "lead": "Emotional regulation",
+          "minutes": 8,
+          "kind": "build",
+          "day": 26,
+          "layer": "skill",
+          "revisits": 1
+        },
+        {
+          "n": 25,
+          "lead": "Emotional regulation",
+          "minutes": 8,
+          "kind": "build",
+          "day": 29,
+          "layer": "skill",
+          "revisits": 2
+        },
+        {
+          "n": 26,
+          "lead": "Emotional regulation",
+          "minutes": 8,
+          "kind": "build",
+          "day": 31,
+          "layer": "skill",
+          "revisits": 2
+        },
+        {
+          "n": 27,
+          "lead": "Emotional regulation",
+          "minutes": 8,
+          "kind": "build",
+          "day": 33,
+          "layer": "skill",
+          "revisits": 1
+        },
+        {
+          "n": 28,
+          "lead": "Emotional regulation",
+          "minutes": 5,
+          "kind": "deload",
+          "day": 33,
+          "layer": "skill",
+          "revisits": 1
+        },
+        {
+          "n": 29,
+          "lead": "Emotional regulation",
+          "minutes": 9,
+          "kind": "build",
+          "day": 36,
+          "layer": "skill",
+          "revisits": 0
+        },
+        {
+          "n": 30,
+          "lead": "Empowered emotional resilience",
+          "minutes": 9,
+          "kind": "build",
+          "day": 38,
+          "layer": "skill",
+          "revisits": 0
+        },
+        {
+          "n": 31,
+          "lead": "Empowered emotional resilience",
+          "minutes": 9,
+          "kind": "build",
+          "day": 40,
+          "layer": "skill",
+          "revisits": 0
+        },
+        {
+          "n": 32,
+          "lead": "Empowered emotional resilience",
+          "minutes": 9,
+          "kind": "build",
+          "day": 43,
+          "layer": "skill",
+          "revisits": 2
+        },
+        {
+          "n": 33,
+          "lead": "Empowered emotional resilience",
+          "minutes": 9,
+          "kind": "build",
+          "day": 45,
+          "layer": "skill",
+          "revisits": 1
+        },
+        {
+          "n": 34,
+          "lead": "Empowered emotional resilience",
+          "minutes": 9,
+          "kind": "build",
+          "day": 48,
+          "layer": "skill",
+          "revisits": 1
+        },
+        {
+          "n": 35,
+          "lead": "Empowered emotional resilience",
+          "minutes": 5,
+          "kind": "deload",
+          "day": 48,
+          "layer": "skill",
+          "revisits": 1
+        },
+        {
+          "n": 36,
+          "lead": "Empowered emotional resilience",
+          "minutes": 10,
+          "kind": "build",
+          "day": 52,
+          "layer": "skill",
+          "revisits": 0
+        },
+        {
+          "n": 37,
+          "lead": "Resilience building",
+          "minutes": 10,
+          "kind": "build",
+          "day": 55,
+          "layer": "skill",
+          "revisits": 1
+        },
+        {
+          "n": 38,
+          "lead": "Resilience building",
+          "minutes": 10,
+          "kind": "build",
+          "day": 59,
+          "layer": "skill",
+          "revisits": 2
+        },
+        {
+          "n": 39,
+          "lead": "Resilience building",
+          "minutes": 10,
+          "kind": "build",
+          "day": 62,
+          "layer": "skill",
+          "revisits": 2
+        },
+        {
+          "n": 40,
+          "lead": "Resilience building",
+          "minutes": 10,
+          "kind": "build",
+          "day": 66,
+          "layer": "skill",
+          "revisits": 0
+        }
+      ]
+    }
+  },
+  "rules": {
+    "toleranceDays": 2,
+    "recapDay": 30,
+    "streakEvery": 7,
+    "keptDays": 28,
+    "badScore": 25,
+    "goodScore": 85
+  },
+  "sources": [
+    "src/admin/data/flipPlans.ts (flipChapterPlan: leads, plan length)",
+    "src/admin/data/chapterRepetition.ts (chapters to flip, days, minutes, deloads, belts, tolerance)",
+    "src/admin/data/pacing.ts (standard mode, reminder wording, pause rule)",
+    "src/admin/data/checkInSteer.ts (what a check-in changes)",
+    "src/admin/data/safetyScreen.ts (route to care)",
+    "src/admin/data/wrapped.ts (monthly recap)",
+    "src/admin/data/productGoals.ts (metric ids)"
+  ]
+}

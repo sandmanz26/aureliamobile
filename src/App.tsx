@@ -27,6 +27,7 @@ import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage'
 import { ResetPasswordPage } from './pages/auth/ResetPasswordPage'
 import { SignInPage } from './pages/auth/SignInPage'
 import { SignUpPage } from './pages/auth/SignUpPage'
+import { ProtoMountV14 } from './v14/proto/ProtoMountV14'
 
 // The consumer app's own pages, lazily — each becomes its own chunk, and
 // AppLayout wraps its <Outlet /> in a <Suspense> that shows PageSkeleton
@@ -94,6 +95,7 @@ const BusinessFunnelPage = lazy(() => import('./admin/pages/BusinessFunnelPage')
 const WellnessSimPage = lazy(() => import('./admin/pages/WellnessSimPage').then((m) => ({ default: m.WellnessSimPage })))
 const PredictionsPage = lazy(() => import('./admin/pages/brain/PredictionsPage').then((m) => ({ default: m.PredictionsPage })))
 const ProductGoalsPage = lazy(() => import('./admin/pages/ProductGoalsPage').then((m) => ({ default: m.ProductGoalsPage })))
+const JourneyGraphPage = lazy(() => import('./admin/pages/JourneyGraphPage').then((m) => ({ default: m.JourneyGraphPage })))
 const WhatsNextPage = lazy(() => import('./admin/pages/WhatsNextPage').then((m) => ({ default: m.WhatsNextPage })))
 const FeatureReviewPage = lazy(() => import('./admin/pages/FeatureReviewPage').then((m) => ({ default: m.FeatureReviewPage })))
 const MarketValidationPrintPage = lazy(() => import('./admin/pages/MarketValidationPrintPage').then((m) => ({ default: m.MarketValidationPrintPage })))
@@ -340,6 +342,7 @@ export default function App() {
             {/* U251 (A51, A1, A5, A59): staging only (RELEASES). */}
             {RELEASES.brainPredict && <Route path="predictions" element={<PredictionsPage />} />}
             {RELEASES.whatsNext && <Route path="whats-next" element={<WhatsNextPage />} />}
+            {RELEASES.journeyGraph && <Route path="journey-graph" element={<JourneyGraphPage />} />}
             {RELEASES.featureReview && <Route path="feature-review" element={<FeatureReviewPage />} />}
             {RELEASES.commandCenter && <Route path="command-center" element={<CommandCenterPage />} />}
             {RELEASES.bigPicture && <Route path="big-picture" element={<BigPicturePage />} />}
@@ -890,6 +893,8 @@ export default function App() {
         {PLAYGROUND ? <PlaygroundBridge /> : <UpdatePrompt />}
         {/* U068: the daily check-in after each sign-in. */}
         <DailyCheckInGate />
+        {/* v14 (U289): the journey prototype's tag and pop-ups; nothing loads until it is started. */}
+        <ProtoMountV14 />
         {/* /__demo's "Review annotations" — renders nothing unless switched on there. */}
         {!PLAYGROUND && <DemoAnnotator />}
         {/* /__demo's "Click insights" — records taps; ?heatmap draws them back. */}
