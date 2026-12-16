@@ -16,6 +16,19 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J383 | 2026-12-16 | [Merge with U274: our v13 Progress, with its chat Summary](J383-merge-progress-keep-chat-summary.md) | Product owner | U287 |
+| J382 | 2026-12-16 | [v13 and v14: shorter session details, a hero that takes turns, no one-sided bars](J382-shorter-session-details-hero-turns.md) | The business owner (via the product owner) | U286 |
+| J381 | 2026-12-16 | [Design v14: a new Progress](J381-design-v14-progress.md) | The business owner (via the product owner) | U285 |
+| J380 | 2026-12-16 | [v13: the week says itself, Sessions, and Aurelia thinking](J380-v13-week-says-itself-sessions-thinking.md) | The business owner (via the product owner) | U284 |
+| J379 | 2026-12-16 | [v13: one Journey with a calendar, and two story-page bugs](J379-v13-one-journey-story-page-fixes.md) | The business owner (via the product owner) | U283 |
+| J378 | 2026-12-16 | [v13: insights that lead somewhere, a way back from Connect, remakes in Recent](J378-v13-insights-connect-back-remakes.md) | Product owner | U282 |
+| J377 | 2026-12-16 | [v13: Overview is graph, noticed, numbers, ask](J377-v13-overview-noticed-numbers-ask.md) | Product owner | U281 |
+| J376 | 2026-12-16 | [v13: the graph is back, with a place to ask](J376-v13-overview-graph-back-ask.md) | The business owner (via the product owner) | U280 |
+| J375 | 2026-12-16 | [v13: one section heading, and Recent is never blank](J375-v13-one-section-heading.md) | Product owner | U279 |
+| J374 | 2026-12-16 | [v13: the Discover poster shows both eyes](J374-v13-discover-poster-both-eyes.md) | The business owner (via the product owner) | U278 |
+| J373 | 2026-12-16 | [v13: Overview as one computed insight (replaced the same day)](J373-v13-overview-insight-chart.md) | Product owner | U277 |
+| J372 | 2026-12-16 | [v13: Recent is the way back, with its own page](J372-v13-recent-page.md) | Product owner | U276 |
+| J371 | 2026-12-16 | [v13: Journey says how it felt, Plan says what comes next](J371-v13-journey-looks-back-plan-ahead.md) | The business owner (via the product owner) | U275 |
 | J370 | 2026-12-16 | [Design v13: Progress as Overview + Journeys with Aurelia's voice, and a chat Summary](J370-v13-progress-ia-chat-summary.md) | The business owner (via the product owner) | U274 |
 | J369 | 2026-12-15 | [Design v13: fixed-height Home hero, no feeling shelf, Example numbers, About as a caption](J369-v13-hero-height-sample-numbers.md) | Product owner | U273 |
 | J368 | 2026-12-15 | [Design v13: Recent chats on Home, Your numbers at the end, Journey pop-ups](J368-v13-recent-chats-journey-popups.md) | Product owner | U272 |

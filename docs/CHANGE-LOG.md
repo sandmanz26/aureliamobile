@@ -19,6 +19,26 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-16 — Design v14, and v13 after a day of feedback; U274 merged (U275 to U287, J371 to J383)
+
+Consumer, staging only:
+
+- U275 (J371): v13: Journey says how it felt, Plan says what comes next.
+- U276 (J372): v13: Recent is the way back, with its own page.
+- U277 (J373): v13: Overview as one computed insight (replaced the same day).
+- U278 (J374): v13: the Discover poster shows both eyes.
+- U279 (J375): v13: one section heading, and Recent is never blank.
+- U280 (J376): v13: the graph is back, with a place to ask.
+- U281 (J377): v13: Overview is graph, noticed, numbers, ask.
+- U282 (J378): v13: insights that lead somewhere, a way back from Connect, remakes in Recent.
+- U283 (J379): v13: one Journey with a calendar, and two story-page bugs.
+- U284 (J380): v13: the week says itself, Sessions, and Aurelia thinking.
+- U285 (J381): Design v14: a new Progress.
+- U286 (J382): v13 and v14: shorter session details, a hero that takes turns, no one-sided bars.
+- U287 (J383): Merge with U274: our v13 Progress, with its chat Summary.
+
+Reached: `web_app` and `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-16 — Design v13: Progress as Overview + Journeys with Aurelia's voice, and a Summary for every chat (U274, J370)
 
 Consumer, staging only, v13 only: Progress has two tabs, Overview (What I noticed, Did I get that right?, What I'll adjust next, one next step, a quiet Data sources row) and Journeys (one check-in row, one card per journey with Continue, details in a pop-up); the Plan and Data sources tabs, scores, × and Open in Chat are gone from the cards; the demo state switch is a Preview state menu; each chat has a Summary from its header and from Home's Recent rows.

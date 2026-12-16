@@ -21,6 +21,12 @@
 
 | # | Ask | From | Status |
 | --- | --- | --- | --- |
+| A112 | Drop the Details section on a session, show the date as a small tag, add play and heart icons; show the chapter card on Discover sometimes instead of the film | WhatsApp relayed by the product owner, J382 | on staging (U286, J382) |
+| A111 | Explore many Progress solutions with the personas and keep it as simple as Claude, Apple and ChatGPT Health | WhatsApp relayed by the product owner, J381 | on staging (U285, J381) |
+| A110 | Call Library Sessions, and a calmer, zen thinking animation | WhatsApp relayed by the product owner, J380 | on staging (U284, J380) |
+| A109 | Merge the roadmap into the week calendar and expand it on request; fix the story page edge and make authors open | WhatsApp relayed by the product owner, J379 | on staging (U283, J379) |
+| A108 | Make Progress look and feel closer to ChatGPT Health | WhatsApp relayed by the product owner, J376 | on staging (U280, J376) |
+| A107 | Show both eyes on the Discover film poster | WhatsApp relayed by the product owner, J374 | on staging (U278, J374) |
 | A106 | Progress: Journey and Plan show the same content twice, and Progress overwhelms on first view (“Journey and Plan is having the same content with slight different data and CTAs … this is really not good UX.” and “When I enter Progress.. I feel overwhelmed.. this is my first impression.”) | WhatsApp relayed by the product owner, J370 | on staging (U274, J370): StagingBar → v13 → Progress (Overview + Journeys) and the Summary in any chat |
 | A105 | Keep four bottom tabs, not five: Create, Discover, Progress, Me (his WhatsApp message "No for is the way to go no?", read as "No, four is the way to go") | WhatsApp relayed by the product owner, J366, `docs/briefs/2026-12-15-four-tabs.md` | done (J366): decided, no code change needed; every design from v4 up already has exactly four tabs; our reading of the typo is stated in the brief and should be confirmed if a fifth tab was ever meant |
 | A104 | Replace the v13 Discover hero card's photo with his video, with his image as the thumbnail | relayed by the product owner, J364 | on staging (U270, J364): StagingBar → v13 → Discover, tap play |

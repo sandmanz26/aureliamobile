@@ -1,0 +1,1607 @@
+diff --git a/docs/research/v13-design-notes.md b/docs/research/v13-design-notes.md
+index acfc86b..875ad6c 100644
+--- a/docs/research/v13-design-notes.md
++++ b/docs/research/v13-design-notes.md
+@@ -287,7 +287,7 @@ The business owner read the Overview as a widget dashboard. It is now one story
+ 
+ ---
+ 
+-## 22. Journey looks back, Plan looks ahead (U274; `src/v13/weekPlan.ts`, `src/v13/WeekPlanV13.tsx`, `src/v13/ProgressV13.tsx`)
++## 22. Journey looks back, Plan looks ahead (U275; `src/v13/weekPlan.ts`, `src/v13/WeekPlanV13.tsx`, `src/v13/ProgressV13.tsx`)
+ 
+ **The business owner's feedback, on build `b307307`:** "Here again Journey and Plan is having the same content with slight different data and CTAs ... this is really not good UX" and "When I enter Progress.. I feel overwhelmed.. this is my first impression." The Overview had already been rewritten as one calm story (section 19, U269) after that build. Journey and Plan had not.
+ 
+@@ -299,7 +299,7 @@ The business owner read the Overview as a widget dashboard. It is now one story
+ 
+ ---
+ 
+-## 23. Recent is the way back (U275; `src/v13/RecentPageV13.tsx`, `src/v13/RecentRowV13.tsx`, `src/v13/recentChats.ts`)
++## 23. Recent is the way back (U276; `src/v13/RecentPageV13.tsx`, `src/v13/RecentRowV13.tsx`, `src/v13/recentChats.ts`)
+ 
+ **The job.** Aurelia's bet is one sentence instead of a library. The sentence costs the most when someone feels bad, so nobody should have to say it twice. Recent answers one question: how do I get back to that? Library holds what you made, Progress holds how it has felt; Recent holds the conversations and adds neither a score nor a mood. It serves return and completion: last night's session is one tap from Create.
+ 
+@@ -313,9 +313,9 @@ The business owner read the Overview as a widget dashboard. It is now one story
+ 
+ ---
+ 
+-## 24. Overview: the picture, then ask (U276, replaced the same day by U279; `src/v13/askProgress.ts`, `src/v13/AskProgressV13.tsx`)
++## 24. Overview: the picture, then ask (U277, replaced the same day by U280; `src/v13/askProgress.ts`, `src/v13/AskProgressV13.tsx`)
+ 
+-**First attempt (U276), rejected by the product owner.** The graph was replaced by one insight, a twelve-dot night chart as evidence and "Does that sound right?". "I don't understand it", "too heavy on text", "I prefer the previous one". They are right: it asked a tired person to read a chart the way an analyst does, and it needed facts (what happened before each night) that a check-in does not record. The code was removed.
++**First attempt (U277), rejected by the product owner.** The graph was replaced by one insight, a twelve-dot night chart as evidence and "Does that sound right?". "I don't understand it", "too heavy on text", "I prefer the previous one". They are right: it asked a tired person to read a chart the way an analyst does, and it needed facts (what happened before each night) that a check-in does not record. The code was removed.
+ 
+ **What stays.** The greeting and the soft four-week curve.
+ 
+@@ -325,13 +325,13 @@ The business owner read the Overview as a widget dashboard. It is now one story
+ 
+ ---
+ 
+-## 25. Discover poster: both eyes (U277; `src/v13/DiscoverHeroVideoV13.tsx`)
++## 25. Discover poster: both eyes (U278; `src/v13/DiscoverHeroVideoV13.tsx`)
+ 
+ The business owner: "Maybe you should see both eyes?" The card is 362:244 and the poster 16:9, so a centred crop lost the left eye. The poster now crops from its left edge; the play disc falls between the eyes. The image itself ends just beside the left iris, so a little more of that eye would need a wider original. The film still plays centred.
+ 
+ ---
+ 
+-## 26. One section heading, and Recent is never blank (U278; `src/v13/SectionHeaderV13.tsx`, `src/v13/recentChats.ts`)
++## 26. One section heading, and Recent is never blank (U279; `src/v13/SectionHeaderV13.tsx`, `src/v13/recentChats.ts`)
+ 
+ **The product owner's note:** Recent and "Adam, your late-night suggestions" right under it did not match. Measured: Recent and Your numbers 24/32 semibold, the suggestions 19/25 medium; 24 was also the size of the page's own headline. "See all" had two colours and the gaps were 24 and 32.
+ 
+@@ -341,7 +341,7 @@ The business owner: "Maybe you should see both eyes?" The card is 362:244 and th
+ 
+ ---
+ 
+-## 27. Overview: graph, noticed, numbers, ask (U280; `src/v13/noticed.ts`, `src/v13/NoticedV13.tsx`, `src/v13/NumbersV13.tsx`, `src/v13/AskBarV13.tsx`; replaces what section 24 put under the graph)
++## 27. Overview: graph, noticed, numbers, ask (U281; `src/v13/noticed.ts`, `src/v13/NoticedV13.tsx`, `src/v13/NumbersV13.tsx`, `src/v13/AskBarV13.tsx`; replaces what section 24 put under the graph)
+ 
+ **The product owner's direction.** Suggested questions with fixed answers are no use: remove them. Under the graph, a dashboard of other data we can extract; then Your numbers, moved from Create; Ask about your progress is good but must not float; hide the demo chips for now.
+ 
+@@ -355,7 +355,7 @@ The business owner: "Maybe you should see both eyes?" The card is 362:244 and th
+ 
+ ---
+ 
+-## 28. Insights that lead somewhere, a way back from Connect, and remakes in Recent (U281)
++## 28. Insights that lead somewhere, a way back from Connect, and remakes in Recent (U282)
+ 
+ The product owner on section 27's four cards: "do you think that is meaningful?" It was not. They are replaced.
+ 
+@@ -377,7 +377,7 @@ The product owner on section 27's four cards: "do you think that is meaningful?"
+ 
+ ---
+ 
+-## 29. One Journey with a calendar, and two story-page bugs (U282; `src/v13/RhythmV13.tsx`, `src/v13/DayFeelingV13.tsx`, `src/components/journeys/StoryAuthorProfile.tsx`)
++## 29. One Journey with a calendar, and two story-page bugs (U283; `src/v13/RhythmV13.tsx`, `src/v13/DayFeelingV13.tsx`, `src/components/journeys/StoryAuthorProfile.tsx`)
+ 
+ **The business owner:** "Overview + Journey + Plan, these 3 can be simplified a bit. They are a bit overwhelming for normal user. It's too much copy." "Maybe merge roadmap into rhythm calendar view, and make it expanded if user want to know roadmap." "Great AI apps today is not using old application with sections of content, all is moved to Chat more or less." The product owner: apply it to Journey.
+ 
+@@ -393,7 +393,7 @@ The product owner on section 27's four cards: "do you think that is meaningful?"
+ 
+ ---
+ 
+-## 30. The week says itself; Sessions; Aurelia thinking (U283)
++## 30. The week says itself; Sessions; Aurelia thinking (U284)
+ 
+ **The week.** The product owner, reading section 29's calendar as a user: "I'm confused and don't understand it." It made people decode dots, faded dates and forty-two numbers. Each of the next seven days now says what it is: minutes, or rest; one line above says how to read it. "Where is this going?" opens three outcomes in plain words with "You are here", instead of more dates and our phase names.
+ 
+@@ -401,7 +401,7 @@ The product owner on section 27's four cards: "do you think that is meaningful?"
+ 
+ **Thinking (`ThinkingV13`, `.u-bloom`).** The business owner: "a nicer thinking loading icon, close in quality to the one when computing an audio track, something for wellbeing, calmness, zen." Six translucent petals open and close over 3.6 seconds, the pace of a slow breath, turning almost unnoticeably, with "Listening", "Taking it in", "Finding what helps". With reduced motion it rests open.
+ 
+-## 31. Design v14: a new Progress (U284; `src/v14/`, `src/admin/data/progressConcepts.ts`)
++## 31. Design v14: a new Progress (U285; `src/v14/`, `src/admin/data/progressConcepts.ts`)
+ 
+ **The business owner:** "Explore various tests on this matter using our personas, and explore many different solutions, with the goal to keep it simple as Claude itself, Apple simplicity, ChatGPT Health. Progress is the only section we have not yet nailed. The others are good, MVP wise." So v14 is v13 with one screen changed.
+ 
+@@ -411,10 +411,18 @@ The product owner on section 27's four cards: "do you think that is meaningful?"
+ 
+ **Where it lives.** `useV13()` is true on 14, so v14 inherits everything; `useV14()` switches Progress. v13's CSS lists carry 14. The Dashboard still scores v11; scoring v13 or v14 is a separate decision (O66).
+ 
+-## 32. A shorter session page, a hero that takes turns, no one-sided bars (U285; v13 and v14)
++## 32. A shorter session page, a hero that takes turns, no one-sided bars (U286; v13 and v14)
+ 
+ **Session details.** The business owner: "Remove the detailed section for now, figure out a simple nice UI tag in start to show date, and add play and heart icons where you see how many listed and recreated." The published date is now a tag beside the maker (`SessionFactsV13.tsx`), in words; a draft says so. Played has a play icon, Recreated a heart. Publishing, version history and the lineage tree are off this page on v13 and v14, also on your own sessions; v12 and earlier keep them. `SessionDetails` is untouched, so it can come back.
+ 
+ **Discover's hero.** The business owner, on v12.4's chapter card: "This one is good to have somewhere, maybe Discover sometimes instead of the Flower video banner on top." The hero alternates by calendar day (`discoverHero.ts`), so it never swaps during a visit; even days since 1970 show the chapter. `/explore?hero=chapter` and `?hero=film` show one for a review. The chapter is the one Progress offers tonight, from the same journeys (`tonightChapter.ts`), not v12's own plan: two screens must not name two different chapters. The picture is a place, not a person.
+ 
+ **No solid bar on one side of a box.** The product owner does not like it. Removed on v13 and v14 from Me's Working on card, story quotes, quoted chat messages and the Reasoning note; a soft fill does the job.
++
++## 33. Two answers to one message, and what was kept (U274, J370; merged in U287)
++
++The same WhatsApp feedback (Journey and Plan twice; Progress overwhelms) was answered in two sessions on 16 Dec. One reached staging first (U274): two tabs, "What I noticed" in Aurelia's voice, one card per journey with a Continue button. The other is sections 22 to 32 above. The product owner chose the second for v13 and asked to keep the first one's **chat Summary**.
++
++**Kept.** Summary in every v13 and v14 chat header and its menu (`ChatSummaryV13.tsx`, `chatSummary.ts`): what you asked, what Aurelia made, how you felt, what helped, the journey, the next step, then Continue this chat and Play. It is honest when there is no check-in. Changed on merging: journeys carry the names Your journeys uses; on lists it sits on `/recent`, not on Create's three rows, which stay to two targets; names and answers stay out of click insights.
++
++**Not kept.** `AiVoiceV13`, `aiVoice.ts`, `JourneysV13`, `journeys.ts` and their screenshots. They are in git at `74cfc6e`, with the rationale in that commit's version of these notes.
+diff --git a/src/App.tsx b/src/App.tsx
+index 831aded..99e5db4 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -797,7 +797,7 @@ export default function App() {
+                 </RequireAuth>
+               }
+             />
+-            {/* v13 (U275): your conversations with Aurelia; other designs go to Library. */}
++            {/* v13 (U276): your conversations with Aurelia; other designs go to Library. */}
+             <Route
+               path="/recent"
+               element={
+diff --git a/src/admin/data/progressConcepts.test.ts b/src/admin/data/progressConcepts.test.ts
+index 606d87e..ab33eed 100644
+--- a/src/admin/data/progressConcepts.test.ts
++++ b/src/admin/data/progressConcepts.test.ts
+@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
+ import { CONCEPTS, HYBRID, ablation, overload, readerOf, robustness, testConcepts } from './progressConcepts'
+ import { generatePersonasV4 } from './personasV4'
+ 
+-describe('which Progress? five concepts, 1,000 personas (U284)', () => {
++describe('which Progress? five concepts, 1,000 personas (U285)', () => {
+   it('trend rows lead the five, and keep the lead when every weight is moved', () => {
+     expect(testConcepts()[0].concept.id).toBe('trends')
+     expect(robustness()[testConcepts()[0].concept.id]).toBeGreaterThan(0.9)
+diff --git a/src/admin/data/progressConcepts.ts b/src/admin/data/progressConcepts.ts
+index 4ef64cf..8e63b6e 100644
+--- a/src/admin/data/progressConcepts.ts
++++ b/src/admin/data/progressConcepts.ts
+@@ -1,4 +1,4 @@
+-// Which Progress? (U283.) The business owner: "explore various tests on this
++// Which Progress? (U284.) The business owner: "explore various tests on this
+ // matter using our personas, and let Claude explore many different solutions,
+ // with the goal to keep it simple as Claude itself, Apple simplicity, ChatGPT
+ // Health." Five first screens, read by the 1,000 people of persona set v4.
+diff --git a/src/admin/data/v13Brief.ts b/src/admin/data/v13Brief.ts
+index c9dd0db..4572220 100644
+--- a/src/admin/data/v13Brief.ts
++++ b/src/admin/data/v13Brief.ts
+@@ -128,17 +128,17 @@ export const V13_COMPARISONS: readonly V13ScreenComparison[] = [
+       {
+         src: '/versions/v13/home-recent.webp',
+         stateTag: 'State · Recent chats',
+-        caption: 'Yours carry Aurelia’s mark; a recreated one shows the original’s cover and credit (U281)',
++        caption: 'Yours carry Aurelia’s mark; a recreated one shows the original’s cover and credit (U282)',
+       },
+       {
+         src: '/versions/v13/recent-page.webp',
+         stateTag: 'State · Recent page',
+-        caption: 'Every conversation by day, with search (U275)',
++        caption: 'Every conversation by day, with search (U276)',
+       },
+       {
+         src: '/versions/v13/recent-edit.webp',
+         stateTag: 'State · Recent, removing',
+-        caption: 'Remove a conversation, with Undo (U275)',
++        caption: 'Remove a conversation, with Undo (U276)',
+       },
+     ],
+   },
+@@ -233,7 +233,7 @@ export const V13_COMPARISONS: readonly V13ScreenComparison[] = [
+     area: 'Progress · Overview',
+     title: 'The month, what Aurelia noticed, your numbers, then ask',
+     reason: 'First a widget dashboard, then calm but not recognisably an AI app. The business owner’s reference is ChatGPT Health.',
+-    uxImpact: 'Three insights, each with labelled evidence and one action; Your numbers (moved from Create), tonight, and Ask at the end (U281).',
++    uxImpact: 'Three insights, each with labelled evidence and one action; Your numbers (moved from Create), tonight, and Ask at the end (U282).',
+     validationLift: 'Feels like a wellness app, so people come back to it, not away from it.',
+     liveLinks: [{ label: 'Open /wellness', to: '/wellness' }],
+     beforeLabel: 'Before · v13 dashboard Overview',
+@@ -243,7 +243,7 @@ export const V13_COMPARISONS: readonly V13ScreenComparison[] = [
+       {
+         src: '/versions/v13/overview-full.webp',
+         stateTag: 'State · Active',
+-        caption: 'Graph, what Aurelia noticed, Your numbers, tonight, Ask (U280)',
++        caption: 'Graph, what Aurelia noticed, Your numbers, tonight, Ask (U281)',
+       },
+       {
+         src: '/versions/v13/overview-rough.webp',
+@@ -308,7 +308,7 @@ export const V13_COMPARISONS: readonly V13ScreenComparison[] = [
+     area: 'Journey',
+     title: 'One Journey: the calendar, the road, and how each one has felt',
+     reason: 'Business owner: Overview, Journey and Plan are “a bit overwhelming” for a normal user; merge the roadmap into the rhythm calendar and expand it on request.',
+-    uxImpact: 'Three tabs, not four. The next seven days each say minutes or rest; Where is this going? opens three plain steps (U283).',
++    uxImpact: 'Three tabs, not four. The next seven days each say minutes or rest; Where is this going? opens three plain steps (U284).',
+     validationLift: 'Solves the 31% Success Paradox churn.',
+     liveLinks: [{ label: 'Open /wellness', to: '/wellness' }],
+     afterLabel: 'v13 UI States',
+@@ -349,7 +349,7 @@ export const V13_COMPARISONS: readonly V13ScreenComparison[] = [
+       {
+         src: '/versions/v13/connect-from-chat.webp',
+         stateTag: 'State · Connect from chat',
+-        caption: 'One task: Back and Done always in view, and the conversation is kept (U281)',
++        caption: 'One task: Back and Done always in view, and the conversation is kept (U282)',
+       },
+       {
+         src: '/versions/v13/progress-sources.png',
+diff --git a/src/admin/pages/V14BeforeAfterPage.tsx b/src/admin/pages/V14BeforeAfterPage.tsx
+index 32a3d39..447cd59 100644
+--- a/src/admin/pages/V14BeforeAfterPage.tsx
++++ b/src/admin/pages/V14BeforeAfterPage.tsx
+@@ -13,7 +13,7 @@ const SHOTS = [
+ 
+ const pct = (n: number) => `${Math.round(n * 100)}%`
+ 
+-/** Admin → Changelog → v14: Progress before and after, and how the direction was chosen (U284). */
++/** Admin → Changelog → v14: Progress before and after, and how the direction was chosen (U285). */
+ export function V14BeforeAfterPage() {
+   const results = useMemo(() => testConcepts(), [])
+   const stable = useMemo(() => robustness(), [])
+diff --git a/src/components/chat/ChatHeader.tsx b/src/components/chat/ChatHeader.tsx
+index e59f167..7868c74 100644
+--- a/src/components/chat/ChatHeader.tsx
++++ b/src/components/chat/ChatHeader.tsx
+@@ -55,6 +55,8 @@ interface ChatHeaderProps {
+   onBack?: () => void
+   /** v4 names the two menu rows for where they now go (Session details, Edit session). */
+   menuLabels?: { insights: string; settings: string }
++  /** v13 (U274): opens this chat's Summary; shown as a header button and a menu row. */
++  onSummary?: () => void
+ }
+ 
+ // Figma "Top Header" — 44px circular surface buttons either side of a
+@@ -74,6 +76,7 @@ export function ChatHeader({
+   onInsights,
+   onBack,
+   menuLabels = { insights: 'Insights', settings: 'Settings' },
++  onSummary,
+ }: ChatHeaderProps) {
+   const [open, setOpen] = useState(false)
+   const menuRef = useRef<HTMLDivElement>(null)
+@@ -128,6 +131,18 @@ export function ChatHeader({
+           </Link>
+         )}
+ 
++        {onSummary && (
++          <button
++            type="button"
++            onClick={onSummary}
++            aria-haspopup="dialog"
++            data-chat-summary-open=""
++            className="u-press flex h-44 items-center rounded-12 bg-surface-default px-14 text-[14px] font-medium text-text-primary shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]"
++          >
++            Summary
++          </button>
++        )}
++
+         <CoinPill points={points} className="shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]" />
+ 
+         <div className="relative" ref={menuRef}>
+@@ -153,6 +168,7 @@ export function ChatHeader({
+                   // Insights is the door.
+                   { label: menuLabels.insights, icon: InsightsIcon, run: onInsights },
+                   { label: menuLabels.settings, icon: SettingsIcon, run: onSettings },
++                  ...(onSummary ? [{ label: 'Summary', icon: InsightsIcon, run: onSummary }] : []),
+                 ] satisfies { label: string; icon: MenuIcon; run?: () => void }[]
+               ).map((item) => {
+                 const Icon = item.icon
+diff --git a/src/components/journeys/StoryAuthorProfile.tsx b/src/components/journeys/StoryAuthorProfile.tsx
+index 9511736..5d1a815 100644
+--- a/src/components/journeys/StoryAuthorProfile.tsx
++++ b/src/components/journeys/StoryAuthorProfile.tsx
+@@ -8,7 +8,7 @@ import { JourneyCard } from './JourneyCard'
+ 
+ /**
+  * The profile of someone who has told their story but published no session
+- * (U282). Their name had a chevron and led nowhere; this is what they have:
++ * (U283). Their name had a chevron and led nowhere; this is what they have:
+  * their stories, and the sessions those stories are about.
+  */
+ export function StoryAuthorProfile({ author }: { author: StoryAuthor }) {
+diff --git a/src/demo/insights/tracker.test.ts b/src/demo/insights/tracker.test.ts
+index db7a9a9..68287a3 100644
+--- a/src/demo/insights/tracker.test.ts
++++ b/src/demo/insights/tracker.test.ts
+@@ -1,7 +1,7 @@
+ import { describe, expect, it } from 'vitest'
+ import { labelFor } from './tracker'
+ 
+-describe('click insights never record a person’s own words (U275)', () => {
++describe('click insights never record a person’s own words (U276)', () => {
+   it('uses the fixed name on, inside and around a private element', () => {
+     document.body.innerHTML =
+       '<div id="bubble"><p id="words" data-insights-label="Chat message">I feel <b id="in">restless</b></p></div><button id="b">Save</button>'
+diff --git a/src/demo/insights/tracker.ts b/src/demo/insights/tracker.ts
+index d2bf1f4..ca85df2 100644
+--- a/src/demo/insights/tracker.ts
++++ b/src/demo/insights/tracker.ts
+@@ -116,7 +116,7 @@ const CONTROL =
+ 
+ /** A short human name for what was tapped — never a field's value. */
+ export function labelFor(el: Element): string {
+-  // A fixed name for an element whose text is the person's own words (U275).
++  // A fixed name for an element whose text is the person's own words (U276).
+   // Around one counts too: a bubble's padding has the same text as its words.
+   const fixed = (el.closest('[data-insights-label]') ?? el.querySelector('[data-insights-label]'))?.getAttribute('data-insights-label')
+   if (fixed) return fixed.slice(0, 120)
+diff --git a/src/layouts/AppLayout.tsx b/src/layouts/AppLayout.tsx
+index c99f6ef..4e040d6 100644
+--- a/src/layouts/AppLayout.tsx
++++ b/src/layouts/AppLayout.tsx
+@@ -127,7 +127,7 @@ function SidebarContent({ onNavigate, onCollapse, compact = false }: { onNavigat
+       {/* Figma "Frame 25" — Latest and the button are one block, 20 inside and
+           32 between them, rather than two things that happen to be adjacent. */}
+       <div className={`flex flex-col ${compact ? 'gap-20 p-12' : 'gap-32 p-20'}`}>
+-        {/* v13 (U275): your own conversations, one tap away, not three catalogue sessions. */}
++        {/* v13 (U276): your own conversations, one tap away, not three catalogue sessions. */}
+         {signedIn && v13 && (
+           <Link to="/recent" onClick={onNavigate} className="u-press u-tap text-style-body-small text-text-primary">
+             Recent conversations
+diff --git a/src/lib/journeys.test.ts b/src/lib/journeys.test.ts
+index ca75120..8589add 100644
+--- a/src/lib/journeys.test.ts
++++ b/src/lib/journeys.test.ts
+@@ -10,7 +10,7 @@ describe('personal journeys', () => {
+       for (const b of s.blocks) if (b.kind === 'session') expect(findSession(b.slug), s.slug).toBeTruthy()
+     }
+   })
+-  it('every storyteller has a profile to open (U282)', () => {
++  it('every storyteller has a profile to open (U283)', () => {
+     for (const s of STORIES) expect(findStoryAuthor(personSlug(s.author))?.stories, s.author).toContain(s)
+     expect(findStoryAuthor('nobody')).toBeUndefined()
+     expect(findStoryAuthor(undefined)).toBeUndefined()
+diff --git a/src/lib/journeys.ts b/src/lib/journeys.ts
+index aacfe28..eb22346 100644
+--- a/src/lib/journeys.ts
++++ b/src/lib/journeys.ts
+@@ -124,7 +124,7 @@ export interface StoryAuthor {
+   stories: Story[]
+ }
+ 
+-/** Someone who has told a story, whether or not they have published a session (U282). */
++/** Someone who has told a story, whether or not they have published a session (U283). */
+ export function findStoryAuthor(slug: string | undefined): StoryAuthor | undefined {
+   const stories = STORIES.filter((s) => personSlug(s.author) === slug)
+   return slug && stories.length ? { name: stories[0].author, slug, avatar: stories[0].avatar, stories } : undefined
+diff --git a/src/pages/ChatPage.tsx b/src/pages/ChatPage.tsx
+index 50e93e9..53b967d 100644
+--- a/src/pages/ChatPage.tsx
++++ b/src/pages/ChatPage.tsx
+@@ -13,7 +13,8 @@ import type { ParsedChatSearch } from '../v13/chatParams'
+ import { ChatDummyMusicStripV13 } from '../v13/ChatDummyMusicStripV13'
+ import { useV13 } from '../v13/useV13'
+ import { ThinkingV13 } from '../v13/ThinkingV13'
+-import { chatRecordFrom, findRecentChat, madeLabel, messagesOf, recordRecentChat } from '../v13/recentChats'
++import { ChatSummaryV13 } from '../v13/ChatSummaryV13'
++import { chatRecordFrom, findRecentChat, keepWhatWasMade, madeLabel, messagesOf, recordRecentChat } from '../v13/recentChats'
+ import { resolveDummyAudioSrc } from '../audio/dummyTracks'
+ import { PageMeta } from '../components/PageMeta'
+ import { ChatComposer } from '../components/chat/ChatComposer'
+@@ -174,7 +175,7 @@ export function ChatPage() {
+   // v8 (U243, A94; staging only): Aurelia speaks first, from the connected Data sources.
+   // Explicitly suppressed on `?state=empty` so the clean empty state is always shown;
+   // forced visible on `?state=proactive` for one-link stakeholder demos.
+-  // v13 (U275): going back to a conversation opens on that conversation, with nothing in between.
++  // v13 (U276): going back to a conversation opens on that conversation, with nothing in between.
+   const reopening = v13 && new URLSearchParams(location.search).has('thread')
+   const proactiveOn =
+     chatQuery.state === 'empty' || reopening
+@@ -694,6 +695,14 @@ export function ChatPage() {
+   // recorded as it changes, with what it made.
+   const threadId = v13 && !slug ? new URLSearchParams(location.search).get('thread') : null
+   const threadHandled = useRef<string | null>(null)
++  // v13 (U274): this chat's Summary pop-up, built from the same record Recent keeps.
++  const [summaryOpen, setSummaryOpen] = useState(false)
++  function currentChatRecord() {
++    const built = sessionSlug ? versions.length > 1 : versions.length > 0
++    const made = built ? madeLabel(findSession(draft.slug), sessionNameOf(draft.title)) : null
++    const live = chatRecordFrom(messages, made, sessionSlug, built ? draft.slug : sessionSlug)
++    return live ? keepWhatWasMade(live, findRecentChat(live.id)) : { id: 'current', title: 'Nothing asked yet', at: Date.now(), messages: [] }
++  }
+   const reopenThread = useEffectEvent((id: string) => {
+     const chat = findRecentChat(id)
+     if (!chat) return
+@@ -1019,6 +1028,9 @@ export function ChatPage() {
+   return (
+     <div className="flex h-[calc(100dvh-var(--staging-bar,0px))] flex-col bg-background-default">
+       <PageMeta title="Aurelia Chat" />
++      {summaryOpen && (
++        <ChatSummaryV13 chat={currentChatRecord()} onClose={() => setSummaryOpen(false)} onContinue={() => setSummaryOpen(false)} />
++      )}
+       <ChatHeader
+         points="1,323"
+         /* Once a session is on the deck the card below carries the transport,
+@@ -1060,6 +1072,7 @@ export function ChatPage() {
+             : undefined
+         }
+         onMenu={openDrawer}
++        onSummary={v13 ? () => setSummaryOpen(true) : undefined}
+         onBack={v4 ? () => navigate('/home') : undefined}
+         menuLabels={v4 ? { insights: RELEASES.aboutPage ? 'About' : 'Session details', settings: 'Edit session' } : undefined}
+         publishLabel={publishLabel}
+diff --git a/src/pages/HomePage.tsx b/src/pages/HomePage.tsx
+index 5cef2be..3ea342a 100644
+--- a/src/pages/HomePage.tsx
++++ b/src/pages/HomePage.tsx
+@@ -33,7 +33,7 @@ import { HOME_AMBIENT_SRC, useHomeAmbientAudio } from '../v13/useHomeAmbientAudi
+ import { SignedOutStickyBarV13 } from '../v13/SignedOutStickyBarV13'
+ import { SectionHeaderV13 } from '../v13/SectionHeaderV13'
+ import { useV13 } from '../v13/useV13'
+-// v13 (U280): help and Discover close the page; Your numbers moved to Progress.
++// v13 (U281): help and Discover close the page; Your numbers moved to Progress.
+ const HomeMoreV13 = lazy(() => import('../v13/HomeMoreV13'))
+ // v13 (U272): Create's Recent lists your own chats, not catalogue sessions.
+ const RecentChatsV13 = lazy(() => import('../v13/RecentChatsV13'))
+@@ -979,7 +979,7 @@ export function HomePage() {
+           </div>
+         </section>
+         )}
+-        {/* v13 (U280): help and Discover close the page. */}
++        {/* v13 (U281): help and Discover close the page. */}
+         {v13 && member && (
+           <Suspense fallback={null}>
+             <HomeMoreV13 />
+diff --git a/src/pages/ProfilePage.tsx b/src/pages/ProfilePage.tsx
+index a849fb4..a5415db 100644
+--- a/src/pages/ProfilePage.tsx
++++ b/src/pages/ProfilePage.tsx
+@@ -78,7 +78,7 @@ export function ProfilePage() {
+   const v13Me = useV13() && me
+ 
+   if (!person) {
+-    // U282: someone who has told a story but published no session still has a profile.
++    // U283: someone who has told a story but published no session still has a profile.
+     const author = findStoryAuthor(personSlugParam)
+     return author ? <StoryAuthorProfile author={author} /> : <Navigate to="/profile" replace />
+   }
+diff --git a/src/pages/RecentPage.tsx b/src/pages/RecentPage.tsx
+index 05468c9..e0b7b84 100644
+--- a/src/pages/RecentPage.tsx
++++ b/src/pages/RecentPage.tsx
+@@ -5,7 +5,7 @@ import { useV13 } from '../v13/useV13'
+ 
+ const RecentPageV13 = lazy(() => import('../v13/RecentPageV13'))
+ 
+-/** /recent (U275) is v13's; every other design keeps its Library. */
++/** /recent (U276) is v13's; every other design keeps its Library. */
+ export function RecentPage() {
+   if (!useV13()) return <Navigate to="/sessions" replace />
+   return (
+diff --git a/src/pages/SessionDetailPage.tsx b/src/pages/SessionDetailPage.tsx
+index 04503e6..068c1a9 100644
+--- a/src/pages/SessionDetailPage.tsx
++++ b/src/pages/SessionDetailPage.tsx
+@@ -223,7 +223,7 @@ export function SessionDetailPage() {
+           </div>
+         </section>
+ 
+-        {/* U285: no Details on v13 and v14 for now; its date is the tag beside the maker. */}
++        {/* U286: no Details on v13 and v14 for now; its date is the tag beside the maker. */}
+         {!v13 && (
+           <section className="mt-24">
+             <h2 className="text-style-body text-text-primary">Details</h2>
+diff --git a/src/pages/SessionsPage.tsx b/src/pages/SessionsPage.tsx
+index 1806aa3..b4d3bcd 100644
+--- a/src/pages/SessionsPage.tsx
++++ b/src/pages/SessionsPage.tsx
+@@ -246,7 +246,7 @@ export function SessionsPage() {
+   const v13 = useV13()
+   const { track, playing } = useAudioPlayer()
+   const [scope, setScope] = useState<'all' | 'mine' | 'played'>(() => (library ? 'mine' : 'all'))
+-  // U283: the business owner's word for it on v13 is Sessions.
++  // U284: the business owner's word for it on v13 is Sessions.
+   const title = library && !v13 ? 'Library' : 'Sessions'
+   // Deleted in this browser only. The catalogue is a module constant, so a
+   // reload brings them back — the same contract as every other thing this demo
+diff --git a/src/pages/StoryPage.tsx b/src/pages/StoryPage.tsx
+index 591f21f..280abb0 100644
+--- a/src/pages/StoryPage.tsx
++++ b/src/pages/StoryPage.tsx
+@@ -47,7 +47,7 @@ export function StoryPage() {
+       </div>
+ 
+       {/* No scroll reveal here: it fades a block in as it enters, and this sheet is taller
+-          than the screen, so it opened half see-through over the photo (U282). */}
++          than the screen, so it opened half see-through over the photo (U283). */}
+       <article style={{ animation: 'none' }} className="relative -mt-32 rounded-t-32 bg-background-default lg:mx-auto lg:mt-0 lg:max-w-[960px] lg:rounded-none">
+         <div className="mx-auto w-full max-w-[402px] px-20 pt-24 lg:max-w-[720px]">
+           <Link to={profilePath(story.author)} className="u-press u-tap inline-flex items-center gap-8">
+diff --git a/src/pages/WellnessPage.tsx b/src/pages/WellnessPage.tsx
+index 0a00ec6..ed4a726 100644
+--- a/src/pages/WellnessPage.tsx
++++ b/src/pages/WellnessPage.tsx
+@@ -29,7 +29,7 @@ const ProgressAnalyticsV6 = lazy(() => import('../components/wellness/ProgressAn
+ 
+ type WellnessTab = 'Overview' | 'Analytics' | 'Connect' | 'Plan' | 'Noticed'
+ 
+-/** v14 (U284): the three quiet rows open as screens of their own, each with a way back. */
++/** v14 (U285): the three quiet rows open as screens of their own, each with a way back. */
+ const V14_TITLES: Partial<Record<WellnessTab, string>> = { Analytics: 'Your journeys', Plan: 'Your journeys', Connect: 'Data sources', Noticed: 'What works for you' }
+ 
+ // v7 (U182): the Coach Planner, read from the AI brain's chapter time model, so it loads only in v7.
+@@ -182,7 +182,7 @@ export function WellnessPage() {
+   const location = useLocation()
+   // U243: the proactive chat's "Connect a source" opens Data sources directly.
+   const asked = (location.state as { tab?: WellnessTab } | null)?.tab
+-  // U281: where a chat wants its person back after connecting a source.
++  // U282: where a chat wants its person back after connecting a source.
+   const [chatReturn] = useState(() => (location.state as { returnToChat?: string } | null)?.returnToChat ?? null)
+   // v8 (U222, staging only): a card-based, simple Progress. It opens on the story, not the planner.
+   const v8 = useUiVersion() >= 8 && RELEASES.uiV8
+@@ -201,7 +201,7 @@ export function WellnessPage() {
+     if (param === 'rough' || param === 'dip') return 'rough'
+     return 'active'
+   })
+-  // U280: the demo states are a review tool, so they show only on /wellness?demo=active|rough|new.
++  // U281: the demo states are a review tool, so they show only on /wellness?demo=active|rough|new.
+   const [showStates] = useState(() => new URLSearchParams(location.search).has('demo'))
+   const [tab, setTab] = useState<WellnessTab>(
+     asked === 'Connect' && v6 ? 'Connect' : v13 ? 'Overview' : v7 && !v8 ? 'Plan' : 'Analytics',
+@@ -290,7 +290,7 @@ export function WellnessPage() {
+             {fromChat ? 'Connect a source' : detail ? detail : v4 ? 'Progress' : 'My Wellness'}
+           </h1>
+         </div>
+-        {/* U281: the finish of this one task stays in view however long the list is. */}
++        {/* U282: the finish of this one task stays in view however long the list is. */}
+         {fromChat && (
+           <button
+             type="button"
+diff --git a/src/styles/motion.css b/src/styles/motion.css
+index 83073f7..0604da7 100644
+--- a/src/styles/motion.css
++++ b/src/styles/motion.css
+@@ -256,7 +256,7 @@
+   animation: u-eq 1.15s var(--ease-in-out) infinite;
+ }
+ 
+-/* Aurelia thinking (U283): six petals of light opening and closing at the pace
++/* Aurelia thinking (U284): six petals of light opening and closing at the pace
+    of a slow breath, the whole turning almost too slowly to see. */
+ @keyframes bloom-breathe {
+   0%, 100% { transform: rotate(var(--turn)) translateX(3px) scale(0.72); opacity: 0.75; }
+@@ -279,7 +279,7 @@
+   animation: bloom-breathe 3.6s ease-in-out infinite;
+ }
+ 
+-/* v14 Progress (U284): the line draws itself, then today begins to glow. */
++/* v14 Progress (U285): the line draws itself, then today begins to glow. */
+ @keyframes v14-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+ @keyframes v14-now { from { opacity: 0; } to { opacity: 1; } }
+ @keyframes v14-glow { 0%, 100% { transform: scale(0.8); } 50% { transform: scale(1.25); } }
+diff --git a/src/v13/AskBarV13.tsx b/src/v13/AskBarV13.tsx
+index b7d9145..7fcbe56 100644
+--- a/src/v13/AskBarV13.tsx
++++ b/src/v13/AskBarV13.tsx
+@@ -1,7 +1,7 @@
+ import { ArrowUp } from 'lucide-react'
+ import { useState, type FormEvent } from 'react'
+ 
+-/** The end of the Overview: once you have seen it, ask about it. Sends to a chat; in the page, never floating (U280). */
++/** The end of the Overview: once you have seen it, ask about it. Sends to a chat; in the page, never floating (U281). */
+ export function AskBarV13({ onAsk }: { onAsk: (text: string) => void }) {
+   const [text, setText] = useState('')
+   function submit(e: FormEvent) {
+diff --git a/src/v13/CalmOverviewV13.tsx b/src/v13/CalmOverviewV13.tsx
+index cdcfce2..ce42be6 100644
+--- a/src/v13/CalmOverviewV13.tsx
++++ b/src/v13/CalmOverviewV13.tsx
+@@ -8,7 +8,7 @@ import { NumbersV13 } from './NumbersV13'
+ 
+ /**
+  * The v13 Progress → Overview as one calm story (U269, J363): a greeting, one
+- * soft curve with no numbers, then (U280) what Aurelia noticed,
++ * soft curve with no numbers, then (U281) what Aurelia noticed,
+  * your numbers, tonight's chapter, and a place to ask about it.
+  */
+ export function CalmOverviewV13({
+diff --git a/src/v13/ChatSummaryV13.tsx b/src/v13/ChatSummaryV13.tsx
+new file mode 100644
+index 0000000..7dfe3cf
+--- /dev/null
++++ b/src/v13/ChatSummaryV13.tsx
+@@ -0,0 +1,83 @@
++import { MessageCircle, Play } from 'lucide-react'
++import { useMemo } from 'react'
++import { useNavigate } from 'react-router-dom'
++import { readJourney } from '../lib/journey'
++import { storyData } from '../lib/journeyStory'
++import { progressModel } from '../lib/progressModel'
++import { buildChatSummary, checkInFromJourney } from './chatSummary'
++import { buildProgressV13Model } from './progressSessions'
++import type { RecentChat } from './recentChats'
++import { V13Dialog } from './V13Dialog'
++
++/**
++ * v13 per-chat Summary (U274, J370): one pop-up (a sheet below `lg`) that says
++ * what a conversation amounted to: what you asked, what Aurelia made, how you
++ * felt before and after, what helped, which journey it belongs to and the next
++ * step, then Continue this chat and Play. Opened from the chat header and from
++ * each conversation on /recent.
++ */
++export function ChatSummaryV13({ chat, onClose, onContinue }: { chat: RecentChat; onClose: () => void; onContinue?: () => void }) {
++  const navigate = useNavigate()
++  const summary = useMemo(() => {
++    const checkIns = readJourney()?.checkIns ?? []
++    const model = progressModel(checkIns)
++    const journeys = buildProgressV13Model(model, storyData(checkIns, model), checkIns, 'active').journeys
++    const own = chat.slug ? journeys.find((j) => j.slug === chat.slug) : undefined
++    return buildChatSummary(chat, {
++      checkIn: own ? checkInFromJourney(own) : null,
++      // Named as Your journeys names them, so the two never disagree.
++      journeys: journeys.map((j) => ({ slug: j.slug, name: j.title, where: `Chapter ${j.nextChapter.number} of ${j.totalChapters}` })),
++    })
++  }, [chat])
++
++  const rows: { label: string; value: string; key: string }[] = [
++    { key: 'asked', label: 'What you asked for', value: summary.asked },
++    { key: 'made', label: 'What Aurelia made', value: summary.made },
++    { key: 'feeling', label: 'How you felt', value: summary.feeling },
++    { key: 'helped', label: 'What helped', value: summary.helped },
++    { key: 'journey', label: 'Journey', value: summary.journey },
++    { key: 'next', label: 'Next step', value: summary.next },
++  ]
++
++  return (
++    <V13Dialog
++      name="chat-summary"
++      eyebrow="Summary of this chat"
++      title={summary.hasOutcome ? 'Here’s where this chat got to' : 'This chat so far'}
++      onClose={onClose}
++      footer={
++        <div className="flex flex-col gap-8">
++          <button
++            type="button"
++            data-autofocus=""
++            onClick={() => (onContinue ? onContinue() : navigate(summary.continueHref))}
++            className="u-press inline-flex h-48 w-full items-center justify-center gap-8 rounded-full bg-[#331B04] text-[15px] font-semibold text-white"
++          >
++            <MessageCircle size={16} aria-hidden="true" />
++            Continue this chat
++          </button>
++          {summary.playHref && (
++            <button
++              type="button"
++              onClick={() => navigate(summary.playHref!, { state: { origin: 'own' } })}
++              className="u-press inline-flex h-48 w-full items-center justify-center gap-8 rounded-full text-[15px] font-semibold text-[#1A1105]"
++              style={{ background: 'linear-gradient(135deg, #FF9E2C 0%, #FFE682 100%)' }}
++            >
++              <Play size={13} fill="currentColor" aria-hidden="true" />
++              Play{summary.madeMinutes ? ` · ${summary.madeMinutes} min` : ''}
++            </button>
++          )}
++        </div>
++      }
++    >
++      <dl data-v13-chat-summary={summary.id} data-insights-label="Chat summary">
++        {rows.map((r, i) => (
++          <div key={r.key} data-v13-summary-row={r.key} className={`py-12 ${i ? 'border-t border-[#EFE8DD]' : 'pt-0'}`}>
++            <dt className="text-[12px] font-medium text-[#8A7560]">{r.label}</dt>
++            <dd className="mt-2 text-[15px] leading-[22px] text-[#231910]">{r.value}</dd>
++          </div>
++        ))}
++      </dl>
++    </V13Dialog>
++  )
++}
+diff --git a/src/v13/DataSourcesV13.tsx b/src/v13/DataSourcesV13.tsx
+index e91d3f3..90906e6 100644
+--- a/src/v13/DataSourcesV13.tsx
++++ b/src/v13/DataSourcesV13.tsx
+@@ -108,7 +108,7 @@ export function DataSourcesV13({
+ }: {
+   variant: V13Variant
+   onRequest: () => void
+-  /** A chat sent the person here to do this one thing (U281). */
++  /** A chat sent the person here to do this one thing (U282). */
+   fromChat?: boolean
+ }) {
+   const [state, setState] = useState<SourceState>(() => readSources(onboardingAnswers()?.wearable))
+diff --git a/src/v13/DayFeelingV13.tsx b/src/v13/DayFeelingV13.tsx
+index 3ff4412..212537b 100644
+--- a/src/v13/DayFeelingV13.tsx
++++ b/src/v13/DayFeelingV13.tsx
+@@ -7,7 +7,7 @@ const FEELING_WORDS = ['Heavy', 'Low', 'Okay', 'Good', 'Light'] as const
+ 
+ /**
+  * "How did today feel?" on Journey. It saves to the app's one daily check-in
+- * (U282; the old Plan kept its own), so what Aurelia notices learns from it.
++ * (U283; the old Plan kept its own), so what Aurelia notices learns from it.
+  */
+ export function DayFeelingV13() {
+   const [today] = useState(() => dayKey(new Date()))
+diff --git a/src/v13/DiscoverChapterV13.tsx b/src/v13/DiscoverChapterV13.tsx
+index 6ce1f03..1cbd2ac 100644
+--- a/src/v13/DiscoverChapterV13.tsx
++++ b/src/v13/DiscoverChapterV13.tsx
+@@ -5,7 +5,7 @@ import { CoverImage } from '../components/ui/CoverImage'
+ import { DiscoverHeroVideoV13 } from './DiscoverHeroVideoV13'
+ import { tonightChapter } from './tonightChapter'
+ 
+-/** Tonight's chapter as Discover's hero, after v12.4's card (U285). Lazy: it reads the sleep plan. */
++/** Tonight's chapter as Discover's hero, after v12.4's card (U286). Lazy: it reads the sleep plan. */
+ export default function DiscoverChapterV13() {
+   const [chapter] = useState(tonightChapter)
+   if (!chapter) return <DiscoverHeroVideoV13 />
+diff --git a/src/v13/DiscoverHeroV13.tsx b/src/v13/DiscoverHeroV13.tsx
+index 0bf1033..6bbd1c8 100644
+--- a/src/v13/DiscoverHeroV13.tsx
++++ b/src/v13/DiscoverHeroV13.tsx
+@@ -5,7 +5,7 @@ import { discoverHeroKind } from './discoverHero'
+ 
+ const DiscoverChapterV13 = lazy(() => import('./DiscoverChapterV13'))
+ 
+-/** Discover's hero on v13 and v14: tonight's chapter one day, the film the next (U285). */
++/** Discover's hero on v13 and v14: tonight's chapter one day, the film the next (U286). */
+ export function DiscoverHeroV13() {
+   const { search } = useLocation()
+   if (discoverHeroKind(search) === 'film') return <DiscoverHeroVideoV13 />
+diff --git a/src/v13/DiscoverHeroVideoV13.tsx b/src/v13/DiscoverHeroVideoV13.tsx
+index 67dd220..d10000b 100644
+--- a/src/v13/DiscoverHeroVideoV13.tsx
++++ b/src/v13/DiscoverHeroVideoV13.tsx
+@@ -45,7 +45,7 @@ export function DiscoverHeroVideoV13() {
+         muted
+         controls={started}
+         // The card is narrower than the poster: a centred crop cut the left eye off
+-        // (business owner, U277). From the left edge both eyes show, play disc between
++        // (business owner, U278). From the left edge both eyes show, play disc between
+         // them. The film itself stays centred.
+         className={`absolute inset-0 size-full object-cover ${started ? 'object-center' : 'object-left'}`}
+       />
+diff --git a/src/v13/HomeMoreV13.tsx b/src/v13/HomeMoreV13.tsx
+index 19ea97d..6cdafd6 100644
+--- a/src/v13/HomeMoreV13.tsx
++++ b/src/v13/HomeMoreV13.tsx
+@@ -1,7 +1,7 @@
+ import { ChevronRight } from 'lucide-react'
+ import { Link } from 'react-router-dom'
+ 
+-/** The end of v13 Home: help first, then Discover. Help stays on the first page (U280). */
++/** The end of v13 Home: help first, then Discover. Help stays on the first page (U281). */
+ export default function HomeMoreV13() {
+   return (
+     <nav aria-label="More" data-v13-home-more="" className="mt-32 rounded-[20px] border border-border-subtle bg-surface-default px-16">
+diff --git a/src/v13/NoticedV13.tsx b/src/v13/NoticedV13.tsx
+index 162a398..e07897d 100644
+--- a/src/v13/NoticedV13.tsx
++++ b/src/v13/NoticedV13.tsx
+@@ -11,7 +11,7 @@ const CLAY = '#D98A5F'
+ const CLAY_SOFT = '#EBCFBC'
+ const ACTION = 'u-press -mb-8 mt-8 inline-flex min-h-[44px] items-center gap-8 text-style-body-small text-[#8A4B08]'
+ 
+-/** Three insights on one card: the conclusion, its labelled evidence, one thing to do about it (U281). */
++/** Three insights on one card: the conclusion, its labelled evidence, one thing to do about it (U282). */
+ export function NoticedV13({ insights, example }: Noticed) {
+   return (
+     <section data-v13-noticed={example ? 'example' : insights.length ? 'own' : 'learning'} aria-labelledby="v13-noticed">
+diff --git a/src/v13/NumbersV13.tsx b/src/v13/NumbersV13.tsx
+index bc04963..bbad5f0 100644
+--- a/src/v13/NumbersV13.tsx
++++ b/src/v13/NumbersV13.tsx
+@@ -39,7 +39,7 @@ function Glyph({ row }: { row: V13NumberRow }) {
+ }
+ 
+ /**
+- * "Your numbers" (U268), at the end of Progress → Overview since U280: the v12.4 list in Aurelia's light tone.
++ * "Your numbers" (U268), at the end of Progress → Overview since U281: the v12.4 list in Aurelia's light tone.
+  * One white card with hairline rows, espresso figures (the latest feeling
+  * tinted by the gold gradient) and gold glyphs.
+  */
+diff --git a/src/v13/ProgressV13.tsx b/src/v13/ProgressV13.tsx
+index b75ac2e..a543dc9 100644
+--- a/src/v13/ProgressV13.tsx
++++ b/src/v13/ProgressV13.tsx
+@@ -137,7 +137,7 @@ function TabsBarSanctuary({
+ }
+ 
+ /**
+- * A Journey row (U272, quieter in U274): how it has felt, in words, and how far
++ * A Journey row (U272, quieter in U275): how it has felt, in words, and how far
+  * along. No score, bar or "next chapter" here; what comes next is the Plan tab.
+  */
+ function SanctuaryJourneyCard({
+@@ -284,12 +284,12 @@ export default function ProgressV13({
+   tab: ProgressTabV13
+   onTabChange: (next: ProgressTabV13) => void
+   onRequestSource: () => void
+-  /** Arrived from a chat to connect a source: one task, so no tabs (U281). */
++  /** Arrived from a chat to connect a source: one task, so no tabs (U282). */
+   fromChat?: boolean
+ }) {
+   const navigate = useNavigate()
+   const v14 = useV14()
+-  // U282: Plan became the calendar at the top of Journey; old links to it land there.
++  // U283: Plan became the calendar at the top of Journey; old links to it land there.
+   const tab = asked === 'Plan' ? 'Analytics' : asked
+   const [storyOpen, setStoryOpen] = useState(false)
+   // U272: Journey details open as pop-ups, not accordions.
+@@ -366,7 +366,7 @@ export default function ProgressV13({
+     <div data-v13-progress="v2" data-v13-variant="sanctuary" data-v13-demo-state={demoState}>
+       {!fromChat && !v14 && <TabsBarSanctuary tab={tab} onChange={onTabChange} />}
+ 
+-      {/* v14 (U284): one answer, and the rest one tap behind it. */}
++      {/* v14 (U285): one answer, and the rest one tap behind it. */}
+       {v14 && tab === 'Overview' && (
+         <div className="mt-20">
+           <ProgressHomeV14
+@@ -502,7 +502,7 @@ export default function ProgressV13({
+                 </div>
+               </section>
+ 
+-              {/* The full history and a new start: quiet rows. The dip pattern moved to the Overview (U281). */}
++              {/* The full history and a new start: quiet rows. The dip pattern moved to the Overview (U282). */}
+               <div className="px-4">
+                 <DayFeelingV13 />
+                 <button
+diff --git a/src/v13/RecentChatsV13.tsx b/src/v13/RecentChatsV13.tsx
+index a82d848..369fc87 100644
+--- a/src/v13/RecentChatsV13.tsx
++++ b/src/v13/RecentChatsV13.tsx
+@@ -4,9 +4,9 @@ import { SectionHeaderV13 } from './SectionHeaderV13'
+ import { recentChatRows, recentChatsToShow } from './recentChats'
+ 
+ /**
+- * v13 Home / Create "Recent" (U272, U275): your last three conversations.
++ * v13 Home / Create "Recent" (U272, U276): your last three conversations.
+  * Each goes back to the chat, or plays what it made. "See all" opens /recent.
+- * Before the first conversation it shows labelled examples (U278); only
++ * Before the first conversation it shows labelled examples (U279); only
+  * someone who removed every conversation sees the one quiet line.
+  */
+ export default function RecentChatsV13() {
+diff --git a/src/v13/RecentPageV13.tsx b/src/v13/RecentPageV13.tsx
+index cb09bcf..d2b30ca 100644
+--- a/src/v13/RecentPageV13.tsx
++++ b/src/v13/RecentPageV13.tsx
+@@ -1,6 +1,7 @@
+ import { ArrowLeft, Search } from 'lucide-react'
+ import { useEffect, useMemo, useState } from 'react'
+ import { Link, useNavigate, useNavigationType } from 'react-router-dom'
++import { ChatSummaryV13 } from './ChatSummaryV13'
+ import { RecentRowV13 } from './RecentRowV13'
+ import { ExampleChip } from './SectionHeaderV13'
+ import { groupRecentChats, readRecentChats, recentChatsToShow, removeRecentChat, restoreRecentChat, searchRecentChats, type RecentChat } from './recentChats'
+@@ -9,7 +10,7 @@ import { groupRecentChats, readRecentChats, recentChatsToShow, removeRecentChat,
+ const SEARCH_FROM = 7
+ 
+ /**
+- * /recent (U275): every conversation you have had with Aurelia on this device.
++ * /recent (U276): every conversation you have had with Aurelia on this device.
+  *
+  * Its one job is the way back: reopen a conversation, or play again what it
+  * made, without explaining yourself a second time. What you made lives in
+@@ -29,6 +30,7 @@ export default function RecentPageV13() {
+   const [query, setQuery] = useState('')
+   const [editing, setEditing] = useState(false)
+   const [removed, setRemoved] = useState<RecentChat | null>(null)
++  const [summaryOf, setSummaryOf] = useState<RecentChat | null>(null)
+   const groups = useMemo(() => groupRecentChats(searchRecentChats(chats, query), now), [chats, query, now])
+ 
+   function remove(id: string) {
+@@ -116,7 +118,7 @@ export default function RecentPageV13() {
+                 <ul className="mt-4">
+                   {group.rows.map((row, i) => (
+                     <li key={row.id} className={i ? 'border-t border-[#EFE6D8]' : ''}>
+-                      <RecentRowV13 row={row} lines={2} onRemove={editing ? () => remove(row.id) : undefined} />
++                      <RecentRowV13 row={row} lines={2} onRemove={editing ? () => remove(row.id) : undefined} onSummary={() => setSummaryOf(chats.find((c) => c.id === row.id) ?? null)} />
+                     </li>
+                   ))}
+                 </ul>
+@@ -131,6 +133,8 @@ export default function RecentPageV13() {
+           </>
+         )}
+ 
++        {summaryOf && <ChatSummaryV13 chat={summaryOf} onClose={() => setSummaryOf(null)} />}
++
+         {removed && (
+           <div
+             role="status"
+diff --git a/src/v13/RecentRowV13.tsx b/src/v13/RecentRowV13.tsx
+index 827b971..6b1fb73 100644
+--- a/src/v13/RecentRowV13.tsx
++++ b/src/v13/RecentRowV13.tsx
+@@ -1,16 +1,16 @@
+-import { ChevronRight, Minus, Play, Repeat2 } from 'lucide-react'
++import { ChevronRight, FileText, Minus, Play, Repeat2 } from 'lucide-react'
+ import { Link } from 'react-router-dom'
+ import { AureliaLogo } from '../components/ui/AureliaLogo'
+ import { PhotoCircle } from '../components/ui/PhotoCircle'
+ import type { RecentChatRow } from './recentChats'
+ 
+ /**
+- * One conversation (U275): tap the words to go back to it, tap play to hear
++ * One conversation (U276): tap the words to go back to it, tap play to hear
+  * what it made again. `data-insights-label` keeps the person's own words out
+  * of click insights, which would otherwise record the row's text; the names
+  * are by reference for the same reason (an aria-label is recorded too).
+  */
+-export function RecentRowV13({ row, lines = 1, onRemove }: { row: RecentChatRow; lines?: 1 | 2; onRemove?: () => void }) {
++export function RecentRowV13({ row, lines = 1, onRemove, onSummary }: { row: RecentChatRow; lines?: 1 | 2; onRemove?: () => void; onSummary?: () => void }) {
+   const titleId = `recent-${row.id}`
+   return (
+     <div className="flex min-h-[64px] items-center gap-12">
+@@ -28,6 +28,20 @@ export function RecentRowV13({ row, lines = 1, onRemove }: { row: RecentChatRow;
+           {row.meta && <span className="text-style-label-regular mt-2 truncate text-text-secondary">{row.meta}</span>}
+         </span>
+       </Link>
++      {onSummary && !onRemove && (
++        <button
++          type="button"
++          aria-haspopup="dialog"
++          data-v13-recent-summary={row.id}
++          data-insights-label="Conversation summary"
++          aria-labelledby={`${titleId}-summary ${titleId}`}
++          onClick={onSummary}
++          className="u-press flex size-44 shrink-0 items-center justify-center text-[#8A4B08]"
++        >
++          <span id={`${titleId}-summary`} className="sr-only">Summary of</span>
++          <FileText size={18} strokeWidth={1.8} aria-hidden="true" />
++        </button>
++      )}
+       {onRemove ? (
+         <button
+           type="button"
+@@ -66,7 +80,7 @@ export function RecentRowV13({ row, lines = 1, onRemove }: { row: RecentChatRow;
+ 
+ /**
+  * Where it came from, before a word is read: Aurelia's mark for something you
+- * started, the original's cover with the app's Recreate sign for a remake (U281).
++ * started, the original's cover with the app's Recreate sign for a remake (U282).
+  */
+ function Origin({ from }: { from: RecentChatRow['from'] }) {
+   if (!from) {
+diff --git a/src/v13/RhythmV13.tsx b/src/v13/RhythmV13.tsx
+index 117f48e..04f2d1e 100644
+--- a/src/v13/RhythmV13.tsx
++++ b/src/v13/RhythmV13.tsx
+@@ -7,7 +7,7 @@ import { ExampleChip } from './SectionHeaderV13'
+ import { CHANGE_WEEK_URL, ROAD, ROAD_WEEK, buildWeekPlan, weekPlanLine } from './weekPlan'
+ 
+ /**
+- * Journey's week (U282, redrawn in U283). The first version was a calendar of
++ * Journey's week (U283, redrawn in U284). The first version was a calendar of
+  * numbers with dots; the product owner, reading it as a user, could not tell
+  * what it said. Now every day says it itself: how many minutes, or rest. The
+  * roadmap opens underneath as three plain steps, not forty-two more numbers.
+diff --git a/src/v13/SectionHeaderV13.tsx b/src/v13/SectionHeaderV13.tsx
+index 7691f0c..e20464e 100644
+--- a/src/v13/SectionHeaderV13.tsx
++++ b/src/v13/SectionHeaderV13.tsx
+@@ -1,7 +1,7 @@
+ import { Link } from 'react-router-dom'
+ 
+ /**
+- * The one section heading on v13 (U278). Sections that sit side by side on a
++ * The one section heading on v13 (U279). Sections that sit side by side on a
+  * page used to set their own type: Recent and Your numbers at 24 semibold,
+  * the suggestions between them at 19 medium. Title, caption, "See all" and the
+  * Example chip now come from here, at Discover's size, below the page's h1.
+diff --git a/src/v13/SessionFactsV13.tsx b/src/v13/SessionFactsV13.tsx
+index 1b14dd5..8303ec5 100644
+--- a/src/v13/SessionFactsV13.tsx
++++ b/src/v13/SessionFactsV13.tsx
+@@ -3,7 +3,7 @@ import { createdOn, publishInfo } from '../lib/sessionHistory'
+ import type { SessionRecord } from '../lib/sessions'
+ import { plainDate } from './plainDate'
+ 
+-/** When it came out, as one small tag beside its maker (U285). It replaces the Details section. */
++/** When it came out, as one small tag beside its maker (U286). It replaces the Details section. */
+ export function SessionDateTagV13({ session }: { session: SessionRecord }) {
+   const live = publishInfo(session) !== null
+   const date = plainDate(createdOn(session))
+diff --git a/src/v13/ThinkingV13.tsx b/src/v13/ThinkingV13.tsx
+index 76ac807..92e0b1a 100644
+--- a/src/v13/ThinkingV13.tsx
++++ b/src/v13/ThinkingV13.tsx
+@@ -3,7 +3,7 @@ import { RotatingStatus } from '../components/chat/RotatingStatus'
+ const LINES = ['Listening', 'Taking it in', 'Finding what helps']
+ 
+ /**
+- * Aurelia thinking (U283). The business owner asked for something as good as
++ * Aurelia thinking (U284). The business owner asked for something as good as
+  * the mark that builds a track, but calm. Three bouncing dots say "someone is
+  * typing"; this is six petals of light that open and close at the pace of a
+  * slow breath, so waiting is already a little of the thing you came for.
+diff --git a/src/v13/calmOverview.ts b/src/v13/calmOverview.ts
+index 1a48192..bc2d26f 100644
+--- a/src/v13/calmOverview.ts
++++ b/src/v13/calmOverview.ts
+@@ -6,7 +6,7 @@
+  * stack of stat cards. This module holds the plain-words copy for each
+  * Progress state and the four-week curve the screen draws without numbers:
+  * a greeting, one gentle visual, one next step. What sits under the graph is
+- * in `askProgress.ts` (U279).
++ * in `askProgress.ts` (U280).
+  *
+  * Pure data: no React, so it can be tested and Fast Refresh keeps working.
+  */
+diff --git a/src/v13/chatSummary.test.ts b/src/v13/chatSummary.test.ts
+new file mode 100644
+index 0000000..c144748
+--- /dev/null
++++ b/src/v13/chatSummary.test.ts
+@@ -0,0 +1,54 @@
++import { describe, expect, it } from 'vitest'
++import { buildChatSummary, checkInFromJourney, minutesOf, plainBrief } from './chatSummary'
++import { keepWhatWasMade, type RecentChat } from './recentChats'
++
++const CHAT: RecentChat = {
++  id: 't1',
++  title: '  I can’t   switch off after work, something for evenings  ',
++  at: 1,
++  made: 'a 12-min sleep session',
++  slug: 'night-rain-sleep',
++  messages: [],
++}
++
++describe('v13 chat Summary (U274)', () => {
++  it('maps a thread that made something and belongs to a journey', () => {
++    const journeys = [{ slug: 'night-rain-sleep', name: 'Sleeping more deeply', where: 'Chapter 6 of 20' }]
++    const s = buildChatSummary(CHAT, { journeys, checkIn: checkInFromJourney({ startScore: 45, nowScore: 64, topDriver: 'Slow exhale', chaptersDone: 5 }) })
++    expect(s.asked).toBe('I can’t switch off after work, something for evenings')
++    expect(s.made).toBe('A 12-min sleep session')
++    expect(s.madeMinutes).toBe(12)
++    expect(s.feeling).toBe('Tense → Calmer')
++    expect(s.helped).toBe('Slow exhale')
++    expect(s.journey).toBe('Sleeping more deeply · Chapter 6 of 20')
++    expect(s.next).toContain('chapter 6 of 20')
++    expect(s.continueHref).toBe('/chat/night-rain-sleep')
++    expect(s.playHref).toBe('/play/night-rain-sleep')
++  })
++
++  it('is honest when data is missing, and reopens by ?thread=', () => {
++    const s = buildChatSummary({ id: 't 2', title: 'Help me sleep', at: 1, messages: [] })
++    expect(s.made).toMatch(/Nothing made yet/)
++    expect(s.feeling).toBe('No check-in for this chat yet')
++    expect(s.journey).toBe('Not part of a journey yet')
++    expect(s.playHref).toBeNull()
++    expect(s.continueHref).toBe('/chat?thread=t%202')
++    expect(s.hasOutcome).toBe(false)
++    expect(buildChatSummary({ ...CHAT, slug: undefined, play: 'rain' }).playHref).toBe('/play/rain')
++  })
++
++  it('keeps the brief plain and reads minutes from what was made', () => {
++    expect(plainBrief('word '.repeat(80)).endsWith('…')).toBe(true)
++    expect(minutesOf('a 8-min meditation')).toBe(8)
++    expect(minutesOf('“Rain”')).toBeNull()
++  })
++})
++
++describe('v13 reopened thread keeps what it made (U274)', () => {
++  it('merges the stored record into the live one', () => {
++    const live: RecentChat = { id: 't1', title: 'x', at: 2, messages: [] }
++    const stored: RecentChat = { ...live, at: 1, made: 'a 12-min sleep session', play: 'night-rain-sleep' }
++    expect(keepWhatWasMade(live, stored)).toMatchObject({ made: 'a 12-min sleep session', play: 'night-rain-sleep', at: 2 })
++    expect(keepWhatWasMade(live, undefined).made).toBeUndefined()
++  })
++})
+diff --git a/src/v13/chatSummary.ts b/src/v13/chatSummary.ts
+new file mode 100644
+index 0000000..5e41a95
+--- /dev/null
++++ b/src/v13/chatSummary.ts
+@@ -0,0 +1,111 @@
++/**
++ * v13 per-chat Summary (U274, J370): what one conversation with Aurelia
++ * amounted to, built only from what the thread stored.
++ *
++ * Read from a `RecentChat` record (Home's Recent rows, `/chat?thread=`) or
++ * from the live thread on /chat, which is turned into the same record first.
++ * Every field says honestly when the data is not there: a thread with no
++ * check-in says "No check-in for this chat yet", never an invented feeling.
++ *
++ * Pure: no React, no storage.
++ */
++import type { RecentChat } from './recentChats'
++
++export interface ChatCheckIn {
++  /** Mood words, before and after (e.g. "Tense" → "Calmer"). */
++  before: string
++  after: string
++  /** What the person said helped, if they said. */
++  helped?: string
++}
++
++export interface ChatSummaryJourney {
++  slug: string
++  name: string
++  where: string
++}
++
++export interface ChatSummary {
++  id: string
++  /** The brief, in plain words. */
++  asked: string
++  /** "A 12-min sleep session", or the honest empty line. */
++  made: string
++  madeMinutes: number | null
++  feeling: string
++  helped: string
++  journey: string
++  next: string
++  /** Continue this chat. */
++  continueHref: string
++  /** Play, only when the thread made something playable. */
++  playHref: string | null
++  /** True when the thread has any data at all beyond the brief. */
++  hasOutcome: boolean
++}
++
++const BRIEF_MAX = 220
++
++/** The first brief, plain: whitespace folded, a long one cut at a word with "…". */
++export function plainBrief(text: string): string {
++  const one = text.replace(/\s+/g, ' ').trim()
++  if (one.length <= BRIEF_MAX) return one
++  const cut = one.slice(0, BRIEF_MAX)
++  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), 80))}…`
++}
++
++/** "a 12-min sleep session" → 12. */
++export function minutesOf(made: string | undefined): number | null {
++  const m = made?.match(/(\d+)\s*-?\s*min/)
++  return m ? Number(m[1]) : null
++}
++
++function capitalise(s: string): string {
++  return s ? s[0].toUpperCase() + s.slice(1) : s
++}
++
++export function buildChatSummary(
++  chat: RecentChat,
++  opts: { checkIn?: ChatCheckIn | null; journeys?: readonly ChatSummaryJourney[] } = {},
++): ChatSummary {
++  const madeMinutes = minutesOf(chat.made)
++  const playSlug = chat.play ?? chat.slug ?? null
++  const journey = chat.slug ? opts.journeys?.find((j) => j.slug === chat.slug) : undefined
++  const checkIn = opts.checkIn ?? null
++  const made = chat.made ? capitalise(chat.made) : 'Nothing made yet. Aurelia is still listening.'
++
++  let next: string
++  if (!chat.made) next = 'Tell Aurelia a little more, and it will make your session.'
++  else if (!checkIn) next = 'Play it when you have a quiet moment, then say how it felt.'
++  else if (journey) next = `Carry on with ${journey.name}: ${journey.where.toLowerCase()} is next.`
++  else next = 'Play it again tonight, or ask for a gentler version.'
++
++  return {
++    id: chat.id,
++    asked: plainBrief(chat.title),
++    made,
++    madeMinutes,
++    feeling: checkIn ? `${checkIn.before} → ${checkIn.after}` : 'No check-in for this chat yet',
++    helped: checkIn?.helped ?? (checkIn ? 'You didn’t say what helped' : 'Not known yet: it shows here after a check-in'),
++    journey: journey ? `${journey.name} · ${journey.where}` : 'Not part of a journey yet',
++    next,
++    continueHref: chat.slug ? `/chat/${chat.slug}` : `/chat?thread=${encodeURIComponent(chat.id)}`,
++    playHref: chat.made && playSlug ? `/play/${playSlug}` : null,
++    hasOutcome: Boolean(chat.made || checkIn),
++  }
++}
++
++/** A 0–100 feeling on the journey's own scale, in one word. */
++export function feelingWord(score: number): string {
++  if (score < 40) return 'Heavy'
++  if (score < 50) return 'Tense'
++  if (score < 60) return 'Unsettled'
++  if (score < 70) return 'Calmer'
++  return 'Settled'
++}
++
++/** The check-ins of the journey a thread belongs to, as one before → after. */
++export function checkInFromJourney(session: { startScore: number; nowScore: number; topDriver: string; chaptersDone: number }): ChatCheckIn | null {
++  if (session.chaptersDone < 1) return null
++  return { before: feelingWord(session.startScore), after: feelingWord(session.nowScore), helped: session.topDriver }
++}
+diff --git a/src/v13/chatSummaryDialog.test.tsx b/src/v13/chatSummaryDialog.test.tsx
+new file mode 100644
+index 0000000..7201ae3
+--- /dev/null
++++ b/src/v13/chatSummaryDialog.test.tsx
+@@ -0,0 +1,47 @@
++import { act, fireEvent, render, screen } from '@testing-library/react'
++import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
++import { beforeEach, describe, expect, it } from 'vitest'
++import RecentPageV13 from './RecentPageV13'
++import { RECENT_CHATS_KEY, type RecentChat } from './recentChats'
++
++function Where() {
++  const l = useLocation()
++  return <p data-testid="where">{l.pathname + l.search}</p>
++}
++
++const CHAT: RecentChat = { id: 't42', title: 'Help me wind down after work', at: Date.now() - 60_000, messages: [{ from: 'user', text: 'Help me wind down after work', at: 1 }] }
++
++describe('v13 chat Summary pop-up (U274)', () => {
++  beforeEach(() => {
++    localStorage.clear()
++    localStorage.setItem(RECENT_CHATS_KEY, JSON.stringify([CHAT]))
++  })
++
++  it('opens from a Recent row as an accessible modal and Continue reopens the thread', () => {
++    render(
++      <MemoryRouter initialEntries={['/recent']}>
++        <Routes>
++          <Route path="/recent" element={<RecentPageV13 />} />
++          <Route path="/chat" element={<Where />} />
++        </Routes>
++      </MemoryRouter>,
++    )
++    const opener = screen.getByRole('button', { name: 'Summary of Help me wind down after work' })
++    expect(opener.getAttribute('aria-haspopup')).toBe('dialog')
++    opener.focus()
++    act(() => fireEvent.click(opener))
++    const dialog = screen.getByRole('dialog', { name: 'This chat so far' })
++    expect(dialog.getAttribute('aria-modal')).toBe('true')
++    expect(dialog.textContent).toContain('What you asked for')
++    expect(dialog.textContent).toContain('No check-in for this chat yet')
++    expect(screen.queryByRole('button', { name: /^Play/ })).toBeNull()
++    const primary = screen.getByRole('button', { name: 'Continue this chat' })
++    expect(document.activeElement).toBe(primary)
++    act(() => fireEvent.keyDown(document, { key: 'Escape' }))
++    expect(screen.queryByRole('dialog')).toBeNull()
++    expect(document.activeElement).toBe(opener)
++    act(() => fireEvent.click(opener))
++    act(() => fireEvent.click(screen.getByRole('button', { name: 'Continue this chat' })))
++    expect(screen.getByTestId('where').textContent).toBe('/chat?thread=t42')
++  })
++})
+diff --git a/src/v13/discoverHero.test.tsx b/src/v13/discoverHero.test.tsx
+index bf8df9c..c27d63a 100644
+--- a/src/v13/discoverHero.test.tsx
++++ b/src/v13/discoverHero.test.tsx
+@@ -8,7 +8,7 @@ import { tonightChapter } from './tonightChapter'
+ 
+ const show = (search: string) => render(<MemoryRouter initialEntries={[`/explore${search}`]}><DiscoverHeroV13 /></MemoryRouter>)
+ 
+-describe('Discover hero takes turns (U285)', () => {
++describe('Discover hero takes turns (U286)', () => {
+   afterEach(() => localStorage.clear())
+ 
+   it('swaps every day, also across a month end, and stays put within one', () => {
+diff --git a/src/v13/discoverHero.ts b/src/v13/discoverHero.ts
+index 08336ee..5923bda 100644
+--- a/src/v13/discoverHero.ts
++++ b/src/v13/discoverHero.ts
+@@ -1,5 +1,5 @@
+ /**
+- * Discover's hero takes turns (U285): the business owner liked v12.4's chapter
++ * Discover's hero takes turns (U286): the business owner liked v12.4's chapter
+  * card and asked to have it here "sometimes instead of the flower video". It
+  * changes by the day, so it never swaps under someone during a visit.
+  */
+diff --git a/src/v13/homeHeadings.test.ts b/src/v13/homeHeadings.test.ts
+index a3d18c7..fd665b8 100644
+--- a/src/v13/homeHeadings.test.ts
++++ b/src/v13/homeHeadings.test.ts
+@@ -1,7 +1,7 @@
+ import { readFileSync } from 'node:fs'
+ import { describe, expect, it } from 'vitest'
+ 
+-describe('v13 Home and Overview section headings (U278)', () => {
++describe('v13 Home and Overview section headings (U279)', () => {
+   it('all come from SectionHeaderV13, so neighbours cannot drift apart', () => {
+     for (const file of ['RecentChatsV13', 'NumbersV13', 'NoticedV13']) {
+       const source = readFileSync(`src/v13/${file}.tsx`, 'utf8')
+diff --git a/src/v13/journeyDetail.ts b/src/v13/journeyDetail.ts
+index abb3fe1..4c91cb3 100644
+--- a/src/v13/journeyDetail.ts
++++ b/src/v13/journeyDetail.ts
+@@ -15,7 +15,7 @@ export function moodInWords(session: JourneyChatSession): string {
+   return 'Steadier than when you started.'
+ }
+ 
+-/** One short line for the Journey list (U274). */
++/** One short line for the Journey list (U275). */
+ export function moodShort(session: JourneyChatSession): string {
+   if (session.mood === 'dip') return 'Harder lately, so the pace is gentler'
+   const delta = session.nowScore - session.startScore
+diff --git a/src/v13/noticed.test.ts b/src/v13/noticed.test.ts
+index 579387c..c56aa4c 100644
+--- a/src/v13/noticed.test.ts
++++ b/src/v13/noticed.test.ts
+@@ -8,7 +8,7 @@ const ci = (day: number, hour: number, mood: number): CheckIn => ({ at: at(day,
+ const day = (d: number, helped: boolean | null, mood: number | null = 3) => ({ date: `2026-12-${String(d).padStart(2, '0')}`, mood, helped, note: '' })
+ const chat = (d: number, play: string) => ({ id: `c${d}`, title: 'x', at: at(d, 22), play, messages: [] })
+ 
+-describe('v13 What Aurelia noticed (U281)', () => {
++describe('v13 What Aurelia noticed (U282)', () => {
+   it('when: the kindest part of the day, only by comparison, with a reminder for it', () => {
+     const list = [ci(1, 22, 5), ci(2, 23, 4), ci(3, 1, 5), ci(4, 8, 2), ci(5, 9, 3)]
+     expect(whenItWorks(list)).toMatchObject({ title: 'You settle best after 9 pm', time: '21:00', action: 'Remind me at 9 pm' })
+diff --git a/src/v13/noticed.ts b/src/v13/noticed.ts
+index 552c598..ba3d755 100644
+--- a/src/v13/noticed.ts
++++ b/src/v13/noticed.ts
+@@ -7,7 +7,7 @@ import type { ProgressDemoState } from './progressSessions'
+ import type { RecentChat } from './recentChats'
+ 
+ /**
+- * "What Aurelia noticed" (U281). An insight is here only if it helps someone
++ * "What Aurelia noticed" (U282). An insight is here only if it helps someone
+  * decide something tonight, so there are three questions and no more:
+  *
+  *   when  works  → set a reminder for that hour
+diff --git a/src/v13/recentChats.test.ts b/src/v13/recentChats.test.ts
+index 03c1da6..e9dff0c 100644
+--- a/src/v13/recentChats.test.ts
++++ b/src/v13/recentChats.test.ts
+@@ -82,7 +82,7 @@ describe('v13 recent chats (U272)', () => {
+     expect(madeLabel(findSession('night-rain-sleep'), 'x')).toMatch(/^a \d+-min /)
+   })
+ 
+-  it('plays again what a thread made, and keeps it when the thread is reopened as words only (U275)', () => {
++  it('plays again what a thread made, and keeps it when the thread is reopened as words only (U276)', () => {
+     recordRecentChat(chat('t1', NOW, { made: 'a 10-min sleep session', play: 'night-rain-sleep' }))
+     recordRecentChat(chat('t1', NOW))
+     const [row] = recentChatRows(readRecentChats(), NOW)
+@@ -128,7 +128,7 @@ describe('v13 recent chats (U272)', () => {
+     expect(readRecentChats()).toHaveLength(1)
+   })
+ 
+-  it('shows examples until a first conversation, and never after everything is removed (U278)', () => {
++  it('shows examples until a first conversation, and never after everything is removed (U279)', () => {
+     const { chats, example } = recentChatsToShow()
+     expect(example).toBe(true)
+     expect(chats.filter((c) => c.play).every((c) => findSession(c.play!))).toBe(true)
+@@ -143,7 +143,7 @@ describe('v13 recent chats (U272)', () => {
+     expect(recentChatsToShow()).toEqual({ chats: [], example: false })
+   })
+ 
+-  it('tells a remake from something you started, and keeps the credit when reopened (U281)', () => {
++  it('tells a remake from something you started, and keeps the credit when reopened (U282)', () => {
+     const thread: Message[] = [{ id: 1, from: 'user', text: 'Recreate “Ocean Breath” by Maya.', at: NOW, attachment: { session: 'ocean-breath' } }]
+     const record = chatRecordFrom(thread)!
+     const source = findSession('ocean-breath')!
+diff --git a/src/v13/recentChats.ts b/src/v13/recentChats.ts
+index 9d460a0..891177e 100644
+--- a/src/v13/recentChats.ts
++++ b/src/v13/recentChats.ts
+@@ -29,11 +29,11 @@ export interface RecentChat {
+   at: number
+   /** What the thread made, e.g. "a 12-min sleep session". Absent when nothing yet. */
+   made?: string
+-  /** The session to play again: what the thread made, or the one it is about (U275). */
++  /** The session to play again: what the thread made, or the one it is about (U276). */
+   play?: string
+   /** A catalogue session's conversation reopens at /chat/<slug>. */
+   slug?: string
+-  /** Recreated from someone else's session: its slug (U281). */
++  /** Recreated from someone else's session: its slug (U282). */
+   from?: string
+   messages: { from: 'aurelia' | 'user'; text: string; at: number }[]
+ }
+@@ -55,7 +55,7 @@ const HOUR = 3_600_000
+ const LOADED_AT = Date.now()
+ 
+ /**
+- * What Recent shows before the first conversation (U278): five labelled
++ * What Recent shows before the first conversation (U279): five labelled
+  * examples that open and play like the real thing. Made up, never stored.
+  */
+ const EXAMPLES: RecentChat[] = (
+@@ -128,19 +128,23 @@ function recreatedFrom(first: Message): SessionRecord | undefined {
+   return attached && first.text.startsWith('Recreate ') ? findSession(attached) : undefined
+ }
+ 
++/** A live record with what the stored one had made, unless the live one says something newer. */
++export function keepWhatWasMade(record: RecentChat, before: RecentChat | undefined): RecentChat {
++  return {
++    ...record,
++    ...(!record.made && before?.made ? { made: before.made } : {}),
++    ...(!record.play && before?.play ? { play: before.play } : {}),
++  }
++}
++
+ /**
+  * Newest first, one row per thread, capped. A reopened thread comes back as
+- * words only, so what it made is carried over rather than forgotten (U275).
++ * words only, so what it made is carried over rather than forgotten (U276).
+  */
+ export function upsertRecentChat(list: readonly RecentChat[], record: RecentChat): RecentChat[] {
+   const rest = list.filter((c) => c.id !== record.id)
+   const before = list.find((c) => c.id === record.id)
+-  const kept: RecentChat = {
+-    ...record,
+-    ...(!record.made && before?.made ? { made: before.made } : {}),
+-    ...(!record.play && before?.play ? { play: before.play } : {}),
+-  }
+-  return [kept, ...rest].sort((a, b) => b.at - a.at).slice(0, MAX_KEPT)
++  return [keepWhatWasMade(record, before), ...rest].sort((a, b) => b.at - a.at).slice(0, MAX_KEPT)
+ }
+ 
+ /**
+diff --git a/src/v13/recentPage.test.tsx b/src/v13/recentPage.test.tsx
+index 524193e..d547023 100644
+--- a/src/v13/recentPage.test.tsx
++++ b/src/v13/recentPage.test.tsx
+@@ -7,10 +7,10 @@ import { recordRecentChat } from './recentChats'
+ const show = () => render(<MemoryRouter><RecentPageV13 /></MemoryRouter>)
+ const add = (id: string, extra = {}) => recordRecentChat({ id, title: `Brief ${id}`, at: Date.now(), messages: [], ...extra })
+ 
+-describe('/recent (U275)', () => {
++describe('/recent (U276)', () => {
+   beforeEach(() => localStorage.clear())
+ 
+-  it('before the first conversation: labelled examples that open, with nothing to edit (U278)', () => {
++  it('before the first conversation: labelled examples that open, with nothing to edit (U279)', () => {
+     const { container } = show()
+     expect(container.querySelector('[data-v13-recent-page="example"]')).toBeTruthy()
+     expect(screen.getByText('Example')).toBeTruthy()
+diff --git a/src/v13/useV13.ts b/src/v13/useV13.ts
+index 6ab8b18..ebb7153 100644
+--- a/src/v13/useV13.ts
++++ b/src/v13/useV13.ts
+@@ -1,7 +1,7 @@
+ import { RELEASES } from '../versions/releases'
+ import { useUiVersion } from '../versions/useUiVersion'
+ 
+-/** Design v13 is on: staging, and the picker set to 13, or to 14, which is v13 with a new Progress (U284). */
++/** Design v13 is on: staging, and the picker set to 13, or to 14, which is v13 with a new Progress (U285). */
+ export const useV13 = (): boolean => {
+   const ui = useUiVersion()
+   return (ui === 13 && RELEASES.uiV13) || (ui === 14 && RELEASES.uiV14)
+diff --git a/src/v13/v13.test.tsx b/src/v13/v13.test.tsx
+index d16592f..cff3e28 100644
+--- a/src/v13/v13.test.tsx
++++ b/src/v13/v13.test.tsx
+@@ -348,7 +348,7 @@ describe('v13 SessionDetailPage: sticky Recreate bar without TabBar or excess bo
+     expect(container.querySelector('[data-above-tabbar-page]')).toBeNull()
+     expect(document.querySelector('[data-v13-recreate-bar]')).toBeTruthy()
+     expect(document.querySelector('[data-v13-recreate-bar]')?.textContent).toContain('Recreate')
+-    // U285: the date is a tag at the top, counts have icons, and Details is gone.
++    // U286: the date is a tag at the top, counts have icons, and Details is gone.
+     expect(container.querySelector('[data-v13-session-date]')?.textContent).toMatch(/Published \d{1,2} [A-Z][a-z]{2} \d{4}/)
+     expect(container.querySelectorAll('[data-v13-session-counts] svg')).toHaveLength(2)
+     expect(container.textContent).not.toContain('Lineage Tree')
+@@ -475,7 +475,7 @@ describe('v13 ProgressPage: v2 Sanctuary with First time / Active / Rough state
+     expect(document.querySelector('[data-v13-dialog="journey-night-rain-sleep"] [data-v13-graph][data-graph-mood="dip"]')).toBeTruthy()
+     act(() => fireEvent.click(screen.getAllByRole('button', { name: 'Close' })[0]))
+ 
+-    // U282: the calendar sits on Journey and is gentler on a rough week; there is no Plan tab.
++    // U283: the calendar sits on Journey and is gentler on a rough week; there is no Plan tab.
+     expect(screen.queryByRole('tab', { name: 'Plan' })).toBeNull()
+     expect(container.querySelector('[data-v13-plan-gentle]')?.textContent).toContain('A gentler week')
+ 
+@@ -920,7 +920,7 @@ describe('v13 Overview as one calm story (U269): greeting, soft curve, facts, on
+     expect(container.textContent).toContain('Where you’re heading')
+     expect(screen.getAllByText('Example').length).toBeGreaterThan(0)
+ 
+-    // U280: graph, then what Aurelia noticed, your numbers, tonight, and Ask at the end; demo states hidden.
++    // U281: graph, then what Aurelia noticed, your numbers, tonight, and Ask at the end; demo states hidden.
+     expect(container.querySelector('[data-v13-state-switcher]')).toBeNull()
+     const order = ['[data-v13-calm-curve]', '[data-v13-noticed]', '[data-v13-numbers]', '[data-v13-calm-next]', '[data-v13-ask-bar]'].map((q) => container.querySelector(q)!)
+     for (let i = 1; i < order.length; i++) expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+@@ -945,7 +945,7 @@ describe('v13 Overview as one calm story (U269): greeting, soft curve, facts, on
+     expect(screen.getByTestId('ov-loc').textContent).toContain('/chat/')
+   })
+ })
+-describe('v13 connecting a source from a chat (U281)', () => {
++describe('v13 connecting a source from a chat (U282)', () => {
+   it('is one task with a way back and a finish, and returns to the chat', async () => {
+     storeVersion(13)
+     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+@@ -1050,7 +1050,7 @@ describe('v13 polish: signed-out 20s ambient audio, clear Progress metrics & dip
+     act(() => fireEvent.keyDown(document, { key: 'Escape' }))
+     expect(screen.queryByRole('dialog')).toBeNull()
+ 
+-    // U282: this week as a calendar; the six-week road opens in the same grid.
++    // U283: this week as a calendar; the six-week road opens in the same grid.
+     const rhythm = () => container.querySelector('[data-v13-rhythm]')!
+     expect(rhythm().getAttribute('data-v13-rhythm')).toBe('week')
+     expect(container.querySelector('[data-v13-road]')).toBeNull()
+diff --git a/src/v13/weekPlan.test.ts b/src/v13/weekPlan.test.ts
+index d0ce33a..75ced50 100644
+--- a/src/v13/weekPlan.test.ts
++++ b/src/v13/weekPlan.test.ts
+@@ -11,7 +11,7 @@ const modelOf = (state: ProgressDemoState) => {
+   return buildProgressV13Model(m, storyData([], m), [], state)
+ }
+ 
+-describe('v13 Plan: the next seven days (U274)', () => {
++describe('v13 Plan: the next seven days (U275)', () => {
+   it('starts today, crosses the year end and never looks back', () => {
+     const days = buildWeekPlan(modelOf('active').journeys, 'active', TODAY)
+     expect(days.map((d) => d.date)).toEqual(['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03', '2027-01-04', '2027-01-05'])
+@@ -43,7 +43,7 @@ describe('v13 Plan: the next seven days (U274)', () => {
+     expect(buildWeekPlan(modelOf('first_time').journeys, 'first_time', TODAY)).toEqual([])
+   })
+ 
+-  it('says the week in one line, and the road in three outcomes (U283)', () => {
++  it('says the week in one line, and the road in three outcomes (U284)', () => {
+     expect(weekPlanLine(buildWeekPlan(modelOf('active').journeys, 'active', TODAY))).toBe('5 short chapters, 2 days to rest.')
+     expect(weekPlanLine(buildWeekPlan(modelOf('rough').journeys, 'rough', TODAY))).toBe('3 short chapters, 4 days to rest.')
+     expect(ROAD).toHaveLength(3)
+diff --git a/src/v13/weekPlan.ts b/src/v13/weekPlan.ts
+index 21ad729..ebe523a 100644
+--- a/src/v13/weekPlan.ts
++++ b/src/v13/weekPlan.ts
+@@ -2,7 +2,7 @@ import { buildChatStateUrl } from './chatParams'
+ import type { JourneyChatSession, ProgressDemoState } from './progressSessions'
+ 
+ /**
+- * v13 Progress → Journey's calendar (U274, U282): the next seven days, and
++ * v13 Progress → Journey's calendar (U275, U283): the next seven days, and
+  * where six weeks of them lead.
+  * Built from the SAME journeys the tab lists, so they can never show different
+  * names or chapter counts. Pure; `RhythmV13` renders it.
+diff --git a/src/v14/ProgressHomeV14.tsx b/src/v14/ProgressHomeV14.tsx
+index bd60941..2208686 100644
+--- a/src/v14/ProgressHomeV14.tsx
++++ b/src/v14/ProgressHomeV14.tsx
+@@ -7,7 +7,7 @@ import type { ProgressHome } from './progressHome'
+ export type DetailView = 'Analytics' | 'Noticed' | 'Connect'
+ 
+ /**
+- * v14's Progress (U284). One answer over its line, one thing to do about it, a
++ * v14's Progress (U285). One answer over its line, one thing to do about it, a
+  * place to ask, and three quiet rows for whoever wants more. No tabs, no cards
+  * to compare, no figures. Everything v13 had on this page is one tap behind a
+  * row. Chosen from five concepts read by the personas (progressConcepts.ts).
+diff --git a/src/v14/progressHome.test.ts b/src/v14/progressHome.test.ts
+index ff9643d..c497f51 100644
+--- a/src/v14/progressHome.test.ts
++++ b/src/v14/progressHome.test.ts
+@@ -11,7 +11,7 @@ const homeOf = (state: ProgressDemoState) => {
+   return progressHome(buildCalmOverview(buildProgressV13Model(m, storyData([], m), [], state)), whatWasNoticed(state, [], [], []))
+ }
+ 
+-describe('v14 Progress: one answer, one thing to do (U284)', () => {
++describe('v14 Progress: one answer, one thing to do (U285)', () => {
+   it.each(['first_time', 'active', 'rough'] as const)('%s: a sentence, a step and a reason in under 25 words, with no figures', (state) => {
+     const h = homeOf(state)
+     const words = `${h.sentence} ${h.title} ${h.why}`
+diff --git a/src/v14/progressHome.ts b/src/v14/progressHome.ts
+index aa685dd..59943fe 100644
+--- a/src/v14/progressHome.ts
++++ b/src/v14/progressHome.ts
+@@ -3,7 +3,7 @@ import type { CalmOverview } from '../v13/calmOverview'
+ import type { ProgressDemoState } from '../v13/progressSessions'
+ 
+ /**
+- * The words on v14's Progress (U284): one sentence, why tonight is what it is,
++ * The words on v14's Progress (U285): one sentence, why tonight is what it is,
+  * and what each quiet row holds. Pure.
+  */
+ export interface ProgressHome {
+diff --git a/src/v14/useV14.ts b/src/v14/useV14.ts
+index 8f2c0a2..7c023b4 100644
+--- a/src/v14/useV14.ts
++++ b/src/v14/useV14.ts
+@@ -1,5 +1,5 @@
+ import { RELEASES } from '../versions/releases'
+ import { useUiVersion } from '../versions/useUiVersion'
+ 
+-/** Design v14 is on: v13 with a new Progress (U284). `useV13()` is true here too. */
++/** Design v14 is on: v13 with a new Progress (U285). `useV13()` is true here too. */
+ export const useV14 = (): boolean => useUiVersion() === 14 && RELEASES.uiV14
+diff --git a/src/v14/v14.test.tsx b/src/v14/v14.test.tsx
+index 0cad3b5..743eb0e 100644
+--- a/src/v14/v14.test.tsx
++++ b/src/v14/v14.test.tsx
+@@ -24,7 +24,7 @@ import { useV9 } from '../versions/useUiVersion'
+ import { PRODUCTION_VERSIONS, storeVersion } from '../versions/versions'
+ import { useV14 } from './useV14'
+ 
+-describe('design version 14 (U284)', () => {
++describe('design version 14 (U285)', () => {
+   afterEach(() => localStorage.clear())
+ 
+   it('is v13 with a new Progress: v13 on, v9 to v12 off, never on production', () => {
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index ad9bd54..0d6ab41 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -88,7 +88,7 @@ export const RELEASES = {
+   uiV12: BUILD.environment !== 'production',
+   /** Design v13: branched cleanly from v8 (without v9–v12 overrides), adding subtle signed-in Identity AKP personalized H1 hints on Create, the "Start from a feeling" section on Home, and Spotify-style track numbers on Library and Recent lists. Staging only until asked. */
+   uiV13: BUILD.environment !== 'production',
+-  /** Design v14 (U284): v13 with a new Progress: one answer, one thing to do, ask, and three quiet rows. Staging only until asked. */
++  /** Design v14 (U285): v13 with a new Progress: one answer, one thing to do, ask, and three quiet rows. Staging only until asked. */
+   uiV14: BUILD.environment !== 'production',
+   /** Admin → AI brain → AKP proposal 2.0 (U179, J238): proposal 1.0 before → 2.0 after, with the business owner's 2–3 Dec feedback (universal naming, knowledge trees, Brand media for marketing, before/after rule). On production since U180 (J239, on request). */
+   akpProposal2: true,
+diff --git a/src/versions/versions.ts b/src/versions/versions.ts
+index 9a4f839..98ece67 100644
+--- a/src/versions/versions.ts
++++ b/src/versions/versions.ts
+@@ -547,6 +547,14 @@ export const UI_VERSIONS: UiVersion[] = [
+               caption: 'A page for every conversation, so nothing has to be explained twice.',
+               changes: ['Grouped by day, with play on the ones that made something', 'Search anything you said', 'Edit removes a conversation, with Undo'],
+             },
++            {
++              key: 'chat-summary',
++              screen: 'Chat · Summary',
++              before: '/versions/v13/before-chat-summary.webp',
++              after: '/versions/v13/chat-summary.webp',
++              caption: 'Every chat has a Summary: what you asked, what Aurelia made, how you felt, the journey and the next step.',
++              changes: ['In the chat header and on each conversation in Recent', 'Honest lines when there is no check-in yet', 'Continue this chat, and Play when a session exists'],
++            },
+             {
+               key: 'journey-week',
+               screen: 'Progress · Journey',
