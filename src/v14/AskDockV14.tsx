@@ -61,9 +61,9 @@ export function AskDockV14() {
   if (!ctx || fromChat) return null
   const url = askDockUrl(ctx)
   return (
-    <div data-ask-dock={ctx.from} data-on={on ? '' : undefined} className="u-ask-dock" aria-hidden={!on}>
+    <div data-ask-dock={ctx.from} data-pg-section="shell.askdock" data-on={on ? '' : undefined} className="u-ask-dock" aria-hidden={!on}>
       <div className="u-ask-dock-pill">
-        <button type="button" tabIndex={on ? 0 : -1} onClick={() => navigate(url)} className="u-ask-dock-text u-press">
+        <button type="button" tabIndex={on ? 0 : -1} data-pg={`askdock.${ctx.from}.placeholder`} onClick={() => navigate(url)} className="u-ask-dock-text u-press">
           {ctx.placeholder}
         </button>
         <button type="button" tabIndex={on ? 0 : -1} aria-label="Speak instead" onClick={() => navigate(url, { state: { startVoice: true } })} className="u-ask-dock-mic u-press">

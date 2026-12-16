@@ -15,9 +15,10 @@ export default function RecentChatsV13() {
     return { rows: recentChatRows(shown.chats, Date.now()), example: shown.example }
   })
   return (
-    <section data-v13-recent-chats={example ? 'example' : rows.length ? 'list' : 'empty'} aria-labelledby="v13-recent" className="mt-32 text-left">
+    <section data-pg-section="create.recent" data-v13-recent-chats={example ? 'example' : rows.length ? 'list' : 'empty'} aria-labelledby="v13-recent" className="mt-32 text-left">
       <SectionHeaderV13
         id="v13-recent"
+        pg="create.recent"
         title="Recent"
         example={example}
         caption={rows.length ? 'Go back to a conversation, or play it again.' : 'Your conversations with Aurelia will appear here.'}

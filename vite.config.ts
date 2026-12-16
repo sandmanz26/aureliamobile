@@ -71,8 +71,19 @@ function appVersion() {
   }
 }
 
+/**
+ * Playground build (U288, J384): `npm run build:playground` → `dist-playground/`,
+ * every asset path relative so the bundle runs from any folder (the UI
+ * Playground artifact serves it under `app/`), and no service worker.
+ * See scripts/playground/publish-notes.md.
+ */
+const PLAYGROUND = process.env.VITE_PLAYGROUND === '1'
+
 // https://vite.dev/config/
 export default defineConfig({
+  base: PLAYGROUND ? './' : '/',
+  // The playground copies only the public files its screens use (scripts/playground/build.mjs).
+  publicDir: PLAYGROUND ? false : 'public',
   plugins: [
     react(),
     tailwindcss(),
@@ -87,6 +98,8 @@ export default defineConfig({
     // in the update toast (UpdatePrompt), so a deploy can never restart a
     // session someone is listening to. Registration lives in main.tsx.
     VitePWA({
+      // Playground build: virtual modules only, no worker written or registered.
+      disable: PLAYGROUND,
       registerType: 'prompt',
       injectRegister: false,
       // public/site.webmanifest is the manifest; the plugin must not write a second one.
@@ -149,6 +162,7 @@ export default defineConfig({
     }),
   ],
   build: {
+    outDir: PLAYGROUND ? 'dist-playground' : 'dist',
     // The one chunk over 500 kB is three.js behind the 3D network flag, which
     // only loads when that flag is on; everything on the first load is well
     // under. Raised so the warning stays meaningful for the rest.
@@ -161,6 +175,14 @@ export default defineConfig({
         // listed — it is already split out behind the lazy 3D network.
         codeSplitting: {
           groups: [
+            // Playground build: the admin, wiki and landing screens the phone never
+            // opens go in a few lazy chunks, so the bundle fits an artifact publish.
+            ...(PLAYGROUND
+              ? [
+                  { name: 'pg-admin', test: /src[\\/]admin[\\/]/ },
+                  { name: 'pg-docs', test: /src[\\/](guides|designsystem|landing|simulator|knowledge)[\\/]/ },
+                ]
+              : []),
             { name: 'react-vendor', test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/ },
             { name: 'query-vendor', test: /node_modules[\\/](@tanstack|zod)[\\/]/ },
             // Mermaid and everything it pulls in, for the wiki's flow charts only (U098): one chunk, kept out of the precache below.

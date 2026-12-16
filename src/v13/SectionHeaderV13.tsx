@@ -12,18 +12,21 @@ export function SectionHeaderV13({
   caption,
   example = false,
   seeAll,
+  pg,
 }: {
   id?: string
   title: string
   caption?: string
   example?: boolean
   seeAll?: { to: string; label: string }
+  /** Playground copy key prefix (U288): `<pg>.title` and `<pg>.caption`. Inert elsewhere. */
+  pg?: string
 }) {
   return (
     <div data-v13-section-header="">
       <div className="flex items-center justify-between gap-12">
         <div className="flex min-w-0 items-center gap-8">
-          <h2 id={id} className="text-style-title text-text-primary">
+          <h2 id={id} data-pg={pg ? `${pg}.title` : undefined} className="text-style-title text-text-primary">
             {title}
           </h2>
           {example && <ExampleChip />}
@@ -34,7 +37,7 @@ export function SectionHeaderV13({
           </Link>
         )}
       </div>
-      {caption && <p className="text-style-label-regular mt-4 text-text-secondary">{caption}</p>}
+      {caption && <p data-pg={pg ? `${pg}.caption` : undefined} className="text-style-label-regular mt-4 text-text-secondary">{caption}</p>}
     </div>
   )
 }

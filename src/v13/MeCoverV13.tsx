@@ -14,7 +14,7 @@ export default function MeCoverV13({ name, place, photo }: { name: string; place
   const working = (readFlip() ?? DEFAULT_FLIP).good
 
   return (
-    <div data-v13-me-cover className="mt-20">
+    <div data-v13-me-cover data-pg-section="me.cover" className="mt-20">
       <div className="relative h-[264px] overflow-hidden rounded-[20px] bg-background-elevated">
         <img src={SANCTUARY_PHOTO} alt="" className="absolute inset-0 size-full object-cover" />
         {/* Soft scrim so the white name stays legible, then a gold wash at the foot. */}
@@ -37,7 +37,7 @@ export default function MeCoverV13({ name, place, photo }: { name: string; place
 
       <div className="mt-16 grid grid-cols-2 gap-12">
         <div className="rounded-[20px] border border-border-subtle bg-surface-default p-16">
-          <p className="text-style-label-regular text-text-secondary">This month</p>
+          <p data-pg="me.cover.month" className="text-style-label-regular text-text-secondary">This month</p>
           <p className="mt-6 flex flex-wrap items-baseline gap-x-6">
             <span className="text-style-headline bg-clip-text text-transparent tabular-nums" style={{ backgroundImage: V13_GOLD_TEXT }}>
               {totals.chapters}
@@ -48,7 +48,7 @@ export default function MeCoverV13({ name, place, photo }: { name: string; place
           </p>
         </div>
         <div className="rounded-[20px] border border-border-subtle bg-surface-default p-16">
-          <p className="text-style-label-regular text-text-secondary">Working on</p>
+          <p data-pg="me.cover.working" className="text-style-label-regular text-text-secondary">Working on</p>
           {/* As tall as the figure beside it, so both cards sit on one line. */}
           <p className="text-style-body mt-6 flex min-h-40 items-end pb-5 text-text-primary">{working}</p>
         </div>

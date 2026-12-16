@@ -83,6 +83,9 @@ function challengeStats(challenge: ChallengeRecord) {
   ]
 }
 
+/** A playground copy key from a heading (U288): "Trusted Creators" → "trusted-creators". */
+const pgSlug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
 /** Section heading, optionally with a link on the right. */
 function SectionHeader({
   title,
@@ -99,7 +102,7 @@ function SectionHeader({
 }) {
   return (
     <div className="flex items-baseline justify-between gap-16">
-      <h2 className="text-style-title text-text-primary">{title}</h2>
+      <h2 data-pg={`discover.${pgSlug(title)}.title`} className="text-style-title text-text-primary">{title}</h2>
       {onAction ? (
         <button
           type="button"
@@ -357,7 +360,7 @@ export function ExplorePage() {
             >
               <Menu size={20} />
             </button>
-            <h1 className="text-style-title-large text-text-primary">{name}</h1>
+            <h1 data-pg="discover.title" className="text-style-title-large text-text-primary">{name}</h1>
           </div>
           <div className="flex shrink-0 items-center gap-8">
           <CoinPill points="1,323" className="shadow-sm" />
@@ -449,7 +452,7 @@ export function ExplorePage() {
         )}
 
         {RELEASES.personalJourneys && (
-          <section className="mt-32">
+          <section data-pg-section="discover.journeys" className="mt-32">
             <SectionHeader title={v9 ? 'Stories' : 'Personal Journeys'} seeAllTo="/journeys" />
             <div className="-mx-20 mt-16 flex gap-16 overflow-x-auto px-20 pb-4 lg:-mx-24 lg:px-24">
               {STORIES.map((story) => (
@@ -460,7 +463,7 @@ export function ExplorePage() {
         )}
 
         {isEnabled('sessions.liveSessions') && !v9 && (
-          <section className="mt-32" data-v13-live-sessions={v13 ? '' : undefined}>
+          <section data-pg-section="discover.live" className="mt-32" data-v13-live-sessions={v13 ? '' : undefined}>
             <div className="flex items-center justify-between gap-12">
               <SectionHeader title="Ongoing Live Sessions" />
               {v13 && (
@@ -528,7 +531,7 @@ export function ExplorePage() {
         )}
 
         {isEnabled('sessions.community') && !v9 && (
-          <section className="mt-32">
+          <section data-pg-section="discover.community" className="mt-32">
             <SectionHeader
               title="Recreate from Community"
               seeAllTo="/see-all/community"
@@ -550,7 +553,7 @@ export function ExplorePage() {
         )}
 
         {isEnabled('sessions.creators') && !v9 && (
-          <section className="mt-32" data-v13-trusted-creators={v13 ? '' : undefined}>
+          <section data-pg-section="discover.creators" className="mt-32" data-v13-trusted-creators={v13 ? '' : undefined}>
             <SectionHeader title="Trusted Creators" />
             <div className="-mx-20 mt-16 flex gap-16 overflow-x-auto px-20 pb-4 lg:-mx-24 lg:px-24">
               {/* Real people, counted rather than claimed. The shelf used to name
@@ -586,7 +589,7 @@ export function ExplorePage() {
         )}
 
         {RELEASES.challenges && isEnabled('sessions.challenge') && (
-          <section className="mt-32">
+          <section data-pg-section="discover.challenge" className="mt-32">
             {/* One challenge, one card — the frame has no shelf here, unlike
                 every other row on this page. "Monthly Challenge!" is always
                 singular to match; the running challenge is CHALLENGES[0]. */}
@@ -633,7 +636,7 @@ export function ExplorePage() {
         )}
 
         {isEnabled('sessions.picked') && (
-          <section className="mt-32">
+          <section data-pg-section="discover.picked" className="mt-32">
             {v13 && identityHints && (
               <p
                 data-v13-discover-identity=""
@@ -648,7 +651,7 @@ export function ExplorePage() {
         )}
 
         {isEnabled('sessions.impact') && !v9 && (
-          <section className="mt-32">
+          <section data-pg-section="discover.impact" className="mt-32">
             <SectionHeader title="Sessions with Biggest Impact" seeAllTo="/see-all/impact" />
             <SessionShelf shelf="impact" inlinePreview={v13} />
           </section>

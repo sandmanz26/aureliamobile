@@ -41,22 +41,23 @@ export function ProgressHomeV14({
   ]
   return (
     <div data-v14-progress={calm.demoState} className="mx-auto w-full max-w-[560px]">
-      <section aria-label="How you’ve been">
-        <h2 className="text-balance text-[32px] font-medium leading-[38px] tracking-[-0.025em] text-text-primary">{home.sentence}</h2>
+      <section data-pg-section="progress.v14.story" aria-label="How you’ve been">
+        <h2 data-pg="progress.v14.sentence" className="text-balance text-[32px] font-medium leading-[38px] tracking-[-0.025em] text-text-primary">{home.sentence}</h2>
         <Line curve={calm.curve} rough={calm.demoState === 'rough'} example={calm.example} />
       </section>
 
       <button
         type="button"
         data-v14-next=""
+        data-pg-section="progress.v14.next"
         aria-label={`${home.title}${home.minutes ? `, ${home.minutes}` : ''}. ${home.why}`}
         onClick={onNext}
         className="u-press mt-24 flex w-full items-center gap-14 rounded-24 bg-[#331B04] p-12 pr-16 text-left text-white"
       >
         <img src={photo} alt="" className="size-64 shrink-0 rounded-16 object-cover" />
         <span className="min-w-0 flex-1">
-          <span className="text-style-body block">{home.title}</span>
-          <span className="text-style-label-regular mt-2 block text-[#F3DDB8]">{home.why}</span>
+          <span data-pg="progress.v14.next.title" className="text-style-body block">{home.title}</span>
+          <span data-pg="progress.v14.next.why" className="text-style-label-regular mt-2 block text-[#F3DDB8]">{home.why}</span>
         </span>
         <span aria-hidden="true" className="flex shrink-0 flex-col items-center gap-4">
           <span className="flex size-44 items-center justify-center rounded-full text-[#331B04]" style={{ background: 'linear-gradient(135deg, #FFB25E 0%, #FFE682 100%)' }}>
@@ -67,11 +68,11 @@ export function ProgressHomeV14({
       </button>
 
       {/* Asking moved to the bar docked above the tab bar, the same on every menu (AskDockV14). */}
-      <ul data-v14-rows="" className="mt-16">
+      <ul data-v14-rows="" data-pg-section="progress.v14.rows" className="mt-16">
         {rows.map((r, i) => (
           <li key={r.view} className={i ? 'border-t border-[#EFE6D8]' : ''}>
             <button type="button" data-v14-row={r.view} onClick={() => onOpen(r.view)} className="u-press flex min-h-[52px] w-full items-center gap-8 text-left">
-              <span className="text-style-body min-w-0 flex-1 text-text-primary">{r.label}</span>
+              <span data-pg={`progress.v14.row.${r.view.toLowerCase()}`} className="text-style-body min-w-0 flex-1 text-text-primary">{r.label}</span>
               <span className="text-style-body-small text-text-secondary">{r.value}</span>
               <ChevronRight size={17} aria-hidden="true" className="shrink-0 text-[#C98A00]" />
             </button>

@@ -31,6 +31,7 @@ export function DiscoverHeroVideoV13() {
 
   return (
     <div
+      data-pg-section="discover.hero"
       data-tablet="explore-hero"
       data-testid="discover-hero-video"
       className="relative block aspect-[362/244] w-full overflow-hidden rounded-[20px]"

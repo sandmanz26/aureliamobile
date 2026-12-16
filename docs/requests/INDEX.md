@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J384 | 2026-12-16 | [UI Playground runs the real app, v13 and v14, with an override layer](J384-ui-playground-real-app.md) | Product owner | U288 |
 | J383 | 2026-12-16 | [Merge with U274: our v13 Progress, with its chat Summary](J383-merge-progress-keep-chat-summary.md) | Product owner | U287 |
 | J382 | 2026-12-16 | [v13 and v14: shorter session details, a hero that takes turns, no one-sided bars](J382-shorter-session-details-hero-turns.md) | The business owner (via the product owner) | U286 |
 | J381 | 2026-12-16 | [Design v14: a new Progress](J381-design-v14-progress.md) | The business owner (via the product owner) | U285 |

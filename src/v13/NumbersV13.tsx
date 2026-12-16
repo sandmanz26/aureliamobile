@@ -49,11 +49,12 @@ export function NumbersV13() {
   const { rows, example } = v13HomeNumbers(readJourney()?.checkIns ?? [])
 
   return (
-    <section data-v13-numbers="" aria-labelledby="v13-numbers" className="text-left">
+    <section data-pg-section="progress.numbers" data-v13-numbers="" aria-labelledby="v13-numbers" className="text-left">
       <div data-v13-numbers-example={example ? '' : undefined}>
         <SectionHeaderV13
           id="v13-numbers"
           title="Your numbers"
+          pg="progress.numbers"
           example={example}
           caption={
             example

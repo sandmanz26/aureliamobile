@@ -1,5 +1,6 @@
 import { BUILD } from '../lib/build'
 import { readString, writeString } from '../lib/storage'
+import { PLAYGROUND, playgroundUi } from '../playground/mode'
 import { RELEASES } from './releases'
 import { V8_FEATURES, featureLine } from './v8Features'
 import { V12_VARIANTS } from './v12Variants'
@@ -772,6 +773,8 @@ export const OFFERED_VERSIONS = IS_PRODUCTION ? PRODUCTION_VERSIONS : UI_VERSION
 export const DEFAULT_VERSION = IS_PRODUCTION ? PRODUCTION_VERSION : 1
 
 export function readVersion(): number {
+  // Playground build (U288): the version is the page's ?ui=13|14, nothing else.
+  if (PLAYGROUND) return playgroundUi()
   const raw = Number(readString(KEY))
   // Map temporary 131–134 ids back to single v13 cleanly.
   const n = raw >= 131 && raw <= 134 && OFFERED_VERSIONS.some((v) => v.ui === 13) ? 13 : raw

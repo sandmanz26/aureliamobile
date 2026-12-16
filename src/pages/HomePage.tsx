@@ -458,7 +458,7 @@ export function HomePage() {
       <div className="mx-auto max-w-[960px] px-20 lg:px-24">
         {member && journey && !v12 && <NextChapterCard journey={journey} />}
         {/* Hero */}
-        <section className="relative pt-24 text-center">
+        <section data-pg-section="create.hero" className="relative pt-24 text-center">
           {/* Figma "Ellipse 6" — a 252 circle of #FFE682 at 60%, under a 224
               layer blur, its left edge on the page's centre line and its top at
               76, which puts it behind the header rather than below it. The
@@ -504,14 +504,14 @@ export function HomePage() {
               v13 ? 'mt-10 line-clamp-2 min-h-[2lh]' : identityHints ? 'mt-10' : 'mt-26'
             }`}
           >
-            Create the{' '}
+            <span data-pg="create.hero.before">Create the</span>{' '}
             <em className="italic" style={{ color: '#E9A93A' }}>
               <RotatingWord words={HEADLINE_WORDS} label="peace, mind, energy and state" />
             </em>
             {/* v13 (U273): always two lines, the break after the cycling word,
                 so the headline's height never depends on the word or the width. */}
             {v13 ? <br /> : ' '}
-            you imagine.
+            <span data-pg="create.hero.after">you imagine.</span>
           </h1>
           )}
 
@@ -563,8 +563,8 @@ export function HomePage() {
 
           {/* "How are you feeling?" (U036) — for when the words are the hard
               part. Scrolls sideways on a phone, wraps and centres on desktop. */}
-          <div className="relative mt-16 text-left lg:text-center">
-            <p data-v9-hide className="text-style-caption text-text-secondary">Not sure how to put it? Start from how you feel.</p>
+          <div data-pg-section="create.feelings" className="relative mt-16 text-left lg:text-center">
+            <p data-v9-hide data-pg="create.feelings.caption" className="text-style-caption text-text-secondary">Not sure how to put it? Start from how you feel.</p>
             <div
               role="group"
               aria-label="How are you feeling?"
@@ -608,7 +608,7 @@ export function HomePage() {
                   className="u-press inline-flex h-44 items-center gap-8 rounded-full bg-[#331B04] px-24 text-[14px] font-semibold text-white shadow-sm"
                 >
                   <Sparkles size={15} aria-hidden="true" />
-                  Start Session Chat
+                  <span data-pg="create.feelings.cta">Start Session Chat</span>
                 </button>
                 <button
                   type="button"
@@ -669,7 +669,7 @@ export function HomePage() {
                   className="u-press flex h-48 w-full items-center justify-center gap-8 rounded-16 bg-[#331B04] text-[15px] font-semibold text-white"
                 >
                   <Sparkles size={16} aria-hidden="true" />
-                  Start Session Chat
+                  <span data-pg="create.feelings.cta">Start Session Chat</span>
                 </button>
               </div>
             </div>,
@@ -867,10 +867,10 @@ export function HomePage() {
         {/* Recreate from Community */}
         {/* v9 (A93) removed it; U245 brought it back exactly as v8 has it. */}
         {isEnabled('home.community') && (
-        <section className={identityHints ? 'mt-32' : 'mt-24'}>
+        <section data-pg-section="create.suggestions" className={identityHints ? 'mt-32' : 'mt-24'}>
           {identityHints ? (
             <div data-v13-suggestions-heading="" data-identity-akp={identityHints.akpCodes.join(',')}>
-              <SectionHeaderV13 title={identityHints.suggestionsTitle} caption={identityHints.suggestionsCue} />
+              <SectionHeaderV13 title={identityHints.suggestionsTitle} caption={identityHints.suggestionsCue} pg="create.suggestions" />
             </div>
           ) : (
             <h2 className="text-style-body text-text-primary">{member ? 'For you, from the community' : 'Recreate from Community'}</h2>

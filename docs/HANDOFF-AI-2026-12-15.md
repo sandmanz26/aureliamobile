@@ -585,6 +585,10 @@ Several of these are "released to production 4 Dec (U200)" in the code but
 production may not actually serve them (section 1).
 
 ---
+### 5.3 UI Playground artifact (added 16 Dec, U288, J384)
+
+https://claude.ai/artifact/62vDe6yiBnSiBnBBYvVrsq runs the real app (design v13 or v14) in a phone frame: `npm run build:playground` builds it into `dist-playground/` and it is published under `app/` next to the shell (`scripts/playground/shell.html`). The business owner changes tokens, colours, words and sections there, asks Claude, saves versions into the artifact's `state.json` and compares two. Nothing reaches staging or production. Rebuild and republish: `scripts/playground/publish-notes.md`; never overwrite the live `state.json`.
+
 ## 6 · Key models and their current numbers
 
 All values below are as of 15 Dec 2026, simulated or assumed unless labelled

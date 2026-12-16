@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom'
 import { AureliaLogo } from './ui/AureliaLogo'
 import { useFeatureFlags } from '../demo/FeatureFlags'
 import { SITE_LOCK_FLAG } from '../demo/modules'
+import { PLAYGROUND } from '../playground/mode'
 import { SITE_PASSWORD, hasUnlocked, rememberUnlock } from '../demo/siteLock'
 
 /** The presenter console is exempt — see the note in [SiteLock]. */
@@ -32,7 +33,7 @@ export function SiteLock({ children }: { children: React.ReactNode }) {
   const [unlocked, setUnlocked] = useState(hasUnlocked)
 
   const exempt = pathname.replace(/\/+$/, '') === EXEMPT
-  if (exempt || !isEnabled(SITE_LOCK_FLAG) || unlocked) return <>{children}</>
+  if (PLAYGROUND || exempt || !isEnabled(SITE_LOCK_FLAG) || unlocked) return <>{children}</>
 
   return <LockScreen onUnlock={() => setUnlocked(true)} />
 }

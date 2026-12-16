@@ -1,0 +1,2119 @@
+From 433f221f2173830dce6a54c9513e23ee7c471728 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 16 Dec 2026 10:46:22 +0000
+Subject: [PATCH] Playground build mode and override layer for the UI
+ Playground artifact (U288, J384)
+
+VITE_PLAYGROUND=1 builds the real app into dist-playground/ for the artifact's
+phone frame: hash routing, ?ui=13|14, no service worker, site lock, staging bar,
+/api, insights or annotations, demo user signed in, bundled cover photos.
+PlaygroundBridge applies tokens, colour swaps, copy and section overrides
+posted by the shell; data-pg and data-pg-section keys on the v13/v14 Create,
+Discover, Progress and Me screens are inert elsewhere.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ .gitignore                             |   1 +
+ package.json                           |   1 +
+ scripts/playground/build.mjs           |  45 +++
+ scripts/playground/discover-images.mjs |  32 ++
+ scripts/playground/fetch-images.mjs    |  28 ++
+ scripts/playground/images.json         |  30 ++
+ scripts/playground/publish-list.mjs    |  17 +
+ scripts/playground/publish-notes.md    |  65 ++++
+ scripts/playground/shell.html          | 440 +++++++++++++++++++++++++
+ src/App.tsx                            |   9 +-
+ src/auth/AuthContext.tsx               |   4 +-
+ src/components/SiteLock.tsx            |   3 +-
+ src/demo/FeatureFlags.tsx              |   3 +
+ src/lib/photos.ts                      |   5 +
+ src/main.tsx                           |  19 +-
+ src/pages/ExplorePage.tsx              |  21 +-
+ src/pages/HomePage.tsx                 |  18 +-
+ src/pages/ProfilePage.tsx              |   6 +-
+ src/playground/PlaygroundBridge.tsx    | 108 ++++++
+ src/playground/mode.ts                 |  21 ++
+ src/playground/overrides.test.ts       | 121 +++++++
+ src/playground/overrides.ts            | 290 ++++++++++++++++
+ src/playground/seed.ts                 |  14 +
+ src/v13/AskBarV13.tsx                  |   4 +-
+ src/v13/CalmOverviewV13.tsx            |   9 +-
+ src/v13/DiscoverChapterV13.tsx         |   1 +
+ src/v13/DiscoverHeroVideoV13.tsx       |   1 +
+ src/v13/DiscoverSearchBarV13.tsx       |   1 +
+ src/v13/HomeMoreV13.tsx                |   4 +-
+ src/v13/MeCoverV13.tsx                 |   6 +-
+ src/v13/NoticedV13.tsx                 |   3 +-
+ src/v13/NumbersV13.tsx                 |   3 +-
+ src/v13/RecentChatsV13.tsx             |   3 +-
+ src/v13/SectionHeaderV13.tsx           |   7 +-
+ src/v14/ProgressHomeV14.tsx            |  15 +-
+ src/versions/StagingBar.tsx            |   6 +
+ src/versions/versions.ts               |   3 +
+ vite.config.ts                         |  22 ++
+ 38 files changed, 1337 insertions(+), 52 deletions(-)
+ create mode 100644 scripts/playground/build.mjs
+ create mode 100644 scripts/playground/discover-images.mjs
+ create mode 100644 scripts/playground/fetch-images.mjs
+ create mode 100644 scripts/playground/images.json
+ create mode 100644 scripts/playground/publish-list.mjs
+ create mode 100644 scripts/playground/publish-notes.md
+ create mode 100644 scripts/playground/shell.html
+ create mode 100644 src/playground/PlaygroundBridge.tsx
+ create mode 100644 src/playground/mode.ts
+ create mode 100644 src/playground/overrides.test.ts
+ create mode 100644 src/playground/overrides.ts
+ create mode 100644 src/playground/seed.ts
+
+diff --git a/.gitignore b/.gitignore
+index b728630..8aff0dc 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -35,3 +35,4 @@ dist-ssr
+ /build/
+ /web/
+ *.iml
++dist-playground
+diff --git a/package.json b/package.json
+index 2f3d353..4d33ef2 100644
+--- a/package.json
++++ b/package.json
+@@ -9,6 +9,7 @@
+   "scripts": {
+     "dev": "vite",
+     "build": "tsc -b && vite build",
++    "build:playground": "node scripts/playground/build.mjs",
+     "build:tokens": "node scripts/build-tokens.mjs",
+     "build:akp-export": "node scripts/akp/export-akp3.mjs",
+     "lint": "oxlint --deny-warnings",
+diff --git a/scripts/playground/build.mjs b/scripts/playground/build.mjs
+new file mode 100644
+index 0000000..8c5f0fb
+--- /dev/null
++++ b/scripts/playground/build.mjs
+@@ -0,0 +1,45 @@
++// Playground build (U288, J384): the real app, built to run from a folder inside
++// the "Aurelia UI Playground" artifact. See publish-notes.md beside this file.
++//
++//   npm run build:playground            build + public files + bundled cover photos
++//   npm run build:playground -- --skip-images
++import { execSync } from 'node:child_process'
++import { cpSync, existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
++import { join } from 'node:path'
++
++const OUT = 'dist-playground'
++const run = (cmd, env = {}) => execSync(cmd, { stdio: 'inherit', env: { ...process.env, ...env } })
++
++rmSync(OUT, { recursive: true, force: true })
++run('npx tsc -b')
++run('npx vite build', { VITE_PLAYGROUND: '1' })
++
++// Only the public files the v13/v14 consumer screens use (the full public/ is
++// ~25 MB of wiki, landing and version screenshots the phone never opens).
++for (const p of ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png', 'fonts', 'audio', 'media']) {
++  cpSync(join('public', p), join(OUT, p), { recursive: true })
++}
++
++// Root-relative URLs the bundler left alone ("/fonts/..." in CSS and index.html)
++// become relative, so the bundle works under any folder.
++for (const f of readdirSync(join(OUT, 'assets')).filter((f) => f.endsWith('.css'))) {
++  const p = join(OUT, 'assets', f)
++  writeFileSync(p, readFileSync(p, 'utf8').replace(/url\((["']?)\/(?!\/)/g, 'url($1../'))
++}
++// The artifact store refuses text files holding U+FFFD (it reads them as broken
++// text); a few wiki strings carry it on purpose. As an escape it means the same.
++for (const f of readdirSync(join(OUT, 'assets')).filter((f) => f.endsWith('.js'))) {
++  const p = join(OUT, 'assets', f)
++  const src = readFileSync(p, 'utf8')
++  let out = src.includes('\uFFFD') ? src.replaceAll('\uFFFD', '\\uFFFD') : src
++  // Root-relative public paths in code ("/media/v13/...", "/audio/...") resolve against
++  // the document, so "./" keeps them inside the bundle's folder before any request is made.
++  out = out.replace(/(["'`])\/(audio|media|fonts|favicon[^"'`]*|apple-touch-icon\.png)(?=[/"'`])/g, '$1./$2')
++  if (out !== src) writeFileSync(p, out)
++}
++const html = join(OUT, 'index.html')
++writeFileSync(html, readFileSync(html, 'utf8').replace(/(href|src)="\/(?!\/)/g, '$1="./'))
++
++if (!process.argv.includes('--skip-images')) run(`node scripts/playground/fetch-images.mjs ${OUT}`)
++const count = (d) => readdirSync(d, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? count(join(d, e.name)) : 1), 0)
++console.log(`\n${OUT}: ${count(OUT)} files${existsSync(join(OUT, 'pg-img')) ? '' : ' (no cover photos)'}`)
+diff --git a/scripts/playground/discover-images.mjs b/scripts/playground/discover-images.mjs
+new file mode 100644
+index 0000000..e5e1a05
+--- /dev/null
++++ b/scripts/playground/discover-images.mjs
+@@ -0,0 +1,32 @@
++// Lists the cover-photo crops the playground's screens request (U288), into
++// scripts/playground/images.json. Needs a playground build served locally and
++// Playwright:  npx vite preview --outDir dist-playground --port 4890 &
++//              node scripts/playground/discover-images.mjs http://localhost:4890
++import { writeFileSync } from 'node:fs'
++
++const base = process.argv[2] ?? 'http://localhost:4890'
++const { chromium } = await import(process.env.PLAYWRIGHT ?? 'playwright')
++const ROUTES = ['/home', '/explore', '/wellness', '/profile', '/sessions', '/recent', '/wellness?demo=active', '/wellness?demo=rough', '/wellness?demo=new']
++const names = new Set()
++const browser = await chromium.launch()
++for (const ui of [13, 14]) {
++  const page = await browser.newPage({ viewport: { width: 402, height: 874 } })
++  page.on('request', (r) => {
++    const m = /\/pg-img\/([^?#]+)$/.exec(r.url())
++    if (m) names.add(m[1])
++  })
++  for (const route of ROUTES) {
++    await page.goto(`${base}/index.html?ui=${ui}#${route}`)
++    await page.waitForTimeout(1500)
++    // Lazy images below the fold.
++    for (let y = 0; y < 6000; y += 600) {
++      await page.evaluate((yy) => scrollTo(0, yy), y)
++      await page.waitForTimeout(120)
++    }
++  }
++  await page.close()
++}
++await browser.close()
++const list = [...names].sort()
++writeFileSync(new URL('./images.json', import.meta.url), JSON.stringify(list, null, 2) + '\n')
++console.log(`${list.length} crops`)
+diff --git a/scripts/playground/fetch-images.mjs b/scripts/playground/fetch-images.mjs
+new file mode 100644
+index 0000000..833b462
+--- /dev/null
++++ b/scripts/playground/fetch-images.mjs
+@@ -0,0 +1,28 @@
++// Downloads the Unsplash crops the playground's screens ask for (U288) into
++// <out>/pg-img/<id>-<w>x<h>.jpg, the name `unsplash()` returns in the
++// playground build. The list is scripts/playground/images.json; refresh it with
++// `node scripts/playground/discover-images.mjs` after the screens change.
++import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
++import { join } from 'node:path'
++
++const out = join(process.argv[2] ?? 'dist-playground', 'pg-img')
++mkdirSync(out, { recursive: true })
++const list = JSON.parse(readFileSync(new URL('./images.json', import.meta.url), 'utf8'))
++let ok = 0
++const failed = []
++for (const name of list) {
++  const m = /^(.+)-(\d+)x(\d+)\.jpg$/.exec(name)
++  if (!m) continue
++  const file = join(out, name)
++  if (existsSync(file)) { ok++; continue }
++  const url = `https://images.unsplash.com/photo-${m[1]}?fm=jpg&fit=crop&w=${m[2]}&h=${m[3]}&q=75`
++  try {
++    const res = await fetch(url)
++    if (!res.ok) throw new Error(String(res.status))
++    writeFileSync(file, Buffer.from(await res.arrayBuffer()))
++    ok++
++  } catch (e) {
++    failed.push(`${name} (${e.message})`)
++  }
++}
++console.log(`cover photos: ${ok} of ${list.length}${failed.length ? `; failed: ${failed.join(', ')}` : ''}`)
+diff --git a/scripts/playground/images.json b/scripts/playground/images.json
+new file mode 100644
+index 0000000..325e599
+--- /dev/null
++++ b/scripts/playground/images.json
+@@ -0,0 +1,30 @@
++[
++  "1438761681033-6461ffad8d80-40x40.jpg",
++  "1439066615861-d1af74d74000-420x520.jpg",
++  "1439066615861-d1af74d74000-64x64.jpg",
++  "1439405326854-014607f694d7-420x520.jpg",
++  "1439405326854-014607f694d7-80x80.jpg",
++  "1441974231531-c6227db76b6e-420x520.jpg",
++  "1462331940025-496dfbfc7564-420x520.jpg",
++  "1465146344425-f00d5f5c8f07-420x520.jpg",
++  "1470071459604-3b5ec3a7fe05-64x64.jpg",
++  "1470252649378-9c29740c9fa8-420x520.jpg",
++  "1470252649378-9c29740c9fa8-64x64.jpg",
++  "1487412720507-e7ab37603c6f-40x40.jpg",
++  "1494790108377-be9c29b29330-40x40.jpg",
++  "1499209974431-9dddcece7f88-64x64.jpg",
++  "1500648767791-00dcc994a43e-160x160.jpg",
++  "1500648767791-00dcc994a43e-40x40.jpg",
++  "1502134249126-9f3755a50d78-420x520.jpg",
++  "1502134249126-9f3755a50d78-64x64.jpg",
++  "1506905925346-21bda4d32df4-64x64.jpg",
++  "1517841905240-472988babdf9-144x144.jpg",
++  "1518241353330-0f7941c2d9b5-420x520.jpg",
++  "1531123897727-8f129e1688ce-144x144.jpg",
++  "1531123897727-8f129e1688ce-40x40.jpg",
++  "1544005313-94ddf0286df2-144x144.jpg",
++  "1544005313-94ddf0286df2-40x40.jpg",
++  "1552374196-c4e7ffc6e126-144x144.jpg",
++  "1552374196-c4e7ffc6e126-40x40.jpg",
++  "1633332755192-727a05c4013d-40x40.jpg"
++]
+diff --git a/scripts/playground/publish-list.mjs b/scripts/playground/publish-list.mjs
+new file mode 100644
+index 0000000..af79e6a
+--- /dev/null
++++ b/scripts/playground/publish-list.mjs
+@@ -0,0 +1,17 @@
++// Prints the `files` argument for the Artifact tool's publish of the playground
++// (U288): every file of dist-playground under app/, plus state.json the first time.
++//   node scripts/playground/publish-list.mjs [previous-list.json] > list.json
++// With the previous publish's list, the paths that are gone are added as null
++// (removals). One publish takes at most 255 entries: send additions first, then
++// the removals in a second publish (see publish-notes.md).
++import { existsSync, readFileSync, readdirSync } from 'node:fs'
++import { join } from 'node:path'
++
++const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]))
++const now = walk('dist-playground').map((p) => 'app/' + p.slice('dist-playground/'.length)).sort()
++const prevFile = process.argv[2]
++const prev = prevFile && existsSync(prevFile) ? Object.keys(JSON.parse(readFileSync(prevFile, 'utf8'))) : []
++const out = Object.fromEntries(now.map((p) => [p, p]))
++for (const p of prev) if (p.startsWith('app/') && !(p in out)) out[p] = null
++console.log(JSON.stringify(out, null, 1))
++console.error(`${now.length} files, ${Object.values(out).filter((v) => v === null).length} removals`)
+diff --git a/scripts/playground/publish-notes.md b/scripts/playground/publish-notes.md
+new file mode 100644
+index 0000000..06f6944
+--- /dev/null
++++ b/scripts/playground/publish-notes.md
+@@ -0,0 +1,65 @@
++# UI Playground: rebuild and republish (U288, J384)
++
++The "Aurelia UI Playground" artifact (https://claude.ai/artifact/62vDe6yiBnSiBnBBYvVrsq)
++is two things published together:
++
++| Published path | What it is | Source here |
++| --- | --- | --- |
++| page (`index.html`) | the shell: v13/v14 picker, tab shortcuts, controls, Ask Claude, versions, compare | `scripts/playground/shell.html` |
++| `app/**` | the real app, built in playground mode | `npm run build:playground` → `dist-playground/` |
++| `state.json` | saved versions and dev requests, written by the page itself | created once as `{"versions":[],"requests":[],"savedAt":0}` |
++
++Capabilities: `{sample: {}, artifact: {}}`. No `assets`: the cover photos are bundled files.
++
++## What playground mode changes (all behind `VITE_PLAYGROUND=1`, `src/playground/mode.ts`)
++
++- `base: './'`, output `dist-playground/`, no service worker (`VitePWA disable`), admin and wiki code in
++  two lazy chunks (`pg-admin`, `pg-docs`) so the bundle stays under 255 files.
++- HashRouter; the design version comes from `?ui=13|14` (`readVersion`), default 14.
++- No site lock, no staging bar, no `/api` (the flag query is disabled; compiled defaults apply),
++  no click insights, no annotations. Signed in as the demo user; onboarding seeded (`seed.ts`).
++- `unsplash()` returns `./pg-img/<id>-<w>x<h>.jpg`; `fetch-images.mjs` downloads exactly those crops
++  (list in `images.json`, refreshed by `discover-images.mjs`).
++- `PlaygroundBridge` takes overrides by `postMessage` (`pg:overrides`, `pg:navigate`, `pg:hello`) or from
++  `localStorage` (`aurelia.playground.overrides:<frame name>`), applies them (`overrides.ts`) and posts
++  `pg:state` back: route, copy keys with their text, section keys, tokens with their values.
++- Keys live in the components as inert attributes: `data-pg="screen.block.field"` (copy) and
++  `data-pg-section="screen.block"` (show / hide / order). They do nothing outside this mode.
++
++## Rebuild
++
++```bash
++npm run build:playground          # tsc -b, vite build, public files, path fixes, cover photos
++# after the v13/v14 screens change which photos they use:
++npx vite preview --outDir dist-playground --port 4890 &
++PLAYWRIGHT=/path/to/playwright/index.mjs node scripts/playground/discover-images.mjs http://localhost:4890
++npm run build:playground
++```
++
++The build also rewrites root-relative paths ("/audio/…", "/media/…", CSS `url(/fonts/…)`) to relative
++ones, and escapes U+FFFD in JS (the artifact store refuses text files containing it).
++
++## Republish (from a Claude session with the Artifact tool)
++
++1. Put the files in one folder, e.g. `<scratch>/pgsite/`: `aurelia-ui-playground.html` = `shell.html`,
++   `app/` = a copy of `dist-playground/`, `state.json` only for a brand-new artifact.
++2. Read the live artifact first (`action: "read"`). Never overwrite `state.json` on the live one: it holds
++   the business owner's saved versions.
++3. `node scripts/playground/publish-list.mjs previous-list.json > list.json` lists the files, and the
++   old hashed chunks to remove as `null`.
++4. Publish with `url`, `file_path` = the shell, `root` = the folder, `files` = the additions. One publish
++   takes at most 255 entries, so send removals in a second publish. Files left out are kept.
++5. Check it: open the artifact; the phone shows the app, the four shortcuts move it, the Look tab
++   changes the gold.
++
++When the page saves a version it publishes only `state.json` (files form), so `app/` stays as it is.
++Where the files form is refused it republishes the whole page in the tool's own skeleton with the state
++embedded; files left out of that publish are kept too.
++
++## Verify
++
++Pixel comparison recipe used for U288 (scripts in the session scratchpad, described here):
++the staging build (`VITE_SITE_PASSWORD=<throwaway> npx vite build`, `vite preview`, signed in through
++`/login`, mouse moved off the page, staging bar removed) against the phone frame of the shell at
++402 x 874, diffed per pixel. Expected differences only: the rotating headline word and the typewriter
++placeholder on Create (timers), and re-encoded cover photos (JPEG crops instead of the CDN's AVIF/WebP).
+diff --git a/scripts/playground/shell.html b/scripts/playground/shell.html
+new file mode 100644
+index 0000000..3c56d58
+--- /dev/null
++++ b/scripts/playground/shell.html
+@@ -0,0 +1,440 @@
++<title>Aurelia UI Playground</title>
++<meta name="claude:search" content="A playground for the Aurelia wellness app. The phone runs the real app, design v13 or v14, on its Create, Discover, Progress and Me screens; colours, corners, spacing, words and sections can be changed with controls or by asking Claude, then saved as versions and compared side by side. Like a design sandbox or live UI prototyper.">
++<meta name="claude:viewport-fit-sides" content="cover">
++<link rel="preconnect" href="https://fonts.googleapis.com">
++<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;600;700;800&display=swap" rel="stylesheet">
++<style id="pg">
++:root{color-scheme:light dark;--bg:light-dark(#FFFDF8,#15110D);--panel:light-dark(#FFFFFF,#1F1914);--sunk:light-dark(#FAF6EE,#191410);--ink:light-dark(#3C2405,#F4EBDD);--mut:light-dark(#7B7066,#A99C8A);--line:light-dark(#E4E1DC,#3A3028);--brand:#F2B705;--brand2:#D69E02;--btn:light-dark(#3C2405,#F2D27A);--btnink:light-dark(#FFFFFF,#241503)}
++:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
++*{box-sizing:border-box;min-width:0}
++body{background:var(--bg);color:var(--ink);font:15px/1.5 Mulish,system-ui,sans-serif;overflow-x:clip;margin:0}
++button,input,select,textarea{font:inherit;color:inherit}
++button{cursor:pointer}
++:focus-visible{outline:2px solid var(--brand2);outline-offset:2px}
++.top{padding:20px max(5vw,16px,env(safe-area-inset-right,0px)) 8px max(5vw,16px,env(safe-area-inset-left,0px));background:linear-gradient(180deg,light-dark(#FFF4D6,#241B10),transparent)}
++.top h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;font-weight:800}
++.top p{margin:0;color:var(--mut);max-width:72ch}
++.wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;padding:16px max(5vw,16px,env(safe-area-inset-right,0px)) 40px max(5vw,16px,env(safe-area-inset-left,0px));max-width:1240px;margin:0 auto;align-items:start}
++.stage{display:flex;flex-direction:column;align-items:center;gap:12px;position:sticky;top:12px}
++.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
++.seg{display:inline-flex;background:var(--sunk);border:1px solid var(--line);border-radius:999px;padding:3px}
++.seg button{border:0;background:none;padding:8px 14px;border-radius:999px;min-height:38px;font-weight:600}
++.seg button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
++.b{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:600}
++.b:disabled{opacity:.45;cursor:not-allowed}
++.b.pri{background:var(--btn);color:var(--btnink);border-color:transparent}
++.b.sm{min-height:34px;padding:4px 12px;font-size:13px}
++.panel{background:var(--panel);border:1px solid var(--line);border-radius:24px;overflow:hidden}
++.phead{display:flex;align-items:center;border-bottom:1px solid var(--line)}
++.ptabs{display:flex;gap:4px;padding:8px;overflow-x:auto;flex:1}
++.ptabs button{border:0;background:none;padding:10px 14px;border-radius:12px;font-weight:700;white-space:nowrap;min-height:44px;color:var(--mut)}
++.ptabs button[aria-selected=true]{background:var(--sunk);color:var(--ink)}
++.closer{display:none}
++.pbody{padding:16px;max-height:calc(100vh - 140px);overflow:auto}
++.sec{margin-bottom:18px}
++.sec h3{font-size:15px;margin:0 0 8px}
++.hint{color:var(--mut);font-size:13px;margin:4px 0 10px}
++label.f{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
++input[type=text],textarea,select{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:9px 12px;font-size:16px}
++textarea{min-height:70px;resize:vertical}
++.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
++.blk{border:1px solid var(--line);border-radius:16px;margin-bottom:8px;background:var(--bg)}
++.blk.off{opacity:.55}
++.bh{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 12px}
++.bh .t{flex:1;font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
++.bh .t small{font-weight:500;color:var(--mut);margin-left:6px}
++.ib{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;font-size:14px;padding:0}
++.ib:disabled{opacity:.35}
++.be{padding:0 12px 12px}
++.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
++.chat{display:flex;flex-direction:column;gap:10px}
++.msg{padding:10px 12px;border-radius:14px;background:var(--sunk);white-space:pre-wrap;font-size:14px}
++.msg.me{background:light-dark(#FFF3C4,#3A2C10);align-self:flex-end;max-width:90%}
++.note{border-left:3px solid var(--brand);padding:6px 10px;background:var(--sunk);border-radius:8px;font-size:14px;margin-bottom:6px}
++.ver{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
++.ver .n{flex:1}
++.ver .n b{display:block}.ver .n span{color:var(--mut);font-size:13px}
++.status{font-size:13px;color:var(--mut);min-height:18px}
++.cmp{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:12px}
++.cmp figure{margin:0;text-align:center}
++.cmp figcaption{font-weight:700;margin-bottom:6px}
++.cmp .phone{zoom:.5}
++.sheetbtn{display:none}
++@media(max-width:900px){
++ .wrap{grid-template-columns:minmax(0,1fr)}
++ .stage{position:static}
++ .sheetbtn{display:inline-flex}
++ .panel{position:fixed;left:0;right:0;bottom:0;z-index:20;border-radius:20px 20px 0 0;max-height:82vh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -10px 40px rgba(0,0,0,.2)}
++ .panel:not(.open){display:none}
++ .closer{display:block;margin-right:8px}
++ .pbody{max-height:none;flex:1}
++}
++.phone{width:422px;height:894px;border-radius:56px;border:10px solid #16110c;background:#fff;position:relative;overflow:hidden;box-shadow:0 24px 60px rgba(60,36,5,.20);flex:none}
++.phone iframe{display:block;width:402px;height:874px;border:0;background:#fff}
++.tabs4{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
++.tabs4 button{min-height:40px}
++.tabs4 button[aria-current=page]{background:var(--btn);color:var(--btnink);border-color:transparent}
++.cmp .phone{zoom:.62}
++.lst{border:1px solid var(--line);border-radius:16px;background:var(--bg);overflow:hidden}
++.li{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;min-height:48px}
++.li+.li{border-top:1px solid var(--line)}
++.li .t{flex:1;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
++.li.off .t{opacity:.5;text-decoration:line-through}
++.cp{margin-bottom:10px}
++.cp label{display:block;font-size:12px;color:var(--mut);margin-bottom:3px;overflow-wrap:anywhere}
++.sw{display:flex;align-items:center;gap:10px;min-height:44px}
++.sw input[type=color]{width:44px;height:36px;border:1px solid var(--line);border-radius:10px;background:none;padding:2px}
++.sw span{flex:1;font-size:14px}
++.sw small{color:var(--mut)}
++@media(max-width:460px){.phone-outer .phone{zoom:.8}.cmp .phone{zoom:.4}}
++</style>
++
++<template id="shell">
++<header class="top">
++  <h1>Aurelia UI Playground</h1>
++  <p>The phone is the real Aurelia app, design v13 or v14, signed in as the demo user with example data. Change colours, corners, spacing, words and sections with the controls or by asking Claude, then save a version and compare it with another. Nothing here changes staging or production: a saved version is a brief for the dev team.</p>
++</header>
++<main class="wrap">
++  <section class="stage" aria-label="Preview">
++    <div class="bar">
++      <div class="seg" id="uiSeg" role="group" aria-label="Design version"></div>
++      <button class="b" id="undo" type="button">Undo</button>
++      <button class="b" id="redo" type="button">Redo</button>
++      <button class="b pri sheetbtn" id="sheetBtn" type="button" aria-expanded="false" aria-controls="panel">Edit</button>
++    </div>
++    <nav class="tabs4" id="tabs4" aria-label="Go to a screen"></nav>
++    <div class="phone-outer"><div class="phone" id="mainPhone"></div></div>
++    <div class="status" id="curName"></div>
++  </section>
++  <section class="panel" id="panel" aria-label="Controls">
++    <div class="phead">
++      <div class="ptabs" role="tablist">
++        <button role="tab" id="t-screen" aria-selected="true" data-p="screen" type="button">This screen</button>
++        <button role="tab" id="t-theme" aria-selected="false" data-p="theme" type="button">Look</button>
++        <button role="tab" id="t-ask" aria-selected="false" data-p="ask" type="button">Ask Claude</button>
++        <button role="tab" id="t-vers" aria-selected="false" data-p="vers" type="button">Versions</button>
++      </div>
++      <button class="b sm closer" id="closeSheet" type="button">Close</button>
++    </div>
++    <div class="pbody">
++      <div data-pane="screen">
++        <p class="hint" id="scrHint"></p>
++        <div class="sec"><h3>Sections</h3><p class="hint">Show, hide or move the blocks of this screen.</p><div id="secList"></div></div>
++        <div class="sec"><h3>Words</h3><p class="hint">Headings, labels and buttons on this screen. Empty means the app's own words.</p><div id="copyList"></div></div>
++        <div class="row"><button class="b sm" id="resetScreen" type="button">Reset this screen</button></div>
++      </div>
++      <div data-pane="theme" hidden>
++        <p class="hint">"App" is the real Aurelia design. Everything else is an experiment on top of it.</p>
++        <div class="grid2" id="lookSel"></div>
++        <div class="sec" style="margin-top:14px"><h3>Colours</h3><div id="colourList"></div></div>
++        <div class="row"><button class="b sm" id="resetLook" type="button">Reset the look</button></div>
++      </div>
++      <div data-pane="ask" hidden>
++        <p class="hint">Describe a change in plain words. Claude changes the app within Aurelia's rules and explains what it did. Each change can be undone in one tap.</p>
++        <div class="chat" id="chatLog"></div>
++        <form id="askForm" class="sec" style="margin-top:12px">
++          <label class="f" for="askIn">Your request</label>
++          <textarea id="askIn" placeholder="e.g. On Progress, put the ask bar above tonight's chapter and make the gold a little softer"></textarea>
++          <div class="row" style="margin-top:8px"><button class="b pri" id="askBtn" type="submit">Ask Claude</button><button class="b" id="stopBtn" type="button" hidden>Stop</button></div>
++        </form>
++        <p class="status" id="askStatus"></p>
++      </div>
++      <div data-pane="vers" hidden>
++        <div class="sec">
++          <h3>Save this as a version</h3>
++          <label class="f" for="vName">Name</label><input type="text" id="vName" placeholder="Softer gold Progress">
++          <label class="f" for="vNote">Note</label><textarea id="vNote" placeholder="What changed and why"></textarea>
++          <div class="row" style="margin-top:8px"><button class="b pri" id="saveBtn" type="button">Save version</button></div>
++          <p class="status" id="saveStatus"></p>
++        </div>
++        <div class="sec"><h3>Versions</h3><div id="verList"></div></div>
++        <div class="sec">
++          <h3>Compare</h3>
++          <div class="grid2">
++            <div><label class="f" for="cmpA">Left</label><select id="cmpA"></select></div>
++            <div><label class="f" for="cmpB">Right</label><select id="cmpB"></select></div>
++          </div>
++          <label class="f" for="cmpS">Screen</label>
++          <select id="cmpS"><option value="/home">Create</option><option value="/explore">Discover</option><option value="/wellness" selected>Progress</option><option value="/profile">Me</option></select>
++          <div class="row" style="margin-top:8px"><button class="b pri" id="cmpGo" type="button">Show side by side</button></div>
++          <div class="cmp" id="cmpOut"></div>
++        </div>
++        <div class="sec">
++          <h3>Requests for the dev team</h3>
++          <p class="hint">Recorded when an idea needs something the app does not have yet. They are saved with the next version.</p>
++          <div id="reqList"></div>
++        </div>
++      </div>
++    </div>
++  </section>
++</main>
++</template>
++
++<script type="application/json" id="state">{"versions":[],"requests":[]}</script>
++
++<script id="main">
++{
++const SHELL = document.getElementById('shell').innerHTML;
++const MAIN_SRC = document.getElementById('main').textContent;
++const STYLE_SRC = document.getElementById('pg').textContent;
++const HEAD = document.querySelector('meta[name="claude:search"]').getAttribute('content');
++document.body.insertAdjacentHTML('afterbegin', SHELL);
++const $ = (id) => document.getElementById(id);
++function h(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
++const clone = (o) => JSON.parse(JSON.stringify(o));
++
++/* ---------- saved state: embedded in the page, and state.json beside it (the normal save path) ---------- */
++function validStore(s) { return s && Array.isArray(s.versions) ? {versions:s.versions.filter(v => v && typeof v.name === 'string').map(v => ({...v, overrides:sanitize(v.overrides)})), requests:Array.isArray(s.requests) ? s.requests.filter(r => r && typeof r.text === 'string') : [], savedAt:Number(s.savedAt) || 0} : null; }
++let STORE = {versions:[], requests:[], savedAt:0};
++
++/* ---------- the app in the phone ---------- */
++const SCREENS = [['create','Create','/home'],['discover','Discover','/explore'],['progress','Progress','/wellness'],['me','Me','/profile']];
++const LABEL = Object.fromEntries(SCREENS.map(s => [s[0], s[1]]));
++function screenOf(route) { const p = String(route || '').split('?')[0]; for (const [k,,path] of SCREENS) if (p.startsWith(path)) return k; return p === '/' ? 'create' : 'other'; }
++const frames = new Map(); // contentWindow -> {name, el, synced, overrides()}
++function frameSrc(ui, route) { return 'app/index.html?ui=' + ui + '#' + route; }
++function makeFrame(name, ui, route, getOv) {
++  const f = document.createElement('iframe'); f.name = name; f.title = 'Aurelia app, design v' + ui; f.src = frameSrc(ui, route);
++  const rec = {name, el:f, synced:false, overrides:getOv};
++  f.addEventListener('load', () => { rec.synced = false; frames.set(f.contentWindow, rec); try { f.contentWindow.postMessage({type:'pg:hello'}, '*'); } catch(e) {} });
++  return f;
++}
++function send(rec) { try { rec.el.contentWindow.postMessage({type:'pg:overrides', overrides:rec.overrides()}, '*'); } catch(e) {} }
++
++/* What the app reports: keys seen on every screen, kept so overrides for other screens stay valid. */
++const known = {copy:{}, sections:{}, tokens:{}};
++let look = {};
++let ui = 14, route = '/home', ov = {}, past = [], future = [], baseName = 'v14 as staging', readOnly = false;
++try { const d = JSON.parse(localStorage.getItem('aup.draft3') || 'null'); if (d) { ui = d.ui === 13 ? 13 : 14; ov = d.ov || {}; route = typeof d.route === 'string' && d.route.startsWith('/') ? d.route : route; baseName = String(d.base || baseName); if (d.look && typeof d.look === 'object') look = d.look; } } catch(e) {}
++function persistDraft() { try { localStorage.setItem('aup.draft3', JSON.stringify({ui, ov, look, route, base:baseName})); } catch(e) {} }
++
++window.addEventListener('message', (e) => {
++  const rec = frames.get(e.source); const d = e.data;
++  if (!rec || !d || d.type !== 'pg:state') return;
++  const scr = screenOf(d.route);
++  if (Array.isArray(d.copy)) for (const c of d.copy) if (c && typeof c.key === 'string') { const p = c.key.split('.')[0]; known.copy[c.key] = {text:String(c.text || '').slice(0,400), screen:LABEL[p] ? p : scr}; }
++  if (Array.isArray(d.sections) && scr !== 'other') { const list = d.sections.filter(s => s && typeof s.key === 'string').map(s => s.key); if (list.length) known.sections[scr] = mergeKeys(known.sections[scr] || [], list); }
++  if (d.tokens && typeof d.tokens === 'object') known.tokens = d.tokens;
++  if (!rec.synced) { rec.synced = true; send(rec); }
++  if (rec.name === 'main') { route = String(d.route || '/home'); persistDraft(); renderControls(); }
++});
++function mergeKeys(a, b) { const out = [...a]; for (const k of b) if (!out.includes(k)) out.push(k); return out; }
++
++function mountMain() {
++  const ph = $('mainPhone'); ph.replaceChildren(makeFrame('main', ui, route, () => ov));
++}
++function navigate(path) { route = path; const f = $('mainPhone').querySelector('iframe'); try { f.contentWindow.postMessage({type:'pg:navigate', path}, '*'); } catch(e) {} renderControls(); }
++
++/* ---------- overrides: the same rules the app applies (src/playground/overrides.ts) ---------- */
++const HEX = /^#[0-9a-f]{6}$/i;
++function safeCss(v) { return typeof v === 'string' && v.length > 0 && v.length <= 200 && !/[;{}<>\\]|url\s*\(|expression|@import/i.test(v); }
++function sanitize(raw, strict) {
++  const out = {}; if (!raw || typeof raw !== 'object') return out;
++  const obj = (v) => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
++  const t = {}; for (const [k,v] of Object.entries(obj(raw.tokens))) if (/^--[a-z0-9-]+$/i.test(k) && safeCss(v) && (!strict || k in known.tokens)) t[k] = v;
++  if (Object.keys(t).length) out.tokens = t;
++  const s = {}; for (const [k,v] of Object.entries(obj(raw.swaps))) if (HEX.test(k) && typeof v === 'string' && HEX.test(v) && k.toUpperCase() !== v.toUpperCase()) s[k.toUpperCase()] = v.toUpperCase();
++  if (Object.keys(s).length) out.swaps = s;
++  const c = {}; for (const [k,v] of Object.entries(obj(raw.copy))) if (typeof v === 'string' && v.length <= 400 && (!strict || k in known.copy)) c[k] = v;
++  if (Object.keys(c).length) out.copy = c;
++  const allSec = Object.values(known.sections).flat();
++  const sec = {}; for (const [scr, r] of Object.entries(obj(raw.sections))) { const rr = obj(r); const keep = (l) => Array.isArray(l) ? [...new Set(l.filter(x => typeof x === 'string' && (!strict || allSec.includes(x))))] : [];
++    const hidden = keep(rr.hidden), order = keep(rr.order); const o = {}; if (hidden.length) o.hidden = hidden; if (order.length) o.order = order; if (o.hidden || o.order) sec[scr] = o; }
++  if (Object.keys(sec).length) out.sections = sec;
++  return out;
++}
++function commit(next, label) { past.push(JSON.stringify({ui, ov})); if (past.length > 80) past.shift(); future = []; ov = sanitize(next); if (label) baseName = label; apply(); }
++function apply() { for (const rec of frames.values()) if (rec.name === 'main') send(rec); persistDraft(); renderControls(); }
++function setUi(n, label) { if (n === ui) { if (label) { baseName = label; renderControls(); } return; } past.push(JSON.stringify({ui, ov})); future = []; ui = n; if (label) baseName = label; persistDraft(); mountMain(); renderControls(); }
++function restore(snap) { const s = JSON.parse(snap); const remount = s.ui !== ui; ui = s.ui; ov = s.ov; if (remount) mountMain(); apply(); }
++$('undo').onclick = () => { if (!past.length) return; future.push(JSON.stringify({ui, ov})); restore(past.pop()); };
++$('redo').onclick = () => { if (!future.length) return; past.push(JSON.stringify({ui, ov})); restore(future.pop()); };
++
++/* ---------- This screen ---------- */
++function ib(txt, lbl, fn, dis) { const x = h('button','ib',txt); x.type = 'button'; x.setAttribute('aria-label', lbl); x.title = lbl; x.disabled = !!dis; x.onclick = fn; return x; }
++function prettyKey(k) { return k.split('.').slice(1).join(' · ').replace(/-/g,' ').replace(/^./, c => c.toUpperCase()); }
++function renderScreen() {
++  const scr = screenOf(route);
++  $('scrHint').textContent = scr === 'other' ? 'This screen has no controls yet. Use the buttons above the phone to go to Create, Discover, Progress or Me.' : 'Editing ' + LABEL[scr] + ' in design v' + ui + '. Tap through the app in the phone; the controls follow.';
++  const sl = $('secList'); sl.replaceChildren();
++  const keys = known.sections[scr] || [];
++  const rule = (ov.sections || {})[scr] || {};
++  const order = rule.order && rule.order.length ? mergeKeys(rule.order.filter(k => keys.includes(k)), keys) : keys;
++  if (!order.length) sl.appendChild(h('p','hint','No sections reported on this screen.'));
++  else { const box = h('div','lst'); order.forEach((k, i) => { const off = (rule.hidden || []).includes(k); const r = h('div','li' + (off ? ' off' : '')); r.appendChild(h('span','t',prettyKey(k)));
++    const move = (d) => { const n = clone(ov); n.sections = n.sections || {}; const rr = n.sections[scr] = n.sections[scr] || {}; const o = [...order]; [o[i], o[i+d]] = [o[i+d], o[i]]; rr.order = o; commit(n); };
++    r.append(ib('↑','Move ' + prettyKey(k) + ' up',() => move(-1), i === 0), ib('↓','Move ' + prettyKey(k) + ' down',() => move(1), i === order.length - 1),
++      ib(off ? '◌' : '●', (off ? 'Show ' : 'Hide ') + prettyKey(k), () => { const n = clone(ov); n.sections = n.sections || {}; const rr = n.sections[scr] = n.sections[scr] || {}; const hs = new Set(rr.hidden || []); off ? hs.delete(k) : hs.add(k); rr.hidden = [...hs]; commit(n); }));
++    box.appendChild(r); }); sl.appendChild(box); }
++  const cl = $('copyList'); cl.replaceChildren();
++  const ck = Object.keys(known.copy).filter(k => known.copy[k].screen === scr && (scr !== 'progress' || k.includes('.v' + ui + '.') || !/\.v1[34]\./.test(k)));
++  if (!ck.length) cl.appendChild(h('p','hint','No words reported on this screen.'));
++  for (const k of ck) { const id = 'cp-' + k.replace(/[^a-z0-9]/gi,'-'); const d = h('div','cp'); const l = h('label',null,prettyKey(k)); l.htmlFor = id; const inp = h('input'); inp.type = 'text'; inp.id = id; inp.placeholder = known.copy[k].text; inp.value = (ov.copy || {})[k] || '';
++    inp.onchange = () => { const n = clone(ov); n.copy = n.copy || {}; const v = inp.value.trim(); if (v && v !== known.copy[k].text) n.copy[k] = v.slice(0,400); else delete n.copy[k]; commit(n); };
++    d.append(l, inp); cl.appendChild(d); }
++}
++$('resetScreen').onclick = () => { const scr = screenOf(route); const n = clone(ov); if (n.sections) delete n.sections[scr]; if (n.copy) for (const k of Object.keys(n.copy)) if ((known.copy[k] || {}).screen === scr || k.startsWith(scr + '.')) delete n.copy[k]; commit(n); };
++
++/* ---------- Look ---------- */
++const GOLD = [['#FFE682','Gold, light'],['#F2B705','Gold'],['#FF881B','Orange'],['#E9A93A','Accent word'],['#EFA63C','Composer edge'],['#D69E02','Gold, deep'],['#FFD242','Brand'],['#C98A00','Chevrons'],['#8A4B08','Links'],['#331B04','Dark cards'],['#3C2405','Espresso text']];
++const ACCENTS = {app:null, rose:['#FFD6CC','#E98C7F','#C4566B','#D4707A','#E3909A','#B8606A','#F2A3A8','#B8606A','#8E3B47'], sage:['#E3EFC9','#9DBF7A','#5E8C5A','#7DA060','#8DB370','#5E8C5A','#B7D39A','#6E9A55','#3F6338'], ocean:['#CDE8F5','#6AAED6','#3D6FA8','#5B98C8','#79AED6','#3D6FA8','#9CCBEA','#4C86B8','#2D5B86']};
++const LOOK = {
++  accent:{label:'Accent', opts:['app','rose','sage','ocean']},
++  corners:{label:'Corners', opts:['app','sharp','round']},
++  spacing:{label:'Spacing and sizes', opts:['app','compact','airy']},
++  type:{label:'Type size', opts:['app','smaller','larger']}
++};
++const FACT = {corners:{sharp:.4,round:1.4}, spacing:{compact:.9,airy:1.1}, type:{smaller:.92,larger:1.08}};
++function lookOf() { const m = look; return {accent:m.accent || 'app', corners:m.corners || 'app', spacing:m.spacing || 'app', type:m.type || 'app'}; }
++function scalePx(v, f) { return String(v).replace(/(-?[0-9.]+)(px|rem)/g, (_, n, u) => (Math.round(parseFloat(n) * f * 1000) / 1000) + u); }
++function setLook(which, val) {
++  const n = clone(ov); n.tokens = n.tokens || {}; n.swaps = n.swaps || {};
++  const names = Object.keys(known.tokens);
++  if (which === 'accent') { GOLD.slice(0,9).forEach(([hex], i) => { if (val === 'app') delete n.swaps[hex]; else n.swaps[hex] = ACCENTS[val][i]; }); }
++  else {
++    const sel = which === 'corners' ? names.filter(k => /^--radius-/.test(k) && !/full/.test(k)) : which === 'spacing' ? names.filter(k => k === '--spacing') : names.filter(k => /^--text-[a-z0-9-]+$/.test(k) && !/--line-height|--letter|--font-weight/.test(k) && /px|rem/.test(known.tokens[k]));
++    for (const k of sel) { if (val === 'app') delete n.tokens[k]; else n.tokens[k] = scalePx(known.tokens[k], FACT[which][val]); }
++  }
++  look = {...look, [which]:val}; commit(n);
++}
++function renderLook() {
++  const w = $('lookSel'); w.replaceChildren(); const cur = lookOf();
++  for (const k in LOOK) { const d = h('div'); const l = h('label','f',LOOK[k].label); l.htmlFor = 'lk-' + k; const s = h('select'); s.id = 'lk-' + k; LOOK[k].opts.forEach(v => { const o = h('option',null,v === 'app' ? 'App' : v[0].toUpperCase() + v.slice(1)); o.value = v; s.appendChild(o); }); s.value = cur[k]; s.onchange = () => setLook(k, s.value); d.append(l, s); w.appendChild(d); }
++  const cl = $('colourList'); cl.replaceChildren();
++  const row = (label, sub, value, onSet, id) => { const r = h('div','sw'); const i = h('input'); i.type = 'color'; i.id = id; i.value = value; i.onchange = () => onSet(i.value.toUpperCase()); const t = h('label'); t.htmlFor = id; t.appendChild(h('span',null,label)); t.style.flex = '1'; t.appendChild(document.createTextNode(' ')); t.appendChild(h('small',null,sub)); r.append(i, t); cl.appendChild(r); };
++  for (const [hex, label] of GOLD) row(label, hex, (ov.swaps || {})[hex] || hex, (v) => { const n = clone(ov); n.swaps = n.swaps || {}; if (v === hex) delete n.swaps[hex]; else n.swaps[hex] = v; commit(n); }, 'sw-' + hex.slice(1));
++  for (const tk of ['--color-surface-default','--color-text-secondary','--color-border-subtle']) { const base = known.tokens[tk]; if (!base || !HEX.test(base)) continue;
++    row(prettyKey('x.' + tk.replace(/^--color-/,'')), tk, (ov.tokens || {})[tk] || base, (v) => { const n = clone(ov); n.tokens = n.tokens || {}; if (v.toUpperCase() === base.toUpperCase()) delete n.tokens[tk]; else n.tokens[tk] = v; commit(n); }, 'tk-' + tk.slice(2)); }
++}
++$('resetLook').onclick = () => { const n = clone(ov); delete n.tokens; delete n.swaps; look = {}; commit(n); };
++
++/* ---------- shell chrome ---------- */
++function renderTop() {
++  const s = $('uiSeg'); s.replaceChildren(); [13,14].forEach(n => { const b = h('button',null,'v' + n); b.type = 'button'; b.setAttribute('aria-pressed', String(ui === n)); b.onclick = () => setUi(n, 'v' + n + ' as staging'); s.appendChild(b); });
++  const t = $('tabs4'); t.replaceChildren(); const scr = screenOf(route);
++  SCREENS.forEach(([k, label, path]) => { const b = h('button','b sm',label); b.type = 'button'; if (k === scr) b.setAttribute('aria-current','page'); b.onclick = () => navigate(path); t.appendChild(b); });
++  const changed = !!(ov.tokens || ov.swaps || ov.copy || ov.sections);
++  $('curName').textContent = 'Design v' + ui + ' · ' + baseName + (changed ? ' · changed' : '');
++  $('undo').disabled = !past.length; $('redo').disabled = !future.length;
++}
++function renderControls() { renderTop(); renderScreen(); renderLook(); renderVersions(); }
++document.querySelectorAll('.ptabs button').forEach(b => b.onclick = () => { document.querySelectorAll('.ptabs button').forEach(x => x.setAttribute('aria-selected', String(x === b))); document.querySelectorAll('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== b.dataset.p); });
++function sheet(open) { $('panel').classList.toggle('open', open); $('sheetBtn').setAttribute('aria-expanded', String(open)); }
++$('sheetBtn').onclick = () => sheet(!$('panel').classList.contains('open'));
++$('closeSheet').onclick = () => sheet(false);
++
++/* ---------- versions and compare ---------- */
++const PRESETS = [{id:'p13', name:'v13 as staging', ui:13, overrides:{}, preset:true, note:'The app as staging draws it, no changes.'}, {id:'p14', name:'v14 as staging', ui:14, overrides:{}, preset:true, note:'v13 with the new Progress, no changes.'}];
++function allVersions() { return [...PRESETS, ...STORE.versions]; }
++function fmt(ts) { try { return new Date(ts).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); } catch(e) { return ''; } }
++function renderVersions() {
++  const l = $('verList'); l.replaceChildren();
++  allVersions().slice().reverse().forEach(v => { const r = h('div','ver'); const n = h('div','n'); n.appendChild(h('b',null,v.name)); n.appendChild(h('span',null,'v' + v.ui + ' · ' + (v.preset ? '' : fmt(v.at) + ' · ') + (v.note || ''))); r.appendChild(n);
++    const b = h('button','b sm','Open'); b.type = 'button'; b.onclick = () => { setUi(v.ui === 13 ? 13 : 14, v.name); look = v.look && typeof v.look === 'object' ? {...v.look} : {}; commit(clone(v.overrides || {}), v.name); }; r.appendChild(b); l.appendChild(r); });
++  for (const id of ['cmpA','cmpB']) { const s = $(id), cur = s.value; s.replaceChildren(); const o0 = h('option',null,'Current draft'); o0.value = '__cur'; s.appendChild(o0); allVersions().forEach(v => { const o = h('option',null,v.name); o.value = v.id; s.appendChild(o); }); s.value = cur || (id === 'cmpA' ? 'p14' : '__cur'); if (!s.value) s.value = '__cur'; }
++  renderReqs(); $('saveBtn').disabled = readOnly;
++}
++function verById(id) { if (id === '__cur') return {name:'Current draft', ui, overrides:ov}; return allVersions().find(v => v.id === id); }
++$('cmpGo').onclick = () => {
++  const out = $('cmpOut'); for (const [w, r] of [...frames]) if (r.name !== 'main') frames.delete(w);
++  out.replaceChildren(); const path = $('cmpS').value;
++  [['cmpA','left'],['cmpB','right']].forEach(([id, name]) => { const v = verById($(id).value); if (!v) return; const f = h('figure'); f.appendChild(h('figcaption',null,v.name + ' · v' + v.ui)); const ph = h('div','phone'); const o = clone(v.overrides || {}); ph.appendChild(makeFrame(name, v.ui === 13 ? 13 : 14, path, () => o)); f.appendChild(ph); out.appendChild(f); });
++};
++function renderReqs() { const l = $('reqList'); l.replaceChildren(); if (!STORE.requests.length) { l.appendChild(h('p','hint','None yet.')); return; } STORE.requests.slice().reverse().forEach(r => { const d = h('div','note'); d.appendChild(h('div',null,r.text)); const s = h('div','hint',(r.saved ? 'Saved · ' : 'Not saved yet · ') + fmt(r.at)); s.style.margin = '2px 0 0'; d.appendChild(s); l.appendChild(d); }); }
++
++/* Saving: state.json beside the page (the app files under app/ are left as they are);
++   where the files form is not offered, the whole page is republished in the tool's exact shape. */
++const SKELETON = '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>';
++function esc(s) { return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
++function buildDoc(state) {
++  const json = JSON.stringify(state).replace(/</g,'\\u003c');
++  return SKELETON + '<title>Aurelia UI Playground</title>\n<meta name="claude:search" content="' + esc(HEAD) + '">\n<meta name="claude:viewport-fit-sides" content="cover">\n' +
++    '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;600;700;800&display=swap" rel="stylesheet">\n' +
++    '<style id="pg">' + STYLE_SRC + '</style>\n\n<template id="shell">' + SHELL + '</template>\n\n<script type="application/json" id="state">' + json + '<\/script>\n\n<script id="main">' + MAIN_SRC + '<\/script>\n</body></html>';
++}
++let artifactP = Promise.resolve(null);
++const READONLY_CODES = ['not_writer','not_granted','consent_required','not_declared'];
++async function publishState(next, el, ok) {
++  el.textContent = 'Saving…'; const art = await artifactP;
++  if (!art) { el.textContent = 'Saving is not available in this view. Your draft stays in this browser.'; return false; }
++  next.savedAt = Date.now();
++  const fail = (e) => { const c = e && e.code;
++    if (READONLY_CODES.includes(c)) { readOnly = true; $('saveBtn').disabled = true; el.textContent = 'You can browse and compare versions here, but this copy is read-only, so saving is off.'; }
++    else if (c === 'conflict') el.textContent = 'Someone saved a newer version first. The page is reloading to it; your draft is kept in this browser.';
++    else if (c === 'rate_limited') el.textContent = 'Saving too often. Wait a minute and save again.';
++    else if (c === 'too_large') el.textContent = 'Too many saved versions to fit. Ask the dev team to archive older ones.';
++    else el.textContent = 'Could not save just now. Try again in a moment.';
++    return false; };
++  try { await art.publish({'state.json': {content:JSON.stringify(next), contentType:'application/json'}}); STORE = next; el.textContent = ok; renderVersions(); return true; }
++  catch (e) {
++    if (!['capability_disabled','capability_removed','invalid_content'].includes(e && e.code)) return fail(e);
++    try { persistDraft(); await art.publish(buildDoc(next)); el.textContent = ok; return true; } catch (e2) { return fail(e2); }
++  }
++}
++$('saveBtn').onclick = async () => {
++  const name = $('vName').value.trim(); if (!name) { $('saveStatus').textContent = 'Give the version a name first.'; $('vName').focus(); return; }
++  const v = {id:'v' + Date.now().toString(36), name:name.slice(0,80), note:$('vNote').value.trim().slice(0,600), at:Date.now(), ui, route, look, overrides:sanitize(ov)};
++  $('saveBtn').disabled = true;
++  const ok = await publishState({versions:[...STORE.versions, v], requests:STORE.requests.map(r => ({...r, saved:true}))}, $('saveStatus'), 'Saved as “' + v.name + '”.');
++  if (ok) { baseName = v.name; $('vName').value = ''; $('vNote').value = ''; renderControls(); }
++  if (!readOnly) $('saveBtn').disabled = false;
++};
++
++/* ---------- Ask Claude ---------- */
++const RULES = `You change the real Aurelia app (a calm wellness app that turns how a person feels into personalised audio sessions) through an override layer. You cannot write code; you can only set overrides.
++Brand rules:
++- Aurelia: white and warm off-white surfaces, espresso text (#3C2405), the gold gradient #FFE682 → #F2B705 → #FF881B, Mulish type. Keep the warmth unless asked otherwise; keep text readable (dark on light).
++- Calm wellness voice: short, warm, plain sentences in sentence case. No hype, no exclamation marks, no jargon, no guilt.
++- Exactly 4 tabs: Create, Discover, Progress, Me. Never rename or add tabs.
++- No scores, points, percentages or rankings on Progress. Progress is told in words.
++- Simplicity: fewer things on a screen beats more. Keep "Example" marks on sample figures.`;
++function askContext() {
++  const copy = Object.fromEntries(Object.entries(known.copy).map(([k, v]) => [k, v.text]));
++  const tokens = Object.fromEntries(Object.entries(known.tokens).filter(([k]) => /^--(color-(brand|text|surface|border|background)|radius-|spacing$|text-(body|title|headline|label|caption))/.test(k)));
++  return {designVersion:ui, screenInView:screenOf(route), copyKeys:copy, sectionsByScreen:known.sections, tokens, swapColours:Object.fromEntries(GOLD.map(([k, l]) => [k, l]))};
++}
++let sampleFn = null, ctl = null;
++function addMsg(cls, text) { const m = h('div','msg' + (cls ? ' ' + cls : ''), text); $('chatLog').appendChild(m); return m; }
++function chatOff(msg) { $('askBtn').disabled = true; $('askIn').disabled = true; $('askStatus').textContent = msg; }
++$('stopBtn').onclick = () => ctl && ctl.abort();
++$('askForm').addEventListener('submit', async (ev) => {
++  ev.preventDefault(); const req = $('askIn').value.trim(); if (!req || !sampleFn) return;
++  addMsg('me', req); $('askIn').value = ''; const reply = addMsg('', 'Thinking…');
++  $('askBtn').disabled = true; $('stopBtn').hidden = false; $('askStatus').textContent = ''; ctl = new AbortController();
++  const prompt = RULES + '\n\nWhat the app offers (JSON): copyKeys are the editable words with their current app text; sectionsByScreen lists each screen\'s blocks top to bottom; tokens are CSS custom properties with their app values; swapColours are literal colours used across the app that a swap replaces everywhere:\n' + JSON.stringify(askContext()) +
++    '\n\nCurrent overrides (JSON):\n' + JSON.stringify(sanitize(ov)) + '\n\nRequest from the business owner:\n' + req +
++    '\n\nReturn ONLY a JSON object: {"overrides": {"tokens": {"--name": "value"}, "swaps": {"#RRGGBB": "#RRGGBB"}, "copy": {"key": "text"}, "sections": {"create|discover|progress|me": {"hidden": ["key"], "order": ["key", ...]}}}, "explanation": "2-4 calm sentences on what you changed and why", "devRequest": null or "one sentence on a component or behaviour the dev team would need to build"}. The overrides object REPLACES the current one, so carry over every current override you are not changing. Use only the keys listed. order lists every section key of that screen in the new order. If part of the request needs something these overrides cannot do (a new component, new data, a new behaviour), do what you can, say so, and fill devRequest. If the request breaks a brand rule, keep the rule and explain gently.';
++  try {
++    const out = await sampleFn.json(prompt, {modelTier:'default', cache:false, signal:ctl.signal, onText:({text}) => { reply.textContent = 'Thinking… ' + text.replace(/\s+/g,' ').slice(-160); }});
++    if (!out || typeof out !== 'object' || !out.overrides || typeof out.overrides !== 'object') throw {code:'invalid_json'};
++    const before = JSON.stringify({ui, ov});
++    commit(sanitize(out.overrides, true));
++    reply.textContent = typeof out.explanation === 'string' && out.explanation ? out.explanation.slice(0,1200) : 'Done.';
++    const u = h('button','b sm','Undo this change'); u.type = 'button'; u.style.marginTop = '8px';
++    u.onclick = () => { past.push(JSON.stringify({ui, ov})); future = []; restore(before); u.disabled = true; u.textContent = 'Undone'; };
++    reply.appendChild(document.createElement('br')); reply.appendChild(u);
++    if (typeof out.devRequest === 'string' && out.devRequest.trim()) { const text = out.devRequest.trim().slice(0,400); STORE.requests.push({text, ask:req.slice(0,300), at:Date.now(), saved:false}); $('chatLog').appendChild(h('div','note','Request for the dev team: ' + text)); renderReqs(); }
++  } catch (e) {
++    const c = e && e.code;
++    if (c === 'cancelled' || (e && e.name === 'AbortError')) reply.textContent = 'Stopped.';
++    else if (['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(c)) { reply.textContent = 'Claude isn’t available in this view. The controls still work.'; chatOff('Ask Claude is off here.'); }
++    else if (c === 'rate_limited') reply.textContent = 'Claude is busy for this account right now. Wait a minute, then ask again.';
++    else if (c === 'invalid_json') reply.textContent = 'Claude’s answer didn’t come back in the right shape. Try asking again, a little more simply.';
++    else reply.textContent = 'Something went wrong asking Claude. The app is unchanged.';
++  } finally { if (!$('askIn').disabled) $('askBtn').disabled = false; $('stopBtn').hidden = true; }
++});
++
++/* ---------- boot ---------- */
++try { const s = validStore(JSON.parse(document.getElementById('state').textContent)); if (s) STORE = s; } catch(e) {}
++fetch('state.json', {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => { const s = validStore(j); if (s && s.savedAt >= STORE.savedAt) { STORE = s; renderVersions(); } }).catch(() => {});
++ov = sanitize(ov); mountMain(); renderControls();
++chatOff('Connecting to Claude…');
++if (window.claude && typeof window.claude.use === 'function') {
++  window.claude.use('sample').then(s => { if (s) { sampleFn = s; $('askBtn').disabled = false; $('askIn').disabled = false; $('askStatus').textContent = ''; } else chatOff('Ask Claude isn’t available in this view. Use the controls.'); }, () => chatOff('Ask Claude isn’t available in this view.'));
++  artifactP = window.claude.use('artifact').then(a => { if (!a) { readOnly = true; $('saveBtn').disabled = true; $('saveStatus').textContent = 'Saving isn’t available in this view; you can still browse and compare.'; } return a; }, () => null);
++} else {
++  chatOff('Ask Claude works when this page is opened on claude.ai.');
++  readOnly = true; $('saveBtn').disabled = true; $('saveStatus').textContent = 'Saving works when this page is opened on claude.ai.';
++}
++}
++</script>
+diff --git a/src/App.tsx b/src/App.tsx
+index 99e5db4..ae933c2 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -3,6 +3,8 @@ import { RELEASES } from './versions/releases'
+ import { DailyCheckInGate } from './components/daily/DailyCheckInGate'
+ import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
+ import { StagingBar } from './versions/StagingBar'
++import { PLAYGROUND } from './playground/mode'
++import { PlaygroundBridge } from './playground/PlaygroundBridge'
+ import { AdminLayout } from './admin/AdminLayout'
+ import { AudioPlayerProvider } from './audio/AudioPlayerContext'
+ import { AuthProvider } from './auth/AuthContext'
+@@ -884,13 +886,14 @@ export default function App() {
+         </ErrorBoundary>
+         {/* Offline note and new-build prompt (U049) — render nothing normally. */}
+         <OfflineBanner />
+-        <UpdatePrompt />
++        {/* Playground build (U288): no service worker, no review tools, no /api; the bridge instead. */}
++        {PLAYGROUND ? <PlaygroundBridge /> : <UpdatePrompt />}
+         {/* U068: the daily check-in after each sign-in. */}
+         <DailyCheckInGate />
+         {/* /__demo's "Review annotations" — renders nothing unless switched on there. */}
+-        <DemoAnnotator />
++        {!PLAYGROUND && <DemoAnnotator />}
+         {/* /__demo's "Click insights" — records taps; ?heatmap draws them back. */}
+-        <ClickTracker />
++        {!PLAYGROUND && <ClickTracker />}
+         </ChatSessionProvider>
+         </AudioPlayerProvider>
+       </AuthProvider>
+diff --git a/src/auth/AuthContext.tsx b/src/auth/AuthContext.tsx
+index 2846ba9..1774c14 100644
+--- a/src/auth/AuthContext.tsx
++++ b/src/auth/AuthContext.tsx
+@@ -1,5 +1,6 @@
+ import { createContext, useContext, useMemo, useState } from 'react'
+ import type { ReactNode } from 'react'
++import { PLAYGROUND } from '../playground/mode'
+ 
+ /**
+  * Who is looking at the app.
+@@ -28,7 +29,8 @@ interface AuthValue {
+ const AuthContext = createContext<AuthValue | null>(null)
+ 
+ export function AuthProvider({ children }: { children: ReactNode }) {
+-  const [signedIn, setSignedIn] = useState(false)
++  // Playground build (U288): opens signed in as the demo user.
++  const [signedIn, setSignedIn] = useState(PLAYGROUND)
+ 
+   const value = useMemo<AuthValue>(
+     () => ({ signedIn, signIn: () => setSignedIn(true), signOut: () => setSignedIn(false) }),
+diff --git a/src/components/SiteLock.tsx b/src/components/SiteLock.tsx
+index 5ff0dcb..fbdb0f4 100644
+--- a/src/components/SiteLock.tsx
++++ b/src/components/SiteLock.tsx
+@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom'
+ import { AureliaLogo } from './ui/AureliaLogo'
+ import { useFeatureFlags } from '../demo/FeatureFlags'
+ import { SITE_LOCK_FLAG } from '../demo/modules'
++import { PLAYGROUND } from '../playground/mode'
+ import { SITE_PASSWORD, hasUnlocked, rememberUnlock } from '../demo/siteLock'
+ 
+ /** The presenter console is exempt — see the note in [SiteLock]. */
+@@ -32,7 +33,7 @@ export function SiteLock({ children }: { children: React.ReactNode }) {
+   const [unlocked, setUnlocked] = useState(hasUnlocked)
+ 
+   const exempt = pathname.replace(/\/+$/, '') === EXEMPT
+-  if (exempt || !isEnabled(SITE_LOCK_FLAG) || unlocked) return <>{children}</>
++  if (PLAYGROUND || exempt || !isEnabled(SITE_LOCK_FLAG) || unlocked) return <>{children}</>
+ 
+   return <LockScreen onUnlock={() => setUnlocked(true)} />
+ }
+diff --git a/src/demo/FeatureFlags.tsx b/src/demo/FeatureFlags.tsx
+index a942a8b..9ca6b9e 100644
+--- a/src/demo/FeatureFlags.tsx
++++ b/src/demo/FeatureFlags.tsx
+@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+ import type { ReactNode } from 'react'
+ import { configKeys, fetchConfig, publishConfig } from '../api/config'
++import { PLAYGROUND } from '../playground/mode'
+ import { readJson, writeJson } from '../lib/storage'
+ import { z } from 'zod'
+ import type { FlagState } from './modules'
+@@ -80,6 +81,8 @@ export function FeatureFlagsProvider({ children }: { children: ReactNode }) {
+   const config = useQuery({
+     queryKey: configKeys.all,
+     queryFn: ({ signal }) => fetchConfig(signal),
++    // Playground build (U288): no /api; the compiled defaults apply.
++    enabled: !PLAYGROUND,
+     refetchInterval: POLL_MS,
+     staleTime: 0,
+     // No endpoint (plain `vite dev`) or offline: the local draft carries
+diff --git a/src/lib/photos.ts b/src/lib/photos.ts
+index b8ace1b..7ad5e33 100644
+--- a/src/lib/photos.ts
++++ b/src/lib/photos.ts
+@@ -11,7 +11,12 @@
+ // real users, replace these with licensed or generated artwork — hotlinking a
+ // third party's CDN is fine for a demo, not for production.
+ 
++import { PLAYGROUND } from '../playground/mode'
++
+ export function unsplash(id: string, width = 600, height = 600) {
++  // Playground build (U288): the artifact sandbox cannot reach the CDN, so the
++  // same crop is bundled beside the app by scripts/playground/fetch-images.mjs.
++  if (PLAYGROUND) return `./pg-img/${id}-${width}x${height}.jpg`
+   return `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${width}&h=${height}&q=75`
+ }
+ 
+diff --git a/src/main.tsx b/src/main.tsx
+index 24fcda5..29eebbf 100644
+--- a/src/main.tsx
++++ b/src/main.tsx
+@@ -1,13 +1,15 @@
+ import { QueryClientProvider } from '@tanstack/react-query'
+ import { StrictMode, Suspense, lazy } from 'react'
+ import { createRoot } from 'react-dom/client'
+-import { BrowserRouter } from 'react-router-dom'
++import { BrowserRouter, HashRouter } from 'react-router-dom'
+ import App from './App.tsx'
+ import { ErrorBoundary } from './components/ErrorBoundary.tsx'
+ import './index.css'
+ import { installErrorReporting } from './lib/monitoring'
+ import { queryClient } from './lib/queryClient'
+ import { applyVersion, readVersion } from './versions/versions'
++import { PLAYGROUND } from './playground/mode'
++import { seedPlayground } from './playground/seed'
+ 
+ // Dev-only: the React Query devtools never reach a production bundle.
+ // The TanStack devtools button (the palm tree, bottom left) covered the app in reviews; it is off
+@@ -17,15 +19,24 @@ const QueryDevtools = import.meta.env.DEV && import.meta.env.VITE_QUERY_DEVTOOLS
+   : null
+ 
+ installErrorReporting()
++// Playground build (U288): the demo user's first-run state, before anything reads it.
++if (PLAYGROUND) seedPlayground()
+ applyVersion(readVersion())
+ 
+ createRoot(document.getElementById('root')!).render(
+   <StrictMode>
+     <ErrorBoundary>
+       <QueryClientProvider client={queryClient}>
+-        <BrowserRouter>
+-          <App />
+-        </BrowserRouter>
++        {/* Playground build (U288): the artifact serves files, not SPA paths. */}
++        {PLAYGROUND ? (
++          <HashRouter>
++            <App />
++          </HashRouter>
++        ) : (
++          <BrowserRouter>
++            <App />
++          </BrowserRouter>
++        )}
+         {QueryDevtools && (
+           <Suspense fallback={null}>
+             <QueryDevtools initialIsOpen={false} buttonPosition="bottom-left" />
+diff --git a/src/pages/ExplorePage.tsx b/src/pages/ExplorePage.tsx
+index 026ddaf..4b24131 100644
+--- a/src/pages/ExplorePage.tsx
++++ b/src/pages/ExplorePage.tsx
+@@ -83,6 +83,9 @@ function challengeStats(challenge: ChallengeRecord) {
+   ]
+ }
+ 
++/** A playground copy key from a heading (U288): "Trusted Creators" → "trusted-creators". */
++const pgSlug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
++
+ /** Section heading, optionally with a link on the right. */
+ function SectionHeader({
+   title,
+@@ -99,7 +102,7 @@ function SectionHeader({
+ }) {
+   return (
+     <div className="flex items-baseline justify-between gap-16">
+-      <h2 className="text-style-title text-text-primary">{title}</h2>
++      <h2 data-pg={`discover.${pgSlug(title)}.title`} className="text-style-title text-text-primary">{title}</h2>
+       {onAction ? (
+         <button
+           type="button"
+@@ -357,7 +360,7 @@ export function ExplorePage() {
+             >
+               <Menu size={20} />
+             </button>
+-            <h1 className="text-style-title-large text-text-primary">{name}</h1>
++            <h1 data-pg="discover.title" className="text-style-title-large text-text-primary">{name}</h1>
+           </div>
+           <div className="flex shrink-0 items-center gap-8">
+           <CoinPill points="1,323" className="shadow-sm" />
+@@ -449,7 +452,7 @@ export function ExplorePage() {
+         )}
+ 
+         {RELEASES.personalJourneys && (
+-          <section className="mt-32">
++          <section data-pg-section="discover.journeys" className="mt-32">
+             <SectionHeader title={v9 ? 'Stories' : 'Personal Journeys'} seeAllTo="/journeys" />
+             <div className="-mx-20 mt-16 flex gap-16 overflow-x-auto px-20 pb-4 lg:-mx-24 lg:px-24">
+               {STORIES.map((story) => (
+@@ -460,7 +463,7 @@ export function ExplorePage() {
+         )}
+ 
+         {isEnabled('sessions.liveSessions') && !v9 && (
+-          <section className="mt-32" data-v13-live-sessions={v13 ? '' : undefined}>
++          <section data-pg-section="discover.live" className="mt-32" data-v13-live-sessions={v13 ? '' : undefined}>
+             <div className="flex items-center justify-between gap-12">
+               <SectionHeader title="Ongoing Live Sessions" />
+               {v13 && (
+@@ -528,7 +531,7 @@ export function ExplorePage() {
+         )}
+ 
+         {isEnabled('sessions.community') && !v9 && (
+-          <section className="mt-32">
++          <section data-pg-section="discover.community" className="mt-32">
+             <SectionHeader
+               title="Recreate from Community"
+               seeAllTo="/see-all/community"
+@@ -550,7 +553,7 @@ export function ExplorePage() {
+         )}
+ 
+         {isEnabled('sessions.creators') && !v9 && (
+-          <section className="mt-32" data-v13-trusted-creators={v13 ? '' : undefined}>
++          <section data-pg-section="discover.creators" className="mt-32" data-v13-trusted-creators={v13 ? '' : undefined}>
+             <SectionHeader title="Trusted Creators" />
+             <div className="-mx-20 mt-16 flex gap-16 overflow-x-auto px-20 pb-4 lg:-mx-24 lg:px-24">
+               {/* Real people, counted rather than claimed. The shelf used to name
+@@ -586,7 +589,7 @@ export function ExplorePage() {
+         )}
+ 
+         {RELEASES.challenges && isEnabled('sessions.challenge') && (
+-          <section className="mt-32">
++          <section data-pg-section="discover.challenge" className="mt-32">
+             {/* One challenge, one card — the frame has no shelf here, unlike
+                 every other row on this page. "Monthly Challenge!" is always
+                 singular to match; the running challenge is CHALLENGES[0]. */}
+@@ -633,7 +636,7 @@ export function ExplorePage() {
+         )}
+ 
+         {isEnabled('sessions.picked') && (
+-          <section className="mt-32">
++          <section data-pg-section="discover.picked" className="mt-32">
+             {v13 && identityHints && (
+               <p
+                 data-v13-discover-identity=""
+@@ -648,7 +651,7 @@ export function ExplorePage() {
+         )}
+ 
+         {isEnabled('sessions.impact') && !v9 && (
+-          <section className="mt-32">
++          <section data-pg-section="discover.impact" className="mt-32">
+             <SectionHeader title="Sessions with Biggest Impact" seeAllTo="/see-all/impact" />
+             <SessionShelf shelf="impact" inlinePreview={v13} />
+           </section>
+diff --git a/src/pages/HomePage.tsx b/src/pages/HomePage.tsx
+index 3ea342a..4704a62 100644
+--- a/src/pages/HomePage.tsx
++++ b/src/pages/HomePage.tsx
+@@ -458,7 +458,7 @@ export function HomePage() {
+       <div className="mx-auto max-w-[960px] px-20 lg:px-24">
+         {member && journey && !v12 && <NextChapterCard journey={journey} />}
+         {/* Hero */}
+-        <section className="relative pt-24 text-center">
++        <section data-pg-section="create.hero" className="relative pt-24 text-center">
+           {/* Figma "Ellipse 6" — a 252 circle of #FFE682 at 60%, under a 224
+               layer blur, its left edge on the page's centre line and its top at
+               76, which puts it behind the header rather than below it. The
+@@ -504,14 +504,14 @@ export function HomePage() {
+               v13 ? 'mt-10 line-clamp-2 min-h-[2lh]' : identityHints ? 'mt-10' : 'mt-26'
+             }`}
+           >
+-            Create the{' '}
++            <span data-pg="create.hero.before">Create the</span>{' '}
+             <em className="italic" style={{ color: '#E9A93A' }}>
+               <RotatingWord words={HEADLINE_WORDS} label="peace, mind, energy and state" />
+             </em>
+             {/* v13 (U273): always two lines, the break after the cycling word,
+                 so the headline's height never depends on the word or the width. */}
+             {v13 ? <br /> : ' '}
+-            you imagine.
++            <span data-pg="create.hero.after">you imagine.</span>
+           </h1>
+           )}
+ 
+@@ -562,8 +562,8 @@ export function HomePage() {
+ 
+           {/* "How are you feeling?" (U036) — for when the words are the hard
+               part. Scrolls sideways on a phone, wraps and centres on desktop. */}
+-          <div className="relative mt-16 text-left lg:text-center">
+-            <p data-v9-hide className="text-style-caption text-text-secondary">Not sure how to put it? Start from how you feel.</p>
++          <div data-pg-section="create.feelings" className="relative mt-16 text-left lg:text-center">
++            <p data-v9-hide data-pg="create.feelings.caption" className="text-style-caption text-text-secondary">Not sure how to put it? Start from how you feel.</p>
+             <div
+               role="group"
+               aria-label="How are you feeling?"
+@@ -607,7 +607,7 @@ export function HomePage() {
+                   className="u-press inline-flex h-44 items-center gap-8 rounded-full bg-[#331B04] px-24 text-[14px] font-semibold text-white shadow-sm"
+                 >
+                   <Sparkles size={15} aria-hidden="true" />
+-                  Start Session Chat
++                  <span data-pg="create.feelings.cta">Start Session Chat</span>
+                 </button>
+                 <button
+                   type="button"
+@@ -668,7 +668,7 @@ export function HomePage() {
+                   className="u-press flex h-48 w-full items-center justify-center gap-8 rounded-16 bg-[#331B04] text-[15px] font-semibold text-white"
+                 >
+                   <Sparkles size={16} aria-hidden="true" />
+-                  Start Session Chat
++                  <span data-pg="create.feelings.cta">Start Session Chat</span>
+                 </button>
+               </div>
+             </div>,
+@@ -866,10 +866,10 @@ export function HomePage() {
+         {/* Recreate from Community */}
+         {/* v9 (A93) removed it; U245 brought it back exactly as v8 has it. */}
+         {isEnabled('home.community') && (
+-        <section className={identityHints ? 'mt-32' : 'mt-24'}>
++        <section data-pg-section="create.suggestions" className={identityHints ? 'mt-32' : 'mt-24'}>
+           {identityHints ? (
+             <div data-v13-suggestions-heading="" data-identity-akp={identityHints.akpCodes.join(',')}>
+-              <SectionHeaderV13 title={identityHints.suggestionsTitle} caption={identityHints.suggestionsCue} />
++              <SectionHeaderV13 title={identityHints.suggestionsTitle} caption={identityHints.suggestionsCue} pg="create.suggestions" />
+             </div>
+           ) : (
+             <h2 className="text-style-body text-text-primary">{member ? 'For you, from the community' : 'Recreate from Community'}</h2>
+diff --git a/src/pages/ProfilePage.tsx b/src/pages/ProfilePage.tsx
+index a5415db..9fdea2f 100644
+--- a/src/pages/ProfilePage.tsx
++++ b/src/pages/ProfilePage.tsx
+@@ -123,7 +123,7 @@ export function ProfilePage() {
+               <ArrowLeft size={24} />
+             </button>
+           )}
+-          <h1 className="text-style-title-large-regular truncate text-text-primary">
++          <h1 data-pg={me ? 'me.title' : undefined} className="text-style-title-large-regular truncate text-text-primary">
+             {me ? 'Me' : own ? 'Profile' : person.name}
+           </h1>
+         </div>
+@@ -211,7 +211,7 @@ export function ProfilePage() {
+ 
+       {me ? (
+         <>
+-        <nav aria-label="Your account" className={`${v13Me ? 'mt-24 shadow-sm' : 'mt-32'} flex flex-col overflow-hidden rounded-[20px] border border-border-subtle bg-surface-default`}>
++        <nav aria-label="Your account" data-pg-section="me.menu" className={`${v13Me ? 'mt-24 shadow-sm' : 'mt-32'} flex flex-col overflow-hidden rounded-[20px] border border-border-subtle bg-surface-default`}>
+           <MeRow to="/sessions" icon={<PlaylistIcon size={24} />} label={v13Me ? 'Sessions' : 'Library'} hint={v9 ? undefined : v13Me ? 'Made by you, and the ones you played' : 'Sessions you made and played'} />
+           <MeRow to="/credits" icon={v9 ? <Sparkles size={22} strokeWidth={1.5} /> : <CoinMark size={24} />} label={v9 ? 'Plan' : 'Credits & plan'} value={v9 ? undefined : '1,323'} />
+           {isEnabled('notifications') && (
+@@ -293,7 +293,7 @@ function MeRow({ to, icon, label, hint, value }: { to: string; icon: ReactNode;
+     <Link to={to} className="u-press flex items-center gap-14 border-b border-border-subtle px-16 py-14 last:border-b-0">
+       <span className="flex size-24 shrink-0 items-center justify-center text-icon-default">{icon}</span>
+       <span className="flex min-w-0 flex-1 flex-col gap-2">
+-        <span className="text-style-body text-text-primary">{label}</span>
++        <span data-pg={`me.row.${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} className="text-style-body text-text-primary">{label}</span>
+         {hint && <span className="text-style-caption text-text-secondary">{hint}</span>}
+       </span>
+       {value && <span className="text-style-body-small tabular-nums text-text-primary">{value}</span>}
+diff --git a/src/playground/PlaygroundBridge.tsx b/src/playground/PlaygroundBridge.tsx
+new file mode 100644
+index 0000000..ae077e7
+--- /dev/null
++++ b/src/playground/PlaygroundBridge.tsx
+@@ -0,0 +1,108 @@
++import { useEffect, useRef } from 'react'
++import { useLocation, useNavigate } from 'react-router-dom'
++import { readString, writeString } from '../lib/storage'
++import { playgroundUi } from './mode'
++import { applyOverrides, applySwaps, collectKeys, collectTokens, sanitizeOverrides } from './overrides'
++import type { Overrides } from './overrides'
++
++/**
++ * The app's side of the playground (U288). Rendered only in the playground
++ * build. Takes an override object from the parent page (postMessage) or from
++ * this browser's storage, applies it, and reports back the route and every
++ * key the shell can build controls from.
++ */
++const BASE_KEY = 'aurelia.playground.overrides'
++/** One stored object per frame: the shell names its frames (main, left, right), which share storage. */
++const key = () => (window.name ? `${BASE_KEY}:${window.name}` : BASE_KEY)
++
++function readStored(): Overrides {
++  try {
++    return sanitizeOverrides(JSON.parse(readString(key()) ?? '{}'))
++  } catch {
++    return {}
++  }
++}
++
++/** A root-relative public path ("/media/...") from the app, made relative to the bundle. */
++function relativise(v: string) {
++  return v.startsWith('/') && !v.startsWith('//') ? '.' + v : v
++}
++
++function fixPublicPaths(root: ParentNode) {
++  for (const el of Array.from(root.querySelectorAll<HTMLElement>('img[src^="/"],video[src^="/"],video[poster^="/"],source[src^="/"],audio[src^="/"]'))) {
++    for (const a of ['src', 'poster']) {
++      const v = el.getAttribute(a)
++      if (v && v.startsWith('/') && !v.startsWith('//')) el.setAttribute(a, relativise(v))
++    }
++  }
++  for (const el of Array.from(root.querySelectorAll<HTMLElement>('[style*="url("]'))) {
++    const s = el.getAttribute('style') ?? ''
++    const next = s.replace(/url\((["']?)\/(?!\/)/g, 'url($1./')
++    if (next !== s) el.setAttribute('style', next)
++  }
++}
++
++export function PlaygroundBridge() {
++  const { pathname, search } = useLocation()
++  const navigate = useNavigate()
++  const overrides = useRef<Overrides>(readStored())
++  const swapsKey = useRef('')
++  const lastReport = useRef('')
++  const route = `${pathname}${search}`
++
++  useEffect(() => {
++    const parent = window.parent !== window ? window.parent : null
++    let timer = 0
++    const observer = new MutationObserver(() => schedule())
++
++    function run() {
++      observer.disconnect()
++      try {
++        fixPublicPaths(document)
++        applyOverrides(document, overrides.current)
++        const swaps = overrides.current.swaps ?? {}
++        const sk = JSON.stringify(swaps)
++        // Swaps rewrite the CSSOM: redo them when they change, and on new nodes.
++        if (sk !== swapsKey.current || Object.keys(swaps).length) applySwaps(document, swaps)
++        swapsKey.current = sk
++        const keys = collectKeys(document)
++        const report = { type: 'pg:state', route: `${location.hash.slice(1) || '/'}`, ui: playgroundUi(), ...keys, tokens: collectTokens(document) }
++        const json = JSON.stringify(report)
++        if (parent && json !== lastReport.current) {
++          lastReport.current = json
++          parent.postMessage(report, '*')
++        }
++      } finally {
++        observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['src', 'poster', 'style', 'data-pg', 'data-pg-section'] })
++      }
++    }
++    function schedule() {
++      window.clearTimeout(timer)
++      timer = window.setTimeout(run, 60)
++    }
++    function onMessage(e: MessageEvent) {
++      if (!parent || e.source !== parent) return
++      const d = e.data as { type?: string; overrides?: unknown; path?: unknown } | null
++      if (!d || typeof d !== 'object') return
++      if (d.type === 'pg:overrides') {
++        overrides.current = sanitizeOverrides(d.overrides)
++        writeString(key(), JSON.stringify(overrides.current))
++        run()
++      } else if (d.type === 'pg:navigate' && typeof d.path === 'string' && d.path.startsWith('/')) {
++        navigate(d.path)
++      } else if (d.type === 'pg:hello') {
++        lastReport.current = ''
++        run()
++      }
++    }
++    window.addEventListener('message', onMessage)
++    run()
++    return () => {
++      window.removeEventListener('message', onMessage)
++      observer.disconnect()
++      window.clearTimeout(timer)
++    }
++  }, [navigate, route])
++
++  return null
++}
+diff --git a/src/playground/mode.ts b/src/playground/mode.ts
+new file mode 100644
+index 0000000..eaeb965
+--- /dev/null
++++ b/src/playground/mode.ts
+@@ -0,0 +1,21 @@
++/**
++ * Playground build mode (U288, J384).
++ *
++ * `npm run build:playground` builds the app with `VITE_PLAYGROUND=1` into
++ * `dist-playground/`, to run inside the "Aurelia UI Playground" artifact's
++ * phone frame. Everything that mode changes is gated on `PLAYGROUND`, so a
++ * staging or production build behaves exactly as before: hash routing, no
++ * service worker, no site lock, signed in as the demo user, the design
++ * version from `?ui=13|14`, no staging bar, no /api calls, no click insights
++ * or annotations, and bundled cover photos instead of the Unsplash CDN.
++ */
++export const PLAYGROUND = import.meta.env.VITE_PLAYGROUND === '1'
++
++/** The design versions the playground shows. */
++export const PLAYGROUND_VERSIONS = [13, 14] as const
++
++/** The design version asked for in the page's query (`?ui=13`), v14 by default. */
++export function playgroundUi(search: string = typeof location === 'undefined' ? '' : location.search): number {
++  const n = Number(new URLSearchParams(search).get('ui'))
++  return (PLAYGROUND_VERSIONS as readonly number[]).includes(n) ? n : 14
++}
+diff --git a/src/playground/overrides.test.ts b/src/playground/overrides.test.ts
+new file mode 100644
+index 0000000..3aeb6d7
+--- /dev/null
++++ b/src/playground/overrides.test.ts
+@@ -0,0 +1,121 @@
++import { beforeEach, describe, expect, it } from 'vitest'
++import { readFileSync } from 'node:fs'
++import { applyOverrides, collectKeys, safeCssValue, sanitizeOverrides, swapColors } from './overrides'
++import { playgroundUi } from './mode'
++
++function mount() {
++  document.head.innerHTML = ''
++  document.documentElement.removeAttribute('style')
++  delete document.documentElement.dataset.pgTokens
++  document.body.innerHTML = `
++    <main>
++      <section data-pg-section="s.a"><h2 data-pg="s.a.title">Alpha</h2></section>
++      <p id="between">between</p>
++      <section data-pg-section="s.b"><h2 data-pg="s.b.title">Beta</h2></section>
++      <section data-pg-section="s.c">Gamma</section>
++    </main>`
++}
++
++describe('playground overrides (U288)', () => {
++  beforeEach(mount)
++
++  it('reports copy keys with their text and section keys in DOM order', () => {
++    const r = collectKeys(document)
++    expect(r.copy).toEqual([
++      { key: 's.a.title', text: 'Alpha' },
++      { key: 's.b.title', text: 'Beta' },
++    ])
++    expect(r.sections.map((s) => s.key)).toEqual(['s.a', 's.b', 's.c'])
++  })
++
++  it('applies copy and restores the original when the override goes', () => {
++    applyOverrides(document, { copy: { 's.a.title': 'Hello' } })
++    expect(document.querySelector('[data-pg="s.a.title"]')!.textContent).toBe('Hello')
++    expect(collectKeys(document).copy[0]).toEqual({ key: 's.a.title', text: 'Alpha' })
++    applyOverrides(document, {})
++    expect(document.querySelector('[data-pg="s.a.title"]')!.textContent).toBe('Alpha')
++  })
++
++  it('sets and clears tokens on :root', () => {
++    applyOverrides(document, { tokens: { '--color-brand-default': '#123456' } })
++    expect(document.documentElement.style.getPropertyValue('--color-brand-default')).toBe('#123456')
++    applyOverrides(document, {})
++    expect(document.documentElement.style.getPropertyValue('--color-brand-default')).toBe('')
++  })
++
++  it('hides sections and shows them again', () => {
++    applyOverrides(document, { sections: { s: { hidden: ['s.b'] } } })
++    expect(document.querySelector('[data-pg-section="s.b"]')!.hasAttribute('data-pg-hidden')).toBe(true)
++    applyOverrides(document, {})
++    expect(document.querySelector('[data-pg-section="s.b"]')!.hasAttribute('data-pg-hidden')).toBe(false)
++  })
++
++  it('reorders sections among their own slots and leaves other children in place', () => {
++    applyOverrides(document, { sections: { s: { order: ['s.c', 's.a', 's.b'] } } })
++    const main = document.querySelector('main')!
++    expect(main.hasAttribute('data-pg-ordered')).toBe(true)
++    const order = (sel: string) => Number((document.querySelector(sel) as HTMLElement).style.order)
++    expect(order('[data-pg-section="s.c"]')).toBe(0)
++    expect(order('#between')).toBe(1)
++    expect(order('[data-pg-section="s.a"]')).toBe(2)
++    expect(order('[data-pg-section="s.b"]')).toBe(3)
++    applyOverrides(document, {})
++    expect(main.hasAttribute('data-pg-ordered')).toBe(false)
++    expect((document.querySelector('#between') as HTMLElement).style.order).toBe('')
++  })
++
++  it('leaves the layout alone when the asked order is the current one', () => {
++    applyOverrides(document, { sections: { s: { order: ['s.a', 's.b', 's.c'] } } })
++    expect(document.querySelector('main')!.hasAttribute('data-pg-ordered')).toBe(false)
++  })
++
++  it('keeps only known, safe keys', () => {
++    const o = sanitizeOverrides(
++      {
++        tokens: { '--color-brand-default': '#111111', '--x': 'red;}body{', '--unknown': '#000000', color: 'red' },
++        swaps: { '#f2b705': '#00aa00', '#zzz': '#000000' },
++        copy: { 's.a.title': 'Hi', 'nope.key': 'x', 's.b.title': 5 },
++        sections: { s: { hidden: ['s.a', 'nope'], order: 'bad' }, t: {} },
++        extra: 1,
++      },
++      { tokens: ['--color-brand-default', '--x'], copy: ['s.a.title', 's.b.title'], sections: ['s.a', 's.b'] },
++    )
++    expect(o).toEqual({
++      tokens: { '--color-brand-default': '#111111' },
++      swaps: { '#F2B705': '#00AA00' },
++      copy: { 's.a.title': 'Hi' },
++      sections: { s: { hidden: ['s.a'] } },
++    })
++    expect(sanitizeOverrides(null)).toEqual({})
++    expect(safeCssValue('url(https://x)')).toBe(false)
++  })
++
++  it('swaps a colour as hex and as the rgb() a browser serialises', () => {
++    const swaps = { '#F2B705': '#00AA00' }
++    expect(swapColors('linear-gradient(135deg, #f2b705 0%, #FFE682 100%)', swaps)).toBe('linear-gradient(135deg, #00AA00 0%, #FFE682 100%)')
++    expect(swapColors('rgb(242, 183, 5)', swaps)).toBe('rgb(0, 170, 0)')
++    expect(swapColors('rgba(242, 183, 5, 0.7)', swaps)).toBe('rgba(0, 170, 0, 0.7)')
++    expect(swapColors('rgb(242 183 5 / 0.5)', swaps)).toBe('rgb(0 170 0 / 0.5)')
++    expect(swapColors('rgb(1, 2, 3)', swaps)).toBe('rgb(1, 2, 3)')
++  })
++
++  it('reads the design version from ?ui and defaults to v14', () => {
++    expect(playgroundUi('?ui=13')).toBe(13)
++    expect(playgroundUi('?ui=14')).toBe(14)
++    expect(playgroundUi('?ui=9')).toBe(14)
++    expect(playgroundUi('')).toBe(14)
++  })
++
++  it('is inert outside the playground build: every hook is gated on PLAYGROUND', () => {
++    const gated: [string, string][] = [
++      ['src/main.tsx', 'PLAYGROUND ?'],
++      ['src/App.tsx', 'PLAYGROUND ? <PlaygroundBridge />'],
++      ['src/components/SiteLock.tsx', 'if (PLAYGROUND ||'],
++      ['src/auth/AuthContext.tsx', 'useState(PLAYGROUND)'],
++      ['src/versions/versions.ts', 'if (PLAYGROUND) return playgroundUi()'],
++      ['src/lib/photos.ts', 'if (PLAYGROUND) return'],
++      ['src/demo/FeatureFlags.tsx', 'enabled: !PLAYGROUND'],
++    ]
++    for (const [file, needle] of gated) expect(readFileSync(file, 'utf8'), file).toContain(needle)
++  })
++})
+diff --git a/src/playground/overrides.ts b/src/playground/overrides.ts
+new file mode 100644
+index 0000000..aee872a
+--- /dev/null
++++ b/src/playground/overrides.ts
+@@ -0,0 +1,290 @@
++/**
++ * The playground's override layer (U288, J384). Pure DOM helpers, used only by
++ * `PlaygroundBridge` in the playground build; nothing here runs on staging or
++ * production.
++ *
++ * An override object changes the real app without touching its source:
++ * - `tokens`: CSS custom properties set on `:root` (`--color-brand-default`, `--spacing`, ...);
++ * - `swaps`: one colour for another everywhere it appears in the app's CSS and SVG
++ *   (the gold gradient stops are literal hex values in the components, so a token
++ *   alone cannot reach them);
++ * - `copy`: text by stable key, on elements marked `data-pg="screen.block.field"`;
++ * - `sections`: per screen, which `data-pg-section` blocks are hidden and in what order.
++ */
++
++export interface SectionRule {
++  hidden?: string[]
++  order?: string[]
++}
++
++export interface Overrides {
++  tokens?: Record<string, string>
++  swaps?: Record<string, string>
++  copy?: Record<string, string>
++  sections?: Record<string, SectionRule>
++}
++
++export interface Known {
++  tokens: string[]
++  copy: string[]
++  sections: string[]
++}
++
++const TOKEN_NAME = /^--[a-z0-9-]+$/i
++const HEX = /^#[0-9a-f]{6}$/i
++const MAX_TEXT = 400
++
++/** A CSS value that cannot break out of its declaration or load anything. */
++export function safeCssValue(v: unknown): v is string {
++  return typeof v === 'string' && v.length > 0 && v.length <= 200 && !/[;{}<>\\]|url\s*\(|expression|@import/i.test(v)
++}
++
++/**
++ * Keep only what the app reported and what is safe to apply. Used on
++ * everything that arrives: from the shell, from storage, and from Claude.
++ */
++export function sanitizeOverrides(raw: unknown, known?: Partial<Known>): Overrides {
++  const out: Overrides = {}
++  if (!raw || typeof raw !== 'object') return out
++  const r = raw as Record<string, unknown>
++  const obj = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {})
++  const tokens: Record<string, string> = {}
++  for (const [k, v] of Object.entries(obj(r.tokens))) {
++    if (!TOKEN_NAME.test(k) || !safeCssValue(v)) continue
++    if (known?.tokens && known.tokens.length && !known.tokens.includes(k)) continue
++    tokens[k] = v
++  }
++  if (Object.keys(tokens).length) out.tokens = tokens
++  const swaps: Record<string, string> = {}
++  for (const [k, v] of Object.entries(obj(r.swaps))) {
++    if (HEX.test(k) && typeof v === 'string' && HEX.test(v)) swaps[k.toUpperCase()] = v.toUpperCase()
++  }
++  if (Object.keys(swaps).length) out.swaps = swaps
++  const copy: Record<string, string> = {}
++  for (const [k, v] of Object.entries(obj(r.copy))) {
++    if (typeof v !== 'string' || v.length > MAX_TEXT) continue
++    if (known?.copy && known.copy.length && !known.copy.includes(k)) continue
++    copy[k] = v
++  }
++  if (Object.keys(copy).length) out.copy = copy
++  const sections: Record<string, SectionRule> = {}
++  for (const [screen, rule] of Object.entries(obj(r.sections))) {
++    const rr = obj(rule)
++    const keep = (list: unknown) =>
++      Array.isArray(list)
++        ? [...new Set(list.filter((x): x is string => typeof x === 'string' && (!known?.sections?.length || known.sections.includes(x))))]
++        : undefined
++    const hidden = keep(rr.hidden)
++    const order = keep(rr.order)
++    const s: SectionRule = {}
++    if (hidden?.length) s.hidden = hidden
++    if (order?.length) s.order = order
++    if (s.hidden || s.order) sections[screen] = s
++  }
++  if (Object.keys(sections).length) out.sections = sections
++  return out
++}
++
++function rgbOf(hex: string) {
++  const n = parseInt(hex.slice(1), 16)
++  return [(n >> 16) & 255, (n >> 8) & 255, n & 255] as const
++}
++
++/** Replace each swapped colour in a CSS value, as hex or as the rgb()/rgba() a browser serialises it to. */
++export function swapColors(value: string, swaps: Record<string, string>): string {
++  let out = value
++  for (const [from, to] of Object.entries(swaps)) {
++    const [r, g, b] = rgbOf(from)
++    const [r2, g2, b2] = rgbOf(to)
++    out = out.replace(new RegExp(from, 'gi'), to)
++    out = out.replace(new RegExp(`rgba?\\(\\s*${r}\\s*,\\s*${g}\\s*,\\s*${b}\\s*(,\\s*[0-9.]+%?\\s*)?\\)`, 'g'), (_m, a: string | undefined) =>
++      a ? `rgba(${r2}, ${g2}, ${b2}${a})` : `rgb(${r2}, ${g2}, ${b2})`,
++    )
++    out = out.replace(new RegExp(`rgb\\(\\s*${r}\\s+${g}\\s+${b}\\s*(/\\s*[0-9.]+%?\\s*)?\\)`, 'g'), (_m, a: string | undefined) =>
++      `rgb(${r2} ${g2} ${b2}${a ? ' ' + a : ''})`,
++    )
++  }
++  return out
++}
++
++/** Every token the app's own stylesheets declare on :root, with its declared value, for the shell's controls. */
++export function collectTokens(doc: Document): Record<string, string> {
++  const names = new Map<string, string>()
++  for (const sheet of Array.from(doc.styleSheets)) {
++    let rules: CSSRuleList
++    try {
++      rules = sheet.cssRules
++    } catch {
++      continue
++    }
++    const walk = (list: CSSRuleList) => {
++      for (const rule of Array.from(list)) {
++        if ('cssRules' in rule && (rule as CSSGroupingRule).cssRules && !(rule instanceof CSSStyleRule)) walk((rule as CSSGroupingRule).cssRules)
++        if (rule instanceof CSSStyleRule && /(^|,)\s*:root\s*(,|$)/.test(rule.selectorText)) {
++          for (let i = 0; i < rule.style.length; i++) {
++            const p = rule.style.item(i)
++            if (p.startsWith('--') && !names.has(p)) names.set(p, rule.style.getPropertyValue(p).trim())
++          }
++        }
++      }
++    }
++    walk(rules)
++  }
++  return Object.fromEntries([...names].sort((a, b) => a[0].localeCompare(b[0])))
++}
++
++export interface Reported {
++  copy: { key: string; text: string }[]
++  sections: { key: string; label: string }[]
++}
++
++/** What the current screen offers: copy keys with their original text, and section keys in DOM order. */
++export function collectKeys(root: ParentNode): Reported {
++  const copy: Reported['copy'] = []
++  const seen = new Set<string>()
++  for (const el of Array.from(root.querySelectorAll<HTMLElement>('[data-pg]'))) {
++    const key = el.dataset.pg!
++    if (seen.has(key)) continue
++    seen.add(key)
++    copy.push({ key, text: el.dataset.pgOrig ?? (el.textContent ?? '').trim() })
++  }
++  const sections: Reported['sections'] = []
++  const seenS = new Set<string>()
++  for (const el of Array.from(root.querySelectorAll<HTMLElement>('[data-pg-section]'))) {
++    const key = el.dataset.pgSection!
++    if (seenS.has(key)) continue
++    seenS.add(key)
++    sections.push({ key, label: el.dataset.pgLabel ?? key })
++  }
++  return { copy, sections }
++}
++
++const STYLE_ID = 'pg-override-style'
++
++/**
++ * Apply tokens, copy and sections to the document. Idempotent: calling it
++ * again with a smaller object undoes what is no longer asked for.
++ * Colour swaps need the CSSOM and live in `applySwaps`.
++ */
++export function applyOverrides(doc: Document, o: Overrides) {
++  const root = doc.documentElement
++  if (!doc.getElementById(STYLE_ID)) {
++    const st = doc.createElement('style')
++    st.id = STYLE_ID
++    st.textContent = '[data-pg-hidden]{display:none!important}[data-pg-ordered]{display:flex!important;flex-direction:column!important}'
++    doc.head.appendChild(st)
++  }
++  // Tokens.
++  const before = (root.dataset.pgTokens ?? '').split(' ').filter(Boolean)
++  const now = Object.keys(o.tokens ?? {})
++  for (const name of before) if (!now.includes(name)) root.style.removeProperty(name)
++  for (const [name, value] of Object.entries(o.tokens ?? {})) root.style.setProperty(name, value)
++  if (now.length) root.dataset.pgTokens = now.join(' ')
++  else delete root.dataset.pgTokens
++  // Copy.
++  for (const el of Array.from(doc.querySelectorAll<HTMLElement>('[data-pg]'))) {
++    const key = el.dataset.pg!
++    const want = o.copy?.[key]
++    if (want !== undefined) {
++      if (el.dataset.pgOrig === undefined) el.dataset.pgOrig = (el.textContent ?? '').trim()
++      if (el.textContent !== want) el.textContent = want
++    } else if (el.dataset.pgOrig !== undefined) {
++      el.textContent = el.dataset.pgOrig
++      delete el.dataset.pgOrig
++    }
++  }
++  // Sections: hidden.
++  const hidden = new Set(Object.values(o.sections ?? {}).flatMap((s) => s.hidden ?? []))
++  for (const el of Array.from(doc.querySelectorAll<HTMLElement>('[data-pg-section]'))) {
++    if (hidden.has(el.dataset.pgSection!)) el.setAttribute('data-pg-hidden', '')
++    else el.removeAttribute('data-pg-hidden')
++  }
++  // Sections: order. Each parent that holds ordered sections becomes a flex
++  // column; the sections trade places among the slots they already hold, so
++  // everything else between them stays where it was.
++  for (const p of Array.from(doc.querySelectorAll<HTMLElement>('[data-pg-ordered]'))) {
++    p.removeAttribute('data-pg-ordered')
++    for (const c of Array.from(p.children) as HTMLElement[]) c.style.removeProperty('order')
++  }
++  for (const rule of Object.values(o.sections ?? {})) {
++    if (!rule.order?.length) continue
++    const els = rule.order
++      .map((k) => doc.querySelector<HTMLElement>(`[data-pg-section="${CSS.escape(k)}"]`))
++      .filter((e): e is HTMLElement => !!e)
++    const byParent = new Map<HTMLElement, HTMLElement[]>()
++    for (const e of els) {
++      const p = e.parentElement
++      if (!p) continue
++      byParent.set(p, [...(byParent.get(p) ?? []), e])
++    }
++    for (const [p, wanted] of byParent) {
++      const kids = Array.from(p.children) as HTMLElement[]
++      const slots = kids.map((k, i) => (wanted.includes(k) ? i : -1)).filter((i) => i >= 0)
++      const current = slots.map((i) => kids[i])
++      if (current.every((k, i) => k === wanted[i])) continue
++      p.setAttribute('data-pg-ordered', '')
++      kids.forEach((k, i) => k.style.setProperty('order', String(i)))
++      wanted.forEach((k, i) => k.style.setProperty('order', String(slots[i])))
++    }
++  }
++}
++
++const originals = new WeakMap<CSSStyleDeclaration, Map<string, string>>()
++const touched = new Set<CSSStyleDeclaration>()
++
++/** Swap colours across the app's stylesheets (CSSOM) and SVG paint attributes. */
++export function applySwaps(doc: Document, swaps: Record<string, string>) {
++  // Undo the last pass.
++  for (const st of touched) {
++    const orig = originals.get(st)
++    if (!orig) continue
++    for (const [p, v] of orig) st.setProperty(p, v, st.getPropertyPriority(p))
++  }
++  touched.clear()
++  for (const el of Array.from(doc.querySelectorAll<Element>('[data-pg-orig-paint]'))) {
++    const saved = JSON.parse(el.getAttribute('data-pg-orig-paint') ?? '{}') as Record<string, string>
++    for (const [a, v] of Object.entries(saved)) el.setAttribute(a, v)
++    el.removeAttribute('data-pg-orig-paint')
++  }
++  if (!Object.keys(swaps).length) return
++  const visit = (st: CSSStyleDeclaration) => {
++    for (let i = 0; i < st.length; i++) {
++      const p = st.item(i)
++      const v = st.getPropertyValue(p)
++      const next = swapColors(v, swaps)
++      if (next === v) continue
++      let orig = originals.get(st)
++      if (!orig) originals.set(st, (orig = new Map()))
++      if (!orig.has(p)) orig.set(p, v)
++      st.setProperty(p, next, st.getPropertyPriority(p))
++      touched.add(st)
++    }
++  }
++  const walk = (list: CSSRuleList) => {
++    for (const rule of Array.from(list)) {
++      if (rule instanceof CSSStyleRule) visit(rule.style)
++      if ('cssRules' in rule && (rule as CSSGroupingRule).cssRules) walk((rule as CSSGroupingRule).cssRules)
++    }
++  }
++  for (const sheet of Array.from(doc.styleSheets)) {
++    try {
++      walk(sheet.cssRules)
++    } catch {
++      // A cross-origin sheet (fonts): nothing of ours in it.
++    }
++  }
++  for (const el of Array.from(doc.querySelectorAll<HTMLElement | SVGElement>('[style]'))) visit(el.style)
++  for (const el of Array.from(doc.querySelectorAll<Element>('[fill],[stroke],[stop-color]'))) {
++    const saved: Record<string, string> = {}
++    for (const a of ['fill', 'stroke', 'stop-color']) {
++      const v = el.getAttribute(a)
++      if (!v) continue
++      const next = swapColors(v, swaps)
++      if (next !== v) {
++        saved[a] = v
++        el.setAttribute(a, next)
++      }
++    }
++    if (Object.keys(saved).length) el.setAttribute('data-pg-orig-paint', JSON.stringify(saved))
++  }
++}
+diff --git a/src/playground/seed.ts b/src/playground/seed.ts
+new file mode 100644
+index 0000000..acb0a94
+--- /dev/null
++++ b/src/playground/seed.ts
+@@ -0,0 +1,14 @@
++import { readString, writeString } from '../lib/storage'
++
++/**
++ * The playground's demo user (U288): onboarding already done, the same state
++ * the version screenshots are captured with, so the phone opens on the
++ * signed-in screens instead of /welcome. Written only when absent.
++ */
++export const PLAYGROUND_ONBOARDING = { goal: 'sleep', feelings: [], length: 10, voice: 'female', sounds: ['nature'] }
++
++export function seedPlayground(now = Date.now()) {
++  if (readString('aurelia.onboarding') === null) {
++    writeString('aurelia.onboarding', JSON.stringify({ ...PLAYGROUND_ONBOARDING, doneAt: now }))
++  }
++}
+diff --git a/src/v13/AskBarV13.tsx b/src/v13/AskBarV13.tsx
+index 7fcbe56..74f602f 100644
+--- a/src/v13/AskBarV13.tsx
++++ b/src/v13/AskBarV13.tsx
+@@ -2,7 +2,8 @@ import { ArrowUp } from 'lucide-react'
+ import { useState, type FormEvent } from 'react'
+ 
+ /** The end of the Overview: once you have seen it, ask about it. Sends to a chat; in the page, never floating (U281). */
+-export function AskBarV13({ onAsk }: { onAsk: (text: string) => void }) {
++/** `pgSection`: the playground's section key (U288); inert elsewhere. */
++export function AskBarV13({ onAsk, pgSection }: { onAsk: (text: string) => void; pgSection?: string }) {
+   const [text, setText] = useState('')
+   function submit(e: FormEvent) {
+     e.preventDefault()
+@@ -11,6 +12,7 @@ export function AskBarV13({ onAsk }: { onAsk: (text: string) => void }) {
+   return (
+     <form
+       data-v13-ask-bar=""
++      data-pg-section={pgSection}
+       onSubmit={submit}
+       className="flex h-56 items-center gap-8 rounded-full border border-[#EAD9BC] bg-white pl-20 pr-6 focus-within:border-[#E9A23B]"
+     >
+diff --git a/src/v13/CalmOverviewV13.tsx b/src/v13/CalmOverviewV13.tsx
+index ce42be6..a4a83b2 100644
+--- a/src/v13/CalmOverviewV13.tsx
++++ b/src/v13/CalmOverviewV13.tsx
+@@ -37,6 +37,7 @@ export function CalmOverviewV13({
+   return (
+     <div data-v13-calm-overview={calm.demoState} className="flex flex-col gap-32">
+       <section
++        data-pg-section="progress.v13.story"
+         aria-label="How you’ve been feeling"
+         data-v13-first-time-hero={first ? '' : undefined}
+         className="relative overflow-hidden rounded-[28px] bg-white p-22 text-[#231910] shadow-[0_18px_40px_-28px_rgba(44,27,10,0.35)]"
+@@ -56,10 +57,10 @@ export function CalmOverviewV13({
+             <span className="rounded-full bg-[#F6EFE4] px-8 py-2 text-[11px] font-medium text-[#7A6B5C]">Example</span>
+           )}
+         </div>
+-        <h2 className="relative mt-10 text-balance text-[24px] font-medium leading-[31px] tracking-[-0.02em] text-[#231910]">
++        <h2 data-pg="progress.v13.greeting" className="relative mt-10 text-balance text-[24px] font-medium leading-[31px] tracking-[-0.02em] text-[#231910]">
+           {calm.greeting}
+         </h2>
+-        <p className="mt-8 text-[14px] leading-[21px] text-[#6B5A49]">{calm.line}</p>
++        <p data-pg="progress.v13.line" className="mt-8 text-[14px] leading-[21px] text-[#6B5A49]">{calm.line}</p>
+ 
+         <CalmCurve curve={calm.curve} goal={calm.goal} rough={rough} />
+ 
+@@ -88,7 +89,7 @@ export function CalmOverviewV13({
+ 
+       <NumbersV13 />
+ 
+-      <section aria-label="Your next step">
++      <section data-pg-section="progress.v13.next" aria-label="Your next step">
+         <button
+           type="button"
+           data-v13-calm-next=""
+@@ -107,7 +108,7 @@ export function CalmOverviewV13({
+       </section>
+ 
+       {sourceNote}
+-      <AskBarV13 onAsk={onAsk} />
++      <AskBarV13 onAsk={onAsk} pgSection="progress.v13.ask" />
+     </div>
+   )
+ }
+diff --git a/src/v13/DiscoverChapterV13.tsx b/src/v13/DiscoverChapterV13.tsx
+index 1cbd2ac..eef36d7 100644
+--- a/src/v13/DiscoverChapterV13.tsx
++++ b/src/v13/DiscoverChapterV13.tsx
+@@ -11,6 +11,7 @@ export default function DiscoverChapterV13() {
+   if (!chapter) return <DiscoverHeroVideoV13 />
+   return (
+     <Link
++      data-pg-section="discover.hero"
+       to={`/chat/${chapter.slug}`}
+       data-tablet="explore-hero"
+       data-v13-discover-chapter=""
+diff --git a/src/v13/DiscoverHeroVideoV13.tsx b/src/v13/DiscoverHeroVideoV13.tsx
+index d10000b..0435a66 100644
+--- a/src/v13/DiscoverHeroVideoV13.tsx
++++ b/src/v13/DiscoverHeroVideoV13.tsx
+@@ -31,6 +31,7 @@ export function DiscoverHeroVideoV13() {
+ 
+   return (
+     <div
++      data-pg-section="discover.hero"
+       data-tablet="explore-hero"
+       data-testid="discover-hero-video"
+       className="relative block aspect-[362/244] w-full overflow-hidden rounded-[20px]"
+diff --git a/src/v13/DiscoverSearchBarV13.tsx b/src/v13/DiscoverSearchBarV13.tsx
+index da6805c..7e3c4cb 100644
+--- a/src/v13/DiscoverSearchBarV13.tsx
++++ b/src/v13/DiscoverSearchBarV13.tsx
+@@ -54,6 +54,7 @@ export function DiscoverSearchBarV13() {
+ 
+   return (
+     <section
++      data-pg-section="discover.search"
+       aria-label="Search and filter Discover"
+       data-v13-discover-search=""
+       className="mb-20 flex flex-col gap-12"
+diff --git a/src/v13/HomeMoreV13.tsx b/src/v13/HomeMoreV13.tsx
+index 6cdafd6..5c98c61 100644
+--- a/src/v13/HomeMoreV13.tsx
++++ b/src/v13/HomeMoreV13.tsx
+@@ -4,9 +4,9 @@ import { Link } from 'react-router-dom'
+ /** The end of v13 Home: help first, then Discover. Help stays on the first page (U281). */
+ export default function HomeMoreV13() {
+   return (
+-    <nav aria-label="More" data-v13-home-more="" className="mt-32 rounded-[20px] border border-border-subtle bg-surface-default px-16">
++    <nav aria-label="More" data-pg-section="create.more" data-v13-home-more="" className="mt-32 rounded-[20px] border border-border-subtle bg-surface-default px-16">
+       <Link to="/help-now" className="flex min-h-[54px] items-center justify-between text-text-primary">
+-        <span className="text-style-body">Need someone now?</span>
++        <span data-pg="create.more.help" className="text-style-body">Need someone now?</span>
+         <ChevronRight size={17} className="text-[#C98A00]" aria-hidden="true" />
+       </Link>
+       <Link to="/explore" className="flex min-h-[54px] items-center justify-between border-t border-[#EFE8DD] text-text-primary">
+diff --git a/src/v13/MeCoverV13.tsx b/src/v13/MeCoverV13.tsx
+index 1128be7..2b50197 100644
+--- a/src/v13/MeCoverV13.tsx
++++ b/src/v13/MeCoverV13.tsx
+@@ -14,7 +14,7 @@ export default function MeCoverV13({ name, place, photo }: { name: string; place
+   const working = (readFlip() ?? DEFAULT_FLIP).good
+ 
+   return (
+-    <div data-v13-me-cover className="mt-20">
++    <div data-v13-me-cover data-pg-section="me.cover" className="mt-20">
+       <div className="relative h-[264px] overflow-hidden rounded-[20px] bg-background-elevated">
+         <img src={SANCTUARY_PHOTO} alt="" className="absolute inset-0 size-full object-cover" />
+         {/* Soft scrim so the white name stays legible, then a gold wash at the foot. */}
+@@ -37,7 +37,7 @@ export default function MeCoverV13({ name, place, photo }: { name: string; place
+ 
+       <div className="mt-16 grid grid-cols-2 gap-12">
+         <div className="rounded-[20px] border border-border-subtle bg-surface-default p-16">
+-          <p className="text-style-label-regular text-text-secondary">This month</p>
++          <p data-pg="me.cover.month" className="text-style-label-regular text-text-secondary">This month</p>
+           <p className="mt-6 flex flex-wrap items-baseline gap-x-6">
+             <span className="text-style-headline bg-clip-text text-transparent tabular-nums" style={{ backgroundImage: V13_GOLD_TEXT }}>
+               {totals.chapters}
+@@ -48,7 +48,7 @@ export default function MeCoverV13({ name, place, photo }: { name: string; place
+           </p>
+         </div>
+         <div className="rounded-[20px] border border-border-subtle bg-surface-default p-16">
+-          <p className="text-style-label-regular text-text-secondary">Working on</p>
++          <p data-pg="me.cover.working" className="text-style-label-regular text-text-secondary">Working on</p>
+           {/* As tall as the figure beside it, so both cards sit on one line. */}
+           <p className="text-style-body mt-6 flex min-h-40 items-end pb-5 text-text-primary">{working}</p>
+         </div>
+diff --git a/src/v13/NoticedV13.tsx b/src/v13/NoticedV13.tsx
+index e07897d..044daf5 100644
+--- a/src/v13/NoticedV13.tsx
++++ b/src/v13/NoticedV13.tsx
+@@ -14,10 +14,11 @@ const ACTION = 'u-press -mb-8 mt-8 inline-flex min-h-[44px] items-center gap-8 t
+ /** Three insights on one card: the conclusion, its labelled evidence, one thing to do about it (U282). */
+ export function NoticedV13({ insights, example }: Noticed) {
+   return (
+-    <section data-v13-noticed={example ? 'example' : insights.length ? 'own' : 'learning'} aria-labelledby="v13-noticed">
++    <section data-pg-section="progress.noticed" data-v13-noticed={example ? 'example' : insights.length ? 'own' : 'learning'} aria-labelledby="v13-noticed">
+       <SectionHeaderV13
+         id="v13-noticed"
+         title="What Aurelia noticed"
++        pg="progress.noticed"
+         example={example}
+         caption={insights.length ? undefined : `After about ${MIN_CHECKINS} check-ins, Aurelia can start to tell you what works for you.`}
+       />
+diff --git a/src/v13/NumbersV13.tsx b/src/v13/NumbersV13.tsx
+index bbad5f0..7dd0b23 100644
+--- a/src/v13/NumbersV13.tsx
++++ b/src/v13/NumbersV13.tsx
+@@ -49,11 +49,12 @@ export function NumbersV13() {
+   const { rows, example } = v13HomeNumbers(readJourney()?.checkIns ?? [])
+ 
+   return (
+-    <section data-v13-numbers="" aria-labelledby="v13-numbers" className="text-left">
++    <section data-pg-section="progress.numbers" data-v13-numbers="" aria-labelledby="v13-numbers" className="text-left">
+       <div data-v13-numbers-example={example ? '' : undefined}>
+         <SectionHeaderV13
+           id="v13-numbers"
+           title="Your numbers"
++          pg="progress.numbers"
+           example={example}
+           caption={
+             example
+diff --git a/src/v13/RecentChatsV13.tsx b/src/v13/RecentChatsV13.tsx
+index 369fc87..4969cdb 100644
+--- a/src/v13/RecentChatsV13.tsx
++++ b/src/v13/RecentChatsV13.tsx
+@@ -15,9 +15,10 @@ export default function RecentChatsV13() {
+     return { rows: recentChatRows(shown.chats, Date.now()), example: shown.example }
+   })
+   return (
+-    <section data-v13-recent-chats={example ? 'example' : rows.length ? 'list' : 'empty'} aria-labelledby="v13-recent" className="mt-32 text-left">
++    <section data-pg-section="create.recent" data-v13-recent-chats={example ? 'example' : rows.length ? 'list' : 'empty'} aria-labelledby="v13-recent" className="mt-32 text-left">
+       <SectionHeaderV13
+         id="v13-recent"
++        pg="create.recent"
+         title="Recent"
+         example={example}
+         caption={rows.length ? 'Go back to a conversation, or play it again.' : 'Your conversations with Aurelia will appear here.'}
+diff --git a/src/v13/SectionHeaderV13.tsx b/src/v13/SectionHeaderV13.tsx
+index e20464e..accbf26 100644
+--- a/src/v13/SectionHeaderV13.tsx
++++ b/src/v13/SectionHeaderV13.tsx
+@@ -12,18 +12,21 @@ export function SectionHeaderV13({
+   caption,
+   example = false,
+   seeAll,
++  pg,
+ }: {
+   id?: string
+   title: string
+   caption?: string
+   example?: boolean
+   seeAll?: { to: string; label: string }
++  /** Playground copy key prefix (U288): `<pg>.title` and `<pg>.caption`. Inert elsewhere. */
++  pg?: string
+ }) {
+   return (
+     <div data-v13-section-header="">
+       <div className="flex items-center justify-between gap-12">
+         <div className="flex min-w-0 items-center gap-8">
+-          <h2 id={id} className="text-style-title text-text-primary">
++          <h2 id={id} data-pg={pg ? `${pg}.title` : undefined} className="text-style-title text-text-primary">
+             {title}
+           </h2>
+           {example && <ExampleChip />}
+@@ -34,7 +37,7 @@ export function SectionHeaderV13({
+           </Link>
+         )}
+       </div>
+-      {caption && <p className="text-style-label-regular mt-4 text-text-secondary">{caption}</p>}
++      {caption && <p data-pg={pg ? `${pg}.caption` : undefined} className="text-style-label-regular mt-4 text-text-secondary">{caption}</p>}
+     </div>
+   )
+ }
+diff --git a/src/v14/ProgressHomeV14.tsx b/src/v14/ProgressHomeV14.tsx
+index 2208686..90d59c9 100644
+--- a/src/v14/ProgressHomeV14.tsx
++++ b/src/v14/ProgressHomeV14.tsx
+@@ -43,22 +43,23 @@ export function ProgressHomeV14({
+   ]
+   return (
+     <div data-v14-progress={calm.demoState} className="mx-auto w-full max-w-[560px]">
+-      <section aria-label="How you’ve been">
+-        <h2 className="text-balance text-[32px] font-medium leading-[38px] tracking-[-0.025em] text-text-primary">{home.sentence}</h2>
++      <section data-pg-section="progress.v14.story" aria-label="How you’ve been">
++        <h2 data-pg="progress.v14.sentence" className="text-balance text-[32px] font-medium leading-[38px] tracking-[-0.025em] text-text-primary">{home.sentence}</h2>
+         <Line curve={calm.curve} rough={calm.demoState === 'rough'} example={calm.example} />
+       </section>
+ 
+       <button
+         type="button"
+         data-v14-next=""
++        data-pg-section="progress.v14.next"
+         aria-label={`${home.title}${home.minutes ? `, ${home.minutes}` : ''}. ${home.why}`}
+         onClick={onNext}
+         className="u-press mt-24 flex w-full items-center gap-14 rounded-24 bg-[#331B04] p-12 pr-16 text-left text-white"
+       >
+         <img src={photo} alt="" className="size-64 shrink-0 rounded-16 object-cover" />
+         <span className="min-w-0 flex-1">
+-          <span className="text-style-body block">{home.title}</span>
+-          <span className="text-style-label-regular mt-2 block text-[#F3DDB8]">{home.why}</span>
++          <span data-pg="progress.v14.next.title" className="text-style-body block">{home.title}</span>
++          <span data-pg="progress.v14.next.why" className="text-style-label-regular mt-2 block text-[#F3DDB8]">{home.why}</span>
+         </span>
+         <span aria-hidden="true" className="flex shrink-0 flex-col items-center gap-4">
+           <span className="flex size-44 items-center justify-center rounded-full text-[#331B04]" style={{ background: 'linear-gradient(135deg, #FFB25E 0%, #FFE682 100%)' }}>
+@@ -68,15 +69,15 @@ export function ProgressHomeV14({
+         </span>
+       </button>
+ 
+-      <div className="mt-16">
++      <div data-pg-section="progress.v14.ask" className="mt-16">
+         <AskBarV13 onAsk={onAsk} />
+       </div>
+ 
+-      <ul data-v14-rows="" className="mt-16">
++      <ul data-v14-rows="" data-pg-section="progress.v14.rows" className="mt-16">
+         {rows.map((r, i) => (
+           <li key={r.view} className={i ? 'border-t border-[#EFE6D8]' : ''}>
+             <button type="button" data-v14-row={r.view} onClick={() => onOpen(r.view)} className="u-press flex min-h-[52px] w-full items-center gap-8 text-left">
+-              <span className="text-style-body min-w-0 flex-1 text-text-primary">{r.label}</span>
++              <span data-pg={`progress.v14.row.${r.view.toLowerCase()}`} className="text-style-body min-w-0 flex-1 text-text-primary">{r.label}</span>
+               <span className="text-style-body-small text-text-secondary">{r.value}</span>
+               <ChevronRight size={17} aria-hidden="true" className="shrink-0 text-[#C98A00]" />
+             </button>
+diff --git a/src/versions/StagingBar.tsx b/src/versions/StagingBar.tsx
+index e8e7526..66434fb 100644
+--- a/src/versions/StagingBar.tsx
++++ b/src/versions/StagingBar.tsx
+@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
+ import { RELEASES } from './releases'
+ import { BUILD, BUILD_VERSION } from '../lib/build'
+ import { IS_PRODUCTION } from './versions'
++import { PLAYGROUND } from '../playground/mode'
+ import { VersionSwitcher } from './VersionSwitcher'
+ 
+ /**
+@@ -15,6 +16,11 @@ import { VersionSwitcher } from './VersionSwitcher'
+  * and shortens the viewport-height layouts by the same amount.
+  */
+ export function StagingBar() {
++  // Playground build (U288): the shell outside the phone has its own picker.
++  return PLAYGROUND ? null : <StagingBarInner />
++}
++
++function StagingBarInner() {
+   // U142 (J203): the consumer design versions mean nothing in the admin, so /admin shows the environment and build only.
+   const { pathname } = useLocation()
+   const hidePicker = RELEASES.adminNav2 && (pathname === '/admin' || pathname.startsWith('/admin/'))
+diff --git a/src/versions/versions.ts b/src/versions/versions.ts
+index 98ece67..73302c5 100644
+--- a/src/versions/versions.ts
++++ b/src/versions/versions.ts
+@@ -1,5 +1,6 @@
+ import { BUILD } from '../lib/build'
+ import { readString, writeString } from '../lib/storage'
++import { PLAYGROUND, playgroundUi } from '../playground/mode'
+ import { RELEASES } from './releases'
+ import { V8_FEATURES, featureLine } from './v8Features'
+ import { V12_VARIANTS } from './v12Variants'
+@@ -731,6 +732,8 @@ export const OFFERED_VERSIONS = IS_PRODUCTION ? PRODUCTION_VERSIONS : UI_VERSION
+ export const DEFAULT_VERSION = IS_PRODUCTION ? PRODUCTION_VERSION : 1
+ 
+ export function readVersion(): number {
++  // Playground build (U288): the version is the page's ?ui=13|14, nothing else.
++  if (PLAYGROUND) return playgroundUi()
+   const raw = Number(readString(KEY))
+   // Map temporary 131–134 ids back to single v13 cleanly.
+   const n = raw >= 131 && raw <= 134 && OFFERED_VERSIONS.some((v) => v.ui === 13) ? 13 : raw
+diff --git a/vite.config.ts b/vite.config.ts
+index d3e048e..3a222a8 100644
+--- a/vite.config.ts
++++ b/vite.config.ts
+@@ -71,8 +71,19 @@ function appVersion() {
+   }
+ }
+ 
++/**
++ * Playground build (U288, J384): `npm run build:playground` → `dist-playground/`,
++ * every asset path relative so the bundle runs from any folder (the UI
++ * Playground artifact serves it under `app/`), and no service worker.
++ * See scripts/playground/publish-notes.md.
++ */
++const PLAYGROUND = process.env.VITE_PLAYGROUND === '1'
++
+ // https://vite.dev/config/
+ export default defineConfig({
++  base: PLAYGROUND ? './' : '/',
++  // The playground copies only the public files its screens use (scripts/playground/build.mjs).
++  publicDir: PLAYGROUND ? false : 'public',
+   plugins: [
+     react(),
+     tailwindcss(),
+@@ -87,6 +98,8 @@ export default defineConfig({
+     // in the update toast (UpdatePrompt), so a deploy can never restart a
+     // session someone is listening to. Registration lives in main.tsx.
+     VitePWA({
++      // Playground build: virtual modules only, no worker written or registered.
++      disable: PLAYGROUND,
+       registerType: 'prompt',
+       injectRegister: false,
+       // public/site.webmanifest is the manifest; the plugin must not write a second one.
+@@ -149,6 +162,7 @@ export default defineConfig({
+     }),
+   ],
+   build: {
++    outDir: PLAYGROUND ? 'dist-playground' : 'dist',
+     // The one chunk over 500 kB is three.js behind the 3D network flag, which
+     // only loads when that flag is on; everything on the first load is well
+     // under. Raised so the warning stays meaningful for the rest.
+@@ -161,6 +175,14 @@ export default defineConfig({
+         // listed — it is already split out behind the lazy 3D network.
+         codeSplitting: {
+           groups: [
++            // Playground build: the admin, wiki and landing screens the phone never
++            // opens go in a few lazy chunks, so the bundle fits an artifact publish.
++            ...(PLAYGROUND
++              ? [
++                  { name: 'pg-admin', test: /src[\\/]admin[\\/]/ },
++                  { name: 'pg-docs', test: /src[\\/](guides|designsystem|landing|simulator|knowledge)[\\/]/ },
++                ]
++              : []),
+             { name: 'react-vendor', test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/ },
+             { name: 'query-vendor', test: /node_modules[\\/](@tanstack|zod)[\\/]/ },
+             // Mermaid and everything it pulls in, for the wiki's flow charts only (U098): one chunk, kept out of the precache below.
+-- 
+2.43.0
+

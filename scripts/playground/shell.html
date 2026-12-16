@@ -1,0 +1,440 @@
+<title>Aurelia UI Playground</title>
+<meta name="claude:search" content="A playground for the Aurelia wellness app. The phone runs the real app, design v13 or v14, on its Create, Discover, Progress and Me screens; colours, corners, spacing, words and sections can be changed with controls or by asking Claude, then saved as versions and compared side by side. Like a design sandbox or live UI prototyper.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style id="pg">
+:root{color-scheme:light dark;--bg:light-dark(#FFFDF8,#15110D);--panel:light-dark(#FFFFFF,#1F1914);--sunk:light-dark(#FAF6EE,#191410);--ink:light-dark(#3C2405,#F4EBDD);--mut:light-dark(#7B7066,#A99C8A);--line:light-dark(#E4E1DC,#3A3028);--brand:#F2B705;--brand2:#D69E02;--btn:light-dark(#3C2405,#F2D27A);--btnink:light-dark(#FFFFFF,#241503)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Mulish,system-ui,sans-serif;overflow-x:clip;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brand2);outline-offset:2px}
+.top{padding:20px max(5vw,16px,env(safe-area-inset-right,0px)) 8px max(5vw,16px,env(safe-area-inset-left,0px));background:linear-gradient(180deg,light-dark(#FFF4D6,#241B10),transparent)}
+.top h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;font-weight:800}
+.top p{margin:0;color:var(--mut);max-width:72ch}
+.wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;padding:16px max(5vw,16px,env(safe-area-inset-right,0px)) 40px max(5vw,16px,env(safe-area-inset-left,0px));max-width:1240px;margin:0 auto;align-items:start}
+.stage{display:flex;flex-direction:column;align-items:center;gap:12px;position:sticky;top:12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+.seg{display:inline-flex;background:var(--sunk);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;padding:8px 14px;border-radius:999px;min-height:38px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
+.b{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:600}
+.b:disabled{opacity:.45;cursor:not-allowed}
+.b.pri{background:var(--btn);color:var(--btnink);border-color:transparent}
+.b.sm{min-height:34px;padding:4px 12px;font-size:13px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:24px;overflow:hidden}
+.phead{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.ptabs{display:flex;gap:4px;padding:8px;overflow-x:auto;flex:1}
+.ptabs button{border:0;background:none;padding:10px 14px;border-radius:12px;font-weight:700;white-space:nowrap;min-height:44px;color:var(--mut)}
+.ptabs button[aria-selected=true]{background:var(--sunk);color:var(--ink)}
+.closer{display:none}
+.pbody{padding:16px;max-height:calc(100vh - 140px);overflow:auto}
+.sec{margin-bottom:18px}
+.sec h3{font-size:15px;margin:0 0 8px}
+.hint{color:var(--mut);font-size:13px;margin:4px 0 10px}
+label.f{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
+input[type=text],textarea,select{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:9px 12px;font-size:16px}
+textarea{min-height:70px;resize:vertical}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.blk{border:1px solid var(--line);border-radius:16px;margin-bottom:8px;background:var(--bg)}
+.blk.off{opacity:.55}
+.bh{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 12px}
+.bh .t{flex:1;font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bh .t small{font-weight:500;color:var(--mut);margin-left:6px}
+.ib{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;font-size:14px;padding:0}
+.ib:disabled{opacity:.35}
+.be{padding:0 12px 12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chat{display:flex;flex-direction:column;gap:10px}
+.msg{padding:10px 12px;border-radius:14px;background:var(--sunk);white-space:pre-wrap;font-size:14px}
+.msg.me{background:light-dark(#FFF3C4,#3A2C10);align-self:flex-end;max-width:90%}
+.note{border-left:3px solid var(--brand);padding:6px 10px;background:var(--sunk);border-radius:8px;font-size:14px;margin-bottom:6px}
+.ver{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ver .n{flex:1}
+.ver .n b{display:block}.ver .n span{color:var(--mut);font-size:13px}
+.status{font-size:13px;color:var(--mut);min-height:18px}
+.cmp{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.cmp figure{margin:0;text-align:center}
+.cmp figcaption{font-weight:700;margin-bottom:6px}
+.cmp .phone{zoom:.5}
+.sheetbtn{display:none}
+@media(max-width:900px){
+ .wrap{grid-template-columns:minmax(0,1fr)}
+ .stage{position:static}
+ .sheetbtn{display:inline-flex}
+ .panel{position:fixed;left:0;right:0;bottom:0;z-index:20;border-radius:20px 20px 0 0;max-height:82vh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -10px 40px rgba(0,0,0,.2)}
+ .panel:not(.open){display:none}
+ .closer{display:block;margin-right:8px}
+ .pbody{max-height:none;flex:1}
+}
+.phone{width:422px;height:894px;border-radius:56px;border:10px solid #16110c;background:#fff;position:relative;overflow:hidden;box-shadow:0 24px 60px rgba(60,36,5,.20);flex:none}
+.phone iframe{display:block;width:402px;height:874px;border:0;background:#fff}
+.tabs4{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.tabs4 button{min-height:40px}
+.tabs4 button[aria-current=page]{background:var(--btn);color:var(--btnink);border-color:transparent}
+.cmp .phone{zoom:.62}
+.lst{border:1px solid var(--line);border-radius:16px;background:var(--bg);overflow:hidden}
+.li{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;min-height:48px}
+.li+.li{border-top:1px solid var(--line)}
+.li .t{flex:1;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li.off .t{opacity:.5;text-decoration:line-through}
+.cp{margin-bottom:10px}
+.cp label{display:block;font-size:12px;color:var(--mut);margin-bottom:3px;overflow-wrap:anywhere}
+.sw{display:flex;align-items:center;gap:10px;min-height:44px}
+.sw input[type=color]{width:44px;height:36px;border:1px solid var(--line);border-radius:10px;background:none;padding:2px}
+.sw span{flex:1;font-size:14px}
+.sw small{color:var(--mut)}
+@media(max-width:460px){.phone-outer .phone{zoom:.8}.cmp .phone{zoom:.4}}
+</style>
+
+<template id="shell">
+<header class="top">
+  <h1>Aurelia UI Playground</h1>
+  <p>The phone is the real Aurelia app, design v13 or v14, signed in as the demo user with example data. Change colours, corners, spacing, words and sections with the controls or by asking Claude, then save a version and compare it with another. Nothing here changes staging or production: a saved version is a brief for the dev team.</p>
+</header>
+<main class="wrap">
+  <section class="stage" aria-label="Preview">
+    <div class="bar">
+      <div class="seg" id="uiSeg" role="group" aria-label="Design version"></div>
+      <button class="b" id="undo" type="button">Undo</button>
+      <button class="b" id="redo" type="button">Redo</button>
+      <button class="b pri sheetbtn" id="sheetBtn" type="button" aria-expanded="false" aria-controls="panel">Edit</button>
+    </div>
+    <nav class="tabs4" id="tabs4" aria-label="Go to a screen"></nav>
+    <div class="phone-outer"><div class="phone" id="mainPhone"></div></div>
+    <div class="status" id="curName"></div>
+  </section>
+  <section class="panel" id="panel" aria-label="Controls">
+    <div class="phead">
+      <div class="ptabs" role="tablist">
+        <button role="tab" id="t-screen" aria-selected="true" data-p="screen" type="button">This screen</button>
+        <button role="tab" id="t-theme" aria-selected="false" data-p="theme" type="button">Look</button>
+        <button role="tab" id="t-ask" aria-selected="false" data-p="ask" type="button">Ask Claude</button>
+        <button role="tab" id="t-vers" aria-selected="false" data-p="vers" type="button">Versions</button>
+      </div>
+      <button class="b sm closer" id="closeSheet" type="button">Close</button>
+    </div>
+    <div class="pbody">
+      <div data-pane="screen">
+        <p class="hint" id="scrHint"></p>
+        <div class="sec"><h3>Sections</h3><p class="hint">Show, hide or move the blocks of this screen.</p><div id="secList"></div></div>
+        <div class="sec"><h3>Words</h3><p class="hint">Headings, labels and buttons on this screen. Empty means the app's own words.</p><div id="copyList"></div></div>
+        <div class="row"><button class="b sm" id="resetScreen" type="button">Reset this screen</button></div>
+      </div>
+      <div data-pane="theme" hidden>
+        <p class="hint">"App" is the real Aurelia design. Everything else is an experiment on top of it.</p>
+        <div class="grid2" id="lookSel"></div>
+        <div class="sec" style="margin-top:14px"><h3>Colours</h3><div id="colourList"></div></div>
+        <div class="row"><button class="b sm" id="resetLook" type="button">Reset the look</button></div>
+      </div>
+      <div data-pane="ask" hidden>
+        <p class="hint">Describe a change in plain words. Claude changes the app within Aurelia's rules and explains what it did. Each change can be undone in one tap.</p>
+        <div class="chat" id="chatLog"></div>
+        <form id="askForm" class="sec" style="margin-top:12px">
+          <label class="f" for="askIn">Your request</label>
+          <textarea id="askIn" placeholder="e.g. On Progress, put the ask bar above tonight's chapter and make the gold a little softer"></textarea>
+          <div class="row" style="margin-top:8px"><button class="b pri" id="askBtn" type="submit">Ask Claude</button><button class="b" id="stopBtn" type="button" hidden>Stop</button></div>
+        </form>
+        <p class="status" id="askStatus"></p>
+      </div>
+      <div data-pane="vers" hidden>
+        <div class="sec">
+          <h3>Save this as a version</h3>
+          <label class="f" for="vName">Name</label><input type="text" id="vName" placeholder="Softer gold Progress">
+          <label class="f" for="vNote">Note</label><textarea id="vNote" placeholder="What changed and why"></textarea>
+          <div class="row" style="margin-top:8px"><button class="b pri" id="saveBtn" type="button">Save version</button></div>
+          <p class="status" id="saveStatus"></p>
+        </div>
+        <div class="sec"><h3>Versions</h3><div id="verList"></div></div>
+        <div class="sec">
+          <h3>Compare</h3>
+          <div class="grid2">
+            <div><label class="f" for="cmpA">Left</label><select id="cmpA"></select></div>
+            <div><label class="f" for="cmpB">Right</label><select id="cmpB"></select></div>
+          </div>
+          <label class="f" for="cmpS">Screen</label>
+          <select id="cmpS"><option value="/home">Create</option><option value="/explore">Discover</option><option value="/wellness" selected>Progress</option><option value="/profile">Me</option></select>
+          <div class="row" style="margin-top:8px"><button class="b pri" id="cmpGo" type="button">Show side by side</button></div>
+          <div class="cmp" id="cmpOut"></div>
+        </div>
+        <div class="sec">
+          <h3>Requests for the dev team</h3>
+          <p class="hint">Recorded when an idea needs something the app does not have yet. They are saved with the next version.</p>
+          <div id="reqList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+</template>
+
+<script type="application/json" id="state">{"versions":[],"requests":[]}</script>
+
+<script id="main">
+{
+const SHELL = document.getElementById('shell').innerHTML;
+const MAIN_SRC = document.getElementById('main').textContent;
+const STYLE_SRC = document.getElementById('pg').textContent;
+const HEAD = document.querySelector('meta[name="claude:search"]').getAttribute('content');
+document.body.insertAdjacentHTML('afterbegin', SHELL);
+const $ = (id) => document.getElementById(id);
+function h(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
+const clone = (o) => JSON.parse(JSON.stringify(o));
+
+/* ---------- saved state: embedded in the page, and state.json beside it (the normal save path) ---------- */
+function validStore(s) { return s && Array.isArray(s.versions) ? {versions:s.versions.filter(v => v && typeof v.name === 'string').map(v => ({...v, overrides:sanitize(v.overrides)})), requests:Array.isArray(s.requests) ? s.requests.filter(r => r && typeof r.text === 'string') : [], savedAt:Number(s.savedAt) || 0} : null; }
+let STORE = {versions:[], requests:[], savedAt:0};
+
+/* ---------- the app in the phone ---------- */
+const SCREENS = [['create','Create','/home'],['discover','Discover','/explore'],['progress','Progress','/wellness'],['me','Me','/profile']];
+const LABEL = Object.fromEntries(SCREENS.map(s => [s[0], s[1]]));
+function screenOf(route) { const p = String(route || '').split('?')[0]; for (const [k,,path] of SCREENS) if (p.startsWith(path)) return k; return p === '/' ? 'create' : 'other'; }
+const frames = new Map(); // contentWindow -> {name, el, synced, overrides()}
+function frameSrc(ui, route) { return 'app/index.html?ui=' + ui + '#' + route; }
+function makeFrame(name, ui, route, getOv) {
+  const f = document.createElement('iframe'); f.name = name; f.title = 'Aurelia app, design v' + ui; f.src = frameSrc(ui, route);
+  const rec = {name, el:f, synced:false, overrides:getOv};
+  f.addEventListener('load', () => { rec.synced = false; frames.set(f.contentWindow, rec); try { f.contentWindow.postMessage({type:'pg:hello'}, '*'); } catch(e) {} });
+  return f;
+}
+function send(rec) { try { rec.el.contentWindow.postMessage({type:'pg:overrides', overrides:rec.overrides()}, '*'); } catch(e) {} }
+
+/* What the app reports: keys seen on every screen, kept so overrides for other screens stay valid. */
+const known = {copy:{}, sections:{}, tokens:{}};
+let look = {};
+let ui = 14, route = '/home', ov = {}, past = [], future = [], baseName = 'v14 as staging', readOnly = false;
+try { const d = JSON.parse(localStorage.getItem('aup.draft3') || 'null'); if (d) { ui = d.ui === 13 ? 13 : 14; ov = d.ov || {}; route = typeof d.route === 'string' && d.route.startsWith('/') ? d.route : route; baseName = String(d.base || baseName); if (d.look && typeof d.look === 'object') look = d.look; } } catch(e) {}
+function persistDraft() { try { localStorage.setItem('aup.draft3', JSON.stringify({ui, ov, look, route, base:baseName})); } catch(e) {} }
+
+window.addEventListener('message', (e) => {
+  const rec = frames.get(e.source); const d = e.data;
+  if (!rec || !d || d.type !== 'pg:state') return;
+  const scr = screenOf(d.route);
+  if (Array.isArray(d.copy)) for (const c of d.copy) if (c && typeof c.key === 'string') { const p = c.key.split('.')[0]; known.copy[c.key] = {text:String(c.text || '').slice(0,400), screen:LABEL[p] ? p : scr}; }
+  if (Array.isArray(d.sections) && scr !== 'other') { const list = d.sections.filter(s => s && typeof s.key === 'string').map(s => s.key); if (list.length) known.sections[scr] = mergeKeys(known.sections[scr] || [], list); }
+  if (d.tokens && typeof d.tokens === 'object') known.tokens = d.tokens;
+  if (!rec.synced) { rec.synced = true; send(rec); }
+  if (rec.name === 'main') { route = String(d.route || '/home'); persistDraft(); renderControls(); }
+});
+function mergeKeys(a, b) { const out = [...a]; for (const k of b) if (!out.includes(k)) out.push(k); return out; }
+
+function mountMain() {
+  const ph = $('mainPhone'); ph.replaceChildren(makeFrame('main', ui, route, () => ov));
+}
+function navigate(path) { route = path; const f = $('mainPhone').querySelector('iframe'); try { f.contentWindow.postMessage({type:'pg:navigate', path}, '*'); } catch(e) {} renderControls(); }
+
+/* ---------- overrides: the same rules the app applies (src/playground/overrides.ts) ---------- */
+const HEX = /^#[0-9a-f]{6}$/i;
+function safeCss(v) { return typeof v === 'string' && v.length > 0 && v.length <= 200 && !/[;{}<>\\]|url\s*\(|expression|@import/i.test(v); }
+function sanitize(raw, strict) {
+  const out = {}; if (!raw || typeof raw !== 'object') return out;
+  const obj = (v) => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  const t = {}; for (const [k,v] of Object.entries(obj(raw.tokens))) if (/^--[a-z0-9-]+$/i.test(k) && safeCss(v) && (!strict || k in known.tokens)) t[k] = v;
+  if (Object.keys(t).length) out.tokens = t;
+  const s = {}; for (const [k,v] of Object.entries(obj(raw.swaps))) if (HEX.test(k) && typeof v === 'string' && HEX.test(v) && k.toUpperCase() !== v.toUpperCase()) s[k.toUpperCase()] = v.toUpperCase();
+  if (Object.keys(s).length) out.swaps = s;
+  const c = {}; for (const [k,v] of Object.entries(obj(raw.copy))) if (typeof v === 'string' && v.length <= 400 && (!strict || k in known.copy)) c[k] = v;
+  if (Object.keys(c).length) out.copy = c;
+  const allSec = Object.values(known.sections).flat();
+  const sec = {}; for (const [scr, r] of Object.entries(obj(raw.sections))) { const rr = obj(r); const keep = (l) => Array.isArray(l) ? [...new Set(l.filter(x => typeof x === 'string' && (!strict || allSec.includes(x))))] : [];
+    const hidden = keep(rr.hidden), order = keep(rr.order); const o = {}; if (hidden.length) o.hidden = hidden; if (order.length) o.order = order; if (o.hidden || o.order) sec[scr] = o; }
+  if (Object.keys(sec).length) out.sections = sec;
+  return out;
+}
+function commit(next, label) { past.push(JSON.stringify({ui, ov})); if (past.length > 80) past.shift(); future = []; ov = sanitize(next); if (label) baseName = label; apply(); }
+function apply() { for (const rec of frames.values()) if (rec.name === 'main') send(rec); persistDraft(); renderControls(); }
+function setUi(n, label) { if (n === ui) { if (label) { baseName = label; renderControls(); } return; } past.push(JSON.stringify({ui, ov})); future = []; ui = n; if (label) baseName = label; persistDraft(); mountMain(); renderControls(); }
+function restore(snap) { const s = JSON.parse(snap); const remount = s.ui !== ui; ui = s.ui; ov = s.ov; if (remount) mountMain(); apply(); }
+$('undo').onclick = () => { if (!past.length) return; future.push(JSON.stringify({ui, ov})); restore(past.pop()); };
+$('redo').onclick = () => { if (!future.length) return; past.push(JSON.stringify({ui, ov})); restore(future.pop()); };
+
+/* ---------- This screen ---------- */
+function ib(txt, lbl, fn, dis) { const x = h('button','ib',txt); x.type = 'button'; x.setAttribute('aria-label', lbl); x.title = lbl; x.disabled = !!dis; x.onclick = fn; return x; }
+function prettyKey(k) { return k.split('.').slice(1).join(' · ').replace(/-/g,' ').replace(/^./, c => c.toUpperCase()); }
+function renderScreen() {
+  const scr = screenOf(route);
+  $('scrHint').textContent = scr === 'other' ? 'This screen has no controls yet. Use the buttons above the phone to go to Create, Discover, Progress or Me.' : 'Editing ' + LABEL[scr] + ' in design v' + ui + '. Tap through the app in the phone; the controls follow.';
+  const sl = $('secList'); sl.replaceChildren();
+  const keys = known.sections[scr] || [];
+  const rule = (ov.sections || {})[scr] || {};
+  const order = rule.order && rule.order.length ? mergeKeys(rule.order.filter(k => keys.includes(k)), keys) : keys;
+  if (!order.length) sl.appendChild(h('p','hint','No sections reported on this screen.'));
+  else { const box = h('div','lst'); order.forEach((k, i) => { const off = (rule.hidden || []).includes(k); const r = h('div','li' + (off ? ' off' : '')); r.appendChild(h('span','t',prettyKey(k)));
+    const move = (d) => { const n = clone(ov); n.sections = n.sections || {}; const rr = n.sections[scr] = n.sections[scr] || {}; const o = [...order]; [o[i], o[i+d]] = [o[i+d], o[i]]; rr.order = o; commit(n); };
+    r.append(ib('↑','Move ' + prettyKey(k) + ' up',() => move(-1), i === 0), ib('↓','Move ' + prettyKey(k) + ' down',() => move(1), i === order.length - 1),
+      ib(off ? '◌' : '●', (off ? 'Show ' : 'Hide ') + prettyKey(k), () => { const n = clone(ov); n.sections = n.sections || {}; const rr = n.sections[scr] = n.sections[scr] || {}; const hs = new Set(rr.hidden || []); off ? hs.delete(k) : hs.add(k); rr.hidden = [...hs]; commit(n); }));
+    box.appendChild(r); }); sl.appendChild(box); }
+  const cl = $('copyList'); cl.replaceChildren();
+  const ck = Object.keys(known.copy).filter(k => known.copy[k].screen === scr && (scr !== 'progress' || k.includes('.v' + ui + '.') || !/\.v1[34]\./.test(k)));
+  if (!ck.length) cl.appendChild(h('p','hint','No words reported on this screen.'));
+  for (const k of ck) { const id = 'cp-' + k.replace(/[^a-z0-9]/gi,'-'); const d = h('div','cp'); const l = h('label',null,prettyKey(k)); l.htmlFor = id; const inp = h('input'); inp.type = 'text'; inp.id = id; inp.placeholder = known.copy[k].text; inp.value = (ov.copy || {})[k] || '';
+    inp.onchange = () => { const n = clone(ov); n.copy = n.copy || {}; const v = inp.value.trim(); if (v && v !== known.copy[k].text) n.copy[k] = v.slice(0,400); else delete n.copy[k]; commit(n); };
+    d.append(l, inp); cl.appendChild(d); }
+}
+$('resetScreen').onclick = () => { const scr = screenOf(route); const n = clone(ov); if (n.sections) delete n.sections[scr]; if (n.copy) for (const k of Object.keys(n.copy)) if ((known.copy[k] || {}).screen === scr || k.startsWith(scr + '.')) delete n.copy[k]; commit(n); };
+
+/* ---------- Look ---------- */
+const GOLD = [['#FFE682','Gold, light'],['#F2B705','Gold'],['#FF881B','Orange'],['#E9A93A','Accent word'],['#EFA63C','Composer edge'],['#D69E02','Gold, deep'],['#FFD242','Brand'],['#C98A00','Chevrons'],['#8A4B08','Links'],['#331B04','Dark cards'],['#3C2405','Espresso text']];
+const ACCENTS = {app:null, rose:['#FFD6CC','#E98C7F','#C4566B','#D4707A','#E3909A','#B8606A','#F2A3A8','#B8606A','#8E3B47'], sage:['#E3EFC9','#9DBF7A','#5E8C5A','#7DA060','#8DB370','#5E8C5A','#B7D39A','#6E9A55','#3F6338'], ocean:['#CDE8F5','#6AAED6','#3D6FA8','#5B98C8','#79AED6','#3D6FA8','#9CCBEA','#4C86B8','#2D5B86']};
+const LOOK = {
+  accent:{label:'Accent', opts:['app','rose','sage','ocean']},
+  corners:{label:'Corners', opts:['app','sharp','round']},
+  spacing:{label:'Spacing and sizes', opts:['app','compact','airy']},
+  type:{label:'Type size', opts:['app','smaller','larger']}
+};
+const FACT = {corners:{sharp:.4,round:1.4}, spacing:{compact:.9,airy:1.1}, type:{smaller:.92,larger:1.08}};
+function lookOf() { const m = look; return {accent:m.accent || 'app', corners:m.corners || 'app', spacing:m.spacing || 'app', type:m.type || 'app'}; }
+function scalePx(v, f) { return String(v).replace(/(-?[0-9.]+)(px|rem)/g, (_, n, u) => (Math.round(parseFloat(n) * f * 1000) / 1000) + u); }
+function setLook(which, val) {
+  const n = clone(ov); n.tokens = n.tokens || {}; n.swaps = n.swaps || {};
+  const names = Object.keys(known.tokens);
+  if (which === 'accent') { GOLD.slice(0,9).forEach(([hex], i) => { if (val === 'app') delete n.swaps[hex]; else n.swaps[hex] = ACCENTS[val][i]; }); }
+  else {
+    const sel = which === 'corners' ? names.filter(k => /^--radius-/.test(k) && !/full/.test(k)) : which === 'spacing' ? names.filter(k => k === '--spacing') : names.filter(k => /^--text-[a-z0-9-]+$/.test(k) && !/--line-height|--letter|--font-weight/.test(k) && /px|rem/.test(known.tokens[k]));
+    for (const k of sel) { if (val === 'app') delete n.tokens[k]; else n.tokens[k] = scalePx(known.tokens[k], FACT[which][val]); }
+  }
+  look = {...look, [which]:val}; commit(n);
+}
+function renderLook() {
+  const w = $('lookSel'); w.replaceChildren(); const cur = lookOf();
+  for (const k in LOOK) { const d = h('div'); const l = h('label','f',LOOK[k].label); l.htmlFor = 'lk-' + k; const s = h('select'); s.id = 'lk-' + k; LOOK[k].opts.forEach(v => { const o = h('option',null,v === 'app' ? 'App' : v[0].toUpperCase() + v.slice(1)); o.value = v; s.appendChild(o); }); s.value = cur[k]; s.onchange = () => setLook(k, s.value); d.append(l, s); w.appendChild(d); }
+  const cl = $('colourList'); cl.replaceChildren();
+  const row = (label, sub, value, onSet, id) => { const r = h('div','sw'); const i = h('input'); i.type = 'color'; i.id = id; i.value = value; i.onchange = () => onSet(i.value.toUpperCase()); const t = h('label'); t.htmlFor = id; t.appendChild(h('span',null,label)); t.style.flex = '1'; t.appendChild(document.createTextNode(' ')); t.appendChild(h('small',null,sub)); r.append(i, t); cl.appendChild(r); };
+  for (const [hex, label] of GOLD) row(label, hex, (ov.swaps || {})[hex] || hex, (v) => { const n = clone(ov); n.swaps = n.swaps || {}; if (v === hex) delete n.swaps[hex]; else n.swaps[hex] = v; commit(n); }, 'sw-' + hex.slice(1));
+  for (const tk of ['--color-surface-default','--color-text-secondary','--color-border-subtle']) { const base = known.tokens[tk]; if (!base || !HEX.test(base)) continue;
+    row(prettyKey('x.' + tk.replace(/^--color-/,'')), tk, (ov.tokens || {})[tk] || base, (v) => { const n = clone(ov); n.tokens = n.tokens || {}; if (v.toUpperCase() === base.toUpperCase()) delete n.tokens[tk]; else n.tokens[tk] = v; commit(n); }, 'tk-' + tk.slice(2)); }
+}
+$('resetLook').onclick = () => { const n = clone(ov); delete n.tokens; delete n.swaps; look = {}; commit(n); };
+
+/* ---------- shell chrome ---------- */
+function renderTop() {
+  const s = $('uiSeg'); s.replaceChildren(); [13,14].forEach(n => { const b = h('button',null,'v' + n); b.type = 'button'; b.setAttribute('aria-pressed', String(ui === n)); b.onclick = () => setUi(n, 'v' + n + ' as staging'); s.appendChild(b); });
+  const t = $('tabs4'); t.replaceChildren(); const scr = screenOf(route);
+  SCREENS.forEach(([k, label, path]) => { const b = h('button','b sm',label); b.type = 'button'; if (k === scr) b.setAttribute('aria-current','page'); b.onclick = () => navigate(path); t.appendChild(b); });
+  const changed = !!(ov.tokens || ov.swaps || ov.copy || ov.sections);
+  $('curName').textContent = 'Design v' + ui + ' · ' + baseName + (changed ? ' · changed' : '');
+  $('undo').disabled = !past.length; $('redo').disabled = !future.length;
+}
+function renderControls() { renderTop(); renderScreen(); renderLook(); renderVersions(); }
+document.querySelectorAll('.ptabs button').forEach(b => b.onclick = () => { document.querySelectorAll('.ptabs button').forEach(x => x.setAttribute('aria-selected', String(x === b))); document.querySelectorAll('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== b.dataset.p); });
+function sheet(open) { $('panel').classList.toggle('open', open); $('sheetBtn').setAttribute('aria-expanded', String(open)); }
+$('sheetBtn').onclick = () => sheet(!$('panel').classList.contains('open'));
+$('closeSheet').onclick = () => sheet(false);
+
+/* ---------- versions and compare ---------- */
+const PRESETS = [{id:'p13', name:'v13 as staging', ui:13, overrides:{}, preset:true, note:'The app as staging draws it, no changes.'}, {id:'p14', name:'v14 as staging', ui:14, overrides:{}, preset:true, note:'v13 with the new Progress, no changes.'}];
+function allVersions() { return [...PRESETS, ...STORE.versions]; }
+function fmt(ts) { try { return new Date(ts).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); } catch(e) { return ''; } }
+function renderVersions() {
+  const l = $('verList'); l.replaceChildren();
+  allVersions().slice().reverse().forEach(v => { const r = h('div','ver'); const n = h('div','n'); n.appendChild(h('b',null,v.name)); n.appendChild(h('span',null,'v' + v.ui + ' · ' + (v.preset ? '' : fmt(v.at) + ' · ') + (v.note || ''))); r.appendChild(n);
+    const b = h('button','b sm','Open'); b.type = 'button'; b.onclick = () => { setUi(v.ui === 13 ? 13 : 14, v.name); look = v.look && typeof v.look === 'object' ? {...v.look} : {}; commit(clone(v.overrides || {}), v.name); }; r.appendChild(b); l.appendChild(r); });
+  for (const id of ['cmpA','cmpB']) { const s = $(id), cur = s.value; s.replaceChildren(); const o0 = h('option',null,'Current draft'); o0.value = '__cur'; s.appendChild(o0); allVersions().forEach(v => { const o = h('option',null,v.name); o.value = v.id; s.appendChild(o); }); s.value = cur || (id === 'cmpA' ? 'p14' : '__cur'); if (!s.value) s.value = '__cur'; }
+  renderReqs(); $('saveBtn').disabled = readOnly;
+}
+function verById(id) { if (id === '__cur') return {name:'Current draft', ui, overrides:ov}; return allVersions().find(v => v.id === id); }
+$('cmpGo').onclick = () => {
+  const out = $('cmpOut'); for (const [w, r] of [...frames]) if (r.name !== 'main') frames.delete(w);
+  out.replaceChildren(); const path = $('cmpS').value;
+  [['cmpA','left'],['cmpB','right']].forEach(([id, name]) => { const v = verById($(id).value); if (!v) return; const f = h('figure'); f.appendChild(h('figcaption',null,v.name + ' · v' + v.ui)); const ph = h('div','phone'); const o = clone(v.overrides || {}); ph.appendChild(makeFrame(name, v.ui === 13 ? 13 : 14, path, () => o)); f.appendChild(ph); out.appendChild(f); });
+};
+function renderReqs() { const l = $('reqList'); l.replaceChildren(); if (!STORE.requests.length) { l.appendChild(h('p','hint','None yet.')); return; } STORE.requests.slice().reverse().forEach(r => { const d = h('div','note'); d.appendChild(h('div',null,r.text)); const s = h('div','hint',(r.saved ? 'Saved · ' : 'Not saved yet · ') + fmt(r.at)); s.style.margin = '2px 0 0'; d.appendChild(s); l.appendChild(d); }); }
+
+/* Saving: state.json beside the page (the app files under app/ are left as they are);
+   where the files form is not offered, the whole page is republished in the tool's exact shape. */
+const SKELETON = '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>';
+function esc(s) { return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+function buildDoc(state) {
+  const json = JSON.stringify(state).replace(/</g,'\\u003c');
+  return SKELETON + '<title>Aurelia UI Playground</title>\n<meta name="claude:search" content="' + esc(HEAD) + '">\n<meta name="claude:viewport-fit-sides" content="cover">\n' +
+    '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;600;700;800&display=swap" rel="stylesheet">\n' +
+    '<style id="pg">' + STYLE_SRC + '</style>\n\n<template id="shell">' + SHELL + '</template>\n\n<script type="application/json" id="state">' + json + '<\/script>\n\n<script id="main">' + MAIN_SRC + '<\/script>\n</body></html>';
+}
+let artifactP = Promise.resolve(null);
+const READONLY_CODES = ['not_writer','not_granted','consent_required','not_declared'];
+async function publishState(next, el, ok) {
+  el.textContent = 'Saving…'; const art = await artifactP;
+  if (!art) { el.textContent = 'Saving is not available in this view. Your draft stays in this browser.'; return false; }
+  next.savedAt = Date.now();
+  const fail = (e) => { const c = e && e.code;
+    if (READONLY_CODES.includes(c)) { readOnly = true; $('saveBtn').disabled = true; el.textContent = 'You can browse and compare versions here, but this copy is read-only, so saving is off.'; }
+    else if (c === 'conflict') el.textContent = 'Someone saved a newer version first. The page is reloading to it; your draft is kept in this browser.';
+    else if (c === 'rate_limited') el.textContent = 'Saving too often. Wait a minute and save again.';
+    else if (c === 'too_large') el.textContent = 'Too many saved versions to fit. Ask the dev team to archive older ones.';
+    else el.textContent = 'Could not save just now. Try again in a moment.';
+    return false; };
+  try { await art.publish({'state.json': {content:JSON.stringify(next), contentType:'application/json'}}); STORE = next; el.textContent = ok; renderVersions(); return true; }
+  catch (e) {
+    if (!['capability_disabled','capability_removed','invalid_content'].includes(e && e.code)) return fail(e);
+    try { persistDraft(); await art.publish(buildDoc(next)); el.textContent = ok; return true; } catch (e2) { return fail(e2); }
+  }
+}
+$('saveBtn').onclick = async () => {
+  const name = $('vName').value.trim(); if (!name) { $('saveStatus').textContent = 'Give the version a name first.'; $('vName').focus(); return; }
+  const v = {id:'v' + Date.now().toString(36), name:name.slice(0,80), note:$('vNote').value.trim().slice(0,600), at:Date.now(), ui, route, look, overrides:sanitize(ov)};
+  $('saveBtn').disabled = true;
+  const ok = await publishState({versions:[...STORE.versions, v], requests:STORE.requests.map(r => ({...r, saved:true}))}, $('saveStatus'), 'Saved as “' + v.name + '”.');
+  if (ok) { baseName = v.name; $('vName').value = ''; $('vNote').value = ''; renderControls(); }
+  if (!readOnly) $('saveBtn').disabled = false;
+};
+
+/* ---------- Ask Claude ---------- */
+const RULES = `You change the real Aurelia app (a calm wellness app that turns how a person feels into personalised audio sessions) through an override layer. You cannot write code; you can only set overrides.
+Brand rules:
+- Aurelia: white and warm off-white surfaces, espresso text (#3C2405), the gold gradient #FFE682 → #F2B705 → #FF881B, Mulish type. Keep the warmth unless asked otherwise; keep text readable (dark on light).
+- Calm wellness voice: short, warm, plain sentences in sentence case. No hype, no exclamation marks, no jargon, no guilt.
+- Exactly 4 tabs: Create, Discover, Progress, Me. Never rename or add tabs.
+- No scores, points, percentages or rankings on Progress. Progress is told in words.
+- Simplicity: fewer things on a screen beats more. Keep "Example" marks on sample figures.`;
+function askContext() {
+  const copy = Object.fromEntries(Object.entries(known.copy).map(([k, v]) => [k, v.text]));
+  const tokens = Object.fromEntries(Object.entries(known.tokens).filter(([k]) => /^--(color-(brand|text|surface|border|background)|radius-|spacing$|text-(body|title|headline|label|caption))/.test(k)));
+  return {designVersion:ui, screenInView:screenOf(route), copyKeys:copy, sectionsByScreen:known.sections, tokens, swapColours:Object.fromEntries(GOLD.map(([k, l]) => [k, l]))};
+}
+let sampleFn = null, ctl = null;
+function addMsg(cls, text) { const m = h('div','msg' + (cls ? ' ' + cls : ''), text); $('chatLog').appendChild(m); return m; }
+function chatOff(msg) { $('askBtn').disabled = true; $('askIn').disabled = true; $('askStatus').textContent = msg; }
+$('stopBtn').onclick = () => ctl && ctl.abort();
+$('askForm').addEventListener('submit', async (ev) => {
+  ev.preventDefault(); const req = $('askIn').value.trim(); if (!req || !sampleFn) return;
+  addMsg('me', req); $('askIn').value = ''; const reply = addMsg('', 'Thinking…');
+  $('askBtn').disabled = true; $('stopBtn').hidden = false; $('askStatus').textContent = ''; ctl = new AbortController();
+  const prompt = RULES + '\n\nWhat the app offers (JSON): copyKeys are the editable words with their current app text; sectionsByScreen lists each screen\'s blocks top to bottom; tokens are CSS custom properties with their app values; swapColours are literal colours used across the app that a swap replaces everywhere:\n' + JSON.stringify(askContext()) +
+    '\n\nCurrent overrides (JSON):\n' + JSON.stringify(sanitize(ov)) + '\n\nRequest from the business owner:\n' + req +
+    '\n\nReturn ONLY a JSON object: {"overrides": {"tokens": {"--name": "value"}, "swaps": {"#RRGGBB": "#RRGGBB"}, "copy": {"key": "text"}, "sections": {"create|discover|progress|me": {"hidden": ["key"], "order": ["key", ...]}}}, "explanation": "2-4 calm sentences on what you changed and why", "devRequest": null or "one sentence on a component or behaviour the dev team would need to build"}. The overrides object REPLACES the current one, so carry over every current override you are not changing. Use only the keys listed. order lists every section key of that screen in the new order. If part of the request needs something these overrides cannot do (a new component, new data, a new behaviour), do what you can, say so, and fill devRequest. If the request breaks a brand rule, keep the rule and explain gently.';
+  try {
+    const out = await sampleFn.json(prompt, {modelTier:'default', cache:false, signal:ctl.signal, onText:({text}) => { reply.textContent = 'Thinking… ' + text.replace(/\s+/g,' ').slice(-160); }});
+    if (!out || typeof out !== 'object' || !out.overrides || typeof out.overrides !== 'object') throw {code:'invalid_json'};
+    const before = JSON.stringify({ui, ov});
+    commit(sanitize(out.overrides, true));
+    reply.textContent = typeof out.explanation === 'string' && out.explanation ? out.explanation.slice(0,1200) : 'Done.';
+    const u = h('button','b sm','Undo this change'); u.type = 'button'; u.style.marginTop = '8px';
+    u.onclick = () => { past.push(JSON.stringify({ui, ov})); future = []; restore(before); u.disabled = true; u.textContent = 'Undone'; };
+    reply.appendChild(document.createElement('br')); reply.appendChild(u);
+    if (typeof out.devRequest === 'string' && out.devRequest.trim()) { const text = out.devRequest.trim().slice(0,400); STORE.requests.push({text, ask:req.slice(0,300), at:Date.now(), saved:false}); $('chatLog').appendChild(h('div','note','Request for the dev team: ' + text)); renderReqs(); }
+  } catch (e) {
+    const c = e && e.code;
+    if (c === 'cancelled' || (e && e.name === 'AbortError')) reply.textContent = 'Stopped.';
+    else if (['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(c)) { reply.textContent = 'Claude isn’t available in this view. The controls still work.'; chatOff('Ask Claude is off here.'); }
+    else if (c === 'rate_limited') reply.textContent = 'Claude is busy for this account right now. Wait a minute, then ask again.';
+    else if (c === 'invalid_json') reply.textContent = 'Claude’s answer didn’t come back in the right shape. Try asking again, a little more simply.';
+    else reply.textContent = 'Something went wrong asking Claude. The app is unchanged.';
+  } finally { if (!$('askIn').disabled) $('askBtn').disabled = false; $('stopBtn').hidden = true; }
+});
+
+/* ---------- boot ---------- */
+try { const s = validStore(JSON.parse(document.getElementById('state').textContent)); if (s) STORE = s; } catch(e) {}
+fetch('state.json', {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => { const s = validStore(j); if (s && s.savedAt >= STORE.savedAt) { STORE = s; renderVersions(); } }).catch(() => {});
+ov = sanitize(ov); mountMain(); renderControls();
+chatOff('Connecting to Claude…');
+if (window.claude && typeof window.claude.use === 'function') {
+  window.claude.use('sample').then(s => { if (s) { sampleFn = s; $('askBtn').disabled = false; $('askIn').disabled = false; $('askStatus').textContent = ''; } else chatOff('Ask Claude isn’t available in this view. Use the controls.'); }, () => chatOff('Ask Claude isn’t available in this view.'));
+  artifactP = window.claude.use('artifact').then(a => { if (!a) { readOnly = true; $('saveBtn').disabled = true; $('saveStatus').textContent = 'Saving isn’t available in this view; you can still browse and compare.'; } return a; }, () => null);
+} else {
+  chatOff('Ask Claude works when this page is opened on claude.ai.');
+  readOnly = true; $('saveBtn').disabled = true; $('saveStatus').textContent = 'Saving works when this page is opened on claude.ai.';
+}
+}
+</script>

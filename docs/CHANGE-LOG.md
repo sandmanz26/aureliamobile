@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-16 — UI Playground runs the real app (U288, J384)
+
+Playground build only (`npm run build:playground`); staging and production behave as before:
+
+- U288 (J384): playground build mode, override layer and inert `data-pg` keys on v13/v14 Create, Discover, Progress and Me; the UI Playground artifact republished with the real app in its phone. Reached `web_app` and `admin_cms`; not `web_prod`, not `mobile_app` (nothing for Flutter to follow).
+
 ### 2026-12-16 — Design v14, and v13 after a day of feedback; U274 merged (U275 to U287, J371 to J383)
 
 Consumer, staging only:

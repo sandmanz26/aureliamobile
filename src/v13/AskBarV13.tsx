@@ -2,7 +2,8 @@ import { ArrowUp } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 
 /** The end of the Overview: once you have seen it, ask about it. Sends to a chat; in the page, never floating (U281). */
-export function AskBarV13({ onAsk }: { onAsk: (text: string) => void }) {
+/** `pgSection`: the playground's section key (U288); inert elsewhere. */
+export function AskBarV13({ onAsk, pgSection }: { onAsk: (text: string) => void; pgSection?: string }) {
   const [text, setText] = useState('')
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -11,6 +12,7 @@ export function AskBarV13({ onAsk }: { onAsk: (text: string) => void }) {
   return (
     <form
       data-v13-ask-bar=""
+      data-pg-section={pgSection}
       onSubmit={submit}
       className="flex h-56 items-center gap-8 rounded-full border border-[#EAD9BC] bg-white pl-20 pr-6 focus-within:border-[#E9A23B]"
     >

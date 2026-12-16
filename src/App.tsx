@@ -3,6 +3,8 @@ import { RELEASES } from './versions/releases'
 import { DailyCheckInGate } from './components/daily/DailyCheckInGate'
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { StagingBar } from './versions/StagingBar'
+import { PLAYGROUND } from './playground/mode'
+import { PlaygroundBridge } from './playground/PlaygroundBridge'
 import { AdminLayout } from './admin/AdminLayout'
 import { AudioPlayerProvider } from './audio/AudioPlayerContext'
 import { AuthProvider } from './auth/AuthContext'
@@ -884,13 +886,14 @@ export default function App() {
         </ErrorBoundary>
         {/* Offline note and new-build prompt (U049) — render nothing normally. */}
         <OfflineBanner />
-        <UpdatePrompt />
+        {/* Playground build (U288): no service worker, no review tools, no /api; the bridge instead. */}
+        {PLAYGROUND ? <PlaygroundBridge /> : <UpdatePrompt />}
         {/* U068: the daily check-in after each sign-in. */}
         <DailyCheckInGate />
         {/* /__demo's "Review annotations" — renders nothing unless switched on there. */}
-        <DemoAnnotator />
+        {!PLAYGROUND && <DemoAnnotator />}
         {/* /__demo's "Click insights" — records taps; ?heatmap draws them back. */}
-        <ClickTracker />
+        {!PLAYGROUND && <ClickTracker />}
         </ChatSessionProvider>
         </AudioPlayerProvider>
       </AuthProvider>

@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:playground": "node scripts/playground/build.mjs",
     "build:tokens": "node scripts/build-tokens.mjs",
     "build:akp-export": "node scripts/akp/export-akp3.mjs",
     "lint": "oxlint --deny-warnings",
