@@ -589,6 +589,10 @@ production may not actually serve them (section 1).
 
 https://claude.ai/artifact/62vDe6yiBnSiBnBBYvVrsq runs the real app (design v13 or v14) in a phone frame: `npm run build:playground` builds it into `dist-playground/` and it is published under `app/` next to the shell (`scripts/playground/shell.html`). The business owner changes tokens, colours, words and sections there, asks Claude, saves versions into the artifact's `state.json` and compares two. Nothing reaches staging or production. Rebuild and republish: `scripts/playground/publish-notes.md`; never overwrite the live `state.json`.
 
+### 5.4 v14 journey prototype and Journey graph (added 16 Dec, U290, J386)
+
+Design v14 → "Try the journey" (Create, Me) walks `src/v14/proto/scenarioGraph.ts` over the real screens: a persistent "Prototype · simulated responses, no backend" tag (opens the controls: Skip to tonight, Next day, Jump to chapter, a rough week, the safety route, Journey log, Back one step, Reset, Exit), choice pop-ups, coach cards on Create and Progress, Aurelia first in the chat with quick replies, milestone moments, the route to care. The journey log (`aurelia.proto.v14.log`) is the user ↔ app/AI trace, copy or export. Admin → Overview → Journey graph draws the graph with sample paths and a simulated conversion pathway; `public/proto/scenario-graph.json` is the export for the simulation (A114). Research: `docs/research/v14-prototype-scenario-graph.md`.
+
 ## 6 · Key models and their current numbers
 
 All values below are as of 15 Dec 2026, simulated or assumed unless labelled
