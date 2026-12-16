@@ -21,6 +21,7 @@
 
 | # | Ask | From | Status |
 | --- | --- | --- | --- |
+| A106 | Progress: Journey and Plan show the same content twice, and Progress overwhelms on first view (“Journey and Plan is having the same content with slight different data and CTAs … this is really not good UX.” and “When I enter Progress.. I feel overwhelmed.. this is my first impression.”) | WhatsApp relayed by the product owner, J370 | on staging (U274, J370): StagingBar → v13 → Progress (Overview + Journeys) and the Summary in any chat |
 | A105 | Keep four bottom tabs, not five: Create, Discover, Progress, Me (his WhatsApp message "No for is the way to go no?", read as "No, four is the way to go") | WhatsApp relayed by the product owner, J366, `docs/briefs/2026-12-15-four-tabs.md` | done (J366): decided, no code change needed; every design from v4 up already has exactly four tabs; our reading of the typo is stated in the brief and should be confirmed if a fifth tab was ever meant |
 | A104 | Replace the v13 Discover hero card's photo with his video, with his image as the thumbnail | relayed by the product owner, J364 | on staging (U270, J364): StagingBar → v13 → Discover, tap play |
 | A103 | The v13 Progress Overview feels like a widget dashboard: simplify it, keep it meaningful, and write it as a calm, warm wellness app about how the person feels | relayed by the product owner, J363 | on staging (U269, J363): StagingBar → v13 → Progress → Overview (First time / Active / Rough) |

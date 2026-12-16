@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-16 — Design v13: Progress as Overview + Journeys with Aurelia's voice, and a Summary for every chat (U274, J370)
+
+Consumer, staging only, v13 only: Progress has two tabs, Overview (What I noticed, Did I get that right?, What I'll adjust next, one next step, a quiet Data sources row) and Journeys (one check-in row, one card per journey with Continue, details in a pop-up); the Plan and Data sources tabs, scores, × and Open in Chat are gone from the cards; the demo state switch is a Preview state menu; each chat has a Summary from its header and from Home's Recent rows.
+
+Reached: `web_app` and `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-15 — Design v13: fixed-height Home hero, no feeling shelf, Example numbers, About as a caption (U273, J369)
 
 Consumer, staging only, v13 only: the Start from a feeling photo shelf is gone (the feeling chips stay); the hero's personal line is one line with an ellipsis and the headline always two lines, signed in or out; Your numbers shows a labelled Example until the first check-in; Progress → Overview shows where the picture comes from as a caption instead of an About this disclosure. v1–v12 unchanged.

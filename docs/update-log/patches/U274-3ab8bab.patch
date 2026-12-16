@@ -1,0 +1,2513 @@
+diff --git a/src/admin/data/v13Brief.ts b/src/admin/data/v13Brief.ts
+index 1bd8243..d3365d1 100644
+--- a/src/admin/data/v13Brief.ts
++++ b/src/admin/data/v13Brief.ts
+@@ -298,11 +298,16 @@ export const V13_COMPARISONS: readonly V13ScreenComparison[] = [
+     area: 'Journey & Plan',
+     title: 'Active dip case in Journey & 6-week Plan Roadmap',
+     reason: 'Users needed realistic dips and a visible multi-week graduation path.',
+-    uxImpact: 'Journeys open in a pop-up with Talk about this in chat (U272) + Mood → Habit → Skill Roadmap.',
++    uxImpact: 'Journey and Plan merged into one Journeys list (U274): one card per journey with Continue; the plan, chapters and Talk about this in chat live in its pop-up.',
+     validationLift: 'Solves the 31% Success Paradox churn.',
+     liveLinks: [{ label: 'Open /wellness', to: '/wellness' }],
+     afterLabel: 'v13 UI States',
+     afterShots: [
++      {
++        src: '/versions/v13/progress-journeys.webp',
++        stateTag: 'State · Journeys (U274)',
++        caption: 'One card per journey: plain name, chapter, a soft bar, a status word, Continue',
++      },
+       {
+         src: '/versions/v13/journey-popup.webp',
+         stateTag: 'State · Journey pop-up',
+diff --git a/src/components/chat/ChatHeader.tsx b/src/components/chat/ChatHeader.tsx
+index e59f167..7868c74 100644
+--- a/src/components/chat/ChatHeader.tsx
++++ b/src/components/chat/ChatHeader.tsx
+@@ -55,6 +55,8 @@ interface ChatHeaderProps {
+   onBack?: () => void
+   /** v4 names the two menu rows for where they now go (Session details, Edit session). */
+   menuLabels?: { insights: string; settings: string }
++  /** v13 (U274): opens this chat's Summary; shown as a header button and a menu row. */
++  onSummary?: () => void
+ }
+ 
+ // Figma "Top Header" — 44px circular surface buttons either side of a
+@@ -74,6 +76,7 @@ export function ChatHeader({
+   onInsights,
+   onBack,
+   menuLabels = { insights: 'Insights', settings: 'Settings' },
++  onSummary,
+ }: ChatHeaderProps) {
+   const [open, setOpen] = useState(false)
+   const menuRef = useRef<HTMLDivElement>(null)
+@@ -128,6 +131,18 @@ export function ChatHeader({
+           </Link>
+         )}
+ 
++        {onSummary && (
++          <button
++            type="button"
++            onClick={onSummary}
++            aria-haspopup="dialog"
++            data-chat-summary-open=""
++            className="u-press flex h-44 items-center rounded-12 bg-surface-default px-14 text-[14px] font-medium text-text-primary shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]"
++          >
++            Summary
++          </button>
++        )}
++
+         <CoinPill points={points} className="shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]" />
+ 
+         <div className="relative" ref={menuRef}>
+@@ -153,6 +168,7 @@ export function ChatHeader({
+                   // Insights is the door.
+                   { label: menuLabels.insights, icon: InsightsIcon, run: onInsights },
+                   { label: menuLabels.settings, icon: SettingsIcon, run: onSettings },
++                  ...(onSummary ? [{ label: 'Summary', icon: InsightsIcon, run: onSummary }] : []),
+                 ] satisfies { label: string; icon: MenuIcon; run?: () => void }[]
+               ).map((item) => {
+                 const Icon = item.icon
+diff --git a/src/pages/ChatPage.tsx b/src/pages/ChatPage.tsx
+index b5d23a6..f580932 100644
+--- a/src/pages/ChatPage.tsx
++++ b/src/pages/ChatPage.tsx
+@@ -12,7 +12,8 @@ import { DEFAULT_SENT_DEMO_ASK, feelingLabelFor, parseChatSearch } from '../v13/
+ import type { ParsedChatSearch } from '../v13/chatParams'
+ import { ChatDummyMusicStripV13 } from '../v13/ChatDummyMusicStripV13'
+ import { useV13 } from '../v13/useV13'
+-import { chatRecordFrom, findRecentChat, madeLabel, messagesOf, recordRecentChat } from '../v13/recentChats'
++import { chatRecordFrom, findRecentChat, madeLabel, messagesOf, recordRecentChat, withStored } from '../v13/recentChats'
++import { ChatSummaryV13 } from '../v13/ChatSummaryV13'
+ import { resolveDummyAudioSrc } from '../audio/dummyTracks'
+ import { PageMeta } from '../components/PageMeta'
+ import { ChatComposer } from '../components/chat/ChatComposer'
+@@ -691,6 +692,15 @@ export function ChatPage() {
+   // recorded as it changes, with what it made.
+   const threadId = v13 && !slug ? new URLSearchParams(location.search).get('thread') : null
+   const threadHandled = useRef<string | null>(null)
++  // v13 (U274): this chat's Summary pop-up, built from the same record Recent keeps.
++  const [summaryOpen, setSummaryOpen] = useState(false)
++  function currentChatRecord() {
++    const built = sessionSlug ? versions.length > 1 : versions.length > 0
++    const made = built ? madeLabel(findSession(draft.slug), sessionNameOf(draft.title)) : null
++    const live = chatRecordFrom(messages, made, sessionSlug, sessionSlug ?? draft.slug)
++    if (live) return withStored(live, findRecentChat(live.id))
++    return { id: 'current', title: 'Nothing asked yet', at: Date.now(), messages: [] }
++  }
+   const reopenThread = useEffectEvent((id: string) => {
+     const chat = findRecentChat(id)
+     if (!chat) return
+@@ -710,8 +720,8 @@ export function ChatPage() {
+     if (!v13 || messages === OPENING_MESSAGES) return
+     const built = sessionSlug ? versions.length > 1 : versions.length > 0
+     const made = built ? madeLabel(findSession(draft.slug), sessionNameOf(draft.title)) : null
+-    const record = chatRecordFrom(messages, made, sessionSlug)
+-    if (record) recordRecentChat(record)
++    const record = chatRecordFrom(messages, made, sessionSlug, sessionSlug ?? draft.slug)
++    if (record) recordRecentChat(withStored(record, findRecentChat(record.id)))
+   }, [v13, messages, versions, draft, sessionSlug])
+ 
+   /**
+@@ -1016,6 +1026,13 @@ export function ChatPage() {
+   return (
+     <div className="flex h-[calc(100dvh-var(--staging-bar,0px))] flex-col bg-background-default">
+       <PageMeta title="Aurelia Chat" />
++      {summaryOpen && (
++        <ChatSummaryV13
++          chat={currentChatRecord()}
++          onClose={() => setSummaryOpen(false)}
++          onContinue={() => setSummaryOpen(false)}
++        />
++      )}
+       <ChatHeader
+         points="1,323"
+         /* Once a session is on the deck the card below carries the transport,
+@@ -1057,6 +1074,7 @@ export function ChatPage() {
+             : undefined
+         }
+         onMenu={openDrawer}
++        onSummary={v13 ? () => setSummaryOpen(true) : undefined}
+         onBack={v4 ? () => navigate('/home') : undefined}
+         menuLabels={v4 ? { insights: RELEASES.aboutPage ? 'About' : 'Session details', settings: 'Edit session' } : undefined}
+         publishLabel={publishLabel}
+diff --git a/src/pages/WellnessPage.tsx b/src/pages/WellnessPage.tsx
+index df3c190..39efba9 100644
+--- a/src/pages/WellnessPage.tsx
++++ b/src/pages/WellnessPage.tsx
+@@ -237,12 +237,12 @@ export function WellnessPage() {
+         title={v4 ? 'Progress' : 'My Wellness'}
+         description="Track what's helping your goals progress, and the signal sources Aurelia may read to figure that out."
+       />
+-      {/* U269 (v13): the state switcher sits under the title, so the right edge (where the
+-          floating review pen lives) never covers it. */}
++      {/* U274 (v13): the header holds only the title, so its right side stays clear for the
++          floating review pen; the demo state switcher moved to "Preview state" at the foot. */}
+       <header
+         className={
+           v13
+-            ? 'u-sticky-top z-20 flex flex-col items-start gap-10 px-20 py-16 lg:flex-row lg:items-center lg:justify-between lg:px-24'
++            ? 'u-sticky-top z-20 flex items-center gap-10 px-20 py-16 lg:px-24'
+             : 'u-sticky-top z-20 flex items-center justify-between gap-10 px-20 py-16 lg:px-24'
+         }
+       >
+@@ -263,41 +263,7 @@ export function WellnessPage() {
+             {v4 ? 'Progress' : 'My Wellness'}
+           </h1>
+         </div>
+-        {v13 ? (
+-          <div
+-            role="group"
+-            aria-label="Progress demo state"
+-            data-v13-state-switcher=""
+-            className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#E7DEC9] bg-white/85 p-3 shadow-xs backdrop-blur-md"
+-          >
+-            {(
+-              [
+-                { id: 'first_time', label: 'First time' },
+-                { id: 'active', label: 'Active' },
+-                { id: 'rough', label: 'Rough' },
+-              ] as const
+-            ).map((item) => {
+-              const active = item.id === demoState
+-              return (
+-                <button
+-                  key={item.id}
+-                  type="button"
+-                  aria-pressed={active}
+-                  onClick={() => setDemoState(item.id)}
+-                  className={`u-press h-26 whitespace-nowrap rounded-full px-9 text-[11px] font-semibold transition-all ${
+-                    active
+-                      ? item.id === 'rough'
+-                        ? 'bg-[#B4532A] text-white shadow-xs'
+-                        : 'bg-[#331B04] text-white shadow-xs'
+-                      : 'text-[#6B5A45] hover:text-text-primary'
+-                  }`}
+-                >
+-                  {item.label}
+-                </button>
+-              )
+-            })}
+-          </div>
+-        ) : (
++        {!v13 && (
+           <CoinPill points="1,323" className="shadow-sm" />
+         )}
+       </header>
+@@ -311,6 +277,7 @@ export function WellnessPage() {
+               onTabChange={setTab}
+               onRequestSource={() => setRequestOpen(true)}
+             />
++            <PreviewStateMenu value={demoState} onChange={setDemoState} />
+           </Suspense>
+         ) : (
+           <>
+@@ -669,3 +636,38 @@ function RequestSheet({ onClose, onSent }: { onClose: () => void; onSent: (name:
+     document.body,
+   )
+ }
++
++/**
++ * v13 (U274): the First time / Active / Rough switch is a demo control, so it
++ * is a small collapsed "Preview state" menu at the foot of Progress rather
++ * than a segmented control under the title that read as product UI.
++ */
++function PreviewStateMenu({ value, onChange }: { value: ProgressDemoState; onChange: (next: ProgressDemoState) => void }) {
++  const options = [
++    { id: 'first_time', label: 'First time' },
++    { id: 'active', label: 'Active' },
++    { id: 'rough', label: 'Rough' },
++  ] as const
++  const current = options.find((o) => o.id === value)?.label
++  return (
++    <details data-v13-state-switcher="" className="mt-40 rounded-[16px] border border-dashed border-[#E2D7C6] px-14 text-[13px] text-[#8A7C6D]">
++      <summary className="u-press flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-8">
++        <span>Preview state (demo) · {current}</span>
++        <span aria-hidden="true">▾</span>
++      </summary>
++      <div role="group" aria-label="Progress demo state" className="flex flex-wrap gap-6 pb-12">
++        {options.map((o) => (
++          <button
++            key={o.id}
++            type="button"
++            aria-pressed={o.id === value}
++            onClick={() => onChange(o.id)}
++            className={`u-press h-44 rounded-full px-16 text-[13px] font-medium ${o.id === value ? 'bg-[#331B04] text-white' : 'bg-[#F5EEE3] text-[#5C4D3D]'}`}
++          >
++            {o.label}
++          </button>
++        ))}
++      </div>
++    </details>
++  )
++}
+diff --git a/src/v13/AiVoiceV13.tsx b/src/v13/AiVoiceV13.tsx
+new file mode 100644
+index 0000000..2d8c886
+--- /dev/null
++++ b/src/v13/AiVoiceV13.tsx
+@@ -0,0 +1,104 @@
++import { Pencil, ThumbsUp } from 'lucide-react'
++import { useState } from 'react'
++import { buildAiVoice, readVoiceFeedback, writeVoiceFeedback, type VoiceFeedback } from './aiVoice'
++import type { WellnessOverviewModel } from './progressSessions'
++
++/**
++ * v13 Overview in Aurelia's voice (U274, J370): "What I noticed" with its
++ * quiet source lines and a one-tap "Did I get that right?", then "What I'll
++ * adjust next" in one sentence. Two blocks on the page; the feedback is kept
++ * on this device and rewrites the first insight.
++ */
++export function AiVoiceV13({ model }: { model: WellnessOverviewModel }) {
++  const state = model.demoState
++  const [feedback, setFeedback] = useState<VoiceFeedback>(() => readVoiceFeedback(state))
++  const [editing, setEditing] = useState(false)
++  const voice = buildAiVoice(model, feedback)
++
++  function answer(value: VoiceFeedback) {
++    setFeedback(value)
++    writeVoiceFeedback(state, value)
++    setEditing(false)
++  }
++
++  return (
++    <>
++      <section aria-labelledby="v13-noticed" data-v13-noticed={state} className="rounded-[20px] border border-[#EDE5D9] bg-white p-16">
++        <h3 id="v13-noticed" className="text-[13px] font-medium text-[#8A7560]">
++          What I noticed
++        </h3>
++        <ul className="mt-8 flex flex-col gap-12">
++          {voice.noticed.map((n) => (
++            <li key={n.text}>
++              <p className="text-[15px] leading-[22px] text-[#231910]">{n.text}</p>
++              <p className="mt-2 text-[12px] text-[#9A8B7A]">{n.source}</p>
++            </li>
++          ))}
++        </ul>
++
++        <div className="mt-12 border-t border-[#EFE8DD] pt-10">
++          {voice.confirm ? (
++            <>
++              <div className="flex flex-wrap items-center justify-between gap-8">
++                <p className="text-[13px] text-[#5C4D3D]">{voice.confirm.question}</p>
++                <div className="flex gap-6">
++                  <button
++                    type="button"
++                    onClick={() => answer('yes')}
++                    aria-label="Yes, that’s right"
++                    data-v13-noticed-yes=""
++                    className="u-press flex size-44 items-center justify-center rounded-full bg-[#FAF5EC] text-[#8A4B08]"
++                  >
++                    <ThumbsUp size={17} aria-hidden="true" />
++                  </button>
++                  <button
++                    type="button"
++                    onClick={() => setEditing((e) => !e)}
++                    aria-expanded={editing}
++                    aria-label="Not quite, correct it"
++                    data-v13-noticed-edit=""
++                    className={`u-press flex size-44 items-center justify-center rounded-full ${editing ? 'bg-[#331B04] text-white' : 'bg-[#FAF5EC] text-[#8A4B08]'}`}
++                  >
++                    <Pencil size={16} aria-hidden="true" />
++                  </button>
++                </div>
++              </div>
++              {editing && (
++                <div className="mt-8 flex flex-col gap-6" role="group" aria-label="What’s closer?">
++                  {voice.confirm.corrections.map((c) => (
++                    <button
++                      key={c.id}
++                      type="button"
++                      onClick={() => answer(c.id)}
++                      className="u-press min-h-[44px] rounded-[14px] bg-[#FAF5EC] px-14 text-left text-[14px] text-[#231910]"
++                    >
++                      {c.label}
++                    </button>
++                  ))}
++                </div>
++              )}
++            </>
++          ) : (
++            <p className="flex flex-wrap items-center gap-x-8 text-[13px] text-[#5C4D3D]" data-v13-noticed-thanks="">
++              {voice.thanks}
++              <button
++                type="button"
++                onClick={() => answer(null)}
++                className="u-press inline-flex min-h-[44px] items-center font-medium text-[#8A4B08] underline decoration-[#E9C98E] underline-offset-4"
++              >
++                Change
++              </button>
++            </p>
++          )}
++        </div>
++      </section>
++
++      <section aria-labelledby="v13-adjust" data-v13-adjust="" className="px-4">
++        <h3 id="v13-adjust" className="text-[13px] font-medium text-[#8A7560]">
++          What I’ll adjust next
++        </h3>
++        <p className="mt-6 text-[15px] leading-[22px] text-[#231910]">{voice.adjust}</p>
++      </section>
++    </>
++  )
++}
+diff --git a/src/v13/CalmOverviewV13.tsx b/src/v13/CalmOverviewV13.tsx
+index fbb3384..d72396c 100644
+--- a/src/v13/CalmOverviewV13.tsx
++++ b/src/v13/CalmOverviewV13.tsx
+@@ -12,8 +12,11 @@ export function CalmOverviewV13({
+   sourceNote,
+   onNext,
+   onStory,
++  voice,
+ }: {
+   calm: CalmOverview
++  /** U274: Aurelia's own voice (What I noticed / What I'll adjust next), in place of "Lately". */
++  voice?: ReactNode
+   /** The tiny data-source note (and its one action, if any). */
+   sourceNote?: ReactNode
+   onNext: () => void
+@@ -72,6 +75,7 @@ export function CalmOverviewV13({
+         )}
+       </section>
+ 
++      {voice ?? (
+       <section aria-label="Lately" className="px-4">
+         <h3 className="text-[13px] font-medium text-[#8A7560]">{first ? 'Good to know' : 'Lately'}</h3>
+         <ul className="mt-10 flex flex-col gap-10">
+@@ -88,6 +92,7 @@ export function CalmOverviewV13({
+           </p>
+         )}
+       </section>
++      )}
+ 
+       <section aria-label="Your next step" className="px-4">
+         <h3 className="text-[13px] font-medium text-[#8A7560]">{calm.next.eyebrow}</h3>
+diff --git a/src/v13/ChatSummaryV13.tsx b/src/v13/ChatSummaryV13.tsx
+new file mode 100644
+index 0000000..8be90e0
+--- /dev/null
++++ b/src/v13/ChatSummaryV13.tsx
+@@ -0,0 +1,86 @@
++import { MessageCircle, Play } from 'lucide-react'
++import { useMemo } from 'react'
++import { useNavigate } from 'react-router-dom'
++import { readJourney } from '../lib/journey'
++import { storyData } from '../lib/journeyStory'
++import { progressModel } from '../lib/progressModel'
++import { buildChatSummary, checkInFromJourney } from './chatSummary'
++import { journeyCard } from './journeys'
++import { buildProgressV13Model } from './progressSessions'
++import type { RecentChat } from './recentChats'
++import { V13Dialog } from './V13Dialog'
++
++/**
++ * v13 per-chat Summary (U274, J370): one pop-up (a sheet below `lg`) that says
++ * what a conversation amounted to: what you asked, what Aurelia made, how you
++ * felt before and after, what helped, which journey it belongs to and the next
++ * step, then Continue this chat and Play. Opened from the chat header and from
++ * each Recent row on Home.
++ */
++export function ChatSummaryV13({ chat, onClose, onContinue }: { chat: RecentChat; onClose: () => void; onContinue?: () => void }) {
++  const navigate = useNavigate()
++  const summary = useMemo(() => {
++    const checkIns = readJourney()?.checkIns ?? []
++    const model = progressModel(checkIns)
++    const journeys = buildProgressV13Model(model, storyData(checkIns, model), checkIns, 'active').journeys
++    const own = chat.slug ? journeys.find((j) => j.slug === chat.slug) : undefined
++    return buildChatSummary(chat, {
++      checkIn: own ? checkInFromJourney(own) : null,
++      journeys: journeys.map((j) => {
++        const card = journeyCard(j)
++        return { slug: j.slug, name: card.name, where: card.where }
++      }),
++    })
++  }, [chat])
++
++  const rows: { label: string; value: string; key: string }[] = [
++    { key: 'asked', label: 'What you asked for', value: summary.asked },
++    { key: 'made', label: 'What Aurelia made', value: summary.made },
++    { key: 'feeling', label: 'How you felt', value: summary.feeling },
++    { key: 'helped', label: 'What helped', value: summary.helped },
++    { key: 'journey', label: 'Journey', value: summary.journey },
++    { key: 'next', label: 'Next step', value: summary.next },
++  ]
++
++  return (
++    <V13Dialog
++      name="chat-summary"
++      eyebrow="Summary of this chat"
++      title={summary.hasOutcome ? 'Here’s where this chat got to' : 'This chat so far'}
++      onClose={onClose}
++      footer={
++        <div className="flex flex-col gap-8">
++          <button
++            type="button"
++            data-autofocus=""
++            onClick={() => (onContinue ? onContinue() : navigate(summary.continueHref))}
++            className="u-press inline-flex h-48 w-full items-center justify-center gap-8 rounded-full bg-[#331B04] text-[15px] font-semibold text-white"
++          >
++            <MessageCircle size={16} aria-hidden="true" />
++            Continue this chat
++          </button>
++          {summary.playHref && (
++            <button
++              type="button"
++              onClick={() => navigate(summary.playHref!, { state: { origin: 'own' } })}
++              className="u-press inline-flex h-48 w-full items-center justify-center gap-8 rounded-full text-[15px] font-semibold text-[#1A1105]"
++              style={{ background: 'linear-gradient(135deg, #FF9E2C 0%, #FFE682 100%)' }}
++            >
++              <Play size={13} fill="currentColor" aria-hidden="true" />
++              Play{summary.madeMinutes ? ` · ${summary.madeMinutes} min` : ''}
++            </button>
++          )}
++        </div>
++      }
++    >
++      <dl data-v13-chat-summary={summary.id}>
++        {rows.map((r, i) => (
++          <div key={r.key} data-v13-summary-row={r.key} className={`py-12 ${i ? 'border-t border-[#EFE8DD]' : 'pt-0'}`}>
++            <dt className="text-[12px] font-medium text-[#8A7560]">{r.label}</dt>
++            <dd className="mt-2 text-[15px] leading-[22px] text-[#231910]">{r.value}</dd>
++          </div>
++        ))}
++      </dl>
++    </V13Dialog>
++  )
++}
+diff --git a/src/v13/JourneysV13.tsx b/src/v13/JourneysV13.tsx
+new file mode 100644
+index 0000000..317dee1
+--- /dev/null
++++ b/src/v13/JourneysV13.tsx
+@@ -0,0 +1,310 @@
++import { ArrowRight, Check, MessageCircle, Play, TrendingDown } from 'lucide-react'
++import { useState } from 'react'
++import { useNavigate } from 'react-router-dom'
++import { isoDay, readPlanner, saveCheckIn, writePlanner } from '../lib/coachPlanner'
++import { buildChatStateUrl } from './chatParams'
++import { journeyChatUrl, journeyDates } from './journeyDetail'
++import { journeyCards, planAhead, readRemovedJourneys, writeRemovedJourneys, type JourneyCard } from './journeys'
++import type { JourneyChatSession, ProgressDemoState } from './progressSessions'
++import { V13Dialog } from './V13Dialog'
++
++/**
++ * v13 Progress → Journeys (U274, J370): Journey and Plan merged. One card per
++ * journey (plain name, where you are, one soft bar, a status word, Continue),
++ * the plan and the details in its pop-up, and the daily check-in as one
++ * quiet row at the top: the only place it appears on Progress.
++ *
++ * One card system across v13 Progress: white, `rounded-[20px]`, 16px padding,
++ * a hairline border.
++ */
++const CARD = 'rounded-[20px] border border-[#EDE5D9] bg-white'
++
++const STARTERS = [
++  { id: 'start-sleep', name: 'Sleeping more deeply', line: 'Five short chapters for calmer nights', feeling: 'sleep', ask: 'Start a multi-chapter sleep journey for calmer nights.' },
++  { id: 'start-unwind', name: 'Unwinding after work', line: 'Leave the day at the door', feeling: 'stressed', ask: 'Help me build an after-work unwind journey.' },
++  { id: 'start-morning', name: 'Clearer, steadier mornings', line: 'A gentle start, a steadier focus', feeling: 'focus', ask: 'Start a short morning focus journey.' },
++] as const
++
++const FEELINGS = ['Heavy', 'Low', 'Okay', 'Good', 'Light'] as const
++
++export function JourneysV13({ sessions, demoState }: { sessions: readonly JourneyChatSession[]; demoState: ProgressDemoState }) {
++  const navigate = useNavigate()
++  const [removed, setRemoved] = useState<string[]>(() => readRemovedJourneys())
++  const [openId, setOpenId] = useState<string | null>(null)
++  const first = demoState === 'first_time'
++  const cards = first ? [] : journeyCards(sessions, removed)
++  const open = sessions.find((s) => s.id === openId) ?? null
++  const openCard = cards.find((c) => c.id === openId) ?? null
++
++  function remove(id: string) {
++    const next = [...removed, id]
++    setRemoved(next)
++    writeRemovedJourneys(next)
++    setOpenId(null)
++  }
++  function restore() {
++    setRemoved([])
++    writeRemovedJourneys([])
++  }
++
++  return (
++    <div data-v13-journeys={demoState} className="u-stagger mt-20 flex flex-col gap-12">
++      <DailyCheckIn />
++
++      {first ? (
++        <>
++          <p className="mt-8 px-4 text-[14px] leading-[20px] text-[#6B5A49]">
++            A journey is a few short chapters toward one change. Pick one to begin, or just start a chat.
++          </p>
++          <ul className="flex flex-col gap-12">
++            {STARTERS.map((s) => (
++              <li key={s.id} className={`${CARD} flex items-center gap-12 p-16`} data-v13-journey-card={s.id}>
++                <span className="min-w-0 flex-1">
++                  <span className="block text-[16px] font-medium leading-[22px] text-[#231910]">{s.name}</span>
++                  <span className="mt-2 block text-[13px] leading-[18px] text-[#7A6B5C]">{s.line}</span>
++                </span>
++                <button
++                  type="button"
++                  onClick={() => navigate(buildChatStateUrl({ state: 'empty', from: 'feeling', feelings: [s.feeling], ask: s.ask }))}
++                  className="u-press inline-flex h-44 shrink-0 items-center gap-6 rounded-full bg-[#FAF1DF] px-16 text-[14px] font-semibold text-[#331B04]"
++                >
++                  Start <ArrowRight size={14} aria-hidden="true" />
++                </button>
++              </li>
++            ))}
++          </ul>
++        </>
++      ) : (
++        <>
++          <ul className="flex flex-col gap-12" aria-label="Your journeys">
++            {cards.map((card) => (
++              <li key={card.id}>
++                <JourneyCardView card={card} onOpen={() => setOpenId(card.id)} onContinue={() => navigate(card.continueHref)} />
++              </li>
++            ))}
++          </ul>
++          {cards.length === 0 && (
++            <p className="px-4 text-[14px] leading-[20px] text-[#6B5A49]">No journeys right now. Start one from a chat whenever you like.</p>
++          )}
++          {removed.length > 0 && (
++            <p className="px-4 text-[13px] text-[#8A7C6D]">
++              {removed.length === 1 ? '1 journey hidden.' : `${removed.length} journeys hidden.`}{' '}
++              <button type="button" onClick={restore} className="u-press inline-flex min-h-[44px] items-center font-medium text-[#8A4B08] underline decoration-[#E9C98E] underline-offset-4">
++                Show again
++              </button>
++            </p>
++          )}
++        </>
++      )}
++
++      {open && openCard && (
++        <JourneyDialog
++          session={open}
++          card={openCard}
++          onClose={() => setOpenId(null)}
++          onContinue={() => navigate(openCard.continueHref)}
++          onChat={() => navigate(journeyChatUrl(open))}
++          onRemove={() => remove(open.id)}
++        />
++      )}
++    </div>
++  )
++}
++
++function JourneyCardView({ card, onOpen, onContinue }: { card: JourneyCard; onOpen: () => void; onContinue: () => void }) {
++  const soft = card.status === 'A softer week'
++  return (
++    <article data-v13-journey-card={card.id} data-v13-journey-status={card.status} className={`${CARD} relative`}>
++      {/* The whole card opens the details; Continue sits above it as its own control. */}
++      <button
++        type="button"
++        aria-haspopup="dialog"
++        aria-label={`${card.name}, ${card.where}, ${card.status}. Details`}
++        onClick={onOpen}
++        className="u-press absolute inset-0 rounded-[20px]"
++      />
++      <div className="pointer-events-none relative p-16">
++        <div className="flex items-center gap-8 text-[12px] font-medium">
++          <span className={soft ? 'text-[#A84820]' : 'text-[#9A5B0C]'}>{card.status}</span>
++          <span aria-hidden="true" className="text-[#C8BAA6]">·</span>
++          <span className="text-[#7A6B5C]">{card.where}</span>
++        </div>
++        <h3 className="mt-4 text-[17px] font-medium leading-[23px] tracking-[-0.01em] text-[#231910]">{card.name}</h3>
++        <span aria-hidden="true" className="mt-12 block h-4 w-full overflow-hidden rounded-full bg-[#F2EAE0]">
++          <span
++            className="block h-full rounded-full"
++            style={{
++              width: `${Math.round(card.progress * 100)}%`,
++              background: soft ? 'linear-gradient(90deg, #EBA57F, #D9774B)' : 'linear-gradient(90deg, #FFE682, #FF9E2C)',
++            }}
++          />
++        </span>
++        <div className="mt-12 flex items-center justify-between gap-12">
++          <p className="min-w-0 text-[13px] leading-[18px] text-[#7A6B5C]">{card.nextLine}</p>
++          <button
++            type="button"
++            onClick={onContinue}
++            aria-label={`Continue ${card.name}`}
++            data-v13-journey-continue=""
++            className="u-press pointer-events-auto inline-flex h-44 shrink-0 items-center gap-6 rounded-full px-18 text-[14px] font-semibold text-[#1A1105]"
++            style={{ background: 'linear-gradient(135deg, #FF9E2C 0%, #FFE682 100%)' }}
++          >
++            <Play size={12} fill="currentColor" aria-hidden="true" />
++            Continue
++          </button>
++        </div>
++      </div>
++    </article>
++  )
++}
++
++function JourneyDialog({
++  session,
++  card,
++  onClose,
++  onContinue,
++  onChat,
++  onRemove,
++}: {
++  session: JourneyChatSession
++  card: JourneyCard
++  onClose: () => void
++  onContinue: () => void
++  onChat: () => void
++  onRemove: () => void
++}) {
++  const [confirming, setConfirming] = useState(false)
++  return (
++    <V13Dialog
++      name={`journey-${session.id}`}
++      eyebrow={`${card.status} · ${journeyDates(session)}`}
++      title={card.name}
++      onClose={onClose}
++      footer={
++        <div className="flex flex-col gap-8">
++          <button
++            type="button"
++            data-autofocus=""
++            onClick={onContinue}
++            className="u-press inline-flex h-48 w-full items-center justify-center gap-8 rounded-full text-[15px] font-semibold text-[#1A1105]"
++            style={{ background: 'linear-gradient(135deg, #FF9E2C 0%, #FFE682 100%)' }}
++          >
++            <Play size={13} fill="currentColor" aria-hidden="true" />
++            Continue · Chapter {session.nextChapter.number}
++          </button>
++          <button
++            type="button"
++            onClick={onChat}
++            className="u-press inline-flex h-44 w-full items-center justify-center gap-8 rounded-full text-[14px] font-medium text-[#5C4D3D]"
++          >
++            <MessageCircle size={15} aria-hidden="true" />
++            Talk about this in chat
++          </button>
++        </div>
++      }
++    >
++      <p className="text-[14px] leading-[20px] text-[#5C4D3D]">{session.flipLabel}</p>
++
++      <h3 className="mt-18 text-[12px] font-medium text-[#7A6B5C]">The plan ahead</h3>
++      <ul data-v13-journey-plan="" className="mt-6 flex flex-col gap-6">
++        {planAhead(session).map((line) => (
++          <li key={line} className="flex items-start gap-10 text-[14px] leading-[20px] text-[#231910]">
++            <span aria-hidden="true" className="mt-7 size-6 shrink-0 rounded-full bg-[#E9A23B]" />
++            {line}
++          </li>
++        ))}
++      </ul>
++
++      {session.recoveryNote && (
++        <p className="mt-12 rounded-[14px] bg-[#FDF4EE] px-12 py-10 text-[13px] leading-[18px] text-[#7D5642]">{session.recoveryNote}</p>
++      )}
++
++      <h3 className="mt-18 text-[12px] font-medium text-[#7A6B5C]">Chapters done</h3>
++      <ol className="mt-4">
++        {session.chapterLog.map((ch, i) => (
++          <li key={ch.number} className={`flex min-h-[48px] items-center gap-12 py-8 ${i ? 'border-t border-[#EFE8DD]' : ''}`}>
++            <span
++              aria-hidden="true"
++              className={`flex size-24 shrink-0 items-center justify-center rounded-full ${ch.dipped ? 'bg-[#FBE4D8] text-[#B4532A]' : 'bg-[#FFF2D8] text-[#9A5B0C]'}`}
++            >
++              {ch.dipped ? <TrendingDown size={12} strokeWidth={2.4} /> : <Check size={12} strokeWidth={3} />}
++            </span>
++            <span className="min-w-0 flex-1">
++              <span className="block text-[14px] leading-[19px] text-[#231910]">
++                Chapter {ch.number} · {ch.title}
++              </span>
++              <span className="block text-[12px] text-[#8A7C6D]">
++                {ch.shift} · {ch.minutes} min
++              </span>
++            </span>
++          </li>
++        ))}
++        {session.chaptersDone > session.chapterLog.length && (
++          <li className="border-t border-[#EFE8DD] py-10 text-[13px] text-[#8A7C6D]">
++            and {session.chaptersDone - session.chapterLog.length} earlier chapters
++          </li>
++        )}
++      </ol>
++
++      <h3 className="mt-18 text-[12px] font-medium text-[#7A6B5C]">What helped</h3>
++      <p className="mt-4 text-[14px] leading-[20px] text-[#231910]">{session.topDriver}</p>
++
++      <div className="mt-20 border-t border-[#EFE8DD] pt-8">
++        {confirming ? (
++          <div data-v13-journey-remove-confirm="" className="flex flex-wrap items-center gap-x-12 py-4 text-[13px] text-[#5C4D3D]">
++            <span>Remove this journey? Your chats stay.</span>
++            <button type="button" onClick={onRemove} className="u-press inline-flex min-h-[44px] items-center font-semibold text-[#A84820]">
++              Remove
++            </button>
++            <button type="button" onClick={() => setConfirming(false)} className="u-press inline-flex min-h-[44px] items-center font-medium text-[#5C4D3D]">
++              Keep it
++            </button>
++          </div>
++        ) : (
++          <button
++            type="button"
++            onClick={() => setConfirming(true)}
++            data-v13-journey-remove=""
++            className="u-press inline-flex min-h-[44px] items-center text-[13px] font-medium text-[#8A7C6D]"
++          >
++            Remove this journey
++          </button>
++        )}
++      </div>
++    </V13Dialog>
++  )
++}
++
++/** The daily check-in, once on Progress: five words, one tap, saved on this device. */
++function DailyCheckIn() {
++  const today = isoDay()
++  const [saved, setSaved] = useState<number | null>(() => readPlanner().checkIns.find((c) => c.date === today)?.feeling ?? null)
++  function pick(feeling: number) {
++    writePlanner(saveCheckIn(readPlanner(), { date: today, feeling, helped: {}, note: '' }))
++    setSaved(feeling)
++  }
++  return (
++    <section aria-labelledby="v13-checkin" data-v13-daily-checkin={saved ? 'done' : 'open'} className={`${CARD} p-16`}>
++      <h2 id="v13-checkin" className="text-[14px] font-medium text-[#231910]">
++        {saved ? `Today: ${FEELINGS[saved - 1].toLowerCase()}. Thank you.` : 'How are you today?'}
++      </h2>
++      <div role="group" aria-label="Today’s feeling" className="mt-10 grid grid-cols-5 gap-6">
++        {FEELINGS.map((word, i) => {
++          const value = i + 1
++          const on = saved === value
++          return (
++            <button
++              key={word}
++              type="button"
++              aria-pressed={on}
++              onClick={() => pick(value)}
++              className={`u-press h-44 rounded-full text-[13px] font-medium ${on ? 'bg-[#331B04] text-white' : 'bg-[#FAF5EC] text-[#5C4D3D]'}`}
++            >
++              {word}
++            </button>
++          )
++        })}
++      </div>
++    </section>
++  )
++}
+diff --git a/src/v13/ProgressV13.tsx b/src/v13/ProgressV13.tsx
+index f688c40..fda161c 100644
+--- a/src/v13/ProgressV13.tsx
++++ b/src/v13/ProgressV13.tsx
+@@ -1,37 +1,16 @@
+-import {
+-  ArrowRight,
+-  Check,
+-  ChevronRight,
+-  Clock,
+-  Compass,
+-  Feather,
+-  MessageCircle,
+-  Moon,
+-  Play,
+-  Sparkles,
+-  Sun,
+-  TrendingDown,
+-  Wind,
+-} from 'lucide-react'
+-import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
++import { ArrowLeft, ChevronRight } from 'lucide-react'
++import { useEffect, useMemo, useState } from 'react'
+ import { useNavigate } from 'react-router-dom'
+-import calmImg from '../assets/v12/calm.webp'
+-import morningImg from '../assets/v12/morning.webp'
+-import sleepImg from '../assets/v12/sleep.webp'
+-import { FeelingProgress } from '../components/wellness/FeelingProgress'
+ import { readJourney } from '../lib/journey'
+ import { storyData } from '../lib/journeyStory'
+ import { onboardingAnswers } from '../lib/onboarding'
+ import { progressModel } from '../lib/progressModel'
+ import { readSources } from '../lib/sourceSync'
++import { AiVoiceV13 } from './AiVoiceV13'
+ import { buildChatStateUrl } from './chatParams'
+ import { DataSourcesV13 } from './DataSourcesV13'
+-import { PlanV13 } from './PlanV13'
+-import {
+-  buildProgressV13Model,
+-  type JourneyChatSession,
+-  type ProgressDemoState,
+-} from './progressSessions'
++import { JourneysV13 } from './JourneysV13'
++import { buildProgressV13Model, type ProgressDemoState } from './progressSessions'
+ import {
+   SOURCES_CHANGED_EVENT,
+   connectOrResumeSource,
+@@ -42,99 +21,26 @@ import {
+ import { buildCalmOverview, sourceNoteText } from './calmOverview'
+ import { CalmOverviewV13 } from './CalmOverviewV13'
+ import { StoryV13 } from './StoryV13'
+-import { WellnessGraphV13 } from './WellnessGraphV13'
+-import { V13Dialog } from './V13Dialog'
+-import { TRAJECTORY_CHAT_URL, journeyChatUrl, journeyDates, moodInWords, patternChatUrl } from './journeyDetail'
+-
+-const ProgressAnalyticsV6 = lazy(() => import('../components/wellness/ProgressAnalyticsV6'))
+ 
++/**
++ * U274 (J370): two tabs, Overview and Journeys. Journey and Plan were the same
++ * journeys twice, so they are one list now; Data sources is a quiet row at the
++ * foot of Overview that opens its own view with a way back, not a tab.
++ * `'Plan'` still arrives from older links and lands on Journeys.
++ */
+ export type ProgressTabV13 = 'Overview' | 'Analytics' | 'Plan' | 'Connect'
+ 
+ const TABS: readonly { id: ProgressTabV13; label: string }[] = [
+   { id: 'Overview', label: 'Overview' },
+-  { id: 'Analytics', label: 'Journey' },
+-  { id: 'Plan', label: 'Plan' },
+-  { id: 'Connect', label: 'Data sources' },
++  { id: 'Analytics', label: 'Journeys' },
+ ]
+ 
+-const STARTER_JOURNEYS = [
+-  {
+-    id: 'sleep',
+-    title: 'Night Rain Sleep',
+-    line: 'Restless mind → Deep sleep',
+-    photo: sleepImg,
+-    Icon: Moon,
+-    ask: 'Start a multi-chapter sleep journey for calmer nights.',
+-    feelingId: 'sleep',
+-  },
+-  {
+-    id: 'unwind',
+-    title: 'Unwind After Work',
+-    line: 'Wired → Grounded evening',
+-    photo: calmImg,
+-    Icon: Wind,
+-    ask: 'Help me build an after-work unwind journey.',
+-    feelingId: 'stressed',
+-  },
+-  {
+-    id: 'morning',
+-    title: 'Morning Clarity',
+-    line: 'Scattered start → Steady focus',
+-    photo: morningImg,
+-    Icon: Sun,
+-    ask: 'Start a short morning focus journey.',
+-    feelingId: 'focus',
+-  },
+-] as const
+-
+-/** Domain visual identity (sanctuary photo, icon, and cohesive warm Sanctuary tint). */
+-function domainVisualOf(id: string) {
+-  if (id.includes('sleep')) {
+-    return {
+-      photo: sleepImg,
+-      Icon: Moon,
+-      badgeBg: 'bg-[#F3ECE4]',
+-      badgeFg: 'text-[#6A4F37]',
+-      barFrom: '#C7A27C',
+-      barTo: '#7A593B',
+-    }
+-  }
+-  if (id.includes('unwind') || id.includes('calm') || id.includes('stress')) {
+-    return {
+-      photo: calmImg,
+-      Icon: Wind,
+-      badgeBg: 'bg-[#EBF4EC]',
+-      badgeFg: 'text-[#2E6F3E]',
+-      barFrom: '#74B882',
+-      barTo: '#3D824E',
+-    }
+-  }
+-  return {
+-    photo: morningImg,
+-    Icon: Sun,
+-    badgeBg: 'bg-[#FFF2D6]',
+-    badgeFg: 'text-[#A86209]',
+-    barFrom: '#F5B73B',
+-    barTo: '#D48A14',
+-  }
+-}
+-
+-/** v2 Sanctuary 4-tab floating capsule bar (Overview / Journey / Plan / Data sources). */
+-function TabsBarSanctuary({
+-  tab,
+-  onChange,
+-}: {
+-  tab: ProgressTabV13
+-  onChange: (next: ProgressTabV13) => void
+-}) {
++function TabsBar({ tab, onChange }: { tab: ProgressTabV13; onChange: (next: ProgressTabV13) => void }) {
++  const current = tab === 'Plan' ? 'Analytics' : tab
+   return (
+-    <div
+-      role="tablist"
+-      aria-label="Progress sections"
+-      className="flex items-center justify-between gap-2 rounded-full border border-[#EAE0D0]/80 bg-[#F3ECE2]/90 p-4 backdrop-blur-md"
+-    >
++    <div role="tablist" aria-label="Progress sections" className="flex items-center gap-4 rounded-full bg-[#F5EEE3] p-4">
+       {TABS.map((t) => {
+-        const active = tab === t.id
++        const active = current === t.id
+         return (
+           <button
+             key={t.id}
+@@ -142,7 +48,7 @@ function TabsBarSanctuary({
+             role="tab"
+             aria-selected={active}
+             onClick={() => onChange(t.id)}
+-            className={`u-press h-34 flex-auto whitespace-nowrap rounded-full px-10 text-[12px] font-medium transition-all ${
++            className={`u-press h-40 flex-1 rounded-full text-[14px] font-medium transition-all ${
+               active ? 'bg-white text-[#241503] shadow-sm' : 'text-[#6B5A45] hover:text-[#241503]'
+             }`}
+           >
+@@ -155,194 +61,10 @@ function TabsBarSanctuary({
+ }
+ 
+ /**
+- * A Journey row (U272): the summary only, one tap opens its pop-up. It used
+- * to unfold in place as an accordion; the details now live in
+- * `JourneyDetailSheet`, so the list stays a list.
+- */
+-function SanctuaryJourneyCard({
+-  session,
+-  onOpen,
+-}: {
+-  session: JourneyChatSession
+-  onOpen: () => void
+-}) {
+-  const delta = session.nowScore - session.startScore
+-  const dip = session.mood === 'dip'
+-  const visual = domainVisualOf(session.id)
+-  const DomainIcon = visual.Icon
+-  const pct = Math.min(100, Math.max(8, Math.round((session.chaptersDone / Math.max(session.totalChapters, 1)) * 100)))
+-
+-  return (
+-    <article
+-      data-journey-session={session.id}
+-      data-journey-mood={session.mood}
+-      className="overflow-hidden rounded-[24px] border border-[#EDE5D9] bg-surface-default shadow-[0_8px_24px_-20px_rgba(44,27,10,0.2)]"
+-    >
+-      <button
+-        type="button"
+-        aria-haspopup="dialog"
+-        onClick={onOpen}
+-        className="u-press block w-full text-left"
+-      >
+-        <span className="flex w-full items-center gap-14 p-16">
+-          <span className="relative size-54 shrink-0 overflow-hidden rounded-[16px] bg-[#241503] shadow-sm">
+-            <img src={visual.photo} alt="" className="size-full object-cover" />
+-            <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
+-            <span
+-              aria-hidden="true"
+-              className="absolute bottom-5 right-5 flex size-20 items-center justify-center rounded-full bg-white/92 text-[#331B04] shadow-sm"
+-            >
+-              <DomainIcon size={11} strokeWidth={2.2} />
+-            </span>
+-          </span>
+-
+-          <span className="min-w-0 flex-1">
+-            <span className="flex items-center gap-6">
+-              <span className={`text-[11px] font-semibold ${dip ? 'text-[#B4532A]' : 'text-[#9A5B0C]'}`}>{session.phase}</span>
+-              <span aria-hidden="true" className="text-[11px] text-[#C8BAA6]">·</span>
+-              <span className="truncate text-[12px] tabular-nums text-text-secondary">
+-                {session.chaptersDone} of {session.totalChapters} chapters
+-              </span>
+-            </span>
+-            <span className="mt-2 block truncate text-[17px] font-medium leading-[22px] tracking-[-0.015em] text-[#231910]">
+-              {session.title}
+-            </span>
+-            <span className="mt-2 block truncate text-[12px] text-[#7A6B5C]">{session.flipLabel}</span>
+-          </span>
+-
+-          <span className="flex shrink-0 flex-col items-end gap-6">
+-            <span
+-              className={`inline-flex items-center gap-4 rounded-full px-9 py-3 text-[11px] font-semibold ${
+-                dip ? 'bg-[#FBEAE2] text-[#A84820]' : 'bg-[#EAF5EC] text-[#2E6F3E]'
+-              }`}
+-            >
+-              {dip && <TrendingDown size={11} strokeWidth={2.3} aria-hidden="true" />}
+-              {dip ? 'Dipping' : delta >= 10 ? 'Improving' : 'Steadier'}
+-            </span>
+-            <ChevronRight size={16} aria-hidden="true" className="text-[#B09B82]" />
+-          </span>
+-        </span>
+-        <span className="block px-16 pb-14">
+-          <span className="block h-5 w-full overflow-hidden rounded-full bg-[#F2EAE0]">
+-            <span
+-              className="block h-full rounded-full"
+-              style={{
+-                width: `${pct}%`,
+-                background: dip
+-                  ? 'linear-gradient(90deg, #E07A4B, #C55628)'
+-                  : `linear-gradient(90deg, ${visual.barFrom}, ${visual.barTo})`,
+-              }}
+-            />
+-          </span>
+-        </span>
+-      </button>
+-    </article>
+-  )
+-}
+-
+-/** The Journey pop-up (U272): summary, mood in words, chapters, what helped, then chat. */
+-function JourneyDetailSheet({
+-  session,
+-  onClose,
+-  onChat,
+-  onContinue,
+-  onWatchStory,
+-}: {
+-  session: JourneyChatSession
+-  onClose: () => void
+-  onChat: () => void
+-  onContinue: () => void
+-  onWatchStory?: () => void
+-}) {
+-  const dip = session.mood === 'dip'
+-  return (
+-    <V13Dialog
+-      name={`journey-${session.id}`}
+-      eyebrow={journeyDates(session)}
+-      title={session.title}
+-      onClose={onClose}
+-      footer={<DialogActions label="Talk about this in chat" onChat={onChat} onClose={onClose} />}
+-    >
+-      <p className="text-[14px] leading-[20px] text-[#5C4D3D]">{session.flipLabel}</p>
+-
+-      <div className={`mt-14 rounded-[18px] px-14 py-12 ${dip ? 'bg-[#FCF3ED]' : 'bg-[#FAF5EC]'}`}>
+-        <p className="text-[12px] font-medium text-[#7A6B5C]">How it has felt</p>
+-        <p data-journey-mood-words="" className="mt-2 text-[15px] leading-[21px] text-[#231910]">
+-          {moodInWords(session)}
+-        </p>
+-        <div className="mt-8">
+-          <WellnessGraphV13 points={session.points} tone="light" mood={session.mood} compact />
+-        </div>
+-      </div>
+-
+-      {dip && session.recoveryNote && (
+-        <div data-journey-dip-note="" className="mt-12 flex items-start gap-10 rounded-[16px] bg-[#FDF4EE] px-13 py-11">
+-          <Feather size={14} strokeWidth={2} aria-hidden="true" className="mt-2 shrink-0 text-[#A84820]" />
+-          <p className="text-[13px] leading-[18px] text-[#7D5642]">{session.recoveryNote}</p>
+-        </div>
+-      )}
+-
+-      <p className="mt-18 text-[12px] font-medium text-[#7A6B5C]">Chapters</p>
+-      <ol className="mt-6">
+-        {session.chapterLog.map((ch, i) => (
+-          <li
+-            key={ch.number}
+-            className={`flex min-h-[52px] items-center gap-12 py-8 ${i ? 'border-t border-[#EFE8DD]' : ''}`}
+-          >
+-            <span
+-              aria-hidden="true"
+-              className={`flex size-24 shrink-0 items-center justify-center rounded-full ${
+-                ch.dipped ? 'bg-[#FBE4D8] text-[#B4532A]' : 'bg-[#FFF2D8] text-[#9A5B0C]'
+-              }`}
+-            >
+-              {ch.dipped ? <TrendingDown size={12} strokeWidth={2.4} /> : <Check size={12} strokeWidth={3} />}
+-            </span>
+-            <span className="min-w-0 flex-1">
+-              <span className="block truncate text-[14px] text-[#231910]">
+-                Ch {ch.number} · {ch.title}
+-              </span>
+-              <span className={`block text-[12px] ${ch.dipped ? 'text-[#A85A3A]' : 'text-[#8A7C6D]'}`}>{ch.shift}</span>
+-            </span>
+-            <span className="shrink-0 text-[12px] tabular-nums text-[#8A7C6D]">{ch.minutes} min</span>
+-          </li>
+-        ))}
+-        <li className="flex min-h-[52px] items-center gap-12 border-t border-[#EFE8DD] py-8">
+-          <span aria-hidden="true" className="flex size-24 shrink-0 items-center justify-center rounded-full border border-dashed border-[#C79A52]">
+-            <span className="size-6 rounded-full bg-[#D69E02]" />
+-          </span>
+-          <span className="min-w-0 flex-1 truncate text-[14px] text-[#7A4A0B]">
+-            Up next · Ch {session.nextChapter.number} · {session.nextChapter.title}
+-          </span>
+-          <span className="shrink-0 text-[12px] tabular-nums text-[#9A5B0C]">{session.nextChapter.minutes} min</span>
+-        </li>
+-      </ol>
+-
+-      <div className="mt-16 flex items-center gap-10 rounded-[14px] bg-[#FAF5EC] px-12 py-10 text-[13px]">
+-        <Sparkles size={14} aria-hidden="true" className="shrink-0 text-[#A86209]" />
+-        <span className="min-w-0 flex-1 text-[#6B5A49]">
+-          What helped most: <strong className="font-semibold text-[#231910]">{session.topDriver}</strong>
+-        </span>
+-      </div>
+-
+-      <div className="mt-14 flex flex-wrap gap-x-18 gap-y-4">
+-        <button type="button" onClick={onContinue} className="u-press inline-flex min-h-[44px] items-center gap-6 text-[13px] font-medium text-[#8A4B08]">
+-          <Play size={12} fill="currentColor" aria-hidden="true" />
+-          {dip ? 'Gentle' : 'Continue'} Ch {session.nextChapter.number} · {session.nextChapter.minutes} min
+-        </button>
+-        {onWatchStory && (
+-          <button type="button" onClick={onWatchStory} className="u-press inline-flex min-h-[44px] items-center text-[13px] font-medium text-[#8A4B08]">
+-            Watch your story
+-          </button>
+-        )}
+-      </div>
+-    </V13Dialog>
+-  )
+-}
+-
+-/**
+- * Design Version 13 Progress — Locked to `v2` Sanctuary with 3 Demo/Lifecycle States
+- * (`First time` | `Active` | `Rough`), Aurelia brand gradient accents, expressive
+- * interactive spline charts, and cinematic full-bleed `StoryV13`.
++ * Design v13 Progress (U274, J370): Overview, a calm story in Aurelia's own
++ * voice, and Journeys, one card per journey with its plan inside it. The
++ * First time / Active / Rough preview is a demo control and lives in the
++ * page's quiet "Preview state" menu, not here.
+  */
+ export default function ProgressV13({
+   demoState = 'active',
+@@ -357,10 +79,6 @@ export default function ProgressV13({
+ }) {
+   const navigate = useNavigate()
+   const [storyOpen, setStoryOpen] = useState(false)
+-  // U272: Journey details open as pop-ups, not accordions.
+-  const [detailsOpen, setDetailsOpen] = useState(false)
+-  const [patternOpen, setPatternOpen] = useState(false)
+-  const [openJourneyId, setOpenJourneyId] = useState<string | null>(null)
+   const [adaptation, setAdaptation] = useState<AdaptationNotice | null>(() =>
+     summarizeAdaptationNotice(onboardingAnswers()?.wearable),
+   )
+@@ -381,9 +99,6 @@ export default function ProgressV13({
+   )
+   const calm = useMemo(() => buildCalmOverview(overview), [overview])
+ 
+-
+-  const openJourney = overview.journeys.find((j) => j.id === openJourneyId) ?? null
+-
+   function resumePausedSources() {
+     if (!adaptation?.pausedIds.length) return
+     const wearable = onboardingAnswers()?.wearable
+@@ -399,40 +114,58 @@ export default function ProgressV13({
+   }
+ 
+   const isFirstTime = demoState === 'first_time'
+-  const isRough = demoState === 'rough'
+ 
+-  // U269: a tiny, untruncated note under the Overview story, not a card at the top.
+-  const adaptationStrip = !isFirstTime && adaptation && (
+-    <p
+-      data-v13-adaptation-cue={adaptation.tone}
+-      className="px-4 text-[12px] leading-[18px] text-[#8A7C6D]"
+-    >
+-      {sourceNoteText(adaptation)}{' '}
+-      {adaptation.tone === 'paused' ? (
++  // One quiet row at the foot of Overview: where the readings come from, and the
++  // way into Data sources. "Waiting for fresh readings" and the like fold into it.
++  const note = isFirstTime
++    ? 'Have a watch or ring? Aurelia can read your sleep from it.'
++    : adaptation
++      ? sourceNoteText(adaptation)
++      : 'Based on your check-ins and chats.'
++  const sourceRow = (
++    <div data-v13-sources-row={adaptation?.tone ?? 'none'} className="flex flex-col gap-2 px-4">
++      <p data-v13-adaptation-cue={adaptation?.tone} className="text-[12px] leading-[18px] text-[#8A7C6D]">
++        {note}
++      </p>
++      <div className="flex flex-wrap gap-x-16">
++        {!isFirstTime && adaptation?.tone === 'paused' && (
++          <button type="button" onClick={resumePausedSources} className="u-press inline-flex min-h-[44px] items-center text-[13px] font-medium text-[#8A4B08]">
++            Resume
++          </button>
++        )}
+         <button
+           type="button"
+-          onClick={resumePausedSources}
+-          className="u-press font-medium text-[#8A4B08] underline decoration-[#E9C98E] underline-offset-4"
++          data-v13-open-sources=""
++          onClick={() => onTabChange('Connect')}
++          className="u-press inline-flex min-h-[44px] items-center gap-4 text-[13px] font-medium text-[#8A4B08]"
+         >
+-          Resume
++          Data sources
++          <ChevronRight size={14} aria-hidden="true" />
+         </button>
+-      ) : (
++      </div>
++    </div>
++  )
++
++  if (tab === 'Connect') {
++    return (
++      <div data-v13-progress="v3" data-v13-demo-state={demoState}>
+         <button
+           type="button"
+-          onClick={() => onTabChange('Connect')}
+-          className="u-press font-medium text-[#8A4B08] underline decoration-[#E9C98E] underline-offset-4"
++          onClick={() => onTabChange('Overview')}
++          className="u-press -ml-4 inline-flex min-h-[44px] items-center gap-6 px-4 text-[14px] font-medium text-[#5C4D3D]"
+         >
+-          {adaptation.tone === 'permission_needed' ? 'Fix' : adaptation.tone === 'stale' ? 'Check' : 'Data sources'}
++          <ArrowLeft size={16} aria-hidden="true" />
++          Progress
+         </button>
+-      )}
+-    </p>
+-  )
++        <DataSourcesV13 variant={2} onRequest={onRequestSource} />
++      </div>
++    )
++  }
+ 
+   return (
+-    <div data-v13-progress="v2" data-v13-variant="sanctuary" data-v13-demo-state={demoState}>
+-      <TabsBarSanctuary tab={tab} onChange={onTabChange} />
++    <div data-v13-progress="v3" data-v13-demo-state={demoState}>
++      <TabsBar tab={tab} onChange={onTabChange} />
+ 
+-      {/* TAB 1 — OVERVIEW */}
+       {tab === 'Overview' && (
+         <div key={`overview-${demoState}`} data-v13-overview={demoState} className="u-stagger mt-20 flex flex-col gap-18">
+           <CalmOverviewV13
+@@ -443,280 +176,17 @@ export default function ProgressV13({
+                 ? navigate(`/chat/${calm.next.slug}`)
+                 : navigate(buildChatStateUrl({ state: 'empty', from: 'home' }))
+             }
+-            sourceNote={isFirstTime ? (
+-              <p className="px-4 text-[12px] leading-[18px] text-[#8A7C6D]">
+-                Have a watch or ring?{' '}
+-                <button
+-                  type="button"
+-                  onClick={() => onTabChange('Connect')}
+-                  className="u-press font-medium text-[#8A4B08] underline decoration-[#E9C98E] underline-offset-4"
+-                >
+-                  Connect it in Data sources
+-                </button>
+-              </p>
+-            ) : (
+-              adaptationStrip
+-            )}
++            voice={<AiVoiceV13 key={demoState} model={overview} />}
++            sourceNote={sourceRow}
+           />
+         </div>
+       )}
+ 
+-      {/* TAB 2 — JOURNEY (multi-chapter chat sessions, or starter journeys on First time) */}
+-      {tab === 'Analytics' && (
+-        <div key={`journey-${demoState}`} data-v13-journey-list={demoState} className="u-stagger mt-20 flex flex-col gap-16">
+-          {isFirstTime ? (
+-            <>
+-              <section
+-                data-v13-journey-empty=""
+-                className="rounded-[24px] border border-[#EDE5D9] bg-surface-default p-20 shadow-[0_12px_32px_-24px_rgba(44,27,10,0.2)]"
+-              >
+-                <span
+-                  aria-hidden="true"
+-                  className="flex size-40 items-center justify-center rounded-[14px] text-[#331B04]"
+-                  style={{ background: 'linear-gradient(135deg, #FFE682 0%, #FFB25E 100%)' }}
+-                >
+-                  <Compass size={19} strokeWidth={1.85} />
+-                </span>
+-                <h2 className="mt-14 text-[20px] font-medium leading-[26px] text-[#231910]">
+-                  No multi-chapter journeys yet
+-                </h2>
+-                <p className="mt-6 text-[13px] leading-[19px] text-[#7A6B5C]">
+-                  Once a chat reaches 2+ chapters, it unlocks its own trajectory and chapter timeline here. Pick a starting point below or chat freely.
+-                </p>
+-              </section>
+-
+-              <div className="flex flex-col gap-10">
+-                <p className="text-[12px] font-medium text-[#7A6B5C]">Popular places to start</p>
+-                {STARTER_JOURNEYS.map((starter) => (
+-                  <button
+-                    key={starter.id}
+-                    type="button"
+-                    onClick={() =>
+-                      navigate(
+-                        buildChatStateUrl({
+-                          state: 'empty',
+-                          from: 'feeling',
+-                          feelings: [starter.feelingId],
+-                          ask: starter.ask,
+-                        }),
+-                      )
+-                    }
+-                    className="u-press flex items-center gap-14 rounded-[22px] border border-[#EDE5D9] bg-surface-default p-14 text-left shadow-[0_8px_24px_-20px_rgba(44,27,10,0.18)]"
+-                  >
+-                    <div className="relative size-48 shrink-0 overflow-hidden rounded-[14px] bg-[#241503]">
+-                      <img src={starter.photo} alt="" className="size-full object-cover" />
+-                      <span
+-                        aria-hidden="true"
+-                        className="absolute bottom-4 right-4 flex size-18 items-center justify-center rounded-full bg-white/92 text-[#331B04]"
+-                      >
+-                        <starter.Icon size={10} strokeWidth={2.2} />
+-                      </span>
+-                    </div>
+-                    <div className="min-w-0 flex-1">
+-                      <p className="truncate text-[15px] font-medium text-[#231910]">{starter.title}</p>
+-                      <p className="mt-2 truncate text-[12px] text-[#7A6B5C]">{starter.line}</p>
+-                    </div>
+-                    <span className="inline-flex h-32 shrink-0 items-center gap-4 rounded-full bg-[#FAF4E8] px-12 text-[12px] font-semibold text-[#331B04]">
+-                      Start <ArrowRight size={11} aria-hidden="true" />
+-                    </span>
+-                  </button>
+-                ))}
+-              </div>
+-            </>
+-          ) : (
+-            <>
+-              {adaptationStrip}
+-
+-              <div className="flex items-baseline justify-between gap-10">
+-                <p className="text-[13px] text-text-secondary">
+-                  <strong className="font-medium text-text-primary">
+-                    {overview.journeys.length} multi-chapter chat sessions
+-                  </strong>{' '}
+-                  {isRough ? 'in gentle recovery' : 'in progress'}
+-                </p>
+-                <button
+-                  type="button"
+-                  onClick={() => onTabChange('Overview')}
+-                  className="u-press shrink-0 text-[12px] font-medium text-[#8A5A1E]"
+-                >
+-                  All chats →
+-                </button>
+-              </div>
+-
+-              <div className="flex flex-col gap-12">
+-                {overview.journeys.map((session) => (
+-                  <SanctuaryJourneyCard key={session.id} session={session} onOpen={() => setOpenJourneyId(session.id)} />
+-                ))}
+-              </div>
+-
+-              <p className="text-[12px] leading-[17px] text-text-secondary">
+-                Only chat sessions with 2+ completed chapters appear here. Quick or exploratory chats are accumulated in Overview.
+-              </p>
+-
+-              {/* Patterns & Emotional Word Shift */}
+-              <section
+-                aria-label="Your rhythm and word shift"
+-                data-v13-patterns=""
+-                className="overflow-hidden rounded-[24px] border border-[#EDE5D9] bg-surface-default shadow-[0_12px_32px_-24px_rgba(44,27,10,0.2)]"
+-              >
+-                <button
+-                  type="button"
+-                  aria-haspopup="dialog"
+-                  data-v13-pattern-open=""
+-                  onClick={() => setPatternOpen(true)}
+-                  className="u-press flex w-full items-start gap-12 p-16 text-left"
+-                >
+-                  <span
+-                    aria-hidden="true"
+-                    className={`flex size-38 shrink-0 items-center justify-center rounded-[13px] ${
+-                      isRough ? 'bg-[#FBEAE2] text-[#A84820]' : 'bg-[#FFF2D6] text-[#9A5B0C]'
+-                    }`}
+-                  >
+-                    <Clock size={17} strokeWidth={1.85} />
+-                  </span>
+-                  <span className="block min-w-0 flex-1">
+-                    <span className={`block text-[11px] font-semibold ${isRough ? 'text-[#B4532A]' : 'text-[#9A5B0C]'}`}>
+-                      When you tend to dip
+-                    </span>
+-                    <span className="block mt-2 text-[15px] font-medium leading-[20px] text-[#231910]">
+-                      {overview.triggerPattern.window}
+-                    </span>
+-                    <span className="block mt-3 line-clamp-2 text-[12px] leading-[17px] text-[#7A6B5C]">
+-                      {overview.triggerPattern.detail}
+-                    </span>
+-                  </span>
+-                  <ChevronRight size={16} aria-hidden="true" className="mt-2 shrink-0 text-[#B09B82]" />
+-                </button>
+-
+-                <div className="border-t border-[#F1E9DD] bg-[#FCF9F3] px-16 py-13">
+-                  <p className="text-[11px] font-medium text-[#8A7C6D]">In your words</p>
+-                  <div className="mt-8 flex flex-wrap items-center gap-6">
+-                    {overview.wordShift.earlier.map((word) => (
+-                      <span
+-                        key={word}
+-                        className="rounded-full bg-[#EFE7DB] px-10 py-4 text-[12px] font-medium text-[#6B5A49]"
+-                      >
+-                        {word}
+-                      </span>
+-                    ))}
+-                    <ArrowRight size={13} className="mx-2 text-[#B09B82]" aria-hidden="true" />
+-                    {overview.wordShift.now.map((word) => (
+-                      <span
+-                        key={word}
+-                        className={`rounded-full px-10 py-4 text-[12px] font-semibold ${
+-                          isRough ? 'bg-[#FBEAE2] text-[#A84820]' : 'bg-[#E8F4EA] text-[#2E6F3E]'
+-                        }`}
+-                      >
+-                        {word}
+-                      </span>
+-                    ))}
+-                  </div>
+-                </div>
+-              </section>
+-
+-              {/* Full trajectory & check-ins: a row that opens a pop-up (U272) */}
+-              <button
+-                type="button"
+-                aria-haspopup="dialog"
+-                data-v13-trajectory-open=""
+-                onClick={() => setDetailsOpen(true)}
+-                className="u-press flex min-h-[56px] w-full items-center justify-between rounded-[22px] border border-[#EDE5D9] bg-surface-default px-16 text-left text-[14px] font-medium text-[#5C4D3D]"
+-              >
+-                <span>Full trajectory &amp; check-ins</span>
+-                <ChevronRight size={16} aria-hidden="true" className="text-[#B09B82]" />
+-              </button>
+-            </>
+-          )}
+-        </div>
+-      )}
+-
+-      {/* TAB 3 — PLAN (v2 Sanctuary) */}
+-      {tab === 'Plan' && <PlanV13 variant={2} demoState={demoState} />}
+-
+-      {/* TAB 4 — DATA SOURCES (v2 Sanctuary with universal toggles) */}
+-      {tab === 'Connect' && <DataSourcesV13 variant={2} onRequest={onRequestSource} />}
+-
+-      {openJourney && (
+-        <JourneyDetailSheet
+-          session={openJourney}
+-          onClose={() => setOpenJourneyId(null)}
+-          onChat={() => navigate(journeyChatUrl(openJourney))}
+-          onContinue={() => navigate(`/chat/${openJourney.slug}`)}
+-          onWatchStory={
+-            openJourney.isPrimary
+-              ? () => {
+-                  setOpenJourneyId(null)
+-                  setStoryOpen(true)
+-                }
+-              : undefined
+-          }
+-        />
+-      )}
+-
+-      {patternOpen && (
+-        <V13Dialog
+-          name="pattern"
+-          eyebrow="When you tend to dip"
+-          title={overview.triggerPattern.window}
+-          onClose={() => setPatternOpen(false)}
+-          footer={<DialogActions label="Talk about this in chat" onChat={() => navigate(patternChatUrl(overview.triggerPattern))} onClose={() => setPatternOpen(false)} />}
+-        >
+-          <p className="text-[15px] leading-[22px] text-[#231910]">{overview.triggerPattern.detail}</p>
+-          <p className="mt-18 text-[12px] font-medium text-[#7A6B5C]">In your words</p>
+-          <p className="mt-4 text-[14px] leading-[20px] text-[#5C4D3D]">
+-            Earlier you said {listWords(overview.wordShift.earlier)}; lately, {listWords(overview.wordShift.now)}.
+-          </p>
+-          <p className="mt-14 text-[13px] leading-[19px] text-[#7A6B5C]">
+-            Nothing here is a verdict. Aurelia uses it to time the gentler chapters for when they help most.
+-          </p>
+-        </V13Dialog>
+-      )}
+-
+-      {detailsOpen && (
+-        <V13Dialog
+-          name="trajectory"
+-          eyebrow="From your own check-ins"
+-          title="Full trajectory & check-ins"
+-          onClose={() => setDetailsOpen(false)}
+-          footer={<DialogActions label="Talk about this in chat" onChat={() => navigate(TRAJECTORY_CHAT_URL)} onClose={() => setDetailsOpen(false)} />}
+-        >
+-          <Suspense fallback={<div className="h-[320px] rounded-16 bg-surface-default" />}>
+-            <ProgressAnalyticsV6 />
+-          </Suspense>
+-          <h3 className="mt-20 text-[16px] font-medium text-text-primary">In your words</h3>
+-          <FeelingProgress />
+-        </V13Dialog>
++      {(tab === 'Analytics' || tab === 'Plan') && (
++        <JourneysV13 key={`journeys-${demoState}`} sessions={overview.journeys} demoState={demoState} />
+       )}
+ 
+       {storyOpen && <StoryV13 overview={overview} onClose={() => setStoryOpen(false)} />}
+     </div>
+   )
+ }
+-
+-function listWords(words: readonly string[]): string {
+-  const low = words.map((w) => `“${w.toLowerCase()}”`)
+-  return low.length > 1 ? `${low.slice(0, -1).join(', ')} and ${low[low.length - 1]}` : (low[0] ?? '')
+-}
+-
+-function DialogActions({ label, onChat, onClose }: { label: string; onChat: () => void; onClose: () => void }) {
+-  return (
+-    <div className="flex flex-col gap-8">
+-      <button
+-        type="button"
+-        data-autofocus=""
+-        onClick={onChat}
+-        className="u-press inline-flex h-48 w-full items-center justify-center gap-8 rounded-full bg-[#331B04] text-[14px] font-semibold text-white"
+-      >
+-        <MessageCircle size={16} aria-hidden="true" />
+-        {label}
+-      </button>
+-      <button
+-        type="button"
+-        onClick={onClose}
+-        className="u-press inline-flex h-44 w-full items-center justify-center rounded-full text-[14px] font-medium text-[#5C4D3D]"
+-      >
+-        Close
+-      </button>
+-    </div>
+-  )
+-}
+diff --git a/src/v13/RecentChatsV13.tsx b/src/v13/RecentChatsV13.tsx
+index e58a908..49dfa9c 100644
+--- a/src/v13/RecentChatsV13.tsx
++++ b/src/v13/RecentChatsV13.tsx
+@@ -1,20 +1,23 @@
+-import { ChevronRight } from 'lucide-react'
+ import { useState } from 'react'
+ import { Link } from 'react-router-dom'
+ import { AureliaLogo } from '../components/ui/AureliaLogo'
+-import { readRecentChats, recentChatRows } from './recentChats'
++import { ChatSummaryV13 } from './ChatSummaryV13'
++import { readRecentChats, recentChatRows, type RecentChat } from './recentChats'
+ 
+ /**
+  * v13 Home / Create "Recent" (U272): your last three conversations with
+  * Aurelia, each a 60px row on one white card with hairline dividers: the gold
+- * mark, the first brief on one line, when and what it made, a chevron.
++ * mark, the first brief on one line, when and what it made, Summary (U274: the chevron gave way to it).
+  *
+  * Empty keeps the heading and one quiet line rather than hiding: Create is
+  * where conversations start, and saying they will collect here is what tells
+  * someone Aurelia keeps them. No "See all": there is no list of chats yet.
+  */
+ export default function RecentChatsV13() {
+-  const [rows] = useState(() => recentChatRows(readRecentChats(), Date.now()))
++  const [chats] = useState(() => readRecentChats())
++  const [rows] = useState(() => recentChatRows(chats, Date.now()))
++  // U274: each row also opens that chat's Summary.
++  const [summaryOf, setSummaryOf] = useState<RecentChat | null>(null)
+   return (
+     <section data-v13-recent-chats={rows.length ? 'list' : 'empty'} aria-labelledby="v13-recent" className="mt-32 text-left">
+       <h2 id="v13-recent" className="text-style-title-large text-text-primary">
+@@ -27,11 +30,11 @@ export default function RecentChatsV13() {
+       ) : (
+         <ul className="mt-14 rounded-[20px] border border-border-subtle bg-surface-default px-16">
+           {rows.map((row, i) => (
+-            <li key={row.id} className={i ? 'border-t border-[#EFE8DD]' : ''}>
++            <li key={row.id} className={`flex items-center gap-4 ${i ? 'border-t border-[#EFE8DD]' : ''}`}>
+               <Link
+                 to={row.href}
+                 data-v13-recent-chat={row.id}
+-                className="u-press flex min-h-[60px] items-center gap-12 py-10 text-text-primary"
++                className="u-press flex min-h-[60px] min-w-0 flex-1 items-center gap-12 py-10 text-text-primary"
+               >
+                 <span
+                   aria-hidden="true"
+@@ -43,12 +46,22 @@ export default function RecentChatsV13() {
+                   <span className="text-style-body-small truncate">{row.title}</span>
+                   <span className="text-style-caption mt-2 truncate text-text-secondary">{row.meta}</span>
+                 </span>
+-                <ChevronRight size={17} className="shrink-0 text-[#C98A00]" aria-hidden="true" />
+               </Link>
++              <button
++                type="button"
++                aria-haspopup="dialog"
++                aria-label={`Summary of “${row.title}”`}
++                data-v13-recent-summary={row.id}
++                onClick={() => setSummaryOf(chats.find((c) => c.id === row.id) ?? null)}
++                className="u-press -mr-8 flex h-44 shrink-0 items-center rounded-full px-10 text-[12px] font-semibold text-[#8A4B08]"
++              >
++                Summary
++              </button>
+             </li>
+           ))}
+         </ul>
+       )}
++      {summaryOf && <ChatSummaryV13 chat={summaryOf} onClose={() => setSummaryOf(null)} />}
+     </section>
+   )
+ }
+diff --git a/src/v13/aiVoice.ts b/src/v13/aiVoice.ts
+new file mode 100644
+index 0000000..da23556
+--- /dev/null
++++ b/src/v13/aiVoice.ts
+@@ -0,0 +1,156 @@
++/**
++ * v13 Progress → Overview in Aurelia's own voice (U274, J370).
++ *
++ * Three short blocks the business owner already saw as a proposal:
++ *  - "What I noticed": one or two plain-language insights, each with a quiet
++ *    line saying what it was read from ("from 6 check-ins and 3 chats");
++ *  - "Did I get that right?": a one-tap yes or a one-tap correction, kept on
++ *    this device, that changes the wording ("You told me…");
++ *  - "What I'll adjust next": one sentence built from the brain's steer() on
++ *    the check-ins and the journey's next chapter.
++ * No scores, no analytics words. Rough is written to be kind first.
++ *
++ * Pure apart from the feedback in storage; no React.
++ */
++import { z } from 'zod'
++import { steer, type CheckIn as SteerCheckIn } from '../brain'
++import { readJson, writeJson } from '../lib/storage'
++import type { ProgressDemoState, WellnessOverviewModel } from './progressSessions'
++
++export const VOICE_FEEDBACK_KEY = 'aurelia.v13.noticedFeedback'
++
++export interface Noticed {
++  text: string
++  /** "from 6 check-ins and 3 chats" */
++  source: string
++}
++
++export interface Correction {
++  id: string
++  /** What the person taps: "It’s been harder than that". */
++  label: string
++  /** How the first insight reads afterwards, in Aurelia's voice. */
++  rewrite: string
++}
++
++/** 'yes' after 👍, a correction id after ✏️, null before either. */
++export type VoiceFeedback = 'yes' | string | null
++
++export interface AiVoice {
++  noticed: Noticed[]
++  /** Null when there is nothing to confirm yet. */
++  confirm: { question: string; corrections: Correction[] } | null
++  /** Shown after 👍 or a correction. */
++  thanks: string | null
++  adjust: string
++}
++
++const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
++
++export function sourceLine(checkIns: number, chats: number): string {
++  if (checkIns === 0 && chats === 0) return 'from your first answers'
++  const parts = [checkIns ? plural(checkIns, 'check-in', 'check-ins') : null, chats ? plural(chats, 'chat', 'chats') : null].filter(Boolean)
++  return `from ${parts.join(' and ')}`
++}
++
++/** A small, honest steer history per state: mood before → after on a 0–10 scale. */
++const HISTORY: Record<ProgressDemoState, SteerCheckIn[]> = {
++  first_time: [],
++  active: [
++    { chapter: 5, before: 4, after: 6, lead: 'breath' },
++    { chapter: 6, before: 5, after: 6, lead: 'breath' },
++  ],
++  rough: [
++    { chapter: 2, before: 5, after: 6, lead: 'breath' },
++    { chapter: 3, before: 4, after: 2, lead: 'breath' },
++  ],
++}
++
++const CORRECTIONS: Record<ProgressDemoState, Correction[]> = {
++  first_time: [
++    { id: 'days', label: 'It’s more my days than my nights', rewrite: 'You told me it’s your days more than your nights, so I’ll start there.' },
++    { id: 'unsure', label: 'I’m not sure yet', rewrite: 'You’re not sure yet, and that’s fine. We’ll find it together as we go.' },
++  ],
++  active: [
++    { id: 'harder', label: 'It’s been harder than that', rewrite: 'You told me it’s been harder than it looks, so I won’t read too much into the good nights.' },
++    { id: 'work', label: 'It’s more about work than sleep', rewrite: 'You told me work is the bigger weight, so I’ll lean on the after-work chapters.' },
++  ],
++  rough: [
++    { id: 'worse', label: 'It’s heavier than that', rewrite: 'You told me it’s heavier than I said. Thank you for telling me. We’ll go as slowly as you need.' },
++    { id: 'better', label: 'It’s getting a bit better', rewrite: 'You told me it’s easing a little. I’m glad. We’ll keep things light for a few more days anyway.' },
++  ],
++}
++
++function adjustSentence(state: ProgressDemoState, model: WellnessOverviewModel, feedback: VoiceFeedback): string {
++  const journey = model.journeys.find((j) => j.isPrimary) ?? model.journeys.find((j) => j.mood === 'dip') ?? model.journeys[0]
++  const planned = { chapter: journey?.nextChapter.number ?? 1, minutes: journey?.nextChapter.minutes ?? 5, lead: 'breath', skipRepeat: false }
++  const s = steer(HISTORY[state], { next: planned, alternates: ['breath', 'body-scan'] })
++  const minutes = s.next?.minutes ?? planned.minutes
++  const title = journey?.nextChapter.title
++  if (feedback === 'worse' || feedback === 'harder') {
++    return `I’ll keep your next chapters short and soft, about ${Math.max(3, minutes - 2)} minutes, and check in with you before anything new.`
++  }
++  switch (s.change) {
++    case 'referral':
++      return 'I’d like you to have a person on your side too, so I’ll show you where to find one, and your chapters stay here alongside.'
++    case 'dose-down':
++      return `Last time left you feeling lower, so your next chapter will be shorter and gentler: ${minutes} minutes, nothing to keep up with.`
++    case 'swap':
++      return `The same practice hasn’t shifted much lately, so next time I’ll try something different at the same length.`
++    case 'pace-up':
++      return `You’ve been lifting after each chapter, so I’ll move on a little sooner${title ? `: ${title} is next` : ''}.`
++    case 'keep':
++      if (state === 'first_time') return `I’ll keep your first chapters short, about ${minutes} minutes, until I know what suits you.`
++      return `Your plan holds: ${title ? `${title}, ` : ''}${minutes} minutes, and I’ll adjust after your next check-in.`
++  }
++}
++
++export function buildAiVoice(model: WellnessOverviewModel, feedback: VoiceFeedback = null): AiVoice {
++  const state = model.demoState
++  const checkIns = state === 'first_time' ? 0 : model.totalChaptersCompleted
++  const chats = state === 'first_time' ? 0 : model.totalChats
++  const source = sourceLine(checkIns, chats)
++
++  let noticed: Noticed[]
++  let question: string
++  if (state === 'first_time') {
++    noticed = [{ text: 'You came here wanting calmer nights and a quieter mind. After a few chats I’ll tell you what I see, in plain words.', source }]
++    question = 'Is that what you’d like help with?'
++  } else if (state === 'rough') {
++    noticed = [
++      { text: 'Your nights have been shorter this week, and the days have felt heavier because of it. That’s a lot to carry, and it isn’t a step back.', source },
++      { text: 'Short breathing breaks still helped, even on the hardest evenings.', source: sourceLine(Math.min(3, checkIns), 0) },
++    ]
++    question = 'Did I get that right?'
++  } else {
++    noticed = [
++      { text: 'You’ve been sleeping more steadily on nights you do the slow-breathing chapter.', source },
++      { text: 'Midweek evenings are when work tends to stay with you.', source: sourceLine(0, chats) },
++    ]
++    question = 'Did I get that right?'
++  }
++
++  const corrections = CORRECTIONS[state]
++  const picked = feedback && feedback !== 'yes' ? corrections.find((c) => c.id === feedback) : undefined
++  if (picked) noticed = [{ text: picked.rewrite, source: 'from what you told me' }, ...noticed.slice(1)]
++
++  return {
++    noticed,
++    confirm: feedback ? null : { question, corrections },
++    thanks: feedback === 'yes' ? 'Thank you. I’ll keep going this way.' : picked ? 'Thank you, I’ve changed it.' : null,
++    adjust: adjustSentence(state, model, feedback),
++  }
++}
++
++const feedbackSchema = z.record(z.string(), z.string())
++
++export function readVoiceFeedback(state: ProgressDemoState): VoiceFeedback {
++  return readJson<Record<string, string>>(VOICE_FEEDBACK_KEY, feedbackSchema, {})[state] ?? null
++}
++
++export function writeVoiceFeedback(state: ProgressDemoState, value: VoiceFeedback): void {
++  const all = readJson<Record<string, string>>(VOICE_FEEDBACK_KEY, feedbackSchema, {})
++  if (value === null) delete all[state]
++  else all[state] = value
++  writeJson(VOICE_FEEDBACK_KEY, all)
++}
+diff --git a/src/v13/chatSummary.ts b/src/v13/chatSummary.ts
+new file mode 100644
+index 0000000..847e8de
+--- /dev/null
++++ b/src/v13/chatSummary.ts
+@@ -0,0 +1,111 @@
++/**
++ * v13 per-chat Summary (U274, J370): what one conversation with Aurelia
++ * amounted to, built only from what the thread stored.
++ *
++ * Read from a `RecentChat` record (Home's Recent rows, `/chat?thread=`) or
++ * from the live thread on /chat, which is turned into the same record first.
++ * Every field says honestly when the data is not there: a thread with no
++ * check-in says "No check-in for this chat yet", never an invented feeling.
++ *
++ * Pure: no React, no storage.
++ */
++import type { RecentChat } from './recentChats'
++
++export interface ChatCheckIn {
++  /** Mood words, before and after (e.g. "Tense" → "Calmer"). */
++  before: string
++  after: string
++  /** What the person said helped, if they said. */
++  helped?: string
++}
++
++export interface ChatSummaryJourney {
++  slug: string
++  name: string
++  where: string
++}
++
++export interface ChatSummary {
++  id: string
++  /** The brief, in plain words. */
++  asked: string
++  /** "A 12-min sleep session", or the honest empty line. */
++  made: string
++  madeMinutes: number | null
++  feeling: string
++  helped: string
++  journey: string
++  next: string
++  /** Continue this chat. */
++  continueHref: string
++  /** Play, only when the thread made something playable. */
++  playHref: string | null
++  /** True when the thread has any data at all beyond the brief. */
++  hasOutcome: boolean
++}
++
++const BRIEF_MAX = 220
++
++/** The first brief, plain: whitespace folded, a long one cut at a word with "…". */
++export function plainBrief(text: string): string {
++  const one = text.replace(/\s+/g, ' ').trim()
++  if (one.length <= BRIEF_MAX) return one
++  const cut = one.slice(0, BRIEF_MAX)
++  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), 80))}…`
++}
++
++/** "a 12-min sleep session" → 12. */
++export function minutesOf(made: string | undefined): number | null {
++  const m = made?.match(/(\d+)\s*-?\s*min/)
++  return m ? Number(m[1]) : null
++}
++
++function capitalise(s: string): string {
++  return s ? s[0].toUpperCase() + s.slice(1) : s
++}
++
++export function buildChatSummary(
++  chat: RecentChat,
++  opts: { checkIn?: ChatCheckIn | null; journeys?: readonly ChatSummaryJourney[] } = {},
++): ChatSummary {
++  const madeMinutes = minutesOf(chat.made)
++  const playSlug = chat.playSlug ?? chat.slug ?? null
++  const journey = chat.slug ? opts.journeys?.find((j) => j.slug === chat.slug) : undefined
++  const checkIn = opts.checkIn ?? null
++  const made = chat.made ? capitalise(chat.made) : 'Nothing made yet. Aurelia is still listening.'
++
++  let next: string
++  if (!chat.made) next = 'Tell Aurelia a little more, and it will make your session.'
++  else if (!checkIn) next = 'Play it when you have a quiet moment, then say how it felt.'
++  else if (journey) next = `Carry on with ${journey.name.toLowerCase()}: ${journey.where.toLowerCase()} is next.`
++  else next = 'Play it again tonight, or ask for a gentler version.'
++
++  return {
++    id: chat.id,
++    asked: plainBrief(chat.title),
++    made,
++    madeMinutes,
++    feeling: checkIn ? `${checkIn.before} → ${checkIn.after}` : 'No check-in for this chat yet',
++    helped: checkIn?.helped ?? (checkIn ? 'You didn’t say what helped' : 'Not known yet: it shows here after a check-in'),
++    journey: journey ? `${journey.name} · ${journey.where}` : 'Not part of a journey yet',
++    next,
++    continueHref: chat.slug ? `/chat/${chat.slug}` : `/chat?thread=${encodeURIComponent(chat.id)}`,
++    playHref: chat.made && playSlug ? `/play/${playSlug}` : null,
++    hasOutcome: Boolean(chat.made || checkIn),
++  }
++}
++
++/** A 0–100 feeling on the journey's own scale, in one word. */
++export function feelingWord(score: number): string {
++  if (score < 40) return 'Heavy'
++  if (score < 50) return 'Tense'
++  if (score < 60) return 'Unsettled'
++  if (score < 70) return 'Calmer'
++  return 'Settled'
++}
++
++/** The check-ins of the journey a thread belongs to, as one before → after. */
++export function checkInFromJourney(session: { startScore: number; nowScore: number; topDriver: string; chaptersDone: number }): ChatCheckIn | null {
++  if (session.chaptersDone < 1) return null
++  return { before: feelingWord(session.startScore), after: feelingWord(session.nowScore), helped: session.topDriver }
++}
+diff --git a/src/v13/chatSummaryDialog.test.tsx b/src/v13/chatSummaryDialog.test.tsx
+new file mode 100644
+index 0000000..db8552e
+--- /dev/null
++++ b/src/v13/chatSummaryDialog.test.tsx
+@@ -0,0 +1,47 @@
++import { act, fireEvent, render, screen } from '@testing-library/react'
++import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
++import { beforeEach, describe, expect, it } from 'vitest'
++import RecentChatsV13 from './RecentChatsV13'
++import { RECENT_CHATS_KEY, type RecentChat } from './recentChats'
++
++function Where() {
++  const l = useLocation()
++  return <p data-testid="where">{l.pathname + l.search}</p>
++}
++
++const CHAT: RecentChat = { id: 't42', title: 'Help me wind down after work', at: Date.now() - 60_000, messages: [{ from: 'user', text: 'Help me wind down after work', at: 1 }] }
++
++describe('v13 chat Summary pop-up (U274)', () => {
++  beforeEach(() => {
++    localStorage.clear()
++    localStorage.setItem(RECENT_CHATS_KEY, JSON.stringify([CHAT]))
++  })
++
++  it('opens from a Recent row as an accessible modal and Continue reopens the thread', () => {
++    render(
++      <MemoryRouter initialEntries={['/home']}>
++        <Routes>
++          <Route path="/home" element={<RecentChatsV13 />} />
++          <Route path="/chat" element={<Where />} />
++        </Routes>
++      </MemoryRouter>,
++    )
++    const opener = screen.getByRole('button', { name: 'Summary of “Help me wind down after work”' })
++    expect(opener.getAttribute('aria-haspopup')).toBe('dialog')
++    opener.focus()
++    act(() => fireEvent.click(opener))
++    const dialog = screen.getByRole('dialog', { name: 'This chat so far' })
++    expect(dialog.getAttribute('aria-modal')).toBe('true')
++    expect(dialog.textContent).toContain('What you asked for')
++    expect(dialog.textContent).toContain('No check-in for this chat yet')
++    expect(screen.queryByRole('button', { name: /^Play/ })).toBeNull()
++    const primary = screen.getByRole('button', { name: 'Continue this chat' })
++    expect(document.activeElement).toBe(primary)
++    act(() => fireEvent.keyDown(document, { key: 'Escape' }))
++    expect(screen.queryByRole('dialog')).toBeNull()
++    expect(document.activeElement).toBe(opener)
++    act(() => fireEvent.click(opener))
++    act(() => fireEvent.click(screen.getByRole('button', { name: 'Continue this chat' })))
++    expect(screen.getByTestId('where').textContent).toBe('/chat?thread=t42')
++  })
++})
+diff --git a/src/v13/journeyDialog.test.tsx b/src/v13/journeyDialog.test.tsx
+index b754dc9..fba0e58 100644
+--- a/src/v13/journeyDialog.test.tsx
++++ b/src/v13/journeyDialog.test.tsx
+@@ -90,7 +90,7 @@ describe('v13 Journey pop-up (U272)', () => {
+         </Routes>
+       </MemoryRouter>,
+     )
+-    const row = document.querySelector('[data-journey-session] button') as HTMLElement
++    const row = document.querySelector('[data-v13-journey-card] button[aria-haspopup]') as HTMLElement
+     expect(row.getAttribute('aria-haspopup')).toBe('dialog')
+     expect(row.getAttribute('aria-expanded')).toBeNull()
+     act(() => fireEvent.click(row))
+diff --git a/src/v13/journeys.ts b/src/v13/journeys.ts
+new file mode 100644
+index 0000000..c874b7b
+--- /dev/null
++++ b/src/v13/journeys.ts
+@@ -0,0 +1,96 @@
++/**
++ * v13 Progress → Journeys (U274, J370): one card per journey, its plan inside it.
++ *
++ * The business owner read the old Journey and Plan tabs as "the same content
++ * with slight different data and CTAs": the same three journeys shown twice,
++ * once as chat sessions with a /100 score and once as StateFlips with a
++ * percentage, an "Open in Chat" and an ×. This module is the one place a
++ * journey becomes a card: a plain-words name, where you are, one soft
++ * progress value, a status word (never a score) and one action, Continue.
++ * The plan ahead, the chapters done and what helped live in the card's
++ * pop-up, never on the card.
++ *
++ * Pure apart from the removed-journeys list in storage; no React.
++ */
++import { z } from 'zod'
++import { readJson, writeJson } from '../lib/storage'
++import type { JourneyChatSession } from './progressSessions'
++
++export const REMOVED_JOURNEYS_KEY = 'aurelia.v13.removedJourneys'
++
++export type JourneyStatus = 'Just started' | 'Getting steadier' | 'A softer week'
++
++export interface JourneyCard {
++  id: string
++  /** The journey in plain words, never truncated ("Sleeping more deeply"). */
++  name: string
++  /** "Chapter 4 of 20": the chapter you are on next. */
++  where: string
++  /** 0–1, drawn as one soft bar; never printed as a number. */
++  progress: number
++  status: JourneyStatus
++  /** Continue opens this chapter's chat. */
++  continueHref: string
++  /** "Next: Deeper Evening Downshift · 12 min", for the pop-up and the button's accessible name. */
++  nextLine: string
++}
++
++/** The name a person would use, not the catalogue title. */
++export function plainJourneyName(session: Pick<JourneyChatSession, 'id' | 'title'>): string {
++  const id = session.id.toLowerCase()
++  if (id.includes('sleep')) return 'Sleeping more deeply'
++  if (id.includes('unwind') || id.includes('calm') || id.includes('stress')) return 'Unwinding after work'
++  if (id.includes('morning') || id.includes('focus') || id.includes('clarity')) return 'Clearer, steadier mornings'
++  return session.title
++}
++
++export function journeyStatus(session: Pick<JourneyChatSession, 'mood' | 'chaptersDone'>): JourneyStatus {
++  if (session.mood === 'dip') return 'A softer week'
++  if (session.chaptersDone <= 1) return 'Just started'
++  return 'Getting steadier'
++}
++
++export function journeyCard(session: JourneyChatSession): JourneyCard {
++  const total = Math.max(session.totalChapters, 1)
++  const current = Math.min(session.nextChapter.number, total)
++  return {
++    id: session.id,
++    name: plainJourneyName(session),
++    where: `Chapter ${current} of ${total}`,
++    progress: Math.min(1, Math.max(0.04, session.chaptersDone / total)),
++    status: journeyStatus(session),
++    continueHref: `/chat/${session.slug}`,
++    nextLine: `Next: ${session.nextChapter.title} · ${session.nextChapter.minutes}\u00a0min`,
++  }
++}
++
++/** One card per journey: a journey id never appears twice, and removed ones are left out. */
++export function journeyCards(sessions: readonly JourneyChatSession[], removed: readonly string[] = []): JourneyCard[] {
++  const seen = new Set<string>()
++  const out: JourneyCard[] = []
++  for (const s of sessions) {
++    if (seen.has(s.id) || removed.includes(s.id)) continue
++    seen.add(s.id)
++    out.push(journeyCard(s))
++  }
++  return out
++}
++
++/** The plan ahead, for the pop-up: the next chapter, then how many remain. */
++export function planAhead(session: JourneyChatSession): string[] {
++  const left = Math.max(0, session.totalChapters - session.chaptersDone - 1)
++  const lines = [`Next: Chapter ${session.nextChapter.number}, ${session.nextChapter.title} (${session.nextChapter.minutes} min)`]
++  if (left > 0) lines.push(`Then ${left} more ${left === 1 ? 'chapter' : 'chapters'}, re-planned after each check-in`)
++  if (session.mood === 'dip') lines.push('Shorter and gentler for now, until the week settles')
++  return lines
++}
++
++const removedSchema = z.array(z.string())
++
++export function readRemovedJourneys(): string[] {
++  return readJson<string[]>(REMOVED_JOURNEYS_KEY, removedSchema, [])
++}
++
++export function writeRemovedJourneys(ids: readonly string[]): void {
++  writeJson(REMOVED_JOURNEYS_KEY, [...new Set(ids)])
++}
+diff --git a/src/v13/progressIa.test.ts b/src/v13/progressIa.test.ts
+new file mode 100644
+index 0000000..2904109
+--- /dev/null
++++ b/src/v13/progressIa.test.ts
+@@ -0,0 +1,137 @@
++import { beforeEach, describe, expect, it } from 'vitest'
++import { progressModel } from '../lib/progressModel'
++import { storyData } from '../lib/journeyStory'
++import { buildAiVoice, readVoiceFeedback, sourceLine, writeVoiceFeedback } from './aiVoice'
++import { buildChatSummary, checkInFromJourney, minutesOf, plainBrief } from './chatSummary'
++import { journeyCards, plainJourneyName, planAhead, readRemovedJourneys, writeRemovedJourneys } from './journeys'
++import { buildProgressV13Model, type ProgressDemoState } from './progressSessions'
++import type { RecentChat } from './recentChats'
++
++const modelFor = (state: ProgressDemoState) => {
++  const m = progressModel([])
++  return buildProgressV13Model(m, storyData([], m), [], state)
++}
++
++describe('v13 Journeys (U274): Journey and Plan merged, no duplicate content', () => {
++  it('gives one card per journey, even when the same journey arrives twice', () => {
++    const { journeys } = modelFor('active')
++    const cards = journeyCards([...journeys, ...journeys])
++    expect(cards.map((c) => c.id)).toEqual(journeys.map((j) => j.id))
++    expect(new Set(cards.map((c) => c.name)).size).toBe(cards.length)
++  })
++
++  it('says where you are and a status word, never a score', () => {
++    for (const state of ['active', 'rough'] as const) {
++      for (const card of journeyCards(modelFor(state).journeys)) {
++        expect(card.where).toMatch(/^Chapter \d+ of \d+$/)
++        expect(['Just started', 'Getting steadier', 'A softer week']).toContain(card.status)
++        expect(JSON.stringify(card)).not.toMatch(/\/100|\d+%|score/i)
++        expect(card.progress).toBeGreaterThan(0)
++        expect(card.progress).toBeLessThanOrEqual(1)
++        expect(card.continueHref).toMatch(/^\/chat\//)
++      }
++    }
++    expect(journeyCards(modelFor('rough').journeys).every((c) => c.status === 'A softer week')).toBe(true)
++  })
++
++  it('names journeys in plain words and keeps the plan for the pop-up', () => {
++    expect(plainJourneyName({ id: 'night-rain-sleep', title: 'Night Rain Sleep' })).toBe('Sleeping more deeply')
++    const j = modelFor('active').journeys[0]
++    expect(planAhead(j)[0]).toContain(`Chapter ${j.nextChapter.number}`)
++  })
++
++  it('leaves out removed journeys and remembers them on this device', () => {
++    localStorage.clear()
++    const { journeys } = modelFor('active')
++    writeRemovedJourneys([journeys[0].id, journeys[0].id])
++    expect(readRemovedJourneys()).toEqual([journeys[0].id])
++    expect(journeyCards(journeys, readRemovedJourneys()).map((c) => c.id)).not.toContain(journeys[0].id)
++  })
++})
++
++describe('v13 Overview voice (U274)', () => {
++  beforeEach(() => localStorage.clear())
++
++  it('says what it noticed with a source line, for every state, without scores or analytics words', () => {
++    for (const state of ['first_time', 'active', 'rough'] as const) {
++      const v = buildAiVoice(modelFor(state))
++      expect(v.noticed.length).toBeGreaterThanOrEqual(1)
++      expect(v.noticed.length).toBeLessThanOrEqual(2)
++      for (const n of v.noticed) expect(n.source).toMatch(/^from /)
++      expect(JSON.stringify(v)).not.toMatch(/\/100|score|metric|analytics|trend|%/i)
++      expect(v.adjust.length).toBeGreaterThan(10)
++      expect(v.confirm?.corrections.length).toBeGreaterThan(0)
++    }
++    expect(sourceLine(6, 3)).toBe('from 6 check-ins and 3 chats')
++    expect(sourceLine(1, 0)).toBe('from 1 check-in')
++  })
++
++  it('builds the adjustment from steer(): gentler on a rough week, the plan holds on an active one', () => {
++    expect(buildAiVoice(modelFor('rough')).adjust).toMatch(/shorter and gentler/)
++    expect(buildAiVoice(modelFor('active')).adjust).toMatch(/Your plan holds/)
++    expect(buildAiVoice(modelFor('first_time')).adjust).toMatch(/first chapters short/)
++  })
++
++  it('rewrites the first insight after a correction and stores it per state', () => {
++    writeVoiceFeedback('active', 'work')
++    expect(readVoiceFeedback('active')).toBe('work')
++    expect(readVoiceFeedback('rough')).toBeNull()
++    const v = buildAiVoice(modelFor('active'), 'work')
++    expect(v.noticed[0].text).toMatch(/^You told me work/)
++    expect(v.confirm).toBeNull()
++    expect(v.thanks).toMatch(/changed it/)
++    expect(buildAiVoice(modelFor('rough'), 'worse').adjust).toMatch(/short and soft/)
++  })
++})
++
++const CHAT: RecentChat = {
++  id: 't1',
++  title: '  I can’t   switch off after work, something for evenings  ',
++  at: 1,
++  made: 'a 12-min sleep session',
++  slug: 'night-rain-sleep',
++  messages: [],
++}
++
++describe('v13 chat Summary (U274)', () => {
++  it('maps a thread that made something and belongs to a journey', () => {
++    const journeys = [{ slug: 'night-rain-sleep', name: 'Sleeping more deeply', where: 'Chapter 6 of 20' }]
++    const s = buildChatSummary(CHAT, { journeys, checkIn: checkInFromJourney({ startScore: 45, nowScore: 64, topDriver: 'Slow exhale', chaptersDone: 5 }) })
++    expect(s.asked).toBe('I can’t switch off after work, something for evenings')
++    expect(s.made).toBe('A 12-min sleep session')
++    expect(s.madeMinutes).toBe(12)
++    expect(s.feeling).toBe('Tense → Calmer')
++    expect(s.helped).toBe('Slow exhale')
++    expect(s.journey).toBe('Sleeping more deeply · Chapter 6 of 20')
++    expect(s.next).toContain('chapter 6 of 20')
++    expect(s.continueHref).toBe('/chat/night-rain-sleep')
++    expect(s.playHref).toBe('/play/night-rain-sleep')
++  })
++
++  it('is honest when data is missing, and reopens by ?thread=', () => {
++    const s = buildChatSummary({ id: 't 2', title: 'Help me sleep', at: 1, messages: [] })
++    expect(s.made).toMatch(/Nothing made yet/)
++    expect(s.feeling).toBe('No check-in for this chat yet')
++    expect(s.journey).toBe('Not part of a journey yet')
++    expect(s.playHref).toBeNull()
++    expect(s.continueHref).toBe('/chat?thread=t%202')
++    expect(s.hasOutcome).toBe(false)
++    expect(buildChatSummary({ ...CHAT, slug: undefined, playSlug: 'rain' }).playHref).toBe('/play/rain')
++  })
++
++  it('keeps the brief plain and reads minutes from what was made', () => {
++    expect(plainBrief('word '.repeat(80)).endsWith('…')).toBe(true)
++    expect(minutesOf('a 8-min meditation')).toBe(8)
++    expect(minutesOf('“Rain”')).toBeNull()
++  })
++})
++
++describe('v13 reopened thread keeps what it made (U274)', () => {
++  it('merges the stored record into the live one', async () => {
++    const { withStored } = await import('./recentChats')
++    const live: RecentChat = { id: 't1', title: 'x', at: 2, messages: [] }
++    const stored: RecentChat = { ...live, at: 1, made: 'a 12-min sleep session', slug: 'night-rain-sleep' }
++    expect(withStored(live, stored)).toMatchObject({ made: 'a 12-min sleep session', slug: 'night-rain-sleep', at: 2 })
++    expect(withStored(live, { ...stored, id: 't9' }).made).toBeUndefined()
++  })
++})
+diff --git a/src/v13/recentChats.ts b/src/v13/recentChats.ts
+index 77ec6be..122ce41 100644
+--- a/src/v13/recentChats.ts
++++ b/src/v13/recentChats.ts
+@@ -31,6 +31,8 @@ export interface RecentChat {
+   made?: string
+   /** A catalogue session's conversation reopens at /chat/<slug>. */
+   slug?: string
++  /** A built draft's catalogue slug, so the chat's Summary can offer Play (U274). */
++  playSlug?: string
+   messages: { from: 'aurelia' | 'user'; text: string; at: number }[]
+ }
+ 
+@@ -41,6 +43,7 @@ const schema = z.array(
+     at: z.number(),
+     made: z.string().optional(),
+     slug: z.string().optional(),
++    playSlug: z.string().optional(),
+     messages: z.array(z.object({ from: z.enum(['aurelia', 'user']), text: z.string(), at: z.number() })),
+   }),
+ )
+@@ -57,6 +60,7 @@ export function chatRecordFrom(
+   messages: readonly Message[],
+   made?: string | null,
+   slug?: string | null,
++  playSlug?: string | null,
+ ): RecentChat | null {
+   const first = messages.find((m) => m.from === 'user' && m.text.trim())
+   if (!first) return null
+@@ -67,6 +71,7 @@ export function chatRecordFrom(
+     at: Math.max(...messages.map((m) => m.at)),
+     ...(made ? { made } : {}),
+     ...(slug ? { slug } : {}),
++    ...(made && playSlug ? { playSlug } : {}),
+     messages: said.map((m) => ({ from: m.from, text: m.text, at: m.at })),
+   }
+ }
+@@ -77,6 +82,19 @@ export function upsertRecentChat(list: readonly RecentChat[], record: RecentChat
+   return [record, ...rest].sort((a, b) => b.at - a.at).slice(0, MAX_KEPT)
+ }
+ 
++/**
++ * A reopened thread (`?thread=`) starts with no build of its own on the deck,
++ * so the live record would forget what the thread made. Keep what was stored
++ * unless the live thread says something newer (U274).
++ */
++export function withStored(record: RecentChat, stored: RecentChat | undefined): RecentChat {
++  if (!stored || stored.id !== record.id) return record
++  const made = record.made ?? stored.made
++  const slug = record.slug ?? stored.slug
++  const playSlug = record.made ? record.playSlug : stored.playSlug
++  return { ...record, ...(made ? { made } : {}), ...(slug ? { slug } : {}), ...(playSlug ? { playSlug } : {}) }
++}
++
+ export function recordRecentChat(record: RecentChat): void {
+   writeJson(RECENT_CHATS_KEY, upsertRecentChat(readRecentChats(), record))
+ }
+diff --git a/src/v13/v13.test.tsx b/src/v13/v13.test.tsx
+index 51de5de..0834d57 100644
+--- a/src/v13/v13.test.tsx
++++ b/src/v13/v13.test.tsx
+@@ -441,57 +441,49 @@ describe('v13 DiscoverPage: Trusted Creators + Real-Time Ongoing Live Sessions',
+ })
+ 
+ describe('v13 ProgressPage: v2 Sanctuary with First time / Active / Rough state switcher & brand glow', () => {
+-  it('switches cleanly between First time, Active, and Rough week across Overview, Journey, Plan, and Data sources without affecting v8', async () => {
++  it('U274: two tabs (Overview, Journeys), the state switch is a Preview menu, and First time / Active / Rough all render without affecting v8', async () => {
+     storeVersion(13)
+     const { container, unmount } = renderWithProviders(<WellnessPage />)
+     expect(await screen.findByRole('tab', { name: 'Overview' }, { timeout: 8000 })).toBeTruthy()
+-    expect(container.querySelector('[data-v13-state-switcher]')).toBeTruthy()
++    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Overview', 'Journeys'])
++    // The demo switch is not in the header: it is the collapsed Preview state menu at the foot.
++    expect(container.querySelector('header [data-v13-state-switcher]')).toBeNull()
++    expect(container.querySelector('details[data-v13-state-switcher]')?.textContent).toContain('Preview state')
+     expect(container.querySelector('[data-v13-brand-glow]')).toBeTruthy()
+ 
+-    // Active state (default): upward interactive spline, 3 journeys, universal toggles with zero "1 of 7" counter.
+     expect(container.querySelector('[data-v13-overview="active"]')).toBeTruthy()
+     expect(container.querySelector('[data-v13-calm-curve="up"]')).toBeTruthy()
+     expect(container.textContent).toContain('You’ve been sleeping a little more steadily this month.')
++    // No journey cards and no check-in on Overview: each lives in one place.
++    expect(container.querySelector('[data-v13-journey-card]')).toBeNull()
++    expect(container.querySelector('[data-v13-daily-checkin]')).toBeNull()
+ 
+-    // Switch to Rough (negative case): downward spline, Strain Signal banner, empathetic dip labels.
+     act(() => fireEvent.click(screen.getByRole('button', { name: 'Rough' })))
+     expect(container.querySelector('[data-v13-overview="rough"]')).toBeTruthy()
+     expect(container.querySelector('[data-v13-calm-curve="dip"]')).toBeTruthy()
+-    expect(container.querySelector('[data-v13-strain-signal]')?.textContent).toContain('shorter for now')
+     expect(container.textContent).toContain('This week has asked a lot of you.')
++    expect(container.querySelector('[data-v13-noticed="rough"]')?.textContent).toContain('it isn’t a step back')
++    expect(container.querySelector('[data-v13-adjust]')?.textContent).toMatch(/shorter and gentler/)
+     expect(container.textContent).not.toMatch(/pts|0–100|Synthesised/)
+ 
+-    // Journey in Rough state shows dipped sessions with Gentle CTA & interactive graph.
+-    act(() => fireEvent.click(screen.getByRole('tab', { name: 'Journey' })))
+-    expect(container.querySelector('[data-v13-journey-list="rough"]')).toBeTruthy()
+-    expect(container.querySelector('[data-journey-session="night-rain-sleep"][data-journey-mood="dip"]')).toBeTruthy()
+-    // U272: the graph lives in the Journey pop-up now, not an accordion.
+-    act(() => fireEvent.click(container.querySelector('[data-journey-session="night-rain-sleep"] button')!))
+-    expect(document.querySelector('[data-v13-dialog="journey-night-rain-sleep"] [data-v13-graph][data-graph-mood="dip"]')).toBeTruthy()
+-    act(() => fireEvent.click(screen.getAllByRole('button', { name: 'Close' })[0]))
++    act(() => fireEvent.click(screen.getByRole('tab', { name: 'Journeys' })))
++    expect(container.querySelector('[data-v13-journeys="rough"]')).toBeTruthy()
++    expect(container.querySelectorAll('[data-v13-daily-checkin]').length).toBe(1)
++    expect(container.querySelector('[data-v13-journey-card="night-rain-sleep"]')?.getAttribute('data-v13-journey-status')).toBe('A softer week')
+ 
+-    // Plan in Rough state displays Gentle pacing banner.
+-    act(() => fireEvent.click(screen.getByRole('tab', { name: 'Plan' })))
+-    expect(container.querySelector('[data-v13-plan-gentle]')).toBeTruthy()
+-
+-    // Switch to First time state: warm welcoming empty states on Overview, Journey, and Plan.
+     act(() => fireEvent.click(screen.getByRole('button', { name: 'First time' })))
+-    expect(container.querySelector('[data-plan-empty]')).toBeTruthy()
+-    act(() => fireEvent.click(screen.getByRole('tab', { name: 'Journey' })))
+-    expect(container.querySelector('[data-v13-journey-empty]')).toBeTruthy()
++    expect(container.querySelector('[data-v13-journeys="first_time"]')).toBeTruthy()
++    expect(container.textContent).toContain('Sleeping more deeply')
+     act(() => fireEvent.click(screen.getByRole('tab', { name: 'Overview' })))
+     expect(container.querySelector('[data-v13-first-time-hero]')).toBeTruthy()
+ 
+-    // Data sources tab uses universal toggles and NO "of 7 connected" / "1/7" counters.
+-    act(() => fireEvent.click(screen.getByRole('tab', { name: 'Data sources' })))
++    act(() => fireEvent.click(screen.getByRole('button', { name: 'Data sources' })))
+     const sourcesEl = container.querySelector('[data-v13-sources="2"]')
+     expect(sourcesEl).toBeTruthy()
+     expect(sourcesEl?.querySelectorAll('[role="switch"]').length).toBeGreaterThanOrEqual(6)
+     expect(sourcesEl?.textContent).not.toMatch(/\d+\s+of\s+\d+\s+connected/i)
+-    expect(sourcesEl?.textContent).not.toMatch(/\d+\/\d+/)
+     unmount()
+ 
+-    // v8 still renders the original v8 Journey & RecommendDeckV8 untouched without the Progress switcher.
+     storeVersion(8)
+     const v8Render = renderWithProviders(<WellnessPage />)
+     expect(await v8Render.findByRole('button', { name: 'Watch your journey' })).toBeTruthy()
+@@ -813,8 +805,10 @@ describe('v13 Data Sources protection: universal toggles, complete state matrix,
+     )
+ 
+     // Switch to Data sources tab inside Progress v13.
+-    const dataSourcesTab = await screen.findByRole('tab', { name: 'Data sources' }, { timeout: 4000 })
+-    act(() => fireEvent.click(dataSourcesTab))
++    // U274: Data sources is a quiet row at the foot of Overview, not a tab.
++    expect(screen.queryByRole('tab', { name: 'Data sources' })).toBeNull()
++    const dataSourcesRow = await screen.findByRole('button', { name: 'Data sources' }, { timeout: 4000 })
++    act(() => fireEvent.click(dataSourcesRow))
+ 
+     // Enable Apple Watch via 1-tap toggle (no modal friction on opt-in, no "Connect" button).
+     const enableToggle = screen.getByRole('switch', { name: 'Enable Apple Watch' })
+@@ -836,20 +830,20 @@ describe('v13 Data Sources protection: universal toggles, complete state matrix,
+     const resumeToggle = screen.getByRole('switch', { name: 'Resume Apple Watch' })
+     expect(resumeToggle.getAttribute('aria-checked')).toBe('false')
+ 
+-    // Switch to Overview tab -> graceful fallback cue appears with 1-tap Resume.
+-    act(() => fireEvent.click(screen.getByRole('tab', { name: 'Overview' })))
++    // Back to Overview -> graceful fallback cue appears with 1-tap Resume.
++    act(() => fireEvent.click(screen.getByRole('button', { name: 'Progress' })))
+     const cue = container.querySelector('[data-v13-adaptation-cue="paused"]')
+     expect(cue).toBeTruthy()
+     expect(cue?.textContent).toContain('Apple Watch is paused, so this is based on your check-ins for now.')
+ 
+     // Resume directly from Overview -> cue clears immediately.
+-    const resumeFromOverview = cue?.querySelector('button')
++    const resumeFromOverview = container.querySelector('[data-v13-sources-row="paused"] button')
+     expect(resumeFromOverview?.textContent).toBe('Resume')
+     act(() => fireEvent.click(resumeFromOverview!))
+     expect(container.querySelector('[data-v13-adaptation-cue="paused"]')).toBeNull()
+ 
+     // Back to Data sources -> open Manage via toggle -> expand Disconnect -> default Keep past insights -> confirm.
+-    act(() => fireEvent.click(screen.getByRole('tab', { name: 'Data sources' })))
++    act(() => fireEvent.click(screen.getByRole('button', { name: 'Data sources' })))
+     act(() => fireEvent.click(screen.getByRole('switch', { name: 'Manage Apple Watch' })))
+     act(() => fireEvent.click(screen.getByRole('button', { name: 'Disconnect Apple Watch' })))
+     const keepRadio = screen.getByRole('radio', { name: /Keep past insights/i })
+@@ -915,7 +909,6 @@ describe('v13 Overview as one calm story (U269): greeting, soft curve, facts, on
+     expect(container.querySelector('[data-v13-overview-guide-toggle]')).toBeNull()
+     expect(container.textContent).toContain('4 weeks ago')
+     expect(container.textContent).toContain('Where you’re heading')
+-    expect(container.textContent).toContain('What helped most: slow evening breathing')
+     expect(screen.getAllByText('Example').length).toBeGreaterThan(0)
+ 
+     // U273: the note is shown directly as a caption, no "About this" disclosure.
+@@ -929,10 +922,18 @@ describe('v13 Overview as one calm story (U269): greeting, soft curve, facts, on
+     act(() => fireEvent.click(screen.getByRole('button', { name: 'Close your wellness story' })))
+     expect(document.querySelector('[data-v13-story]')).toBeNull()
+ 
+-    // Patterns & word shift moved to the Journey tab.
+-    act(() => fireEvent.click(screen.getByRole('tab', { name: 'Journey' })))
+-    expect(container.querySelector('[data-v13-patterns]')?.textContent).toContain('Tue–Thu evenings')
+-    expect(container.querySelector('[data-v13-patterns]')?.textContent).toContain('Restless')
++    // U274: Overview speaks in Aurelia's voice: what it noticed (with sources), a one-tap check, what it will adjust.
++    const noticed = container.querySelector('[data-v13-noticed="active"]')!
++    expect(noticed.textContent).toContain('What I noticed')
++    expect(noticed.textContent).toMatch(/from \d+ check-ins and \d+ chats/)
++    expect(container.querySelector('[data-v13-adjust]')?.textContent).toContain('What I’ll adjust next')
++    act(() => fireEvent.click(screen.getByRole('button', { name: 'Not quite, correct it' })))
++    act(() => fireEvent.click(screen.getByRole('button', { name: 'It’s more about work than sleep' })))
++    expect(noticed.textContent).toContain('You told me work is the bigger weight')
++    expect(noticed.textContent).toContain('from what you told me')
++    // Patterns no longer sit in Journeys; the list is journeys only.
++    act(() => fireEvent.click(screen.getByRole('tab', { name: 'Journeys' })))
++    expect(container.querySelector('[data-v13-patterns]')).toBeNull()
+     act(() => fireEvent.click(screen.getByRole('tab', { name: 'Overview' })))
+ 
+     // The one next step continues the primary journey.
+@@ -981,7 +982,7 @@ describe('v13 polish: signed-out 20s ambient audio, clear Progress metrics & dip
+     expect(container.querySelector('[data-v13-home-audio="header"]')).toBeNull()
+   })
+ 
+-  it('replaces cryptic +N labels with clear /100 comfort scales, includes a dipped Journey in Active mode, and renders the 6-week Plan roadmap', async () => {
++  it('U274: Journeys shows one card per journey with a status word, never a score, and the plan inside its pop-up', async () => {
+     storeVersion(13)
+     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+     const { container } = render(
+@@ -998,32 +999,26 @@ describe('v13 polish: signed-out 20s ambient audio, clear Progress metrics & dip
+       </QueryClientProvider>,
+     )
+ 
+-    // U269: the Overview speaks in plain words; scores and scales are gone from it.
+     expect(await screen.findByText('Tonight’s chapter', {}, { timeout: 8000 })).toBeTruthy()
+-    expect(container.querySelector('[data-v13-graph-delta]')).toBeNull()
+     expect(container.querySelector('[data-v13-overview="active"]')?.textContent).not.toMatch(/pts|\/100|comfort|Synthesised|multi-chapter/)
+ 
+-    // Journey tab in default Active mode includes a realistic dipped journey with recovery note.
+-    act(() => fireEvent.click(screen.getByRole('tab', { name: 'Journey' })))
+-    const dippedCard = container.querySelector('[data-journey-session="unwind-after-work"]')
+-    expect(dippedCard?.getAttribute('data-journey-mood')).toBe('dip')
+-    expect(dippedCard?.textContent).toContain('Dipping')
+-    act(() => fireEvent.click(dippedCard!.querySelector('button')!))
++    act(() => fireEvent.click(screen.getByRole('tab', { name: 'Journeys' })))
++    const list = container.querySelector('[data-v13-journeys="active"]')!
++    expect(list.textContent).not.toMatch(/\/100|Open in Chat|\d+%/)
++    const dipped = container.querySelector('[data-v13-journey-card="unwind-after-work"]')!
++    expect(dipped.getAttribute('data-v13-journey-status')).toBe('A softer week')
++    // One action on the card: Continue. No ×, no Open in Chat.
++    expect(dipped.querySelectorAll('[data-v13-journey-continue]').length).toBe(1)
++    expect(dipped.querySelector('[aria-label="Remove"], [aria-label^="Remove"]')).toBeNull()
++    act(() => fireEvent.click(dipped.querySelector('button[aria-haspopup="dialog"]')!))
+     const sheet = screen.getByRole('dialog')
+-    expect(sheet.querySelector('[data-journey-dip-note]')?.textContent).toBeTruthy()
+-    expect(sheet.textContent).toContain('Gentle Ch 4 · 8 min')
++    expect(sheet.querySelector('[data-v13-journey-plan]')?.textContent).toContain('Next: Chapter 4')
++    expect(sheet.textContent).toContain('What helped')
++    expect(sheet.querySelector('[data-v13-journey-remove]')).toBeTruthy()
+     act(() => fireEvent.keyDown(document, { key: 'Escape' }))
+     expect(screen.queryByRole('dialog')).toBeNull()
+-
+-    // Plan tab displays the visual 3-phase Mood -> Habit -> Skill roadmap.
+-    act(() => fireEvent.click(screen.getByRole('tab', { name: 'Plan' })))
+-    const roadmap = container.querySelector('[data-v13-plan-roadmap]')
+-    expect(roadmap).toBeTruthy()
+-    expect(roadmap?.textContent).toContain('Your 6-week roadmap')
+-    expect(roadmap?.textContent).toContain('Phase 1 · Mood')
+-    expect(roadmap?.textContent).toContain('Phase 2 · Habit')
+-    expect(roadmap?.textContent).toContain('Phase 3 · Skill')
+-    expect(roadmap?.textContent).toContain('You are here')
++    // Plan is not a tab of its own any more.
++    expect(screen.queryByRole('tab', { name: 'Plan' })).toBeNull()
+   })
+ 
+   it('resolves mood-matched calm dummy audio files and lets users preview soothing music directly inside Chat', async () => {
+diff --git a/src/versions/versions.ts b/src/versions/versions.ts
+index 333f788..16acb94 100644
+--- a/src/versions/versions.ts
++++ b/src/versions/versions.ts
+@@ -548,12 +548,20 @@ export const UI_VERSIONS: UiVersion[] = [
+               changes: ['Your first brief, when, and what it made', 'Tap to reopen the thread', 'A quiet line until you have one'],
+             },
+             {
+-              key: 'journey-popup',
+-              screen: 'Progress · Journey',
+-              before: '/versions/v13/before-journey.webp',
+-              after: '/versions/v13/journey-popup.webp',
+-              caption: 'Journeys open in a pop-up instead of unfolding in the list.',
+-              changes: ['Mood in plain words, chapters, what helped', 'Talk about this in chat, pre-filled', 'Same for When you tend to dip and Full trajectory'],
++              key: 'journeys',
++              screen: 'Progress · Journeys',
++              before: '/versions/v13/before-journeys-plan.webp',
++              after: '/versions/v13/progress-journeys.webp',
++              caption: 'Journey and Plan are one list now: one card per journey, its plan inside its pop-up (U274).',
++              changes: ['Plain name, Chapter 4 of 20, one soft bar, a status word', 'One action on the card: Continue', 'Plan, chapters done, what helped and Remove in the pop-up'],
++            },
++            {
++              key: 'chat-summary',
++              screen: 'Chat · Summary',
++              before: '/versions/v13/before-chat-summary.webp',
++              after: '/versions/v13/chat-summary.webp',
++              caption: 'Every chat has a Summary: what you asked, what Aurelia made, how you felt, the journey and the next step (U274).',
++              changes: ['Summary in the chat header and on each Recent row', 'Honest lines when there is no check-in yet', 'Continue this chat, and Play when a session exists'],
+             },
+             {
+               key: 'discover',
+@@ -566,10 +574,10 @@ export const UI_VERSIONS: UiVersion[] = [
+             {
+               key: 'progress',
+               screen: 'Progress',
+-              before: '/versions/v13/before-progress-overview.webp',
+-              after: '/versions/v13/progress-overview-calm.webp',
+-              caption: 'Overview as one calm story: how you’ve felt, a soft curve, one next step.',
+-              changes: ['A greeting in plain words, no scores', 'A soft 4-week curve with where you’re heading', 'Where the picture comes from, as a quiet caption (no About this)'],
++              before: '/versions/v13/before-progress-voice.webp',
++              after: '/versions/v13/progress-overview-voice.webp',
++              caption: 'Two tabs, Overview and Journeys, and an Overview in Aurelia’s own voice (U274).',
++              changes: ['What I noticed, with where it came from, and Did I get that right?', 'What I’ll adjust next, then one next step', 'Data sources a quiet row; the state switch a Preview menu', 'Where the picture comes from, as a quiet caption (no About this)'],
+             },
+           ],
+           changes: [
