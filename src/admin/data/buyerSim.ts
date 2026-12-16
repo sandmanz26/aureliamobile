@@ -75,13 +75,14 @@ export const DESIGNS: Design[] = [
  * `src/v10/`), the **current design** every headline defaults to.
  * Production v3 (staging v5) stays beside it as "Live on production".
  */
-export type ScoreDesign = DesignId | 10 | 11
+export type ScoreDesign = DesignId | 10 | 11 | 15
 /** The default for every score: the newest design on staging, v11 (the dashboard follows every iteration). */
 export const CURRENT_DESIGN = 11 as const
 /** What production serves: production v3 = staging v5. */
 export const LIVE_DESIGN = 3 as const
 export const SCORE_DESIGNS: { id: ScoreDesign; label: string; short: string }[] = [
   { id: 11, label: 'Current design (v11, staging)', short: 'v11' },
+  { id: 15, label: 'Design v15 (staging, guided journeys)', short: 'v15' },
   { id: 10, label: 'Previous design (v10, staging)', short: 'v10' },
   { id: 3, label: 'Live on production (v5)', short: 'v5' },
 ]
@@ -165,6 +166,27 @@ export const V11_REAL: readonly V10OfferId[] = ['recap']
 /** A v10 offer's weight on a design: full on design 11 when v11 made it real. */
 const Wd = (id: V10OfferId, design: ScoreDesign) => (design === 11 && V11_REAL.includes(id) ? 1 : W(id))
 
+/**
+ * Design v15 (guided journeys, src/v15): v14 plus a kickstart to the first
+ * StateFlip, five milestones with insights, and in-app coaching. v15 descends
+ * from v8 (v13 → v14 → v15), not from v10 or v11, so its walk is the live
+ * design's (production v5) with these offers added; v10's and v11's offers are
+ * not credited. Credits as in V10_OFFERS; every effect size is ours, assumed
+ * and labelled, not measured.
+ */
+export type V15OfferId = 'kickstart' | 'milestones' | 'milestone-insight' | 'coach-missed' | 'coach-tonight' | 'coach-streak' | 'coach-stall' | 'coach-chat'
+export const V15_OFFERS: { id: V15OfferId; screen: string; credit: Credit; effect: string; source: string }[] = [
+  { id: 'kickstart', screen: 'Create, /start', credit: 'built', effect: 'Two taps to one StateFlip with what it takes, Begin plays chapter 1: back the next day +2 points (assumed); chapter 1 is a stand-in recording.', source: 'src/v15/KickstartV15.tsx, kickstart.ts' },
+  { id: 'milestones', screen: 'Progress, Create', credit: 'built', effect: 'Five milestones from the plan on the person’s own check-ins: back after a week +2 points, day 7 → day 30 carry-over +0.03 (assumed).', source: 'src/v15/milestones.ts, MilestonePathV15.tsx' },
+  { id: 'milestone-insight', screen: 'Milestone moment', credit: 'built', effect: 'One sentence from their own check-ins at each milestone: +2 points back the next day for people who want proof (assumed).', source: 'src/v15/MilestoneMomentV15.tsx' },
+  { id: 'coach-missed', screen: 'Coach card', credit: 'built', effect: 'After a missed night, no catching up: day 7 → day 30 carry-over +0.03 (assumed, like v11’s welcome back).', source: 'src/v15/coach.ts' },
+  { id: 'coach-tonight', screen: 'Coach card', credit: 'built', effect: 'Why tonight matters, with Play, inside the app only: back the next day +1 point (assumed); nothing is sent, so no nagging penalty.', source: 'src/v15/coach.ts' },
+  { id: 'coach-streak', screen: 'Coach card', credit: 'built', effect: 'A quiet celebration after three nights: back after a week +1 point (assumed).', source: 'src/v15/coach.ts' },
+  { id: 'coach-stall', screen: 'Coach card, chat', credit: 'built', effect: 'One change from the plan’s alternates when it stalls: feels better +2 points (assumed).', source: 'src/v15/coach.ts' },
+  { id: 'coach-chat', screen: 'Chat opener', credit: 'built', effect: 'The same moment as Aurelia’s first message: back the next day +1 point (assumed).', source: 'src/v15/CoachOpenerV15.tsx' },
+]
+const W15 = (id: V15OfferId) => creditWeight(V15_OFFERS.find((o) => o.id === id)!.credit)
+
 /** In every version (from the code), so every walk meets them. */
 export const ALL_VERSIONS = [
   'English only.',
@@ -233,7 +255,10 @@ export type LeaveTheme = 'AI distrust' | 'Language' | 'Account first' | 'Too man
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v))
 const r2 = (v: number) => Math.round(v * 100) / 100
 
-export function walk(p: Persona, design: ScoreDesign, agent: AgentId, run: Pick<BuyerRun, 'version'>): Walk {
+export function walk(p: Persona, scored: ScoreDesign, agent: AgentId, run: Pick<BuyerRun, 'version'>): Walk {
+  /** Design v15: the live design's walk plus V15_OFFERS (v15 descends from v8, not v10 or v11). */
+  const v15 = scored === 15
+  const design: ScoreDesign = v15 ? LIVE_DESIGN : scored
   /** Design v10: v5's screens plus the approved features (V10_OFFERS). Every v1–v3 path below is unchanged. */
   const v10 = design >= 10
   /** Design v11: v10 plus the market-validation UX (V11_OFFERS), each at its credit weight. */
@@ -347,12 +372,15 @@ export function walk(p: Persona, design: ScoreDesign, agent: AgentId, run: Pick<
     ? 0
     : 0.02 * W('plan') + 0.02 * W('steer') + 0.01 * W('next-card') + (nag ? 0 : 0.03 * W('pacing')) + (p.wearable !== 'none' ? 0.03 * W('proactive') : 0) + (w.level === 'struggling' ? 0.02 * W('safety-route') : 0)
   const cueV11 = !v11 ? 0 : 0.01 * W11('rhythm') + 0.02 * W11('welcome-back') + (nag ? 0 : 0.01 * W11('reminder-learns'))
-  const cue = cueV5 + cueV10 + cueV11
+  const cueV15 = !v15 ? 0 : 0.02 * W15('kickstart') + 0.01 * W15('coach-tonight') + 0.01 * W15('coach-chat') + (wantsProof ? 0.02 * W15('milestone-insight') : 0)
+  const cue = cueV5 + cueV10 + cueV11 + cueV15
   const m = 0.19 + 0.04 * (t.pain - 5) + levelBonus + aiBonus + expBonus + cue - 0.04 * stalls - (nag ? 0.03 : 0)
   const inflate = agent === 1 ? 1.5 : 1
   let d1 = gone && !completed ? 0 : clamp(m * inflate * (completed ? 1 : 0.3), 0.02, 0.85)
   let d7 = d1 * (design === 1 ? 0.4 : 0.47)
-  let d30 = d7 * (v10 ? 0.4 + 0.05 * Wd('recap', design) + (v11 ? 0.03 * W11('welcome-back') : 0) : design === 3 ? 0.4 : 0.35)
+  // v15: milestones and the streak moment, +3 points back after a week at most, never above day 1.
+  if (v15) d7 = Math.min(d1, d7 + 0.02 * W15('milestones') + 0.01 * W15('coach-streak'))
+  let d30 = d7 * (v10 ? 0.4 + 0.05 * Wd('recap', design) + (v11 ? 0.03 * W11('welcome-back') : 0) : design === 3 ? 0.4 + (v15 ? 0.03 * W15('milestones') + 0.03 * W15('coach-missed') : 0) : 0.35)
   if (agent === 3) d30 = Math.min(d30, 0.15)
   if (!activated) d1 = d7 = d30 = 0
   const plays = !activated ? 0 : completed ? r2(1 + 2 * d1 + 6 * d7) : 1
@@ -363,7 +391,7 @@ export function walk(p: Persona, design: ScoreDesign, agent: AgentId, run: Pick<
   }
   if (!gone && d7 >= 0.12) leaveReason = design === 1 ? 'Might come back on a bad night; nothing asks them to.' : 'Comes back for the next chapter.'
 
-  const feltV10 = v10 ? 0.03 * W('steer') + (p.flags.some((f) => /chronic pain|medication/i.test(f)) ? 0.02 * W('safety-notes') : 0) + (v11 ? 0.02 * W11('see-change') : 0) : 0
+  const feltV10 = v10 ? 0.03 * W('steer') + (p.flags.some((f) => /chronic pain|medication/i.test(f)) ? 0.02 * W('safety-notes') : 0) + (v11 ? 0.02 * W11('see-change') : 0) : v15 ? 0.02 * W15('coach-stall') : 0
   const feltBetter = completed ? r2(clamp(0.55 + (w.level === 'struggling' ? 0.08 : 0) - (voiceRisk ? 0.15 : 0) - (sound ? 0.1 : 0) - (design === 1 && wantsProof ? 0.05 : 0) + feltV10)) : 0
   const ellis: Walk['ellis'] = !activated || !completed ? 'not' : t.pain >= 7 && feltBetter >= 0.55 && d7 >= 0.15 ? 'very' : d7 >= 0.08 ? 'somewhat' : 'not'
 

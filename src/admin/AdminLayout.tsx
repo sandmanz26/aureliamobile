@@ -346,7 +346,7 @@ const NAV2: NavGroup[] = [
           section: 'Changelog',
           icon: GitCompareArrows,
           flat: true,
-          chip: RELEASES.uiV14 ? 'v14' : RELEASES.uiV13 ? 'v13' : undefined,
+          chip: RELEASES.uiV15 ? 'v15' : RELEASES.uiV14 ? 'v14' : RELEASES.uiV13 ? 'v13' : undefined,
           items: [
             {
               to: '/admin/changelog',

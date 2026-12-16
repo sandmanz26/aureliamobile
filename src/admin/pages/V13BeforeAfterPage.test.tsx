@@ -55,7 +55,7 @@ describe('Admin Changelog -> v13 visual UI states & PDF export', () => {
     )
 
     expect(container.querySelector('[data-admin-changelog]')).toBeTruthy()
-    expect(container.querySelector('[data-changelog-panel="v14"]')).toBeTruthy()
+    expect(container.querySelector('[data-changelog-panel="v15"]')).toBeTruthy()
     act(() => fireEvent.click(container.querySelector('[data-changelog-tab="v13"]')!))
     expect(container.querySelector('[data-changelog-panel="v13"]')).toBeTruthy()
     expect(container.querySelectorAll('[data-changelog-tab]').length).toBeGreaterThanOrEqual(1)

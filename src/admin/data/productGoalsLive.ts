@@ -94,17 +94,18 @@ export const paysYesShare = (design: ScoreDesign = CURRENT_DESIGN) => {
   return r.paysYes / r.walks.length
 }
 
-export interface DesignRow { id: MetricId | 'north-star' | 'pays'; label: string; live: number; current: number; unit: 'share' | 'count' | 'score'; target: number | null }
+export interface DesignRow { id: MetricId | 'north-star' | 'pays'; label: string; live: number; current: number; /** Design v15 (guided journeys), simulated beside the current design. */ v15: number; unit: 'share' | 'count' | 'score'; target: number | null }
 
 /** Every buyer-agent number side by side (U262): live on production (v5) and the current design (v10). */
 export function designComparison(): DesignRow[] {
   const v5 = currentValues(LIVE_DESIGN)
   const v10 = currentValues(CURRENT_DESIGN)
+  const v15 = currentValues(15)
   const ids: MetricId[] = ['activation', 'completion', 'd7', 'd30', 'felt', 'ellis', 'plus', 'cap', 'sim-quality']
   return [
-    { id: 'north-star', label: NORTH_STAR.label, live: northStarNow(LIVE_DESIGN).value ?? 0, current: northStarNow(CURRENT_DESIGN).value ?? 0, unit: 'count', target: NORTH_STAR.target },
-    ...ids.map((id) => ({ id, label: goal(id).label, live: v5[id].value ?? 0, current: v10[id].value ?? 0, unit: (goal(id).unit === 'share' ? 'share' : 'score') as DesignRow['unit'], target: goal(id).target })),
-    { id: 'pays', label: 'Says yes to paying after a week', live: paysYesShare(LIVE_DESIGN), current: paysYesShare(CURRENT_DESIGN), unit: 'share', target: null },
+    { id: 'north-star', label: NORTH_STAR.label, live: northStarNow(LIVE_DESIGN).value ?? 0, current: northStarNow(CURRENT_DESIGN).value ?? 0, v15: northStarNow(15).value ?? 0, unit: 'count', target: NORTH_STAR.target },
+    ...ids.map((id) => ({ id, label: goal(id).label, live: v5[id].value ?? 0, current: v10[id].value ?? 0, v15: v15[id].value ?? 0, unit: (goal(id).unit === 'share' ? 'share' : 'score') as DesignRow['unit'], target: goal(id).target })),
+    { id: 'pays', label: 'Says yes to paying after a week', live: paysYesShare(LIVE_DESIGN), current: paysYesShare(CURRENT_DESIGN), v15: paysYesShare(15), unit: 'share', target: null },
   ]
 }
 

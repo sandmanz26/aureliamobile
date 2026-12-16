@@ -8,6 +8,8 @@ import { clickKeys } from '../api/clicks'
 import { clearEvents, loadEvents } from '../demo/insights/tracker'
 import { ElementsTable, ProblemList } from '../demo/insights/ElementsTable'
 import { countBy, elementStats, heatmapUrl } from '../demo/insights/stats'
+import { RELEASES } from '../versions/releases'
+import { JourneyFunnelsV15 } from '../v15/JourneyFunnelsV15'
 
 /**
  * /__demo/insights — reads back what Click insights recorded (U032).
@@ -230,6 +232,8 @@ export function InsightsPage() {
                 </div>
               ))}
             </div>
+
+            {RELEASES.uiV15 && <JourneyFunnelsV15 events={events} />}
 
             {events.length === 0 ? (
               <p className="text-style-body-small mt-32 text-text-secondary">

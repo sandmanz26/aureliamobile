@@ -1,6 +1,8 @@
 import { Mic } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { recordEvent } from '../demo/insights/tracker'
+import { fmtEvent } from '../v15/events'
 import { ASK_DOCK_OVERLAYS, askDockFor, askDockUrl, askDockVisible } from './askDock'
 
 const FIELDS = 'input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]), textarea, select, [contenteditable="true"]'
@@ -63,10 +65,10 @@ export function AskDockV14() {
   return (
     <div data-ask-dock={ctx.from} data-pg-section="shell.askdock" data-on={on ? '' : undefined} className="u-ask-dock" aria-hidden={!on}>
       <div className="u-ask-dock-pill">
-        <button type="button" tabIndex={on ? 0 : -1} data-pg={`askdock.${ctx.from}.placeholder`} onClick={() => navigate(url)} className="u-ask-dock-text u-press">
+        <button type="button" tabIndex={on ? 0 : -1} data-pg={`askdock.${ctx.from}.placeholder`} onClick={() => (recordEvent(fmtEvent('feat.use', { f: 'ask.dock', m: ctx.from })), navigate(url))} className="u-ask-dock-text u-press">
           {ctx.placeholder}
         </button>
-        <button type="button" tabIndex={on ? 0 : -1} aria-label="Speak instead" onClick={() => navigate(url, { state: { startVoice: true } })} className="u-ask-dock-mic u-press">
+        <button type="button" tabIndex={on ? 0 : -1} aria-label="Speak instead" onClick={() => (recordEvent(fmtEvent('feat.use', { f: 'ask.voice', m: ctx.from })), navigate(url, { state: { startVoice: true } }))} className="u-ask-dock-mic u-press">
           <Mic size={16} aria-hidden="true" />
         </button>
       </div>

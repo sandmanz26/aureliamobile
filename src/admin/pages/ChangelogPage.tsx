@@ -7,6 +7,7 @@ import { Badge, PageHeader } from '../components/ui'
 import { V13_BRIEF_DATE } from '../data/v13Brief'
 import { V13BeforeAfterPage } from './V13BeforeAfterPage'
 
+const V15BeforeAfterPage = lazy(() => import('./V15BeforeAfterPage').then((m) => ({ default: m.V15BeforeAfterPage })))
 const V14BeforeAfterPage = lazy(() => import('./V14BeforeAfterPage').then((m) => ({ default: m.V14BeforeAfterPage })))
 const V10BeforeAfterPage = lazy(() => import('./V10BeforeAfterPage').then((m) => ({ default: m.V10BeforeAfterPage })))
 const V9BeforeAfterPage = lazy(() => import('./V9BeforeAfterPage').then((m) => ({ default: m.V9BeforeAfterPage })))
@@ -14,7 +15,7 @@ const V8BeforeAfterPage = lazy(() => import('./V8BeforeAfterPage').then((m) => (
 const V7BeforeAfterPage = lazy(() => import('./V7BeforeAfterPage').then((m) => ({ default: m.V7BeforeAfterPage })))
 const V6BeforeAfterPage = lazy(() => import('./V6BeforeAfterPage').then((m) => ({ default: m.V6BeforeAfterPage })))
 
-type ReleaseId = 'v14' | 'v13' | 'v10' | 'v9' | 'v8' | 'v7' | 'v6'
+type ReleaseId = 'v15' | 'v14' | 'v13' | 'v10' | 'v9' | 'v8' | 'v7' | 'v6'
 
 interface ReleaseTab {
   id: ReleaseId
@@ -27,11 +28,18 @@ interface ReleaseTab {
 
 const RELEASE_TABS: readonly ReleaseTab[] = [
   {
+    id: 'v15',
+    label: 'v15',
+    tag: 'Latest',
+    summary: 'Guided journeys: a two-question start to the first StateFlip, five milestones with insights from the check-ins, and coaching at the right moments.',
+    latest: true,
+    enabled: RELEASES.uiV15,
+  },
+  {
     id: 'v14',
     label: 'v14',
-    tag: 'Latest',
+    tag: 'Progress',
     summary: 'A new Progress: one answer, one thing to do and three quiet rows, chosen from five concepts read by the personas; one ask bar docked above the tabs on every menu.',
-    latest: true,
     enabled: RELEASES.uiV14,
   },
   {
@@ -131,7 +139,7 @@ export function ChangelogPage() {
               </Link>
             </div>
           ) : (
-            <Badge tone="neutral">{activeId === 'v14' ? 'Staging' : 'Archive'} · {activeId}</Badge>
+            <Badge tone="neutral">{activeId === 'v15' || activeId === 'v14' ? 'Staging' : 'Archive'} · {activeId}</Badge>
           )
         }
       />
@@ -195,6 +203,7 @@ export function ChangelogPage() {
           <V13BeforeAfterPage embedded />
         ) : (
           <Suspense fallback={<PageSkeleton />}>
+            {activeId === 'v15' && <V15BeforeAfterPage />}
             {activeId === 'v14' && <V14BeforeAfterPage />}
             {activeId === 'v10' && <V10BeforeAfterPage />}
             {activeId === 'v9' && <V9BeforeAfterPage />}

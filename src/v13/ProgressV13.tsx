@@ -31,6 +31,8 @@ import { NumbersV13 } from './NumbersV13'
 import { ProgressHomeV14 } from '../v14/ProgressHomeV14'
 import { progressHome } from '../v14/progressHome'
 import { useV14 } from '../v14/useV14'
+import { useV15 } from '../v15/useV15'
+import { applySampleFromSearch, readV15Journey } from '../v15/store'
 import { RhythmV13 } from './RhythmV13'
 import { DayFeelingV13 } from './DayFeelingV13'
 import { NEW_JOURNEY_URL } from './weekPlan'
@@ -54,6 +56,9 @@ import { StoryV13 } from './StoryV13'
 import { WellnessGraphV13 } from './WellnessGraphV13'
 import { V13Dialog } from './V13Dialog'
 import { TRAJECTORY_CHAT_URL, journeyChatUrl, journeyDates, moodInWords, moodShort } from './journeyDetail'
+
+// v15: the StateFlip's coach card and milestone path lead Progress (lazy: only v15 loads it).
+const JourneyProgressV15 = lazy(() => import('../v15/JourneyV15').then((m) => ({ default: m.JourneyProgressV15 })))
 
 const ProgressAnalyticsV6 = lazy(() => import('../components/wellness/ProgressAnalyticsV6'))
 
@@ -289,6 +294,13 @@ export default function ProgressV13({
 }) {
   const navigate = useNavigate()
   const v14 = useV14()
+  const v15 = useV15()
+  // A review sample (`?journey=`) is loaded before reading whether a StateFlip has begun.
+  const [v15Started] = useState(() => {
+    if (!v15) return false
+    applySampleFromSearch(window.location.search)
+    return !!readV15Journey()
+  })
   // U283: Plan became the calendar at the top of Journey; old links to it land there.
   const tab = asked === 'Plan' ? 'Analytics' : asked
   const [storyOpen, setStoryOpen] = useState(false)
@@ -377,6 +389,7 @@ export default function ProgressV13({
             journeys={overview.journeys.length}
             sources={Object.values(readSources(onboardingAnswers()?.wearable)).filter((at) => at !== null).length}
             onOpen={onTabChange}
+            lead={v15 ? { node: <Suspense fallback={null}><JourneyProgressV15 /></Suspense>, replacesStory: v15Started } : undefined}
             onNext={() => navigate(calm.next.slug ? `/chat/${calm.next.slug}` : buildChatStateUrl({ state: 'empty', from: 'home' }))}
           />
         </div>

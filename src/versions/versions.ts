@@ -716,6 +716,80 @@ export const UI_VERSIONS: UiVersion[] = [
         },
       ]
     : []),
+  // v15: v14 + guided journeys. Staging only (RELEASES.uiV15); not in PRODUCTION_VERSIONS.
+  ...(RELEASES.uiV15
+    ? [
+        {
+          id: 15,
+          name: 'Version 15',
+          summary: 'Version 14 with guided journeys: a clear start to your first StateFlip, five milestones with what your check-ins show, and Aurelia reaching out at the right moments.',
+          previews: [
+            {
+              key: 'v15-create',
+              screen: 'Create',
+              before: '/versions/v14/ask-create.webp',
+              after: '/versions/v15/create-kickstart.webp',
+              caption: 'Nothing started yet: one card says where to begin.',
+              changes: ['Start your first StateFlip', 'Two questions, then chapter 1'],
+            },
+            {
+              key: 'v15-kick-goal',
+              screen: 'Start · 1 of 3',
+              before: '/versions/v14/ask-create.webp',
+              after: '/versions/v15/kick-goal.webp',
+              caption: 'What would you most like to change? Four plain choices.',
+              changes: ['One tap per answer', 'Something else goes to the chat'],
+            },
+            {
+              key: 'v15-kick-plan',
+              screen: 'Start · your StateFlip',
+              before: '/versions/v14/ask-create.webp',
+              after: '/versions/v15/kick-plan.webp',
+              caption: 'One StateFlip, why, what it takes, and Begin.',
+              changes: ['Minutes a night and weeks, from the plan', 'Five milestones on the way', 'Begin plays chapter 1'],
+            },
+            {
+              key: 'v15-progress',
+              screen: 'Progress',
+              before: '/versions/v14/progress.webp',
+              after: '/versions/v15/progress-path.webp',
+              caption: 'Your StateFlip as a calm path of five milestones.',
+              changes: ['What each reached one showed you', 'What the next one takes', 'No points, nothing to lose'],
+            },
+            {
+              key: 'v15-moment',
+              screen: 'Milestone',
+              before: '/versions/v14/progress.webp',
+              after: '/versions/v15/moment.webp',
+              caption: 'A short, warm moment when a milestone is reached.',
+              changes: ['What changed', 'One sentence from your check-ins', 'What is next'],
+            },
+            {
+              key: 'v15-coach',
+              screen: 'Create · coach',
+              before: '/versions/v14/ask-create.webp',
+              after: '/versions/v15/coach-missed.webp',
+              caption: 'Aurelia reaches out at the right moment, without guilt.',
+              changes: ['After a missed night: no catching up', 'Before tonight: why it matters', 'After a streak, or when it stalls'],
+            },
+            {
+              key: 'v15-chat',
+              screen: 'Chat',
+              before: '/versions/v14/ask-chat.webp',
+              after: '/versions/v15/chat-opener.webp',
+              caption: 'The same moment as Aurelia’s first message in the chat.',
+              changes: ['One action, two quick replies'],
+            },
+          ],
+          changes: [
+            { group: 'Start', items: ['Create opens with Start your first StateFlip until one has begun: two questions, one StateFlip in plain words with why and what it takes, and Begin plays chapter 1.'] },
+            { group: 'Milestones', items: ['Five milestones from the plan: First calm night, Three nights in a row, It feels easier, Halfway, Flipped. Progress shows them as a path; Create shows the next one.', 'Each one reached gets a short moment with one sentence from your own check-ins (labelled Example on sample data).'] },
+            { group: 'Coaching', items: ['A card at the top of Create and Progress, and the first message in the chat: after a missed night, before tonight’s chapter, after a few nights in a row, or when it stalls (one change from the plan).'] },
+            { group: 'Good to know', items: ['Everything else is Version 14, ask bar included.', 'Journey events are recorded in click insights (ids and numbers only) and shown in /__demo/insights.', 'Staging only. Not tested with real people.'] },
+          ],
+        },
+      ]
+    : []),
 ]
 
 const KEY = 'aurelia.ui.version'

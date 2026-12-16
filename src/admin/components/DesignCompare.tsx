@@ -17,14 +17,15 @@ export function DesignCompare({ only, title = 'Scores by design' }: { only?: Des
     <section aria-label={title} data-design-compare="" className="flex min-w-0 flex-col gap-8 rounded-12 border border-adm-line bg-adm-surface p-16">
       <div className="flex flex-wrap items-baseline justify-between gap-8">
         <h2 className="text-15 font-semibold text-adm-ink">{title}</h2>
-        <span className="text-12 text-adm-muted">Simulated buyer agents (agent v3) walking each design’s screens; mock screens count at half weight</span>
+        <span className="text-12 text-adm-muted">Simulated buyer agents (agent v3) walking each design’s screens; mock screens count at half weight. v15 is the live design’s walk plus its guided-journey offers (assumed effects).</span>
       </div>
       <div className="min-w-0 overflow-x-auto">
-        <table className="w-full min-w-[520px] text-left text-13">
+        <table className="w-full min-w-[640px] text-left text-13">
           <thead className="text-11 uppercase tracking-wider text-adm-muted">
             <tr>
               <th className="py-6 pr-8 font-medium">Number</th>
               <th className="py-6 pr-8 text-right font-medium text-adm-ink">{label(CURRENT_DESIGN)}</th>
+              <th className="py-6 pr-8 text-right font-medium">{label(15)}</th>
               <th className="py-6 pr-8 text-right font-medium">{label(LIVE_DESIGN)}</th>
               <th className="py-6 text-right font-medium">Target</th>
             </tr>
@@ -34,6 +35,7 @@ export function DesignCompare({ only, title = 'Scores by design' }: { only?: Des
               <tr key={r.id} data-row={r.id} className="border-t border-adm-line">
                 <td className="py-6 pr-8 text-adm-ink">{r.label}</td>
                 <td className={`py-6 pr-8 text-right font-semibold tabular-nums ${r.current > r.live ? 'text-adm-good-ink' : 'text-adm-ink'}`}>{show(r, r.current)}</td>
+                <td data-col="v15" className="py-6 pr-8 text-right tabular-nums text-adm-ink">{show(r, r.v15)}</td>
                 <td className="py-6 pr-8 text-right tabular-nums text-adm-muted">{show(r, r.live)}</td>
                 <td className="py-6 text-right tabular-nums text-adm-muted">{target(r)}</td>
               </tr>

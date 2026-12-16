@@ -106,6 +106,7 @@ const AiSpeedQualityPage = lazy(() => import('./admin/pages/AiSpeedQualityPage')
 const ChampionsPage = lazy(() => import('./admin/pages/ChampionsPage').then((m) => ({ default: m.ChampionsPage })))
 const ApiHubPage = lazy(() => import('./admin/pages/ApiHubPage').then((m) => ({ default: m.ApiHubPage })))
 const AkpExplorerPage = lazy(() => import('./admin/pages/brain/AkpExplorerPage').then((m) => ({ default: m.AkpExplorerPage })))
+const KickstartV15 = lazy(() => import('./v15/KickstartV15'))
 const AkpInsightsPage = lazy(() => import('./admin/pages/brain/AkpInsightsPage').then((m) => ({ default: m.AkpInsightsPage })))
 const BigPicturePage = lazy(() => import('./admin/pages/BigPicturePage').then((m) => ({ default: m.BigPicturePage })))
 const DictionaryPage = lazy(() => import('./admin/pages/DictionaryPage').then((m) => ({ default: m.DictionaryPage })))
@@ -411,6 +412,7 @@ export default function App() {
                 <ChangelogPage />
               </ModuleGuard>
             } />
+            {RELEASES.uiV15 && <Route path="versions/v15" element={<Navigate to="/admin/changelog?v=v15" replace />} />}
             {RELEASES.uiV13 && (
               <Route path="versions/v13" element={
                 <ModuleGuard module="admin">
@@ -612,6 +614,19 @@ export default function App() {
               band and drawer would both sit on top of the cover. */}
           {/* v4 (U047): first-run onboarding. Full screen, outside the shell
               like the player — it is a step before the app, not a page in it. */}
+          {/* v15: Start your first StateFlip, full screen like onboarding (staging only). */}
+          {RELEASES.uiV15 && (
+            <Route
+              path="/start"
+              element={
+                <RequireAuth>
+                  <Suspense fallback={<PageSkeleton />}>
+                    <KickstartV15 />
+                  </Suspense>
+                </RequireAuth>
+              }
+            />
+          )}
           <Route
             path="/welcome"
             element={

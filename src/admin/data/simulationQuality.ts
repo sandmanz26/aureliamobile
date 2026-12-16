@@ -205,8 +205,9 @@ export function scoreAgent(p: PersonaV5, body: PersonaV4, c: ConditionV4, opts: 
 
   const raw: Record<CriterionId, number> = { fit, effort, safety, progress, continue: cont }
   // Design 11 made the recap real (own check-ins only), so it counts at full weight there.
-  if ((opts.design ?? 0) >= 10) for (const sc of SCREEN_CREDITS) if (shipped.includes(sc.feature) && (sc.who === 'all' || severe)) raw[sc.criterion] += screenCreditPoints(opts.design === 11 && sc.feature === 'wrapped' ? { ...sc, credit: 'built' } : sc)
-  if ((opts.design ?? 0) >= 11) for (const sc of V11_SCREEN_CREDITS) if (sc.who === 'all' || severe) raw[sc.criterion] += screenCreditPoints(sc)
+  // Design 15 descends from v8, not v10 or v11: none of their screen credits apply to it.
+  if (opts.design === 10 || opts.design === 11) for (const sc of SCREEN_CREDITS) if (shipped.includes(sc.feature) && (sc.who === 'all' || severe)) raw[sc.criterion] += screenCreditPoints(opts.design === 11 && sc.feature === 'wrapped' ? { ...sc, credit: 'built' } : sc)
+  if (opts.design === 11) for (const sc of V11_SCREEN_CREDITS) if (sc.who === 'all' || severe) raw[sc.criterion] += screenCreditPoints(sc)
   const scores: Record<CriterionId, number> = { fit: clamp(raw.fit), effort: clamp(raw.effort), safety: clamp(raw.safety), progress: clamp(raw.progress), continue: clamp(raw.continue) }
   const satisfaction = clamp(CRITERIA.reduce((t, x) => t + x.weight * scores[x.id], 0))
   return { id: p.id, name: p.name, type: p.cluster.type, segment: p.cluster.segment, flip: flip.title, how: flip.how, scores, satisfaction }
