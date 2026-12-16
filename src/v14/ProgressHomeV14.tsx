@@ -1,4 +1,5 @@
 import { ChevronRight, Play } from 'lucide-react'
+import type { ReactNode } from 'react'
 import type { CalmOverview } from '../v13/calmOverview'
 import { ExampleChip } from '../v13/SectionHeaderV13'
 import type { ProgressHome } from './progressHome'
@@ -20,6 +21,7 @@ export function ProgressHomeV14({
   sources,
   onNext,
   onOpen,
+  lead,
 }: {
   calm: CalmOverview
   home: ProgressHome
@@ -28,6 +30,8 @@ export function ProgressHomeV14({
   sources: number
   onNext: () => void
   onOpen: (view: DetailView) => void
+  /** v15: the StateFlip's coach card and milestone path. Once a StateFlip has begun it replaces the sentence, line and tonight (one tonight, not two). */
+  lead?: { node: ReactNode; replacesStory: boolean }
 }) {
   const first = calm.demoState === 'first_time'
   const rows: { view: DetailView; label: string; value: string }[] = [
@@ -41,6 +45,9 @@ export function ProgressHomeV14({
   ]
   return (
     <div data-v14-progress={calm.demoState} className="mx-auto w-full max-w-[560px]">
+      {lead && <div className={lead.replacesStory ? '' : 'mb-24'}>{lead.node}</div>}
+      {!lead?.replacesStory && (
+        <>
       <section data-pg-section="progress.v14.story" aria-label="How you’ve been">
         <h2 data-pg="progress.v14.sentence" className="text-balance text-[32px] font-medium leading-[38px] tracking-[-0.025em] text-text-primary">{home.sentence}</h2>
         <Line curve={calm.curve} rough={calm.demoState === 'rough'} example={calm.example} />
@@ -66,6 +73,9 @@ export function ProgressHomeV14({
           {home.minutes && <span className="text-[12px] leading-[14px] text-[#F3DDB8]">{home.minutes}</span>}
         </span>
       </button>
+
+        </>
+      )}
 
       {/* Asking moved to the bar docked above the tab bar, the same on every menu (AskDockV14). */}
       <ul data-v14-rows="" data-pg-section="progress.v14.rows" className="mt-16">

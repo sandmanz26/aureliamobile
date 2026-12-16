@@ -7,7 +7,8 @@ import { requestJson } from '../lib/http'
  * insights page that reads them back.
  */
 export const clickEvent = z.object({
-  type: z.enum(['click', 'view']),
+  /** v15: `event` is a journey event in system language, its line in `ev` (src/v15/events.ts). */
+  type: z.enum(['click', 'view', 'event']),
   t: z.string(),
   sid: z.string(),
   page: z.string(),
@@ -36,6 +37,7 @@ export const clickEvent = z.object({
   dead: z.boolean().optional(),
   fx: z.enum(['navigated', 'changed', 'nothing']).optional(),
   to: z.string().optional(),
+  ev: z.string().max(160).optional(),
 })
 export type ClickEvent = z.infer<typeof clickEvent>
 

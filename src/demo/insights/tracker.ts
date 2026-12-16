@@ -107,8 +107,20 @@ function push(event: ClickEvent) {
 let viewedAt = Date.now()
 
 export function recordView(from: string | null) {
+  // v15: time on the screen just left, as one short line (`scr.time p=/wellness s=34`).
+  if (from && from !== window.location.pathname) push({ ...base('event'), page: from, ev: `scr.time p=${from.slice(0, 40)} s=${Math.round((Date.now() - viewedAt) / 1000)}` })
   viewedAt = Date.now()
   push({ ...base('view'), ...(from && from !== window.location.pathname ? { from } : {}) })
+}
+
+/**
+ * v15: a journey event, already formatted by `fmtEvent` (src/v15/events.ts):
+ * ids and numbers only, never typed text. Recorded only while click insights
+ * are on, like every other event.
+ */
+export function recordEvent(ev: string) {
+  if (!installed) return
+  push({ ...base('event'), ev: ev.slice(0, 160) })
 }
 
 const CONTROL =

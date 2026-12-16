@@ -19,6 +19,22 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-16 — Design v15: guided journeys (U291, J388)
+
+Consumer and admin, staging only:
+
+- U291 (J388): Design v15, guided journeys: a two-question start to the first StateFlip, five milestones with insights, coach moments on Create, Progress and in chat, journey events and funnels in /__demo/insights, design 15 scored on the Dashboard.
+
+Reached: `web_app` and `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
+### 2026-12-16 — v14: the journey prototype and Admin Journey graph (U290, J387)
+
+Consumer and admin, staging only:
+
+- U290 (J387): v14 "Try the journey": an interactive, labelled prototype from the first open to the StateFlip on a scenario graph (choice pop-ups, coach messages, milestones, time skips, rough week, route to care, journey log); Admin → Overview → Journey graph; `public/proto/scenario-graph.json`.
+
+Reached: `web_app` and `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-16 — v14: one ask bar on every menu (U289, J385)
 
 Consumer, staging only:

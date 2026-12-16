@@ -368,6 +368,13 @@
   .u-ask-dock-pill {
     max-width: 560px;
   }
+  /* The floating player sits bottom-right here: the bar rises above it. */
+  :root[data-floating-player] .u-ask-dock {
+    padding-bottom: 104px;
+  }
+  :root[data-floating-player] .u-page:has(> [data-ask-dock]) > :first-child {
+    padding-bottom: 212px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

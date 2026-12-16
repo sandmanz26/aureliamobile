@@ -10,6 +10,7 @@ import { useHasUnreadNotifications } from '../lib/notificationsSeen'
 import { useV10 } from '../v10/useV10'
 import { useV12 } from '../v12/useV12'
 import { useV13 } from '../v13/useV13'
+import { ProtoEntryV14 } from '../v14/proto/ProtoEntryV14'
 import { V13_GOLD } from '../v13/meCover'
 import { COVER_PHOTOS, unsplash } from '../lib/photos'
 import { useUiVersion, useV9 } from '../versions/useUiVersion'
@@ -211,6 +212,8 @@ export function ProfilePage() {
 
       {me ? (
         <>
+        {/* v14 (U290): the journey prototype's way in. */}
+        <ProtoEntryV14 where="me" className="mt-20" />
         <nav aria-label="Your account" data-pg-section="me.menu" className={`${v13Me ? 'mt-24 shadow-sm' : 'mt-32'} flex flex-col overflow-hidden rounded-[20px] border border-border-subtle bg-surface-default`}>
           <MeRow to="/sessions" icon={<PlaylistIcon size={24} />} label={v13Me ? 'Sessions' : 'Library'} hint={v9 ? undefined : v13Me ? 'Made by you, and the ones you played' : 'Sessions you made and played'} />
           <MeRow to="/credits" icon={v9 ? <Sparkles size={22} strokeWidth={1.5} /> : <CoinMark size={24} />} label={v9 ? 'Plan' : 'Credits & plan'} value={v9 ? undefined : '1,323'} />

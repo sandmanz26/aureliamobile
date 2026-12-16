@@ -11,9 +11,11 @@ import { useV12 } from '../v12/useV12'
 import { DEFAULT_SENT_DEMO_ASK, feelingLabelFor, parseChatSearch } from '../v13/chatParams'
 import { askPlaceholderFor } from '../v14/askDock'
 import { useV14 } from '../v14/useV14'
+import { useV15 } from '../v15/useV15'
 import type { ParsedChatSearch } from '../v13/chatParams'
 import { ChatDummyMusicStripV13 } from '../v13/ChatDummyMusicStripV13'
 import { useV13 } from '../v13/useV13'
+import { ProtoChatOpenerV14 } from '../v14/proto/ProtoChatOpenerV14'
 import { ThinkingV13 } from '../v13/ThinkingV13'
 import { ChatSummaryV13 } from '../v13/ChatSummaryV13'
 import { chatRecordFrom, findRecentChat, keepWhatWasMade, madeLabel, messagesOf, recordRecentChat } from '../v13/recentChats'
@@ -49,6 +51,8 @@ import { useUiVersion, useV9 } from '../versions/useUiVersion'
 import { useDrawer } from '../layouts/DrawerContext'
 import { CURRENT_USER } from '../lib/people'
 import { findSession, publishSession, unpublishSession } from '../lib/sessions'
+// v15: Aurelia's first message is the coach moment (lazy: only v15 loads it).
+const CoachOpenerV15 = lazy(() => import('../v15/CoachOpenerV15'))
 
 const SUGGESTIONS = ['Add more white noise', 'Make it longer', 'Female voice']
 
@@ -163,6 +167,7 @@ export function ChatPage() {
   const v13 = useV13()
   // v14: opened from the ask bar on a menu, the field carries the bar's words.
   const v14 = useV14()
+  const v15 = useV15()
   const v5 = uiVersion >= 5
   // Shareable `/chat?state=empty|sent|session|proactive&ask=...&feelings=...` URL parameters
   // (v13 Home / Start from a feeling entry points + stakeholder demo links).
@@ -196,7 +201,9 @@ export function ChatPage() {
     chatQuery.state === 'proactive' && proactiveSources.length === 0
       ? [V6_SOURCES[0].id]
       : proactiveSources
-  const proactive = proactiveOn
+  // v15: a fresh chat, or one opened from the coach card, opens on the coach moment instead.
+  const coachOn = v15 && !slug && !reopening && (chatQuery.from === 'coach' || !chatQuery.state)
+  const proactive = proactiveOn && !coachOn
     ? buildProactive(proactiveSourceIds, chatQuery.state === 'proactive' ? false : proactiveDismissed)
     : null
   const dismissProactive = (on: boolean) => {
@@ -1117,7 +1124,12 @@ export function ChatPage() {
               <ChatWelcomeV12 onPrompt={sendMessage} />
             </Suspense>
           )}
-          {empty && !v12 && (!proactive || proactive.state === 'dismissed') && <EmptyThread name="Adam" />}
+          {empty && !v12 && !coachOn && (!proactive || proactive.state === 'dismissed') && <EmptyThread name="Adam" />}
+          {coachOn && (
+            <Suspense fallback={null}>
+              <CoachOpenerV15 onReply={sendTyped} />
+            </Suspense>
+          )}
           {empty && v13 && <ChatDummyMusicStripV13 />}
           {empty && proactiveMessage}
 
@@ -1126,6 +1138,9 @@ export function ChatPage() {
               Today
             </p>
           )}
+
+          {/* v14 (U290): the journey prototype's moment, Aurelia first, the choices as quick replies. */}
+          <ProtoChatOpenerV14 />
 
           {messages.map((message, index) => {
             const previous = messages[index - 1]

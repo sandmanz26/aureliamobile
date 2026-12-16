@@ -32,7 +32,7 @@ function isValidEvent(value: unknown): value is Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false
   const e = value as Record<string, unknown>
   return (
-    (e.type === 'click' || e.type === 'view') &&
+    (e.type === 'click' || e.type === 'view' || e.type === 'event') &&
     str(e.t, 40) &&
     str(e.sid, 40) &&
     str(e.page, 300) &&
@@ -52,6 +52,8 @@ function isValidEvent(value: unknown): value is Record<string, unknown> {
     (e.sel === undefined || str(e.sel, 300)) &&
     (e.state === undefined || str(e.state, 60)) &&
     (e.to === undefined || str(e.to, 300)) &&
+    // v15 journey events: one short line in system language (src/v15/events.ts)
+    (e.ev === undefined || str(e.ev, 160)) &&
     (e.fx === undefined || e.fx === 'navigated' || e.fx === 'changed' || e.fx === 'nothing') &&
     (e.rage === undefined || typeof e.rage === 'boolean') &&
     (e.dead === undefined || typeof e.dead === 'boolean') &&

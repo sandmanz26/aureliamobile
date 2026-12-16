@@ -481,3 +481,33 @@ export const SHIPPED: ShippedFeature[] = [
 ]
 export const SHIPPED_IDS: ApprovedFeatureId[] = SHIPPED.map((s) => s.id)
 export const shippedOf = (id: string): ShippedFeature | undefined => SHIPPED.find((s) => s.id === id)
+
+/* ============================================================ Design v15: journey milestones */
+
+/**
+ * Design v15 (guided journeys): each milestone and the coach funnel, mapped
+ * to the goal it is evidence for, with its baseline and "done when" (A55).
+ * Targets are never typed here: a page reads `goal(metric).target`. The
+ * events that count each step are in src/v15/events.ts; the funnels are
+ * shown in /__demo/insights.
+ */
+export interface JourneyMilestoneGoal {
+  /** The milestone id (src/v15/milestones.ts) or funnel step. */
+  step: 'begin' | 'm1' | 'm2' | 'm3' | 'm4' | 'm5' | 'coach'
+  label: string
+  metric: MetricId
+  /** Counted by these events (system language). */
+  events: string
+  baseline: string
+  doneWhen: string
+}
+
+export const JOURNEY_MILESTONE_GOALS: JourneyMilestoneGoal[] = [
+  { step: 'begin', label: 'Begin → chapter 1 played', metric: 'activation', events: 'kick.begin → ch.play src=kick', baseline: 'Simulated only: the buyer agents’ activation on each design (Dashboard). Nothing measured with people.', doneWhen: 'Begin → chapter 1 meets the activation target with real sign-ups.' },
+  { step: 'm1', label: 'First calm night', metric: 'completion', events: 'ms.reached m=1 ÷ kick.begin', baseline: 'None measured.', doneWhen: 'm1 ÷ Begin meets the completion target.' },
+  { step: 'm2', label: 'Three nights in a row', metric: 'd7', events: 'ms.reached m=2, then any event on days 7–13', baseline: 'None measured.', doneWhen: 'People who reach m2 come back on days 7–13 at the back-after-a-week target.' },
+  { step: 'm3', label: 'It feels easier', metric: 'felt', events: 'ms.reached m=3 with own check-ins rising', baseline: 'Example check-ins only.', doneWhen: 'The share reaching m3 with their own check-ins rising meets the feels-better target.' },
+  { step: 'm4', label: 'Halfway', metric: 'stateflip', events: 'ms.reached m=4', baseline: 'The plan model’s chance it works (simulated).', doneWhen: 'Halfway is reached by enough of those who began to keep the StateFlip target in reach.' },
+  { step: 'm5', label: 'Flipped', metric: 'stateflip', events: 'ms.reached m=5 ÷ kick.begin', baseline: 'The plan model’s chance it works (simulated).', doneWhen: 'm5 ÷ Begin meets the stage 1 StateFlip target.' },
+  { step: 'coach', label: 'Coach shown → tapped → chapter played', metric: 'chapters-week', events: 'coach.shown → coach.tap → ch.play src=coach.*', baseline: 'None measured.', doneWhen: 'Chapters played from the coach lift chapters a week to its target.' },
+]
