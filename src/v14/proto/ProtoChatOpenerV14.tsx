@@ -1,17 +1,23 @@
 import { Sparkles } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import { useV14 } from '../useV14'
 import { protoRequest, useProtoSnapshot } from './protoStore'
 
 /**
- * The journey prototype's chat opener (U289): when the moment is a chat,
+ * The journey prototype's chat opener (U290): when the moment is a chat,
  * Aurelia speaks first, and the choices are quick replies under her message.
  */
 export function ProtoChatOpenerV14() {
   const v14 = useV14()
   const snap = useProtoSnapshot()
+  const ref = useRef<HTMLDivElement>(null)
+  const id = snap?.active ? snap.node.id : null
+  useEffect(() => {
+    if (id) ref.current?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
+  }, [id])
   if (!v14 || !snap?.active || snap.node.screen !== 'chat') return null
   return (
-    <div data-proto-chat={snap.node.id} className="mt-12 flex flex-col gap-10">
+    <div ref={ref} data-proto-chat={snap.node.id} className="mt-12 flex flex-col gap-10">
       <p className="flex items-center gap-8 text-[12px] leading-[16px] text-text-secondary">
         <span aria-hidden="true" className="flex size-24 items-center justify-center rounded-full" style={{ background: 'linear-gradient(135deg, #FFB25E 0%, #FFE682 100%)' }}>
           <Sparkles size={12} className="text-[#331B04]" />

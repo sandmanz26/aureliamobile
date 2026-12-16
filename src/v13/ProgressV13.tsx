@@ -31,6 +31,9 @@ import { NumbersV13 } from './NumbersV13'
 import { ProgressHomeV14 } from '../v14/ProgressHomeV14'
 import { progressHome } from '../v14/progressHome'
 import { useV14 } from '../v14/useV14'
+import { ProtoEntryV14 } from '../v14/proto/ProtoEntryV14'
+import { protoHome } from '../v14/proto/protoHome'
+import { useProtoSnapshot } from '../v14/proto/protoStore'
 import { RhythmV13 } from './RhythmV13'
 import { DayFeelingV13 } from './DayFeelingV13'
 import { NEW_JOURNEY_URL } from './weekPlan'
@@ -274,7 +277,7 @@ function JourneyDetailSheet({
  * interactive spline charts, and cinematic full-bleed `StoryV13`.
  */
 export default function ProgressV13({
-  demoState = 'active',
+  demoState: askedState = 'active',
   tab: asked,
   onTabChange,
   onRequestSource,
@@ -289,6 +292,9 @@ export default function ProgressV13({
 }) {
   const navigate = useNavigate()
   const v14 = useV14()
+  // U290: while the v14 journey prototype runs, Progress tells its simulated journey.
+  const proto = useProtoSnapshot()
+  const demoState = v14 && proto?.active ? proto.demoState : askedState
   // U283: Plan became the calendar at the top of Journey; old links to it land there.
   const tab = asked === 'Plan' ? 'Analytics' : asked
   const [storyOpen, setStoryOpen] = useState(false)
@@ -369,10 +375,11 @@ export default function ProgressV13({
       {/* v14 (U285): one answer, and the rest one tap behind it. */}
       {v14 && tab === 'Overview' && (
         <div className="mt-20">
+          <ProtoEntryV14 where="progress" className="mb-20" />
           <ProgressHomeV14
             key={demoState}
             calm={calm}
-            home={progressHome(calm, noticed)}
+            home={protoHome(progressHome(calm, noticed), v14 ? proto : null)}
             photo={domainPhotoOf(calm.next.slug ?? 'sleep')}
             journeys={overview.journeys.length}
             sources={Object.values(readSources(onboardingAnswers()?.wearable)).filter((at) => at !== null).length}

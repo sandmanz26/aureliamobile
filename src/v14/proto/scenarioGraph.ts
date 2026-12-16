@@ -1,5 +1,5 @@
 /**
- * The v14 journey prototype's scenario graph (U289, J385): the single source
+ * The v14 journey prototype's scenario graph (U290, J386): the single source
  * of truth for every moment from a first open to the StateFlip and four weeks
  * beyond it. Pure and deterministic. The prototype in the app walks it, the
  * admin's Journey graph draws it, `public/proto/scenario-graph.json` exports
@@ -675,7 +675,7 @@ const NODES: ScenarioNode[] = [
   {
     id: 'flip_reached', stage: 'flip', title: 'StateFlip reached', screen: 'progress', time: 'morning',
     system: 'FLIP {flipTitle} · {done} chapters · {day} days · maintenance offer (2 a week, 4 weeks)',
-    copy: 'From {bad} to {good} in {done} chapters. To keep it, two short chapters a week for four weeks.',
+    copy: 'From {badLower} to {good} in {done} chapters. To keep it, two short chapters a week for four weeks.',
     choices: [
       c('keep', 'Keep it, two nights a week', 'keep_maintenance', 0.55, 'A lighter dose for four weeks.', { maintenance: true }),
       c('done', 'I’m done for now', 'drop_after_flip', 0.3, 'They stop at the StateFlip.'),

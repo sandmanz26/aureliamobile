@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { readJson, readString, removeKey, writeJson, writeString } from '../../lib/storage'
 
 /**
- * The prototype's light store (U289): what the real v14 screens read while a
+ * The prototype's light store (U290): what the real v14 screens read while a
  * journey is simulated. No graph and no brain in here, so Create, Me, Progress
  * and the chat can import it without pulling the engine into their chunks.
  * ProtoRunnerV14 (lazy) is the only writer.

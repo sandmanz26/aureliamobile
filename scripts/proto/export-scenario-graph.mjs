@@ -1,4 +1,4 @@
-// Writes the v14 journey prototype's scenario graph to public/proto/ (U289).
+// Writes the v14 journey prototype's scenario graph to public/proto/ (U290).
 // Deterministic: the same graph and the same AI brain always write the same
 // bytes, and scenarioGraph.test.ts fails when the file is behind the source.
 // Loads the TypeScript module through Vite's SSR loader, so every chapter

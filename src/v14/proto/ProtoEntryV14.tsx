@@ -5,7 +5,7 @@ import { protoRequest, useProtoSnapshot } from './protoStore'
 const GOLD = 'linear-gradient(135deg, #FFB25E 0%, #FFE682 100%)'
 
 /**
- * Where the journey prototype (U289) meets the real v14 screens: a small gold
+ * Where the journey prototype (U290) meets the real v14 screens: a small gold
  * "Try the journey" chip before it starts, and while it runs, Aurelia's
  * message for this moment as a coach card (Create, Progress) or one quiet
  * line (Me). v14 only.
@@ -34,7 +34,7 @@ export function ProtoEntryV14({ where, className = '' }: { where: 'create' | 'pr
   }
 
   const here = (snap.node.screen === 'create' && where === 'create') || (snap.node.screen === 'progress' && where === 'progress')
-  const stamp = `Day ${snap.day} · ${snap.time}${snap.chapter ? ` · Chapter ${snap.chapter}${snap.flipChapter ? ` of ${snap.flipChapter}` : ''}` : ''}`
+  const stamp = `Day ${snap.day} · ${snap.time}${snap.chapter ? ` · ${snap.chapter} of ${snap.flipChapter} chapters` : ''}`
 
   if (!here) {
     return (
@@ -58,7 +58,7 @@ export function ProtoEntryV14({ where, className = '' }: { where: 'create' | 'pr
     <section
       data-proto-coach={where}
       aria-label="A message from Aurelia"
-      className={`relative overflow-hidden rounded-24 bg-white p-16 text-left shadow-[0_12px_32px_-12px_rgba(51,27,4,0.22)] ${className}`}
+      className={`relative overflow-hidden rounded-24 bg-white p-16 text-left shadow-[0_12px_32px_-12px_rgba(51,27,4,0.22)] ${where === 'create' ? 'mt-24' : ''} ${className}`}
     >
       <div aria-hidden="true" className="pointer-events-none absolute -right-48 -top-48 size-144 rounded-full opacity-60" style={{ background: '#FFE682', filter: 'blur(48px)' }} />
       <p className="relative flex items-center gap-8 text-[12px] leading-[16px] text-[#8A6A3B]">

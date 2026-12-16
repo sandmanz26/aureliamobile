@@ -893,7 +893,7 @@ export default function App() {
         {PLAYGROUND ? <PlaygroundBridge /> : <UpdatePrompt />}
         {/* U068: the daily check-in after each sign-in. */}
         <DailyCheckInGate />
-        {/* v14 (U289): the journey prototype's tag and pop-ups; nothing loads until it is started. */}
+        {/* v14 (U290): the journey prototype's tag and pop-ups; nothing loads until it is started. */}
         <ProtoMountV14 />
         {/* /__demo's "Review annotations" — renders nothing unless switched on there. */}
         {!PLAYGROUND && <DemoAnnotator />}

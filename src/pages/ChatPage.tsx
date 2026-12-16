@@ -14,6 +14,7 @@ import { useV14 } from '../v14/useV14'
 import type { ParsedChatSearch } from '../v13/chatParams'
 import { ChatDummyMusicStripV13 } from '../v13/ChatDummyMusicStripV13'
 import { useV13 } from '../v13/useV13'
+import { ProtoChatOpenerV14 } from '../v14/proto/ProtoChatOpenerV14'
 import { ThinkingV13 } from '../v13/ThinkingV13'
 import { ChatSummaryV13 } from '../v13/ChatSummaryV13'
 import { chatRecordFrom, findRecentChat, keepWhatWasMade, madeLabel, messagesOf, recordRecentChat } from '../v13/recentChats'
@@ -1126,6 +1127,9 @@ export function ChatPage() {
               Today
             </p>
           )}
+
+          {/* v14 (U290): the journey prototype's moment, Aurelia first, the choices as quick replies. */}
+          <ProtoChatOpenerV14 />
 
           {messages.map((message, index) => {
             const previous = messages[index - 1]

@@ -1,5 +1,5 @@
 /**
- * The prototype's engine (U289, J385): walks the scenario graph. Pure: every
+ * The prototype's engine (U290, J386): walks the scenario graph. Pure: every
  * function takes a state and returns a new one with the log lines it wrote.
  * The app (ProtoRunnerV14), the admin's sample traversal and the tests all
  * run this same code; the simulation can port it as is.
@@ -169,6 +169,7 @@ export function tokens(s: ProtoState, graph: ScenarioGraph = scenarioGraph()): R
     flipChapter: String(f.flipChapter),
     range: `${f.range[0]}–${f.range[1]}`,
     bad: cap(f.bad || 'the bad state'),
+    badLower: (f.bad || 'the bad state').toLowerCase(),
     good: (f.good || 'good').toLowerCase(),
     firstReason: f.firstReason,
     day: String(s.day),
@@ -367,7 +368,9 @@ export function jumpToChapter(s0: ProtoState, n: number, at = Date.now(), graph:
 
 /** Review shortcuts: a rough week (two low check-ins) or the safety route. */
 export function scenario(s0: ProtoState, which: 'rough' | 'safety', at = Date.now(), graph: ScenarioGraph = scenarioGraph()): Step {
-  let s = s0.done > 0 ? s0 : jumpToChapter(s0, 5, at, graph).state
+  // Mid-journey, so the path reads as it would: before chapter 1 or near the StateFlip, start from chapter 6.
+  const f0 = graph.plans[s0.flip ?? 'sleep']
+  let s = s0.done > 0 && s0.done < f0.flipChapter - 3 && !s0.milestones.includes('flipped') ? s0 : jumpToChapter(s0, 6, at, graph).state
   if (which === 'rough') {
     for (let k = 0; k < 2; k++) {
       s = applyEffect(s, { play: true }, graph).state
@@ -420,7 +423,7 @@ export function progressView(s: ProtoState, graph: ScenarioGraph = scenarioGraph
   return {
     demoState,
     sentence,
-    tonight: t && s.done > 0 ? { title: `Chapter ${t.n} · ${t.lead}`, minutes: `${t.minutes} min`, why: s.steerLine && s.steer !== 'keep' ? CHANGE_LABEL[s.steer!] : t.kind === 'deload' ? 'Lighter on purpose' : 'Builds on last night' } : null,
+    tonight: flipped ? { title: 'Keep it · two short chapters a week', minutes: '5 min', why: 'A lighter dose for four weeks' } : t && s.done > 0 ? { title: `Chapter ${t.n} · ${t.lead}`, minutes: `${t.minutes} min`, why: s.steerLine && s.steer !== 'keep' ? CHANGE_LABEL[s.steer!] : t.kind === 'deload' ? 'Lighter on purpose' : 'Builds on last night' } : null,
     day: s.day,
     time: CLOCK_TIME[s.clock],
     chapter: s.done,

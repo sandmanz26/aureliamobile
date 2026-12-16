@@ -9,7 +9,7 @@ import { edgesOf, FLIP_KEYS, isRouter, MILESTONES, nodeById, scenarioGraph, scen
 const graph = scenarioGraph()
 const ids = new Set(graph.nodes.map((n) => n.id))
 
-describe('scenario graph (U289)', () => {
+describe('scenario graph (U290)', () => {
   it('has unique ids, every stage used, and every choice and route leads to a real node', () => {
     expect(ids.size).toBe(graph.nodes.length)
     for (const s of STAGES) expect(graph.nodes.some((n) => n.stage === s.id), s.id).toBe(true)
@@ -112,7 +112,7 @@ describe('scenario graph (U289)', () => {
   })
 })
 
-describe('prototype engine (U289)', () => {
+describe('prototype engine (U290)', () => {
   it('choices move the journey: StateFlip, minutes, chapter, check-in and the steer', () => {
     let s = start(0).state
     expect(s.node).toBe('first_visit')

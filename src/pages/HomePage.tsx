@@ -33,6 +33,7 @@ import { HOME_AMBIENT_SRC, useHomeAmbientAudio } from '../v13/useHomeAmbientAudi
 import { SignedOutStickyBarV13 } from '../v13/SignedOutStickyBarV13'
 import { SectionHeaderV13 } from '../v13/SectionHeaderV13'
 import { useV13 } from '../v13/useV13'
+import { ProtoEntryV14 } from '../v14/proto/ProtoEntryV14'
 // v13 (U281): help and Discover close the page; Your numbers moved to Progress.
 const HomeMoreV13 = lazy(() => import('../v13/HomeMoreV13'))
 // v13 (U272): Create's Recent lists your own chats, not catalogue sessions.
@@ -457,6 +458,8 @@ export function HomePage() {
           frame. One rule, one gap. */}
       <div className="mx-auto max-w-[960px] px-20 lg:px-24">
         {member && journey && !v12 && <NextChapterCard journey={journey} />}
+        {/* v14 (U290): Try the journey, or Aurelia's message while the prototype runs. */}
+        <ProtoEntryV14 where="create" className="pt-16" />
         {/* Hero */}
         <section data-pg-section="create.hero" className="relative pt-24 text-center">
           {/* Figma "Ellipse 6" — a 252 circle of #FFE682 at 60%, under a 224

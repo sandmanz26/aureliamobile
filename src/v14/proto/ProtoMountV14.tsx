@@ -8,7 +8,7 @@ import { onProtoRequest, useProtoSnapshot } from './protoStore'
 const ProtoRunnerV14 = lazy(() => import('./ProtoRunnerV14'))
 
 /**
- * Mounts the v14 journey prototype (U289) above the routes, so its tag and
+ * Mounts the v14 journey prototype (U290) above the routes, so its tag and
  * pop-ups follow the person onto the player too. Nothing loads until someone
  * taps "Try the journey" or a journey is already running. Never on the admin,
  * the wiki or the console.

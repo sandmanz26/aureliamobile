@@ -65,7 +65,7 @@ function routeOf(node: ScenarioNode, s: ProtoState): string | null {
 const AUTO_SHEET = new Set(['discover', 'player', 'checkin', 'safety', 'none'])
 
 /**
- * The v14 journey prototype (U289, J385): walks the scenario graph over the
+ * The v14 journey prototype (U290, J386): walks the scenario graph over the
  * real v14 screens. It owns the tag, the intro, the choice pop-ups, the
  * notification, the milestone moments, the time controls and the journey log;
  * the real screens read what it writes (protoStore, `aurelia.journey`).
@@ -204,7 +204,7 @@ export default function ProtoRunnerV14() {
 
   const copy = fill(node.copy, tk)
   const milestone = node.screen === 'milestone' && node.milestone
-  const stamp = `Day ${state.day} · ${tk.chapter && state.flip ? `Chapter ${state.done}` : 'First visit'}`
+  const stamp = `Day ${state.day} · ${state.flip ? `${state.done}` : 'First visit'}`
 
   return (
     <>
@@ -241,7 +241,7 @@ export default function ProtoRunnerV14() {
       {sheet === 'log' && <LogSheet log={log} onClose={() => setSheet(null)} />}
 
       {toast && sheet === null && !milestone && (
-        <div role="status" className="pointer-events-none fixed inset-x-0 bottom-[104px] z-[76] flex justify-center px-16 lg:bottom-32">
+        <div role="status" className="pointer-events-none fixed inset-x-0 bottom-[168px] z-[76] flex justify-center px-16 lg:bottom-32">
           <p className="max-w-[360px] rounded-16 bg-[#331B04] px-14 py-10 text-[13px] leading-[18px] text-white shadow-lg">{toast}</p>
         </div>
       )}
@@ -384,7 +384,7 @@ function ChoiceSheet({
 }) {
   const [behind, setBehind] = useState(false)
   const v = progressView(state)
-  const eyebrow = `Day ${state.day} · ${v.time}${state.flip && state.done ? ` · Chapter ${state.done} of ${v.flipChapter}` : ''}`
+  const eyebrow = `Day ${state.day} · ${v.time}${state.flip && state.done ? ` · ${state.done} of ${v.flipChapter} chapters` : ''}`
   const route = node.screen === 'safety' ? helpRoute() : null
   return (
     <V13Dialog
@@ -567,7 +567,7 @@ function ControlsSheet({
     <V13Dialog name="proto-controls" eyebrow="Prototype · simulated responses, no backend" title="Your journey" onClose={onClose}>
       <p className="text-[14px] leading-[20px] text-text-secondary">
         {stamp}
-        {state.flip ? ` of ${f.flipChapter} · ${f.label} · streak ${state.streak}` : ''}
+        {state.flip ? ` of ${f.flipChapter} chapters · ${f.label} · ${state.streak} in a row` : ''}
       </p>
       <button type="button" data-autofocus="" onClick={onRespond} className="u-press mt-12 flex min-h-[56px] w-full items-center gap-12 rounded-16 bg-[#331B04] px-16 text-left text-white">
         <span className="min-w-0 flex-1">
