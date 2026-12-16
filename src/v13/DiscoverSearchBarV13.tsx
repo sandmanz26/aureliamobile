@@ -54,6 +54,7 @@ export function DiscoverSearchBarV13() {
 
   return (
     <section
+      data-pg-section="discover.search"
       aria-label="Search and filter Discover"
       data-v13-discover-search=""
       className="mb-20 flex flex-col gap-12"

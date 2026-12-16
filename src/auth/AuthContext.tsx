@@ -1,5 +1,6 @@
 import { createContext, useContext, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
+import { PLAYGROUND } from '../playground/mode'
 
 /**
  * Who is looking at the app.
@@ -28,7 +29,8 @@ interface AuthValue {
 const AuthContext = createContext<AuthValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [signedIn, setSignedIn] = useState(false)
+  // Playground build (U288): opens signed in as the demo user.
+  const [signedIn, setSignedIn] = useState(PLAYGROUND)
 
   const value = useMemo<AuthValue>(
     () => ({ signedIn, signIn: () => setSignedIn(true), signOut: () => setSignedIn(false) }),

@@ -11,6 +11,7 @@ export default function DiscoverChapterV13() {
   if (!chapter) return <DiscoverHeroVideoV13 />
   return (
     <Link
+      data-pg-section="discover.hero"
       to={`/chat/${chapter.slug}`}
       data-tablet="explore-hero"
       data-v13-discover-chapter=""

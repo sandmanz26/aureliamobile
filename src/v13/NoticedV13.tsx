@@ -14,10 +14,11 @@ const ACTION = 'u-press -mb-8 mt-8 inline-flex min-h-[44px] items-center gap-8 t
 /** Three insights on one card: the conclusion, its labelled evidence, one thing to do about it (U282). */
 export function NoticedV13({ insights, example }: Noticed) {
   return (
-    <section data-v13-noticed={example ? 'example' : insights.length ? 'own' : 'learning'} aria-labelledby="v13-noticed">
+    <section data-pg-section="progress.noticed" data-v13-noticed={example ? 'example' : insights.length ? 'own' : 'learning'} aria-labelledby="v13-noticed">
       <SectionHeaderV13
         id="v13-noticed"
         title="What Aurelia noticed"
+        pg="progress.noticed"
         example={example}
         caption={insights.length ? undefined : `After about ${MIN_CHECKINS} check-ins, Aurelia can start to tell you what works for you.`}
       />

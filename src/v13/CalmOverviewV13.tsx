@@ -37,6 +37,7 @@ export function CalmOverviewV13({
   return (
     <div data-v13-calm-overview={calm.demoState} className="flex flex-col gap-32">
       <section
+        data-pg-section="progress.v13.story"
         aria-label="How you’ve been feeling"
         data-v13-first-time-hero={first ? '' : undefined}
         className="relative overflow-hidden rounded-[28px] bg-white p-22 text-[#231910] shadow-[0_18px_40px_-28px_rgba(44,27,10,0.35)]"
@@ -56,10 +57,10 @@ export function CalmOverviewV13({
             <span className="rounded-full bg-[#F6EFE4] px-8 py-2 text-[11px] font-medium text-[#7A6B5C]">Example</span>
           )}
         </div>
-        <h2 className="relative mt-10 text-balance text-[24px] font-medium leading-[31px] tracking-[-0.02em] text-[#231910]">
+        <h2 data-pg="progress.v13.greeting" className="relative mt-10 text-balance text-[24px] font-medium leading-[31px] tracking-[-0.02em] text-[#231910]">
           {calm.greeting}
         </h2>
-        <p className="mt-8 text-[14px] leading-[21px] text-[#6B5A49]">{calm.line}</p>
+        <p data-pg="progress.v13.line" className="mt-8 text-[14px] leading-[21px] text-[#6B5A49]">{calm.line}</p>
 
         <CalmCurve curve={calm.curve} goal={calm.goal} rough={rough} />
 
@@ -88,7 +89,7 @@ export function CalmOverviewV13({
 
       <NumbersV13 />
 
-      <section aria-label="Your next step">
+      <section data-pg-section="progress.v13.next" aria-label="Your next step">
         <button
           type="button"
           data-v13-calm-next=""
@@ -107,7 +108,7 @@ export function CalmOverviewV13({
       </section>
 
       {sourceNote}
-      <AskBarV13 onAsk={onAsk} />
+      <AskBarV13 onAsk={onAsk} pgSection="progress.v13.ask" />
     </div>
   )
 }

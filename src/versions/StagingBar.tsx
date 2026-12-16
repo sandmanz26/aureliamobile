@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { RELEASES } from './releases'
 import { BUILD, BUILD_VERSION } from '../lib/build'
 import { IS_PRODUCTION } from './versions'
+import { PLAYGROUND } from '../playground/mode'
 import { VersionSwitcher } from './VersionSwitcher'
 
 /**
@@ -15,6 +16,11 @@ import { VersionSwitcher } from './VersionSwitcher'
  * and shortens the viewport-height layouts by the same amount.
  */
 export function StagingBar() {
+  // Playground build (U288): the shell outside the phone has its own picker.
+  return PLAYGROUND ? null : <StagingBarInner />
+}
+
+function StagingBarInner() {
   // U142 (J203): the consumer design versions mean nothing in the admin, so /admin shows the environment and build only.
   const { pathname } = useLocation()
   const hidePicker = RELEASES.adminNav2 && (pathname === '/admin' || pathname.startsWith('/admin/'))

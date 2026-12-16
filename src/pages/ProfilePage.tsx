@@ -123,7 +123,7 @@ export function ProfilePage() {
               <ArrowLeft size={24} />
             </button>
           )}
-          <h1 className="text-style-title-large-regular truncate text-text-primary">
+          <h1 data-pg={me ? 'me.title' : undefined} className="text-style-title-large-regular truncate text-text-primary">
             {me ? 'Me' : own ? 'Profile' : person.name}
           </h1>
         </div>
@@ -211,7 +211,7 @@ export function ProfilePage() {
 
       {me ? (
         <>
-        <nav aria-label="Your account" className={`${v13Me ? 'mt-24 shadow-sm' : 'mt-32'} flex flex-col overflow-hidden rounded-[20px] border border-border-subtle bg-surface-default`}>
+        <nav aria-label="Your account" data-pg-section="me.menu" className={`${v13Me ? 'mt-24 shadow-sm' : 'mt-32'} flex flex-col overflow-hidden rounded-[20px] border border-border-subtle bg-surface-default`}>
           <MeRow to="/sessions" icon={<PlaylistIcon size={24} />} label={v13Me ? 'Sessions' : 'Library'} hint={v9 ? undefined : v13Me ? 'Made by you, and the ones you played' : 'Sessions you made and played'} />
           <MeRow to="/credits" icon={v9 ? <Sparkles size={22} strokeWidth={1.5} /> : <CoinMark size={24} />} label={v9 ? 'Plan' : 'Credits & plan'} value={v9 ? undefined : '1,323'} />
           {isEnabled('notifications') && (
@@ -293,7 +293,7 @@ function MeRow({ to, icon, label, hint, value }: { to: string; icon: ReactNode; 
     <Link to={to} className="u-press flex items-center gap-14 border-b border-border-subtle px-16 py-14 last:border-b-0">
       <span className="flex size-24 shrink-0 items-center justify-center text-icon-default">{icon}</span>
       <span className="flex min-w-0 flex-1 flex-col gap-2">
-        <span className="text-style-body text-text-primary">{label}</span>
+        <span data-pg={`me.row.${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} className="text-style-body text-text-primary">{label}</span>
         {hint && <span className="text-style-caption text-text-secondary">{hint}</span>}
       </span>
       {value && <span className="text-style-body-small tabular-nums text-text-primary">{value}</span>}

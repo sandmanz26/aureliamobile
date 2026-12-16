@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { configKeys, fetchConfig, publishConfig } from '../api/config'
+import { PLAYGROUND } from '../playground/mode'
 import { readJson, writeJson } from '../lib/storage'
 import { z } from 'zod'
 import type { FlagState } from './modules'
@@ -80,6 +81,8 @@ export function FeatureFlagsProvider({ children }: { children: ReactNode }) {
   const config = useQuery({
     queryKey: configKeys.all,
     queryFn: ({ signal }) => fetchConfig(signal),
+    // Playground build (U288): no /api; the compiled defaults apply.
+    enabled: !PLAYGROUND,
     refetchInterval: POLL_MS,
     staleTime: 0,
     // No endpoint (plain `vite dev`) or offline: the local draft carries
