@@ -128,6 +128,8 @@ export interface RepInput {
   minutesPerDay: number
   sessionsPerWeek: number
   stage?: Stage
+  /** How fast this StateFlip moves against sleep's curve (badStates.ts); 1 = the one model unchanged. */
+  speed?: number
   /** The practice (lead AKP) that leads a chapter, by stage and its position in the stage (0–1). */
   leadFor?: (layer: Layer, position: number) => { id: string; name: string }
 }
@@ -282,7 +284,7 @@ interface Due {
  * deload, no revisits, no ramp-in, no time in grade.
  */
 function simulate(input: Required<Omit<RepInput, 'leadFor'>>, leadFor: NonNullable<RepInput['leadFor']>, linear: boolean): { chapters: RepChapter[]; days: RepDay[] } {
-  const { start, minutesPerDay, sessionsPerWeek, stage } = input
+  const { start, minutesPerDay, sessionsPerWeek, stage, speed } = input
   const active = practiceDays(sessionsPerWeek)
   const cond = conditionFactor(start)
   const u0 = STAGES[stage].uplift
@@ -297,7 +299,7 @@ function simulate(input: Required<Omit<RepInput, 'leadFor'>>, leadFor: NonNullab
   let buildRun = 0
   const stageCount: Record<Layer, number> = { mood: 0, habit: 0, skill: 0 }
   const stageTotal: Record<Layer, number> = { mood: 0, habit: 0, skill: 0 }
-  for (const s of trajectory(start, { stage }).slice(0, -1)) stageTotal[layerAt(s)] += 1
+  for (const s of trajectory(start, { stage, speed }).slice(0, -1)) stageTotal[layerAt(s)] += 1
 
   for (let d = 1; (score < GOOD_SCORE || due.length) && d < 1500; d++) {
     const weekday = (d - 1) % 7
@@ -343,7 +345,7 @@ function simulate(input: Required<Omit<RepInput, 'leadFor'>>, leadFor: NonNullab
       // Time in grade: crossing into the next stage waits until the stage's minimum days are done.
       const position = stageTotal[layer] ? Math.min(0.999, stageCount[layer] / stageTotal[layer]) : 0
       const lead = kind === 'deload' && chapters.length ? chapters[chapters.length - 1 - (buildRun % Math.max(1, chapters.length))].lead : leadFor(layer, position)
-      const model = upliftAt(score, u0, cond, 1)
+      const model = upliftAt(score, u0, cond, 1) * speed
       let mult = 1
       const revisits: string[] = []
       if (!linear) {
@@ -438,6 +440,7 @@ function full(input: RepInput): Required<Omit<RepInput, 'leadFor'>> {
     minutesPerDay: clamp(Math.round(input.minutesPerDay), 5, 60),
     sessionsPerWeek: clamp(Math.round(input.sessionsPerWeek), 1, 7),
     stage: input.stage ?? 1,
+    speed: input.speed ?? 1,
   }
 }
 

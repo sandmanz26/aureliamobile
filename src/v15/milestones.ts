@@ -1,5 +1,5 @@
 import { MOOD_LABELS, type CheckIn } from '../lib/journey'
-import { PLAN_SHAPE, flipName, type KickFlip } from './kickstart'
+import { PLAN_SHAPE, flipName, type KickFlip, type PlanShape } from './kickstart'
 
 /**
  * Design v15: the five milestones of a StateFlip, from its plan, and where a
@@ -26,13 +26,14 @@ export interface Milestone {
 
 export const STREAK_NIGHTS = 3
 
-export function milestonesFor(k: Pick<KickFlip, 'bad' | 'good'>): Milestone[] {
+export function milestonesFor(k: Pick<KickFlip, 'bad' | 'good'> & { shape?: PlanShape }): Milestone[] {
+  const shape = k.shape ?? PLAN_SHAPE
   return [
     { id: 'm1', n: 1, name: 'First calm night', line: 'Chapter 1, and how it felt after.', chapter: 1, changed: 'You took the first step. Most people never do.' },
     { id: 'm2', n: 2, name: 'Three nights in a row', line: 'A rhythm starting.', chapter: null, streak: STREAK_NIGHTS, changed: 'Three nights in a row is how a habit starts.' },
-    { id: 'm3', n: 3, name: 'It feels easier', line: 'Winding down comes more easily.', chapter: PLAN_SHAPE.x, changed: 'The first stretch of the plan is done: the practice is starting to come on its own.' },
-    { id: 'm4', n: 4, name: 'Halfway', line: 'It is becoming a habit.', chapter: PLAN_SHAPE.y, changed: 'Halfway. The practice is part of your evenings now.' },
-    { id: 'm5', n: 5, name: 'Flipped', line: `${flipName(k)}.`, chapter: PLAN_SHAPE.chapters, changed: `${flipName(k)}. This is the StateFlip.` },
+    { id: 'm3', n: 3, name: 'It feels easier', line: 'Winding down comes more easily.', chapter: shape.x, changed: 'The first stretch of the plan is done: the practice is starting to come on its own.' },
+    { id: 'm4', n: 4, name: 'Halfway', line: 'It is becoming a habit.', chapter: shape.y, changed: 'Halfway. The practice is part of your evenings now.' },
+    { id: 'm5', n: 5, name: 'Flipped', line: `${flipName(k)}.`, chapter: shape.chapters, changed: `${flipName(k)}. This is the StateFlip.` },
   ]
 }
 

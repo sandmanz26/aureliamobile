@@ -18,6 +18,7 @@ import { sleepChapterPlan } from './sleepChapterPlan'
 import { repeatsByLead } from './chapterRepetition'
 import { flipChapterPlan, isCuratedPlan, templateAkpIds, templateOf, UNFIT } from './flipPlans'
 import { isContraindicated } from './safetyScreen'
+import { flipProfile } from './badStates'
 import { stateFlipById } from './stateFlips'
 import { trajectory } from './stateFlipFormulas'
 import { BAD_SCORE, GOOD_SCORE, layerAt, type Layer } from './stateFlipSleep'
@@ -316,7 +317,8 @@ function leadsFor(phase: Layer, picks: PickedAkp[]): { id: string; name: string 
 /** One StateFlip's chapters, from the start score to good, at the person's minutes a day. A planned StateFlip (sleep, stress, anxiety, low mood) follows its chapter template; a template AKP that is excluded is replaced by a picked one. */
 export function planFlip(flip: string, c: Criteria, picks: FlipPicks, firstDay = 1): FlipPlan {
   const start = SEVERITY_START[c.severity]
-  const path = trajectory(start)
+  // Option B (U296): the StateFlip moves at its own calibrated speed (1 for the uncalibrated ones).
+  const path = trajectory(start, { speed: flipProfile(flip).speed })
   const curated = isCuratedPlan(flip)
   const allowed = new Set(picks.picked.map((p) => p.legacyId))
   const template = curated ? flipChapterPlan(flip) : []

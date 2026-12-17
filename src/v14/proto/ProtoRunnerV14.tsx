@@ -338,7 +338,7 @@ function IntroSheet({ onStart, onClose }: { onStart: () => void; onClose: () => 
       }
     >
       <p className="text-[16px] leading-[24px] text-text-primary">
-        Walk from a first open to the StateFlip, around chapter 40, in a few minutes. Aurelia’s messages, your progress and every outcome are simulated from a set scenario. Nothing is generated and nothing leaves this browser.
+        Walk from a first open to the StateFlip (chapter 20 to 40, depending on which one you choose) in a few minutes. Aurelia’s messages, your progress and every outcome are simulated from a set scenario. Nothing is generated and nothing leaves this browser.
       </p>
       <ul className="mt-16 flex flex-col gap-12">
         <IntroRow icon={<Sparkles size={16} />} title="Your choices drive it" line="At each moment, pick what you would do. Each choice has a set outcome." />

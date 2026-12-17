@@ -160,4 +160,6 @@ export const RELEASES = {
   dashValidation: BUILD.environment !== 'production',
   /** Admin → Wellness model → Simulation Board (U292, J398): the main place to read a simulation iteration (iteration 1: 10 personas, every chapter, the business owner's actions, AKPs, rules and rolls), with a phone replay per chapter. Data from docs/simulation/board/v4, lazy-loaded. Staging only until asked. */
   simulationBoard: BUILD.environment !== 'production',
+  /** Admin → Chapters → Bad states (U296, J402; option B): each StateFlip's difficulty and calibrated speed, its severity bands and triggers, and what still needs sign-off. Model in src/admin/data/badStates.ts. Staging only until asked. */
+  badStates: BUILD.environment !== 'production',
 } as const

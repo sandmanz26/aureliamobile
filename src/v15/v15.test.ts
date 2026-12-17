@@ -21,21 +21,23 @@ describe('v15 kickstart: every value matches the AI brain', () => {
       expect(sf.bad.toLowerCase(), k.id).toBe(k.bad)
       expect(sf.good.toLowerCase(), k.id).toBe(k.good)
       const plan = flipChapterPlan(k.flip)
-      expect(plan.length).toBe(PLAN_SHAPE.chapters)
-      expect(plan.find((r) => r.reaches === 'X')?.chapter).toBe(PLAN_SHAPE.x)
-      expect(plan.find((r) => r.reaches === 'Y')?.chapter).toBe(PLAN_SHAPE.y)
+      expect(plan.length, k.id).toBe(k.shape.chapters)
+      expect(plan.find((r) => r.reaches === 'X')?.chapter, k.id).toBe(k.shape.x)
+      expect(plan.find((r) => r.reaches === 'Y')?.chapter, k.id).toBe(k.shape.y)
       expect(k.slug).toBe(standInSlug(k.flip))
       expect(findSession(k.slug), k.slug).toBeTruthy()
     }
     expect(PACING_MODES.find((m) => m.id === 'standard')!.sessionsPerWeek).toBe(DAYS_A_WEEK)
+    expect(KICK_FLIPS.find((k) => k.id === 'sleep')!.shape).toEqual(PLAN_SHAPE)
     expect(whatItTakes(10).line).toBe('About 10 min a night, about 7 weeks')
+    expect(whatItTakes(10, KICK_FLIPS.find((k) => k.id === 'stress')!.shape).line).toBe('About 10 min a night, about 4 weeks')
   })
 
   it('the lead practice and its first alternate per layer are the plan’s own', () => {
     for (const k of KICK_FLIPS) {
-      for (const ch of [1, 10, 25]) {
+      for (const ch of [1, k.shape.x + 1, k.shape.y + 3]) {
         const l = planLead(k.flip, ch)!
-        const mine = k.leads[layerOf(ch)]
+        const mine = k.leads[layerOf(ch, k.shape)]
         expect(mine.lead, `${k.id} ch${ch}`).toBe(l.name)
         expect(mine.alternate, `${k.id} ch${ch}`).toBe(l.names[l.alternates[0]])
       }

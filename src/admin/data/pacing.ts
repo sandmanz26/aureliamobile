@@ -26,7 +26,7 @@ export const PACING_MODES: { id: PacingMode; label: string; line: string; sessio
 ]
 export const modeOf = (id: PacingMode) => PACING_MODES.find((m) => m.id === id)!
 
-export interface PacingInput { mode: PacingMode; minutesPerDay?: number; start?: number }
+export interface PacingInput { mode: PacingMode; minutesPerDay?: number; start?: number; /** The StateFlip's speed (badStates.ts), 1 if left out. */ speed?: number }
 
 export interface Pacing {
   mode: PacingMode
@@ -42,7 +42,7 @@ export interface Pacing {
 export function pacingPlan(i: PacingInput, baseChance = 0.5): Pacing {
   const m = modeOf(i.mode)
   const minutes = Math.max(3, i.minutesPerDay ?? DEFAULT_REP_MINUTES)
-  const plan = repetitionPlan({ start: i.start ?? BAD_SCORE, minutesPerDay: minutes, sessionsPerWeek: m.sessionsPerWeek }, baseChance)
+  const plan = repetitionPlan({ start: i.start ?? BAD_SCORE, minutesPerDay: minutes, sessionsPerWeek: m.sessionsPerWeek, speed: i.speed }, baseChance)
   return { mode: i.mode, sessionsPerWeek: m.sessionsPerWeek, days: [...practiceDays(m.sessionsPerWeek)].sort((a, b) => a - b), maxMinutes: minutes, plan }
 }
 

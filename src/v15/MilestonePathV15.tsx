@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react'
 import { ExampleChip } from '../v13/SectionHeaderV13'
 import type { CheckIn } from '../lib/journey'
-import { PLAN_SHAPE, flipName, type KickFlip } from './kickstart'
+import { flipName, type KickFlip } from './kickstart'
 import { milestoneInsight, type JourneyProgress, type Milestone } from './milestones'
 
 /**
@@ -17,7 +17,7 @@ export function MilestonePathV15({ flip, milestones, progress, checkIns, example
         <div className="min-w-0">
           <h2 className="text-[18px] font-medium leading-[24px] text-text-primary">{flipName(flip)}</h2>
           <p className="mt-2 text-[13px] leading-[18px] text-text-secondary">
-            Chapter {Math.min(progress.done, PLAN_SHAPE.chapters)} of {PLAN_SHAPE.chapters}
+            Chapter {Math.min(progress.done, flip.shape.chapters)} of {flip.shape.chapters}
           </p>
         </div>
         {example && <ExampleChip />}

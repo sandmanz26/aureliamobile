@@ -130,7 +130,7 @@ export default function KickstartV15() {
 }
 
 function Recommendation({ flip, minutes, onBegin, onOther }: { flip: KickFlip; minutes: number; onBegin: () => void; onOther: () => void }) {
-  const takes = whatItTakes(minutes)
+  const takes = whatItTakes(minutes, flip.shape)
   const path = milestonesFor(flip)
   return (
     <div data-v15-kick-plan={flip.id} className="flex flex-1 flex-col">

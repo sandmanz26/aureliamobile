@@ -3,6 +3,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { OnThisPage, type TocItem } from '../../components/OnThisPage'
 import { FlipPlansPanel } from '../../components/FlipPlansPanel'
+import { BadStatesPanel } from '../../components/BadStatesPanel'
 import { Badge, PageHeader, Panel, StatCard } from '../../components/ui'
 import {
   akpName,
@@ -50,6 +51,7 @@ const MEDIA_NAME: Record<Media, string> = { script: 'Script', voice: 'Voice', mu
 const TOC: TocItem[] = [
   { id: 'ch-journey', label: 'The journey, chapter by chapter' },
   { id: 'ch-plans', label: 'Plans beyond sleep' },
+  ...(RELEASES.badStates ? [{ id: 'ch-badstates', label: 'Bad states: difficulty, severity, triggers' }] : []),
   { id: 'ch-anatomy', label: 'One chapter, taken apart' },
   { id: 'ch-cost', label: 'Cost per chapter' },
   { id: 'ch-time', label: 'Time: minutes, listens, days' },
@@ -725,6 +727,12 @@ export function ChaptersPage() {
           <Panel id="ch-plans" title="Chapter plans beyond sleep: stress, anxiety, low mood" description="Built exactly like the sleep template (U260): the one model's path from 25 to 85, each chapter's layer, and five AKPs per chapter (lead, support, voice, music, image) from AKP 3.0 core and the StateFlip's champions. Hover a chapter for its AKPs.">
             <FlipPlansPanel />
           </Panel>
+
+          {RELEASES.badStates && (
+            <Panel id="ch-badstates" title="Bad states: difficulty, severity and triggers" description="Option B (U296). Each StateFlip moves at its own speed, calibrated from its persona cohort against sleep; the severity band sets where a person starts; the trigger picks which practice leads, never the length. Sleep with no severity is unchanged: 42 chapters, the flip at 40, 71 days.">
+              <BadStatesPanel />
+            </Panel>
+          )}
 
           <Panel id="ch-anatomy" title={`One chapter, taken apart: chapter ${sel.number}`} description={`Five layers in the order the backend makes them: script → voice → music → image → video. Each shows its AKPs and its cost for one person. ${MINUTES_RULE}`}>
             <Anatomy c={sel} />

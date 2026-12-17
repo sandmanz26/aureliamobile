@@ -1,3 +1,4 @@
+import { flipProfile } from './badStates'
 import { describe, expect, it } from 'vitest'
 import { akp3ByLegacy } from './akp3/akp3'
 import { baseAkpById } from './akps'
@@ -25,7 +26,8 @@ describe('1 · a StateFlip for every brief', () => {
     const sleepLen = flipChapterPlan(SLEEP_FLIP_ID).length
     for (const t of PLAN_TEMPLATES) {
       const p = flipChapterPlan(t.flip)
-      expect(p.length).toBe(sleepLen)
+      // U296: stress, anxiety and low mood move at their own calibrated speed; the rest keep sleep's length.
+      expect(p.length).toBe(flipProfile(t.flip).speed === 1 ? sleepLen : flipProfile(t.flip).targetChapters)
       for (const c of p) expect(c.drivers.map((d) => d.role)).toEqual(['Leads', 'Supports', 'Voice', 'Music', 'Image'])
       for (const id of templateAkpIds(t)) {
         expect(baseAkpById(id), id).toBeTruthy()

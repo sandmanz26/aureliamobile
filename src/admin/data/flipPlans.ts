@@ -27,7 +27,8 @@ import { contraindicationsOf } from './safetyScreen'
 import { sleepChapterPlan, type ChapterDriver, type PlannedChapter } from './sleepChapterPlan'
 import { stateFlipById, stateFlips } from './stateFlips'
 import { trajectory } from './stateFlipFormulas'
-import { BAD_SCORE, GOOD_SCORE, layerAt, milestoneOf, type Layer } from './stateFlipSleep'
+import { BAD_SCORE, GOOD_SCORE, layerAt, milestoneOf, type Layer, type Severity } from './stateFlipSleep'
+import { flipProfile, leadsWithTrigger, startFor, triggerOf, type Trigger } from './badStates'
 
 export const STRESS_FLIP_ID = 'SF-EMO-11'
 export const ANXIETY_FLIP_ID = 'SF-EMO-02'
@@ -316,19 +317,21 @@ export function planTemplateFor(flip: string): PlanTemplate | undefined {
  * supports (e.g. contraindicated for the person, safetyScreen.ts) and puts the
  * layer's first safe alternate in their place.
  */
-export function buildPlan(t: PlanTemplate, avoid: (legacyId: string) => boolean = () => false): PlannedChapter[] {
-  const path = trajectory(BAD_SCORE)
+export function buildPlan(t: PlanTemplate, avoid: (legacyId: string) => boolean = () => false, opts: { start?: number; speed?: number; trigger?: Trigger } = {}): PlannedChapter[] {
+  // Option B (U296): the StateFlip's own speed and the person's start; the trigger only reorders a layer's leads.
+  const path = trajectory(opts.start ?? BAD_SCORE, { speed: opts.speed ?? flipProfile(t.flip).speed })
   const rows: PlannedChapter[] = []
   for (let k = 1; k < path.length; k++) {
     const before = path[k - 1]
     const after = Math.min(path[k], 100)
     const m0 = milestoneOf(before)
     const m1 = milestoneOf(after)
-    rows.push({ chapter: k, layer: layerAt(before), before: r2(before), after: r2(after), uplift: r2(after - before), progress: Math.min(1, (after - BAD_SCORE) / (GOOD_SCORE - BAD_SCORE)), reaches: m1 !== m0 ? m1 : null, drivers: [] })
+    rows.push({ chapter: k, layer: layerAt(before), before: r2(before), after: r2(after), uplift: r2(after - before), progress: Math.min(1, (after - path[0]) / (GOOD_SCORE - path[0])), reaches: m1 !== m0 ? m1 : null, drivers: [] })
   }
   for (const layer of ['mood', 'habit', 'skill'] as Layer[]) {
     const safe = (ids: string[]) => ids.filter((id) => !avoid(id))
-    const leads = safe(t.lead[layer]).length ? safe(t.lead[layer]) : safe(t.alternates[layer])
+    const own = leadsWithTrigger(t.lead[layer], layer, opts.trigger)
+    const leads = safe(own).length ? safe(own) : safe(t.alternates[layer])
     const support = [t.support[layer], ...t.alternates[layer]].find((id) => !avoid(id) && !leads.includes(id)) ?? null
     const mine = rows.filter((r) => r.layer === layer)
     mine.forEach((r, i) => {
@@ -348,13 +351,23 @@ export function buildPlan(t: PlanTemplate, avoid: (legacyId: string) => boolean 
 
 const CACHE = new Map<string, PlannedChapter[]>()
 
-/** The chapter plan of any StateFlip (sleep reads its own template; curated and model-composed read planTemplateFor); [] only for unknown ids. */
-export function flipChapterPlan(flip: string): PlannedChapter[] {
-  if (flip === SLEEP_FLIP_ID) return sleepChapterPlan()
+/** A bad state for a plan (option B, U296): how severe the start is and what sets it off. Both optional. */
+export interface BadStateInput { severity?: Severity | null; trigger?: string | null }
+
+/**
+ * The chapter plan of any StateFlip (sleep reads its own template; curated and
+ * model-composed read planTemplateFor); [] only for unknown ids. Each StateFlip
+ * moves at its own speed (badStates.ts); with no bad state the start is 25.
+ */
+export function flipChapterPlan(flip: string, bad: BadStateInput = {}): PlannedChapter[] {
+  const trigger = triggerOf(flip, bad.trigger)
+  const start = bad.severity ? startFor(flip, bad.severity) : undefined
+  if (flip === SLEEP_FLIP_ID) return sleepChapterPlan({ start, first: trigger ? { layer: trigger.layer, lead: trigger.lead } : undefined })
   const t = planTemplateFor(flip)
   if (!t) return []
-  let p = CACHE.get(flip)
-  if (!p) CACHE.set(flip, (p = buildPlan(t)))
+  const key = `${flip}|${bad.severity ?? ''}|${trigger?.id ?? ''}`
+  let p = CACHE.get(key)
+  if (!p) CACHE.set(key, (p = buildPlan(t, undefined, { start, trigger })))
   return p
 }
 

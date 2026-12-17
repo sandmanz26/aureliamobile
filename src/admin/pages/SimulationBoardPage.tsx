@@ -920,7 +920,10 @@ export function SimulationBoardPage() {
       {error ? (
         <p className="mt-16 text-13 text-adm-critical-ink">The iteration data could not be loaded.</p>
       ) : data && data.id === it.id ? (
-        <Board d={data.d} iterationLabel={it.label} />
+        <>
+          {it.model && <p data-sim-model className="mt-12 text-12 text-adm-ink-2">{it.model}</p>}
+          <Board d={data.d} iterationLabel={it.label} />
+        </>
       ) : (
         <p className="mt-16 text-13 text-adm-muted">Loading {it.label}…</p>
       )}

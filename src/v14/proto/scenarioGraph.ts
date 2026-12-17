@@ -23,9 +23,9 @@
  * of people taking each choice, which the simulation will replace with
  * persona v5 behaviour).
  */
-import { flipChapterPlan, pacingPlan } from '../../brain'
+import { badStateRepetition, flipChapterPlan, type BadStateInput } from '../../brain'
 import { SLEEP_FLIP_ID } from '../../admin/data/chapters'
-import { sleepRepetition, TOLERANCE_DAYS, type RepPlan } from '../../admin/data/chapterRepetition'
+import { TOLERANCE_DAYS, type RepPlan } from '../../admin/data/chapterRepetition'
 import { ANXIETY_FLIP_ID, LOW_MOOD_FLIP_ID, STRESS_FLIP_ID, templateOf } from '../../admin/data/flipPlans'
 import type { MetricId } from '../../admin/data/productGoals'
 import { stateFlipById } from '../../admin/data/stateFlips'
@@ -197,19 +197,20 @@ const SLUG: Record<FlipKey, string> = { sleep: 'dream-drift', stress: 'ocean-bre
 /** Sleep has no curated first-pick reasons (its template predates them); this line is ours. */
 const SLEEP_REASON = 'The sleep plan starts with the breath: it settles the body before it asks anything of the mind.'
 
-function repetitionFor(key: FlipKey): RepPlan {
-  return key === 'sleep' ? sleepRepetition() : pacingPlan({ mode: 'standard' }).plan
+/** Option B (U296): each StateFlip at its own speed and chance; sleep with no bad state is sleepRepetition, unchanged. */
+function repetitionFor(key: FlipKey, bad: BadStateInput = {}): RepPlan {
+  return badStateRepetition(FLIP_ID[key], bad)
 }
 
-export function flipFacts(key: FlipKey): FlipFacts {
+export function flipFacts(key: FlipKey, bad: BadStateInput = {}): FlipFacts {
   const id = FLIP_ID[key]
-  const plan = flipChapterPlan(id)
-  const rep = repetitionFor(key)
+  const plan = flipChapterPlan(id, bad)
+  const rep = repetitionFor(key, bad)
   const sf = stateFlipById(id)
   const leadAt = (n: number) => plan[Math.min(plan.length, n) - 1]?.drivers.find((d) => d.role === 'Leads')?.name ?? 'a practice'
   const chapters: ChapterFact[] = rep.chapters.map((c) => ({ n: c.chapter, lead: leadAt(c.chapter), minutes: c.minutes, kind: c.kind, day: c.day, layer: c.layer, revisits: c.revisits.length }))
   const belt = (name: string) => rep.belts.find((b) => b.belt === name)?.chapter
-  const mid = (BAD_SCORE + GOOD_SCORE) / 2
+  const mid = (rep.input.start + GOOD_SCORE) / 2
   const halfway = rep.chapters.find((c) => c.scoreAfter >= mid)?.chapter ?? Math.ceil(chapters.length / 2)
   const t = templateOf(id)
   return {

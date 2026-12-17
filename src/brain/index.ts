@@ -8,7 +8,10 @@
  * contraindication list read the AKP catalogue, which is large.
  */
 export { matchBrief, clarifyOptions, type BriefMatch, type FlipOption } from '../admin/data/briefMatch'
-export { flipChapterPlan, planSummaries, PLAN_TEMPLATES, PLANNED_FLIP_IDS, hasPlan, type PlanTemplate } from '../admin/data/flipPlans'
+export { flipChapterPlan, planSummaries, PLAN_TEMPLATES, PLANNED_FLIP_IDS, hasPlan, type PlanTemplate, type BadStateInput } from '../admin/data/flipPlans'
+// Option B (U296): bad states. A plan for { flipId, severity, trigger }, and each StateFlip's difficulty, bands and triggers.
+export { planForBadState, badStateRepetition, type BadStatePlan, type BadStateRequest } from '../admin/data/badStatePlan'
+export { flipProfile, badStateProfile, CALIBRATED_IDS, DIFFICULTY_TEXT, type StateFlipProfile, type BadStateProfile, type SeverityBand, type Trigger, type Difficulty } from '../admin/data/badStates'
 export { screenBrief, screenBriefV11, INDIRECT_PATTERNS, helpRoute, contraindicationsOf, isContraindicated, CONDITIONS, type Screen, type Condition, type HelpRoute } from '../admin/data/safetyScreen'
 export { buildFirstChapter, fallbackChapter, fallbackChapters, firstChapterTiming, FIRST_QUESTIONS, FIRST_CHAPTER_BUDGET_SECONDS, type FirstAnswers, type FirstResult, type FirstChapter } from '../admin/data/firstChapter'
 export { steer, CHECK_IN_ITEM, CHANGE_LABEL, STEER_RULES, type CheckIn, type Steer, type SteerChange, type NextChapter } from '../admin/data/checkInSteer'

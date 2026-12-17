@@ -352,6 +352,9 @@ export interface FlipNumbers extends FlipSummary {
 }
 
 const NUM_CACHE = new Map<string, FlipNumbers>()
+/** Each person's chapters to the flip, per flipNumbers key (for the spread in badStates.ts, U296). */
+const CHAPTERS_CACHE = new Map<string, number[]>()
+const numKey = (f: StateFlip) => `${f.dimension}:${f.issues.join(',')}:${f.who ?? ''}:${f.id === 'SF-PHY-01'}`
 
 function groupOf(d: Dimension, issues: string[]) {
   const ps = generatePersonasV4()
@@ -366,7 +369,7 @@ function groupOf(d: Dimension, issues: string[]) {
 
 /** Who has a StateFlip in the 1,000 v4 personas, and its chapters, chance and cost (computed). */
 export function flipNumbers(f: StateFlip): FlipNumbers {
-  const key = `${f.dimension}:${f.issues.join(',')}:${f.who ?? ''}:${f.id === 'SF-PHY-01'}`
+  const key = numKey(f)
   const hit = NUM_CACHE.get(key)
   if (hit) return hit
   const withIssue = groupOf(f.dimension, f.issues).filter(({ p, c }) => !f.who || WHO[f.who].test(p, c))
@@ -374,6 +377,7 @@ export function flipNumbers(f: StateFlip): FlipNumbers {
   if (f.id === 'SF-PHY-01') {
     const w = whoHasIt()
     const c = sleepCohort()
+    CHAPTERS_CACHE.set(key, c.people.map((p) => p.chapters))
     out = {
       ...summarise(c.people), medianChapters: c.medianChapters, meanChance: c.meanChance, chaptersPlayed: c.chaptersPlayed, costPerFlip: c.costPerFlip,
       withIssue: withIssue.length, mainNeed: w.sleepNeed, group: c.people.length, ids: c.people.map((p) => p.id),
@@ -385,6 +389,7 @@ export function flipNumbers(f: StateFlip): FlipNumbers {
       const start = c.dims[f.dimension].score
       return personFlip(p, c, start, severityOf(start))
     })
+    CHAPTERS_CACHE.set(key, people.map((p) => p.chapters))
     out = {
       ...summarise(people), withIssue: withIssue.length, mainNeed: withIssue.filter(({ c }) => c.mainNeed === f.dimension).length, group: group.length, ids: group.map(({ p }) => p.id),
       basis: `v4 personas whose ${DIMENSION_LABEL[f.dimension].toLowerCase()} issue is ${f.issues.join(', ')}${f.who ? ` and who are ${WHO[f.who].label}` : ''}, band not good, no risk flag. Start = their ${DIMENSION_LABEL[f.dimension].toLowerCase()} score. Same formulas as sleep.`,
@@ -392,6 +397,12 @@ export function flipNumbers(f: StateFlip): FlipNumbers {
   }
   NUM_CACHE.set(key, out)
   return out
+}
+
+/** Each person's chapters to the flip in the group flipNumbers follows (computed), unsorted. */
+export function flipChapterList(f: StateFlip): number[] {
+  flipNumbers(f)
+  return CHAPTERS_CACHE.get(numKey(f)) ?? []
 }
 
 /* --------------------------------------------------------------- Summary */

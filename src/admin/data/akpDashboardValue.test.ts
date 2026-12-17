@@ -1,3 +1,4 @@
+import { flipProfile } from './badStates'
 import { describe, expect, it } from 'vitest'
 import { akp3ByLegacy } from './akp3/akp3'
 import { akpBackendReadiness } from './akp3/backendReadiness'
@@ -13,7 +14,7 @@ import { stateFlips } from './stateFlips'
 describe('125 / 125 StateFlip chapter plans', () => {
   const flips = stateFlips()
 
-  it('every one of the 125 StateFlips has a deterministic, valid 42-chapter plan (7 curated + 118 model-composed)', () => {
+  it('every one of the 125 StateFlips has a deterministic, valid plan (42 chapters at speed 1; U296: calibrated StateFlips at their own speed) (7 curated + 118 model-composed)', () => {
     expect(flips).toHaveLength(125)
     expect(PLANNED_FLIP_IDS).toHaveLength(125)
     expect(CURATED_FLIP_IDS).toHaveLength(7)
@@ -26,7 +27,7 @@ describe('125 / 125 StateFlip chapter plans', () => {
     const sleepLen = flipChapterPlan(SLEEP_FLIP_ID).length
     for (const f of flips) {
       const plan = flipChapterPlan(f.id)
-      expect(plan.length, f.id).toBe(sleepLen)
+      expect(plan.length, f.id).toBe(flipProfile(f.id).speed === 1 ? sleepLen : flipProfile(f.id).targetChapters)
       expect(planOrigin(f.id)).toBe(CURATED_FLIP_IDS.includes(f.id) ? 'curated' : 'model-composed')
       for (const ch of plan) {
         expect(ch.drivers.map((d) => d.role), `${f.id} ch${ch.chapter}`).toEqual(['Leads', 'Supports', 'Voice', 'Music', 'Image'])

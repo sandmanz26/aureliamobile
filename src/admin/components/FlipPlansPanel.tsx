@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { CURATED_FLIP_IDS, flipChapterPlan, PLAN_TEMPLATES, PLANNED_FLIP_IDS, planSummaries } from '../data/flipPlans'
 import { stateFlipById } from '../data/stateFlips'
+import { flipProfile } from '../data/badStates'
 import type { Layer } from '../data/stateFlipSleep'
 import { Badge } from './ui'
 
@@ -17,14 +18,14 @@ export function FlipPlansPanel() {
   return (
     <div className="flex min-w-0 flex-col gap-12">
       <p className="text-13 text-adm-ink-2">
-        All <strong className="text-adm-ink">{PLANNED_FLIP_IDS.length} StateFlips</strong> now have 42-chapter plans ({CURATED_FLIP_IDS.length} hand-curated priority plans + {PLANNED_FLIP_IDS.length - CURATED_FLIP_IDS.length} deterministic safety-filtered model-composed drafts awaiting wellness review). Curated plans beyond sleep:
+        All <strong className="text-adm-ink">{PLANNED_FLIP_IDS.length} StateFlips</strong> now have chapter plans: 42 chapters at sleep’s speed, fewer for the StateFlips calibrated to move faster (U296, see Bad states below) ({CURATED_FLIP_IDS.length} hand-curated priority plans + {PLANNED_FLIP_IDS.length - CURATED_FLIP_IDS.length} deterministic safety-filtered model-composed drafts awaiting wellness review). Curated plans beyond sleep:
       </p>
       <div role="tablist" aria-label="StateFlip" className="flex flex-wrap gap-6">
         {sums.map((x) => (
           <button key={x.flip} role="tab" aria-selected={x.flip === flip} onClick={() => setFlip(x.flip)} className={`rounded-full border px-12 py-4 text-13 ${x.flip === flip ? 'border-adm-ink bg-adm-ink text-adm-surface' : 'border-adm-line text-adm-ink'}`}>{LABEL[x.goal]} · {x.flip}</button>
         ))}
       </div>
-      <p className="text-13 text-adm-ink-2"><strong className="text-adm-ink">{f.title}</strong> · {s.chapters} chapters from 25 to 85, {s.minutes} listening minutes, {s.revisits} spaced revisits, {s.core.core} of {s.core.all} leads and supports AKP 3.0 core. <Badge tone="warning">Draft for the wellness reviewer</Badge></p>
+      <p className="text-13 text-adm-ink-2"><strong className="text-adm-ink">{f.title}</strong> · {s.chapters} chapters from 25 to 85 at speed {flipProfile(flip).speed}, {s.minutes} listening minutes, {s.revisits} spaced revisits, {s.core.core} of {s.core.all} leads and supports AKP 3.0 core. <Badge tone="warning">Draft for the wellness reviewer</Badge></p>
       <div className="rounded-8 border border-adm-line p-10">
         <p className="text-13 font-semibold text-adm-ink">Chapter 1 opens on {s.first.name} ({s.first.id})</p>
         <ul className="mt-4 list-disc pl-18 text-12 text-adm-ink-2">{s.first.reasons.map((r) => <li key={r}>{r}</li>)}</ul>

@@ -58,9 +58,13 @@ const r2 = (n: number) => Math.round(n * 100) / 100
 
 let PLAN: PlannedChapter[] | undefined
 
-export function sleepChapterPlan(): PlannedChapter[] {
-  if (PLAN) return PLAN
-  const t = trajectory(BAD_SCORE)
+/** Option B (U296): a start (severity band) and a lead to put first in a layer (trigger). No options = the plan as it always was. */
+export interface SleepPlanOptions { start?: number; first?: { layer: Layer; lead: string } }
+
+export function sleepChapterPlan(opts: SleepPlanOptions = {}): PlannedChapter[] {
+  const plain = opts.start === undefined && !opts.first
+  if (plain && PLAN) return PLAN
+  const t = trajectory(opts.start ?? BAD_SCORE)
   const rows: PlannedChapter[] = []
   for (let k = 1; k < t.length; k++) {
     const before = t[k - 1]
@@ -68,19 +72,21 @@ export function sleepChapterPlan(): PlannedChapter[] {
     const layer = layerAt(before)
     const m0 = milestoneOf(before)
     const m1 = milestoneOf(after)
-    rows.push({ chapter: k, layer, before: r2(before), after: r2(after), uplift: r2(after - before), progress: Math.min(1, (after - BAD_SCORE) / (GOOD_SCORE - BAD_SCORE)), reaches: m1 !== m0 ? m1 : null, drivers: [] })
+    rows.push({ chapter: k, layer, before: r2(before), after: r2(after), uplift: r2(after - before), progress: Math.min(1, (after - t[0]) / (GOOD_SCORE - t[0])), reaches: m1 !== m0 ? m1 : null, drivers: [] })
   }
   // Spread each layer's lead AKPs evenly over that layer's chapters, in order.
   for (const layer of ['mood', 'habit', 'skill'] as Layer[]) {
     const mine = rows.filter((r) => r.layer === layer)
-    const leads = LEAD[layer]
+    const own = LEAD[layer]
+    const leads = opts.first?.layer === layer ? [opts.first.lead, ...own.filter((id) => id !== opts.first!.lead)] : own
     mine.forEach((r, i) => {
       const lead = leads[Math.min(leads.length - 1, Math.floor((i * leads.length) / mine.length))]
       const m = MEDIA[layer]
       r.drivers = [driver(lead, 'Leads'), driver(SUPPORT[layer], 'Supports'), driver(m.voice, 'Voice'), driver(m.music, 'Music'), driver(m.image, 'Image')]
     })
   }
-  return (PLAN = rows)
+  if (plain) PLAN = rows
+  return rows
 }
 
 /** Every AKP id the plan uses, for the test that they are all in the catalogue. */

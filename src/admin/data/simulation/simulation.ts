@@ -59,7 +59,16 @@ export interface Persona {
   chapters: Chapter[]
   end: { outcome: Outcome; ch: number; rule: string }
   tweaks: { label: string; id: string; name: string; dim: Dim; ch: number }[]
+  /**
+   * The bad state this person is paired with (option B, U296): StateFlip,
+   * severity band and trigger, for iteration 2 on. Iteration 1 has none: it
+   * was made with the previous brain model, where every plan was sleep's.
+   */
+  badState?: PersonaBadState
 }
+
+/** A persona's bad state for planForBadState (src/admin/data/badStatePlan.ts). */
+export interface PersonaBadState { flipId: string; severity: 'mild' | 'moderate' | 'severe'; trigger?: string }
 export interface CoverageRow {
   id: string
   chapter: number
@@ -81,17 +90,19 @@ export interface SimData {
   personas: Persona[]
 }
 
-export interface IterationEntry { id: string; label: string; ran: string; load: () => Promise<SimData> }
+export interface IterationEntry { id: string; label: string; ran: string; /** One line on the brain model it was made with. */ model?: string; load: () => Promise<SimData> }
 
 export const ITERATIONS: IterationEntry[] = [
   {
     id: 'iteration-1',
     label: 'Iteration 1',
     ran: '17 Dec 2026 · seed “iter1”',
+    model: 'Made with the previous brain model (all flips 40 chapters). Since U296 each StateFlip has its own length; iteration 2 will pair a bad state with each persona.',
     load: () => import('./iteration1.json?raw').then((m) => JSON.parse(m.default) as SimData),
   },
 ]
 
+/** Iteration 1's flip chapter: the previous brain model gave every StateFlip 40 (U296 changed that for later iterations). */
 export const FLIP_CHAPTER = 40
 export const STAGES = [
   { id: 'mood', label: 'Mood', from: 1, to: 9 },

@@ -42,7 +42,7 @@ export function pickCoachMoment(input: { flip: KickFlip | null; checkIns: CheckI
     }
   }
   const next = progress.done + 1
-  const leads = flip.leads[layerOf(next)]
+  const leads = flip.leads[layerOf(next, flip.shape)]
   if (progress.daysSinceLast !== null && progress.daysSinceLast >= 2) {
     return {
       kind: 'missed',
