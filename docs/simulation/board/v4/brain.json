@@ -1,0 +1,2130 @@
+{
+ "sources": {
+  "plan": "src/v14/proto/scenarioGraph.ts flipFacts(key): chapters, lead practice, minutes, kind, day, layer, deloads (from src/brain flipChapterPlan/pacingPlan and src/admin/data/chapterRepetition.ts); identical to public/proto/scenario-graph.json plans",
+  "kit": "src/admin/data/akpAssembly.ts chapterKit(flipId): the first strategy AKP of each chapter family (script, voice, music, image) that serves the StateFlip, from src/admin/data/akps.ts. One kit per StateFlip, not per chapter.",
+  "leadAkp": "src/admin/data/akps.ts akps(): the catalogue AKP whose name equals the chapter lead practice (normalised with norm()); null when the catalogue has no AKP of that exact name.",
+  "ch1Graph": "src/admin/data/akpChapterGraph.ts chapterNodes() and CHAPTER_PHASES: the 20 AKPs of sleep chapter 1 only (links and phase shares drafted, to review).",
+  "tweaks": "src/admin/data/akpAssembly.ts byName(): the AKPs that the assembly rules (ASSEMBLY_RULES) choose between for voice, pace, tempo, music bed and technique; the chip labels are ours."
+ },
+ "plans": {
+  "sleep": {
+   "key": "sleep",
+   "flip": "SF-PHY-01",
+   "label": "Sleep",
+   "title": "Bad sleep → good sleep",
+   "bad": "Bad sleep",
+   "good": "Good sleep",
+   "slug": "dream-drift",
+   "planChapters": 42,
+   "flipChapter": 40,
+   "range": [
+    40,
+    42
+   ],
+   "halfway": 16,
+   "easier": 22,
+   "learnt": 9,
+   "deloads": [
+    7,
+    14,
+    21,
+    28,
+    35
+   ],
+   "days": 71,
+   "firstLead": "Respiratory Awareness",
+   "firstReason": "The sleep plan starts with the breath: it settles the body before it asks anything of the mind.",
+   "chapters": [
+    {
+     "n": 1,
+     "lead": "Respiratory Awareness",
+     "minutes": 3,
+     "kind": "build",
+     "day": 1,
+     "layer": "mood",
+     "revisits": 0
+    },
+    {
+     "n": 2,
+     "lead": "Respiratory Awareness",
+     "minutes": 4,
+     "kind": "build",
+     "day": 1,
+     "layer": "mood",
+     "revisits": 0
+    },
+    {
+     "n": 3,
+     "lead": "Respiratory Awareness",
+     "minutes": 4,
+     "kind": "build",
+     "day": 2,
+     "layer": "mood",
+     "revisits": 0
+    },
+    {
+     "n": 4,
+     "lead": "Breath Synchronization",
+     "minutes": 5,
+     "kind": "build",
+     "day": 2,
+     "layer": "mood",
+     "revisits": 1
+    },
+    {
+     "n": 5,
+     "lead": "Breath Synchronization",
+     "minutes": 5,
+     "kind": "build",
+     "day": 3,
+     "layer": "mood",
+     "revisits": 0
+    },
+    {
+     "n": 6,
+     "lead": "Breath Synchronization",
+     "minutes": 5,
+     "kind": "build",
+     "day": 3,
+     "layer": "mood",
+     "revisits": 0
+    },
+    {
+     "n": 7,
+     "lead": "Relaxation Routines",
+     "minutes": 3,
+     "kind": "deload",
+     "day": 4,
+     "layer": "mood",
+     "revisits": 0
+    },
+    {
+     "n": 8,
+     "lead": "Relaxation Routines",
+     "minutes": 6,
+     "kind": "build",
+     "day": 4,
+     "layer": "mood",
+     "revisits": 1
+    },
+    {
+     "n": 9,
+     "lead": "Relaxation Routines",
+     "minutes": 6,
+     "kind": "build",
+     "day": 5,
+     "layer": "mood",
+     "revisits": 1
+    },
+    {
+     "n": 10,
+     "lead": "Sleep Hygiene",
+     "minutes": 6,
+     "kind": "build",
+     "day": 6,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 11,
+     "lead": "Sleep Hygiene",
+     "minutes": 6,
+     "kind": "build",
+     "day": 8,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 12,
+     "lead": "Sleep Hygiene",
+     "minutes": 6,
+     "kind": "build",
+     "day": 9,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 13,
+     "lead": "Sleep Hygiene",
+     "minutes": 6,
+     "kind": "build",
+     "day": 10,
+     "layer": "habit",
+     "revisits": 0
+    },
+    {
+     "n": 14,
+     "lead": "Sleep Hygiene",
+     "minutes": 4,
+     "kind": "deload",
+     "day": 11,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 15,
+     "lead": "Paradoxical intention for sleep",
+     "minutes": 7,
+     "kind": "build",
+     "day": 12,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 16,
+     "lead": "Paradoxical intention for sleep",
+     "minutes": 7,
+     "kind": "build",
+     "day": 12,
+     "layer": "habit",
+     "revisits": 0
+    },
+    {
+     "n": 17,
+     "lead": "Paradoxical intention for sleep",
+     "minutes": 7,
+     "kind": "build",
+     "day": 15,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 18,
+     "lead": "Paradoxical intention for sleep",
+     "minutes": 7,
+     "kind": "build",
+     "day": 15,
+     "layer": "habit",
+     "revisits": 0
+    },
+    {
+     "n": 19,
+     "lead": "Sleep Quality",
+     "minutes": 8,
+     "kind": "build",
+     "day": 17,
+     "layer": "habit",
+     "revisits": 2
+    },
+    {
+     "n": 20,
+     "lead": "Sleep Quality",
+     "minutes": 8,
+     "kind": "build",
+     "day": 19,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 21,
+     "lead": "Sleep Quality",
+     "minutes": 4,
+     "kind": "deload",
+     "day": 19,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 22,
+     "lead": "Sleep Quality",
+     "minutes": 8,
+     "kind": "build",
+     "day": 22,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 23,
+     "lead": "Sleep Quality",
+     "minutes": 8,
+     "kind": "build",
+     "day": 24,
+     "layer": "skill",
+     "revisits": 0
+    },
+    {
+     "n": 24,
+     "lead": "Sleep Quality",
+     "minutes": 8,
+     "kind": "build",
+     "day": 26,
+     "layer": "skill",
+     "revisits": 1
+    },
+    {
+     "n": 25,
+     "lead": "Sleep Quality",
+     "minutes": 8,
+     "kind": "build",
+     "day": 29,
+     "layer": "skill",
+     "revisits": 2
+    },
+    {
+     "n": 26,
+     "lead": "Sleep Quality",
+     "minutes": 8,
+     "kind": "build",
+     "day": 31,
+     "layer": "skill",
+     "revisits": 2
+    },
+    {
+     "n": 27,
+     "lead": "Sleep Quality",
+     "minutes": 8,
+     "kind": "build",
+     "day": 33,
+     "layer": "skill",
+     "revisits": 0
+    },
+    {
+     "n": 28,
+     "lead": "Sleep Optimization",
+     "minutes": 5,
+     "kind": "deload",
+     "day": 33,
+     "layer": "skill",
+     "revisits": 1
+    },
+    {
+     "n": 29,
+     "lead": "Sleep Optimization",
+     "minutes": 9,
+     "kind": "build",
+     "day": 36,
+     "layer": "skill",
+     "revisits": 0
+    },
+    {
+     "n": 30,
+     "lead": "Sleep Optimization",
+     "minutes": 9,
+     "kind": "build",
+     "day": 38,
+     "layer": "skill",
+     "revisits": 0
+    },
+    {
+     "n": 31,
+     "lead": "Sleep Optimization",
+     "minutes": 9,
+     "kind": "build",
+     "day": 40,
+     "layer": "skill",
+     "revisits": 0
+    },
+    {
+     "n": 32,
+     "lead": "Sleep Optimization",
+     "minutes": 9,
+     "kind": "build",
+     "day": 43,
+     "layer": "skill",
+     "revisits": 1
+    },
+    {
+     "n": 33,
+     "lead": "Stress Recovery",
+     "minutes": 9,
+     "kind": "build",
+     "day": 45,
+     "layer": "skill",
+     "revisits": 2
+    },
+    {
+     "n": 34,
+     "lead": "Stress Recovery",
+     "minutes": 9,
+     "kind": "build",
+     "day": 48,
+     "layer": "skill",
+     "revisits": 1
+    },
+    {
+     "n": 35,
+     "lead": "Stress Recovery",
+     "minutes": 5,
+     "kind": "deload",
+     "day": 48,
+     "layer": "skill",
+     "revisits": 1
+    },
+    {
+     "n": 36,
+     "lead": "Stress Recovery",
+     "minutes": 10,
+     "kind": "build",
+     "day": 52,
+     "layer": "skill",
+     "revisits": 0
+    },
+    {
+     "n": 37,
+     "lead": "Stress Recovery",
+     "minutes": 10,
+     "kind": "build",
+     "day": 55,
+     "layer": "skill",
+     "revisits": 1
+    },
+    {
+     "n": 38,
+     "lead": "Mind-Body Synchronization",
+     "minutes": 10,
+     "kind": "build",
+     "day": 59,
+     "layer": "skill",
+     "revisits": 2
+    },
+    {
+     "n": 39,
+     "lead": "Mind-Body Synchronization",
+     "minutes": 10,
+     "kind": "build",
+     "day": 62,
+     "layer": "skill",
+     "revisits": 2
+    },
+    {
+     "n": 40,
+     "lead": "Mind-Body Synchronization",
+     "minutes": 10,
+     "kind": "build",
+     "day": 66,
+     "layer": "skill",
+     "revisits": 2
+    }
+   ],
+   "leadAkps": {
+    "Respiratory Awareness": {
+     "id": "WS-LU-01",
+     "name": "Respiratory Awareness",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Breath Synchronization": {
+     "id": "WS-LU-02",
+     "name": "Breath Synchronization",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Relaxation Routines": {
+     "id": "WS-BL-02",
+     "name": "Relaxation Routines",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Sleep Hygiene": {
+     "id": "WS-HT-03",
+     "name": "Sleep Hygiene",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Paradoxical intention for sleep": {
+     "id": "WS-TQ030",
+     "name": "Paradoxical intention for sleep",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Sleep Quality": {
+     "id": "WS-HT-06",
+     "name": "Sleep Quality",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Sleep Optimization": {
+     "id": "WS-HT-09",
+     "name": "Sleep Optimization",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Stress Recovery": {
+     "id": "WS-SK9",
+     "name": "Stress Recovery",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Mind-Body Synchronization": {
+     "id": "WS-SK10",
+     "name": "Mind-Body Synchronization",
+     "family": "script",
+     "dim": "Script"
+    }
+   },
+   "kit": [
+    {
+     "dim": "Script",
+     "id": "WS-LU-01",
+     "name": "Respiratory Awareness"
+    },
+    {
+     "dim": "Voice",
+     "id": "WN-PR04",
+     "name": "Lullaby sing-song"
+    },
+    {
+     "dim": "Music",
+     "id": "WM-MO101",
+     "name": "Sleep onset"
+    },
+    {
+     "dim": "Image",
+     "id": "WI-LFT115",
+     "name": "Silk texture"
+    }
+   ],
+   "kitComplete": true
+  },
+  "stress": {
+   "key": "stress",
+   "flip": "SF-EMO-11",
+   "label": "Stress",
+   "title": "Persistent stress → tranquility",
+   "bad": "Persistent stress",
+   "good": "Tranquility",
+   "slug": "ocean-breath",
+   "planChapters": 42,
+   "flipChapter": 40,
+   "range": [
+    40,
+    42
+   ],
+   "halfway": 16,
+   "easier": 22,
+   "learnt": 9,
+   "deloads": [
+    7,
+    14,
+    21,
+    28,
+    35
+   ],
+   "days": 71,
+   "firstLead": "Breathing techniques",
+   "firstReason": "A slow out-breath lowers arousal within minutes, so a 3-minute first chapter can be felt",
+   "chapters": [
+    {
+     "n": 1,
+     "lead": "Breathing techniques",
+     "minutes": 3,
+     "kind": "build",
+     "day": 1,
+     "layer": "mood",
+     "revisits": 0
+    },
+    {
+     "n": 2,
+     "lead": "Breathing techniques",
+     "minutes": 4,
+     "kind": "build",
+     "day": 1,
+     "layer": "mood",
+     "revisits": 0
+    },
+    {
+     "n": 3,
+     "lead": "Breathing techniques",
+     "minutes": 4,
+     "kind": "build",
+     "day": 2,
+     "layer": "mood",
+     "revisits": 0
+    },
+    {
+     "n": 4,
+     "lead": "Progressive relaxation",
+     "minutes": 5,
+     "kind": "build",
+     "day": 2,
+     "layer": "mood",
+     "revisits": 1
+    },
+    {
+     "n": 5,
+     "lead": "Progressive relaxation",
+     "minutes": 5,
+     "kind": "build",
+     "day": 3,
+     "layer": "mood",
+     "revisits": 0
+    },
+    {
+     "n": 6,
+     "lead": "Progressive relaxation",
+     "minutes": 5,
+     "kind": "build",
+     "day": 3,
+     "layer": "mood",
+     "revisits": 0
+    },
+    {
+     "n": 7,
+     "lead": "Physical grounding ritual",
+     "minutes": 3,
+     "kind": "deload",
+     "day": 4,
+     "layer": "mood",
+     "revisits": 0
+    },
+    {
+     "n": 8,
+     "lead": "Physical grounding ritual",
+     "minutes": 6,
+     "kind": "build",
+     "day": 4,
+     "layer": "mood",
+     "revisits": 1
+    },
+    {
+     "n": 9,
+     "lead": "Physical grounding ritual",
+     "minutes": 6,
+     "kind": "build",
+     "day": 5,
+     "layer": "mood",
+     "revisits": 1
+    },
+    {
+     "n": 10,
+     "lead": "Stress recovery",
+     "minutes": 6,
+     "kind": "build",
+     "day": 6,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 11,
+     "lead": "Stress recovery",
+     "minutes": 6,
+     "kind": "build",
+     "day": 8,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 12,
+     "lead": "Stress recovery",
+     "minutes": 6,
+     "kind": "build",
+     "day": 9,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 13,
+     "lead": "Stress recovery",
+     "minutes": 6,
+     "kind": "build",
+     "day": 10,
+     "layer": "habit",
+     "revisits": 0
+    },
+    {
+     "n": 14,
+     "lead": "Stress recovery",
+     "minutes": 4,
+     "kind": "deload",
+     "day": 11,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 15,
+     "lead": "Masterful letting go",
+     "minutes": 7,
+     "kind": "build",
+     "day": 12,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 16,
+     "lead": "Masterful letting go",
+     "minutes": 7,
+     "kind": "build",
+     "day": 12,
+     "layer": "habit",
+     "revisits": 0
+    },
+    {
+     "n": 17,
+     "lead": "Masterful letting go",
+     "minutes": 7,
+     "kind": "build",
+     "day": 15,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 18,
+     "lead": "Masterful letting go",
+     "minutes": 7,
+     "kind": "build",
+     "day": 15,
+     "layer": "habit",
+     "revisits": 0
+    },
+    {
+     "n": 19,
+     "lead": "Calmness",
+     "minutes": 8,
+     "kind": "build",
+     "day": 17,
+     "layer": "habit",
+     "revisits": 2
+    },
+    {
+     "n": 20,
+     "lead": "Calmness",
+     "minutes": 8,
+     "kind": "build",
+     "day": 19,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 21,
+     "lead": "Calmness",
+     "minutes": 4,
+     "kind": "deload",
+     "day": 19,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 22,
+     "lead": "Calmness",
+     "minutes": 8,
+     "kind": "build",
+     "day": 22,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 23,
+     "lead": "Emotional stability states",
+     "minutes": 8,
+     "kind": "build",
+     "day": 24,
+     "layer": "skill",
+     "revisits": 1
+    },
+    {
+     "n": 24,
+     "lead": "Emotional stability states",
+     "minutes": 8,
+     "kind": "build",
+     "day": 26,
+     "layer": "skill",
+     "revisits": 1
+    },
+    {
+     "n": 25,
+     "lead": "Emotional stability states",
+     "minutes": 8,
+     "kind": "build",
+     "day": 29,
+     "layer": "skill",
+     "revisits": 2
+    },
+    {
+     "n": 26,
+     "lead": "Emotional stability states",
+     "minutes": 8,
+     "kind": "build",
+     "day": 31,
+     "layer": "skill",
+     "revisits": 2
+    },
+    {
+     "n": 27,
+     "lead": "Emotional stability states",
+     "minutes": 8,
+     "kind": "build",
+     "day": 33,
+     "layer": "skill",
+     "revisits": 1
+    },
+    {
+     "n": 28,
+     "lead": "Emotional stability states",
+     "minutes": 5,
+     "kind": "deload",
+     "day": 33,
+     "layer": "skill",
+     "revisits": 1
+    },
+    {
+     "n": 29,
+     "lead": "Emotional stability states",
+     "minutes": 9,
+     "kind": "build",
+     "day": 36,
+     "layer": "skill",
+     "revisits": 0
+    },
+    {
+     "n": 30,
+     "lead": "Emotional regulation",
+     "minutes": 9,
+     "kind": "build",
+     "day": 38,
+     "layer": "skill",
+     "revisits": 0
+    },
+    {
+     "n": 31,
+     "lead": "Emotional regulation",
+     "minutes": 9,
+     "kind": "build",
+     "day": 40,
+     "layer": "skill",
+     "revisits": 0
+    },
+    {
+     "n": 32,
+     "lead": "Emotional regulation",
+     "minutes": 9,
+     "kind": "build",
+     "day": 43,
+     "layer": "skill",
+     "revisits": 2
+    },
+    {
+     "n": 33,
+     "lead": "Emotional regulation",
+     "minutes": 9,
+     "kind": "build",
+     "day": 45,
+     "layer": "skill",
+     "revisits": 1
+    },
+    {
+     "n": 34,
+     "lead": "Emotional regulation",
+     "minutes": 9,
+     "kind": "build",
+     "day": 48,
+     "layer": "skill",
+     "revisits": 1
+    },
+    {
+     "n": 35,
+     "lead": "Emotional regulation",
+     "minutes": 5,
+     "kind": "deload",
+     "day": 48,
+     "layer": "skill",
+     "revisits": 1
+    },
+    {
+     "n": 36,
+     "lead": "Emotional regulation",
+     "minutes": 10,
+     "kind": "build",
+     "day": 52,
+     "layer": "skill",
+     "revisits": 0
+    },
+    {
+     "n": 37,
+     "lead": "Resilience building",
+     "minutes": 10,
+     "kind": "build",
+     "day": 55,
+     "layer": "skill",
+     "revisits": 1
+    },
+    {
+     "n": 38,
+     "lead": "Resilience building",
+     "minutes": 10,
+     "kind": "build",
+     "day": 59,
+     "layer": "skill",
+     "revisits": 2
+    },
+    {
+     "n": 39,
+     "lead": "Resilience building",
+     "minutes": 10,
+     "kind": "build",
+     "day": 62,
+     "layer": "skill",
+     "revisits": 2
+    },
+    {
+     "n": 40,
+     "lead": "Resilience building",
+     "minutes": 10,
+     "kind": "build",
+     "day": 66,
+     "layer": "skill",
+     "revisits": 0
+    }
+   ],
+   "leadAkps": {
+    "Breathing techniques": {
+     "id": "WS-F11",
+     "name": "Breathing Techniques",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Progressive relaxation": {
+     "id": "WS-H5",
+     "name": "Progressive Relaxation",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Physical grounding ritual": {
+     "id": "WS-H1",
+     "name": "Physical Grounding Ritual",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Stress recovery": {
+     "id": "WS-SK9",
+     "name": "Stress Recovery",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Masterful letting go": {
+     "id": "WS-LI-12",
+     "name": "Masterful Letting Go",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Calmness": {
+     "id": "WS-M2",
+     "name": "Calmness",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Emotional stability states": {
+     "id": "WS-S4",
+     "name": "Emotional Stability (States)",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Emotional regulation": {
+     "id": "WS-SK2",
+     "name": "Emotional Regulation",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Resilience building": {
+     "id": "WS-SK3",
+     "name": "Resilience Building",
+     "family": "script",
+     "dim": "Script"
+    }
+   },
+   "kit": [
+    {
+     "dim": "Script",
+     "id": "WS-LI-12",
+     "name": "Masterful Letting Go"
+    },
+    {
+     "dim": "Voice",
+     "id": "WN-PZ18",
+     "name": "Exam-stress preset"
+    },
+    {
+     "dim": "Music",
+     "id": "WM-RIH4",
+     "name": "Resonance"
+    },
+    {
+     "dim": "Image",
+     "id": "WI-VM104",
+     "name": "Mandala symmetry"
+    }
+   ],
+   "kitComplete": true
+  },
+  "anxiety": {
+   "key": "anxiety",
+   "flip": "SF-EMO-02",
+   "label": "Anxiety",
+   "title": "Feeling anxious or on edge → security",
+   "bad": "Feeling anxious or on edge",
+   "good": "Security",
+   "slug": "deep-grounding",
+   "planChapters": 42,
+   "flipChapter": 40,
+   "range": [
+    40,
+    42
+   ],
+   "halfway": 16,
+   "easier": 22,
+   "learnt": 9,
+   "deloads": [
+    7,
+    14,
+    21,
+    28,
+    35
+   ],
+   "days": 71,
+   "firstLead": "Physical grounding ritual",
+   "firstReason": "Grounding through the senses brings attention to the present when someone is on edge, without asking them to change their breath",
+   "chapters": [
+    {
+     "n": 1,
+     "lead": "Physical grounding ritual",
+     "minutes": 3,
+     "kind": "build",
+     "day": 1,
+     "layer": "mood",
+     "revisits": 0
+    },
+    {
+     "n": 2,
+     "lead": "Physical grounding ritual",
+     "minutes": 4,
+     "kind": "build",
+     "day": 1,
+     "layer": "mood",
+     "revisits": 0
+    },
+    {
+     "n": 3,
+     "lead": "Physical grounding ritual",
+     "minutes": 4,
+     "kind": "build",
+     "day": 2,
+     "layer": "mood",
+     "revisits": 0
+    },
+    {
+     "n": 4,
+     "lead": "Breathing techniques",
+     "minutes": 5,
+     "kind": "build",
+     "day": 2,
+     "layer": "mood",
+     "revisits": 1
+    },
+    {
+     "n": 5,
+     "lead": "Breathing techniques",
+     "minutes": 5,
+     "kind": "build",
+     "day": 3,
+     "layer": "mood",
+     "revisits": 0
+    },
+    {
+     "n": 6,
+     "lead": "Breathing techniques",
+     "minutes": 5,
+     "kind": "build",
+     "day": 3,
+     "layer": "mood",
+     "revisits": 0
+    },
+    {
+     "n": 7,
+     "lead": "Visual anchoring technique",
+     "minutes": 3,
+     "kind": "deload",
+     "day": 4,
+     "layer": "mood",
+     "revisits": 0
+    },
+    {
+     "n": 8,
+     "lead": "Visual anchoring technique",
+     "minutes": 6,
+     "kind": "build",
+     "day": 4,
+     "layer": "mood",
+     "revisits": 1
+    },
+    {
+     "n": 9,
+     "lead": "Visual anchoring technique",
+     "minutes": 6,
+     "kind": "build",
+     "day": 5,
+     "layer": "mood",
+     "revisits": 1
+    },
+    {
+     "n": 10,
+     "lead": "Calmness",
+     "minutes": 6,
+     "kind": "build",
+     "day": 6,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 11,
+     "lead": "Calmness",
+     "minutes": 6,
+     "kind": "build",
+     "day": 8,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 12,
+     "lead": "Calmness",
+     "minutes": 6,
+     "kind": "build",
+     "day": 9,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 13,
+     "lead": "Calmness",
+     "minutes": 6,
+     "kind": "build",
+     "day": 10,
+     "layer": "habit",
+     "revisits": 0
+    },
+    {
+     "n": 14,
+     "lead": "Calmness",
+     "minutes": 4,
+     "kind": "deload",
+     "day": 11,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 15,
+     "lead": "Grounding and centering",
+     "minutes": 7,
+     "kind": "build",
+     "day": 12,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 16,
+     "lead": "Grounding and centering",
+     "minutes": 7,
+     "kind": "build",
+     "day": 12,
+     "layer": "habit",
+     "revisits": 0
+    },
+    {
+     "n": 17,
+     "lead": "Grounding and centering",
+     "minutes": 7,
+     "kind": "build",
+     "day": 15,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 18,
+     "lead": "Grounding and centering",
+     "minutes": 7,
+     "kind": "build",
+     "day": 15,
+     "layer": "habit",
+     "revisits": 0
+    },
+    {
+     "n": 19,
+     "lead": "Progressive relaxation",
+     "minutes": 8,
+     "kind": "build",
+     "day": 17,
+     "layer": "habit",
+     "revisits": 2
+    },
+    {
+     "n": 20,
+     "lead": "Progressive relaxation",
+     "minutes": 8,
+     "kind": "build",
+     "day": 19,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 21,
+     "lead": "Progressive relaxation",
+     "minutes": 4,
+     "kind": "deload",
+     "day": 19,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 22,
+     "lead": "Progressive relaxation",
+     "minutes": 8,
+     "kind": "build",
+     "day": 22,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 23,
+     "lead": "Emotional regulation",
+     "minutes": 8,
+     "kind": "build",
+     "day": 24,
+     "layer": "skill",
+     "revisits": 1
+    },
+    {
+     "n": 24,
+     "lead": "Emotional regulation",
+     "minutes": 8,
+     "kind": "build",
+     "day": 26,
+     "layer": "skill",
+     "revisits": 1
+    },
+    {
+     "n": 25,
+     "lead": "Emotional regulation",
+     "minutes": 8,
+     "kind": "build",
+     "day": 29,
+     "layer": "skill",
+     "revisits": 2
+    },
+    {
+     "n": 26,
+     "lead": "Emotional regulation",
+     "minutes": 8,
+     "kind": "build",
+     "day": 31,
+     "layer": "skill",
+     "revisits": 2
+    },
+    {
+     "n": 27,
+     "lead": "Emotional regulation",
+     "minutes": 8,
+     "kind": "build",
+     "day": 33,
+     "layer": "skill",
+     "revisits": 1
+    },
+    {
+     "n": 28,
+     "lead": "Emotional regulation",
+     "minutes": 5,
+     "kind": "deload",
+     "day": 33,
+     "layer": "skill",
+     "revisits": 1
+    },
+    {
+     "n": 29,
+     "lead": "Emotional regulation",
+     "minutes": 9,
+     "kind": "build",
+     "day": 36,
+     "layer": "skill",
+     "revisits": 0
+    },
+    {
+     "n": 30,
+     "lead": "Calm alertness",
+     "minutes": 9,
+     "kind": "build",
+     "day": 38,
+     "layer": "skill",
+     "revisits": 0
+    },
+    {
+     "n": 31,
+     "lead": "Calm alertness",
+     "minutes": 9,
+     "kind": "build",
+     "day": 40,
+     "layer": "skill",
+     "revisits": 0
+    },
+    {
+     "n": 32,
+     "lead": "Calm alertness",
+     "minutes": 9,
+     "kind": "build",
+     "day": 43,
+     "layer": "skill",
+     "revisits": 2
+    },
+    {
+     "n": 33,
+     "lead": "Calm alertness",
+     "minutes": 9,
+     "kind": "build",
+     "day": 45,
+     "layer": "skill",
+     "revisits": 1
+    },
+    {
+     "n": 34,
+     "lead": "Calm alertness",
+     "minutes": 9,
+     "kind": "build",
+     "day": 48,
+     "layer": "skill",
+     "revisits": 1
+    },
+    {
+     "n": 35,
+     "lead": "Calm alertness",
+     "minutes": 5,
+     "kind": "deload",
+     "day": 48,
+     "layer": "skill",
+     "revisits": 1
+    },
+    {
+     "n": 36,
+     "lead": "Calm alertness",
+     "minutes": 10,
+     "kind": "build",
+     "day": 52,
+     "layer": "skill",
+     "revisits": 0
+    },
+    {
+     "n": 37,
+     "lead": "Emotional stability states",
+     "minutes": 10,
+     "kind": "build",
+     "day": 55,
+     "layer": "skill",
+     "revisits": 1
+    },
+    {
+     "n": 38,
+     "lead": "Emotional stability states",
+     "minutes": 10,
+     "kind": "build",
+     "day": 59,
+     "layer": "skill",
+     "revisits": 2
+    },
+    {
+     "n": 39,
+     "lead": "Emotional stability states",
+     "minutes": 10,
+     "kind": "build",
+     "day": 62,
+     "layer": "skill",
+     "revisits": 2
+    },
+    {
+     "n": 40,
+     "lead": "Emotional stability states",
+     "minutes": 10,
+     "kind": "build",
+     "day": 66,
+     "layer": "skill",
+     "revisits": 0
+    }
+   ],
+   "leadAkps": {
+    "Physical grounding ritual": {
+     "id": "WS-H1",
+     "name": "Physical Grounding Ritual",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Breathing techniques": {
+     "id": "WS-F11",
+     "name": "Breathing Techniques",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Visual anchoring technique": {
+     "id": "WS-H4",
+     "name": "Visual Anchoring Technique",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Calmness": {
+     "id": "WS-M2",
+     "name": "Calmness",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Grounding and centering": {
+     "id": "WS-SK1",
+     "name": "Grounding and Centering",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Progressive relaxation": {
+     "id": "WS-H5",
+     "name": "Progressive Relaxation",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Emotional regulation": {
+     "id": "WS-SK2",
+     "name": "Emotional Regulation",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Calm alertness": {
+     "id": "WS-S2",
+     "name": "Calm Alertness",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Emotional stability states": {
+     "id": "WS-S4",
+     "name": "Emotional Stability (States)",
+     "family": "script",
+     "dim": "Script"
+    }
+   },
+   "kit": [
+    {
+     "dim": "Script",
+     "id": "WS-C2-09",
+     "name": "Sensual Bliss"
+    },
+    {
+     "dim": "Voice",
+     "id": "WN-WA02",
+     "name": "Neutral kind warmth"
+    },
+    {
+     "dim": "Music",
+     "id": "WM-SST2",
+     "name": "Crisp"
+    },
+    {
+     "dim": "Image",
+     "id": "WI-VT106",
+     "name": "Double exposure"
+    }
+   ],
+   "kitComplete": true
+  },
+  "low-mood": {
+   "key": "low-mood",
+   "flip": "SF-EMO-01",
+   "label": "Low mood",
+   "title": "Low mood → emotional vitality",
+   "bad": "Low mood",
+   "good": "Emotional vitality",
+   "slug": "golden-hour",
+   "planChapters": 42,
+   "flipChapter": 40,
+   "range": [
+    40,
+    42
+   ],
+   "halfway": 16,
+   "easier": 22,
+   "learnt": 9,
+   "deloads": [
+    7,
+    14,
+    21,
+    28,
+    35
+   ],
+   "days": 71,
+   "firstLead": "Three good things",
+   "firstReason": "Noticing three small good things is short, concrete and asks for no energy the person may not have",
+   "chapters": [
+    {
+     "n": 1,
+     "lead": "Three good things",
+     "minutes": 3,
+     "kind": "build",
+     "day": 1,
+     "layer": "mood",
+     "revisits": 0
+    },
+    {
+     "n": 2,
+     "lead": "Three good things",
+     "minutes": 4,
+     "kind": "build",
+     "day": 1,
+     "layer": "mood",
+     "revisits": 0
+    },
+    {
+     "n": 3,
+     "lead": "Three good things",
+     "minutes": 4,
+     "kind": "build",
+     "day": 2,
+     "layer": "mood",
+     "revisits": 0
+    },
+    {
+     "n": 4,
+     "lead": "Joyful vitality",
+     "minutes": 5,
+     "kind": "build",
+     "day": 2,
+     "layer": "mood",
+     "revisits": 1
+    },
+    {
+     "n": 5,
+     "lead": "Joyful vitality",
+     "minutes": 5,
+     "kind": "build",
+     "day": 3,
+     "layer": "mood",
+     "revisits": 0
+    },
+    {
+     "n": 6,
+     "lead": "Joyful vitality",
+     "minutes": 5,
+     "kind": "build",
+     "day": 3,
+     "layer": "mood",
+     "revisits": 0
+    },
+    {
+     "n": 7,
+     "lead": "Gratitude practices",
+     "minutes": 3,
+     "kind": "deload",
+     "day": 4,
+     "layer": "mood",
+     "revisits": 0
+    },
+    {
+     "n": 8,
+     "lead": "Gratitude practices",
+     "minutes": 6,
+     "kind": "build",
+     "day": 4,
+     "layer": "mood",
+     "revisits": 1
+    },
+    {
+     "n": 9,
+     "lead": "Gratitude practices",
+     "minutes": 6,
+     "kind": "build",
+     "day": 5,
+     "layer": "mood",
+     "revisits": 1
+    },
+    {
+     "n": 10,
+     "lead": "Self-Compassion",
+     "minutes": 6,
+     "kind": "build",
+     "day": 6,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 11,
+     "lead": "Self-Compassion",
+     "minutes": 6,
+     "kind": "build",
+     "day": 8,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 12,
+     "lead": "Self-Compassion",
+     "minutes": 6,
+     "kind": "build",
+     "day": 9,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 13,
+     "lead": "Self-Compassion",
+     "minutes": 6,
+     "kind": "build",
+     "day": 10,
+     "layer": "habit",
+     "revisits": 0
+    },
+    {
+     "n": 14,
+     "lead": "Self-Compassion",
+     "minutes": 4,
+     "kind": "deload",
+     "day": 11,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 15,
+     "lead": "Reflective journaling",
+     "minutes": 7,
+     "kind": "build",
+     "day": 12,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 16,
+     "lead": "Reflective journaling",
+     "minutes": 7,
+     "kind": "build",
+     "day": 12,
+     "layer": "habit",
+     "revisits": 0
+    },
+    {
+     "n": 17,
+     "lead": "Reflective journaling",
+     "minutes": 7,
+     "kind": "build",
+     "day": 15,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 18,
+     "lead": "Reflective journaling",
+     "minutes": 7,
+     "kind": "build",
+     "day": 15,
+     "layer": "habit",
+     "revisits": 0
+    },
+    {
+     "n": 19,
+     "lead": "Energized recovery",
+     "minutes": 8,
+     "kind": "build",
+     "day": 17,
+     "layer": "habit",
+     "revisits": 2
+    },
+    {
+     "n": 20,
+     "lead": "Energized recovery",
+     "minutes": 8,
+     "kind": "build",
+     "day": 19,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 21,
+     "lead": "Energized recovery",
+     "minutes": 4,
+     "kind": "deload",
+     "day": 19,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 22,
+     "lead": "Energized recovery",
+     "minutes": 8,
+     "kind": "build",
+     "day": 22,
+     "layer": "habit",
+     "revisits": 1
+    },
+    {
+     "n": 23,
+     "lead": "Emotional regulation",
+     "minutes": 8,
+     "kind": "build",
+     "day": 24,
+     "layer": "skill",
+     "revisits": 1
+    },
+    {
+     "n": 24,
+     "lead": "Emotional regulation",
+     "minutes": 8,
+     "kind": "build",
+     "day": 26,
+     "layer": "skill",
+     "revisits": 1
+    },
+    {
+     "n": 25,
+     "lead": "Emotional regulation",
+     "minutes": 8,
+     "kind": "build",
+     "day": 29,
+     "layer": "skill",
+     "revisits": 2
+    },
+    {
+     "n": 26,
+     "lead": "Emotional regulation",
+     "minutes": 8,
+     "kind": "build",
+     "day": 31,
+     "layer": "skill",
+     "revisits": 2
+    },
+    {
+     "n": 27,
+     "lead": "Emotional regulation",
+     "minutes": 8,
+     "kind": "build",
+     "day": 33,
+     "layer": "skill",
+     "revisits": 1
+    },
+    {
+     "n": 28,
+     "lead": "Emotional regulation",
+     "minutes": 5,
+     "kind": "deload",
+     "day": 33,
+     "layer": "skill",
+     "revisits": 1
+    },
+    {
+     "n": 29,
+     "lead": "Emotional regulation",
+     "minutes": 9,
+     "kind": "build",
+     "day": 36,
+     "layer": "skill",
+     "revisits": 0
+    },
+    {
+     "n": 30,
+     "lead": "Empowered emotional resilience",
+     "minutes": 9,
+     "kind": "build",
+     "day": 38,
+     "layer": "skill",
+     "revisits": 0
+    },
+    {
+     "n": 31,
+     "lead": "Empowered emotional resilience",
+     "minutes": 9,
+     "kind": "build",
+     "day": 40,
+     "layer": "skill",
+     "revisits": 0
+    },
+    {
+     "n": 32,
+     "lead": "Empowered emotional resilience",
+     "minutes": 9,
+     "kind": "build",
+     "day": 43,
+     "layer": "skill",
+     "revisits": 2
+    },
+    {
+     "n": 33,
+     "lead": "Empowered emotional resilience",
+     "minutes": 9,
+     "kind": "build",
+     "day": 45,
+     "layer": "skill",
+     "revisits": 1
+    },
+    {
+     "n": 34,
+     "lead": "Empowered emotional resilience",
+     "minutes": 9,
+     "kind": "build",
+     "day": 48,
+     "layer": "skill",
+     "revisits": 1
+    },
+    {
+     "n": 35,
+     "lead": "Empowered emotional resilience",
+     "minutes": 5,
+     "kind": "deload",
+     "day": 48,
+     "layer": "skill",
+     "revisits": 1
+    },
+    {
+     "n": 36,
+     "lead": "Empowered emotional resilience",
+     "minutes": 10,
+     "kind": "build",
+     "day": 52,
+     "layer": "skill",
+     "revisits": 0
+    },
+    {
+     "n": 37,
+     "lead": "Resilience building",
+     "minutes": 10,
+     "kind": "build",
+     "day": 55,
+     "layer": "skill",
+     "revisits": 1
+    },
+    {
+     "n": 38,
+     "lead": "Resilience building",
+     "minutes": 10,
+     "kind": "build",
+     "day": 59,
+     "layer": "skill",
+     "revisits": 2
+    },
+    {
+     "n": 39,
+     "lead": "Resilience building",
+     "minutes": 10,
+     "kind": "build",
+     "day": 62,
+     "layer": "skill",
+     "revisits": 2
+    },
+    {
+     "n": 40,
+     "lead": "Resilience building",
+     "minutes": 10,
+     "kind": "build",
+     "day": 66,
+     "layer": "skill",
+     "revisits": 0
+    }
+   ],
+   "leadAkps": {
+    "Three good things": {
+     "id": "WS-TQ016",
+     "name": "Three good things",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Joyful vitality": {
+     "id": "WS-C3-03",
+     "name": "Joyful Vitality",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Gratitude practices": {
+     "id": "WS-F26",
+     "name": "Gratitude Practices",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Self-Compassion": {
+     "id": "WS-F27",
+     "name": "Self-Compassion",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Reflective journaling": {
+     "id": "WS-H3",
+     "name": "Reflective Journaling",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Energized recovery": {
+     "id": "WS-S9",
+     "name": "Energized Recovery",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Emotional regulation": {
+     "id": "WS-SK2",
+     "name": "Emotional Regulation",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Empowered emotional resilience": {
+     "id": "WS-C1-09",
+     "name": "Empowered Emotional Resilience",
+     "family": "script",
+     "dim": "Script"
+    },
+    "Resilience building": {
+     "id": "WS-SK3",
+     "name": "Resilience Building",
+     "family": "script",
+     "dim": "Script"
+    }
+   },
+   "kit": [
+    {
+     "dim": "Script",
+     "id": "WS-SK2",
+     "name": "Emotional Regulation"
+    },
+    {
+     "dim": "Voice",
+     "id": "WN-TB01",
+     "name": "Low warm baritone"
+    },
+    {
+     "dim": "Music",
+     "id": "WM-MO3",
+     "name": "Lifted mood"
+    },
+    {
+     "dim": "Image",
+     "id": "WI-LFT1",
+     "name": "Low-key lighting"
+    }
+   ],
+   "kitComplete": true
+  }
+ },
+ "tweaks": [
+  {
+   "label": "Fewer words, slower voice",
+   "id": "WN-PC03",
+   "name": "110 words a minute",
+   "dim": "Voice"
+  },
+  {
+   "label": "Clearer voice",
+   "id": "WN-TB04",
+   "name": "Clear mid-range",
+   "dim": "Voice"
+  },
+  {
+   "label": "Warmer, lower voice",
+   "id": "WN-TB01",
+   "name": "Low warm baritone",
+   "dim": "Voice"
+  },
+  {
+   "label": "Slower music",
+   "id": "WM-RIH103",
+   "name": "Tempo 55 BPM",
+   "dim": "Music"
+  },
+  {
+   "label": "Steadier pulse",
+   "id": "WM-RIH105",
+   "name": "Tempo 66 BPM",
+   "dim": "Music"
+  },
+  {
+   "label": "Softer bed: pink noise",
+   "id": "WM-CM107",
+   "name": "Pink noise",
+   "dim": "Music"
+  },
+  {
+   "label": "Softer bed: felt piano",
+   "id": "WM-RIH112",
+   "name": "Felt piano",
+   "dim": "Music"
+  },
+  {
+   "label": "Drone bed",
+   "id": "WM-RIH124",
+   "name": "Tanpura drone",
+   "dim": "Music"
+  },
+  {
+   "label": "Longer exhale, no holds",
+   "id": "WS-TQ006",
+   "name": "Extended exhale 4 in 6 out",
+   "dim": "Script"
+  }
+ ],
+ "sleepCh1": {
+  "goal": {
+   "id": "WG-PHY-01-X",
+   "name": "X: first relief from bad sleep",
+   "flip": "SF-PHY-01"
+  },
+  "nodes": [
+   {
+    "dim": "Script",
+    "id": "WS-SK9",
+    "name": "Stress Recovery",
+    "role": "The skill the chapter teaches: coming down from the day’s stress."
+   },
+   {
+    "dim": "Script",
+    "id": "WS-LU-02",
+    "name": "Breath Synchronization",
+    "role": "Breath slowed to the voice and music: the core of the chapter."
+   },
+   {
+    "dim": "Script",
+    "id": "WS-BL-02",
+    "name": "Relaxation Routines",
+    "role": "A short relaxation routine the person can repeat in bed."
+   },
+   {
+    "dim": "Script",
+    "id": "WS-HT-03",
+    "name": "Sleep Hygiene",
+    "role": "One sleep-hygiene line, said once, at the end."
+   },
+   {
+    "dim": "Script",
+    "id": "WS-H5",
+    "name": "Progressive Relaxation",
+    "role": "Muscle groups tensed and let go, feet to face."
+   },
+   {
+    "dim": "Script",
+    "id": "WS-F11",
+    "name": "Breathing Techniques",
+    "role": "The breathing pattern: in for 4, out for 6."
+   },
+   {
+    "dim": "Script",
+    "id": "WS-M2",
+    "name": "Calmness",
+    "role": "The mood the whole chapter aims for: calm."
+   },
+   {
+    "dim": "Music",
+    "id": "WM-MM4",
+    "name": "Tempo slowing",
+    "role": "Tempo eases from about 70 to 55 beats a minute."
+   },
+   {
+    "dim": "Music",
+    "id": "WM-MM2",
+    "name": "Entrainment",
+    "role": "Rhythm the breath can lock onto."
+   },
+   {
+    "dim": "Music",
+    "id": "WM-CM1",
+    "name": "Binaural",
+    "role": "A low binaural bed under the voice."
+   },
+   {
+    "dim": "Music",
+    "id": "WM-MT1",
+    "name": "Drones",
+    "role": "A steady drone the body can rest against."
+   },
+   {
+    "dim": "Music",
+    "id": "WM-SE3",
+    "name": "Night rain",
+    "role": "Night rain, so silence never feels empty."
+   },
+   {
+    "dim": "Image",
+    "id": "WI-LFT1",
+    "name": "Low-key lighting",
+    "role": "The picture darkens as the chapter goes."
+   },
+   {
+    "dim": "Image",
+    "id": "WI-VT3",
+    "name": "Warm grading",
+    "role": "Warm colour grading: no blue light."
+   },
+   {
+    "dim": "Image",
+    "id": "WI-VMS2",
+    "name": "Still water",
+    "role": "Still water: a picture with nothing to follow."
+   },
+   {
+    "dim": "Image",
+    "id": "WI-LFT3",
+    "name": "Slow drift motion",
+    "role": "Slow drift, paced to the out-breath."
+   },
+   {
+    "dim": "Voice",
+    "id": "WN-PC03",
+    "name": "110 words a minute",
+    "role": "About 110 words a minute, slowing toward the end."
+   },
+   {
+    "dim": "Voice",
+    "id": "WN-TB01",
+    "name": "Low warm baritone",
+    "role": "A low, close voice; no bright or sharp tones."
+   },
+   {
+    "dim": "Voice",
+    "id": "WN-PS05",
+    "name": "Pauses lengthening from 2 to 8 seconds",
+    "role": "Gaps between lines grow from 2 to 8 seconds."
+   },
+   {
+    "dim": "Voice",
+    "id": "WN-ST01",
+    "name": "Voice stops for the last two minutes",
+    "role": "The voice stops for the last two minutes."
+   }
+  ],
+  "phases": [
+   {
+    "name": "Arrive",
+    "minutes": [
+     0,
+     2
+    ],
+    "drivers": [
+     "WN-PC03",
+     "WN-TB01",
+     "WI-VT3",
+     "WM-SE3",
+     "WS-M2"
+    ]
+   },
+   {
+    "name": "Breathe",
+    "minutes": [
+     2,
+     5
+    ],
+    "drivers": [
+     "WS-F11",
+     "WS-LU-02",
+     "WM-MM4",
+     "WM-MM2",
+     "WI-LFT3"
+    ]
+   },
+   {
+    "name": "Release",
+    "minutes": [
+     5,
+     8
+    ],
+    "drivers": [
+     "WS-H5",
+     "WS-BL-02",
+     "WM-MT1",
+     "WM-CM1",
+     "WI-VMS2"
+    ]
+   },
+   {
+    "name": "Drift",
+    "minutes": [
+     8,
+     10
+    ],
+    "drivers": [
+     "WN-PS05",
+     "WN-ST01",
+     "WI-LFT1",
+     "WS-HT-03",
+     "WS-SK9"
+    ]
+   }
+  ]
+ }
+}
