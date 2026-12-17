@@ -114,7 +114,7 @@ export default defineConfig({
         // /landing1–3 visitors only: cached as seen (route below), not installed for everyone.
         // The version dialog's before/after screenshots (public/versions, U247) load when the dialog opens.
         // The v13 Discover hero film and its poster (public/media, U270) stream on tap; never installed.
-        globIgnores: ['**/networkScene-*.js', '**/GuidePage-*', '**/mermaid-vendor-*', 'landing/**', 'versions/**', 'media/**'],
+        globIgnores: ['**/networkScene-*.js', '**/GuidePage-*', '**/mermaid-vendor-*', 'landing/**', 'versions/**', 'media/**', '__sim/**', '**/sim-*.js'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//, /^\/__/],
@@ -168,6 +168,8 @@ export default defineConfig({
     // under. Raised so the warning stays meaningful for the rest.
     chunkSizeWarningLimit: 600,
     rolldownOptions: {
+      // The admin Simulation Board's phone frame (U294) is a second page; the playground has no admin.
+      ...(PLAYGROUND ? {} : { input: { main: 'index.html', sim: '__sim/chat.html' } }),
       output: {
         // Framework code changes far less often than the app, so it gets its
         // own long-cached chunk: a deploy that only touches screens does not

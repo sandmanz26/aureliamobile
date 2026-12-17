@@ -1,0 +1,188 @@
+/**
+ * Admin → Simulation Board (U294): a chapter's replay steps turned into the consumer chat's own
+ * shapes, so the phone can render the real Aurelia chat components (ChatMessageItem,
+ * SessionProgressCardV2, SessionReasoningCard, ThinkingV13, ChatComposer) instead of look-alikes.
+ * Pure: no React, no storage. Nothing here changes a simulated outcome; build events are derived
+ * only where they are certain (chapter 1 is created, every tweak with a `swap` rebuilds, every later
+ * chapter is prepared before it is offered).
+ */
+import type { Message } from '../../../chat/thread'
+import type { Akp, Card, Chapter, Dim, Persona, Step } from './simulation'
+import { dayLabel, gapDays, hhmm, reminderBody, stampChapter, type Stamp } from './timeline'
+
+export type BuildReason = 'create' | 'tweak' | 'prepare'
+export type SimStep =
+  | Step
+  | { k: 'build'; reason: BuildReason; title: string; minutes: number; akps: Akp[]; swap?: { id: string; name: string; dim: Dim } }
+
+/** Which agents a build involves, for Behind the scenes. */
+export const BUILD_AGENTS: Record<BuildReason, string[]> = {
+  create: ['AKP & Lego', 'Audio & Cache'],
+  prepare: ['AKP & Lego', 'Audio & Cache'],
+  tweak: ['AKP & Lego', 'Audio & Cache'],
+}
+export const BUILD_LABEL: Record<BuildReason, string> = { create: 'Creates chapter', prepare: 'Prepares chapter', tweak: 'Rebuilds with the tweak' }
+
+/** The replay steps plus the derived build events, in order. */
+export function withBuilds(c: Chapter, steps: Step[]): SimStep[] {
+  const out: SimStep[] = []
+  const lead = c.steered.lead ?? c.brain.lead
+  const minutes = c.play.minutes
+  const firstConfirm = steps.findIndex((s) => s.k === 'ai' && s.e.ui === 'confirm')
+  const at = firstConfirm >= 0 ? firstConfirm : steps.findIndex((s) => s.k === 'player')
+  steps.forEach((s, i) => {
+    if (i === at) out.push({ k: 'build', reason: c.n === 1 ? 'create' : 'prepare', title: lead, minutes, akps: c.akps })
+    out.push(s)
+    const prev = steps[i - 1]
+    if (s.k === 'user' && prev?.k === 'ai' && prev.e.swap) out.push({ k: 'build', reason: 'tweak', title: lead, minutes, akps: [], swap: prev.e.swap })
+  })
+  return out
+}
+
+/** One thing in the phone. Every kind but `day`, `gap`, `notice` and `card` is a real chat component. */
+export type SimItem =
+  | { type: 'day'; key: string; label: string }
+  | { type: 'gap'; key: string; label: string }
+  | { type: 'chapter'; key: string; ch: number; label: string }
+  | { type: 'time'; key: string; label: string }
+  | { type: 'message'; key: string; message: Message; n?: number }
+  | { type: 'build'; key: string; state: 'building' | 'ready'; title: string; status: string }
+  | { type: 'card'; key: string; card: Card }
+  | { type: 'notice'; key: string; icon: 'play' | 'pause' | 'bell' | 'end'; text: string; tone?: 'clash' }
+
+/** What the phone shows at one moment of the replay; posted to the iframe as is. */
+export interface SimScreen {
+  title: string
+  items: SimItem[]
+  /** Aurelia is about to speak: the app's own thinking state. */
+  typing: boolean
+  /** The newest step is a typed reply being written: shown in the composer first. */
+  typedLive: string | null
+  /** A reminder that just fired: shown as a notification over the chat. */
+  banner: { text: string; time: string; clash?: string } | null
+  /** Keep the newest item in view. */
+  follow: boolean
+  /** Scroll to the message with this Behind-the-scenes number. */
+  focus: number | null
+}
+
+/** Epoch for a journey day and clock time. Day 1 is Monday 5 Jan 2026 (our assumption). */
+const DAY1 = Date.UTC(2026, 0, 5)
+export const epoch = (s: Stamp) => DAY1 + (s.day - 1) * 86_400_000 + s.at * 60_000
+
+
+/**
+ * The visible part of a chapter as chat items. `shown` is how many steps are visible; `live` marks
+ * the newest step as happening now (a build still building, a typed reply still in the composer).
+ */
+export function toItems(p: Persona, c: Chapter, steps: SimStep[], shown: number, live: boolean, stamps = stampChapter(p, c, steps), prefix = '', idBase = 0): SimItem[] {
+  const items: SimItem[] = []
+  let lastDay: number | null = null
+  let lastFrom: string | null = null
+  let lastAt = -1e9
+  const visible = steps.slice(0, shown)
+  visible.forEach((s, i) => {
+    const st = stamps[i]
+    const key = `${prefix}${c.n}-${i}`
+    if (st && st.day !== lastDay && s.k !== 'silent') {
+      for (const d of gapDays(lastDay, st.day)) items.push({ type: 'gap', key: `${key}-gap${d}`, label: `${dayLabel(d)} · no chapter` })
+      items.push({ type: 'day', key: `${key}-day`, label: dayLabel(st.day) })
+      lastDay = st.day
+      lastFrom = null
+    }
+    const from = s.k === 'user' ? 'You' : 'Aurelia'
+    const speaks = s.k === 'ai' || s.k === 'user' || s.k === 'steer' || s.k === 'build'
+    if (speaks && st && (from !== lastFrom || st.at - lastAt > 20)) {
+      items.push({ type: 'time', key: `${key}-t`, label: `${from} · ${hhmm(st.at)}` })
+      lastFrom = from
+    }
+    if (st) lastAt = st.at
+    const answered = (() => {
+      const nx = steps[i + 1]
+      return !!nx && (nx.k === 'user' || nx.k === 'silent') && shown > i + 1
+    })()
+    const msg = (text: string, prompts?: string[], from: Message['from'] = 'aurelia'): Message => ({
+      // Aurelia's numbered messages keep their Behind-the-scenes number, so a jump can find them.
+      id: idBase + (s.k === 'ai' ? s.n : 1000 + i),
+      from,
+      text,
+      at: st ? epoch(st) : DAY1,
+      ...(from === 'user' ? { status: 'read' as const } : {}),
+      ...(prompts && prompts.length ? { prompts } : {}),
+    })
+    switch (s.k) {
+      case 'ai': {
+        const e = s.e
+        const opts = e.opts ?? (e.offer ? [...e.offer.map((o) => o.label), 'Keep as is'] : undefined)
+        items.push({ type: 'message', key, n: s.n, message: msg(e.text, answered ? undefined : opts) })
+        if (e.card) items.push({ type: 'card', key: `${key}-card`, card: e.card })
+        return
+      }
+      case 'user':
+        if (live && i === visible.length - 1 && s.kind === 'typed') return
+        items.push({ type: 'message', key, message: msg(s.text, undefined, 'user') })
+        return
+      case 'silent':
+        return
+      case 'reminder':
+        items.push({ type: 'notice', key, icon: 'bell', text: `Reminder ${st ? hhmm(st.at) : ''} · ${reminderBody(s.text)}${st?.clash ? ` · during ${st.clash}` : ''}`, tone: st?.clash ? 'clash' : undefined })
+        return
+      case 'player':
+        items.push({
+          type: 'notice',
+          key,
+          icon: s.ok ? 'play' : 'pause',
+          text: s.ok ? `Played ${s.lead} · ${s.minutes} min${st ? ` · ${hhmm(st.at)}` : ''}` : `${s.lead} not played`,
+        })
+        return
+      case 'steer':
+        items.push({ type: 'message', key, message: msg(s.text, s.change === 'referral' ? ['Get help now'] : undefined) })
+        return
+      case 'end':
+        items.push({ type: 'notice', key, icon: 'end', text: s.text })
+        return
+      case 'build': {
+        const building = live && i === visible.length - 1
+        const status = s.reason === 'tweak' && s.swap ? `${s.minutes} min · ${s.swap.name}` : `${s.minutes} min · Chapter ${c.n}`
+        items.push({ type: 'build', key, state: building ? 'building' : 'ready', title: s.title, status })
+        return
+      }
+    }
+  })
+  return items
+}
+
+/** The phone for one chapter of the per-chapter replay. */
+export function toScreen(p: Persona, c: Chapter, steps: SimStep[], shown: number, playing: boolean, focus: number | null = null): SimScreen {
+  const stamps = stampChapter(p, c, steps)
+  const last = steps[shown - 1]
+  const next = steps[shown]
+  const lastStamp = stamps[shown - 1]
+  return {
+    title: `Chapter ${c.n} · ${c.steered.lead ?? c.brain.lead}`,
+    items: toItems(p, c, steps, shown, playing, stamps),
+    typing: playing && next?.k === 'ai',
+    typedLive: playing && last?.k === 'user' && last.kind === 'typed' ? last.text : null,
+    banner: playing && last?.k === 'reminder' && lastStamp ? { text: reminderBody(last.text), time: hhmm(lastStamp.at), clash: lastStamp.clash } : null,
+    follow: playing,
+    focus,
+  }
+}
+
+/** The clock above the phone: "Day 2 · 07:10", for the newest visible step. */
+export function clockAt(p: Persona, c: Chapter, steps: SimStep[], shown: number): string {
+  const st = stampChapter(p, c, steps)[Math.max(0, Math.min(shown, steps.length) - 1)]
+  return st ? `${dayLabel(st.day)} · ${hhmm(st.at)}` : dayLabel(c.brain.day)
+}
+
+/** The whole journey as one scrolled history: a chapter marker (tappable) before each chapter. */
+export function toAllScreen(p: Persona, chapters: SimStep[][]): SimScreen {
+  const items: SimItem[] = []
+  p.chapters.forEach((c, idx) => {
+    const steps = chapters[idx] ?? []
+    items.push({ type: 'chapter', key: `ch-${c.n}`, ch: c.n, label: `Chapter ${c.n} · ${dayLabel(c.brain.day)}` })
+    // Ids stay unique across chapters (Aurelia's numbers restart in each one).
+    items.push(...toItems(p, c, steps, steps.length, false, undefined, 'all-', (idx + 1) * 10_000))
+  })
+  return { title: `${p.name} · all ${p.chapters.length} chapters`, items, typing: false, typedLive: null, banner: null, follow: false, focus: null }
+}

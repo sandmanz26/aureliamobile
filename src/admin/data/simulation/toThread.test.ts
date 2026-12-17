@@ -1,0 +1,130 @@
+import { describe, expect, it } from 'vitest'
+import data from './iteration1.json'
+import type { Persona, SimData, Step } from './simulation'
+import { thread } from './simulation'
+import { clockAt, toAllScreen, toItems, toScreen, withBuilds, type SimItem } from './toThread'
+
+const d = data as unknown as SimData
+const by = (id: string) => d.personas.find((p) => p.id === id) as Persona
+const all = (p: Persona) => p.chapters.map((c) => ({ c, steps: withBuilds(c, thread(p, c)) }))
+
+describe('withBuilds', () => {
+  it('creates chapter 1, prepares every later chapter, and rebuilds after a swap', () => {
+    for (const p of d.personas) {
+      for (const { c, steps } of all(p)) {
+        const b = steps.filter((s) => s.k === 'build')
+        expect(b.filter((s) => s.k === 'build' && s.reason !== 'tweak')).toHaveLength(1)
+        expect(b.find((s) => s.k === 'build' && s.reason !== 'tweak')).toMatchObject({ reason: c.n === 1 ? 'create' : 'prepare' })
+        const swaps = thread(p, c).filter((s, i, a) => s.k === 'user' && a[i - 1]?.k === 'ai' && (a[i - 1] as Extract<Step, { k: 'ai' }>).e.swap).length
+        expect(b.filter((s) => s.k === 'build' && s.reason === 'tweak')).toHaveLength(swaps)
+      }
+    }
+  })
+
+  it('keeps every original step, in order', () => {
+    const p = by('maya')
+    const c = p.chapters[0]
+    expect(withBuilds(c, thread(p, c)).filter((s) => s.k !== 'build')).toEqual(thread(p, c))
+  })
+})
+
+describe('toItems: every action kind maps to the app’s own shapes', () => {
+  const kinds = new Map<string, SimItem[]>()
+  for (const p of d.personas) for (const { c, steps } of all(p)) {
+    const items = toItems(p, c, steps, steps.length, false)
+    steps.forEach((s) => {
+      const k = s.k === 'ai' ? `ai:${s.e.ui}` : s.k === 'steer' ? `steer:${s.change === 'referral' ? 'referral' : 'other'}` : s.k
+      if (!kinds.has(k)) kinds.set(k, items)
+    })
+  }
+
+  it('covers asks, typed, confirm, rating, insight/data, player, reminder, safety, end and build', () => {
+    for (const k of ['ai:typed', 'ai:chips', 'ai:confirm', 'ai:rating', 'ai:data', 'ai:insight', 'ai:change', 'ai:flip', 'user', 'silent', 'player', 'reminder', 'steer:referral', 'end', 'build']) {
+      expect(kinds.has(k), k).toBe(true)
+    }
+  })
+
+  it('asks carry their options as the chat’s tap-to-send prompts until answered', () => {
+    const p = by('maya')
+    for (const { c, steps } of all(p)) {
+      const i = steps.findIndex((s) => s.k === 'ai' && s.e.ui === 'confirm')
+      if (i < 0) continue
+      const open = toItems(p, c, steps, i + 1, false).find((x) => x.type === 'message' && x.n === (steps[i] as Extract<Step, { k: 'ai' }>).n)
+      expect(open?.type === 'message' && open.message.prompts).toEqual(['Ready', 'Not now'])
+      return
+    }
+  })
+
+  it('a reply is a user message; a silence shows nothing; a card follows its message', () => {
+    const p = by('maya')
+    const { c, steps } = all(p).find(({ steps }) => steps.some((s) => s.k === 'user'))!
+    const items = toItems(p, c, steps, steps.length, false)
+    const u = steps.find((s) => s.k === 'user') as Extract<Step, { k: 'user' }>
+    expect(items.some((x) => x.type === 'message' && x.message.from === 'user' && x.message.text === u.text)).toBe(true)
+    const withCard = all(by('tomas')).find(({ steps }) => steps.some((s) => s.k === 'ai' && s.e.card))!
+    const ci = toItems(by('tomas'), withCard.c, withCard.steps, withCard.steps.length, false)
+    const k = ci.findIndex((x) => x.type === 'card')
+    expect(ci[k - 1].type).toBe('message')
+  })
+
+  it('safety offers the app’s own “Get help now”', () => {
+    const p = by('lina')
+    const c = p.chapters[p.end.ch - 1]
+    const steps = withBuilds(c, thread(p, c))
+    const items = toItems(p, c, steps, steps.length, false)
+    expect(items.some((x) => x.type === 'message' && x.message.prompts?.includes('Get help now'))).toBe(true)
+  })
+
+  it('a live build is building, then ready; day separators and times appear', () => {
+    const p = by('maya')
+    const c = p.chapters[0]
+    const steps = withBuilds(c, thread(p, c))
+    const b = steps.findIndex((s) => s.k === 'build')
+    const live = toItems(p, c, steps, b + 1, true)
+    expect(live.find((x) => x.type === 'build')).toMatchObject({ state: 'building' })
+    expect(toItems(p, c, steps, b + 2, true).find((x) => x.type === 'build')).toMatchObject({ state: 'ready' })
+    expect(live[0]).toMatchObject({ type: 'day', label: 'Day 1 · Mon' })
+    expect(live.some((x) => x.type === 'time' && /^Aurelia · 21:1\d$/.test(x.label))).toBe(true)
+  })
+
+  it('shows a missed day as a gap with no chapter', () => {
+    const p = by('siti')
+    const hit = all(p).find(({ c }) => c.play.attempts.length > 2)
+    if (!hit) return
+    const items = toItems(p, hit.c, hit.steps, hit.steps.length, false)
+    expect(items.some((x) => x.type === 'gap' && /no chapter/.test(x.label))).toBe(true)
+  })
+})
+
+describe('toScreen and toAllScreen', () => {
+  it('typing before Aurelia speaks, a banner on a fresh reminder, a typed reply in the composer', () => {
+    const p = by('siti')
+    for (const { c, steps } of all(p)) {
+      const r = steps.findIndex((s) => s.k === 'reminder')
+      if (r < 0) continue
+      const sc = toScreen(p, c, steps, r + 1, true)
+      expect(sc.banner?.clash).toBe('kids’ bedtime')
+      expect(toScreen(p, c, steps, r + 1, false).banner).toBeNull()
+      break
+    }
+    const maya = by('maya')
+    const c = maya.chapters[0]
+    const steps = withBuilds(c, thread(maya, c))
+    expect(toScreen(maya, c, steps, 0, true).typing).toBe(true)
+    expect(clockAt(maya, c, steps, 1)).toMatch(/^Day 1 · Mon · 21:1\d$/)
+  })
+
+  it('the all-chapters history has one marker per chapter', () => {
+    const p = by('tomas')
+    const sc = toAllScreen(p, all(p).map((x) => x.steps))
+    expect(sc.items.filter((x) => x.type === 'chapter')).toHaveLength(40)
+  })
+})
+
+describe('message ids', () => {
+  it('are unique across the whole all-chapters history', () => {
+    const p = by('maya')
+    const ids = toAllScreen(p, all(p).map((x) => x.steps)).items.flatMap((x) => (x.type === 'message' ? [x.message.id] : []))
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+})

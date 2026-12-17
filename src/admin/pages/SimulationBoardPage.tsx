@@ -1,4 +1,7 @@
 import {
+  Bell,
+  Clock,
+  Hammer,
   Blocks,
   ChevronDown,
   ChevronLeft,
@@ -12,7 +15,6 @@ import {
   MessageCircleOff,
   MessageCircleQuestionMark,
   PenLine,
-  SendHorizontal,
   SlidersHorizontal,
   CloudRain,
   Compass,
@@ -38,8 +40,7 @@ import {
   Wind,
   type LucideIcon,
 } from 'lucide-react'
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react'
-import aureliaMark from '../../assets/aurelia-mark.png'
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { PageHeader } from '../components/ui'
 import {
   FLIP_CHAPTER,
@@ -64,10 +65,12 @@ import {
   type Outcome,
   type Persona,
   type SimData,
-  type Step,
   type StepState,
 } from '../data/simulation/simulation'
 import { SPEEDS, prefersReducedMotion, useAutoplay, type AutoAction, type AutoState } from '../data/simulation/autoplay'
+import { dayLabel, routineOf } from '../data/simulation/timeline'
+import { BUILD_AGENTS, BUILD_LABEL, clockAt, toAllScreen, toScreen, withBuilds, type SimScreen, type SimStep } from '../data/simulation/toThread'
+import { SIM_FRAME_URL, SIM_READY, SIM_SCREEN, isFromFrame } from '../../sim/protocol'
 
 /**
  * Admin → Simulation Board (U292, J398): the main place to read a simulation iteration.
@@ -313,6 +316,10 @@ function PersonaHeader({ p }: { p: Persona }) {
           <G size={14} className="mt-1 shrink-0" aria-hidden="true" />
           <span><b className="font-semibold text-adm-ink">{p.plan.title}</b> · {p.start}</span>
         </p>
+        <p className="mt-4 flex items-start gap-6 text-12 text-adm-ink-2">
+          <Clock size={14} className="mt-1 shrink-0" aria-hidden="true" />
+          <span>{routineOf(p).summary} <span className="rounded-full bg-adm-warning/18 px-6 text-11 font-medium text-adm-ink">assumed routine</span></span>
+        </p>
         <p className="mt-4 flex flex-wrap gap-4">
           {p.traits.map((t) => (
             <span key={t} className="rounded-full bg-adm-hover px-8 py-2 text-11 text-adm-ink-2">{t}</span>
@@ -435,14 +442,13 @@ function ChapterLine({ p, c }: { p: Persona; c: Chapter }) {
 
 /* -------------------------------------------------------------- the phone */
 
-/* The phone copies the app's own chat (ChatMessageItem, ChatHeader): Aurelia's text flush left in
-   body-small, the person's reply as the gold-gradient bubble with the pointed bottom-right corner.
-   A tiny label above each Aurelia message names the action, so the type is readable at a glance. */
+/* The phone is the real consumer chat (U294): /__sim/chat.html renders the app's own ChatHeader,
+   ChatMessageItem, SessionProgressCardV2, SessionReasoningCard, ThinkingV13 and ChatComposer in a
+   true 402px viewport, in design v14, fed by `toScreen()`. The action labels stay outside it, here. */
 
-const USER_BUBBLE = { background: 'linear-gradient(135deg, #FFE270, #FF993B)' }
-const SIM_CSS = `@keyframes sim-drop{from{transform:translateY(-120%);opacity:0}}@keyframes sim-in{from{opacity:0;transform:translateY(6px)}}
-.sim-in{animation:sim-in 260ms cubic-bezier(.22,1,.36,1)}.sim-drop{animation:sim-drop 380ms cubic-bezier(.22,1,.36,1)}
-@media (prefers-reduced-motion: reduce){.sim-in,.sim-drop{animation:none}}`
+const SIM_CSS = `@keyframes sim-in{from{opacity:0;transform:translateY(6px)}}
+.sim-in{animation:sim-in 260ms cubic-bezier(.22,1,.36,1)}
+@media (prefers-reduced-motion: reduce){.sim-in{animation:none}}`
 
 const ACTION: Record<string, { label: string; icon: LucideIcon }> = {
   typed: { label: 'Asks · typed', icon: PenLine },
@@ -457,273 +463,85 @@ const ACTION: Record<string, { label: string; icon: LucideIcon }> = {
   flip: { label: 'StateFlip', icon: Sparkles },
 }
 
+/** The action a step is, for the label beside the phone. */
+function actionOf(s: SimStep | undefined, name: string): { label: string; icon: LucideIcon } | null {
+  if (!s) return null
+  switch (s.k) {
+    case 'ai': return ACTION[s.e.ui] ?? ACTION.say
+    case 'user': return { label: s.kind === 'typed' ? `${name} types a reply` : `${name} taps a reply`, icon: s.kind === 'typed' ? Keyboard : MessageCircle }
+    case 'silent': return { label: `${name} didn’t answer`, icon: MessageCircleOff }
+    case 'reminder': return { label: 'Reminder', icon: Bell }
+    case 'player': return { label: s.ok ? 'Plays chapter' : 'Chapter not played', icon: s.ok ? Play : Pause }
+    case 'steer': return s.change === 'referral' ? { label: 'Safety', icon: LifeBuoy } : { label: 'Adjusts the plan', icon: Route }
+    case 'end': return { label: 'Journey ends', icon: OUTCOME_ICON[s.outcome] }
+    case 'build': return { label: BUILD_LABEL[s.reason], icon: Hammer }
+  }
+}
+
 function ActionTag({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
   return (
-    <span className="mb-2 inline-flex items-center gap-4 text-[12px] font-semibold leading-[16px] tracking-[0.02em] text-[#B86E00]">
+    <span className="inline-flex items-center gap-4 text-[12px] font-semibold leading-[16px] tracking-[0.02em] text-[#B86E00]">
       <Icon size={12} aria-hidden="true" /> {label}
     </span>
   )
 }
 
-/** What the person did with an Aurelia message, once their reply is on screen. */
-type ReplyState = { shown: boolean; text: string | null }
-
-function Bubble({ s, name, reply, active, live, speed }: { s: Step; name: string; reply: ReplyState; active: boolean; live: boolean; speed: number }) {
-  switch (s.k) {
-    case 'ai':
-      return <AiMessage e={s.e} n={s.n} active={active} reply={reply} />
-    case 'user':
-      return s.kind === 'typed' && live ? <TypedReply text={s.text} speed={speed} /> : <UserBubble text={s.text} typed={s.kind === 'typed'} />
-    case 'silent':
-      return (
-        <p className="sim-in flex items-center justify-center gap-6 py-2 text-[13px] text-text-secondary">
-          <MessageCircleOff size={13} aria-hidden="true" /> {name} didn’t answer
-        </p>
-      )
-    case 'reminder':
-      return <Notification text={s.text} />
-    case 'player':
-      return <PlayerCard s={s} live={live} speed={speed} />
-    case 'steer':
-      return s.change === 'referral' ? (
-        <div className="sim-in rounded-16 border border-[#F3D9B1] bg-[#FFF7EA] px-14 py-12 text-text-primary">
-          <ActionTag icon={LifeBuoy} label="Safety" />
-          <p className="text-[14px] leading-[20px]">{s.text}</p>
-          <span className="mt-10 inline-flex h-36 items-center gap-6 rounded-full bg-text-primary px-16 text-[13px] font-semibold text-surface-default">
-            <LifeBuoy size={14} aria-hidden="true" /> Get help
-          </span>
-        </div>
-      ) : (
-        <div className="sim-in">
-          <ActionTag icon={Route} label="Adjusts the plan" />
-          <p className="rounded-12 bg-background-elevated px-12 py-8 text-[13px] leading-[18px] text-text-primary">{s.text}</p>
-        </div>
-      )
-    case 'end':
-      return <EndCard outcome={s.outcome} text={s.text} />
-  }
-}
-
-function UserBubble({ text, typed }: { text: string; typed?: boolean }) {
-  return (
-    <div className="sim-in flex flex-col items-end">
-      <p className="text-style-body-small max-w-[85%] rounded-tl-16 rounded-tr-16 rounded-bl-16 px-16 py-10 text-text-strong" style={USER_BUBBLE}>{text}</p>
-      {typed && <span className="mt-2 inline-flex items-center gap-4 text-[12px] text-text-secondary"><Keyboard size={12} aria-hidden="true" /> typed</span>}
-    </div>
-  )
-}
-
-/** A typed reply: the words appear in the composer, then it is sent as a bubble. */
-function TypedReply({ text, speed }: { text: string; speed: number }) {
-  const [sent, setSent] = useState(false)
-  useEffect(() => {
-    const id = window.setTimeout(() => setSent(true), 900 / speed)
-    return () => window.clearTimeout(id)
-  }, [speed])
-  if (sent) return <UserBubble text={text} typed />
-  return (
-    <div className="sim-in flex items-center gap-8 rounded-full border border-border-subtle bg-surface-default py-6 pl-14 pr-6">
-      <span className="min-w-0 flex-1 truncate text-[14px] text-text-primary">{text}<span className="ml-1 inline-block h-14 w-1 animate-pulse bg-text-primary align-middle" /></span>
-      <span className="flex size-30 items-center justify-center rounded-full bg-text-primary text-surface-default"><SendHorizontal size={14} aria-hidden="true" /></span>
-    </div>
-  )
-}
-
-function Notification({ text, floating }: { text: string; floating?: boolean }) {
-  const day = /\(day (\d+)\)/.exec(text)?.[1]
-  const body = text.replace(/\s*\(day \d+\)/, '')
-  return (
-    <div className={`${floating ? 'sim-drop shadow-lg' : 'sim-in'} flex items-start gap-10 rounded-16 border border-border-subtle bg-surface-default/95 px-12 py-10 backdrop-blur`}>
-      <img src={aureliaMark} alt="" className="mt-2 size-24 rounded-8" />
-      <span className="min-w-0 flex-1">
-        <span className="flex items-center justify-between text-[12px] text-text-secondary">
-          <b className="font-semibold text-text-primary">Aurelia · Reminder</b>
-          {day && <span>Day {day}</span>}
-        </span>
-        <span className="block text-[13px] leading-[18px] text-text-primary">{body}</span>
-      </span>
-    </div>
-  )
-}
-
-function PlayerCard({ s, live, speed }: { s: Extract<Step, { k: 'player' }>; live: boolean; speed: number }) {
-  const [fill, setFill] = useState(!live)
-  useEffect(() => {
-    if (!live) return
-    const id = window.requestAnimationFrame(() => setFill(true))
-    return () => window.cancelAnimationFrame(id)
-  }, [live])
-  const note = s.ok
-    ? `Played on day ${s.day}${s.tries > 1 ? ` · after ${s.tries - 1} reminder${s.tries > 2 ? 's' : ''}` : ''}`
-    : `Not played · ${s.tries} day${s.tries > 1 ? 's' : ''} waiting`
-  return (
-    <div className="sim-in">
-      <ActionTag icon={Play} label="Plays chapter" />
-      <div className={`rounded-16 p-12 ${s.ok ? 'bg-text-primary text-surface-default' : 'border border-dashed border-border-subtle text-text-secondary'}`}>
-        <div className="flex items-center gap-10">
-          <span className={`flex size-36 shrink-0 items-center justify-center rounded-full ${s.ok ? 'bg-[#FFE270] text-text-strong' : 'bg-background-elevated'}`}>
-            {s.ok ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[14px] font-semibold">{s.lead}</span>
-            <span className="block text-[13px] opacity-80">{s.minutes} min · {note}</span>
-          </span>
-        </div>
-        {s.ok && (
-          <span className="mt-10 block h-4 overflow-hidden rounded-full bg-white/20">
-            <span
-              className="block h-full rounded-full bg-[#FFE270] transition-[width] ease-linear"
-              style={{ width: fill ? '100%' : '0%', transitionDuration: live ? `${1100 / speed}ms` : '0ms' }}
-            />
-          </span>
-        )}
-      </div>
-    </div>
-  )
-}
-
-function EndCard({ outcome, text }: { outcome: Outcome; text: string }) {
-  const Icon = OUTCOME_ICON[outcome]
-  const tone = outcome === 'flip' ? 'bg-[#FFF6D6] border-[#F5DC8A]' : outcome === 'care' ? 'bg-[#FFF7EA] border-[#F3D9B1]' : 'bg-background-elevated border-border-subtle'
-  return (
-    <div className={`sim-in rounded-16 border px-14 py-14 text-center ${tone}`}>
-      <Icon size={22} className="mx-auto text-text-primary" aria-hidden="true" />
-      <p className="mt-6 text-[15px] font-semibold text-text-primary">{outcome === 'flip' ? 'Journey complete' : outcome === 'care' ? 'Plan paused for safety' : 'Journey ended'}</p>
-      <p className="mt-2 text-[13px] leading-[18px] text-text-secondary">{text}</p>
-    </div>
-  )
-}
-
-function AiMessage({ e, n, active, reply }: { e: LogEntry; n: number; active: boolean; reply: ReplyState }) {
-  const tag = ACTION[e.ui] ?? ACTION.say
-  const chosen = reply.shown ? reply.text : null
-  return (
-    <div className={`sim-in -mx-6 rounded-12 px-6 py-4 pr-24 transition-colors ${active ? 'bg-[#FFF8E6]' : ''}`} data-step={n}>
-      <ActionTag icon={tag.icon} label={tag.label} />
-      <p className="text-style-body-small text-text-primary">
-        <span className="mr-4 inline-flex size-16 items-center justify-center rounded-full bg-background-elevated align-[1px] text-[10px] font-bold text-text-secondary" title="Matches Behind the scenes">{n}</span>
-        {e.text}
-      </p>
-      {e.ui === 'confirm' && (
-        <div className="mt-8 flex gap-8">
-          {(e.opts ?? ['Ready', 'Not now']).map((o, i) => {
-            const on = chosen === o
-            return (
-              <span key={o} aria-pressed={on} className={`inline-flex h-36 flex-1 items-center justify-center rounded-full text-[14px] font-semibold transition-all ${on ? 'scale-[0.97] bg-text-primary text-surface-default shadow-inner' : i === 0 ? 'border border-text-primary text-text-primary' : 'border border-border-subtle text-text-secondary'}`}>
-                {o}
-              </span>
-            )
-          })}
-        </div>
-      )}
-      {e.ui !== 'confirm' && (e.opts || e.offer) && (
-        <div className="mt-8 flex flex-wrap gap-6">
-          {(e.opts ?? [...(e.offer ?? []).map((o) => o.label), 'Keep as is']).map((o) => <Chipish key={o} label={o} on={chosen === o} />)}
-        </div>
-      )}
-      {e.ui === 'chips' && !e.opts && chosen && <div className="mt-8"><Chipish label={chosen} on /></div>}
-      {e.ui === 'typed' && !reply.shown && (
-        <div className="mt-8 flex items-center gap-8 rounded-full border border-border-subtle px-14 py-8 text-[13px] text-text-secondary">
-          <PenLine size={13} aria-hidden="true" /> Type your answer…
-        </div>
-      )}
-      {e.ui === 'rating' && e.checkin && <RatingScale before={e.checkin.before} after={reply.shown && reply.text ? e.checkin.after : null} />}
-      {e.card && (
-        <div className="mt-8 rounded-16 border border-border-subtle bg-surface-default px-14 py-12 shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]">
-          <span className="mb-6 flex items-center gap-6 text-[14px] font-semibold text-text-primary">
-            {e.card.kind === 'data' ? <ChartColumn size={15} aria-hidden="true" /> : <Lightbulb size={15} aria-hidden="true" />}
-            {e.card.kind === 'data' ? 'Your check-ins' : 'What helped'}
-          </span>
-          {e.card.rows?.map((r) => (
-            <span key={r.id} className="flex justify-between border-t border-border-subtle py-4 text-[13px] text-text-primary">
-              <span className="truncate">{r.name}</span><b className="tabular-nums">+{r.avg} · {r.n}×</b>
-            </span>
-          ))}
-          {e.card.lines.map((l) => <span key={l} className="block text-[13px] leading-[18px] text-text-secondary">{l}</span>)}
-        </div>
-      )}
-      {e.ui === 'flip' && (
-        <p className="mt-8 inline-flex items-center gap-4 rounded-full bg-[#FFE270] px-12 py-6 text-[13px] font-semibold text-text-strong"><CircleCheck size={13} aria-hidden="true" /> StateFlip reached</p>
-      )}
-    </div>
-  )
-}
-
-function RatingScale({ before, after }: { before: number; after: number | null }) {
-  return (
-    <div className="mt-8">
-      <div className="grid grid-cols-11 gap-2" aria-label={after == null ? 'Mood scale 0–10, not answered' : `Mood ${before} before, ${after} after`}>
-        {Array.from({ length: 11 }, (_, v) => (
-          <span
-            key={v}
-            className={`flex h-26 items-center justify-center rounded-4 text-[12px] tabular-nums transition-colors ${after === v ? 'bg-text-primary font-bold text-surface-default' : after != null && before === v ? 'border border-text-primary text-text-primary' : 'bg-background-elevated text-text-secondary'}`}
-          >
-            {v}
-          </span>
-        ))}
-      </div>
-      {after != null && <p className="mt-4 text-[12px] text-text-secondary">Before <b className="text-text-primary">{before}</b> → after <b className="text-text-primary">{after}</b></p>}
-    </div>
-  )
-}
-
-function Chipish({ label, on }: { label: string; on: boolean }) {
-  return (
-    <span className={`rounded-full border px-12 py-6 text-[13px] transition-colors ${on ? 'border-text-primary bg-text-primary font-semibold text-surface-default' : 'border-border-subtle bg-surface-default text-text-secondary'}`}>
-      {label}
-    </span>
-  )
-}
-
-function Typing() {
-  return (
-    <span className="inline-flex w-fit gap-4 rounded-full bg-background-elevated px-12 py-10" aria-label="Aurelia is typing">
-      {[0, 1, 2].map((i) => <span key={i} className="size-5 animate-pulse rounded-full bg-text-secondary" style={{ animationDelay: `${i * 150}ms` }} />)}
-    </span>
-  )
-}
-
-/** Steps for one chapter as the phone shows them: the thread, plus a closing card on a StateFlip. */
-function stepsOf(p: Persona, c: Chapter): Step[] {
+/** Steps for one chapter as the phone shows them: the thread, the derived builds, and a closing card on a StateFlip. */
+function stepsOf(p: Persona, c: Chapter): SimStep[] {
   const s = thread(p, c)
   if (c.n === p.end.ch && p.end.outcome === 'flip') s.push({ k: 'end', outcome: 'flip', text: `${p.name} played all ${FLIP_CHAPTER} chapters and reached the StateFlip.` })
-  return s
+  return withBuilds(c, s)
 }
 
-function replyFor(steps: Step[], i: number, shown: number): ReplyState {
-  const nx = steps[i + 1]
-  if (!nx || (nx.k !== 'user' && nx.k !== 'silent')) return { shown: false, text: null }
-  return { shown: shown > i + 1, text: nx.k === 'user' ? nx.text : null }
-}
+/** Width of the consumer mobile frame: the iframe is always this wide, scaled down when the column is narrower. */
+const FRAME_W = 402
 
-function PhoneHeader({ c }: { c: Chapter }) {
+/**
+ * The phone: a device bezel around an iframe of /__sim/chat.html. The screen is posted on every
+ * change; the frame says when it is ready, and posts back when a chapter marker is tapped.
+ */
+function SimPhone({ screen, height, onOpen, overlay, label }: { screen: SimScreen; height: number; onOpen?: (ch: number) => void; overlay?: ReactNode; label: string }) {
+  const frame = useRef<HTMLIFrameElement>(null)
+  const box = useRef<HTMLDivElement>(null)
+  const [ready, setReady] = useState(false)
+  const [scale, setScale] = useState(1)
+  const openRef = useRef(onOpen)
+  useEffect(() => { openRef.current = onOpen }, [onOpen])
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin || e.source !== frame.current?.contentWindow || !isFromFrame(e.data)) return
+      if (e.data.type === SIM_READY) setReady(true)
+      else openRef.current?.(e.data.ch)
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [])
+  useEffect(() => {
+    if (ready) frame.current?.contentWindow?.postMessage({ type: SIM_SCREEN, screen }, window.location.origin)
+  }, [ready, screen])
+  useEffect(() => {
+    const el = box.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => setScale(Math.min(1, el.clientWidth / FRAME_W)))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
   return (
-    <div className="flex items-center gap-10 border-b border-border-subtle bg-surface-default px-14 py-10">
-      <img src={aureliaMark} alt="" className="size-32 rounded-full" />
-      <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-semibold leading-[18px] text-text-primary">Aurelia</span>
-        <span className="block truncate text-[13px] leading-[16px] text-text-secondary">Chapter {c.n} · {c.steered.lead ?? c.brain.lead}</span>
-      </span>
-      <span className="shrink-0 rounded-full bg-background-elevated px-8 py-2 text-[12px] text-text-secondary">Day {c.brain.day}</span>
-    </div>
-  )
-}
-
-function Phone({ header, children, overlay, tall, scrollRef }: { header: ReactNode; children: ReactNode; overlay?: ReactNode; tall?: boolean; scrollRef?: Ref<HTMLDivElement> }) {
-  return (
-    <div className="mx-auto w-full max-w-[380px] rounded-[36px] border-[7px] border-adm-ink bg-adm-ink shadow-xl">
-      <div className="relative overflow-hidden rounded-[29px] bg-surface-default" style={{ fontFamily: 'Mulish, sans-serif' }}>
-        <div className="flex h-24 items-center justify-center bg-surface-default"><span className="h-5 w-64 rounded-full bg-adm-ink/80" /></div>
-        {header}
-        <div ref={scrollRef} aria-live="polite" className={`flex flex-col gap-10 overflow-y-auto px-16 pb-16 pt-12 ${tall ? 'h-[min(78vh,760px)]' : 'h-[min(64vh,540px)]'}`}>
-          {children}
-        </div>
+    <div className="mx-auto w-full max-w-[416px] rounded-[40px] border-[7px] border-[#1B1611] bg-[#1B1611] shadow-xl" style={{ colorScheme: 'light' }}>
+      <div ref={box} className="relative overflow-hidden rounded-[33px] bg-[#FFFDF8]" style={{ height: height * scale }}>
+        <iframe
+          ref={frame}
+          title={label}
+          src={SIM_FRAME_URL}
+          data-sim-frame=""
+          className="block origin-top-left border-0"
+          style={{ width: FRAME_W, height, transform: scale < 1 ? `scale(${scale})` : undefined }}
+        />
         {overlay}
       </div>
     </div>
   )
 }
-
 /* ------------------------------------------------------- the replay player */
 
 function Controls({ s, act, c, max, total, persona }: { s: AutoState; act: (a: AutoAction) => void; c: Chapter; max: number; total: number; persona: string }) {
@@ -758,63 +576,49 @@ function Controls({ s, act, c, max, total, persona }: { s: AutoState; act: (a: A
   )
 }
 
-function ChapterSim({ p, c, s, act, steps, next, max }: { p: Persona; c: Chapter; s: AutoState; act: (a: AutoAction) => void; steps: Step[]; next?: Chapter; max: number }) {
+function ChapterSim({ p, c, s, act, steps, next, max }: { p: Persona; c: Chapter; s: AutoState; act: (a: AutoAction) => void; steps: SimStep[]; next?: Chapter; max: number }) {
   const visible = steps.slice(0, s.shown)
   const lastAi = [...visible].reverse().find((x) => x.k === 'ai')
   const activeN = lastAi && lastAi.k === 'ai' ? lastAi.n : 0
-  const aiSteps = steps.filter((x): x is Extract<Step, { k: 'ai' }> => x.k === 'ai')
-  const scroller = useRef<HTMLDivElement>(null)
-  const latest = visible[visible.length - 1]
-  const typing = s.playing && !s.countdown && steps[s.shown]?.k === 'ai'
-  useEffect(() => {
-    const el = scroller.current
-    if (el && s.playing) el.scrollTop = el.scrollHeight
-  }, [s.shown, s.playing, typing])
+  const aiSteps = steps.filter((x): x is Extract<SimStep, { k: 'ai' }> => x.k === 'ai')
+  const builds = steps.filter((x): x is Extract<SimStep, { k: 'build' }> => x.k === 'build')
+  const [focus, setFocus] = useState<number | null>(null)
+  const screen = useMemo(() => toScreen(p, c, steps, s.shown, s.playing && !s.countdown, s.playing ? null : focus), [p, c, steps, s.shown, s.playing, s.countdown, focus])
+  const clock = clockAt(p, c, steps, s.shown)
+  const now = actionOf(visible[visible.length - 1], p.name)
   const jumpTo = (n: number) => {
     const i = steps.findIndex((x) => x.k === 'ai' && x.n === n)
-    if (i >= 0) act({ t: 'jump', shown: i + 1 })
+    if (i >= 0) { act({ t: 'jump', shown: i + 1 }); setFocus(n) }
   }
-  const overlay = (
-    <>
-      {s.playing && latest?.k === 'reminder' && (
-        <div className="absolute inset-x-8 top-28 z-10"><Notification text={latest.text} floating /></div>
-      )}
-      {s.countdown > 0 && next && (
-        <div className="absolute inset-x-12 bottom-12 z-10 flex items-center gap-10 rounded-16 bg-adm-ink/92 px-14 py-10 text-white shadow-lg sim-in">
-          <span className="flex size-32 shrink-0 items-center justify-center rounded-full border-2 border-[#FFE270] text-[15px] font-bold tabular-nums">{s.countdown}</span>
-          <span className="min-w-0 flex-1 text-[13px] leading-[17px]">
-            <span className="block text-white/70">Next · Chapter {next.n} of {max}</span>
-            <b className="block truncate">{next.steered.lead ?? next.brain.lead}</b>
-          </span>
-          <button type="button" onClick={() => act({ t: 'go', idx: s.idx + 1 })} className="rounded-full bg-white/15 px-10 py-4 text-[12px] font-semibold hover:bg-white/25">Go now</button>
-        </div>
-      )}
-    </>
-  )
+  const overlay = s.countdown > 0 && next ? (
+    <div className="sim-in absolute inset-x-12 bottom-12 z-10 flex items-center gap-10 rounded-16 bg-[#1B1611]/92 px-14 py-10 text-white shadow-lg">
+      <span className="flex size-32 shrink-0 items-center justify-center rounded-full border-2 border-[#FFE270] text-[15px] font-bold tabular-nums">{s.countdown}</span>
+      <span className="min-w-0 flex-1 text-[13px] leading-[17px]">
+        <span className="block text-white/70">Next · Chapter {next.n} of {max}</span>
+        <b className="block truncate">{next.steered.lead ?? next.brain.lead}</b>
+      </span>
+      <button type="button" onClick={() => act({ t: 'go', idx: s.idx + 1 })} className="rounded-full bg-white/15 px-10 py-4 text-[12px] font-semibold hover:bg-white/25">Go now</button>
+    </div>
+  ) : null
   return (
-    <div className="grid gap-12 lg:grid-cols-[380px_minmax(0,1fr)]">
-      <Phone header={<PhoneHeader c={c} />} overlay={overlay} scrollRef={scroller}>
-        {visible.map((x, i) => (
-          <Bubble
-            key={`${c.n}-${i}`}
-            s={x}
-            name={p.name}
-            reply={replyFor(steps, i, s.shown)}
-            active={s.playing && x.k === 'ai' && x.n === activeN}
-            live={s.playing && i === visible.length - 1}
-            speed={s.speed}
-          />
-        ))}
-        {typing && <Typing />}
-      </Phone>
-      <BehindScenes items={aiSteps} upTo={s.shown >= steps.length ? Infinity : activeN} active={activeN} chapter={c} onJump={jumpTo} />
+    <div className="grid gap-12 lg:grid-cols-[416px_minmax(0,1fr)]">
+      <div className="min-w-0">
+        <div className="mb-6 flex items-center justify-between gap-8 px-4">
+          <span key={clock} className="sim-in inline-flex items-center gap-4 rounded-full bg-adm-ink px-8 py-2 text-12 font-semibold tabular-nums text-adm-surface" aria-label={`Clock: ${clock}`}>
+            <Clock size={12} aria-hidden="true" /> {clock}
+          </span>
+          <span aria-live="polite" className="min-w-0 truncate">{now && <ActionTag icon={now.icon} label={now.label} />}</span>
+        </div>
+        <SimPhone screen={screen} height={760} overlay={overlay} label={`${p.name}, chapter ${c.n}: the Aurelia chat`} />
+      </div>
+      <BehindScenes items={aiSteps} builds={builds} upTo={s.shown >= steps.length ? Infinity : activeN} active={activeN} chapter={c} onJump={jumpTo} />
     </div>
   )
 }
 
 /* ------------------------------------------------------ behind the scenes */
 
-function BehindScenes({ items, upTo, active, chapter, onJump }: { items: { n: number; e: LogEntry }[]; upTo: number; active: number; chapter: Chapter; onJump: (n: number) => void }) {
+function BehindScenes({ items, builds, upTo, active, chapter, onJump }: { items: { n: number; e: LogEntry }[]; builds: Extract<SimStep, { k: 'build' }>[]; upTo: number; active: number; chapter: Chapter; onJump: (n: number) => void }) {
   const akpName = useMemo(() => new Map(chapter.akps.map((a) => [a.id, a.name])), [chapter])
   const [open, setOpen] = useState(false)
   const list = useRef<HTMLOListElement>(null)
@@ -839,6 +643,23 @@ function BehindScenes({ items, upTo, active, chapter, onJump }: { items: { n: nu
         {items.map(({ n, e }) => (
           <BtsItem key={n} n={n} e={e} dim={n > upTo} active={n === active} akpName={akpName} chapter={chapter} onJump={onJump} hideMobile={!open && n !== (cur?.n ?? items[0]?.n)} />
         ))}
+        {builds.map((b, i) => (
+          <li key={`b${i}`} className={`items-start gap-8 px-10 py-6 text-12 text-adm-ink-2 ${open ? 'flex' : 'hidden lg:flex'}`}>
+            <Hammer size={13} className="mt-2 shrink-0" aria-hidden="true" />
+            <span>
+              <b className="text-adm-ink">{BUILD_LABEL[b.reason]}</b> · {BUILD_AGENTS[b.reason].join(' → ')}
+              {b.swap ? (
+                <span className="block">Swaps {b.swap.dim}: {b.swap.id} {b.swap.name}</span>
+              ) : (
+                <details className="block">
+                  <summary className="cursor-pointer">Assembles {b.akps.length} AKPs</summary>
+                  {b.akps.map((a) => `${a.id} ${a.name}`).join(' · ')}
+                </details>
+              )}
+              <span className="block text-[10px] text-adm-muted">Derived: {b.reason === 'tweak' ? 'a tweak with a swap rebuilds' : b.reason === 'create' ? 'chapter 1 is created from the first brief' : 'each next chapter is prepared before it is offered'}</span>
+            </span>
+          </li>
+        ))}
         <li className={`items-start gap-8 px-10 py-6 text-12 text-adm-ink-2 ${open ? 'flex' : 'hidden lg:flex'}`}>
           <Play size={13} className="mt-2 shrink-0" aria-hidden="true" />
           <span><b className="text-adm-ink">Player</b> · play chance {chapter.play.p}, {chapter.play.attempts.map((a) => `day ${a.day}: roll ${a.roll} ${a.ok ? '✓' : '✗'}`).join(', ')}</span>
@@ -859,7 +680,7 @@ function BtsItem({ n, e, dim, active, akpName, chapter, onJump, hideMobile }: { 
   const Icon = AGENT_ICON[e.agent] ?? MessageCircle
   const bo = useContext(BoContext).get(e.id)
   return (
-    <li data-bts={n} className={`px-10 py-6 transition-[opacity,background-color] ${hideMobile ? 'hidden lg:block' : ''} ${dim ? 'opacity-35' : ''} ${active ? 'bg-[#FFF8E6]' : ''}`}>
+    <li data-bts={n} className={`px-10 py-6 transition-[opacity,background-color] ${hideMobile ? 'hidden lg:block' : ''} ${dim ? 'opacity-35' : ''} ${active ? 'bg-adm-brand-soft' : ''}`}>
       <div className="flex items-start gap-8">
         <button type="button" onClick={() => onJump(n)} aria-label={`Replay to message ${n}`} title="Jump the replay to this message" className="mt-1 inline-flex size-20 shrink-0 items-center justify-center rounded-full bg-adm-hover text-[10px] font-bold text-adm-ink-2 hover:bg-adm-ink hover:text-adm-surface focus-visible:outline-2 focus-visible:outline-adm-s1">{n}</button>
         <button type="button" onClick={() => onJump(n)} className="min-w-0 flex-1 text-left text-12 leading-[1.45] focus-visible:outline-2 focus-visible:outline-adm-s1">
@@ -896,34 +717,24 @@ const BoContext = createContext<Map<string, SimData['coverage'][number]>>(new Ma
 /** Every chapter's thread, fully expanded in one phone, like scrolling the real chat history. */
 function AllChapters({ p, onOpen }: { p: Persona; onOpen: (n: number) => void }) {
   const states = useMemo(() => timeline(p), [p])
+  const screen = useMemo(() => toAllScreen(p, p.chapters.map((c) => stepsOf(p, c))), [p])
   return (
-    <Phone
-      tall
-      header={
-        <div className="flex items-center gap-10 border-b border-border-subtle bg-surface-default px-14 py-10">
-          <img src={aureliaMark} alt="" className="size-32 rounded-full" />
-          <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-semibold leading-[18px] text-text-primary">Aurelia</span>
-            <span className="block truncate text-[13px] leading-[16px] text-text-secondary">{p.name} · all {p.chapters.length} chapters</span>
-          </span>
-        </div>
-      }
-    >
-      {p.chapters.map((c) => {
-        const steps = stepsOf(p, c)
-        return (
-          <section key={c.n} id={`sim-ch-${c.n}`} aria-label={`Chapter ${c.n}`} className="flex flex-col gap-10">
-            <button type="button" onClick={() => onOpen(c.n)} title="Open this chapter in the per-chapter replay" className="sticky top-0 z-[1] -mx-16 flex items-center gap-8 bg-surface-default/95 px-16 py-6 text-[13px] text-text-secondary backdrop-blur hover:text-text-primary">
-              <span className="h-px flex-1 bg-border-subtle" />
-              <span className={`size-8 shrink-0 rounded-2 ${STEP_BG[states[c.n - 1]]}`} aria-label={STEP_LABEL[states[c.n - 1]]} />
-              <b className="font-semibold text-text-primary">Chapter {c.n}</b> · Day {c.brain.day}
-              <span className="h-px flex-1 bg-border-subtle" />
-            </button>
-            {steps.map((x, i) => <Bubble key={i} s={x} name={p.name} reply={replyFor(steps, i, steps.length)} active={false} live={false} speed={1} />)}
-          </section>
-        )
-      })}
-    </Phone>
+    <div className="grid gap-12 lg:grid-cols-[416px_minmax(0,1fr)]">
+      <SimPhone screen={screen} height={820} onOpen={onOpen} label={`${p.name}: all chapters in the Aurelia chat`} />
+      <nav aria-label="Chapters" className="min-w-0">
+        <h3 className="mb-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">Open a chapter</h3>
+        <ol className="grid grid-cols-[repeat(auto-fill,minmax(112px,1fr))] gap-4">
+          {p.chapters.map((c) => (
+            <li key={c.n}>
+              <button type="button" onClick={() => onOpen(c.n)} aria-label={`Chapter ${c.n}`} className="flex w-full items-center gap-6 rounded-8 border border-adm-line px-8 py-4 text-left text-12 text-adm-ink hover:bg-adm-hover">
+                <span className={`size-8 shrink-0 rounded-2 ${STEP_BG[states[c.n - 1]]}`} aria-label={STEP_LABEL[states[c.n - 1]]} />
+                <b className="font-semibold">Ch {c.n}</b><span className="text-adm-muted">· {dayLabel(c.brain.day)}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </div>
   )
 }
 
@@ -943,6 +754,7 @@ function HowBuilt({ d, p }: { d: SimData; p: Persona }) {
             <li><b>Real:</b> the AI brain’s chapter plans, lead practices, AKP kits, steer() and the 2-day tolerance; the business owner’s 100 actions.</li>
             <li><b>Simulated:</b> the 10 people, their replies, check-in scores and play days (seeded rolls, seed “iter1”).</li>
             <li><b>Assumed:</b> talk, tap and play chances per person, and the message wording per action.</li>
+            <li><b>Assumed (U294):</b> each person’s daily routine and so every clock time in the phone (day 1 is a Monday; chat in their evening window, the chapter at bedtime or their slot, the check-in right after, insights next morning, reminders at the plan’s 21:00 unless moved). Build cards are derived only where certain: chapter 1 is created, every tweak with a swap rebuilds, each next chapter is prepared before it is offered.</li>
           </ul>
           <h4 className="mt-8 font-semibold text-adm-ink">20 → 40 chapters</h4>
           <p>Each of the business owner’s stages (Mood 1–7, Habit 8–14, Skill 15–20) goes on the brain’s stage of the same name; extra brain chapters repeat the one before (deloads first). His chapter 20 always lands on 40. Strip for {GOALS[p.flip].toLowerCase()}:</p>

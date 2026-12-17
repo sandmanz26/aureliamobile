@@ -879,7 +879,14 @@ export const OFFERED_VERSIONS = IS_PRODUCTION ? PRODUCTION_VERSIONS : UI_VERSION
 /** The version a browser that never picked one sees: v1 on staging, PRODUCTION_VERSION on production. */
 export const DEFAULT_VERSION = IS_PRODUCTION ? PRODUCTION_VERSION : 1
 
+/** Set by the admin Simulation Board's phone frame (U294) so it renders one design version without touching storage. Null everywhere else. */
+let forcedVersion: number | null = null
+export function forceVersion(id: number | null) {
+  forcedVersion = id
+}
+
 export function readVersion(): number {
+  if (forcedVersion != null) return forcedVersion
   // Playground build (U288): the version is the page's ?ui=13|14, nothing else.
   if (PLAYGROUND) return playgroundUi()
   const raw = Number(readString(KEY))

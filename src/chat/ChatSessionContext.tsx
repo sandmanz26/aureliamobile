@@ -11,7 +11,7 @@ import type { Draft, DraftVersion, Message, SessionState } from './thread'
 
 const BACKDATED = 9 * 60_000
 
-interface ChatSessionValue {
+export interface ChatSessionValue {
   messages: Message[]
   setMessages: Dispatch<SetStateAction<Message[]>>
   applied: string[]
@@ -73,7 +73,8 @@ interface ChatSessionValue {
   reset: (opening?: Message[]) => void
 }
 
-const ChatSessionContext = createContext<ChatSessionValue | null>(null)
+/** Exported for the admin Simulation Board's read-only scripted provider (U294); the app uses ChatSessionProvider. */
+export const ChatSessionContext = createContext<ChatSessionValue | null>(null)
 
 /**
  * The version the demo thread opens with.

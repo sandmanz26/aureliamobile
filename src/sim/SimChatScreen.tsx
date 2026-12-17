@@ -1,0 +1,166 @@
+import { Bell, CircleCheck, Pause, Play } from 'lucide-react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import aureliaMark from '../assets/aurelia-mark.png'
+import type { SimItem, SimScreen } from '../admin/data/simulation/toThread'
+import { AuthProvider } from '../auth/AuthContext'
+import { useChatSession } from '../chat/ChatSessionContext'
+import type { Message } from '../chat/thread'
+import { ChatComposer } from '../components/chat/ChatComposer'
+import { ChatHeader } from '../components/chat/ChatHeader'
+import { ChatMessageItem } from '../components/chat/ChatMessageItem'
+import { SessionProgressCardV2 } from '../components/chat/SessionProgressCardV2'
+import { SessionReasoningCard } from '../components/chat/SessionReasoningCard'
+import { CARD_SHADOW } from '../lib/shadows'
+import { ThinkingV13 } from '../v13/ThinkingV13'
+import { SimChatSessionProvider } from './SimChatSessionProvider'
+
+const noop = () => {}
+
+/**
+ * The consumer chat screen, rebuilt from the app's own parts for the admin Simulation Board (U294):
+ * ChatHeader, ChatMessageItem (bubbles and the tap-to-send prompts), SessionProgressCardV2 and
+ * SessionReasoningCard (the build flow), ThinkingV13 (Aurelia thinking) and ChatComposer, laid out
+ * with ChatPage's own shell classes. Read-only: every handler is a no-op.
+ * Only the day pill, the time line, the missed-day gap, the notices and the insight card are small
+ * additions, in the same tokens, because the app has no equivalent yet.
+ */
+export function SimChatScreen({ screen, onOpenChapter }: { screen: SimScreen; onOpenChapter?: (ch: number) => void }) {
+  const messages = useMemo(() => screen.items.flatMap((x) => (x.type === 'message' ? [x.message] : [])), [screen.items])
+  return (
+    // AuthProvider is in memory only (the header's coin pill asks who is signed in).
+    <AuthProvider>
+      <SimChatSessionProvider messages={messages}>
+        <SimChatBody screen={screen} onOpenChapter={onOpenChapter} />
+      </SimChatSessionProvider>
+    </AuthProvider>
+  )
+}
+
+function SimChatBody({ screen, onOpenChapter }: { screen: SimScreen; onOpenChapter?: (ch: number) => void }) {
+  const { messages } = useChatSession()
+  const byId = useMemo(() => new Map(messages.map((m) => [m.id, m])), [messages])
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const [typedSent, setTypedSent] = useState<string | null>(null)
+  const typed = screen.typedLive && typedSent !== screen.typedLive ? screen.typedLive : null
+
+  // A typed reply sits in the composer for a moment, then is sent, as a person would.
+  useEffect(() => {
+    if (!screen.typedLive) return
+    const text = screen.typedLive
+    const id = window.setTimeout(() => setTypedSent(text), 900)
+    return () => window.clearTimeout(id)
+  }, [screen.typedLive])
+
+  useLayoutEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    if (screen.focus != null) {
+      el.querySelector<HTMLElement>(`[data-message-id="${screen.focus}"]`)?.scrollIntoView?.({ block: 'center' })
+    } else if (screen.follow) el.scrollTop = el.scrollHeight
+  }, [screen, typed, typedSent])
+
+  const items = typedSent && screen.typedLive === typedSent
+    ? [...screen.items, { type: 'message' as const, key: 'typed-sent', message: { id: 99_999, from: 'user' as const, text: typedSent, at: 0, status: 'read' as const } }]
+    : screen.items
+
+  return (
+    <div className="relative flex h-dvh flex-col bg-background-default">
+      <ChatHeader points="1,323" canPlay={false} onMenu={noop} onBack={noop} onSummary={noop} onPublish={noop} publishLabel={null} />
+      {screen.banner && (
+        <div data-sim-banner="" className="sim-drop absolute inset-x-8 top-8 z-20 flex items-start gap-10 rounded-16 border border-border-subtle bg-surface-default/95 px-12 py-10 shadow-lg backdrop-blur">
+          <img src={aureliaMark} alt="" className="mt-2 size-24 rounded-8" />
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center justify-between text-[12px] text-text-secondary">
+              <b className="font-semibold text-text-primary">Aurelia</b>
+              <span>{screen.banner.time}</span>
+            </span>
+            <span className="block text-[13px] leading-[18px] text-text-primary">{screen.banner.text}</span>
+            {screen.banner.clash && <span className="mt-2 block text-[12px] font-semibold text-[#B86E00]">Lands during {screen.banner.clash}</span>}
+          </span>
+        </div>
+      )}
+      <div ref={scrollRef} className="flex-1 overflow-y-auto px-20">
+        <div className="mx-auto flex min-h-full max-w-[402px] flex-col gap-4 pb-16">
+          {items.map((x, i) => (
+            <Item key={x.key} x={x} prev={items[i - 1]} message={x.type === 'message' ? byId.get(x.message.id) ?? x.message : undefined} onOpenChapter={onOpenChapter} />
+          ))}
+          {screen.typing && <ThinkingV13 />}
+        </div>
+      </div>
+      <div className="flex flex-col gap-8 pb-20 pt-8">
+        <p className="px-20 text-center text-[12px] font-light leading-[19px] text-[#9D9D9D]">Aurelia AI can make mistakes. Check important info.</p>
+        <div className="px-20">
+          <div className="mx-auto max-w-[402px]">
+            <ChatComposer key={typed ?? 'idle'} initialValue={typed ?? undefined} onSend={noop} onVoice={noop} onAdd={noop} disabled={screen.typing} />
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function Item({ x, prev, message, onOpenChapter }: { x: SimItem; prev?: SimItem; message?: Message; onOpenChapter?: (ch: number) => void }) {
+  switch (x.type) {
+    case 'day':
+      // The app's own "Today" pill, naming the day instead.
+      return <p className="text-style-caption mx-auto my-8 rounded-full bg-background-elevated px-12 py-4 text-text-secondary">{x.label}</p>
+    case 'gap':
+      return <p className="text-style-caption mx-auto my-4 rounded-full border border-dashed border-border-subtle px-12 py-4 text-text-secondary">{x.label}</p>
+    case 'chapter':
+      return (
+        <button type="button" data-sim-open={x.ch} onClick={() => onOpenChapter?.(x.ch)} className="sticky top-0 z-[1] -mx-20 mt-12 flex items-center gap-8 bg-background-default/95 px-20 py-6 text-[13px] text-text-secondary backdrop-blur">
+          <span className="h-px flex-1 bg-border-subtle" />
+          <b className="font-semibold text-text-primary">{x.label}</b>
+          <span className="h-px flex-1 bg-border-subtle" />
+        </button>
+      )
+    case 'time': {
+      const mine = x.label.startsWith('You')
+      return <p className={`mt-10 text-[12px] leading-[16px] text-text-secondary ${mine ? 'text-right' : ''}`}>{x.label}</p>
+    }
+    case 'message': {
+      const m = message ?? x.message
+      const startsRun = !prev || prev.type !== 'message' || prev.message.from !== m.from
+      return (
+        <ChatMessageItem
+          message={m}
+          startsRun={startsRun}
+          showRecommendations={false}
+          deckOpen={false}
+          canApply={false}
+          applied={[]}
+          recommendations={[]}
+          onToggleRecommendation={noop}
+          onOpenDeck={noop}
+          onSendPrompt={noop}
+        />
+      )
+    }
+    case 'build':
+      return (
+        <div className="u-message mt-12">
+          {x.state === 'building' ? <SessionProgressCardV2 title={x.title} /> : <SessionReasoningCard title={x.title} status={x.status} />}
+        </div>
+      )
+    case 'card':
+      return (
+        <div className={`u-message mt-8 rounded-16 bg-surface-default px-16 py-12 ${CARD_SHADOW}`}>
+          <p className="text-style-label mb-6 text-text-primary">{x.card.kind === 'data' ? 'Your check-ins' : 'What helped'}</p>
+          {x.card.rows?.map((r) => (
+            <span key={r.id} className="flex justify-between border-t border-border-subtle py-4 text-[13px] text-text-primary">
+              <span className="truncate">{r.name}</span><b className="tabular-nums">+{r.avg} · {r.n}×</b>
+            </span>
+          ))}
+          {x.card.lines.map((l) => <span key={l} className="block text-[13px] leading-[18px] text-text-secondary">{l}</span>)}
+        </div>
+      )
+    case 'notice': {
+      const Icon = x.icon === 'play' ? Play : x.icon === 'pause' ? Pause : x.icon === 'bell' ? Bell : CircleCheck
+      return (
+        <p className={`text-style-caption mx-auto my-6 flex max-w-[330px] items-center gap-6 rounded-full px-12 py-4 text-center ${x.tone === 'clash' ? 'bg-[#FFF1DB] text-[#8A4B0F]' : 'bg-background-elevated text-text-secondary'}`}>
+          <Icon size={12} aria-hidden="true" className="shrink-0" /> <span>{x.text}</span>
+        </p>
+      )
+    }
+  }
+}

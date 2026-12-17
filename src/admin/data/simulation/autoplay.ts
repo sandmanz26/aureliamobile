@@ -5,7 +5,7 @@
  * journey. Nothing here reads or changes the simulation data; it only decides how much is shown.
  */
 import { useCallback, useEffect, useReducer } from 'react'
-import type { Step } from './simulation'
+import type { SimStep as Step } from './toThread'
 
 export type Speed = 1 | 2 | 4
 export const SPEEDS: Speed[] = [1, 2, 4]
@@ -102,6 +102,8 @@ export function delayFor(s: Step | undefined): number {
     case 'user': return s.kind === 'typed' ? 1500 : 900
     case 'player': return 1200
     case 'reminder': return 900
+    // The build card shows its building state for this long before the next step makes it ready.
+    case 'build': return 1600
     default: return 700
   }
 }
