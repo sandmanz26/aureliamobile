@@ -102,6 +102,18 @@ details.more>div{margin-top:8px;padding:10px 12px;background:var(--soft);border-
 .lc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}.lc .big{font-size:34px;font-weight:800;line-height:1}.lc b{display:block;margin:6px 0 4px}.lc p{margin:0 0 6px;font-size:13px;color:var(--ink2)}
 .nextc{margin-top:14px;background:var(--gold);border-radius:16px;padding:14px 16px}.nextc span{display:block;font-size:12px;font-weight:800}.nextc b{font-size:16px}
 details.method{margin-top:40px;border-top:1px solid var(--line);padding-top:12px}details.method>summary{cursor:pointer;font-weight:800;font-size:16px;color:var(--accent)}
+.explain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px;font-size:13px;color:var(--ink2)}.explain b{display:block;color:var(--ink);font-size:14px}.explain i{float:left;width:10px;height:10px;border-radius:3px;margin:5px 8px 0 0}.explain>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+@media(max-width:760px){.explain{grid-template-columns:1fr}}
+.chgrid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;align-items:start}@media(max-width:760px){.chgrid{grid-template-columns:1fr}}
+.phone{border:8px solid #2B1E16;border-radius:34px;background:#FFFDF8;overflow:hidden;position:sticky;top:8px}
+.ph-top{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);background:#fff}.ph-av{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFE682,#F2B705 55%,#FF881B)}.ph-ch{margin-left:auto;font-size:11px;font-weight:700;background:var(--soft);border-radius:999px;padding:2px 8px}
+.ph-body{padding:12px;display:grid;gap:8px;max-height:640px;overflow-y:auto}
+.pm{position:relative;padding-left:22px}.pm>.num{position:absolute;left:0;top:6px}
+.num{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#F2B705;color:#2B1E16;font-size:10px;font-weight:800;flex:none}
+.phone .bub{max-width:100%}.phone .bub.ai{background:#fff;border:1px solid var(--line)}.bub.care{border:2px solid var(--care)!important}
+.player{display:flex;gap:10px;align-items:center;background:linear-gradient(135deg,#FFE682,#F2B705 60%,#FF881B);border-radius:16px;padding:12px}.player .pl{width:34px;height:34px;border-radius:50%;background:#2B1E16;color:#FFE682;display:grid;place-items:center;flex:none}.player span{display:block;font-size:12px}
+.ph-in{margin:0 12px 12px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;color:var(--ink2);background:#fff}
+.notes{list-style:none;margin:0;padding:0;display:grid;gap:8px}.notes li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}.notes li.nh{display:block;border:0;background:none;padding:0;font-weight:800;font-size:13px;color:var(--ink2)}
 </style>
 </head>
 <body>
@@ -125,7 +137,7 @@ details.method{margin-top:40px;border-top:1px solid var(--line);padding-top:12px
 var S=window.SIM, P=S.personas, $=function(id){return document.getElementById(id)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var FL={sleep:'Sleep','stress':'Stress','anxiety':'Anxiety','low-mood':'Low mood'};
-var OUT={flip:'Reached StateFlip',drop:'Dropped',care:'Care route',going:'Still going'};
+var OUT={flip:'Reached the goal',drop:'Stopped using the app',care:'Paused for safety',going:'Still going'};
 var pct=function(a){return a[1]?Math.round(100*a[0]/a[1])+'%':'–'};
 function asks(p){var a=0,b=0;p.chapters.forEach(function(c){a+=c.answered;b+=c.asked});return [a,b]}
 function akpCount(p){var seen={},d={};p.chapters.forEach(function(c){if(!c.play.ok)return;c.akps.forEach(function(k){if(!k.id)return;var key=k.dim+'|'+k.id;if(seen[key])return;seen[key]=1;d[k.dim]=(d[k.dim]||0)+1})});return d}
@@ -141,7 +153,7 @@ $('truth').innerHTML='<b>What is real, what is simulated, what is ours.</b><div 
 (function(){
   var sm=S.summary,t=sm.totals,sl=S.plans.sleep,h='';
   var col={flip:'var(--ok)',care:'var(--care)',drop:'var(--bad)',going:'var(--accent)'};
-  var tag=function(p){var r=p.end.rule||'';if(p.end.outcome==='flip')return 'Finished';if(/referral/.test(r))return 'Safety rule';if(p.clash)return 'Reminder clash';if(/unanswered/.test(r)&&p.end.ch===1)return 'No reply to Q1';return 'Missed 3 days'};
+  var tag=function(p){var r=p.end.rule||'';if(p.end.outcome==='flip')return 'Felt better';if(/referral/.test(r))return 'Mood kept falling';if(p.clash)return 'Reminder clash';if(/unanswered/.test(r)&&p.end.ch===1)return 'No reply to Q1';return 'Missed 3 days'};
   var order=['flip','care','drop','going'];var ps=P.slice().sort(function(a,b){return order.indexOf(a.end.outcome)-order.indexOf(b.end.outcome)||b.end.ch-a.end.ch});
   h+='<div class="stack">'+ps.map(function(p){return '<i style="background:'+col[p.end.outcome]+'"></i>'}).join('')+'</div>';
   h+='<div class="keys">'+order.filter(function(k){return t[k]}).map(function(k){return '<span><i style="background:'+col[k]+'"></i><b>'+t[k]+'</b> '+OUT[k].toLowerCase()+'</span>'}).join('')+'</div>';
@@ -151,7 +163,7 @@ $('truth').innerHTML='<b>What is real, what is simulated, what is ours.</b><div 
   var F=[[pct(typed),'of typed questions got an answer','Chips: '+pct(chips)+'. Two people left at the very first question.',sm.findings[0]],[t.care+' of 10','sent to care by the safety rule','It reads normal ups and downs as decline, even while people improve. Needs clinical review.',sm.findings[1]],[String(saved),'chapters rescued by a reminder','But a fixed reminder time ended Siti’s journey.',sm.findings[2]]];
   h+='<h2>What we learnt</h2><div class="learn">'+F.map(function(f){return '<div class="lc"><div class="big">'+esc(f[0])+'</div><b>'+esc(f[1])+'</b><p>'+esc(f[2])+'</p>'+(f[3]?'<div>'+f[3].cites.map(function(c){var p=P.filter(function(x){return x.id===c[0]})[0];return '<button class="cite" data-p="'+c[0]+'" data-c="'+c[1]+'">'+esc(p.name)+' · ch '+c[1]+'</button>'}).join('')+'</div>':'')+'</div>'}).join('')+'</div>';
   h+='<div class="nextc"><span>Next · iteration 2</span><b>'+esc(sm.change.title)+'</b></div>';
-  $('sum').innerHTML=h;
+  h=h.replace('<div class="tiles">','<div class="explain"><div><i style="background:var(--ok)"></i><b>Reached the goal</b>Played all 40 chapters; the StateFlip (e.g. stress → calm) happened.</div><div><i style="background:var(--care)"></i><b>Paused for safety</b>Their mood kept falling, so Aurelia’s safety rule stopped the plan and pointed them to a professional.</div><div><i style="background:var(--bad)"></i><b>Stopped using the app</b>No chapter for 3 days in a row, so the journey ended.</div></div><div class="tiles">');$('sum').innerHTML=h;
   $('tested').innerHTML='<div class="card small" style="margin-top:12px"><b>What was tested.</b> The business owner’s 100 actions, 3 before and 2 after every chapter, on the AI brain’s plan ('+sl.planChapters+' chapters, StateFlip at '+sl.flipChapter+', ~'+sl.days+' days). '+esc(sm.change.body)+'</div>';
 })();
 /* mapping */
@@ -182,7 +194,7 @@ function row(p,e){
   '<div><span class="k">System</span><code>'+esc(e.sys)+'</code></div>'+
   (e.reply&&e.reply.kind!=='n/a'?'<div><span class="k">Rule</span>'+esc(e.reply.rule)+'</div><div><span class="k">Roll</span>'+e.reply.roll+' vs '+e.reply.thr+' → '+(e.reply.kind==='none'?'no reply':'answered')+'</div>':'');
   right=ann('<b>'+esc(e.agent)+'</b> · action '+e.id+(e.akps&&e.akps.length?' · <span class="muted">uses '+e.akps.length+' AKP'+(e.akps.length>1?'s':'')+'</span>':'')+(e.swap?' · <b>swaps in '+esc(e.swap.name)+'</b>':''),esc(bo.rationale),more);
-  return '<div class="row"><div>'+left+'</div><div>'+right+'</div></div>';
+  return [left,right];
 }
 function cardHtml(c){if(c.series){var mx=10;return '<div class="cardin"><b>Your check-ins</b> <span class="tag t-sim">simulated</span><div class="spark">'+c.series.map(function(s){return '<i title="ch '+s[0]+': '+s[1]+'→'+s[2]+'" style="height:'+(4+36*s[2]/mx)+'px"></i>'}).join('')+'</div><div class="small">'+esc(c.lines[0])+'</div></div>'}
   if(c.rows){return '<div class="cardin"><b>What helped you most</b> <span class="tag t-sim">simulated</span>'+c.rows.slice(0,3).map(function(r){return '<div class="small">'+esc(r.name)+' <code>'+esc(r.id)+'</code>: '+(r.avg>=0?'+':'')+r.avg+' avg, '+r.n+' check-in(s)</div>'}).join('')+'</div>'}
@@ -194,12 +206,14 @@ function chapterHtml(p,c,open){
   var dc={};c.akps.forEach(function(k){if(k.id)dc[k.dim]=(dc[k.dim]||0)+1});
   h+='<div class="chline">'+esc(b.lead)+' · '+b.minutes+' min · '+b.kind+' · day '+b.day+' · '+b.layer+(c.steered.minutes?' · steered to '+c.steered.minutes+' min':'')+' · business-owner chapter '+m.bo+': '+esc(c.boTitle)+'</div>';
   h+='<details class="more" style="margin-bottom:8px"><summary>AKPs in this chapter · '+esc(dimStr(dc))+'</summary><div><div class="small muted">Script = the lead practice’s AKP; Voice, Music, Image = the StateFlip’s kit; gold = changed by a tweak.</div>'+akpStrip(c.akps)+'</div></details>';
-  var before=c.log.filter(function(e){return e.slot<=3}),after=c.log.filter(function(e){return e.slot>=4});
-  h+=before.map(function(e){return row(p,e)}).join('');
-  c.reminders.forEach(function(r){h+='<div class="row"><div><div class="bub ai">'+esc(r.text)+'</div></div><div>'+ann('<b>Reminder</b> · after a missed day','Not in the business owner’s list; fills the gap.','<div><span class="k">Rule</span>'+esc(c.play.rule)+'</div><div><span class="k">Roll</span>'+c.play.attempts.map(function(a){return 'day '+a.day+': '+a.roll+' vs '+a.p+(a.ok?' ✓':' ✗')}).join(' · ')+'</div>')+'</div></div>'});
-  h+='<div class="row"><div>'+(c.play.ok?'<div class="play">▶ Chapter '+c.n+' · '+esc(b.lead)+' · '+c.play.minutes+' min — played (day '+c.play.attempts[c.play.attempts.length-1].day+')</div>':'<div class="sys">Chapter '+c.n+' not played. '+esc(OUT[p.end.outcome])+'.</div>')+'</div><div>'+ann('<b>Audio &amp; Cache</b> · builds the chapter from its AKPs','Pre-cached stems, so it is ready before the person asks.','<div><span class="k">AKPs</span>'+c.play.akps.filter(function(k){return k.src!=='ch1graph'}).map(function(k){return esc(k.name)+(k.id?' ('+k.id+')':'')}).join(', ')+'</div><div><span class="k">Play rule</span>'+esc(c.play.rule)+'</div><div><span class="k">Rolls</span>'+c.play.attempts.map(function(a){return 'day '+a.day+': '+a.roll+' vs '+a.p+(a.ok?' ✓':' ✗')}).join(' · ')+'</div>')+'</div></div>';
-  h+=after.map(function(e){return row(p,e)}).join('');
-  if(c.steer){var sc=c.steer.change==='referral';h+='<div class="row"><div><div class="'+(sc?'bub ai':'sys')+'"'+(sc?' style="border:2px solid var(--care)"':'')+'>'+esc(c.steer.sentence)+'</div></div><div>'+ann('<b>'+(sc?'Safety &amp; Scope':'Arc &amp; Pacing')+'</b> · '+esc(c.steer.change),c.steer.why?esc(c.steer.why):'','<div class="small">The AI brain’s steer() rule (checkInSteer.ts), run on this persona’s simulated check-ins.</div>')+'</div></div>'}
+  var before=c.log.filter(function(e){return e.slot<=3}),after=c.log.filter(function(e){return e.slot>=4});var it=[];
+  before.forEach(function(e){it.push(row(p,e))});
+  c.reminders.forEach(function(r){it.push(['<div class="bub ai">'+esc(r.text)+'</div>',ann('<b>Reminder</b> · after a missed day','Not in the business owner’s list; fills the gap.','<div><span class="k">Rule</span>'+esc(c.play.rule)+'</div>')])});
+  it.push([c.play.ok?'<div class="player"><span class="pl">▶</span><div><b>Chapter '+c.n+' · '+esc(b.lead)+'</b><span>'+c.play.minutes+' min · played on day '+c.play.attempts[c.play.attempts.length-1].day+'</span></div></div>':'<div class="sys">Chapter '+c.n+' was not played.</div>',ann('<b>Audio &amp; Cache</b> · builds the chapter from its AKPs','Ready before the person asks.','<div><span class="k">AKPs</span>'+c.play.akps.filter(function(k){return k.src!=='ch1graph'}).map(function(k){return esc(k.name)+(k.id?' ('+k.id+')':'')}).join(', ')+'</div><div><span class="k">Play rule</span>'+esc(c.play.rule)+'</div>')]);
+  after.forEach(function(e){it.push(row(p,e))});
+  if(c.steer){var sc=c.steer.change==='referral';it.push(['<div class="'+(sc?'bub ai care':'sys')+'">'+esc(c.steer.sentence)+'</div>',ann('<b>'+(sc?'Safety &amp; Scope':'Arc &amp; Pacing')+'</b> · '+esc(c.steer.change),c.steer.why?esc(c.steer.why):'','<div class="small">AI brain steer() rule, on simulated check-ins.</div>')])}
+  h+='<div class="chgrid"><div class="phone"><div class="ph-top"><span class="ph-av"></span><b>Aurelia</b><span class="ph-ch">Ch '+c.n+'</span></div><div class="ph-body">'+it.map(function(x,i){return '<div class="pm"><span class="num">'+(i+1)+'</span>'+x[0]+'</div>'}).join('')+'</div><div class="ph-in">Type here</div></div>'+
+  '<ol class="notes"><li class="nh">Behind the scenes</li>'+it.map(function(x,i){return '<li><span class="num">'+(i+1)+'</span>'+x[1]+'</li>'}).join('')+'</ol></div>';
   h+='</div></details>';return h;
 }
 function showPersona(id,ch){

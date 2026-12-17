@@ -1,8 +1,8 @@
-# Simulation board (J390, J391, J392, J393, J394, J395, J396)
+# Simulation board (J390, J391, J392, J393, J394, J395, J396, J397)
 
 **Version 4 (current, J393) is in [`v4/`](v4/README.md).** Versions 3 (the 10 hand-written persona chats below) and 2 (the canvas) are superseded and kept for the record.
 
-Source of the private artifact "Aurelia simulation board", https://claude.ai/artifact/N74ijxRdFViTo1A7ETFPU9 (version 4 since J393, see `v4/`; version 3 from J392, superseded: a readable page of 10 annotated persona chats; the pan/zoom canvas is version 2, superseded). Not part of the app: nothing here is built by `npm run build`, nothing lives under `src/` or `api/`.
+Source of the private artifact "Aurelia simulation board", https://claude.ai/artifact/N74ijxRdFViTo1A7ETFPU9 (version 8 since J397, built from `v4/`; version 4 from J393; version 3 from J392, superseded: a readable page of 10 annotated persona chats; the pan/zoom canvas is version 2, superseded). Not part of the app: nothing here is built by `npm run build`, nothing lives under `src/` or `api/`.
 
 | File | What it is |
 | --- | --- |
