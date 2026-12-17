@@ -1,16 +1,23 @@
-# Simulation board (J390, J391)
+# Simulation board (J390, J391, J392)
 
-Source of the private artifact "Aurelia simulation board", https://claude.ai/artifact/N74ijxRdFViTo1A7ETFPU9 (version 2, a pan/zoom canvas). Not part of the app: nothing here is built by `npm run build`, nothing lives under `src/` or `api/`.
+Source of the private artifact "Aurelia simulation board", https://claude.ai/artifact/N74ijxRdFViTo1A7ETFPU9 (version 3 since J392: a readable page of 10 annotated persona chats; the pan/zoom canvas is version 2, superseded). Not part of the app: nothing here is built by `npm run build`, nothing lives under `src/` or `api/`.
 
 | File | What it is |
 | --- | --- |
+| `personas.js` | Version 3 (current) data: 10 simulated personas, each with profile, outcome and a chat chapter by chapter (message, UI element, agent, approach, inner thought). |
+| `chats.html` | Version 3 page template with one `/*DATA*/` placeholder. |
 | `sim.js` | The fast-mode simulator: seeded rules and weights, no AI playing personas. Iteration 0 and 1 playbooks, 4 StateFlips, 8 persona groups, score. Ends with a `module.exports` line. |
 | `plans.json` | The four StateFlip plans taken from the AI brain (`public/proto/scenario-graph.json`). |
 | `canvas.html` | The page template with two placeholders: `/*SIM*/` and `/*APP*/`. |
 | `canvas-app.js` | The canvas behaviour (five frames, pan/zoom, toolbar); holds the `/*PLANS*/` placeholder. |
 | `aurelia-simulation-board.html` | The built, single-file page that was published. |
 
-## Rebuild
+## Rebuild version 3 (current)
+
+1. Inline `personas.js` at `/*DATA*/` in `chats.html`.
+2. Publish the result as the artifact, same URL.
+
+## Rebuild version 2 (canvas, superseded)
 
 1. Inline `plans.json` at `/*PLANS*/` (it is in `canvas-app.js`, `const PLANS=/*PLANS*/;`).
 2. Inline `sim.js` minus its `module.exports` line at `/*SIM*/` in `canvas.html`.
@@ -19,6 +26,6 @@ Source of the private artifact "Aurelia simulation board", https://claude.ai/art
 
 ## Next iteration
 
-Change only the playbook in `sim.js` (one hypothesis per iteration); the persona panel (8 groups x 25 per StateFlip) stays fixed. Iteration 2 (proposed, not run): a lighter start for chapters 1 to 3, a shorter first chapter and a check-in at the person's own evening hour.
+Iteration 2 (proposed, not run): timing and reminders follow what the person said (bedtime, shifts, kids) and missed nights never ask to catch up; re-run the same 10 personas. For the version 2 canvas: Change only the playbook in `sim.js` (one hypothesis per iteration); the persona panel (8 groups x 25 per StateFlip) stays fixed. Iteration 2 (proposed, not run): a lighter start for chapters 1 to 3, a shorter first chapter and a check-in at the person's own evening hour.
 
 Every weight is an assumption: the board says "simulated, not real users", and so must anything quoted from it.

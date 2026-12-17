@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J392 | 2026-12-17 | [Simulation board as 10 annotated persona chats](J392-simulation-board-ten-persona-chats.md) | The product owner | none |
 | J391 | 2026-12-17 | [Simulation board rebuilt as a pan/zoom canvas](J391-simulation-board-canvas-rebuild.md) | The product owner | none |
 | J390 | 2026-12-17 | [First simulation iteration in an artifact](J390-simulation-board-first-iteration.md) | The product owner | none |
 | J389 | 2026-12-17 | [Business-owner chat: agent team, plane simulation, scripted front end](J389-business-owner-chat-agent-team-plane-simulation.md) | The product owner, relaying the business owner | none |

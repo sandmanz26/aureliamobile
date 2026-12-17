@@ -589,9 +589,9 @@ production may not actually serve them (section 1).
 
 https://claude.ai/artifact/62vDe6yiBnSiBnBBYvVrsq runs the real app (design v13 or v14) in a phone frame: `npm run build:playground` builds it into `dist-playground/` and it is published under `app/` next to the shell (`scripts/playground/shell.html`). The business owner changes tokens, colours, words and sections there, asks Claude, saves versions into the artifact's `state.json` and compares two. Nothing reaches staging or production. Rebuild and republish: `scripts/playground/publish-notes.md`; never overwrite the live `state.json`.
 
-### 5.3b Simulation board artifact (added 17 Dec, J390, J391)
+### 5.3b Simulation board artifact (added 17 Dec, J390, J391, J392)
 
-https://claude.ai/artifact/N74ijxRdFViTo1A7ETFPU9 is the private "Aurelia simulation board": iteration 0 against iteration 1 of Simulation Alpha (O69) on a pan/zoom canvas, simulated with our own weights (not real users). Source and rebuild steps are in `docs/simulation/board/` (README). Next step is iteration 2; see HANDOFF §4.
+https://claude.ai/artifact/N74ijxRdFViTo1A7ETFPU9 is the private "Aurelia simulation board". Since J392 (version 3) it is a readable page, "Iteration 1 · 10 personas": 10 simulated personas with full annotated chats (what the user typed, what Aurelia answered, which agent and approach), outcomes and findings; the pan/zoom canvas of J390 and J391 (iteration 0 against 1, our own weights) is version 2, superseded. Simulated, not real users. Source and rebuild steps are in `docs/simulation/board/` (README). Next step is iteration 2 (timing and reminders follow what the person said, no catch-up guilt; re-run the same 10); see HANDOFF §4.
 
 ### 5.4 v14 journey prototype and Journey graph (added 16 Dec, U290, J387)
 
