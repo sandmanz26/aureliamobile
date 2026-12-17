@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aurelia simulation board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBF8F3;--card:#FFFFFF;--ink:#2B1E16;--ink2:#6B5A4E;--line:#EADFD2;--soft:#F5EEE4;--gold:linear-gradient(90deg,#FFE682,#F2B705,#FF881B);--accent:#B86E00;--ok:#2F7D4F;--bad:#B23A2B;--care:#7A4FB0;--sim:#FFF4D6;--real:#E7F3EA;--ours:#EEF0FA}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#FBF8F3}}
+:root[data-theme="dark"]{--bg:#FBF8F3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Mulish,system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:28px;margin:0 0 4px;font-weight:800}
+h2{font-size:21px;margin:40px 0 12px;font-weight:800}
+h3{font-size:16px;margin:20px 0 8px}
+.bar{height:4px;background:var(--gold);border-radius:4px;margin:12px 0 20px}
+.muted{color:var(--ink2)}
+.small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.grid{display:grid;gap:12px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:760px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr}}
+.stat b{display:block;font-size:26px;font-weight:800}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--soft);font-weight:700;position:sticky;top:0}
+.tscroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.tscroll.tall{max-height:520px;overflow-y:auto}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;border:1px solid var(--line);background:var(--soft);white-space:nowrap}
+.t-sim{background:var(--sim)}.t-real{background:var(--real)}.t-ours{background:var(--ours)}
+.o-flip{color:var(--ok);font-weight:700}.o-drop{color:var(--bad);font-weight:700}.o-care{color:var(--care);font-weight:700}.o-going{color:var(--accent);font-weight:700}
+.find{border-left:4px solid #F2B705;padding:10px 14px;background:var(--card);border-radius:0 12px 12px 0;margin:10px 0}
+.find b{display:block}
+.cite{font-size:12px;color:var(--accent);cursor:pointer;text-decoration:underline;margin-right:8px;background:none;border:0;padding:0;font:inherit;font-size:12px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.pick button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;cursor:pointer;color:var(--ink)}
+.pick button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.akp{font-size:12px;border-radius:8px;padding:3px 8px;background:var(--soft);border:1px solid var(--line)}
+.akp code{font-size:11px;color:var(--ink2)}
+.akp.tw{background:#FFF1D0;border-color:#F2B705}
+.akp.miss{background:#fff;border-style:dashed;color:var(--ink2)}
+.dimrow{display:flex;gap:8px;align-items:flex-start;margin:4px 0}
+.dimrow>span:first-child{width:56px;flex:none;font-size:12px;font-weight:700;color:var(--ink2);padding-top:3px}
+details.ch{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:10px 0}
+details.ch>summary{cursor:pointer;padding:12px 14px;font-weight:700;list-style:none}
+details.ch>summary::-webkit-details-marker{display:none}
+details.ch>summary:before{content:"▸ ";color:var(--accent)}
+details.ch[open]>summary:before{content:"▾ "}
+.chbody{padding:0 14px 14px}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding:10px 0;border-top:1px dashed var(--line)}
+@media(max-width:760px){.row{grid-template-columns:1fr;gap:6px}}
+.bub{max-width:92%;padding:9px 12px;border-radius:16px;font-size:14px}
+.ai{background:var(--soft);border-top-left-radius:4px}
+.me{background:var(--ink);color:#fff;margin-left:auto;border-top-right-radius:4px}
+.none{margin-left:auto;font-size:12px;color:var(--ink2);font-style:italic;text-align:right}
+.sys{font-size:12px;color:var(--ink2);background:#fff;border:1px dashed var(--line);border-radius:10px;padding:6px 10px}
+.play{background:var(--gold);color:var(--ink);font-weight:700;border-radius:14px;padding:10px 12px}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.opts span{font-size:12px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 9px}
+.opts span.sel{background:var(--ink);color:#fff}
+.ann{font-size:12.5px;color:var(--ink2)}
+.ann b{color:var(--ink)}
+.ann .k{display:inline-block;min-width:62px;font-weight:700;color:var(--ink)}
+.cardin{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:6px;font-size:13px}
+.spark{display:flex;align-items:flex-end;gap:2px;height:40px;margin-top:6px}
+.spark i{display:block;width:6px;background:#F2B705;border-radius:2px}
+.btn{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 14px;cursor:pointer}
+.mapstrip{display:flex;flex-wrap:wrap;gap:3px}
+.mapstrip div{width:34px;text-align:center;font-size:11px;border-radius:6px;padding:3px 0;border:1px solid var(--line);background:#fff}
+.mapstrip .L-mood{background:#FFF4D6}.mapstrip .L-habit{background:#FFE3BF}.mapstrip .L-skill{background:#FFD3A6}
+.mapstrip .rep{opacity:.6;font-style:italic}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin:6px 0}
+a{color:var(--accent)}
+.prof{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
+@media(max-width:760px){.prof{grid-template-columns:1fr}}
+.ann .head{font-size:13.5px;color:var(--ink)}.ann .head b{font-weight:800}
+.ann .why{font-size:13px;color:var(--ink2);margin-top:2px}
+details.more{margin-top:6px}details.more>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--card)}
+details.more>summary::-webkit-details-marker{display:none}details.more>summary:before{content:"ⓘ"}details.more[open]>summary{background:var(--soft)}
+details.more>div{margin-top:8px;padding:10px 12px;background:var(--soft);border-radius:10px;display:grid;gap:3px}
+.chline{font-size:13px;color:var(--ink2);margin:2px 0 8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Aurelia simulation board</h1>
+<div class="muted">Iteration 1 · 10 personas · every AI-brain chapter in order · the business owner's 100 coach-guided actions</div>
+<div class="bar"></div>
+
+<div class="card small" id="truth"></div>
+
+<h2 id="summary">Iteration 1 summary</h2>
+<div id="sum"></div>
+
+<h2 id="mapping">How 100 actions over 20 chapters fit the brain's 40</h2>
+<div id="map"></div>
+
+<h2 id="personas">The chats, persona by persona</h2>
+<div class="muted small">Left: the chat as it appears in the app. Right: which agent sent it, the business owner's action and rationale, the AKPs behind it, and the rule and seeded roll that decided the reply. Persona replies are simulated.</div>
+<div class="pick" id="pick"></div>
+<div id="persona"></div>
+
+<h2 id="coverage">Coverage: the business owner's actions 001–100</h2>
+<div id="cov"></div>
+
+<h2 id="alignment">AI brain alignment: where each field comes from</h2>
+<div id="align"></div>
+</div>
+<script src="aurelia-simulation-data.js"></script>
+<script>
+(function(){
+var S=window.SIM, P=S.personas, $=function(id){return document.getElementById(id)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var FL={sleep:'Sleep','stress':'Stress','anxiety':'Anxiety','low-mood':'Low mood'};
+var OUT={flip:'Reached StateFlip',drop:'Dropped',care:'Care route',going:'Still going'};
+var pct=function(a){return a[1]?Math.round(100*a[0]/a[1])+'%':'–'};
+function asks(p){var a=0,b=0;p.chapters.forEach(function(c){a+=c.answered;b+=c.asked});return [a,b]}
+function akpCount(p){var seen={},d={};p.chapters.forEach(function(c){if(!c.play.ok)return;c.akps.forEach(function(k){if(!k.id)return;var key=k.dim+'|'+k.id;if(seen[key])return;seen[key]=1;d[k.dim]=(d[k.dim]||0)+1})});return d}
+function dimStr(d){return ['Script','Voice','Music','Image'].filter(function(k){return d[k]}).map(function(k){return k+' '+d[k]}).join(' · ')||'none (no chapter played)'}
+
+/* truth box */
+$('truth').innerHTML='<b>What is real, what is simulated, what is ours.</b><div class="grid g3" style="margin-top:8px">'+
+'<div><span class="tag t-real">Real AI-brain data</span><br>Every chapter’s lead practice, minutes, kind (build or deload), day and layer; the AKP behind each lead practice; each StateFlip’s Voice, Music and Image kit; the 20 AKPs of sleep chapter 1; the tweak AKPs; the check-in steer (dose-down, swap, referral) and the 2-day streak tolerance. Extracted by a script that imports the repo modules.</div>'+
+'<div><span class="tag t-sim">Simulated</span><br>The personas, their replies, their 0–10 check-in scores and whether they play. Every reply comes from a written rule and a seeded roll shown beside it; the reply wording is from a small per-persona phrase bank. Not real users. Wearable readings are not simulated.</div>'+
+'<div><span class="tag t-ours">Our assumption</span><br>The trait numbers, the play rule, the Aurelia message wording (one template per action, filled with the chapter’s brain data), the agent per action, the chip options, and the rule that places 20 chapters of actions on 40 brain chapters.</div></div>';
+
+/* summary */
+(function(){
+  var sm=S.summary,t=sm.totals,h='';
+  var sl=S.plans.sleep;
+  h+='<div class="card"><b>What was tested.</b> Playbook: the business owner’s 100 actions, 3 before and 2 after every chapter, sent by the agent team and rendered with each chapter’s brain data; one-tap changes capped at 3. '+
+  'Personas: 10 (Maya, Tomás, Siti, Ken, Lina, Arjun, Sofia, Budi, Grace, Hana). StateFlips: sleep, stress, anxiety, low mood. '+
+  'Brain plan (all four the same shape): '+sl.planChapters+' chapters, StateFlip at chapter '+sl.flipChapter+', about '+sl.days+' days; Mood 1–9, Habit 10–22, Skill 23–40; deloads at '+sl.deloads.join(', ')+'.</div>';
+  h+='<div class="grid g4" style="margin-top:12px">'+[['flip','Reached StateFlip'],['going','Still going'],['drop','Dropped'],['care','Care route']].map(function(x){return '<div class="card stat"><b class="o-'+x[0]+'">'+t[x[0]]+'</b>'+x[1]+'</div>'}).join('')+'</div>';
+  h+='<h3>Results per persona</h3><div class="tscroll"><table><tr><th>Persona</th><th>Goal</th><th>Chapters reached</th><th>Outcome</th><th>Stopped at</th><th>Rule that caused it</th><th>Answered / asked</th><th>AKPs received</th></tr>'+
+  P.map(function(p){var a=asks(p);return '<tr><td><a href="#personas" data-p="'+p.id+'">'+esc(p.name)+'</a></td><td>'+FL[p.plan.key]+'</td><td>'+p.chapters.filter(function(c){return c.play.ok}).length+' played of '+p.chapters.length+' opened</td><td class="o-'+p.end.outcome+'">'+OUT[p.end.outcome]+'</td><td>Ch '+p.end.ch+'</td><td class="small">'+esc(p.end.rule.split(';')[0])+'</td><td>'+a[0]+'/'+a[1]+'</td><td class="small">'+dimStr(akpCount(p))+'</td></tr>'}).join('')+'</table></div>';
+  h+='<div class="grid g3" style="margin-top:12px"><div class="card"><b>Answered by type</b><table>'+Object.keys(sm.byUi).map(function(k){return '<tr><td>'+k+'</td><td>'+sm.byUi[k][0]+'/'+sm.byUi[k][1]+'</td><td>'+pct(sm.byUi[k])+'</td></tr>'}).join('')+'</table></div>'+
+  '<div class="card"><b>Answered by stage</b><table>'+['mood','habit','skill'].map(function(k){var v=sm.byStage[k]||[0,0];return '<tr><td>'+k[0].toUpperCase()+k.slice(1)+'</td><td>'+v[0]+'/'+v[1]+'</td><td>'+pct(v)+'</td></tr>'}).join('')+'</table><div class="small muted">“Confirm” counts as answered when the persona started the chapter on the first offer.</div></div>'+
+  '<div class="card"><b>Coverage</b><div style="font-size:22px;font-weight:800">'+sm.covered+'/100</div>Business-owner actions placed on brain chapters for all four StateFlips. <a href="#coverage">Coverage table</a><br><span class="small muted">'+sm.reached+'/100 were actually sent to at least one persona in this run.</span></div></div>';
+  h+='<h3>Top 3 findings</h3>'+sm.findings.map(function(f,i){return '<div class="find"><b>'+(i+1)+'. '+esc(f.title)+'</b><div class="small">'+esc(f.body)+'</div><div>'+f.cites.map(function(c){var p=P.filter(function(x){return x.id===c[0]})[0];return '<button class="cite" data-p="'+c[0]+'" data-c="'+c[1]+'">'+esc(p.name)+' · ch '+c[1]+'</button>'}).join('')+'</div></div>'}).join('');
+  h+='<div class="find" style="border-color:#2B1E16"><b>'+esc(sm.change.title)+'</b><div class="small">'+esc(sm.change.body)+'</div></div>';
+  $('sum').innerHTML=h;
+})();
+
+/* mapping */
+(function(){
+  var h='<div class="card small"><b>The mapping rule.</b> The business owner’s list has 20 chapters (Mood 1–7, Habit 8–14, Skill 15–20); the AI brain plans 40 to the StateFlip (Mood 1–9, Habit 10–22, Skill 23–40). Each of his stages is placed on the brain’s stage of the same name, in order. Inside a stage, every brain chapter takes his next chapter, except that the brain’s extra chapters (2 in Mood, 6 in Habit, 12 in Skill) repeat the chapter before them. The repeats go first on deload chapters, then on the chapters the brain marks as revisited most (earliest first), and never on the first or last chapter of a stage, so his chapter 20 (StateFlip check) always lands on brain chapter 40. A repeat sends the same five actions again, with the new chapter’s practice and minutes. Every one of his 100 actions lands on at least one brain chapter.</div>';
+  h+='<div class="legend"><span class="tag" style="background:#FFF4D6">Mood</span><span class="tag" style="background:#FFE3BF">Habit</span><span class="tag" style="background:#FFD3A6">Skill</span><span class="muted">Top: brain chapter. Bottom: business-owner chapter. Faded italic: a repeat.</span></div>';
+  Object.keys(S.plans).forEach(function(k){var pl=S.plans[k];h+='<h3>'+FL[k]+' ('+pl.flip+')</h3><div class="mapstrip">'+Object.keys(pl.map).map(function(n){var m=pl.map[n];var l=n<=9?'mood':n<=22?'habit':'skill';return '<div class="L-'+l+(m.repeat?' rep':'')+'" title="Brain ch '+n+' → business-owner ch '+m.bo+' ('+m.why+')">'+n+'<br><b>'+m.bo+'</b></div>'}).join('')+'</div>'});
+  $('map').innerHTML=h;
+})();
+
+/* persona view */
+var cur=null;
+function akpChip(k){if(!k.id)return '<span class="akp miss">'+esc(k.name)+' · not in AI brain data yet</span>';return '<span class="akp'+(k.src==='tweak'?' tw':'')+'" title="'+esc(k.src)+'">'+esc(k.name)+' <code>'+esc(k.id)+'</code>'+(k.replaced?' <code>(was '+esc(k.replaced)+')</code>':'')+'</span>'}
+function akpStrip(akps){var dims=['Script','Voice','Music','Image'];return dims.map(function(d){var ks=akps.filter(function(k){return k.dim===d});return '<div class="dimrow"><span>'+d+'</span><div class="chips">'+(ks.length?ks.map(akpChip).join(''):'<span class="akp miss">not in AI brain data yet</span>')+'</div></div>'}).join('')}
+var BO={};S.coverage.forEach(function(c){BO[c.id]=c});
+var idName=function(p,id){var all={};S.tweaks.forEach(function(t){all[t.id]=t.name});Object.keys(p.plan?S.plans[p.plan.key].leadAkps:{}).forEach(function(l){var a=S.plans[p.plan.key].leadAkps[l];if(a)all[a.id]=a.name});S.plans[p.plan.key].kit.forEach(function(k){all[k.id]=k.name});return all[id]?all[id]+' ('+id+')':id};
+function ann(head,why,more){return '<div class="ann"><div class="head">'+head+'</div>'+(why?'<div class="why">'+why+'</div>':'')+'<details class="more"><summary>Details</summary><div>'+more+'</div></details></div>'}
+function row(p,e){
+  var left='',right='';
+  var bo=BO[e.id];
+  left+='<div class="bub ai">'+esc(e.text)+(e.opts?'<div class="opts">'+e.opts.map(function(o){return '<span'+(e.reply&&e.reply.t===o?' class="sel"':'')+'>'+esc(o)+'</span>'}).join('')+'</div>':'')+
+   (e.offer?'<div class="opts">'+e.offer.map(function(o){return '<span'+(e.reply&&e.reply.t===o.label?' class="sel"':'')+'>'+esc(o.label)+'</span>'}).join('')+'<span'+(e.reply&&e.reply.t==='Keep as is'?' class="sel"':'')+'>Keep as is</span></div>':'')+
+   (e.card?cardHtml(e.card):'')+'</div>';
+  if(e.reply&&e.reply.kind!=='n/a'){left+=e.reply.t?'<div class="bub me" style="margin-top:6px">'+esc(e.reply.t)+'</div>':'<div class="none" style="margin-top:6px">no reply</div>'}
+  var more='<div><span class="k">Action</span><b>'+e.id+'</b> '+esc(bo.action)+'</div><div><span class="k">UI</span>'+esc(e.ui)+' · '+esc(bo.uiux)+'</div>'+
+  (e.akps&&e.akps.length?'<div><span class="k">AKPs</span>'+e.akps.map(function(id){return esc(idName(p,id))}).join(', ')+'</div>':'')+
+  (e.swap?'<div><span class="k">Swapped in</span><b>'+esc(e.swap.name)+' ('+esc(e.swap.id)+')</b>, '+e.swap.dim+'</div>':'')+
+  '<div><span class="k">System</span><code>'+esc(e.sys)+'</code></div>'+
+  (e.reply&&e.reply.kind!=='n/a'?'<div><span class="k">Rule</span>'+esc(e.reply.rule)+'</div><div><span class="k">Roll</span>'+e.reply.roll+' vs '+e.reply.thr+' → '+(e.reply.kind==='none'?'no reply':'answered')+'</div>':'');
+  right=ann('<b>'+esc(e.agent)+'</b> · action '+e.id+(e.akps&&e.akps.length?' · <span class="muted">uses '+e.akps.length+' AKP'+(e.akps.length>1?'s':'')+'</span>':'')+(e.swap?' · <b>swaps in '+esc(e.swap.name)+'</b>':''),esc(bo.rationale),more);
+  return '<div class="row"><div>'+left+'</div><div>'+right+'</div></div>';
+}
+function cardHtml(c){if(c.series){var mx=10;return '<div class="cardin"><b>Your check-ins</b> <span class="tag t-sim">simulated</span><div class="spark">'+c.series.map(function(s){return '<i title="ch '+s[0]+': '+s[1]+'→'+s[2]+'" style="height:'+(4+36*s[2]/mx)+'px"></i>'}).join('')+'</div><div class="small">'+esc(c.lines[0])+'</div></div>'}
+  if(c.rows){return '<div class="cardin"><b>What helped you most</b> <span class="tag t-sim">simulated</span>'+c.rows.slice(0,3).map(function(r){return '<div class="small">'+esc(r.name)+' <code>'+esc(r.id)+'</code>: '+(r.avg>=0?'+':'')+r.avg+' avg, '+r.n+' check-in(s)</div>'}).join('')+'</div>'}
+  return '<div class="cardin small">'+esc(c.lines[0])+'</div>'}
+function chapterHtml(p,c,open){
+  var b=c.brain,m=c.bo;
+  var sum='Ch '+c.n+' · '+b.lead+' '+(c.play.minutes)+' min · '+c.answered+'/'+c.asked+' answered · '+(c.play.ok?(c.cont?'continues':(p.end.outcome==='flip'?'StateFlip':OUT[p.end.outcome].toLowerCase())):'not played: '+OUT[p.end.outcome].toLowerCase());
+  var h='<details class="ch" id="c-'+p.id+'-'+c.n+'"'+(open?' open':'')+'><summary>'+esc(sum)+'</summary><div class="chbody">';
+  var dc={};c.akps.forEach(function(k){if(k.id)dc[k.dim]=(dc[k.dim]||0)+1});
+  h+='<div class="chline">'+esc(b.lead)+' · '+b.minutes+' min · '+b.kind+' · day '+b.day+' · '+b.layer+(c.steered.minutes?' · steered to '+c.steered.minutes+' min':'')+' · business-owner chapter '+m.bo+': '+esc(c.boTitle)+'</div>';
+  h+='<details class="more" style="margin-bottom:8px"><summary>AKPs in this chapter · '+esc(dimStr(dc))+'</summary><div><div class="small muted">Script = the lead practice’s AKP; Voice, Music, Image = the StateFlip’s kit; gold = changed by a tweak.</div>'+akpStrip(c.akps)+'</div></details>';
+  var before=c.log.filter(function(e){return e.slot<=3}),after=c.log.filter(function(e){return e.slot>=4});
+  h+=before.map(function(e){return row(p,e)}).join('');
+  c.reminders.forEach(function(r){h+='<div class="row"><div><div class="bub ai">'+esc(r.text)+'</div></div><div>'+ann('<b>Reminder</b> · after a missed day','Not in the business owner’s list; fills the gap.','<div><span class="k">Rule</span>'+esc(c.play.rule)+'</div><div><span class="k">Roll</span>'+c.play.attempts.map(function(a){return 'day '+a.day+': '+a.roll+' vs '+a.p+(a.ok?' ✓':' ✗')}).join(' · ')+'</div>')+'</div></div>'});
+  h+='<div class="row"><div>'+(c.play.ok?'<div class="play">▶ Chapter '+c.n+' · '+esc(b.lead)+' · '+c.play.minutes+' min — played (day '+c.play.attempts[c.play.attempts.length-1].day+')</div>':'<div class="sys">Chapter '+c.n+' not played. '+esc(OUT[p.end.outcome])+'.</div>')+'</div><div>'+ann('<b>Audio &amp; Cache</b> · builds the chapter from its AKPs','Pre-cached stems, so it is ready before the person asks.','<div><span class="k">AKPs</span>'+c.play.akps.filter(function(k){return k.src!=='ch1graph'}).map(function(k){return esc(k.name)+(k.id?' ('+k.id+')':'')}).join(', ')+'</div><div><span class="k">Play rule</span>'+esc(c.play.rule)+'</div><div><span class="k">Rolls</span>'+c.play.attempts.map(function(a){return 'day '+a.day+': '+a.roll+' vs '+a.p+(a.ok?' ✓':' ✗')}).join(' · ')+'</div>')+'</div></div>';
+  h+=after.map(function(e){return row(p,e)}).join('');
+  if(c.steer){var sc=c.steer.change==='referral';h+='<div class="row"><div><div class="'+(sc?'bub ai':'sys')+'"'+(sc?' style="border:2px solid var(--care)"':'')+'>'+esc(c.steer.sentence)+'</div></div><div>'+ann('<b>'+(sc?'Safety &amp; Scope':'Arc &amp; Pacing')+'</b> · '+esc(c.steer.change),c.steer.why?esc(c.steer.why):'','<div class="small">The AI brain’s steer() rule (checkInSteer.ts), run on this persona’s simulated check-ins.</div>')+'</div></div>'}
+  h+='</div></details>';return h;
+}
+function showPersona(id,ch){
+  var p=P.filter(function(x){return x.id===id})[0];cur=id;
+  [].forEach.call(document.querySelectorAll('#pick button'),function(b){b.classList.toggle('on',b.dataset.p===id)});
+  var a=asks(p),d=akpCount(p);
+  var tw=p.tweaks;
+  var h='<div class="prof"><div class="card"><div style="font-size:18px;font-weight:800">'+esc(p.name)+', '+p.age+' · '+esc(p.job)+'</div><div class="muted small">'+FL[p.plan.key]+' · '+esc(p.plan.title)+' ('+p.plan.flip+')</div><p style="margin:8px 0">'+esc(p.start)+'</p><div class="chips">'+p.traits.map(function(t){return '<span class="tag">'+esc(t)+'</span>'}).join('')+'</div>'+
+  '<div class="small" style="margin-top:8px"><span class="tag t-ours">traits</span> talk '+p.talk+' · tap '+p.tap+' · play '+p.play+' · long above '+p.maxMin+' min · mood '+p.mood0+'/10, +'+p.gain+' per chapter, lift '+p.lift+(p.wearable?' · '+p.wearable+' (readings not simulated)':'')+(p.shifts?' · night-shift weeks':'')+(p.clash?' · reminder at kids’ bedtime':'')+(p.fewerWords?' · prefers fewer words':'')+(p.severe?' · severe start':'')+'</div>'+
+  '<div style="margin-top:10px"><b class="o-'+p.end.outcome+'">'+OUT[p.end.outcome]+' at chapter '+p.end.ch+'</b><div class="small">'+esc(p.end.rule)+'</div></div></div>'+
+  '<div class="card"><b>AKPs this person received</b><div class="small muted">Distinct AKPs across played chapters</div><div style="margin:6px 0">'+dimStr(d)+'</div><b>Changed by tweaks</b>'+(tw.length?tw.map(function(t){return '<div class="small">Ch '+t.ch+': '+esc(t.label)+' → '+esc(t.name)+' <code>'+t.id+'</code> ('+t.dim+')</div>'}).join(''):'<div class="small muted">none</div>')+
+  '<div style="margin-top:8px"><b>Actions</b> answered '+a[0]+' of '+a[1]+' that asked for a reply</div></div></div>';
+  h+='<div style="display:flex;gap:8px;margin:14px 0 4px"><button class="btn" id="exp">Expand all</button><button class="btn" id="col">Collapse all</button></div>';
+  h+=p.chapters.map(function(c,i){return chapterHtml(p,c,i<3||c.n===ch)}).join('');
+  $('persona').innerHTML=h;
+  $('exp').onclick=function(){[].forEach.call(document.querySelectorAll('details.ch'),function(d){d.open=true})};
+  $('col').onclick=function(){[].forEach.call(document.querySelectorAll('details.ch'),function(d){d.open=false})};
+  if(ch){var el=$('c-'+id+'-'+ch);if(el)el.scrollIntoView({block:'start'})}
+}
+$('pick').innerHTML=P.map(function(p){return '<button data-p="'+p.id+'">'+esc(p.name)+' · '+FL[p.plan.key]+'</button>'}).join('');
+document.addEventListener('click',function(ev){var t=ev.target.closest('[data-p]');if(!t)return;ev.preventDefault();showPersona(t.dataset.p,t.dataset.c?+t.dataset.c:null);if(!t.dataset.c)$('personas').scrollIntoView()});
+showPersona(P[0].id);
+
+/* coverage */
+(function(){
+  var h='<div class="tscroll tall"><table><tr><th>#</th><th>Stage · ch</th><th>Action (business owner)</th><th>Agent · UI</th><th>Brain chapters: sleep</th><th>stress</th><th>anxiety</th><th>low mood</th><th>Sent to</th></tr>';
+  S.coverage.forEach(function(c){h+='<tr><td><b>'+c.id+'</b></td><td>'+c.stage+' · '+c.chapter+' · '+c.window+'</td><td>'+esc(c.action)+'<div class="muted">'+esc(c.rationale)+'</div></td><td>'+esc(c.agent)+'<br>'+c.ui+'</td>'+['sleep','stress','anxiety','low-mood'].map(function(k){return '<td>'+c.planned[k].join(', ')+'</td>'}).join('')+'<td>'+c.reached.length+' persona(s)</td></tr>'});
+  $('cov').innerHTML='<div class="small" style="margin-bottom:8px">'+S.summary.covered+'/100 actions are placed on at least one brain chapter in every StateFlip; '+S.summary.reached+'/100 reached at least one persona in this run.</div>'+h+'</table></div>';
+})();
+
+/* alignment */
+(function(){
+  var src=S.brainSources;
+  var rows=[['Chapter lead, minutes, kind, day, layer, deloads','real',src.plan],['Script AKP per chapter (the lead practice’s AKP)','real',src.leadAkp],['Voice, Music, Image AKPs','real',src.kit+' Not per chapter: the brain has no per-chapter Voice/Music/Image AKPs yet, so every chapter of a StateFlip uses the same kit until a tweak changes it.'],['Sleep chapter 1: 20 AKPs','real',src.ch1Graph+' No other chapter or StateFlip has such a graph in the brain data yet.'],['Tweak AKPs (change sheet, max 3)','real',src.tweaks],['Check-in steer: dose-down, swap, referral','real','src/admin/data/checkInSteer.ts steer(), run as-is. Pace-up is recorded but not applied: iteration 1 shows every chapter.'],['Streak tolerance (missed days)','real','src/admin/data/chapterRepetition.ts TOLERANCE_DAYS = 2'],['The 100 actions, rationale, UI/UX line','real','The business owner’s two PDFs (Revised 100 Coach-Guided AI Chat Actions; 100 Before & After AI Chat UI/UX Actions), parsed by parse-actions.mjs'],['Agents (one coach, six agents + Reminder)','ours','The business owner’s Production Blueprint names the agents; which agent sends which action is our rule by slot.'],['Message wording, chip options','ours','templates.mjs: one template per action, filled with the chapter’s brain data'],['Persona traits, replies, check-in scores, play','simulated','personas.mjs + simulate.mjs: seeded rolls (seed “iter1”), rules shown beside every reply']];
+  $('align').innerHTML='<div class="tscroll"><table><tr><th>Field</th><th>Kind</th><th>Source</th></tr>'+rows.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td><span class="tag t-'+(r[1]==='real'?'real':r[1]==='ours'?'ours':'sim')+'">'+r[1]+'</span></td><td class="small">'+esc(r[2])+'</td></tr>'}).join('')+'</table></div>';
+})();
+})();
+</script>
+</body>
+</html>

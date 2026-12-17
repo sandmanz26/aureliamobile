@@ -79,6 +79,12 @@ details.ch[open]>summary:before{content:"▾ "}
 a{color:var(--accent)}
 .prof{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
 @media(max-width:760px){.prof{grid-template-columns:1fr}}
+.ann .head{font-size:13.5px;color:var(--ink)}.ann .head b{font-weight:800}
+.ann .why{font-size:13px;color:var(--ink2);margin-top:2px}
+details.more{margin-top:6px}details.more>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--card)}
+details.more>summary::-webkit-details-marker{display:none}details.more>summary:before{content:"ⓘ"}details.more[open]>summary{background:var(--soft)}
+details.more>div{margin-top:8px;padding:10px 12px;background:var(--soft);border-radius:10px;display:grid;gap:3px}
+.chline{font-size:13px;color:var(--ink2);margin:2px 0 8px}
 </style>
 </head>
 <body>
@@ -156,6 +162,7 @@ function akpChip(k){if(!k.id)return '<span class="akp miss">'+esc(k.name)+' · n
 function akpStrip(akps){var dims=['Script','Voice','Music','Image'];return dims.map(function(d){var ks=akps.filter(function(k){return k.dim===d});return '<div class="dimrow"><span>'+d+'</span><div class="chips">'+(ks.length?ks.map(akpChip).join(''):'<span class="akp miss">not in AI brain data yet</span>')+'</div></div>'}).join('')}
 var BO={};S.coverage.forEach(function(c){BO[c.id]=c});
 var idName=function(p,id){var all={};S.tweaks.forEach(function(t){all[t.id]=t.name});Object.keys(p.plan?S.plans[p.plan.key].leadAkps:{}).forEach(function(l){var a=S.plans[p.plan.key].leadAkps[l];if(a)all[a.id]=a.name});S.plans[p.plan.key].kit.forEach(function(k){all[k.id]=k.name});return all[id]?all[id]+' ('+id+')':id};
+function ann(head,why,more){return '<div class="ann"><div class="head">'+head+'</div>'+(why?'<div class="why">'+why+'</div>':'')+'<details class="more"><summary>Details</summary><div>'+more+'</div></details></div>'}
 function row(p,e){
   var left='',right='';
   var bo=BO[e.id];
@@ -163,13 +170,12 @@ function row(p,e){
    (e.offer?'<div class="opts">'+e.offer.map(function(o){return '<span'+(e.reply&&e.reply.t===o.label?' class="sel"':'')+'>'+esc(o.label)+'</span>'}).join('')+'<span'+(e.reply&&e.reply.t==='Keep as is'?' class="sel"':'')+'>Keep as is</span></div>':'')+
    (e.card?cardHtml(e.card):'')+'</div>';
   if(e.reply&&e.reply.kind!=='n/a'){left+=e.reply.t?'<div class="bub me" style="margin-top:6px">'+esc(e.reply.t)+'</div>':'<div class="none" style="margin-top:6px">no reply</div>'}
-  right+='<div class="ann"><div><span class="k">Agent</span><b>'+esc(e.agent)+'</b> · '+(e.window==='Before'?'before':'after')+' the chapter · UI: '+esc(e.ui)+'</div>'+
-  '<div><span class="k">Action</span><b>'+e.id+'</b> '+esc(bo.action)+'</div><div><span class="k">Why</span>'+esc(bo.rationale)+'</div>'+
-  '<div><span class="k">UI/UX list</span>'+esc(bo.uiux)+'</div>'+
+  var more='<div><span class="k">Action</span><b>'+e.id+'</b> '+esc(bo.action)+'</div><div><span class="k">UI</span>'+esc(e.ui)+' · '+esc(bo.uiux)+'</div>'+
   (e.akps&&e.akps.length?'<div><span class="k">AKPs</span>'+e.akps.map(function(id){return esc(idName(p,id))}).join(', ')+'</div>':'')+
-  (e.swap?'<div><span class="k">Swapped in</span><b>'+esc(e.swap.name)+' ('+esc(e.swap.id)+')</b>, '+e.swap.dim+', from the next chapter on</div>':'')+
+  (e.swap?'<div><span class="k">Swapped in</span><b>'+esc(e.swap.name)+' ('+esc(e.swap.id)+')</b>, '+e.swap.dim+'</div>':'')+
   '<div><span class="k">System</span><code>'+esc(e.sys)+'</code></div>'+
-  (e.reply&&e.reply.kind!=='n/a'?'<div><span class="k">Rule</span>'+esc(e.reply.rule)+'</div><div><span class="k">Roll</span>'+e.reply.roll+' vs '+e.reply.thr+' → '+(e.reply.kind==='none'?'no reply':'answered')+'</div>':'<div><span class="k">Reply</span>none expected</div>')+'</div>';
+  (e.reply&&e.reply.kind!=='n/a'?'<div><span class="k">Rule</span>'+esc(e.reply.rule)+'</div><div><span class="k">Roll</span>'+e.reply.roll+' vs '+e.reply.thr+' → '+(e.reply.kind==='none'?'no reply':'answered')+'</div>':'');
+  right=ann('<b>'+esc(e.agent)+'</b> · action '+e.id+(e.akps&&e.akps.length?' · <span class="muted">uses '+e.akps.length+' AKP'+(e.akps.length>1?'s':'')+'</span>':'')+(e.swap?' · <b>swaps in '+esc(e.swap.name)+'</b>':''),esc(bo.rationale),more);
   return '<div class="row"><div>'+left+'</div><div>'+right+'</div></div>';
 }
 function cardHtml(c){if(c.series){var mx=10;return '<div class="cardin"><b>Your check-ins</b> <span class="tag t-sim">simulated</span><div class="spark">'+c.series.map(function(s){return '<i title="ch '+s[0]+': '+s[1]+'→'+s[2]+'" style="height:'+(4+36*s[2]/mx)+'px"></i>'}).join('')+'</div><div class="small">'+esc(c.lines[0])+'</div></div>'}
@@ -179,16 +185,15 @@ function chapterHtml(p,c,open){
   var b=c.brain,m=c.bo;
   var sum='Ch '+c.n+' · '+b.lead+' '+(c.play.minutes)+' min · '+c.answered+'/'+c.asked+' answered · '+(c.play.ok?(c.cont?'continues':(p.end.outcome==='flip'?'StateFlip':OUT[p.end.outcome].toLowerCase())):'not played: '+OUT[p.end.outcome].toLowerCase());
   var h='<details class="ch" id="c-'+p.id+'-'+c.n+'"'+(open?' open':'')+'><summary>'+esc(sum)+'</summary><div class="chbody">';
-  h+='<div class="facts"><span class="tag t-real">Brain ch '+c.n+'</span><span class="tag">'+esc(b.lead)+'</span><span class="tag">'+b.minutes+' min</span><span class="tag">'+b.kind+'</span><span class="tag">day '+b.day+'</span><span class="tag">'+b.layer+'</span>'+(b.revisits?'<span class="tag">revisits '+b.revisits+'</span>':'')+
-   (c.steered.minutes?'<span class="tag" style="background:#FFE3BF">steered to '+c.steered.minutes+' min</span>':'')+(c.steered.lead?'<span class="tag" style="background:#FFE3BF">steered lead: '+esc(c.steered.lead)+'</span>':'')+
-   '<span class="tag t-ours">Business-owner ch '+m.bo+(m.repeat?' (repeat: '+m.why+')':'')+' · '+esc(c.boTitle)+'</span></div>';
-  h+='<div class="small"><b>AKPs used in this chapter</b> <span class="muted">(Script = the lead practice’s AKP; Voice, Music, Image = the StateFlip’s kit; gold = changed by a tweak'+(p.plan.key==='sleep'&&c.n===1?'; plus the 20-AKP graph of sleep chapter 1':'')+')</span></div>'+akpStrip(c.akps);
+  var dc={};c.akps.forEach(function(k){if(k.id)dc[k.dim]=(dc[k.dim]||0)+1});
+  h+='<div class="chline">'+esc(b.lead)+' · '+b.minutes+' min · '+b.kind+' · day '+b.day+' · '+b.layer+(c.steered.minutes?' · steered to '+c.steered.minutes+' min':'')+' · business-owner chapter '+m.bo+': '+esc(c.boTitle)+'</div>';
+  h+='<details class="more" style="margin-bottom:8px"><summary>AKPs in this chapter · '+esc(dimStr(dc))+'</summary><div><div class="small muted">Script = the lead practice’s AKP; Voice, Music, Image = the StateFlip’s kit; gold = changed by a tweak.</div>'+akpStrip(c.akps)+'</div></details>';
   var before=c.log.filter(function(e){return e.slot<=3}),after=c.log.filter(function(e){return e.slot>=4});
   h+=before.map(function(e){return row(p,e)}).join('');
-  c.reminders.forEach(function(r){h+='<div class="row"><div><div class="bub ai">'+esc(r.text)+'</div></div><div class="ann"><div><span class="k">Agent</span><b>Reminder</b> · not in the action list; sent after a missed day</div><div><span class="k">Rule</span>'+esc(c.play.rule)+'</div><div><span class="k">Roll</span>'+c.play.attempts.map(function(a){return 'day '+a.day+': '+a.roll+' vs '+a.p+(a.ok?' ✓':' ✗')}).join(' · ')+'</div></div></div>'});
-  h+='<div class="row"><div>'+(c.play.ok?'<div class="play">▶ Chapter '+c.n+' · '+esc(b.lead)+' · '+c.play.minutes+' min — played (day '+c.play.attempts[c.play.attempts.length-1].day+')</div>':'<div class="sys">Chapter '+c.n+' not played. '+esc(OUT[p.end.outcome])+'.</div>')+'</div><div class="ann"><div><span class="k">Agent</span><b>Audio &amp; Cache</b> assembles the chapter from cached stems</div><div><span class="k">AKPs</span>'+c.play.akps.filter(function(k){return k.src!=='ch1graph'}).map(function(k){return esc(k.name)+(k.id?' ('+k.id+')':'')}).join(', ')+'</div><div><span class="k">Play rule</span>'+esc(c.play.rule)+'</div><div><span class="k">Rolls</span>'+c.play.attempts.map(function(a){return 'day '+a.day+': '+a.roll+' vs '+a.p+(a.ok?' ✓':' ✗')}).join(' · ')+'</div></div></div>';
+  c.reminders.forEach(function(r){h+='<div class="row"><div><div class="bub ai">'+esc(r.text)+'</div></div><div>'+ann('<b>Reminder</b> · after a missed day','Not in the business owner’s list; fills the gap.','<div><span class="k">Rule</span>'+esc(c.play.rule)+'</div><div><span class="k">Roll</span>'+c.play.attempts.map(function(a){return 'day '+a.day+': '+a.roll+' vs '+a.p+(a.ok?' ✓':' ✗')}).join(' · ')+'</div>')+'</div></div>'});
+  h+='<div class="row"><div>'+(c.play.ok?'<div class="play">▶ Chapter '+c.n+' · '+esc(b.lead)+' · '+c.play.minutes+' min — played (day '+c.play.attempts[c.play.attempts.length-1].day+')</div>':'<div class="sys">Chapter '+c.n+' not played. '+esc(OUT[p.end.outcome])+'.</div>')+'</div><div>'+ann('<b>Audio &amp; Cache</b> · builds the chapter from its AKPs','Pre-cached stems, so it is ready before the person asks.','<div><span class="k">AKPs</span>'+c.play.akps.filter(function(k){return k.src!=='ch1graph'}).map(function(k){return esc(k.name)+(k.id?' ('+k.id+')':'')}).join(', ')+'</div><div><span class="k">Play rule</span>'+esc(c.play.rule)+'</div><div><span class="k">Rolls</span>'+c.play.attempts.map(function(a){return 'day '+a.day+': '+a.roll+' vs '+a.p+(a.ok?' ✓':' ✗')}).join(' · ')+'</div>')+'</div></div>';
   h+=after.map(function(e){return row(p,e)}).join('');
-  if(c.steer){var sc=c.steer.change==='referral';h+='<div class="row"><div><div class="'+(sc?'bub ai':'sys')+'"'+(sc?' style="border:2px solid var(--care)"':'')+'>'+esc(c.steer.sentence)+'</div></div><div class="ann"><div><span class="k">Agent</span><b>'+(sc?'Safety &amp; Scope':'Arc &amp; Pacing')+'</b> reads the check-in through the brain’s steer()</div><div><span class="k">Steer</span><b>'+esc(c.steer.change)+'</b>'+(c.steer.why?' — '+esc(c.steer.why):'')+'</div><div class="small">Source: src/admin/data/checkInSteer.ts steer(), run on this persona’s simulated check-ins.</div></div></div>'}
+  if(c.steer){var sc=c.steer.change==='referral';h+='<div class="row"><div><div class="'+(sc?'bub ai':'sys')+'"'+(sc?' style="border:2px solid var(--care)"':'')+'>'+esc(c.steer.sentence)+'</div></div><div>'+ann('<b>'+(sc?'Safety &amp; Scope':'Arc &amp; Pacing')+'</b> · '+esc(c.steer.change),c.steer.why?esc(c.steer.why):'','<div class="small">The AI brain’s steer() rule (checkInSteer.ts), run on this persona’s simulated check-ins.</div>')+'</div></div>'}
   h+='</div></details>';return h;
 }
 function showPersona(id,ch){
