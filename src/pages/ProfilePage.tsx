@@ -1,5 +1,5 @@
 import { Suspense, lazy, useState } from 'react'
-import { ArrowLeft, ChevronRight, LifeBuoy, Menu, Pencil, Settings, Share2, Shuffle, Sparkles, Sticker } from 'lucide-react'
+import { ArrowLeft, ChevronRight, Menu, Pencil, Settings, Share2, Shuffle, Sticker } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { PageMeta } from '../components/PageMeta'
@@ -7,13 +7,11 @@ import { CoinMark, CoinPill } from '../components/ui/CoinPill'
 import { MessageQuestionIcon, NotificationActiveIcon, NotificationIcon, PlaylistIcon, UserAddIcon } from '../components/ui/AureliaIcons'
 import { useFeatureFlags } from '../demo/FeatureFlags'
 import { useHasUnreadNotifications } from '../lib/notificationsSeen'
-import { useV10 } from '../v10/useV10'
-import { useV12 } from '../v12/useV12'
 import { useV13 } from '../v13/useV13'
 import { ProtoEntryV14 } from '../v14/proto/ProtoEntryV14'
 import { V13_GOLD } from '../v13/meCover'
 import { COVER_PHOTOS, unsplash } from '../lib/photos'
-import { useUiVersion, useV9 } from '../versions/useUiVersion'
+import { useUiVersion } from '../versions/useUiVersion'
 import { PhotoCircle } from '../components/ui/PhotoCircle'
 import { BuildBadge } from '../components/ui/BuildBadge'
 import { CoinFlip } from '../versions/CoinFlip'
@@ -24,8 +22,6 @@ import { findStoryAuthor } from '../lib/journeys'
 import { isRecreated } from '../lib/sessions'
 import { useDrawer } from '../layouts/DrawerContext'
 
-// v12 round six: Me opens on the hour's photograph with the person on it (lazy, staging only).
-const MeCoverV12 = lazy(() => import('../v12/MeCoverV12'))
 // v13 (U267): the v12 cover layout in Aurelia's light tone, white and gold (lazy, staging only).
 const MeCoverV13 = lazy(() => import('../v13/MeCoverV13'))
 
@@ -72,10 +68,7 @@ export function ProfilePage() {
   // unchanged: it is their public page, reached from Discover.
   const me = useUiVersion() >= 4 && Boolean(person?.isSelf)
   // v9 (A93): no coins, no counters, no share on Me; one short line per row.
-  const v9 = useV9()
   // v10 (U261): Get help now, always one tap from Me.
-  const v10 = useV10()
-  const v12 = useV12()
   const v13Me = useV13() && me
 
   if (!person) {
@@ -179,10 +172,6 @@ export function ProfilePage() {
         <Suspense fallback={<div className="mt-20 h-[380px]" />}>
           <MeCoverV13 name={person.name} place="Dubai, UAE" photo={unsplash(COVER_PHOTOS[person.photo], 160, 160)} />
         </Suspense>
-      ) : me && v12 ? (
-        <Suspense fallback={<div className="mt-20 h-[360px]" />}>
-          <MeCoverV12 name={person.name} place="Dubai, UAE" photo={unsplash(COVER_PHOTOS[person.photo], 160, 160)} />
-        </Suspense>
       ) : (
       <div className="mt-24 flex items-start gap-20">
         <CoinFlip size={88}>
@@ -215,20 +204,19 @@ export function ProfilePage() {
         {/* v14 (U290): the journey prototype's way in. */}
         <ProtoEntryV14 where="me" className="mt-20" />
         <nav aria-label="Your account" data-pg-section="me.menu" className={`${v13Me ? 'mt-24 shadow-sm' : 'mt-32'} flex flex-col overflow-hidden rounded-[20px] border border-border-subtle bg-surface-default`}>
-          <MeRow to="/sessions" icon={<PlaylistIcon size={24} />} label={v13Me ? 'Sessions' : 'Library'} hint={v9 ? undefined : v13Me ? 'Made by you, and the ones you played' : 'Sessions you made and played'} />
-          <MeRow to="/credits" icon={v9 ? <Sparkles size={22} strokeWidth={1.5} /> : <CoinMark size={24} />} label={v9 ? 'Plan' : 'Credits & plan'} value={v9 ? undefined : '1,323'} />
+          <MeRow to="/sessions" icon={<PlaylistIcon size={24} />} label={v13Me ? 'Sessions' : 'Library'} hint={v13Me ? 'Made by you, and the ones you played' : 'Sessions you made and played'} />
+          <MeRow to="/credits" icon={<CoinMark size={24} />} label={'Credits & plan'} value={'1,323'} />
           {isEnabled('notifications') && (
             <MeRow
               to="/notifications"
               icon={unread ? <NotificationActiveIcon size={24} /> : <NotificationIcon size={24} />}
               label="Notifications"
-              hint={unread && !v9 ? 'New activity' : undefined}
+              hint={unread ? 'New activity' : undefined}
             />
           )}
           {isEnabled('invite') && <MeRow to="/invite" icon={<UserAddIcon size={24} />} label="Invite a friend" />}
           <MeRow to="/settings" icon={<Settings size={22} strokeWidth={1.5} />} label="Settings" />
           {isEnabled('help') && <MeRow to="/help" icon={<MessageQuestionIcon size={24} />} label="Help" />}
-          {v10 && <MeRow to="/help-now" icon={<LifeBuoy size={22} strokeWidth={1.5} />} label="Get help now" />}
         </nav>
         {/* Which site and build — it sat at the foot of the drawer, which v4
             has no longer below lg. Not a link, same as everywhere (BuildBadge). */}

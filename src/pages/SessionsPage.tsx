@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { useState } from 'react'
 import { ArrowDown, ArrowUp, Menu, Pencil, Plus, Play, Shuffle, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { PageMeta } from '../components/PageMeta'
@@ -11,12 +11,9 @@ import { CURRENT_USER } from '../lib/people'
 import { CARD_SHADOW } from '../lib/shadows'
 import type { SessionRecord } from '../lib/sessions'
 import { PUBLISHED_SESSIONS, SESSIONS, durationLabel, isPublished, isRecreated, recentSessions } from '../lib/sessions'
-import { useV12 } from '../v12/useV12'
 import { useV13 } from '../v13/useV13'
 import { useUiVersion } from '../versions/useUiVersion'
 
-// v12 round seven: quiet luxury editorial Library (lazy, staging only).
-const LibraryV12 = lazy(() => import('../v12/LibraryV12'))
 
 
 /**
@@ -242,7 +239,6 @@ export function SessionsPage() {
   // "All" mixed yours with everyone else's, which is Discover's job, and
   // Explore's Recently played (your history) moves here as Played.
   const library = useUiVersion() >= 4
-  const v12 = useV12()
   const v13 = useV13()
   const { track, playing } = useAudioPlayer()
   const [scope, setScope] = useState<'all' | 'mine' | 'played'>(() => (library ? 'mine' : 'all'))
@@ -253,16 +249,6 @@ export function SessionsPage() {
   // remembers, and better than a delete that visibly does nothing.
   const [deleted, setDeleted] = useState<string[]>([])
 
-  if (v12) {
-    return (
-      <>
-        <PageMeta title={title} description="Browse and manage your Aurelia sessions." />
-        <Suspense fallback={<div className="min-h-dvh" />}>
-          <LibraryV12 />
-        </Suspense>
-      </>
-    )
-  }
   // "All" is the catalogue as everyone else sees it; a draft belongs to you
   // and shows only where it is yours. That is what makes the filter worth a
   // tap rather than a narrowing of the same list.

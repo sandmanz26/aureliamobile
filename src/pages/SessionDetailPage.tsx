@@ -1,14 +1,8 @@
 import { ArrowLeft, ChevronRight, Play, Share2, Shuffle } from 'lucide-react'
-import { lazy, Suspense, useState } from 'react'
-import { useV10 } from '../v10/useV10'
-import { useV12 } from '../v12/useV12'
+import { useState } from 'react'
 import { useV13 } from '../v13/useV13'
 import { SessionCountsV13, SessionDateTagV13 } from '../v13/SessionFactsV13'
 
-// v10 (U261): contraindication notes when the person's health notes apply.
-const SafetyNotesV10 = lazy(() => import('../v10/SafetyNotesV10'))
-// v12 round seven: cinematic editorial session detail (lazy, staging only).
-const SessionDetailV12 = lazy(() => import('../v12/SessionDetailV12'))
 import { createPortal } from 'react-dom'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { PageMeta } from '../components/PageMeta'
@@ -86,23 +80,10 @@ export function SessionDetailPage() {
   const session = findSession(slug)
   // Before the early return: a hook cannot sit behind one.
   const recreate = useRecreateTarget(session)
-  const v10 = useV10()
-  const v12 = useV12()
   const v13 = useV13()
 
   // An unknown slug is a bad link, not an error state worth a screen.
   if (!session) return <Navigate to="/home" replace />
-
-  if (v12) {
-    return (
-      <>
-        <PageMeta title={session.title} description={session.description} />
-        <Suspense fallback={<div className="min-h-dvh" />}>
-          <SessionDetailV12 session={session} />
-        </Suspense>
-      </>
-    )
-  }
 
   return (
     <div
@@ -206,12 +187,6 @@ export function SessionDetailPage() {
               <p className="text-style-label-regular mt-2 text-text-secondary">Recreated</p>
             </div>
           </div>
-        )}
-
-        {v10 && (
-          <Suspense fallback={null}>
-            <SafetyNotesV10 text={`${session.title} ${session.description} ${session.tags.join(' ')}`} />
-          </Suspense>
         )}
 
         <section className="mt-24">

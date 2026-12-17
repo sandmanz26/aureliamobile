@@ -1,17 +1,13 @@
 import { ArrowLeft } from 'lucide-react'
-import { lazy, Suspense } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import { onboarded } from '../../lib/onboarding'
-import { useV12 } from '../../v12/useV12'
 import { useUiVersion } from '../../versions/useUiVersion'
 import authHero from '../../assets/auth-hero.png'
 import { PageMeta } from '../../components/PageMeta'
 import { AureliaLogo } from '../../components/ui/AureliaLogo'
 import { AppleMark, GoogleMark } from './AuthShell'
 
-// v12 round seven: quiet luxury architectural Sign In (lazy, staging only).
-const SignInV12 = lazy(() => import('../../v12/SignInV12'))
 
 /**
  * The "Welcome to Aurelia." gate (Figma 16698:15285) — a full-bleed photo
@@ -39,7 +35,6 @@ export function SignInPage() {
   const { signIn } = useAuth()
   const from = (location.state as { from?: { pathname: string; search?: string; state?: unknown } } | null)?.from
   const v4 = useUiVersion() >= 4
-  const v12 = useV12()
 
   function complete() {
     signIn()
@@ -50,17 +45,6 @@ export function SignInPage() {
       return
     }
     navigate(from ? `${from.pathname}${from.search ?? ''}` : '/home', { replace: true, state: from?.state })
-  }
-
-  if (v12) {
-    return (
-      <>
-        <PageMeta title="Sign in" description="Sign in to Aurelia to build and play your personalized sessions." />
-        <Suspense fallback={<div className="min-h-dvh bg-background-default" />}>
-          <SignInV12 variant={v12} onComplete={complete} />
-        </Suspense>
-      </>
-    )
   }
 
   return (

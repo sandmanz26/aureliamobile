@@ -71,19 +71,8 @@ function appVersion() {
   }
 }
 
-/**
- * Playground build (U288, J384): `npm run build:playground` → `dist-playground/`,
- * every asset path relative so the bundle runs from any folder (the UI
- * Playground artifact serves it under `app/`), and no service worker.
- * See scripts/playground/publish-notes.md.
- */
-const PLAYGROUND = process.env.VITE_PLAYGROUND === '1'
-
 // https://vite.dev/config/
 export default defineConfig({
-  base: PLAYGROUND ? './' : '/',
-  // The playground copies only the public files its screens use (scripts/playground/build.mjs).
-  publicDir: PLAYGROUND ? false : 'public',
   plugins: [
     react(),
     tailwindcss(),
@@ -98,8 +87,6 @@ export default defineConfig({
     // in the update toast (UpdatePrompt), so a deploy can never restart a
     // session someone is listening to. Registration lives in main.tsx.
     VitePWA({
-      // Playground build: virtual modules only, no worker written or registered.
-      disable: PLAYGROUND,
       registerType: 'prompt',
       injectRegister: false,
       // public/site.webmanifest is the manifest; the plugin must not write a second one.
@@ -114,7 +101,7 @@ export default defineConfig({
         // /landing1–3 visitors only: cached as seen (route below), not installed for everyone.
         // The version dialog's before/after screenshots (public/versions, U247) load when the dialog opens.
         // The v13 Discover hero film and its poster (public/media, U270) stream on tap; never installed.
-        globIgnores: ['**/networkScene-*.js', '**/GuidePage-*', '**/mermaid-vendor-*', 'landing/**', 'versions/**', 'media/**'],
+        globIgnores: ['media/**'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//, /^\/__/],
@@ -162,31 +149,17 @@ export default defineConfig({
     }),
   ],
   build: {
-    outDir: PLAYGROUND ? 'dist-playground' : 'dist',
-    // The one chunk over 500 kB is three.js behind the 3D network flag, which
-    // only loads when that flag is on; everything on the first load is well
-    // under. Raised so the warning stays meaningful for the rest.
+    outDir: 'dist',
     chunkSizeWarningLimit: 600,
     rolldownOptions: {
       output: {
         // Framework code changes far less often than the app, so it gets its
         // own long-cached chunk: a deploy that only touches screens does not
-        // make returning visitors download React again. three.js is not
-        // listed — it is already split out behind the lazy 3D network.
+        // make returning visitors download React again.
         codeSplitting: {
           groups: [
-            // Playground build: the admin, wiki and landing screens the phone never
-            // opens go in a few lazy chunks, so the bundle fits an artifact publish.
-            ...(PLAYGROUND
-              ? [
-                  { name: 'pg-admin', test: /src[\\/]admin[\\/]/ },
-                  { name: 'pg-docs', test: /src[\\/](guides|designsystem|landing|simulator|knowledge)[\\/]/ },
-                ]
-              : []),
             { name: 'react-vendor', test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/ },
             { name: 'query-vendor', test: /node_modules[\\/](@tanstack|zod)[\\/]/ },
-            // Mermaid and everything it pulls in, for the wiki's flow charts only (U098): one chunk, kept out of the precache below.
-            { name: 'mermaid-vendor', test: /node_modules[\\/](mermaid|@mermaid-js|cytoscape[^\\/]*|katex|d3[^\\/]*|dagre[^\\/]*|khroma|langium|chevrotain[^\\/]*|@chevrotain|roughjs|lodash-es|dayjs|elkjs|stylis|dompurify|internmap|delaunator|robust-predicates|vscode-[^\\/]*|ts-dedent|@iconify|@braintree|uuid|marked-[^\\/]*)[\\/]/ },
           ],
         },
       },

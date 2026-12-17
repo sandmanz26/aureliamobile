@@ -1,4 +1,3 @@
-import { useV9 } from '../../versions/useUiVersion'
 interface EmptyThreadPromptsProps {
   prompts: string[]
   onPrompt: (prompt: string) => void
@@ -14,8 +13,6 @@ interface EmptyThreadPromptsProps {
  * because the hardest part of a blank chat is the first sentence.
  */
 export function EmptyThread({ name }: { name: string }) {
-  // v9 (A93): one short, calm question.
-  const v9 = useV9()
   return (
     <div className="v2-empty flex flex-1 flex-col items-center pt-32">
       {/* Version 2 only (hidden in v1 by versions.css): a soft warm field
@@ -59,7 +56,7 @@ export function EmptyThread({ name }: { name: string }) {
           scale's 32. 295 wide is what breaks it after "you", as the frame
           does. */}
       <h1 className="v2-greeting mt-32 max-w-[295px] text-center text-[24px] leading-[28px] text-text-primary">
-        {v9 ? `Hi ${name}. How are you feeling?` : `Hello ${name}, What are you creating today?`}
+        {`Hello ${name}, What are you creating today?`}
       </h1>
     </div>
   )

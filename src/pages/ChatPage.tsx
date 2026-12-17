@@ -1,17 +1,14 @@
 import { WandSparkles, X } from 'lucide-react'
-import { lazy, Suspense, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AddSheet } from '../components/chat/AddSheet'
 import { EXPERIMENTS, addOptionTitles, asOptions } from '../chat/addOptions'
 import { chapterTitle } from '../chat/chapter'
 import { ReviewSheet } from '../components/chat/ReviewSheet'
 import { RELEASES } from '../versions/releases'
-import { useV10 } from '../v10/useV10'
-import { useV12 } from '../v12/useV12'
 import { DEFAULT_SENT_DEMO_ASK, feelingLabelFor, parseChatSearch } from '../v13/chatParams'
 import { askPlaceholderFor } from '../v14/askDock'
 import { useV14 } from '../v14/useV14'
-import { useV15 } from '../v15/useV15'
 import type { ParsedChatSearch } from '../v13/chatParams'
 import { ChatDummyMusicStripV13 } from '../v13/ChatDummyMusicStripV13'
 import { useV13 } from '../v13/useV13'
@@ -47,12 +44,11 @@ import { SessionProgressCardV2 } from '../components/chat/SessionProgressCardV2'
 import { VoiceRecorder } from '../components/chat/VoiceRecorder'
 import { AureliaLogo } from '../components/ui/AureliaLogo'
 import { useFeatureFlags } from '../demo/FeatureFlags'
-import { useUiVersion, useV9 } from '../versions/useUiVersion'
+import { useUiVersion } from '../versions/useUiVersion'
 import { useDrawer } from '../layouts/DrawerContext'
 import { CURRENT_USER } from '../lib/people'
 import { findSession, publishSession, unpublishSession } from '../lib/sessions'
 // v15: Aurelia's first message is the coach moment (lazy: only v15 loads it).
-const CoachOpenerV15 = lazy(() => import('../v15/CoachOpenerV15'))
 
 const SUGGESTIONS = ['Add more white noise', 'Make it longer', 'Female voice']
 
@@ -97,9 +93,6 @@ function TypingDots() {
 
 
 // v10 (U261): loads the AI brain, so only when shown.
-const FlipPlanCardV10 = lazy(() => import('../v10/FlipPlanCardV10'))
-// v12 round six: the chat opens on the hour's photograph and three ways in with pictures.
-const ChatWelcomeV12 = lazy(() => import('../v12/ChatWelcomeV12'))
 
 export function ChatPage() {
   const navigate = useNavigate()
@@ -160,14 +153,10 @@ export function ChatPage() {
   const uiVersion = useUiVersion()
   const v3 = uiVersion >= 3
   const v4 = uiVersion >= 4
-  const v9 = useV9()
   // v10 (U261): the plan for the brief, proactive chat from the plans, Get help now.
-  const v10 = useV10()
-  const v12 = useV12()
   const v13 = useV13()
   // v14: opened from the ask bar on a menu, the field carries the bar's words.
   const v14 = useV14()
-  const v15 = useV15()
   const v5 = uiVersion >= 5
   // Shareable `/chat?state=empty|sent|session|proactive&ask=...&feelings=...` URL parameters
   // (v13 Home / Start from a feeling entry points + stakeholder demo links).
@@ -201,9 +190,7 @@ export function ChatPage() {
     chatQuery.state === 'proactive' && proactiveSources.length === 0
       ? [V6_SOURCES[0].id]
       : proactiveSources
-  // v15: a fresh chat, or one opened from the coach card, opens on the coach moment instead.
-  const coachOn = v15 && !slug && !reopening && (chatQuery.from === 'coach' || !chatQuery.state)
-  const proactive = proactiveOn && !coachOn
+  const proactive = proactiveOn
     ? buildProactive(proactiveSourceIds, chatQuery.state === 'proactive' ? false : proactiveDismissed)
     : null
   const dismissProactive = (on: boolean) => {
@@ -246,7 +233,6 @@ export function ChatPage() {
   // getting one.
   const firstBuild = messages.findIndex((message) => message.build)
   const counted = v4 ? (firstBuild < 0 ? [] : messages.slice(firstBuild)) : messages
-  const lastBrief = [...messages].reverse().find((m) => m.from === 'user' && !m.attachment && m.text.trim().length > 0)?.text ?? null
   const sends = counted.filter((message) => message.from === 'user' && !message.attachment).length
   const limited = isEnabled('chat.freeLimit') && sends >= FREE_SENDS
   const insightsSlug = findSession(sessionSlug ?? draft.slug)?.slug
@@ -1028,7 +1014,6 @@ export function ChatPage() {
   const proactiveMessage = proactive && (
     <ProactiveMessage
       proactive={proactive}
-      plan={v10}
       onPlay={(slug) => navigate(`/play/${slug}`)}
       onDismiss={() => dismissProactive(true)}
       onRestore={() => dismissProactive(false)}
@@ -1119,17 +1104,7 @@ export function ChatPage() {
 
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-20">
         <div className="mx-auto flex min-h-full max-w-[402px] flex-col gap-4 pb-16 lg:max-w-[800px]">
-          {empty && v12 && (
-            <Suspense fallback={null}>
-              <ChatWelcomeV12 onPrompt={sendMessage} />
-            </Suspense>
-          )}
-          {empty && !v12 && !coachOn && (!proactive || proactive.state === 'dismissed') && <EmptyThread name="Adam" />}
-          {coachOn && (
-            <Suspense fallback={null}>
-              <CoachOpenerV15 onReply={sendTyped} />
-            </Suspense>
-          )}
+          {empty && (!proactive || proactive.state === 'dismissed') && <EmptyThread name="Adam" />}
           {empty && v13 && <ChatDummyMusicStripV13 />}
           {empty && proactiveMessage}
 
@@ -1184,13 +1159,6 @@ export function ChatPage() {
               />
             )
           })}
-
-          {/* v10 (U261): the person's latest words, matched to a plan in plain words. */}
-          {v10 && lastBrief && (
-            <Suspense fallback={null}>
-              <FlipPlanCardV10 brief={lastBrief} />
-            </Suspense>
-          )}
 
           {/* v8 (U243): the latest thing in the thread, so it is what the chat opens on. */}
           {!empty && proactiveMessage}
@@ -1277,7 +1245,7 @@ export function ChatPage() {
                 {sessionState === 'updating' ? 'Updating..' : `Apply new changes (${applied.length})`}
               </button>
             )}
-            {empty && !limited && !v12 && <EmptyThreadPrompts prompts={OPENERS} onPrompt={sendMessage} />}
+            {empty && !limited && <EmptyThreadPrompts prompts={OPENERS} onPrompt={sendMessage} />}
             {!empty &&
               !limited &&
               suggestions.map((suggestion) => (
@@ -1312,15 +1280,7 @@ export function ChatPage() {
               text/secondary. A disclaimer set smaller than the smallest thing
               around it reads as fine print somebody hopes you will skip. */}
           <p className="px-20 text-center text-[12px] font-light leading-[19px] text-[#9D9D9D]">
-            {v9 ? 'Aurelia can make mistakes.' : 'Aurelia AI can make mistakes. Check important info.'}
-            {v10 && (
-              <>
-                {' '}
-                <Link to="/help-now" className="u-tap text-text-secondary underline underline-offset-2">
-                  Get help now
-                </Link>
-              </>
-            )}
+            {'Aurelia AI can make mistakes. Check important info.'}
           </p>
 
           {empty && activeFeelingLabels.length > 0 && (

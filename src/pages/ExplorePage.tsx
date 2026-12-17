@@ -2,15 +2,14 @@ import { ArrowRight, Clock, Menu, Play, Podium, Sparkles, Users } from 'lucide-r
 import { JourneyCard } from '../components/journeys/JourneyCard'
 import { STORIES } from '../lib/journeys'
 import { RELEASES } from '../versions/releases'
-import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useV12 } from '../v12/useV12'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { DiscoverHeroV13 } from '../v13/DiscoverHeroV13'
 import { DiscoverSearchBarV13 } from '../v13/DiscoverSearchBarV13'
 import { resolveIdentityAkpHints } from '../v13/identityAkp'
 import { useV13 } from '../v13/useV13'
 import { Link } from 'react-router-dom'
 import liveSessionsMap from '../assets/live-sessions-map.png'
-import { isV9Branch, useUiVersion } from '../versions/useUiVersion'
+import { useUiVersion } from '../versions/useUiVersion'
 import { PageMeta } from '../components/PageMeta'
 import { Chip } from '../components/ui/Chip'
 import { CountUp } from '../components/ui/CountUp'
@@ -46,9 +45,6 @@ const LIVE_DOTS: readonly [number, number][] = [
   [32.8, 43.5], [53.2, 43.4], [80.1, 50.6], [51.7, 52.9], [31.3, 56.8],
 ]
 
-// v12 round six/seven: the composer that docks above the tab bar as the page scrolls, and the editorial Discover surface (lazy, staging only).
-const ComposerV12 = lazy(() => import('../v12/ComposerV12'))
-const DiscoverV12 = lazy(() => import('../v12/DiscoverV12'))
 
 /**
  * Sessions in progress. The only shelf that carries a progress bar, because it
@@ -239,9 +235,7 @@ export function ExplorePage() {
   const ui = useUiVersion()
   const v4 = ui >= 4
   // v9 (simplicity): one hero, real stories, one shelf. Fewer cards per screen.
-  const v9 = isV9Branch(ui) && RELEASES.uiV9
   const name = v4 ? 'Discover' : 'Explore'
-  const v12 = useV12()
   const v13 = useV13()
   const identityHints = v13 ? resolveIdentityAkpHints() : null
 
@@ -282,28 +276,6 @@ export function ExplorePage() {
       wide.removeEventListener('change', measure)
     }
   }, [])
-
-  if (v12) {
-    const dark = v12.variant === 2 || v12.variant === 4
-    return (
-      <>
-        <PageMeta
-          title={name}
-          description="Browse curated sessions, stories, and ways into your practice."
-        />
-        <Suspense fallback={<div className="min-h-dvh" />}>
-          <DiscoverV12
-            composer={
-              <ComposerV12
-                tone={dark ? 'dark' : 'light'}
-                title="Looking for something? Say it in your words."
-              />
-            }
-          />
-        </Suspense>
-      </>
-    )
-  }
 
   return (
     <div
@@ -453,7 +425,7 @@ export function ExplorePage() {
 
         {RELEASES.personalJourneys && (
           <section data-pg-section="discover.journeys" className="mt-32">
-            <SectionHeader title={v9 ? 'Stories' : 'Personal Journeys'} seeAllTo="/journeys" />
+            <SectionHeader title={'Personal Journeys'} seeAllTo="/journeys" />
             <div className="-mx-20 mt-16 flex gap-16 overflow-x-auto px-20 pb-4 lg:-mx-24 lg:px-24">
               {STORIES.map((story) => (
                 <JourneyCard key={story.slug} story={story} />
@@ -462,7 +434,7 @@ export function ExplorePage() {
           </section>
         )}
 
-        {isEnabled('sessions.liveSessions') && !v9 && (
+        {isEnabled('sessions.liveSessions') && (
           <section data-pg-section="discover.live" className="mt-32" data-v13-live-sessions={v13 ? '' : undefined}>
             <div className="flex items-center justify-between gap-12">
               <SectionHeader title="Ongoing Live Sessions" />
@@ -530,7 +502,7 @@ export function ExplorePage() {
         </section>
         )}
 
-        {isEnabled('sessions.community') && !v9 && (
+        {isEnabled('sessions.community') && (
           <section data-pg-section="discover.community" className="mt-32">
             <SectionHeader
               title="Recreate from Community"
@@ -552,7 +524,7 @@ export function ExplorePage() {
           </section>
         )}
 
-        {isEnabled('sessions.creators') && !v9 && (
+        {isEnabled('sessions.creators') && (
           <section data-pg-section="discover.creators" className="mt-32" data-v13-trusted-creators={v13 ? '' : undefined}>
             <SectionHeader title="Trusted Creators" />
             <div className="-mx-20 mt-16 flex gap-16 overflow-x-auto px-20 pb-4 lg:-mx-24 lg:px-24">
@@ -645,12 +617,12 @@ export function ExplorePage() {
                 {identityHints.suggestionsTitle}
               </p>
             )}
-            <SectionHeader title={v9 ? 'For you' : 'Picked for You'} seeAllTo="/see-all/picked" />
+            <SectionHeader title={'Picked for You'} seeAllTo="/see-all/picked" />
             <SessionShelf shelf="picked" inlinePreview={v13} />
           </section>
         )}
 
-        {isEnabled('sessions.impact') && !v9 && (
+        {isEnabled('sessions.impact') && (
           <section data-pg-section="discover.impact" className="mt-32">
             <SectionHeader title="Sessions with Biggest Impact" seeAllTo="/see-all/impact" />
             <SessionShelf shelf="impact" inlinePreview={v13} />

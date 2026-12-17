@@ -1,4 +1,4 @@
-import { act, fireEvent, render, renderHook, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -16,28 +16,11 @@ import { AudioPlayerProvider } from '../audio/AudioPlayerContext'
 import { AuthProvider } from '../auth/AuthContext'
 import { FeatureFlagsProvider } from '../demo/FeatureFlags'
 import { WellnessPage } from '../pages/WellnessPage'
-import { useV10 } from '../v10/useV10'
-import { useV11 } from '../v11/useV11'
-import { useV12 } from '../v12/useV12'
-import { useV13 } from '../v13/useV13'
-import { useV9 } from '../versions/useUiVersion'
-import { PRODUCTION_VERSIONS, storeVersion } from '../versions/versions'
-import { useV14 } from './useV14'
 
 describe('design version 14 (U285)', () => {
   afterEach(() => localStorage.clear())
 
-  it('is v13 with a new Progress: v13 on, v9 to v12 off, never on production', () => {
-    storeVersion(14)
-    const on = renderHook(() => [useV14(), useV13(), useV9(), useV10(), useV11(), Boolean(useV12())]).result.current
-    expect(on).toEqual([true, true, false, false, false, false])
-    storeVersion(13)
-    expect(renderHook(() => [useV14(), useV13()]).result.current).toEqual([false, true])
-    expect(PRODUCTION_VERSIONS.some((v) => v.ui === 14)).toBe(false)
-  })
-
   it('opens on one answer with no tabs; each row is a screen with a way back', async () => {
-    storeVersion(14)
     const { container } = render(
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <FeatureFlagsProvider>

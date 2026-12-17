@@ -13,7 +13,7 @@ import {
   Waves,
   Wind,
 } from 'lucide-react'
-import { lazy, Suspense, useDeferredValue, useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { CSSProperties } from 'react'
 import { useAuth } from '../auth/AuthContext'
@@ -21,11 +21,7 @@ import { useSignInGate } from '../auth/useSignInGate'
 import aureliaNetwork from '../assets/aurelia-network.png'
 import liveSessionsMap from '../assets/live-sessions-map.png'
 import { FEELINGS, MAX_FEELINGS, feelingSentence } from '../lib/feelings'
-import { useUiVersion, useV9 } from '../versions/useUiVersion'
-import { useV10 } from '../v10/useV10'
-import { useV11 } from '../v11/useV11'
-import { isAway } from '../v11/store'
-import { useV12 } from '../v12/useV12'
+import { useUiVersion } from '../versions/useUiVersion'
 import { resolveIdentityAkpHints } from '../v13/identityAkp'
 import { buildChatStateUrl } from '../v13/chatParams'
 import { HomeAmbientToggleV13 } from '../v13/HomeAmbientAudioV13'
@@ -33,24 +29,11 @@ import { HOME_AMBIENT_SRC, useHomeAmbientAudio } from '../v13/useHomeAmbientAudi
 import { SignedOutStickyBarV13 } from '../v13/SignedOutStickyBarV13'
 import { SectionHeaderV13 } from '../v13/SectionHeaderV13'
 import { useV13 } from '../v13/useV13'
-import { useV15 } from '../v15/useV15'
 import { ProtoEntryV14 } from '../v14/proto/ProtoEntryV14'
 // v13 (U281): help and Discover close the page; Your numbers moved to Progress.
 const HomeMoreV13 = lazy(() => import('../v13/HomeMoreV13'))
 // v13 (U272): Create's Recent lists your own chats, not catalogue sessions.
 const RecentChatsV13 = lazy(() => import('../v13/RecentChatsV13'))
-// v15: the kickstart, then Aurelia's coach card and the next milestone, at the top of Create.
-const JourneyCreateV15 = lazy(() => import('../v15/JourneyV15').then((m) => ({ default: m.JourneyCreateV15 })))
-
-// v10 (U261): a plan for every brief, and one Next for you card. Both load the AI brain, lazily.
-const FlipPlanCardV10 = lazy(() => import('../v10/FlipPlanCardV10'))
-const NextForYouV10 = lazy(() => import('../v10/NextForYouV10'))
-// v11: your week without guilt, and the way back after a few quiet days.
-const RhythmCardV11 = lazy(() => import('../v11/RhythmCardV11'))
-const WelcomeBackV11 = lazy(() => import('../v11/WelcomeBackV11'))
-// v12 (the warmth explorations): Today for members and Welcome landing for visitors, in four styles.
-const TodayV12 = lazy(() => import('../v12/TodayV12'))
-const WelcomeHomeV12 = lazy(() => import('../v12/WelcomeHomeV12'))
 import { RotatingWord } from '../components/ui/RotatingWord'
 import { useTypewriterPlaceholder } from '../versions/useTypewriterPlaceholder'
 import { PageMeta } from '../components/PageMeta'
@@ -61,8 +44,6 @@ import logoHomepage from '../assets/logo-homepage.svg'
 import { FeatureCard } from '../components/ui/FeatureCard'
 import { SessionGridCard } from '../components/ui/SessionGridCard'
 import { useFeatureFlags } from '../demo/FeatureFlags'
-import { NETWORK3D_FLAG, NETWORK3D_MOTION_FLAG } from '../demo/modules'
-import { Network3D } from '../components/network3d/Network3D'
 import type { CoverKey } from '../lib/photos'
 import type { CategoryFilter } from '../lib/sessions'
 import { CATEGORY_FILTERS, categoryLabel, sessionsInCategory } from '../lib/sessions'
@@ -172,12 +153,7 @@ export function HomePage() {
   const v4 = useUiVersion() >= 4
   const v5 = useUiVersion() >= 5
   // v9 (A93): one calm headline, one field, one shelf (excluded in v13, which branches off v8).
-  const v9 = useV9()
-  const v10 = useV10()
-  const v11 = useV11()
-  const v12 = useV12()
   const v13 = useV13()
-  const v15 = useV15()
   // v4 (U050): once there is a first session, Home is about the next chapter
   // of it rather than about selling the app to someone already inside it.
   const [journey] = useState(() => readJourney())
@@ -369,20 +345,6 @@ export function HomePage() {
     )
   )
 
-  // v12 round seven: both signed-in Today and signed-out Welcome landing match 12.1–12.4 cleanly.
-  if (v12)
-    return (
-      <>
-        <PageMeta
-          title={member ? 'Today' : 'Home'}
-          description="Aurelia builds a personalized meditation, breathwork, or sleep session from a conversation — then remembers what helps you."
-        />
-        <Suspense fallback={<div className="min-h-dvh" />}>
-          {member ? <TodayV12 variant={v12} /> : <WelcomeHomeV12 variant={v12} />}
-        </Suspense>
-      </>
-    )
-
   return (
     // overflow-x-hidden: the decorative glows are deliberately larger than the
     // viewport and bleed past its right edge. Without the clip the document
@@ -461,15 +423,9 @@ export function HomePage() {
           both set the gap, the gap is their sum and neither number matches the
           frame. One rule, one gap. */}
       <div className="mx-auto max-w-[960px] px-20 lg:px-24">
-        {member && v15 ? (
-          <Suspense fallback={null}>
-            <JourneyCreateV15 />
-          </Suspense>
-        ) : (
-          member && journey && !v12 && <NextChapterCard journey={journey} />
-        )}
+        {member && journey && <NextChapterCard journey={journey} />}
         {/* v14 (U290): Try the journey, or Aurelia's message while the prototype runs. v15 has its own start (JourneyCreateV15). */}
-        {!v15 && <ProtoEntryV14 where="create" className="pt-16" />}
+        {<ProtoEntryV14 where="create" className="pt-16" />}
         {/* Hero */}
         <section data-pg-section="create.hero" className="relative pt-24 text-center">
           {/* Figma "Ellipse 6" — a 252 circle of #FFE682 at 60%, under a 224
@@ -508,9 +464,6 @@ export function HomePage() {
               500ms ease-in-out, in every version and at every width. It also
               answers why v5 had dropped the line (Olivia read "space" as a
               co-working space, U053): no word in the cycle is "space". */}
-          {v9 ? (
-            <h1 className="text-style-title-large v9-title relative mt-26 text-text-primary">How do you want to feel?</h1>
-          ) : (
           <h1
             data-v13-hero-headline={v13 ? '' : undefined}
             className={`text-style-title-large relative text-text-primary ${
@@ -526,7 +479,6 @@ export function HomePage() {
             {v13 ? <br /> : ' '}
             <span data-pg="create.hero.after">you imagine.</span>
           </h1>
-          )}
 
           {/* A composer, not a search field: it is sized for a sentence about
               how you want to feel, and the actions sit under what you typed
@@ -572,7 +524,6 @@ export function HomePage() {
             </form>
           </div>
 
-          {v10 && <BriefPlan ask={ask} onStart={() => gate('/chat', { ask: ask.trim() })} />}
 
           {/* "How are you feeling?" (U036) — for when the words are the hard
               part. Scrolls sideways on a phone, wraps and centres on desktop. */}
@@ -871,12 +822,6 @@ export function HomePage() {
       <div className="mx-auto max-w-[960px] px-20 lg:px-24">
         {/* The live map is a community signal: Discover holds it in v4. */}
         {v2 && !member && !v5 && <div className="lg:mt-48 [&>section]:lg:mt-0">{liveSection}</div>}
-        {v10 && member && !v12 && (
-          <Suspense fallback={null}>
-            {v11 && isAway() ? <WelcomeBackV11 /> : <NextForYouV10 />}
-            {v11 && <RhythmCardV11 className="mt-16" />}
-          </Suspense>
-        )}
         {/* Recreate from Community */}
         {/* v9 (A93) removed it; U245 brought it back exactly as v8 has it. */}
         {isEnabled('home.community') && (
@@ -948,13 +893,7 @@ export function HomePage() {
 
               The figure was a hand-drawn SVG approximation of this artwork —
               replaced with the real export, supplied directly. */}
-          {/* U035: the same artwork as a live Three.js scene, switched on from
-              /__demo ("3D network"). Off, this is the PNG exactly as before. */}
-          {isEnabled(NETWORK3D_FLAG) ? (
-            <Network3D fallback={aureliaNetwork} motion={isEnabled(NETWORK3D_MOTION_FLAG)} />
-          ) : (
-            <img src={aureliaNetwork} alt="" className="w-full" />
-          )}
+          <img src={aureliaNetwork} alt="" className="w-full" />
 
           {/* Figma "Frame 45" in the last Section — 223 tall, radius 20, 40
               above and below, 32 between the words and the button and 4
@@ -1057,13 +996,3 @@ function RecentConversations({ numbered = false }: { numbered?: boolean }) {
 }
 
 
-/** v10 (U261): the plan for what is typed, once it reads as a sentence. */
-function BriefPlan({ ask, onStart }: { ask: string; onStart: () => void }) {
-  const brief = useDeferredValue(ask.trim())
-  if (brief.split(/\s+/).length < 3) return null
-  return (
-    <Suspense fallback={null}>
-      <FlipPlanCardV10 brief={brief} onStart={onStart} />
-    </Suspense>
-  )
-}

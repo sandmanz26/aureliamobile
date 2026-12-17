@@ -7,10 +7,7 @@ import { PageMeta } from '../components/PageMeta'
 import { WellnessObjectiveCard } from '../components/wellness/WellnessObjectiveCard'
 import { AnalyticsSessionCard } from '../components/wellness/AnalyticsSessionCard'
 import { ANALYSES } from '../lib/wellnessAnalysis'
-import { useUiVersion, useV9 } from '../versions/useUiVersion'
-import { useV10 } from '../v10/useV10'
-import { useV11 } from '../v11/useV11'
-import { useV12 } from '../v12/useV12'
+import { useUiVersion } from '../versions/useUiVersion'
 import { useV13 } from '../v13/useV13'
 import { useV14 } from '../v14/useV14'
 import type { ProgressDemoState } from '../v13/progressSessions'
@@ -37,12 +34,8 @@ const CoachPlannerV7 = lazy(() => import('../components/wellness/CoachPlannerV7'
 
 // v8 (U222): the "Your journey" story and the recommended-needs deck, read from the same model, so it loads only in v8.
 const JourneyV8 = lazy(() => import('../components/wellness/JourneyV8'))
-const ProgressRecapV10 = lazy(() => import('../v10/ProgressRecapV10'))
-const RhythmCardV11 = lazy(() => import('../v11/RhythmCardV11'))
-const CareProgressV12 = lazy(() => import('../v12/CareV12').then((m) => ({ default: m.CareProgressV12 })))
 const ProgressV13 = lazy(() => import('../v13/ProgressV13'))
 // v9 (U245): analytics from the AI brain, made simple; loads only in v9.
-const ProgressInsightsV9 = lazy(() => import('../components/wellness/ProgressInsightsV9'))
 
 /** The tab pill above the tab content — a standalone button per option
  *  (dark fill when active, outline when not), not the shared
@@ -187,11 +180,8 @@ export function WellnessPage() {
   // v8 (U222, staging only): a card-based, simple Progress. It opens on the story, not the planner.
   const v8 = useUiVersion() >= 8 && RELEASES.uiV8
   // v9 (A93): one Progress view. No tab row; Plan and Data sources sit behind More.
-  const v9 = useV9()
   // v10 (U261): the monthly recap drives the story.
-  const Journey = useV10() ? ProgressRecapV10 : JourneyV8
-  const v11 = useV11()
-  const v12 = useV12()
+  const Journey = JourneyV8
   const v13 = useV13()
   const fromChat = v13 && chatReturn !== null
   const v14 = useV14()
@@ -356,11 +346,6 @@ export function WellnessPage() {
           </Suspense>
         ) : (
           <>
-        {v9 && tab !== 'Analytics' && (
-          <button type="button" onClick={() => setTab('Analytics')} className="u-press text-style-body text-text-secondary">
-            ← Your journey
-          </button>
-        )}
         <div data-v9-hide className={v7 ? '-mx-20 flex gap-8 overflow-x-auto px-20 lg:mx-0 lg:px-0' : 'flex gap-8'}>
           {v8 && (
             <WellnessTabButton
@@ -403,28 +388,8 @@ export function WellnessPage() {
         {/* v5 (U053): their own check-ins in words, not the sample analyses. */}
         {tab === 'Analytics' && v8 && (
           <Suspense fallback={<div className="mt-24 h-[300px] rounded-32 bg-surface-default" />}>
-            {v12 ? (
-              <CareProgressV12
-                variant={v12}
-                onOpenPlan={() => setTab('Plan')}
-                onOpenSources={() => setTab('Connect')}
-              />
-            ) : (
-              v11 && <RhythmCardV11 className="mt-24" />
-            )}
-            {/* v12 round seven: Plan and Data sources live as refined architectural rows inside CareProgressV12. */}
-            {!v12 && (
-            <Journey
-              insights={v9 && <ProgressInsightsV9 />}
-              links={
-                v9 && (
-                  <div className="mt-24 flex gap-8">
-                    <WellnessTabButton active={false} icon={<CalendarDays size={16} />} label="Plan" onClick={() => setTab('Plan')} />
-                    <WellnessTabButton active={false} icon={<Link2 size={16} />} label="Data sources" onClick={() => setTab('Connect')} />
-                  </div>
-                )
-              }
-            />
+            {(
+            <Journey />
             )}
           </Suspense>
         )}

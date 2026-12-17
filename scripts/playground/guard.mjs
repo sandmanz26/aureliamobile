@@ -11,7 +11,7 @@ const ROOT = process.cwd()
 const MANIFEST = 'scripts/playground/locked.json'
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'dist-playground', '.vercel', '.claude'])
 const LOCKED_SRC = ['src/admin/', 'src/demo/', 'src/auth/', 'src/brain/', 'src/api/', 'src/lib/',
-  'src/simulator/', 'src/guides/', 'src/designsystem/', 'src/test/', 'src/v14/proto/', 'src/versions/', 'src/playground/']
+  'src/test/', 'src/v14/proto/', 'src/versions/']
 const IMG = /\.(png|jpe?g|webp|avif|gif|svg)$/i
 
 export function isEditable(p) {

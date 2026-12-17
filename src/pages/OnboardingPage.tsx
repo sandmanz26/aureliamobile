@@ -13,7 +13,7 @@ import {
   TrendingUp,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { lazy, Suspense, useState } from 'react'
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { PageMeta } from '../components/PageMeta'
@@ -37,11 +37,8 @@ import { CURRENT_USER } from '../lib/people'
 import { writeObjective } from '../lib/progress'
 import { DEFAULT_DRAFT } from '../chat/thread'
 import { inferFromWords } from '../chat/firstSession'
-import { useUiVersion, useV9 } from '../versions/useUiVersion'
-import { useV10 } from '../v10/useV10'
+import { useUiVersion } from '../versions/useUiVersion'
 
-// v10 (U261): the first chapter in three minutes; the AI brain loads with it, lazily.
-const FirstChapterV10 = lazy(() => import('../v10/FirstChapterV10'))
 
 /**
  * First-run onboarding — design v4 (U047).
@@ -80,8 +77,6 @@ const GOAL_ICON: Record<string, LucideIcon> = {
 
 type Step = 'welcome' | 'goal' | 'feeling' | 'style' | 'ready'
 const STEPS: Step[] = ['welcome', 'goal', 'feeling', 'style', 'ready']
-/** v9 (A93): three questions at most (goal, feeling, wearable); sessions start from the defaults. */
-const STEPS_V9: Step[] = ['welcome', 'goal', 'feeling', 'ready']
 
 interface From {
   pathname: string
@@ -92,9 +87,7 @@ interface From {
 export function OnboardingPage() {
   const v4 = useUiVersion() >= 4
   const v5 = useUiVersion() >= 5
-  const v9 = useV9()
-  const v10 = useV10()
-  const steps = v9 ? STEPS_V9 : STEPS
+  const steps = STEPS
   const navigate = useNavigate()
   const location = useLocation()
   const from = (location.state as { from?: From } | null)?.from
@@ -116,12 +109,6 @@ export function OnboardingPage() {
   const firstName = CURRENT_USER.split(' ')[0]
 
   if (!v4) return <Navigate to="/home" replace />
-  if (v10)
-    return (
-      <Suspense fallback={<div className="min-h-dvh bg-background-default" />}>
-        <FirstChapterV10 />
-      </Suspense>
-    )
 
   const set = <K extends keyof Onboarding>(key: K, value: Onboarding[K]) => setAnswers((a) => ({ ...a, [key]: value }))
   // With their words in hand and a goal read off them, there is nothing left
@@ -214,9 +201,7 @@ export function OnboardingPage() {
                 <div className="flex flex-col gap-8">
                   <h1 className="text-[28px] font-normal leading-[36px] text-text-primary">Welcome, {firstName}.</h1>
                   <p className="text-[16px] font-light leading-[24px] text-text-secondary">
-                    {v9
-                      ? 'Three quick questions.'
-                      : typed && answers.goal
+                    {typed && answers.goal
                       ? 'You’ve told Aurelia what’s on your mind. Check the summary and your first session is ready.'
                       : 'Let’s shape Aurelia around you. Three quick questions — about a minute.'}
                   </p>
@@ -248,7 +233,7 @@ export function OnboardingPage() {
 
           {step === 'goal' && (
             <>
-              <Title title="What would you like help with?" sub={v9 ? 'Pick one.' : 'This becomes your objective — Aurelia measures your progress against it.'} />
+              <Title title="What would you like help with?" sub={'This becomes your objective — Aurelia measures your progress against it.'} />
               <div className="mt-24 grid grid-cols-2 gap-12" role="radiogroup" aria-label="Your goal">
                 {GOALS.map((g) => {
                   const Icon = GOAL_ICON[g.id] ?? Target
@@ -289,7 +274,7 @@ export function OnboardingPage() {
 
           {step === 'feeling' && (
             <>
-              <Title title="How are you feeling today?" sub={v9 ? 'Optional.' : `Optional — pick up to ${MAX_FEELINGS}. Your first session starts from here.`} />
+              <Title title="How are you feeling today?" sub={`Optional — pick up to ${MAX_FEELINGS}. Your first session starts from here.`} />
               <div className="mt-24 flex flex-wrap gap-8">
                 {FEELINGS.filter((f) => f.id !== 'unsure').map(({ id, label, icon: Icon }) => {
                   const on = answers.feelings.includes(id)
@@ -373,7 +358,7 @@ export function OnboardingPage() {
             <>
               <Title
                 title={typed ? `Got it, ${firstName}.` : 'You’re all set.'}
-                sub={v9 ? 'Tap to change.' : typed ? 'Read from what you wrote. Tap anything to change it.' : 'Here’s what Aurelia will start from. Tap anything to change it.'}
+                sub={typed ? 'Read from what you wrote. Tap anything to change it.' : 'Here’s what Aurelia will start from. Tap anything to change it.'}
               />
               <div className="mt-24 flex flex-col overflow-hidden rounded-[20px] border border-border-subtle bg-surface-default">
                 <SummaryRow label="Goal" value={goal?.label ?? 'Not set'} onEdit={() => setStep('goal')} />
@@ -382,7 +367,7 @@ export function OnboardingPage() {
                   value={answers.feelings.length ? feelingLabels(answers.feelings).join(', ') : 'Not shared'}
                   onEdit={() => setStep('feeling')}
                 />
-                {!v9 && <SummaryRow
+                {<SummaryRow
                   label="Sessions"
                   value={[
                     `${answers.length} min`,

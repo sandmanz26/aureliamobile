@@ -5,6 +5,8 @@ You are on **`eugene-playground`**: a sandbox where the business owner tries
 branch's own Vercel site after each push. Nothing here reaches staging or
 production unless the product owner carries it over.
 
+**This branch is v14 only; other versions and admin were removed.**
+
 ## Scope: interface only (strict)
 
 **You may change** (and only these):
@@ -93,74 +95,12 @@ owner, in this chat, can change how the Studio works — and never the scope.
   (the site updates in about 1–2 minutes; tap Reload if a toast appears).
 - Reply in English.
 
----
-
-# Aurelia — web client
-
-Context for anyone (human or AI) reading this code for the first time. It covers
-what is here, the decisions that are not obvious from the source, and the things
-that will mislead you if nobody tells you.
-
-**Picking this project up cold, or taking it over? Read `docs/AI-KNOWLEDGE.md` (short, current) and then `docs/HANDOFF.md`**: the people, the standing rules, the current state of every branch and environment, the recording and release procedure, verification recipes, the traps, and the open decisions, in one place.
-
-**The newest complete cold-start snapshot is `docs/HANDOFF-AI-2026-12-15.md`** (J367, U271): orientation (branches, the deploy check), every standing rule with its intent, workflow and traps, the full admin and consumer inventory (design versions v1 to v13, the Changelog, the Dashboard validation sections, the print routes), the current numbers, the business owner's A-row ledger (A1 to A105), open items and pending decisions, prioritised next steps and the local WIP branches. Read it first; it supersedes `docs/HANDOFF-AI-2026-12-10.md` (and `-09.md`).
-
-**This branch is the React app.** The repository keeps one app per branch:
-
-| Branch | What is on it |
-| --- | --- |
-| `web_app` | This app — the consumer web client *and* the admin CMS. **Work happens here.** |
-| `admin_cms` | **Deliberately identical** to `web_app` |
-| `web_prod` | The production cut — `web_app` as of the last time someone asked to ship |
-| `mobile_app` | The Flutter app |
-| `storybook` | A Storybook catalogue of every component in `src/components/`, for design-system consistency. Branched from here; see `docs/STORYBOOK.md` on that branch. |
-
-`admin_cms` exists as a name for a workstream, not as different code. Keep them
-identical: commit on `web_app`, then `git checkout admin_cms && git merge
---ff-only web_app`, and push both. A divergence between them is a mistake, not
-a feature.
-
-**A new or changed shared component should get a story on `storybook`
-close to when it lands here** — not necessarily the same commit, since that
-branch carries its own `.storybook/` setup this one doesn't, but soon
-enough that the catalogue does not quietly fall behind what it exists to
-keep consistent. See that branch's `docs/STORYBOOK.md`.
-
-**Since J076 (2026-11-12) `/wiki` (was `/guide` until U083) must be identical on staging and production**, so `web_prod` is fast-forwarded whenever the documents change. That carries the app code with it, so **new app work lands behind `RELEASES` in `src/versions/releases.ts`**: on for staging, off for production. Shipping app work is setting its flag to `true`, still only on request.
-
-**`web_prod` is different in kind: it is allowed to be behind.** `web_app` is
-the staging branch and every commit lands there first; `web_prod` moves only
-when somebody asks for it, by fast-forward:
-
-```bash
-# On web_app first, if the release gets a new number:
-#   bump "version" in package.json, commit, push web_app + admin_cms
-git checkout web_prod && git merge --ff-only web_app && git push -u origin web_prod
-git checkout web_app
-```
-
-`package.json`'s `version` is the release name and nothing bumps it for you.
-It is shown throughout the app beside the commit precisely because it is the
-one fact here a human maintains: the version is what a release was *called*,
-the short SHA is what it *is*. If they disagree, believe the SHA.
-
-Never commit on `web_prod` directly — a commit there is a divergence that the
-next fast-forward will refuse, and the fix is a merge nobody wanted. If
-`--ff-only` fails, that has already happened; stop and say so rather than
-forcing it. **Do not push it because the work looks finished.** Standing
-instruction from the product owner: production moves on request, not on
-judgement.
 
 ---
 
-**Standing rule from the product owner: the mobile web layout is stable and
-frozen.** Do not change anything below the `lg:` breakpoint (the 402px
-mobile frame) unless the user explicitly asks for a mobile change. Desktop
-work goes in `lg:`-prefixed utilities (or an equivalent media query) only,
-and every desktop change is checked against a 402px viewport before it
-ships. "It looked like a harmless shared fix" is not an exception.
+# Aurelia — web client (v14 playground)
 
----
+React 19, Vite, TypeScript, Tailwind CSS v4, TanStack Query, Zod, Vitest.
 
 ## Running it
 
@@ -190,21 +130,19 @@ nothing and passes on a broken tree. Use the script.
 
 ```
 src/
-  pages/        one file per consumer screen (22)
-  admin/pages/  one file per admin module (18)
-  components/
-    chat/       the cockpit's own parts
-    ui/         everything shared
-  layouts/      AppLayout (drawer + shell), AdminLayout
+  pages/        one file per consumer screen
+  components/   chat/ (the cockpit's parts), ui/ (shared), wellness/, daily/, journeys/, system/
+  layouts/      AppLayout (drawer + shell)
+  v13/ v14/     the v14 design (v14 builds on v13 and on the cumulative v2–v8 code paths)
+  v10/store.ts, v12/photos.ts + store.ts, v15/events.ts   small helpers v14 still imports
+  brain/        the AI brain (mock); admin/data/ holds the models it reads (no admin screens)
   lib/          the catalogue and its helpers, plus http/storage/monitoring/queryClient
   api/          typed fetchers + Zod schemas + query keys, one file per /api resource
-  chat/         the cockpit's state (ChatSessionContext) and its pure data (thread, addOptions)
-  test/         Vitest setup
-  auth/         AuthContext + useSignInGate
-  demo/         the /__demo feature-flag console
-  guides/       /wiki (old /guide links redirect): the team wiki (feedback playbook, admin guideline, PRD overview, API contract, Research, Backend (old) + Artefact from docs/backend-old/, Design system)
-  designsystem/ the wiki's Design system tab (/wiki/design-system; /designsystem redirects): read live from figma-export.json and the components
-  styles/       tokens.css — GENERATED, see below
+  chat/         the cockpit's state (ChatSessionContext) and its pure data
+  auth/         AuthContext + RequireAuth
+  demo/         feature flags (FeatureFlags, modules) and the site lock; no /__demo console
+  versions/     always v14: readVersion() and useUiVersion() return 14; the staging bar shows v14
+  styles/       tokens.css — GENERATED, see below; versions.css keeps only the rules v14 matches
 api/            Vercel serverless endpoints; shared code in api/_lib (not routes)
 ```
 
@@ -340,86 +278,6 @@ with no localStorage. Every load starts signed out so the app opens on the case
 for itself. Right while the data is mock, wrong once an account holds history —
 a setting with an expiry date, not the session model.
 
-**Flag changes are local until you Publish.** `/__demo` keeps a local draft in
-localStorage *and* a published set in Upstash KV via `/api/config`. Toggling
-something — the site lock included — changes only your browser until you press
-Publish for everyone. Without `KV_REST_API_URL` + `KV_REST_API_TOKEN` the
-endpoint reports `configured: false`, Publish is disabled, and every visitor
-falls back to the defaults compiled into `modules.ts`.
-
-**`/api/config` is unauthenticated.** Anyone who finds it can POST a new flag
-set, the site lock included. Narrow by design — it only stores booleans — but
-it is another reason the lock is a courtesy and not a control.
-
-**Staging and production keep separate flag sets, and that took work.** One
-Upstash store sits behind every deployment of the project, so the original
-single key `aurelia:demo:config` would have meant pressing Publish on staging
-changed what the public site shows — the opposite of why staging exists.
-`api/config.ts` now derives its key from `VERCEL_ENV`: production keeps the
-bare key (so everything published before the split stayed put) and every other
-deployment appends its branch, `aurelia:demo:config:web_app`. `/__demo` prints
-the key the server reported next to the sync indicator, so which one Publish is
-about to write is never a guess. **The two flag sets do not sync** — publishing
-a scope on staging and expecting production to follow is the mistake this
-design makes possible; do it twice, deliberately.
-
-**`/__demo` is a feature-flag console, and flags persist in localStorage.** If a
-screen or a control is missing and the code plainly renders it, check the flags
-before debugging the component. `src/demo/modules.ts` is the registry; `built:
-false` means there is nothing behind it, `unreleased: true` means built but
-switched off.
-
-**A floating pen button over the app is the `annotations` flag, not a bug.**
-`/__demo`'s "Review annotations" card switches on `src/demo/annotations/`: a
-review overlay that only renders below 500px wide (`MOBILE_WEB_BREAKPOINT`)
-and never on `/__demo`. Like the site lock it is a tool around the demo, so
-it is kept out of `DEMO_MODULES` and Enable/Disable all skip it. If a
-screenshot from a phone has numbered yellow pins on it, this is why.
-
-**Annotations sync through `/api/annotations`, scoped per deployment the
-same way `/api/config` scopes flags.** A pin dropped on staging shows up in
-any other browser open to staging within one poll (15s); it does not show up
-on production, same reason the flag split exists. `localStorage`
-(`aurelia.demo.annotations`) is the offline cache and the whole-tool
-fallback when `KV_REST_API_URL`/`KV_REST_API_TOKEN` aren't set — same
-`configured: false` contract as the flags endpoint. The menu's bottom line
-says which mode it's in (`Synced…` / `Local only…` / `Sync error…`); believe
-that line over an assumption that a pin is visible to anyone else. The
-server does a last-write-wins overwrite of the whole set, no merge — two
-people dropping pins within the same debounce window can lose one, an
-accepted gap for a low-traffic internal tool. A `.txt` export is still how
-notes move between deployments or to someone outside them.
-
-**Pins are also scoped to the design version** (staging's v1/v2 switcher).
-Each pin stores `ui`; a screen shows only the pins written in the version
-it is in, and the list, count and delete-all are per version. Pins from
-before this existed are v1. Save .txt exports every version, each note
-tagged `design: vN`.
-
-**Click insights record every visitor's screens and taps, on by default.**
-`src/demo/insights/` sends `view`/`click` events to `/api/clicks` (same
-Upstash store and per-deployment key scoping as `/api/config`; localStorage
-fallback without KV), reviewed at `/__demo/insights`; append `?heatmap` to
-any URL to see that screen's taps (`?heatmap=elements` outlines elements).
-Since U034 each tap also describes the element — kind, section, selector,
-position on it, state, timing, rage/dead, and what it did in the next 700ms.
-It stores labels and positions, never field values — keep it that way. Flag `clickInsights` turns
-it off; like annotations it is kept out of `DEMO_MODULES`.
-
-**Home's closing network artwork has a Three.js twin, off by default.**
-`/__demo` → "3D network" swaps the PNG for `src/components/network3d/` (with a
-Motion sub-switch). It is *measured* from `aurelia-network.png` — node and
-line data in the generated `networkData.ts`, the figure is the PNG's own
-pixels on a relief — so do not retune colours by eye; re-run
-`scripts/network3d/` if the artwork changes. Colour management is disabled
-in that chunk on purpose: values go to the screen as sampled.
-
-**A shared password sits in front of the site, but not in front of `/__demo`.**
-The console that owns the switch stays open so nobody can shut themselves out of
-it — which also means that URL is a way around the lock for anyone who knows it.
-The lock defaults **on** and has to: a gate that fails open on a first load or an
-unreachable flag store is not a gate.
-
 **The lock is not security, and nothing behind it should depend on it being
 one.** The check runs in the browser and the password is inlined into the
 JavaScript bundle, so anyone willing to open devtools can read it or skip the
@@ -486,35 +344,6 @@ the whole tree to double quotes and semicolons and bury the next diff.
 
 ---
 
-**"I pushed that and I cannot see it" is usually the deploy, not the code.**
-`/__demo` opens with a **This build** panel — environment, commit, branch, and
-when it was built — so the question is answerable from the page. If the commit
-is behind the branch you pushed, the *deployment* is behind and clearing a cache
-will not help. If it matches and a screen still looks old, it is the browser.
-
-Since there are two sites, the panel leads with **Environment** — `Production`,
-`Staging` or `Local`, read from `VERCEL_ENV` at build time — because the two are
-identical from a screenshot and "it is not live yet" and "you are looking at
-staging" have the same symptom. Set `VITE_PRODUCTION_URL` and
-`VITE_STAGING_URL` on both Vercel projects and each panel grows a link to the
-other; leave them unset and the link is simply absent, which is right for a
-project with one deployment.
-
-**The same answer is in the app, not only in the console.** `BuildBadge` —
-`Staging · 0.1.0 · d135f24` — sits at the foot of the consumer drawer, at the
-foot of the admin sidebar, and in the `/__demo` header. All of it comes from
-`src/lib/build.ts`, the one place that reads the injected constants; nothing is
-inferred from the hostname, because a custom domain, a branch alias and a
-preview URL all resolve to the same deployment and guessing from any of them is
-how a badge ends up confidently wrong.
-
-**The badge does not link to `/__demo`, and must not.** That console sits
-outside the password so nobody can shut themselves out of the switch, which
-makes its URL a way around the gate — linking it from the drawer would hand
-that to every visitor. Staging gets the loud brand chip and production a quiet
-grey one: production is the normal state of affairs, and being on the rehearsal
-copy without noticing is the mistake worth interrupting for.
-
 `vercel.json` sends `index.html` with `must-revalidate` and `/assets/*` as
 `immutable`, so a browser can no longer pin itself to an old build. **That file
 takes no comments of any kind** — Vercel validates it against a strict schema
@@ -536,134 +365,21 @@ Explain the config here instead.
 - ~~Sign-out is unreachable from anywhere in the UI.~~ Fixed: it lives on
   `/settings`, reached by the gear on your own profile.
 
----
-
-## The other documents
-
-`CLAUDE.md` is the short, authoritative version for engineering conventions on
-this branch. Five longer documents sit beside it in `docs/`, each written for
-one reader and kept identical on all three branches:
-
-| File | For | What it holds |
-| --- | --- | --- |
-| `docs/FOR-BACKEND.md` | a backend engineer | Every data shape the clients already model, the endpoints they imply, what is mock, and the six decisions the backend is blocked on. |
-| `docs/FOR-MOBILE.md` | a mobile engineer | The Flutter client at length: toolchain, running on an emulator and a real iPhone, the architecture and why, and every trap with the symptom it produces. |
-| `docs/FOR-PRODUCT.md` | a product manager | What works, what only looks like it works, the decisions already made and their reasons, the undesigned states, and the open questions. |
-| `docs/FOR-AI-AGENT.md` | an automated agent | Orientation for a cold start: the four facts that invalidate the obvious approach, the standing rules, and how to verify honestly. |
-| `docs/FOR-FRONTEND-READINESS.md` | whoever sequences FE work before launch | Three parts, all about the consumer site: what a real end user hits first, the engineering work underneath it, and a risk register for when real AI and a real backend replace the mock cockpit and catalogue — written for a project still finalizing scope with no developer seated yet. |
-
-`docs/PRD.md` remains the requirements document and
-`docs/DESIGN-SYSTEM-HISTORY.md` the token log. Update the relevant one in the
-same commit as the change.
-
-**`docs/CHANGE-LOG.md` is a fifth, and it is not optional.** Every change, on
-any of the four branches, gets an entry — what changed and which branch(es)
-it actually reached, in the same commit. `web_prod` moves only on request and
-is expected to run behind; `web_app` and `mobile_app` do not diverge from
-each other for long without a reason, and this is the file that says whether
-one currently does. Skipping it is how "did mobile get the thing web has"
-turns back into a question nobody can answer without diffing four branches by
-hand — which is exactly how `mobile_app`'s `PRD.md` was found to have quietly
-drifted two sections behind.
 
 ---
 
-## Where the product decisions live
+## Design version
 
-Behaviour that looks arbitrary in the source usually is not — the reasoning is
-in `docs/PRD.md`. Two examples: the sign-in ask lands on send rather than on the
-first keystroke, and the password-reset confirmation must not reveal whether an
-address is registered. If you are about to change one of those, read the entry
-first.
+This branch keeps **design v14 only**. `src/versions/versions.ts` pins it:
+`data-ui-version` is always `14`, `useUiVersion()` returns 14, and the staging
+bar's Design chip offers only v14. Versions were cumulative, so code still
+checks `useUiVersion() >= N` and `useV13()` / `useV14()`; those paths are what
+v14 renders. v14 has the ask bar docked above the tabs on every menu, the new
+Progress (one answer, one thing to do, three quiet rows) and the
+"Try the journey" prototype (`src/v14/proto`).
 
----
-
-## Update log (every request, with rollback)
-
-`docs/UPDATE-LOG.md` is the per-request ledger: ID, commit, push time,
-request, the interpretation or assumption made when the ask was abstract,
-files, before → after, and how to revert that one update. Each update's code
-diff is also saved as `docs/update-log/patches/U###-<commit>.patch`. **Every
-change gets an entry and a patch in the same push**, alongside
-`docs/CHANGE-LOG.md`. Revert one update with `git revert --no-commit <commit>`
-then `git checkout HEAD -- docs/` so the logs survive.
-
-## Work journal (every request, code or not)
-
-`docs/WORK-JOURNAL.md` records **every request** — questions answered,
-analyses, proposals, discussions, decisions still open, operational steps —
-not only code. Standing instruction from the product owner (2026-10-20):
-nothing is left unrecorded. Each request gets a J-entry in the same push; one
-that changed code also gets its U-entry here and the J-entry links to it.
-Anything waiting on a decision goes into the journal's **Open items** table
-until decided. No secrets (pairing codes, passwords) in it.
-
-**Every request and change is also in `docs/HANDOFF.md`** (owner, J109): its
-§17 copies each J row and U row in the same push, and **§4 is rewritten with
-every request** (owner, J214: it must never fall behind); its "State as of
-J### / U###" line must name the latest J and U, or `npm run check` fails. `src/guides/records.test.ts` fails `npm run check` when an id in
-the journal or the update log is missing from it.
-
-**What the agent learns goes into `docs/AI-KNOWLEDGE.md`** (owner, J129): the
-short, current knowledge another AI needs: people, release rules, state,
-positions taken, traps. Update it on every request, rewriting stale lines, and
-move its "Covers up to J###" line; the same test fails when it is behind.
-
-**Every request or change has its own `.md` file** (owner, 2026-12-10, J348):
-`docs/requests/J###-<short-slug>.md`, one per journal entry, with the U### in its
-header when code changed, using the fixed template in `docs/requests/README.md`
-(original request, interpretation, what was done, files and pages, staging
-location, goal / baseline / done when, results, verification, commits, open
-questions, related documents). Create it in the same push as the J-entry and add
-it to `docs/requests/INDEX.md` (newest first). `src/guides/records.test.ts` fails
-`npm run check` when a journal id from J300 on has no file or is missing from the
-index. Write "the business owner" and role names, no secrets.
-
-## Design versions (staging, and production since U054)
-
-`src/versions/versions.ts` lists switchable design versions; the picker sits
-in `StagingBar`, a 28px bar fixed to the top of every page on staging (it
-offsets `h-dvh`/sticky layouts via `--staging-bar` in `versions.css`), and shows a "what changes" dialog before applying. A
-version is a set of rules scoped under `:root[data-ui-version='N']` in
-`src/styles/versions.css`, so v1 (no attribute) is always the app unchanged.
-Production opens on `PRODUCTION_VERSION` — **v5 since U075 (2026-11-13)**, v4 from U052 (on request, 2026-10-27; it was v2 from U020). **Since U054 (on request, 2026-10-28) production has the bar and picker too**, with a grey chip: a browser that picks another version keeps it, everyone else gets `PRODUCTION_VERSION` (`DEFAULT_VERSION` in `versions.ts`; staging's default is still v1). The product owner called this temporary, to be cleaned up later. Pins on production still ignore the version (`IS_PRODUCTION` in `DemoAnnotator`). **Since U075 production offers three versions with its own numbers** — `PRODUCTION_VERSIONS` in `versions.ts`: production v1 = staging v3, v2 = staging v4, v3 = staging v5 (the default). From U055 to U075 it was two: v1 = staging v4, v2 = staging v5. Only the labels differ: `data-ui-version`, `useUiVersion()`, the stored choice and click insights all carry the staging id, so "prod v3" shows up as 5 in the data. Re-point the mapping there; nothing else knows production's numbers. New experiments go
-in as a new version first; promoting one to the default is a separate,
-explicit step. Versions are cumulative since U038: v2's CSS is scoped
-`:root[data-ui-version]` (any version above 1) and code checks
-`useUiVersion() >= N`, so **v3 = v2 + the change sheet summary and builds kept
-in the thread**.
-**v4 = v3 + first-run onboarding** (U047): `/welcome`, shown after a first
-sign-in/sign-up on a browser (`aurelia.onboarding` in localStorage — there
-are no accounts); Settings → Replay onboarding runs it again.
-**v4 also carries the J039 first-time fixes (U050):** a sentence typed on Home
-pre-fills onboarding and becomes the first brief; every path opens a thread of
-the person's own (never the demo one) whose deck follows their goal; the free
-limit counts only after the first build; the first build starts a five-chapter
-journey (`lib/journey.ts`, `aurelia.journey`) — the player asks "How do you feel
-now?" instead of showing demo progress, offers a calendar (.ics) reminder, and
-signed-in Home leads with the next chapter and drops the marketing blocks;
-Quick Start Play plays before sign-in; Connect starts all off.
-**v4 also carries the J038 simplification (U051, D1–D7):** below `lg` four
-bottom tabs (`components/ui/TabBar.tsx`) — Create (`/home`), Discover
-(`/explore`), Progress (`/wellness`), Me (`/profile`) — replace the hamburger
-(every `aria-label="Open menu"` is hidden by `versions.css` in v4; the chat has
-Back instead); the desktop sidebar names the same four. Library is
-`/sessions` (Created / Played, edit only your own); the coin balance shows only
-in Me, Invite and a challenge (`CoinPill always`); `/progress/:slug` redirects
-to Session details or Analysis; others' player sheet is one Recreate + Session
-details; the chat's deck opens the "+" sheet as the one list of changes. The
-v4 CSS is written for `data-ui-version='4'` exactly — a v5 that keeps the tabs
-must widen it — v5 does (`:is([data-ui-version='4'],[data-ui-version='5'])`).
-**v5 = v4 + the first real user interviews (U053, J049), staging only:**
-progress told in words from the person's own check-ins (`FeelingProgress`,
-`feelingSummary`) with no sample analytics anywhere; a Why? on each suggested
-change; the wearable asked for in onboarding (`aurelia.onboarding.wearable`,
-example readings until a backend exists); a journal in `aurelia.journey`;
-community without ranks. Production stays on v4 until asked.
-**v6 = v5 + Data sources as one list with a connect flow, and Progress analytics read from the AI brain (U178), staging only** (`RELEASES.uiV6`; not in `PRODUCTION_VERSIONS`).
-**v7 = v6 + the Coach Planner (U182), staging only** (`RELEASES.uiV7`; not in `PRODUCTION_VERSIONS`): Progress → Plan, up to 3 StateFlips with game plans from the chapter time model, re-planned after each check-in.
-**v14 = v13 + a new Progress (U285) and one ask bar on every menu (U289)**, staging only (`RELEASES.uiV14`; `useV14()`, `src/v14/`): `AskDockV14` sits above the tab bar on Create (after the hero composer scrolls away), Discover, Progress and Me, sticky in the page flow; words and rules in `src/v14/askDock.ts`.
-**v15 = v14 + guided journeys (U291)**, staging only (`RELEASES.uiV15`; not in `PRODUCTION_VERSIONS`; `useV15()`, `src/v15/`; `useV13()` and `useV14()` are true on 15, `isV9Branch` excludes it, and every `[data-ui-version='14']` CSS selector also lists 15): Create opens with Start your first StateFlip (`/start`: two questions, one StateFlip with why and what it takes, Begin plays chapter 1); five milestones from the plan (`milestones.ts`) as a path on Progress with a moment when one is reached; coach moments (`coach.ts`: missed night, stall, streak, tonight) at the top of Create and Progress and as the chat's first message; journey events in system language (`events.ts`, click insights `type: 'event'`) with funnels in `/__demo/insights`. `?journey=new|first|tonight|streak|missed|stall|easier|halfway` loads a labelled review sample. Scored on the Dashboard as design 15 (the live design's walk plus `V15_OFFERS`, assumed effects).
-**v8 = v7 + a card-based, simple consumer experience (U222), staging only** (`RELEASES.uiV8`; not in `PRODUCTION_VERSIONS`): the "Your journey" story, the recommended-needs swipe deck, short copy on Plan and Data sources, each feature wired to an MVP metric target.
-**v9 = v8 + simplicity (U244, A93), staging only** (`RELEASES.uiV9`; not in `PRODUCTION_VERSIONS`): onboarding in three questions, no coins, one Progress view, share only from the journey story, about two thirds fewer words. v8's CSS is widened to `:is([data-ui-version='8'], [data-ui-version='9'])`; v9's own rules are `[data-ui-version='9']` and, since U261, v10 (`:is('9','10')`; v8's and the tab bar's lists include 10 too).
-**v10 = v9 + the seven approved features on screen (U261, J350; A99), staging only** (`RELEASES.uiV10`; not in `PRODUCTION_VERSIONS`; code checks `useV10()` in `src/v10/useV10.ts` = `useUiVersion() >= 10 && RELEASES.uiV10`): onboarding is the first chapter in three minutes (three questions, crisis → route to care with no session, clarify question, honest wait on the Fast preset's timing, ready-made chapter after 40 s); a plan for every brief on Create and in chat; the check-in that steers in a portalled sheet over your own chapter (fills the daily check-in, once a day kept); pace, one reminder (.ics) and health notes in Settings; Get help now (`/help-now`, no sign-in) in Me and chat; safety notes on Session details; proactive chat opens with the plan chapter; Progress's story is the monthly recap (example month until three own check-ins). The screens live in `src/v10/` and are only ever `lazy()`-imported, because they import the AI brain (`src/brain`); pages may statically import only `useV10` and `store` (tested in `src/versions/v10.test.ts`). Admin → v10 before / after.
+Removed on this branch (they still exist on `web_app`): the admin CMS screens,
+the /wiki, the design-system tab, /simulator, the landing wireframes, the
+playground override build, `/__demo` and its insights/annotation overlays,
+the 3D network, design versions 1–13 and 15 as choices (and their v9–v12/v15
+screens), and the scripts, tests and public files that only served them.
