@@ -19,6 +19,14 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-17 — Simulation Board: app-like phone, autoplay, show all (U293, J399)
+
+Admin, staging only:
+
+- U293 (J399): `/admin/simulation`'s phone now reads like the app's chat with an action label and a distinct UI per action type; autoplay through the whole journey (countdown, 1×/2×/4×, previous/next, Replay, Show all); All chapters is one continuous chat; Behind the scenes follows and jumps the replay and is a drawer on mobile. Data unchanged.
+
+Reached: `web_app` and `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-17 — Admin Simulation Board (U292, J398)
 
 Admin, staging only:
