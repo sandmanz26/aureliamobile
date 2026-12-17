@@ -19,6 +19,14 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-17 — Design v15: the player from the business owner's markup (U295, J401)
+
+Consumer, staging only (design v15):
+
+- U295 (J401): the player's cover fades into a panel in the cover's own colour; one Play/Pause; the script line over the fade; big time left, thin bar, title and chapter context; the sparkle opens a small chat with a context chip; paused shows Finish and × Discard. v1–v14 unchanged.
+
+Reached: `web_app` and `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-17 — Simulation Board: the real Aurelia chat, real time, builds (U294, J400)
 
 Admin, staging only:

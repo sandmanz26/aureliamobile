@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J401 | 2026-12-17 | [Design v15: the player from the business owner's markup](J401-v15-player.md) | The business owner, relayed by the product owner | U295 |
 | J399 | 2026-12-17 | [Simulation Board: app-like phone, autoplay, show all](J399-simulation-board-autoplay.md) | The product owner | U293 |
 | J398 | 2026-12-17 | [Admin Simulation Board](J398-admin-simulation-board.md) | The product owner | U292 |
 | J397 | 2026-12-17 | [Simulation board v8: plain outcome names, a phone UI per chapter](J397-simulation-board-v8-phone-ui.md) | The product owner | none |
