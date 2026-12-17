@@ -1,4 +1,4 @@
-# Simulation board (J390, J391, J392, J393, J394)
+# Simulation board (J390, J391, J392, J393, J394, J395)
 
 **Version 4 (current, J393) is in [`v4/`](v4/README.md).** Versions 3 (the 10 hand-written persona chats below) and 2 (the canvas) are superseded and kept for the record.
 

@@ -85,6 +85,12 @@ details.more{margin-top:6px}details.more>summary{cursor:pointer;list-style:none;
 details.more>summary::-webkit-details-marker{display:none}details.more>summary:before{content:"ⓘ"}details.more[open]>summary{background:var(--soft)}
 details.more>div{margin-top:8px;padding:10px 12px;background:var(--soft);border-radius:10px;display:grid;gap:3px}
 .chline{font-size:13px;color:var(--ink2);margin:2px 0 8px}
+.plist{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px}
+.prow{display:grid;grid-template-columns:150px minmax(80px,1fr) 70px 130px minmax(0,1.6fr);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:0}
+.pbar{height:10px;border-radius:9px;background:var(--soft);overflow:hidden}.pbar i{display:block;height:100%;border-radius:9px}
+.po{font-size:13px}.pw details.more{margin-top:4px}
+@media(max-width:760px){.prow{grid-template-columns:1fr auto;gap:4px 10px}.prow .pbar{grid-column:1/-1}.prow .pw{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -138,8 +144,14 @@ $('truth').innerHTML='<b>What is real, what is simulated, what is ours.</b><div 
   'Personas: 10 (Maya, Tomás, Siti, Ken, Lina, Arjun, Sofia, Budi, Grace, Hana). StateFlips: sleep, stress, anxiety, low mood. '+
   'Brain plan (all four the same shape): '+sl.planChapters+' chapters, StateFlip at chapter '+sl.flipChapter+', about '+sl.days+' days; Mood 1–9, Habit 10–22, Skill 23–40; deloads at '+sl.deloads.join(', ')+'.</div>';
   h+='<div class="grid g4" style="margin-top:12px">'+[['flip','Reached StateFlip'],['going','Still going'],['drop','Dropped'],['care','Care route']].map(function(x){return '<div class="card stat"><b class="o-'+x[0]+'">'+t[x[0]]+'</b>'+x[1]+'</div>'}).join('')+'</div>';
-  h+='<h3>Results per persona</h3><div class="tscroll"><table><tr><th>Persona</th><th>Goal</th><th>Chapters reached</th><th>Outcome</th><th>Stopped at</th><th>Rule that caused it</th><th>Answered / asked</th><th>AKPs received</th></tr>'+
-  P.map(function(p){var a=asks(p);return '<tr><td><a href="#personas" data-p="'+p.id+'">'+esc(p.name)+'</a></td><td>'+FL[p.plan.key]+'</td><td>'+p.chapters.filter(function(c){return c.play.ok}).length+' played of '+p.chapters.length+' opened</td><td class="o-'+p.end.outcome+'">'+OUT[p.end.outcome]+'</td><td>Ch '+p.end.ch+'</td><td class="small">'+esc(p.end.rule.split(';')[0])+'</td><td>'+a[0]+'/'+a[1]+'</td><td class="small">'+dimStr(akpCount(p))+'</td></tr>'}).join('')+'</table></div>';
+  var shortWhy=function(p){var r=p.end.rule||'';if(p.end.outcome==='flip')return 'Finished the plan';if(/referral/.test(r))return /twice/.test(r)?'Safety rule: very low mood twice':'Safety rule: mood fell 3 check-ins in a row';if(p.clash)return 'Missed 3 days: reminders came at kids’ bedtime';if(/unanswered/.test(r)&&p.end.ch===1)return 'Skipped the first question, then missed 3 days';if(/missed/.test(r))return 'Missed 3 days in a row';return r.split(';')[0]};
+  var col={flip:'var(--ok)',care:'var(--care)',drop:'var(--bad)',going:'var(--accent)'};
+  h+='<h3>Results per persona</h3><div class="plist">'+P.map(function(p){var a=asks(p),n=p.end.ch,tot=40,w=Math.min(100,Math.round(100*n/tot));
+   return '<div class="prow"><div class="pn"><a href="#personas" data-p="'+p.id+'"><b>'+esc(p.name)+'</b></a><span class="muted small"> · '+FL[p.plan.key]+'</span></div>'+
+   '<div class="pbar" title="Chapter '+n+' of '+tot+'"><i style="width:'+w+'%;background:'+col[p.end.outcome]+'"></i></div>'+
+   '<div class="pch small">Ch '+n+'/'+tot+'</div>'+
+   '<div class="po o-'+p.end.outcome+'">'+OUT[p.end.outcome]+'</div>'+
+   '<div class="pw small">'+esc(shortWhy(p))+'<details class="more"><summary>Details</summary><div><div><span class="k">Rule</span>'+esc(p.end.rule)+'</div><div><span class="k">Answered</span>'+a[0]+' of '+a[1]+' actions that asked for a reply</div><div><span class="k">AKPs</span>'+dimStr(akpCount(p))+'</div></div></details></div></div>'}).join('')+'</div>';
   h+='<div class="grid g3" style="margin-top:12px"><div class="card"><b>Answered by type</b><table>'+Object.keys(sm.byUi).map(function(k){return '<tr><td>'+k+'</td><td>'+sm.byUi[k][0]+'/'+sm.byUi[k][1]+'</td><td>'+pct(sm.byUi[k])+'</td></tr>'}).join('')+'</table></div>'+
   '<div class="card"><b>Answered by stage</b><table>'+['mood','habit','skill'].map(function(k){var v=sm.byStage[k]||[0,0];return '<tr><td>'+k[0].toUpperCase()+k.slice(1)+'</td><td>'+v[0]+'/'+v[1]+'</td><td>'+pct(v)+'</td></tr>'}).join('')+'</table><div class="small muted">“Confirm” counts as answered when the persona started the chapter on the first offer.</div></div>'+
   '<div class="card"><b>Coverage</b><div style="font-size:22px;font-weight:800">'+sm.covered+'/100</div>Business-owner actions placed on brain chapters for all four StateFlips. <a href="#coverage">Coverage table</a><br><span class="small muted">'+sm.reached+'/100 were actually sent to at least one persona in this run.</span></div></div>';
