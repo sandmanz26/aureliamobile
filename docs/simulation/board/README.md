@@ -31,3 +31,4 @@ Source of the private artifact "Aurelia simulation board", https://claude.ai/art
 Iteration 2 (proposed, not run): timing and reminders follow what the person said (bedtime, shifts, kids) and missed nights never ask to catch up; re-run the same 10 personas. For the version 2 canvas: Change only the playbook in `sim.js` (one hypothesis per iteration); the persona panel (8 groups x 25 per StateFlip) stays fixed. Iteration 2 (proposed, not run): a lighter start for chapters 1 to 3, a shorter first chapter and a check-in at the person's own evening hour.
 
 Every weight is an assumption: the board says "simulated, not real users", and so must anything quoted from it.
+- **Iteration 2 (J403, U297):** `iteration2/`: bad state per persona, plans from `planForBadState`, slot-1 chips with say more, and a control run. See its README.

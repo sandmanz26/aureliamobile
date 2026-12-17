@@ -43,14 +43,16 @@ import {
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { PageHeader } from '../components/ui'
 import {
-  FLIP_CHAPTER,
   GOALS,
   ITERATIONS,
   NEXT_ITERATION,
   OUTCOMES,
   OUTCOME_ORDER,
-  STAGES,
   STEP_LABEL,
+  loadIteration,
+  planLength,
+  planOf,
+  stagesFor,
   akpCounts,
   akpsReceived,
   findings,
@@ -67,6 +69,7 @@ import {
   type SimData,
   type StepState,
 } from '../data/simulation/simulation'
+import { attribution, compareRows, findingsVs, fmtCounts, slotOneRates, type Effect } from '../data/simulation/compare'
 import { SPEEDS, prefersReducedMotion, useAutoplay, type AutoAction, type AutoState } from '../data/simulation/autoplay'
 import { dayLabel, routineOf } from '../data/simulation/timeline'
 import { BUILD_AGENTS, BUILD_LABEL, clockAt, toAllScreen, toScreen, withBuilds, type SimScreen, type SimStep } from '../data/simulation/toThread'
@@ -75,7 +78,7 @@ import { SIM_FRAME_URL, SIM_READY, SIM_SCREEN, isFromFrame } from '../../sim/pro
 /**
  * Admin → Simulation Board (U292, J398): the main place to read a simulation iteration.
  * Summary on top (outcome bar, what we learnt), then a master–detail: a dense persona list on the
- * left and, on the right, the persona's 40-chapter timeline, a phone that replays the chapter's chat
+ * left and, on the right, the persona's timeline (40 chapters in iteration 1, the bad state's own plan from iteration 2), a phone that replays the chapter's chat
  * and the "Behind the scenes" list numbered to match. The data is lazy-loaded per iteration.
  */
 
@@ -198,8 +201,11 @@ function OutcomeBar({ d, onPick }: { d: SimData; onPick: (id: string) => void })
   )
 }
 
-function Learnt({ d, onCite }: { d: SimData; onCite: (persona: string, ch: number) => void }) {
-  const F = useMemo(() => findings(d), [d])
+function Learnt({ d, base, onCite }: { d: SimData; base: SimData | null; onCite: (persona: string, ch: number) => void }) {
+  const { F, next } = useMemo(() => {
+    if (d.control && base) { const v = findingsVs(base, d); return { F: v.findings, next: v.next } }
+    return { F: findings(d), next: NEXT_ITERATION }
+  }, [d, base])
   return (
     <div>
       <ul className="grid gap-8 sm:grid-cols-3">
@@ -224,9 +230,62 @@ function Learnt({ d, onCite }: { d: SimData; onCite: (persona: string, ch: numbe
       </ul>
       <p className="mt-8 flex items-start gap-6 text-12 text-adm-ink">
         <SkipForward size={14} className="mt-2 shrink-0 text-adm-brand-ink" aria-hidden="true" />
-        {NEXT_ITERATION}
+        <span data-sim-next>{next}</span>
       </p>
     </div>
+  )
+}
+
+/* ------------------------------------------------- compare with iteration 1 */
+
+function EffectLine({ label, e, tip }: { label: string; e: Effect; tip: string }) {
+  return (
+    <li className="flex flex-wrap items-baseline gap-x-6">
+      <b className="font-semibold text-adm-ink">{label}</b>
+      <span className="tabular-nums">{fmtCounts(e.from)} → {fmtCounts(e.to)}</span>
+      <span className="text-adm-muted">· {e.changed.length} changed{e.changed.length ? `: ${e.changed.map((x) => x.name).join(', ')}` : ''}</span>
+      <InfoTip label={label}>{tip}</InfoTip>
+    </li>
+  )
+}
+
+/** Iteration 2 on: outcome before → after per persona, and the split between the brain model and the playbook. */
+function CompareRow({ base, d, onPick }: { base: SimData; d: SimData; onPick: (id: string) => void }) {
+  const rows = useMemo(() => compareRows(base, d), [base, d])
+  const a = useMemo(() => attribution(base, d), [base, d])
+  const r = useMemo(() => slotOneRates(d), [d])
+  return (
+    <section aria-label="Compare with iteration 1" data-sim-compare className="rounded-8 border border-adm-line bg-adm-surface px-12 py-10">
+      <h2 className="text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">Compare with iteration 1</h2>
+      <ul className="mt-6 flex flex-wrap gap-4" aria-label="Outcome before and after, per person">
+        {rows.map((x) => {
+          const B = OUTCOME_ICON[x.before.outcome]
+          const A = OUTCOME_ICON[x.after.outcome]
+          const same = x.before.outcome === x.after.outcome
+          return (
+            <li key={x.id}>
+              <button
+                type="button"
+                onClick={() => onPick(x.id)}
+                title={`${x.name}: ${OUTCOMES[x.before.outcome].label} at ch ${x.before.ch}/${x.before.len} → ${OUTCOMES[x.after.outcome].label} at ch ${x.after.ch}/${x.after.len} (control: ${OUTCOMES[x.control.outcome].label}, ch ${x.control.ch})`}
+                className={`inline-flex h-24 items-center gap-4 rounded-full border px-8 text-11 font-medium hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-adm-s1 ${same ? 'border-adm-line text-adm-ink-2' : 'border-adm-ink text-adm-ink'}`}
+              >
+                {x.name}
+                <B size={12} className={OUTCOME_TEXT[x.before.outcome]} aria-label={OUTCOMES[x.before.outcome].label} />
+                <span aria-hidden="true">→</span>
+                <A size={12} className={OUTCOME_TEXT[x.after.outcome]} aria-label={OUTCOMES[x.after.outcome].label} />
+                <span className="tabular-nums text-adm-muted">{x.after.ch}/{x.after.len}</span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+      <ul className="mt-8 space-y-2 text-12 text-adm-ink-2" aria-label="Attribution">
+        <EffectLine label="Brain-model effect" e={a.brain} tip={`Iteration 1 → iteration 2-control: the same playbook on the new bad-state plans. Counts are goal/safety/stopped. ${d.control?.label ?? ''}`} />
+        <EffectLine label="Playbook effect" e={a.playbook} tip="Iteration 2-control → iteration 2: the same plans, slot 1 as chips with an optional say more. Counts are goal/safety/stopped." />
+        <li className="tabular-nums">Slot 1 answered: typed {r.typed[0]}/{r.typed[1]} (control) → chips {r.chips[0]}/{r.chips[1]} · {r.saidMore} said more</li>
+      </ul>
+    </section>
   )
 }
 
@@ -284,9 +343,9 @@ function PersonaList({ d, selected, onSelect }: { d: SimData; selected: string; 
                   </span>
                   <span className="mt-2 flex items-center gap-6">
                     <span className="h-4 flex-1 overflow-hidden rounded-full bg-adm-line">
-                      <span className={`block h-full ${OUTCOME_BG[p.end.outcome]}`} style={{ width: `${(100 * p.end.ch) / FLIP_CHAPTER}%` }} />
+                      <span className={`block h-full ${OUTCOME_BG[p.end.outcome]}`} style={{ width: `${(100 * p.end.ch) / planLength(p)}%` }} />
                     </span>
-                    <span className="text-[10px] tabular-nums text-adm-muted">{p.end.ch}/40</span>
+                    <span className="text-[10px] tabular-nums text-adm-muted">{p.end.ch}/{planLength(p)}</span>
                   </span>
                 </span>
                 <O size={15} className={OUTCOME_TEXT[p.end.outcome]} aria-label={OUTCOMES[p.end.outcome].label} />
@@ -320,6 +379,7 @@ function PersonaHeader({ p }: { p: Persona }) {
           <Clock size={14} className="mt-1 shrink-0" aria-hidden="true" />
           <span>{routineOf(p).summary} <span className="rounded-full bg-adm-warning/18 px-6 text-11 font-medium text-adm-ink">assumed routine</span></span>
         </p>
+        {p.badState && <BadStateChips p={p} />}
         <p className="mt-4 flex flex-wrap gap-4">
           {p.traits.map((t) => (
             <span key={t} className="rounded-full bg-adm-hover px-8 py-2 text-11 text-adm-ink-2">{t}</span>
@@ -331,19 +391,35 @@ function PersonaHeader({ p }: { p: Persona }) {
           <O size={14} aria-hidden="true" /> {OUTCOMES[p.end.outcome].label}
           <InfoTip label="this outcome">{p.end.rule}</InfoTip>
         </span>
-        <span className="text-adm-ink-2">{reasonFor(p)} · ch {p.end.ch}/40</span>
+        <span className="text-adm-ink-2">{reasonFor(p)} · ch {p.end.ch}/{planLength(p)}</span>
         <span className="text-adm-ink-2"><b className="text-adm-ink tabular-nums">{akpsReceived(p)}</b> AKPs received</span>
       </div>
     </div>
   )
 }
 
-function Timeline({ p, current, onPick }: { p: Persona; current: number; onPick: (n: number) => void }) {
+const SEVERITY_TONE: Record<string, string> = { mild: 'bg-adm-good/15 text-adm-good-ink', moderate: 'bg-adm-warning/18 text-adm-ink', severe: 'bg-adm-critical/15 text-adm-critical-ink' }
+
+/** Iteration 2 on: the persona's bad state (StateFlip · severity · trigger) and the length of the plan it gives. */
+function BadStateChips({ p }: { p: Persona }) {
+  const b = p.badState!
+  return (
+    <p data-sim-badstate className="mt-4 flex flex-wrap items-center gap-4 text-11">
+      <span className="rounded-full bg-adm-brand-soft px-8 py-2 font-medium text-adm-ink">{GOALS[p.flip]} · {b.flipId}</span>
+      <span className={`rounded-full px-8 py-2 font-medium ${SEVERITY_TONE[b.severity] ?? ''}`}>{b.severity}</span>
+      {b.trigger && <span className="rounded-full bg-adm-hover px-8 py-2 text-adm-ink-2">{b.triggerLabel ?? b.trigger}</span>}
+      <span className="rounded-full border border-adm-line px-8 py-2 tabular-nums text-adm-ink-2">plan {planLength(p)} ch · ~{p.plan.days} days</span>
+      {b.why && <InfoTip label="why this bad state">{b.why}</InfoTip>}
+    </p>
+  )
+}
+
+function Timeline({ p, stages, current, onPick }: { p: Persona; stages: { id: string; label: string; from: number; to: number }[]; current: number; onPick: (n: number) => void }) {
   const t = useMemo(() => timeline(p), [p])
   return (
     <div>
-      <div className="grid gap-2" style={{ gridTemplateColumns: 'repeat(40, minmax(0, 1fr))' }}>
-        {STAGES.map((s) => (
+      <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${t.length}, minmax(0, 1fr))` }}>
+        {stages.map((s) => (
           <span
             key={s.id}
             className="truncate rounded-2 bg-adm-hover px-2 text-center text-[10px] font-medium text-adm-ink-2"
@@ -467,7 +543,7 @@ const ACTION: Record<string, { label: string; icon: LucideIcon }> = {
 function actionOf(s: SimStep | undefined, name: string): { label: string; icon: LucideIcon } | null {
   if (!s) return null
   switch (s.k) {
-    case 'ai': return ACTION[s.e.ui] ?? ACTION.say
+    case 'ai': return s.e.sayMore ? { label: 'Asks · chips + say more', icon: MessageCircleQuestionMark } : ACTION[s.e.ui] ?? ACTION.say
     case 'user': return { label: s.kind === 'typed' ? `${name} types a reply` : `${name} taps a reply`, icon: s.kind === 'typed' ? Keyboard : MessageCircle }
     case 'silent': return { label: `${name} didn’t answer`, icon: MessageCircleOff }
     case 'reminder': return { label: 'Reminder', icon: Bell }
@@ -489,7 +565,7 @@ function ActionTag({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
 /** Steps for one chapter as the phone shows them: the thread, the derived builds, and a closing card on a StateFlip. */
 function stepsOf(p: Persona, c: Chapter): SimStep[] {
   const s = thread(p, c)
-  if (c.n === p.end.ch && p.end.outcome === 'flip') s.push({ k: 'end', outcome: 'flip', text: `${p.name} played all ${FLIP_CHAPTER} chapters and reached the StateFlip.` })
+  if (c.n === p.end.ch && p.end.outcome === 'flip') s.push({ k: 'end', outcome: 'flip', text: `${p.name} played all ${planLength(p)} chapters and reached the StateFlip.` })
   return withBuilds(c, s)
 }
 
@@ -741,7 +817,9 @@ function AllChapters({ p, onOpen }: { p: Persona; onOpen: (n: number) => void })
 /* ------------------------------------------------------- how it was built */
 
 function HowBuilt({ d, p }: { d: SimData; p: Persona }) {
-  const plan = d.plans[p.flip]
+  const plan = planOf(d, p)
+  const len = planLength(p)
+  const shapes = Object.keys(d.plans).length
   const covered = d.coverage.filter((c) => Object.values(c.planned).every((x) => x.length)).length
   const reached = d.coverage.filter((c) => c.reached.length).length
   return (
@@ -756,14 +834,15 @@ function HowBuilt({ d, p }: { d: SimData; p: Persona }) {
             <li><b>Assumed:</b> talk, tap and play chances per person, and the message wording per action.</li>
             <li><b>Assumed (U294):</b> each person’s daily routine and so every clock time in the phone (day 1 is a Monday; chat in their evening window, the chapter at bedtime or their slot, the check-in right after, insights next morning, reminders at the plan’s 21:00 unless moved). Build cards are derived only where certain: chapter 1 is created, every tweak with a swap rebuilds, each next chapter is prepared before it is offered.</li>
           </ul>
-          <h4 className="mt-8 font-semibold text-adm-ink">20 → 40 chapters</h4>
-          <p>Each of the business owner’s stages (Mood 1–7, Habit 8–14, Skill 15–20) goes on the brain’s stage of the same name; extra brain chapters repeat the one before (deloads first). His chapter 20 always lands on 40. Strip for {GOALS[p.flip].toLowerCase()}:</p>
-          <div className="mt-4 grid gap-1" style={{ gridTemplateColumns: 'repeat(40, minmax(0, 1fr))' }} aria-label="Business-owner chapter for each brain chapter">
-            {Array.from({ length: 40 }, (_, i) => {
-              const m = plan.map[String(i + 1)]
+          <h4 className="mt-8 font-semibold text-adm-ink">20 → {len} chapters</h4>
+          <p>Each of the business owner’s stages (Mood 1–7, Habit 8–14, Skill 15–20) goes on the brain’s stage of the same name; extra brain chapters repeat the one before (deloads first). {d.control ? 'Where a stage has fewer brain chapters than his, one brain chapter carries several of his in order (merged, shown with +); a stage the plan starts past hands its chapters to the next.' : ''} His chapter 20 always lands on {len}. Strip for {p.badState ? `${p.name}’s plan` : GOALS[p.flip].toLowerCase()}:</p>
+          <div className="mt-4 grid gap-1" style={{ gridTemplateColumns: `repeat(${len}, minmax(0, 1fr))` }} aria-label="Business-owner chapter for each brain chapter">
+            {Array.from({ length: len }, (_, i) => {
+              const m = plan?.map[String(i + 1)]
+              const merged = (m?.bos?.length ?? 0) > 1
               return (
-                <span key={i} title={`Brain ${i + 1} → BO ${m?.bo}${m?.repeat ? ' (repeat)' : ''}`} className={`flex h-16 items-center justify-center text-[8px] tabular-nums ${m?.repeat ? 'bg-adm-hover text-adm-muted' : 'bg-adm-brand-soft text-adm-ink'}`}>
-                  {m?.bo}
+                <span key={i} title={`Brain ${i + 1} → BO ${m?.bos?.join(', ') ?? m?.bo}${m?.repeat ? ' (repeat)' : ''}`} className={`flex h-16 items-center justify-center text-[8px] tabular-nums ${m?.repeat ? 'bg-adm-hover text-adm-muted' : merged ? 'bg-adm-gold/30 text-adm-ink' : 'bg-adm-brand-soft text-adm-ink'}`}>
+                  {m?.bo}{merged ? '+' : ''}
                 </span>
               )
             })}
@@ -771,7 +850,7 @@ function HowBuilt({ d, p }: { d: SimData; p: Persona }) {
         </div>
         <div>
           <h4 className="font-semibold text-adm-ink">Coverage of actions 001–100</h4>
-          <p><b className="text-adm-ink">{covered}/100</b> land on a brain chapter for every StateFlip; <b className="text-adm-ink">{reached}/100</b> were reached by at least one person in this run.</p>
+          <p><b className="text-adm-ink">{covered}/100</b> land on a brain chapter for every plan shape ({shapes}); <b className="text-adm-ink">{reached}/100</b> were reached by at least one person in this run.</p>
           <div className="mt-4 grid grid-cols-[repeat(20,minmax(0,1fr))] gap-1" aria-label="Actions reached">
             {d.coverage.map((c) => (
               <span key={c.id} title={`${c.id} · ${c.action} · reached by ${c.reached.length}`} className={`h-10 ${c.reached.length ? 'bg-adm-good' : 'bg-adm-line'}`} style={{ opacity: c.reached.length ? 0.35 + c.reached.length / 15 : 1 }} />
@@ -792,7 +871,8 @@ function HowBuilt({ d, p }: { d: SimData; p: Persona }) {
 /* ------------------------------------------------------------------ page */
 
 /** One persona: header, timeline, and the replay (per chapter, autoplaying) or the whole history. */
-function PersonaDetail({ p, startCh, view, setView }: { p: Persona; startCh: number; view: 'one' | 'all'; setView: (v: 'one' | 'all') => void }) {
+function PersonaDetail({ d, p, startCh, view, setView }: { d: SimData; p: Persona; startCh: number; view: 'one' | 'all'; setView: (v: 'one' | 'all') => void }) {
+  const stages = useMemo(() => stagesFor(d, p), [d, p])
   const chapters = useMemo(() => p.chapters.map((c) => stepsOf(p, c)), [p])
   const startIdx = Math.max(0, p.chapters.findIndex((c) => c.n === startCh))
   const { s, act } = useAutoplay(chapters, startIdx, view === 'one')
@@ -821,7 +901,7 @@ function PersonaDetail({ p, startCh, view, setView }: { p: Persona; startCh: num
   return (
     <>
       <PersonaHeader p={p} />
-      <Timeline p={p} current={view === 'one' ? c.n : 0} onPick={openChapter} />
+      <Timeline p={p} stages={stages} current={view === 'one' ? c.n : 0} onPick={openChapter} />
       <div className="flex flex-wrap items-center justify-between gap-8 border-t border-adm-line pt-10">
         <Seg
           label="View"
@@ -852,6 +932,13 @@ function Board({ d, iterationLabel }: { d: SimData; iterationLabel: string }) {
   const [view, setView] = useState<'one' | 'all'>('one')
   const detailRef = useRef<HTMLDivElement>(null)
   const byId = useMemo(() => new Map(d.coverage.map((c) => [c.id, c])), [d])
+  const [base, setBase] = useState<SimData | null>(null)
+  useEffect(() => {
+    if (!d.control) return
+    let live = true
+    loadIteration('iteration-1').then((b) => { if (live) setBase(b) }, () => {})
+    return () => { live = false }
+  }, [d])
 
   const pick = (id: string, ch = 1) => {
     setSel((x) => ({ pid: id, ch, nonce: x.nonce + 1 }))
@@ -870,16 +957,17 @@ function Board({ d, iterationLabel }: { d: SimData; iterationLabel: string }) {
         </div>
         <div>
           <h2 className="mb-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">What we learnt</h2>
-          <Learnt d={d} onCite={(id, ch) => pick(id, ch)} />
+          <Learnt d={d} base={base} onCite={(id, ch) => pick(id, ch)} />
         </div>
       </section>
+      {d.control && base && <CompareRow base={base} d={d} onPick={(id) => pick(id)} />}
 
       <section aria-label="Personas and their chats" className="grid gap-16 lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside className="lg:sticky lg:top-[calc(var(--staging-bar,0px)+16px)] lg:self-start">
           <PersonaList d={d} selected={p.id} onSelect={(id) => pick(id)} />
         </aside>
         <div ref={detailRef} className="min-w-0 scroll-mt-[calc(var(--staging-bar,0px)+16px)] space-y-12 rounded-12 border border-adm-line bg-adm-surface p-14">
-          <PersonaDetail key={`${p.id}-${sel.nonce}`} p={p} startCh={sel.ch} view={view} setView={setView} />
+          <PersonaDetail key={`${p.id}-${sel.nonce}`} d={d} p={p} startCh={sel.ch} view={view} setView={setView} />
         </div>
       </section>
 

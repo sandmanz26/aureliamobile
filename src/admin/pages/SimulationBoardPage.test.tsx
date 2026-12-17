@@ -41,4 +41,18 @@ describe('SimulationBoardPage', () => {
     expect(screen.getByText(/Behind the scenes/i)).toBeTruthy()
     expect(screen.getAllByText(/Creates chapter|Prepares chapter/).length).toBeGreaterThan(0)
   })
+
+  it('shows iteration 2 with the comparison, bad-state chips and a plan-length timeline', async () => {
+    render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
+    await screen.findByRole('list', { name: 'Personas' }, { timeout: 5000 })
+    fireEvent.change(screen.getByLabelText('Iteration'), { target: { value: 'iteration-2' } })
+    const cmp = await screen.findByRole('region', { name: 'Compare with iteration 1' }, { timeout: 5000 })
+    expect(within(cmp).getByText('Brain-model effect')).toBeTruthy()
+    expect(within(cmp).getByText('Playbook effect')).toBeTruthy()
+    const list = screen.getByRole('list', { name: 'Personas' })
+    fireEvent.click(within(list).getByText('Sofia'))
+    expect(screen.getByText('plan 12 ch · ~34 days')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Chapter 12: Not reached' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /^Chapter 13:/ })).toBeNull()
+  })
 })

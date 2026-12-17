@@ -14,6 +14,8 @@ export type Goal = 'sleep' | 'stress' | 'anxiety' | 'low-mood'
 
 export interface Akp { dim: Dim; id: string; name: string; src?: string }
 export interface Reply { t: string | null; kind: 'none' | 'n/a' | 'tap' | 'typed'; rule: string; roll?: number; thr?: number }
+/** Iteration 2's chips-with-say-more: the optional typed add-on, rolled after a chip was tapped. */
+export interface SayMore { roll: number; thr: number; typed: boolean }
 export interface Card { kind: 'data' | 'insight'; lines: string[]; series?: number[][]; rows?: { id: string; name: string; avg: number; n: number }[] }
 export interface LogEntry {
   id: string
@@ -30,12 +32,17 @@ export interface LogEntry {
   swap?: { id: string; name: string; dim: Dim }
   checkin?: { before: number; after: number }
   card?: Card
+  /** Iteration 2: this was a typed question and is now chips with an optional “say more” field. */
+  sayMore?: boolean
+  more?: SayMore
 }
+/** The business-owner chapter a brain chapter carries; `bos` when a short stage merges several into one (iteration 2). */
+export interface BoMap { bo: number; repeat: boolean; why: string; bos?: number[] }
 export interface Chapter {
   n: number
   brain: { lead: string; minutes: number; kind: string; day: number; layer: string; revisits: number }
   steered: { lead: string | null; minutes: number | null }
-  bo: { bo: number; repeat: boolean; why: string }
+  bo: BoMap
   boTitle: string
   akps: Akp[]
   log: LogEntry[]
@@ -55,7 +62,9 @@ export interface Persona {
   start: string
   traits: string[]
   clash?: boolean
-  plan: { key: string; flip: string; title: string; flipChapter: number; planChapters: number; days: number }
+  /** Minutes above which a chapter feels long to this person (−0.12 on the play chance). */
+  maxMin?: number
+  plan: { key: string; flip: string; title: string; flipChapter: number; planChapters: number; days: number; start?: number; difficulty?: string }
   chapters: Chapter[]
   end: { outcome: Outcome; ch: number; rule: string }
   tweaks: { label: string; id: string; name: string; dim: Dim; ch: number }[]
@@ -68,7 +77,7 @@ export interface Persona {
 }
 
 /** A persona's bad state for planForBadState (src/admin/data/badStatePlan.ts). */
-export interface PersonaBadState { flipId: string; severity: 'mild' | 'moderate' | 'severe'; trigger?: string }
+export interface PersonaBadState { flipId: string; severity: 'mild' | 'moderate' | 'severe'; trigger?: string; triggerLabel?: string | null; why?: string }
 export interface CoverageRow {
   id: string
   chapter: number
@@ -79,15 +88,40 @@ export interface CoverageRow {
   uiux: string
   agent: string
   ui: string
-  planned: Record<Goal, number[]>
+  /** Brain chapters each action lands on, per plan shape (a StateFlip in iteration 1, a bad state from iteration 2). */
+  planned: Record<string, number[]>
   reached: string[]
 }
+export interface PlanShape {
+  key: string
+  flip: string
+  title: string
+  flipChapter: number
+  planChapters?: number
+  days?: number
+  map: Record<string, BoMap>
+  kit: Akp[]
+  /** Iteration 2 on: the bad state the plan is for, and the layer of each chapter on the repetition schedule. */
+  goal?: Goal
+  severity?: string
+  trigger?: string
+  triggerLabel?: string | null
+  difficulty?: string
+  deloads?: number[]
+  layers?: string[]
+}
+export type UiTally = Record<string, [number, number]>
+export interface ControlRun { label: string; personas: { id: string; end: Persona['end']; played: number; asked: number; answered: number }[]; byUi: UiTally }
 export interface SimData {
   generated: string
   brainSources: Record<string, string>
-  plans: Record<Goal, { key: string; flip: string; title: string; flipChapter: number; map: Record<string, { bo: number; repeat: boolean; why: string }>; kit: Akp[] }>
+  plans: Record<string, PlanShape>
   coverage: CoverageRow[]
   personas: Persona[]
+  /** Iteration 2 on: the playbook change tested, the control run (new plans, previous playbook) and answer tallies. */
+  proposal?: { title: string; actions: string[]; chips: Record<string, string[]>; source: string }
+  control?: ControlRun
+  byUi?: UiTally
 }
 
 export interface IterationEntry { id: string; label: string; ran: string; /** One line on the brain model it was made with. */ model?: string; load: () => Promise<SimData> }
@@ -100,7 +134,16 @@ export const ITERATIONS: IterationEntry[] = [
     model: 'Made with the previous brain model (all flips 40 chapters). Since U296 each StateFlip has its own length; iteration 2 will pair a bad state with each persona.',
     load: () => import('./iteration1.json?raw').then((m) => JSON.parse(m.default) as SimData),
   },
+  {
+    id: 'iteration-2',
+    label: 'Iteration 2',
+    ran: '17 Dec 2026 · seed “iter1”',
+    model: 'Made with the bad-state brain (U296): each persona has a StateFlip, severity and trigger, and its own plan from planForBadState. One playbook change: slot 1’s typed question is now chips with an optional “say more”.',
+    load: () => import('./iteration2.json?raw').then((m) => JSON.parse(m.default) as SimData),
+  },
 ]
+
+export const loadIteration = (id: string) => (ITERATIONS.find((x) => x.id === id) ?? ITERATIONS[0]).load()
 
 /** Iteration 1's flip chapter: the previous brain model gave every StateFlip 40 (U296 changed that for later iterations). */
 export const FLIP_CHAPTER = 40
@@ -111,8 +154,27 @@ export const STAGES = [
 ] as const
 export const stageOf = (n: number) => STAGES.find((s) => n >= s.from && n <= s.to) ?? STAGES[2]
 
+/** Chapters in a persona's journey to the StateFlip: 40 in iteration 1, the bad state's own plan from iteration 2. */
+export const planLength = (p: Persona) => p.plan.flipChapter
+/** The plan shape a persona ran on (iteration 1 keys plans by StateFlip, iteration 2 by bad state). */
+export const planOf = (d: SimData, p: Persona): PlanShape | undefined => d.plans[p.plan.key] ?? d.plans[p.flip]
+
+const STAGE_LABEL: Record<string, string> = { mood: 'Mood', habit: 'Habit', skill: 'Skill' }
+/** The stage bands on a persona's timeline, read from its plan's chapter layers (iteration 1's fixed bands without them). */
+export function stagesFor(d: SimData, p: Persona): { id: string; label: string; from: number; to: number }[] {
+  const layers = planOf(d, p)?.layers
+  if (!layers) return STAGES.map((s) => ({ ...s }))
+  const out: { id: string; label: string; from: number; to: number }[] = []
+  layers.slice(0, planLength(p)).forEach((l, i) => {
+    const last = out[out.length - 1]
+    if (last && last.id === l) last.to = i + 1
+    else out.push({ id: l, label: STAGE_LABEL[l] ?? l, from: i + 1, to: i + 1 })
+  })
+  return out
+}
+
 export const OUTCOMES: Record<Outcome, { label: string; def: string }> = {
-  flip: { label: 'Reached the goal', def: 'Played all 40 chapters and the StateFlip happened.' },
+  flip: { label: 'Reached the goal', def: 'Played every chapter of the plan (40 in iteration 1, the bad state’s own length from iteration 2) and the StateFlip happened.' },
   care: { label: 'Paused for safety', def: 'Mood kept falling, so the safety rule stopped the plan and pointed to a professional.' },
   drop: { label: 'Stopped using the app', def: 'No chapter for 3 days in a row.' },
 }
@@ -133,7 +195,7 @@ export function reasonFor(p: Persona): string {
   if (p.end.outcome === 'flip') return 'Felt better'
   if (p.end.outcome === 'care') return /falling/.test(p.end.rule) ? 'Mood kept falling' : 'Mood stayed low'
   if (p.clash) return 'Reminder clash'
-  const first = p.chapters[0]?.log.find((e) => e.ui === 'typed')
+  const first = p.chapters[0]?.log.find((e) => e.ui === 'typed' || e.sayMore)
   if (p.end.ch === 1 && first && !answeredOk(first.reply)) return 'No reply to Q1'
   return 'Missed 3 days'
 }
@@ -147,13 +209,14 @@ export const STEP_LABEL: Record<StepState, string> = {
   future: 'Not reached',
 }
 
-/** One state per brain chapter 1–40. "Few replies" = under half of the chapter's questions answered. */
+/** One state per brain chapter of the persona's plan (1–40 in iteration 1). "Few replies" = under half of the chapter's questions answered. */
 export function timeline(p: Persona): StepState[] {
-  return Array.from({ length: FLIP_CHAPTER }, (_, i) => {
+  const len = planLength(p)
+  return Array.from({ length: len }, (_, i) => {
     const c = p.chapters.find((x) => x.n === i + 1)
     if (!c) return 'future'
     if (!c.play.ok) return 'missed'
-    if (c.n === FLIP_CHAPTER && p.end.outcome === 'flip') return 'flip'
+    if (c.n === len && p.end.outcome === 'flip') return 'flip'
     return c.asked > 0 && c.answered / c.asked < 0.5 ? 'low' : 'played'
   })
 }
