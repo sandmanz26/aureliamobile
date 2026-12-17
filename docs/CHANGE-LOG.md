@@ -19,6 +19,14 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-17 — Simulation iteration 2 on the Simulation Board (U297, J403)
+
+Admin, staging:
+
+- U297 (J403): Iteration 2 in the Simulation Board picker: each persona's explicit bad state and its own plan from `planForBadState`, slot-1 chips with optional say more, a Compare with iteration 1 row (outcome before → after per persona, brain-model vs playbook effect from a control run), bad-state chips and plan length in the persona header, timeline sized by the plan. Generator and data in `docs/simulation/board/iteration2/`.
+
+Reached: `web_app` and `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-17 — AI brain: bad states, option B (U296, J402)
 
 AI brain and admin, staging; consumer v15 numbers follow the brain:

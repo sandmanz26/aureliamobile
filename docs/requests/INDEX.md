@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J403 | 2026-12-17 | [Simulation iteration 2](J403-simulation-iteration-2.md) | The product owner | U297 |
 | J401 | 2026-12-17 | [Design v15: the player from the business owner's markup](J401-v15-player.md) | The business owner, relayed by the product owner | U295 |
 | J402 | 2026-12-17 | [AI brain: bad states, option B](J402-bad-states.md) | The product owner (approval); the business owner (v15) | U296 |
 | J399 | 2026-12-17 | [Simulation Board: app-like phone, autoplay, show all](J399-simulation-board-autoplay.md) | The product owner | U293 |
