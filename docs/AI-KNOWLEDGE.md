@@ -1,6 +1,6 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J395** · updated 17 Dec 2026
+**Covers up to J396** · updated 17 Dec 2026
 
 The short, current working knowledge for any AI (or developer) picking this up.
 Read this, then `docs/HANDOFF.md` ("Start here for a new agent", then §4 for
@@ -11,6 +11,7 @@ the state now). History lives in HANDOFF §17, `WORK-JOURNAL.md`,
 
 ## 0 · Standing rules (deduplicated, current)
 - **Simulation board v4 (J393, 17 Dec; O69):** the board is now version 4, source `docs/simulation/board/v4/` (README: rebuild steps). Every brain chapter in order; all 100 business-owner actions mapped onto the 40 brain chapters (his Mood 1–7 → brain 1–9, Habit 8–14 → 10–22, Skill 15–20 → 23–40; extras repeat, deloads first; his ch 20 on brain ch 40); AKPs from the repo only: Script = the lead practice's AKP per chapter, Voice/Music/Image = the StateFlip's kit (no per-chapter kit exists), sleep ch 1 has the only 20-AKP graph; `steer()` and `TOLERANCE_DAYS` run as-is. Result (simulated): 2 StateFlip, 4 care, 4 dropped; the brain's "falling three check-ins" referral fires on noise (clinical lead to decide). Iteration 2, not run: typed asks → chips + optional "say more".
+- **Simulation board v7 (J396, 17 Dec):** visual first: header, 10-segment outcome bar, 10 persona tiles, 3 stat cards, a Next line; chats below; method and data in a "How this was built" fold. Standing note: **simulation pages: visual first (outcome bar, persona tiles, 3 stat cards, next); method and data behind a fold.**
 - **Simulation board v6 (J395, 17 Dec):** "Results per persona" is a compact list, one row per persona: name and goal, a bar of chapters reached out of 40 coloured by outcome, "Ch n/40", the outcome, a one-line plain reason, and an "ⓘ Details" toggle (full rule, answered/asked, AKPs received). Standing note: **summary tables: one row per item, bar plus one-line reason, details behind ⓘ.**
 - **Simulation board v5 (J394, 17 Dec):** same data as v4, compact view; standing note: **details behind ⓘ toggles; first view shows chat + one-line why.** `v4/page.html` carries it.
 - Standing rule (product owner, J393): **no skipped chapters; every business-owner action covered; brain data cited.** Never hand-pick outcomes; every reply shows its rule and roll.

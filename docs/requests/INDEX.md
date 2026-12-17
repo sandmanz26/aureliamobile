@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J396 | 2026-12-17 | [Simulation board v7: visual first](J396-simulation-board-v7-visual-first.md) | The product owner | none |
 | J395 | 2026-12-17 | [Simulation board v6: compact persona list](J395-simulation-board-v6-persona-list.md) | The product owner | none |
 | J394 | 2026-12-17 | [Simulation board v5: details behind ⓘ toggles](J394-simulation-board-v5-compact-view.md) | The product owner | none |
 | J393 | 2026-12-17 | [Simulation board v4: every chapter, every action, tied to the AI brain](J393-simulation-board-v4-rigorous.md) | The product owner | none |

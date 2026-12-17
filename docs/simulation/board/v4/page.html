@@ -91,32 +91,33 @@ details.more>div{margin-top:8px;padding:10px 12px;background:var(--soft);border-
 .pbar{height:10px;border-radius:9px;background:var(--soft);overflow:hidden}.pbar i{display:block;height:100%;border-radius:9px}
 .po{font-size:13px}.pw details.more{margin-top:4px}
 @media(max-width:760px){.prow{grid-template-columns:1fr auto;gap:4px 10px}.prow .pbar{grid-column:1/-1}.prow .pw{grid-column:1/-1}}
+.top{margin:8px 0 20px}.top h1{font-size:40px;margin:6px 0 4px}
+.stack{display:flex;gap:4px;height:14px}.stack i{flex:1;border-radius:4px}
+.keys{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0 18px;font-size:14px}.keys i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}@media(max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pt{font:inherit;color:var(--ink);text-align:left;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:14px;padding:12px;display:grid;gap:4px;cursor:pointer}
+.pt:hover{box-shadow:0 4px 14px rgba(43,30,22,.08)}.pt .av{width:32px;height:32px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:800}
+.pt .g{font-size:12px;color:var(--ink2)}.ring{height:6px;background:var(--soft);border-radius:6px;overflow:hidden}.ring i{display:block;height:100%;background:var(--c)}
+.learn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:760px){.learn{grid-template-columns:1fr}}
+.lc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}.lc .big{font-size:34px;font-weight:800;line-height:1}.lc b{display:block;margin:6px 0 4px}.lc p{margin:0 0 6px;font-size:13px;color:var(--ink2)}
+.nextc{margin-top:14px;background:var(--gold);border-radius:16px;padding:14px 16px}.nextc span{display:block;font-size:12px;font-weight:800}.nextc b{font-size:16px}
+details.method{margin-top:40px;border-top:1px solid var(--line);padding-top:12px}details.method>summary{cursor:pointer;font-weight:800;font-size:16px;color:var(--accent)}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>Aurelia simulation board</h1>
-<div class="muted">Iteration 1 · 10 personas · every AI-brain chapter in order · the business owner's 100 coach-guided actions</div>
-<div class="bar"></div>
-
-<div class="card small" id="truth"></div>
-
-<h2 id="summary">Iteration 1 summary</h2>
+<div class="top"><span class="tag t-sim">Simulated</span><h1>Iteration 1</h1><div class="muted">10 people · 4 StateFlips · 40 chapters each · the business owner’s 100 actions</div></div>
 <div id="sum"></div>
-
-<h2 id="mapping">How 100 actions over 20 chapters fit the brain's 40</h2>
-<div id="map"></div>
-
-<h2 id="personas">The chats, persona by persona</h2>
-<div class="muted small">Left: the chat as it appears in the app. Right: which agent sent it, the business owner's action and rationale, the AKPs behind it, and the rule and seeded roll that decided the reply. Persona replies are simulated.</div>
+<h2 id="personas">Read their chats</h2>
 <div class="pick" id="pick"></div>
 <div id="persona"></div>
-
-<h2 id="coverage">Coverage: the business owner's actions 001–100</h2>
-<div id="cov"></div>
-
-<h2 id="alignment">AI brain alignment: where each field comes from</h2>
-<div id="align"></div>
+<details class="method"><summary>How this was built</summary>
+<div class="card small" id="truth"></div>
+<div id="tested"></div>
+<h2 id="mapping">How 100 actions over 20 chapters fit the brain’s 40</h2><div id="map"></div>
+<h2 id="coverage">Coverage: actions 001–100</h2><div id="cov"></div>
+<h2 id="alignment">AI brain alignment</h2><div id="align"></div>
+</details>
 </div>
 <script src="aurelia-simulation-data.js"></script>
 <script>
@@ -138,28 +139,21 @@ $('truth').innerHTML='<b>What is real, what is simulated, what is ours.</b><div 
 
 /* summary */
 (function(){
-  var sm=S.summary,t=sm.totals,h='';
-  var sl=S.plans.sleep;
-  h+='<div class="card"><b>What was tested.</b> Playbook: the business owner’s 100 actions, 3 before and 2 after every chapter, sent by the agent team and rendered with each chapter’s brain data; one-tap changes capped at 3. '+
-  'Personas: 10 (Maya, Tomás, Siti, Ken, Lina, Arjun, Sofia, Budi, Grace, Hana). StateFlips: sleep, stress, anxiety, low mood. '+
-  'Brain plan (all four the same shape): '+sl.planChapters+' chapters, StateFlip at chapter '+sl.flipChapter+', about '+sl.days+' days; Mood 1–9, Habit 10–22, Skill 23–40; deloads at '+sl.deloads.join(', ')+'.</div>';
-  h+='<div class="grid g4" style="margin-top:12px">'+[['flip','Reached StateFlip'],['going','Still going'],['drop','Dropped'],['care','Care route']].map(function(x){return '<div class="card stat"><b class="o-'+x[0]+'">'+t[x[0]]+'</b>'+x[1]+'</div>'}).join('')+'</div>';
-  var shortWhy=function(p){var r=p.end.rule||'';if(p.end.outcome==='flip')return 'Finished the plan';if(/referral/.test(r))return /twice/.test(r)?'Safety rule: very low mood twice':'Safety rule: mood fell 3 check-ins in a row';if(p.clash)return 'Missed 3 days: reminders came at kids’ bedtime';if(/unanswered/.test(r)&&p.end.ch===1)return 'Skipped the first question, then missed 3 days';if(/missed/.test(r))return 'Missed 3 days in a row';return r.split(';')[0]};
+  var sm=S.summary,t=sm.totals,sl=S.plans.sleep,h='';
   var col={flip:'var(--ok)',care:'var(--care)',drop:'var(--bad)',going:'var(--accent)'};
-  h+='<h3>Results per persona</h3><div class="plist">'+P.map(function(p){var a=asks(p),n=p.end.ch,tot=40,w=Math.min(100,Math.round(100*n/tot));
-   return '<div class="prow"><div class="pn"><a href="#personas" data-p="'+p.id+'"><b>'+esc(p.name)+'</b></a><span class="muted small"> · '+FL[p.plan.key]+'</span></div>'+
-   '<div class="pbar" title="Chapter '+n+' of '+tot+'"><i style="width:'+w+'%;background:'+col[p.end.outcome]+'"></i></div>'+
-   '<div class="pch small">Ch '+n+'/'+tot+'</div>'+
-   '<div class="po o-'+p.end.outcome+'">'+OUT[p.end.outcome]+'</div>'+
-   '<div class="pw small">'+esc(shortWhy(p))+'<details class="more"><summary>Details</summary><div><div><span class="k">Rule</span>'+esc(p.end.rule)+'</div><div><span class="k">Answered</span>'+a[0]+' of '+a[1]+' actions that asked for a reply</div><div><span class="k">AKPs</span>'+dimStr(akpCount(p))+'</div></div></details></div></div>'}).join('')+'</div>';
-  h+='<div class="grid g3" style="margin-top:12px"><div class="card"><b>Answered by type</b><table>'+Object.keys(sm.byUi).map(function(k){return '<tr><td>'+k+'</td><td>'+sm.byUi[k][0]+'/'+sm.byUi[k][1]+'</td><td>'+pct(sm.byUi[k])+'</td></tr>'}).join('')+'</table></div>'+
-  '<div class="card"><b>Answered by stage</b><table>'+['mood','habit','skill'].map(function(k){var v=sm.byStage[k]||[0,0];return '<tr><td>'+k[0].toUpperCase()+k.slice(1)+'</td><td>'+v[0]+'/'+v[1]+'</td><td>'+pct(v)+'</td></tr>'}).join('')+'</table><div class="small muted">“Confirm” counts as answered when the persona started the chapter on the first offer.</div></div>'+
-  '<div class="card"><b>Coverage</b><div style="font-size:22px;font-weight:800">'+sm.covered+'/100</div>Business-owner actions placed on brain chapters for all four StateFlips. <a href="#coverage">Coverage table</a><br><span class="small muted">'+sm.reached+'/100 were actually sent to at least one persona in this run.</span></div></div>';
-  h+='<h3>Top 3 findings</h3>'+sm.findings.map(function(f,i){return '<div class="find"><b>'+(i+1)+'. '+esc(f.title)+'</b><div class="small">'+esc(f.body)+'</div><div>'+f.cites.map(function(c){var p=P.filter(function(x){return x.id===c[0]})[0];return '<button class="cite" data-p="'+c[0]+'" data-c="'+c[1]+'">'+esc(p.name)+' · ch '+c[1]+'</button>'}).join('')+'</div></div>'}).join('');
-  h+='<div class="find" style="border-color:#2B1E16"><b>'+esc(sm.change.title)+'</b><div class="small">'+esc(sm.change.body)+'</div></div>';
+  var tag=function(p){var r=p.end.rule||'';if(p.end.outcome==='flip')return 'Finished';if(/referral/.test(r))return 'Safety rule';if(p.clash)return 'Reminder clash';if(/unanswered/.test(r)&&p.end.ch===1)return 'No reply to Q1';return 'Missed 3 days'};
+  var order=['flip','care','drop','going'];var ps=P.slice().sort(function(a,b){return order.indexOf(a.end.outcome)-order.indexOf(b.end.outcome)||b.end.ch-a.end.ch});
+  h+='<div class="stack">'+ps.map(function(p){return '<i style="background:'+col[p.end.outcome]+'"></i>'}).join('')+'</div>';
+  h+='<div class="keys">'+order.filter(function(k){return t[k]}).map(function(k){return '<span><i style="background:'+col[k]+'"></i><b>'+t[k]+'</b> '+OUT[k].toLowerCase()+'</span>'}).join('')+'</div>';
+  h+='<div class="tiles">'+ps.map(function(p){var n=p.end.ch;return '<button class="pt" data-p="'+p.id+'" style="--c:'+col[p.end.outcome]+'"><span class="av">'+esc(p.name[0])+'</span><b>'+esc(p.name)+'</b><span class="g">'+FL[p.plan.key]+'</span><span class="ring"><i style="width:'+Math.round(100*n/40)+'%"></i></span><span class="g">Ch '+n+' · '+tag(p)+'</span></button>'}).join('')+'</div>';
+  var typed=sm.byUi.typed||[0,0],chips=sm.byUi.chips||sm.byUi.confirm||[0,0];
+  var saved=0;P.forEach(function(p){p.chapters.forEach(function(c){if(c.play.ok&&c.play.attempts.length>1)saved++})});
+  var F=[[pct(typed),'of typed questions got an answer','Chips: '+pct(chips)+'. Two people left at the very first question.',sm.findings[0]],[t.care+' of 10','sent to care by the safety rule','It reads normal ups and downs as decline, even while people improve. Needs clinical review.',sm.findings[1]],[String(saved),'chapters rescued by a reminder','But a fixed reminder time ended Siti’s journey.',sm.findings[2]]];
+  h+='<h2>What we learnt</h2><div class="learn">'+F.map(function(f){return '<div class="lc"><div class="big">'+esc(f[0])+'</div><b>'+esc(f[1])+'</b><p>'+esc(f[2])+'</p>'+(f[3]?'<div>'+f[3].cites.map(function(c){var p=P.filter(function(x){return x.id===c[0]})[0];return '<button class="cite" data-p="'+c[0]+'" data-c="'+c[1]+'">'+esc(p.name)+' · ch '+c[1]+'</button>'}).join('')+'</div>':'')+'</div>'}).join('')+'</div>';
+  h+='<div class="nextc"><span>Next · iteration 2</span><b>'+esc(sm.change.title)+'</b></div>';
   $('sum').innerHTML=h;
+  $('tested').innerHTML='<div class="card small" style="margin-top:12px"><b>What was tested.</b> The business owner’s 100 actions, 3 before and 2 after every chapter, on the AI brain’s plan ('+sl.planChapters+' chapters, StateFlip at '+sl.flipChapter+', ~'+sl.days+' days). '+esc(sm.change.body)+'</div>';
 })();
-
 /* mapping */
 (function(){
   var h='<div class="card small"><b>The mapping rule.</b> The business owner’s list has 20 chapters (Mood 1–7, Habit 8–14, Skill 15–20); the AI brain plans 40 to the StateFlip (Mood 1–9, Habit 10–22, Skill 23–40). Each of his stages is placed on the brain’s stage of the same name, in order. Inside a stage, every brain chapter takes his next chapter, except that the brain’s extra chapters (2 in Mood, 6 in Habit, 12 in Skill) repeat the chapter before them. The repeats go first on deload chapters, then on the chapters the brain marks as revisited most (earliest first), and never on the first or last chapter of a stage, so his chapter 20 (StateFlip check) always lands on brain chapter 40. A repeat sends the same five actions again, with the new chapter’s practice and minutes. Every one of his 100 actions lands on at least one brain chapter.</div>';
