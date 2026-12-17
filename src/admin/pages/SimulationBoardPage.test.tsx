@@ -21,6 +21,19 @@ describe('SimulationBoardPage', () => {
     expect(screen.getAllByText('StateFlip reached').length).toBeGreaterThan(0)
 
     fireEvent.click(screen.getByRole('radio', { name: /All chapters/ }))
-    expect(screen.getAllByRole('button', { expanded: false }).length).toBeGreaterThan(30)
+    expect(screen.getAllByRole('region', { name: /^Chapter \d+$/ }).length).toBe(40)
+    fireEvent.click(within(screen.getByRole('region', { name: 'Chapter 12' })).getAllByRole('button')[0])
+    expect(screen.getByText('Ch 12 of 40')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy()
+  })
+
+  it('autoplays a chapter, pauses on Show all', async () => {
+    render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
+    await screen.findByRole('list', { name: 'Personas' }, { timeout: 5000 })
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeTruthy()
+    expect(screen.getByRole('switch', { name: 'Autoplay' })).toHaveProperty('checked', true)
+    fireEvent.click(screen.getByRole('button', { name: /Show all/ }))
+    expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy()
+    expect(screen.getAllByText(/didn’t answer/).length).toBeGreaterThan(0)
   })
 })
