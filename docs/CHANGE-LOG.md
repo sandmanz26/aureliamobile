@@ -19,6 +19,14 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-17 — Admin Simulation Board (U292, J398)
+
+Admin, staging only:
+
+- U292 (J398): Admin → Wellness model → Simulation Board (`/admin/simulation`, `RELEASES.simulationBoard`): iteration 1 of the simulation as an interactive page (outcome bar, What we learnt, icon-led persona list, 40-step timeline, per-chapter phone replay with numbered behind-the-scenes notes, all-chapters view, How this was built). Data unchanged, lazy-loaded. `.oxlintrc.json` ignores `docs/`.
+
+Reached: `web_app` and `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-16 — Design v15: guided journeys (U291, J388)
 
 Consumer and admin, staging only:

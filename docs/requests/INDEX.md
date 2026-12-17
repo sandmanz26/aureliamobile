@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J398 | 2026-12-17 | [Admin Simulation Board](J398-admin-simulation-board.md) | The product owner | U292 |
 | J397 | 2026-12-17 | [Simulation board v8: plain outcome names, a phone UI per chapter](J397-simulation-board-v8-phone-ui.md) | The product owner | none |
 | J396 | 2026-12-17 | [Simulation board v7: visual first](J396-simulation-board-v7-visual-first.md) | The product owner | none |
 | J395 | 2026-12-17 | [Simulation board v6: compact persona list](J395-simulation-board-v6-persona-list.md) | The product owner | none |
