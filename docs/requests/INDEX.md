@@ -412,3 +412,4 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 | J003 | 2026-10-14 | [Make the animated generating card the default](J003-make-the-animated-generating-card-the-default.md) | Not stated in the journal row | — |
 | J002 | 2026-10-14 | [Mobile still showed the old generating animation](J002-mobile-still-showed-the-old-generating-animation.md) | Not stated in the journal row | — |
 | J001 | ≤2026-10-14 | [URL for the owner panel](J001-url-for-the-owner-panel.md) | Not stated in the journal row | — |
+| J400 | 2026-12-17 | [Simulation Board: the real Aurelia chat, real time, builds](J400-simulation-board-real-chat.md) | The product owner | U294 |

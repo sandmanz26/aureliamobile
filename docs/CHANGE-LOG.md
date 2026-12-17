@@ -19,6 +19,14 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-17 — Simulation Board: the real Aurelia chat, real time, builds (U294, J400)
+
+Admin, staging only:
+
+- U294 (J400): `/admin/simulation`'s phone renders the consumer chat's own components in design v14 inside a 402px frame (`/__sim/chat.html`); each step has a time from an assumed routine per persona (labelled), with day separators, gaps, reminder clashes and a clock; build cards where certain. Consumer chat unchanged; data unchanged.
+
+Reached: `web_app` and `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-17 — Simulation Board: app-like phone, autoplay, show all (U293, J399)
 
 Admin, staging only:
