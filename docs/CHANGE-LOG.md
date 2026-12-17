@@ -19,6 +19,14 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-17 — AI brain: bad states, option B (U296, J402)
+
+AI brain and admin, staging; consumer v15 numbers follow the brain:
+
+- U296 (J402): each StateFlip has a calibrated speed (from its persona cohort median, sleep the reference at 1), severity bands and triggers; `planForBadState({ flipId, severity, trigger })` in `src/brain`. Stress, anxiety and low mood plans are now 23, 21 and 25 chapters (were 42); sleep unchanged (42 / 40 / 71). v15 kickstart, milestones and "about N weeks" read each plan's own shape. Admin → Chapters → Bad states (staging only). Simulation Board: iteration 1 marked as made with the previous model. Model: `docs/research/bad-state-model.md`.
+
+Reached: `web_app` and `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-17 — Design v15: the player from the business owner's markup (U295, J401)
 
 Consumer, staging only (design v15):
