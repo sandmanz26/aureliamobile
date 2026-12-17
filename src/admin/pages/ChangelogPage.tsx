@@ -31,7 +31,7 @@ const RELEASE_TABS: readonly ReleaseTab[] = [
     id: 'v15',
     label: 'v15',
     tag: 'Latest',
-    summary: 'Guided journeys: a two-question start to the first StateFlip, five milestones with insights from the check-ins, and coaching at the right moments.',
+    summary: 'Guided journeys: a two-question start to the first StateFlip, five milestones with insights from the check-ins, coaching at the right moments, and a player in the cover’s own colour with an ask sparkle.',
     latest: true,
     enabled: RELEASES.uiV15,
   },

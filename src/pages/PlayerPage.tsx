@@ -31,6 +31,8 @@ import { findSession } from '../lib/sessions'
 import { useUiVersion } from '../versions/useUiVersion'
 import { useV10 } from '../v10/useV10'
 import { useV12 } from '../v12/useV12'
+import { useV15 } from '../v15/useV15'
+import { PlayerV15 } from '../v15/PlayerV15'
 
 // v10 (U261): the check-in that steers, in place of the v4 chapter check-in.
 const SteerCheckInV10 = lazy(() => import('../v10/SteerCheckInV10'))
@@ -217,6 +219,11 @@ function SkipButton({ seconds, onPress }: { seconds: number; onPress: () => void
  * is up.
  */
 export function PlayerPage() {
+  // v15: the redesigned player (the business owner's markup). v1–v14 keep the one below.
+  return useV15() ? <PlayerV15 /> : <ClassicPlayer />
+}
+
+function ClassicPlayer() {
   const { slug } = useParams()
   const navigate = useNavigate()
   const location = useLocation()

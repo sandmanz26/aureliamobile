@@ -14,6 +14,8 @@ const SHOTS = [
   { src: '/versions/v15/coach-tonight.webp', tag: 'Coach · before tonight', caption: 'Why tonight matters' },
   { src: '/versions/v15/coach-streak.webp', tag: 'Coach · a few nights in a row', caption: 'A quiet celebration' },
   { src: '/versions/v15/coach-stall.webp', tag: 'Coach · it stalls', caption: 'One change from the plan' },
+  { src: '/versions/v15/player.webp', tag: 'Player · paused', caption: 'Cover colour fade, the spoken line, time left, Finish' },
+  { src: '/versions/v15/player-ask.webp', tag: 'Player · ask', caption: 'The sparkle: a small chat with the chapter as context' },
   { src: '/versions/v15/chat-opener.webp', tag: 'Chat', caption: 'The same moment as Aurelia’s first message' },
 ]
 
