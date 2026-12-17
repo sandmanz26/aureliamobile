@@ -92,6 +92,7 @@ const AuditPage = lazy(() => import('./admin/pages/AuditPage').then((m) => ({ de
 const SettingsPage = lazy(() => import('./admin/pages/SettingsPage').then((m) => ({ default: m.SettingsPage })))
 const UserJourneyPage = lazy(() => import('./admin/pages/UserJourneyPage').then((m) => ({ default: m.UserJourneyPage })))
 const BusinessFunnelPage = lazy(() => import('./admin/pages/BusinessFunnelPage').then((m) => ({ default: m.BusinessFunnelPage })))
+const SimulationBoardPage = lazy(() => import('./admin/pages/SimulationBoardPage').then((m) => ({ default: m.SimulationBoardPage })))
 const WellnessSimPage = lazy(() => import('./admin/pages/WellnessSimPage').then((m) => ({ default: m.WellnessSimPage })))
 const PredictionsPage = lazy(() => import('./admin/pages/brain/PredictionsPage').then((m) => ({ default: m.PredictionsPage })))
 const ProductGoalsPage = lazy(() => import('./admin/pages/ProductGoalsPage').then((m) => ({ default: m.ProductGoalsPage })))
@@ -339,6 +340,8 @@ export default function App() {
             {RELEASES.brainDashboard && <Route path="brain-dashboard" element={<BrainDashboardPage />} />}
             {RELEASES.roadmap && <Route path="roadmap" element={<RoadmapPage />} />}
             {RELEASES.wellnessSim && <Route path="wellness-simulator" element={<WellnessSimPage />} />}
+            {/* U292 (J398): staging only (RELEASES). */}
+            {RELEASES.simulationBoard && <Route path="simulation" element={<SimulationBoardPage />} />}
             {RELEASES.productGoals && <Route path="product-goals" element={<ProductGoalsPage />} />}
             {/* U251 (A51, A1, A5, A59): staging only (RELEASES). */}
             {RELEASES.brainPredict && <Route path="predictions" element={<PredictionsPage />} />}
