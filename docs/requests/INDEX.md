@@ -16,6 +16,8 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J391 | 2026-12-17 | [Simulation board rebuilt as a pan/zoom canvas](J391-simulation-board-canvas-rebuild.md) | The product owner | none |
+| J390 | 2026-12-17 | [First simulation iteration in an artifact](J390-simulation-board-first-iteration.md) | The product owner | none |
 | J389 | 2026-12-17 | [Business-owner chat: agent team, plane simulation, scripted front end](J389-business-owner-chat-agent-team-plane-simulation.md) | The product owner, relaying the business owner | none |
 | J388 | 2026-12-16 | [Design v15: guided journeys](J388-design-v15-guided-journeys.md) | The business owner (via the product owner) | U291 |
 | J387 | 2026-12-16 | [v14: the whole journey as an interactive prototype on a scenario graph](J387-v14-journey-prototype-scenario-graph.md) | The business owner (via the product owner) | U290 |
