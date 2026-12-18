@@ -138,6 +138,8 @@ export interface Persona {
   consent?: Record<string, string>
   sourcesWhy?: string
   syncGap?: string
+  /** Series B (J411): how this persona types, one plain line plus the profile behind the ⓘ (voices.mjs). */
+  voice?: { line: string; profile: Record<string, string> }
 }
 
 /** A persona's bad state for planForBadState (src/admin/data/badStatePlan.ts). */

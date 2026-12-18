@@ -21,6 +21,7 @@ import { T, AGENTS, slotOf } from '../../v4/templates.mjs'
 import { PERSONAS } from '../../v4/personas.mjs'
 import { BAD_STATES } from '../../iteration2/badStates.mjs'
 import { SOURCES } from './sources.mjs'
+import { VOICES, pickLine } from './voices.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const v4 = resolve(here, '../../v4')
@@ -205,6 +206,17 @@ function sheetOf(plan, ch, lead, akpsNow, offer) {
 function run(P, plan, playbook, data = null) {
   const map = mapPlan(plan)
   const st = { tweaks: [], history: [], played: 0, day: 0, nextMinutes: null, nextLead: null }
+  // Persona voice (J411 / U305, standing rule): with data sources (this run) the persona types from ./voices.mjs; the
+  // control keeps Series A's two-line bank so it still equals iteration 2's control byte for byte. Same roll values,
+  // so only words change; the note after a mood chip has its own roll key and changes no other roll.
+  const V = data ? VOICES[P.id] : null
+  const used = new Map()
+  const typedLine = (sent, r) => V ? pickLine(V.typed[sent], r, used) : P.bank.typed[sent][Math.floor(r * 2)]
+  const ratingReply = (b, aft, d, key) => {
+    const k = d >= 1 ? 'pos' : d <= -1 ? 'neg' : 'neu'
+    if (!V) return `${b} → ${aft} · ${P.bank.note[k]}`
+    return roll(`${key}|note`) < V.noteRate ? `${b} → ${aft} · ${pickLine(V.note[k], roll(`${key}|notetxt`), used)}` : `${b} → ${aft}`
+  }
   const chapters = []
   let end = null
   for (const c of plan.chapters) {
@@ -262,7 +274,7 @@ function run(P, plan, playbook, data = null) {
       const r = roll(`${P.id}|${ch}|missing`)
       const ok = r < P.talk
       const e = { id: 'DS-missing', slot: 1, window: 'Before', agent: 'State & Context', ui: 'typed', text: bd.missing, akps: [], brain: 'missing' }
-      e.reply = ok ? { t: P.bank.typed[sent][Math.floor(roll(`${P.id}|${ch}|missing|txt`) * 2)], kind: 'typed', rule: `typed question (data ask): answers if roll < talk ${P.talk}`, roll: r, thr: P.talk } : { t: null, kind: 'none', rule: `typed question (data ask): answers if roll < talk ${P.talk}`, roll: r, thr: P.talk }
+      e.reply = ok ? { t: typedLine(sent, roll(`${P.id}|${ch}|missing|txt`)), kind: 'typed', rule: `typed question (data ask): answers if roll < talk ${P.talk}`, roll: r, thr: P.talk } : { t: null, kind: 'none', rule: `typed question (data ask): answers if roll < talk ${P.talk}`, roll: r, thr: P.talk }
       e.sys = `data missing → typed ask → ${ok ? 'answered' : 'no reply'}`
       if (!ok) unansweredBefore++
       log.push(e)
@@ -312,7 +324,7 @@ function run(P, plan, playbook, data = null) {
         log.push(e); continue
       }
       const ok = r < thr
-      if (ui === 'typed' && ok) reply = P.bank.typed[sent][Math.floor(roll(`${P.id}|${ch}|${a.id}|txt`) * 2)]
+      if (ui === 'typed' && ok) reply = typedLine(sent, roll(`${P.id}|${ch}|${a.id}|txt`))
       if (ui === 'chips' && ok) reply = opts[Math.floor(roll(`${P.id}|${ch}|${a.id}|opt`) * opts.length)]
       if (sayMore && ok) {
         const r3 = roll(`${P.id}|${ch}|${a.id}|more`)
@@ -352,7 +364,7 @@ function run(P, plan, playbook, data = null) {
         const aft = clamp(Math.round(b + P.lift + (roll(`${P.id}|${ch}|d`) - 0.5) * 3), 0, 10)
         const d = aft - b
         e.checkin = checkin = { before: b, after: aft }
-        reply = `${b} → ${aft} · ${P.bank.note[d >= 1 ? 'pos' : d <= -1 ? 'neg' : 'neu']}`
+        reply = ratingReply(b, aft, d, `${P.id}|${ch}|${a.id}`)
         st.history.push({ chapter: ch, before: b, after: aft, lead: plan.leadAkps[lead]?.id ?? lead })
       }
       if (ui === 'chips' && ok && a.id === '100') reply = opts[0]
@@ -446,6 +458,7 @@ const persona = (P, withData) => {
   const r = run(P, plan, 'iter1', data)
   return {
     ...P, bank: undefined,
+    ...(withData ? { voice: { line: VOICES[P.id].line, profile: VOICES[P.id].profile } } : {}),
     badState: { flipId: b.flipId, severity: b.severity, trigger: b.trigger, triggerLabel: plan.triggerLabel, why: b.why },
     plan: { key: plan.key, flip: plan.flip, title: plan.title, flipChapter: plan.flipChapter, planChapters: plan.planChapters, days: plan.days, start: plan.start, difficulty: plan.difficulty },
     ...(withData ? { sources: SOURCES[P.id].sources, consent: SOURCES[P.id].consent, sourcesWhy: SOURCES[P.id].why, ...(SOURCES[P.id].syncGap ? { syncGap: SOURCES[P.id].syncGap } : {}) } : {}),

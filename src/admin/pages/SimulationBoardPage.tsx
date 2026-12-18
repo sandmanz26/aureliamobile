@@ -513,6 +513,15 @@ function PersonaHeader({ p }: { p: Persona }) {
             <span key={t} className="rounded-full bg-adm-hover px-8 py-2 text-11 text-adm-ink-2">{t}</span>
           ))}
         </p>
+        {p.voice && (
+          <p className="mt-4 flex items-center gap-4 text-12 text-adm-ink-2">
+            <span className="font-medium text-adm-ink">Voice</span> {p.voice.line}
+            <InfoTip label="voice">
+              {Object.entries(p.voice.profile).map(([k, v]) => <span key={k} className="block"><b className="font-semibold">{k}</b>: {v}</span>)}
+              <span className="mt-4 block text-adm-muted">Written as a real person types: neutral, no thanks or app praise, no coach words.</span>
+            </InfoTip>
+          </p>
+        )}
       </div>
       <div className="flex shrink-0 flex-col items-end gap-2 text-12">
         <span className={`inline-flex items-center gap-4 font-semibold ${OUTCOME_TEXT[p.end.outcome]}`}>

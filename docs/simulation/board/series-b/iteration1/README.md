@@ -61,6 +61,14 @@ Consent: a paused or unconnected source gives no readings to the brain (Sofia: e
 and her calendar is listed as ignored). Every decision is in Behind the scenes with its rule id and the signal
 values that caused it.
 
+## Persona voice (J411 / U305)
+
+Persona text follows the standing rule in `../../README.md` ("Persona voice"): each persona types from its own
+profile in `voices.mjs` (one line on the board, profile behind ⓘ). Only the words changed: the same roll values pick
+the lines, a mood rating is the chip with a few words only sometimes (a new roll key, used by nothing else), and the
+control keeps the old bank so it still equals Series A's control. `--check` is byte-identical and every outcome,
+play, answer and count below is unchanged. Lint: `src/admin/data/simulation/personaVoice.test.ts`.
+
 ## Results
 
 - **Outcomes:** 2 reached the goal (Tomás ch 18/18, Arjun ch 16/16), 4 paused for safety (Maya ch 29/32, Siti 6/17,
