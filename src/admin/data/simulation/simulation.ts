@@ -1,4 +1,5 @@
 import type { VariantFile } from './learning'
+import type { IterationRun } from './iterationCompare'
 import type { Reading } from '../signals'
 /**
  * Admin → Simulation Board (U292, J398): the typed shape of a simulation iteration's output and
@@ -46,8 +47,8 @@ export interface LogEntry {
   /** Iteration 2: this was a typed question and is now chips with an optional “say more” field. */
   sayMore?: boolean
   more?: SayMore
-  /** Series B: this message was added by a brain decision from data sources (`missing` ask, `already-ok` check). */
-  brain?: 'missing' | 'already-ok'
+  /** Series B: this message was added by a brain decision from data sources (`missing` ask, `already-ok` check; U310 Iteration 2nd: `insight`, a card after the chapter). */
+  brain?: 'missing' | 'already-ok' | 'insight'
   /** J408: the change sheet this message opens, filled from the chapter's context. */
   sheet?: ChangeSheet
   /** J408: experiments the person added, tried in this build only. */
@@ -199,6 +200,8 @@ export interface SimData {
   /** Series B on: which series the run belongs to, and the data-source assumption table. */
   series?: 'B'
   dataSources?: { note: string; table: Record<string, { sources: string[]; consent: Record<string, string>; why: string; syncGap?: string }> }
+  /** U310 on: the one change against the baseline iteration, its assumption, both arms and 20 seeds (iterationCompare.ts). */
+  iteration?: IterationRun
 }
 
 /* ------------------------------------------------------------ the iteration registry (U309, J415) */
@@ -214,6 +217,7 @@ export const TAB_ORDER: SimTab[] = ['results', 'simulation', 'learning', 'data',
 
 /** Every section the board knows how to draw, the tab it lives on and the update that added it. */
 export const MODULES = {
+  changes: { label: 'Changes', tab: 'results', since: 'U310' },
   outcomes: { label: 'Outcome and what we learnt', tab: 'results', since: 'U292' },
   values: { label: 'Iteration values', tab: 'results', since: 'U309' },
   goals: { label: 'Goals vs simulated', tab: 'results', since: 'U306' },
@@ -234,6 +238,8 @@ export const MODULES = {
   personaVoice: { label: 'Persona voice', tab: 'data', since: 'U307' },
   metricRegistry: { label: 'Metrics in the AI brain', tab: 'data', since: 'U307' },
   nextPlan: { label: 'What we expect and plan', tab: 'next', since: 'U307' },
+  vsBaseline: { label: 'Against the previous iteration', tab: 'results', since: 'U310' },
+  expectedActual: { label: 'Expected vs actual', tab: 'results', since: 'U310' },
   loopMath: { label: 'Loop & math', tab: 'math', since: 'U308' },
 } as const satisfies Record<string, { label: string; tab: SimTab; since: string }>
 export type ModuleId = keyof typeof MODULES
@@ -262,20 +268,63 @@ export interface IterationEntry {
   load: () => Promise<SimData>
   /** The learned-weights variant file, if the iteration ran one (lazy). */
   variant?: () => Promise<VariantFile>
+  /**
+   * Standing rule (product owner, J417 / U310): every iteration from 2nd on says what changed against the previous one,
+   * what was added to the board (modules, values, metrics) and what stayed the same. The first run says `baseline`.
+   */
+  changes: IterationChanges
 }
+export type ChangeIcon = 'change' | 'module' | 'value' | 'metric' | 'assumption' | 'engine' | 'same'
+export interface ChangeLine { icon: ChangeIcon; text: string; tip: string }
+export type IterationChanges = { baseline: true; note: string } | { baseline?: false; against: string; changed: ChangeLine[]; added: ChangeLine[]; same: string[] }
+
+/** Sections only an iteration run against a baseline has (U310): Iteration 1st was the baseline, so it reads "not measured". */
+const AGAINST_BASELINE: ModuleId[] = ['vsBaseline', 'expectedActual']
+const ALL_METRICS = ['felt', 'stateflip', 'mood-change', 'goal-score', 'activation', 'd7', 'd30', 'chapters-week', 'cost-chapter', 'cost-flip', 'right-calls', 'brier', 'velocity-goal', 'velocity-accuracy', 'velocity-weights', 'density-interaction', 'density-dollar']
+const ALL_VALUES = ['stateflips', 'goal-score', 'mood-uplift', 'typed-answered', 'cost-chapter', 'uplift-dollar', 'prediction', 'insights-seen']
+const variant1 = () => import('./seriesB-iteration1-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile)
 
 export const ITERATIONS: IterationEntry[] = [
+  {
+    id: 'series-b-iteration-2',
+    label: 'Iteration 2nd',
+    ran: '18 Dec 2026 · 20 seeds',
+    model: 'One change: every new insight on a card.',
+    detail: 'Iteration 1st with one change: when the brain has a new insight, the chapter’s After window shows it on an insight card, in every chapter it fires, instead of only in the playbook’s few insight-card chapters. Same personas, voices, sources, seeds, plans, rules, scoring, cost model and learning loop. No persona rule reads a card, so it is reported twice: as our rules are (outcomes cannot move) and under a labelled assumption set before looking (A-card). The learned-weights variant re-run under it is identical to Iteration 1st’s (checked), so the Learning tab shows that file.',
+    modules: MODULE_IDS,
+    metrics: ALL_METRICS,
+    values: ALL_VALUES,
+    load: () => import('./seriesB-iteration2.json?raw').then((m) => JSON.parse(m.default) as SimData),
+    variant: variant1,
+    changes: {
+      against: 'series-b-iteration-1',
+      changed: [
+        { icon: 'change', text: 'Every new insight on a card', tip: 'The one change: when the brain has insights in a chapter and no playbook card carries them, the chapter’s After window opens with an insight card that does, in every chapter it fires. 37 new cards; insights seen 5 → 42 of 44.' },
+        { icon: 'assumption', text: 'A second reality: assumption A-card', tip: 'No persona rule reads a card, so the run is also shown under a labelled assumption set before looking and hidden from the brain: +0.04 next play chance after a new insight, −0.02 after a repeat. The control (Iteration 1st) gets it too.' },
+        { icon: 'engine', text: 'Shared generator engine', tip: 'Iteration 1st’s generator is the engine with two switches, both off for Iteration 1st, whose files stay byte-identical.' },
+      ],
+      added: [
+        { icon: 'module', text: 'Iteration 2nd vs 1st', tip: 'Results: reality switch, big tiles, attribution table against the control, a 20-seed dot strip with a sign test per row, who moved, the learning-variant check.' },
+        { icon: 'module', text: 'Expected vs actual', tip: 'Results: Iteration 1st’s expectations, written before, against what happened.' },
+        { icon: 'module', text: 'Changes (this block)', tip: 'Standing rule from the product owner: every iteration from 2nd on lists what changed, what was added and what stayed.' },
+        { icon: 'module', text: 'The AI’s ideas vs Iteration 1st', tip: 'Next iteration: ideas gone, kept and new against the previous run.' },
+        { icon: 'value', text: 'Mood uplift · Typed answered · Prediction error', tip: 'Three new headline values. They read any run’s data, so Iteration 1st shows them too.' },
+      ],
+      same: ['10 personas, voices and answer banks', 'Data sources and signals', 'Plans and playbook', 'Persona rules', 'Scoring and cost model', 'Learning loop and variant', 'Seeds: iter1 + 19'],
+    },
+  },
   {
     id: 'series-b-iteration-1',
     label: 'Iteration 1st',
     ran: '18 Dec 2026 · seed “iter1”',
     model: 'First run with data sources (watch, calendar, to-dos).',
     detail: 'Baseline: the bad-state brain (planForBadState), the business owner’s original playbook (slot 1 typed), and data sources as the new input: each persona’s connected sources (our assumption), simulated signals, and decideFromSignals every chapter. Recorded until 18 Dec 2026 as “Series B · Iteration 1” (same run, same id and files).',
-    modules: MODULE_IDS,
-    metrics: ['felt', 'stateflip', 'mood-change', 'goal-score', 'activation', 'd7', 'd30', 'chapters-week', 'cost-chapter', 'cost-flip', 'right-calls', 'brier', 'velocity-goal', 'velocity-accuracy', 'velocity-weights', 'density-interaction', 'density-dollar'],
-    values: ['stateflips', 'goal-score', 'cost-chapter', 'uplift-dollar', 'insights-seen'],
+    modules: MODULE_IDS.filter((m) => !AGAINST_BASELINE.includes(m)),
+    metrics: ALL_METRICS,
+    values: ALL_VALUES,
     load: () => import('./seriesB-iteration1.json?raw').then((m) => JSON.parse(m.default) as SimData),
-    variant: () => import('./seriesB-iteration1-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile),
+    variant: variant1,
+    changes: { baseline: true, note: 'The first run with data sources: the baseline every later iteration is compared with.' },
   },
 ]
 
@@ -285,6 +334,7 @@ export const hasModule = (it: IterationEntry, m: ModuleId) => it.modules.include
 export const tabMeasured = (it: IterationEntry, t: SimTab) => it.modules.some((m) => MODULES[m].tab === t)
 
 export const loadIteration = (id: string) => (ITERATIONS.find((x) => x.id === id) ?? ITERATIONS[0]).load()
+export const iterationById = (id: string) => ITERATIONS.find((x) => x.id === id)
 /** The default when the board opens. */
 export const DEFAULT_ITERATION = ITERATIONS[0]
 

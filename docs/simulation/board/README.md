@@ -75,9 +75,44 @@ rewriting the board:
    plus its id in the iteration's `values`. A new metric = one entry in `METRICS` plus its id in `metrics`. A new
    section = one key in `MODULES` (label, tab, since), its component wrapped in `<Mod id="…">` where it belongs, and the
    id in `modules`. A new tab = one id in `SimTab` / `TAB_ORDER` and its label and icon in the page's `TAB_META`.
+   Iteration 2nd (U310) is the first iteration added this way: one entry, two new modules (`vsBaseline`,
+   `expectedActual`, which Iteration 1st does not declare), three new values (`mood-uplift`, `typed-answered`,
+   `prediction`, readable from any iteration's data, so both list them), and `SimData.iteration` for the comparison
+   (`iterationCompare.ts`). Its Next iteration tab reads `nextFor(id)` (`nextIteration.ts NEXT_BY_ITERATION`).
 4. **Older iterations need no change:** a value, metric, section or tab they do not declare shows "not measured in this
    iteration" (values and sections), a "not measured" mark (metrics), or "not measured in Iteration 1st" (a whole tab).
 5. Tests: `iterationRegistry.test.ts` checks every declared id exists; the page test plugs in a probe iteration.
+
+## Iteration 2nd (J416 / U310)
+
+**Ran 18 Dec 2026, now the board's default; Iteration 1st stays selectable as the baseline.** Folder
+[`series-b/iteration2/`](series-b/iteration2/README.md), id `series-b-iteration-2`, data `seriesB-iteration2.json`.
+One change: every new insight on an insight card after the chapter it fires in. The engine is shared
+(`series-b/iteration1/simulate.mjs` with `MODE.every` / `MODE.cardEffect`, both off for Iteration 1st, whose files stay
+byte-identical). No persona rule reads a card, so the run is reported twice: as our rules are (outcomes cannot move:
+2/4/4 → 2/4/4, insights seen 5 → 42 of 44) and under **assumption A-card** (labelled, set before looking, hidden from the
+brain: +0.04 next play chance after a new insight, −0.02 after a repeat), where it did slightly worse (2/4/4 → 2/3/5;
+Maya stops earlier after seeing the same insight in most chapters). Attribution = Iteration 2nd − control (Iteration 1st
+under the same reality), with 20 seeds. Results shows Iteration 2nd vs 1st and expected vs actual; Next iteration proposes
+Iteration 3rd (Stage C: one reviewed AI idea against Iteration 2nd as control).
+
+**Standing rule: Changes (product owner, J417 / U310).** Every iteration from 2nd on declares `changes` in its
+registry entry: what changed against the previous iteration (one line each, icon, details behind ⓘ), what was added to
+the board (modules, values, metrics) and what stayed the same. It renders as the **Changes** block at the top of
+Results (module `changes`). The first run declares `{ baseline: true }` and reads "Baseline". `iterationRegistry.test.ts`
+fails if an iteration after the first has no changed, added or same lines.
+
+**Iteration 3rd plan (product owner, J417; recorded, not built):** replies the way real people chat (not "4 → 5" on
+every mood card; improve how personas answer); AI replies as varied as the app's chat (insight cards, "what helps you
+most" ranking bars, weekly data-source summary with sparklines and an "Example readings" label, plan cards, Apply /
+Review changes chips), all correct and safe; many more AKPs (Iteration 2nd uses 52 of 4,058); the business owner's ideas:
+real-world life events and an Insight agent that owns insights (scored, kept only if the ± rises). On the Next
+iteration tab with Stage C; sequenced against the one-change rule when Iteration 3rd is scoped.
+
+**Rule for any iteration whose change no persona rule reads** (from U310): say so plainly; report the as-is result
+(the generator must prove nothing else moved, per seed); add a persona-side reaction only as a labelled assumption, set
+before the first run, hidden from the brain, applied to the control as well; never tune it after looking; report worse
+results as they land.
 
 ## Persona voice (standing rule, J411 / U305)
 

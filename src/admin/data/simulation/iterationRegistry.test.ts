@@ -13,10 +13,15 @@ describe('the iteration registry (U309)', () => {
     for (const m of MODULE_IDS) expect(TAB_ORDER).toContain(MODULES[m].tab)
   })
 
-  it('Iteration 1st has every module today, and its old name maps to the new one', () => {
-    expect(ITERATIONS[0].label).toBe('Iteration 1st')
-    expect(ITERATIONS[0].id).toBe('series-b-iteration-1')
+  it('Iteration 2nd has every module; Iteration 1st every one but the baseline comparison; old names map to new ones', () => {
+    expect(ITERATIONS[0].label).toBe('Iteration 2nd')
+    expect(ITERATIONS[0].id).toBe('series-b-iteration-2')
+    expect(ITERATIONS[0].modules).toEqual(MODULE_IDS)
+    expect(ITERATIONS[1].label).toBe('Iteration 1st')
+    expect(ITERATIONS[1].id).toBe('series-b-iteration-1')
+    expect(MODULE_IDS.filter((m) => !hasModule(ITERATIONS[1], m))).toEqual(['vsBaseline', 'expectedActual'])
     expect(boardTabs()).toEqual(TAB_ORDER)
+    expect(displayRunName('Series B · Iteration 2 (one change)')).toBe('Iteration 2nd (one change)')
     expect(displayRunName('Series B · Iteration 1-control: x')).toBe('Iteration 1st-control: x')
   })
 
@@ -29,5 +34,20 @@ describe('the iteration registry (U309)', () => {
     expect(boardTabs([older])).toEqual(['results', 'simulation'])
     expect(boardTabs([older, later])).toEqual(TAB_ORDER)
     expect(valuesOnBoard([older.values, later.values]).map((v) => v.id)).toEqual(VALUES.map((v) => v.id))
+  })
+
+  it('every iteration from 2nd on says what changed, what was added and what stayed; the first is the baseline (J417)', () => {
+    const oldest = ITERATIONS[ITERATIONS.length - 1]
+    expect(oldest.changes.baseline).toBe(true)
+    for (const it of ITERATIONS.slice(0, -1)) {
+      const c = it.changes
+      if (c.baseline) throw new Error(`${it.id} has no changes`)
+      expect(ITERATIONS.some((x) => x.id === c.against)).toBe(true)
+      expect(c.changed.length).toBeGreaterThan(0)
+      expect(c.added.length).toBeGreaterThan(0)
+      expect(c.same.length).toBeGreaterThan(0)
+      for (const l of [...c.changed, ...c.added]) expect(l.tip.length).toBeGreaterThan(l.text.length)
+    }
+    for (const it of ITERATIONS) expect(hasModule(it, 'changes')).toBe(true)
   })
 })

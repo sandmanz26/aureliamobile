@@ -44,9 +44,9 @@ describe('Series B · Iteration 1', () => {
     expect(build && build.k === 'build' && build.akps.map((a) => a.id)).toEqual(['WI-LFT1'])
   })
 
-  it('keeps only Series B · Iteration 1 (Series A deleted) and opens on it', async () => {
-    expect(ITERATIONS.map((x) => x.label)).toEqual(['Iteration 1st'])
-    expect(DEFAULT_ITERATION.id).toBe('series-b-iteration-1')
+  it('keeps Series B only (Series A deleted) and opens on Iteration 2nd, with Iteration 1st selectable (U310)', async () => {
+    expect(ITERATIONS.map((x) => x.label)).toEqual(['Iteration 2nd', 'Iteration 1st'])
+    expect(DEFAULT_ITERATION.id).toBe('series-b-iteration-2')
     const loaded = await DEFAULT_ITERATION.load()
     expect(loaded.series).toBe('B')
   })

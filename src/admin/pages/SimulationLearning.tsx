@@ -180,7 +180,7 @@ export function VelocityDensity({ d }: { d: SimData }) {
 type RunId = 'run' | 'control' | 'variant'
 const RUN_LABEL: Record<RunId, string> = { run: 'As run', control: 'Control', variant: 'Variant' }
 const RUN_TIP: Record<RunId, string> = {
-  run: 'Iteration 1st as committed: no reaction depends on which AKP leads a chapter. Weights are learned over it but read by nothing.',
+  run: 'The open iteration as committed: no reaction depends on which AKP leads a chapter. Weights are learned over it but read by nothing.',
   control: 'The playbook’s own lead AKPs (plan + check-in swaps), with the assumed response per person and AKP switched on. Weights are learned, read by nothing.',
   variant: 'Same people, seed and assumed response; at every chapter the lead AKP is chosen by Thompson sampling from the learned weights.',
 }
@@ -196,7 +196,12 @@ export function LearningTab({ d, load }: { d: SimData; load?: () => Promise<Vari
   if (!load) return <NotMeasured className="mt-16" label="Learned-weights variant" />
   if (err) return <p className="mt-16 text-13 text-adm-critical-ink">The variant could not be loaded.</p>
   if (!v) return <p className="mt-16 text-13 text-adm-muted">Loading the learned-weights variant…</p>
-  return <Learning d={d} v={v} />
+  return (
+    <>
+      {d.iteration && <p className="mt-16 rounded-8 border border-adm-line bg-adm-surface px-12 py-8 text-12 text-adm-ink-2" data-sim-variant-note>{d.iteration.variant.note}</p>}
+      <Learning d={d} v={v} />
+    </>
+  )
 }
 
 function Learning({ d, v }: { d: SimData; v: VariantFile }) {

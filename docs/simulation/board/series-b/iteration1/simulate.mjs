@@ -82,6 +82,17 @@ await server.close()
 // U309: the seed is a variable so the learned-weights variant can be re-run under other seeds (multi-seed). Every
 // committed file is written with SEED = 'iter1'; only the multi-seed block at the end sets another and puts it back.
 let SEED = 'iter1'
+// Iteration 2nd (J416 / U310): this engine is shared with ../iteration2/simulate.mjs, which imports it. Two switches, both
+// off for Iteration 1st (so every file it writes stays byte-identical):
+//   MODE.every       the one change of Iteration 2nd: when the brain has insights in a chapter and no playbook card
+//                    carries them, that chapter's After window opens with an insight card that does.
+//   MODE.cardEffect  ASSUMPTION A-card (set on 18 Dec 2026 before Iteration 2nd was ever run, hidden from the brain, never
+//                    tuned): no persona rule reads a card, so this labelled rule is the only way a card can matter.
+//                    After a played chapter whose cards showed an insight the person had not seen before, the next
+//                    chapter's play chance is CARD_NEW higher; if every insight shown was one they had seen, CARD_REPEAT.
+let MODE = { every: false, cardEffect: false }
+export const CARD_NEW = 0.04
+export const CARD_REPEAT = -0.02
 function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 }
 function roll(key) { let t = (hash(SEED + '|' + key) + 0x6d2b79f5) >>> 0; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return Math.round((((t ^ (t >>> 14)) >>> 0) / 4294967296) * 1000) / 1000 }
 const r2 = (x) => Math.round(x * 100) / 100
@@ -217,7 +228,7 @@ function sheetOf(plan, ch, lead, akpsNow, offer) {
 // Without `lab` every line below behaves exactly as before (the --check proves it byte for byte).
 function run(P, plan, playbook, data = null, lab = null) {
   const map = mapPlan(plan)
-  const st = { tweaks: [], history: [], played: 0, day: 0, nextMinutes: null, nextLead: null }
+  const st = { tweaks: [], history: [], played: 0, day: 0, nextMinutes: null, nextLead: null, seen: new Set(), cardBoost: 0 }
   // Persona voice (J411 / U305, standing rule): with data sources (this run) the persona types from ./voices.mjs; the
   // control keeps Series A's two-line bank so it still equals iteration 2's control byte for byte. Same roll values,
   // so only words change; the note after a mood chip has its own roll key and changes no other roll.
@@ -269,6 +280,8 @@ function run(P, plan, playbook, data = null, lab = null) {
       let p = P.play - 0.1 * unansweredBefore - (minutes > P.maxMin ? 0.12 : 0) + (c.kind === 'deload' ? 0.05 : 0)
       const respPlay = lab && st.lastLeadId ? r2(lab.RESP_PLAY * lab.resp(P, st.lastLeadId)) : 0
       p += respPlay
+      const cardP = MODE.cardEffect ? st.cardBoost : 0
+      p += cardP
       const shiftWeek = P.shifts && Math.floor((c.day - 1) / 7) % 2 === 1
       if (shiftWeek) p -= 0.15
       p = r2(clamp(p, 0.05, 0.97))
@@ -287,6 +300,7 @@ function run(P, plan, playbook, data = null, lab = null) {
       if (c.kind === 'deload') parts.push('+0.05 deload')
       if (shiftWeek) parts.push('−0.15 night-shift week')
       if (respPlay) parts.push(`${respPlay > 0 ? '+' : '−'}${Math.abs(respPlay).toFixed(2)} assumed response to the last chapter’s practice`)
+      if (cardP) parts.push(`${cardP > 0 ? '+' : '−'}${Math.abs(cardP).toFixed(2)} assumed (A-card): ${cardP > 0 ? 'saw a new insight on a card' : 'saw only insights already seen'} last chapter`)
       return { p, attempts, ok, rule: parts.join(', ') + ` = ${p}; after a miss, a reminder next day at p ${clash ? '+0.05 −0.10 (reminder at kids’ bedtime)' : '+0.05'}${bd && P.clash && !clash ? ` (the brain moved the reminder to ${hhmm(remAt)}, outside the kids’ bedtime, so no clash)` : ''}; more than ${TOLERANCE_DAYS} missed days in a row (brain TOLERANCE_DAYS) ends the journey` }
     }
     if (bd?.alreadyOk) log.push({ id: 'DS-ok', slot: 1, window: 'Before', agent: AGENTS.SC ?? 'State & Context', ui: 'say', text: bd.alreadyOk, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement from the brain’s “I’m already ok” check.' }, sys: 'data already-ok', brain: 'already-ok' })
@@ -396,6 +410,17 @@ function run(P, plan, playbook, data = null, lab = null) {
       if (!ok && slot <= 2) unansweredBefore++
       log.push(e)
     }
+    // Iteration 2nd (MODE.every): the brain's insights reach a card in the chapter they fire in, after the chapter.
+    if (MODE.every && pl.ok && bd?.insights.length && !log.some((e) => e.card?.brain)) {
+      const e = { id: 'DS-insight', slot: 4, window: 'After', agent: AGENTS.FE, ui: 'insight', text: 'Something your data shows:', akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: 'data insight → card (Iteration 2nd: every new insight on a card)', brain: 'insight' }
+      e.card = { kind: 'insight', lines: bd.insights.map((i) => i.text), brain: bd.insights.map((i) => ({ rule: i.rule, trigger: i.triggerLabel, sources: i.sources })) }
+      const at = log.findIndex((x) => x.window === 'After')
+      if (at < 0) log.push(e); else log.splice(at, 0, e)
+    }
+    // ASSUMPTION A-card (MODE.cardEffect only): what the person saw this chapter sets next chapter's nudge.
+    const seenNow = [...new Set(log.flatMap((e) => e.card?.brain?.map((b) => b.rule) ?? []))]
+    st.cardBoost = seenNow.some((r) => !st.seen.has(r)) ? CARD_NEW : seenNow.length ? CARD_REPEAT : 0
+    for (const r of seenNow) st.seen.add(r)
     const play = { attempts: pl.attempts, ok: pl.ok, rule: pl.rule, p: pl.p, minutes }
     let steerOut = null
     if (pl.ok) {
@@ -423,7 +448,11 @@ function run(P, plan, playbook, data = null, lab = null) {
     const answered = asked.filter((x) => x.reply.kind !== 'none')
     const boTitle = [...new Set(group.map((g) => BO.find((x) => x.chapter === g).chapterTitle))].join(' + ')
     const dataOut = bd ? { day: bd.day, date: bd.date, used: bd.used, ignored: bd.ignored, decisions: bd.decisions.map((x) => {
-      if (x.type === 'insight') { const shown = log.some((e) => e.card?.brain?.some((b) => b.rule === x.rule)); return { ...x, shown, effect: shown ? 'Shown on this chapter’s insight card' : 'Not shown: the playbook has no insight card in this chapter' } }
+      if (x.type === 'insight') {
+        const shown = log.some((e) => e.card?.brain?.some((b) => b.rule === x.rule))
+        const viaNew = log.some((e) => e.id === 'DS-insight' && e.card.brain.some((b) => b.rule === x.rule))
+        return { ...x, shown, effect: shown ? (viaNew ? 'Shown on an insight card after the chapter (Iteration 2nd)' : 'Shown on this chapter’s insight card') : MODE.every ? 'Not shown: the chapter was not played' : 'Not shown: the playbook has no insight card in this chapter' }
+      }
       if (x.type === 'reminder') return { ...x, shown: reminders.length > 0, effect: `${x.effect}${reminders.length ? ` (${reminders.length} reminder${reminders.length === 1 ? '' : 's'} sent)` : ' (no reminder needed this chapter)'}` }
       return { ...x, shown: true }
     }) } : undefined
@@ -579,10 +608,15 @@ const runArm = (opts) => {
   })
   return { L, ps }
 }
+// J416 / U310: everything from here to variantOut is one function of the run it checks against (`ref`), so Iteration
+// 2nd can rebuild the variant under its own MODE and show it is the same. Called once below for Iteration 1st.
+// U309: the seeds (iter1 = the committed seed, first). Iteration 2nd uses the same list.
+const SEEDS = ['iter1', ...Array.from({ length: 19 }, (_, i) => `seed-${String(i + 2).padStart(2, '0')}`)]
+function buildVariant(ref) {
 // The null check first: under the committed reality the variant must end exactly where Series B · Iteration 1 ended.
 const nul = runArm({ choose: true, reality: false })
-for (let i = 0; i < main.length; i++) {
-  const a = main[i], b = nul.ps[i].r
+for (let i = 0; i < ref.length; i++) {
+  const a = ref[i], b = nul.ps[i].r
   if (JSON.stringify(a.end) !== JSON.stringify(b.end) || JSON.stringify(a.chapters.map((c) => c.play.ok)) !== JSON.stringify(b.chapters.map((c) => c.play.ok))) throw new Error(`variant null check failed for ${a.id}`)
 }
 const nulDiffLeads = nul.ps.reduce((s, x) => s + x.r.chapters.filter((c) => c.choice && c.choice.pick !== c.choice.playbook).length, 0)
@@ -628,7 +662,6 @@ const leadIds = [...new Set(Object.values(PLANS).flatMap((pl) => Object.values(p
  * Thompson draws) is re-drawn per seed; personas, plans, playbook, data sources and every rule stay the same. Per seed:
  * the run as committed (no lab), the null check (must end identically, or the generator refuses), the control, the
  * variant with lead-only credit and the variant with U308's equal split. 'iter1' is the committed seed and comes first. */
-const SEEDS = ['iter1', ...Array.from({ length: 19 }, (_, i) => `seed-${String(i + 2).padStart(2, '0')}`)]
 function multiSeed() {
   const rows = []
   for (const seed of SEEDS) {
@@ -666,18 +699,33 @@ const variantOut = {
   variantEqual: measure(vatEq, tableOf()),
   seeds: multiSeed(),
 }
+for (const [k, arm] of [['ctrl', ctl], ['var ', vat]]) console.log(k, arm.ps.map(({ P, r }) => `${P.id} ${r.end.outcome} ${r.end.ch}`).join(' · '))
+return variantOut
+}
+const variantOut = buildVariant(main)
 const vjson = JSON.stringify(variantOut)
 const vtarget = resolve(root, 'src/admin/data/simulation/seriesB-iteration1-variant.json')
-for (const [k, arm] of [['ctrl', ctl], ['var ', vat]]) console.log(k, arm.ps.map(({ P, r }) => `${P.id} ${r.end.outcome} ${r.end.ch}`).join(' · '))
 
-if (process.argv.includes('--check')) {
+/* ---------- J416 / U310: the engine as a library for Iteration 2nd (../iteration2/simulate.mjs) ----------
+ * When imported with globalThis.__SIM_ENGINE_ONLY__ set, nothing is written and nothing exits: Iteration 1st is only
+ * re-checked byte for byte (proof that the shared engine change is inert with both switches off), and ENGINE is handed
+ * to the caller. */
+const ENGINE_ONLY = globalThis.__SIM_ENGINE_ONLY__ === true
+export const ENGINE = {
+  run, persona, dataOf, tally, summaryOf, buildVariant, mapPlan, bosOf, PLANS, shapeKey, PERSONAS, BAD_STATES, BO, AGENTS, T, LM, SEEDS, out, main, variantOut,
+  setSeed: (s) => { SEED = s }, setMode: (m) => { MODE = { ...MODE, ...m } }, mode: () => ({ ...MODE }),
+}
+if (ENGINE_ONLY) {
+  if (readFileSync(target, 'utf8') !== json || readFileSync(vtarget, 'utf8') !== vjson) throw new Error('Iteration 1st is no longer byte-identical through the shared engine')
+  console.log('engine: Iteration 1st (sim + variant) still byte-identical with both Iteration 2nd switches off')
+} else if (process.argv.includes('--check')) {
   // Same-seed determinism: a rerun must give byte-identical output to the committed data.
   const same = readFileSync(target, 'utf8') === json
   console.log(same ? 'check: identical to seriesB-iteration1.json' : 'check: DIFFERS from seriesB-iteration1.json')
   const vsame = readFileSync(vtarget, 'utf8') === vjson
   console.log(vsame ? 'check: identical to seriesB-iteration1-variant.json' : 'check: DIFFERS from seriesB-iteration1-variant.json')
   process.exit(same && vsame ? 0 : 1)
-}
+} else {
 writeFileSync(resolve(here, 'variant.json'), vjson)
 writeFileSync(vtarget, vjson)
 writeFileSync(resolve(here, 'sim.json'), json)
@@ -687,3 +735,4 @@ const types = {}
 for (const p of main) for (const c of p.chapters) for (const x of c.data?.decisions ?? []) types[x.type] = (types[x.type] ?? 0) + 1
 for (let i = 0; i < main.length; i++) { const p = main[i], q = control[i]; console.log(p.id.padEnd(6), p.plan.key.padEnd(30), '| ctrl', q.end.outcome, q.end.ch, '| B1', p.end.outcome, p.end.ch) }
 console.log('decisions', JSON.stringify(types), 'byUi', JSON.stringify(out.byUi), 'ctrl', JSON.stringify(out.control.byUi), 'bytes', json.length)
+}

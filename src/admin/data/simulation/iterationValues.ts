@@ -1,6 +1,6 @@
 import { committedRun, runStats } from './learning'
 import { runLoop } from './predictionLoop'
-import { decisionTally } from './seriesB'
+import { decisionTally, typedRate } from './seriesB'
 import { costSummary } from './sessionScore'
 import { goalSummary } from '../../../brain/goalScore'
 import type { SimData } from './simulation'
@@ -43,6 +43,16 @@ export const VALUES: IterationValue[] = [
     read: (d) => { const g = goalSummary(runLoop(d).loop); return { value: `${g.score > 0 ? '+' : g.score < 0 ? '−' : ''}${Math.abs(g.score)}`, sub: `${g.up} up · ${g.down} down` } },
   },
   {
+    id: 'mood-uplift', label: 'Mood uplift', icon: 'uplift', better: 'up', since: 'U310',
+    tip: 'Mood points gained on answered check-ins (after − before), all people together.',
+    read: (d) => { const s = runStats(committedRun(d)); return { value: `${s.uplift > 0 ? '+' : ''}${s.uplift}`, sub: `${s.played} chapters played` } },
+  },
+  {
+    id: 'typed-answered', label: 'Typed answered', icon: 'other', better: 'up', since: 'U310',
+    tip: 'Typed questions the person answered, of those asked (the playbook’s and the brain’s data asks).',
+    read: (d) => { const t = typedRate(d); return t.all ? { value: `${t.ok} of ${t.all}`, sub: `${Math.round((t.ok / t.all) * 100)}%` } : null },
+  },
+  {
     id: 'cost-chapter', label: 'AI cost a chapter', icon: 'cost', better: 'down', since: 'U307',
     tip: 'The cost model’s estimate per chapter built (chat turns not priced, so a floor).',
     read: (d) => { const c = costSummary(d); return { value: `$${c.perChapter.toFixed(2)}`, sub: `$${c.total.toFixed(2)} all` } },
@@ -51,6 +61,11 @@ export const VALUES: IterationValue[] = [
     id: 'uplift-dollar', label: 'Uplift per $', icon: 'uplift', better: 'up', since: 'U308',
     tip: 'Mood points gained on answered check-ins for each dollar of AI compute.',
     read: (d) => { const s = runStats(committedRun(d)); return s.density.perDollar === null ? null : { value: `${r2(s.density.perDollar)}`, sub: `${s.uplift} pts ÷ $${s.usd.toFixed(2)}` } },
+  },
+  {
+    id: 'prediction', label: 'Prediction error', icon: 'other', better: 'down', since: 'U310',
+    tip: 'Brier score of the brain’s forecasts before each moment (0 = perfect, 0.25 = a coin flip). Lower is better.',
+    read: (d) => { const r = runLoop(d).overall; return { value: r.loop.brier.toFixed(3), sub: `${Math.round(r.loop.hit * 100)}% right calls` } },
   },
   {
     id: 'insights-seen', label: 'Insights seen', icon: 'insight', better: 'up', since: 'U300',

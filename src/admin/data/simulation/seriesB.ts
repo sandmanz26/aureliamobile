@@ -5,6 +5,7 @@
  * (same everything, no data sources) and the three findings with the one change proposed next.
  */
 import { OUTCOME_ORDER, isAsk, type BrainDecisionType, type Finding, type Outcome, type SimData } from './simulation'
+import { changedPeople, outcomeText } from './iterationCompare'
 
 export const DECISION_LABEL: Record<BrainDecisionType, string> = {
   insight: 'Insight',
@@ -97,6 +98,36 @@ export function findingsB(d: SimData): { findings: Finding[]; next: string; next
   const asks = d.personas.flatMap((p) => p.chapters.flatMap((c) => c.log.filter((x) => x.brain === 'missing').map((x) => ({ p, c, x }))))
   const asksOk = asks.filter((a) => a.x.reply?.kind !== 'none')
   const onEnd = e.chapters.filter((x) => d.personas.some((p) => p.id === x.id && p.end.outcome !== 'flip' && p.end.ch === x.ch))
+  // U310: Iteration 2nd reports its one change against Iteration 1st instead of the data-source effect (unchanged).
+  const it = d.iteration
+  if (it) {
+    const moved = changedPeople(it, 'assumed')
+    const unseen = insChapters.filter(({ c }) => !c.play.ok)
+    return {
+      findings: [
+        {
+          value: `${changedPeople(it, 'asIs').length} of ${d.personas.length}`,
+          short: 'outcomes changed by the cards',
+          line: `outcomes changed by showing every insight (goal/safety/stopped ${outcomeText(it.asIs.first)} in Iteration 1st, ${outcomeText(it.asIs.second)} now): no persona rule reads a card. Under assumption A-card (labelled, set before looking): ${outcomeText(it.assumed.first)} → ${outcomeText(it.assumed.second)}${moved.length ? `, ${moved.map((p) => p.name).join(' and ')} moved` : ''}`,
+          cites: moved.slice(0, 3).map((p) => ({ persona: p.id, name: p.name, ch: Math.min(p.first.ch, p.second.ch) })),
+        },
+        {
+          value: `${ins.shown} of ${ins.fired}`,
+          short: 'insights the person saw',
+          line: `insights reached a card (${it.asIs.first.insightsSeen} of ${it.asIs.first.insightsFired} in Iteration 1st): each now shows after the chapter it fires in; ${ins.fired - ins.shown} fired in a chapter the person never played`,
+          cites: [...unseen, ...insShown].slice(0, 3).map((x) => ({ persona: x.p.id, name: x.p.name, ch: x.c.n })),
+        },
+        {
+          value: `${noSource.length} of ${d.personas.length}`,
+          short: 'people shared no data',
+          line: `people gave the brain nothing (no source, or paused: ${noSource.map((p) => p.name).join(', ')}), so no insight could reach them; unchanged from Iteration 1st`,
+          cites: asks.slice(0, 3).map((a) => ({ persona: a.p.id, name: a.p.name, ch: a.c.n })),
+        },
+      ],
+      nextShort: 'Next: test one reviewed AI idea against a control.',
+      next: 'Proposed for Iteration 3rd (Stage C): a person reviews the AI’s own ideas from this run and picks one; Iteration 3rd tests it against Iteration 2nd as the control, same 20 seeds.',
+    }
+  }
   return {
     findings: [
       {

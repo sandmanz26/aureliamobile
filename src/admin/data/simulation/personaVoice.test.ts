@@ -11,7 +11,8 @@ import type { SimData } from './simulation'
 type Bank = Record<'pos' | 'neu' | 'neg', string[]>
 type Voice = { line: string; profile: Record<string, string>; noteRate: number; typed: Bank; note: Bank }
 
-const d = JSON.parse(readFileSync(resolve(__dirname, 'seriesB-iteration1.json'), 'utf8')) as SimData
+// U310: every run on the board is linted, Iteration 1st and Iteration 2nd.
+const RUNS: [string, SimData][] = [['Iteration 1st', 'seriesB-iteration1.json'], ['Iteration 2nd', 'seriesB-iteration2.json']].map(([n, f]) => [n, JSON.parse(readFileSync(resolve(__dirname, f), 'utf8')) as SimData])
 const voicesPath = pathToFileURL(resolve(__dirname, '../../../../docs/simulation/board/series-b/iteration1/voices.mjs')).href
 type Mod = { VOICES: Record<string, Voice>; ANSWERS: Record<string, Record<string, Bank>>; INTENT_OF: Record<string, string>; REALISM: Record<string, { never: string[]; quiet: string }> }
 const loadMod = async () => (await import(/* @vite-ignore */ voicesPath)) as Mod
@@ -32,7 +33,7 @@ const MAX_CHARS = 60
 const MAX_REPEAT = 2
 
 /** Every free text a persona sent in the run: typed answers, and the words after a mood chip. */
-function personaTexts() {
+function personaTexts(d: SimData) {
   const out: { id: string; text: string }[] = []
   for (const p of d.personas) for (const c of p.chapters) for (const e of c.log) {
     const t = e.reply?.t
@@ -45,14 +46,6 @@ function personaTexts() {
 const hasWord = (text: string, w: string) => new RegExp(`(^|[^a-z])${w.replace(/[-]/g, '\\-')}`, 'i').test(text)
 
 describe('persona voice (standing rule J411)', () => {
-  it('has a voice profile with a one-line summary for every persona on the board', async () => {
-    const V = await loadVoices()
-    for (const p of d.personas) {
-      expect(p.voice?.line).toBe(V[p.id].line)
-      expect(p.voice!.line.length).toBeLessThanOrEqual(40)
-    }
-  })
-
   it('keeps every bank line short, digit-free, neutral and jargon-free, with no AKP name', async () => {
     const m = await loadMod()
     const names = akps().map((a) => a.name.toLowerCase()).filter((n) => n.length > 5)
@@ -78,9 +71,19 @@ describe('persona voice (standing rule J411)', () => {
       }
     }
   })
+})
+
+describe.each(RUNS)('persona voice in %s (standing rule J411)', (_name, d) => {
+  it('has a voice profile with a one-line summary for every persona on the board', async () => {
+    const V = await loadVoices()
+    for (const p of d.personas) {
+      expect(p.voice?.line).toBe(V[p.id].line)
+      expect(p.voice!.line.length).toBeLessThanOrEqual(40)
+    }
+  })
 
   it('in the run, no persona text over the cap, banned or repeated more than twice by one persona', () => {
-    const texts = personaTexts()
+    const texts = personaTexts(d)
     expect(texts.length).toBeGreaterThan(40)
     const count = new Map<string, number>()
     for (const { id, text } of texts) {

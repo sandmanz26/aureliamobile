@@ -52,7 +52,8 @@ import { useSearchParams } from 'react-router-dom'
 import { AgentGraph, DataUsed, GoalsVsRun, InfoTip, Predictions, RealtimeLog } from './SimulationTabs'
 import { AiIdeas, NextIteration, ScoreAndCost, SessionWellnessMap } from './SimulationScore'
 import { LearningTab, LoopMathTab, VelocityDensity } from './SimulationLearning'
-import { IterationScope, IterationValues, Mod, NotMeasured } from './SimulationRegistry'
+import { IterationChangesBlock, IterationScope, IterationValues, Mod, NotMeasured } from './SimulationRegistry'
+import { ExpectedActual, IdeasVsBaseline, VsBaseline } from './SimulationCompare'
 import { personaIdeas, scoredMoments } from '../data/simulation/sessionScore'
 import { runLoop } from '../data/simulation/predictionLoop'
 import {
@@ -900,7 +901,7 @@ function BtsItem({ n, e, dim, active, akpName, chapter, onJump, hideMobile }: { 
           <span className="inline-flex items-center gap-4 font-semibold text-adm-ink"><Icon size={13} aria-hidden="true" />{e.agent}</span>
           <code className="ml-6 rounded-4 bg-adm-hover px-4 text-[10px] text-adm-ink-2">{e.brain ? `Brain · rule ${e.brain}` : `BO ${e.id}`}</code>
           {e.akps.length > 0 && <span className="ml-6 text-[10px] text-adm-muted">{e.akps.length} AKP</span>}
-          <span className="block truncate text-adm-ink-2">{e.brain ? (e.brain === 'missing' ? 'Brain asks: no data for 3 days' : 'Brain checks the “I’m ok”') : bo?.action ?? ''}</span>
+          <span className="block truncate text-adm-ink-2">{e.brain ? (e.brain === 'missing' ? 'Brain asks: no data for 3 days' : e.brain === 'insight' ? 'Brain shows a new insight on a card' : 'Brain checks the “I’m ok”') : bo?.action ?? ''}</span>
         </button>
         <button type="button" aria-expanded={open} aria-label={`Details for message ${n}`} onClick={() => setOpen((o) => !o)} className="mt-1 inline-flex size-20 shrink-0 items-center justify-center rounded-4 text-adm-muted hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-adm-s1">
           <ChevronDown size={13} className={`transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
@@ -910,7 +911,7 @@ function BtsItem({ n, e, dim, active, akpName, chapter, onJump, hideMobile }: { 
       {open && (
         <dl className="ml-28 mt-4 grid grid-cols-[84px_minmax(0,1fr)] gap-x-8 gap-y-2 text-11 leading-[1.45] text-adm-ink-2">
           <dt className="text-adm-muted">Action</dt><dd className="text-adm-ink">{bo?.action ?? '—'}</dd>
-          <dt className="text-adm-muted">Why</dt><dd>{e.brain ? (e.brain === 'missing' ? 'Added by the brain: no usable reading for 3 days, so it asks instead of assuming.' : 'Added by the brain: the person’s own “ok” compared with their signals.') : bo?.rationale ?? '—'}</dd>
+          <dt className="text-adm-muted">Why</dt><dd>{e.brain ? (e.brain === 'missing' ? 'Added by the brain: no usable reading for 3 days, so it asks instead of assuming.' : e.brain === 'insight' ? 'Iteration 2nd’s one change: the brain made an insight from the person’s data in this chapter and no playbook card carried it, so it opens the After window on its own card.' : 'Added by the brain: the person’s own “ok” compared with their signals.') : bo?.rationale ?? '—'}</dd>
           <dt className="text-adm-muted">UI element</dt><dd>{e.ui}{bo?.uiux ? ` · ${bo.uiux}` : ''}</dd>
           <dt className="text-adm-muted">AKPs used</dt>
           <dd>{e.akps.length ? e.akps.map((id) => `${id} ${akpName.get(id) ?? ''}`.trim()).join(' · ') : 'none'}</dd>
@@ -1149,7 +1150,10 @@ function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: Si
     {!tabMeasured(it, tab) && <NotMeasured className="mt-16" label={TAB_META[tab].label} />}
     {tab === 'results' && tabMeasured(it, tab) && (
       <div className="mt-16 space-y-24">
+        <Mod id="changes"><IterationChangesBlock /></Mod>
         <Mod id="values"><IterationValues d={d} /></Mod>
+        <Mod id="vsBaseline"><VsBaseline d={d} /></Mod>
+        <Mod id="expectedActual"><ExpectedActual d={d} /></Mod>
         <Mod id="outcomes">
         <section aria-label="Iteration summary" className="grid gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
           <div>
@@ -1191,7 +1195,7 @@ function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: Si
     {tab === 'learning' && tabMeasured(it, tab) && <LearningTab d={d} load={it.variant} />}
     {tab === 'data' && tabMeasured(it, tab) && <DataUsed d={d} />}
     {tab === 'math' && tabMeasured(it, tab) && <LoopMathTab />}
-    {tab === 'next' && tabMeasured(it, tab) && <NextIteration d={d} r={loop} />}
+    {tab === 'next' && tabMeasured(it, tab) && <NextIteration d={d} r={loop} id={it.id}>{d.iteration && <IdeasVsBaseline d={d} />}</NextIteration>}
     </div>
     </IterationScope>
     </BoContext.Provider>

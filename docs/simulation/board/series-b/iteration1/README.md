@@ -96,6 +96,8 @@ play, answer and count below is unchanged. Lint: `src/admin/data/simulation/pers
 **Proposed for Series B · Iteration 2 (one change):** when the brain has a new insight, the next After window shows it
 on an insight card, in every chapter it fires, instead of only in the playbook's few insight-card chapters.
 
+**Ran on 18 Dec 2026 as Iteration 2nd (J416 / U310):** see [`../iteration2/README.md`](../iteration2/README.md). Since U310 this file's `simulate.mjs` is also the shared engine: two switches (`MODE.every`, `MODE.cardEffect`), both off here, so every file it writes is byte-identical; imported by Iteration 2nd it writes nothing and re-checks this run.
+
 ## What is not grounded in data
 
 - The sources table, Lina's sync gap and Sofia's pause are ours.

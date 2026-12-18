@@ -5,12 +5,12 @@ import { SimulationBoardPage } from './SimulationBoardPage'
 import { ITERATIONS } from '../data/simulation/simulation'
 
 describe('SimulationBoardPage', () => {
-  it('opens on Series B · Iteration 1 with the data-source summary and sources per persona', async () => {
+  it('opens on Iteration 2nd with the data-source summary and sources per persona; Iteration 1st stays selectable', async () => {
     render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
     await screen.findByRole('region', { name: 'Data-source summary' }, { timeout: 5000 })
-    expect((screen.getByLabelText('Iteration') as HTMLSelectElement).value).toBe('series-b-iteration-1')
-    // Series A is deleted (U301): the picker offers the one run.
-    expect([...document.querySelectorAll('#sim-iteration option')].map((o) => o.textContent)).toEqual(['Iteration 1st · 18 Dec 2026 · seed “iter1”'])
+    expect((screen.getByLabelText('Iteration') as HTMLSelectElement).value).toBe('series-b-iteration-2')
+    // Series A is deleted (U301); U310: Iteration 2nd is the default and Iteration 1st is the baseline beside it.
+    expect([...document.querySelectorAll('#sim-iteration option')].map((o) => o.textContent)).toEqual(['Iteration 2nd · 18 Dec 2026 · 20 seeds', 'Iteration 1st · 18 Dec 2026 · seed “iter1”'])
     expect(screen.getByText('Data-source effect')).toBeTruthy()
     fireEvent.click(screen.getByRole('tab', { name: /Simulation/ }))
     await screen.findByRole('list', { name: 'Personas' })
@@ -61,6 +61,10 @@ describe('SimulationBoardPage', () => {
   it('keeps each summary card short, with the full sentence behind the ⓘ', { timeout: 15000 }, async () => {
     render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
     await screen.findByRole('region', { name: 'Data-source summary' }, { timeout: 5000 })
+    expect(screen.getByText('outcomes changed by the cards')).toBeTruthy()
+    expect(document.querySelector('[data-sim-next]')?.textContent).toBe('Next: test one reviewed AI idea against a control.')
+    fireEvent.change(screen.getByLabelText('Iteration'), { target: { value: 'series-b-iteration-1' } })
+    await screen.findByText('outcomes changed by data', {}, { timeout: 5000 })
     const cards = [...document.querySelectorAll('[data-sim-finding]')]
     expect(cards).toHaveLength(3)
     expect(screen.getByText('outcomes changed by data')).toBeTruthy()
@@ -164,15 +168,42 @@ describe('SimulationBoardPage', () => {
     try {
       render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
       await screen.findByRole('region', { name: 'Iteration values' }, { timeout: 5000 })
-      expect(document.querySelectorAll('[data-sim-value]').length).toBe(5)
+      expect(document.querySelectorAll('[data-sim-value]').length).toBe(8)
       fireEvent.change(screen.getByLabelText('Iteration'), { target: { value: 'probe' } })
       await screen.findByText(/Goals vs simulated/, {}, { timeout: 5000 })
       expect(document.querySelectorAll('[data-sim-not-measured]').length).toBeGreaterThan(3)
-      expect(screen.getAllByText(/not measured in this iteration/).length).toBe(4)
+      expect(screen.getAllByText(/not measured in this iteration/).length).toBe(7)
       fireEvent.click(screen.getByRole('tab', { name: /Loop & math/ }))
       expect(screen.getByText(/not measured in Iteration probe/)).toBeTruthy()
     } finally {
       ITERATIONS.pop()
     }
+  })
+
+  it('Results: Iteration 2nd vs 1st with attribution, 20 seeds and expected vs actual; Next proposes Iteration 3rd (U310)', { timeout: 20000 }, async () => {
+    render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
+    const sec = await screen.findByRole('region', { name: 'Against the previous iteration' }, { timeout: 5000 })
+    expect(sec.textContent).toMatch(/Iteration 2nd vs 1st/)
+    expect(document.querySelector('[data-sim-changes]')?.textContent).toMatch(/Changed vs Iteration 1st/)
+    expect(document.querySelectorAll('[data-sim-change-line]').length).toBe(8)
+    expect(sec.textContent).toMatch(/5 → 42/)
+    expect(document.querySelectorAll('[data-sim-vs-row]').length).toBe(12)
+    expect(screen.getByText(/Nobody: every journey ends where it did/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('radio', { name: /With assumption A-card/ }))
+    expect(document.querySelector('[data-sim-assumption-banner]')?.textContent).toMatch(/not a result/)
+    expect(document.querySelector('[data-sim-moved]')?.textContent).toMatch(/Maya/)
+    expect(document.querySelectorAll('[data-sim-check]').length).toBe(4)
+    expect(document.querySelector('[data-sim-check="partly"]')?.textContent).toMatch(/42 of 44/)
+    fireEvent.click(screen.getByRole('tab', { name: /Next iteration/ }))
+    expect(document.querySelector('[data-sim-next="Iteration 3rd"]')).toBeTruthy()
+    expect(screen.getByText(/What we expect in Iteration 3rd/)).toBeTruthy()
+    expect(screen.getByText('Replies the way real people chat')).toBeTruthy()
+    await screen.findByText(/Insights never reach the person/, {}, { timeout: 8000 })
+    expect(document.querySelector('[data-sim-idea-gone="insights-unseen"]')).toBeTruthy()
+    fireEvent.change(screen.getByLabelText('Iteration'), { target: { value: 'series-b-iteration-1' } })
+    await screen.findByText(/What we expect in Iteration 2nd/, {}, { timeout: 5000 })
+    fireEvent.click(screen.getByRole('tab', { name: /Results/ }))
+    expect(screen.getAllByText(/not measured in Iteration 1st/).length).toBe(2)
+    expect(document.querySelector('[data-sim-changes="baseline"]')?.textContent).toMatch(/Baseline/)
   })
 })

@@ -19,13 +19,13 @@ import {
   type LucideIcon,
   Route,
 } from 'lucide-react'
-import { useMemo } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { MOOD_CAP, MOOD_WEIGHT, SCORE_WEIGHTS } from '../../brain/goalScore'
 import { reasoningPlan, type Idea } from '../../brain/ideas'
 import { KIND_LABEL, type EngagementKind } from '../../brain/analysis'
 import { METRICS, METRIC_GROUP_LABEL, fmtMetric, metric, type MetricGroup } from '../../brain/metrics'
 import { PROVENANCE_TEXT } from '../data/healingMap'
-import { NEXT_EXPECT, NEXT_PLAN, nextNow, type Expect } from '../data/simulation/nextIteration'
+import { nextFor, nextNow, type Expect } from '../data/simulation/nextIteration'
 import type { LoopResult } from '../data/simulation/predictionLoop'
 import { MODEL_PER_CHAPTER, MODEL_PER_FLIP, costSummary, goalByPerson, overallIdeas, sessionMap, signed, usd, type LogRow, type ScoredMoment } from '../data/simulation/sessionScore'
 import type { Persona, SimData } from '../data/simulation/simulation'
@@ -287,16 +287,19 @@ export function PersonaVoices({ d }: { d: SimData }) {
 const EXPECT_ICON: Record<Expect['dir'], LucideIcon> = { up: ArrowUpRight, same: Target, down: ArrowDownRight }
 const PLAN_ICON: Record<string, LucideIcon> = { change: Lightbulb, variant: FlaskConical, fix: Wrench, gap: Bug }
 
-export function NextIteration({ d, r }: { d: SimData; r: LoopResult }) {
+/** U310: the tab reads the open iteration's own proposal (nextFor(id)): Iteration 1st → 2nd (ran), Iteration 2nd → 3rd. */
+export function NextIteration({ d, r, id, children }: { d: SimData; r: LoopResult; id: string; children?: ReactNode }) {
   const now = useMemo(() => nextNow(d, r), [d, r])
   const ideas = useMemo(() => overallIdeas(d, r), [d, r])
+  const spec = nextFor(id)
   return (
-    <div className="mt-16 space-y-20" data-sim-next>
+    <div className="mt-16 space-y-20" data-sim-next={spec.target}>
       <AiIdeas ideas={ideas} title="The AI’s own ideas · everyone" people />
+      {children}
       <section aria-label="What we expect" className="min-w-0">
-        <h2 className={HEAD}><Beaker size={12} aria-hidden="true" /> What we expect in Iteration 2nd<InfoTip label="What we expect">Expectations written before the run, from how the engine works today. They are not results; Iteration 2 will be scored against them, and a miss is reported as a miss.</InfoTip><span className="ml-auto rounded-full bg-adm-warning/18 px-8 py-1 normal-case tracking-normal text-adm-ink">Expectations, not results</span></h2>
+        <h2 className={HEAD}><Beaker size={12} aria-hidden="true" /> What we expect in {spec.target}<InfoTip label="What we expect">Expectations written before the run, from how the engine works today. They are not results; {spec.target} will be scored against them, and a miss is reported as a miss.</InfoTip><span className="ml-auto rounded-full bg-adm-warning/18 px-8 py-1 normal-case tracking-normal text-adm-ink">Expectations, not results</span></h2>
         <ul className="mt-8 grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
-          {NEXT_EXPECT.map((x) => {
+          {spec.expect.map((x) => {
             const I = EXPECT_ICON[x.dir]
             return (
               <li key={x.id} className={`${CARD} min-w-0`} data-sim-expect>
@@ -313,9 +316,9 @@ export function NextIteration({ d, r }: { d: SimData; r: LoopResult }) {
         </ul>
       </section>
       <section aria-label="What we plan" className="min-w-0">
-        <h2 className={HEAD}><Wrench size={12} aria-hidden="true" /> What we plan<InfoTip label="What we plan">One change at a time keeps the effect readable: Iteration 2nd tests the first card only. The variant and the fixes run as their own labelled runs after it, each against the same control. Stage C (planned, not built): each later iteration tests one of the AI’s own ideas above against a control, and only after a person has reviewed the ones flagged.</InfoTip></h2>
+        <h2 className={HEAD}><Wrench size={12} aria-hidden="true" /> What we plan<InfoTip label="What we plan">{spec.planTip}</InfoTip></h2>
         <ol className="mt-8 grid gap-8 lg:grid-cols-2">
-          {NEXT_PLAN.map((x, i) => {
+          {spec.plan.map((x, i) => {
             const I = PLAN_ICON[x.kind] ?? Lightbulb
             return (
               <li key={x.id} className={`${CARD} flex items-start gap-10`} data-sim-plan>
@@ -324,13 +327,13 @@ export function NextIteration({ d, r }: { d: SimData; r: LoopResult }) {
                   <span className="flex items-center gap-6 text-13 font-semibold text-adm-ink">{x.title}<InfoTip label={x.title}>{x.detail}</InfoTip></span>
                   <span className="mt-2 block text-12 text-adm-ink-2">{x.short}</span>
                 </span>
-                <span className={`shrink-0 rounded-full px-8 py-1 text-11 font-medium ${x.when === 'Iteration 2nd' ? 'bg-adm-good/20 text-adm-good-ink' : 'bg-adm-hover text-adm-ink-2'}`}>{x.when}</span>
+                <span className={`shrink-0 rounded-full px-8 py-1 text-11 font-medium ${x.when === spec.target ? 'bg-adm-good/20 text-adm-good-ink' : x.when.startsWith('Owner plan') ? 'bg-adm-warning/18 text-adm-ink' : 'bg-adm-hover text-adm-ink-2'}`}>{x.when}</span>
               </li>
             )
           })}
         </ol>
       </section>
-      <p className="flex items-center gap-6 text-12 text-adm-muted"><CircleCheck size={13} aria-hidden="true" /> Same 10 personas, same seed, same control. Not run yet.</p>
+      <p className="flex items-center gap-6 text-12 text-adm-muted" data-sim-next-status><CircleCheck size={13} aria-hidden="true" /> {spec.ran ?? 'Same 10 personas, same 20 seeds, the previous iteration as control. Not run yet.'}</p>
     </div>
   )
 }
