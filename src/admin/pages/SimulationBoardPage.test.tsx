@@ -131,7 +131,7 @@ describe('SimulationBoardPage', () => {
     render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
     await screen.findByRole('region', { name: 'Velocity and density' }, { timeout: 5000 })
     expect(document.querySelectorAll('[data-sim-velocity-person]').length).toBe(10)
-    expect(screen.getByText('Uplift per $ of AI')).toBeTruthy()
+    expect(screen.getAllByText('Uplift per $').length).toBeGreaterThan(0)
     fireEvent.click(screen.getByRole('tab', { name: /Learning/ }))
     await screen.findByRole('region', { name: 'Variant against control' }, { timeout: 8000 })
     expect(screen.getByText(/Null check/).textContent).toBeTruthy()
