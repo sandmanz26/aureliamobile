@@ -19,6 +19,10 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-18 — Simulation Board: verdict first, Results grouped, responsive, natural reply lengths, power check, Iteration 4th as one iteration (U313, J420)
+
+- U313 (J420): Results opens with the verdict against the previous iteration (Better / Worse / Mixed / Same / Not better, by the rule written before the runs, chips for People, AI and Cost with seed counts) and is grouped into Verdict, People's outcomes, How the AI performed, Cost and Caveats. A pre-registered power check (400 paired seeds, A/A null and planted improvements) shows the rule finds the target improvement 98% of the time at 20 seeds and never calls a no-change run better; 20 seeds kept; no verdict changed. Persona replies vary in length (text only, every number unchanged). Iteration 4th is one iteration with two attempts. The page is responsive (375 to 1440). Reached `web_app` and `admin_cms`; not `web_prod`.
+
 ### 2026-12-18 — Simulation Board: Iteration 4th, a far larger AKP pool; not improved; one fix and a rerun (U312, J419)
 
 - U312 (J419): Iteration 4th lets the learning loop choose the lead practice from 152 catalogue AKPs instead of the plan's own leads, against Iteration 3rd's choosing arm. Its improvement test, committed before the run, failed (goal worse in 14 of 20 seeds); the diagnosis (72% of choices explored) led to one fix, a shortlist of 7 per stage by evidence, and Iteration 4th (rerun), which did not improve either (goal 10 / 10); stopped, as agreed. Both runs on the board, the rerun the default. Iterations 1st to 3rd unchanged (byte-identical). Brain readiness v15, no score change. Reached `web_app` and `admin_cms`; not `web_prod`.

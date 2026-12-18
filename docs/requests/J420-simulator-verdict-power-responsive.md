@@ -6,7 +6,7 @@
 | **Requested by** | The product owner |
 | **Kind** | Code (admin, staging only) |
 | **Journal** | J420 in `docs/WORK-JOURNAL.md` |
-| **Update** | U313 in `docs/UPDATE-LOG.md` (filled in when committed) |
+| **Update** | U313 (`13ae573`) in `docs/UPDATE-LOG.md`; pre-registration `e4ed21b` |
 
 ## Original request
 
@@ -156,7 +156,7 @@ network scroll inside their own card. Screenshots kept in the session's scratchp
 
 ## Commits
 
-Filled in with the records commit (see `docs/UPDATE-LOG.md` U313).
+`e4ed21b` (pre-registration, before any run), `13ae573` (U313, code and data; patch `docs/update-log/patches/U313-13ae573.patch`), then the records commit.
 
 ## Open questions
 
