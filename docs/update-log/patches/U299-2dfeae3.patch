@@ -1,0 +1,1827 @@
+From 2dfeae3bbe02288b6d7b1dede9ebe7ba91c25630 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 01:04:19 +0000
+Subject: [PATCH] Data sources in the AI brain (U299, J405)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Registry, unified signals and normalisers, rules, consent and the brain
+API for the business owner's data-sources brief; v15 Data sources from
+the registry; Admin → Data sources (staging).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/App.tsx                                   |   3 +
+ src/admin/AdminLayout.tsx                     |   1 +
+ src/admin/data/dataConsent.ts                 |  66 ++++
+ src/admin/data/signalRules.ts                 | 253 ++++++++++++++
+ src/admin/data/signals.ts                     | 318 ++++++++++++++++++
+ src/admin/data/simulation/personaSignals.ts   |  90 +++++
+ src/admin/data/simulation/simulation.ts       |   8 +
+ src/admin/data/sourceRegistry.test.ts         | 268 +++++++++++++++
+ src/admin/data/sourceRegistry.ts              | 250 ++++++++++++++
+ src/admin/pages/BrainDataSourcesPage.test.tsx |  16 +
+ src/admin/pages/BrainDataSourcesPage.tsx      | 156 +++++++++
+ src/brain/dataSignals.ts                      |  51 +++
+ src/brain/index.ts                            |   2 +
+ src/v13/ProgressV13.tsx                       |   4 +-
+ src/v15/DataSourcesV15.test.tsx               |  28 ++
+ src/v15/DataSourcesV15.tsx                    | 118 +++++++
+ src/versions/releases.ts                      |   2 +
+ 17 files changed, 1633 insertions(+), 1 deletion(-)
+ create mode 100644 src/admin/data/dataConsent.ts
+ create mode 100644 src/admin/data/signalRules.ts
+ create mode 100644 src/admin/data/signals.ts
+ create mode 100644 src/admin/data/simulation/personaSignals.ts
+ create mode 100644 src/admin/data/sourceRegistry.test.ts
+ create mode 100644 src/admin/data/sourceRegistry.ts
+ create mode 100644 src/admin/pages/BrainDataSourcesPage.test.tsx
+ create mode 100644 src/admin/pages/BrainDataSourcesPage.tsx
+ create mode 100644 src/brain/dataSignals.ts
+ create mode 100644 src/v15/DataSourcesV15.test.tsx
+ create mode 100644 src/v15/DataSourcesV15.tsx
+
+diff --git a/src/App.tsx b/src/App.tsx
+index 69df1e9..605f6c6 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -92,6 +92,7 @@ const AuditPage = lazy(() => import('./admin/pages/AuditPage').then((m) => ({ de
+ const SettingsPage = lazy(() => import('./admin/pages/SettingsPage').then((m) => ({ default: m.SettingsPage })))
+ const UserJourneyPage = lazy(() => import('./admin/pages/UserJourneyPage').then((m) => ({ default: m.UserJourneyPage })))
+ const BusinessFunnelPage = lazy(() => import('./admin/pages/BusinessFunnelPage').then((m) => ({ default: m.BusinessFunnelPage })))
++const BrainDataSourcesPage = lazy(() => import('./admin/pages/BrainDataSourcesPage').then((m) => ({ default: m.BrainDataSourcesPage })))
+ const SimulationBoardPage = lazy(() => import('./admin/pages/SimulationBoardPage').then((m) => ({ default: m.SimulationBoardPage })))
+ const WellnessSimPage = lazy(() => import('./admin/pages/WellnessSimPage').then((m) => ({ default: m.WellnessSimPage })))
+ const PredictionsPage = lazy(() => import('./admin/pages/brain/PredictionsPage').then((m) => ({ default: m.PredictionsPage })))
+@@ -342,6 +343,8 @@ export default function App() {
+             {RELEASES.wellnessSim && <Route path="wellness-simulator" element={<WellnessSimPage />} />}
+             {/* U292 (J398): staging only (RELEASES). */}
+             {RELEASES.simulationBoard && <Route path="simulation" element={<SimulationBoardPage />} />}
++            {/* U299: staging only (RELEASES). */}
++            {RELEASES.brainDataSources && <Route path="brain-data-sources" element={<BrainDataSourcesPage />} />}
+             {RELEASES.productGoals && <Route path="product-goals" element={<ProductGoalsPage />} />}
+             {/* U251 (A51, A1, A5, A59): staging only (RELEASES). */}
+             {RELEASES.brainPredict && <Route path="predictions" element={<PredictionsPage />} />}
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index 6836446..c79ed85 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -378,6 +378,7 @@ const NAV2: NavGroup[] = [
+       ...(RELEASES.featureReview ? [{ to: '/admin/feature-review', label: 'Feature review', flag: 'admin', hint: 'The app’s features walked through by personas and the AI brain’s models: what to build, improve or remove' }] : []),
+       ...(RELEASES.commandCenter ? [{ to: '/admin/command-center', label: 'Command Center', flag: 'admin', hint: 'The smallest feature set that reaches the MVP targets, and the AKPs behind it' }] : []),
+       { to: '/admin/ai-brain', label: 'AI brain model', flag: 'adminAiBrain', hint: 'The five functions as one model: targets, share of each target reached, feature ranking' },
++      ...(RELEASES.brainDataSources ? [{ to: '/admin/brain-data-sources', label: 'Data sources', flag: 'admin', hint: 'Wearables and apps the AI brain can read: the approved list, the signals, what each changes, consent and the removed list' }] : []),
+       ...(RELEASES.bigPicture ? [{ to: '/admin/big-picture', label: 'Big picture', flag: 'admin', hint: 'The vocabulary as diagrams: AKP, chapter, StateFlip, tournament, score, layer, dimension' }] : []),
+     ],
+   },
+diff --git a/src/admin/data/dataConsent.ts b/src/admin/data/dataConsent.ts
+new file mode 100644
+index 0000000..43cc13d
+--- /dev/null
++++ b/src/admin/data/dataConsent.ts
+@@ -0,0 +1,66 @@
++/**
++ * Consent per data source: what the person has allowed, what Aurelia keeps,
++ * and what pause and delete do (data-sources brief, 17 Dec 2026).
++ *
++ * The promise on screen is "Summaries only, never raw messages. Pause any
++ * time." The brain reads only sources in `connected`; a paused source gives no
++ * readings and no insight, though its saved summaries stay as a baseline.
++ *
++ * Retention periods are our assumption, flagged for review. The GDPR notes are
++ * text for the legal review, not legal advice.
++ */
++import type { Reading } from './signals'
++
++export const CONSENT_STATES = ['not-connected', 'connected', 'paused', 'disconnected', 'deleted'] as const
++export type ConsentState = (typeof CONSENT_STATES)[number]
++export type ConsentMap = Record<string, ConsentState>
++export type ConsentAction = 'connect' | 'pause' | 'resume' | 'disconnect' | 'delete'
++
++export const CONSENT_TEXT: Record<ConsentState, { label: string; brainUses: boolean; keeps: string }> = {
++  'not-connected': { label: 'Not connected', brainUses: false, keeps: 'Nothing.' },
++  connected: { label: 'Connected', brainUses: true, keeps: 'Daily summaries, read on the sync cadence.' },
++  paused: { label: 'Paused', brainUses: false, keeps: 'Summaries already saved stay as your baseline; nothing new is read and nothing is used.' },
++  disconnected: { label: 'Disconnected', brainUses: false, keeps: 'The connection token is revoked; saved summaries are kept until you delete them or retention ends.' },
++  deleted: { label: 'Deleted', brainUses: false, keeps: 'Nothing: the connection and every summary from it are erased.' },
++}
++
++/** Allowed moves. Anything else keeps the state (a no-op, never an error on screen). */
++const NEXT: Record<ConsentState, Partial<Record<ConsentAction, ConsentState>>> = {
++  'not-connected': { connect: 'connected' },
++  connected: { pause: 'paused', disconnect: 'disconnected', delete: 'deleted' },
++  paused: { resume: 'connected', disconnect: 'disconnected', delete: 'deleted' },
++  disconnected: { connect: 'connected', delete: 'deleted' },
++  deleted: { connect: 'connected' },
++}
++
++export function transition(state: ConsentState, action: ConsentAction): ConsentState {
++  return NEXT[state][action] ?? state
++}
++
++export const consentOf = (map: ConsentMap, source: string): ConsentState => map[source] ?? 'not-connected'
++export const canUse = (map: ConsentMap, source: string) => CONSENT_TEXT[consentOf(map, source)].brainUses
++
++/** The readings the brain may use: only from connected sources. Internal readings with no consent entry are refused too. */
++export function usableReadings(readings: Reading[], map: ConsentMap): Reading[] {
++  return readings.filter((r) => canUse(map, r.source))
++}
++
++export interface RetentionRule { what: string; keep: string; needsReview: boolean; source: string }
++
++export const STORAGE_RULES: RetentionRule[] = [
++  { what: 'Raw samples (heart beats, sleep epochs, GPS, task text, event titles, messages)', keep: 'Never stored. Read on the device or in the sync worker and turned into a daily summary.', needsReview: false, source: 'Brief: “Summaries only, never raw messages.”' },
++  { what: 'Daily summaries (the signals in the unified model)', keep: '13 months, so a year-on-year season comparison is possible, then deleted', needsReview: true, source: 'Assumption' },
++  { what: 'Summaries of a paused source', keep: 'Kept as the baseline; not used while paused', needsReview: true, source: 'Assumption (matches the existing “pause keeps your baseline” screen)' },
++  { what: 'After “Delete my data” for a source', keep: 'Erased from live storage at once; from backups within 30 days', needsReview: true, source: 'Assumption' },
++  { what: 'Connection tokens', keep: 'Until disconnect; revoked with the platform where it offers that', needsReview: false, source: 'Standard OAuth practice' },
++]
++
++export const GDPR_NOTES: { topic: string; note: string }[] = [
++  { topic: 'Special category data', note: 'Sleep, heart rate and HRV are health data (GDPR art. 9). The likely basis is explicit consent, asked per source, separate from the terms.' },
++  { topic: 'Purpose', note: 'Used only to shape the person’s own chapters, check-ins and reminders. Not for advertising, not sold, not used to diagnose.' },
++  { topic: 'Minimisation', note: 'Only the signals in the unified model, as daily summaries. Titles, task names, routes and messages are never read.' },
++  { topic: 'Withdrawal', note: 'Pause and disconnect stop use at once; delete erases. Withdrawing is as easy as giving consent (one tap).' },
++  { topic: 'Access and portability', note: 'The person can export every summary held about them.' },
++  { topic: 'Processors', note: 'Each platform’s own terms apply to the connection (e.g. Apple’s HealthKit rules forbid using health data for advertising).' },
++]
++export const GDPR_REVIEW = 'Needs legal review: these notes are a starting point, not legal advice.'
+diff --git a/src/admin/data/signalRules.ts b/src/admin/data/signalRules.ts
+new file mode 100644
+index 0000000..7cd2ed5
+--- /dev/null
++++ b/src/admin/data/signalRules.ts
+@@ -0,0 +1,253 @@
++/**
++ * What device and app signals change in the AI brain (data-sources brief,
++ * 17 Dec 2026). A pure function: a person's recent daily summaries, their
++ * consent and their bad state (option B, badStates.ts) in; the brain's
++ * decisions out:
++ *
++ *   - insights        a pattern in the signals, tied to a bad-state trigger id;
++ *   - already ok      the person says they are fine: compare with the signals,
++ *                     then continue or offer the maintenance choice (never overrule);
++ *   - adjustment      the next chapter: dose-down on low energy or poor recovery,
++ *                     and the lead practice matched to the strongest trigger;
++ *   - reminder        timing from late calendar events and sleep onset;
++ *   - safety          device data never diagnoses; only the existing safety route applies;
++ *   - missing         no or stale readings: ask, do not assume.
++ *
++ * Every threshold is our assumption (`needsReview: true`) with its source line.
++ */
++import { badStateProfile, triggerOf } from './badStates'
++import { usableReadings, type ConsentMap } from './dataConsent'
++import { sourceById, type SignalId } from './sourceRegistry'
++import { resolveReadings, type Reading } from './signals'
++
++export interface RuleDef { id: string; label: string; threshold: string; needsReview: boolean; source: string }
++
++export const RULES: RuleDef[] = [
++  { id: 'late-workout', label: 'Late workouts → slower sleep onset', threshold: 'A workout ending after 20:00 on ≥ 3 of the last 7 nights, and on those nights time to fall asleep ≥ 5 min longer than on the others (or no latency reading)', needsReview: true, source: 'Assumption; vigorous exercise close to bedtime can delay sleep onset in some people' },
++  { id: 'late-tasks', label: 'Tasks still open at 23:00 → racing mind', threshold: '≥ 1 task still open at 23:00 on ≥ 3 of the last 7 nights, or ≥ 5 overdue tasks', needsReview: true, source: 'Assumption, from the brief: “late-night unfinished tasks commonly fuel midnight mental loops”' },
++  { id: 'late-events', label: 'Late calendar → workload / body clock', threshold: '≥ 3 busy blocks ending after 21:00 in the last 7 days', needsReview: true, source: 'Assumption' },
++  { id: 'high-stress', label: 'Sustained high stress level', threshold: 'Device stress level averaging ≥ 50 (of 100) over ≥ 3 days', needsReview: true, source: 'Assumption; Garmin labels 51–75 “medium” stress (per Garmin’s app; confirm)' },
++  { id: 'low-energy', label: 'Low energy', threshold: 'Energy (Body Battery / energy score) < 30 on the latest morning', needsReview: true, source: 'Assumption' },
++  { id: 'poor-recovery', label: 'Poor recovery', threshold: 'Latest HRV ≥ 20 % under the person’s own 7-day mean, or resting HR ≥ 5 bpm over it', needsReview: true, source: 'Assumption; personal baselines, never population norms' },
++  { id: 'already-ok', label: '“I’m already ok” check', threshold: 'Signals “good” = mean sleep ≥ 420 min and (latency ≤ 20 min or no latency) and no poor-recovery flag, over the last 7 days with ≥ 4 nights', needsReview: true, source: 'Assumption; the business owner’s example of offering maintenance' },
++  { id: 'dose-down', label: 'Dose-down', threshold: 'Low energy or poor recovery → next chapter at 60 % of its minutes (never under 3 min)', needsReview: true, source: 'Assumption' },
++  { id: 'reminder', label: 'Reminder timing', threshold: '15 min after the last late event if it ends after the usual reminder, else 60 min before the median sleep onset; default 21:00', needsReview: true, source: 'Assumption' },
++  { id: 'missing', label: 'Missing or stale data', threshold: 'No usable reading in the last 3 days → ask; a connected source silent for 3 days → stale', needsReview: true, source: 'Assumption' },
++  { id: 'no-diagnosis', label: 'No diagnosis from devices', threshold: 'Every text the rules produce is checked against a list of condition words; device data never routes to safety on its own', needsReview: false, source: 'Product rule: only the existing safety route applies (safetyScreen.ts)' },
++]
++export const ruleById = (id: string) => RULES.find((r) => r.id === id) as RuleDef
++
++/* ---------------------------------------------------------------- Safety guard */
++
++/** Words a device-driven text must never contain: device data does not label a medical condition. */
++export const MEDICAL_LABELS = [/insomnia/i, /apn(o)?ea/i, /depress(ion|ed)/i, /anxiety disorder/i, /arrhythmia/i, /atrial fibrillation/i, /\bafib\b/i, /hypertension/i, /disorder/i, /diagnos/i, /burn-?out syndrome/i, /narcolepsy/i]
++
++export function labelsMedicalCondition(text: string): boolean {
++  return MEDICAL_LABELS.some((re) => re.test(text))
++}
++
++/** Throws in tests and development if a rule ever writes a diagnosis; the brain calls it on every text it returns. */
++export function assertNoDiagnosis(text: string): string {
++  if (labelsMedicalCondition(text)) throw new Error(`Device-driven text labels a medical condition: “${text}”`)
++  return text
++}
++
++/* ---------------------------------------------------------------- Inputs and outputs */
++
++export interface BadStateLike { flipId: string; severity?: 'mild' | 'moderate' | 'severe' | null; trigger?: string | null }
++
++export interface SignalInput {
++  /** The person's local now, ISO. */
++  now: string
++  readings: Reading[]
++  consent: ConsentMap
++  badState?: BadStateLike
++  /** The person's own answer at the check-in, if they gave one. */
++  selfReport?: { feeling: 'ok' | 'not-ok' }
++  /** Minutes of the next planned chapter, to dose. */
++  nextChapterMinutes?: number
++  /** The usual reminder time in minutes after midnight (default 21:00). */
++  usualReminder?: number
++}
++
++export interface Insight { rule: string; text: string; trigger: string | null; triggerLabel: string | null; sources: string[]; needsReview: boolean }
++
++export interface Decision {
++  insights: Insight[]
++  alreadyOk: null | { signals: 'good' | 'mixed' | 'unknown'; action: 'offer-maintenance' | 'continue-gently' | 'ask'; text: string }
++  adjustment: { doseDown: boolean; minutes: number | null; reasons: string[]; leadPractice: string | null; leadTrigger: string | null }
++  reminder: { at: number; why: string }
++  safety: { route: 'existing-only'; deviceDiagnosis: false; note: string }
++  missing: { action: 'none' | 'ask'; staleSources: string[]; text: string | null }
++  usedSources: string[]
++  ignoredSources: string[]
++}
++
++/* ---------------------------------------------------------------- Helpers */
++
++const DAY = 86400000
++const dayIndex = (day: string) => Math.floor(Date.parse(`${day}T00:00:00Z`) / DAY)
++const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : NaN)
++const median = (xs: number[]) => {
++  if (!xs.length) return NaN
++  const s = [...xs].sort((a, b) => a - b)
++  return s[Math.floor(s.length / 2)]
++}
++export const hhmm = (min: number) => `${String(Math.floor(((min % 1440) + 1440) % 1440 / 60)).padStart(2, '0')}:${String(((min % 60) + 60) % 60).padStart(2, '0')}`
++
++/** The trigger in this bad state's own profile that a rule points at, per StateFlip (ids from badStates.ts). */
++const RULE_TRIGGER: Record<string, Record<string, string>> = {
++  'late-workout': { 'SF-PHY-01': 'body-clock', 'SF-EMO-11': 'always-on', 'SF-EMO-02': 'physical-panic' },
++  'late-tasks': { 'SF-PHY-01': 'racing-mind', 'SF-EMO-11': 'rumination', 'SF-EMO-02': 'worry-spiral', 'SF-EMO-01': 'self-criticism' },
++  'late-events': { 'SF-PHY-01': 'body-clock', 'SF-EMO-11': 'workload', 'SF-EMO-02': 'uncertainty' },
++  'high-stress': { 'SF-PHY-01': 'body-tension', 'SF-EMO-11': 'always-on', 'SF-EMO-02': 'physical-panic' },
++  'low-energy': { 'SF-EMO-01': 'low-energy', 'SF-EMO-11': 'always-on' },
++}
++
++function insight(rule: string, text: string, flip: string | undefined, sources: string[]): Insight {
++  const id = flip ? RULE_TRIGGER[rule]?.[flip] : undefined
++  const t = flip && id ? triggerOf(flip, id) : undefined
++  return { rule, text: assertNoDiagnosis(text), trigger: t?.id ?? null, triggerLabel: t?.label ?? null, sources: [...new Set(sources)], needsReview: ruleById(rule).needsReview }
++}
++
++/* ---------------------------------------------------------------- The function */
++
++export function decideFromSignals(input: SignalInput): Decision {
++  const today = input.now.slice(0, 10)
++  const t0 = dayIndex(today)
++  const all = input.readings
++  const usable = resolveReadings(usableReadings(all, input.consent))
++  const usedSources = [...new Set(usable.map((r) => r.source))].sort()
++  const ignoredSources = [...new Set(all.map((r) => r.source))].filter((s) => input.consent[s] !== 'connected').sort()
++  const flip = input.badState?.flipId
++
++  const lastN = (n: number) => usable.filter((r) => t0 - dayIndex(r.day) < n && t0 - dayIndex(r.day) >= 0)
++  const week = lastN(7)
++  const of = (id: SignalId, rs = week) => rs.filter((r) => r.signal === id)
++  const srcs = (rs: Reading[]) => rs.map((r) => r.source)
++
++  const insights: Insight[] = []
++
++  // Late workouts → slower sleep onset.
++  const late = of('training.late_workout').filter((r) => r.value >= 1)
++  if (late.length >= 3) {
++    const lateDays = new Set(late.map((r) => r.day))
++    // Latency is the night after the workout: the sleep summary carries the next day's date.
++    const nextDay = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) + DAY).toISOString().slice(0, 10)
++    const lat = of('sleep.latency', usable)
++    const afterDays = new Set([...lateDays].flatMap((d) => [d, nextDay(d)]))
++    const after = lat.filter((r) => afterDays.has(r.day)).map((r) => r.value)
++    const other = lat.filter((r) => !afterDays.has(r.day)).map((r) => r.value)
++    const slower = !lat.length || !after.length || !other.length || mean(after) - mean(other) >= 5
++    if (slower) {
++      const delta = after.length && other.length ? ` (about ${Math.round(mean(after) - mean(other))} min longer to fall asleep)` : ''
++      insights.push(insight('late-workout', `Late workouts on ${late.length} nights this week, and slower nights after them${delta}.`, flip, [...srcs(late), ...srcs(lat)]))
++    }
++  }
++
++  // Tasks open at 23:00 → racing mind.
++  const lateOpen = of('tasks.late_open').filter((r) => r.value >= 1)
++  const overdue = of('tasks.overdue').sort((a, b) => b.day.localeCompare(a.day))[0]
++  if (lateOpen.length >= 3 || (overdue && overdue.value >= 5)) {
++    const text = lateOpen.length >= 3 ? `Tasks still open at 23:00 on ${lateOpen.length} nights this week: a common start of a busy mind at bedtime.` : `${overdue.value} overdue tasks: an open loop that can keep the mind busy at night.`
++    insights.push(insight('late-tasks', text, flip, srcs([...lateOpen, ...(overdue ? [overdue] : [])])))
++  }
++
++  // Late calendar.
++  const lateEv = of('calendar.late_events')
++  const lateEvCount = lateEv.reduce((t, r) => t + r.value, 0)
++  if (lateEvCount >= 3) insights.push(insight('late-events', `${lateEvCount} commitments ran past 21:00 this week.`, flip, srcs(lateEv)))
++
++  // Stress.
++  const stress = of('stress.level', lastN(3))
++  if (stress.length >= 3 && mean(stress.map((r) => r.value)) >= 50) insights.push(insight('high-stress', `Your watch read a raised stress level on each of the last ${stress.length} days.`, flip, srcs(stress)))
++
++  // Energy and recovery (latest values against the person's own week).
++  const latestOf = (id: SignalId) => of(id).sort((a, b) => b.day.localeCompare(a.day))[0]
++  const energy = latestOf('energy.bodyBattery')
++  const lowEnergy = Boolean(energy && energy.value < 30)
++  if (lowEnergy && energy) insights.push(insight('low-energy', `Energy was low this morning (${energy.value} of 100).`, flip, [energy.source]))
++
++  const recoveryReasons: string[] = []
++  const hrv = of('hrv.rmssd')
++  const hrvLatest = latestOf('hrv.rmssd')
++  if (hrvLatest && hrv.length >= 4) {
++    const base = mean(hrv.filter((r) => r !== hrvLatest).map((r) => r.value))
++    if (hrvLatest.value <= base * 0.8) recoveryReasons.push('HRV under your usual')
++  }
++  const rhr = of('hr.resting')
++  const rhrLatest = latestOf('hr.resting')
++  if (rhrLatest && rhr.length >= 4) {
++    const base = mean(rhr.filter((r) => r !== rhrLatest).map((r) => r.value))
++    if (rhrLatest.value >= base + 5) recoveryReasons.push('resting heart rate above your usual')
++  }
++  const poorRecovery = recoveryReasons.length > 0
++  if (poorRecovery) insights.push(insight('poor-recovery', `Recovery looks lower today: ${recoveryReasons.join(' and ')}.`, flip, srcs([...(hrvLatest ? [hrvLatest] : []), ...(rhrLatest ? [rhrLatest] : [])])))
++
++  // "I'm already ok".
++  let alreadyOk: Decision['alreadyOk'] = null
++  if (input.selfReport?.feeling === 'ok') {
++    const nights = of('sleep.duration')
++    const lat = of('sleep.latency')
++    let signals: 'good' | 'mixed' | 'unknown' = 'unknown'
++    if (nights.length >= 4) {
++      const good = mean(nights.map((r) => r.value)) >= 420 && (!lat.length || mean(lat.map((r) => r.value)) <= 20) && !poorRecovery
++      signals = good ? 'good' : 'mixed'
++    }
++    alreadyOk =
++      signals === 'good'
++        ? { signals, action: 'offer-maintenance', text: assertNoDiagnosis('Your nights agree with you: they have been steady this week. Keep going as planned, or move to a lighter maintenance rhythm?') }
++        : signals === 'mixed'
++          ? { signals, action: 'continue-gently', text: assertNoDiagnosis('Glad you feel ok. Your readings were a little uneven this week, so the plan stays as it is for now; you can still choose maintenance.') }
++          : { signals, action: 'ask', text: assertNoDiagnosis('Glad you feel ok. There are not enough readings to compare, so it is your call: keep going, or switch to maintenance?') }
++  }
++
++  // Next-chapter adjustment.
++  const doseDown = lowEnergy || poorRecovery
++  const reasons = [...(lowEnergy ? ['low energy'] : []), ...recoveryReasons]
++  const minutes = input.nextChapterMinutes === undefined ? null : doseDown ? Math.max(3, Math.round(input.nextChapterMinutes * 0.6)) : input.nextChapterMinutes
++  // The lead: the person's own trigger first, else the first insight's trigger.
++  const ownTrigger = flip && input.badState?.trigger ? triggerOf(flip, input.badState.trigger) : undefined
++  const fromSignals = insights.find((i) => i.trigger)
++  const leadTrig = fromSignals && flip ? triggerOf(flip, fromSignals.trigger as string) : ownTrigger
++  const adjustment = { doseDown, minutes, reasons, leadPractice: leadTrig?.lead ?? null, leadTrigger: leadTrig?.id ?? null }
++
++  // Reminder timing.
++  const usual = input.usualReminder ?? 21 * 60
++  const lastLate = lateEv.filter((r) => r.clock !== undefined).map((r) => r.clock as number)
++  const onsets = of('sleep.duration').filter((r) => r.clock !== undefined).map((r) => ((r.clock as number) < 12 * 60 ? (r.clock as number) + 1440 : (r.clock as number)))
++  let reminder: Decision['reminder'] = { at: usual, why: 'Your usual reminder time.' }
++  if (onsets.length >= 3) {
++    const at = median(onsets) - 60
++    reminder = { at: ((at % 1440) + 1440) % 1440, why: `An hour before you usually fall asleep (${hhmm(median(onsets))}).` }
++  }
++  if (lastLate.length) {
++    const latest = Math.max(...lastLate)
++    if (latest + 15 > reminder.at) reminder = { at: (latest + 15) % 1440, why: `After your late commitments (they end around ${hhmm(latest)}).` }
++  }
++
++  // Missing or stale.
++  const connected = Object.entries(input.consent).filter(([, s]) => s === 'connected').map(([id]) => id).filter((id) => (sourceById(id)?.signals.length ?? 0) > 0)
++  const recent = lastN(3)
++  const staleSources = connected.filter((id) => !recent.some((r) => r.source === id)).sort()
++  const missing: Decision['missing'] =
++    connected.length && !recent.length
++      ? { action: 'ask', staleSources, text: assertNoDiagnosis('No readings for 3 days. How have your nights been? (Nothing is assumed from the gap.)') }
++      : { action: 'none', staleSources, text: null }
++
++  return {
++    insights,
++    alreadyOk,
++    adjustment,
++    reminder,
++    safety: { route: 'existing-only', deviceDiagnosis: false, note: 'Device data never diagnoses and never routes to help on its own; only the person’s own words go through the existing safety screen.' },
++    missing,
++    usedSources,
++    ignoredSources,
++  }
++}
++
++/** Every trigger id this module may point at exists in badStates.ts (tested). */
++export function ruleTriggerIds(): { flip: string; trigger: string; known: boolean }[] {
++  return Object.values(RULE_TRIGGER).flatMap((m) => Object.entries(m).map(([flip, trigger]) => ({ flip, trigger, known: badStateProfile(flip).triggers.some((t) => t.id === trigger) })))
++}
+diff --git a/src/admin/data/signals.ts b/src/admin/data/signals.ts
+new file mode 100644
+index 0000000..d0ba819
+--- /dev/null
++++ b/src/admin/data/signals.ts
+@@ -0,0 +1,318 @@
++/**
++ * The unified signal model: one canonical set of signals the AI brain reads,
++ * whatever device or app they came from (data-sources brief, 17 Dec 2026).
++ *
++ * Every source is normalised to daily summaries (`Reading`): a signal id, a
++ * number in the signal's unit, the day it belongs to and the source. Raw
++ * samples never leave the normaliser, and task titles, event titles or
++ * message text are never read (the privacy promise: summaries only).
++ *
++ * The example payloads below are shaped after each platform's public
++ * documentation where we know it (HealthKit sleep categories, Health Connect
++ * sleep stages, the Fitbit sleep log, Strava activities, the Todoist task,
++ * Whoop recovery). Garmin's and Samsung's are illustrative: their field names
++ * must be confirmed against the partner documentation before the backend
++ * builds on them. All are examples, not live data.
++ */
++import { SIGNAL_IDS, sourceById, type SignalId } from './sourceRegistry'
++
++export interface SignalDef {
++  id: SignalId
++  label: string
++  unit: string
++  /** The values the brain accepts; anything outside is dropped as a bad reading. */
++  range: [number, number]
++  /** How each source provides it (registry id → field or rule). */
++  mapping: Record<string, string>
++}
++
++export const SIGNALS: SignalDef[] = [
++  { id: 'sleep.duration', label: 'Sleep duration', unit: 'min', range: [0, 960], mapping: { 'apple-health': 'Σ asleep* category samples', 'health-connect': 'Σ sleeping stages (light, deep, REM, sleeping)', garmin: 'sleeps.durationInSeconds ÷ 60 (illustrative)', fitbit: 'main sleep minutesAsleep', 'samsung-health': 'sleep duration (illustrative)', whoop: 'total sleep time', oura: 'total_sleep_duration ÷ 60' } },
++  { id: 'sleep.deep', label: 'Deep sleep', unit: 'min', range: [0, 480], mapping: { 'apple-health': 'Σ asleepDeep', 'health-connect': 'Σ STAGE_TYPE_DEEP (5)', garmin: 'deepSleepDurationInSeconds ÷ 60 (illustrative)', fitbit: 'levels.summary.deep.minutes', 'samsung-health': 'deep stage (illustrative)', whoop: 'slow-wave sleep', oura: 'deep_sleep_duration ÷ 60' } },
++  { id: 'sleep.rem', label: 'REM sleep', unit: 'min', range: [0, 480], mapping: { 'apple-health': 'Σ asleepREM', 'health-connect': 'Σ STAGE_TYPE_REM (6)', garmin: 'remSleepInSeconds ÷ 60 (illustrative)', fitbit: 'levels.summary.rem.minutes', 'samsung-health': 'REM stage (illustrative)', whoop: 'REM sleep', oura: 'rem_sleep_duration ÷ 60' } },
++  { id: 'sleep.latency', label: 'Time to fall asleep', unit: 'min', range: [0, 240], mapping: { fitbit: 'minutesToFallAsleep' } },
++  { id: 'sleep.wakings', label: 'Wakings', unit: 'count', range: [0, 60], mapping: { 'apple-health': 'awake samples inside the night', 'health-connect': 'awake stages (1, 7) inside the session', garmin: 'awake periods (illustrative)', fitbit: 'levels.summary.wake.count', whoop: 'disturbance count' } },
++  { id: 'sleep.score', label: 'Sleep score', unit: '0–100', range: [0, 100], mapping: { garmin: 'overallSleepScore.value (illustrative)', 'samsung-health': 'sleep score (illustrative)' } },
++  { id: 'hr.resting', label: 'Resting heart rate', unit: 'bpm', range: [30, 130], mapping: { 'apple-health': 'restingHeartRate', 'health-connect': 'RestingHeartRateRecord', garmin: 'restingHeartRateInBeatsPerMinute (illustrative)', fitbit: 'activities-heart restingHeartRate', whoop: 'recovery.score.resting_heart_rate', oura: 'lowest_heart_rate' } },
++  { id: 'hrv.rmssd', label: 'Heart rate variability (RMSSD)', unit: 'ms', range: [5, 250], mapping: { 'health-connect': 'HeartRateVariabilityRmssdRecord', fitbit: 'hrv dailyRmssd', whoop: 'recovery.score.hrv_rmssd_milli', oura: 'average_hrv' } },
++  { id: 'stress.level', label: 'Stress level', unit: '0–100', range: [0, 100], mapping: { garmin: 'averageStressLevel (illustrative)' } },
++  { id: 'energy.bodyBattery', label: 'Energy', unit: '0–100', range: [0, 100], mapping: { garmin: 'Body Battery, the morning value (illustrative)', 'samsung-health': 'energy score (illustrative)' } },
++  { id: 'activity.steps', label: 'Steps', unit: 'count', range: [0, 100000], mapping: { 'apple-health': 'stepCount', 'health-connect': 'StepsRecord', garmin: 'steps (illustrative)', fitbit: 'summary.steps', 'samsung-health': 'step count (illustrative)' } },
++  { id: 'activity.active_min', label: 'Active minutes', unit: 'min', range: [0, 1440], mapping: { 'apple-health': 'appleExerciseTime', 'health-connect': 'ExerciseSessionRecord duration', fitbit: 'fairly + very active minutes', strava: 'Σ moving_time ÷ 60' } },
++  { id: 'training.load', label: 'Training load', unit: 'relative', range: [0, 1000], mapping: { garmin: 'training load (illustrative)', strava: 'Σ suffer_score (relative effort)', whoop: 'day strain × 10' } },
++  { id: 'training.late_workout', label: 'Late workout', unit: '0 or 1', range: [0, 1], mapping: { 'apple-health': 'a workout ending after 20:00', 'health-connect': 'an exercise session ending after 20:00', strava: 'an activity ending after 20:00 local' } },
++  { id: 'tasks.overdue', label: 'Overdue tasks', unit: 'count', range: [0, 500], mapping: { todoist: 'open tasks with a due date before today' } },
++  { id: 'tasks.late_open', label: 'Tasks still open at 23:00', unit: 'count', range: [0, 500], mapping: { todoist: 'open tasks due today, counted at 23:00' } },
++  { id: 'calendar.late_events', label: 'Late events', unit: 'count', range: [0, 50], mapping: { 'google-calendar': 'busy blocks ending after 21:00' } },
++  { id: 'env.weather', label: 'Daylight', unit: 'h', range: [0, 24], mapping: { weather: 'hours of daylight' } },
++]
++
++export const signalDef = (id: SignalId) => SIGNALS.find((s) => s.id === id) as SignalDef
++
++/** One daily summary. `clock` is minutes after midnight when the signal has a time (sleep onset, last late event). */
++export interface Reading {
++  signal: SignalId
++  value: number
++  /** The day it describes, YYYY-MM-DD. */
++  day: string
++  source: string
++  /** When it was synced (ISO); the tie-break in precedence. */
++  syncedAt: string
++  clock?: number
++  /** True for simulated example series (never real data). */
++  simulated?: boolean
++}
++
++const inRange = (r: Reading) => {
++  const [lo, hi] = signalDef(r.signal).range
++  return Number.isFinite(r.value) && r.value >= lo && r.value <= hi
++}
++const round = (n: number) => Math.round(n * 10) / 10
++const minutesBetween = (a: string, b: string) => (Date.parse(b) - Date.parse(a)) / 60000
++/** Local minutes after midnight of an ISO time with offset (the offset is the person's, so we read the clock as written). */
++export const clockOf = (iso: string) => {
++  const m = /T(\d{2}):(\d{2})/.exec(iso)
++  return m ? Number(m[1]) * 60 + Number(m[2]) : 0
++}
++const dayOf = (iso: string) => iso.slice(0, 10)
++const LATE = 20 * 60
++
++function make(source: string, day: string, syncedAt: string) {
++  return (signal: SignalId, value: number | undefined | null, clock?: number): Reading[] =>
++    value === undefined || value === null ? [] : [{ signal, value: round(value), day, source, syncedAt, ...(clock === undefined ? {} : { clock }) }]
++}
++
++/* ---------------------------------------------------------------- Apple Health (HealthKit) */
++
++/** Example: HealthKit sleep-analysis category samples and quantity summaries, as the iOS app would post them. */
++export interface AppleHealthPayload {
++  sleep: { value: 'inBed' | 'asleepUnspecified' | 'asleepCore' | 'asleepDeep' | 'asleepREM' | 'awake'; start: string; end: string }[]
++  restingHeartRate?: number
++  stepCount?: number
++  appleExerciseTime?: number
++  workouts?: { start: string; end: string }[]
++}
++
++export function fromAppleHealth(p: AppleHealthPayload, day: string, syncedAt: string): Reading[] {
++  const r = make('apple-health', day, syncedAt)
++  const asleep = p.sleep.filter((s) => s.value.startsWith('asleep'))
++  const sum = (v: string) => p.sleep.filter((s) => s.value === v).reduce((t, s) => t + minutesBetween(s.start, s.end), 0)
++  const onset = asleep.map((s) => s.start).sort()[0]
++  const total = asleep.reduce((t, s) => t + minutesBetween(s.start, s.end), 0)
++  return [
++    ...(asleep.length ? r('sleep.duration', total, onset ? clockOf(onset) : undefined) : []),
++    ...(asleep.length ? r('sleep.deep', sum('asleepDeep')) : []),
++    ...(asleep.length ? r('sleep.rem', sum('asleepREM')) : []),
++    ...(asleep.length ? r('sleep.wakings', p.sleep.filter((s) => s.value === 'awake').length) : []),
++    ...r('hr.resting', p.restingHeartRate),
++    ...r('activity.steps', p.stepCount),
++    ...r('activity.active_min', p.appleExerciseTime),
++    ...(p.workouts ? r('training.late_workout', p.workouts.some((w) => clockOf(w.end) >= LATE) ? 1 : 0) : []),
++    // HealthKit's HRV is SDNN, not RMSSD: it is not mapped to hrv.rmssd rather than mixed with it.
++  ]
++}
++
++/* ---------------------------------------------------------------- Google Health Connect */
++
++/** Health Connect sleep stage types (SleepSessionRecord). */
++export const HC_STAGE = { AWAKE: 1, SLEEPING: 2, OUT_OF_BED: 3, LIGHT: 4, DEEP: 5, REM: 6, AWAKE_IN_BED: 7 } as const
++
++/** Example: a SleepSessionRecord with stages, plus daily records, as the Android app would post them. */
++export interface HealthConnectPayload {
++  sleepSession?: { startTime: string; endTime: string; stages: { stage: number; startTime: string; endTime: string }[] }
++  restingHeartRate?: number
++  hrvRmssd?: number
++  steps?: number
++  exercise?: { startTime: string; endTime: string }[]
++}
++
++export function fromHealthConnect(p: HealthConnectPayload, day: string, syncedAt: string): Reading[] {
++  const r = make('health-connect', day, syncedAt)
++  const s = p.sleepSession
++  const len = (types: number[]) => (s ? s.stages.filter((x) => types.includes(x.stage)).reduce((t, x) => t + minutesBetween(x.startTime, x.endTime), 0) : 0)
++  return [
++    ...(s ? r('sleep.duration', len([HC_STAGE.SLEEPING, HC_STAGE.LIGHT, HC_STAGE.DEEP, HC_STAGE.REM]), clockOf(s.startTime)) : []),
++    ...(s ? r('sleep.deep', len([HC_STAGE.DEEP])) : []),
++    ...(s ? r('sleep.rem', len([HC_STAGE.REM])) : []),
++    ...(s ? r('sleep.wakings', s.stages.filter((x) => x.stage === HC_STAGE.AWAKE || x.stage === HC_STAGE.AWAKE_IN_BED).length) : []),
++    ...r('hr.resting', p.restingHeartRate),
++    ...r('hrv.rmssd', p.hrvRmssd),
++    ...r('activity.steps', p.steps),
++    ...(p.exercise ? r('activity.active_min', p.exercise.reduce((t, e) => t + minutesBetween(e.startTime, e.endTime), 0)) : []),
++    ...(p.exercise ? r('training.late_workout', p.exercise.some((e) => clockOf(e.endTime) >= LATE) ? 1 : 0) : []),
++  ]
++}
++
++/* ---------------------------------------------------------------- Garmin (illustrative field names) */
++
++/** Example only: daily and sleep summaries; field names to confirm against Garmin's partner documentation. */
++export interface GarminPayload {
++  sleep?: { startTimeLocal: string; durationInSeconds: number; deepSleepDurationInSeconds: number; remSleepInSeconds: number; awakeCount?: number; overallSleepScore?: { value: number } }
++  daily?: { restingHeartRateInBeatsPerMinute?: number; averageStressLevel?: number; bodyBatteryMorning?: number; steps?: number; trainingLoad?: number }
++}
++
++export function fromGarmin(p: GarminPayload, day: string, syncedAt: string): Reading[] {
++  const r = make('garmin', day, syncedAt)
++  const s = p.sleep
++  const d = p.daily ?? {}
++  // Garmin reports −1 for "not enough data" on stress; anything outside 0–100 is dropped by the range check.
++  return [
++    ...(s ? r('sleep.duration', s.durationInSeconds / 60, clockOf(s.startTimeLocal)) : []),
++    ...(s ? r('sleep.deep', s.deepSleepDurationInSeconds / 60) : []),
++    ...(s ? r('sleep.rem', s.remSleepInSeconds / 60) : []),
++    ...(s ? r('sleep.wakings', s.awakeCount) : []),
++    ...(s ? r('sleep.score', s.overallSleepScore?.value) : []),
++    ...r('hr.resting', d.restingHeartRateInBeatsPerMinute),
++    ...r('stress.level', d.averageStressLevel),
++    ...r('energy.bodyBattery', d.bodyBatteryMorning),
++    ...r('activity.steps', d.steps),
++    ...r('training.load', d.trainingLoad),
++  ].filter(inRange)
++}
++
++/* ---------------------------------------------------------------- Fitbit */
++
++/** Example: the Fitbit Web API sleep log (stages type), plus the heart and activity summaries. */
++export interface FitbitPayload {
++  sleep: { isMainSleep: boolean; startTime: string; minutesAsleep: number; minutesToFallAsleep: number; levels: { summary: { deep?: { minutes: number }; rem?: { minutes: number }; light?: { minutes: number }; wake?: { minutes: number; count: number } } } }[]
++  restingHeartRate?: number
++  dailyRmssd?: number
++  steps?: number
++  activeMinutes?: number
++}
++
++export function fromFitbit(p: FitbitPayload, day: string, syncedAt: string): Reading[] {
++  const r = make('fitbit', day, syncedAt)
++  const main = p.sleep.find((s) => s.isMainSleep)
++  const lv = main?.levels.summary
++  return [
++    ...(main ? r('sleep.duration', main.minutesAsleep, clockOf(main.startTime)) : []),
++    ...(main ? r('sleep.latency', main.minutesToFallAsleep) : []),
++    ...(lv ? r('sleep.deep', lv.deep?.minutes) : []),
++    ...(lv ? r('sleep.rem', lv.rem?.minutes) : []),
++    ...(lv ? r('sleep.wakings', lv.wake?.count) : []),
++    ...r('hr.resting', p.restingHeartRate),
++    ...r('hrv.rmssd', p.dailyRmssd),
++    ...r('activity.steps', p.steps),
++    ...r('activity.active_min', p.activeMinutes),
++  ].filter(inRange)
++}
++
++/* ---------------------------------------------------------------- Samsung Health (illustrative) */
++
++/** Example only: field names to confirm with Samsung's SDK documentation. */
++export interface SamsungPayload { sleepMinutes?: number; deepMinutes?: number; remMinutes?: number; sleepScore?: number; energyScore?: number; steps?: number; sleepStart?: string }
++
++export function fromSamsung(p: SamsungPayload, day: string, syncedAt: string): Reading[] {
++  const r = make('samsung-health', day, syncedAt)
++  return [
++    ...r('sleep.duration', p.sleepMinutes, p.sleepStart ? clockOf(p.sleepStart) : undefined),
++    ...r('sleep.deep', p.deepMinutes),
++    ...r('sleep.rem', p.remMinutes),
++    ...r('sleep.score', p.sleepScore),
++    ...r('energy.bodyBattery', p.energyScore),
++    ...r('activity.steps', p.steps),
++  ].filter(inRange)
++}
++
++/* ---------------------------------------------------------------- Strava */
++
++/** Example: Strava summary activities (only time, length and effort are read; never the map or the name). */
++export interface StravaActivity { start_date_local: string; elapsed_time: number; moving_time: number; suffer_score?: number | null }
++
++export function fromStrava(acts: StravaActivity[], day: string, syncedAt: string): Reading[] {
++  const r = make('strava', day, syncedAt)
++  const today = acts.filter((a) => dayOf(a.start_date_local) === day)
++  if (!today.length) return []
++  const endClock = (a: StravaActivity) => clockOf(a.start_date_local) + a.elapsed_time / 60
++  return [
++    ...r('activity.active_min', today.reduce((t, a) => t + a.moving_time / 60, 0)),
++    ...r('training.load', today.some((a) => a.suffer_score != null) ? today.reduce((t, a) => t + (a.suffer_score ?? 0), 0) : undefined),
++    ...r('training.late_workout', today.some((a) => endClock(a) >= LATE) ? 1 : 0),
++  ].filter(inRange)
++}
++
++/* ---------------------------------------------------------------- Todoist */
++
++/** Example: Todoist tasks. `content` exists in the API but is never read. */
++export interface TodoistTask { content?: string; is_completed: boolean; due: { date: string; datetime?: string } | null }
++
++/** Counts at `at` (ISO, the person's local time). Late-open is counted at 23:00 or later only. */
++export function fromTodoist(tasks: TodoistTask[], at: string, syncedAt: string): Reading[] {
++  const day = dayOf(at)
++  const r = make('todoist', day, syncedAt)
++  const open = tasks.filter((t) => !t.is_completed && t.due)
++  const overdue = open.filter((t) => (t.due as { date: string }).date < day).length
++  const lateOpen = clockOf(at) >= 23 * 60 ? open.filter((t) => (t.due as { date: string }).date === day).length : undefined
++  return [...r('tasks.overdue', overdue), ...r('tasks.late_open', lateOpen, lateOpen === undefined ? undefined : clockOf(at))]
++}
++
++/* ---------------------------------------------------------------- Google Calendar, Weather, Whoop */
++
++/** Example: busy blocks from the free/busy query (no titles, no guests). */
++export function fromCalendar(busy: { start: string; end: string }[], day: string, syncedAt: string): Reading[] {
++  const late = busy.filter((b) => dayOf(b.start) === day && clockOf(b.end) >= 21 * 60)
++  const last = late.map((b) => clockOf(b.end)).sort((a, b) => b - a)[0]
++  return make('google-calendar', day, syncedAt)('calendar.late_events', late.length, last)
++}
++
++export function fromWeather(p: { daylightHours: number }, day: string, syncedAt: string): Reading[] {
++  return make('weather', day, syncedAt)('env.weather', p.daylightHours).filter(inRange)
++}
++
++/** Example: Whoop recovery and sleep. */
++export interface WhoopPayload {
++  recovery?: { score: { resting_heart_rate: number; hrv_rmssd_milli: number; recovery_score: number } }
++  sleep?: { start: string; score: { stage_summary: { total_light_sleep_time_milli: number; total_slow_wave_sleep_time_milli: number; total_rem_sleep_time_milli: number; disturbance_count: number } } }
++  strain?: number
++}
++
++export function fromWhoop(p: WhoopPayload, day: string, syncedAt: string): Reading[] {
++  const r = make('whoop', day, syncedAt)
++  const st = p.sleep?.score.stage_summary
++  const min = (ms: number) => ms / 60000
++  return [
++    ...(st && p.sleep ? r('sleep.duration', min(st.total_light_sleep_time_milli + st.total_slow_wave_sleep_time_milli + st.total_rem_sleep_time_milli), clockOf(p.sleep.start)) : []),
++    ...(st ? r('sleep.deep', min(st.total_slow_wave_sleep_time_milli)) : []),
++    ...(st ? r('sleep.rem', min(st.total_rem_sleep_time_milli)) : []),
++    ...(st ? r('sleep.wakings', st.disturbance_count) : []),
++    ...r('hr.resting', p.recovery?.score.resting_heart_rate),
++    ...r('hrv.rmssd', p.recovery?.score.hrv_rmssd_milli),
++    ...r('training.load', p.strain === undefined ? undefined : p.strain * 10),
++  ].filter(inRange)
++}
++
++/* ---------------------------------------------------------------- Precedence */
++
++/**
++ * When two sources give the same signal for the same day, one wins:
++ *   1. the more specific device: a wearable or app that measured it itself
++ *      (Garmin, Fitbit, Samsung, Whoop, Oura, Strava, Todoist, Calendar)
++ *      beats a hub that aggregates others (Apple Health, Health Connect),
++ *      which beats environment and internal sources;
++ *   2. then the most recent sync.
++ * A hub often re-carries the same device's numbers, sometimes rounded or
++ * partial; the device's own summary is the closest to the measurement.
++ */
++export const SPECIFICITY: Record<string, number> = { 'wearable-hub': 2, wearable: 3, training: 3, productivity: 3, calendar: 3, environment: 1, internal: 1 }
++
++export const specificityOf = (source: string) => {
++  const cat = sourceById(source)?.category
++  return cat ? SPECIFICITY[cat] : 0
++}
++
++/** One reading per signal and day after precedence; readings out of range are dropped. */
++export function resolveReadings(readings: Reading[]): Reading[] {
++  const best = new Map<string, Reading>()
++  for (const r of readings.filter(inRange)) {
++    const key = `${r.signal}|${r.day}`
++    const cur = best.get(key)
++    if (!cur) { best.set(key, r); continue }
++    const a = specificityOf(r.source)
++    const b = specificityOf(cur.source)
++    if (a > b || (a === b && r.syncedAt > cur.syncedAt)) best.set(key, r)
++  }
++  return [...best.values()].sort((x, y) => (x.day === y.day ? x.signal.localeCompare(y.signal) : x.day.localeCompare(y.day)))
++}
++
++export const ALL_SIGNAL_IDS = SIGNAL_IDS
+diff --git a/src/admin/data/simulation/personaSignals.ts b/src/admin/data/simulation/personaSignals.ts
+new file mode 100644
+index 0000000..de3e8db
+--- /dev/null
++++ b/src/admin/data/simulation/personaSignals.ts
+@@ -0,0 +1,90 @@
++/**
++ * Simulation readiness for data sources (U299): a seeded, plausible series of
++ * daily signal summaries per persona, from their written routine (timeline.ts)
++ * and their bad state. SIMULATED: every reading carries `simulated: true` and
++ * no number here is a measurement. Nothing runs an iteration; this only gives
++ * a future iteration inputs for decideFromSignals.
++ */
++import type { Reading } from '../signals'
++import type { SignalId } from '../sourceRegistry'
++import type { Persona } from './simulation'
++import { routineOf } from './timeline'
++
++/** Small deterministic PRNG (mulberry32) seeded from a string. */
++export function seeded(seed: string): () => number {
++  let h = 2166136261
++  for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619)
++  let a = h >>> 0
++  return () => {
++    a = (a + 0x6d2b79f5) >>> 0
++    let t = a
++    t = Math.imul(t ^ (t >>> 15), t | 1)
++    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
++    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
++  }
++}
++
++/** Default sources per persona when none are given: a wearable hub, plus Todoist and Calendar for workload-type triggers. Assumption. */
++export function defaultSources(p: Pick<Persona, 'id' | 'badState'>): string[] {
++  const rnd = seeded(`${p.id}:sources`)
++  const hub = rnd() < 0.55 ? 'apple-health' : 'health-connect'
++  const trig = p.badState?.trigger ?? ''
++  const extra = ['racing-mind', 'rumination', 'workload', 'worry-spiral', 'always-on'].includes(trig) ? ['todoist', 'google-calendar'] : []
++  return [hub, ...(rnd() < 0.3 ? ['garmin'] : []), ...extra]
++}
++
++const SEVERITY_SHIFT = { mild: 0, moderate: 1, severe: 2 } as const
++
++/**
++ * `days` daily summaries ending on `end` (YYYY-MM-DD). Worse severity means
++ * shorter, later sleep; the trigger shapes the pattern (racing mind → tasks
++ * open late, body clock → late workouts, workload → late events).
++ */
++export function simulatedSignals(p: Pick<Persona, 'id' | 'badState' | 'sources'>, end: string, days = 14): Reading[] {
++  const rnd = seeded(`${p.id}:${end}:${days}`)
++  const sources = p.sources ?? defaultSources(p)
++  const r = routineOf(p)
++  const sev = SEVERITY_SHIFT[p.badState?.severity ?? 'moderate']
++  const trig = p.badState?.trigger ?? ''
++  const out: Reading[] = []
++  const endMs = Date.parse(`${end}T00:00:00Z`)
++  const jitter = (n: number) => (rnd() - 0.5) * 2 * n
++  const has = (id: string) => sources.includes(id)
++  const hub = sources.find((s) => s === 'apple-health' || s === 'health-connect' || s === 'garmin')
++  for (let i = days - 1; i >= 0; i--) {
++    const day = new Date(endMs - i * 86400000).toISOString().slice(0, 10)
++    const syncedAt = `${day}T08:00:00Z`
++    const add = (source: string, signal: SignalId, value: number, clock?: number) => out.push({ signal, value: Math.round(value * 10) / 10, day, source, syncedAt, simulated: true, ...(clock === undefined ? {} : { clock }) })
++    if (hub) {
++      const onset = (r.play + 15 + sev * 20 + jitter(25) + 1440) % 1440
++      const dur = 450 - sev * 45 + jitter(35)
++      add(hub, 'sleep.duration', dur, Math.round(onset))
++      add(hub, 'sleep.deep', dur * (0.17 - sev * 0.02) + jitter(8))
++      add(hub, 'sleep.rem', dur * 0.21 + jitter(8))
++      add(hub, 'sleep.wakings', Math.max(0, Math.round(1 + sev * 1.5 + jitter(1.5))))
++      add(hub, 'hr.resting', 60 + sev * 3 + jitter(3))
++      add(hub, 'activity.steps', Math.max(800, 7000 - sev * 1200 + jitter(2500)))
++      if (hub !== 'apple-health') add(hub, 'hrv.rmssd', 48 - sev * 7 + jitter(8))
++      add(hub, 'training.late_workout', trig === 'body-clock' || trig === 'physical-panic' ? (rnd() < 0.5 ? 1 : 0) : rnd() < 0.1 ? 1 : 0)
++    }
++    if (has('garmin')) {
++      add('garmin', 'stress.level', Math.min(100, 30 + sev * 10 + (trig === 'always-on' || trig === 'workload' ? 12 : 0) + jitter(10)))
++      add('garmin', 'energy.bodyBattery', Math.max(5, 70 - sev * 15 + jitter(15)))
++    }
++    if (has('todoist')) {
++      add('todoist', 'tasks.overdue', Math.max(0, Math.round(1 + sev + jitter(2))))
++      add('todoist', 'tasks.late_open', ['racing-mind', 'rumination', 'worry-spiral'].includes(trig) ? (rnd() < 0.6 ? 1 + Math.round(rnd() * 2) : 0) : rnd() < 0.15 ? 1 : 0, 23 * 60)
++    }
++    if (has('google-calendar')) {
++      const late = r.busy && r.busy.to >= 21 * 60 ? 1 : trig === 'workload' && rnd() < 0.5 ? 1 : 0
++      add('google-calendar', 'calendar.late_events', late, late ? (r.busy?.to ?? 21 * 60 + 30) : undefined)
++    }
++  }
++  return out
++}
++
++/** A persona with sources and signals filled in (a copy; the input is not changed). */
++export function withSimulatedSignals<P extends Pick<Persona, 'id' | 'badState' | 'sources'>>(p: P, end: string, days = 14): P & { sources: string[]; signals: Reading[] } {
++  const sources = p.sources ?? defaultSources(p)
++  return { ...p, sources, signals: simulatedSignals({ ...p, sources }, end, days) }
++}
+diff --git a/src/admin/data/simulation/simulation.ts b/src/admin/data/simulation/simulation.ts
+index a6ec230..8edaae7 100644
+--- a/src/admin/data/simulation/simulation.ts
++++ b/src/admin/data/simulation/simulation.ts
+@@ -1,3 +1,4 @@
++import type { Reading } from '../signals'
+ /**
+  * Admin → Simulation Board (U292, J398): the typed shape of a simulation iteration's output and
+  * the small selectors the page reads. The data is the real run in docs/simulation/board/v4/sim.json,
+@@ -74,6 +75,13 @@ export interface Persona {
+    * was made with the previous brain model, where every plan was sleep's.
+    */
+   badState?: PersonaBadState
++  /**
++   * Data sources (U299): the registry ids this person has connected, and a
++   * simulated series of daily signal summaries (personaSignals.ts). Optional;
++   * iterations 1 and 2 have none. Always simulated, never real data.
++   */
++  sources?: string[]
++  signals?: Reading[]
+ }
+ 
+ /** A persona's bad state for planForBadState (src/admin/data/badStatePlan.ts). */
+diff --git a/src/admin/data/sourceRegistry.test.ts b/src/admin/data/sourceRegistry.test.ts
+new file mode 100644
+index 0000000..e122e4b
+--- /dev/null
++++ b/src/admin/data/sourceRegistry.test.ts
+@@ -0,0 +1,268 @@
++import { describe, expect, it } from 'vitest'
++import { decideFromSignals as brainDecide, signalsForPerson } from '../../brain'
++import { canUse, transition, usableReadings, type ConsentMap } from './dataConsent'
++import { simulatedSignals, withSimulatedSignals } from './simulation/personaSignals'
++import { assertNoDiagnosis, decideFromSignals, labelsMedicalCondition, RULES, ruleTriggerIds, type SignalInput } from './signalRules'
++import {
++  fromAppleHealth, fromCalendar, fromFitbit, fromGarmin, fromHealthConnect, fromSamsung, fromStrava, fromTodoist, fromWeather, fromWhoop,
++  HC_STAGE, resolveReadings, SIGNALS, type Reading,
++} from './signals'
++import { appSources, approvedSources, DATA_SOURCES, isNativeOnly, registrySchema, removedSources, SIGNAL_IDS, sourceById, sourceDecisions } from './sourceRegistry'
++
++const DAY = '2026-12-10'
++const SYNC = '2026-12-10T08:00:00Z'
++const val = (rs: Reading[], id: string) => rs.find((r) => r.signal === id)?.value
++
++describe('source registry', () => {
++  it('validates and holds the brief exactly', () => {
++    expect(() => registrySchema.parse(DATA_SOURCES)).not.toThrow()
++    expect(approvedSources().map((s) => s.id)).toEqual(['apple-health', 'health-connect', 'garmin', 'fitbit', 'samsung-health', 'strava', 'todoist'])
++    expect(approvedSources().slice(0, 2).every((s) => s.priority === 1)).toBe(true)
++    expect(removedSources().map((s) => s.id)).toEqual(['sleep-cycle', 'headspace-calm', 'myfitnesspal', 'screen-time', 'apple-reminders'])
++  })
++  it('never shows a removed source and keeps the existing ones flagged', () => {
++    const shown = appSources().map((s) => s.id)
++    for (const s of removedSources()) expect(shown).not.toContain(s.id)
++    expect(shown).toEqual(expect.arrayContaining(['whoop', 'google-calendar', 'weather', 'conversation-history']))
++    expect(sourceById('whoop')?.status).toBe('existing')
++    expect(sourceDecisions().map((d) => d.id)).toContain('whoop')
++  })
++  it('marks HealthKit and Health Connect native-only', () => {
++    expect(isNativeOnly(sourceById('apple-health')!)).toBe(true)
++    expect(isNativeOnly(sourceById('health-connect')!)).toBe(true)
++    expect(isNativeOnly(sourceById('fitbit')!)).toBe(false)
++  })
++  it('rejects a bad entry', () => {
++    const bad = { ...DATA_SOURCES[0], id: 'x', status: 'removed-no-api' as const, priority: null, inApp: true }
++    expect(registrySchema.safeParse([...DATA_SOURCES, bad]).success).toBe(false)
++    expect(registrySchema.safeParse([...DATA_SOURCES, DATA_SOURCES[0]]).success).toBe(false)
++  })
++  it('maps every signal it lists and every signal has a source', () => {
++    for (const s of DATA_SOURCES) for (const sig of s.signals) expect(Object.keys(SIGNALS.find((d) => d.id === sig)!.mapping)).toContain(s.id)
++    for (const id of SIGNAL_IDS) expect(DATA_SOURCES.some((s) => s.signals.includes(id))).toBe(true)
++  })
++})
++
++describe('normalisers', () => {
++  it('Apple Health: sleep categories to sleep.*', () => {
++    const rs = fromAppleHealth({
++      sleep: [
++        { value: 'asleepCore', start: '2026-12-09T23:10:00+01:00', end: '2026-12-10T01:10:00+01:00' },
++        { value: 'asleepDeep', start: '2026-12-10T01:10:00+01:00', end: '2026-12-10T02:10:00+01:00' },
++        { value: 'awake', start: '2026-12-10T02:10:00+01:00', end: '2026-12-10T02:20:00+01:00' },
++        { value: 'asleepREM', start: '2026-12-10T02:20:00+01:00', end: '2026-12-10T03:50:00+01:00' },
++      ],
++      restingHeartRate: 58,
++      workouts: [{ start: '2026-12-09T19:30:00+01:00', end: '2026-12-09T20:40:00+01:00' }],
++    }, DAY, SYNC)
++    expect(val(rs, 'sleep.duration')).toBe(270)
++    expect(rs.find((r) => r.signal === 'sleep.duration')?.clock).toBe(23 * 60 + 10)
++    expect(val(rs, 'sleep.deep')).toBe(60)
++    expect(val(rs, 'sleep.rem')).toBe(90)
++    expect(val(rs, 'sleep.wakings')).toBe(1)
++    expect(val(rs, 'training.late_workout')).toBe(1)
++    expect(val(rs, 'hrv.rmssd')).toBeUndefined()
++  })
++  it('Health Connect: stage types to sleep.*', () => {
++    const rs = fromHealthConnect({
++      sleepSession: { startTime: '2026-12-09T23:00:00Z', endTime: '2026-12-10T06:00:00Z', stages: [
++        { stage: HC_STAGE.LIGHT, startTime: '2026-12-09T23:00:00Z', endTime: '2026-12-10T02:00:00Z' },
++        { stage: HC_STAGE.DEEP, startTime: '2026-12-10T02:00:00Z', endTime: '2026-12-10T03:00:00Z' },
++        { stage: HC_STAGE.AWAKE, startTime: '2026-12-10T03:00:00Z', endTime: '2026-12-10T03:30:00Z' },
++        { stage: HC_STAGE.REM, startTime: '2026-12-10T03:30:00Z', endTime: '2026-12-10T05:00:00Z' },
++      ] },
++      hrvRmssd: 42,
++    }, DAY, SYNC)
++    expect(val(rs, 'sleep.duration')).toBe(330)
++    expect(val(rs, 'sleep.deep')).toBe(60)
++    expect(val(rs, 'sleep.rem')).toBe(90)
++    expect(val(rs, 'sleep.wakings')).toBe(1)
++    expect(val(rs, 'hrv.rmssd')).toBe(42)
++  })
++  it('Garmin: Body Battery 0–100 to energy, −1 stress dropped', () => {
++    const rs = fromGarmin({ daily: { bodyBatteryMorning: 23, averageStressLevel: -1 }, sleep: { startTimeLocal: '2026-12-09T23:30:00', durationInSeconds: 25200, deepSleepDurationInSeconds: 3600, remSleepInSeconds: 5400, overallSleepScore: { value: 71 } } }, DAY, SYNC)
++    expect(val(rs, 'energy.bodyBattery')).toBe(23)
++    expect(val(rs, 'stress.level')).toBeUndefined()
++    expect(val(rs, 'sleep.duration')).toBe(420)
++    expect(val(rs, 'sleep.score')).toBe(71)
++  })
++  it('Fitbit: main sleep stages and latency', () => {
++    const rs = fromFitbit({ sleep: [
++      { isMainSleep: false, startTime: '2026-12-09T15:00:00.000', minutesAsleep: 30, minutesToFallAsleep: 0, levels: { summary: {} } },
++      { isMainSleep: true, startTime: '2026-12-09T23:40:00.000', minutesAsleep: 402, minutesToFallAsleep: 24, levels: { summary: { deep: { minutes: 70 }, rem: { minutes: 88 }, wake: { minutes: 40, count: 6 } } } },
++    ], dailyRmssd: 37.4 }, DAY, SYNC)
++    expect(val(rs, 'sleep.duration')).toBe(402)
++    expect(val(rs, 'sleep.latency')).toBe(24)
++    expect(val(rs, 'sleep.deep')).toBe(70)
++    expect(val(rs, 'sleep.wakings')).toBe(6)
++    expect(val(rs, 'hrv.rmssd')).toBe(37.4)
++  })
++  it('Samsung, Strava, Todoist, Calendar, Weather, Whoop', () => {
++    expect(val(fromSamsung({ energyScore: 64, sleepScore: 80 }, DAY, SYNC), 'energy.bodyBattery')).toBe(64)
++    const st = fromStrava([{ start_date_local: '2026-12-10T19:45:00Z', elapsed_time: 3600, moving_time: 3000, suffer_score: 80 }], DAY, SYNC)
++    expect(val(st, 'training.late_workout')).toBe(1)
++    expect(val(st, 'activity.active_min')).toBe(50)
++    expect(val(st, 'training.load')).toBe(80)
++    const tasks = [
++      { content: 'never read', is_completed: false, due: { date: '2026-12-08' } },
++      { is_completed: false, due: { date: DAY } },
++      { is_completed: true, due: { date: DAY } },
++    ]
++    const td = fromTodoist(tasks, `${DAY}T23:05:00`, SYNC)
++    expect(val(td, 'tasks.overdue')).toBe(1)
++    expect(val(td, 'tasks.late_open')).toBe(1)
++    expect(JSON.stringify(td)).not.toContain('never read')
++    expect(val(fromTodoist(tasks, `${DAY}T18:00:00`, SYNC), 'tasks.late_open')).toBeUndefined()
++    const cal = fromCalendar([{ start: `${DAY}T19:00:00`, end: `${DAY}T21:45:00` }, { start: `${DAY}T09:00:00`, end: `${DAY}T10:00:00` }], DAY, SYNC)
++    expect(val(cal, 'calendar.late_events')).toBe(1)
++    expect(cal[0].clock).toBe(21 * 60 + 45)
++    expect(val(fromWeather({ daylightHours: 8.2 }, DAY, SYNC), 'env.weather')).toBe(8.2)
++    const wh = fromWhoop({ recovery: { score: { resting_heart_rate: 55, hrv_rmssd_milli: 61.2, recovery_score: 70 } } }, DAY, SYNC)
++    expect(val(wh, 'hrv.rmssd')).toBe(61.2)
++  })
++})
++
++describe('precedence', () => {
++  const r = (source: string, value: number, syncedAt = SYNC): Reading => ({ signal: 'sleep.duration', value, day: DAY, source, syncedAt })
++  it('the more specific device beats the hub', () => {
++    expect(resolveReadings([r('apple-health', 400), r('garmin', 420)])[0].source).toBe('garmin')
++    expect(resolveReadings([r('garmin', 420), r('apple-health', 400)])[0].source).toBe('garmin')
++  })
++  it('then the most recent sync', () => {
++    expect(resolveReadings([r('fitbit', 400, '2026-12-10T07:00:00Z'), r('garmin', 420, '2026-12-10T09:00:00Z')])[0].value).toBe(420)
++  })
++  it('drops out-of-range readings', () => {
++    expect(resolveReadings([r('garmin', 5000)])).toHaveLength(0)
++  })
++})
++
++describe('consent', () => {
++  it('moves between states and refuses impossible moves', () => {
++    expect(transition('not-connected', 'connect')).toBe('connected')
++    expect(transition('connected', 'pause')).toBe('paused')
++    expect(transition('paused', 'resume')).toBe('connected')
++    expect(transition('paused', 'delete')).toBe('deleted')
++    expect(transition('not-connected', 'pause')).toBe('not-connected')
++  })
++  it('a paused source gives no readings and no insight', () => {
++    const readings = lateTaskReadings()
++    expect(usableReadings(readings, { todoist: 'paused' })).toHaveLength(0)
++    expect(canUse({ todoist: 'paused' }, 'todoist')).toBe(false)
++    const d = decideFromSignals({ now: `${DAY}T12:00:00`, readings, consent: { todoist: 'paused' }, badState: { flipId: 'SF-PHY-01' } })
++    expect(d.insights).toHaveLength(0)
++    expect(d.ignoredSources).toEqual(['todoist'])
++  })
++})
++
++function days(n: number, end = DAY) {
++  return Array.from({ length: n }, (_, i) => new Date(Date.parse(`${end}T00:00:00Z`) - (n - 1 - i) * 86400000).toISOString().slice(0, 10))
++}
++function lateTaskReadings(): Reading[] {
++  return days(4).map((day) => ({ signal: 'tasks.late_open' as const, value: 2, day, source: 'todoist', syncedAt: SYNC, clock: 23 * 60 }))
++}
++const base = (extra: Partial<SignalInput>): SignalInput => ({ now: `${DAY}T12:00:00`, readings: [], consent: {}, ...extra })
++
++describe('signal rules', () => {
++  it('every rule is listed with a source, and every threshold rule needs review', () => {
++    for (const r of RULES) expect(r.source).toBeTruthy()
++    expect(RULES.filter((r) => r.id !== 'no-diagnosis').every((r) => r.needsReview)).toBe(true)
++  })
++  it('points only at trigger ids that exist in badStates', () => {
++    for (const t of ruleTriggerIds()) expect(t.known, `${t.flip} ${t.trigger}`).toBe(true)
++  })
++  it('late tasks → racing mind (sleep) and its lead', () => {
++    const d = decideFromSignals(base({ readings: lateTaskReadings(), consent: { todoist: 'connected' }, badState: { flipId: 'SF-PHY-01' } }))
++    expect(d.insights[0].rule).toBe('late-tasks')
++    expect(d.insights[0].trigger).toBe('racing-mind')
++    expect(d.adjustment.leadTrigger).toBe('racing-mind')
++    expect(d.adjustment.leadPractice).toBe('WS-TQ030')
++  })
++  it('late workouts on 3 nights → slower sleep latency', () => {
++    const ds = days(7)
++    const readings: Reading[] = [
++      ...ds.map((day, i) => ({ signal: 'training.late_workout' as const, value: i % 2 === 0 ? 1 : 0, day, source: 'strava', syncedAt: SYNC })),
++      ...ds.map((day, i) => ({ signal: 'sleep.latency' as const, value: i % 2 === 0 ? 35 : 12, day, source: 'fitbit', syncedAt: SYNC })),
++    ]
++    const d = decideFromSignals(base({ readings, consent: { strava: 'connected', fitbit: 'connected' }, badState: { flipId: 'SF-PHY-01' } }))
++    const i = d.insights.find((x) => x.rule === 'late-workout')
++    expect(i?.trigger).toBe('body-clock')
++    expect(i?.text).toMatch(/4 nights/)
++  })
++  it('late events, stress and low energy', () => {
++    const ds = days(3)
++    const readings: Reading[] = [
++      ...ds.map((day) => ({ signal: 'calendar.late_events' as const, value: 1, day, source: 'google-calendar', syncedAt: SYNC, clock: 22 * 60 })),
++      ...ds.map((day) => ({ signal: 'stress.level' as const, value: 62, day, source: 'garmin', syncedAt: SYNC })),
++      { signal: 'energy.bodyBattery', value: 18, day: DAY, source: 'garmin', syncedAt: SYNC },
++    ]
++    const d = decideFromSignals(base({ readings, consent: { 'google-calendar': 'connected', garmin: 'connected' }, badState: { flipId: 'SF-EMO-11' }, nextChapterMinutes: 10 }))
++    expect(d.insights.map((x) => x.rule)).toEqual(['late-events', 'high-stress', 'low-energy'])
++    expect(d.insights[0].trigger).toBe('workload')
++    expect(d.adjustment).toMatchObject({ doseDown: true, minutes: 6 })
++    expect(d.reminder.at).toBe(22 * 60 + 15)
++  })
++  it('poor recovery doses down; never under 3 minutes', () => {
++    const ds = days(5)
++    const readings: Reading[] = ds.map((day, i) => ({ signal: 'hrv.rmssd' as const, value: i === 4 ? 30 : 50, day, source: 'whoop', syncedAt: SYNC }))
++    const d = decideFromSignals(base({ readings, consent: { whoop: 'connected' }, nextChapterMinutes: 4 }))
++    expect(d.adjustment.doseDown).toBe(true)
++    expect(d.adjustment.minutes).toBe(3)
++  })
++  it('“I’m already ok”: good signals → offer maintenance; mixed → continue gently; none → ask', () => {
++    const good = days(5).map((day) => ({ signal: 'sleep.duration' as const, value: 450, day, source: 'garmin', syncedAt: SYNC, clock: 23 * 60 }))
++    expect(decideFromSignals(base({ readings: good, consent: { garmin: 'connected' }, selfReport: { feeling: 'ok' } })).alreadyOk?.action).toBe('offer-maintenance')
++    const poor = good.map((r) => ({ ...r, value: 330 }))
++    expect(decideFromSignals(base({ readings: poor, consent: { garmin: 'connected' }, selfReport: { feeling: 'ok' } })).alreadyOk?.action).toBe('continue-gently')
++    expect(decideFromSignals(base({ selfReport: { feeling: 'ok' } })).alreadyOk?.action).toBe('ask')
++  })
++  it('reminder an hour before the usual sleep onset', () => {
++    const readings = days(5).map((day) => ({ signal: 'sleep.duration' as const, value: 420, day, source: 'garmin', syncedAt: SYNC, clock: 23 * 60 + 30 }))
++    expect(decideFromSignals(base({ readings, consent: { garmin: 'connected' } })).reminder.at).toBe(22 * 60 + 30)
++  })
++  it('missing or stale: no readings for 3 days → ask, assume nothing', () => {
++    const old = [{ signal: 'sleep.duration' as const, value: 420, day: '2026-12-01', source: 'garmin', syncedAt: SYNC }]
++    const d = decideFromSignals(base({ readings: old, consent: { garmin: 'connected' }, nextChapterMinutes: 10 }))
++    expect(d.missing.action).toBe('ask')
++    expect(d.missing.staleSources).toEqual(['garmin'])
++    expect(d.insights).toHaveLength(0)
++    expect(d.adjustment.doseDown).toBe(false)
++  })
++  it('safety: never labels a medical condition from device data', () => {
++    expect(labelsMedicalCondition('Signs of insomnia')).toBe(true)
++    expect(() => assertNoDiagnosis('Possible sleep apnea')).toThrow()
++    const ds = days(7)
++    const extreme: Reading[] = ds.map((day) => ({ signal: 'hr.resting' as const, value: 110, day, source: 'garmin', syncedAt: SYNC }))
++    const d = decideFromSignals(base({ readings: [...extreme, ...lateTaskReadings()], consent: { garmin: 'connected', todoist: 'connected' }, selfReport: { feeling: 'ok' } }))
++    expect(d.safety).toMatchObject({ route: 'existing-only', deviceDiagnosis: false })
++    const texts = [...d.insights.map((i) => i.text), d.alreadyOk?.text ?? '', d.missing.text ?? '']
++    for (const t of texts) expect(labelsMedicalCondition(t)).toBe(false)
++  })
++})
++
++describe('brain API', () => {
++  it('signalsForPerson normalises, respects consent and feeds decideFromSignals', () => {
++    const consent: ConsentMap = { garmin: 'connected', fitbit: 'paused' }
++    const rs = signalsForPerson({
++      garmin: { daily: { bodyBatteryMorning: 20 } },
++      fitbit: { sleep: [{ isMainSleep: true, startTime: '2026-12-09T23:00:00.000', minutesAsleep: 400, minutesToFallAsleep: 40, levels: { summary: {} } }] },
++    }, consent, DAY, SYNC)
++    expect(rs.map((r) => r.source)).toEqual(['garmin'])
++    const d = brainDecide({ now: `${DAY}T09:00:00`, readings: rs, consent, nextChapterMinutes: 10 })
++    expect(d.adjustment.doseDown).toBe(true)
++  })
++})
++
++describe('simulated persona signals', () => {
++  const p = { id: 'maya', badState: { flipId: 'SF-PHY-01', severity: 'severe' as const, trigger: 'racing-mind' } }
++  it('is seeded, labelled simulated, and in range', () => {
++    const a = simulatedSignals(p, DAY)
++    expect(a).toEqual(simulatedSignals(p, DAY))
++    expect(a.every((r) => r.simulated)).toBe(true)
++    expect(resolveReadings(a).length).toBeGreaterThan(0)
++    const w = withSimulatedSignals(p, DAY)
++    expect(w.sources).toContain('todoist')
++    const all: ConsentMap = Object.fromEntries(w.sources.map((s) => [s, 'connected' as const]))
++    const d = decideFromSignals({ now: `${DAY}T20:00:00`, readings: w.signals, consent: all, badState: p.badState })
++    expect(d.insights.some((i) => i.trigger === 'racing-mind')).toBe(true)
++  })
++})
+diff --git a/src/admin/data/sourceRegistry.ts b/src/admin/data/sourceRegistry.ts
+new file mode 100644
+index 0000000..9c07ddd
+--- /dev/null
++++ b/src/admin/data/sourceRegistry.ts
+@@ -0,0 +1,250 @@
++/**
++ * External data sources for the AI brain (the business owner's Data Sources &
++ * Open API Integrations brief, 17 Dec 2026; docs/briefs/data-sources-open-api.md).
++ *
++ * One registry, Zod-validated, with every source the product has ever listed:
++ *   - approved:        the seven open-API platforms in the brief, in its priority;
++ *   - existing:        sources already in the prototype but not in the brief's
++ *                      approved list (Whoop, Google Calendar, Weather, Conversation
++ *                      history, Oura, Location). Kept, flagged for the business owner;
++ *   - removed-no-api:  the five the brief removed, kept here so the decision and
++ *                      its reason stay on record. Never shown to users.
++ *
++ * Product rule (brief): every connector follows the privacy promise on screen,
++ * "Summaries only, never raw messages. Pause any time."
++ *
++ * Platform facts are stated only where they are public and certain; anything
++ * else keeps the brief's own wording and is marked "per brief". No rate limits
++ * or prices are given: none are known here. Sync cadences are our assumption.
++ */
++import { z } from 'zod'
++
++export const CATEGORIES = ['wearable-hub', 'wearable', 'training', 'productivity', 'calendar', 'environment', 'internal'] as const
++export type SourceCategory = (typeof CATEGORIES)[number]
++
++export const CATEGORY_LABEL: Record<SourceCategory, string> = {
++  'wearable-hub': 'Wearable hub',
++  wearable: 'Wearable',
++  training: 'Training',
++  productivity: 'Productivity',
++  calendar: 'Calendar',
++  environment: 'Environment',
++  internal: 'Internal',
++}
++
++/** Where the connection has to be made: on an iPhone, on an Android phone, a web OAuth flow, our server, or inside Aurelia. */
++export const PLATFORMS = ['native-ios', 'native-android', 'web-oauth', 'server', 'internal'] as const
++export type Platform = (typeof PLATFORMS)[number]
++
++export const STATUSES = ['approved', 'existing', 'removed-no-api'] as const
++export type SourceStatus = (typeof STATUSES)[number]
++
++export const SIGNAL_IDS = [
++  'sleep.duration',
++  'sleep.deep',
++  'sleep.rem',
++  'sleep.latency',
++  'sleep.wakings',
++  'sleep.score',
++  'hr.resting',
++  'hrv.rmssd',
++  'stress.level',
++  'energy.bodyBattery',
++  'activity.steps',
++  'activity.active_min',
++  'training.load',
++  'training.late_workout',
++  'tasks.overdue',
++  'tasks.late_open',
++  'calendar.late_events',
++  'env.weather',
++] as const
++export type SignalId = (typeof SIGNAL_IDS)[number]
++
++const sourceSchema = z.object({
++  id: z.string().regex(/^[a-z0-9-]+$/),
++  name: z.string().min(1),
++  category: z.enum(CATEGORIES),
++  /** The access type in the brief's words (or ours for sources outside it). */
++  access: z.string().min(1),
++  auth: z.string().min(1),
++  platform: z.enum(PLATFORMS),
++  status: z.enum(STATUSES),
++  /** Why it has this status. */
++  reason: z.string().min(1),
++  /** 1 = first. Approved sources only; the brief puts Apple Health and Health Connect first. */
++  priority: z.number().int().positive().nullable(),
++  /** What the brief says it syncs (or ours for sources outside it). */
++  data: z.string().min(1),
++  signals: z.array(z.enum(SIGNAL_IDS)),
++  /** How often a summary is pulled. Our assumption, labelled, until the backend sets it. */
++  cadence: z.object({ text: z.string().min(1), assumption: z.literal(true) }).nullable(),
++  /** What Aurelia keeps from it, in one line, for the person. */
++  privacy: z.string().min(1),
++  /** Shown on the app's Data sources screen (v15). Removed sources never are. */
++  inApp: z.boolean(),
++  /** A question the business owner has to answer. */
++  decision: z.string().optional(),
++})
++export type DataSource = z.infer<typeof sourceSchema>
++
++export const registrySchema = z
++  .array(sourceSchema)
++  .superRefine((list, ctx) => {
++    const ids = new Set<string>()
++    for (const s of list) {
++      if (ids.has(s.id)) ctx.addIssue({ code: 'custom', message: `duplicate id ${s.id}` })
++      ids.add(s.id)
++      if (s.status === 'approved' && s.priority === null) ctx.addIssue({ code: 'custom', message: `${s.id}: approved needs a priority` })
++      if (s.status !== 'approved' && s.priority !== null) ctx.addIssue({ code: 'custom', message: `${s.id}: only approved sources have a priority` })
++      if (s.status === 'removed-no-api' && (s.inApp || s.signals.length > 0)) ctx.addIssue({ code: 'custom', message: `${s.id}: a removed source is not shown and provides no signals` })
++      if (s.status === 'existing' && !s.decision) ctx.addIssue({ code: 'custom', message: `${s.id}: an existing source needs a decision for the business owner` })
++    }
++  })
++
++export const PRIVACY_PROMISE = 'Summaries only, never raw messages. Pause any time.'
++const cad = (text: string) => ({ text, assumption: true as const })
++const SUMMARIES = 'Daily summaries only; never raw samples, messages or titles.'
++
++const RAW: DataSource[] = [
++  /* ------------------------------------------------------------ Approved (the brief, in its order) */
++  {
++    id: 'apple-health', name: 'Apple Health', category: 'wearable-hub',
++    access: 'On-device iOS SDK (HealthKit)', auth: 'iOS permission sheet per data type; no cloud API', platform: 'native-ios',
++    status: 'approved', reason: 'Approved in the brief; first priority because it covers iPhone and many compatible wearables (Apple Watch included).', priority: 1,
++    data: 'Sleep stages, heart rate, HRV and workout summaries', signals: ['sleep.duration', 'sleep.deep', 'sleep.rem', 'sleep.wakings', 'hr.resting', 'activity.steps', 'activity.active_min', 'training.late_workout'],
++    cadence: cad('When the app opens and once overnight (background delivery)'), privacy: SUMMARIES, inApp: true,
++  },
++  {
++    id: 'health-connect', name: 'Google Health Connect', category: 'wearable-hub',
++    access: 'Official Android API (on-device)', auth: 'Android permission per record type', platform: 'native-android',
++    status: 'approved', reason: 'Approved in the brief; first priority alongside Apple Health, one hub for many Android apps and wearables.', priority: 1,
++    data: 'Sleep, activity and recovery', signals: ['sleep.duration', 'sleep.deep', 'sleep.rem', 'sleep.wakings', 'hr.resting', 'hrv.rmssd', 'activity.steps', 'activity.active_min', 'training.late_workout'],
++    cadence: cad('When the app opens and once overnight'), privacy: SUMMARIES, inApp: true,
++  },
++  {
++    id: 'garmin', name: 'Garmin Connect', category: 'wearable',
++    access: 'Partner REST API (per brief)', auth: 'OAuth, after acceptance into Garmin’s developer programme', platform: 'web-oauth',
++    status: 'approved', reason: 'Approved in the brief: sleep score, Body Battery, stress and training load explain evening fatigue and recovery.', priority: 3,
++    data: 'Sleep scores, Body Battery, stress, training load', signals: ['sleep.duration', 'sleep.deep', 'sleep.rem', 'sleep.wakings', 'sleep.score', 'hr.resting', 'stress.level', 'energy.bodyBattery', 'activity.steps', 'training.load'],
++    cadence: cad('Pushed by Garmin when a summary is ready; we keep the daily summary'), privacy: SUMMARIES, inApp: true,
++  },
++  {
++    id: 'fitbit', name: 'Fitbit', category: 'wearable',
++    access: 'Open Web API', auth: 'OAuth 2.0', platform: 'web-oauth',
++    status: 'approved', reason: 'Approved in the brief: baseline sleep duration, heart-rate trends and daily movement.', priority: 4,
++    data: 'Sleep duration, heart-rate trends, daily movement', signals: ['sleep.duration', 'sleep.deep', 'sleep.rem', 'sleep.latency', 'sleep.wakings', 'hr.resting', 'hrv.rmssd', 'activity.steps', 'activity.active_min'],
++    cadence: cad('Each morning after the main sleep, and on subscription notifications'), privacy: SUMMARIES, inApp: true,
++  },
++  {
++    id: 'samsung-health', name: 'Samsung Health', category: 'wearable',
++    access: 'Developer SDK & API (per brief)', auth: 'Samsung developer partnership and on-device permission (per brief; confirm with Samsung)', platform: 'native-android',
++    status: 'approved', reason: 'Approved in the brief: sleep, energy score and daily activity on Android and Galaxy devices.', priority: 5,
++    data: 'Sleep tracking, energy score, daily activity', signals: ['sleep.duration', 'sleep.deep', 'sleep.rem', 'sleep.score', 'energy.bodyBattery', 'activity.steps'],
++    cadence: cad('When the app opens and once overnight'), privacy: SUMMARIES, inApp: true,
++  },
++  {
++    id: 'strava', name: 'Strava', category: 'training',
++    access: 'Public REST API', auth: 'OAuth 2.0', platform: 'web-oauth',
++    status: 'approved', reason: 'Approved in the brief: workout timing, intensity and load affect night-time arousal and sleep drive.', priority: 6,
++    data: 'Workout timing, intensity, training load', signals: ['training.load', 'training.late_workout', 'activity.active_min'],
++    cadence: cad('On each new activity (webhook)'), privacy: 'Time, length and effort of each workout; never routes, maps, photos or comments.', inApp: true,
++  },
++  {
++    id: 'todoist', name: 'Todoist', category: 'productivity',
++    access: 'Public REST API', auth: 'OAuth 2.0', platform: 'web-oauth',
++    status: 'approved', reason: 'Approved in the brief: overdue or late-night unfinished tasks often fuel midnight mental loops.', priority: 7,
++    data: 'Overdue and late-night unfinished tasks', signals: ['tasks.overdue', 'tasks.late_open'],
++    cadence: cad('Hourly in the evening, once by day'), privacy: 'Counts of open and overdue tasks only; never task names, notes or projects.', inApp: true,
++  },
++
++  /* ------------------------------------------------------------ Existing in the prototype, not in the brief */
++  {
++    id: 'whoop', name: 'Whoop', category: 'wearable',
++    access: 'Public developer API', auth: 'OAuth 2.0', platform: 'web-oauth',
++    status: 'existing', reason: 'Already in the prototype (one interviewed user wears one, U053). It has a public developer API but is not in the brief’s approved list.', priority: null,
++    data: 'Sleep, recovery, HRV, strain', signals: ['sleep.duration', 'sleep.deep', 'sleep.rem', 'sleep.wakings', 'hr.resting', 'hrv.rmssd', 'training.load'],
++    cadence: cad('Pushed on new sleep and recovery (webhook)'), privacy: SUMMARIES, inApp: true,
++    decision: 'Add Whoop to the approved list, or remove it from the app? It has an open OAuth API; it was not in the brief.',
++  },
++  {
++    id: 'google-calendar', name: 'Google Calendar', category: 'calendar',
++    access: 'Public REST API (Google Calendar API)', auth: 'OAuth 2.0 (Google sign-in, read-only busy times)', platform: 'web-oauth',
++    status: 'existing', reason: 'Already in the prototype. It has an open API; not in the brief’s list. Used for reminder timing and late evenings.', priority: null,
++    data: 'Busy blocks only', signals: ['calendar.late_events'],
++    cadence: cad('Every evening and before a reminder'), privacy: 'Busy blocks only; never titles, guests or places.', inApp: true,
++    decision: 'Keep Google Calendar as an approved source? It has an open API and drives reminder timing.',
++  },
++  {
++    id: 'weather', name: 'Weather', category: 'environment',
++    access: 'Public weather API (not a personal account)', auth: 'Our server key; nothing for the person to sign in to', platform: 'server',
++    status: 'existing', reason: 'Already in the prototype. A public API about the place, not a personal data source; it needs only a coarse area.', priority: null,
++    data: 'Daylight, temperature, pressure', signals: ['env.weather'],
++    cadence: cad('Once a day'), privacy: 'Your rough area only, to know daylight and weather.', inApp: true,
++    decision: 'Keep Weather as context (not a personal source)? It needs a coarse location.',
++  },
++  {
++    id: 'conversation-history', name: 'Conversation history', category: 'internal',
++    access: 'Internal (Aurelia’s own chats)', auth: 'None: it is the person’s own use of Aurelia', platform: 'internal',
++    status: 'existing', reason: 'Already in the prototype. Internal, not an external connector.', priority: null,
++    data: 'What the person asked for and what helped', signals: [],
++    cadence: null, privacy: 'What you asked Aurelia for and what helped; can be paused like any other source.', inApp: true,
++    decision: 'Keep as an internal source on the same screen, with the same pause?',
++  },
++  {
++    id: 'oura', name: 'Oura Ring', category: 'wearable',
++    access: 'Public developer API', auth: 'OAuth 2.0', platform: 'web-oauth',
++    status: 'existing', reason: 'Listed in v1–v14 Data sources; not in the brief. Not shown on the v15 screen until decided.', priority: null,
++    data: 'Readiness, HRV, sleep', signals: ['sleep.duration', 'sleep.deep', 'sleep.rem', 'hr.resting', 'hrv.rmssd'],
++    cadence: cad('Each morning'), privacy: SUMMARIES, inApp: false,
++    decision: 'Oura has an open OAuth API and was in earlier designs. Approve or drop?',
++  },
++  {
++    id: 'location', name: 'Location', category: 'environment',
++    access: 'Device location (coarse)', auth: 'OS permission', platform: 'internal',
++    status: 'existing', reason: 'Listed in v1–v14 Data sources for season and daylight. Weather needs a coarse area; not shown separately on v15.', priority: null,
++    data: 'Coarse area', signals: [],
++    cadence: cad('Once a day'), privacy: 'Your rough area only.', inApp: false,
++    decision: 'Fold location into Weather (one consent), or keep it separate?',
++  },
++
++  /* ------------------------------------------------------------ Removed in the brief: no open public API */
++  ...([
++    ['sleep-cycle', 'Sleep Cycle', 'wearable', 'No open public API for third-party developers to pull user sleep logs directly.'],
++    ['headspace-calm', 'Headspace / Calm', 'internal', 'Closed consumer ecosystems with no open public API for reading user session history.'],
++    ['myfitnesspal', 'MyFitnessPal', 'productivity', 'No open public API for general developers (restricted to closed enterprise partnerships).'],
++    ['screen-time', 'Apple Screen Time / Android Digital Wellbeing', 'productivity', 'OS-level privacy restrictions block remote third-party access to raw usage logs.'],
++    ['apple-reminders', 'Apple Reminders', 'productivity', 'No open cloud or REST API; reachable only locally on iOS through EventKit.'],
++  ] as const).map(([id, name, category, reason]): DataSource => ({
++    id, name, category, access: 'No open public API (per brief)', auth: 'n/a', platform: 'internal',
++    status: 'removed-no-api', reason, priority: null, data: 'Not integrated', signals: [], cadence: null,
++    privacy: 'Not connected.', inApp: false,
++  })),
++]
++
++/** The registry, validated once at load: a bad entry fails the tests, not a screen. */
++export const DATA_SOURCES: DataSource[] = registrySchema.parse(RAW)
++
++export const sourceById = (id: string) => DATA_SOURCES.find((s) => s.id === id)
++
++/** Approved sources by the brief's priority (ties keep the brief's order). */
++export const approvedSources = () => DATA_SOURCES.filter((s) => s.status === 'approved').sort((a, b) => (a.priority ?? 99) - (b.priority ?? 99))
++export const existingSources = () => DATA_SOURCES.filter((s) => s.status === 'existing')
++export const removedSources = () => DATA_SOURCES.filter((s) => s.status === 'removed-no-api')
++/** What the app may show: never a removed source. */
++export const appSources = () => [...approvedSources(), ...existingSources()].filter((s) => s.inApp)
++/** Connected on a phone only: the web cannot open these. */
++export const isNativeOnly = (s: Pick<DataSource, 'platform'>) => s.platform === 'native-ios' || s.platform === 'native-android'
++/** The business owner's open questions about sources. */
++export const sourceDecisions = () => DATA_SOURCES.filter((s) => s.decision).map((s) => ({ id: s.id, name: s.name, question: s.decision as string }))
++
++/** The prototype's v1–v14 source ids → the registry. Apple Watch arrives through Apple Health. */
++export const LEGACY_SOURCE: Record<string, string> = {
++  'apple-watch': 'apple-health',
++  'oura-ring': 'oura',
++  whoop: 'whoop',
++  'google-calendar': 'google-calendar',
++  'conversation-history': 'conversation-history',
++  'weather-data': 'weather',
++  'location-data': 'location',
++}
+diff --git a/src/admin/pages/BrainDataSourcesPage.test.tsx b/src/admin/pages/BrainDataSourcesPage.test.tsx
+new file mode 100644
+index 0000000..81dd181
+--- /dev/null
++++ b/src/admin/pages/BrainDataSourcesPage.test.tsx
+@@ -0,0 +1,16 @@
++import { render, screen, within } from '@testing-library/react'
++import { describe, expect, it } from 'vitest'
++import { BrainDataSourcesPage } from './BrainDataSourcesPage'
++
++describe('BrainDataSourcesPage', () => {
++  it('shows the registry, signals, rules, consent and removed list', () => {
++    render(<BrainDataSourcesPage />)
++    const reg = screen.getByRole('table', { name: 'Source registry' })
++    expect(within(reg).getByText('Apple Health')).toBeTruthy()
++    expect(within(reg).queryByText('Sleep Cycle')).toBeNull()
++    expect(within(screen.getByRole('table', { name: 'Removed sources' })).getByText('Sleep Cycle')).toBeTruthy()
++    expect(within(screen.getByRole('table', { name: 'Signals' })).getByText('energy.bodyBattery')).toBeTruthy()
++    expect(within(screen.getByRole('table', { name: 'Rules' })).getAllByText('Needs review').length).toBeGreaterThan(5)
++    expect(screen.getByText(/Add Whoop to the approved list/)).toBeTruthy()
++  })
++})
+diff --git a/src/admin/pages/BrainDataSourcesPage.tsx b/src/admin/pages/BrainDataSourcesPage.tsx
+new file mode 100644
+index 0000000..257fb74
+--- /dev/null
++++ b/src/admin/pages/BrainDataSourcesPage.tsx
+@@ -0,0 +1,156 @@
++import type { ReactNode } from 'react'
++import { CONSENT_STATES, CONSENT_TEXT, GDPR_NOTES, GDPR_REVIEW, STORAGE_RULES } from '../data/dataConsent'
++import { RULES } from '../data/signalRules'
++import { SIGNALS } from '../data/signals'
++import { CATEGORY_LABEL, DATA_SOURCES, PRIVACY_PROMISE, approvedSources, existingSources, removedSources, sourceDecisions, type DataSource } from '../data/sourceRegistry'
++import { Badge, PageHeader, Panel, StatCard } from '../components/ui'
++
++const PLATFORM_TEXT: Record<DataSource['platform'], string> = {
++  'native-ios': 'iPhone app',
++  'native-android': 'Android app',
++  'web-oauth': 'Web (OAuth)',
++  server: 'Our server',
++  internal: 'Internal',
++}
++
++const th = 'border-b border-adm-line px-10 py-8 text-left text-11 font-semibold uppercase tracking-[0.06em] text-adm-muted'
++const td = 'border-b border-adm-line/60 px-10 py-8 align-top text-[13px] text-adm-ink-2'
++
++function Table({ head, children, label }: { head: string[]; children: ReactNode; label: string }) {
++  return (
++    <div className="min-w-0 overflow-x-auto">
++      <table aria-label={label} className="w-full min-w-[720px] border-collapse">
++        <thead>
++          <tr>{head.map((h) => <th key={h} className={th}>{h}</th>)}</tr>
++        </thead>
++        <tbody>{children}</tbody>
++      </table>
++    </div>
++  )
++}
++
++/**
++ * Admin → AI brain → Data sources (U299): the business owner's Data Sources &
++ * Open API Integrations brief as the brain's model: the registry, the unified
++ * signals and how each source maps to them, the rules, consent, and the
++ * removed list with reasons. Staging only (RELEASES.brainDataSources).
++ */
++export function BrainDataSourcesPage() {
++  const live = [...approvedSources(), ...existingSources()]
++  return (
++    <>
++      <PageHeader
++        eyebrow="AI brain"
++        title="Data sources"
++        version={false}
++        description={`Every source the AI brain can read, the signals it turns them into, what each signal changes, and the consent behind it. ${PRIVACY_PROMISE}`}
++      />
++
++      <div className="mt-20 grid grid-cols-2 gap-12 lg:grid-cols-4">
++        <StatCard label="Approved" value={String(approvedSources().length)} hint="from the brief" />
++        <StatCard label="Existing, to decide" value={String(existingSources().length)} hint="in the prototype, not in the brief" />
++        <StatCard label="Removed" value={String(removedSources().length)} hint="no open public API" />
++        <StatCard label="Signals" value={String(SIGNALS.length)} hint="one model for every source" />
++      </div>
++
++      <div className="mt-20 flex flex-col gap-20">
++        <Panel id="ds-registry" title="Registry" description="Approved sources in the brief’s priority (Apple Health and Health Connect first), then the prototype’s existing sources. Sync cadences are our assumption.">
++          <Table label="Source registry" head={['#', 'Source', 'Category', 'Access', 'Auth', 'Platform', 'Status', 'Cadence (assumption)', 'Privacy']}>
++            {live.map((s) => (
++              <tr key={s.id} data-source={s.id}>
++                <td className={td}>{s.priority ?? '–'}</td>
++                <td className={`${td} font-medium text-adm-ink`}>{s.name}</td>
++                <td className={td}>{CATEGORY_LABEL[s.category]}</td>
++                <td className={td}>{s.access}</td>
++                <td className={td}>{s.auth}</td>
++                <td className={td}>{PLATFORM_TEXT[s.platform]}</td>
++                <td className={td}>{s.status === 'approved' ? <Badge tone="good">Approved</Badge> : <Badge tone="warning">Existing · decide</Badge>}</td>
++                <td className={td}>{s.cadence?.text ?? '–'}</td>
++                <td className={td}>{s.privacy}</td>
++              </tr>
++            ))}
++          </Table>
++        </Panel>
++
++        <Panel id="ds-decisions" title="For your decision" description="Sources already in the prototype that the brief does not list. Nothing is removed until you decide.">
++          <ul className="flex flex-col gap-8">
++            {sourceDecisions().map((d) => (
++              <li key={d.id} className="rounded-12 border border-adm-line px-12 py-10 text-[13px] text-adm-ink-2">
++                <span className="font-semibold text-adm-ink">{d.name}.</span> {d.question}
++              </li>
++            ))}
++          </ul>
++        </Panel>
++
++        <Panel id="ds-signals" title="Signals and mappings" description="One canonical set the brain understands. Where two sources give the same signal on the same day, the more specific device wins over a hub, then the most recent sync. Fields marked illustrative must be confirmed against the partner documentation.">
++          <Table label="Signals" head={['Signal', 'Unit', 'Range', 'Mapped from']}>
++            {SIGNALS.map((s) => (
++              <tr key={s.id}>
++                <td className={`${td} font-medium text-adm-ink`}><code className="text-12">{s.id}</code><div className="text-12 text-adm-muted">{s.label}</div></td>
++                <td className={td}>{s.unit}</td>
++                <td className={td}>{s.range[0]}–{s.range[1]}</td>
++                <td className={td}>
++                  {Object.entries(s.mapping).map(([src, field]) => (
++                    <div key={src}><span className="font-medium text-adm-ink">{DATA_SOURCES.find((d) => d.id === src)?.name ?? src}</span>: {field}</div>
++                  ))}
++                </td>
++              </tr>
++            ))}
++          </Table>
++        </Panel>
++
++        <Panel id="ds-rules" title="What each signal changes" description="Rules from a person’s recent summaries and bad state to the brain’s decisions. Every threshold is our assumption until signed off.">
++          <Table label="Rules" head={['Rule', 'Threshold', 'Source', 'Review']}>
++            {RULES.map((r) => (
++              <tr key={r.id}>
++                <td className={`${td} font-medium text-adm-ink`}>{r.label}</td>
++                <td className={td}>{r.threshold}</td>
++                <td className={td}>{r.source}</td>
++                <td className={td}>{r.needsReview ? <Badge tone="warning">Needs review</Badge> : <Badge tone="good">Rule</Badge>}</td>
++              </tr>
++            ))}
++          </Table>
++        </Panel>
++
++        <Panel id="ds-consent" title="Consent and storage" description="The brain reads only connected sources; a paused source gives no readings and no insight.">
++          <Table label="Consent states" head={['State', 'Brain uses it', 'What is kept']}>
++            {CONSENT_STATES.map((s) => (
++              <tr key={s}>
++                <td className={`${td} font-medium text-adm-ink`}>{CONSENT_TEXT[s].label}</td>
++                <td className={td}>{CONSENT_TEXT[s].brainUses ? 'Yes' : 'No'}</td>
++                <td className={td}>{CONSENT_TEXT[s].keeps}</td>
++              </tr>
++            ))}
++          </Table>
++          <Table label="Storage and retention" head={['What', 'Kept', 'Source', 'Review']}>
++            {STORAGE_RULES.map((r) => (
++              <tr key={r.what}>
++                <td className={`${td} font-medium text-adm-ink`}>{r.what}</td>
++                <td className={td}>{r.keep}</td>
++                <td className={td}>{r.source}</td>
++                <td className={td}>{r.needsReview ? <Badge tone="warning">Needs review</Badge> : '–'}</td>
++              </tr>
++            ))}
++          </Table>
++          <div>
++            <p className="mb-8"><Badge tone="warning">{GDPR_REVIEW}</Badge></p>
++            <ul className="flex flex-col gap-6 text-[13px] text-adm-ink-2">
++              {GDPR_NOTES.map((n) => <li key={n.topic}><span className="font-semibold text-adm-ink">{n.topic}.</span> {n.note}</li>)}
++            </ul>
++          </div>
++        </Panel>
++
++        <Panel id="ds-removed" title="Removed: no open public API" description="Kept on record with the brief’s reason; never shown to users.">
++          <Table label="Removed sources" head={['Source', 'Reason']}>
++            {removedSources().map((s) => (
++              <tr key={s.id}>
++                <td className={`${td} font-medium text-adm-ink`}>{s.name}</td>
++                <td className={td}>{s.reason}</td>
++              </tr>
++            ))}
++          </Table>
++        </Panel>
++      </div>
++    </>
++  )
++}
+diff --git a/src/brain/dataSignals.ts b/src/brain/dataSignals.ts
+new file mode 100644
+index 0000000..5c7e53e
+--- /dev/null
++++ b/src/brain/dataSignals.ts
+@@ -0,0 +1,51 @@
++/**
++ * Data sources in the brain's public API (U299): turn each connected source's
++ * payload into daily summaries the brain can use, honouring consent, and
++ * decide from them. The app and the simulation call these; both are pure.
++ */
++import { usableReadings, type ConsentMap } from '../admin/data/dataConsent'
++import {
++  fromAppleHealth, fromCalendar, fromFitbit, fromGarmin, fromHealthConnect, fromSamsung, fromStrava, fromTodoist, fromWeather, fromWhoop,
++  resolveReadings,
++  type AppleHealthPayload, type FitbitPayload, type GarminPayload, type HealthConnectPayload, type Reading, type SamsungPayload, type StravaActivity, type TodoistTask, type WhoopPayload,
++} from '../admin/data/signals'
++
++/** One day's payloads per source, as a sync worker or the native app would deliver them (examples in signals.ts). */
++export interface SourcePayloads {
++  'apple-health'?: AppleHealthPayload
++  'health-connect'?: HealthConnectPayload
++  garmin?: GarminPayload
++  fitbit?: FitbitPayload
++  'samsung-health'?: SamsungPayload
++  strava?: StravaActivity[]
++  /** Todoist is counted at a moment (late-open at 23:00 or later). */
++  todoist?: { tasks: TodoistTask[]; at: string }
++  'google-calendar'?: { start: string; end: string }[]
++  weather?: { daylightHours: number }
++  whoop?: WhoopPayload
++}
++
++/**
++ * A person's usable readings for one day: every payload normalised, paused or
++ * unconnected sources dropped before anything is read, then precedence applied.
++ */
++export function signalsForPerson(payloads: SourcePayloads, consent: ConsentMap, day: string, syncedAt: string): Reading[] {
++  const on = (id: keyof SourcePayloads) => payloads[id] !== undefined && consent[id] === 'connected'
++  const out: Reading[] = []
++  if (on('apple-health')) out.push(...fromAppleHealth(payloads['apple-health'] as AppleHealthPayload, day, syncedAt))
++  if (on('health-connect')) out.push(...fromHealthConnect(payloads['health-connect'] as HealthConnectPayload, day, syncedAt))
++  if (on('garmin')) out.push(...fromGarmin(payloads.garmin as GarminPayload, day, syncedAt))
++  if (on('fitbit')) out.push(...fromFitbit(payloads.fitbit as FitbitPayload, day, syncedAt))
++  if (on('samsung-health')) out.push(...fromSamsung(payloads['samsung-health'] as SamsungPayload, day, syncedAt))
++  if (on('strava')) out.push(...fromStrava(payloads.strava as StravaActivity[], day, syncedAt))
++  if (on('todoist')) out.push(...fromTodoist(payloads.todoist!.tasks, payloads.todoist!.at, syncedAt))
++  if (on('google-calendar')) out.push(...fromCalendar(payloads['google-calendar']!, day, syncedAt))
++  if (on('weather')) out.push(...fromWeather(payloads.weather!, day, syncedAt))
++  if (on('whoop')) out.push(...fromWhoop(payloads.whoop as WhoopPayload, day, syncedAt))
++  return resolveReadings(usableReadings(out, consent))
++}
++
++export { decideFromSignals, assertNoDiagnosis, labelsMedicalCondition, RULES as SIGNAL_RULES, type Decision, type SignalInput, type Insight } from '../admin/data/signalRules'
++export { transition as consentTransition, usableReadings, CONSENT_STATES, type ConsentMap, type ConsentState } from '../admin/data/dataConsent'
++export { DATA_SOURCES, appSources, approvedSources, isNativeOnly, PRIVACY_PROMISE, type DataSource } from '../admin/data/sourceRegistry'
++export { SIGNALS, resolveReadings, type Reading } from '../admin/data/signals'
+diff --git a/src/brain/index.ts b/src/brain/index.ts
+index 883f974..e7ee84e 100644
+--- a/src/brain/index.ts
++++ b/src/brain/index.ts
+@@ -20,3 +20,5 @@ export { monthlyRecap, recapFromPlan, type PlayedChapter, type Recap, type Recap
+ export { recommendFromPlan, INSIGHT_PLAN, type PlanRecommendation } from '../chat/proactive'
+ // Design v10 (U261): helpers that only combine the exports above.
+ export { sessionCautions, exampleRecap, planOutline, planLead, akpName, type SessionCaution } from './appHelpers'
++// Data sources (U299): the registry, the unified signals, consent and the decisions from signals.
++export { signalsForPerson, decideFromSignals, assertNoDiagnosis, SIGNAL_RULES, consentTransition, usableReadings, CONSENT_STATES, DATA_SOURCES, appSources, approvedSources, isNativeOnly, PRIVACY_PROMISE, SIGNALS, resolveReadings, type SourcePayloads, type Decision, type SignalInput, type Insight, type ConsentMap, type ConsentState, type DataSource, type Reading } from './dataSignals'
+diff --git a/src/v13/ProgressV13.tsx b/src/v13/ProgressV13.tsx
+index c054a2a..d194e01 100644
+--- a/src/v13/ProgressV13.tsx
++++ b/src/v13/ProgressV13.tsx
+@@ -26,6 +26,7 @@ import { progressModel } from '../lib/progressModel'
+ import { readSources } from '../lib/sourceSync'
+ import { buildChatStateUrl } from './chatParams'
+ import { DataSourcesV13 } from './DataSourcesV13'
++import { DataSourcesV15 } from '../v15/DataSourcesV15'
+ import { NoticedV13 } from './NoticedV13'
+ import { NumbersV13 } from './NumbersV13'
+ import { ProgressHomeV14 } from '../v14/ProgressHomeV14'
+@@ -550,7 +551,8 @@ export default function ProgressV13({
+       )}
+ 
+       {/* TAB 3 — DATA SOURCES (v2 Sanctuary with universal toggles) */}
+-      {tab === 'Connect' && <DataSourcesV13 variant={2} onRequest={onRequestSource} fromChat={fromChat} />}
++      {/* v15 (U299): the list reads the AI brain's source registry; v13–v14 unchanged. */}
++      {tab === 'Connect' && (v15 ? <DataSourcesV15 onRequest={onRequestSource} fromChat={fromChat} /> : <DataSourcesV13 variant={2} onRequest={onRequestSource} fromChat={fromChat} />)}
+ 
+       {openJourney && (
+         <JourneyDetailSheet
+diff --git a/src/v15/DataSourcesV15.test.tsx b/src/v15/DataSourcesV15.test.tsx
+new file mode 100644
+index 0000000..63d3411
+--- /dev/null
++++ b/src/v15/DataSourcesV15.test.tsx
+@@ -0,0 +1,28 @@
++import { fireEvent, render, screen, within } from '@testing-library/react'
++import { beforeEach, describe, expect, it } from 'vitest'
++import { DataSourcesV15 } from './DataSourcesV15'
++
++describe('DataSourcesV15', () => {
++  beforeEach(() => localStorage.clear())
++  it('lists approved sources by priority, native-only ones without a web connect, extras labelled, removed ones hidden', () => {
++    render(<DataSourcesV15 onRequest={() => {}} />)
++    const approved = within(screen.getByRole('region', { name: 'Health and activity' })).getAllByRole('listitem')
++    expect(approved.map((li) => li.getAttribute('data-source'))).toEqual(['apple-health', 'health-connect', 'garmin', 'fitbit', 'samsung-health', 'strava', 'todoist'])
++    expect(approved[0].getAttribute('data-source-state')).toBe('native')
++    expect(screen.getAllByText('Available in the Aurelia app')).toHaveLength(3)
++    expect(screen.queryByRole('switch', { name: /Apple Health/ })).toBeNull()
++    const extras = within(screen.getByRole('region', { name: 'Also available' }))
++    expect(extras.getByText('Whoop')).toBeTruthy()
++    expect(extras.getAllByText('Existing')).toHaveLength(4)
++    expect(screen.queryByText('Sleep Cycle')).toBeNull()
++    expect(screen.queryByText(/MyFitnessPal/)).toBeNull()
++    expect(screen.getByText('Summaries only, never raw messages. Pause any time.')).toBeTruthy()
++  })
++  it('connects, pauses and resumes a web source', () => {
++    render(<DataSourcesV15 onRequest={() => {}} />)
++    fireEvent.click(screen.getByRole('switch', { name: 'Connect Fitbit' }))
++    fireEvent.click(screen.getByRole('switch', { name: 'Pause Fitbit' }))
++    expect(screen.getByRole('switch', { name: 'Resume Fitbit' }).getAttribute('aria-checked')).toBe('false')
++    expect(JSON.parse(localStorage.getItem('aurelia.sources.v15') ?? '{}').fitbit).toBe('paused')
++  })
++})
+diff --git a/src/v15/DataSourcesV15.tsx b/src/v15/DataSourcesV15.tsx
+new file mode 100644
+index 0000000..f42f44e
+--- /dev/null
++++ b/src/v15/DataSourcesV15.tsx
+@@ -0,0 +1,118 @@
++import type { LucideIcon } from 'lucide-react'
++import { CalendarDays, ChevronRight, CloudSun, Dumbbell, HeartPulse, ListChecks, MessagesSquare, Smartphone, Watch } from 'lucide-react'
++import { useState } from 'react'
++import { z } from 'zod'
++import { CONSENT_STATES, transition, type ConsentMap, type ConsentState } from '../admin/data/dataConsent'
++import { LEGACY_SOURCE, PRIVACY_PROMISE, appSources, isNativeOnly, type DataSource, type SourceCategory } from '../admin/data/sourceRegistry'
++import { readSources } from '../lib/sourceSync'
++import { onboardingAnswers } from '../lib/onboarding'
++import { readJson, writeJson } from '../lib/storage'
++import { SectionHeaderV13 } from '../v13/SectionHeaderV13'
++
++/**
++ * Design v15 (U299): Progress → Data sources read from the AI brain's source
++ * registry (src/admin/data/sourceRegistry.ts). The brief's approved sources in
++ * its priority; Apple Health and Health Connect say they are connected in the
++ * Aurelia app (no fake web connect); the prototype's existing extras stay,
++ * labelled; removed sources are never shown. v13–v14 keep DataSourcesV13.
++ */
++const CATEGORY_ICON: Record<SourceCategory, LucideIcon> = {
++  'wearable-hub': HeartPulse,
++  wearable: Watch,
++  training: Dumbbell,
++  productivity: ListChecks,
++  calendar: CalendarDays,
++  environment: CloudSun,
++  internal: MessagesSquare,
++}
++
++const KEY = 'aurelia.sources.v15'
++const schema = z.record(z.string(), z.enum(CONSENT_STATES))
++
++/** First visit: what v6–v14 had connected on this device, mapped to the registry (Apple Watch → Apple Health). */
++function initialConsent(): ConsentMap {
++  const stored = readJson<ConsentMap | null>(KEY, schema.nullable(), null)
++  if (stored) return stored
++  const legacy = readSources(onboardingAnswers()?.wearable)
++  const out: ConsentMap = {}
++  for (const [id, synced] of Object.entries(legacy)) {
++    const to = LEGACY_SOURCE[id]
++    if (to && synced !== null && !isNativeOnly({ platform: appSources().find((s) => s.id === to)?.platform ?? 'internal' })) out[to] = 'connected'
++  }
++  return out
++}
++
++function Row({ source, state, onToggle }: { source: DataSource; state: ConsentState; onToggle: () => void }) {
++  const Icon = CATEGORY_ICON[source.category]
++  const native = isNativeOnly(source)
++  const on = state === 'connected'
++  const status = native ? 'Available in the Aurelia app' : state === 'paused' ? 'Paused' : on ? 'Connected' : source.data
++  return (
++    <li data-source={source.id} data-source-state={native ? 'native' : state} className="flex items-center gap-12 px-14 py-12">
++      <span aria-hidden="true" className="flex size-34 shrink-0 items-center justify-center rounded-12 bg-[#FFF1DB] text-[#8A4B00]">
++        <Icon size={17} strokeWidth={2} />
++      </span>
++      <div className="min-w-0 flex-1">
++        <p className="flex items-center gap-6 truncate text-[15px] font-medium text-text-primary">
++          {source.name}
++          {source.status === 'existing' && <span className="rounded-full bg-[#F3EDE4] px-6 py-1 text-[10px] font-semibold text-text-secondary">Existing</span>}
++        </p>
++        <p className={`text-[12px] leading-[17px] ${on ? 'text-[#2F7A33]' : state === 'paused' ? 'text-[#A85F08]' : 'text-text-secondary'}`}>{status}</p>
++      </div>
++      {native ? (
++        <Smartphone size={16} className="shrink-0 text-text-secondary" aria-label={`${source.name}: connect it in the Aurelia app`} />
++      ) : (
++        <button
++          type="button"
++          role="switch"
++          aria-checked={on}
++          aria-label={on ? `Pause ${source.name}` : state === 'paused' ? `Resume ${source.name}` : `Connect ${source.name}`}
++          onClick={onToggle}
++          className={`u-press relative h-26 w-46 shrink-0 rounded-full transition-colors ${on ? 'bg-[#331B04]' : state === 'paused' ? 'bg-[#EED7B4]' : 'bg-[#E4DDD2]'}`}
++        >
++          <span aria-hidden="true" className={`absolute top-3 size-20 rounded-full bg-white shadow-sm transition-all ${on ? 'left-23' : 'left-3'}`} />
++        </button>
++      )}
++    </li>
++  )
++}
++
++export function DataSourcesV15({ onRequest, fromChat = false }: { onRequest: () => void; fromChat?: boolean }) {
++  const [consent, setConsent] = useState<ConsentMap>(initialConsent)
++  const list = appSources()
++  const approved = list.filter((s) => s.status === 'approved')
++  const extras = list.filter((s) => s.status === 'existing')
++
++  function toggle(id: string) {
++    const cur = consent[id] ?? 'not-connected'
++    const next = transition(cur, cur === 'connected' ? 'pause' : cur === 'paused' ? 'resume' : 'connect')
++    const map = { ...consent, [id]: next }
++    setConsent(map)
++    writeJson(KEY, map)
++  }
++
++  const section = (label: string, items: DataSource[]) => (
++    <section aria-label={label} className="flex flex-col gap-8">
++      <h3 className="text-style-label text-text-secondary">{label}</h3>
++      <ul className="divide-y divide-[#EFE8DE] overflow-hidden rounded-[20px] border border-[#EAE2D6] bg-surface-default">
++        {items.map((s) => <Row key={s.id} source={s} state={consent[s.id] ?? 'not-connected'} onToggle={() => toggle(s.id)} />)}
++      </ul>
++    </section>
++  )
++
++  return (
++    <div data-v15-sources className="mt-20 flex flex-col gap-18">
++      <SectionHeaderV13 title={fromChat ? 'Choose what Aurelia can read' : 'Your sources'} caption={PRIVACY_PROMISE} />
++      {section('Health and activity', approved)}
++      {section('Also available', extras)}
++      <button
++        type="button"
++        onClick={onRequest}
++        className="u-press flex items-center justify-between rounded-[18px] border border-[#EAE2D6] bg-surface-default px-16 py-12 text-[14px] font-medium text-text-primary"
++      >
++        Missing an app?
++        <ChevronRight size={16} className="text-text-secondary" aria-hidden="true" />
++      </button>
++    </div>
++  )
++}
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index a8b7cc9..a23be4f 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -162,4 +162,6 @@ export const RELEASES = {
+   simulationBoard: BUILD.environment !== 'production',
+   /** Admin → Chapters → Bad states (U296, J402; option B): each StateFlip's difficulty and calibrated speed, its severity bands and triggers, and what still needs sign-off. Model in src/admin/data/badStates.ts. Staging only until asked. */
+   badStates: BUILD.environment !== 'production',
++  /** Admin → AI brain → Data sources (U299): the business owner's data-sources brief as the brain's model (registry, unified signals, rules, consent, removed list). Model in src/admin/data/sourceRegistry.ts, signals.ts, signalRules.ts, dataConsent.ts. Staging only until asked. */
++  brainDataSources: BUILD.environment !== 'production',
+ } as const
+-- 
+2.43.0
+
