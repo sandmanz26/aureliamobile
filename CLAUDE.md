@@ -221,6 +221,13 @@ into. New code goes through it:
 
 ## The things that will mislead you
 
+**Framing is same-origin only, and the Simulation Board phone depends on it.**
+`vercel.json` sends `X-Frame-Options: SAMEORIGIN` and CSP `frame-ancestors 'self'`.
+`/admin/simulation` shows its phone as an iframe of `/__sim/chat.html`; with `DENY` /
+`'none'` the deployed site says "refused to connect" while local dev (no such headers)
+works fine. Do not tighten them back without removing the iframe. No other site may
+frame Aurelia, and none can today.
+
 **Everything is mock data and it is meant to look real.** `src/lib/` holds 26
 sessions, two challenges, a notification feed and six signal sources. The figures
 in them — play counts, "−43% stress" — are invented. They are deliberately

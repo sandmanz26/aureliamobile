@@ -19,6 +19,14 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-17 — Fix: Simulation Board phone refused to connect on Vercel (U298, J404)
+
+Production headers (take effect wherever `vercel.json` deploys):
+
+- U298 (J404): `X-Frame-Options` DENY → SAMEORIGIN and CSP `frame-ancestors 'none'` → `'self'`, so the same-origin iframe of `/__sim/chat.html` loads; other sites still cannot frame Aurelia.
+
+Reached: `web_app` and `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-17 — Simulation iteration 2 on the Simulation Board (U297, J403)
 
 Admin, staging:
