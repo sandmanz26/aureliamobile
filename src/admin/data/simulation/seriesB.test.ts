@@ -5,23 +5,27 @@ import { describe, expect, it } from 'vitest'
 import { decideFromSignals } from '../signalRules'
 import { simulatedSignals } from './personaSignals'
 import { dataEffect, decisionTally, findingsB, typedRate } from './seriesB'
-import { DEFAULT_ITERATION, ITERATIONS, iterationGroups, thread, type SimData } from './simulation'
+import { DEFAULT_ITERATION, ITERATIONS, thread, type SimData } from './simulation'
 import { toItems, withBuilds } from './toThread'
 
 const d = JSON.parse(readFileSync(resolve(__dirname, 'seriesB-iteration1.json'), 'utf8')) as SimData
 const P = (id: string) => d.personas.find((p) => p.id === id)!
 
 describe('Series B · Iteration 1', () => {
-  it('archives Series A under its own group and opens on Series B', async () => {
+  it('keeps only Series B · Iteration 1 (Series A deleted) and opens on it', async () => {
+    expect(ITERATIONS.map((x) => x.label)).toEqual(['Series B · Iteration 1'])
     expect(DEFAULT_ITERATION.id).toBe('series-b-iteration-1')
-    expect(DEFAULT_ITERATION.series).toBe('B')
-    const groups = iterationGroups()
-    expect(groups.map((g) => g.label)).toEqual(['Series B · current', 'Archived · Series A'])
-    expect(groups[1].items.map((x) => x.id)).toEqual(['iteration-1', 'iteration-2'])
-    expect(groups[1].items.every((x) => x.archived && x.series === 'A' && x.label.startsWith('Series A (archived)'))).toBe(true)
-    expect(ITERATIONS.filter((x) => !x.archived).map((x) => x.label)).toEqual(['Series B · Iteration 1'])
     const loaded = await DEFAULT_ITERATION.load()
     expect(loaded.series).toBe('B')
+  })
+
+  it('gives every finding a short line under the number, with the full sentence kept', () => {
+    const v = findingsB(d)
+    for (const f of v.findings) {
+      expect(f.short.split(' ').length).toBeLessThanOrEqual(5)
+      expect(f.line.length).toBeGreaterThan(f.short.length)
+    }
+    expect(v.nextShort.length).toBeLessThan(v.next.length)
   })
 
   it('gives every persona an explicit severity and a sources entry', () => {

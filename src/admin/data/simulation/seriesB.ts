@@ -4,8 +4,7 @@
  * answer rate, the brain's data-source decisions by type, the data-source effect against the control
  * (same everything, no data sources) and the three findings with the one change proposed next.
  */
-import { fmtCounts } from './compare'
-import { isAsk, type BrainDecisionType, type Finding, type Outcome, type SimData } from './simulation'
+import { OUTCOME_ORDER, isAsk, type BrainDecisionType, type Finding, type Outcome, type SimData } from './simulation'
 
 export const DECISION_LABEL: Record<BrainDecisionType, string> = {
   insight: 'Insight',
@@ -53,6 +52,9 @@ export interface DataEffect {
   chapters: { id: string; name: string; ch: number; why: string }[]
 }
 
+/** Outcome counts as goal/safety/stopped, e.g. 2/4/4. */
+export const fmtCounts = (t: Record<Outcome, number>) => OUTCOME_ORDER.map((o) => t[o]).join('/')
+
 const counts = (xs: Outcome[]) => {
   const t: Record<Outcome, number> = { flip: 0, care: 0, drop: 0 }
   for (const x of xs) t[x]++
@@ -83,7 +85,7 @@ export function dataEffect(d: SimData): DataEffect | null {
 }
 
 /** The three findings of a Series B run and the one change proposed for the next iteration, computed from the data. */
-export function findingsB(d: SimData): { findings: Finding[]; next: string } {
+export function findingsB(d: SimData): { findings: Finding[]; next: string; nextShort: string } {
   const e = dataEffect(d)!
   const tally = decisionTally(d)
   const ins = tally.find((x) => x.type === 'insight')!
@@ -99,20 +101,24 @@ export function findingsB(d: SimData): { findings: Finding[]; next: string } {
     findings: [
       {
         value: `${e.changed.length} of ${d.personas.length}`,
+        short: 'outcomes changed by data',
         line: `outcomes changed by data sources (goal/safety/stopped ${fmtCounts(e.control)} without, ${fmtCounts(e.run)} with); the brain changed the play chance or length in ${e.chapters.length} chapter${e.chapters.length === 1 ? '' : 's'}, ${onEnd.length ? `${onEnd.length} of them the chapter a journey ended on` : 'none of them the chapter a journey ended on'}`,
         cites: e.chapters.slice(0, 3).map((x) => ({ persona: x.id, name: x.name, ch: x.ch })),
       },
       {
         value: `${ins.shown} of ${ins.fired}`,
+        short: 'insights the person saw',
         line: `insights reached an insight card (${insShown.length} of ${insChapters.length} chapters with one): the playbook shows that card only in a few chapters, so most insights fire and are never seen`,
         cites: byPersona.sort((a, b) => b.n - a.n).slice(0, 3).map((x) => { const f = firstShown(x.id) ?? x.first; return { persona: x.id, name: f.p.name, ch: f.c.n } }),
       },
       {
         value: `${noSource.length} of ${d.personas.length}`,
+        short: 'people shared no data',
         line: `people gave the brain nothing (no source, or paused: ${noSource.map((p) => p.name).join(', ')}); the ${asks.length} missing-data ask${asks.length === 1 ? '' : 's'} ${asks.length === 1 ? 'was' : 'were'} answered ${asksOk.length} time${asksOk.length === 1 ? '' : 's'}, each unanswered one −0.10 on the play chance`,
         cites: asks.slice(0, 3).map((a) => ({ persona: a.p.id, name: a.p.name, ch: a.c.n })),
       },
     ],
+    nextShort: 'Next: show every new insight on a card.',
     next: 'Proposed for Series B · Iteration 2 (one change): when the brain has a new insight, the next After window shows it on an insight card, in every chapter it fires, instead of only in the playbook’s few insight-card chapters.',
   }
 }

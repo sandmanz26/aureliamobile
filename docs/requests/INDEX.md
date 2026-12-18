@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J407 | 2026-12-18 | [Simulation Board: simpler, Series A deleted, smaller phone](J407-simulation-board-simpler.md) | The product owner | U301 |
 | J406 | 2026-12-18 | [Simulation restart: Series B · Iteration 1 with data sources](J406-series-b-iteration-1.md) | The product owner | U300 |
 | J404 | 2026-12-17 | [Sim phone refused to connect (frame headers)](J404-sim-frame-headers.md) | The business owner | U298 |
 | J405 | 2026-12-18 | [Data sources in the AI brain](J405-data-sources.md) | The product owner (the business owner's brief) | U299 |

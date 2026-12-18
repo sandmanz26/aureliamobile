@@ -1,6 +1,5 @@
 import {
   Activity,
-  Archive,
   Bell,
   CalendarDays,
   Database,
@@ -52,18 +51,14 @@ import {
   GOALS,
   DEFAULT_ITERATION,
   ITERATIONS,
-  NEXT_ITERATION,
-  iterationGroups,
   OUTCOMES,
   OUTCOME_ORDER,
   STEP_LABEL,
-  loadIteration,
   planLength,
   planOf,
   stagesFor,
   akpCounts,
   akpsReceived,
-  findings,
   outcomeCounts,
   reasonFor,
   thread,
@@ -78,8 +73,7 @@ import {
   type SimData,
   type StepState,
 } from '../data/simulation/simulation'
-import { attribution, compareRows, findingsVs, fmtCounts, slotOneRates, type Effect } from '../data/simulation/compare'
-import { DECISION_LABEL, dataEffect, decisionTally, findingsB, typedRate } from '../data/simulation/seriesB'
+import { DECISION_LABEL, dataEffect, decisionTally, findingsB, fmtCounts, typedRate } from '../data/simulation/seriesB'
 import { SPEEDS, prefersReducedMotion, useAutoplay, type AutoAction, type AutoState } from '../data/simulation/autoplay'
 import { dayLabel, routineOf } from '../data/simulation/timeline'
 import { BUILD_AGENTS, BUILD_LABEL, clockAt, toAllScreen, toScreen, withBuilds, type SimScreen, type SimStep } from '../data/simulation/toThread'
@@ -88,7 +82,7 @@ import { SIM_FRAME_URL, SIM_READY, SIM_SCREEN, isFromFrame } from '../../sim/pro
 /**
  * Admin → Simulation Board (U292, J398): the main place to read a simulation iteration.
  * Summary on top (outcome bar, what we learnt), then a master–detail: a dense persona list on the
- * left and, on the right, the persona's timeline (40 chapters in iteration 1, the bad state's own plan from iteration 2), a phone that replays the chapter's chat
+ * left and, on the right, the persona's timeline (the bad state's own plan), a phone that replays the chapter's chat
  * and the "Behind the scenes" list numbered to match. The data is lazy-loaded per iteration.
  */
 
@@ -211,19 +205,18 @@ function OutcomeBar({ d, onPick }: { d: SimData; onPick: (id: string) => void })
   )
 }
 
-function Learnt({ d, base, onCite }: { d: SimData; base: SimData | null; onCite: (persona: string, ch: number) => void }) {
-  const { F, next } = useMemo(() => {
-    if (d.series === 'B' && d.control) { const v = findingsB(d); return { F: v.findings, next: v.next } }
-    if (d.control && base) { const v = findingsVs(base, d); return { F: v.findings, next: v.next } }
-    return { F: findings(d), next: NEXT_ITERATION }
-  }, [d, base])
+function Learnt({ d, onCite }: { d: SimData; onCite: (persona: string, ch: number) => void }) {
+  const v = useMemo(() => findingsB(d), [d])
   return (
     <div>
       <ul className="grid gap-8 sm:grid-cols-3">
-        {F.map((f) => (
-          <li key={f.value} className="rounded-8 border border-adm-line bg-adm-surface px-12 py-10">
+        {v.findings.map((f) => (
+          <li key={f.value + f.short} data-sim-finding className="rounded-8 border border-adm-line bg-adm-surface px-12 py-10">
             <p className="text-[22px] font-semibold leading-none tracking-[-0.02em] text-adm-ink tabular-nums">{f.value}</p>
-            <p className="mt-4 text-12 leading-[1.4] text-adm-ink-2">{f.line}</p>
+            <p className="mt-4 flex items-center gap-4 text-12 text-adm-ink-2">
+              {f.short}
+              <InfoTip label={f.short}>{f.line}</InfoTip>
+            </p>
             <p className="mt-6 flex flex-wrap gap-4">
               {f.cites.map((c) => (
                 <button
@@ -239,64 +232,12 @@ function Learnt({ d, base, onCite }: { d: SimData; base: SimData | null; onCite:
           </li>
         ))}
       </ul>
-      <p className="mt-8 flex items-start gap-6 text-12 text-adm-ink">
-        <SkipForward size={14} className="mt-2 shrink-0 text-adm-brand-ink" aria-hidden="true" />
-        <span data-sim-next>{next}</span>
+      <p className="mt-8 flex items-center gap-6 text-12 text-adm-ink">
+        <SkipForward size={14} className="shrink-0 text-adm-brand-ink" aria-hidden="true" />
+        <span data-sim-next>{v.nextShort}</span>
+        <InfoTip label="the next change">{v.next}</InfoTip>
       </p>
     </div>
-  )
-}
-
-/* ------------------------------------------------- compare with iteration 1 */
-
-function EffectLine({ label, e, tip }: { label: string; e: Effect; tip: string }) {
-  return (
-    <li className="flex flex-wrap items-baseline gap-x-6">
-      <b className="font-semibold text-adm-ink">{label}</b>
-      <span className="tabular-nums">{fmtCounts(e.from)} → {fmtCounts(e.to)}</span>
-      <span className="text-adm-muted">· {e.changed.length} changed{e.changed.length ? `: ${e.changed.map((x) => x.name).join(', ')}` : ''}</span>
-      <InfoTip label={label}>{tip}</InfoTip>
-    </li>
-  )
-}
-
-/** Iteration 2 on: outcome before → after per persona, and the split between the brain model and the playbook. */
-function CompareRow({ base, d, onPick }: { base: SimData; d: SimData; onPick: (id: string) => void }) {
-  const rows = useMemo(() => compareRows(base, d), [base, d])
-  const a = useMemo(() => attribution(base, d), [base, d])
-  const r = useMemo(() => slotOneRates(d), [d])
-  return (
-    <section aria-label="Compare with iteration 1" data-sim-compare className="rounded-8 border border-adm-line bg-adm-surface px-12 py-10">
-      <h2 className="text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">Compare with iteration 1</h2>
-      <ul className="mt-6 flex flex-wrap gap-4" aria-label="Outcome before and after, per person">
-        {rows.map((x) => {
-          const B = OUTCOME_ICON[x.before.outcome]
-          const A = OUTCOME_ICON[x.after.outcome]
-          const same = x.before.outcome === x.after.outcome
-          return (
-            <li key={x.id}>
-              <button
-                type="button"
-                onClick={() => onPick(x.id)}
-                title={`${x.name}: ${OUTCOMES[x.before.outcome].label} at ch ${x.before.ch}/${x.before.len} → ${OUTCOMES[x.after.outcome].label} at ch ${x.after.ch}/${x.after.len} (control: ${OUTCOMES[x.control.outcome].label}, ch ${x.control.ch})`}
-                className={`inline-flex h-24 items-center gap-4 rounded-full border px-8 text-11 font-medium hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-adm-s1 ${same ? 'border-adm-line text-adm-ink-2' : 'border-adm-ink text-adm-ink'}`}
-              >
-                {x.name}
-                <B size={12} className={OUTCOME_TEXT[x.before.outcome]} aria-label={OUTCOMES[x.before.outcome].label} />
-                <span aria-hidden="true">→</span>
-                <A size={12} className={OUTCOME_TEXT[x.after.outcome]} aria-label={OUTCOMES[x.after.outcome].label} />
-                <span className="tabular-nums text-adm-muted">{x.after.ch}/{x.after.len}</span>
-              </button>
-            </li>
-          )
-        })}
-      </ul>
-      <ul className="mt-8 space-y-2 text-12 text-adm-ink-2" aria-label="Attribution">
-        <EffectLine label="Brain-model effect" e={a.brain} tip={`Iteration 1 → iteration 2-control: the same playbook on the new bad-state plans. Counts are goal/safety/stopped. ${d.control?.label ?? ''}`} />
-        <EffectLine label="Playbook effect" e={a.playbook} tip="Iteration 2-control → iteration 2: the same plans, slot 1 as chips with an optional say more. Counts are goal/safety/stopped." />
-        <li className="tabular-nums">Slot 1 answered: typed {r.typed[0]}/{r.typed[1]} (control) → chips {r.chips[0]}/{r.chips[1]} · {r.saidMore} said more</li>
-      </ul>
-    </section>
   )
 }
 
@@ -330,41 +271,56 @@ function SourceIcons({ p }: { p: Persona }) {
   )
 }
 
-/** Series B summary: typed answer rate, the brain’s decisions by type and the data-source effect against the control. */
+const DECISION_ICON: Record<string, LucideIcon> = { insight: Lightbulb, 'dose-down': Gauge, reminder: Bell, missing: MessageCircleQuestionMark, 'already-ok': CircleCheck }
+
+/** Series B summary: one big number per card, a few words, and the full sentence behind the ⓘ. */
 function SeriesBSummary({ d, onPick }: { d: SimData; onPick: (id: string, ch?: number) => void }) {
   const tally = useMemo(() => decisionTally(d), [d])
   const typed = useMemo(() => typedRate(d), [d])
   const eff = useMemo(() => dataEffect(d), [d])
   const total = tally.reduce((t, x) => t + x.fired, 0)
+  const head = 'flex items-center gap-4 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted'
   return (
     <section aria-label="Series B summary" data-sim-seriesb className="grid gap-12 rounded-8 border border-adm-line bg-adm-surface px-12 py-10 lg:grid-cols-3">
       <div className="min-w-0">
-        <h2 className="text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">Typed answer rate</h2>
+        <h2 className={head}><Keyboard size={12} aria-hidden="true" /> Typed answers</h2>
         <p className="mt-4 text-[22px] font-semibold leading-none tabular-nums text-adm-ink">{typed.all ? Math.round((100 * typed.ok) / typed.all) : 0}%</p>
-        <p className="mt-4 text-12 text-adm-ink-2 tabular-nums">{typed.ok}/{typed.all} typed questions answered, of which the brain’s missing-data asks {typed.asks[0]}/{typed.asks[1]}.</p>
+        <p className="mt-4 flex items-center gap-4 text-12 text-adm-ink-2">
+          of typed questions answered
+          <InfoTip label="Typed answers"><span className="tabular-nums">{typed.ok}/{typed.all} typed questions answered, of which the brain’s missing-data asks {typed.asks[0]}/{typed.asks[1]}.</span></InfoTip>
+        </p>
       </div>
       <div className="min-w-0">
-        <h2 className="text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">Brain decisions from data · {total}</h2>
-        <ul className="mt-4 space-y-2 text-12 text-adm-ink-2" data-sim-decisions>
-          {tally.map((x) => (
-            <li key={x.type} className="flex flex-wrap items-baseline gap-x-6">
-              <b className="w-[150px] font-semibold text-adm-ink">{DECISION_LABEL[x.type]}</b>
-              <span className="tabular-nums">{x.fired} fired · {x.shown} reached the person</span>
-              {x.personas.length > 0 && <span className="text-adm-muted">· {x.personas.join(', ')}</span>}
-            </li>
-          ))}
+        <h2 className={head}><Database size={12} aria-hidden="true" /> Brain decisions</h2>
+        <p className="mt-4 text-[22px] font-semibold leading-none tabular-nums text-adm-ink">{total}</p>
+        <ul className="mt-6 flex flex-wrap gap-x-10 gap-y-4 text-12 text-adm-ink-2" data-sim-decisions>
+          {tally.map((x) => {
+            const I = DECISION_ICON[x.type] ?? Database
+            return (
+              <li key={x.type} className="inline-flex items-center gap-4">
+                <I size={12} aria-hidden="true" />
+                {DECISION_LABEL[x.type]} <b className="tabular-nums text-adm-ink">{x.fired}</b>
+                <InfoTip label={DECISION_LABEL[x.type]}>
+                  <span className="tabular-nums">{x.fired} fired · {x.shown} reached the person</span>
+                  {x.personas.length > 0 && <span className="block text-adm-muted">{x.personas.join(', ')}</span>}
+                </InfoTip>
+              </li>
+            )
+          })}
         </ul>
       </div>
       {eff && (
         <div className="min-w-0">
-          <h2 className="flex items-center gap-4 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">
-            Data-source effect
-            <InfoTip label="Data-source effect">{d.control?.label} Counts are goal/safety/stopped.</InfoTip>
-          </h2>
-          <p className="mt-4 text-12 text-adm-ink-2" data-sim-effect>
-            Without data <b className="tabular-nums text-adm-ink">{fmtCounts(eff.control)}</b> → with data <b className="tabular-nums text-adm-ink">{fmtCounts(eff.run)}</b> · <b className="text-adm-ink">{eff.changed.length}</b> outcome{eff.changed.length === 1 ? '' : 's'} changed{eff.changed.length ? `: ${eff.changed.map((x) => x.name).join(', ')}` : ''}.
+          <h2 className={head}><Activity size={12} aria-hidden="true" /> Data-source effect</h2>
+          <p className="mt-4 text-[22px] font-semibold leading-none tabular-nums text-adm-ink" data-sim-effect>{eff.changed.length} of {d.personas.length}</p>
+          <p className="mt-4 flex items-center gap-4 text-12 text-adm-ink-2">
+            outcomes changed with data
+            <InfoTip label="Data-source effect">
+              <span className="block tabular-nums">Without data {fmtCounts(eff.control)} → with data {fmtCounts(eff.run)} (goal/safety/stopped){eff.changed.length ? `: ${eff.changed.map((x) => x.name).join(', ')}` : ''}.</span>
+              <span className="block tabular-nums">Chapters played {eff.played.control} → {eff.played.run}. Play chance or length changed in {eff.chapters.length} chapters (below).</span>
+              <span className="block text-adm-muted">{d.control?.label}</span>
+            </InfoTip>
           </p>
-          <p className="mt-2 text-12 text-adm-ink-2 tabular-nums">Chapters played {eff.played.control} → {eff.played.run}. Play chance or length changed in {eff.chapters.length}:</p>
           <p className="mt-4 flex flex-wrap gap-4">
             {eff.chapters.map((x) => (
               <button key={x.id + x.ch} type="button" title={x.why} onClick={() => onPick(x.id, x.ch)} className="rounded-full bg-adm-hover px-8 py-2 text-11 font-medium text-adm-info-ink hover:bg-adm-s1/15 focus-visible:outline-2 focus-visible:outline-adm-s1">
@@ -387,7 +343,8 @@ function BrainDecisions({ c, open }: { c: Chapter; open: boolean }) {
       <p className="flex flex-wrap items-center gap-6">
         <Database size={13} className="shrink-0" aria-hidden="true" />
         <b className="text-adm-ink">Brain · data sources</b>
-        <span className="text-adm-muted">day {data.day} ({data.date}) · used {data.used.length ? data.used.map(sourceName).join(', ') : 'nothing'}{data.ignored.length ? ` · ignored (consent) ${data.ignored.map(sourceName).join(', ')}` : ''}</span>
+        <span className="text-adm-muted">{data.used.length ? `${data.used.length} used` : 'no data'} · {data.decisions.length} decision{data.decisions.length === 1 ? '' : 's'}</span>
+        <InfoTip label="Brain · data sources">Day {data.day} ({data.date}) · used {data.used.length ? data.used.map(sourceName).join(', ') : 'nothing'}{data.ignored.length ? ` · ignored (consent) ${data.ignored.map(sourceName).join(', ')}` : ''}.</InfoTip>
       </p>
       {data.decisions.length === 0 ? (
         <p className="ml-19 mt-2 text-adm-muted">No decision fired.</p>
@@ -408,14 +365,15 @@ function DecisionItem({ x }: { x: BrainDecision }) {
         <span className="min-w-0 flex-1">
           <span className="font-semibold text-adm-ink">{DECISION_LABEL[x.type]}</span>
           <code className="ml-6 rounded-4 bg-adm-hover px-4 text-[10px] text-adm-ink-2">rule {x.rule}</code>
-          {!x.shown && <span className="ml-6 text-[10px] text-adm-muted">not shown this chapter</span>}
-          <span className="block">{x.text}</span>
-          <span className="block text-adm-ink">Effect: {x.effect}</span>
+          {!x.shown && <span className="ml-6 text-[10px] text-adm-muted">not shown</span>}
+          <span className="block truncate">{x.effect}</span>
         </span>
         <ChevronDown size={13} className={`mt-2 shrink-0 text-adm-muted transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
       {open && (
         <div className="mt-4 text-11">
+          <p className="text-adm-ink">{x.text}</p>
+          <p className="text-adm-ink">Effect: {x.effect}</p>
           <p className="text-adm-muted">{x.label}{x.trigger ? ` · trigger: ${x.trigger}` : ''}{x.selfReport ? ` · ${x.selfReport}` : ''}{x.stale?.length ? ` · silent: ${x.stale.map(sourceName).join(', ')}` : ''}</p>
           {x.values.length > 0 ? (
             <div className="mt-2 max-w-full overflow-x-auto">
@@ -721,6 +679,10 @@ function stepsOf(p: Persona, c: Chapter): SimStep[] {
 
 /** Width of the consumer mobile frame: the iframe is always this wide, scaled down when the column is narrower. */
 const FRAME_W = 402
+/** The phone is drawn at this share of its real size so the whole device fits a laptop screen (U301). */
+const PHONE_SCALE = 0.7
+/** The column the scaled phone sits in: the scaled frame plus the 7px bezel on each side. */
+const PHONE_COL = Math.round(FRAME_W * PHONE_SCALE) + 14
 
 /**
  * The phone: a device bezel around an iframe of /__sim/chat.html. The screen is posted on every
@@ -730,7 +692,7 @@ function SimPhone({ screen, height, onOpen, overlay, label }: { screen: SimScree
   const frame = useRef<HTMLIFrameElement>(null)
   const box = useRef<HTMLDivElement>(null)
   const [ready, setReady] = useState(false)
-  const [scale, setScale] = useState(1)
+  const [scale, setScale] = useState(PHONE_SCALE)
   const openRef = useRef(onOpen)
   useEffect(() => { openRef.current = onOpen }, [onOpen])
   useEffect(() => {
@@ -748,20 +710,20 @@ function SimPhone({ screen, height, onOpen, overlay, label }: { screen: SimScree
   useEffect(() => {
     const el = box.current
     if (!el || typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(() => setScale(Math.min(1, el.clientWidth / FRAME_W)))
+    const ro = new ResizeObserver(() => setScale(Math.min(PHONE_SCALE, el.clientWidth / FRAME_W)))
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
   return (
-    <div className="mx-auto w-full max-w-[416px] rounded-[40px] border-[7px] border-[#1B1611] bg-[#1B1611] shadow-xl" style={{ colorScheme: 'light' }}>
-      <div ref={box} className="relative overflow-hidden rounded-[33px] bg-[#FFFDF8]" style={{ height: height * scale }}>
+    <div className="mx-auto w-full rounded-[30px] border-[7px] border-[#1B1611] bg-[#1B1611] shadow-xl" style={{ colorScheme: 'light', maxWidth: PHONE_COL }}>
+      <div ref={box} className="relative overflow-hidden rounded-[23px] bg-[#FFFDF8]" style={{ height: height * scale }}>
         <iframe
           ref={frame}
           title={label}
           src={SIM_FRAME_URL}
           data-sim-frame=""
           className="block origin-top-left border-0"
-          style={{ width: FRAME_W, height, transform: scale < 1 ? `scale(${scale})` : undefined }}
+          style={{ width: FRAME_W, height, transform: `scale(${scale})` }}
         />
         {overlay}
       </div>
@@ -827,7 +789,7 @@ function ChapterSim({ p, c, s, act, steps, next, max }: { p: Persona; c: Chapter
     </div>
   ) : null
   return (
-    <div className="grid gap-12 lg:grid-cols-[416px_minmax(0,1fr)]">
+    <div className="grid gap-12 lg:grid-cols-[var(--sim-phone)_minmax(0,1fr)]" style={{ ['--sim-phone' as string]: `${PHONE_COL}px` }}>
       <div className="min-w-0">
         <div className="mb-6 flex items-center justify-between gap-8 px-4">
           <span key={clock} className="sim-in inline-flex items-center gap-4 rounded-full bg-adm-ink px-8 py-2 text-12 font-semibold tabular-nums text-adm-surface" aria-label={`Clock: ${clock}`}>
@@ -865,7 +827,7 @@ function BehindScenes({ items, builds, upTo, active, chapter, onJump }: { items:
           <ChevronDown size={13} className={`transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
         </button>
       </div>
-      <ol ref={list} className="relative divide-y divide-adm-line rounded-8 border border-adm-line bg-adm-surface lg:max-h-[620px] lg:overflow-y-auto">
+      <ol ref={list} className="relative divide-y divide-adm-line rounded-8 border border-adm-line bg-adm-surface lg:max-h-[560px] lg:overflow-y-auto">
         <BrainDecisions c={chapter} open={open} />
         {items.map(({ n, e }) => (
           <BtsItem key={n} n={n} e={e} dim={n > upTo} active={n === active} akpName={akpName} chapter={chapter} onJump={onJump} hideMobile={!open && n !== (cur?.n ?? items[0]?.n)} />
@@ -883,18 +845,22 @@ function BehindScenes({ items, builds, upTo, active, chapter, onJump }: { items:
                   {b.akps.map((a) => `${a.id} ${a.name}`).join(' · ')}
                 </details>
               )}
-              <span className="block text-[10px] text-adm-muted">Derived: {b.reason === 'tweak' ? 'a tweak with a swap rebuilds' : b.reason === 'create' ? 'chapter 1 is created from the first brief' : 'each next chapter is prepared before it is offered'}</span>
+              <InfoTip label={BUILD_LABEL[b.reason]}>Derived: {b.reason === 'tweak' ? 'a tweak with a swap rebuilds' : b.reason === 'create' ? 'chapter 1 is created from the first brief' : 'each next chapter is prepared before it is offered'}.</InfoTip>
             </span>
           </li>
         ))}
         <li className={`items-start gap-8 px-10 py-6 text-12 text-adm-ink-2 ${open ? 'flex' : 'hidden lg:flex'}`}>
           <Play size={13} className="mt-2 shrink-0" aria-hidden="true" />
-          <span><b className="text-adm-ink">Player</b> · play chance {chapter.play.p}, {chapter.play.attempts.map((a) => `day ${a.day}: roll ${a.roll} ${a.ok ? '✓' : '✗'}`).join(', ')}</span>
+          <span className="inline-flex items-center gap-4"><b className="text-adm-ink">Player</b> · {chapter.play.ok ? 'played' : 'not played'}
+            <InfoTip label="Player">Play chance {chapter.play.p}, {chapter.play.attempts.map((a) => `day ${a.day}: roll ${a.roll} ${a.ok ? '✓' : '✗'}`).join(', ')}.</InfoTip>
+          </span>
         </li>
         {chapter.steer && (
           <li className={`items-start gap-8 px-10 py-6 text-12 text-adm-ink-2 ${open ? 'flex' : 'hidden lg:flex'}`}>
             <Gauge size={13} className="mt-2 shrink-0" aria-hidden="true" />
-            <span><b className="text-adm-ink">Brain steer()</b> · {chapter.steer.change}{chapter.steer.why ? ` · ${chapter.steer.why}` : ''}</span>
+            <span className="inline-flex items-center gap-4"><b className="text-adm-ink">Brain steer()</b> · {chapter.steer.change}
+              {chapter.steer.why && <InfoTip label="Brain steer()">{chapter.steer.why}</InfoTip>}
+            </span>
           </li>
         )}
       </ol>
@@ -914,7 +880,7 @@ function BtsItem({ n, e, dim, active, akpName, chapter, onJump, hideMobile }: { 
           <span className="inline-flex items-center gap-4 font-semibold text-adm-ink"><Icon size={13} aria-hidden="true" />{e.agent}</span>
           <code className="ml-6 rounded-4 bg-adm-hover px-4 text-[10px] text-adm-ink-2">{e.brain ? `Brain · rule ${e.brain}` : `BO ${e.id}`}</code>
           {e.akps.length > 0 && <span className="ml-6 text-[10px] text-adm-muted">{e.akps.length} AKP</span>}
-          <span className="block text-adm-ink-2">{e.brain ? (e.brain === 'missing' ? 'Added by the brain: no usable reading for 3 days, so it asks instead of assuming.' : 'Added by the brain: the person’s own “ok” compared with their signals.') : bo?.rationale ?? ''}</span>
+          <span className="block truncate text-adm-ink-2">{e.brain ? (e.brain === 'missing' ? 'Brain asks: no data for 3 days' : 'Brain checks the “I’m ok”') : bo?.action ?? ''}</span>
         </button>
         <button type="button" aria-expanded={open} aria-label={`Details for message ${n}`} onClick={() => setOpen((o) => !o)} className="mt-1 inline-flex size-20 shrink-0 items-center justify-center rounded-4 text-adm-muted hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-adm-s1">
           <ChevronDown size={13} className={`transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
@@ -923,6 +889,7 @@ function BtsItem({ n, e, dim, active, akpName, chapter, onJump, hideMobile }: { 
       {open && (
         <dl className="ml-28 mt-4 grid grid-cols-[84px_minmax(0,1fr)] gap-x-8 gap-y-2 text-11 leading-[1.45] text-adm-ink-2">
           <dt className="text-adm-muted">Action</dt><dd className="text-adm-ink">{bo?.action ?? '—'}</dd>
+          <dt className="text-adm-muted">Why</dt><dd>{e.brain ? (e.brain === 'missing' ? 'Added by the brain: no usable reading for 3 days, so it asks instead of assuming.' : 'Added by the brain: the person’s own “ok” compared with their signals.') : bo?.rationale ?? '—'}</dd>
           <dt className="text-adm-muted">UI element</dt><dd>{e.ui}{bo?.uiux ? ` · ${bo.uiux}` : ''}</dd>
           <dt className="text-adm-muted">AKPs used</dt>
           <dd>{e.akps.length ? e.akps.map((id) => `${id} ${akpName.get(id) ?? ''}`.trim()).join(' · ') : 'none'}</dd>
@@ -946,7 +913,7 @@ function AllChapters({ p, onOpen }: { p: Persona; onOpen: (n: number) => void })
   const states = useMemo(() => timeline(p), [p])
   const screen = useMemo(() => toAllScreen(p, p.chapters.map((c) => stepsOf(p, c))), [p])
   return (
-    <div className="grid gap-12 lg:grid-cols-[416px_minmax(0,1fr)]">
+    <div className="grid gap-12 lg:grid-cols-[var(--sim-phone)_minmax(0,1fr)]" style={{ ['--sim-phone' as string]: `${PHONE_COL}px` }}>
       <SimPhone screen={screen} height={820} onOpen={onOpen} label={`${p.name}: all chapters in the Aurelia chat`} />
       <nav aria-label="Chapters" className="min-w-0">
         <h3 className="mb-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">Open a chapter</h3>
@@ -1083,13 +1050,6 @@ function Board({ d, iterationLabel }: { d: SimData; iterationLabel: string }) {
   const [view, setView] = useState<'one' | 'all'>('one')
   const detailRef = useRef<HTMLDivElement>(null)
   const byId = useMemo(() => new Map(d.coverage.map((c) => [c.id, c])), [d])
-  const [base, setBase] = useState<SimData | null>(null)
-  useEffect(() => {
-    if (!d.control || d.series) return
-    let live = true
-    loadIteration('iteration-1').then((b) => { if (live) setBase(b) }, () => {})
-    return () => { live = false }
-  }, [d])
 
   const pick = (id: string, ch = 1) => {
     setSel((x) => ({ pid: id, ch, nonce: x.nonce + 1 }))
@@ -1108,11 +1068,10 @@ function Board({ d, iterationLabel }: { d: SimData; iterationLabel: string }) {
         </div>
         <div>
           <h2 className="mb-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">What we learnt</h2>
-          <Learnt d={d} base={base} onCite={(id, ch) => pick(id, ch)} />
+          <Learnt d={d} onCite={(id, ch) => pick(id, ch)} />
         </div>
       </section>
       {d.series === 'B' && <SeriesBSummary d={d} onPick={(id, ch) => pick(id, ch)} />}
-      {!d.series && d.control && base && <CompareRow base={base} d={d} onPick={(id) => pick(id)} />}
 
       <section aria-label="Personas and their chats" className="grid gap-16 lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside className="lg:sticky lg:top-[calc(var(--staging-bar,0px)+16px)] lg:self-start">
@@ -1144,16 +1103,12 @@ export function SimulationBoardPage() {
       <PageHeader
         title="Simulation Board"
         eyebrow="Simulation"
-        description="10 made-up people run through every chapter of the AI brain’s plan with the business owner’s 100 actions: what Aurelia said, what they replied, and why."
+        description="10 made-up people use Aurelia, chapter by chapter. Tap anyone to see their chat."
         actions={
           <div className="flex flex-wrap items-center gap-8">
             <label className="sr-only" htmlFor="sim-iteration">Iteration</label>
             <select id="sim-iteration" value={itId} onChange={(e) => setItId(e.target.value)} className="h-30 rounded-8 border border-adm-line bg-adm-surface px-8 text-12 font-medium text-adm-ink">
-              {iterationGroups().map((g) => (
-                <optgroup key={g.label} label={g.label}>
-                  {g.items.map((x) => <option key={x.id} value={x.id}>{x.label} · {x.ran}</option>)}
-                </optgroup>
-              ))}
+              {ITERATIONS.map((x) => <option key={x.id} value={x.id}>{x.label} · {x.ran}</option>)}
             </select>
             <span className="inline-flex items-center gap-4 rounded-full bg-adm-warning/18 px-8 py-2 text-11 font-medium text-adm-ink">
               <Sparkles size={11} aria-hidden="true" /> Simulated · not real users
@@ -1165,13 +1120,12 @@ export function SimulationBoardPage() {
         <p className="mt-16 text-13 text-adm-critical-ink">The iteration data could not be loaded.</p>
       ) : data && data.id === it.id ? (
         <>
-          {it.archived && (
-            <p data-sim-archived className="mt-12 flex items-start gap-6 rounded-8 bg-adm-hover px-10 py-6 text-12 text-adm-ink">
-              <Archive size={14} className="mt-1 shrink-0" aria-hidden="true" />
-              <span><b>Archived: Series A.</b> Made before the restart on 18 Dec 2026; kept for reference. The current run is {DEFAULT_ITERATION.label}.</span>
+          {it.model && (
+            <p data-sim-model className="mt-12 flex items-center gap-4 text-12 text-adm-ink-2">
+              {it.model}
+              {it.detail && <InfoTip label="this run">{it.detail}</InfoTip>}
             </p>
           )}
-          {it.model && <p data-sim-model className="mt-12 text-12 text-adm-ink-2">{it.model}</p>}
           <Board d={data.d} iterationLabel={it.label} />
         </>
       ) : (

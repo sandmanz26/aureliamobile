@@ -19,6 +19,14 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-18 — Simulation Board: Series A deleted, plain short summary with ⓘ, smaller phone (U301, J407)
+
+Admin, staging:
+
+- U301 (J407): `/admin/simulation` keeps only Series B · Iteration 1 (Series A deleted from the app; generators stay in `docs/`); each summary card is a big number and a few plain words, the details behind ⓘ; the phone is drawn at 0.7 so it fits a laptop screen.
+
+Reached: `web_app` and `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-18 — Simulation restart: Series B · Iteration 1 with data sources (U300, J406)
 
 Admin, staging:

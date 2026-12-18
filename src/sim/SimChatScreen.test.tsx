@@ -6,7 +6,7 @@ vi.hoisted(() => {
   // CountUp (inside ChatHeader's CoinPill) reads this at import time; jsdom lacks it.
   if (!window.matchMedia) window.matchMedia = ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false })) as unknown as typeof window.matchMedia
 })
-import data from '../admin/data/simulation/iteration1.json'
+import data from '../admin/data/simulation/seriesB-iteration1.json'
 import type { Persona, SimData } from '../admin/data/simulation/simulation'
 import { thread } from '../admin/data/simulation/simulation'
 import { toScreen, withBuilds } from '../admin/data/simulation/toThread'

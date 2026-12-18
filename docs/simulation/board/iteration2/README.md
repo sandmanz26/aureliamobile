@@ -9,7 +9,7 @@ Iteration 2 of the Aurelia simulation, shown at Admin → Simulation Board (`/ad
 
 **Control.** `control.json` is “iteration 2-control”: the new plans with iteration 1's playbook. It is not an iteration in the picker; `iteration2.json` carries its per-persona summary (`control`) so the board can split the deltas: iteration 1 → control is the **brain-model effect**, control → iteration 2 is the **playbook effect**.
 
-**Same engine, rules, seed.** `simulate.mjs` is `../v4/simulate.mjs` with the plan and playbook as inputs. Before it writes anything it runs this engine on iteration 1's plans and playbook and checks that it reproduces `src/admin/data/simulation/iteration1.json` byte for byte (all 10 personas). Persona traits, rolls (seed `iter1`), the play rule, the brain's `steer()` and `TOLERANCE_DAYS` are untouched. The only rule change is the one the chips imply: a slot-1 question is answered under the existing chips rule (`tap − 0.07 × earlier questions`) instead of the typed rule (`talk`); after a tap, “say more” is typed if a third roll is under `talk` (it never blocks the chapter). No weights were tuned.
+**Same engine, rules, seed.** `simulate.mjs` is `../v4/simulate.mjs` with the plan and playbook as inputs. Before it writes anything it runs this engine on iteration 1's plans and playbook and checks that it reproduces iteration 1 (`../v4/sim.json`; the app copy `iteration1.json` was deleted in U301) byte for byte (all 10 personas). Persona traits, rolls (seed `iter1`), the play rule, the brain's `steer()` and `TOLERANCE_DAYS` are untouched. The only rule change is the one the chips imply: a slot-1 question is answered under the existing chips rule (`tap − 0.07 × earlier questions`) instead of the typed rule (`talk`); after a tap, “say more” is typed if a third roll is under `talk` (it never blocks the chapter). No weights were tuned.
 
 ## Bad state per persona
 
@@ -74,8 +74,8 @@ Goal / safety / stopped: iteration 1 2/4/4 → control 2/4/4 (4 personas changed
 ## Rebuild
 
 ```bash
-node docs/simulation/board/iteration2/simulate.mjs           # writes sim.json, control.json and src/admin/data/simulation/iteration2.json
+node docs/simulation/board/iteration2/simulate.mjs           # writes sim.json and control.json
 node docs/simulation/board/iteration2/simulate.mjs --check   # reruns and compares byte for byte; writes nothing
 ```
 
-`sim.json` is the same file as `src/admin/data/simulation/iteration2.json`. Nothing here is built by `npm run build` and nothing lives under `api/`.
+`sim.json` was the app's `iteration2.json` until U301 (18 Dec 2026), when the product owner had Series A removed from the board; it stays here as the record. Nothing here is built by `npm run build` and nothing lives under `api/`.

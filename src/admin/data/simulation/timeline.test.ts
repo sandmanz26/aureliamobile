@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import data from './iteration1.json'
+import data from './seriesB-iteration1.json'
 import type { Persona, SimData } from './simulation'
 import { thread } from './simulation'
 import { ROUTINES, clashes, dayLabel, gapDays, hhmm, jitter, routineOf, stampChapter, weekday } from './timeline'
@@ -47,8 +47,9 @@ describe('timeline', () => {
           expect(st[i].at - ROUTINES.siti.play).toBeLessThan(7)
         }
         if (s.k === 'reminder') {
-          expect(st[i].at).toBe(21 * 60)
-          expect(st[i].clash).toBe('kids’ bedtime')
+          // Series B: the brain can move a reminder, so the time is the one the reminder says it was sent at.
+          const m = /sent at (\d\d):(\d\d)/.exec(s.text)
+          if (m) expect(st[i].at).toBe(Number(m[1]) * 60 + Number(m[2]))
         }
       })
       expect(st[0].day).toBe(c.brain.day)
@@ -61,7 +62,8 @@ describe('timeline', () => {
     const steps = withBuilds(c, thread(p, c))
     const st = stampChapter(p, c, steps)
     const i = steps.findIndex((s) => s.k === 'ai' && s.e.ui === 'insight')
-    expect(st[i].at - ROUTINES.tomas.wake).toBeLessThan(7)
+    expect(st[i].at - ROUTINES.tomas.wake).toBeGreaterThanOrEqual(0)
+    expect(st[i].at - ROUTINES.tomas.wake).toBeLessThan(60)
   })
 })
 

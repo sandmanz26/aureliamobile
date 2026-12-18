@@ -369,8 +369,8 @@ function cardBase(st, plan, ui) {
   return { kind: 'insight', rows, lines: [`Helped most: ${rows[0].name} (${rows[0].id}), average +${rows[0].avg} over ${rows[0].n} check-in(s) (simulated).`] }
 }
 
-/* ---------- engine check: iteration 1's plans + playbook through this engine reproduce iteration1.json ---------- */
-const it1 = JSON.parse(readFileSync(resolve(root, 'src/admin/data/simulation/iteration1.json'), 'utf8'))
+/* ---------- engine check: iteration 1's plans + playbook through this engine reproduce Series A iteration 1 (docs/simulation/board/v4/sim.json; the app copy was deleted in U301) ---------- */
+const it1 = JSON.parse(readFileSync(resolve(root, 'docs/simulation/board/v4/sim.json'), 'utf8'))
 for (const P of PERSONAS) {
   const pl = { ...brain.plans[P.flip], goal: P.flip }
   const r = run(P, pl, 'iter1')

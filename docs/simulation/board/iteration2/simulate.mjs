@@ -10,7 +10,7 @@
 // Deterministic: seeded rolls, written rules, no AI playing personas. Run from the repo root:
 //   node docs/simulation/board/iteration2/simulate.mjs           (writes)
 //   node docs/simulation/board/iteration2/simulate.mjs --check   (reruns and compares, writes nothing)
-//   -> docs/simulation/board/iteration2/sim.json, control.json and src/admin/data/simulation/iteration2.json
+//   -> docs/simulation/board/iteration2/sim.json, control.json (the app copy was deleted in U301: Series A is no longer on the board)
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -291,7 +291,7 @@ function card(st, plan, ui) {
 }
 
 /* ---------- engine check: iteration 1's plans + playbook through this engine reproduce iteration1.json ---------- */
-const it1 = JSON.parse(readFileSync(resolve(root, 'src/admin/data/simulation/iteration1.json'), 'utf8'))
+const it1 = JSON.parse(readFileSync(resolve(root, 'docs/simulation/board/v4/sim.json'), 'utf8'))
 for (const P of PERSONAS) {
   const pl = { ...brain.plans[P.flip], goal: P.flip }
   const r = run(P, pl, 'iter1')
@@ -347,13 +347,12 @@ const out = {
 const json = JSON.stringify(out)
 if (process.argv.includes('--check')) {
   // Same-seed determinism: a rerun must give byte-identical output to the committed data.
-  const same = readFileSync(resolve(root, 'src/admin/data/simulation/iteration2.json'), 'utf8') === json
-  console.log(same ? 'check: identical to iteration2.json' : 'check: DIFFERS from iteration2.json')
+  const same = readFileSync(resolve(here, 'sim.json'), 'utf8') === json
+  console.log(same ? 'check: identical to sim.json' : 'check: DIFFERS from sim.json')
   process.exit(same ? 0 : 1)
 }
 writeFileSync(resolve(here, 'sim.json'), json)
 writeFileSync(resolve(here, 'control.json'), JSON.stringify({ generated: 'iteration 2-control, seed "iter1", deterministic', plans, personas: control }))
-writeFileSync(resolve(root, 'src/admin/data/simulation/iteration2.json'), json)
 for (const k of usedShapes) console.log('shape', k.padEnd(32), 'ch', PLANS[k].flipChapter, 'covered', coverage.filter((c) => c.planned[k].length).length)
 for (let i = 0; i < chips.length; i++) { const p = chips[i], q = control[i], o = it1.personas[i]; console.log(p.id.padEnd(6), p.plan.key.padEnd(30), 'it1', o.end.outcome, o.end.ch, '| ctrl', q.end.outcome, q.end.ch, '| it2', p.end.outcome, p.end.ch) }
 console.log('byUi it2', JSON.stringify(out.byUi), 'ctrl', JSON.stringify(out.control.byUi), 'bytes', json.length)

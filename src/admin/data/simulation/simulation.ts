@@ -169,18 +169,18 @@ export interface SimData {
 }
 
 /**
- * The picker's registry. Series A (iterations 1 and 2, 17 Dec 2026) is archived: the product owner restarted the
- * iterations from 1 on 18 Dec 2026 as Series B, with data sources as the new input. The first entry is the default.
+ * The picker's registry. The product owner restarted the iterations on 18 Dec 2026 as Series B (data sources
+ * as the new input) and, on the same day, had the old Series A runs deleted so they cannot confuse anyone.
+ * The first entry is the default.
  */
 export interface IterationEntry {
   id: string
   label: string
-  /** Series B is current; Series A is kept, reachable under “Archived”. */
-  series: 'A' | 'B'
-  archived?: boolean
   ran: string
-  /** One line on the brain model it was made with. */
+  /** One short line on what the run is. */
   model?: string
+  /** The longer description, behind the ⓘ. */
+  detail?: string
   load: () => Promise<SimData>
 }
 
@@ -188,40 +188,16 @@ export const ITERATIONS: IterationEntry[] = [
   {
     id: 'series-b-iteration-1',
     label: 'Series B · Iteration 1',
-    series: 'B',
     ran: '18 Dec 2026 · seed “iter1”',
-    model: 'Baseline of Series B: the bad-state brain (planForBadState), the business owner’s original playbook (slot 1 typed), and data sources as the new input: each persona’s connected sources (our assumption), simulated signals, and decideFromSignals every chapter.',
+    model: 'First run with data sources (watch, calendar, to-dos).',
+    detail: 'Baseline of Series B: the bad-state brain (planForBadState), the business owner’s original playbook (slot 1 typed), and data sources as the new input: each persona’s connected sources (our assumption), simulated signals, and decideFromSignals every chapter.',
     load: () => import('./seriesB-iteration1.json?raw').then((m) => JSON.parse(m.default) as SimData),
-  },
-  {
-    id: 'iteration-1',
-    label: 'Series A (archived) · Iteration 1',
-    series: 'A',
-    archived: true,
-    ran: '17 Dec 2026 · seed “iter1”',
-    model: 'Made with the previous brain model (all flips 40 chapters). Since U296 each StateFlip has its own length; iteration 2 will pair a bad state with each persona.',
-    load: () => import('./iteration1.json?raw').then((m) => JSON.parse(m.default) as SimData),
-  },
-  {
-    id: 'iteration-2',
-    label: 'Series A (archived) · Iteration 2',
-    series: 'A',
-    archived: true,
-    ran: '17 Dec 2026 · seed “iter1”',
-    model: 'Made with the bad-state brain (U296): each persona has a StateFlip, severity and trigger, and its own plan from planForBadState. One playbook change: slot 1’s typed question is now chips with an optional “say more”.',
-    load: () => import('./iteration2.json?raw').then((m) => JSON.parse(m.default) as SimData),
   },
 ]
 
 export const loadIteration = (id: string) => (ITERATIONS.find((x) => x.id === id) ?? ITERATIONS[0]).load()
-/** The default when the board opens: the first current (not archived) run. */
-export const DEFAULT_ITERATION = ITERATIONS.find((x) => !x.archived) ?? ITERATIONS[0]
-/** The picker's groups: current runs first, then “Archived” (Series A). */
-export function iterationGroups(list: IterationEntry[] = ITERATIONS): { label: string; items: IterationEntry[] }[] {
-  const current = list.filter((x) => !x.archived)
-  const archived = list.filter((x) => x.archived)
-  return [{ label: 'Series B · current', items: current }, ...(archived.length ? [{ label: 'Archived · Series A', items: archived }] : [])]
-}
+/** The default when the board opens. */
+export const DEFAULT_ITERATION = ITERATIONS[0]
 
 /** Iteration 1's flip chapter: the previous brain model gave every StateFlip 40 (U296 changed that for later iterations). */
 export const FLIP_CHAPTER = 40
@@ -252,7 +228,7 @@ export function stagesFor(d: SimData, p: Persona): { id: string; label: string; 
 }
 
 export const OUTCOMES: Record<Outcome, { label: string; def: string }> = {
-  flip: { label: 'Reached the goal', def: 'Played every chapter of the plan (40 in iteration 1, the bad state’s own length from iteration 2) and the StateFlip happened.' },
+  flip: { label: 'Reached the goal', def: 'Played every chapter of the plan (its length comes from the bad state) and the StateFlip happened.' },
   care: { label: 'Paused for safety', def: 'Mood kept falling, so the safety rule stopped the plan and pointed to a professional.' },
   drop: { label: 'Stopped using the app', def: 'No chapter for 3 days in a row.' },
 }
@@ -302,39 +278,8 @@ export function timeline(p: Persona): StepState[] {
 export const isAsk = (e: LogEntry) => !!e.reply && e.reply.kind !== 'n/a'
 export const rescued = (c: Chapter) => c.play.ok && c.play.attempts.length > 1
 
-export interface Finding { value: string; line: string; cites: { persona: string; name: string; ch: number }[] }
-
-/** The three findings of the run, each computed from the data (same formulas as build-page.mjs). */
-export function findings(d: SimData): Finding[] {
-  let typedOk = 0
-  let typedAll = 0
-  for (const p of d.personas) for (const c of p.chapters) for (const e of c.log) if (e.ui === 'typed' && isAsk(e)) { typedAll++; if (answeredOk(e.reply)) typedOk++ }
-  const noQ1 = d.personas.filter((p) => reasonFor(p) === 'No reply to Q1')
-  const care = d.personas.filter((p) => p.end.outcome === 'care')
-  const res = d.personas.map((p) => ({ p, chs: p.chapters.filter(rescued).map((c) => c.n) })).filter((x) => x.chs.length)
-  const resN = res.reduce((s, x) => s + x.chs.length, 0)
-  const top = [...res].sort((a, b) => b.chs.length - a.chs.length).slice(0, 3)
-  return [
-    {
-      value: `${Math.round((100 * typedOk) / typedAll)}%`,
-      line: `of typed questions answered (${typedOk}/${typedAll}); ${noQ1.length} people stopped after leaving the first one blank`,
-      cites: noQ1.map((p) => ({ persona: p.id, name: p.name, ch: 1 })),
-    },
-    {
-      value: `${care.length} of ${d.personas.length}`,
-      line: 'paused by the safety rule, mostly on falling after-chapter mood',
-      cites: care.map((p) => ({ persona: p.id, name: p.name, ch: p.end.ch })),
-    },
-    {
-      value: String(resN),
-      line: 'chapters played only after a reminder; a fixed 21:00 reminder ended one journey',
-      cites: top.map((x) => ({ persona: x.p.id, name: x.p.name, ch: x.chs[0] })),
-    },
-  ]
-}
-
-export const NEXT_ITERATION =
-  'Next: iteration 2 changes one thing: the four typed questions (001, 011, 072, 082) become chips with an optional “say more” field.'
+/** A finding: the big number, a few plain words under it, and the full sentence behind the ⓘ. */
+export interface Finding { value: string; short: string; line: string; cites: { persona: string; name: string; ch: number }[] }
 
 export function akpCounts(akps: Akp[]): Record<Dim, number> {
   const t: Record<Dim, number> = { Script: 0, Voice: 0, Music: 0, Image: 0 }
