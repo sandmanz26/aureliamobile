@@ -26,7 +26,6 @@ import {
   Gauge,
   HeartPulse,
   Image as ImageIcon,
-  Info,
   LayoutList,
   LogOut,
   MessageCircle,
@@ -47,6 +46,8 @@ import {
 } from 'lucide-react'
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { PageHeader } from '../components/ui'
+import { useSearchParams } from 'react-router-dom'
+import { AgentGraph, DataUsed, GoalsVsRun, InfoTip, Predictions, RealtimeLog } from './SimulationTabs'
 import {
   GOALS,
   DEFAULT_ITERATION,
@@ -109,29 +110,6 @@ const STEP_BG: Record<StepState, string> = {
 }
 
 /* ------------------------------------------------------------- small parts */
-
-function InfoTip({ label, children }: { label: string; children: ReactNode }) {
-  const [open, setOpen] = useState(false)
-  return (
-    <span className="relative inline-flex">
-      <button
-        type="button"
-        aria-label={`What “${label}” means`}
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-        onBlur={() => setOpen(false)}
-        className="inline-flex size-16 items-center justify-center rounded-full text-adm-muted hover:text-adm-ink focus-visible:outline-2 focus-visible:outline-adm-s1"
-      >
-        <Info size={13} aria-hidden="true" />
-      </button>
-      {open && (
-        <span role="tooltip" className="absolute left-1/2 top-20 z-20 w-[220px] -translate-x-1/2 rounded-8 border border-adm-line bg-adm-surface px-10 py-8 text-12 leading-[1.45] text-adm-ink shadow-lg">
-          {children}
-        </span>
-      )}
-    </span>
-  )
-}
 
 function Seg<T extends string>({ value, options, onChange, label }: { value: T; options: { id: T; label: string; icon: LucideIcon }[]; onChange: (v: T) => void; label: string }) {
   return (
@@ -1095,51 +1073,101 @@ function PersonaDetail({ d, p, startCh, view, setView }: { d: SimData; p: Person
   )
 }
 
-function Board({ d, iterationLabel }: { d: SimData; iterationLabel: string }) {
+export type SimTab = 'results' | 'simulation' | 'data'
+const TABS: { id: SimTab; label: string; icon: LucideIcon }[] = [
+  { id: 'results', label: 'Results', icon: ChartColumn },
+  { id: 'simulation', label: 'Simulation', icon: Play },
+  { id: 'data', label: 'Data used', icon: Database },
+]
+
+function TabBar({ tab, setTab }: { tab: SimTab; setTab: (t: SimTab) => void }) {
+  return (
+    <div role="tablist" aria-label="Iteration views" className="mt-12 flex gap-4 border-b border-adm-line">
+      {TABS.map((t) => (
+        <button
+          key={t.id}
+          role="tab"
+          type="button"
+          id={`sim-tab-${t.id}`}
+          aria-selected={tab === t.id}
+          aria-controls={`sim-panel-${t.id}`}
+          onClick={() => setTab(t.id)}
+          className={`-mb-px inline-flex h-36 items-center gap-6 border-b-2 px-12 text-13 font-semibold focus-visible:outline-2 focus-visible:outline-adm-s1 ${tab === t.id ? 'border-adm-ink text-adm-ink' : 'border-transparent text-adm-muted hover:text-adm-ink'}`}
+        >
+          <t.icon size={14} aria-hidden="true" /> {t.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function Board({ d, iterationLabel, tab, setTab }: { d: SimData; iterationLabel: string; tab: SimTab; setTab: (t: SimTab) => void }) {
   const [sel, setSel] = useState({ pid: d.personas[0].id, ch: 1, nonce: 0 })
   const p = d.personas.find((x) => x.id === sel.pid) ?? d.personas[0]
   const [view, setView] = useState<'one' | 'all'>('one')
+  const [logCh, setLogCh] = useState(1)
   const detailRef = useRef<HTMLDivElement>(null)
   const byId = useMemo(() => new Map(d.coverage.map((c) => [c.id, c])), [d])
 
   const pick = (id: string, ch = 1) => {
     setSel((x) => ({ pid: id, ch, nonce: x.nonce + 1 }))
     setView('one')
+    if (tab !== 'simulation') setTab('simulation')
     detailRef.current?.scrollIntoView?.({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
   }
 
   return (
     <BoContext.Provider value={byId}>
     <style>{SIM_CSS}</style>
-    <div className="mt-16 space-y-16">
-      <section aria-label="Iteration summary" className="grid gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
-        <div>
-          <h2 className="mb-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">{iterationLabel} · outcome of 10 people</h2>
-          <OutcomeBar d={d} onPick={(id) => pick(id)} />
-        </div>
-        <div>
-          <h2 className="mb-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">What we learnt</h2>
-          <Learnt d={d} onCite={(id, ch) => pick(id, ch)} />
-        </div>
-      </section>
-      {d.series === 'B' && <SeriesBSummary d={d} onPick={(id, ch) => pick(id, ch)} />}
-
-      <section aria-label="Personas and their chats" className="grid gap-16 lg:grid-cols-[260px_minmax(0,1fr)]">
-        <aside className="lg:sticky lg:top-[calc(var(--staging-bar,0px)+16px)] lg:self-start">
-          <PersonaList d={d} selected={p.id} onSelect={(id) => pick(id)} />
-        </aside>
-        <div ref={detailRef} className="min-w-0 scroll-mt-[calc(var(--staging-bar,0px)+16px)] space-y-12 rounded-12 border border-adm-line bg-adm-surface p-14">
-          <PersonaDetail key={`${p.id}-${sel.nonce}`} d={d} p={p} startCh={sel.ch} view={view} setView={setView} />
-        </div>
-      </section>
-
-      <HowBuilt d={d} p={p} />
+    <TabBar tab={tab} setTab={setTab} />
+    <div role="tabpanel" id={`sim-panel-${tab}`} aria-labelledby={`sim-tab-${tab}`}>
+    {tab === 'results' && (
+      <div className="mt-16 space-y-24">
+        <section aria-label="Iteration summary" className="grid gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+          <div>
+            <h2 className="mb-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">{iterationLabel} · outcome of 10 people</h2>
+            <OutcomeBar d={d} onPick={(id) => pick(id)} />
+          </div>
+          <div>
+            <h2 className="mb-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">What we learnt</h2>
+            <Learnt d={d} onCite={(id, ch) => pick(id, ch)} />
+          </div>
+        </section>
+        <GoalsVsRun d={d} />
+        <Predictions d={d} />
+        {d.series === 'B' && <SeriesBSummary d={d} onPick={(id, ch) => pick(id, ch)} />}
+      </div>
+    )}
+    {tab === 'simulation' && (
+      <div className="mt-16 space-y-16">
+        <section aria-label="Personas and their chats" className="grid gap-16 lg:grid-cols-[260px_minmax(0,1fr)]">
+          <aside className="lg:sticky lg:top-[calc(var(--staging-bar,0px)+16px)] lg:self-start">
+            <PersonaList d={d} selected={p.id} onSelect={(id) => pick(id)} />
+          </aside>
+          <div ref={detailRef} className="min-w-0 scroll-mt-[calc(var(--staging-bar,0px)+16px)] space-y-12 rounded-12 border border-adm-line bg-adm-surface p-14">
+            <PersonaDetail key={`${p.id}-${sel.nonce}`} d={d} p={p} startCh={sel.ch} view={view} setView={setView} />
+          </div>
+        </section>
+        <section aria-label="Log and graph" className="grid gap-16 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+          <RealtimeLog key={p.id} d={d} p={p} onChapter={setLogCh} />
+          <AgentGraph p={p} ch={logCh} />
+        </section>
+        <HowBuilt d={d} p={p} />
+      </div>
+    )}
+    {tab === 'data' && <DataUsed d={d} />}
     </div>
     </BoContext.Provider>
   )
 }
 
+const isTab = (x: string | null): x is SimTab => x === 'results' || x === 'simulation' || x === 'data'
+
 export function SimulationBoardPage() {
+  const [params, setParams] = useSearchParams()
+  const tabParam = params.get('tab')
+  const tab: SimTab = isTab(tabParam) ? tabParam : 'results'
+  const setTab = (t: SimTab) => setParams((q) => { const n = new URLSearchParams(q); n.set('tab', t); return n }, { replace: true })
   const [itId, setItId] = useState(DEFAULT_ITERATION.id)
   const it = ITERATIONS.find((x) => x.id === itId) ?? DEFAULT_ITERATION
   const [data, setData] = useState<{ id: string; d: SimData } | null>(null)
@@ -1177,7 +1205,7 @@ export function SimulationBoardPage() {
               {it.detail && <InfoTip label="this run">{it.detail}</InfoTip>}
             </p>
           )}
-          <Board d={data.d} iterationLabel={it.label} />
+          <Board d={data.d} iterationLabel={it.label} tab={tab} setTab={setTab} />
         </>
       ) : (
         <p className="mt-16 text-13 text-adm-muted">Loading {it.label}…</p>

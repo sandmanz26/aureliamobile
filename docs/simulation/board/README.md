@@ -16,6 +16,15 @@ Source of the private artifact "Aurelia simulation board", https://claude.ai/art
 | `canvas-app.js` | The canvas behaviour (five frames, pan/zoom, toolbar); holds the `/*PLANS*/` placeholder. |
 | `aurelia-simulation-board.html` | The built, single-file page that was published. |
 
+## Board layout: three tabs (J412 / U306)
+
+Under the iteration picker the board has three tabs, kept in the URL as `?tab=results|simulation|data` (default `results`):
+1. **Results**: outcome bar, what we learnt, the run against our product goals (targets from `src/admin/data/productGoals.ts`, mapping in `predictionLoop.ts` `metricsVsTargets`), what the brain predicted (Analysis loop), the data-source summary.
+2. **Simulation**: persona list, phone, behind the scenes, plus the real-time log (prediction → actual, autoplay) and the agent graph per chapter.
+3. **Data used**: personas (bad state, voice, traits, sources linked to `/admin/source-impact/:id`), sources, brain plans, the 100-action playbook coverage, AKPs per dimension, rules and assumptions, seed.
+
+Standing rules for every iteration (summary; details in `docs/HANDOFF.md` "Simulation Board: full state"): honesty, no skipped chapters, all 100 business-owner actions planned, the persona voice rule, no tuning to look good, every assumption labelled, reality only from the persona (never from the brain's prediction).
+
 ## Persona voice (standing rule, J411 / U305)
 
 **From the product owner, for every simulation and every planned iteration: persona communication must be as

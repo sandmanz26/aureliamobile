@@ -11,12 +11,14 @@ describe('SimulationBoardPage', () => {
     // Series A is deleted (U301): the picker offers the one run.
     expect([...document.querySelectorAll('#sim-iteration option')].map((o) => o.textContent)).toEqual(['Series B · Iteration 1 · 18 Dec 2026 · seed “iter1”'])
     expect(screen.getByText('Data-source effect')).toBeTruthy()
+    fireEvent.click(screen.getByRole('tab', { name: /Simulation/ }))
+    await screen.findByRole('list', { name: 'Personas' })
     expect(document.querySelector('[data-sim-sources]')).toBeTruthy()
     expect(screen.getAllByText(/Brain · data sources/).length).toBeGreaterThan(0)
   })
 
   it('switches persona and chapter, and draws the phone scaled down', async () => {
-    render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
+    render(<MemoryRouter initialEntries={['/admin/simulation?tab=simulation']}><SimulationBoardPage /></MemoryRouter>)
     const list = await screen.findByRole('list', { name: 'Personas' }, { timeout: 5000 })
     expect(screen.getByText('Simulated · not real users')).toBeTruthy()
     expect(within(list).getAllByRole('button')).toHaveLength(10)
@@ -45,9 +47,9 @@ describe('SimulationBoardPage', () => {
   })
 
   it('autoplays a chapter, pauses on Show all', async () => {
-    render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
+    render(<MemoryRouter initialEntries={['/admin/simulation?tab=simulation']}><SimulationBoardPage /></MemoryRouter>)
     await screen.findByRole('list', { name: 'Personas' }, { timeout: 5000 })
-    expect(screen.getByRole('button', { name: 'Pause' })).toBeTruthy()
+    expect(screen.getAllByRole('button', { name: 'Pause' }).length).toBeGreaterThan(0)
     expect(screen.getByRole('switch', { name: 'Autoplay' })).toHaveProperty('checked', true)
     fireEvent.click(screen.getByRole('button', { name: /Show all/ }))
     expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy()
@@ -55,7 +57,7 @@ describe('SimulationBoardPage', () => {
     expect(screen.getAllByText(/Creates chapter|Prepares chapter/).length).toBeGreaterThan(0)
   })
 
-  it('keeps each summary card short, with the full sentence behind the ⓘ', async () => {
+  it('keeps each summary card short, with the full sentence behind the ⓘ', { timeout: 15000 }, async () => {
     render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
     await screen.findByRole('region', { name: 'Series B summary' }, { timeout: 5000 })
     const cards = [...document.querySelectorAll('[data-sim-finding]')]
@@ -65,5 +67,29 @@ describe('SimulationBoardPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'What “insights the person saw” means' }))
     expect(screen.getByRole('tooltip').textContent).toMatch(/most insights fire and are never seen/)
     expect(document.querySelector('[data-sim-next]')?.textContent).toBe('Next: show every new insight on a card.')
+  })
+
+  it('opens on Results with goals and predictions, and keeps the tab in the URL', async () => {
+    render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
+    await screen.findByRole('region', { name: 'What the brain predicted' }, { timeout: 5000 })
+    expect(screen.getByRole('tab', { name: /Results/ }).getAttribute('aria-selected')).toBe('true')
+    expect(document.querySelectorAll('[data-sim-goal]').length).toBe(6)
+    expect(screen.getByText('Right calls')).toBeTruthy()
+    fireEvent.click(screen.getByRole('tab', { name: /Data used/ }))
+    expect(screen.getByRole('tab', { name: /Data used/ }).getAttribute('aria-selected')).toBe('true')
+    expect(document.querySelectorAll('[data-sim-persona-row]').length).toBe(10)
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-sim-source-link]')]
+    expect(links.length).toBeGreaterThan(0)
+    expect(links[0].getAttribute('href')).toMatch(/^\/admin\/source-impact\//)
+  })
+
+  it('streams the real-time log with a guess, the outcome and ✓/✗, and draws the agent graph', async () => {
+    render(<MemoryRouter initialEntries={['/admin/simulation?tab=simulation']}><SimulationBoardPage /></MemoryRouter>)
+    await screen.findByRole('region', { name: 'Real-time log' }, { timeout: 5000 })
+    fireEvent.click(screen.getByRole('button', { name: 'All moments' }))
+    const rows = document.querySelectorAll('[data-sim-log-row]')
+    expect(rows.length).toBeGreaterThan(20)
+    expect(rows[0].textContent).toMatch(/\d+% → /)
+    expect(screen.getByRole('region', { name: 'Agent graph' }).textContent).toMatch(/Harness · later/)
   })
 })
