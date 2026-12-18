@@ -6,7 +6,7 @@ import { SIM_OPEN, SIM_READY, isToFrame } from './protocol'
 const CSS = `@keyframes sim-drop{from{transform:translateY(-120%);opacity:0}}.sim-drop{animation:sim-drop 380ms cubic-bezier(.22,1,.36,1)}
 @media (prefers-reduced-motion: reduce){.sim-drop{animation:none}}html,body{background:var(--color-background-default);color-scheme:light}`
 
-const EMPTY: SimScreen = { title: '', items: [], typing: false, typedLive: null, banner: null, follow: false, focus: null }
+const EMPTY: SimScreen = { title: '', items: [], typing: false, typedLive: null, banner: null, follow: false, focus: null, sheet: null }
 
 /** The frame page's root: takes screens from the board, renders the real chat, blocks taps. */
 export function SimFrame() {

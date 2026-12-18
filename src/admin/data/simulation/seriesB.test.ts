@@ -4,14 +4,46 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { decideFromSignals } from '../signalRules'
 import { simulatedSignals } from './personaSignals'
-import { dataEffect, decisionTally, findingsB, typedRate } from './seriesB'
+import { dataEffect, decisionTally, findingsB, sheetTally, typedRate } from './seriesB'
 import { DEFAULT_ITERATION, ITERATIONS, thread, type SimData } from './simulation'
-import { toItems, withBuilds } from './toThread'
+import { sheetAt, toItems, withBuilds } from './toThread'
 
 const d = JSON.parse(readFileSync(resolve(__dirname, 'seriesB-iteration1.json'), 'utf8')) as SimData
 const P = (id: string) => d.personas.find((p) => p.id === id)!
 
 describe('Series B · Iteration 1', () => {
+  it('fills every change sheet from the chapter, with no expected % and picks only when opened (J408)', () => {
+    const t = sheetTally(d)
+    expect(t.offered).toBe(30)
+    expect([t.diagnosis.added, t.diagnosis.shown, t.experiments.added, t.experiments.shown]).toEqual([17, 82, 3, 38])
+    for (const p of d.personas) for (const c of p.chapters) for (const e of c.log) {
+      if (e.ui !== 'change') continue
+      const s = e.sheet!
+      expect(s.expected).toBeNull()
+      expect(s.diagnosis.map((x) => x.id)).toEqual(e.offer!.map((x) => x.id))
+      const have = new Set(c.akps.filter((k) => k.src !== 'ch1graph').map((k) => k.id))
+      for (const x of s.experiments) expect(have.has(x.id)).toBe(false)
+      if (!s.opened) expect(s.added).toEqual({ diagnosis: [], experiments: [] })
+      expect(s.added.diagnosis).toEqual(e.swap ? [e.swap.id] : [])
+    }
+  })
+
+  it('leaves every outcome as it was before the sheet was simulated (J408: 0 of 10 changed)', () => {
+    const before = { maya: ['care', 29], tomas: ['flip', 18], siti: ['care', 6], ken: ['care', 7], lina: ['drop', 9], arjun: ['flip', 16], sofia: ['care', 11], budi: ['drop', 1], grace: ['drop', 1], hana: ['drop', 3] } as Record<string, [string, number]>
+    for (const p of d.personas) expect([p.end.outcome, p.end.ch]).toEqual(before[p.id])
+  })
+
+  it('opens the sheet in the phone on the change message, then shows the picks with the reply (J408)', () => {
+    const maya = P('maya')
+    const c = maya.chapters.find((x) => x.n === 8)!
+    const steps = withBuilds(c, thread(maya, c))
+    const i = steps.findIndex((s) => s.k === 'ai' && !!s.e.sheet)
+    expect(sheetAt(steps, i + 1)?.added).toEqual([])
+    expect(sheetAt(steps, i + 2)?.added).toEqual(['WN-TB01', 'WI-LFT1'])
+    const build = steps.find((s) => s.k === 'build' && s.reason === 'tweak')
+    expect(build && build.k === 'build' && build.akps.map((a) => a.id)).toEqual(['WI-LFT1'])
+  })
+
   it('keeps only Series B · Iteration 1 (Series A deleted) and opens on it', async () => {
     expect(ITERATIONS.map((x) => x.label)).toEqual(['Series B · Iteration 1'])
     expect(DEFAULT_ITERATION.id).toBe('series-b-iteration-1')

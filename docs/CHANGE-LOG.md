@@ -19,6 +19,14 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-18 — Simulation Board: the change sheet per chapter (U302, J408)
+
+Admin, staging:
+
+- U302 (J408): Series B · Iteration 1 simulates the chat's "Change this session" sheet at each change offer, filled from that chapter's AKPs (no expected %), with seeded picks and the build after; shown as the real sheet in the phone, a Sheet row in Behind the scenes and a summary card (20 of 120 suggestions added). Outcomes unchanged. `AddSheet` gains an optional `options` prop (no change in the app).
+
+Reached: `web_app` and `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-18 — Simulation Board: Series A deleted, plain short summary with ⓘ, smaller phone (U301, J407)
 
 Admin, staging:

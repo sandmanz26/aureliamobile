@@ -7,7 +7,7 @@
  * chapter is prepared before it is offered).
  */
 import type { Message } from '../../../chat/thread'
-import type { Akp, Card, Chapter, Dim, Persona, Step } from './simulation'
+import type { Akp, Card, ChangeSheet, Chapter, Dim, Persona, Step } from './simulation'
 import { dayLabel, gapDays, hhmm, reminderBody, stampChapter, type Stamp } from './timeline'
 
 export type BuildReason = 'create' | 'tweak' | 'prepare'
@@ -34,7 +34,7 @@ export function withBuilds(c: Chapter, steps: Step[]): SimStep[] {
     if (i === at) out.push({ k: 'build', reason: c.n === 1 ? 'create' : 'prepare', title: lead, minutes, akps: c.akps })
     out.push(s)
     const prev = steps[i - 1]
-    if (s.k === 'user' && prev?.k === 'ai' && prev.e.swap) out.push({ k: 'build', reason: 'tweak', title: lead, minutes, akps: [], swap: prev.e.swap })
+    if (s.k === 'user' && prev?.k === 'ai' && prev.e.swap) out.push({ k: 'build', reason: 'tweak', title: lead, minutes, akps: prev.e.trial ?? [], swap: prev.e.swap })
   })
   return out
 }
@@ -64,6 +64,17 @@ export interface SimScreen {
   follow: boolean
   /** Scroll to the message with this Behind-the-scenes number. */
   focus: number | null
+  /** J408: the change sheet open over the chat, with what is picked so far. */
+  sheet?: { sheet: ChangeSheet; added: string[] } | null
+}
+
+/** The sheet to show at this step: open on the change message (nothing picked), then with the picks on the reply. */
+export function sheetAt(steps: SimStep[], shown: number): { sheet: ChangeSheet; added: string[] } | null {
+  const last = steps[shown - 1]
+  if (last?.k === 'ai' && last.e.sheet?.opened) return { sheet: last.e.sheet, added: [] }
+  const prev = steps[shown - 2]
+  if (last?.k === 'user' && prev?.k === 'ai' && prev.e.sheet?.opened) return { sheet: prev.e.sheet, added: [...prev.e.sheet.added.diagnosis, ...prev.e.sheet.added.experiments] }
+  return null
 }
 
 /** Epoch for a journey day and clock time. Day 1 is Monday 5 Jan 2026 (our assumption). */
@@ -166,6 +177,7 @@ export function toScreen(p: Persona, c: Chapter, steps: SimStep[], shown: number
     banner: playing && last?.k === 'reminder' && lastStamp ? { text: reminderBody(last.text), time: hhmm(lastStamp.at), clash: lastStamp.clash } : null,
     follow: playing,
     focus,
+    sheet: sheetAt(steps, shown),
   }
 }
 

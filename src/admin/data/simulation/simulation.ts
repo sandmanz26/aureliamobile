@@ -47,6 +47,29 @@ export interface LogEntry {
   more?: SayMore
   /** Series B: this message was added by a brain decision from data sources (`missing` ask, `already-ok` check). */
   brain?: 'missing' | 'already-ok'
+  /** J408: the change sheet this message opens, filled from the chapter's context. */
+  sheet?: ChangeSheet
+  /** J408: experiments the person added, tried in this build only. */
+  trial?: Akp[]
+}
+/** One row of the change sheet. `basis` / `from` say where in the brain it came from. */
+export interface SheetItem { id: string; name: string; dim: Dim; label?: string; replaces?: { id: string; name: string } | null; basis?: string; from?: string }
+/**
+ * J408 (the business owner: the sheet lets the person choose from the AKPs our AI recommends, in the context of the
+ * current chapter). Diagnosis = brain tweaks against what they replace in this chapter; experiments = AKPs serving
+ * the StateFlip not yet in the chapter. `expected` is always null: the brain has no measured effect to show.
+ */
+export interface ChangeSheet {
+  ch: number
+  lead: string
+  context: string
+  diagnosis: SheetItem[]
+  experiments: SheetItem[]
+  expected: null
+  opened: boolean
+  added: { diagnosis: string[]; experiments: string[] }
+  rolls: { id: string; roll: number; thr: number; added: boolean }[]
+  rule: string
 }
 /** Series B: one decision of decideFromSignals (signalRules.ts) in a chapter, with the signal values that caused it. */
 export type BrainDecisionType = 'insight' | 'dose-down' | 'reminder' | 'missing' | 'already-ok'

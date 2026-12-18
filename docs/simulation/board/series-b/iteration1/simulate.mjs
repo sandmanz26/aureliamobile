@@ -32,7 +32,7 @@ const { steer } = await server.ssrLoadModule('/src/admin/data/checkInSteer.ts')
 const { TOLERANCE_DAYS } = await server.ssrLoadModule('/src/admin/data/chapterRepetition.ts')
 const { flipFacts } = await server.ssrLoadModule('/src/v14/proto/scenarioGraph.ts')
 const { planForBadState } = await server.ssrLoadModule('/src/admin/data/badStatePlan.ts')
-const { akps, norm } = await server.ssrLoadModule('/src/admin/data/akps.ts')
+const { akps, norm, akpsForFlip } = await server.ssrLoadModule('/src/admin/data/akps.ts')
 const { simulatedSignals } = await server.ssrLoadModule('/src/admin/data/simulation/personaSignals.ts')
 const { decideFromSignals, ruleById } = await server.ssrLoadModule('/src/admin/data/signalRules.ts')
 const { routineOf, clashes, hhmm } = await server.ssrLoadModule('/src/admin/data/simulation/timeline.ts')
@@ -57,6 +57,17 @@ for (const b of Object.values(BAD_STATES)) {
     start: bp.start, difficulty: bp.difficulty, planStages: bp.stages,
     leadsByLayer: Object.fromEntries(Object.entries(bp.leads).map(([l, xs]) => [l, xs.map((x) => x.name)])),
     leadAkps, kit: brain.plans[b.goal].kit,
+    // The change sheet's experiment pool (J408): Voice/Music/Image AKPs that serve this StateFlip in the catalogue
+    // (akpsForFlip), plus the brain's sleep chapter-1 graph for a sleep plan. Kit items and brain tweaks are left out.
+    expPool: (() => {
+      const tw = new Set(brain.tweaks.map((t) => t.id))
+      const kit = new Set(brain.plans[b.goal].kit.map((k) => k.id))
+      const out = []
+      for (const a of akpsForFlip(f.flip)) if (FAM[a.family] && a.family !== 'script') out.push({ id: a.id, name: a.name, dim: FAM[a.family], from: `serves ${f.flip} in the AKP catalogue` })
+      if (b.goal === 'sleep') for (const n of brain.sleepCh1.nodes) if (n.dim !== 'Script') out.push({ id: n.id, name: n.name, dim: n.dim, from: 'in the brain’s sleep chapter-1 graph' })
+      const seen = new Set()
+      return out.filter((x) => !tw.has(x.id) && !kit.has(x.id) && !seen.has(x.id) && seen.add(x.id))
+    })(),
   }
 }
 await server.close()
@@ -170,6 +181,24 @@ function dataSummary(usable) {
   const lo = usable.filter((x) => x.signal === 'tasks.late_open' && x.value >= 1).length
   if (usable.some((x) => x.signal === 'tasks.late_open')) lines.push(`Todoist: tasks open at 23:00 on ${lo} night${lo === 1 ? '' : 's'}`)
   return lines
+}
+
+/* ---------- the change sheet (J408): the business owner's "+" sheet, filled from this chapter's context ----------
+ * "Based on your diagnosis" = the brain tweaks the playbook already offers here (brain.json tweaks for this goal), each
+ * shown against the AKP it would replace in THIS chapter's build. "Experiments" = up to 2 AKPs from the plan's pool
+ * (expPool) in a dimension this chapter has not changed yet, rotated by chapter number (our assumption). No expected %:
+ * the brain holds no measured effect for these AKPs, so none is shown. */
+function sheetOf(plan, ch, lead, akpsNow, offer) {
+  const now = akpsNow.filter((k) => k.src !== 'ch1graph')
+  const cur = (dim) => now.find((k) => k.dim === dim && k.src !== 'lead') ?? null
+  const diagnosis = offer.map((t) => { const r = cur(t.dim); return { id: t.id, name: t.name, dim: t.dim, label: t.label, replaces: r ? { id: r.id, name: r.name } : null, basis: `brain tweak for ${plan.goal}` } })
+  const have = new Set(now.map((k) => k.id))
+  const pool = plan.expPool.filter((x) => !have.has(x.id))
+  const fresh = pool.filter((x) => (cur(x.dim)?.src ?? 'kit') === 'kit')
+  const base = fresh.length ? fresh : pool
+  const experiments = []
+  for (let i = 0; i < base.length && experiments.length < 2; i++) { const x = base[(ch + i) % base.length]; if (!experiments.some((y) => y.id === x.id)) experiments.push(x) }
+  return { ch, lead, context: `${plan.bad} → ${plan.good}${plan.triggerLabel ? ` · ${plan.triggerLabel}` : ''} · chapter ${ch}: ${lead}`, diagnosis, experiments, expected: null }
 }
 
 /* ---------- one persona; `data` is null (no data sources: the control) or the persona's consent and signal series ---------- */
@@ -298,6 +327,24 @@ function run(P, plan, playbook, data = null) {
           const r2b = roll(`${P.id}|${ch}|${a.id}|pick`)
           const pick = P.fewerWords && offer.find((t) => t.label.startsWith('Fewer words')) ? offer.find((t) => t.label.startsWith('Fewer words')) : offer[Math.floor(r2b * 4)]
           if (pick) { st.tweaks.push({ ...pick, ch }); reply = pick.label; e.swap = { id: pick.id, name: pick.name, dim: pick.dim } } else reply = 'Keep as is'
+        }
+        if (data) {
+          // The sheet (Series B only, so the engine and control checks stay exact). Diagnosis picks = the existing tap roll's
+          // pick. Experiments: each added if roll < tap × 0.5 (ASSUMPTION: an untested change is taken half as often as a
+          // tap), only when the person picked a change (keep-as-is adds nothing). Experiments go into this build only.
+          const sh = sheetOf(plan, ch, lead, akps, offer)
+          const thrX = r2(P.tap * 0.5)
+          const picked = ok && e.swap
+          const rolls = sh.experiments.map((x, i) => { const rr = roll(`${P.id}|${ch}|${a.id}|exp|${i}`); return { id: x.id, roll: rr, thr: thrX, added: !!picked && rr < thrX } })
+          sh.added = { diagnosis: picked ? [e.swap.id] : [], experiments: rolls.filter((x) => x.added).map((x) => x.id) }
+          sh.rolls = rolls
+          sh.opened = ok
+          sh.rule = ok ? (picked ? `opened (roll ${r} < tap ${P.tap}); diagnosis pick by the existing change rule; each experiment added if roll < tap ${P.tap} × 0.5 = ${thrX} (assumption)` : `opened (roll ${r} < tap ${P.tap}) and kept as is, so nothing added`) : `not opened (roll ${r} ≥ tap ${P.tap})`
+          e.sheet = sh
+          if (sh.added.experiments.length) {
+            e.trial = sh.experiments.filter((x) => sh.added.experiments.includes(x.id)).map((x) => ({ dim: x.dim, id: x.id, name: x.name }))
+            if (reply) reply = `${reply} + ${e.trial.map((x) => x.name).join(', ')}`
+          }
         }
       }
       if (ui === 'rating' && ok) {
@@ -437,6 +484,7 @@ const out = {
   brainSources: {
     ...it1.brainSources,
     plan: 'src/admin/data/badStatePlan.ts planForBadState({ flipId, severity, trigger }) with src/v14/proto/scenarioGraph.ts flipFacts (U296); one plan per bad state.',
+    sheet: 'J408: the change sheet per chapter: diagnosis = brain.json tweaks offered by the playbook, against the AKP each replaces in that chapter; experiments = src/admin/data/akps.ts akpsForFlip(flip) Voice/Music/Image (+ brain sleepCh1 for sleep), not yet in the chapter. No expected % (no measured effect in the brain).',
     signals: 'src/admin/data/simulation/personaSignals.ts simulatedSignals (seeded) per persona; src/admin/data/signalRules.ts decideFromSignals each chapter; src/admin/data/dataConsent.ts usableReadings (U299).',
   },
   dataSources: { note: 'ASSUMPTION: the sources each persona has connected are ours, read from their written story; every signal is simulated.', table: SOURCES },

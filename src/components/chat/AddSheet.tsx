@@ -25,6 +25,11 @@ interface AddSheetProps {
    * two interviewed users asked for the reason behind each change.
    */
   basis?: string
+  /**
+   * The rows to offer instead of the demo's own lists (v3+ only). Used by the
+   * admin Simulation Board (J408) to show the AKPs a simulated chapter offered.
+   */
+  options?: { diagnosis: AddOption[]; experiments: AddOption[] }
 }
 
 /**
@@ -251,7 +256,9 @@ function OptionCard({
  * The expected effect is shown per change and as "up to" the largest one,
  * never summed: separate percentage lifts do not add (logic review D4).
  */
-function AddSheetV3({ added, onToggle, onApply, onClose, nextLabel, suggestions = [], basis }: AddSheetProps) {
+function AddSheetV3({ added, onToggle, onApply, onClose, nextLabel, suggestions = [], basis, options }: AddSheetProps) {
+  const fromDiagnosis = options?.diagnosis ?? FROM_DIAGNOSIS
+  const experimentList = options?.experiments ?? EXPERIMENTS
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.key === 'Escape') onClose()
@@ -263,11 +270,11 @@ function AddSheetV3({ added, onToggle, onApply, onClose, nextLabel, suggestions 
   // One list: the thread's proposals first, then whatever the sheet offers
   // that is not already among them.
   const suggested = new Set(suggestions.map((option) => option.id))
-  const everything = [...suggestions, ...ALL_OPTIONS.filter((option) => !suggested.has(option.id))]
+  const everything = [...suggestions, ...(options ? [...fromDiagnosis, ...experimentList] : ALL_OPTIONS).filter((option) => !suggested.has(option.id))]
   const { filter, setFilter, count, only } = useSheetFilter(added, everything)
   const proposals = only(suggestions)
-  const diagnosis = only(FROM_DIAGNOSIS.filter((option) => !suggested.has(option.id)))
-  const experimentOptions = only(EXPERIMENTS.filter((option) => !suggested.has(option.id)))
+  const diagnosis = only(fromDiagnosis.filter((option) => !suggested.has(option.id)))
+  const experimentOptions = only(experimentList.filter((option) => !suggested.has(option.id)))
   const picked = everything.filter((option) => added.includes(option.id))
   const predicted = picked.filter((option) => option.improveScore)
   // An experiment is a row with a channel and no prediction. v5 (U053) counts
@@ -459,7 +466,7 @@ function ListSection({
                     </p>
                     <p className="mt-4">
                       <span className="font-medium">Based on: </span>
-                      {option.channel ? 'nothing yet. This one is an experiment, so you find out when you listen.' : basis}
+                      {option.why ?? (option.channel ? 'nothing yet. This one is an experiment, so you find out when you listen.' : basis)}
                     </p>
                   </div>
                 )}

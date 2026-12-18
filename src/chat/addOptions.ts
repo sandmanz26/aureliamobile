@@ -20,6 +20,8 @@ export interface AddOption {
   channel?: 'Audio' | 'Visuals'
   /** What it acts on — the sheet's filter (U045). */
   kind: ChangeKind
+  /** Its own "Based on" line for Why?, when the sheet is given its rows (the admin simulation, J408). */
+  why?: string
 }
 
 /** What Aurelia can improve from what it already knows about this session. */

@@ -68,12 +68,13 @@ import {
   type Dim,
   type Goal,
   type LogEntry,
+  type ChangeSheet,
   type Outcome,
   type Persona,
   type SimData,
   type StepState,
 } from '../data/simulation/simulation'
-import { DECISION_LABEL, dataEffect, decisionTally, findingsB, fmtCounts, typedRate } from '../data/simulation/seriesB'
+import { DECISION_LABEL, dataEffect, decisionTally, sheetTally, findingsB, fmtCounts, typedRate } from '../data/simulation/seriesB'
 import { SPEEDS, prefersReducedMotion, useAutoplay, type AutoAction, type AutoState } from '../data/simulation/autoplay'
 import { dayLabel, routineOf } from '../data/simulation/timeline'
 import { BUILD_AGENTS, BUILD_LABEL, clockAt, toAllScreen, toScreen, withBuilds, type SimScreen, type SimStep } from '../data/simulation/toThread'
@@ -278,10 +279,11 @@ function SeriesBSummary({ d, onPick }: { d: SimData; onPick: (id: string, ch?: n
   const tally = useMemo(() => decisionTally(d), [d])
   const typed = useMemo(() => typedRate(d), [d])
   const eff = useMemo(() => dataEffect(d), [d])
+  const sheets = useMemo(() => sheetTally(d), [d])
   const total = tally.reduce((t, x) => t + x.fired, 0)
   const head = 'flex items-center gap-4 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted'
   return (
-    <section aria-label="Series B summary" data-sim-seriesb className="grid gap-12 rounded-8 border border-adm-line bg-adm-surface px-12 py-10 lg:grid-cols-3">
+    <section aria-label="Series B summary" data-sim-seriesb className="grid gap-12 rounded-8 border border-adm-line bg-adm-surface px-12 py-10 lg:grid-cols-4">
       <div className="min-w-0">
         <h2 className={head}><Keyboard size={12} aria-hidden="true" /> Typed answers</h2>
         <p className="mt-4 text-[22px] font-semibold leading-none tabular-nums text-adm-ink">{typed.all ? Math.round((100 * typed.ok) / typed.all) : 0}%</p>
@@ -307,6 +309,24 @@ function SeriesBSummary({ d, onPick }: { d: SimData; onPick: (id: string, ch?: n
               </li>
             )
           })}
+        </ul>
+      </div>
+      <div className="min-w-0" data-sim-sheets>
+        <h2 className={head}><SlidersHorizontal size={12} aria-hidden="true" /> Change sheet</h2>
+        <p className="mt-4 text-[22px] font-semibold leading-none tabular-nums text-adm-ink">{sheets.diagnosis.added + sheets.experiments.added} of {sheets.diagnosis.shown + sheets.experiments.shown}</p>
+        <p className="mt-4 flex items-center gap-4 text-12 text-adm-ink-2">
+          suggestions added
+          <InfoTip label="Change sheet">
+            <span className="block tabular-nums">Sheet offered {sheets.offered} times, opened {sheets.opened}.</span>
+            <span className="block tabular-nums">From diagnosis: {sheets.diagnosis.added} of {sheets.diagnosis.shown} added.</span>
+            <span className="block tabular-nums">Experiments: {sheets.experiments.added} of {sheets.experiments.shown} added.</span>
+            <span className="block">Suggestions come from the chapter’s own AKPs. No % shown: the brain has no measured effect yet. Who adds what is our assumption (seeded).</span>
+            <span className="block">Outcomes: same as before ({d.personas.length} of {d.personas.length} unchanged). No rule yet links what is in a build to playing it.</span>
+          </InfoTip>
+        </p>
+        <ul className="mt-6 flex flex-wrap gap-x-10 gap-y-4 text-12 text-adm-ink-2">
+          <li className="inline-flex items-center gap-4"><Lightbulb size={12} aria-hidden="true" /> Diagnosis <b className="tabular-nums text-adm-ink">{sheets.diagnosis.added}/{sheets.diagnosis.shown}</b></li>
+          <li className="inline-flex items-center gap-4"><Sparkles size={12} aria-hidden="true" /> Experiment <b className="tabular-nums text-adm-ink">{sheets.experiments.added}/{sheets.experiments.shown}</b></li>
         </ul>
       </div>
       {eff && (
@@ -838,7 +858,7 @@ function BehindScenes({ items, builds, upTo, active, chapter, onJump }: { items:
             <span>
               <b className="text-adm-ink">{BUILD_LABEL[b.reason]}</b> · {BUILD_AGENTS[b.reason].join(' → ')}
               {b.swap ? (
-                <span className="block">Swaps {b.swap.dim}: {b.swap.id} {b.swap.name}</span>
+                <span className="block">Swaps {b.swap.dim}: {b.swap.id} {b.swap.name}{b.akps.length > 0 && <> · tries {b.akps.map((x) => `${x.id} ${x.name}`).join(', ')}</>}</span>
               ) : (
                 <details className="block">
                   <summary className="cursor-pointer">Assembles {b.akps.length} AKPs</summary>
@@ -886,6 +906,7 @@ function BtsItem({ n, e, dim, active, akpName, chapter, onJump, hideMobile }: { 
           <ChevronDown size={13} className={`transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
         </button>
       </div>
+      {e.sheet && <SheetLine s={e.sheet} />}
       {open && (
         <dl className="ml-28 mt-4 grid grid-cols-[84px_minmax(0,1fr)] gap-x-8 gap-y-2 text-11 leading-[1.45] text-adm-ink-2">
           <dt className="text-adm-muted">Action</dt><dd className="text-adm-ink">{bo?.action ?? '—'}</dd>
@@ -900,6 +921,27 @@ function BtsItem({ n, e, dim, active, akpName, chapter, onJump, hideMobile }: { 
         </dl>
       )}
     </li>
+  )
+}
+
+/** J408: the change sheet behind a message: one short line, the rows and picks behind the ⓘ. */
+function SheetLine({ s }: { s: ChangeSheet }) {
+  const shown = s.diagnosis.length + s.experiments.length
+  const added = s.added.diagnosis.length + s.added.experiments.length
+  const mark = (id: string, list: string[]) => (list.includes(id) ? '✓ ' : '· ')
+  return (
+    <p data-sim-sheet className="ml-28 mt-2 flex items-center gap-4 text-11 text-adm-ink-2">
+      <SlidersHorizontal size={12} aria-hidden="true" />
+      <span>Sheet · {shown} suggested · <b className="text-adm-ink">{s.opened ? `${added} added` : 'not opened'}</b></span>
+      <InfoTip label="Change sheet">
+        <span className="block text-adm-muted">{s.context}</span>
+        <span className="mt-4 block font-semibold">From diagnosis</span>
+        {s.diagnosis.map((x) => <span key={x.id} className="block">{mark(x.id, s.added.diagnosis)}{x.id} {x.name}{x.replaces ? ` (instead of ${x.replaces.id})` : ''}</span>)}
+        <span className="mt-4 block font-semibold">Experiments</span>
+        {s.experiments.length ? s.experiments.map((x) => <span key={x.id} className="block">{mark(x.id, s.added.experiments)}{x.id} {x.name}</span>) : <span className="block">None: no AKP for this goal in the catalogue yet.</span>}
+        <span className="mt-4 block text-adm-muted">No % shown: no measured effect in the brain. Who adds what is our assumption (seeded).</span>
+      </InfoTip>
+    </p>
   )
 }
 

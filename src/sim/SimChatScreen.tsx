@@ -14,6 +14,12 @@ import { CARD_SHADOW } from '../lib/shadows'
 import { ThinkingV13 } from '../v13/ThinkingV13'
 import { CoachOrb } from '../v15/CoachCardV15'
 import { sourceById } from '../admin/data/sourceRegistry'
+import type { SheetItem } from '../admin/data/simulation/simulation'
+import { AddSheet } from '../components/chat/AddSheet'
+import type { AddOption } from '../chat/addOptions'
+import orb432hz from '../assets/orb-432hz.png'
+import orbIncreaseYellow from '../assets/orb-increase-yellow.png'
+import orbLessMovement from '../assets/orb-less-movement.png'
 import { SimChatSessionProvider } from './SimChatSessionProvider'
 
 const noop = () => {}
@@ -81,6 +87,7 @@ function SimChatBody({ screen, onOpenChapter }: { screen: SimScreen; onOpenChapt
           </span>
         </div>
       )}
+      {screen.sheet && <SimSheet key={`${screen.sheet.sheet.ch}-${screen.sheet.added.length}`} s={screen.sheet} />}
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-20">
         <div className="mx-auto flex min-h-full max-w-[402px] flex-col gap-4 pb-16">
           {items.map((x, i) => (
@@ -187,4 +194,26 @@ function Item({ x, prev, message, onOpenChapter }: { x: SimItem; prev?: SimItem;
       )
     }
   }
+}
+
+/** A simulated sheet row as the app's own AddOption (J408). No improveScore: the brain has no measured effect to show. */
+const ORB: Record<string, string> = { Music: orb432hz, Voice: orbIncreaseYellow, Image: orbLessMovement, Script: orbIncreaseYellow }
+function asOption(x: SheetItem, experiment: boolean): AddOption {
+  return {
+    id: x.id,
+    title: experiment ? x.name : x.label ?? x.name,
+    description: experiment ? `${x.dim} · ${x.id}` : `${x.dim}: ${x.id} ${x.name}${x.replaces ? `, instead of ${x.replaces.name}` : ''}`,
+    orb: ORB[x.dim] ?? orb432hz,
+    kind: x.dim === 'Image' ? 'visual' : x.dim === 'Script' ? 'movement' : 'sound',
+    ...(experiment ? { channel: x.dim === 'Image' ? ('Visuals' as const) : ('Audio' as const) } : {}),
+    why: experiment ? `nothing measured yet. It ${x.from ?? 'serves this goal'}.` : `this chapter. It is a ${x.basis ?? 'brain tweak'}${x.replaces ? ` and would replace ${x.replaces.id} ${x.replaces.name}` : ''}.`,
+  }
+}
+
+/** The chat's own "+" sheet (AddSheet) with a simulated chapter's rows and picks; read-only, can be closed. */
+function SimSheet({ s }: { s: NonNullable<SimScreen['sheet']> }) {
+  const [open, setOpen] = useState(true)
+  const options = useMemo(() => ({ diagnosis: s.sheet.diagnosis.map((x) => asOption(x, false)), experiments: s.sheet.experiments.map((x) => asOption(x, true)) }), [s.sheet])
+  if (!open) return null
+  return <AddSheet added={s.added} onToggle={noop} onApply={noop} onClose={() => setOpen(false)} options={options} basis={s.sheet.context} nextLabel={`Chapter ${s.sheet.ch}`} />
 }

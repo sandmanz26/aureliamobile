@@ -122,3 +122,31 @@ export function findingsB(d: SimData): { findings: Finding[]; next: string; next
     next: 'Proposed for Series B · Iteration 2 (one change): when the brain has a new insight, the next After window shows it on an insight card, in every chapter it fires, instead of only in the playbook’s few insight-card chapters.',
   }
 }
+
+export interface SheetTally {
+  /** Times the change sheet was offered, and opened. */
+  offered: number
+  opened: number
+  diagnosis: { shown: number; added: number }
+  experiments: { shown: number; added: number }
+  /** Chapters where something was added, for the cites. */
+  where: { id: string; name: string; ch: number; added: number }[]
+}
+
+/** J408: the change sheet across the run: suggestions shown (every offer, opened or not) and added, by kind. */
+export function sheetTally(d: SimData): SheetTally {
+  const t: SheetTally = { offered: 0, opened: 0, diagnosis: { shown: 0, added: 0 }, experiments: { shown: 0, added: 0 }, where: [] }
+  for (const p of d.personas) for (const c of p.chapters) for (const e of c.log) {
+    const s = e.sheet
+    if (!s) continue
+    t.offered++
+    if (s.opened) t.opened++
+    t.diagnosis.shown += s.diagnosis.length
+    t.diagnosis.added += s.added.diagnosis.length
+    t.experiments.shown += s.experiments.length
+    t.experiments.added += s.added.experiments.length
+    const n = s.added.diagnosis.length + s.added.experiments.length
+    if (n) t.where.push({ id: p.id, name: p.name, ch: c.n, added: n })
+  }
+  return t
+}

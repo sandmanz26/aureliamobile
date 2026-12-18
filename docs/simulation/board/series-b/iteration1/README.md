@@ -110,3 +110,7 @@ on an insight card, in every chapter it fires, instead of only in the playbook's
 node docs/simulation/board/series-b/iteration1/simulate.mjs           # writes sim.json, control.json and the src copy
 node docs/simulation/board/series-b/iteration1/simulate.mjs --check   # reruns and compares byte for byte; writes nothing
 ```
+
+## The change sheet (J408 / U302)
+
+The business owner: the chat's "Change this session" sheet lets the person choose, from the AKPs our AI recommends in the context of the current chapter, what goes into the next build. Every `change` action in the run carries `sheet`: "Based on your diagnosis" = the brain tweaks offered there, each against the AKP it replaces in that chapter; "Experiments" = up to 2 Voice/Music/Image AKPs serving the StateFlip (`akpsForFlip`, plus the sleep chapter-1 graph), not yet in the chapter, rotated by chapter (assumption). No expected %: the brain has no measured effect. Picks: the existing change roll opens the sheet and picks the diagnosis row; each experiment is added if a new roll < tap × 0.5 (assumption), only when a change was picked, and goes into that build only (`trial`). Result: 20 of 120 suggestions added (diagnosis 17/82, experiments 3/38; opened 27/30). Outcomes: 0 of 10 changed versus before, because no rule reads a build's AKPs.
