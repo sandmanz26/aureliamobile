@@ -19,6 +19,11 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-18 — Data sources · impact page (U303, J409)
+
+Admin, staging:
+
+- U303 (J409): new `/admin/source-impact` (AI brain → Data sources · impact): one card per source with what it can do, what it changes in a chapter and what it did for the Series B personas (simulated); details behind ⓘ.
 ### 2026-12-18 — Simulation Board: the change sheet per chapter (U302, J408)
 
 Admin, staging:

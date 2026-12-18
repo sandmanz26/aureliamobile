@@ -379,6 +379,7 @@ const NAV2: NavGroup[] = [
       ...(RELEASES.commandCenter ? [{ to: '/admin/command-center', label: 'Command Center', flag: 'admin', hint: 'The smallest feature set that reaches the MVP targets, and the AKPs behind it' }] : []),
       { to: '/admin/ai-brain', label: 'AI brain model', flag: 'adminAiBrain', hint: 'The five functions as one model: targets, share of each target reached, feature ranking' },
       ...(RELEASES.brainDataSources ? [{ to: '/admin/brain-data-sources', label: 'Data sources', flag: 'admin', hint: 'Wearables and apps the AI brain can read: the approved list, the signals, what each changes, consent and the removed list' }] : []),
+      ...(RELEASES.sourceImpact ? [{ to: '/admin/source-impact', label: 'Data sources · impact', flag: 'admin', hint: 'Each source in plain words: what it lets the brain do, what it changes for the person, and what it did in the simulation' }] : []),
       ...(RELEASES.bigPicture ? [{ to: '/admin/big-picture', label: 'Big picture', flag: 'admin', hint: 'The vocabulary as diagrams: AKP, chapter, StateFlip, tournament, score, layer, dimension' }] : []),
     ],
   },

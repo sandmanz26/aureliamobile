@@ -164,4 +164,6 @@ export const RELEASES = {
   badStates: BUILD.environment !== 'production',
   /** Admin → AI brain → Data sources (U299): the business owner's data-sources brief as the brain's model (registry, unified signals, rules, consent, removed list). Model in src/admin/data/sourceRegistry.ts, signals.ts, signalRules.ts, dataConsent.ts. Staging only until asked. */
   brainDataSources: BUILD.environment !== 'production',
+  /** Admin → AI brain → Data sources · impact: one card per source with what it can do (signals → rules), what that changes in a chapter, and what it did for the Series B personas (simulated). For the business owner. Model in src/admin/data/sourceImpact.ts. Staging only until asked. */
+  sourceImpact: BUILD.environment !== 'production',
 } as const
