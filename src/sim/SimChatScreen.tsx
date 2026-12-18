@@ -12,6 +12,8 @@ import { SessionProgressCardV2 } from '../components/chat/SessionProgressCardV2'
 import { SessionReasoningCard } from '../components/chat/SessionReasoningCard'
 import { CARD_SHADOW } from '../lib/shadows'
 import { ThinkingV13 } from '../v13/ThinkingV13'
+import { CoachOrb } from '../v15/CoachCardV15'
+import { sourceById } from '../admin/data/sourceRegistry'
 import { SimChatSessionProvider } from './SimChatSessionProvider'
 
 const noop = () => {}
@@ -143,6 +145,28 @@ function Item({ x, prev, message, onOpenChapter }: { x: SimItem; prev?: SimItem;
         </div>
       )
     case 'card':
+      // Series B: a card the brain filled from data sources, in the v15 coach-card style (CoachOrb, warm gradient).
+      if (x.card.brain?.length || x.card.sources?.length) {
+        const ins = x.card.kind === 'insight'
+        return (
+          <section data-sim-datacard={x.card.kind} className="u-message mt-8 overflow-hidden rounded-24 border border-[#F1DDB4] p-16" style={{ background: 'linear-gradient(160deg, #FFFBF3 0%, #FFF3DC 100%)' }}>
+            <div className="flex items-start gap-12">
+              <CoachOrb size={24} />
+              <div className="min-w-0 flex-1">
+                <p className="text-[12px] font-semibold uppercase leading-[16px] tracking-[0.08em] text-[#A0611A]">{ins ? 'Insight from your data' : 'Your check-ins and data'}</p>
+                {x.card.rows?.map((r) => (
+                  <span key={r.id} className="flex justify-between border-t border-[#F1DDB4] py-4 text-[13px] text-text-primary">
+                    <span className="truncate">{r.name}</span><b className="tabular-nums">+{r.avg} · {r.n}×</b>
+                  </span>
+                ))}
+                {x.card.lines.map((l) => <p key={l} className={`mt-6 ${ins ? 'text-[15px] leading-[22px] text-text-primary' : 'text-[13px] leading-[18px] text-[#6B5A49]'}`}>{l}</p>)}
+                {x.card.brain?.some((b) => b.trigger) && <p className="mt-6 text-[12px] leading-[16px] text-[#6B5A49]">Linked to: {[...new Set(x.card.brain.flatMap((b) => (b.trigger ? [b.trigger] : [])))].join(', ')}</p>}
+                <p className="mt-8 text-[11px] leading-[14px] text-[#A0611A]">Summaries only · from {[...new Set([...(x.card.brain?.flatMap((b) => b.sources) ?? []), ...(x.card.sources ?? [])])].map((id) => sourceById(id)?.name ?? id).join(', ')}</p>
+              </div>
+            </div>
+          </section>
+        )
+      }
       return (
         <div className={`u-message mt-8 rounded-16 bg-surface-default px-16 py-12 ${CARD_SHADOW}`}>
           <p className="text-style-label mb-6 text-text-primary">{x.card.kind === 'data' ? 'Your check-ins' : 'What helped'}</p>

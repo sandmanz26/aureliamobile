@@ -1,0 +1,112 @@
+# Series B · Iteration 1: baseline with data sources (J406, U300)
+
+**The iterations were restarted from 1 on 18 Dec 2026, at the product owner's request.** The earlier runs
+(`../../v4/` = iteration 1, `../../iteration2/` = iteration 2) are now **Series A (archived)**: their files are
+unchanged and the Simulation Board still offers them under "Archived · Series A". This run is **Series B ·
+Iteration 1**, and it is what `/admin/simulation` opens on.
+
+Simulated, not real users. Every number below is computed from `sim.json` by the board
+(`src/admin/data/simulation/seriesB.ts`); none is typed in.
+
+## What this run is
+
+A baseline. Nothing in the playbook is being tested:
+
+| Input | This run |
+| --- | --- |
+| Personas | The same 10 (`../../v4/personas.mjs`): traits, response rates, routines (`timeline.ts`). |
+| Bad state | Iteration 2's pairing table (`../../iteration2/badStates.mjs`), every severity explicit. |
+| Brain plan | `planForBadState` per persona, the business owner's 100 actions mapped with the generalised 20→N rule. Coverage 100/100 for every plan shape (checked by the generator and a test). |
+| Playbook | The business owner's original. **Slot 1 stays a typed question** (no chips change). |
+| **Data sources (new)** | Each persona's connected sources (`sources.mjs`, an assumption), a seeded signal series from `personaSignals.ts`, and the brain's `decideFromSignals` (`signalRules.ts`) run before every chapter, under consent (`dataConsent.ts`). |
+| Engine, rules, seed | Unchanged (`iter1`). Weights not tuned. Persona response rules unchanged. |
+
+## Data sources per persona (ASSUMPTION)
+
+Ours, read from each persona's written story; nobody was asked. Only the sources `personaSignals.ts` can
+simulate are used (Apple Health, Health Connect, Garmin, Todoist, Google Calendar).
+
+| Persona | Connected | Why (one line) |
+| --- | --- | --- |
+| Maya | Todoist, Google Calendar | "No wearable"; her mind races about work, so her task list and work calendar. |
+| Tomás | Apple Health, Google Calendar | "Apple Watch connected" in his traits; a sales manager's day is his calendar. |
+| Siti | Google Calendar | No wearable; she runs the family on a shared calendar (the kids' bedtime block is on it). |
+| Ken | none | Retired, prefers voice, radio and walks; no device in his story. |
+| Lina | Health Connect (Oura ring) | "Oura ring" in her traits; she syncs only on day-shift weeks, so night-shift weeks have no readings. |
+| Arjun | Apple Health | Checks his Oura score every morning; the ring writes to Apple Health. |
+| Sofia | Google Calendar, **paused** | "Wants control": connected her school calendar, then paused it on day 1. Paused gives nothing. |
+| Budi | Todoist, Google Calendar | Tech-native founder in a fundraise: Todoist and a calendar of investor calls. |
+| Grace | none | Low energy, struggles to start things; connecting an app is one more thing to start. |
+| Hana | Google Calendar | Her classes and library hours are in her university calendar; no wearable. |
+
+**Two departures from the examples in the request, on purpose:** the request suggested a Garmin for Tomás and
+"nothing or only a phone" for Lina. Tomás's written trait is "Apple Watch connected" and Lina's is "Oura ring", so
+the story wins: Tomás has Apple Health, and Lina has her ring with a sync gap. As a result no persona has a
+Garmin, so the stress-level and low-energy rules (Garmin-only signals in `personaSignals.ts`) could not fire.
+
+## How the brain's decisions enter the run (and only there)
+
+Before each chapter the brain reads the persona's readings up to that day (`now` = the chapter's day at the
+persona's chat time; journey day 1 = Mon 5 Jan 2026). Its decisions are wired only where it says so:
+
+| Decision | Wired as | Existing rule it then meets |
+| --- | --- | --- |
+| Insight | The playbook's insight card carries the insight text (rule id, trigger, sources), when the playbook has an insight card in that chapter. | none (a card; no reply) |
+| Dose-down | The chapter is offered at the brain's minutes. | the chapter-length vs persona-limit play rule (−0.12) |
+| Reminder timing | A reminder is sent at the brain's time (`sent at HH:MM`). | the reminder clash: still a persona trait (Siti), but now only when the reminder lands inside her kids' bedtime |
+| Missing data | A typed ask is added before the chapter. | the typed-question rule (answers if roll < talk); unanswered costs −0.10 like any before-chapter question |
+| "I'm already ok" | A statement before the chapter, when the person's last after-chapter score was 7 or more (our reading of "I feel ok"). | none: no persona rule picks maintenance, so the plan continues |
+
+Consent: a paused or unconnected source gives no readings to the brain (Sofia: every chapter's "used" is empty
+and her calendar is listed as ignored). Every decision is in Behind the scenes with its rule id and the signal
+values that caused it.
+
+## Results
+
+- **Outcomes:** 2 reached the goal (Tomás ch 18/18, Arjun ch 16/16), 4 paused for safety (Maya ch 29/32, Siti 6/17,
+  Ken 7/20, Sofia 11/12), 4 stopped (Lina 9/32, Budi 1/17, Grace 1/24, Hana 3/20).
+- **Typed answer rate:** 31% (13/42), of which the brain's missing-data asks 0/3.
+- **Brain decisions fired: 107.** Insight 44 (5 reached a card; Maya, Siti, Lina, Budi, Hana), reminder moved 50
+  (12 chapters actually sent one), "I'm already ok" 9, missing-data ask 3 (Lina), dose-down 1 (Lina ch 2, 5 → 3 min).
+- **Data-source effect against the control:** goal/safety/stopped 2/4/4 without data, 2/4/4 with. **0 of 10
+  outcomes changed**; 97 chapters played in both. The brain changed the play chance or length in 7 chapters
+  (Siti ch 1, 2, 6: reminder moved out of the kids' bedtime; Lina ch 2 dose-down; Lina ch 5, 6, 7 missing-data
+  asks), none of which flipped a roll's result.
+
+### Findings
+
+1. **0 of 10 outcomes changed by data sources.** The decisions that touch the play rule are few (7 chapters) and
+   small, and the rolls on those chapters landed the same way. Cites: Siti ch 1, Siti ch 2, Siti ch 6.
+2. **5 of 44 insights reached an insight card** (4 of 43 chapters with one). The playbook shows that card only in a
+   few chapters, so most insights fire and are never seen. Maya's "tasks still open at 23:00" fired in 27 chapters
+   and was shown once (ch 14). Cites: Maya ch 14, Siti ch 2, Lina ch 2.
+3. **3 of 10 people gave the brain nothing** (Ken and Grace with no source, Sofia paused); Lina's 3 missing-data
+   asks were never answered (talk 0.2), each costing −0.10 on the play chance. Cites: Lina ch 5, 6, 7.
+
+**Proposed for Series B · Iteration 2 (one change):** when the brain has a new insight, the next After window shows it
+on an insight card, in every chapter it fires, instead of only in the playbook's few insight-card chapters.
+
+## What is not grounded in data
+
+- The sources table, Lina's sync gap and Sofia's pause are ours.
+- Every signal is simulated by `personaSignals.ts` (seeded); it uses the routine's play time as bedtime, so Tomás's
+  "sleep onset" sits around his 16:00 desk-break chapter and his reminder moves to about 15:40. That is an artefact of
+  the generator, shown as is.
+- Every rule threshold in `signalRules.ts` is an assumption flagged `needsReview`.
+- "I feel ok" = a last after-chapter score of 7 or more is our reading.
+- Personas, traits, response rates and the routine times are simulated, as in Series A.
+- No persona rule reacts to an insight's content; insights can only matter through the decisions above.
+
+## Files and rebuild
+
+| File | What it is |
+| --- | --- |
+| `simulate.mjs` | The generator: Series A iteration 2's engine plus the data-source inputs. Checks that it still reproduces Series A iteration 1 exactly, that the no-data control equals Series A iteration 2-control exactly, and coverage 100/100. |
+| `sources.mjs` | The sources-per-persona assumption table. |
+| `sim.json` | The run (also copied to `src/admin/data/simulation/seriesB-iteration1.json`, which the board reads). |
+| `control.json` | The control: same everything, no data sources. Used only for attribution; not shown as an iteration. |
+
+```bash
+node docs/simulation/board/series-b/iteration1/simulate.mjs           # writes sim.json, control.json and the src copy
+node docs/simulation/board/series-b/iteration1/simulate.mjs --check   # reruns and compares byte for byte; writes nothing
+```

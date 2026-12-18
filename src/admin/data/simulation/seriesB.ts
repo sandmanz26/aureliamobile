@@ -1,0 +1,118 @@
+/**
+ * Admin → Simulation Board, Series B (restart of the iterations, 18 Dec 2026): the summary of a run that
+ * has data sources as an input. Every number is computed from the run's own file: outcomes, the typed
+ * answer rate, the brain's data-source decisions by type, the data-source effect against the control
+ * (same everything, no data sources) and the three findings with the one change proposed next.
+ */
+import { fmtCounts } from './compare'
+import { isAsk, type BrainDecisionType, type Finding, type Outcome, type SimData } from './simulation'
+
+export const DECISION_LABEL: Record<BrainDecisionType, string> = {
+  insight: 'Insight',
+  'dose-down': 'Dose-down',
+  reminder: 'Reminder moved',
+  missing: 'Missing-data ask',
+  'already-ok': '“I’m already ok” check',
+}
+export const DECISION_ORDER: BrainDecisionType[] = ['insight', 'dose-down', 'reminder', 'missing', 'already-ok']
+
+export interface DecisionTally { type: BrainDecisionType; fired: number; shown: number; personas: string[] }
+
+/** How many brain decisions fired, by type, and how many reached the person in that chapter. */
+export function decisionTally(d: SimData): DecisionTally[] {
+  return DECISION_ORDER.map((type) => {
+    let fired = 0
+    let shown = 0
+    const who = new Set<string>()
+    for (const p of d.personas) for (const c of p.chapters) for (const x of c.data?.decisions ?? []) if (x.type === type) { fired++; if (x.shown) shown++; who.add(p.name) }
+    return { type, fired, shown, personas: [...who] }
+  })
+}
+
+/** Typed questions answered, all of them (the playbook's and the brain's data asks). */
+export function typedRate(d: SimData): { ok: number; all: number; asks: [number, number] } {
+  let ok = 0
+  let all = 0
+  let aOk = 0
+  let aAll = 0
+  for (const p of d.personas) for (const c of p.chapters) for (const e of c.log) if (e.ui === 'typed' && isAsk(e)) {
+    all++
+    const yes = e.reply!.kind !== 'none'
+    if (yes) ok++
+    if (e.brain) { aAll++; if (yes) aOk++ }
+  }
+  return { ok, all, asks: [aOk, aAll] }
+}
+
+export interface DataEffect {
+  control: Record<Outcome, number>
+  run: Record<Outcome, number>
+  changed: { id: string; name: string; from: { outcome: Outcome; ch: number }; to: { outcome: Outcome; ch: number } }[]
+  played: { control: number; run: number }
+  /** Chapters whose play chance or minutes differ from the control at the same chapter. */
+  chapters: { id: string; name: string; ch: number; why: string }[]
+}
+
+const counts = (xs: Outcome[]) => {
+  const t: Record<Outcome, number> = { flip: 0, care: 0, drop: 0 }
+  for (const x of xs) t[x]++
+  return t
+}
+
+/** The data-source effect: this run against its control (same personas, plans, playbook and seed, no data sources). */
+export function dataEffect(d: SimData): DataEffect | null {
+  if (!d.control) return null
+  const ctl = new Map(d.control.personas.map((p) => [p.id, p]))
+  const chapters: DataEffect['chapters'] = []
+  for (const p of d.personas) for (const c of p.chapters) {
+    const ds = c.data?.decisions ?? []
+    const why = [
+      ...ds.filter((x) => x.type === 'dose-down').map((x) => `dose-down ${x.effect}`),
+      ...ds.filter((x) => x.type === 'missing').map(() => 'missing-data ask'),
+      ...ds.filter((x) => x.type === 'reminder' && x.shown && p.clash).map((x) => x.effect.toLowerCase()),
+    ]
+    if (why.length) chapters.push({ id: p.id, name: p.name, ch: c.n, why: why.join(', ') })
+  }
+  return {
+    control: counts(d.control.personas.map((p) => p.end.outcome)),
+    run: counts(d.personas.map((p) => p.end.outcome)),
+    changed: d.personas.filter((p) => ctl.get(p.id)!.end.outcome !== p.end.outcome || ctl.get(p.id)!.end.ch !== p.end.ch).map((p) => ({ id: p.id, name: p.name, from: ctl.get(p.id)!.end, to: p.end })),
+    played: { control: d.control.personas.reduce((t, p) => t + p.played, 0), run: d.personas.reduce((t, p) => t + p.chapters.filter((c) => c.play.ok).length, 0) },
+    chapters,
+  }
+}
+
+/** The three findings of a Series B run and the one change proposed for the next iteration, computed from the data. */
+export function findingsB(d: SimData): { findings: Finding[]; next: string } {
+  const e = dataEffect(d)!
+  const tally = decisionTally(d)
+  const ins = tally.find((x) => x.type === 'insight')!
+  const insChapters = d.personas.flatMap((p) => p.chapters.filter((c) => c.data?.decisions.some((x) => x.type === 'insight')).map((c) => ({ p, c })))
+  const insShown = insChapters.filter(({ c }) => c.data!.decisions.some((x) => x.type === 'insight' && x.shown))
+  const firstShown = (id: string) => insShown.find((x) => x.p.id === id)
+  const byPersona = [...new Set(insChapters.map((x) => x.p.id))].map((id) => ({ id, n: insChapters.filter((x) => x.p.id === id).length, first: insChapters.find((x) => x.p.id === id)! }))
+  const noSource = d.personas.filter((p) => !(p.consent && Object.values(p.consent).includes('connected')))
+  const asks = d.personas.flatMap((p) => p.chapters.flatMap((c) => c.log.filter((x) => x.brain === 'missing').map((x) => ({ p, c, x }))))
+  const asksOk = asks.filter((a) => a.x.reply?.kind !== 'none')
+  const onEnd = e.chapters.filter((x) => d.personas.some((p) => p.id === x.id && p.end.outcome !== 'flip' && p.end.ch === x.ch))
+  return {
+    findings: [
+      {
+        value: `${e.changed.length} of ${d.personas.length}`,
+        line: `outcomes changed by data sources (goal/safety/stopped ${fmtCounts(e.control)} without, ${fmtCounts(e.run)} with); the brain changed the play chance or length in ${e.chapters.length} chapter${e.chapters.length === 1 ? '' : 's'}, ${onEnd.length ? `${onEnd.length} of them the chapter a journey ended on` : 'none of them the chapter a journey ended on'}`,
+        cites: e.chapters.slice(0, 3).map((x) => ({ persona: x.id, name: x.name, ch: x.ch })),
+      },
+      {
+        value: `${ins.shown} of ${ins.fired}`,
+        line: `insights reached an insight card (${insShown.length} of ${insChapters.length} chapters with one): the playbook shows that card only in a few chapters, so most insights fire and are never seen`,
+        cites: byPersona.sort((a, b) => b.n - a.n).slice(0, 3).map((x) => { const f = firstShown(x.id) ?? x.first; return { persona: x.id, name: f.p.name, ch: f.c.n } }),
+      },
+      {
+        value: `${noSource.length} of ${d.personas.length}`,
+        line: `people gave the brain nothing (no source, or paused: ${noSource.map((p) => p.name).join(', ')}); the ${asks.length} missing-data ask${asks.length === 1 ? '' : 's'} ${asks.length === 1 ? 'was' : 'were'} answered ${asksOk.length} time${asksOk.length === 1 ? '' : 's'}, each unanswered one −0.10 on the play chance`,
+        cites: asks.slice(0, 3).map((a) => ({ persona: a.p.id, name: a.p.name, ch: a.c.n })),
+      },
+    ],
+    next: 'Proposed for Series B · Iteration 2 (one change): when the brain has a new insight, the next After window shows it on an insight card, in every chapter it fires, instead of only in the playbook’s few insight-card chapters.',
+  }
+}

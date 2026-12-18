@@ -4,8 +4,22 @@ import { describe, expect, it } from 'vitest'
 import { SimulationBoardPage } from './SimulationBoardPage'
 
 describe('SimulationBoardPage', () => {
-  it('loads iteration 1, switches persona and chapter', async () => {
+  it('opens on Series B · Iteration 1 with the data-source summary and sources per persona', async () => {
     render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
+    await screen.findByRole('region', { name: 'Series B summary' }, { timeout: 5000 })
+    expect((screen.getByLabelText('Iteration') as HTMLSelectElement).value).toBe('series-b-iteration-1')
+    const groups = [...document.querySelectorAll('#sim-iteration optgroup')].map((g) => g.getAttribute('label'))
+    expect(groups).toEqual(['Series B · current', 'Archived · Series A'])
+    expect(screen.getByText('Data-source effect')).toBeTruthy()
+    expect(document.querySelector('[data-sim-sources]')).toBeTruthy()
+    expect(screen.getAllByText(/Brain · data sources/).length).toBeGreaterThan(0)
+  })
+
+  it('loads the archived iteration 1, switches persona and chapter', async () => {
+    render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
+    await screen.findByRole('list', { name: 'Personas' }, { timeout: 5000 })
+    fireEvent.change(screen.getByLabelText('Iteration'), { target: { value: 'iteration-1' } })
+    await screen.findByText(/Archived: Series A\./, undefined, { timeout: 5000 })
     const list = await screen.findByRole('list', { name: 'Personas' }, { timeout: 5000 })
     expect(screen.getByText('Simulated · not real users')).toBeTruthy()
     expect(within(list).getAllByRole('button')).toHaveLength(10)

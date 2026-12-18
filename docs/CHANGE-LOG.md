@@ -19,6 +19,14 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-18 — Simulation restart: Series B · Iteration 1 with data sources (U300, J406)
+
+Admin, staging:
+
+- U300 (J406): `/admin/simulation` opens on Series B · Iteration 1 (baseline, data sources per persona, `decideFromSignals` every chapter, no-data control for attribution); iterations 1 and 2 archived as Series A under "Archived · Series A".
+
+Reached: `web_app` and `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-18 — Data sources in the AI brain (U299, J405)
 
 AI brain, admin and consumer (v15 only), staging:

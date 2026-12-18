@@ -1,5 +1,11 @@
 import {
+  Activity,
+  Archive,
   Bell,
+  CalendarDays,
+  Database,
+  ListChecks,
+  Watch,
   Clock,
   Hammer,
   Blocks,
@@ -44,8 +50,10 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import { PageHeader } from '../components/ui'
 import {
   GOALS,
+  DEFAULT_ITERATION,
   ITERATIONS,
   NEXT_ITERATION,
+  iterationGroups,
   OUTCOMES,
   OUTCOME_ORDER,
   STEP_LABEL,
@@ -60,6 +68,7 @@ import {
   reasonFor,
   thread,
   timeline,
+  type BrainDecision,
   type Chapter,
   type Dim,
   type Goal,
@@ -70,6 +79,7 @@ import {
   type StepState,
 } from '../data/simulation/simulation'
 import { attribution, compareRows, findingsVs, fmtCounts, slotOneRates, type Effect } from '../data/simulation/compare'
+import { DECISION_LABEL, dataEffect, decisionTally, findingsB, typedRate } from '../data/simulation/seriesB'
 import { SPEEDS, prefersReducedMotion, useAutoplay, type AutoAction, type AutoState } from '../data/simulation/autoplay'
 import { dayLabel, routineOf } from '../data/simulation/timeline'
 import { BUILD_AGENTS, BUILD_LABEL, clockAt, toAllScreen, toScreen, withBuilds, type SimScreen, type SimStep } from '../data/simulation/toThread'
@@ -203,6 +213,7 @@ function OutcomeBar({ d, onPick }: { d: SimData; onPick: (id: string) => void })
 
 function Learnt({ d, base, onCite }: { d: SimData; base: SimData | null; onCite: (persona: string, ch: number) => void }) {
   const { F, next } = useMemo(() => {
+    if (d.series === 'B' && d.control) { const v = findingsB(d); return { F: v.findings, next: v.next } }
     if (d.control && base) { const v = findingsVs(base, d); return { F: v.findings, next: v.next } }
     return { F: findings(d), next: NEXT_ITERATION }
   }, [d, base])
@@ -286,6 +297,144 @@ function CompareRow({ base, d, onPick }: { base: SimData; d: SimData; onPick: (i
         <li className="tabular-nums">Slot 1 answered: typed {r.typed[0]}/{r.typed[1]} (control) → chips {r.chips[0]}/{r.chips[1]} · {r.saidMore} said more</li>
       </ul>
     </section>
+  )
+}
+
+/* ------------------------------------------------- Series B: data sources */
+
+/** A connected source as a small icon (generic, never a brand mark). Paused shows struck through. */
+const SOURCE_ICON: Record<string, LucideIcon> = { 'apple-health': Watch, 'health-connect': Activity, garmin: Watch, todoist: ListChecks, 'google-calendar': CalendarDays }
+const SOURCE_NAME: Record<string, string> = { 'apple-health': 'Apple Health', 'health-connect': 'Health Connect', garmin: 'Garmin Connect', todoist: 'Todoist', 'google-calendar': 'Google Calendar' }
+const sourceName = (id: string) => SOURCE_NAME[id] ?? id
+
+function SourceIcons({ p }: { p: Persona }) {
+  if (!p.consent) return null
+  const ids = Object.keys(p.consent)
+  return (
+    <p data-sim-sources className="mt-4 flex flex-wrap items-center gap-4 text-11 text-adm-ink-2">
+      <Database size={12} className="shrink-0 text-adm-muted" aria-hidden="true" />
+      {ids.length === 0 && <span className="rounded-full bg-adm-hover px-8 py-2">No data sources</span>}
+      {ids.map((id) => {
+        const I = SOURCE_ICON[id] ?? Database
+        const paused = p.consent![id] !== 'connected'
+        return (
+          <span key={id} title={`${sourceName(id)} · ${p.consent![id]}`} className={`inline-flex items-center gap-4 rounded-full border px-6 py-2 ${paused ? 'border-dashed border-adm-line text-adm-muted line-through' : 'border-adm-line text-adm-ink'}`}>
+            <I size={12} aria-hidden="true" /> {sourceName(id)}{paused ? ` · ${p.consent![id]}` : ''}
+          </span>
+        )
+      })}
+      {p.syncGap && <span className="text-adm-muted">· syncs on day-shift weeks only</span>}
+      {p.sourcesWhy && <InfoTip label="why these sources">{p.sourcesWhy} (Our assumption.)</InfoTip>}
+      <span className="rounded-full bg-adm-warning/18 px-6 font-medium text-adm-ink">assumed</span>
+    </p>
+  )
+}
+
+/** Series B summary: typed answer rate, the brain’s decisions by type and the data-source effect against the control. */
+function SeriesBSummary({ d, onPick }: { d: SimData; onPick: (id: string, ch?: number) => void }) {
+  const tally = useMemo(() => decisionTally(d), [d])
+  const typed = useMemo(() => typedRate(d), [d])
+  const eff = useMemo(() => dataEffect(d), [d])
+  const total = tally.reduce((t, x) => t + x.fired, 0)
+  return (
+    <section aria-label="Series B summary" data-sim-seriesb className="grid gap-12 rounded-8 border border-adm-line bg-adm-surface px-12 py-10 lg:grid-cols-3">
+      <div className="min-w-0">
+        <h2 className="text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">Typed answer rate</h2>
+        <p className="mt-4 text-[22px] font-semibold leading-none tabular-nums text-adm-ink">{typed.all ? Math.round((100 * typed.ok) / typed.all) : 0}%</p>
+        <p className="mt-4 text-12 text-adm-ink-2 tabular-nums">{typed.ok}/{typed.all} typed questions answered, of which the brain’s missing-data asks {typed.asks[0]}/{typed.asks[1]}.</p>
+      </div>
+      <div className="min-w-0">
+        <h2 className="text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">Brain decisions from data · {total}</h2>
+        <ul className="mt-4 space-y-2 text-12 text-adm-ink-2" data-sim-decisions>
+          {tally.map((x) => (
+            <li key={x.type} className="flex flex-wrap items-baseline gap-x-6">
+              <b className="w-[150px] font-semibold text-adm-ink">{DECISION_LABEL[x.type]}</b>
+              <span className="tabular-nums">{x.fired} fired · {x.shown} reached the person</span>
+              {x.personas.length > 0 && <span className="text-adm-muted">· {x.personas.join(', ')}</span>}
+            </li>
+          ))}
+        </ul>
+      </div>
+      {eff && (
+        <div className="min-w-0">
+          <h2 className="flex items-center gap-4 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">
+            Data-source effect
+            <InfoTip label="Data-source effect">{d.control?.label} Counts are goal/safety/stopped.</InfoTip>
+          </h2>
+          <p className="mt-4 text-12 text-adm-ink-2" data-sim-effect>
+            Without data <b className="tabular-nums text-adm-ink">{fmtCounts(eff.control)}</b> → with data <b className="tabular-nums text-adm-ink">{fmtCounts(eff.run)}</b> · <b className="text-adm-ink">{eff.changed.length}</b> outcome{eff.changed.length === 1 ? '' : 's'} changed{eff.changed.length ? `: ${eff.changed.map((x) => x.name).join(', ')}` : ''}.
+          </p>
+          <p className="mt-2 text-12 text-adm-ink-2 tabular-nums">Chapters played {eff.played.control} → {eff.played.run}. Play chance or length changed in {eff.chapters.length}:</p>
+          <p className="mt-4 flex flex-wrap gap-4">
+            {eff.chapters.map((x) => (
+              <button key={x.id + x.ch} type="button" title={x.why} onClick={() => onPick(x.id, x.ch)} className="rounded-full bg-adm-hover px-8 py-2 text-11 font-medium text-adm-info-ink hover:bg-adm-s1/15 focus-visible:outline-2 focus-visible:outline-adm-s1">
+                {x.name} · ch {x.ch}
+              </button>
+            ))}
+          </p>
+        </div>
+      )}
+    </section>
+  )
+}
+
+/** Behind the scenes, Series B: the brain’s data-source decisions for this chapter, each with its rule id and the values that caused it. */
+function BrainDecisions({ c, open }: { c: Chapter; open: boolean }) {
+  const data = c.data
+  if (!data) return null
+  return (
+    <li data-sim-brain className={`px-10 py-6 text-12 text-adm-ink-2 ${open ? 'block' : 'hidden lg:block'}`}>
+      <p className="flex flex-wrap items-center gap-6">
+        <Database size={13} className="shrink-0" aria-hidden="true" />
+        <b className="text-adm-ink">Brain · data sources</b>
+        <span className="text-adm-muted">day {data.day} ({data.date}) · used {data.used.length ? data.used.map(sourceName).join(', ') : 'nothing'}{data.ignored.length ? ` · ignored (consent) ${data.ignored.map(sourceName).join(', ')}` : ''}</span>
+      </p>
+      {data.decisions.length === 0 ? (
+        <p className="ml-19 mt-2 text-adm-muted">No decision fired.</p>
+      ) : (
+        <ul className="ml-19 mt-4 space-y-4">
+          {data.decisions.map((x, i) => <DecisionItem key={i} x={x} />)}
+        </ul>
+      )}
+    </li>
+  )
+}
+
+function DecisionItem({ x }: { x: BrainDecision }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <li data-sim-decision={x.type} className="rounded-4 border border-adm-line px-8 py-4">
+      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex w-full items-start gap-6 text-left focus-visible:outline-2 focus-visible:outline-adm-s1">
+        <span className="min-w-0 flex-1">
+          <span className="font-semibold text-adm-ink">{DECISION_LABEL[x.type]}</span>
+          <code className="ml-6 rounded-4 bg-adm-hover px-4 text-[10px] text-adm-ink-2">rule {x.rule}</code>
+          {!x.shown && <span className="ml-6 text-[10px] text-adm-muted">not shown this chapter</span>}
+          <span className="block">{x.text}</span>
+          <span className="block text-adm-ink">Effect: {x.effect}</span>
+        </span>
+        <ChevronDown size={13} className={`mt-2 shrink-0 text-adm-muted transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="mt-4 text-11">
+          <p className="text-adm-muted">{x.label}{x.trigger ? ` · trigger: ${x.trigger}` : ''}{x.selfReport ? ` · ${x.selfReport}` : ''}{x.stale?.length ? ` · silent: ${x.stale.map(sourceName).join(', ')}` : ''}</p>
+          {x.values.length > 0 ? (
+            <div className="mt-2 max-w-full overflow-x-auto">
+            <table className="w-full text-left tabular-nums">
+              <thead className="text-adm-muted"><tr><th className="font-medium">Signal</th><th className="font-medium">Source</th><th className="font-medium">Day</th><th className="font-medium">Value</th></tr></thead>
+              <tbody>
+                {x.values.map((v, i) => (
+                  <tr key={i} className="border-t border-adm-line"><td>{v.signal}</td><td>{sourceName(v.source)}</td><td>{v.day.slice(5)}</td><td>{v.value}{v.clock ? ` · ${v.clock}` : ''}</td></tr>
+                ))}
+              </tbody>
+            </table>
+            </div>
+          ) : (
+            <p className="mt-2 text-adm-muted">No usable reading in the window: that absence is the cause.</p>
+          )}
+          <p className="mt-2 text-[10px] text-adm-muted">Simulated signals (personaSignals.ts); rule from signalRules.ts, thresholds flagged needsReview.</p>
+        </div>
+      )}
+    </li>
   )
 }
 
@@ -380,6 +529,7 @@ function PersonaHeader({ p }: { p: Persona }) {
           <span>{routineOf(p).summary} <span className="rounded-full bg-adm-warning/18 px-6 text-11 font-medium text-adm-ink">assumed routine</span></span>
         </p>
         {p.badState && <BadStateChips p={p} />}
+        <SourceIcons p={p} />
         <p className="mt-4 flex flex-wrap gap-4">
           {p.traits.map((t) => (
             <span key={t} className="rounded-full bg-adm-hover px-8 py-2 text-11 text-adm-ink-2">{t}</span>
@@ -716,6 +866,7 @@ function BehindScenes({ items, builds, upTo, active, chapter, onJump }: { items:
         </button>
       </div>
       <ol ref={list} className="relative divide-y divide-adm-line rounded-8 border border-adm-line bg-adm-surface lg:max-h-[620px] lg:overflow-y-auto">
+        <BrainDecisions c={chapter} open={open} />
         {items.map(({ n, e }) => (
           <BtsItem key={n} n={n} e={e} dim={n > upTo} active={n === active} akpName={akpName} chapter={chapter} onJump={onJump} hideMobile={!open && n !== (cur?.n ?? items[0]?.n)} />
         ))}
@@ -761,9 +912,9 @@ function BtsItem({ n, e, dim, active, akpName, chapter, onJump, hideMobile }: { 
         <button type="button" onClick={() => onJump(n)} aria-label={`Replay to message ${n}`} title="Jump the replay to this message" className="mt-1 inline-flex size-20 shrink-0 items-center justify-center rounded-full bg-adm-hover text-[10px] font-bold text-adm-ink-2 hover:bg-adm-ink hover:text-adm-surface focus-visible:outline-2 focus-visible:outline-adm-s1">{n}</button>
         <button type="button" onClick={() => onJump(n)} className="min-w-0 flex-1 text-left text-12 leading-[1.45] focus-visible:outline-2 focus-visible:outline-adm-s1">
           <span className="inline-flex items-center gap-4 font-semibold text-adm-ink"><Icon size={13} aria-hidden="true" />{e.agent}</span>
-          <code className="ml-6 rounded-4 bg-adm-hover px-4 text-[10px] text-adm-ink-2">BO {e.id}</code>
+          <code className="ml-6 rounded-4 bg-adm-hover px-4 text-[10px] text-adm-ink-2">{e.brain ? `Brain · rule ${e.brain}` : `BO ${e.id}`}</code>
           {e.akps.length > 0 && <span className="ml-6 text-[10px] text-adm-muted">{e.akps.length} AKP</span>}
-          <span className="block text-adm-ink-2">{bo?.rationale ?? ''}</span>
+          <span className="block text-adm-ink-2">{e.brain ? (e.brain === 'missing' ? 'Added by the brain: no usable reading for 3 days, so it asks instead of assuming.' : 'Added by the brain: the person’s own “ok” compared with their signals.') : bo?.rationale ?? ''}</span>
         </button>
         <button type="button" aria-expanded={open} aria-label={`Details for message ${n}`} onClick={() => setOpen((o) => !o)} className="mt-1 inline-flex size-20 shrink-0 items-center justify-center rounded-4 text-adm-muted hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-adm-s1">
           <ChevronDown size={13} className={`transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
@@ -934,7 +1085,7 @@ function Board({ d, iterationLabel }: { d: SimData; iterationLabel: string }) {
   const byId = useMemo(() => new Map(d.coverage.map((c) => [c.id, c])), [d])
   const [base, setBase] = useState<SimData | null>(null)
   useEffect(() => {
-    if (!d.control) return
+    if (!d.control || d.series) return
     let live = true
     loadIteration('iteration-1').then((b) => { if (live) setBase(b) }, () => {})
     return () => { live = false }
@@ -960,7 +1111,8 @@ function Board({ d, iterationLabel }: { d: SimData; iterationLabel: string }) {
           <Learnt d={d} base={base} onCite={(id, ch) => pick(id, ch)} />
         </div>
       </section>
-      {d.control && base && <CompareRow base={base} d={d} onPick={(id) => pick(id)} />}
+      {d.series === 'B' && <SeriesBSummary d={d} onPick={(id, ch) => pick(id, ch)} />}
+      {!d.series && d.control && base && <CompareRow base={base} d={d} onPick={(id) => pick(id)} />}
 
       <section aria-label="Personas and their chats" className="grid gap-16 lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside className="lg:sticky lg:top-[calc(var(--staging-bar,0px)+16px)] lg:self-start">
@@ -978,8 +1130,8 @@ function Board({ d, iterationLabel }: { d: SimData; iterationLabel: string }) {
 }
 
 export function SimulationBoardPage() {
-  const [itId, setItId] = useState(ITERATIONS[0].id)
-  const it = ITERATIONS.find((x) => x.id === itId) ?? ITERATIONS[0]
+  const [itId, setItId] = useState(DEFAULT_ITERATION.id)
+  const it = ITERATIONS.find((x) => x.id === itId) ?? DEFAULT_ITERATION
   const [data, setData] = useState<{ id: string; d: SimData } | null>(null)
   const [error, setError] = useState(false)
   useEffect(() => {
@@ -997,7 +1149,11 @@ export function SimulationBoardPage() {
           <div className="flex flex-wrap items-center gap-8">
             <label className="sr-only" htmlFor="sim-iteration">Iteration</label>
             <select id="sim-iteration" value={itId} onChange={(e) => setItId(e.target.value)} className="h-30 rounded-8 border border-adm-line bg-adm-surface px-8 text-12 font-medium text-adm-ink">
-              {ITERATIONS.map((x) => <option key={x.id} value={x.id}>{x.label} · {x.ran}</option>)}
+              {iterationGroups().map((g) => (
+                <optgroup key={g.label} label={g.label}>
+                  {g.items.map((x) => <option key={x.id} value={x.id}>{x.label} · {x.ran}</option>)}
+                </optgroup>
+              ))}
             </select>
             <span className="inline-flex items-center gap-4 rounded-full bg-adm-warning/18 px-8 py-2 text-11 font-medium text-adm-ink">
               <Sparkles size={11} aria-hidden="true" /> Simulated · not real users
@@ -1009,6 +1165,12 @@ export function SimulationBoardPage() {
         <p className="mt-16 text-13 text-adm-critical-ink">The iteration data could not be loaded.</p>
       ) : data && data.id === it.id ? (
         <>
+          {it.archived && (
+            <p data-sim-archived className="mt-12 flex items-start gap-6 rounded-8 bg-adm-hover px-10 py-6 text-12 text-adm-ink">
+              <Archive size={14} className="mt-1 shrink-0" aria-hidden="true" />
+              <span><b>Archived: Series A.</b> Made before the restart on 18 Dec 2026; kept for reference. The current run is {DEFAULT_ITERATION.label}.</span>
+            </p>
+          )}
           {it.model && <p data-sim-model className="mt-12 text-12 text-adm-ink-2">{it.model}</p>}
           <Board d={data.d} iterationLabel={it.label} />
         </>

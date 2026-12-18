@@ -1,0 +1,462 @@
+// Simulation board, Series B · Iteration 1 (baseline, J-entry in docs/WORK-JOURNAL.md): the restart of the
+// iterations. Same 10 personas, engine, rules and seed ("iter1") as Series A (../../iteration2/simulate.mjs), with:
+//   - the plan per persona from the brain's planForBadState (explicit bad state, iteration 2's pairing table);
+//   - the business owner's ORIGINAL playbook (slot 1 is a typed question; no chips change: this is a baseline);
+//   - data sources as the new input: each persona's connected sources (./sources.mjs, an assumption), a seeded signal
+//     series from src/admin/data/simulation/personaSignals.ts, and the brain's decideFromSignals
+//     (src/admin/data/signalRules.ts) run every chapter on the recent signals, under the persona's consent.
+// The brain's decisions enter ONLY where it says so: insight cards carry its insight text; a dose-down shortens the
+// chapter (so the existing chapter-length vs persona-limit play rule sees it); its reminder time moves the reminder
+// (so the existing reminder-clash rule sees it); missing data adds a typed ask. Persona response rules are unchanged.
+// A control (same everything, no data sources) is run for attribution; it must equal Series A iteration 2's control.
+// Deterministic: seeded rolls, written rules, no AI playing personas. Run from the repo root:
+//   node docs/simulation/board/series-b/iteration1/simulate.mjs           (writes)
+//   node docs/simulation/board/series-b/iteration1/simulate.mjs --check   (reruns and compares, writes nothing)
+//   -> docs/simulation/board/series-b/iteration1/sim.json, control.json and src/admin/data/simulation/seriesB-iteration1.json
+import { readFileSync, writeFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { createServer } from 'vite'
+import { T, AGENTS, slotOf } from '../../v4/templates.mjs'
+import { PERSONAS } from '../../v4/personas.mjs'
+import { BAD_STATES } from '../../iteration2/badStates.mjs'
+import { SOURCES } from './sources.mjs'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const v4 = resolve(here, '../../v4')
+const root = resolve(here, '../../../../..')
+const brain = JSON.parse(readFileSync(resolve(v4, 'brain.json'), 'utf8'))
+const BO = JSON.parse(readFileSync(resolve(v4, 'bo-actions.json'), 'utf8'))
+const server = await createServer({ root, configFile: resolve(root, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' })
+const { steer } = await server.ssrLoadModule('/src/admin/data/checkInSteer.ts')
+const { TOLERANCE_DAYS } = await server.ssrLoadModule('/src/admin/data/chapterRepetition.ts')
+const { flipFacts } = await server.ssrLoadModule('/src/v14/proto/scenarioGraph.ts')
+const { planForBadState } = await server.ssrLoadModule('/src/admin/data/badStatePlan.ts')
+const { akps, norm } = await server.ssrLoadModule('/src/admin/data/akps.ts')
+const { simulatedSignals } = await server.ssrLoadModule('/src/admin/data/simulation/personaSignals.ts')
+const { decideFromSignals, ruleById } = await server.ssrLoadModule('/src/admin/data/signalRules.ts')
+const { routineOf, clashes, hhmm } = await server.ssrLoadModule('/src/admin/data/simulation/timeline.ts')
+const FAM = { script: 'Script', voice: 'Voice', music: 'Music', image: 'Image' }
+const byNorm = new Map()
+for (const a of akps()) if (!byNorm.has(norm(a.name))) byNorm.set(norm(a.name), a)
+const leadAkpOf = (name) => { const a = byNorm.get(norm(name)); return a ? { id: a.id, name: a.name, family: a.family, dim: FAM[a.family] ?? a.family } : null }
+
+/* ---------- the plan of each bad state (from the brain) ---------- */
+const shapeKey = (b) => `${b.goal}|${b.severity}|${b.trigger}`
+const PLANS = {}
+for (const b of Object.values(BAD_STATES)) {
+  const key = shapeKey(b)
+  if (PLANS[key]) continue
+  const f = flipFacts(b.goal, { severity: b.severity, trigger: b.trigger })
+  const bp = planForBadState({ flipId: b.flipId, severity: b.severity, trigger: b.trigger })
+  if (bp.flipChapter !== f.flipChapter) throw new Error(`flip chapter disagrees for ${key}`)
+  const leadAkps = {}
+  for (const c of f.chapters) leadAkps[c.lead] = leadAkpOf(c.lead)
+  PLANS[key] = {
+    ...f, key, goal: b.goal, severity: b.severity, trigger: b.trigger, triggerLabel: bp.trigger?.label ?? null,
+    start: bp.start, difficulty: bp.difficulty, planStages: bp.stages,
+    leadsByLayer: Object.fromEntries(Object.entries(bp.leads).map(([l, xs]) => [l, xs.map((x) => x.name)])),
+    leadAkps, kit: brain.plans[b.goal].kit,
+  }
+}
+await server.close()
+
+/* ---------- seeded rolls (identical to iteration 1, seed "iter1") ---------- */
+function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 }
+function roll(key) { let t = (hash('iter1|' + key) + 0x6d2b79f5) >>> 0; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return Math.round((((t ^ (t >>> 14)) >>> 0) / 4294967296) * 1000) / 1000 }
+const r2 = (x) => Math.round(x * 100) / 100
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x))
+
+/* ---------- mapping: business-owner chapters (1-20) onto N brain chapters ----------
+ * Iteration 1's rule, generalised to any N per stage:
+ *  - a stage with no brain chapters (a mild start begins past it) hands its business-owner chapters to the next stage;
+ *  - n >= m (brain chapters >= business-owner chapters): iteration 1's rule unchanged (extra chapters repeat the one
+ *    before: deloads first, then the most revisited, earliest on a tie; never a stage's first or last chapter);
+ *  - n < m: brain chapter i takes business-owner chapters floor(i·m/n) .. floor((i+1)·m/n)−1 ("merge"), in order.
+ * Every business-owner chapter therefore lands on at least one brain chapter, and chapter 20 on the flip chapter. */
+const BO_STAGE = { mood: [1, 7], habit: [8, 14], skill: [15, 20] }
+export function mapPlan(plan) {
+  const map = {}
+  let carry = []
+  for (const layer of ['mood', 'habit', 'skill']) {
+    const chs = plan.chapters.filter((c) => c.layer === layer)
+    const [a, b] = BO_STAGE[layer]
+    const bos = [...carry, ...Array.from({ length: b - a + 1 }, (_, i) => a + i)]
+    if (!chs.length) { carry = bos; continue }
+    carry = []
+    const m = bos.length, n = chs.length
+    if (n >= m) {
+      const k = n - m
+      const cand = chs.slice(1, -1).map((c, i) => ({ c, i })).sort((x, y) => (y.c.kind === 'deload') - (x.c.kind === 'deload') || y.c.revisits - x.c.revisits || x.c.n - y.c.n)
+      const rep = new Set(cand.slice(0, k).map((x) => x.c.n))
+      let i = -1
+      for (const c of chs) { const r = rep.has(c.n); if (!r) i++; map[c.n] = { bo: bos[i], repeat: r, why: r ? (c.kind === 'deload' ? 'deload' : 'revisit') : 'advance' } }
+    } else {
+      chs.forEach((c, i) => {
+        const group = bos.slice(Math.floor((i * m) / n), Math.floor(((i + 1) * m) / n))
+        map[c.n] = group.length > 1 ? { bo: group[0], bos: group, repeat: false, why: 'merge' } : { bo: group[0], repeat: false, why: 'advance' }
+      })
+    }
+  }
+  if (carry.length) throw new Error('business-owner chapters left without a brain chapter')
+  return map
+}
+const bosOf = (m) => m.bos ?? [m.bo]
+
+/* ---------- AKPs (unchanged) ---------- */
+const TW = Object.fromEntries(brain.tweaks.map((t) => [t.label, t]))
+function offerTweaks(flip, applied) {
+  const want = flip === 'sleep' || flip === 'anxiety' ? ['Fewer words, slower voice', 'Slower music', 'Softer bed: pink noise', 'Longer exhale, no holds', 'Warmer, lower voice'] : ['Fewer words, slower voice', 'Steadier pulse', 'Softer bed: felt piano', 'Warmer, lower voice', 'Clearer voice']
+  return want.filter((l) => !applied.some((a) => a.label === l)).slice(0, 3).map((l) => TW[l])
+}
+function chapterAkps(plan, ch, lead, tweaks) {
+  const out = []
+  const la = plan.leadAkps[lead]
+  out.push(la ? { dim: 'Script', id: la.id, name: la.name, src: 'lead' } : { dim: 'Script', id: null, name: lead, src: 'missing' })
+  for (const k of plan.kit.filter((x) => x.dim !== 'Script')) {
+    const t = [...tweaks].reverse().find((x) => x.dim === k.dim && k.dim !== 'Script')
+    out.push(t ? { dim: t.dim, id: t.id, name: t.name, src: 'tweak', replaced: k.id } : { ...k, src: 'kit' })
+  }
+  for (const t of tweaks.filter((x) => x.dim === 'Script')) out.push({ dim: 'Script', id: t.id, name: t.name, src: 'tweak' })
+  if ((plan.goal ?? plan.key) === 'sleep' && ch === 1) for (const n of brain.sleepCh1.nodes) if (!out.some((o) => o.id === n.id)) out.push({ dim: n.dim, id: n.id, name: n.name, src: 'ch1graph' })
+  return out
+}
+
+function render(tpl, v, flip) {
+  return tpl.replace(/\[\[(.*?)\|\|(.*?)\]\]/g, (_, s, o) => (flip === 'sleep' ? s : o)).replace(/\{(\w+)\}/g, (_, k) => (v[k] ?? `{${k}}`)).replace(/^./, (c) => c.toUpperCase())
+}
+const mood = (h) => (h.length ? h[h.length - 1] : null)
+
+/* ---------- the brain's data-source decisions for one chapter ---------- */
+// Journey day 1 is Monday 5 Jan 2026 (the board's own assumption in toThread.ts).
+const DAY1 = Date.UTC(2026, 0, 5)
+const dateOf = (dayN) => new Date(DAY1 + (dayN - 1) * 86400000).toISOString().slice(0, 10)
+const dayNOf = (date) => Math.round((Date.parse(`${date}T00:00:00Z`) - DAY1) / 86400000) + 1
+// The signals each rule reads (from signalRules.ts), so Behind the scenes can show the values that caused it.
+const RULE_SIGNALS = {
+  'late-workout': ['training.late_workout', 'sleep.latency'], 'late-tasks': ['tasks.late_open', 'tasks.overdue'], 'late-events': ['calendar.late_events'],
+  'high-stress': ['stress.level'], 'low-energy': ['energy.bodyBattery'], 'poor-recovery': ['hrv.rmssd', 'hr.resting'], 'dose-down': ['energy.bodyBattery', 'hrv.rmssd', 'hr.resting'],
+  'already-ok': ['sleep.duration', 'sleep.latency'], missing: [],
+}
+function brainDecide(P, data, dayN, minutes, history) {
+  const today = dateOf(dayN)
+  const r = routineOf(P)
+  const lastH = mood(history)
+  // "I'm already ok": the person's own last after-chapter score of 7 or more counts as saying they feel ok (our reading).
+  const selfReport = lastH && lastH.after >= 7 ? { feeling: 'ok' } : undefined
+  const readings = data.readings.filter((x) => x.day <= today)
+  const dec = decideFromSignals({ now: `${today}T${hhmm(r.chat)}:00`, readings, consent: data.consent, badState: data.badState, selfReport, nextChapterMinutes: minutes, usualReminder: r.reminder })
+  const t0 = Date.parse(`${today}T00:00:00Z`)
+  const usable = readings.filter((x) => data.consent[x.source] === 'connected' && t0 - Date.parse(`${x.day}T00:00:00Z`) < 7 * 86400000)
+  const vals = (ids) => usable.filter((x) => ids.includes(x.signal)).map((x) => ({ signal: x.signal, source: x.source, day: x.day, value: x.value, ...(x.clock === undefined ? {} : { clock: hhmm(x.clock) }) }))
+  const decisions = []
+  for (const i of dec.insights) decisions.push({ type: 'insight', rule: i.rule, label: ruleById(i.rule).label, text: i.text, trigger: i.triggerLabel, effect: '', values: vals(RULE_SIGNALS[i.rule] ?? []) })
+  if (dec.adjustment.doseDown) decisions.push({ type: 'dose-down', rule: 'dose-down', label: ruleById('dose-down').label, text: `Next chapter shorter: ${dec.adjustment.reasons.join(', ')}.`, effect: `${minutes} → ${dec.adjustment.minutes} min`, values: vals(RULE_SIGNALS['dose-down']) })
+  if (dec.reminder.at !== r.reminder) {
+    const late = /late commitments/.test(dec.reminder.why)
+    decisions.push({ type: 'reminder', rule: 'reminder', label: ruleById('reminder').label, text: dec.reminder.why, effect: `Reminder at ${hhmm(dec.reminder.at)} instead of ${hhmm(r.reminder)}`, values: vals(late ? ['calendar.late_events'] : ['sleep.duration']).filter((x) => x.clock) })
+  }
+  if (dec.missing.action === 'ask') decisions.push({ type: 'missing', rule: 'missing', label: ruleById('missing').label, text: dec.missing.text, effect: 'A typed ask added before the chapter', values: [], stale: dec.missing.staleSources })
+  if (dec.alreadyOk) decisions.push({ type: 'already-ok', rule: 'already-ok', label: ruleById('already-ok').label, text: dec.alreadyOk.text, effect: `Signals ${dec.alreadyOk.signals} → ${dec.alreadyOk.action} (a statement; no persona rule picks maintenance, so the plan continues)`, values: vals(RULE_SIGNALS['already-ok']), selfReport: `last after-chapter score ${lastH.after}` })
+  return { day: dayN, date: today, used: dec.usedSources, ignored: dec.ignoredSources, decisions, reminderAt: dec.reminder.at, insights: dec.insights, doseDown: dec.adjustment.doseDown ? dec.adjustment.minutes : null, missing: dec.missing.action === 'ask' ? dec.missing.text : null, alreadyOk: dec.alreadyOk?.text ?? null, summary: dataSummary(usable) }
+}
+const avg = (xs) => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null)
+function dataSummary(usable) {
+  const lines = []
+  const sleep = usable.filter((x) => x.signal === 'sleep.duration').map((x) => x.value)
+  if (sleep.length) lines.push(`Sleep, last ${sleep.length} nights: ${Math.floor(avg(sleep) / 60)} h ${avg(sleep) % 60} min on average`)
+  const ev = usable.filter((x) => x.signal === 'calendar.late_events').reduce((t, x) => t + x.value, 0)
+  if (usable.some((x) => x.signal === 'calendar.late_events')) lines.push(`Calendar: ${ev} commitment${ev === 1 ? '' : 's'} past 21:00 this week`)
+  const lo = usable.filter((x) => x.signal === 'tasks.late_open' && x.value >= 1).length
+  if (usable.some((x) => x.signal === 'tasks.late_open')) lines.push(`Todoist: tasks open at 23:00 on ${lo} night${lo === 1 ? '' : 's'}`)
+  return lines
+}
+
+/* ---------- one persona; `data` is null (no data sources: the control) or the persona's consent and signal series ---------- */
+function run(P, plan, playbook, data = null) {
+  const map = mapPlan(plan)
+  const st = { tweaks: [], history: [], played: 0, day: 0, nextMinutes: null, nextLead: null }
+  const chapters = []
+  let end = null
+  for (const c of plan.chapters) {
+    const ch = c.n
+    const next = plan.chapters.find((x) => x.n === ch + 1)
+    const lead = st.nextLead ?? c.lead
+    let minutes = st.nextMinutes ?? c.minutes
+    const brainFacts = { lead: c.lead, minutes: c.minutes, kind: c.kind, day: c.day, layer: c.layer, revisits: c.revisits }
+    // Data sources (Series B): the brain decides on the recent signals before the chapter is offered.
+    const bd = data ? brainDecide(P, data, c.day + st.day, minutes, st.history) : null
+    if (bd && bd.doseDown !== null) minutes = bd.doseDown
+    const remAt = bd ? bd.reminderAt : null
+    // The clash penalty stays a persona trait (Siti attends to nothing in the kids' bedtime); the brain's reminder time decides whether the reminder lands in it.
+    const clash = bd ? !!P.clash && clashes(routineOf(P), remAt) : !!P.clash
+    const steered = { lead: lead !== c.lead ? lead : null, minutes: minutes !== c.minutes ? minutes : null }
+    st.nextLead = null; st.nextMinutes = null
+    const m = map[ch]
+    const group = bosOf(m)
+    // A merged chapter runs every Before action of its business-owner chapters in order, then every After action.
+    const inGroup = BO.filter((a) => group.includes(a.chapter))
+    const acts = group.length > 1 ? [...inGroup.filter((a) => a.window === 'Before'), ...inGroup.filter((a) => a.window !== 'Before')] : inGroup
+    const akps = chapterAkps(plan, ch, lead, st.tweaks)
+    const last = mood(st.history)
+    const sent = last ? (last.after - last.before >= 1 ? 'pos' : last.after - last.before <= -1 ? 'neg' : 'neu') : 'neu'
+    const v = { name: P.name, ch, lead, min: minutes, kind: c.kind, nch: next ? next.n : ch, nlead: next ? next.lead : 'maintenance', nmin: next ? next.minutes : '', bad: plan.bad.toLowerCase(), good: plan.good.toLowerCase() }
+    const log = []
+    let asks = 0, unansweredBefore = 0
+    let pl = null
+    let checkin = null
+    const playDecide = () => {
+      let p = P.play - 0.1 * unansweredBefore - (minutes > P.maxMin ? 0.12 : 0) + (c.kind === 'deload' ? 0.05 : 0)
+      const shiftWeek = P.shifts && Math.floor((c.day - 1) / 7) % 2 === 1
+      if (shiftWeek) p -= 0.15
+      p = r2(clamp(p, 0.05, 0.97))
+      const attempts = []
+      for (let i = 0; i <= TOLERANCE_DAYS; i++) {
+        const pi = i === 0 ? p : r2(clamp(p + 0.05 - (clash ? 0.1 : 0), 0.05, 0.97))
+        const r = roll(`${P.id}|${ch}|play|${i}`)
+        attempts.push({ day: c.day + st.day + i, p: pi, roll: r, ok: r < pi })
+        if (r < pi) break
+      }
+      const ok = attempts.at(-1).ok
+      st.day += attempts.length - 1
+      const parts = [`base play ${P.play}`]
+      if (unansweredBefore) parts.push(`−0.10 × ${unansweredBefore} unanswered before-chapter question(s)`)
+      if (minutes > P.maxMin) parts.push(`−0.12 (${minutes} min > ${P.maxMin} min)`)
+      if (c.kind === 'deload') parts.push('+0.05 deload')
+      if (shiftWeek) parts.push('−0.15 night-shift week')
+      return { p, attempts, ok, rule: parts.join(', ') + ` = ${p}; after a miss, a reminder next day at p ${clash ? '+0.05 −0.10 (reminder at kids’ bedtime)' : '+0.05'}${bd && P.clash && !clash ? ` (the brain moved the reminder to ${hhmm(remAt)}, outside the kids’ bedtime, so no clash)` : ''}; more than ${TOLERANCE_DAYS} missed days in a row (brain TOLERANCE_DAYS) ends the journey` }
+    }
+    if (bd?.alreadyOk) log.push({ id: 'DS-ok', slot: 1, window: 'Before', agent: AGENTS.SC ?? 'State & Context', ui: 'say', text: bd.alreadyOk, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement from the brain’s “I’m already ok” check.' }, sys: 'data already-ok', brain: 'already-ok' })
+    if (bd?.missing) {
+      // Missing data adds a typed ask (the brain's rule); the persona answers it by the existing typed-question rule.
+      asks++
+      const r = roll(`${P.id}|${ch}|missing`)
+      const ok = r < P.talk
+      const e = { id: 'DS-missing', slot: 1, window: 'Before', agent: 'State & Context', ui: 'typed', text: bd.missing, akps: [], brain: 'missing' }
+      e.reply = ok ? { t: P.bank.typed[sent][Math.floor(roll(`${P.id}|${ch}|missing|txt`) * 2)], kind: 'typed', rule: `typed question (data ask): answers if roll < talk ${P.talk}`, roll: r, thr: P.talk } : { t: null, kind: 'none', rule: `typed question (data ask): answers if roll < talk ${P.talk}`, roll: r, thr: P.talk }
+      e.sys = `data missing → typed ask → ${ok ? 'answered' : 'no reply'}`
+      if (!ok) unansweredBefore++
+      log.push(e)
+    }
+    for (const a of acts) {
+      const slot = slotOf(a.id)
+      let [ag, ui, tpl, opts] = T[a.id]
+      const sayMore = false // Series B · Iteration 1 is a baseline: the original playbook, slot 1 stays typed.
+      const e = { id: a.id, slot, window: a.window, agent: AGENTS[ag], ui, text: render(tpl, v, P.flip), akps: [] }
+      if (slot === 3) {
+        e.akps = akps.filter((k) => k.src !== 'ch1graph').map((k) => k.id ?? k.name)
+        e.sys = `confirm ch${ch} lead=${lead} min=${minutes} kind=${c.kind}${bd && bd.doseDown !== null ? ' (brain dose-down)' : ''}`
+        e.opts = opts
+        if (pl) {
+          // A merged chapter's later confirm: the chapter is already decided, so no new roll.
+          e.reply = pl.attempts[0].ok ? { t: 'Ready', kind: 'tap', rule: 'merged chapter: same play decision as its first confirm (no new roll)' } : { t: null, kind: 'none', rule: 'merged chapter: same play decision as its first confirm (no new roll)' }
+          log.push(e); continue
+        }
+        pl = playDecide()
+        const first = pl.attempts[0]
+        e.reply = first.ok ? { t: 'Ready', kind: 'tap', rule: `play rule: ${pl.rule}`, roll: first.roll, thr: first.p } : { t: null, kind: 'none', rule: `play rule: ${pl.rule}`, roll: first.roll, thr: first.p }
+        log.push(e); continue
+      }
+      if (['say', 'next', 'insight', 'data', 'flip'].includes(ui)) {
+        e.reply = { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }
+        if (ui === 'next') { e.akps = next ? [plan.leadAkps[next.lead]?.id ?? next.lead] : []; e.sys = `queue ch${v.nch} lead=${v.nlead} min=${v.nmin}` }
+        if (ui === 'insight' || ui === 'data') e.card = card(st, plan, ui, bd)
+        if (ui === 'flip') e.sys = `flip ${plan.flip} at ch${ch}`
+        if (!e.sys) e.sys = `${ui} a${a.id}`
+        if (slot >= 4 && pl && !pl.ok) continue
+        log.push(e); continue
+      }
+      if (slot >= 4 && pl && !pl.ok) continue
+      asks++
+      const r = roll(`${P.id}|${ch}|${a.id}`)
+      let thr, ruleTxt, reply = null, more = null
+      if (ui === 'typed') { thr = P.talk; ruleTxt = `typed question: answers if roll < talk ${P.talk}` }
+      else if (ui === 'chips') { thr = r2(clamp(P.tap - 0.07 * (asks - 1), 0.05, 0.97)); ruleTxt = `chips: answers if roll < tap ${P.tap} − 0.07 × ${asks - 1} earlier question(s) this chapter = ${thr}` }
+      else if (ui === 'rating') { thr = P.tap; ruleTxt = `rating card: answers if roll < tap ${P.tap}` }
+      else if (ui === 'change') { thr = P.tap; ruleTxt = `change sheet (max 3): taps if roll < tap ${P.tap}; which one: “Fewer words” if the persona prefers it and it is offered, else the option at index floor(roll2 × 4) (index 3 = keep as is)` }
+      if (sayMore) ruleTxt += `; then “say more” (optional, never waited on): types if roll3 < talk ${P.talk}`
+      if (ui === 'rating' && checkin) {
+        // A merged chapter's later rating card shows the chapter's one check-in (the brain takes one per chapter).
+        e.checkin = checkin
+        e.reply = { t: `${checkin.before} → ${checkin.after}`, kind: 'tap', rule: 'merged chapter: the brain takes one check-in per chapter; this card shows it (no new roll)' }
+        e.sys = `rating a${a.id} → same check-in`
+        log.push(e); continue
+      }
+      const ok = r < thr
+      if (ui === 'typed' && ok) reply = P.bank.typed[sent][Math.floor(roll(`${P.id}|${ch}|${a.id}|txt`) * 2)]
+      if (ui === 'chips' && ok) reply = opts[Math.floor(roll(`${P.id}|${ch}|${a.id}|opt`) * opts.length)]
+      if (sayMore && ok) {
+        const r3 = roll(`${P.id}|${ch}|${a.id}|more`)
+        if (r3 < P.talk) more = P.bank.typed[sent][Math.floor(roll(`${P.id}|${ch}|${a.id}|txt`) * 2)]
+        e.more = { roll: r3, thr: P.talk, typed: !!more }
+      }
+      if (ui === 'change') {
+        const offer = offerTweaks(P.flip, st.tweaks)
+        e.offer = offer.map((t) => ({ label: t.label, id: t.id, name: t.name, dim: t.dim }))
+        e.akps = offer.map((t) => t.id)
+        if (ok) {
+          const r2b = roll(`${P.id}|${ch}|${a.id}|pick`)
+          const pick = P.fewerWords && offer.find((t) => t.label.startsWith('Fewer words')) ? offer.find((t) => t.label.startsWith('Fewer words')) : offer[Math.floor(r2b * 4)]
+          if (pick) { st.tweaks.push({ ...pick, ch }); reply = pick.label; e.swap = { id: pick.id, name: pick.name, dim: pick.dim } } else reply = 'Keep as is'
+        }
+      }
+      if (ui === 'rating' && ok) {
+        const b = clamp(Math.round(P.mood0 + P.gain * st.played + (roll(`${P.id}|${ch}|b`) - 0.5) * 2), 0, 10)
+        const aft = clamp(Math.round(b + P.lift + (roll(`${P.id}|${ch}|d`) - 0.5) * 3), 0, 10)
+        const d = aft - b
+        e.checkin = checkin = { before: b, after: aft }
+        reply = `${b} → ${aft} · ${P.bank.note[d >= 1 ? 'pos' : d <= -1 ? 'neg' : 'neu']}`
+        st.history.push({ chapter: ch, before: b, after: aft, lead: plan.leadAkps[lead]?.id ?? lead })
+      }
+      if (ui === 'chips' && ok && a.id === '100') reply = opts[0]
+      e.reply = ok ? { t: more ? `${reply} · “${more}”` : reply, kind: ui === 'typed' ? 'typed' : 'tap', rule: ruleTxt, roll: r, thr } : { t: null, kind: 'none', rule: ruleTxt, roll: r, thr }
+      e.sys = `${ui}${sayMore ? '+say more' : ''} a${a.id} → ${ok ? (more ? 'answered + said more' : 'answered') : 'no reply'}`
+      if (!ok && slot <= 2) unansweredBefore++
+      log.push(e)
+    }
+    const play = { attempts: pl.attempts, ok: pl.ok, rule: pl.rule, p: pl.p, minutes }
+    let steerOut = null
+    if (pl.ok) {
+      st.played++
+      const ci = log.find((x) => x.checkin)
+      if (ci && next) {
+        const alternates = [...new Set(plan.chapters.filter((x) => x.layer === c.layer).map((x) => plan.leadAkps[x.lead]?.id ?? x.lead))]
+        const nameOf = (id) => Object.values(plan.leadAkps).find((x) => x && x.id === id)?.name ?? id
+        const s = steer(st.history, { next: { chapter: next.n, minutes: next.minutes, lead: plan.leadAkps[next.lead]?.id ?? next.lead, skipRepeat: false }, alternates, leadName: nameOf })
+        steerOut = { change: s.change, sentence: s.sentence, rule: s.rule }
+        if (s.change === 'dose-down') st.nextMinutes = s.next.minutes
+        if (s.change === 'swap') st.nextLead = Object.keys(plan.leadAkps).find((k) => plan.leadAkps[k]?.id === s.next.lead) ?? next.lead
+        if (s.change === 'referral') {
+          const H = st.history, L = H.at(-1), Pv = H.at(-2)
+          const why = Pv && Pv.after <= 2 && L.after <= 2 ? `after-chapter mood ≤ 2 twice in a row (${Pv.after}, ${L.after})` : `after-chapter mood falling three check-ins running (${H.slice(-3).map((x) => x.after).join(' → ')})`
+          steerOut.why = why
+          end = { outcome: 'care', ch, rule: `brain steer() referral: ${why}` }
+        }
+      } else if (!ci) steerOut = { change: 'none', sentence: 'No check-in answered, so the brain has nothing to steer on; the plan holds.', rule: 'no check-in' }
+    } else {
+      end = { outcome: 'drop', ch, rule: `missed ${pl.attempts.length} days in a row (> brain TOLERANCE_DAYS ${TOLERANCE_DAYS}); ${pl.rule.split(';')[0]}` }
+    }
+    const reminders = pl.attempts.slice(1).map((x, i) => ({ agent: AGENTS.RM, text: bd ? `Your chapter is waiting whenever you are. (sent at ${hhmm(remAt)}, day ${x.day})` : P.clash ? `Your chapter is waiting whenever you are. (sent at 21:00, day ${x.day})` : `Your chapter is waiting whenever you are. (day ${x.day})`, day: x.day, n: i + 1 }))
+    const asked = log.filter((x) => x.reply && x.reply.kind !== 'n/a')
+    const answered = asked.filter((x) => x.reply.kind !== 'none')
+    const boTitle = [...new Set(group.map((g) => BO.find((x) => x.chapter === g).chapterTitle))].join(' + ')
+    const dataOut = bd ? { day: bd.day, date: bd.date, used: bd.used, ignored: bd.ignored, decisions: bd.decisions.map((x) => {
+      if (x.type === 'insight') { const shown = log.some((e) => e.card?.brain?.some((b) => b.rule === x.rule)); return { ...x, shown, effect: shown ? 'Shown on this chapter’s insight card' : 'Not shown: the playbook has no insight card in this chapter' } }
+      if (x.type === 'reminder') return { ...x, shown: reminders.length > 0, effect: `${x.effect}${reminders.length ? ` (${reminders.length} reminder${reminders.length === 1 ? '' : 's'} sent)` : ' (no reminder needed this chapter)'}` }
+      return { ...x, shown: true }
+    }) } : undefined
+    chapters.push({ n: ch, brain: brainFacts, steered, bo: m, boTitle, akps, log, reminders, play, steer: steerOut, asked: asked.length, answered: answered.length, cont: !end && ch < plan.flipChapter, ...(dataOut ? { data: dataOut } : {}) })
+    if (end) break
+    if (ch === plan.flipChapter) { end = { outcome: 'flip', ch, rule: `played the brain plan's StateFlip chapter (${plan.flipChapter})` }; break }
+  }
+  return { chapters, end, tweaks: st.tweaks }
+}
+
+function card(st, plan, ui, bd = null) {
+  // Series B: an insight card carries the brain's insight text when the signals gave one; a data card adds the signal summary.
+  if (ui === 'insight' && bd?.insights.length) return { kind: 'insight', lines: bd.insights.map((i) => i.text), brain: bd.insights.map((i) => ({ rule: i.rule, trigger: i.triggerLabel, sources: i.sources })) }
+  const base = cardBase(st, plan, ui)
+  if (ui === 'data' && bd?.summary.length) return { ...base, lines: [...base.lines.filter((l) => !/wearable readings are not simulated/.test(l)), ...bd.summary.map((l) => `${l} (simulated)`)], sources: bd.used }
+  return base
+}
+function cardBase(st, plan, ui) {
+  const h = st.history
+  if (!h.length) return { kind: ui, lines: ['No check-ins answered yet, so there is nothing of yours to show. (Iteration 2 shows only simulated check-ins; wearable readings are not simulated.)'] }
+  if (ui === 'data') return { kind: 'data', series: h.map((x) => [x.chapter, x.before, x.after]), lines: [`${h.length} check-ins; first ${h[0].before}→${h[0].after}, latest ${h.at(-1).before}→${h.at(-1).after} (0–10, simulated).`] }
+  const by = {}
+  for (const x of h) (by[x.lead] ??= []).push(x.after - x.before)
+  const rows = Object.entries(by).map(([id, ds]) => ({ id, name: Object.values(plan.leadAkps).find((a) => a && a.id === id)?.name ?? id, avg: r2(ds.reduce((s, d) => s + d, 0) / ds.length), n: ds.length })).sort((a, b) => b.avg - a.avg)
+  return { kind: 'insight', rows, lines: [`Helped most: ${rows[0].name} (${rows[0].id}), average +${rows[0].avg} over ${rows[0].n} check-in(s) (simulated).`] }
+}
+
+/* ---------- engine check: iteration 1's plans + playbook through this engine reproduce iteration1.json ---------- */
+const it1 = JSON.parse(readFileSync(resolve(root, 'src/admin/data/simulation/iteration1.json'), 'utf8'))
+for (const P of PERSONAS) {
+  const pl = { ...brain.plans[P.flip], goal: P.flip }
+  const r = run(P, pl, 'iter1')
+  const ref = it1.personas.find((x) => x.id === P.id)
+  const strip = (cs) => JSON.stringify(cs.map((c) => ({ ...c, play: { ...c.play, akps: undefined } })))
+  if (JSON.stringify(r.end) !== JSON.stringify(ref.end) || strip(r.chapters) !== strip(ref.chapters)) throw new Error(`engine check failed for ${P.id}`)
+}
+console.log('engine check: iteration 1 reproduced exactly for all 10 personas')
+
+/* ---------- the runs ---------- */
+// Each persona's signal series: one seeded series from 7 days before day 1 to day 120 (personaSignals.ts), with
+// the persona's own sync gap applied. Consent is applied by the brain (paused / unconnected give nothing).
+const SERIES_END = dateOf(120)
+const SERIES_DAYS = 127
+const dataOf = (P, b) => {
+  const s = SOURCES[P.id]
+  const badState = { flipId: b.flipId, severity: b.severity, trigger: b.trigger }
+  let readings = s.sources.length ? simulatedSignals({ id: P.id, badState, sources: s.sources }, SERIES_END, SERIES_DAYS) : []
+  if (s.syncGap === 'shift-weeks') readings = readings.filter((x) => { const n = dayNOf(x.day); return n < 1 || Math.floor((n - 1) / 7) % 2 === 0 })
+  return { sources: s.sources, consent: s.consent, badState, readings }
+}
+const persona = (P, withData) => {
+  const b = BAD_STATES[P.id]
+  const plan = PLANS[shapeKey(b)]
+  const data = withData ? dataOf(P, b) : null
+  const r = run(P, plan, 'iter1', data)
+  return {
+    ...P, bank: undefined,
+    badState: { flipId: b.flipId, severity: b.severity, trigger: b.trigger, triggerLabel: plan.triggerLabel, why: b.why },
+    plan: { key: plan.key, flip: plan.flip, title: plan.title, flipChapter: plan.flipChapter, planChapters: plan.planChapters, days: plan.days, start: plan.start, difficulty: plan.difficulty },
+    ...(withData ? { sources: SOURCES[P.id].sources, consent: SOURCES[P.id].consent, sourcesWhy: SOURCES[P.id].why, ...(SOURCES[P.id].syncGap ? { syncGap: SOURCES[P.id].syncGap } : {}) } : {}),
+    ...r,
+  }
+}
+const main = PERSONAS.map((P) => persona(P, true))
+const control = PERSONAS.map((P) => persona(P, false))
+
+/* ---------- control check: no data sources = Series A iteration 2's control, exactly ---------- */
+const a2c = JSON.parse(readFileSync(resolve(root, 'docs/simulation/board/iteration2/control.json'), 'utf8'))
+for (const p of control) {
+  const ref = a2c.personas.find((x) => x.id === p.id)
+  if (JSON.stringify(p.end) !== JSON.stringify(ref.end) || JSON.stringify(p.chapters) !== JSON.stringify(ref.chapters)) throw new Error(`control check failed for ${p.id}`)
+}
+console.log('control check: no data sources reproduces Series A iteration 2-control exactly for all 10 personas')
+
+const usedShapes = [...new Set(main.map((p) => p.plan.key))]
+const coverage = BO.map((a) => {
+  const planned = {}
+  for (const k of usedShapes) { const mp = mapPlan(PLANS[k]); planned[k] = Object.keys(mp).filter((n) => bosOf(mp[n]).includes(a.chapter)).map(Number) }
+  const reached = main.filter((p) => p.chapters.some((c) => c.log.some((e) => e.id === a.id))).map((p) => p.id)
+  return { id: a.id, chapter: a.chapter, stage: a.stage, window: a.window, action: a.action, rationale: a.rationale, uiux: a.uiux, agent: AGENTS[T[a.id][0]], ui: T[a.id][1], planned, reached }
+})
+for (const k of usedShapes) { const n = coverage.filter((c) => c.planned[k].length).length; if (n !== 100) throw new Error(`coverage ${n}/100 for ${k}`) }
+const tally = (ps) => {
+  const t = {}
+  for (const p of ps) for (const c of p.chapters) for (const e of c.log) if (e.reply && e.reply.kind !== 'n/a') { const k = e.brain ? `${e.ui} (data ask)` : e.ui; (t[k] ??= [0, 0])[1]++; if (e.reply.kind !== 'none') t[k][0]++ }
+  return t
+}
+const summaryOf = (p) => ({ id: p.id, end: p.end, played: p.chapters.filter((c) => c.play.ok).length, asked: p.chapters.reduce((s, c) => s + c.asked, 0), answered: p.chapters.reduce((s, c) => s + c.answered, 0) })
+const plans = Object.fromEntries(usedShapes.map((k) => { const p = PLANS[k]; return [k, { key: k, goal: p.goal, flip: p.flip, title: p.title, severity: p.severity, trigger: p.trigger, triggerLabel: p.triggerLabel, start: p.start, difficulty: p.difficulty, planChapters: p.planChapters, flipChapter: p.flipChapter, days: p.days, deloads: p.deloads, planStages: p.planStages, leadsByLayer: p.leadsByLayer, layers: p.chapters.map((c) => c.layer), kit: p.kit, leadAkps: p.leadAkps, map: mapPlan(p) }] }))
+const out = {
+  generated: 'Series B · Iteration 1 (baseline), seed "iter1", deterministic',
+  series: 'B',
+  brainSources: {
+    ...it1.brainSources,
+    plan: 'src/admin/data/badStatePlan.ts planForBadState({ flipId, severity, trigger }) with src/v14/proto/scenarioGraph.ts flipFacts (U296); one plan per bad state.',
+    signals: 'src/admin/data/simulation/personaSignals.ts simulatedSignals (seeded) per persona; src/admin/data/signalRules.ts decideFromSignals each chapter; src/admin/data/dataConsent.ts usableReadings (U299).',
+  },
+  dataSources: { note: 'ASSUMPTION: the sources each persona has connected are ours, read from their written story; every signal is simulated.', table: SOURCES },
+  plans, sleepCh1: brain.sleepCh1, tweaks: brain.tweaks, coverage,
+  control: { label: 'Series B · Iteration 1-control: the same personas, plans and playbook with no data sources (equal to Series A iteration 2-control). Not an iteration; used only to measure the data-source effect.', personas: control.map(summaryOf), byUi: tally(control) },
+  byUi: tally(main),
+  personas: main,
+}
+const json = JSON.stringify(out)
+const target = resolve(root, 'src/admin/data/simulation/seriesB-iteration1.json')
+if (process.argv.includes('--check')) {
+  // Same-seed determinism: a rerun must give byte-identical output to the committed data.
+  const same = readFileSync(target, 'utf8') === json
+  console.log(same ? 'check: identical to seriesB-iteration1.json' : 'check: DIFFERS from seriesB-iteration1.json')
+  process.exit(same ? 0 : 1)
+}
+writeFileSync(resolve(here, 'sim.json'), json)
+writeFileSync(resolve(here, 'control.json'), JSON.stringify({ generated: 'Series B · Iteration 1-control (no data sources), seed "iter1", deterministic', plans, personas: control }))
+writeFileSync(target, json)
+const types = {}
+for (const p of main) for (const c of p.chapters) for (const x of c.data?.decisions ?? []) types[x.type] = (types[x.type] ?? 0) + 1
+for (let i = 0; i < main.length; i++) { const p = main[i], q = control[i]; console.log(p.id.padEnd(6), p.plan.key.padEnd(30), '| ctrl', q.end.outcome, q.end.ch, '| B1', p.end.outcome, p.end.ch) }
+console.log('decisions', JSON.stringify(types), 'byUi', JSON.stringify(out.byUi), 'ctrl', JSON.stringify(out.control.byUi), 'bytes', json.length)

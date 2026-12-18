@@ -13,7 +13,7 @@ const P = (id: string) => d.personas.find((p) => p.id === id)!
 describe('iteration 2 data', () => {
   it('is registered and loads', async () => {
     const entry = ITERATIONS.find((x) => x.id === 'iteration-2')!
-    expect(entry.label).toBe('Iteration 2')
+    expect(entry.label).toBe('Series A (archived) · Iteration 2')
     const loaded = await entry.load()
     expect(loaded.personas.map((p) => p.id)).toEqual(it1.personas.map((p) => p.id))
   })

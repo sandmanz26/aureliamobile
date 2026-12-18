@@ -17,7 +17,16 @@ export interface Akp { dim: Dim; id: string; name: string; src?: string }
 export interface Reply { t: string | null; kind: 'none' | 'n/a' | 'tap' | 'typed'; rule: string; roll?: number; thr?: number }
 /** Iteration 2's chips-with-say-more: the optional typed add-on, rolled after a chip was tapped. */
 export interface SayMore { roll: number; thr: number; typed: boolean }
-export interface Card { kind: 'data' | 'insight'; lines: string[]; series?: number[][]; rows?: { id: string; name: string; avg: number; n: number }[] }
+export interface Card {
+  kind: 'data' | 'insight'
+  lines: string[]
+  series?: number[][]
+  rows?: { id: string; name: string; avg: number; n: number }[]
+  /** Series B: the brain's insights this card carries (rule id, the bad-state trigger it points at, the sources). */
+  brain?: { rule: string; trigger: string | null; sources: string[] }[]
+  /** Series B: the connected sources a data card's summary came from. */
+  sources?: string[]
+}
 export interface LogEntry {
   id: string
   slot: number
@@ -36,7 +45,25 @@ export interface LogEntry {
   /** Iteration 2: this was a typed question and is now chips with an optional “say more” field. */
   sayMore?: boolean
   more?: SayMore
+  /** Series B: this message was added by a brain decision from data sources (`missing` ask, `already-ok` check). */
+  brain?: 'missing' | 'already-ok'
 }
+/** Series B: one decision of decideFromSignals (signalRules.ts) in a chapter, with the signal values that caused it. */
+export type BrainDecisionType = 'insight' | 'dose-down' | 'reminder' | 'missing' | 'already-ok'
+export interface BrainDecision {
+  type: BrainDecisionType
+  rule: string
+  label: string
+  text: string
+  effect: string
+  values: { signal: string; source: string; day: string; value: number; clock?: string }[]
+  /** Whether the decision reached the person in this chapter (an insight only reaches them on an insight card). */
+  shown: boolean
+  trigger?: string | null
+  stale?: string[]
+  selfReport?: string
+}
+export interface ChapterData { day: number; date: string; used: string[]; ignored: string[]; decisions: BrainDecision[] }
 /** The business-owner chapter a brain chapter carries; `bos` when a short stage merges several into one (iteration 2). */
 export interface BoMap { bo: number; repeat: boolean; why: string; bos?: number[] }
 export interface Chapter {
@@ -53,6 +80,8 @@ export interface Chapter {
   asked: number
   answered: number
   cont: boolean
+  /** Series B: the brain's data-source decisions before this chapter. */
+  data?: ChapterData
 }
 export interface Persona {
   id: string
@@ -82,6 +111,10 @@ export interface Persona {
    */
   sources?: string[]
   signals?: Reading[]
+  /** Series B: consent per connected source, why we gave them these sources (an assumption), and a sync gap. */
+  consent?: Record<string, string>
+  sourcesWhy?: string
+  syncGap?: string
 }
 
 /** A persona's bad state for planForBadState (src/admin/data/badStatePlan.ts). */
@@ -130,21 +163,50 @@ export interface SimData {
   proposal?: { title: string; actions: string[]; chips: Record<string, string[]>; source: string }
   control?: ControlRun
   byUi?: UiTally
+  /** Series B on: which series the run belongs to, and the data-source assumption table. */
+  series?: 'B'
+  dataSources?: { note: string; table: Record<string, { sources: string[]; consent: Record<string, string>; why: string; syncGap?: string }> }
 }
 
-export interface IterationEntry { id: string; label: string; ran: string; /** One line on the brain model it was made with. */ model?: string; load: () => Promise<SimData> }
+/**
+ * The picker's registry. Series A (iterations 1 and 2, 17 Dec 2026) is archived: the product owner restarted the
+ * iterations from 1 on 18 Dec 2026 as Series B, with data sources as the new input. The first entry is the default.
+ */
+export interface IterationEntry {
+  id: string
+  label: string
+  /** Series B is current; Series A is kept, reachable under “Archived”. */
+  series: 'A' | 'B'
+  archived?: boolean
+  ran: string
+  /** One line on the brain model it was made with. */
+  model?: string
+  load: () => Promise<SimData>
+}
 
 export const ITERATIONS: IterationEntry[] = [
   {
+    id: 'series-b-iteration-1',
+    label: 'Series B · Iteration 1',
+    series: 'B',
+    ran: '18 Dec 2026 · seed “iter1”',
+    model: 'Baseline of Series B: the bad-state brain (planForBadState), the business owner’s original playbook (slot 1 typed), and data sources as the new input: each persona’s connected sources (our assumption), simulated signals, and decideFromSignals every chapter.',
+    load: () => import('./seriesB-iteration1.json?raw').then((m) => JSON.parse(m.default) as SimData),
+  },
+  {
     id: 'iteration-1',
-    label: 'Iteration 1',
+    label: 'Series A (archived) · Iteration 1',
+    series: 'A',
+    archived: true,
     ran: '17 Dec 2026 · seed “iter1”',
     model: 'Made with the previous brain model (all flips 40 chapters). Since U296 each StateFlip has its own length; iteration 2 will pair a bad state with each persona.',
     load: () => import('./iteration1.json?raw').then((m) => JSON.parse(m.default) as SimData),
   },
   {
     id: 'iteration-2',
-    label: 'Iteration 2',
+    label: 'Series A (archived) · Iteration 2',
+    series: 'A',
+    archived: true,
     ran: '17 Dec 2026 · seed “iter1”',
     model: 'Made with the bad-state brain (U296): each persona has a StateFlip, severity and trigger, and its own plan from planForBadState. One playbook change: slot 1’s typed question is now chips with an optional “say more”.',
     load: () => import('./iteration2.json?raw').then((m) => JSON.parse(m.default) as SimData),
@@ -152,6 +214,14 @@ export const ITERATIONS: IterationEntry[] = [
 ]
 
 export const loadIteration = (id: string) => (ITERATIONS.find((x) => x.id === id) ?? ITERATIONS[0]).load()
+/** The default when the board opens: the first current (not archived) run. */
+export const DEFAULT_ITERATION = ITERATIONS.find((x) => !x.archived) ?? ITERATIONS[0]
+/** The picker's groups: current runs first, then “Archived” (Series A). */
+export function iterationGroups(list: IterationEntry[] = ITERATIONS): { label: string; items: IterationEntry[] }[] {
+  const current = list.filter((x) => !x.archived)
+  const archived = list.filter((x) => x.archived)
+  return [{ label: 'Series B · current', items: current }, ...(archived.length ? [{ label: 'Archived · Series A', items: archived }] : [])]
+}
 
 /** Iteration 1's flip chapter: the previous brain model gave every StateFlip 40 (U296 changed that for later iterations). */
 export const FLIP_CHAPTER = 40
