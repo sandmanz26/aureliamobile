@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J419 | 2026-12-18 | [Simulation Board: Iteration 4th (a far larger AKP pool), not improved; one fix and Iteration 4th (rerun)](J419-iteration-4th-akp-pool-rerun.md) | The product owner (the business owner’s ask A164) | U312 |
 | J418 | 2026-12-18 | [Simulation Board: Iteration 3rd, five changes at once, against Iteration 2nd](J418-iteration-3rd-five-changes.md) | The product owner (with the business owner’s screenshots and ideas) | U311 |
 | J417 | 2026-12-18 | [Standing rule “Changes” for every iteration; the product owner’s plan for Iteration 3rd recorded](J417-changes-rule-iteration-3rd-plan.md) | The product owner (with the business owner’s screenshots and ideas) | U310 |
 | J416 | 2026-12-18 | [Simulation Board: Iteration 2nd, every new insight on a card, against Iteration 1st](J416-iteration-2nd-insight-cards.md) | The product owner | U310 |

@@ -19,6 +19,10 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-18 — Simulation Board: Iteration 4th, a far larger AKP pool; not improved; one fix and a rerun (U312, J419)
+
+- U312 (J419): Iteration 4th lets the learning loop choose the lead practice from 152 catalogue AKPs instead of the plan's own leads, against Iteration 3rd's choosing arm. Its improvement test, committed before the run, failed (goal worse in 14 of 20 seeds); the diagnosis (72% of choices explored) led to one fix, a shortlist of 7 per stage by evidence, and Iteration 4th (rerun), which did not improve either (goal 10 / 10); stopped, as agreed. Both runs on the board, the rerun the default. Iterations 1st to 3rd unchanged (byte-identical). Brain readiness v15, no score change. Reached `web_app` and `admin_cms`; not `web_prod`.
+
 ### 2026-12-18 — Simulation Board: Iteration 3rd, five changes at once (U311, J418)
 
 - U311 (J418): Iteration 3rd runs the product owner's plan against Iteration 2nd under the same reality and is the board's default: real exchanges (people answer like people; the check-in as a face, a word or now and then a number), AI replies like the app's chat (plan, weekly data, ranking bars, titled insights, Apply / Review changes, drawn with the app's own parts), life events (assumption A-life), an insight once and again only when it changes, and a scored Insight agent; each change also runs alone. More StateFlips in 12 of 20 seeds, but mostly because coarser check-ins pause fewer people for safety; felt uplift unchanged. Iteration 1st's and 2nd's files unchanged (byte-identical). Brain readiness v14, no score change. Reached `web_app` and `admin_cms`; not `web_prod`.
