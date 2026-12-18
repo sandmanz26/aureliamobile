@@ -75,7 +75,7 @@ export function VsBaseline({ d }: { d: SimData }) {
   return (
     <section aria-label="Against the previous iteration" className="space-y-12" data-sim-compare>
       <div className="flex flex-wrap items-center gap-8">
-        <h2 className={HEAD}><GitCompareArrows size={12} aria-hidden="true" /> Iteration {ordinal(it.n)} vs {base.replace('Iteration ', '')} · {it.n === 3 ? 'five changes' : 'one change'}<InfoTip label="The one change">{it.change} Attribution = this iteration − control, where the control is {base} under the same reality: the same people, seeds, plans and rules, so only the change differs. {a.note}</InfoTip></h2>
+        <h2 className={HEAD}><GitCompareArrows size={12} aria-hidden="true" /> Iteration {ordinal(it.n)} vs {base.replace('Iteration ', '')} · {it.n === 3 ? 'five changes' : it.pool?.shortlist ? 'one change + one fix' : 'one change'}<InfoTip label="The one change">{it.change} Attribution = this iteration − control, where the control is {base} under the same reality: the same people, seeds, plans and rules, so only the change differs. {a.note}</InfoTip></h2>
         <span className="ml-auto"><RealitySwitch value={reality} onChange={setReality} it={it} /></span>
       </div>
       <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-5">
@@ -159,7 +159,7 @@ export function ExpectedActual({ d }: { d: SimData }) {
                 <span className="text-12 text-adm-muted">expected</span><span className="text-[16px] font-semibold text-adm-ink-2">{c.expected}</span>
               </p>
               <p className="mt-2 text-[22px] font-semibold leading-tight tabular-nums text-adm-ink">{c.actual}</p>
-              <p className="mt-4 flex items-center gap-4 text-11 text-adm-muted"><FlaskConical size={11} aria-hidden="true" /> A-card: {c.assumed}</p>
+              <p className="mt-4 flex items-center gap-4 text-11 text-adm-muted"><FlaskConical size={11} aria-hidden="true" /> {c.altLabel ?? 'A-card'}: {c.assumed}</p>
             </li>
           )
         })}

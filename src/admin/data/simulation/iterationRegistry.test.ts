@@ -19,10 +19,14 @@ describe('the iteration registry (U309)', () => {
     expect(by('series-b-iteration-1').label).toBe('Iteration 1st')
     expect(by('series-b-iteration-2').label).toBe('Iteration 2nd')
     expect(by('series-b-iteration-3').label).toBe('Iteration 3rd')
+    expect(by('series-b-iteration-4').label).toBe('Iteration 4th')
+    expect(by('series-b-iteration-4-rerun').label).toBe('Iteration 4th (rerun)')
     const NEW3 = ['safety', 'replyVariety', 'ablations', 'insightAgent', 'lifeEvents']
-    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-1'), m))).toEqual(['vsBaseline', 'expectedActual', ...NEW3, 'improvement'])
-    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-2'), m))).toEqual([...NEW3, 'improvement'])
-    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-3'), m))).toEqual(['improvement'])
+    const NEW4 = ['improvement', 'poolDiagnosis']
+    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-1'), m))).toEqual(['vsBaseline', 'expectedActual', ...NEW3, ...NEW4])
+    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-2'), m))).toEqual([...NEW3, ...NEW4])
+    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-3'), m))).toEqual(NEW4)
+    for (const id of ['series-b-iteration-4', 'series-b-iteration-4-rerun']) expect(MODULE_IDS.filter((m) => !hasModule(by(id), m))).toEqual(['safety', 'replyVariety', 'ablations', 'insightAgent'])
     expect(boardTabs()).toEqual(TAB_ORDER)
     expect(displayRunName('Series B · Iteration 2 (one change)')).toBe('Iteration 2nd (one change)')
     expect(displayRunName('Series B · Iteration 1-control: x')).toBe('Iteration 1st-control: x')

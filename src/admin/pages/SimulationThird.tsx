@@ -207,3 +207,45 @@ export function SafetyLine({ d }: { d: SimData }) {
     </p>
   )
 }
+
+/** Results (U312) → Iteration 4th: the pool it chose from, and what the learner did with it (the diagnosis). */
+export function PoolDiagnosis({ d }: { d: SimData }) {
+  const it = d.iteration
+  const p = it?.pool, g = it?.diagnosis
+  if (!p || !g) return null
+  const pc = (x: number) => `${Math.round(x * 100)}%`
+  const sizes = p.rows.map((r) => r.size)
+  const rows: { label: string; tip: string; a: string; b: string; worse: boolean }[] = [
+    { label: 'Pool per choice', tip: 'Mean number of candidates the learner chose among.', a: g.control.poolMean.toFixed(1), b: g.fourth.poolMean.toFixed(1), worse: false },
+    { label: 'Explored', tip: 'Choices where the pick was not the highest-weight candidate (a Thompson draw won over the current best).', a: pc(g.control.explored), b: pc(g.fourth.explored), worse: g.fourth.explored > g.control.explored },
+    { label: 'First tries', tip: 'Choices that led with an AKP never led before in this run: learning, not using what was learnt.', a: pc(g.control.firstTries), b: pc(g.fourth.firstTries), worse: g.fourth.firstTries > g.control.firstTries },
+    { label: 'Weights barely learnt', tip: 'AKPs with a weight from one update or none at the end of the run, of all with a weight.', a: `${g.control.onePick} of ${g.control.weights}`, b: `${g.fourth.onePick} of ${g.fourth.weights}`, worse: g.fourth.onePick / Math.max(1, g.fourth.weights) > g.control.onePick / Math.max(1, g.control.weights) },
+    { label: 'Pick vs random', tip: 'Mean hidden response (A-resp) of the pick, against a random pick from the same pool. The gap is what the learning found.', a: `${g.control.chosen.toFixed(2)} vs ${g.control.random.toFixed(2)}`, b: `${g.fourth.chosen.toFixed(2)} vs ${g.fourth.random.toFixed(2)}`, worse: g.fourth.chosen - g.fourth.random < g.control.chosen - g.control.random },
+  ]
+  return (
+    <section aria-label="Pool and diagnosis" className="space-y-8" data-sim-pool>
+      <h2 className={HEAD}><Layers size={12} aria-hidden="true" /> The pool and what the learner did · seed iter1 · A-resp<InfoTip label="Pool">{p.rule}. Candidates: Wellness practices of the catalogue ({p.wellnessScript} of {p.catalogue.toLocaleString('en')} AKPs) that serve the StateFlip area and the chapter’s stage, not dormant, not unfit, plus the plan’s own leads.{p.shortlist ? ` The fix: a shortlist of ${p.shortlist} per stage (each tried about ${p.triesEach} times in ${p.stageChapters} chapters a stage).` : ''}</InfoTip></h2>
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <div className={`${CARD} min-w-0`}>
+          <p className={HEAD}>AKPs to choose from</p>
+          <p className="mt-6 text-[28px] font-semibold leading-none tabular-nums text-adm-ink" data-sim-pool-distinct>{p.distinct}</p>
+          <p className="mt-4 text-12 text-adm-ink-2">{Math.min(...sizes)}–{Math.max(...sizes)} per stage · Iteration 3rd: the plan’s own {g.control.poolMean.toFixed(1)} on average</p>
+        </div>
+        <div className={`${CARD} min-w-0 overflow-x-auto`}>
+          <table className="w-full text-13">
+            <thead><tr className="text-left text-11 uppercase tracking-[0.06em] text-adm-muted"><th className="py-2 font-semibold">What the learner did</th><th className="font-semibold">3rd · plan’s leads</th><th className="font-semibold">This run</th></tr></thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.label} className="border-t border-adm-line" data-sim-diag={r.label}>
+                  <td className="py-4 pr-8"><span className="inline-flex items-center gap-4 text-adm-ink">{r.label}<InfoTip label={r.label}>{r.tip}</InfoTip></span></td>
+                  <td className="tabular-nums text-adm-ink-2">{r.a}</td>
+                  <td className={`tabular-nums font-semibold ${r.worse ? 'text-adm-critical-ink' : 'text-adm-ink'}`}>{r.b}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  )
+}

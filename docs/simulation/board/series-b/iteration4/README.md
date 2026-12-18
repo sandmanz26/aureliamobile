@@ -1,0 +1,90 @@
+# Iteration 4th and Iteration 4th (rerun): a far larger AKP pool (J419, U312)
+
+Simulated, not real users. Every number below is in `sim.json` / `rerun/sim.json` (copied to
+`src/admin/data/simulation/seriesB-iteration4.json` and `seriesB-iteration4-rerun.json`); none is typed in.
+
+## The one change
+
+The lead practice of each chapter is chosen by the learning loop (Thompson sampling, lead-only credit, minus × 2,
+plus × 1) from **every Wellness practice of the catalogue that serves the person's StateFlip area and the chapter's
+stage**, instead of from the plan's own two to four leads for that stage (Iteration 3rd's choosing arm, the control).
+
+**Pool rule (fixed before any 4th result was looked at; `--pools` prints it):** family script, function Wellness, not
+dormant in AKP 3.0, not unfit for the StateFlip (`flipPlans.ts UNFIT`), any StateFlip with the same prefix (SF-PHY for
+sleep, SF-EMO for stress, anxiety and low mood: the catalogue tags too few AKPs with the exact StateFlip), and a layer
+that fits the stage (mood: Concepts, Techniques, Moods, Elements; habit: Methods (habits), Frameworks, PathAtlas methods;
+skill: Skills, States, PathAtlas frameworks), plus the plan's own leads. 5 to 71 candidates per stage, **152 distinct**
+(of 1,147 Wellness practices, 4,058 AKPs).
+
+**Reality:** Iteration 3rd's (life events, how people answer, its five changes). As our rules are, no rule reads which
+AKP leads a chapter, so nothing can move (null check: every play and end equals Iteration 3rd's, under all 20 seeds).
+The comparison that matters is under **A-resp**: each person's hidden response to each AKP, from the same seeded rule as
+since U308 (`learningLoop.ts responsiveness`), defined for every AKP id before this pool existed. The board opens on it.
+
+## The improvement test (written before the run)
+
+On Iteration 3rd's Next tab (`IMPROVEMENT_4`, committed in `6dda468` before 4th existed): under A-resp, paired by seed
+over 20 seeds, 4th − 3rd: (1) goal score better in more seeds, median > 0, sign test p < 0.1; (2) mood uplift the same;
+(3) StateFlips median Δ ≥ 0; (4) safety pauses median Δ ≤ 0. All four, or not improved.
+
+## Iteration 4th: not improved
+
+| Under A-resp (seed iter1) | 3rd (control) | 4th |
+| --- | --- | --- |
+| Goal / safety / stopped | 4/2/4 | 3/2/5 |
+| Chapters played | 103 | 92 |
+| Goal score | +1.71 | −7.98 |
+| Mood uplift · felt | 73 · 70 | 57 · 58 |
+| AI cost | $40.67 | $36.16 |
+| Distinct AKPs led | 22 | 43 |
+| Pick vs random (hidden response) | 0.13 vs 0.02 | 0.08 vs 0.04 |
+| Picked the best | 51% (random 31%) | 13% (random 9%) |
+
+20 seeds: goal score better in 6, worse in 14 (p 0.115); mood uplift better in 6, worse in 14 (p 0.115); StateFlips
+more in 4, fewer in 10; safety pauses median 0; chapters played fewer in 14 (p 0.031). Test: goal ✗, uplift ✗,
+StateFlips ✗, safety ✓ → **not improved**.
+
+**Diagnosis:** the learner spent the run exploring: 72% of choices explored (31% with the plan's leads), 46% were an
+AKP's first try (22%), and 115 of 170 AKP weights were learnt from one update or none. Each person has about 8
+chapters a stage and three or seven people share an area, so a pool of 20 to 70 cannot be learnt before the run ends:
+it is a cold start in a big pool, not a weak credit rule (the same credit works with the small pool).
+
+## The fix and Iteration 4th (rerun): still not improved
+
+**One fix, justified by the diagnosis:** shortlist before the bandit. The plan's own leads first, then the rest by AKP 3.0
+evidence (evidence-backed, practice-based, draft), tier (core, extended), planned chapters (more first) and specialism
+(fewer StateFlips first); cut to **7** per stage = the exploration budget: 3 people sharing the smallest area × 7.7
+chapters a stage ÷ 3 tries each, computed from the plans, not from any result. `--fix`; 38 distinct AKPs.
+
+| Under A-resp (seed iter1) | 3rd (control) | 4th (rerun) |
+| --- | --- | --- |
+| Goal / safety / stopped | 4/2/4 | 3/2/5 |
+| Chapters played | 103 | 95 |
+| Goal score | +1.71 | +1.27 |
+| Mood uplift · felt | 73 · 70 | 64 · 66 |
+| Distinct AKPs led | 22 | 30 |
+| Picked the best | 51% (random 31%) | 25% (random 15%) |
+
+20 seeds: goal better in 10, worse in 10 (p 1); mood uplift better in 8, worse in 11 (p 0.65); StateFlips more in 4,
+fewer in 11; safety pauses median 0. Explored 56%, first tries 31%. **Not improved: we stopped here, as agreed.**
+
+**Honest read.** More AKPs did not help, and a shortlist only brought it back to about even. Under A-resp every AKP's
+response is drawn at random, so nothing in the catalogue (evidence, tier, champions) says who responds to what; the
+plan's own two to four leads win because they are tried often enough to be learnt. A wider pool will pay off only with
+information the learner can use: real check-ins, or a prior that predicts response. That is our assumption's world, not a
+finding about people or practices.
+
+## Expected (written on Iteration 3rd's Next tab) vs actual
+
+Distinct AKPs "many more": 22 → 43 (rerun 30), as expected. Picks "near random": 0.08 vs 0.04 random (0.13 vs 0.02 with
+the plan's leads), as expected. Goal score and uplift "not better": as expected (the test agrees). Cost "≈ same":
+$40.67 → $36.16, partly (fewer chapters played).
+
+## Files and rebuild
+
+```bash
+node docs/simulation/board/series-b/iteration4/simulate.mjs --pools          # the pool rule's sizes, no run
+node docs/simulation/board/series-b/iteration4/simulate.mjs                  # Iteration 4th → sim.json, variant.json, src copies
+node docs/simulation/board/series-b/iteration4/simulate.mjs --fix            # Iteration 4th (rerun) → rerun/sim.json, rerun/variant.json
+node docs/simulation/board/series-b/iteration4/simulate.mjs [--fix] --check  # reruns and compares byte for byte
+```

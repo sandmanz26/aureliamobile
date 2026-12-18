@@ -32,6 +32,9 @@ export interface CompareMeasures {
   random?: number
   topShare?: number
   randomTopShare?: number
+  explored?: number
+  firstTries?: number
+  leadResp?: number
 }
 export interface PersonEnd { outcome: 'flip' | 'care' | 'drop'; ch: number; played: number; seen: number; fired: number }
 export interface ComparePerson { id: string; name: string; first: PersonEnd; second: PersonEnd }
@@ -53,7 +56,8 @@ export interface IterationRun {
   /** Registry id of the iteration this one is compared with. */
   baseline: string
   change: string
-  assumption: { id: string; CARD_NEW: number; CARD_REPEAT: number; set: string; note: string }
+  /** The assumption of the second reality (A-card from 2nd; A-resp in 4th, which has no card numbers). */
+  assumption: { id: string; CARD_NEW?: number; CARD_REPEAT?: number; set: string; note: string }
   asIs: CompareArm
   assumed: CompareArm
   seeds: { seeds: string[]; note: string; rows: CompareSeedRow[] }
@@ -70,8 +74,9 @@ export interface IterationRun {
   /** U312: the reality the board opens on (4th: the assumed responsiveness, where a choice of AKP can matter). */
   defaultReality?: Reality
   improvement?: ImprovementTest
-  /** U312: what the pool and the choosing were, for 4th. */
-  pool?: Record<string, unknown>
+  /** U312: what the pool and the choosing were, for 4th, and what the learner did (the diagnosis). */
+  pool?: { rows: { plan: string; stage: string; size: number; own: number; tiers: Record<string, number>; evidence: Record<string, number> }[]; distinct: number; catalogue: number; wellnessScript: number; rule: string; shortlist?: number; triesEach?: number; stageChapters?: number }
+  diagnosis?: Record<'control' | 'fourth', { choices: number; chosen: number; random: number; topShare: number; randomTopShare: number; explored: number; firstTries: number; poolMean: number; tried: number; weights: number; settled: number; onePick: number }>
 }
 
 export type Reality = 'asIs' | 'assumed'
@@ -112,6 +117,9 @@ export const COMPARE_ROWS: CompareRow[] = [
   { id: 'goal', label: 'Goal score', icon: 'score', get: (m) => m.goal, show: (x) => sgn(r2(x)), delta: (x) => sgn(r2(x)), up: true, tip: 'Sum of every moment’s ± points against the brain’s forecast. A card is not a moment, so it scores nothing itself.' },
   { id: 'uplift', label: 'Mood uplift', icon: 'uplift', get: (m) => m.uplift, show: (x) => `${x}`, delta: (x) => sgn(x), up: true, tip: 'Mood points gained on answered check-ins (after − before), as the brain recorded them. From Iteration 3rd a face or a word is recorded as its band, so this is coarser there.' },
   { id: 'feltUplift', label: 'Felt uplift', icon: 'felt', get: (m) => m.feltUplift ?? null, show: (x) => `${x}`, delta: (x) => sgn(x), up: true, tip: 'U311: the mood points people felt (hidden from the brain, which reads a band for a face or a word). Only measured from Iteration 3rd.' },
+  { id: 'distinct', label: 'Distinct AKPs led', icon: 'insight', get: (m) => m.distinct ?? null, show: (x) => `${x}`, delta: (x) => sgn(x), up: true, neutral: true, tip: 'U312: different lead practices in the chapters played. Iteration 4th’s change itself, so not judged.' },
+  { id: 'chosen', label: 'Picks: hidden response', icon: 'felt', get: (m) => m.chosen ?? null, show: (x) => (x >= 0 ? `+${x.toFixed(2)}` : `−${Math.abs(x).toFixed(2)}`), delta: (x) => sgn(r2(x), (v) => v.toFixed(2)), up: true, tip: 'U312: the mean hidden responsiveness (A-resp, −1…+1) of the lead the learner picked, when it had a choice. Higher = it found what suits the person. The brain never reads it; only the board grades with it.' },
+  { id: 'topShare', label: 'Picked the best', icon: 'score', get: (m) => m.topShare ?? null, show: pct, delta: (x) => sgn(Math.round(x * 100), (v) => `${v} pts`), up: true, tip: 'U312: share of choices where the pick was the candidate with the highest hidden response. Random picking gives 1 ÷ pool size, so a bigger pool lowers it by itself.' },
   { id: 'usd', label: 'AI cost', icon: 'cost', get: (m) => m.usd, show: (x) => `$${x.toFixed(2)}`, delta: (x) => sgn(r2(x), (v) => `$${v.toFixed(2)}`), up: false, tip: 'The cost model’s estimate for the chapters built (chat turns not priced, so a floor). A card adds no build.' },
   { id: 'perDollar', label: 'Uplift per $', icon: 'dollar', get: (m) => m.perDollar, show: (x) => x.toFixed(2), delta: (x) => sgn(r2(x), (v) => v.toFixed(2)), up: true, tip: 'Mood uplift for each dollar of AI compute.' },
   { id: 'brier', label: 'Prediction error', icon: 'brier', get: (m) => m.brier, show: (x) => x.toFixed(3), delta: (x) => sgn(r3(x), (v) => v.toFixed(3)), up: false, tip: 'Brier score of the brain’s forecasts (lower is better). The brain does not know about the cards.' },

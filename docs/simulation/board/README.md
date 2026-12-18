@@ -131,6 +131,21 @@ non-answer bank or (on an event day) that event's aside bank (`iteration3.test.t
 passes `assertNoDiagnosis`; example readings are labelled; ranking bars only for practices with 2+ own check-ins;
 several changes at once must come with per-change ablations.
 
+## Iteration 4th and Iteration 4th (rerun) (J419 / U312)
+
+**Ran 18 Dec 2026; the rerun is the board's default, the first run stays beside it.** Folder
+[`series-b/iteration4/`](series-b/iteration4/README.md) (`--fix` writes `rerun/`), ids `series-b-iteration-4` and
+`series-b-iteration-4-rerun`. One change against Iteration 3rd: the learning loop chooses the lead practice from 152
+catalogue AKPs (Wellness practices serving the StateFlip area and the stage, not dormant, not unfit) instead of the
+plan's own two to four per stage. Control: Iteration 3rd's choosing arm, same reality and seeds; compared under A-resp
+(the only reality where the lead AKP can matter; as our rules are nothing moves, null-checked). **The improvement test
+was committed before the run** (`IMPROVEMENT_4`): not improved (goal worse in 14 of 20 seeds). Diagnosis: 72% of choices
+explored, 115 of 170 weights barely learnt. One fix (a shortlist of 7 per stage by evidence, sized by the exploration
+budget) and a rerun: still not improved (goal 10 / 10, uplift 8 / 11); stopped, as agreed.
+
+**Rule for later iterations:** an "improved" test is written down and committed before the run and applied unchanged;
+a failed test allows one fix justified by a diagnosis and one rerun, both kept; then stop and report.
+
 ## Persona voice (standing rule, J411 / U305)
 
 **From the product owner, for every simulation and every planned iteration: persona communication must be as

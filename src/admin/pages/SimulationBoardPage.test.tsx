@@ -124,6 +124,8 @@ describe('SimulationBoardPage', () => {
 
   it('has a Next iteration tab with expectations and the plan, and Data used shows voices and the metric registry', async () => {
     render(<MemoryRouter initialEntries={['/admin/simulation?tab=next']}><SimulationBoardPage /></MemoryRouter>)
+    await screen.findByRole('tab', { name: /Next iteration/ }, { timeout: 5000 })
+    fireEvent.change(screen.getByLabelText('Iteration'), { target: { value: 'series-b-iteration-3' } })
     await screen.findByRole('region', { name: 'What we expect' }, { timeout: 5000 })
     expect(screen.getByRole('tab', { name: /Next iteration/ }).getAttribute('aria-selected')).toBe('true')
     expect(document.querySelectorAll('[data-sim-expect]').length).toBe(4)
@@ -211,8 +213,8 @@ describe('SimulationBoardPage', () => {
     fireEvent.change(screen.getByLabelText('Iteration'), { target: { value: 'series-b-iteration-1' } })
     await screen.findByText(/What we expect in Iteration 2nd/, {}, { timeout: 5000 })
     fireEvent.click(screen.getByRole('tab', { name: /Results/ }))
-    // vsBaseline and expectedActual, plus the sections Iteration 3rd and 4th added (U311 / U312).
-    expect(screen.getAllByText(/not measured in Iteration 1st/).length).toBe(7)
+    // vsBaseline and expectedActual, plus the Results sections Iteration 3rd and 4th added (U311 / U312).
+    expect(screen.getAllByText(/not measured in Iteration 1st/).length).toBe(8)
     expect(document.querySelector('[data-sim-changes="baseline"]')?.textContent).toMatch(/Baseline/)
   })
 
@@ -230,8 +232,27 @@ describe('SimulationBoardPage', () => {
     expect(document.querySelector('[data-sim-safety]')?.textContent).toMatch(/referral intact/)
     expect(document.querySelector('[data-sim-vs-row="feltUplift"]')).toBeTruthy()
     expect(document.querySelectorAll('[data-sim-check]').length).toBe(4)
-    expect(screen.getAllByText(/not measured in Iteration 3rd/).length).toBe(1)
+    expect(screen.getAllByText(/not measured in Iteration 3rd/).length).toBe(2)
     fireEvent.click(screen.getByRole('tab', { name: /Data used/ }))
     expect(document.querySelector('[data-sim-life]')?.textContent).toMatch(/Life events/)
+  })
+
+  it('Iteration 4th and its rerun: the improvement test written before, not improved, the pool and the diagnosis (U312)', { timeout: 20000 }, async () => {
+    render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
+    await screen.findByRole('region', { name: 'Improvement test' }, { timeout: 5000 })
+    expect((screen.getByLabelText('Iteration') as HTMLSelectElement).value).toBe('series-b-iteration-4-rerun')
+    expect(document.querySelector('[data-sim-improvement]')?.getAttribute('data-sim-improvement')).toBe('no')
+    expect(document.querySelectorAll('[data-sim-improvement-check]').length).toBe(4)
+    expect(screen.getByText(/Iteration 4th vs 3rd · one change \+ one fix/)).toBeTruthy()
+    expect(document.querySelector('[data-sim-changes]')?.textContent).toMatch(/The fix: a shortlist of 7 per stage/)
+    expect(document.querySelector('[data-sim-pool-distinct]')?.textContent).toBe('38')
+    expect(screen.getByRole('radio', { name: /\+ assumption A-resp/ }).getAttribute('aria-checked')).toBe('true')
+    expect(document.querySelector('[data-sim-vs-row="chosen"]')).toBeTruthy()
+    fireEvent.change(screen.getByLabelText('Iteration'), { target: { value: 'series-b-iteration-4' } })
+    await screen.findByText(/Iteration 4th vs 3rd · one change$/, {}, { timeout: 5000 })
+    expect(document.querySelector('[data-sim-pool-distinct]')?.textContent).toBe('152')
+    expect(document.querySelectorAll('[data-sim-diag]').length).toBe(5)
+    fireEvent.click(screen.getByRole('tab', { name: /Next iteration/ }))
+    expect(document.querySelector('[data-sim-next-status]')?.textContent).toMatch(/rerun/)
   })
 })

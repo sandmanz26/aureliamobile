@@ -16,7 +16,8 @@ import type { Chapter, Goal, Outcome, Persona, SimData } from './simulation'
 
 /* ------------------------------------------------------------ the variant file */
 
-export interface ChoiceRecord { cands: { id: string; name: string; weight: number; sd: number; draw: number }[]; pick: string | null; playbook: string | null; explored?: boolean; rule: string }
+/** U312: with a wide pool, `cands` keeps the 10 highest draws and `pool` every candidate id. */
+export interface ChoiceRecord { cands: { id: string; name: string; weight: number; sd: number; draw: number }[]; pool?: string[]; pick: string | null; playbook: string | null; explored?: boolean; rule: string }
 export type LabChapter = Pick<Chapter, 'n' | 'brain' | 'steered' | 'akps' | 'log' | 'play' | 'steer'> & { choice?: ChoiceRecord }
 export interface LabPersona { id: string; name: string; flip: Goal; plan: { key: string; flipChapter: number }; end: Persona['end']; chapters: LabChapter[] }
 export interface WeightRow { id: string; name: string; a: number; b: number; n: number; points: number; history: number[] }
@@ -164,8 +165,9 @@ export function pickStats(arm: Arm, table: VariantFile['assumption']['table']): 
   let choices = 0, explored = 0, differ = 0, chosen = 0, best = 0, random = 0, top = 0, rtop = 0
   for (const p of arm.personas) for (const c of p.chapters) {
     const x = c.choice
-    if (!x || x.cands.length < 2 || !x.pick) continue
-    const rs = x.cands.map((k) => table[p.id]?.[k.id] ?? 0)
+    const ids = x?.pool ?? x?.cands.map((k) => k.id) ?? []
+    if (!x || ids.length < 2 || !x.pick) continue
+    const rs = ids.map((id) => table[p.id]?.[id] ?? 0)
     const r = table[p.id]?.[x.pick] ?? 0
     choices++
     if (x.explored) explored++

@@ -205,6 +205,26 @@ export const NEXT_PLAN_4: PlanItem[] = [
   },
 ]
 
+/** U312: after Iteration 4th and its rerun, both not improved: what we propose instead of looping. */
+export const NEXT_PLAN_5: PlanItem[] = [
+  {
+    id: 'stop', kind: 'fix', title: 'Stop looping on pool size', short: 'Two runs, both not improved.', when: 'Now',
+    detail: 'A wide pool explored too much (72% of choices); a shortlist explored less but still did not beat the plan’s own leads. Under A-resp every AKP’s response is drawn at random, so no prior that reads the catalogue (evidence, tier, champions) can know who responds to what: the plan’s own leads, tried more often, win by being learnt faster. Larger pools will only pay off with information the learner can use.',
+  },
+  {
+    id: 'pilot', kind: 'gap', title: 'Real check-ins first', short: 'Then priors that mean something.', when: 'Pilot',
+    detail: 'With real people’s check-ins the weights start from evidence instead of a flat prior, and a wider pool can be opened one practice at a time (an experiment slot, as the change sheet already offers) rather than to the bandit all at once.',
+  },
+  {
+    id: 'experiment-slot', kind: 'variant', title: 'One experiment slot per stage', short: 'Plan’s leads + one new AKP at a time.', when: 'Variant, later',
+    detail: 'A labelled variant: the bandit keeps the plan’s own leads and adds one candidate from the wide pool per stage, replacing it only after it has been tried enough. To be tested against Iteration 3rd with the same improvement test.',
+  },
+  {
+    id: 'referral', kind: 'gap', title: 'Coarser check-ins and referral', short: 'Still open from Iteration 3rd.', when: 'Clinical lead',
+    detail: 'The check-in formats make the falling-mood referral fire less. Decide whether a falling face or word should trigger a number check-in.',
+  },
+]
+
 export interface NextSpec { target: string; expect: Expect[]; plan: PlanItem[]; ran: string | null; planTip: string }
 /** The Next iteration tab per iteration: what it proposes next. Iteration 1st's proposal has run (Iteration 2nd). */
 export const NEXT_BY_ITERATION: Record<string, NextSpec> = {
@@ -217,8 +237,16 @@ export const NEXT_BY_ITERATION: Record<string, NextSpec> = {
     planTip: 'The product owner’s plan for Iteration 3rd comes first (recorded, not built): real replies, AI reply variety like the app’s chat, many more AKPs, life events and an Insight agent (the last two the business owner’s ideas). With Stage C (one reviewed AI idea) that is several changes, so they are sequenced when Iteration 3rd is scoped, each against Iteration 2nd as the control on the same 20 seeds. The AI proposes, a person decides.',
   },
   'series-b-iteration-3': {
-    target: 'Iteration 4th', expect: NEXT_EXPECT_4, plan: NEXT_PLAN_4, ran: null,
+    target: 'Iteration 4th', expect: NEXT_EXPECT_4, plan: NEXT_PLAN_4, ran: 'Ran on 18 Dec 2026 as Iteration 4th (not improved), then once more with one fix as Iteration 4th (rerun) (still not improved; stopped there, as agreed). Their Results tabs check each expectation and the improvement test.',
     planTip: 'The product owner: Iteration 4th has one change, far more AKPs to choose from. The improvement test is written down here before it runs; if it fails, one principled fix, justified by the diagnosis, and Iteration 4th is run again (both kept).',
+  },
+  'series-b-iteration-4': {
+    target: 'Iteration 4th (rerun)', expect: NEXT_EXPECT_4, plan: NEXT_PLAN_4, ran: 'Ran on 18 Dec 2026 as Iteration 4th (rerun) with the fix: a shortlist by evidence before the bandit. Still not improved, so we stopped.',
+    planTip: 'The test failed, so the agreed path: one fix justified by the diagnosis (too much exploration for the chapters available → a shortlist sized by the exploration budget), then Iteration 4th again.',
+  },
+  'series-b-iteration-4-rerun': {
+    target: 'After Iteration 4th', expect: [], plan: NEXT_PLAN_5, ran: null,
+    planTip: 'Stopped after the rerun, as agreed: no more loops on the same test. What would change the picture is information the learner does not have today (real check-ins, or a prior that predicts who responds to what), not a bigger or smaller pool.',
   },
 }
 export const nextFor = (id: string): NextSpec => NEXT_BY_ITERATION[id] ?? NEXT_BY_ITERATION['series-b-iteration-1']
@@ -245,7 +273,7 @@ export function nextNow(d: SimData, r: LoopResult): Record<string, string> {
 /* ------------------------------------------------------------ U310: expected (written before) vs actual */
 
 export type Verdict = 'met' | 'partly' | 'missed'
-export interface ExpectCheck { id: string; metric: string; expected: string; actual: string; verdict: Verdict; why: string; assumed: string }
+export interface ExpectCheck { id: string; metric: string; expected: string; actual: string; verdict: Verdict; why: string; assumed: string; /** U312: the name of the small line's reality (default “A-card”). */ altLabel?: string }
 
 /**
  * Iteration 1st's expectations for Iteration 2nd (NEXT_EXPECT, written before the run) against what Iteration 2nd's
@@ -254,6 +282,7 @@ export interface ExpectCheck { id: string; metric: string; expected: string; act
  */
 export function expectedVsActual(it: IterationRun): ExpectCheck[] {
   if (it.n === 3) return expected3(it)
+  if (it.n === 4) return expected4(it)
   const a = it.asIs, s = it.assumed
   const f = (x: number | null) => (x === null ? '–' : `${Math.round(x * 100)}%`)
   const g = (x: number) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x)}`
@@ -323,6 +352,42 @@ function expected3(it: IterationRun): ExpectCheck[] {
       verdict: 'met',
       why: 'The control is Iteration 2nd’s product under Iteration 3rd’s reality (the same life events and ways of answering), same 20 seeds, not the committed Iteration 2nd file, which has no life events.',
       assumed: 'Iteration 2nd + A-card',
+    }
+  })
+}
+
+/**
+ * U312: Iteration 3rd's expectations for Iteration 4th (NEXT_EXPECT_4, written before it ran) against what happened,
+ * read under A-resp (the only reality where the choice of AKP can matter); the small line is as our rules are.
+ */
+function expected4(it: IterationRun): ExpectCheck[] {
+  const a = it.assumed, s = it.asIs
+  const g = (x: number) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(Math.round(x * 100) / 100)}`
+  const n2 = (x?: number) => (x === undefined ? '–' : x.toFixed(2))
+  return NEXT_EXPECT_4.map((x): ExpectCheck => {
+    if (x.id === 'distinct') return {
+      id: x.id, metric: x.metric, expected: x.expect, actual: `${a.first.distinct ?? '–'} → ${a.second.distinct ?? '–'}`, altLabel: 'As our rules are',
+      verdict: (a.second.distinct ?? 0) >= 1.5 * (a.first.distinct ?? 0) ? 'met' : 'partly',
+      why: `Chosen from ${it.pool?.distinct ?? '–'} AKPs in the pools (${it.pool?.shortlist ? `a shortlist of ${it.pool.shortlist} per stage` : 'every one that fits'}) instead of the plan’s own leads; led in chapters played, seed iter1.`,
+      assumed: `${s.first.distinct ?? '–'} → ${s.second.distinct ?? '–'}`,
+    }
+    if (x.id === 'picks') return {
+      id: x.id, metric: x.metric, expected: x.expect, actual: `${n2(a.second.chosen)} vs ${n2(a.second.random)} random`, altLabel: 'Plan’s own leads',
+      verdict: (a.second.chosen ?? 0) - (a.second.random ?? 0) < (a.first.chosen ?? 0) - (a.first.random ?? 0) ? 'met' : 'missed',
+      why: `Mean hidden response of the pick against a random pick from the same pool. ${Math.round((a.second.explored ?? 0) * 100)}% of choices explored and ${Math.round((a.second.firstTries ?? 0) * 100)}% were an AKP’s first try (plan’s own leads: ${Math.round((a.first.explored ?? 0) * 100)}% and ${Math.round((a.first.firstTries ?? 0) * 100)}%). Above random, but much less above it than the small pool.`,
+      assumed: `${n2(a.first.chosen)} vs ${n2(a.first.random)} random`,
+    }
+    if (x.id === 'goal') return {
+      id: x.id, metric: x.metric, expected: x.expect, actual: `${g(a.first.goal)} → ${g(a.second.goal)} · ${a.first.uplift} → ${a.second.uplift} pts`, altLabel: 'As our rules are',
+      verdict: it.improvement?.improved ? 'missed' : 'met',
+      why: 'We expected no improvement from a cold start in a big pool. The improvement test (written before) agrees: see its verdict above.',
+      assumed: `${g(s.first.goal)} → ${g(s.second.goal)} (no rule reads the AKP)`,
+    }
+    return {
+      id: x.id, metric: x.metric, expected: x.expect, actual: `$${a.first.usd.toFixed(2)} → $${a.second.usd.toFixed(2)}`, altLabel: 'As our rules are',
+      verdict: Math.abs(a.second.usd - a.first.usd) <= 0.1 * a.first.usd ? 'met' : 'partly',
+      why: 'A chapter is priced by its length and rebuilds, not by which practice leads it; cost moves with the chapters played.',
+      assumed: `$${s.first.usd.toFixed(2)} → $${s.second.usd.toFixed(2)}`,
     }
   })
 }

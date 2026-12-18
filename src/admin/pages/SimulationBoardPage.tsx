@@ -54,7 +54,7 @@ import { AiIdeas, NextIteration, ScoreAndCost, SessionWellnessMap } from './Simu
 import { LearningTab, LoopMathTab, VelocityDensity } from './SimulationLearning'
 import { IterationChangesBlock, IterationScope, IterationValues, Mod, NotMeasured } from './SimulationRegistry'
 import { ExpectedActual, IdeasVsBaseline, VsBaseline } from './SimulationCompare'
-import { Ablations, ImprovementVerdict, InsightAgentScore, LifeEvents, ReplyVariety, SafetyLine } from './SimulationThird'
+import { Ablations, ImprovementVerdict, InsightAgentScore, LifeEvents, PoolDiagnosis, ReplyVariety, SafetyLine } from './SimulationThird'
 import { personaIdeas, scoredMoments } from '../data/simulation/sessionScore'
 import { runLoop } from '../data/simulation/predictionLoop'
 import {
@@ -1155,6 +1155,7 @@ function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: Si
         <Mod id="values"><IterationValues d={d} /></Mod>
         <Mod id="improvement"><ImprovementVerdict d={d} /></Mod>
         <Mod id="vsBaseline"><VsBaseline d={d} /></Mod>
+        <Mod id="poolDiagnosis"><PoolDiagnosis d={d} /></Mod>
         <Mod id="expectedActual"><ExpectedActual d={d} /></Mod>
         <Mod id="ablations"><Ablations d={d} /></Mod>
         <Mod id="replyVariety"><ReplyVariety d={d} /></Mod>
