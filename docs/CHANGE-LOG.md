@@ -19,6 +19,10 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-18 — Simulation Board: Iteration 3rd, five changes at once (U311, J418)
+
+- U311 (J418): Iteration 3rd runs the product owner's plan against Iteration 2nd under the same reality and is the board's default: real exchanges (people answer like people; the check-in as a face, a word or now and then a number), AI replies like the app's chat (plan, weekly data, ranking bars, titled insights, Apply / Review changes, drawn with the app's own parts), life events (assumption A-life), an insight once and again only when it changes, and a scored Insight agent; each change also runs alone. More StateFlips in 12 of 20 seeds, but mostly because coarser check-ins pause fewer people for safety; felt uplift unchanged. Iteration 1st's and 2nd's files unchanged (byte-identical). Brain readiness v14, no score change. Reached `web_app` and `admin_cms`; not `web_prod`.
+
 ### 2026-12-18 — Simulation Board: Iteration 2nd, every new insight on a card (U310, J416)
 
 - U310 (J416): Iteration 2nd runs the one change Iteration 1st proposed (every new insight on an insight card after the chapter it fires in) and is the board's default; Iteration 1st stays selectable as the baseline. No persona rule reads a card, so it is reported as our rules are (insights seen 5 → 42 of 44, nothing else moved under 20 seeds) and under a labelled assumption set before looking (2/4/4 → 2/3/5: slightly worse). Results shows Iteration 2nd vs 1st with attribution and 20-seed bands and checks Iteration 1st's expectations; the Next iteration tab proposes Iteration 3rd (Stage C). Standing rule (J417): every iteration from 2nd on shows a Changes block (changed, added, same; Iteration 1st reads Baseline), and the product owner's plan for Iteration 3rd is listed on the Next iteration tab (recorded, not built). Iteration 1st's files unchanged (byte-identical). Brain readiness v13, no score change. Reached `web_app` and `admin_cms`; not `web_prod`.
