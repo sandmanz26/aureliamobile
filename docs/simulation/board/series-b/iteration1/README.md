@@ -142,3 +142,56 @@ turns unpriced). Metrics: `src/brain/metrics.ts`. Wellness map per session and t
 (`src/brain/ideas.ts`): `src/admin/data/simulation/sessionScore.ts`. Typed answers come from the bank of the question's
 intent (`voices.mjs`). Iteration 1: goal score −24.53 (4 of 10 ahead), cost $38.48 ($0.38 a chapter, $19.24 per
 StateFlip vs target $4.98). Full state: `docs/HANDOFF.md` §4.8.
+
+## Learned weights, ranked choice and the evaluation loop: the learned-weights variant (U308, J414)
+
+The business owner (approved by the product owner): every AKP and every agent gets a weight learned from the ± goal
+score of the moments it took part in, **minus heavy, plus light**; agents choose AKPs by rank with a little exploration;
+one pipelined loop through the Analysis function: **predict → act → score → update weights → choose next**; a causal
+network of AKPs; velocity and density ("each compute must make uplift toward the goal").
+
+- **Weights** (`src/brain/akpWeights.ts`, tested): a Beta posterior per AKP and per agent, start Beta(2, 2) = 0.5;
+  `a += 1 × max(points, 0) / 2`, `b += 2 × max(−points, 0) / 2` (ASSUMPTIONS, set before looking, not tuned); weight =
+  a / (a + b), uncertainty = posterior sd, 90% band, trend over the last 5 updates. AKPs update once per chapter they
+  were in (every AKP in the build, sleep chapter-1 graph left out); agents once per moment they asked for.
+- **Choice**: Thompson sampling (normal approximation to the Beta, z by Box–Muller from seeded rolls `ts|…`) among the
+  plan's lead AKPs for the chapter's layer; the highest draw leads. steer()'s swap is replaced by the choice; its
+  dose-down and safety referral stay.
+- **The loop** (`src/admin/data/simulation/learningLoop.ts`, shared by the generator and the board): after each chapter
+  the brain predicts every moment from that person's past only (`analysis.ts`), scores it (`goalScore.ts`) and updates
+  the weights; the next chapter's choice reads them. People run in list order and the weights carry over (assumption).
+- **Null check (the honest answer to "can the variant differ?")**: in this run no persona rule reads which AKP leads a
+  chapter, so under the committed reality the variant ends exactly like Series B · Iteration 1 for **10 of 10** people
+  (71 chapters led by another AKP, 0 outcomes moved). The generator refuses to write if that ever fails.
+- **Assumed responsiveness (hidden from the brain)**: so the learning has something to find, the control and the variant
+  both add r ∈ −1…+1 per person × lead AKP (half shared by the AKP, half the person's own, seeded `resp|…`): mood lift
+  + 1.5 × r, next play chance + 0.08 × r. Our numbers: the weights can only re-learn them. The table is in
+  `variant.json` and on the board; the board grades picks with it, the brain never reads it.
+- **Files**: `variant.json` (and its src copy `src/admin/data/simulation/seriesB-iteration1-variant.json`): compact
+  chapters of the control and the variant, their final weights and the learning trace, the assumption table and the
+  null check. `--check` compares it byte for byte too. `sim.json` is unchanged.
+
+**Result (honest, not tuned; simulated, 10 people, one seed).**
+
+| | As run | Control (assumed response) | Variant (learned choice) |
+| --- | --- | --- | --- |
+| Reached the StateFlip / safety pause / stopped | 2 / 4 / 4 | 4 / 2 / 4 | 2 / 4 / 4 |
+| Chapters played | 97 | 121 | 87 |
+| Goal score | −24.53 | +9.13 | −8.67 |
+| Mood uplift (pts) | 57 | 81 | 49 |
+| AI cost (estimate) | $38.48 | $49.27 | $35.58 |
+| Uplift per interaction / per $ | 0.146 / 1.48 | 0.171 / 1.64 | 0.139 / 1.38 |
+| Goal velocity (pts per chapter) | −0.167 | +0.222 | +0.019 |
+| Weight move per chapter, first → last third | 0.052 → 0.035 | 0.054 → 0.034 | 0.066 → 0.037 |
+
+The variant picked the best candidate 30% of the time against 33% for random (91 choices, 54 explored, 62 differ from the
+playbook); the mean assumed response of its picks was 0.00 against 0.29 for the best and 0.00 for random. **The machine
+works (weights move, ranks change, the movement falls by a third, velocity and density are measurable), but at this size
+it did not find the better practice and did worse than the playbook under the same assumption.** Likely reasons, not
+fixed here (no tuning): about 90 choices over 10 people; a chapter's ± score mixes the practice with every reply, tap and
+play in it; exploration costs chapters. Candidates for a later iteration: credit the lead AKP only with the moments it can
+affect (the check-in after it, the next play); run the 1,000 personas; several seeds.
+
+On the board: Results → Velocity & density; the **Learning** tab (variant vs control, picks graded, ranking of AKPs and
+agents with weight, band, n, trend, the top AKPs' weight paths, the causal network by run and person); the **Loop & math**
+tab (the pipeline diagram, the math step by step, which AI-brain models are used and which are not, assumptions, limits).

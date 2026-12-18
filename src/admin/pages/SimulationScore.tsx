@@ -157,7 +157,7 @@ export function ScoreAndCost({ d, r, onPick }: { d: SimData; r: LoopResult; onPi
   )
 }
 
-function Big({ icon: Icon, label, value, sub, cls = 'text-adm-ink', est, tip }: { icon: LucideIcon; label: string; value: string; sub?: string; cls?: string; est?: boolean; tip?: string }) {
+export function Big({ icon: Icon, label, value, sub, cls = 'text-adm-ink', est, tip }: { icon: LucideIcon; label: string; value: string; sub?: string; cls?: string; est?: boolean; tip?: string }) {
   return (
     <div className={`${CARD} min-w-0`}>
       <p className={HEAD}><Icon size={12} aria-hidden="true" /> {label}{tip && <InfoTip label={label}>{tip}</InfoTip>}{est && <span className="ml-auto rounded-full bg-adm-warning/18 px-6 py-1 text-[10px] normal-case tracking-normal text-adm-ink">Estimate</span>}</p>
@@ -229,7 +229,7 @@ function Node({ x, y, w, label, kind, note, title }: { x: number; y: number; w: 
 /* ------------------------------------------------------------ the brain's metric registry (Data used) */
 
 export function MetricRegistry() {
-  const groups: MetricGroup[] = ['wellness', 'product', 'cost', 'brain']
+  const groups: MetricGroup[] = ['wellness', 'product', 'cost', 'brain', 'intelligence']
   return (
     <section aria-label="Metrics in the AI brain" className="min-w-0" data-sim-metrics>
       <h2 className={HEAD}><Ruler size={12} aria-hidden="true" /> Metrics in the AI brain · {METRICS.length}<InfoTip label="Metrics in the AI brain">One registry in the brain (src/brain/metrics.ts). Targets come from Admin → Product goals; “no target” means none is agreed. ⓘ on each: what it means, how it is computed, and which simulated number stands for it here (our mapping).</InfoTip></h2>

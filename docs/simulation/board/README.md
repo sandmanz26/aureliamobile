@@ -25,6 +25,22 @@ Under the iteration picker the board has three tabs, kept in the URL as `?tab=re
 
 Standing rules for every iteration (summary; details in `docs/HANDOFF.md` "Simulation Board: full state"): honesty, no skipped chapters, all 100 business-owner actions planned, the persona voice rule, no tuning to look good, every assumption labelled, reality only from the persona (never from the brain's prediction).
 
+## Learned weights and the evaluation loop (J414 / U308)
+
+Every AKP and agent has a weight learned from the ± goal score of its moments (minus × 2, plus × 1: `src/brain/akpWeights.ts`);
+a **separate, labelled variant** of Series B · Iteration 1 lets the agents choose the lead AKP by rank with Thompson
+sampling, one loop per chapter (predict → act → score → update → choose; `src/admin/data/simulation/learningLoop.ts`).
+Board tabs now: `?tab=results|simulation|learning|data|next|math`. Rules for this and any later learning variant:
+
+1. **Null check first.** Run the variant under the committed reality; if no persona rule reads the thing it chooses, it
+   must end identically (the generator refuses otherwise) and the board says so.
+2. **Any responsiveness the variant needs is an assumption, hidden from the brain, labelled everywhere**, and the
+   result is reported as "the machine works", never as a therapeutic effect.
+3. **Control and variant share the same assumed reality**; only the choice differs. The committed run is shown beside
+   them for reference.
+4. **Report the difference honestly, including none or worse** (iteration 1's variant: 2 StateFlips vs the control's 4;
+   picks no better than random). Never tune weights, priors or the assumption after looking.
+
 ## Persona voice (standing rule, J411 / U305)
 
 **From the product owner, for every simulation and every planned iteration: persona communication must be as

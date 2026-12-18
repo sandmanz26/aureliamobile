@@ -9,8 +9,8 @@
  */
 import { GOALS, type MetricId } from '../admin/data/productGoals'
 
-export type MetricGroup = 'wellness' | 'product' | 'cost' | 'brain'
-export type MetricUnit = 'share' | 'count' | 'usd' | 'points' | 'brier'
+export type MetricGroup = 'wellness' | 'product' | 'cost' | 'brain' | 'intelligence'
+export type MetricUnit = 'share' | 'count' | 'usd' | 'points' | 'brier' | 'rate'
 
 export interface BrainMetric {
   id: string
@@ -97,9 +97,82 @@ export const METRICS: BrainMetric[] = [
     formula: 'Mean of (forecast − outcome)².', unit: 'brier', better: 'down', target: null,
     targetFrom: 'No target; must beat the static guess', source: 'Every engagement, once real.', sim: 'Every simulated moment.',
   },
+  /* causal intelligence (U308, J414): how fast the brain learns, and how much each interaction and each dollar moves the goal */
+  {
+    id: 'velocity-goal', name: 'Goal velocity', group: 'intelligence',
+    definition: 'How fast a person’s goal score climbs, chapter by chapter.',
+    formula: 'Least-squares slope of the running goal score against chapter number, per person; the run = mean over people with 3 or more chapters.',
+    unit: 'rate', better: 'up', target: null, targetFrom: 'No target: a direction, read against 0',
+    source: 'Every engagement and check-in, once real.', sim: 'The simulated goal score per chapter.',
+  },
+  {
+    id: 'velocity-accuracy', name: 'Accuracy velocity', group: 'intelligence',
+    definition: 'How fast the brain’s forecasts get better as chapters pass.',
+    formula: 'Least-squares slope of the forecast error (Brier) per 5-chapter band against the band’s middle chapter, × −10: Brier points removed per 10 chapters (above 0 = learning).',
+    unit: 'rate', better: 'up', target: null, targetFrom: 'No target: above 0 means it learns',
+    source: 'Every engagement, once real.', sim: 'Every simulated moment.',
+  },
+  {
+    id: 'velocity-weights', name: 'Weight velocity', group: 'intelligence',
+    definition: 'How much the AKP weights still move per chapter learned from. Falling = settling (converging).',
+    formula: 'Mean |change| of the AKP weights updated at each chapter, first third vs last third of the run; settled = the step after which the top 3 no longer change.',
+    unit: 'rate', better: 'down', target: null, targetFrom: 'No target: should fall over time',
+    source: 'Every chapter with a check-in, once real.', sim: 'Every simulated chapter.',
+  },
+  {
+    id: 'density-interaction', name: 'Uplift per interaction', group: 'intelligence',
+    definition: 'Mood points gained toward the goal for each moment the AI asked something of the person.',
+    formula: 'Sum of (after − before) on answered check-ins ÷ scored interactions (plays, answers, taps, ratings, changes).',
+    unit: 'points', better: 'up', target: null, targetFrom: 'No target agreed',
+    source: 'Check-ins and engagements, once real.', sim: 'The simulated check-ins and moments.',
+  },
+  {
+    id: 'density-dollar', name: 'Uplift per $ of AI', group: 'intelligence',
+    definition: 'Mood points gained toward the goal for each dollar of AI compute: every build must earn its uplift.',
+    formula: 'Sum of (after − before) on answered check-ins ÷ AI cost in $ (the cost model’s price per build).',
+    unit: 'points', better: 'up', target: null, targetFrom: 'No target agreed',
+    source: 'Check-ins and supplier bills, once real.', sim: 'The simulated check-ins and the cost model’s estimate.',
+  },
 ]
 
-export const METRIC_GROUP_LABEL: Record<MetricGroup, string> = { wellness: 'Wellness', product: 'Product MVP', cost: 'AI cost', brain: 'Brain' }
+/* ------------------------------------------------------------------ velocity and density (U308) */
+
+const r3 = (x: number) => Math.round(x * 1000) / 1000
+
+/** Least-squares slope of y against x; 0 with fewer than two distinct x. */
+export function slope(points: [number, number][]): number {
+  const n = points.length
+  if (n < 2) return 0
+  const mx = points.reduce((s, p) => s + p[0], 0) / n
+  const my = points.reduce((s, p) => s + p[1], 0) / n
+  const sxx = points.reduce((s, p) => s + (p[0] - mx) ** 2, 0)
+  if (sxx === 0) return 0
+  return r3(points.reduce((s, p) => s + (p[0] - mx) * (p[1] - my), 0) / sxx)
+}
+
+/** Density: uplift per interaction and per dollar (null when there is nothing to divide by). */
+export function density(uplift: number, interactions: number, usd: number): { perInteraction: number | null; perDollar: number | null } {
+  return { perInteraction: interactions ? r3(uplift / interactions) : null, perDollar: usd > 0 ? r3(uplift / usd) : null }
+}
+
+/** The first step after which the top list never changes again (its length when it changes at the last step). */
+export function settledAt(tops: string[][]): number {
+  const key = (t: string[]) => t.join('|')
+  if (!tops.length) return 0
+  const last = key(tops[tops.length - 1])
+  let i = tops.length - 1
+  while (i > 0 && key(tops[i - 1]) === last) i--
+  return i
+}
+
+/** Mean movement in the first and the last third of a series of per-step movements. */
+export function settling(moves: number[]): { early: number; late: number } {
+  const k = Math.max(1, Math.floor(moves.length / 3))
+  const avg = (xs: number[]) => (xs.length ? r3(xs.reduce((a, b) => a + b, 0) / xs.length) : 0)
+  return { early: avg(moves.slice(0, k)), late: avg(moves.slice(-k)) }
+}
+
+export const METRIC_GROUP_LABEL: Record<MetricGroup, string> = { wellness: 'Wellness', product: 'Product MVP', cost: 'AI cost', brain: 'Brain', intelligence: 'Causal intelligence' }
 export const metric = (id: string) => METRICS.find((m) => m.id === id)
 
 /** A value in the metric's unit, for display. */
@@ -108,6 +181,7 @@ export function fmtMetric(m: BrainMetric, v: number | null): string {
   if (m.unit === 'share') return `${Math.round(v * 100)}%`
   if (m.unit === 'usd') return `$${v.toFixed(2)}`
   if (m.unit === 'brier') return v.toFixed(3)
+  if (m.unit === 'rate') return `${v > 0 ? '+' : ''}${Math.round(v * 1000) / 1000}`
   return `${Math.round(v * 10) / 10}`
 }
 

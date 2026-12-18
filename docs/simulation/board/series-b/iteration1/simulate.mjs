@@ -37,6 +37,9 @@ const { akps, norm, akpsForFlip } = await server.ssrLoadModule('/src/admin/data/
 const { simulatedSignals } = await server.ssrLoadModule('/src/admin/data/simulation/personaSignals.ts')
 const { decideFromSignals, ruleById } = await server.ssrLoadModule('/src/admin/data/signalRules.ts')
 const { routineOf, clashes, hhmm } = await server.ssrLoadModule('/src/admin/data/simulation/timeline.ts')
+// U308: the pipelined evaluation loop (learned weights, Thompson choice) for the learned-weights variant.
+const { Learner, RESP_MOOD, RESP_PLAY, RESP_SHARED, responsiveness } = await server.ssrLoadModule('/src/admin/data/simulation/learningLoop.ts')
+const AW = await server.ssrLoadModule('/src/brain/akpWeights.ts')
 const FAM = { script: 'Script', voice: 'Voice', music: 'Music', image: 'Image' }
 const byNorm = new Map()
 for (const a of akps()) if (!byNorm.has(norm(a.name))) byNorm.set(norm(a.name), a)
@@ -203,7 +206,11 @@ function sheetOf(plan, ch, lead, akpsNow, offer) {
 }
 
 /* ---------- one persona; `data` is null (no data sources: the control) or the persona's consent and signal series ---------- */
-function run(P, plan, playbook, data = null) {
+// `lab` (U308, J414) is only set by the learned-weights variant and its control below: `choose` picks the lead AKP
+// (the variant's Thompson choice; absent = the playbook), `resp` is the assumed responsiveness r (−1…+1) of this person
+// to a lead AKP (hidden from the brain), and `learn` is called after each chapter (predict → score → update weights).
+// Without `lab` every line below behaves exactly as before (the --check proves it byte for byte).
+function run(P, plan, playbook, data = null, lab = null) {
   const map = mapPlan(plan)
   const st = { tweaks: [], history: [], played: 0, day: 0, nextMinutes: null, nextLead: null }
   // Persona voice (J411 / U305, standing rule): with data sources (this run) the persona types from ./voices.mjs; the
@@ -228,7 +235,8 @@ function run(P, plan, playbook, data = null) {
   for (const c of plan.chapters) {
     const ch = c.n
     const next = plan.chapters.find((x) => x.n === ch + 1)
-    const lead = st.nextLead ?? c.lead
+    const choice = lab?.choose ? lab.choose(P, plan, c, chapters) : null
+    const lead = choice ? choice.lead : st.nextLead ?? c.lead
     let minutes = st.nextMinutes ?? c.minutes
     const brainFacts = { lead: c.lead, minutes: c.minutes, kind: c.kind, day: c.day, layer: c.layer, revisits: c.revisits }
     // Data sources (Series B): the brain decides on the recent signals before the chapter is offered.
@@ -254,6 +262,8 @@ function run(P, plan, playbook, data = null) {
     let checkin = null
     const playDecide = () => {
       let p = P.play - 0.1 * unansweredBefore - (minutes > P.maxMin ? 0.12 : 0) + (c.kind === 'deload' ? 0.05 : 0)
+      const respPlay = lab && st.lastLeadId ? r2(lab.RESP_PLAY * lab.resp(P, st.lastLeadId)) : 0
+      p += respPlay
       const shiftWeek = P.shifts && Math.floor((c.day - 1) / 7) % 2 === 1
       if (shiftWeek) p -= 0.15
       p = r2(clamp(p, 0.05, 0.97))
@@ -271,6 +281,7 @@ function run(P, plan, playbook, data = null) {
       if (minutes > P.maxMin) parts.push(`−0.12 (${minutes} min > ${P.maxMin} min)`)
       if (c.kind === 'deload') parts.push('+0.05 deload')
       if (shiftWeek) parts.push('−0.15 night-shift week')
+      if (respPlay) parts.push(`${respPlay > 0 ? '+' : '−'}${Math.abs(respPlay).toFixed(2)} assumed response to the last chapter’s practice`)
       return { p, attempts, ok, rule: parts.join(', ') + ` = ${p}; after a miss, a reminder next day at p ${clash ? '+0.05 −0.10 (reminder at kids’ bedtime)' : '+0.05'}${bd && P.clash && !clash ? ` (the brain moved the reminder to ${hhmm(remAt)}, outside the kids’ bedtime, so no clash)` : ''}; more than ${TOLERANCE_DAYS} missed days in a row (brain TOLERANCE_DAYS) ends the journey` }
     }
     if (bd?.alreadyOk) log.push({ id: 'DS-ok', slot: 1, window: 'Before', agent: AGENTS.SC ?? 'State & Context', ui: 'say', text: bd.alreadyOk, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement from the brain’s “I’m already ok” check.' }, sys: 'data already-ok', brain: 'already-ok' })
@@ -367,7 +378,8 @@ function run(P, plan, playbook, data = null) {
       }
       if (ui === 'rating' && ok) {
         const b = clamp(Math.round(P.mood0 + P.gain * st.played + (roll(`${P.id}|${ch}|b`) - 0.5) * 2), 0, 10)
-        const aft = clamp(Math.round(b + P.lift + (roll(`${P.id}|${ch}|d`) - 0.5) * 3), 0, 10)
+        const respMood = lab ? lab.RESP_MOOD * lab.resp(P, plan.leadAkps[lead]?.id ?? lead) : 0
+        const aft = clamp(Math.round(b + P.lift + respMood + (roll(`${P.id}|${ch}|d`) - 0.5) * 3), 0, 10)
         const d = aft - b
         e.checkin = checkin = { before: b, after: aft }
         reply = ratingReply(b, aft, d, `${P.id}|${ch}|${a.id}`)
@@ -410,7 +422,9 @@ function run(P, plan, playbook, data = null) {
       if (x.type === 'reminder') return { ...x, shown: reminders.length > 0, effect: `${x.effect}${reminders.length ? ` (${reminders.length} reminder${reminders.length === 1 ? '' : 's'} sent)` : ' (no reminder needed this chapter)'}` }
       return { ...x, shown: true }
     }) } : undefined
-    chapters.push({ n: ch, brain: brainFacts, steered, bo: m, boTitle, akps, log, reminders, play, steer: steerOut, asked: asked.length, answered: answered.length, cont: !end && ch < plan.flipChapter, ...(dataOut ? { data: dataOut } : {}) })
+    chapters.push({ n: ch, brain: brainFacts, steered, bo: m, boTitle, akps, log, reminders, play, steer: steerOut, asked: asked.length, answered: answered.length, cont: !end && ch < plan.flipChapter, ...(dataOut ? { data: dataOut } : {}), ...(choice ? { choice: choice.record } : {}) })
+    if (pl.ok) st.lastLeadId = plan.leadAkps[lead]?.id ?? lead
+    if (lab?.learn) lab.learn(P, chapters)
     if (end) break
     if (ch === plan.flipChapter) { end = { outcome: 'flip', ch, rule: `played the brain plan's StateFlip chapter (${plan.flipChapter})` }; break }
   }
@@ -514,12 +528,107 @@ const out = {
 }
 const json = JSON.stringify(out)
 const target = resolve(root, 'src/admin/data/simulation/seriesB-iteration1.json')
+
+/* ---------- U308 (J414): the learned-weights variant, a SEPARATE labelled run beside Series B · Iteration 1 ----------
+ * The business owner: every AKP and agent gets a weight learned from the ± goal score of its moments (minus heavy, plus
+ * light), agents choose AKPs by rank with a little exploration, one pipelined loop: predict → act → score → update → choose.
+ * Same personas, plans, playbook, data sources and seed ("iter1": every roll key is the same; the variant's own draws have
+ * their own keys, so they move no other roll). Three runs, all written to variant.json:
+ *   null check   the variant under the committed reality (a reaction never depends on the lead AKP): it must end exactly
+ *                like Series B · Iteration 1 for all 10 people, or the generator refuses to write. That is the honest
+ *                answer to "can it differ?": under our current persona rules, no.
+ *   control      the playbook's own lead AKPs (plan + steer() swaps) under the ASSUMED responsiveness (learningLoop.ts):
+ *                it learns weights too, but nothing reads them.
+ *   variant      the same assumed responsiveness; at each chapter the lead AKP is chosen by Thompson sampling from the
+ *                learned weights among the plan's lead AKPs for that chapter's layer (steer()'s swap is replaced by the
+ *                choice; its dose-down and referral stay).
+ * People run one after another in list order and the weights carry over between them (an assumption: in real use they
+ * overlap in time). */
+const respOf = (P, akpId) => responsiveness(roll(`resp|akp|${akpId}`), roll(`resp|${P.id}|${akpId}`))
+const leadsOfLayer = (plan, layer) => [...new Set(plan.chapters.filter((x) => x.layer === layer).map((x) => x.lead))].filter((l) => plan.leadAkps[l]?.id)
+function lab({ choose, reality }) {
+  const L = new Learner()
+  const resp = reality ? respOf : () => 0
+  const run1 = (P, plan, data) => run(P, plan, 'iter1', data, {
+    RESP_MOOD, RESP_PLAY, resp,
+    learn: (Pp, chapters) => L.learn({ id: Pp.id, chapters }, chapters.at(-1).n),
+    choose: choose ? (Pp, pl, c) => {
+      const leads = leadsOfLayer(pl, c.layer)
+      if (leads.length < 2) return { lead: c.lead, record: { cands: [], pick: pl.leadAkps[c.lead]?.id ?? null, playbook: pl.leadAkps[c.lead]?.id ?? null, rule: 'one lead AKP for this layer: nothing to choose' } }
+      const ws = leads.map((l) => L.akps.get(pl.leadAkps[l].id, pl.leadAkps[l].name))
+      const t = AW.thompson(ws, (id) => [roll(`ts|${Pp.id}|${c.n}|${id}|1`), roll(`ts|${Pp.id}|${c.n}|${id}|2`)])
+      const lead = leads[ws.indexOf(t.pick)]
+      const best = AW.rank(ws)[0]
+      return { lead, record: { cands: t.draws, pick: t.pick.id, playbook: pl.leadAkps[c.lead]?.id ?? null, explored: t.pick.id !== best.id, rule: 'Thompson sampling: one draw per candidate from its learned weight (mean ± sd × z), highest draw leads' } }
+    } : null,
+  })
+  return { L, run1 }
+}
+const runArm = (opts) => {
+  const { L, run1 } = lab(opts)
+  const ps = PERSONAS.map((P) => {
+    const b = BAD_STATES[P.id]
+    const plan = PLANS[shapeKey(b)]
+    const r = run1(P, plan, dataOf(P, b))
+    return { P, plan, r }
+  })
+  return { L, ps }
+}
+// The null check first: under the committed reality the variant must end exactly where Series B · Iteration 1 ended.
+const nul = runArm({ choose: true, reality: false })
+for (let i = 0; i < main.length; i++) {
+  const a = main[i], b = nul.ps[i].r
+  if (JSON.stringify(a.end) !== JSON.stringify(b.end) || JSON.stringify(a.chapters.map((c) => c.play.ok)) !== JSON.stringify(b.chapters.map((c) => c.play.ok))) throw new Error(`variant null check failed for ${a.id}`)
+}
+const nulDiffLeads = nul.ps.reduce((s, x) => s + x.r.chapters.filter((c) => c.choice && c.choice.pick !== c.choice.playbook).length, 0)
+console.log(`variant null check: under the committed reality the variant ends like Series B · Iteration 1 for all 10 people (${nulDiffLeads} chapters led by another AKP, 0 outcomes moved)`)
+const ctl = runArm({ choose: false, reality: true })
+const vat = runArm({ choose: true, reality: true })
+// Compact chapters: only what the loop, the score, the cost and the board's learning views read.
+const compactChapter = (c) => ({
+  n: c.n,
+  brain: { lead: c.brain.lead, minutes: c.brain.minutes, kind: c.brain.kind, day: c.brain.day, layer: c.brain.layer },
+  steered: c.steered,
+  akps: c.akps.filter((k) => k.src !== 'ch1graph').map((k) => ({ dim: k.dim, id: k.id, name: k.name, src: k.src })),
+  log: c.log.filter((e) => e.reply && e.reply.kind !== 'n/a').map((e) => ({ id: e.id, slot: e.slot, agent: e.agent, ui: e.ui, reply: { kind: e.reply.kind, rule: e.reply.rule.startsWith('merged chapter') ? 'merged chapter' : '' }, ...(e.swap ? { swap: e.swap } : {}), ...(e.checkin ? { checkin: e.checkin } : {}), ...(e.trial ? { trial: e.trial } : {}) })),
+  play: { ok: c.play.ok, p: c.play.p, minutes: c.play.minutes, attempts: c.play.attempts.map((x) => ({ day: x.day, ok: x.ok })) },
+  steer: c.steer ? { change: c.steer.change } : null,
+  ...(c.choice ? { choice: c.choice } : {}),
+})
+const weightsOut = (book) => AW.rank(book.all()).map((w) => ({ id: w.id, name: w.name, a: w.a, b: w.b, n: w.n, points: w.points, history: w.history }))
+const armOut = (arm, label) => ({
+  label,
+  personas: arm.ps.map(({ P, plan, r }) => ({ id: P.id, name: P.name, flip: P.flip, plan: { key: plan.key, flipChapter: plan.flipChapter }, end: r.end, chapters: r.chapters.map(compactChapter) })),
+  weights: { akps: weightsOut(arm.L.akps), agents: weightsOut(arm.L.agents) },
+  trace: arm.L.trace,
+})
+const leadIds = [...new Set(Object.values(PLANS).flatMap((pl) => Object.values(pl.leadAkps).filter(Boolean).map((a) => a.id)))].sort()
+const variantOut = {
+  generated: 'Series B · Iteration 1 · learned-weights variant (U308), seed "iter1", deterministic',
+  assumption: {
+    RESP_MOOD, RESP_PLAY, RESP_SHARED,
+    note: 'ASSUMPTION, hidden from the brain: each person reacts to each lead AKP with a fixed r in −1…+1 (half shared by everyone, half their own, seeded). It adds RESP_MOOD × r to that chapter’s mood lift and RESP_PLAY × r to the chance of playing the next chapter. Our numbers: the learning can only re-find them.',
+    // The table itself, shown on the board for honesty (the brain never reads it).
+    table: Object.fromEntries(PERSONAS.map((P) => [P.id, Object.fromEntries(leadIds.map((id) => [id, respOf(P, id)]))])),
+  },
+  nullCheck: { same: main.length, of: main.length, leadsChanged: nulDiffLeads, note: 'Under the committed reality (no rule reads which AKP leads a chapter) the variant ends exactly like Series B · Iteration 1 for every person: the choice cannot change an outcome there.' },
+  control: armOut(ctl, 'Control: the playbook’s lead AKPs under the assumed responsiveness (weights learned, never read)'),
+  variant: armOut(vat, 'Variant: lead AKP chosen by Thompson sampling from the learned weights, same assumed responsiveness'),
+}
+const vjson = JSON.stringify(variantOut)
+const vtarget = resolve(root, 'src/admin/data/simulation/seriesB-iteration1-variant.json')
+for (const [k, arm] of [['ctrl', ctl], ['var ', vat]]) console.log(k, arm.ps.map(({ P, r }) => `${P.id} ${r.end.outcome} ${r.end.ch}`).join(' · '))
+
 if (process.argv.includes('--check')) {
   // Same-seed determinism: a rerun must give byte-identical output to the committed data.
   const same = readFileSync(target, 'utf8') === json
   console.log(same ? 'check: identical to seriesB-iteration1.json' : 'check: DIFFERS from seriesB-iteration1.json')
-  process.exit(same ? 0 : 1)
+  const vsame = readFileSync(vtarget, 'utf8') === vjson
+  console.log(vsame ? 'check: identical to seriesB-iteration1-variant.json' : 'check: DIFFERS from seriesB-iteration1-variant.json')
+  process.exit(same && vsame ? 0 : 1)
 }
+writeFileSync(resolve(here, 'variant.json'), vjson)
+writeFileSync(vtarget, vjson)
 writeFileSync(resolve(here, 'sim.json'), json)
 writeFileSync(resolve(here, 'control.json'), JSON.stringify({ generated: 'Series B · Iteration 1-control (no data sources), seed "iter1", deterministic', plans, personas: control }))
 writeFileSync(target, json)

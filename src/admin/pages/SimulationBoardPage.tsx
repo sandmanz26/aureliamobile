@@ -36,8 +36,10 @@ import {
   Play,
   RotateCcw,
   Route,
+  Scale,
   ScrollText,
   ShieldAlert,
+  Sigma,
   SkipForward,
   Sparkles,
   SquareStack,
@@ -49,6 +51,7 @@ import { PageHeader } from '../components/ui'
 import { useSearchParams } from 'react-router-dom'
 import { AgentGraph, DataUsed, GoalsVsRun, InfoTip, Predictions, RealtimeLog } from './SimulationTabs'
 import { AiIdeas, NextIteration, ScoreAndCost, SessionWellnessMap } from './SimulationScore'
+import { LearningTab, LoopMathTab, VelocityDensity } from './SimulationLearning'
 import { personaIdeas, scoredMoments } from '../data/simulation/sessionScore'
 import { runLoop } from '../data/simulation/predictionLoop'
 import {
@@ -1076,12 +1079,14 @@ function PersonaDetail({ d, p, startCh, view, setView }: { d: SimData; p: Person
   )
 }
 
-export type SimTab = 'results' | 'simulation' | 'data' | 'next'
+export type SimTab = 'results' | 'simulation' | 'learning' | 'data' | 'next' | 'math'
 const TABS: { id: SimTab; label: string; icon: LucideIcon }[] = [
   { id: 'results', label: 'Results', icon: ChartColumn },
   { id: 'simulation', label: 'Simulation', icon: Play },
+  { id: 'learning', label: 'Learning', icon: Scale },
   { id: 'data', label: 'Data used', icon: Database },
   { id: 'next', label: 'Next iteration', icon: SkipForward },
+  { id: 'math', label: 'Loop & math', icon: Sigma },
 ]
 
 function TabBar({ tab, setTab }: { tab: SimTab; setTab: (t: SimTab) => void }) {
@@ -1141,6 +1146,7 @@ function Board({ d, iterationLabel, tab, setTab }: { d: SimData; iterationLabel:
         </section>
         <GoalsVsRun d={d} />
         <ScoreAndCost d={d} r={loop} onPick={(id) => pick(id)} />
+        <VelocityDensity d={d} />
         <Predictions d={d} />
         {d.series === 'B' && <SeriesBSummary d={d} onPick={(id, ch) => pick(id, ch)} />}
       </div>
@@ -1164,14 +1170,16 @@ function Board({ d, iterationLabel, tab, setTab }: { d: SimData; iterationLabel:
         <HowBuilt d={d} p={p} />
       </div>
     )}
+    {tab === 'learning' && <LearningTab d={d} />}
     {tab === 'data' && <DataUsed d={d} />}
+    {tab === 'math' && <LoopMathTab />}
     {tab === 'next' && <NextIteration d={d} r={loop} />}
     </div>
     </BoContext.Provider>
   )
 }
 
-const isTab = (x: string | null): x is SimTab => x === 'results' || x === 'simulation' || x === 'data' || x === 'next'
+const isTab = (x: string | null): x is SimTab => x === 'results' || x === 'simulation' || x === 'learning' || x === 'data' || x === 'next' || x === 'math'
 
 export function SimulationBoardPage() {
   const [params, setParams] = useSearchParams()
