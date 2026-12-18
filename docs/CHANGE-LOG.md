@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-18 — Simulation: persona voice rule (U305, J411)
+
+Admin, staging:
+
+- U305 (J411): standing rule that personas type like real, neutral people; Series B · Iteration 1 persona text rewritten from a voice profile per persona (Voice line with ⓘ on the board), lint test added. Outcomes unchanged. Reached `web_app` and `admin_cms`; not `web_prod`.
+
 ### 2026-12-18 — Data sources · impact: detail per source (U304, J410)
 
 Admin, staging (web_app, admin_cms):
