@@ -16,6 +16,8 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J417 | 2026-12-18 | [Standing rule “Changes” for every iteration; the product owner’s plan for Iteration 3rd recorded](J417-changes-rule-iteration-3rd-plan.md) | The product owner (with the business owner’s screenshots and ideas) | U310 |
+| J416 | 2026-12-18 | [Simulation Board: Iteration 2nd, every new insight on a card, against Iteration 1st](J416-iteration-2nd-insight-cards.md) | The product owner | U310 |
 | J415 | 2026-12-18 | [Simulation Board: lead-only AKP credit, 20 seeds, extensible iterations, "Iteration 1st", the business owner's asks audited](J415-iteration-1st-credit-seeds-registry.md) | The product owner (with the business owner's asks) | U309 |
 | J414 | 2026-12-18 | [Simulation Board: learned weights, ranked AKP choice as a variant, causal network, velocity and density](J414-simulation-learned-weights-variant.md) | The business owner (relayed) | U308 |
 | J413 | 2026-12-18 | [Simulation Board: scored two-way log, AI cost, metrics in the brain, the AI's ideas](J413-simulation-scored-log-cost-ideas.md) | The business owner (relayed) and the product owner | U307 |

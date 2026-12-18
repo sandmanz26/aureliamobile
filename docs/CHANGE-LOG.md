@@ -19,6 +19,10 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-18 — Simulation Board: Iteration 2nd, every new insight on a card (U310, J416)
+
+- U310 (J416): Iteration 2nd runs the one change Iteration 1st proposed (every new insight on an insight card after the chapter it fires in) and is the board's default; Iteration 1st stays selectable as the baseline. No persona rule reads a card, so it is reported as our rules are (insights seen 5 → 42 of 44, nothing else moved under 20 seeds) and under a labelled assumption set before looking (2/4/4 → 2/3/5: slightly worse). Results shows Iteration 2nd vs 1st with attribution and 20-seed bands and checks Iteration 1st's expectations; the Next iteration tab proposes Iteration 3rd (Stage C). Standing rule (J417): every iteration from 2nd on shows a Changes block (changed, added, same; Iteration 1st reads Baseline), and the product owner's plan for Iteration 3rd is listed on the Next iteration tab (recorded, not built). Iteration 1st's files unchanged (byte-identical). Brain readiness v13, no score change. Reached `web_app` and `admin_cms`; not `web_prod`.
+
 ### 2026-12-18 — Simulation Board: lead-only AKP credit, 20 seeds, iteration registry, "Iteration 1st" (U309, J415)
 
 - U309 (J415): AKP weights credit only the lead AKP with the mood change after it and the next chapter's play (supporting AKPs 0.25); the learned-weights variant runs under 20 seeds with a median and a 10–90% band (picks beat random in 17 of 20; uplift beats the control in 15 of 20; the credit change itself no clearer than the old equal split); an iteration registry drives the board's tabs, sections, values and metrics ("not measured in this iteration" otherwise); the run is shown as "Iteration 1st"; the business owner's asks audited and gaps built (wellness map composed by the log, what followed AI insights and uplifts, reasoning plans per idea, Admin → Causal AI & AKPs). Committed run unchanged. Reached `web_app` and `admin_cms`; not `web_prod`.
