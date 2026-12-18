@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-18 — Data sources · impact: detail per source (U304, J410)
+
+Admin, staging (web_app, admin_cms):
+
+- U304 (J410): `/admin/source-impact/:sourceId`: each source's real features (Apple Health: sleep stages, HRV, State of Mind…) with the chain feature → signal → rule → AKP change → wellness area, "Not used yet" where not read, Series B numbers, ⓘ details.
+
 ### 2026-12-18 — Data sources · impact page (U303, J409)
 
 Admin, staging:

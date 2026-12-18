@@ -1,0 +1,465 @@
+From 9d92cfe932c0c4455ef276dca03df64dfe91dba1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 07:15:54 +0000
+Subject: [PATCH] =?UTF-8?q?Data=20sources=20=C2=B7=20impact:=20per-source?=
+ =?UTF-8?q?=20detail=20with=20features=20and=20their=20chain=20(U304,=20J4?=
+ =?UTF-8?q?10)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/App.tsx                           |   2 +
+ src/admin/data/signalRules.ts         |   2 +-
+ src/admin/data/sourceFeatures.test.ts |  30 +++++
+ src/admin/data/sourceFeatures.ts      | 167 ++++++++++++++++++++++++++
+ src/admin/pages/SourceImpactPage.tsx  | 157 ++++++++++++++++++++++--
+ 5 files changed, 350 insertions(+), 8 deletions(-)
+ create mode 100644 src/admin/data/sourceFeatures.test.ts
+ create mode 100644 src/admin/data/sourceFeatures.ts
+
+diff --git a/src/App.tsx b/src/App.tsx
+index 384445e..02be81b 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -93,6 +93,7 @@ const SettingsPage = lazy(() => import('./admin/pages/SettingsPage').then((m) =>
+ const UserJourneyPage = lazy(() => import('./admin/pages/UserJourneyPage').then((m) => ({ default: m.UserJourneyPage })))
+ const BusinessFunnelPage = lazy(() => import('./admin/pages/BusinessFunnelPage').then((m) => ({ default: m.BusinessFunnelPage })))
+ const SourceImpactPage = lazy(() => import('./admin/pages/SourceImpactPage').then((m) => ({ default: m.SourceImpactPage })))
++const SourceDetailPage = lazy(() => import('./admin/pages/SourceImpactPage').then((m) => ({ default: m.SourceDetailPage })))
+ const BrainDataSourcesPage = lazy(() => import('./admin/pages/BrainDataSourcesPage').then((m) => ({ default: m.BrainDataSourcesPage })))
+ const SimulationBoardPage = lazy(() => import('./admin/pages/SimulationBoardPage').then((m) => ({ default: m.SimulationBoardPage })))
+ const WellnessSimPage = lazy(() => import('./admin/pages/WellnessSimPage').then((m) => ({ default: m.WellnessSimPage })))
+@@ -347,6 +348,7 @@ export default function App() {
+             {/* U299: staging only (RELEASES). */}
+             {RELEASES.brainDataSources && <Route path="brain-data-sources" element={<BrainDataSourcesPage />} />}
+             {RELEASES.sourceImpact && <Route path="source-impact" element={<SourceImpactPage />} />}
++            {RELEASES.sourceImpact && <Route path="source-impact/:sourceId" element={<SourceDetailPage />} />}
+             {RELEASES.productGoals && <Route path="product-goals" element={<ProductGoalsPage />} />}
+             {/* U251 (A51, A1, A5, A59): staging only (RELEASES). */}
+             {RELEASES.brainPredict && <Route path="predictions" element={<PredictionsPage />} />}
+diff --git a/src/admin/data/signalRules.ts b/src/admin/data/signalRules.ts
+index 7cd2ed5..f214ff0 100644
+--- a/src/admin/data/signalRules.ts
++++ b/src/admin/data/signalRules.ts
+@@ -96,7 +96,7 @@ const median = (xs: number[]) => {
+ export const hhmm = (min: number) => `${String(Math.floor(((min % 1440) + 1440) % 1440 / 60)).padStart(2, '0')}:${String(((min % 60) + 60) % 60).padStart(2, '0')}`
+ 
+ /** The trigger in this bad state's own profile that a rule points at, per StateFlip (ids from badStates.ts). */
+-const RULE_TRIGGER: Record<string, Record<string, string>> = {
++export const RULE_TRIGGER: Record<string, Record<string, string>> = {
+   'late-workout': { 'SF-PHY-01': 'body-clock', 'SF-EMO-11': 'always-on', 'SF-EMO-02': 'physical-panic' },
+   'late-tasks': { 'SF-PHY-01': 'racing-mind', 'SF-EMO-11': 'rumination', 'SF-EMO-02': 'worry-spiral', 'SF-EMO-01': 'self-criticism' },
+   'late-events': { 'SF-PHY-01': 'body-clock', 'SF-EMO-11': 'workload', 'SF-EMO-02': 'uncertainty' },
+diff --git a/src/admin/data/sourceFeatures.test.ts b/src/admin/data/sourceFeatures.test.ts
+new file mode 100644
+index 0000000..bb0a2d3
+--- /dev/null
++++ b/src/admin/data/sourceFeatures.test.ts
+@@ -0,0 +1,30 @@
++import { describe, expect, it } from 'vitest'
++import { RULES } from './signalRules'
++import { detailSources, featureChain, featuresFor, SOURCE_FEATURES } from './sourceFeatures'
++import { DATA_SOURCES, sourceById } from './sourceRegistry'
++
++describe('sourceFeatures', () => {
++  it('lists features for every source with a detail page, and only for known sources', () => {
++    for (const s of detailSources()) expect(featuresFor(s).length).toBeGreaterThan(0)
++    for (const id of Object.keys(SOURCE_FEATURES)) expect(DATA_SOURCES.some((s) => s.id === id)).toBe(true)
++  })
++  it('uses only signals the registry says the source gives, and never claims a signal for a never-read feature', () => {
++    for (const s of detailSources()) for (const ft of featuresFor(s)) {
++      for (const sig of ft.signals) expect(s.signals).toContain(sig)
++      if (ft.never) expect(ft.signals).toEqual([])
++    }
++  })
++  it('maps every used signal to rules that exist', () => {
++    const ids = new Set(RULES.map((r) => r.id))
++    for (const s of detailSources()) for (const ft of featuresFor(s)) for (const r of featureChain(ft).rules) expect(ids.has(r)).toBe(true)
++  })
++  it('chains Apple Health honestly', () => {
++    const ah = featuresFor(sourceById('apple-health')!)
++    const by = (n: string) => featureChain(ah.find((x) => x.name === n)!)
++    expect(by('Workouts')).toMatchObject({ state: 'used', rules: ['late-workout'] })
++    expect(by('Workouts').areas).toEqual(['Sleep', 'Stress', 'Anxiety'])
++    expect(by('State of Mind').state).toBe('not-used')
++    expect(by('Steps').state).toBe('collected')
++    expect(by('Resting heart rate').rules).toEqual(expect.arrayContaining(['poor-recovery', 'dose-down']))
++  })
++})
+diff --git a/src/admin/data/sourceFeatures.ts b/src/admin/data/sourceFeatures.ts
+new file mode 100644
+index 0000000..eb94bc2
+--- /dev/null
++++ b/src/admin/data/sourceFeatures.ts
+@@ -0,0 +1,167 @@
++/**
++ * Admin → Data sources · impact → one source: what the platform can actually
++ * give (its public features / data types), and for each one how it connects
++ * to the AI brain: feature → signal → rule → chapter (AKP) change → wellness
++ * area. The chain is derived from the registry (sourceRegistry.ts), the
++ * signal map (signals.ts) and the rules (signalRules.ts); nothing is linked
++ * by hand, so a feature we do not read shows "Not used yet".
++ *
++ * Feature lists are the platforms' public developer capabilities. Anything we
++ * are not sure of carries `verify: true` and shows "to verify".
++ */
++import type { BrainDecisionType } from './simulation/simulation'
++import { RULE_TRIGGER } from './signalRules'
++import { ANXIETY_ID, LOW_MOOD_ID, SLEEP_ID, STRESS_ID } from './badStates'
++import { DATA_SOURCES, type DataSource, type SignalId } from './sourceRegistry'
++import { RULE_SIGNALS, RULE_TYPE } from './sourceImpact'
++
++export type FeatureIcon = 'sleep' | 'heart' | 'hrv' | 'steps' | 'workout' | 'mind' | 'mood' | 'cycle' | 'lungs' | 'oxygen' | 'temp' | 'sun' | 'stress' | 'energy' | 'load' | 'calendar' | 'tasks' | 'map' | 'chat' | 'score'
++
++export interface SourceFeature {
++  name: string
++  icon: FeatureIcon
++  /** One short plain line. */
++  text: string
++  /** The platform's own name for it (API type / endpoint). */
++  api: string
++  /** Signals our brain takes from it (must be in the source's registry signals). */
++  signals: SignalId[]
++  /** We deliberately never read it (privacy). */
++  never?: boolean
++  /** Why it is not used, or a caveat. */
++  note?: string
++  /** Not certain from public docs; check before building. */
++  verify?: boolean
++}
++
++const f = (name: string, icon: FeatureIcon, text: string, api: string, signals: SignalId[] = [], extra: Partial<SourceFeature> = {}): SourceFeature => ({ name, icon, text, api, signals, ...extra })
++const SLEEP: SignalId[] = ['sleep.duration', 'sleep.deep', 'sleep.rem', 'sleep.wakings']
++
++export const SOURCE_FEATURES: Record<string, SourceFeature[]> = {
++  'apple-health': [
++    f('Sleep stages', 'sleep', 'Time asleep, deep, REM, core and awake.', 'HKCategoryTypeIdentifier.sleepAnalysis (stages since iOS 16)', SLEEP),
++    f('Resting heart rate', 'heart', 'Daily resting pulse.', 'HKQuantityTypeIdentifier.restingHeartRate', ['hr.resting']),
++    f('Heart rate variability', 'hrv', 'Daily HRV from Apple Watch.', 'HKQuantityTypeIdentifier.heartRateVariabilitySDNN', [], { note: 'Apple gives SDNN; our recovery rule reads RMSSD. Needs its own baseline before use.' }),
++    f('Steps', 'steps', 'Daily step count.', 'HKQuantityTypeIdentifier.stepCount', ['activity.steps']),
++    f('Exercise minutes', 'workout', 'Minutes of brisk movement.', 'HKQuantityTypeIdentifier.appleExerciseTime', ['activity.active_min']),
++    f('Workouts', 'load', 'Each workout with start and end time.', 'HKWorkout', ['training.late_workout']),
++    f('Mindful minutes', 'mind', 'Meditation and breathing sessions.', 'HKCategoryTypeIdentifier.mindfulSession', [], { note: 'Could show practice outside Aurelia. No rule yet.' }),
++    f('State of Mind', 'mood', 'Logged moods and emotions.', 'HKStateOfMind (iOS 18+)', [], { note: 'Close to our own check-ins. Not read yet.' }),
++    f('Menstrual cycle', 'cycle', 'Period and cycle logs.', 'HKCategoryTypeIdentifier.menstrualFlow', [], { note: 'Sensitive. Not read.' }),
++    f('Respiratory rate', 'lungs', 'Breaths per minute during sleep.', 'HKQuantityTypeIdentifier.respiratoryRate'),
++    f('Blood oxygen', 'oxygen', 'SpO₂ readings.', 'HKQuantityTypeIdentifier.oxygenSaturation'),
++    f('Wrist temperature', 'temp', 'Nightly change from baseline.', 'HKQuantityTypeIdentifier.appleSleepingWristTemperature'),
++    f('Time in daylight', 'sun', 'Minutes outdoors in daylight.', 'HKQuantityTypeIdentifier.timeInDaylight (iOS 17+)', [], { note: 'Relevant to the body clock. No rule yet.' }),
++  ],
++  'health-connect': [
++    f('Sleep stages', 'sleep', 'Sleep sessions with light, deep, REM, awake.', 'SleepSessionRecord', SLEEP),
++    f('Resting heart rate', 'heart', 'Daily resting pulse.', 'RestingHeartRateRecord', ['hr.resting']),
++    f('Heart rate variability', 'hrv', 'HRV (RMSSD).', 'HeartRateVariabilityRmssdRecord', ['hrv.rmssd']),
++    f('Steps', 'steps', 'Daily step count.', 'StepsRecord', ['activity.steps']),
++    f('Exercise sessions', 'workout', 'Workouts with start and end time.', 'ExerciseSessionRecord', ['activity.active_min', 'training.late_workout']),
++    f('Mindfulness sessions', 'mind', 'Meditation sessions.', 'MindfulnessSessionRecord', [], { verify: true, note: 'Newer record type; check availability by Android version.' }),
++    f('Menstruation', 'cycle', 'Period and cycle logs.', 'MenstruationFlowRecord / MenstruationPeriodRecord', [], { note: 'Sensitive. Not read.' }),
++    f('Respiratory rate', 'lungs', 'Breaths per minute.', 'RespiratoryRateRecord'),
++    f('Blood oxygen', 'oxygen', 'SpO₂ readings.', 'OxygenSaturationRecord'),
++    f('Skin temperature', 'temp', 'Change from baseline.', 'SkinTemperatureRecord', [], { verify: true }),
++  ],
++  garmin: [
++    f('Sleep stages + score', 'sleep', 'Deep, light, REM, awake and a sleep score.', 'Health API · sleeps', [...SLEEP, 'sleep.score']),
++    f('Stress level', 'stress', 'All-day stress, 0–100.', 'Health API · dailies averageStressLevel / stressDetails', ['stress.level']),
++    f('Body Battery', 'energy', 'Energy reserve, 0–100.', 'Health API · Body Battery in stressDetails', ['energy.bodyBattery'], { verify: true }),
++    f('Resting heart rate + steps', 'heart', 'Daily summary.', 'Health API · dailies', ['hr.resting', 'activity.steps']),
++    f('Training load', 'load', 'Effort of recent training.', 'per brief', ['training.load'], { verify: true, note: 'Named in the brief; confirm it is in the partner API.' }),
++    f('HRV status', 'hrv', 'Overnight HRV.', 'Health API · hrv', [], { verify: true, note: 'Not mapped yet.' }),
++    f('Activities', 'workout', 'Each workout with times.', 'Activity API', [], { note: 'Not mapped to the late-workout signal yet.' }),
++    f('Pulse Ox + respiration', 'oxygen', 'SpO₂ and breathing rate.', 'Health API · pulseOx, respiration'),
++  ],
++  fitbit: [
++    f('Sleep stages', 'sleep', 'Deep, light, REM, wake and time to fall asleep.', 'Web API · sleep log (levels.summary, minutesToFallAsleep)', [...SLEEP, 'sleep.latency']),
++    f('Resting heart rate', 'heart', 'Daily resting pulse.', 'Web API · heart rate (restingHeartRate)', ['hr.resting']),
++    f('Heart rate variability', 'hrv', 'Nightly HRV (RMSSD).', 'Web API · hrv (dailyRmssd)', ['hrv.rmssd']),
++    f('Activity', 'steps', 'Steps and active minutes.', 'Web API · activity summary', ['activity.steps', 'activity.active_min']),
++    f('Exercise log', 'workout', 'Each workout with start time.', 'Web API · activity log list', [], { note: 'Not mapped to the late-workout signal yet.' }),
++    f('SpO₂, breathing, skin temp', 'oxygen', 'Nightly readings.', 'Web API · spo2, br, temp'),
++  ],
++  'samsung-health': [
++    f('Sleep stages + score', 'sleep', 'Sleep stages and a sleep score.', 'Samsung Health Data SDK (per brief)', ['sleep.duration', 'sleep.deep', 'sleep.rem', 'sleep.score'], { verify: true }),
++    f('Energy score', 'energy', 'Morning energy, 0–100.', 'per brief', ['energy.bodyBattery'], { verify: true, note: 'Named in the brief; confirm third-party access.' }),
++    f('Steps', 'steps', 'Daily step count.', 'Samsung Health Data SDK', ['activity.steps'], { verify: true }),
++    f('Heart rate', 'heart', 'Heart-rate readings.', 'Samsung Health Data SDK', [], { verify: true, note: 'Not mapped yet.' }),
++    f('Blood oxygen, skin temp', 'oxygen', 'Readings from Galaxy Watch.', 'Samsung Health Data SDK', [], { verify: true }),
++  ],
++  strava: [
++    f('Activities', 'workout', 'Each workout: start time and moving time.', 'GET /athlete/activities (start_date_local, moving_time)', ['training.late_workout', 'activity.active_min']),
++    f('Relative Effort', 'load', 'How hard each workout was.', 'activity.suffer_score', ['training.load']),
++    f('Heart-rate streams', 'heart', 'Second-by-second heart rate.', 'GET /activities/{id}/streams', [], { note: 'Too detailed; the summary is enough.' }),
++    f('Routes, maps, photos', 'map', 'Where the person trained.', 'map.summary_polyline, photos', [], { never: true }),
++  ],
++  todoist: [
++    f('Overdue tasks', 'tasks', 'How many tasks are past due.', 'REST API · tasks (due.date)', ['tasks.overdue']),
++    f('Tasks open late', 'tasks', 'Tasks due today still open at 23:00.', 'REST API · tasks (due.date, is_completed)', ['tasks.late_open']),
++    f('Task names, notes, projects', 'chat', 'What the tasks say.', 'content, description', [], { never: true }),
++  ],
++  whoop: [
++    f('Sleep stages', 'sleep', 'Slow-wave, REM, light, awake, disturbances.', 'API v2 · sleep', SLEEP),
++    f('Recovery', 'hrv', 'HRV, resting heart rate, recovery %.', 'API v2 · recovery (hrv_rmssd_milli, resting_heart_rate)', ['hrv.rmssd', 'hr.resting']),
++    f('Strain', 'load', 'Daily strain, 0–21.', 'API v2 · cycle (strain)', ['training.load']),
++    f('Workouts', 'workout', 'Each workout with times.', 'API v2 · workout', [], { note: 'Not mapped to the late-workout signal yet.' }),
++  ],
++  oura: [
++    f('Sleep', 'sleep', 'Total, deep and REM sleep.', 'API v2 · sleep', ['sleep.duration', 'sleep.deep', 'sleep.rem']),
++    f('Night heart + HRV', 'hrv', 'Lowest heart rate and average HRV.', 'API v2 · sleep (lowest_heart_rate, average_hrv)', ['hr.resting', 'hrv.rmssd']),
++    f('Readiness score', 'score', 'Daily readiness, 0–100.', 'API v2 · daily_readiness', [], { note: 'Oura’s own score; we use the raw parts.' }),
++    f('Daily activity', 'steps', 'Steps and activity.', 'API v2 · daily_activity', [], { note: 'Not mapped yet.' }),
++    f('Daily stress', 'stress', 'Stress and recovery time.', 'API v2 · daily_stress', [], { verify: true, note: 'Not mapped yet.' }),
++  ],
++  'google-calendar': [
++    f('Busy times', 'calendar', 'When the person is busy, late evenings included.', 'Calendar API · freeBusy', ['calendar.late_events']),
++    f('Event titles, guests, places', 'chat', 'What the meetings are.', 'events (summary, attendees, location)', [], { never: true }),
++  ],
++  weather: [
++    f('Daylight hours', 'sun', 'Sunrise to sunset for the area.', 'Public weather API', ['env.weather'], { note: 'Read, but no rule uses it yet.' }),
++    f('Temperature, pressure', 'temp', 'Local conditions.', 'Public weather API'),
++  ],
++  'conversation-history': [
++    f('What the person asked', 'chat', 'Briefs and chat with Aurelia.', 'Internal', [], { note: 'Shapes the chat and the plan, not the data rules.' }),
++    f('Check-ins', 'mood', '“How do you feel now?” answers.', 'Internal', [], { note: 'Drives the journey; not a device signal.' }),
++  ],
++  location: [
++    f('Rough area', 'map', 'City-level area only.', 'OS location (coarse)', [], { note: 'Only to find daylight for Weather.' }),
++  ],
++}
++
++export type FeatureState = 'used' | 'collected' | 'not-used' | 'never'
++export type WellnessArea = 'Sleep' | 'Stress' | 'Anxiety' | 'Low mood' | 'Any area'
++
++const FLIP_AREA: Record<string, WellnessArea> = { [SLEEP_ID]: 'Sleep', [STRESS_ID]: 'Stress', [ANXIETY_ID]: 'Anxiety', [LOW_MOOD_ID]: 'Low mood' }
++
++export interface FeatureChain {
++  state: FeatureState
++  rules: string[]
++  decisions: BrainDecisionType[]
++  areas: WellnessArea[]
++}
++
++/** Rules that read any of these signals. */
++export const rulesForSignals = (signals: SignalId[]) => Object.entries(RULE_SIGNALS).filter(([, s]) => s.some((x) => signals.includes(x))).map(([id]) => id)
++
++/** Wellness areas a rule speaks to: insight rules by the StateFlips they point at; chapter-wide rules apply to any area. */
++export function areasForRule(rule: string): WellnessArea[] {
++  const m = RULE_TRIGGER[rule]
++  if (m) return Object.keys(m).map((k) => FLIP_AREA[k]).filter(Boolean)
++  return ['Any area']
++}
++
++export function featureChain(ft: SourceFeature): FeatureChain {
++  const rules = rulesForSignals(ft.signals)
++  const state: FeatureState = ft.never ? 'never' : !ft.signals.length ? 'not-used' : rules.length ? 'used' : 'collected'
++  const order: WellnessArea[] = ['Sleep', 'Stress', 'Anxiety', 'Low mood', 'Any area']
++  const areas = [...new Set(rules.flatMap(areasForRule))].sort((a, b) => order.indexOf(a) - order.indexOf(b))
++  return { state, rules, decisions: [...new Set(rules.map((r) => RULE_TYPE[r]))], areas }
++}
++
++export const featuresFor = (s: Pick<DataSource, 'id'>) => SOURCE_FEATURES[s.id] ?? []
++
++/** Sources with a detail page: every source that is not removed. */
++export const detailSources = () => DATA_SOURCES.filter((s) => s.status !== 'removed-no-api')
+diff --git a/src/admin/pages/SourceImpactPage.tsx b/src/admin/pages/SourceImpactPage.tsx
+index 9c17f4d..32641f9 100644
+--- a/src/admin/pages/SourceImpactPage.tsx
++++ b/src/admin/pages/SourceImpactPage.tsx
+@@ -1,11 +1,13 @@
+-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+-import { Activity, ArrowRight, BrainCircuit, CalendarDays, CheckCircle2, CircleHelp, CloudSun, HeartPulse, Info, ListTodo, MapPin, MessageCircle, Play, ShieldCheck, Smile, Watch, type LucideIcon } from 'lucide-react'
+-import { Link } from 'react-router-dom'
++import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
++import { Activity, ArrowLeft, ArrowRight, BatteryMedium, BedDouble, BrainCircuit, CalendarDays, CheckCircle2, ChevronRight, CircleHelp, CloudSun, Droplet, Dumbbell, Footprints, Gauge, HeartPulse, Info, KeyRound, ListTodo, Lock, MapPin, MessageCircle, Play, ShieldCheck, Smile, Sparkles, Sun, Thermometer, Waves, Watch, Wind, Activity as Pulse, type LucideIcon } from 'lucide-react'
++import { Link, useParams } from 'react-router-dom'
+ import { PageHeader } from '../components/ui'
+ import { DECISION_EFFECT, RULE_TYPE, impactTotals, sourceImpact, type SourceImpact, type SourceStatusLabel } from '../data/sourceImpact'
+ import { ruleById } from '../data/signalRules'
+ import { SIGNALS } from '../data/signals'
+ import { CATEGORY_LABEL, PRIVACY_PROMISE, type SourceCategory } from '../data/sourceRegistry'
++import { featureChain, featuresFor, type FeatureIcon, type SourceFeature } from '../data/sourceFeatures'
++import { sourceById } from '../data/sourceRegistry'
+ import { DEFAULT_ITERATION, type SimData } from '../data/simulation/simulation'
+ 
+ const CAT_ICON: Record<SourceCategory, LucideIcon> = {
+@@ -20,8 +22,8 @@ const CAT_ICON: Record<SourceCategory, LucideIcon> = {
+ 
+ const STATUS: Record<SourceStatusLabel, { label: string; cls: string }> = {
+   live: { label: 'Approved', cls: 'bg-adm-good/15 text-adm-good-ink' },
+-  planned: { label: 'Planned', cls: 'bg-adm-hover text-adm-ink-2' },
+-  decision: { label: 'Needs your decision', cls: 'bg-adm-gold/20 text-adm-ink' },
++  planned: { label: 'Approved · not built', cls: 'bg-adm-hover text-adm-ink-2' },
++  decision: { label: 'Waiting decision', cls: 'bg-adm-gold/20 text-adm-ink' },
+ }
+ 
+ const signalName = (id: string) => SIGNALS.find((s) => s.id === id)?.label ?? id
+@@ -72,11 +74,11 @@ function SourceCard({ x }: { x: SourceImpact }) {
+   const used = x.personas.length > 0
+   const actions = [...new Set(x.rules.map((r) => RULE_TYPE[r]))]
+   return (
+-    <article className="flex min-w-0 flex-col gap-14 rounded-16 border border-adm-line bg-adm-surface p-18">
++    <article className="relative flex min-w-0 flex-col gap-14 rounded-16 border border-adm-line bg-adm-surface p-18 transition-colors hover:border-adm-brand-ink/40">
+       <header className="flex items-start gap-10">
+         <span className="flex size-36 shrink-0 items-center justify-center rounded-12 bg-adm-brand-soft text-adm-brand-ink"><Icon size={18} aria-hidden="true" /></span>
+         <div className="min-w-0 flex-1">
+-          <h3 className="text-[15px] font-semibold text-adm-ink">{x.source.name}</h3>
++          <h3 className="text-[15px] font-semibold text-adm-ink"><Link to={`/admin/source-impact/${x.source.id}`} className="hover:underline">{x.source.name}</Link></h3>
+           <p className="text-12 text-adm-muted">{CATEGORY_LABEL[x.source.category]}</p>
+         </div>
+         <span className={`rounded-full px-8 py-2 text-11 font-semibold ${st.cls}`}>{st.label}</span>
+@@ -114,6 +116,10 @@ function SourceCard({ x }: { x: SourceImpact }) {
+         ) : <p className="text-12 text-adm-muted">Nothing yet: no rule reads it.</p>}
+       </div>
+ 
++      <Link to={`/admin/source-impact/${x.source.id}`} className="flex items-center gap-4 text-13 font-semibold text-adm-brand-ink hover:underline">
++        See {featuresFor(x.source).length} features and how each one connects <ArrowRight size={14} aria-hidden="true" />
++      </Link>
++
+       <div className="mt-auto rounded-12 bg-adm-hover/60 p-12">
+         <p className="mb-6 flex items-center gap-4 text-11 font-semibold uppercase tracking-[0.06em] text-adm-muted">
+           In the simulation
+@@ -215,3 +221,140 @@ export function SourceImpactPage() {
+     </div>
+   )
+ }
++
++const FEATURE_ICON: Record<FeatureIcon, LucideIcon> = {
++  sleep: BedDouble, heart: HeartPulse, hrv: Pulse, steps: Footprints, workout: Dumbbell, mind: Sparkles, mood: Smile, cycle: Droplet,
++  lungs: Wind, oxygen: Waves, temp: Thermometer, sun: Sun, stress: Gauge, energy: BatteryMedium, load: Activity, calendar: CalendarDays,
++  tasks: ListTodo, map: MapPin, chat: MessageCircle, score: Gauge,
++}
++
++function Chip({ icon: I, children, tone = 'on' }: { icon: LucideIcon; children: ReactNode; tone?: 'on' | 'off' | 'area' }) {
++  const cls = tone === 'off' ? 'border-dashed border-adm-line text-adm-muted' : tone === 'area' ? 'border-adm-good/30 bg-adm-good/10 text-adm-good-ink' : 'border-adm-line bg-adm-hover text-adm-ink'
++  return <span className={`inline-flex items-center gap-4 rounded-full border px-8 py-2 text-12 ${cls}`}><I size={12} aria-hidden="true" />{children}</span>
++}
++
++const Arrow = () => <ChevronRight size={14} className="shrink-0 text-adm-muted" aria-hidden="true" />
++
++function FeatureRow({ ft, impact }: { ft: SourceFeature; impact: SourceImpact | undefined }) {
++  const Icon = FEATURE_ICON[ft.icon]
++  const c = featureChain(ft)
++  const fired = c.rules.reduce((n, r) => n + (impact?.byRule[r]?.fired ?? 0), 0)
++  const shown = c.rules.reduce((n, r) => n + (impact?.byRule[r]?.shown ?? 0), 0)
++  return (
++    <li className={`grid grid-cols-[minmax(0,240px)_minmax(0,1fr)_auto] items-center gap-16 border-b border-adm-line/60 px-16 py-12 last:border-b-0 ${c.state === 'used' ? '' : 'bg-adm-hover/40'}`}>
++      <div className="flex min-w-0 items-start gap-10">
++        <span className={`flex size-32 shrink-0 items-center justify-center rounded-8 ${c.state === 'used' ? 'bg-adm-brand-soft text-adm-brand-ink' : 'bg-adm-hover text-adm-muted'}`}><Icon size={16} aria-hidden="true" /></span>
++        <div className="min-w-0">
++          <p className="flex items-center gap-6 text-13 font-semibold text-adm-ink">{ft.name}{ft.verify && <span className="rounded-full bg-adm-gold/25 px-6 text-11 font-semibold text-adm-ink">to verify</span>}</p>
++          <p className="text-12 text-adm-muted">{ft.text}</p>
++        </div>
++      </div>
++      <div className="flex min-w-0 flex-wrap items-center gap-6">
++        {c.state === 'never' && <Chip icon={Lock} tone="off">Never read · privacy</Chip>}
++        {c.state === 'not-used' && <Chip icon={CircleHelp} tone="off">Not used yet</Chip>}
++        {c.state === 'collected' && <>
++          <Chip icon={Activity}>{ft.signals.map(signalName).join(', ')}</Chip><Arrow />
++          <Chip icon={CircleHelp} tone="off">No rule reads it yet</Chip>
++        </>}
++        {c.state === 'used' && <>
++          <Chip icon={Activity}>{ft.signals.map(signalName).join(', ')}</Chip><Arrow />
++          <Chip icon={BrainCircuit}>{c.rules.length === 1 ? ruleById(c.rules[0]).label : `${c.rules.length} rules`}</Chip><Arrow />
++          {c.decisions.map((t) => <Chip key={t} icon={Play}>{DECISION_EFFECT[t].label}</Chip>)}<Arrow />
++          {c.areas.map((a) => <Chip key={a} icon={Smile} tone="area">{a}</Chip>)}
++        </>}
++      </div>
++      <div className="flex items-center gap-8">
++        {c.state === 'used' && (
++          <span className="whitespace-nowrap text-12 text-adm-ink-2" title="Series B · Iteration 1, simulated">
++            {impact?.personas.length ? <><b className="text-adm-ink">{fired}</b> fired · <b className="text-adm-ink">{shown}</b> shown</> : <span className="text-adm-muted">Never fired</span>}
++          </span>
++        )}
++        <InfoTip label={ft.name}>
++          <b>API:</b> <code>{ft.api}</code><br />
++          {ft.signals.length > 0 && <><b>Signal ids:</b> {ft.signals.join(', ')}<br /></>}
++          {c.rules.map((r) => <span key={r} className="mt-4 block"><code>{r}</code>: {ruleById(r).threshold}{impact?.byRule[r] && <> · fired {impact.byRule[r].fired}, shown {impact.byRule[r].shown}</>}</span>)}
++          {c.decisions.map((t) => <span key={t} className="mt-4 block"><b>{DECISION_EFFECT[t].label}:</b> {DECISION_EFFECT[t].akp}</span>)}
++          {ft.note && <span className="mt-4 block text-adm-muted">{ft.note}</span>}
++          {ft.verify && <span className="mt-4 block text-adm-muted">To verify against the platform’s developer docs before building.</span>}
++        </InfoTip>
++      </div>
++    </li>
++  )
++}
++
++/** Admin → Data sources · impact → one source: its features and how each connects (feature → signal → rule → AKP → wellness area). */
++export function SourceDetailPage() {
++  const { sourceId = '' } = useParams()
++  const source = sourceById(sourceId)
++  const [d, setD] = useState<SimData | null>(null)
++  useEffect(() => {
++    let on = true
++    DEFAULT_ITERATION.load().then((x) => { if (on) setD(x) }).catch(() => {})
++    return () => { on = false }
++  }, [])
++  const impact = useMemo(() => sourceImpact(d).find((x) => x.source.id === sourceId), [d, sourceId])
++  if (!source || source.status === 'removed-no-api') {
++    return <div className="flex flex-col gap-12"><Link to="/admin/source-impact" className="flex items-center gap-4 text-13 text-adm-brand-ink"><ArrowLeft size={14} aria-hidden="true" /> All sources</Link><p className="text-14 text-adm-ink">No such source.</p></div>
++  }
++  const Icon = CAT_ICON[source.category]
++  const st = STATUS[impact?.status ?? (source.decision ? 'decision' : 'live')]
++  const feats = featuresFor(source)
++  const chains = feats.map(featureChain)
++  const count = (k: string) => chains.filter((c) => c.state === k).length
++  const groups = [
++    { title: 'Used by the brain', items: feats.filter((_, i) => chains[i].state === 'used') },
++    { title: 'Read, no rule yet', items: feats.filter((_, i) => chains[i].state === 'collected') },
++    { title: 'Not used yet', items: feats.filter((_, i) => chains[i].state === 'not-used' || chains[i].state === 'never') },
++  ].filter((g) => g.items.length)
++  return (
++    <div className="flex flex-col gap-20">
++      <Link to="/admin/source-impact" className="flex w-fit items-center gap-4 text-13 text-adm-brand-ink hover:underline"><ArrowLeft size={14} aria-hidden="true" /> All sources</Link>
++
++      <header className="flex flex-wrap items-start gap-14 rounded-16 border border-adm-line bg-adm-surface p-18">
++        <span className="flex size-48 shrink-0 items-center justify-center rounded-12 bg-adm-brand-soft text-adm-brand-ink"><Icon size={24} aria-hidden="true" /></span>
++        <div className="min-w-0 flex-1">
++          <div className="flex flex-wrap items-center gap-8">
++            <h1 className="text-[22px] font-semibold tracking-[-0.01em] text-adm-ink">{source.name}</h1>
++            <span className={`rounded-full px-8 py-2 text-11 font-semibold ${st.cls}`}>{st.label}</span>
++          </div>
++          <div className="mt-8 flex flex-wrap gap-x-16 gap-y-4 text-13 text-adm-ink-2">
++            <span className="flex items-center gap-4"><KeyRound size={14} aria-hidden="true" /> {source.access}</span>
++            <span className="flex items-center gap-4"><ShieldCheck size={14} className="text-adm-good-ink" aria-hidden="true" /> {source.privacy}</span>
++          </div>
++          {source.decision && <p className="mt-8 text-13 text-adm-ink"><b>Open question:</b> {source.decision}</p>}
++        </div>
++        <InfoTip label={source.name}>
++          <b>Sign-in:</b> {source.auth}.<br />
++          <b>Why:</b> {source.reason}<br />
++          {source.cadence && <><b>Sync:</b> {source.cadence.text} (our assumption).</>}
++        </InfoTip>
++      </header>
++
++      <section aria-label="Summary" className="grid grid-cols-2 gap-16 rounded-16 border border-adm-line bg-adm-surface p-18 md:grid-cols-4">
++        <Big n={feats.length} label="features" />
++        <Big n={count('used')} label="used by the brain" />
++        <Big n={count('collected') + count('not-used') + count('never')} label="not used yet" />
++        <Big n={impact?.personas.length ? `${impact.fired} / ${impact.shown}` : '0'} label={impact?.personas.length ? `fired / shown · ${impact.personas.length} personas` : 'personas used it (simulation)'} />
++      </section>
++
++      <div className="flex flex-wrap items-center gap-6 text-12 text-adm-muted">
++        <span className="font-semibold uppercase tracking-[0.06em]">How to read a row</span>
++        {['Feature', 'Signal', 'Brain rule', 'Chapter (AKP) change', 'Wellness area'].map((x, i, a) => <Fragment key={x}><span className="text-adm-ink-2">{x}</span>{i < a.length - 1 && <Arrow />}</Fragment>)}
++        <InfoTip label="the chain">
++          A feature is what the platform can give. The signal is the daily summary we keep. A brain rule reads signals and makes a decision; the decision changes the next chapter (its AKPs, length or reminder). The wellness area is the StateFlip the rule’s trigger belongs to. Numbers are from {DEFAULT_ITERATION.label}: simulated personas, not real users.
++        </InfoTip>
++      </div>
++
++      {groups.map((g) => (
++        <section key={g.title} aria-label={g.title} className="flex flex-col gap-8">
++          <h2 className="text-[15px] font-semibold text-adm-ink">{g.title} <span className="text-adm-muted">({g.items.length})</span></h2>
++          <ul className="overflow-hidden rounded-16 border border-adm-line bg-adm-surface">
++            {g.items.map((ft) => <FeatureRow key={ft.name} ft={ft} impact={impact} />)}
++          </ul>
++        </section>
++      ))}
++      {d && impact && !impact.personas.length && <p className="text-13 text-adm-ink-2">In the simulation no persona had {source.name} connected, so none of its rules fired.</p>}
++      {d && impact && impact.personas.length > 0 && impact.outcomesChanged === 0 && <p className="text-13 text-adm-ink-2">Honest read: it changed what {impact.personas.length} persona{impact.personas.length > 1 ? 's' : ''} saw, but no end result yet.</p>}
++    </div>
++  )
++}
+-- 
+2.43.0
+

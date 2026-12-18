@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J410 | 2026-12-18 | [Data sources · impact: features per source](J410-source-impact-features.md) | The product owner | U304 |
 | J409 | 2026-12-18 | [Data sources · impact page](J409-data-sources-impact.md) | The product owner | U303 |
 | J407 | 2026-12-18 | [Simulation Board: simpler, Series A deleted, smaller phone](J407-simulation-board-simpler.md) | The product owner | U301 |
 | J408 | 2026-12-18 | [Simulation Board: the change sheet, per chapter](J408-simulation-change-sheet.md) | The business owner | U302 |
