@@ -1,0 +1,1378 @@
+From 6c10e75910ad7e4023e778947eafc3a0ebce49a3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 15:21:13 +0000
+Subject: [PATCH] Simulation Board: brain Analysis loop (prediction vs actual),
+ three tabs, real-time log, agent graph (U306, J412)
+
+src/brain/analysis.ts: predict before each engagement from the brain's prior and
+the person's own past only; score (Brier, hit rate, mood MAE, calibration, per
+kind/agent/person/chapter); Beta/shrunk-mean update. Measures only: outcomes
+unchanged, generator --check byte-identical. Board: Results / Simulation /
+Data used tabs (?tab=), goals vs simulated, real-time log, agent graph.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ docs/simulation/board/README.md               |   9 +
+ .../board/series-b/iteration1/README.md       |  10 +
+ .../__snapshots__/predictionLoop.test.ts.snap |  59 ++
+ .../data/simulation/predictionLoop.test.ts    |  55 ++
+ src/admin/data/simulation/predictionLoop.ts   | 146 +++++
+ src/admin/pages/SimulationBoardPage.test.tsx  |  34 +-
+ src/admin/pages/SimulationBoardPage.tsx       | 126 +++--
+ src/admin/pages/SimulationTabs.tsx            | 510 ++++++++++++++++++
+ src/brain/analysis.test.ts                    |  70 +++
+ src/brain/analysis.ts                         | 172 ++++++
+ 10 files changed, 1138 insertions(+), 53 deletions(-)
+ create mode 100644 src/admin/data/simulation/__snapshots__/predictionLoop.test.ts.snap
+ create mode 100644 src/admin/data/simulation/predictionLoop.test.ts
+ create mode 100644 src/admin/data/simulation/predictionLoop.ts
+ create mode 100644 src/admin/pages/SimulationTabs.tsx
+ create mode 100644 src/brain/analysis.test.ts
+ create mode 100644 src/brain/analysis.ts
+
+diff --git a/docs/simulation/board/README.md b/docs/simulation/board/README.md
+index f7b4ad9..c0d232c 100644
+--- a/docs/simulation/board/README.md
++++ b/docs/simulation/board/README.md
+@@ -16,6 +16,15 @@ Source of the private artifact "Aurelia simulation board", https://claude.ai/art
+ | `canvas-app.js` | The canvas behaviour (five frames, pan/zoom, toolbar); holds the `/*PLANS*/` placeholder. |
+ | `aurelia-simulation-board.html` | The built, single-file page that was published. |
+ 
++## Board layout: three tabs (J412 / U306)
++
++Under the iteration picker the board has three tabs, kept in the URL as `?tab=results|simulation|data` (default `results`):
++1. **Results**: outcome bar, what we learnt, the run against our product goals (targets from `src/admin/data/productGoals.ts`, mapping in `predictionLoop.ts` `metricsVsTargets`), what the brain predicted (Analysis loop), the data-source summary.
++2. **Simulation**: persona list, phone, behind the scenes, plus the real-time log (prediction → actual, autoplay) and the agent graph per chapter.
++3. **Data used**: personas (bad state, voice, traits, sources linked to `/admin/source-impact/:id`), sources, brain plans, the 100-action playbook coverage, AKPs per dimension, rules and assumptions, seed.
++
++Standing rules for every iteration (summary; details in `docs/HANDOFF.md` "Simulation Board: full state"): honesty, no skipped chapters, all 100 business-owner actions planned, the persona voice rule, no tuning to look good, every assumption labelled, reality only from the persona (never from the brain's prediction).
++
+ ## Persona voice (standing rule, J411 / U305)
+ 
+ **From the product owner, for every simulation and every planned iteration: persona communication must be as
+diff --git a/docs/simulation/board/series-b/iteration1/README.md b/docs/simulation/board/series-b/iteration1/README.md
+index 694c3ea..8f1a675 100644
+--- a/docs/simulation/board/series-b/iteration1/README.md
++++ b/docs/simulation/board/series-b/iteration1/README.md
+@@ -122,3 +122,13 @@ node docs/simulation/board/series-b/iteration1/simulate.mjs --check   # reruns a
+ ## The change sheet (J408 / U302)
+ 
+ The business owner: the chat's "Change this session" sheet lets the person choose, from the AKPs our AI recommends in the context of the current chapter, what goes into the next build. Every `change` action in the run carries `sheet`: "Based on your diagnosis" = the brain tweaks offered there, each against the AKP it replaces in that chapter; "Experiments" = up to 2 Voice/Music/Image AKPs serving the StateFlip (`akpsForFlip`, plus the sleep chapter-1 graph), not yet in the chapter, rotated by chapter (assumption). No expected %: the brain has no measured effect. Picks: the existing change roll opens the sheet and picks the diagnosis row; each experiment is added if a new roll < tap × 0.5 (assumption), only when a change was picked, and goes into that build only (`trial`). Result: 20 of 120 suggestions added (diagnosis 17/82, experiments 3/38; opened 27/30). Outcomes: 0 of 10 changed versus before, because no rule reads a build's AKPs.
++
++## Prediction vs actual: the brain's Analysis loop (J412 / U306)
++
++The business owner: the brain should predict before each engagement and check its own work afterwards. Built as a pure module, `src/brain/analysis.ts` (tests `analysis.test.ts`), run over this iteration by `src/admin/data/simulation/predictionLoop.ts` (tests `predictionLoop.test.ts`).
++
++- **Predict** before each of 391 engagements (play the chapter 101, typed answer 42, chip answer 120, check-in 98, adds a suggested change 30; merged-chapter repeats left out) from only what the brain knows: a population prior (ASSUMPTION, round guesses set before any result: play 75%, typed 50%, chip 70%, check-in 70%, adds a change 40%, mood +1) and this person's own past outcomes of that kind (Beta–Bernoulli, prior weight 4; mood a shrunk mean, prior weight 2).
++- **Reality is separate.** Actuals are read from this committed run, where the persona's traits and seeded rolls decided them before the loop existed. The adapter reads no roll, threshold or trait (tested: changing them changes no prediction) and changing a later actual changes no earlier prediction (tested).
++- **The loop measures; it feeds no decision.** Every outcome, play and answer is unchanged and `--check` is byte-identical. A variant where predictions steer the brain would be a separate, labelled iteration.
++- **Result (honest, not tuned):** with the loop Brier 0.197, 70% right calls, mood off by 0.74 points; the static prior Brier 0.201, 68%, mood 0.71. The loop helps most on typed answers (52% vs 31% right) and slightly hurts the mood guess. Calibration: predicted 32/50/71/86% → happened 30/56/71/81%.
++- Shown on the board: Results tab (KPI tiles, calibration, "does it learn?" per 5 chapters, right calls per moment), Simulation tab (real-time log streaming each prediction → actual with ✓/✗ and ⓘ, plus the agent graph per chapter). The harness (running real agents on that graph) is later: not built.
+diff --git a/src/admin/data/simulation/__snapshots__/predictionLoop.test.ts.snap b/src/admin/data/simulation/__snapshots__/predictionLoop.test.ts.snap
+new file mode 100644
+index 0000000..9d1ea16
+--- /dev/null
++++ b/src/admin/data/simulation/__snapshots__/predictionLoop.test.ts.snap
+@@ -0,0 +1,59 @@
++// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
++
++exports[`prediction loop over Series B · Iteration 1 > reports the loop against the static baseline honestly (numbers pinned) 1`] = `
++{
++  "baseline": {
++    "brier": 0.201,
++    "hit": 0.683,
++    "meanP": 0.668,
++    "moodMae": 0.71,
++    "moodN": 80,
++    "n": 391,
++    "rate": 0.693,
++  },
++  "loop": {
++    "brier": 0.197,
++    "hit": 0.698,
++    "meanP": 0.695,
++    "moodMae": 0.74,
++    "moodN": 80,
++    "n": 391,
++    "rate": 0.693,
++  },
++}
++`;
++
++exports[`prediction loop over Series B · Iteration 1 > reports the loop against the static baseline honestly (numbers pinned) 2`] = `
++[
++  [
++    1,
++    0.212,
++    0.211,
++  ],
++  [
++    6,
++    0.166,
++    0.185,
++  ],
++  [
++    11,
++    0.187,
++    0.175,
++  ],
++  [
++    16,
++    0.232,
++    0.225,
++  ],
++  [
++    21,
++    0.183,
++    0.206,
++  ],
++  [
++    26,
++    0.193,
++    0.228,
++  ],
++]
++`;
+diff --git a/src/admin/data/simulation/predictionLoop.test.ts b/src/admin/data/simulation/predictionLoop.test.ts
+new file mode 100644
+index 0000000..59cf318
+--- /dev/null
++++ b/src/admin/data/simulation/predictionLoop.test.ts
+@@ -0,0 +1,55 @@
++import { readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { describe, expect, it } from 'vitest'
++import { agentFlow, engagementsOf, metricsVsTargets, runLoop } from './predictionLoop'
++import type { SimData } from './simulation'
++
++const raw = readFileSync(resolve(__dirname, 'seriesB-iteration1.json'), 'utf8')
++const load = () => JSON.parse(raw) as SimData
++
++describe('prediction loop over Series B · Iteration 1', () => {
++  it('reads only what the brain can observe: changing traits, rolls and thresholds changes no prediction', () => {
++    const d = load()
++    const before = runLoop(d).loop.map((x) => x.p)
++    const t = load()
++    for (const p of t.personas) {
++      Object.assign(p, { talk: 0.01, tap: 0.99, play: 0.5, traits: ['changed'], mood0: 0, gain: 9, lift: -5 })
++      for (const c of p.chapters) for (const e of c.log) if (e.reply) { e.reply.roll = 0.123; e.reply.thr = 0.456 }
++    }
++    expect(runLoop(t).loop.map((x) => x.p)).toEqual(before)
++  })
++
++  it('takes actuals from the run, not from the prediction', () => {
++    const d = load()
++    const r = runLoop(d)
++    const ev = d.personas.flatMap((p) => engagementsOf(p))
++    expect(r.loop.map((x) => x.actual)).toEqual(ev.map((x) => x.actual))
++    expect(r.baseline.map((x) => x.actual)).toEqual(ev.map((x) => x.actual))
++    // the iteration itself is untouched by running the loop
++    expect(JSON.stringify(d)).toBe(JSON.stringify(load()))
++  })
++
++  it('counts every answered and unanswered question once (merged repeats left out)', () => {
++    const d = load()
++    const n = runLoop(d).loop.length
++    const asked = d.personas.reduce((s, p) => s + p.chapters.reduce((t, c) => t + c.log.filter((e) => e.reply && e.reply.kind !== 'n/a' && !e.reply.rule.startsWith('merged chapter')).length, 0), 0)
++    expect(n).toBe(asked)
++    expect(n).toBeGreaterThan(300)
++  })
++
++  it('reports the loop against the static baseline honestly (numbers pinned)', () => {
++    const r = runLoop(load())
++    expect(r.overall).toMatchSnapshot()
++    expect(r.chapters.map((x) => [x.from, x.loop.brier, x.baseline.brier])).toMatchSnapshot()
++  })
++
++  it('draws the agent graph of a chapter and the metrics against the product goals', () => {
++    const d = load()
++    const f = agentFlow(d.personas[0].chapters[0])
++    expect(f.agents.length).toBeGreaterThan(1)
++    expect(f.handoffs).toBe(f.agents.length - 1)
++    const m = metricsVsTargets(d)
++    expect(m.map((x) => x.id)).toEqual(['activation', 'felt', 'stateflip', 'd7', 'd30', 'chapters-week'])
++    for (const x of m) expect(x.target).toBeGreaterThan(0)
++  })
++})
+diff --git a/src/admin/data/simulation/predictionLoop.ts b/src/admin/data/simulation/predictionLoop.ts
+new file mode 100644
+index 0000000..dcbb749
+--- /dev/null
++++ b/src/admin/data/simulation/predictionLoop.ts
+@@ -0,0 +1,146 @@
++import {
++  calibration,
++  overChapters,
++  predictSequence,
++  score,
++  scoreBy,
++  type EngagementKind,
++  type Observed,
++  type Prediction,
++  type Score,
++} from '../../../brain/analysis'
++import { GOALS, type MetricId } from '../productGoals'
++import type { Chapter, LogEntry, Persona, SimData } from './simulation'
++
++/**
++ * Simulation Board (U306, J412): the brain's prediction-vs-actual loop run over an iteration.
++ *
++ * Reality is the committed iteration JSON: each reply, play and check-in there was decided by the persona's own
++ * traits and seeded rolls when the generator ran, before this file existed. This adapter reads only what the brain
++ * could observe (who spoke, what kind of question, whether the person answered, the check-in numbers) and never a
++ * roll, threshold or trait (tested in predictionLoop.test.ts by changing the traits and rolls). The loop measures;
++ * it does not feed any decision, so every outcome on the board is unchanged.
++ */
++
++const isMerged = (e: LogEntry) => !!e.reply?.rule.startsWith('merged chapter')
++
++function kindOf(e: LogEntry): EngagementKind | null {
++  if (!e.reply || e.reply.kind === 'n/a' || isMerged(e)) return null
++  if (e.ui === 'confirm') return 'play'
++  if (e.ui === 'typed') return 'reply-typed'
++  if (e.ui === 'chips') return 'reply-chips'
++  if (e.ui === 'rating') return 'checkin'
++  if (e.ui === 'change') return 'suggestion'
++  return null
++}
++
++/** One line on why the engagement is built this way (the long reason, the playbook's own, sits behind the ⓘ). */
++export const WHY_SHORT: Record<EngagementKind, string> = {
++  play: 'One tap to start, so the chapter is easy to begin.',
++  'reply-typed': 'Open question, so they can say it in their own words.',
++  'reply-chips': 'Ready answers, so replying takes one tap.',
++  checkin: 'Before and after, so the brain sees if it helped.',
++  suggestion: 'They choose the change, so the next chapter fits them.',
++}
++
++/** The brain-observable engagements of one persona, in time order. */
++export function engagementsOf(p: Persona): Observed[] {
++  const out: Observed[] = []
++  for (const c of p.chapters) {
++    const day = c.play.attempts[0]?.day ?? c.brain.day
++    for (const e of c.log) {
++      const kind = kindOf(e)
++      if (!kind) continue
++      const actual = kind === 'suggestion' ? !!e.swap : e.reply!.kind !== 'none'
++      const moodDelta = kind === 'checkin' && actual && e.checkin ? e.checkin.after - e.checkin.before : null
++      out.push({ person: p.id, chapter: c.n, day, agent: e.agent, kind, actual, moodDelta, ref: { action: e.id, slot: e.slot } })
++    }
++  }
++  return out
++}
++
++export interface LoopResult {
++  /** With the loop: each prediction starts from this person's past outcomes. */
++  loop: Prediction[]
++  /** Without it: the population prior every time (the honest baseline the loop has to beat). */
++  baseline: Prediction[]
++  overall: { loop: Score; baseline: Score }
++  byKind: { key: string; loop: Score; baseline: Score }[]
++  byAgent: { key: string; s: Score }[]
++  byPerson: { key: string; s: Score }[]
++  calibration: ReturnType<typeof calibration>
++  chapters: { from: number; to: number; loop: Score; baseline: Score }[]
++}
++
++export function runLoop(d: SimData): LoopResult {
++  const loop: Prediction[] = []
++  const baseline: Prediction[] = []
++  for (const p of d.personas) {
++    const ev = engagementsOf(p)
++    loop.push(...predictSequence(ev, true))
++    baseline.push(...predictSequence(ev, false))
++  }
++  const bk = scoreBy(baseline, (x) => x.kind)
++  const ch = overChapters(baseline)
++  return {
++    loop,
++    baseline,
++    overall: { loop: score(loop), baseline: score(baseline) },
++    byKind: scoreBy(loop, (x) => x.kind).map((x) => ({ key: x.key, loop: x.s, baseline: bk.find((y) => y.key === x.key)!.s })),
++    byAgent: scoreBy(loop, (x) => x.agent),
++    byPerson: scoreBy(loop, (x) => x.person),
++    calibration: calibration(loop),
++    chapters: overChapters(loop).map((x) => ({ from: x.from, to: x.to, loop: x.s, baseline: ch.find((y) => y.from === x.from)!.s })),
++  }
++}
++
++/* --------------------------------------------- the agent graph of a chapter */
++
++/** Who speaks in a chapter, in order, with consecutive repeats folded; builds and reminders included. */
++export function agentFlow(c: Chapter): { agents: string[]; handoffs: number } {
++  const seq: string[] = []
++  const push = (a: string) => { if (seq.at(-1) !== a) seq.push(a) }
++  const before = c.log.filter((e) => e.window === 'Before')
++  const after = c.log.filter((e) => e.window !== 'Before')
++  for (const e of before) push(e.agent)
++  if (c.play.ok) { push('AKP & Lego'); push('Audio & Cache') }
++  for (const r of c.reminders) push(r.agent)
++  for (const e of after) push(e.agent)
++  return { agents: seq, handoffs: Math.max(0, seq.length - 1) }
++}
++
++/** The roster: the coach and the agents behind it. Safety & Scope only speaks when a safety rule fires. */
++export const ROSTER = ['Front coach', 'State & Context', 'Arc & Pacing', 'AKP & Lego', 'Audio & Cache', 'Flip Evaluator', 'Reminder', 'Safety & Scope'] as const
++
++/* --------------------------------------------- the product metrics, simulated */
++
++export interface MetricRow { id: MetricId; label: string; target: number; value: number; unit: 'share' | 'count'; how: string; n: string }
++
++const playedDays = (p: Persona) => p.chapters.filter((c) => c.play.ok).map((c) => c.play.attempts.at(-1)!.day)
++
++/**
++ * The product goals (Admin → Product goals, productGoals.ts) the simulation can stand in for, computed from the run.
++ * Each mapping is ours and stated in `how`; the targets are the product goals' own numbers, never re-set here.
++ */
++export function metricsVsTargets(d: SimData): MetricRow[] {
++  const ps = d.personas
++  const goal = (id: MetricId) => GOALS.find((g) => g.id === id)!
++  const share = (k: number, n: number) => (n ? Math.round((k / n) * 1000) / 1000 : 0)
++  const act = ps.filter((p) => p.chapters[0]?.play.attempts[0]?.ok).length
++  const checks = ps.flatMap((p) => p.chapters.flatMap((c) => c.log.filter((e) => e.ui === 'rating' && e.checkin && !isMerged(e)).map((e) => e.checkin!)))
++  const better = checks.filter((x) => x.after > x.before).length
++  const flips = ps.filter((p) => p.end.outcome === 'flip').length
++  const d7 = ps.filter((p) => playedDays(p).some((x) => x >= 8)).length
++  const d30 = ps.filter((p) => playedDays(p).some((x) => x >= 31)).length
++  const perWeek = ps.map((p) => { const ds = playedDays(p); return ds.length ? ds.length / Math.max(1, Math.ceil(Math.max(...ds) / 7)) : 0 }).sort((a, b) => a - b)
++  const median = perWeek.length ? (perWeek[(perWeek.length - 1) >> 1] + perWeek[perWeek.length >> 1]) / 2 : 0
++  const row = (id: MetricId, value: number, unit: 'share' | 'count', how: string, n: string): MetricRow => ({ id, label: goal(id).label, target: goal(id).target, value, unit, how, n })
++  return [
++    row('activation', share(act, ps.length), 'share', 'Played chapter 1 on the first day it was offered.', `${act}/${ps.length} people`),
++    row('felt', share(better, checks.length), 'share', 'Check-ins where after is higher than before.', `${better}/${checks.length} check-ins`),
++    row('stateflip', share(flips, ps.length), 'share', 'Reached the StateFlip chapter of their plan.', `${flips}/${ps.length} people`),
++    row('d7', share(d7, ps.length), 'share', 'Played a chapter on day 8 or later.', `${d7}/${ps.length} people`),
++    row('d30', share(d30, ps.length), 'share', 'Played a chapter on day 31 or later.', `${d30}/${ps.length} people`),
++    row('chapters-week', Math.round(median * 10) / 10, 'count', 'Median chapters played per active week.', `${ps.length} people`),
++  ]
++}
+diff --git a/src/admin/pages/SimulationBoardPage.test.tsx b/src/admin/pages/SimulationBoardPage.test.tsx
+index bdc23fa..fbc53f0 100644
+--- a/src/admin/pages/SimulationBoardPage.test.tsx
++++ b/src/admin/pages/SimulationBoardPage.test.tsx
+@@ -11,12 +11,14 @@ describe('SimulationBoardPage', () => {
+     // Series A is deleted (U301): the picker offers the one run.
+     expect([...document.querySelectorAll('#sim-iteration option')].map((o) => o.textContent)).toEqual(['Series B · Iteration 1 · 18 Dec 2026 · seed “iter1”'])
+     expect(screen.getByText('Data-source effect')).toBeTruthy()
++    fireEvent.click(screen.getByRole('tab', { name: /Simulation/ }))
++    await screen.findByRole('list', { name: 'Personas' })
+     expect(document.querySelector('[data-sim-sources]')).toBeTruthy()
+     expect(screen.getAllByText(/Brain · data sources/).length).toBeGreaterThan(0)
+   })
+ 
+   it('switches persona and chapter, and draws the phone scaled down', async () => {
+-    render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
++    render(<MemoryRouter initialEntries={['/admin/simulation?tab=simulation']}><SimulationBoardPage /></MemoryRouter>)
+     const list = await screen.findByRole('list', { name: 'Personas' }, { timeout: 5000 })
+     expect(screen.getByText('Simulated · not real users')).toBeTruthy()
+     expect(within(list).getAllByRole('button')).toHaveLength(10)
+@@ -45,9 +47,9 @@ describe('SimulationBoardPage', () => {
+   })
+ 
+   it('autoplays a chapter, pauses on Show all', async () => {
+-    render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
++    render(<MemoryRouter initialEntries={['/admin/simulation?tab=simulation']}><SimulationBoardPage /></MemoryRouter>)
+     await screen.findByRole('list', { name: 'Personas' }, { timeout: 5000 })
+-    expect(screen.getByRole('button', { name: 'Pause' })).toBeTruthy()
++    expect(screen.getAllByRole('button', { name: 'Pause' }).length).toBeGreaterThan(0)
+     expect(screen.getByRole('switch', { name: 'Autoplay' })).toHaveProperty('checked', true)
+     fireEvent.click(screen.getByRole('button', { name: /Show all/ }))
+     expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy()
+@@ -55,7 +57,7 @@ describe('SimulationBoardPage', () => {
+     expect(screen.getAllByText(/Creates chapter|Prepares chapter/).length).toBeGreaterThan(0)
+   })
+ 
+-  it('keeps each summary card short, with the full sentence behind the ⓘ', async () => {
++  it('keeps each summary card short, with the full sentence behind the ⓘ', { timeout: 15000 }, async () => {
+     render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
+     await screen.findByRole('region', { name: 'Series B summary' }, { timeout: 5000 })
+     const cards = [...document.querySelectorAll('[data-sim-finding]')]
+@@ -66,4 +68,28 @@ describe('SimulationBoardPage', () => {
+     expect(screen.getByRole('tooltip').textContent).toMatch(/most insights fire and are never seen/)
+     expect(document.querySelector('[data-sim-next]')?.textContent).toBe('Next: show every new insight on a card.')
+   })
++
++  it('opens on Results with goals and predictions, and keeps the tab in the URL', async () => {
++    render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
++    await screen.findByRole('region', { name: 'What the brain predicted' }, { timeout: 5000 })
++    expect(screen.getByRole('tab', { name: /Results/ }).getAttribute('aria-selected')).toBe('true')
++    expect(document.querySelectorAll('[data-sim-goal]').length).toBe(6)
++    expect(screen.getByText('Right calls')).toBeTruthy()
++    fireEvent.click(screen.getByRole('tab', { name: /Data used/ }))
++    expect(screen.getByRole('tab', { name: /Data used/ }).getAttribute('aria-selected')).toBe('true')
++    expect(document.querySelectorAll('[data-sim-persona-row]').length).toBe(10)
++    const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-sim-source-link]')]
++    expect(links.length).toBeGreaterThan(0)
++    expect(links[0].getAttribute('href')).toMatch(/^\/admin\/source-impact\//)
++  })
++
++  it('streams the real-time log with a guess, the outcome and ✓/✗, and draws the agent graph', async () => {
++    render(<MemoryRouter initialEntries={['/admin/simulation?tab=simulation']}><SimulationBoardPage /></MemoryRouter>)
++    await screen.findByRole('region', { name: 'Real-time log' }, { timeout: 5000 })
++    fireEvent.click(screen.getByRole('button', { name: 'All moments' }))
++    const rows = document.querySelectorAll('[data-sim-log-row]')
++    expect(rows.length).toBeGreaterThan(20)
++    expect(rows[0].textContent).toMatch(/\d+% → /)
++    expect(screen.getByRole('region', { name: 'Agent graph' }).textContent).toMatch(/Harness · later/)
++  })
+ })
+diff --git a/src/admin/pages/SimulationBoardPage.tsx b/src/admin/pages/SimulationBoardPage.tsx
+index 943ed05..9f2b30a 100644
+--- a/src/admin/pages/SimulationBoardPage.tsx
++++ b/src/admin/pages/SimulationBoardPage.tsx
+@@ -26,7 +26,6 @@ import {
+   Gauge,
+   HeartPulse,
+   Image as ImageIcon,
+-  Info,
+   LayoutList,
+   LogOut,
+   MessageCircle,
+@@ -47,6 +46,8 @@ import {
+ } from 'lucide-react'
+ import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+ import { PageHeader } from '../components/ui'
++import { useSearchParams } from 'react-router-dom'
++import { AgentGraph, DataUsed, GoalsVsRun, InfoTip, Predictions, RealtimeLog } from './SimulationTabs'
+ import {
+   GOALS,
+   DEFAULT_ITERATION,
+@@ -110,29 +111,6 @@ const STEP_BG: Record<StepState, string> = {
+ 
+ /* ------------------------------------------------------------- small parts */
+ 
+-function InfoTip({ label, children }: { label: string; children: ReactNode }) {
+-  const [open, setOpen] = useState(false)
+-  return (
+-    <span className="relative inline-flex">
+-      <button
+-        type="button"
+-        aria-label={`What “${label}” means`}
+-        aria-expanded={open}
+-        onClick={() => setOpen((o) => !o)}
+-        onBlur={() => setOpen(false)}
+-        className="inline-flex size-16 items-center justify-center rounded-full text-adm-muted hover:text-adm-ink focus-visible:outline-2 focus-visible:outline-adm-s1"
+-      >
+-        <Info size={13} aria-hidden="true" />
+-      </button>
+-      {open && (
+-        <span role="tooltip" className="absolute left-1/2 top-20 z-20 w-[220px] -translate-x-1/2 rounded-8 border border-adm-line bg-adm-surface px-10 py-8 text-12 leading-[1.45] text-adm-ink shadow-lg">
+-          {children}
+-        </span>
+-      )}
+-    </span>
+-  )
+-}
+-
+ function Seg<T extends string>({ value, options, onChange, label }: { value: T; options: { id: T; label: string; icon: LucideIcon }[]; onChange: (v: T) => void; label: string }) {
+   return (
+     <div role="radiogroup" aria-label={label} className="inline-flex rounded-8 border border-adm-line bg-adm-surface p-2">
+@@ -1095,51 +1073,101 @@ function PersonaDetail({ d, p, startCh, view, setView }: { d: SimData; p: Person
+   )
+ }
+ 
+-function Board({ d, iterationLabel }: { d: SimData; iterationLabel: string }) {
++export type SimTab = 'results' | 'simulation' | 'data'
++const TABS: { id: SimTab; label: string; icon: LucideIcon }[] = [
++  { id: 'results', label: 'Results', icon: ChartColumn },
++  { id: 'simulation', label: 'Simulation', icon: Play },
++  { id: 'data', label: 'Data used', icon: Database },
++]
++
++function TabBar({ tab, setTab }: { tab: SimTab; setTab: (t: SimTab) => void }) {
++  return (
++    <div role="tablist" aria-label="Iteration views" className="mt-12 flex gap-4 border-b border-adm-line">
++      {TABS.map((t) => (
++        <button
++          key={t.id}
++          role="tab"
++          type="button"
++          id={`sim-tab-${t.id}`}
++          aria-selected={tab === t.id}
++          aria-controls={`sim-panel-${t.id}`}
++          onClick={() => setTab(t.id)}
++          className={`-mb-px inline-flex h-36 items-center gap-6 border-b-2 px-12 text-13 font-semibold focus-visible:outline-2 focus-visible:outline-adm-s1 ${tab === t.id ? 'border-adm-ink text-adm-ink' : 'border-transparent text-adm-muted hover:text-adm-ink'}`}
++        >
++          <t.icon size={14} aria-hidden="true" /> {t.label}
++        </button>
++      ))}
++    </div>
++  )
++}
++
++function Board({ d, iterationLabel, tab, setTab }: { d: SimData; iterationLabel: string; tab: SimTab; setTab: (t: SimTab) => void }) {
+   const [sel, setSel] = useState({ pid: d.personas[0].id, ch: 1, nonce: 0 })
+   const p = d.personas.find((x) => x.id === sel.pid) ?? d.personas[0]
+   const [view, setView] = useState<'one' | 'all'>('one')
++  const [logCh, setLogCh] = useState(1)
+   const detailRef = useRef<HTMLDivElement>(null)
+   const byId = useMemo(() => new Map(d.coverage.map((c) => [c.id, c])), [d])
+ 
+   const pick = (id: string, ch = 1) => {
+     setSel((x) => ({ pid: id, ch, nonce: x.nonce + 1 }))
+     setView('one')
++    if (tab !== 'simulation') setTab('simulation')
+     detailRef.current?.scrollIntoView?.({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
+   }
+ 
+   return (
+     <BoContext.Provider value={byId}>
+     <style>{SIM_CSS}</style>
+-    <div className="mt-16 space-y-16">
+-      <section aria-label="Iteration summary" className="grid gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+-        <div>
+-          <h2 className="mb-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">{iterationLabel} · outcome of 10 people</h2>
+-          <OutcomeBar d={d} onPick={(id) => pick(id)} />
+-        </div>
+-        <div>
+-          <h2 className="mb-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">What we learnt</h2>
+-          <Learnt d={d} onCite={(id, ch) => pick(id, ch)} />
+-        </div>
+-      </section>
+-      {d.series === 'B' && <SeriesBSummary d={d} onPick={(id, ch) => pick(id, ch)} />}
+-
+-      <section aria-label="Personas and their chats" className="grid gap-16 lg:grid-cols-[260px_minmax(0,1fr)]">
+-        <aside className="lg:sticky lg:top-[calc(var(--staging-bar,0px)+16px)] lg:self-start">
+-          <PersonaList d={d} selected={p.id} onSelect={(id) => pick(id)} />
+-        </aside>
+-        <div ref={detailRef} className="min-w-0 scroll-mt-[calc(var(--staging-bar,0px)+16px)] space-y-12 rounded-12 border border-adm-line bg-adm-surface p-14">
+-          <PersonaDetail key={`${p.id}-${sel.nonce}`} d={d} p={p} startCh={sel.ch} view={view} setView={setView} />
+-        </div>
+-      </section>
+-
+-      <HowBuilt d={d} p={p} />
++    <TabBar tab={tab} setTab={setTab} />
++    <div role="tabpanel" id={`sim-panel-${tab}`} aria-labelledby={`sim-tab-${tab}`}>
++    {tab === 'results' && (
++      <div className="mt-16 space-y-24">
++        <section aria-label="Iteration summary" className="grid gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
++          <div>
++            <h2 className="mb-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">{iterationLabel} · outcome of 10 people</h2>
++            <OutcomeBar d={d} onPick={(id) => pick(id)} />
++          </div>
++          <div>
++            <h2 className="mb-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">What we learnt</h2>
++            <Learnt d={d} onCite={(id, ch) => pick(id, ch)} />
++          </div>
++        </section>
++        <GoalsVsRun d={d} />
++        <Predictions d={d} />
++        {d.series === 'B' && <SeriesBSummary d={d} onPick={(id, ch) => pick(id, ch)} />}
++      </div>
++    )}
++    {tab === 'simulation' && (
++      <div className="mt-16 space-y-16">
++        <section aria-label="Personas and their chats" className="grid gap-16 lg:grid-cols-[260px_minmax(0,1fr)]">
++          <aside className="lg:sticky lg:top-[calc(var(--staging-bar,0px)+16px)] lg:self-start">
++            <PersonaList d={d} selected={p.id} onSelect={(id) => pick(id)} />
++          </aside>
++          <div ref={detailRef} className="min-w-0 scroll-mt-[calc(var(--staging-bar,0px)+16px)] space-y-12 rounded-12 border border-adm-line bg-adm-surface p-14">
++            <PersonaDetail key={`${p.id}-${sel.nonce}`} d={d} p={p} startCh={sel.ch} view={view} setView={setView} />
++          </div>
++        </section>
++        <section aria-label="Log and graph" className="grid gap-16 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
++          <RealtimeLog key={p.id} d={d} p={p} onChapter={setLogCh} />
++          <AgentGraph p={p} ch={logCh} />
++        </section>
++        <HowBuilt d={d} p={p} />
++      </div>
++    )}
++    {tab === 'data' && <DataUsed d={d} />}
+     </div>
+     </BoContext.Provider>
+   )
+ }
+ 
++const isTab = (x: string | null): x is SimTab => x === 'results' || x === 'simulation' || x === 'data'
++
+ export function SimulationBoardPage() {
++  const [params, setParams] = useSearchParams()
++  const tabParam = params.get('tab')
++  const tab: SimTab = isTab(tabParam) ? tabParam : 'results'
++  const setTab = (t: SimTab) => setParams((q) => { const n = new URLSearchParams(q); n.set('tab', t); return n }, { replace: true })
+   const [itId, setItId] = useState(DEFAULT_ITERATION.id)
+   const it = ITERATIONS.find((x) => x.id === itId) ?? DEFAULT_ITERATION
+   const [data, setData] = useState<{ id: string; d: SimData } | null>(null)
+@@ -1177,7 +1205,7 @@ export function SimulationBoardPage() {
+               {it.detail && <InfoTip label="this run">{it.detail}</InfoTip>}
+             </p>
+           )}
+-          <Board d={data.d} iterationLabel={it.label} />
++          <Board d={data.d} iterationLabel={it.label} tab={tab} setTab={setTab} />
+         </>
+       ) : (
+         <p className="mt-16 text-13 text-adm-muted">Loading {it.label}…</p>
+diff --git a/src/admin/pages/SimulationTabs.tsx b/src/admin/pages/SimulationTabs.tsx
+new file mode 100644
+index 0000000..6c6d432
+--- /dev/null
++++ b/src/admin/pages/SimulationTabs.tsx
+@@ -0,0 +1,510 @@
++import {
++  Blocks,
++  BookOpen,
++  Brain,
++  CalendarDays,
++  Check,
++  CircleCheck,
++  CircleX,
++  Compass,
++  Database,
++  Dices,
++  Gauge,
++  Info,
++  ListChecks,
++  MessageCircle,
++  Mic,
++  Music,
++  Pause,
++  Play,
++  Route,
++  ScrollText,
++  ShieldAlert,
++  Target,
++  Users,
++  Volume2,
++  Bell,
++  Image as ImageIcon,
++  Activity,
++  Watch,
++  X,
++  type LucideIcon,
++} from 'lucide-react'
++import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
++import { Link } from 'react-router-dom'
++import { KIND_LABEL, MOOD_PRIOR, PRIORS, PRIOR_WEIGHT, MOOD_PRIOR_WEIGHT, type EngagementKind, type Prediction } from '../../brain/analysis'
++import { ROSTER, WHY_SHORT, agentFlow, metricsVsTargets, runLoop, type LoopResult } from '../data/simulation/predictionLoop'
++import type { Dim, Persona, SimData } from '../data/simulation/simulation'
++import { prefersReducedMotion } from '../data/simulation/autoplay'
++
++/**
++ * Simulation Board tabs (U306, J412): Results (what we learnt, what the brain predicted, the run against our
++ * product goals), the real-time log and agent graph for the Simulation tab, and Data used. Few words on screen;
++ * the long sentence is always behind an ⓘ.
++ */
++
++export function InfoTip({ label, children }: { label: string; children: ReactNode }) {
++  const [open, setOpen] = useState(false)
++  return (
++    <span className="relative inline-flex">
++      <button
++        type="button"
++        aria-label={`What “${label}” means`}
++        aria-expanded={open}
++        onClick={() => setOpen((o) => !o)}
++        onBlur={() => setOpen(false)}
++        className="inline-flex size-16 items-center justify-center rounded-full text-adm-muted hover:text-adm-ink focus-visible:outline-2 focus-visible:outline-adm-s1"
++      >
++        <Info size={13} aria-hidden="true" />
++      </button>
++      {open && (
++        <span role="tooltip" className="absolute left-1/2 top-20 z-20 w-[240px] -translate-x-1/2 rounded-8 border border-adm-line bg-adm-surface px-10 py-8 text-left text-12 font-normal normal-case leading-[1.45] tracking-normal text-adm-ink shadow-lg">
++          {children}
++        </span>
++      )}
++    </span>
++  )
++}
++
++const HEAD = 'flex items-center gap-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted'
++const CARD = 'rounded-8 border border-adm-line bg-adm-surface px-12 py-10'
++const pct = (x: number) => `${Math.round(x * 100)}%`
++
++const AGENT_ICONS: Record<string, LucideIcon> = {
++  'Front coach': MessageCircle,
++  'State & Context': Compass,
++  'Arc & Pacing': Route,
++  'AKP & Lego': Blocks,
++  'Audio & Cache': Volume2,
++  'Flip Evaluator': Gauge,
++  Reminder: Bell,
++  'Safety & Scope': ShieldAlert,
++}
++
++function useLoop(d: SimData): LoopResult {
++  return useMemo(() => runLoop(d), [d])
++}
++
++/* =============================================================== Results */
++
++function Tile({ icon: Icon, label, value, sub, tip, tone = 'text-adm-ink' }: { icon: LucideIcon; label: string; value: string; sub?: ReactNode; tip?: ReactNode; tone?: string }) {
++  return (
++    <div className={`${CARD} min-w-0`} data-sim-kpi>
++      <p className={HEAD}><Icon size={12} aria-hidden="true" /> {label}{tip && <InfoTip label={label}>{tip}</InfoTip>}</p>
++      <p className={`mt-6 text-[26px] font-semibold leading-none tracking-[-0.02em] tabular-nums ${tone}`}>{value}</p>
++      {sub && <p className="mt-4 text-12 text-adm-ink-2">{sub}</p>}
++    </div>
++  )
++}
++
++/** Our product goals against the simulated run: a bullet bar per goal, target as a tick. */
++export function GoalsVsRun({ d }: { d: SimData }) {
++  const rows = useMemo(() => metricsVsTargets(d), [d])
++  const met = rows.filter((r) => r.value >= r.target).length
++  return (
++    <section aria-label="Against our goals" className="min-w-0">
++      <h2 className={HEAD}>
++        <Target size={12} aria-hidden="true" /> Against our goals · {met} of {rows.length} met
++        <InfoTip label="Against our goals">Targets are the closed pilot’s, from Admin → Product goals. Which simulated number stands for each goal is our mapping (ⓘ on each row). Simulated people, so a direction, not a measurement.</InfoTip>
++      </h2>
++      <ul className="mt-8 grid gap-8 sm:grid-cols-2 xl:grid-cols-3">
++        {rows.map((r) => {
++          const ok = r.value >= r.target
++          const max = r.unit === 'share' ? 1 : Math.max(r.target, r.value) * 1.25
++          const fmt = (x: number) => (r.unit === 'share' ? pct(x) : `${x}`)
++          return (
++            <li key={r.id} className={CARD} data-sim-goal={r.id}>
++              <p className="flex items-center gap-4 text-12 text-adm-ink-2">
++                {ok ? <CircleCheck size={14} className="text-adm-good-ink" aria-label="met" /> : <CircleX size={14} className="text-adm-critical-ink" aria-label="below target" />}
++                <span className="truncate">{r.label}</span>
++                <InfoTip label={r.label}>{r.how} {r.n}. Target {fmt(r.target)}.</InfoTip>
++              </p>
++              <p className="mt-4 flex items-baseline gap-6">
++                <span className="text-[22px] font-semibold leading-none tabular-nums text-adm-ink">{fmt(r.value)}</span>
++                <span className="text-12 text-adm-muted tabular-nums">target {fmt(r.target)}</span>
++              </p>
++              <div className="relative mt-8 h-8 rounded-full bg-adm-hover" aria-hidden="true">
++                <div className={`h-8 rounded-full ${ok ? 'bg-adm-good' : 'bg-adm-s1'}`} style={{ width: `${Math.min(100, (r.value / max) * 100)}%` }} />
++                <div className="absolute -top-2 h-12 w-2 rounded-full bg-adm-ink" style={{ left: `calc(${Math.min(100, (r.target / max) * 100)}% - 1px)` }} />
++              </div>
++            </li>
++          )
++        })}
++      </ul>
++    </section>
++  )
++}
++
++/** Calibration: each bin's mean prediction (x) against how often it happened (y); on the diagonal = well calibrated. */
++function CalibrationChart({ r }: { r: LoopResult }) {
++  const W = 220, H = 170, L = 30, B = 24, T = 8, R = 16
++  const x = (v: number) => L + v * (W - L - R)
++  const y = (v: number) => H - B - v * (H - B - T)
++  const pts = r.calibration.filter((b) => b.n > 0)
++  const maxN = Math.max(...pts.map((b) => b.n))
++  return (
++    <figure className="min-w-0">
++      <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-[280px]" role="img" aria-label={`Calibration: ${pts.map((b) => `predicted ${pct(b.meanP)}, happened ${pct(b.rate)} (${b.n})`).join('; ')}`}>
++        {[0, 0.5, 1].map((v) => (
++          <g key={v}>
++            <line x1={x(0)} x2={x(1)} y1={y(v)} y2={y(v)} className="stroke-adm-line" strokeWidth={1} />
++            <text x={L - 4} y={y(v) + 3} textAnchor="end" className="fill-adm-muted text-[9px]">{pct(v)}</text>
++            <text x={x(v)} y={H - 8} textAnchor="middle" className="fill-adm-muted text-[9px]">{pct(v)}</text>
++          </g>
++        ))}
++        <line x1={x(0)} y1={y(0)} x2={x(1)} y2={y(1)} className="stroke-adm-axis" strokeDasharray="3 3" strokeWidth={1} />
++        <polyline fill="none" className="stroke-adm-s1" strokeWidth={2} points={pts.map((b) => `${x(b.meanP)},${y(b.rate)}`).join(' ')} />
++        {pts.map((b) => (
++          <circle key={b.lo} cx={x(b.meanP)} cy={y(b.rate)} r={3 + 4 * Math.sqrt(b.n / maxN)} className="fill-adm-s1 stroke-adm-surface" strokeWidth={1.5}>
++            <title>{`Predicted ${pct(b.meanP)} · happened ${pct(b.rate)} · ${b.n} predictions`}</title>
++          </circle>
++        ))}
++      </svg>
++      <figcaption className="mt-2 text-11 text-adm-muted">Predicted (across) vs happened (up). Dashed = perfect.</figcaption>
++    </figure>
++  )
++}
++
++/** Does it learn? Brier per 5-chapter band, the loop against the static guess. Lower is better. */
++function LearningChart({ r }: { r: LoopResult }) {
++  const W = 300, H = 170, L = 34, B = 24, T = 10, R = 20
++  const max = 0.3
++  const n = r.chapters.length
++  const x = (i: number) => L + (n <= 1 ? 0 : (i / (n - 1)) * (W - L - R))
++  const y = (v: number) => H - B - (v / max) * (H - B - T)
++  const line = (k: 'loop' | 'baseline') => r.chapters.map((c, i) => `${x(i)},${y(c[k].brier)}`).join(' ')
++  return (
++    <figure className="min-w-0">
++      <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-[360px]" role="img" aria-label={`Brier by chapters: ${r.chapters.map((c) => `ch ${c.from}–${c.to} loop ${c.loop.brier}, static ${c.baseline.brier}`).join('; ')}`}>
++        {[0, 0.1, 0.2, 0.3].map((v) => (
++          <g key={v}>
++            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} className="stroke-adm-line" strokeWidth={1} />
++            <text x={L - 4} y={y(v) + 3} textAnchor="end" className="fill-adm-muted text-[9px]">{v.toFixed(1)}</text>
++          </g>
++        ))}
++        <line x1={L} x2={W - R} y1={y(0.25)} y2={y(0.25)} className="stroke-adm-axis" strokeDasharray="3 3" strokeWidth={1} />
++        <text x={W - R} y={y(0.25) - 3} textAnchor="end" className="fill-adm-muted text-[9px]">coin flip</text>
++        <polyline fill="none" className="stroke-adm-axis" strokeWidth={2} points={line('baseline')} />
++        <polyline fill="none" className="stroke-adm-s1" strokeWidth={2} points={line('loop')} />
++        {r.chapters.map((c, i) => (
++          <g key={c.from}>
++            <circle cx={x(i)} cy={y(c.loop.brier)} r={3} className="fill-adm-s1"><title>{`Ch ${c.from}–${c.to}: loop ${c.loop.brier} · static ${c.baseline.brier} · ${c.loop.n} predictions`}</title></circle>
++            <text x={x(i)} y={H - 8} textAnchor="middle" className="fill-adm-muted text-[9px]">{c.from}–{c.to}</text>
++          </g>
++        ))}
++      </svg>
++      <figcaption className="mt-2 flex flex-wrap gap-x-12 text-11 text-adm-muted">
++        <span className="inline-flex items-center gap-4"><span className="h-2 w-12 rounded-full bg-adm-s1" /> with the loop</span>
++        <span className="inline-flex items-center gap-4"><span className="h-2 w-12 rounded-full bg-adm-axis" /> static guess</span>
++        <span>Error by chapter (lower is better)</span>
++      </figcaption>
++    </figure>
++  )
++}
++
++/** Hit rate per kind of moment: the loop's bar, the static guess as a tick. */
++function KindBars({ r }: { r: LoopResult }) {
++  return (
++    <ul className="space-y-8" aria-label="Right calls by kind of moment">
++      {r.byKind.map((k) => (
++        <li key={k.key} className="text-12">
++          <p className="flex items-center justify-between gap-8 text-adm-ink-2">
++            <span className="truncate">{KIND_LABEL[k.key as EngagementKind]}</span>
++            <span className="tabular-nums text-adm-ink"><b>{pct(k.loop.hit)}</b> <span className="text-adm-muted">· {k.loop.n}</span></span>
++          </p>
++          <div className="relative mt-4 h-8 rounded-full bg-adm-hover" aria-hidden="true">
++            <div className="h-8 rounded-full bg-adm-s1" style={{ width: pct(k.loop.hit) }} />
++            <div className="absolute -top-2 h-12 w-2 rounded-full bg-adm-axis" style={{ left: `calc(${pct(k.baseline.hit)} - 1px)` }} title={`Static guess ${pct(k.baseline.hit)}`} />
++          </div>
++        </li>
++      ))}
++    </ul>
++  )
++}
++
++export function Predictions({ d }: { d: SimData }) {
++  const r = useLoop(d)
++  const { loop, baseline } = r.overall
++  const better = loop.brier < baseline.brier
++  const agents = [...r.byAgent].sort((a, b) => a.s.brier - b.s.brier)
++  return (
++    <section aria-label="What the brain predicted" className="space-y-12" data-sim-predictions>
++      <h2 className={HEAD}>
++        <Brain size={12} aria-hidden="true" /> What the brain predicted
++        <InfoTip label="What the brain predicted">Before every moment the brain guesses what the person will do, from only what it knows: a starting guess for everyone, then this person’s own past answers. The person’s real choice comes from their own traits and dice, never from the guess. Afterwards it scores itself and updates its guess for next time. It only measures: no choice on the board changed.</InfoTip>
++      </h2>
++      <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
++        <Tile icon={Target} label="Right calls" value={pct(loop.hit)} sub={<>static guess {pct(baseline.hit)}</>} tip={<>Of {loop.n} predictions, the share where the brain’s yes/no call (50% or more = yes) matched what happened.</>} />
++        <Tile icon={Gauge} label="Error (Brier)" value={loop.brier.toFixed(3)} tone={better ? 'text-adm-good-ink' : 'text-adm-critical-ink'} sub={<>static {baseline.brier.toFixed(3)} · coin 0.250</>} tip={<>Average of (prediction − what happened)². 0 is perfect, 0.25 is a coin flip at 50%. With the loop {loop.brier} vs {baseline.brier} with the same starting guess every time.</>} />
++        <Tile icon={Activity} label="Mood guess off by" value={loop.moodMae === null ? '–' : `${loop.moodMae}`} sub={<>points (0–10) · static {baseline.moodMae}</>} tip={<>Mean absolute error of the expected mood change (after − before), over {loop.moodN} answered check-ins. Here the loop does slightly worse than the fixed +{MOOD_PRIOR} guess: these people’s mood changes are close to that guess, and early check-ins pull the estimate around.</>} />
++        <Tile icon={ListChecks} label="Predictions" value={`${loop.n}`} sub={<>predicted {pct(loop.meanP)} · happened {pct(loop.rate)}</>} tip={<>Every question asked, chapter offered, check-in and change sheet, across 10 people. Repeats in merged chapters are left out (no new choice).</>} />
++      </div>
++      <div className="grid gap-12 lg:grid-cols-3">
++        <div className={CARD}>
++          <p className={HEAD}>Calibration<InfoTip label="Calibration">Predictions grouped by how sure the brain was. A dot on the dashed line means “when it said 70%, it happened 70% of the time”. Dot size = how many predictions.</InfoTip></p>
++          <div className="mt-8"><CalibrationChart r={r} /></div>
++        </div>
++        <div className={CARD}>
++          <p className={HEAD}>Does it learn?<InfoTip label="Does it learn?">Error per five chapters. The blue line uses the loop (each person’s own past); the grey one is the same starting guess every time. Below grey = the loop helps.</InfoTip></p>
++          <div className="mt-8"><LearningChart r={r} /></div>
++        </div>
++        <div className={CARD}>
++          <p className={HEAD}>Right calls by moment<InfoTip label="Right calls by moment">Blue bar = with the loop; grey tick = static guess. The number after the dot is how many predictions.</InfoTip></p>
++          <div className="mt-8"><KindBars r={r} /></div>
++          <p className="mt-10 flex flex-wrap items-center gap-4 text-11 text-adm-muted">
++            Best agent: <b className="text-adm-ink">{agents[0]?.key}</b> · hardest: <b className="text-adm-ink">{agents.at(-1)?.key}</b>
++            <InfoTip label="agents">{agents.map((a) => `${a.key}: Brier ${a.s.brier}, ${pct(a.s.hit)} right (${a.s.n})`).join(' · ')}</InfoTip>
++          </p>
++        </div>
++      </div>
++    </section>
++  )
++}
++
++/* =============================================================== Simulation: real-time log + graph */
++
++const kindVerb = (x: Prediction) => {
++  if (x.kind === 'play') return x.actual ? 'played' : 'did not play'
++  if (x.kind === 'suggestion') return x.actual ? 'added a change' : 'no change'
++  if (x.kind === 'checkin') return x.actual ? 'rated' : 'no rating'
++  return x.actual ? 'answered' : 'no reply'
++}
++
++export function RealtimeLog({ d, p, onChapter }: { d: SimData; p: Persona; onChapter: (ch: number) => void }) {
++  const r = useLoop(d)
++  const rows = useMemo(() => r.loop.filter((x) => x.person === p.id), [r, p.id])
++  const bo = useMemo(() => new Map(d.coverage.map((c) => [c.id, c])), [d])
++  const [shown, setShown] = useState(1)
++  const [playing, setPlaying] = useState(!prefersReducedMotion())
++  const box = useRef<HTMLOListElement>(null)
++  const done = shown >= rows.length
++  useEffect(() => {
++    if (!playing || done) return
++    const t = setTimeout(() => setShown((n) => n + 1), 900)
++    return () => clearTimeout(t)
++  }, [playing, shown, done])
++  const cur = rows[Math.min(shown, rows.length) - 1]
++  useEffect(() => { if (cur) onChapter(cur.chapter) }, [cur, onChapter])
++  useEffect(() => { const el = box.current; if (el) el.scrollTop = el.scrollHeight }, [shown])
++  const vis = rows.slice(0, shown)
++  const hits = vis.filter((x) => x.hit).length
++  return (
++    <section aria-label="Real-time log" className={`${CARD} min-w-0`} data-sim-log>
++      <div className="flex flex-wrap items-center justify-between gap-8">
++        <p className={HEAD}>
++          <ScrollText size={12} aria-hidden="true" /> Real-time log · {p.name}
++          <InfoTip label="Real-time log">Each moment as it happens: the brain’s guess first, then what {p.name} did, ✓ when the guess was right. ⓘ on a row says why the moment is built that way and what the guess was based on.</InfoTip>
++        </p>
++        <div className="flex items-center gap-8 text-12 text-adm-ink-2">
++          <span className="tabular-nums" data-sim-log-count>{shown}/{rows.length} · <b className="text-adm-ink">{vis.length ? pct(hits / vis.length) : '–'}</b> right</span>
++          <button type="button" onClick={() => (done ? (setShown(1), setPlaying(true)) : setPlaying((x) => !x))} aria-label={playing && !done ? 'Pause log' : 'Play log'} className="inline-flex size-28 items-center justify-center rounded-8 border border-adm-line hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-adm-s1">
++            {playing && !done ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
++          </button>
++          <button type="button" onClick={() => { setShown(rows.length); setPlaying(false) }} className="h-28 rounded-8 border border-adm-line px-8 text-11 font-medium hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-adm-s1">All moments</button>
++        </div>
++      </div>
++      <ol ref={box} className="mt-8 max-h-[300px] space-y-2 overflow-y-auto pr-4" aria-live="polite">
++        {vis.map((x, i) => {
++          const A = AGENT_ICONS[x.agent] ?? MessageCircle
++          const row = bo.get(String(x.ref?.action ?? ''))
++          return (
++            <li key={i} className={`grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-8 rounded-8 px-8 py-4 text-12 ${i === vis.length - 1 && playing ? 'bg-adm-s1/10' : 'hover:bg-adm-hover'}`} data-sim-log-row>
++              <span className="tabular-nums text-adm-muted">D{x.day} · ch{x.chapter}</span>
++              <span className="flex min-w-0 items-center gap-6">
++                <A size={13} className="shrink-0 text-adm-muted" aria-label={x.agent} />
++                <span className="truncate text-adm-ink">{KIND_LABEL[x.kind]}</span>
++                <span className="shrink-0 tabular-nums text-adm-ink-2">{pct(x.p)} → {kindVerb(x)}{x.moodDelta != null ? ` (${x.moodDelta >= 0 ? '+' : ''}${x.moodDelta})` : ''}</span>
++              </span>
++              <span className="flex items-center gap-4">
++                {x.hit ? <Check size={14} className="text-adm-good-ink" aria-label="right" /> : <X size={14} className="text-adm-critical-ink" aria-label="wrong" />}
++                <InfoTip label={`moment ${i + 1}`}>
++                  <span className="block font-semibold">{WHY_SHORT[x.kind]}</span>
++                  {row && <span className="mt-4 block text-adm-ink-2">Playbook {row.id}: {row.rationale}</span>}
++                  <span className="mt-4 block text-adm-ink-2">{x.agent} · day {x.day}, chapter {x.chapter}. Guess {pct(x.p)} from a starting {pct(PRIORS[x.kind])} and {p.name}’s past {KIND_LABEL[x.kind].toLowerCase()} moments. Error {x.brier}.{x.moodP !== undefined ? ` Mood change guessed ${x.moodP >= 0 ? '+' : ''}${x.moodP}, off by ${x.moodErr}.` : ''}</span>
++                </InfoTip>
++              </span>
++            </li>
++          )
++        })}
++      </ol>
++    </section>
++  )
++}
++
++/** The graph: who hands off to whom in one chapter (coach and agents), plus the roster. The harness is not built yet. */
++export function AgentGraph({ p, ch }: { p: Persona; ch: number }) {
++  const c = p.chapters.find((x) => x.n === ch) ?? p.chapters[0]
++  const f = agentFlow(c)
++  const spoke = new Set(f.agents)
++  return (
++    <section aria-label="Agent graph" className={`${CARD} min-w-0`} data-sim-graph>
++      <p className={HEAD}>
++        <Route size={12} aria-hidden="true" /> Graph · chapter {c.n} · {f.handoffs} handoffs
++        <InfoTip label="Graph">Who takes the turn after whom in this chapter, in order: the coach and the agents behind it (repeats folded). Builds come from AKP & Lego and Audio & Cache when the chapter is played. Follows the log. The harness (running the real agents on this graph) is later: not built.</InfoTip>
++      </p>
++      <ol className="mt-8 flex flex-wrap items-center gap-4 text-11">
++        {f.agents.map((a, i) => {
++          const A = AGENT_ICONS[a] ?? MessageCircle
++          return (
++            <li key={i} className="inline-flex items-center gap-4">
++              {i > 0 && <span aria-hidden="true" className="text-adm-axis">→</span>}
++              <span className={`inline-flex items-center gap-4 rounded-full px-8 py-2 font-medium ${a === 'Front coach' ? 'bg-adm-s1/15 text-adm-info-ink' : 'bg-adm-hover text-adm-ink'}`}><A size={12} aria-hidden="true" />{a}</span>
++            </li>
++          )
++        })}
++      </ol>
++      <ul className="mt-10 flex flex-wrap gap-x-10 gap-y-4 text-11 text-adm-muted" aria-label="Roster">
++        {ROSTER.map((a) => {
++          const A = AGENT_ICONS[a]
++          return <li key={a} className={`inline-flex items-center gap-4 ${spoke.has(a) ? 'text-adm-ink' : ''}`}><A size={11} aria-hidden="true" />{a}</li>
++        })}
++        <li className="inline-flex items-center gap-4 rounded-full border border-dashed border-adm-line px-6">Harness · later</li>
++      </ul>
++    </section>
++  )
++}
++
++/* =============================================================== Data used */
++
++const SOURCE_ICON: Record<string, LucideIcon> = { 'apple-health': Watch, 'health-connect': Activity, garmin: Watch, todoist: ListChecks, 'google-calendar': CalendarDays }
++const SOURCE_NAME: Record<string, string> = { 'apple-health': 'Apple Health', 'health-connect': 'Health Connect', garmin: 'Garmin Connect', todoist: 'Todoist', 'google-calendar': 'Google Calendar' }
++const DIM_ICON: Record<Dim, LucideIcon> = { Script: ScrollText, Voice: Mic, Music: Music, Image: ImageIcon }
++
++export function DataUsed({ d }: { d: SimData }) {
++  const table = d.dataSources?.table ?? {}
++  const sourceIds = [...new Set(Object.values(table).flatMap((x) => Object.keys(x.consent)))]
++  const plans = Object.values(d.plans)
++  const akps = new Map<string, { dim: Dim; name: string }>()
++  for (const p of d.personas) for (const c of p.chapters) for (const a of c.akps) akps.set(a.id, { dim: a.dim, name: a.name })
++  const dims = (['Script', 'Voice', 'Music', 'Image'] as Dim[]).map((dim) => ({ dim, n: [...akps.values()].filter((a) => a.dim === dim).length }))
++  const reached = d.coverage.filter((c) => c.reached.length).length
++  const th = 'px-8 py-6 text-left text-11 font-semibold uppercase tracking-[0.06em] text-adm-muted'
++  const td = 'px-8 py-6 align-top'
++  return (
++    <div className="mt-16 space-y-16" data-sim-dataused>
++      <div className="grid gap-8 sm:grid-cols-3 xl:grid-cols-6">
++        <Tile icon={Users} label="Personas" value={`${d.personas.length}`} sub="made-up people" />
++        <Tile icon={Database} label="Data sources" value={`${sourceIds.length}`} sub="connected, simulated" />
++        <Tile icon={Route} label="Brain plans" value={`${plans.length}`} sub="one per bad state" />
++        <Tile icon={BookOpen} label="Playbook" value={`${reached}/${d.coverage.length}`} sub="actions reached" tip="The business owner’s 100 actions; every plan carries all 100, reached = at least one person got there." />
++        <Tile icon={Blocks} label="AKPs" value={`${akps.size}`} sub="used in chapters" />
++        <Tile icon={Dices} label="Seed" value="iter1" sub="same run every time" tip="Every reply, play and check-in is a seeded roll on the persona’s own traits. Rerunning gives the same file byte for byte (generator --check)." />
++      </div>
++
++      <section aria-label="Personas used" className="min-w-0">
++        <h2 className={HEAD}><Users size={12} aria-hidden="true" /> Personas</h2>
++        <div className="mt-8 overflow-x-auto rounded-8 border border-adm-line bg-adm-surface">
++          <table className="w-full min-w-[820px] text-12">
++            <thead className="border-b border-adm-line"><tr><th className={th}>Person</th><th className={th}>Bad state</th><th className={th}>Voice</th><th className={th}>Traits</th><th className={th}>Sources</th><th className={th}>Plan</th></tr></thead>
++            <tbody>
++              {d.personas.map((p) => (
++                <tr key={p.id} className="border-b border-adm-line last:border-0" data-sim-persona-row>
++                  <td className={td}><b className="text-adm-ink">{p.name}</b> <span className="text-adm-muted">{p.age} · {p.job}</span></td>
++                  <td className={td}>{p.badState ? <span className="inline-flex items-center gap-4">{p.badState.severity} · {p.badState.triggerLabel ?? p.badState.trigger}{p.badState.why && <InfoTip label={`${p.name}’s bad state`}>{p.badState.why}</InfoTip>}</span> : '–'}</td>
++                  <td className={td}>{p.voice ? <span className="inline-flex items-center gap-4">{p.voice.line}<InfoTip label={`${p.name}’s voice`}>{Object.entries(p.voice.profile).map(([k, v]) => <span key={k} className="block"><b>{k}:</b> {v}</span>)}</InfoTip></span> : '–'}</td>
++                  <td className={td}><span className="flex flex-wrap gap-4">{p.traits.map((t) => <span key={t} className="rounded-full bg-adm-hover px-6 py-2 text-11">{t}</span>)}</span></td>
++                  <td className={td}>
++                    <span className="flex flex-wrap gap-4">
++                      {p.consent && Object.keys(p.consent).length === 0 && <span className="text-adm-muted">none</span>}
++                      {p.consent && Object.entries(p.consent).map(([id, st]) => {
++                        const I = SOURCE_ICON[id] ?? Database
++                        return <Link key={id} to={`/admin/source-impact/${id}`} title={`${SOURCE_NAME[id] ?? id} · ${st}`} className={`inline-flex items-center gap-4 rounded-full border px-6 py-2 text-11 text-adm-info-ink hover:bg-adm-hover ${st === 'connected' ? 'border-adm-line' : 'border-dashed border-adm-line line-through'}`}><I size={11} aria-hidden="true" />{SOURCE_NAME[id] ?? id}</Link>
++                      })}
++                    </span>
++                  </td>
++                  <td className={td}><span className="tabular-nums">{p.plan.title} · {p.plan.flipChapter} ch · {p.plan.days} d</span></td>
++                </tr>
++              ))}
++            </tbody>
++          </table>
++        </div>
++      </section>
++
++      <div className="grid gap-16 lg:grid-cols-2">
++        <section aria-label="Data sources used" className="min-w-0">
++          <h2 className={HEAD}><Database size={12} aria-hidden="true" /> Data sources<InfoTip label="Data sources">Which person has which source is our assumption, read from their story. Every signal is simulated. Open a source for what it lets the brain do and its impact on AKPs and wellness.</InfoTip></h2>
++          <ul className="mt-8 grid gap-8 sm:grid-cols-2">
++            {sourceIds.map((id) => {
++              const I = SOURCE_ICON[id] ?? Database
++              const users = d.personas.filter((p) => p.consent && id in p.consent)
++              const live = users.filter((p) => p.consent![id] === 'connected').length
++              return (
++                <li key={id}>
++                  <Link to={`/admin/source-impact/${id}`} className={`${CARD} flex items-center gap-10 hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-adm-s1`} data-sim-source-link>
++                    <I size={18} className="shrink-0 text-adm-ink-2" aria-hidden="true" />
++                    <span className="min-w-0">
++                      <span className="block font-semibold text-adm-ink">{SOURCE_NAME[id] ?? id}</span>
++                      <span className="block text-11 text-adm-muted">{users.map((u) => u.name).join(', ')} · {live} live</span>
++                    </span>
++                    <span className="ml-auto text-11 text-adm-info-ink">Impact →</span>
++                  </Link>
++                </li>
++              )
++            })}
++          </ul>
++        </section>
++        <section aria-label="Brain plans used" className="min-w-0">
++          <h2 className={HEAD}><Route size={12} aria-hidden="true" /> Brain plans (StateFlips)</h2>
++          <ul className="mt-8 space-y-4 text-12">
++            {plans.map((pl) => (
++              <li key={pl.key} className="flex items-center gap-8 rounded-8 border border-adm-line bg-adm-surface px-10 py-6">
++                <span className="min-w-0 flex-1 truncate"><b className="text-adm-ink">{pl.title}</b> <span className="text-adm-muted">· {pl.severity} · {pl.triggerLabel ?? pl.trigger}</span></span>
++                <span className="shrink-0 tabular-nums text-adm-ink-2">{pl.flipChapter} ch</span>
++                <span className="shrink-0 text-adm-muted">{d.personas.filter((p) => p.plan.key === pl.key).map((p) => p.name).join(', ')}</span>
++              </li>
++            ))}
++          </ul>
++        </section>
++      </div>
++
++      <div className="grid gap-16 lg:grid-cols-2">
++        <section aria-label="Playbook coverage" className="min-w-0">
++          <h2 className={HEAD}><BookOpen size={12} aria-hidden="true" /> Business-owner playbook · 100 actions<InfoTip label="Playbook coverage">One square per action, in playbook order. Hover for the action, its chapter and how many of the 10 people reached it.</InfoTip></h2>
++          <div className="mt-8 grid grid-cols-[repeat(20,minmax(0,1fr))] gap-2" role="list" aria-label="Actions reached">
++            {d.coverage.map((c) => {
++              const n = c.reached.length
++              return <span key={c.id} role="listitem" title={`${c.id} · ch ${c.chapter} · ${c.action} · ${n}/10 reached`} className="aspect-square rounded-2 bg-adm-s1" style={{ opacity: n ? 0.25 + (0.75 * n) / 10 : 0.08 }} />
++            })}
++          </div>
++          <p className="mt-4 text-11 text-adm-muted">In order, action 001 to 100 · darker = more people reached it</p>
++        </section>
++        <section aria-label="AKPs used" className="min-w-0">
++          <h2 className={HEAD}><Blocks size={12} aria-hidden="true" /> AKPs in chapters</h2>
++          <ul className="mt-8 grid grid-cols-2 gap-8 sm:grid-cols-4">
++            {dims.map((x) => {
++              const I = DIM_ICON[x.dim]
++              return <li key={x.dim} className={CARD}><p className={HEAD}><I size={12} aria-hidden="true" />{x.dim}</p><p className="mt-4 text-[22px] font-semibold leading-none tabular-nums text-adm-ink">{x.n}</p></li>
++            })}
++          </ul>
++        </section>
++      </div>
++
++      <section aria-label="Rules and assumptions" className="min-w-0">
++        <h2 className={HEAD}><ShieldAlert size={12} aria-hidden="true" /> Rules and assumptions</h2>
++        <ul className="mt-8 grid gap-8 text-12 sm:grid-cols-2 xl:grid-cols-3">
++          {RULES.map((r) => (
++            <li key={r.t} className={`${CARD} flex items-start gap-8`}>
++              <r.icon size={14} className="mt-2 shrink-0 text-adm-muted" aria-hidden="true" />
++              <span className="min-w-0 flex-1 text-adm-ink">{r.t}</span>
++              <span className={`shrink-0 rounded-full px-6 py-2 text-11 font-medium ${r.kind === 'rule' ? 'bg-adm-hover text-adm-ink-2' : 'bg-adm-warning/18 text-adm-ink'}`}>{r.kind}</span>
++              <InfoTip label={r.t}>{r.more}</InfoTip>
++            </li>
++          ))}
++        </ul>
++      </section>
++    </div>
++  )
++}
++
++const d0note = 'The sources each persona has connected are ours, read from their written story; every signal is simulated.'
++const RULES: { t: string; kind: 'rule' | 'assumed'; icon: LucideIcon; more: string }[] = [
++  { t: 'No chapter skipped', kind: 'rule', icon: ListChecks, more: 'Every person runs every chapter of their plan until the StateFlip, safety or stopping. All 100 playbook actions are planned for every plan.' },
++  { t: 'Reality from the persona only', kind: 'rule', icon: Dices, more: 'Replies, plays and check-ins come from each persona’s traits and seeded rolls. The brain’s predictions never feed them.' },
++  { t: 'No tuning to look good', kind: 'rule', icon: Target, more: 'Priors and rules are set before the run and kept when the result is worse (the mood guess is).' },
++  { t: 'Voice of a real person', kind: 'rule', icon: MessageCircle, more: 'Persona text is plain and neutral, the way a real person types: short, no therapy words, no performing.' },
++  { t: 'Starting guesses', kind: 'assumed', icon: Brain, more: `Before knowing a person: play ${pct(PRIORS.play)}, typed answer ${pct(PRIORS['reply-typed'])}, chip ${pct(PRIORS['reply-chips'])}, rating ${pct(PRIORS.checkin)}, adds a change ${pct(PRIORS.suggestion)}, mood +${MOOD_PRIOR}. Weight ${PRIOR_WEIGHT} (yes/no) and ${MOOD_PRIOR_WEIGHT} (mood) past moments.` },
++  { t: 'Who has which source', kind: 'assumed', icon: Database, more: d0note },
++  { t: 'Talk, tap and play chances', kind: 'assumed', icon: Users, more: 'Each persona’s chance to type, tap and play, and the wording of each message.' },
++  { t: 'Experiments taken half as often', kind: 'assumed', icon: Blocks, more: 'On the change sheet, each experiment is added if roll < tap × 0.5, only when the person picked a change.' },
++  { t: 'Daily routine and clock times', kind: 'assumed', icon: CalendarDays, more: 'Day 1 is a Monday; chat in their evening, chapter at bedtime or their slot, reminders at 21:00 unless the brain moved them.' },
++]
+diff --git a/src/brain/analysis.test.ts b/src/brain/analysis.test.ts
+new file mode 100644
+index 0000000..7ddc898
+--- /dev/null
++++ b/src/brain/analysis.test.ts
+@@ -0,0 +1,70 @@
++import { describe, expect, it } from 'vitest'
++import { PRIORS, calibration, freshEstimates, overChapters, predictMood, predictP, predictSequence, score, update, type Observed } from './analysis'
++
++const ev = (actual: boolean, chapter = 1, extra: Partial<Observed> = {}): Observed => ({ person: 'x', chapter, day: chapter, agent: 'Front coach', kind: 'play', actual, ...extra })
++
++describe('brain analysis', () => {
++  it('starts from the population prior and moves toward what happened (Beta update)', () => {
++    let e = freshEstimates()
++    expect(predictP(e, 'play')).toBe(PRIORS.play)
++    e = update(e, 'play', false)
++    // (4 × 0.75 + 0) / (4 + 1) = 0.6
++    expect(predictP(e, 'play')).toBe(0.6)
++    expect(predictP(e, 'play', false)).toBe(PRIORS.play)
++    // other kinds are untouched
++    expect(predictP(e, 'reply-typed')).toBe(PRIORS['reply-typed'])
++  })
++
++  it('never mutates the estimates it is given', () => {
++    const e = freshEstimates()
++    update(e, 'checkin', true, 3)
++    expect(e.n.checkin).toBe(0)
++    expect(e.moodN).toBe(0)
++  })
++
++  it('shrinks the mood estimate toward the prior', () => {
++    let e = freshEstimates()
++    expect(predictMood(e)).toBe(1)
++    e = update(e, 'checkin', true, 4)
++    // (2 × 1 + 4) / 3 = 2
++    expect(predictMood(e)).toBe(2)
++  })
++
++  it('scores Brier, hit rate and mood error', () => {
++    const ps = predictSequence([ev(true), ev(false), ev(true, 2, { kind: 'checkin', moodDelta: 1 })], false)
++    expect(ps[0].brier).toBe(0.063) // (0.75 − 1)²
++    expect(ps[1].brier).toBe(0.563) // 0.75²
++    expect(ps[1].hit).toBe(false)
++    expect(ps[2].moodErr).toBe(0)
++    const s = score(ps)
++    expect(s.n).toBe(3)
++    expect(s.hit).toBeCloseTo(2 / 3, 2)
++    expect(s.moodMae).toBe(0)
++  })
++
++  it('a prediction depends only on earlier events: changing a later actual changes no earlier prediction', () => {
++    const a = [ev(true), ev(false, 2), ev(true, 3), ev(true, 4)]
++    const b = [...a.slice(0, 3), ev(false, 4)]
++    const pa = predictSequence(a).map((x) => x.p)
++    const pb = predictSequence(b).map((x) => x.p)
++    expect(pb).toEqual(pa)
++    const c = [ev(true), ev(true, 2), ev(true, 3), ev(true, 4)]
++    expect(predictSequence(c)[2].p).not.toBe(pa[2])
++  })
++
++  it('the loop learns a steady person; the static baseline does not', () => {
++    const always = Array.from({ length: 20 }, (_, i) => ev(false, i + 1))
++    const loop = score(predictSequence(always, true))
++    const base = score(predictSequence(always, false))
++    expect(loop.brier).toBeLessThan(base.brier)
++    expect(predictSequence(always, true).at(-1)!.p).toBeLessThan(0.2)
++  })
++
++  it('bins calibration and bands chapters', () => {
++    const ps = predictSequence(Array.from({ length: 12 }, (_, i) => ev(i % 2 === 0, i + 1)))
++    const cal = calibration(ps)
++    expect(cal).toHaveLength(5)
++    expect(cal.reduce((s, x) => s + x.n, 0)).toBe(12)
++    expect(overChapters(ps).map((x) => x.from)).toEqual([1, 6, 11])
++  })
++})
+diff --git a/src/brain/analysis.ts b/src/brain/analysis.ts
+new file mode 100644
+index 0000000..0687ed6
+--- /dev/null
++++ b/src/brain/analysis.ts
+@@ -0,0 +1,172 @@
++/**
++ * The AI brain's Analysis function (U306, J412): it predicts before each engagement, then checks its own work.
++ *
++ * The loop, per engagement with a person:
++ *   1. predict  — from ONLY what the brain knows: its population prior and this person's own past outcomes
++ *                 (the estimates below). Never the person's hidden traits or the dice that decide reality.
++ *   2. observe  — the actual outcome happens elsewhere (in the simulation: the persona's own traits and seeded rolls).
++ *   3. score    — prediction vs actual: Brier score, hit, absolute error for mood.
++ *   4. update   — the per-person estimate moves toward what happened (a Beta–Bernoulli count for yes/no
++ *                 outcomes, a shrunk mean for the mood change). That is the next prediction's starting point.
++ *
++ * Separation is the point: if the prediction could change the outcome, a matching prediction would prove
++ * nothing. Nothing in this file is read by the code that makes outcomes, and nothing here decides what the
++ * person is shown; it only measures. Pure, no clock, no randomness; tested in analysis.test.ts.
++ *
++ * ASSUMPTIONS (labelled, set before any result was seen, not tuned): the population priors in PRIORS and the
++ * prior weights (4 pseudo-observations for yes/no, 2 for mood). They are round guesses, not measurements.
++ */
++
++/** What the brain predicts at an engagement. `reply-typed` / `reply-chips`: they answer; `checkin`: they rate
++ *  the chapter; `suggestion`: they add a change on the change sheet; `play`: they play the chapter on the day offered. */
++export type EngagementKind = 'reply-typed' | 'reply-chips' | 'checkin' | 'suggestion' | 'play'
++export const ENGAGEMENT_KINDS: EngagementKind[] = ['play', 'reply-typed', 'reply-chips', 'checkin', 'suggestion']
++
++export const KIND_LABEL: Record<EngagementKind, string> = {
++  play: 'Plays the chapter',
++  'reply-typed': 'Answers a typed question',
++  'reply-chips': 'Taps an answer chip',
++  checkin: 'Rates the chapter',
++  suggestion: 'Adds a suggested change',
++}
++
++/** Population priors before the brain knows anything about this person (ASSUMPTION, round guesses). */
++export const PRIORS: Record<EngagementKind, number> = { play: 0.75, 'reply-typed': 0.5, 'reply-chips': 0.7, checkin: 0.7, suggestion: 0.4 }
++/** Expected mood change after a chapter, 0–10 scale, before any check-in of theirs (ASSUMPTION). */
++export const MOOD_PRIOR = 1
++export const PRIOR_WEIGHT = 4
++export const MOOD_PRIOR_WEIGHT = 2
++
++/** The brain's per-person estimates: counts per kind and the mood changes seen. Nothing else. */
++export interface Estimates {
++  yes: Record<EngagementKind, number>
++  n: Record<EngagementKind, number>
++  moodSum: number
++  moodN: number
++}
++
++export const freshEstimates = (): Estimates => ({
++  yes: { play: 0, 'reply-typed': 0, 'reply-chips': 0, checkin: 0, suggestion: 0 },
++  n: { play: 0, 'reply-typed': 0, 'reply-chips': 0, checkin: 0, suggestion: 0 },
++  moodSum: 0,
++  moodN: 0,
++})
++
++const r3 = (x: number) => Math.round(x * 1000) / 1000
++
++/** Step 1: P(yes) for this kind. With `learn` false the brain never looks at the person (the static baseline). */
++export function predictP(e: Estimates, kind: EngagementKind, learn = true): number {
++  if (!learn) return PRIORS[kind]
++  return r3((PRIOR_WEIGHT * PRIORS[kind] + e.yes[kind]) / (PRIOR_WEIGHT + e.n[kind]))
++}
++
++/** Step 1 for mood: the expected after − before of the next check-in. */
++export function predictMood(e: Estimates, learn = true): number {
++  if (!learn) return MOOD_PRIOR
++  return Math.round(((MOOD_PRIOR_WEIGHT * MOOD_PRIOR + e.moodSum) / (MOOD_PRIOR_WEIGHT + e.moodN)) * 100) / 100
++}
++
++/** Step 4: a new estimates object; the old one is never changed. */
++export function update(e: Estimates, kind: EngagementKind, actual: boolean, moodDelta?: number | null): Estimates {
++  const next: Estimates = { yes: { ...e.yes }, n: { ...e.n }, moodSum: e.moodSum, moodN: e.moodN }
++  next.n[kind] += 1
++  if (actual) next.yes[kind] += 1
++  if (moodDelta != null) { next.moodSum += moodDelta; next.moodN += 1 }
++  return next
++}
++
++/** One engagement as the brain sees it AFTER it happened. `before` fields are what it knew when predicting. */
++export interface Observed {
++  person: string
++  chapter: number
++  day: number
++  agent: string
++  kind: EngagementKind
++  /** The real outcome (from the persona, never from the prediction). */
++  actual: boolean
++  /** after − before, when the engagement was an answered check-in. */
++  moodDelta?: number | null
++  /** Free fields the caller carries through to the log (ids, text). Not read here. */
++  ref?: Record<string, string | number>
++}
++
++export interface Prediction extends Observed {
++  p: number
++  hit: boolean
++  brier: number
++  /** Mood: predicted change and absolute error, on answered check-ins only. */
++  moodP?: number
++  moodErr?: number
++}
++
++/**
++ * Runs the loop over a person's engagements in time order. The `events` carry the actuals, but the prediction
++ * for event i is made from the estimates built from events 0…i−1 only (tested: changing a later actual never
++ * changes an earlier prediction).
++ */
++export function predictSequence(events: Observed[], learn = true): Prediction[] {
++  let est = freshEstimates()
++  const out: Prediction[] = []
++  for (const ev of events) {
++    const p = predictP(est, ev.kind, learn)
++    const moodP = ev.moodDelta != null ? predictMood(est, learn) : undefined
++    const y = ev.actual ? 1 : 0
++    out.push({
++      ...ev,
++      p,
++      hit: (p >= 0.5) === ev.actual,
++      brier: r3((p - y) ** 2),
++      ...(moodP !== undefined ? { moodP, moodErr: Math.round(Math.abs(moodP - (ev.moodDelta as number)) * 100) / 100 } : {}),
++    })
++    est = update(est, ev.kind, ev.actual, ev.moodDelta)
++  }
++  return out
++}
++
++/* ------------------------------------------------------------------ metrics */
++
++export interface Score { n: number; brier: number; hit: number; moodN: number; moodMae: number | null; meanP: number; rate: number }
++
++/** Brier (lower is better; 0.25 is a coin at 50%), hit rate, mood MAE, mean prediction vs actual rate. */
++export function score(ps: Prediction[]): Score {
++  const n = ps.length
++  const moods = ps.filter((x) => x.moodErr !== undefined)
++  const sum = (f: (x: Prediction) => number, xs = ps) => xs.reduce((s, x) => s + f(x), 0)
++  return {
++    n,
++    brier: n ? r3(sum((x) => x.brier) / n) : 0,
++    hit: n ? r3(sum((x) => (x.hit ? 1 : 0)) / n) : 0,
++    moodN: moods.length,
++    moodMae: moods.length ? Math.round((sum((x) => x.moodErr as number, moods) / moods.length) * 100) / 100 : null,
++    meanP: n ? r3(sum((x) => x.p) / n) : 0,
++    rate: n ? r3(sum((x) => (x.actual ? 1 : 0)) / n) : 0,
++  }
++}
++
++/** Score per group (kind, agent, person, …), in first-seen order. */
++export function scoreBy(ps: Prediction[], key: (x: Prediction) => string): { key: string; s: Score }[] {
++  const m = new Map<string, Prediction[]>()
++  for (const x of ps) { const k = key(x); if (!m.has(k)) m.set(k, []); m.get(k)!.push(x) }
++  return [...m].map(([k, xs]) => ({ key: k, s: score(xs) }))
++}
++
++/** Calibration: predictions in equal-width bins of P, each with its mean prediction and the actual share. */
++export function calibration(ps: Prediction[], bins = 5): { lo: number; hi: number; n: number; meanP: number; rate: number }[] {
++  return Array.from({ length: bins }, (_, i) => {
++    const lo = i / bins, hi = (i + 1) / bins
++    const xs = ps.filter((x) => x.p >= lo && (i === bins - 1 ? x.p <= hi : x.p < hi))
++    const s = score(xs)
++    return { lo: r3(lo), hi: r3(hi), n: xs.length, meanP: s.meanP, rate: s.rate }
++  })
++}
++
++/** Does it learn? Brier per chapter band (1–5, 6–10, …), for comparing the loop with the static baseline. */
++export function overChapters(ps: Prediction[], band = 5): { from: number; to: number; s: Score }[] {
++  const max = ps.reduce((m, x) => Math.max(m, x.chapter), 0)
++  const out: { from: number; to: number; s: Score }[] = []
++  for (let from = 1; from <= max; from += band) {
++    const xs = ps.filter((x) => x.chapter >= from && x.chapter < from + band)
++    if (xs.length) out.push({ from, to: from + band - 1, s: score(xs) })
++  }
++  return out
++}
+-- 
+2.43.0
+

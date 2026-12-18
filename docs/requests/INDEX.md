@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J412 | 2026-12-18 | [Simulation Board: prediction loop and three tabs](J412-simulation-prediction-loop-tabs.md) | The business owner (relayed) and the product owner | U306 |
 | J411 | 2026-12-18 | [Simulation: persona voice rule](J411-persona-voice.md) | The product owner | U305 |
 | J410 | 2026-12-18 | [Data sources · impact: features per source](J410-source-impact-features.md) | The product owner | U304 |
 | J409 | 2026-12-18 | [Data sources · impact page](J409-data-sources-impact.md) | The product owner | U303 |

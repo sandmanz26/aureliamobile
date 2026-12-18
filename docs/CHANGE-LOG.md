@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-18 — Simulation Board: prediction loop and three tabs (U306, J412)
+
+Admin, staging:
+
+- U306 (J412): the brain's Analysis function (`src/brain/analysis.ts`) predicts before each engagement and scores itself; run over Series B · Iteration 1 (391 predictions, Brier 0.197 vs 0.201 static). Board split into Results / Simulation / Data used tabs (`?tab=`), real-time log, agent graph, goals vs simulated. Outcomes unchanged. Reached `web_app` and `admin_cms`; not `web_prod`.
+
 ### 2026-12-18 — Simulation: persona voice rule (U305, J411)
 
 Admin, staging:
