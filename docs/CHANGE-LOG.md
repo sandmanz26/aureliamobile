@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-18 — Simulation Board: scored two-way log, AI cost, metrics in the brain, the AI's ideas (U307, J413)
+
+Admin, staging:
+
+- U307 (J413): two-way real-time log with a score on every row, agent desk, goal-score line with linked AI-action dots, AI cost per chapter and ticker (cost model reused), metric registry in the brain (`src/brain/metrics.ts`), goal score (`goalScore.ts`), the AI's own ideas (`ideas.ts`), wellness map per session, a 4th tab Next iteration (`?tab=next`), typed persona answers picked by the question's intent. Outcomes unchanged. Reached `web_app` and `admin_cms`; not `web_prod`.
+
 ### 2026-12-18 — Simulation Board: prediction loop and three tabs (U306, J412)
 
 Admin, staging:

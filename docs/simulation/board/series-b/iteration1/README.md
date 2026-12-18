@@ -132,3 +132,13 @@ The business owner: the brain should predict before each engagement and check it
 - **The loop measures; it feeds no decision.** Every outcome, play and answer is unchanged and `--check` is byte-identical. A variant where predictions steer the brain would be a separate, labelled iteration.
 - **Result (honest, not tuned):** with the loop Brier 0.197, 70% right calls, mood off by 0.74 points; the static prior Brier 0.201, 68%, mood 0.71. The loop helps most on typed answers (52% vs 31% right) and slightly hurts the mood guess. Calibration: predicted 32/50/71/86% → happened 30/56/71/81%.
 - Shown on the board: Results tab (KPI tiles, calibration, "does it learn?" per 5 chapters, right calls per moment), Simulation tab (real-time log streaming each prediction → actual with ✓/✗ and ⓘ, plus the agent graph per chapter). The harness (running real agents on that graph) is later: not built.
+
+## Scoring, cost, metrics, wellness map and the AI's ideas (U307, J413)
+
+Read at view time from `sim.json`'s src copy; nothing here changes the run. The log is two-way: AI actions (insights,
+uplifts, coach messages, builds) score 0 and the person's moments score against the brain's forecast
+(`src/brain/goalScore.ts`, weights assumptions). AI cost per chapter reuses `chapters.ts mediaCostAt` (estimate; chat
+turns unpriced). Metrics: `src/brain/metrics.ts`. Wellness map per session and the AI's ideas
+(`src/brain/ideas.ts`): `src/admin/data/simulation/sessionScore.ts`. Typed answers come from the bank of the question's
+intent (`voices.mjs`). Iteration 1: goal score −24.53 (4 of 10 ahead), cost $38.48 ($0.38 a chapter, $19.24 per
+StateFlip vs target $4.98). Full state: `docs/HANDOFF.md` §4.8.
