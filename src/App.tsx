@@ -93,6 +93,7 @@ const SettingsPage = lazy(() => import('./admin/pages/SettingsPage').then((m) =>
 const UserJourneyPage = lazy(() => import('./admin/pages/UserJourneyPage').then((m) => ({ default: m.UserJourneyPage })))
 const BusinessFunnelPage = lazy(() => import('./admin/pages/BusinessFunnelPage').then((m) => ({ default: m.BusinessFunnelPage })))
 const SourceImpactPage = lazy(() => import('./admin/pages/SourceImpactPage').then((m) => ({ default: m.SourceImpactPage })))
+const SourceDetailPage = lazy(() => import('./admin/pages/SourceImpactPage').then((m) => ({ default: m.SourceDetailPage })))
 const BrainDataSourcesPage = lazy(() => import('./admin/pages/BrainDataSourcesPage').then((m) => ({ default: m.BrainDataSourcesPage })))
 const SimulationBoardPage = lazy(() => import('./admin/pages/SimulationBoardPage').then((m) => ({ default: m.SimulationBoardPage })))
 const WellnessSimPage = lazy(() => import('./admin/pages/WellnessSimPage').then((m) => ({ default: m.WellnessSimPage })))
@@ -347,6 +348,7 @@ export default function App() {
             {/* U299: staging only (RELEASES). */}
             {RELEASES.brainDataSources && <Route path="brain-data-sources" element={<BrainDataSourcesPage />} />}
             {RELEASES.sourceImpact && <Route path="source-impact" element={<SourceImpactPage />} />}
+            {RELEASES.sourceImpact && <Route path="source-impact/:sourceId" element={<SourceDetailPage />} />}
             {RELEASES.productGoals && <Route path="product-goals" element={<ProductGoalsPage />} />}
             {/* U251 (A51, A1, A5, A59): staging only (RELEASES). */}
             {RELEASES.brainPredict && <Route path="predictions" element={<PredictionsPage />} />}

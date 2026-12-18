@@ -96,7 +96,7 @@ const median = (xs: number[]) => {
 export const hhmm = (min: number) => `${String(Math.floor(((min % 1440) + 1440) % 1440 / 60)).padStart(2, '0')}:${String(((min % 60) + 60) % 60).padStart(2, '0')}`
 
 /** The trigger in this bad state's own profile that a rule points at, per StateFlip (ids from badStates.ts). */
-const RULE_TRIGGER: Record<string, Record<string, string>> = {
+export const RULE_TRIGGER: Record<string, Record<string, string>> = {
   'late-workout': { 'SF-PHY-01': 'body-clock', 'SF-EMO-11': 'always-on', 'SF-EMO-02': 'physical-panic' },
   'late-tasks': { 'SF-PHY-01': 'racing-mind', 'SF-EMO-11': 'rumination', 'SF-EMO-02': 'worry-spiral', 'SF-EMO-01': 'self-criticism' },
   'late-events': { 'SF-PHY-01': 'body-clock', 'SF-EMO-11': 'workload', 'SF-EMO-02': 'uncertainty' },
