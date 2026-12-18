@@ -308,7 +308,7 @@ Production (`web_prod`) is never touched by these updates unless asked.
 
 ### U303 — Data sources · impact page
 
-- **Commit:** `PENDING` · **Patch:** [`patches/U303-PENDING.patch`](patches/U303-PENDING.patch)
+- **Commit:** `fb54fa4` · **Patch:** [`patches/U303-fb54fa4.patch`](patches/U303-fb54fa4.patch)
 - **Ask:** an admin page to show the business owner, per data source: what it can do, its impact on AKPs and on persona wellness.
 - **Assumption:** a new page beside Data sources (not an extension), so the full model page stays as is; AKP impact is the chapter action each decision type changes; wellness impact is Series B · Iteration 1 against its control. Simulated, labelled so.
 - **Done:** `src/admin/pages/SourceImpactPage.tsx`, `src/admin/data/sourceImpact.ts` (+ test), route, sidebar, `RELEASES.sourceImpact`.
