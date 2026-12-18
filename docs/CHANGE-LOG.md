@@ -19,6 +19,12 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-18 — Simulation Board: learned weights, ranked AKP choice as a variant, causal network, velocity and density (U308, J414)
+
+Admin, staging:
+
+- U308 (J414): every AKP and agent has a learned weight from the ± goal score of its moments, minus × 2 and plus × 1 (`src/brain/akpWeights.ts`); a separate labelled learned-weights variant of Series B · Iteration 1 chooses the lead AKP by Thompson sampling in one predict → act → score → update → choose loop (`learningLoop.ts`; null check 10/10 identical under the committed reality; under an assumed per-person AKP response the variant reached 2 StateFlips vs the control's 4 and picked no better than random); velocity and density in the metric registry; new tabs Learning (variant vs control, ranking, weight paths, causal network) and Loop & math. Committed run unchanged. Reached `web_app` and `admin_cms`; not `web_prod`.
+
 ### 2026-12-18 — Simulation Board: scored two-way log, AI cost, metrics in the brain, the AI's ideas (U307, J413)
 
 Admin, staging:

@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J414 | 2026-12-18 | [Simulation Board: learned weights, ranked AKP choice as a variant, causal network, velocity and density](J414-simulation-learned-weights-variant.md) | The business owner (relayed) | U308 |
 | J413 | 2026-12-18 | [Simulation Board: scored two-way log, AI cost, metrics in the brain, the AI's ideas](J413-simulation-scored-log-cost-ideas.md) | The business owner (relayed) and the product owner | U307 |
 | J412 | 2026-12-18 | [Simulation Board: prediction loop and three tabs](J412-simulation-prediction-loop-tabs.md) | The business owner (relayed) and the product owner | U306 |
 | J411 | 2026-12-18 | [Simulation: persona voice rule](J411-persona-voice.md) | The product owner | U305 |

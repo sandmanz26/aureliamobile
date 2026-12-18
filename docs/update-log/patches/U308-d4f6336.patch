@@ -1,0 +1,1818 @@
+diff --git a/docs/simulation/board/README.md b/docs/simulation/board/README.md
+index b8f6cc5..ea9a7a3 100644
+--- a/docs/simulation/board/README.md
++++ b/docs/simulation/board/README.md
+@@ -25,6 +25,22 @@ Under the iteration picker the board has three tabs, kept in the URL as `?tab=re
+ 
+ Standing rules for every iteration (summary; details in `docs/HANDOFF.md` "Simulation Board: full state"): honesty, no skipped chapters, all 100 business-owner actions planned, the persona voice rule, no tuning to look good, every assumption labelled, reality only from the persona (never from the brain's prediction).
+ 
++## Learned weights and the evaluation loop (J414 / U308)
++
++Every AKP and agent has a weight learned from the ± goal score of its moments (minus × 2, plus × 1: `src/brain/akpWeights.ts`);
++a **separate, labelled variant** of Series B · Iteration 1 lets the agents choose the lead AKP by rank with Thompson
++sampling, one loop per chapter (predict → act → score → update → choose; `src/admin/data/simulation/learningLoop.ts`).
++Board tabs now: `?tab=results|simulation|learning|data|next|math`. Rules for this and any later learning variant:
++
++1. **Null check first.** Run the variant under the committed reality; if no persona rule reads the thing it chooses, it
++   must end identically (the generator refuses otherwise) and the board says so.
++2. **Any responsiveness the variant needs is an assumption, hidden from the brain, labelled everywhere**, and the
++   result is reported as "the machine works", never as a therapeutic effect.
++3. **Control and variant share the same assumed reality**; only the choice differs. The committed run is shown beside
++   them for reference.
++4. **Report the difference honestly, including none or worse** (iteration 1's variant: 2 StateFlips vs the control's 4;
++   picks no better than random). Never tune weights, priors or the assumption after looking.
++
+ ## Persona voice (standing rule, J411 / U305)
+ 
+ **From the product owner, for every simulation and every planned iteration: persona communication must be as
+diff --git a/docs/simulation/board/series-b/iteration1/README.md b/docs/simulation/board/series-b/iteration1/README.md
+index 237dd4d..ceb63b5 100644
+--- a/docs/simulation/board/series-b/iteration1/README.md
++++ b/docs/simulation/board/series-b/iteration1/README.md
+@@ -142,3 +142,56 @@ turns unpriced). Metrics: `src/brain/metrics.ts`. Wellness map per session and t
+ (`src/brain/ideas.ts`): `src/admin/data/simulation/sessionScore.ts`. Typed answers come from the bank of the question's
+ intent (`voices.mjs`). Iteration 1: goal score −24.53 (4 of 10 ahead), cost $38.48 ($0.38 a chapter, $19.24 per
+ StateFlip vs target $4.98). Full state: `docs/HANDOFF.md` §4.8.
++
++## Learned weights, ranked choice and the evaluation loop: the learned-weights variant (U308, J414)
++
++The business owner (approved by the product owner): every AKP and every agent gets a weight learned from the ± goal
++score of the moments it took part in, **minus heavy, plus light**; agents choose AKPs by rank with a little exploration;
++one pipelined loop through the Analysis function: **predict → act → score → update weights → choose next**; a causal
++network of AKPs; velocity and density ("each compute must make uplift toward the goal").
++
++- **Weights** (`src/brain/akpWeights.ts`, tested): a Beta posterior per AKP and per agent, start Beta(2, 2) = 0.5;
++  `a += 1 × max(points, 0) / 2`, `b += 2 × max(−points, 0) / 2` (ASSUMPTIONS, set before looking, not tuned); weight =
++  a / (a + b), uncertainty = posterior sd, 90% band, trend over the last 5 updates. AKPs update once per chapter they
++  were in (every AKP in the build, sleep chapter-1 graph left out); agents once per moment they asked for.
++- **Choice**: Thompson sampling (normal approximation to the Beta, z by Box–Muller from seeded rolls `ts|…`) among the
++  plan's lead AKPs for the chapter's layer; the highest draw leads. steer()'s swap is replaced by the choice; its
++  dose-down and safety referral stay.
++- **The loop** (`src/admin/data/simulation/learningLoop.ts`, shared by the generator and the board): after each chapter
++  the brain predicts every moment from that person's past only (`analysis.ts`), scores it (`goalScore.ts`) and updates
++  the weights; the next chapter's choice reads them. People run in list order and the weights carry over (assumption).
++- **Null check (the honest answer to "can the variant differ?")**: in this run no persona rule reads which AKP leads a
++  chapter, so under the committed reality the variant ends exactly like Series B · Iteration 1 for **10 of 10** people
++  (71 chapters led by another AKP, 0 outcomes moved). The generator refuses to write if that ever fails.
++- **Assumed responsiveness (hidden from the brain)**: so the learning has something to find, the control and the variant
++  both add r ∈ −1…+1 per person × lead AKP (half shared by the AKP, half the person's own, seeded `resp|…`): mood lift
++  + 1.5 × r, next play chance + 0.08 × r. Our numbers: the weights can only re-learn them. The table is in
++  `variant.json` and on the board; the board grades picks with it, the brain never reads it.
++- **Files**: `variant.json` (and its src copy `src/admin/data/simulation/seriesB-iteration1-variant.json`): compact
++  chapters of the control and the variant, their final weights and the learning trace, the assumption table and the
++  null check. `--check` compares it byte for byte too. `sim.json` is unchanged.
++
++**Result (honest, not tuned; simulated, 10 people, one seed).**
++
++| | As run | Control (assumed response) | Variant (learned choice) |
++| --- | --- | --- | --- |
++| Reached the StateFlip / safety pause / stopped | 2 / 4 / 4 | 4 / 2 / 4 | 2 / 4 / 4 |
++| Chapters played | 97 | 121 | 87 |
++| Goal score | −24.53 | +9.13 | −8.67 |
++| Mood uplift (pts) | 57 | 81 | 49 |
++| AI cost (estimate) | $38.48 | $49.27 | $35.58 |
++| Uplift per interaction / per $ | 0.146 / 1.48 | 0.171 / 1.64 | 0.139 / 1.38 |
++| Goal velocity (pts per chapter) | −0.167 | +0.222 | +0.019 |
++| Weight move per chapter, first → last third | 0.052 → 0.035 | 0.054 → 0.034 | 0.066 → 0.037 |
++
++The variant picked the best candidate 30% of the time against 33% for random (91 choices, 54 explored, 62 differ from the
++playbook); the mean assumed response of its picks was 0.00 against 0.29 for the best and 0.00 for random. **The machine
++works (weights move, ranks change, the movement falls by a third, velocity and density are measurable), but at this size
++it did not find the better practice and did worse than the playbook under the same assumption.** Likely reasons, not
++fixed here (no tuning): about 90 choices over 10 people; a chapter's ± score mixes the practice with every reply, tap and
++play in it; exploration costs chapters. Candidates for a later iteration: credit the lead AKP only with the moments it can
++affect (the check-in after it, the next play); run the 1,000 personas; several seeds.
++
++On the board: Results → Velocity & density; the **Learning** tab (variant vs control, picks graded, ranking of AKPs and
++agents with weight, band, n, trend, the top AKPs' weight paths, the causal network by run and person); the **Loop & math**
++tab (the pipeline diagram, the math step by step, which AI-brain models are used and which are not, assumptions, limits).
+diff --git a/docs/simulation/board/series-b/iteration1/simulate.mjs b/docs/simulation/board/series-b/iteration1/simulate.mjs
+index 2a5b7f2..487d7e5 100644
+--- a/docs/simulation/board/series-b/iteration1/simulate.mjs
++++ b/docs/simulation/board/series-b/iteration1/simulate.mjs
+@@ -37,6 +37,9 @@ const { akps, norm, akpsForFlip } = await server.ssrLoadModule('/src/admin/data/
+ const { simulatedSignals } = await server.ssrLoadModule('/src/admin/data/simulation/personaSignals.ts')
+ const { decideFromSignals, ruleById } = await server.ssrLoadModule('/src/admin/data/signalRules.ts')
+ const { routineOf, clashes, hhmm } = await server.ssrLoadModule('/src/admin/data/simulation/timeline.ts')
++// U308: the pipelined evaluation loop (learned weights, Thompson choice) for the learned-weights variant.
++const { Learner, RESP_MOOD, RESP_PLAY, RESP_SHARED, responsiveness } = await server.ssrLoadModule('/src/admin/data/simulation/learningLoop.ts')
++const AW = await server.ssrLoadModule('/src/brain/akpWeights.ts')
+ const FAM = { script: 'Script', voice: 'Voice', music: 'Music', image: 'Image' }
+ const byNorm = new Map()
+ for (const a of akps()) if (!byNorm.has(norm(a.name))) byNorm.set(norm(a.name), a)
+@@ -203,7 +206,11 @@ function sheetOf(plan, ch, lead, akpsNow, offer) {
+ }
+ 
+ /* ---------- one persona; `data` is null (no data sources: the control) or the persona's consent and signal series ---------- */
+-function run(P, plan, playbook, data = null) {
++// `lab` (U308, J414) is only set by the learned-weights variant and its control below: `choose` picks the lead AKP
++// (the variant's Thompson choice; absent = the playbook), `resp` is the assumed responsiveness r (−1…+1) of this person
++// to a lead AKP (hidden from the brain), and `learn` is called after each chapter (predict → score → update weights).
++// Without `lab` every line below behaves exactly as before (the --check proves it byte for byte).
++function run(P, plan, playbook, data = null, lab = null) {
+   const map = mapPlan(plan)
+   const st = { tweaks: [], history: [], played: 0, day: 0, nextMinutes: null, nextLead: null }
+   // Persona voice (J411 / U305, standing rule): with data sources (this run) the persona types from ./voices.mjs; the
+@@ -228,7 +235,8 @@ function run(P, plan, playbook, data = null) {
+   for (const c of plan.chapters) {
+     const ch = c.n
+     const next = plan.chapters.find((x) => x.n === ch + 1)
+-    const lead = st.nextLead ?? c.lead
++    const choice = lab?.choose ? lab.choose(P, plan, c, chapters) : null
++    const lead = choice ? choice.lead : st.nextLead ?? c.lead
+     let minutes = st.nextMinutes ?? c.minutes
+     const brainFacts = { lead: c.lead, minutes: c.minutes, kind: c.kind, day: c.day, layer: c.layer, revisits: c.revisits }
+     // Data sources (Series B): the brain decides on the recent signals before the chapter is offered.
+@@ -254,6 +262,8 @@ function run(P, plan, playbook, data = null) {
+     let checkin = null
+     const playDecide = () => {
+       let p = P.play - 0.1 * unansweredBefore - (minutes > P.maxMin ? 0.12 : 0) + (c.kind === 'deload' ? 0.05 : 0)
++      const respPlay = lab && st.lastLeadId ? r2(lab.RESP_PLAY * lab.resp(P, st.lastLeadId)) : 0
++      p += respPlay
+       const shiftWeek = P.shifts && Math.floor((c.day - 1) / 7) % 2 === 1
+       if (shiftWeek) p -= 0.15
+       p = r2(clamp(p, 0.05, 0.97))
+@@ -271,6 +281,7 @@ function run(P, plan, playbook, data = null) {
+       if (minutes > P.maxMin) parts.push(`−0.12 (${minutes} min > ${P.maxMin} min)`)
+       if (c.kind === 'deload') parts.push('+0.05 deload')
+       if (shiftWeek) parts.push('−0.15 night-shift week')
++      if (respPlay) parts.push(`${respPlay > 0 ? '+' : '−'}${Math.abs(respPlay).toFixed(2)} assumed response to the last chapter’s practice`)
+       return { p, attempts, ok, rule: parts.join(', ') + ` = ${p}; after a miss, a reminder next day at p ${clash ? '+0.05 −0.10 (reminder at kids’ bedtime)' : '+0.05'}${bd && P.clash && !clash ? ` (the brain moved the reminder to ${hhmm(remAt)}, outside the kids’ bedtime, so no clash)` : ''}; more than ${TOLERANCE_DAYS} missed days in a row (brain TOLERANCE_DAYS) ends the journey` }
+     }
+     if (bd?.alreadyOk) log.push({ id: 'DS-ok', slot: 1, window: 'Before', agent: AGENTS.SC ?? 'State & Context', ui: 'say', text: bd.alreadyOk, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement from the brain’s “I’m already ok” check.' }, sys: 'data already-ok', brain: 'already-ok' })
+@@ -367,7 +378,8 @@ function run(P, plan, playbook, data = null) {
+       }
+       if (ui === 'rating' && ok) {
+         const b = clamp(Math.round(P.mood0 + P.gain * st.played + (roll(`${P.id}|${ch}|b`) - 0.5) * 2), 0, 10)
+-        const aft = clamp(Math.round(b + P.lift + (roll(`${P.id}|${ch}|d`) - 0.5) * 3), 0, 10)
++        const respMood = lab ? lab.RESP_MOOD * lab.resp(P, plan.leadAkps[lead]?.id ?? lead) : 0
++        const aft = clamp(Math.round(b + P.lift + respMood + (roll(`${P.id}|${ch}|d`) - 0.5) * 3), 0, 10)
+         const d = aft - b
+         e.checkin = checkin = { before: b, after: aft }
+         reply = ratingReply(b, aft, d, `${P.id}|${ch}|${a.id}`)
+@@ -410,7 +422,9 @@ function run(P, plan, playbook, data = null) {
+       if (x.type === 'reminder') return { ...x, shown: reminders.length > 0, effect: `${x.effect}${reminders.length ? ` (${reminders.length} reminder${reminders.length === 1 ? '' : 's'} sent)` : ' (no reminder needed this chapter)'}` }
+       return { ...x, shown: true }
+     }) } : undefined
+-    chapters.push({ n: ch, brain: brainFacts, steered, bo: m, boTitle, akps, log, reminders, play, steer: steerOut, asked: asked.length, answered: answered.length, cont: !end && ch < plan.flipChapter, ...(dataOut ? { data: dataOut } : {}) })
++    chapters.push({ n: ch, brain: brainFacts, steered, bo: m, boTitle, akps, log, reminders, play, steer: steerOut, asked: asked.length, answered: answered.length, cont: !end && ch < plan.flipChapter, ...(dataOut ? { data: dataOut } : {}), ...(choice ? { choice: choice.record } : {}) })
++    if (pl.ok) st.lastLeadId = plan.leadAkps[lead]?.id ?? lead
++    if (lab?.learn) lab.learn(P, chapters)
+     if (end) break
+     if (ch === plan.flipChapter) { end = { outcome: 'flip', ch, rule: `played the brain plan's StateFlip chapter (${plan.flipChapter})` }; break }
+   }
+@@ -514,12 +528,107 @@ const out = {
+ }
+ const json = JSON.stringify(out)
+ const target = resolve(root, 'src/admin/data/simulation/seriesB-iteration1.json')
++
++/* ---------- U308 (J414): the learned-weights variant, a SEPARATE labelled run beside Series B · Iteration 1 ----------
++ * The business owner: every AKP and agent gets a weight learned from the ± goal score of its moments (minus heavy, plus
++ * light), agents choose AKPs by rank with a little exploration, one pipelined loop: predict → act → score → update → choose.
++ * Same personas, plans, playbook, data sources and seed ("iter1": every roll key is the same; the variant's own draws have
++ * their own keys, so they move no other roll). Three runs, all written to variant.json:
++ *   null check   the variant under the committed reality (a reaction never depends on the lead AKP): it must end exactly
++ *                like Series B · Iteration 1 for all 10 people, or the generator refuses to write. That is the honest
++ *                answer to "can it differ?": under our current persona rules, no.
++ *   control      the playbook's own lead AKPs (plan + steer() swaps) under the ASSUMED responsiveness (learningLoop.ts):
++ *                it learns weights too, but nothing reads them.
++ *   variant      the same assumed responsiveness; at each chapter the lead AKP is chosen by Thompson sampling from the
++ *                learned weights among the plan's lead AKPs for that chapter's layer (steer()'s swap is replaced by the
++ *                choice; its dose-down and referral stay).
++ * People run one after another in list order and the weights carry over between them (an assumption: in real use they
++ * overlap in time). */
++const respOf = (P, akpId) => responsiveness(roll(`resp|akp|${akpId}`), roll(`resp|${P.id}|${akpId}`))
++const leadsOfLayer = (plan, layer) => [...new Set(plan.chapters.filter((x) => x.layer === layer).map((x) => x.lead))].filter((l) => plan.leadAkps[l]?.id)
++function lab({ choose, reality }) {
++  const L = new Learner()
++  const resp = reality ? respOf : () => 0
++  const run1 = (P, plan, data) => run(P, plan, 'iter1', data, {
++    RESP_MOOD, RESP_PLAY, resp,
++    learn: (Pp, chapters) => L.learn({ id: Pp.id, chapters }, chapters.at(-1).n),
++    choose: choose ? (Pp, pl, c) => {
++      const leads = leadsOfLayer(pl, c.layer)
++      if (leads.length < 2) return { lead: c.lead, record: { cands: [], pick: pl.leadAkps[c.lead]?.id ?? null, playbook: pl.leadAkps[c.lead]?.id ?? null, rule: 'one lead AKP for this layer: nothing to choose' } }
++      const ws = leads.map((l) => L.akps.get(pl.leadAkps[l].id, pl.leadAkps[l].name))
++      const t = AW.thompson(ws, (id) => [roll(`ts|${Pp.id}|${c.n}|${id}|1`), roll(`ts|${Pp.id}|${c.n}|${id}|2`)])
++      const lead = leads[ws.indexOf(t.pick)]
++      const best = AW.rank(ws)[0]
++      return { lead, record: { cands: t.draws, pick: t.pick.id, playbook: pl.leadAkps[c.lead]?.id ?? null, explored: t.pick.id !== best.id, rule: 'Thompson sampling: one draw per candidate from its learned weight (mean ± sd × z), highest draw leads' } }
++    } : null,
++  })
++  return { L, run1 }
++}
++const runArm = (opts) => {
++  const { L, run1 } = lab(opts)
++  const ps = PERSONAS.map((P) => {
++    const b = BAD_STATES[P.id]
++    const plan = PLANS[shapeKey(b)]
++    const r = run1(P, plan, dataOf(P, b))
++    return { P, plan, r }
++  })
++  return { L, ps }
++}
++// The null check first: under the committed reality the variant must end exactly where Series B · Iteration 1 ended.
++const nul = runArm({ choose: true, reality: false })
++for (let i = 0; i < main.length; i++) {
++  const a = main[i], b = nul.ps[i].r
++  if (JSON.stringify(a.end) !== JSON.stringify(b.end) || JSON.stringify(a.chapters.map((c) => c.play.ok)) !== JSON.stringify(b.chapters.map((c) => c.play.ok))) throw new Error(`variant null check failed for ${a.id}`)
++}
++const nulDiffLeads = nul.ps.reduce((s, x) => s + x.r.chapters.filter((c) => c.choice && c.choice.pick !== c.choice.playbook).length, 0)
++console.log(`variant null check: under the committed reality the variant ends like Series B · Iteration 1 for all 10 people (${nulDiffLeads} chapters led by another AKP, 0 outcomes moved)`)
++const ctl = runArm({ choose: false, reality: true })
++const vat = runArm({ choose: true, reality: true })
++// Compact chapters: only what the loop, the score, the cost and the board's learning views read.
++const compactChapter = (c) => ({
++  n: c.n,
++  brain: { lead: c.brain.lead, minutes: c.brain.minutes, kind: c.brain.kind, day: c.brain.day, layer: c.brain.layer },
++  steered: c.steered,
++  akps: c.akps.filter((k) => k.src !== 'ch1graph').map((k) => ({ dim: k.dim, id: k.id, name: k.name, src: k.src })),
++  log: c.log.filter((e) => e.reply && e.reply.kind !== 'n/a').map((e) => ({ id: e.id, slot: e.slot, agent: e.agent, ui: e.ui, reply: { kind: e.reply.kind, rule: e.reply.rule.startsWith('merged chapter') ? 'merged chapter' : '' }, ...(e.swap ? { swap: e.swap } : {}), ...(e.checkin ? { checkin: e.checkin } : {}), ...(e.trial ? { trial: e.trial } : {}) })),
++  play: { ok: c.play.ok, p: c.play.p, minutes: c.play.minutes, attempts: c.play.attempts.map((x) => ({ day: x.day, ok: x.ok })) },
++  steer: c.steer ? { change: c.steer.change } : null,
++  ...(c.choice ? { choice: c.choice } : {}),
++})
++const weightsOut = (book) => AW.rank(book.all()).map((w) => ({ id: w.id, name: w.name, a: w.a, b: w.b, n: w.n, points: w.points, history: w.history }))
++const armOut = (arm, label) => ({
++  label,
++  personas: arm.ps.map(({ P, plan, r }) => ({ id: P.id, name: P.name, flip: P.flip, plan: { key: plan.key, flipChapter: plan.flipChapter }, end: r.end, chapters: r.chapters.map(compactChapter) })),
++  weights: { akps: weightsOut(arm.L.akps), agents: weightsOut(arm.L.agents) },
++  trace: arm.L.trace,
++})
++const leadIds = [...new Set(Object.values(PLANS).flatMap((pl) => Object.values(pl.leadAkps).filter(Boolean).map((a) => a.id)))].sort()
++const variantOut = {
++  generated: 'Series B · Iteration 1 · learned-weights variant (U308), seed "iter1", deterministic',
++  assumption: {
++    RESP_MOOD, RESP_PLAY, RESP_SHARED,
++    note: 'ASSUMPTION, hidden from the brain: each person reacts to each lead AKP with a fixed r in −1…+1 (half shared by everyone, half their own, seeded). It adds RESP_MOOD × r to that chapter’s mood lift and RESP_PLAY × r to the chance of playing the next chapter. Our numbers: the learning can only re-find them.',
++    // The table itself, shown on the board for honesty (the brain never reads it).
++    table: Object.fromEntries(PERSONAS.map((P) => [P.id, Object.fromEntries(leadIds.map((id) => [id, respOf(P, id)]))])),
++  },
++  nullCheck: { same: main.length, of: main.length, leadsChanged: nulDiffLeads, note: 'Under the committed reality (no rule reads which AKP leads a chapter) the variant ends exactly like Series B · Iteration 1 for every person: the choice cannot change an outcome there.' },
++  control: armOut(ctl, 'Control: the playbook’s lead AKPs under the assumed responsiveness (weights learned, never read)'),
++  variant: armOut(vat, 'Variant: lead AKP chosen by Thompson sampling from the learned weights, same assumed responsiveness'),
++}
++const vjson = JSON.stringify(variantOut)
++const vtarget = resolve(root, 'src/admin/data/simulation/seriesB-iteration1-variant.json')
++for (const [k, arm] of [['ctrl', ctl], ['var ', vat]]) console.log(k, arm.ps.map(({ P, r }) => `${P.id} ${r.end.outcome} ${r.end.ch}`).join(' · '))
++
+ if (process.argv.includes('--check')) {
+   // Same-seed determinism: a rerun must give byte-identical output to the committed data.
+   const same = readFileSync(target, 'utf8') === json
+   console.log(same ? 'check: identical to seriesB-iteration1.json' : 'check: DIFFERS from seriesB-iteration1.json')
+-  process.exit(same ? 0 : 1)
++  const vsame = readFileSync(vtarget, 'utf8') === vjson
++  console.log(vsame ? 'check: identical to seriesB-iteration1-variant.json' : 'check: DIFFERS from seriesB-iteration1-variant.json')
++  process.exit(same && vsame ? 0 : 1)
+ }
++writeFileSync(resolve(here, 'variant.json'), vjson)
++writeFileSync(vtarget, vjson)
+ writeFileSync(resolve(here, 'sim.json'), json)
+ writeFileSync(resolve(here, 'control.json'), JSON.stringify({ generated: 'Series B · Iteration 1-control (no data sources), seed "iter1", deterministic', plans, personas: control }))
+ writeFileSync(target, json)
+diff --git a/src/admin/data/brainReadiness.ts b/src/admin/data/brainReadiness.ts
+index fa4c969..cb2e970 100644
+--- a/src/admin/data/brainReadiness.ts
++++ b/src/admin/data/brainReadiness.ts
+@@ -453,7 +453,11 @@ export const READINESS_CONFIG_V5: ReadinessConfig = configFor(SHIPPED_IDS)
+  * registry, goal score and own ideas. Nothing in the judgements changed (they measure simulated runs, they are not a
+  * readiness fact), so the scores are v9's; the review is recorded so the history says the AI change was looked at.
+  */
+-export const READINESS_CONFIG: ReadinessConfig = { ...configForV9(configForV10(READINESS_CONFIG_V5)), version: 'v10', lastReviewed: '2026-12-18' }
++export const READINESS_CONFIG: ReadinessConfig = { ...configForV9(configForV10(READINESS_CONFIG_V5)), version: 'v11', lastReviewed: '2026-12-18' }
++// v11 (U308, J414), reviewed the same day: the brain now learns a weight for every AKP and agent (minus heavy, plus
++// light) and can choose AKPs by rank with Thompson sampling in one pipelined loop. That is a design-side fact for the
++// learning dimension, but the first run of it (the learned-weights variant) picked the better practice no more often
++// than random, so the learning judgement stays at 94 until a run shows the weights find what they should. No score moves.
+ 
+ /** One entry per review of the model. Append, never rewrite; the dashboard draws the trend from it. */
+ export const READINESS_HISTORY: { version: string; date: string; real: number; built: number; thinking?: number; quality?: number; note: string }[] = [
+@@ -467,6 +471,7 @@ export const READINESS_HISTORY: { version: string; date: string; real: number; b
+   { version: 'v8', date: '2026-12-11', real: 2, built: 53, thinking: 70, quality: 79, note: 'Scored on design v11, the new current design: v10 plus the market-validation UX (your week, welcome back, a reminder that learns the hour, the change after each chapter and why, Plus offered at the value moment with a 7-day trial, indirect crisis phrases routed to help). Simulation quality 77 → 79 from what the v11 screens add (V11_SCREEN_CREDITS; the reminder is mock, half weight). Production readiness stays 2: v11 is on staging and nothing real changed.' },
+   { version: 'v9', date: '2026-12-13', real: 2, built: 73, thinking: 96, quality: 79, note: 'AKP backend readiness 95 → 100 via deterministic, safety-filtered chapter plans across all 125 StateFlips (7 hand-curated + 118 model-composed drafts prioritized by persona demand for wellness review). Model thinking readiness 70 → 96 with AKP 3.0 structural checks (10/10), zero-fallback semantic matching (1,000/1,000), AKP attribution × unit economics & cover-caching ROI, 12-dimension Wellness Identity audit, 3-layer outcome triangulation blueprint and 6-gate Pilot Launch Tracker. Production readiness stays honestly at 2: REAL_WORLD is unchanged pending backend and real pilot users.' },
+   { version: 'v10', date: '2026-12-18', real: 2, built: 73, thinking: 96, quality: 79, note: 'Recorded, no score change (U307): the brain gained a metric registry (src/brain/metrics.ts), a goal score per moment against its own forecast (goalScore.ts) and its own improvement ideas (ideas.ts). All three measure or propose on simulated runs; none is a readiness fact (no new plan, AKP, persona, judge, recommendation or real-world use), so thinking, production and quality are unchanged. The first real change would be a pilot measuring these metrics on real check-ins.' },
++  { version: 'v11', date: '2026-12-18', real: 2, built: 73, thinking: 96, quality: 79, note: 'Recorded, no score change (U308): every AKP and agent now has a learned weight from the ± goal score of its moments (minus × 2, plus × 1, a Beta posterior with uncertainty, src/brain/akpWeights.ts), agents can choose the lead AKP by rank with Thompson sampling, velocity and density are defined in the metric registry, and a causal network reads the weights. The learning dimension’s design side could rise, but its first run (Series B · Iteration 1, learned-weights variant, under an assumed per-person AKP response) picked the best AKP 30% of the time against 33% for random and reached 2 StateFlips against the control’s 4, so the judgement stays at 94 until a run shows the weights find the better practice. Production stays 2: nothing real.' },
+ ]
+ 
+ /* ================================================================= Model */
+diff --git a/src/admin/data/simulation/learning.test.ts b/src/admin/data/simulation/learning.test.ts
+new file mode 100644
+index 0000000..32a7f41
+--- /dev/null
++++ b/src/admin/data/simulation/learning.test.ts
+@@ -0,0 +1,96 @@
++import { readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { describe, expect, it } from 'vitest'
++import { mean } from '../../../brain/akpWeights'
++import { learnRun, responsiveness, chapterCredit } from './learningLoop'
++import { NO_BLOCK, causalNetwork, committedRun, meanLeadResponse, pickStats, rankRows, runStats, toWeights, type VariantFile } from './learning'
++import type { SimData } from './simulation'
++
++const d = JSON.parse(readFileSync(resolve(__dirname, 'seriesB-iteration1.json'), 'utf8')) as SimData
++const v = JSON.parse(readFileSync(resolve(__dirname, 'seriesB-iteration1-variant.json'), 'utf8')) as VariantFile
++
++describe('the pipelined evaluation loop (U308)', () => {
++  it('credits a chapter with the goal-score points of its moments, predicted from the past only', () => {
++    const p = d.personas[0]
++    const c1 = chapterCredit(p, 1)
++    expect(c1.moments).toBeGreaterThan(0)
++    expect(c1.lead?.id).toBeTruthy()
++    expect(c1.agents.length).toBe(c1.moments)
++    // a later chapter's outcome never changes an earlier chapter's credit
++    const changed = structuredClone(p)
++    for (const e of changed.chapters[3].log) if (e.reply && e.reply.kind !== 'n/a') e.reply.kind = 'none'
++    expect(chapterCredit(changed, 1)).toEqual(c1)
++  })
++
++  it('learns over the committed run: weights move, the trace has one step per scored chapter', () => {
++    const L = learnRun(d.personas)
++    expect(L.trace.length).toBeGreaterThan(50)
++    expect(L.akps.all().some((w) => mean(w) !== 0.5)).toBe(true)
++    expect(L.agents.all().map((w) => w.id)).toContain('Front coach')
++  })
++
++  it('the responsiveness assumption stays in −1…+1 and is half shared', () => {
++    expect(responsiveness(1, 1)).toBe(1)
++    expect(responsiveness(0, 0)).toBe(-1)
++    expect(responsiveness(0.5, 0.5)).toBe(0)
++    for (const t of Object.values(v.assumption.table)) for (const r of Object.values(t)) expect(Math.abs(r)).toBeLessThanOrEqual(1)
++  })
++})
++
++describe('the learned-weights variant against its control (U308)', () => {
++  it('the null check holds: under the committed reality nothing can differ', () => {
++    expect(v.nullCheck.same).toBe(10)
++    expect(v.nullCheck.of).toBe(10)
++  })
++
++  it('same people in the same order in both arms; only the variant records choices', () => {
++    expect(v.control.personas.map((p) => p.id)).toEqual(d.personas.map((p) => p.id))
++    expect(v.variant.personas.map((p) => p.id)).toEqual(d.personas.map((p) => p.id))
++    expect(v.control.personas.some((p) => p.chapters.some((c) => c.choice))).toBe(false)
++    expect(v.variant.personas.some((p) => p.chapters.some((c) => c.choice?.cands.length))).toBe(true)
++  })
++
++  it('the stored weights are what the shared loop learns from the stored chapters', () => {
++    for (const arm of [v.control, v.variant]) {
++      const L = learnRun(arm.personas as never)
++      const re = new Map(L.akps.all().map((w) => [w.id, mean(w)]))
++      for (const w of arm.weights.akps) expect(re.get(w.id), w.id).toBe(mean(w))
++      expect(L.trace.length).toBe(arm.trace.length)
++    }
++  })
++
++  it('measures each run: outcomes, goal, density, velocity', () => {
++    const base = runStats(committedRun(d))
++    expect(base.outcomes).toEqual({ flip: 2, care: 4, drop: 4 })
++    expect(base.goal).toBeCloseTo(-24.53, 1)
++    for (const arm of [v.control, v.variant]) {
++      const s = runStats(arm)
++      expect(s.outcomes.flip + s.outcomes.care + s.outcomes.drop).toBe(10)
++      expect(s.velocity.steps).toBe(arm.trace.length)
++      expect(s.people).toHaveLength(10)
++      expect(s.density.perDollar).not.toBeNull()
++    }
++  })
++
++  it('grades the choices with the hidden table only on the board', () => {
++    const ps = pickStats(v.variant, v.assumption.table)
++    expect(ps.choices).toBeGreaterThan(0)
++    expect(ps.best).toBeGreaterThanOrEqual(ps.chosen)
++    expect(ps.randomTopShare).toBeGreaterThan(0)
++    expect(pickStats(v.control, v.assumption.table).choices).toBe(0)
++    expect(typeof meanLeadResponse(v.control, v.assumption.table)).toBe('number')
++  })
++
++  it('ranks and draws the causal network from learned weights', () => {
++    const rows = rankRows(toWeights(v.variant.weights.akps, 'akp'))
++    expect(rows[0].rank).toBe(1)
++    for (let i = 1; i < rows.length; i++) expect(rows[i].weight).toBeLessThanOrEqual(rows[i - 1].weight)
++    const net = causalNetwork(d.personas, committedRun(d).learnt.akps.all())
++    expect(net.nodes.filter((n) => n.col === 0).length).toBeGreaterThan(0)
++    expect(net.nodes.filter((n) => n.col === 1).length).toBeGreaterThan(5)
++    expect(net.edges.every((e) => e.strength === null || Math.abs(e.strength) <= 1)).toBe(true)
++    const one = causalNetwork(d.personas, [], 'arjun')
++    expect(one.nodes.filter((n) => n.col === 0)).toHaveLength(1)
++    expect(one.nodes.some((n) => n.id === NO_BLOCK) || one.edges.length > 0).toBe(true)
++  })
++})
+diff --git a/src/admin/data/simulation/learning.ts b/src/admin/data/simulation/learning.ts
+new file mode 100644
+index 0000000..fa92c73
+--- /dev/null
++++ b/src/admin/data/simulation/learning.ts
+@@ -0,0 +1,247 @@
++import { overChapters, predictSequence, score, type Prediction } from '../../../brain/analysis'
++import { band, mean, rank, sd, trend, type Weight } from '../../../brain/akpWeights'
++import { goalLine, momentScore } from '../../../brain/goalScore'
++import { density, settledAt, settling, slope } from '../../../brain/metrics'
++import { LINKS, node, type HealingLink } from '../healingMap'
++import { learnRun, type TraceStep } from './learningLoop'
++import { engagementsOf } from './predictionLoop'
++import { BAD_OF, BLOCK_OF_LEAD, BLOCK_OF_TWEAK, GOOD_OF, personaCosts } from './sessionScore'
++import type { Chapter, Goal, Outcome, Persona, SimData } from './simulation'
++
++/**
++ * Simulation Board (U308, J414): the learned-weights variant against its control, velocity and density, the ranking
++ * of AKPs and agents, and the causal network. Reads the committed run (seriesB-iteration1.json) and the variant file
++ * the generator wrote (seriesB-iteration1-variant.json); changes neither. Pure; tested in learning.test.ts.
++ */
++
++/* ------------------------------------------------------------ the variant file */
++
++export interface ChoiceRecord { cands: { id: string; name: string; weight: number; sd: number; draw: number }[]; pick: string | null; playbook: string | null; explored?: boolean; rule: string }
++export type LabChapter = Pick<Chapter, 'n' | 'brain' | 'steered' | 'akps' | 'log' | 'play' | 'steer'> & { choice?: ChoiceRecord }
++export interface LabPersona { id: string; name: string; flip: Goal; plan: { key: string; flipChapter: number }; end: Persona['end']; chapters: LabChapter[] }
++export interface WeightRow { id: string; name: string; a: number; b: number; n: number; points: number; history: number[] }
++export interface Arm { label: string; personas: LabPersona[]; weights: { akps: WeightRow[]; agents: WeightRow[] }; trace: TraceStep[] }
++export interface VariantFile {
++  generated: string
++  assumption: { RESP_MOOD: number; RESP_PLAY: number; RESP_SHARED: number; note: string; table: Record<string, Record<string, number>> }
++  nullCheck: { same: number; of: number; leadsChanged: number; note: string }
++  control: Arm
++  variant: Arm
++}
++
++export const loadVariant = () => import('./seriesB-iteration1-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile)
++
++export const toWeights = (rows: WeightRow[], kind: Weight['kind']): Weight[] => rows.map((r) => ({ ...r, kind }))
++
++/* ------------------------------------------------------------ one run, measured */
++
++/** What the board measures on any run: the committed one, the control or the variant. */
++export interface RunLike { personas: (Pick<Persona, 'id' | 'name' | 'end'> & { chapters: LabChapter[] | Chapter[] })[]; trace: TraceStep[] }
++
++export interface PersonStats {
++  id: string
++  name: string
++  outcome: Outcome
++  ch: number
++  goal: number
++  /** Goal velocity: slope of the running goal score per chapter. */
++  velocity: number
++  uplift: number
++  interactions: number
++  usd: number
++  perInteraction: number | null
++  perDollar: number | null
++}
++
++export interface RunStats {
++  outcomes: Record<Outcome, number>
++  chapters: number
++  played: number
++  goal: number
++  uplift: number
++  interactions: number
++  usd: number
++  brier: number
++  density: { perInteraction: number | null; perDollar: number | null }
++  /** Goal velocity (mean over people with 3+ chapters), accuracy velocity (Brier removed per 10 chapters), weights. */
++  velocity: { goal: number; accuracy: number; weights: { early: number; late: number }; settled: number; steps: number }
++  /** Brier per 5-chapter band, for the small chart. */
++  bands: { from: number; brier: number; n: number }[]
++  /** Weight movement per learning step, for the small chart. */
++  moves: number[]
++  people: PersonStats[]
++}
++
++const r2 = (x: number) => Math.round(x * 100) / 100
++const r3 = (x: number) => Math.round(x * 1000) / 1000
++const asPersona = (p: RunLike['personas'][number]) => p as unknown as Persona
++
++const upliftOf = (cs: (LabChapter | Chapter)[]) => cs.reduce((s, c) => {
++  const ck = c.log.find((e) => e.ui === 'rating' && e.checkin && !e.reply?.rule.startsWith('merged'))?.checkin
++  return s + (c.play.ok && ck ? ck.after - ck.before : 0)
++}, 0)
++
++export function runStats(run: RunLike): RunStats {
++  const all: Prediction[] = []
++  const people = run.personas.map((p) => {
++    const preds = predictSequence(engagementsOf(asPersona(p)))
++    all.push(...preds)
++    const line = goalLine(preds)
++    const usd = personaCosts(asPersona(p)).reduce((s, c) => s + c.usd, 0)
++    const uplift = upliftOf(p.chapters)
++    const dn = density(uplift, preds.length, usd)
++    return {
++      id: p.id, name: p.name, outcome: p.end.outcome, ch: p.end.ch,
++      goal: line.at(-1) ?? 0,
++      velocity: p.chapters.length >= 3 ? slope(preds.map((x, i) => [x.chapter, line[i]])) : 0,
++      uplift, interactions: preds.length, usd: r2(usd), ...dn,
++    }
++  })
++  const outcomes: Record<Outcome, number> = { flip: 0, care: 0, drop: 0 }
++  for (const p of run.personas) outcomes[p.end.outcome]++
++  const goal = r2(all.reduce((s, x) => s + momentScore(x).points, 0))
++  const uplift = people.reduce((s, p) => s + p.uplift, 0)
++  const usd = r2(people.reduce((s, p) => s + p.usd, 0))
++  const bands = overChapters(all).map((b) => ({ from: b.from, brier: b.s.brier, n: b.s.n }))
++  const moves = run.trace.map((t) => t.moved)
++  const vel = people.filter((p) => run.personas.find((x) => x.id === p.id)!.chapters.length >= 3)
++  return {
++    outcomes,
++    chapters: run.personas.reduce((s, p) => s + p.chapters.length, 0),
++    played: run.personas.reduce((s, p) => s + p.chapters.filter((c) => c.play.ok).length, 0),
++    goal, uplift, interactions: all.length, usd, brier: score(all).brier,
++    density: density(uplift, all.length, usd),
++    velocity: {
++      goal: vel.length ? r3(vel.reduce((s, p) => s + p.velocity, 0) / vel.length) : 0,
++      accuracy: r3(-10 * slope(bands.filter((b) => b.n >= 5).map((b) => [b.from + 2, b.brier]))),
++      weights: settling(moves),
++      settled: settledAt(run.trace.map((t) => t.top)),
++      steps: run.trace.length,
++    },
++    bands, moves, people,
++  }
++}
++
++/** The committed run as a RunLike: its own chapters and the trace of learning over it (nothing reads the weights). */
++export function committedRun(d: SimData): RunLike & { learnt: ReturnType<typeof learnRun> } {
++  const learnt = learnRun(d.personas)
++  return { personas: d.personas, trace: learnt.trace, learnt }
++}
++
++/* ------------------------------------------------------------ did the choices find the better practices? */
++
++export interface PickStats {
++  /** Chapters where there was more than one lead AKP to choose from. */
++  choices: number
++  /** Picks that were not the highest-weight candidate (the exploration). */
++  explored: number
++  /** Picks different from the playbook's lead. */
++  differ: number
++  /** Mean assumed responsiveness of the picked lead, of the best candidate, and of a random pick (mean of candidates). */
++  chosen: number
++  best: number
++  random: number
++  /** Share of picks that were the best candidate, and what random picking would give. */
++  topShare: number
++  randomTopShare: number
++}
++
++/** Uses the hidden assumption table, which the brain never reads: only the board looks, to grade the choices. */
++export function pickStats(arm: Arm, table: VariantFile['assumption']['table']): PickStats {
++  let choices = 0, explored = 0, differ = 0, chosen = 0, best = 0, random = 0, top = 0, rtop = 0
++  for (const p of arm.personas) for (const c of p.chapters) {
++    const x = c.choice
++    if (!x || x.cands.length < 2 || !x.pick) continue
++    const rs = x.cands.map((k) => table[p.id]?.[k.id] ?? 0)
++    const r = table[p.id]?.[x.pick] ?? 0
++    choices++
++    if (x.explored) explored++
++    if (x.pick !== x.playbook) differ++
++    chosen += r
++    best += Math.max(...rs)
++    random += rs.reduce((a, b) => a + b, 0) / rs.length
++    if (r === Math.max(...rs)) top++
++    rtop += 1 / rs.length
++  }
++  const m = (v: number) => (choices ? r3(v / choices) : 0)
++  return { choices, explored, differ, chosen: m(chosen), best: m(best), random: m(random), topShare: m(top), randomTopShare: m(rtop) }
++}
++
++/** Mean assumed responsiveness of the lead AKP over every chapter of a run (control and variant alike). */
++export function meanLeadResponse(arm: Arm, table: VariantFile['assumption']['table']): number {
++  const rs = arm.personas.flatMap((p) => p.chapters.map((c) => table[p.id]?.[c.akps.find((k) => k.src === 'lead')?.id ?? ''] ?? 0))
++  return rs.length ? r3(rs.reduce((a, b) => a + b, 0) / rs.length) : 0
++}
++
++/* ------------------------------------------------------------ the ranking table */
++
++export interface RankRow { rank: number; id: string; name: string; weight: number; sd: number; band: [number, number]; n: number; trend: number; points: number; history: number[] }
++
++export function rankRows(ws: Weight[], minN = 1): RankRow[] {
++  return rank(ws.filter((w) => w.n >= minN)).map((w, i) => ({ rank: i + 1, id: w.id, name: w.name, weight: mean(w), sd: sd(w), band: band(w), n: w.n, trend: trend(w), points: r2(w.points), history: w.history }))
++}
++
++/* ------------------------------------------------------------ the causal network */
++
++export type NetCol = 0 | 1 | 2 | 3
++export interface NetNode { id: string; label: string; col: NetCol; weight?: number; n?: number; chapters?: number }
++export interface NetEdge { from: string; to: string; /** −1…+1: (weight − 0.5) × 2; null on a Wellness Map link. */ strength: number | null; provenance?: HealingLink['provenance'] | 'none' }
++export interface Network { nodes: NetNode[]; edges: NetEdge[] }
++
++const lower = (o: Record<string, string>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k.toLowerCase(), v]))
++const LEAD_BLOCK = lower(BLOCK_OF_LEAD)
++const TWEAK_BLOCK = lower(BLOCK_OF_TWEAK)
++export const NO_BLOCK = 'not-on-map'
++
++/**
++ * AKPs → building blocks → states, built on the per-persona Wellness Map (sessionScore.ts sessionMap's mapping): bad
++ * state of each person's goal → the lead AKPs and tweaks their played chapters used → the building block each maps to →
++ * the good states the Wellness Map links that block to. Edge strength = the AKP's learned weight. Association in the
++ * simulation, not proven cause.
++ */
++export function causalNetwork(personas: RunLike['personas'], weights: Weight[], only?: string): Network {
++  const W = new Map(weights.map((w) => [w.id, w]))
++  const nodes = new Map<string, NetNode>()
++  const edges = new Map<string, NetEdge>()
++  const strength = (id: string) => { const w = W.get(id); return w ? r2((mean(w) - 0.5) * 2) : 0 }
++  const addNode = (n: NetNode) => { const x = nodes.get(n.id); if (x) x.chapters = (x.chapters ?? 0) + (n.chapters ?? 0); else nodes.set(n.id, { ...n }) }
++  const addEdge = (e: NetEdge) => { const k = `${e.from}>${e.to}`; if (!edges.has(k)) edges.set(k, e) }
++  for (const p of personas) {
++    if (only && p.id !== only) continue
++    const flip = (p as { flip?: Goal }).flip
++    if (!flip) continue
++    const bad = node(BAD_OF[flip])!
++    addNode({ id: bad.id, label: bad.label, col: 0 })
++    const goods = [GOOD_OF[flip]]
++    const seen = new Set<string>()
++    for (const c of p.chapters) {
++      if (!c.play.ok) continue
++      const lead = c.akps.find((k) => k.src === 'lead' && k.id)
++      const used: { id: string; name: string; block: string | undefined }[] = []
++      if (lead) used.push({ id: lead.id, name: lead.name, block: LEAD_BLOCK[lead.name.toLowerCase()] })
++      for (const e of c.log) if (e.swap) used.push({ id: e.swap.id, name: e.swap.name, block: TWEAK_BLOCK[e.swap.name.toLowerCase()] })
++      for (const u of used) {
++        const w = W.get(u.id)
++        addNode({ id: u.id, label: u.name, col: 1, weight: w ? mean(w) : 0.5, n: w?.n ?? 0, chapters: 1 })
++        if (!seen.has(u.id)) { seen.add(u.id); addEdge({ from: bad.id, to: u.id, strength: strength(u.id) }) }
++        const b = u.block && node(u.block)
++        if (b) {
++          addNode({ id: b.id, label: b.label, col: 2 })
++          addEdge({ from: u.id, to: b.id, strength: strength(u.id) })
++          for (const l of LINKS) if (l.from === b.id && node(l.to)?.ring === 'good' && !goods.includes(l.to) && goods.length < 3) goods.push(l.to)
++        } else {
++          addNode({ id: NO_BLOCK, label: 'Not on the Wellness Map', col: 2 })
++          addEdge({ from: u.id, to: NO_BLOCK, strength: strength(u.id), provenance: 'none' })
++        }
++      }
++    }
++    for (const g of goods) addNode({ id: g, label: node(g)!.label, col: 3 })
++  }
++  for (const b of [...nodes.values()].filter((n) => n.col === 2 && n.id !== NO_BLOCK)) {
++    for (const g of [...nodes.values()].filter((n) => n.col === 3)) {
++      const l = LINKS.find((x) => x.from === b.id && x.to === g.id)
++      if (l) addEdge({ from: b.id, to: g.id, strength: null, provenance: l.provenance })
++    }
++  }
++  return { nodes: [...nodes.values()].sort((a, b) => a.col - b.col || (b.weight ?? 0) - (a.weight ?? 0) || a.label.localeCompare(b.label)), edges: [...edges.values()] }
++}
+diff --git a/src/admin/data/simulation/learningLoop.ts b/src/admin/data/simulation/learningLoop.ts
+new file mode 100644
+index 0000000..b8e4a4f
+--- /dev/null
++++ b/src/admin/data/simulation/learningLoop.ts
+@@ -0,0 +1,101 @@
++import { predictSequence } from '../../../brain/analysis'
++import { WeightBook, mean, rank, type Weight } from '../../../brain/akpWeights'
++import { momentScore } from '../../../brain/goalScore'
++import { engagementsOf } from './predictionLoop'
++import type { Chapter, Persona } from './simulation'
++
++/**
++ * Simulation Board (U308, J414): the pipelined evaluation loop, one chapter at a time.
++ *
++ *   predict (analysis.ts) → act (the chapter is built and offered) → score (goalScore.ts, against the forecast)
++ *   → update the weights (akpWeights.ts: every AKP in the chapter, every agent per moment it asked for)
++ *   → the next choice reads the updated weights.
++ *
++ * This file is shared by the generator (docs/simulation/board/series-b/iteration1/simulate.mjs loads it to run the
++ * learned-weights variant, where the next choice really reads the weights) and by the board (to rank the AKPs and
++ * agents of any run). It reads only what the brain could observe; never a roll, a trait or the assumed
++ * responsiveness. Pure; tested in learningLoop.test.ts.
++ */
++
++type Run = Pick<Persona, 'id' | 'chapters'>
++
++export interface ChapterCredit {
++  ch: number
++  /** Sum of the goal-score points of the chapter's moments. */
++  points: number
++  moments: number
++  lead: { id: string; name: string } | null
++  /** Every AKP in the chapter's build (lead, voice, music, image, tweaks, experiments tried); the sleep chapter-1 graph is left out. */
++  akps: { id: string; name: string }[]
++  /** Each moment's agent with its points. */
++  agents: { name: string; points: number }[]
++}
++
++const r2 = (x: number) => Math.round(x * 100) / 100
++
++export function akpsOfChapter(c: Chapter): { id: string; name: string }[] {
++  const out = new Map<string, string>()
++  for (const k of c.akps) if (k.id && k.src !== 'ch1graph') out.set(k.id, k.name)
++  for (const e of c.log) for (const t of e.trial ?? []) out.set(t.id, t.name)
++  return [...out].map(([id, name]) => ({ id, name }))
++}
++
++/** The scored moments of chapter `ch`, predicted from that person's history before it only. */
++export function chapterCredit(p: Run, ch: number): ChapterCredit {
++  const c = p.chapters.find((x) => x.n === ch)
++  if (!c) throw new Error(`no chapter ${ch} for ${p.id}`)
++  const preds = predictSequence(engagementsOf({ id: p.id, chapters: p.chapters.filter((x) => x.n <= ch) } as Persona)).filter((x) => x.chapter === ch)
++  const pts = preds.map((x) => ({ name: x.agent, points: momentScore(x).points }))
++  const lead = c.akps.find((k) => k.src === 'lead' && k.id)
++  return { ch, points: r2(pts.reduce((s, x) => s + x.points, 0)), moments: pts.length, lead: lead ? { id: lead.id, name: lead.name } : null, akps: akpsOfChapter(c), agents: pts }
++}
++
++export interface TraceStep { step: number; person: string; ch: number; points: number; moved: number; top: string[] }
++
++/** The weights the loop has learned so far, and a trace of every step (for velocity and the charts). */
++export class Learner {
++  readonly akps = new WeightBook('akp')
++  readonly agents = new WeightBook('agent')
++  readonly trace: TraceStep[] = []
++
++  /** Score one finished chapter and update every AKP in it and every agent that asked something in it. */
++  learn(p: Run, ch: number): ChapterCredit {
++    const credit = chapterCredit(p, ch)
++    if (!credit.moments) return credit
++    let moved = 0
++    for (const k of credit.akps) {
++      const before = this.akps.has(k.id) ? mean(this.akps.get(k.id)) : 0.5
++      moved += Math.abs(mean(this.akps.update(k.id, k.name, credit.points)) - before)
++    }
++    for (const a of credit.agents) this.agents.update(a.name, a.name, a.points)
++    this.trace.push({ step: this.trace.length + 1, person: p.id, ch, points: credit.points, moved: Math.round((moved / Math.max(1, credit.akps.length)) * 10000) / 10000, top: topIds(this.akps.all()) })
++    return credit
++  }
++}
++
++/** The top 3 AKPs with at least two updates (fewer is not yet a rank). */
++export const topIds = (ws: Weight[], k = 3) => rank(ws.filter((w) => w.n >= 2)).slice(0, k).map((w) => w.id)
++
++/** Learn over a whole run: people in list order, chapters in order (in real use people overlap; here they queue). */
++export function learnRun(personas: Run[]): Learner {
++  const L = new Learner()
++  for (const p of personas) for (const c of p.chapters) L.learn(p, c.n)
++  return L
++}
++
++/* ------------------------------------------------------------ the assumed responsiveness (variant only) */
++
++/**
++ * ASSUMPTION, used only by the learned-weights variant and its control, hidden from the brain: in the committed run a
++ * persona's reaction does not depend on which AKP leads the chapter (no rule reads it), so a variant that chooses AKPs
++ * could not differ. To give the learning something to find, each person reacts to each lead AKP with a fixed number
++ * r in −1…+1 = half shared by everyone (the AKP) and half their own. It adds RESP_MOOD × r to the mood lift of a
++ * chapter that AKP leads and RESP_PLAY × r to the chance of playing the next chapter. The numbers are ours: the
++ * learning can only re-find them, so they show that the machine works, not that any practice helps anyone.
++ */
++export const RESP_MOOD = 1.5
++export const RESP_PLAY = 0.08
++export const RESP_SHARED = 0.5
++
++/** r in −1…+1 from two uniform numbers in [0, 1): the AKP's shared part and the person's own part. */
++export const responsiveness = (uShared: number, uOwn: number) => Math.round((RESP_SHARED * (2 * uShared - 1) + (1 - RESP_SHARED) * (2 * uOwn - 1)) * 1000) / 1000
+diff --git a/src/admin/pages/SimulationBoardPage.test.tsx b/src/admin/pages/SimulationBoardPage.test.tsx
+index 396030b..ac2dc3b 100644
+--- a/src/admin/pages/SimulationBoardPage.test.tsx
++++ b/src/admin/pages/SimulationBoardPage.test.tsx
+@@ -126,4 +126,25 @@ describe('SimulationBoardPage', () => {
+     fireEvent.click(screen.getByRole('tab', { name: /Results/ }))
+     expect(document.querySelectorAll('[data-sim-person-score]').length).toBe(10)
+   })
++
++  it('shows velocity and density on Results, and the Learning and Loop & math tabs (U308)', { timeout: 20000 }, async () => {
++    render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
++    await screen.findByRole('region', { name: 'Velocity and density' }, { timeout: 5000 })
++    expect(document.querySelectorAll('[data-sim-velocity-person]').length).toBe(10)
++    expect(screen.getByText('Uplift per $ of AI')).toBeTruthy()
++    fireEvent.click(screen.getByRole('tab', { name: /Learning/ }))
++    await screen.findByRole('region', { name: 'Variant against control' }, { timeout: 8000 })
++    expect(screen.getByText(/Null check/).textContent).toBeTruthy()
++    expect(document.querySelectorAll('[data-sim-compare-row]').length).toBe(12)
++    expect(document.querySelectorAll('[data-sim-rank-row]').length).toBeGreaterThan(5)
++    expect(document.querySelector('[data-sim-verdict]')?.textContent).toMatch(/Honest read/)
++    expect(screen.getByRole('region', { name: 'Causal network of AKPs' }).textContent).toMatch(/not proven cause/)
++    expect(document.querySelectorAll('[data-sim-net-node="1"]').length).toBeGreaterThan(3)
++    fireEvent.change(screen.getByLabelText('Person'), { target: { value: 'tomas' } })
++    expect(document.querySelectorAll('[data-sim-net-node="0"]').length).toBe(1)
++    fireEvent.click(screen.getByRole('tab', { name: /Loop & math/ }))
++    expect(screen.getByRole('region', { name: 'The evaluation loop' })).toBeTruthy()
++    expect(screen.getByText('Not used, and why')).toBeTruthy()
++    expect(screen.getAllByText(/Minus heavy, plus light/).length).toBeGreaterThan(0)
++  })
+ })
+diff --git a/src/admin/pages/SimulationBoardPage.tsx b/src/admin/pages/SimulationBoardPage.tsx
+index e36576c..f492725 100644
+--- a/src/admin/pages/SimulationBoardPage.tsx
++++ b/src/admin/pages/SimulationBoardPage.tsx
+@@ -36,8 +36,10 @@ import {
+   Play,
+   RotateCcw,
+   Route,
++  Scale,
+   ScrollText,
+   ShieldAlert,
++  Sigma,
+   SkipForward,
+   Sparkles,
+   SquareStack,
+@@ -49,6 +51,7 @@ import { PageHeader } from '../components/ui'
+ import { useSearchParams } from 'react-router-dom'
+ import { AgentGraph, DataUsed, GoalsVsRun, InfoTip, Predictions, RealtimeLog } from './SimulationTabs'
+ import { AiIdeas, NextIteration, ScoreAndCost, SessionWellnessMap } from './SimulationScore'
++import { LearningTab, LoopMathTab, VelocityDensity } from './SimulationLearning'
+ import { personaIdeas, scoredMoments } from '../data/simulation/sessionScore'
+ import { runLoop } from '../data/simulation/predictionLoop'
+ import {
+@@ -1076,12 +1079,14 @@ function PersonaDetail({ d, p, startCh, view, setView }: { d: SimData; p: Person
+   )
+ }
+ 
+-export type SimTab = 'results' | 'simulation' | 'data' | 'next'
++export type SimTab = 'results' | 'simulation' | 'learning' | 'data' | 'next' | 'math'
+ const TABS: { id: SimTab; label: string; icon: LucideIcon }[] = [
+   { id: 'results', label: 'Results', icon: ChartColumn },
+   { id: 'simulation', label: 'Simulation', icon: Play },
++  { id: 'learning', label: 'Learning', icon: Scale },
+   { id: 'data', label: 'Data used', icon: Database },
+   { id: 'next', label: 'Next iteration', icon: SkipForward },
++  { id: 'math', label: 'Loop & math', icon: Sigma },
+ ]
+ 
+ function TabBar({ tab, setTab }: { tab: SimTab; setTab: (t: SimTab) => void }) {
+@@ -1141,6 +1146,7 @@ function Board({ d, iterationLabel, tab, setTab }: { d: SimData; iterationLabel:
+         </section>
+         <GoalsVsRun d={d} />
+         <ScoreAndCost d={d} r={loop} onPick={(id) => pick(id)} />
++        <VelocityDensity d={d} />
+         <Predictions d={d} />
+         {d.series === 'B' && <SeriesBSummary d={d} onPick={(id, ch) => pick(id, ch)} />}
+       </div>
+@@ -1164,14 +1170,16 @@ function Board({ d, iterationLabel, tab, setTab }: { d: SimData; iterationLabel:
+         <HowBuilt d={d} p={p} />
+       </div>
+     )}
++    {tab === 'learning' && <LearningTab d={d} />}
+     {tab === 'data' && <DataUsed d={d} />}
++    {tab === 'math' && <LoopMathTab />}
+     {tab === 'next' && <NextIteration d={d} r={loop} />}
+     </div>
+     </BoContext.Provider>
+   )
+ }
+ 
+-const isTab = (x: string | null): x is SimTab => x === 'results' || x === 'simulation' || x === 'data' || x === 'next'
++const isTab = (x: string | null): x is SimTab => x === 'results' || x === 'simulation' || x === 'learning' || x === 'data' || x === 'next' || x === 'math'
+ 
+ export function SimulationBoardPage() {
+   const [params, setParams] = useSearchParams()
+diff --git a/src/admin/pages/SimulationLearning.tsx b/src/admin/pages/SimulationLearning.tsx
+new file mode 100644
+index 0000000..21ec2a1
+--- /dev/null
++++ b/src/admin/pages/SimulationLearning.tsx
+@@ -0,0 +1,583 @@
++import {
++  ArrowDownRight,
++  ArrowRight,
++  ArrowUpRight,
++  Bot,
++  BookOpen,
++  CircleAlert,
++  CircleCheck,
++  Coins,
++  Dices,
++  FlaskConical,
++  Gauge,
++  Minus,
++  Network,
++  Scale,
++  Shuffle,
++  Sigma,
++  Target,
++  TrendingUp,
++  Trophy,
++  Workflow,
++  Zap,
++  type LucideIcon,
++} from 'lucide-react'
++import { useEffect, useMemo, useState, type ReactNode } from 'react'
++import { NEG_WEIGHT, POINTS_PER_OBS, POS_WEIGHT, PRIOR_A, PRIOR_B } from '../../brain/akpWeights'
++import { MOOD_PRIOR, MOOD_PRIOR_WEIGHT, PRIOR_WEIGHT, PRIORS } from '../../brain/analysis'
++import { MOOD_CAP, SCORE_WEIGHTS } from '../../brain/goalScore'
++import { metric } from '../../brain/metrics'
++import { PROVENANCE_TEXT } from '../data/healingMap'
++import {
++  NO_BLOCK,
++  causalNetwork,
++  committedRun,
++  loadVariant,
++  meanLeadResponse,
++  pickStats,
++  rankRows,
++  runStats,
++  toWeights,
++  type NetNode,
++  type RankRow,
++  type RunLike,
++  type RunStats,
++  type VariantFile,
++} from '../data/simulation/learning'
++import { RESP_MOOD, RESP_PLAY, RESP_SHARED } from '../data/simulation/learningLoop'
++import { MODEL_PER_CHAPTER, signed, usd } from '../data/simulation/sessionScore'
++import type { SimData } from '../data/simulation/simulation'
++import { Big } from './SimulationScore'
++import { InfoTip } from './SimulationInfoTip'
++
++/**
++ * Simulation Board (U308, J414): velocity and density (Results), the Learning tab (variant vs control, the ranking of
++ * AKPs and agents, how the weights moved, the causal network) and the Loop & math tab (the documentation).
++ */
++
++const HEAD = 'flex items-center gap-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted'
++const CARD = 'rounded-8 border border-adm-line bg-adm-surface px-12 py-10'
++const tone = (x: number) => (x > 0 ? 'text-adm-good-ink' : x < 0 ? 'text-adm-critical-ink' : 'text-adm-muted')
++const fmt = (x: number | null, d = 2) => (x === null ? '–' : (Math.round(x * 10 ** d) / 10 ** d).toString())
++const OUTCOME = { flip: 'StateFlip', care: 'safety pause', drop: 'stopped' } as const
++/** Signed with two decimals and a real minus; 0.00 when it rounds to nothing. */
++const sgn2 = (x: number) => { const v = Math.round(x * 100) / 100; return v === 0 ? '0.00' : `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}` }
++
++function Seg<T extends string>({ value, options, onChange, label }: { value: T; options: { id: T; label: string }[]; onChange: (v: T) => void; label: string }) {
++  return (
++    <div role="radiogroup" aria-label={label} className="inline-flex rounded-8 border border-adm-line bg-adm-surface p-2">
++      {options.map((o) => (
++        <button key={o.id} type="button" role="radio" aria-checked={value === o.id} onClick={() => onChange(o.id)} className={`h-26 rounded-4 px-10 text-12 font-medium focus-visible:outline-2 focus-visible:outline-adm-s1 ${value === o.id ? 'bg-adm-ink text-adm-on-solid' : 'text-adm-ink-2 hover:bg-adm-hover'}`}>
++          {o.label}
++        </button>
++      ))}
++    </div>
++  )
++}
++
++/* ------------------------------------------------------------ small charts */
++
++/** Bars per step (weight movement), last third shaded, so "settling" reads at a glance. */
++function MoveBars({ moves, label }: { moves: number[]; label: string }) {
++  const W = 320, H = 64
++  const max = Math.max(0.0001, ...moves)
++  const bw = W / Math.max(1, moves.length)
++  return (
++    <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={label}>
++      {moves.map((m, i) => (
++        <rect key={i} x={i * bw} y={H - (m / max) * (H - 4)} width={Math.max(1, bw - 1)} height={(m / max) * (H - 4)} className={i >= moves.length * (2 / 3) ? 'fill-adm-s1' : 'fill-adm-axis'} />
++      ))}
++    </svg>
++  )
++}
++
++/** A line of the forecast error per 5-chapter band. */
++function BrierLine({ bands, label }: { bands: RunStats['bands']; label: string }) {
++  const W = 320, H = 64
++  const xs = bands.filter((b) => b.n >= 5)
++  if (xs.length < 2) return <p className="text-12 text-adm-muted">Too few chapters for a line.</p>
++  const lo = Math.min(...xs.map((b) => b.brier)) - 0.01, hi = Math.max(...xs.map((b) => b.brier)) + 0.01
++  const x = (i: number) => 6 + (i / (xs.length - 1)) * (W - 12)
++  const y = (v: number) => 4 + ((hi - v) / (hi - lo)) * (H - 8)
++  return (
++    <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={label}>
++      <path d={xs.map((b, i) => `${i ? 'L' : 'M'}${x(i)},${y(b.brier)}`).join(' ')} fill="none" className="stroke-adm-s1" strokeWidth={1.75} />
++      {xs.map((b, i) => <circle key={b.from} cx={x(i)} cy={y(b.brier)} r={2.5} className="fill-adm-s1"><title>{`Chapters ${b.from}–${b.from + 4}: Brier ${b.brier} (${b.n} forecasts)`}</title></circle>)}
++    </svg>
++  )
++}
++
++/** A centred bar around 0 for a signed value. */
++function Diverge({ v, max }: { v: number; max: number }) {
++  const w = Math.min(50, (Math.abs(v) / Math.max(max, 0.0001)) * 50)
++  return (
++    <span className="relative block h-8 rounded-full bg-adm-hover">
++      <span className="absolute left-1/2 top-0 h-8 w-px bg-adm-axis" />
++      <span className={`absolute top-0 h-8 rounded-full ${v >= 0 ? 'bg-adm-good' : 'bg-adm-critical'}`} style={v >= 0 ? { left: '50%', width: `${w}%` } : { right: '50%', width: `${w}%` }} />
++    </span>
++  )
++}
++
++/* ------------------------------------------------------------ Results: velocity and density */
++
++const VEL_TIP = 'Causal intelligence, measured two ways. Velocity = how fast things converge per chapter (goal score, forecast accuracy, learned weights). Density = how much uplift each interaction and each dollar of AI compute buys toward the goal. Uplift = mood points gained on answered check-ins (after − before). Definitions live in the AI brain’s metric registry.'
++
++export function VelocityDensityTiles({ s, compact }: { s: RunStats; compact?: boolean }) {
++  return (
++    <div className={`grid gap-8 sm:grid-cols-2 ${compact ? 'xl:grid-cols-5' : 'xl:grid-cols-5'}`}>
++      <Big icon={TrendingUp} label="Goal velocity" value={signed(s.velocity.goal)} cls={tone(s.velocity.goal)} sub="goal points per chapter" tip={metric('velocity-goal')!.formula} />
++      <Big icon={Target} label="Accuracy velocity" value={signed(s.velocity.accuracy)} cls={tone(s.velocity.accuracy)} sub="Brier removed per 10 chapters" tip={metric('velocity-accuracy')!.formula} />
++      <Big icon={Scale} label="Weights settling" value={`${fmt(s.velocity.weights.early, 3)} → ${fmt(s.velocity.weights.late, 3)}`} cls={s.velocity.weights.late < s.velocity.weights.early ? 'text-adm-good-ink' : 'text-adm-critical-ink'} sub={`move per chapter · top 3 fixed from step ${s.velocity.settled} of ${s.velocity.steps}`} tip={metric('velocity-weights')!.formula} />
++      <Big icon={Zap} label="Uplift per interaction" value={fmt(s.density.perInteraction, 3)} sub={`${s.uplift} mood pts ÷ ${s.interactions} moments`} tip={metric('density-interaction')!.formula} />
++      <Big icon={Coins} label="Uplift per $" value={fmt(s.density.perDollar)} sub={`${s.uplift} mood pts ÷ ${usd(s.usd)}`} est tip={`${metric('density-dollar')!.formula} Cost is the cost model’s estimate (${usd(MODEL_PER_CHAPTER)} a 10-minute chapter); chat turns are not priced.`} />
++    </div>
++  )
++}
++
++export function VelocityDensity({ d }: { d: SimData }) {
++  const s = useMemo(() => runStats(committedRun(d)), [d])
++  const maxV = Math.max(...s.people.map((p) => Math.abs(p.velocity)))
++  const maxD = Math.max(...s.people.map((p) => Math.abs(p.perDollar ?? 0)))
++  return (
++    <section aria-label="Velocity and density" className="space-y-12" data-sim-velocity>
++      <h2 className={HEAD}><Gauge size={12} aria-hidden="true" /> Velocity &amp; density<InfoTip label="Velocity and density">{VEL_TIP}</InfoTip></h2>
++      <VelocityDensityTiles s={s} />
++      <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
++        <div className="space-y-12">
++        <div className={CARD}>
++          <p className={HEAD}><Scale size={12} aria-hidden="true" /> Weight movement per chapter learned<InfoTip label="Weight movement">Each bar = how much the AKP weights moved when one chapter was scored, in the order chapters happened. Blue = the last third. Shorter bars later = the weights settle.</InfoTip></p>
++          <div className="mt-8"><MoveBars moves={s.moves} label={`Weight movement over ${s.moves.length} chapters`} /></div>
++        </div>
++        <div className={CARD}>
++          <p className={HEAD}><Target size={12} aria-hidden="true" /> Forecast error by chapter<InfoTip label="Forecast error by chapter">Brier score of the brain’s forecasts per 5-chapter band (bands with 5 forecasts or more). Down = the brain forecasts better as it learns.</InfoTip></p>
++          <div className="mt-8"><BrierLine bands={s.bands} label="Forecast error per 5-chapter band" /></div>
++        </div>
++        </div>
++        <div className={CARD}>
++          <p className={HEAD}><Gauge size={12} aria-hidden="true" /> Per person</p>
++          <table className="mt-6 w-full text-12" aria-label="Velocity and density per person">
++            <thead><tr className="text-left text-11 text-adm-muted"><th className="py-2 font-medium">Person</th><th className="font-medium">Goal velocity</th><th className="font-medium">Uplift per $</th></tr></thead>
++            <tbody>
++              {s.people.map((p) => (
++                <tr key={p.id} className="border-t border-adm-line" data-sim-velocity-person>
++                  <td className="py-3 pr-6"><b className="text-adm-ink">{p.name}</b> <span className="text-adm-muted">· {OUTCOME[p.outcome]}</span></td>
++                  <td className="pr-6"><span className="grid grid-cols-[48px_minmax(0,1fr)] items-center gap-6"><span className={`tabular-nums ${tone(p.velocity)}`}>{signed(p.velocity)}</span><Diverge v={p.velocity} max={maxV} /></span></td>
++                  <td><span className="grid grid-cols-[40px_minmax(0,1fr)] items-center gap-6"><span className={`tabular-nums ${tone(p.perDollar ?? 0)}`}>{fmt(p.perDollar, 1)}</span><Diverge v={p.perDollar ?? 0} max={maxD} /></span></td>
++                </tr>
++              ))}
++            </tbody>
++          </table>
++        </div>
++      </div>
++    </section>
++  )
++}
++
++/* ------------------------------------------------------------ the Learning tab */
++
++type RunId = 'run' | 'control' | 'variant'
++const RUN_LABEL: Record<RunId, string> = { run: 'As run', control: 'Control', variant: 'Variant' }
++const RUN_TIP: Record<RunId, string> = {
++  run: 'Series B · Iteration 1 as committed: no reaction depends on which AKP leads a chapter. Weights are learned over it but read by nothing.',
++  control: 'The playbook’s own lead AKPs (plan + check-in swaps), with the assumed response per person and AKP switched on. Weights are learned, read by nothing.',
++  variant: 'Same people, seed and assumed response; at every chapter the lead AKP is chosen by Thompson sampling from the learned weights.',
++}
++
++export function LearningTab({ d }: { d: SimData }) {
++  const [v, setV] = useState<VariantFile | null>(null)
++  const [err, setErr] = useState(false)
++  useEffect(() => {
++    let live = true
++    loadVariant().then((x) => { if (live) setV(x) }, () => { if (live) setErr(true) })
++    return () => { live = false }
++  }, [])
++  if (err) return <p className="mt-16 text-13 text-adm-critical-ink">The variant could not be loaded.</p>
++  if (!v) return <p className="mt-16 text-13 text-adm-muted">Loading the learned-weights variant…</p>
++  return <Learning d={d} v={v} />
++}
++
++function Learning({ d, v }: { d: SimData; v: VariantFile }) {
++  const committed = useMemo(() => committedRun(d), [d])
++  const runs: Record<RunId, RunLike> = useMemo(() => ({ run: committed, control: v.control, variant: v.variant }), [committed, v])
++  const stats = useMemo(() => ({ run: runStats(runs.run), control: runStats(runs.control), variant: runStats(runs.variant) }), [runs])
++  const picks = useMemo(() => pickStats(v.variant, v.assumption.table), [v])
++  const leadR = useMemo(() => ({ control: meanLeadResponse(v.control, v.assumption.table), variant: meanLeadResponse(v.variant, v.assumption.table) }), [v])
++  const weights = useMemo(() => ({
++    run: { akps: committed.learnt.akps.all(), agents: committed.learnt.agents.all() },
++    control: { akps: toWeights(v.control.weights.akps, 'akp'), agents: toWeights(v.control.weights.agents, 'agent') },
++    variant: { akps: toWeights(v.variant.weights.akps, 'akp'), agents: toWeights(v.variant.weights.agents, 'agent') },
++  }), [committed, v])
++  const [rk, setRk] = useState<RunId>('variant')
++  const [nk, setNk] = useState<RunId>('variant')
++  const [who, setWho] = useState('all')
++  const flipsDiff = stats.variant.outcomes.flip - stats.control.outcomes.flip
++  const better = picks.topShare > picks.randomTopShare + 0.05
++  return (
++    <div className="mt-16 space-y-24" data-sim-learning>
++      <section aria-label="What this variant is" className="rounded-12 border border-adm-warning/60 bg-adm-warning/10 px-14 py-12">
++        <p className="flex items-center gap-6 text-14 font-semibold text-adm-ink"><FlaskConical size={16} aria-hidden="true" /> Variant: agents pick AKPs by learned weight<span className="ml-auto rounded-full bg-adm-warning/25 px-8 py-1 text-11 font-medium">Simulated · separate run</span></p>
++        <ul className="mt-6 grid gap-6 text-13 text-adm-ink-2 lg:grid-cols-3">
++          <li className="flex gap-6"><Shuffle size={14} className="mt-2 shrink-0 text-adm-muted" aria-hidden="true" /><span>Same 10 people, plans, data and seed. Each chapter’s lead AKP is picked by rank, with a little exploration.</span></li>
++          <li className="flex gap-6"><CircleCheck size={14} className="mt-2 shrink-0 text-adm-good-ink" aria-hidden="true" /><span>Null check: with today’s persona rules no reaction depends on the AKP, so the variant ends identically for <b>{v.nullCheck.same} of {v.nullCheck.of}</b> people.<InfoTip label="Null check">{v.nullCheck.note} {v.nullCheck.leadsChanged} chapters were led by another AKP and nothing moved. To give the learning something to find, both arms below add an assumed response per person and AKP, hidden from the brain.</InfoTip></span></li>
++          <li className="flex gap-6"><CircleAlert size={14} className="mt-2 shrink-0 text-adm-serious-ink" aria-hidden="true" /><span>The response is <b>our assumption</b>: the weights can only re-find it. This shows the learning machine works, not that any practice helps.<InfoTip label="Assumed response">{v.assumption.note} Mood: {RESP_MOOD} × r per chapter. Play: {RESP_PLAY} × r on the next chapter. Shared part {RESP_SHARED * 100}%.</InfoTip></span></li>
++        </ul>
++      </section>
++
++      <section aria-label="Variant against control" className="space-y-12" data-sim-variant>
++        <h2 className={HEAD}><FlaskConical size={12} aria-hidden="true" /> Variant vs control<InfoTip label="Variant vs control">Control and variant share the same assumed response; only the choice of lead AKP differs. “As run” is the committed iteration (no assumed response), shown for reference: compare control with variant.</InfoTip></h2>
++        <div className="grid gap-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
++          <CompareTable stats={stats} />
++          <div className="space-y-8">
++            <div className="grid gap-8 sm:grid-cols-2">
++              <Big icon={Trophy} label="Picked the best AKP" value={`${Math.round(picks.topShare * 100)}%`} cls={better ? 'text-adm-good-ink' : 'text-adm-critical-ink'} sub={`random would be ${Math.round(picks.randomTopShare * 100)}% · ${picks.choices} choices`} tip="Share of choices where the picked lead AKP had the highest assumed response among the candidates (the board grades with the hidden table; the brain never sees it)." />
++              <Big icon={Target} label="Response of the picks" value={sgn2(picks.chosen)} cls={tone(Math.round((picks.chosen - picks.random) * 20) / 20)} sub={`best ${sgn2(picks.best)} · random ${sgn2(picks.random)}`} tip={`Mean assumed response r (−1…+1) of the picked lead AKP, of the best candidate, and of a random pick. Over every chapter: control’s leads ${sgn2(leadR.control)}, variant’s ${sgn2(leadR.variant)}.`} />
++              <Big icon={Dices} label="Explored" value={`${picks.explored} of ${picks.choices}`} sub="picks that were not the top weight" tip="Thompson sampling draws a plausible weight per candidate; when the evidence is thin, a lower-ranked AKP sometimes wins the draw. That is the exploration." />
++              <Big icon={Shuffle} label="Differs from playbook" value={`${picks.differ} of ${picks.choices}`} sub="lead AKP not the plan’s" />
++            </div>
++            <p className={`${CARD} text-13 leading-[1.5] text-adm-ink`} data-sim-verdict>
++              <b>Honest read:</b> the variant reached the StateFlip for {stats.variant.outcomes.flip}, the control for {stats.control.outcomes.flip} ({flipsDiff === 0 ? 'no difference' : `${signed(flipsDiff)}`}).{' '}
++              {better ? 'Its picks beat random, so the weights found part of the assumed response.' : `Its picks were no better than random (${Math.round(picks.topShare * 100)}% vs ${Math.round(picks.randomTopShare * 100)}%): about ${picks.choices} choices over 10 people are too few, and a chapter’s ± score mixes the practice with everything else in it.`}{' '}
++              The machine runs: weights move, ranks change, velocity is measurable.
++            </p>
++          </div>
++        </div>
++      </section>
++
++      <section aria-label="Ranking of AKPs and agents" className="space-y-12" data-sim-ranking>
++        <div className="flex flex-wrap items-center gap-12">
++          <h2 className={HEAD}><Trophy size={12} aria-hidden="true" /> Ranking · learned weights<InfoTip label="Ranking">Weight 0–1 from the ± goal score of the moments each took part in; 0.5 = no evidence. Minus counts {NEG_WEIGHT}×, plus {POS_WEIGHT}× (assumption). Band = 90% of where the weight could be. AKPs learn once per chapter they were in; agents once per moment they asked for. With minus heavier, something whose moments balance out sits below 0.5: read it as a rank, not a chance.</InfoTip></h2>
++          <Seg label="Run" value={rk} onChange={setRk} options={(['variant', 'control', 'run'] as RunId[]).map((id) => ({ id, label: RUN_LABEL[id] }))} />
++          <InfoTip label={RUN_LABEL[rk]}>{RUN_TIP[rk]}</InfoTip>
++        </div>
++        <div className="grid gap-12 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1.1fr)]">
++          <RankTable title="AKPs" icon={Network} rows={rankRows(weights[rk].akps)} limit={12} />
++          <RankTable title="Agents" icon={Bot} rows={rankRows(weights[rk].agents)} limit={12} />
++        </div>
++        <WeightPaths rows={rankRows(weights[rk].akps, 3).slice(0, 5)} />
++      </section>
++
++      <section aria-label="Causal network of AKPs" className="space-y-12" data-sim-network>
++        <div className="flex flex-wrap items-center gap-12">
++          <h2 className={HEAD}><Network size={12} aria-hidden="true" /> Causal network<InfoTip label="Causal network">Bad state → the AKPs played chapters used (lead practice and tweaks) → the building block each maps to (our mapping, as on the per-session Wellness Map) → the good states the Wellness Map links it to. Line colour and thickness = the AKP’s learned weight (green above 0.5, red below). Association in the simulation, not proven cause.</InfoTip></h2>
++          <Seg label="Run" value={nk} onChange={setNk} options={(['variant', 'control', 'run'] as RunId[]).map((id) => ({ id, label: RUN_LABEL[id] }))} />
++          <label className="sr-only" htmlFor="sim-net-who">Person</label>
++          <select id="sim-net-who" value={who} onChange={(e) => setWho(e.target.value)} className="h-30 rounded-8 border border-adm-line bg-adm-surface px-8 text-12 font-medium text-adm-ink">
++            <option value="all">Everyone</option>
++            {d.personas.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
++          </select>
++          <span className="rounded-full bg-adm-warning/18 px-8 py-2 text-11 text-adm-ink">Association in simulation · not proven cause</span>
++        </div>
++        <CausalNet personas={runs[nk].personas} weights={weights[nk].akps} only={who === 'all' ? undefined : who} />
++      </section>
++    </div>
++  )
++}
++
++function CompareTable({ stats }: { stats: Record<RunId, RunStats> }) {
++  const rows: { icon: LucideIcon; label: string; get: (s: RunStats) => number | null; show: (x: number | null) => string; better: 'up' | 'down' }[] = [
++    { icon: Trophy, label: 'Reached the StateFlip', get: (s) => s.outcomes.flip, show: (x) => `${x}`, better: 'up' },
++    { icon: CircleAlert, label: 'Paused for safety', get: (s) => s.outcomes.care, show: (x) => `${x}`, better: 'down' },
++    { icon: Minus, label: 'Stopped', get: (s) => s.outcomes.drop, show: (x) => `${x}`, better: 'down' },
++    { icon: Workflow, label: 'Chapters played', get: (s) => s.played, show: (x) => `${x}`, better: 'up' },
++    { icon: TrendingUp, label: 'Goal score', get: (s) => s.goal, show: (x) => signed(x ?? 0), better: 'up' },
++    { icon: Zap, label: 'Mood uplift (pts)', get: (s) => s.uplift, show: (x) => `${x}`, better: 'up' },
++    { icon: Coins, label: 'AI cost', get: (s) => s.usd, show: (x) => usd(x ?? 0), better: 'down' },
++    { icon: Zap, label: 'Uplift per interaction', get: (s) => s.density.perInteraction, show: (x) => fmt(x, 3), better: 'up' },
++    { icon: Coins, label: 'Uplift per $', get: (s) => s.density.perDollar, show: (x) => fmt(x), better: 'up' },
++    { icon: Gauge, label: 'Goal velocity', get: (s) => s.velocity.goal, show: (x) => signed(x ?? 0), better: 'up' },
++    { icon: Target, label: 'Forecast error (Brier)', get: (s) => s.brier, show: (x) => fmt(x, 3), better: 'down' },
++    { icon: Scale, label: 'Weight move, last third', get: (s) => s.velocity.weights.late, show: (x) => fmt(x, 3), better: 'down' },
++  ]
++  return (
++    <table className={`${CARD} w-full text-13`} aria-label="Variant against control">
++      <thead>
++        <tr className="text-left text-11 uppercase tracking-[0.06em] text-adm-muted">
++          <th className="py-4 font-semibold">Measure</th>
++          <th className="font-semibold">As run</th>
++          <th className="font-semibold">Control</th>
++          <th className="font-semibold">Variant</th>
++          <th className="font-semibold">Variant − control</th>
++        </tr>
++      </thead>
++      <tbody>
++        {rows.map((r) => {
++          const c = r.get(stats.control), x = r.get(stats.variant)
++          const diff = c === null || x === null ? null : Math.round((x - c) * 1000) / 1000
++          const good = diff === null || diff === 0 ? 0 : (diff > 0) === (r.better === 'up') ? 1 : -1
++          return (
++            <tr key={r.label} className="border-t border-adm-line" data-sim-compare-row>
++              <td className="py-5 pr-8"><span className="inline-flex items-center gap-6 text-adm-ink"><r.icon size={13} className="text-adm-muted" aria-hidden="true" />{r.label}</span></td>
++              <td className="tabular-nums text-adm-muted">{r.show(r.get(stats.run))}</td>
++              <td className="tabular-nums text-adm-ink">{r.show(c)}</td>
++              <td className="tabular-nums font-semibold text-adm-ink">{r.show(x)}</td>
++              <td className={`tabular-nums ${good > 0 ? 'text-adm-good-ink' : good < 0 ? 'text-adm-critical-ink' : 'text-adm-muted'}`}>{diff === null ? '–' : diff === 0 ? 'same' : `${diff > 0 ? '+' : '−'}${Math.abs(diff)}`}</td>
++            </tr>
++          )
++        })}
++      </tbody>
++    </table>
++  )
++}
++
++function Trend({ t }: { t: number }) {
++  if (Math.abs(t) < 0.01) return <span className="text-adm-muted" aria-label="flat"><ArrowRight size={13} aria-hidden="true" /></span>
++  return t > 0 ? <span className="text-adm-good-ink" aria-label={`up ${t}`}><ArrowUpRight size={13} aria-hidden="true" /></span> : <span className="text-adm-critical-ink" aria-label={`down ${t}`}><ArrowDownRight size={13} aria-hidden="true" /></span>
++}
++
++function RankTable({ title, icon: Icon, rows, limit }: { title: string; icon: LucideIcon; rows: RankRow[]; limit: number }) {
++  const [all, setAll] = useState(false)
++  const shown = all ? rows : rows.slice(0, limit)
++  return (
++    <div className={`${CARD} min-w-0`}>
++      <p className={HEAD}><Icon size={12} aria-hidden="true" /> {title} · {rows.length}</p>
++      <table className="mt-6 w-full text-12" aria-label={`${title} ranked by learned weight`}>
++        <thead>
++          <tr className="text-left text-11 text-adm-muted">
++            <th className="w-24 py-2 font-medium">#</th><th className="font-medium">Name</th><th className="w-[30%] font-medium">Weight · 90% band</th><th className="font-medium">n</th><th className="font-medium">Trend</th><th className="text-right font-medium">± pts</th>
++          </tr>
++        </thead>
++        <tbody>
++          {shown.map((r) => (
++            <tr key={r.id} className="border-t border-adm-line" data-sim-rank-row>
++              <td className="py-3 tabular-nums text-adm-muted">{r.rank}</td>
++              <td className="max-w-0 min-w-[120px] truncate pr-6 text-adm-ink" title={r.name}>{r.name}</td>
++              <td className="pr-6">
++                <span className="grid grid-cols-[40px_minmax(0,1fr)] items-center gap-6">
++                  <b className={`tabular-nums ${tone(r.weight - 0.5)}`}>{r.weight.toFixed(2)}</b>
++                  <span className="relative block h-10 rounded-full bg-adm-hover" title={`${r.band[0]}–${r.band[1]}`}>
++                    <span className="absolute top-2 h-6 rounded-full bg-adm-s1/30" style={{ left: `${r.band[0] * 100}%`, width: `${(r.band[1] - r.band[0]) * 100}%` }} />
++                    <span className="absolute left-1/2 top-0 h-10 w-px bg-adm-axis" />
++                    <span className={`absolute top-1 size-8 -translate-x-1/2 rounded-full ${r.weight >= 0.5 ? 'bg-adm-good-ink' : 'bg-adm-critical-ink'}`} style={{ left: `${r.weight * 100}%` }} />
++                  </span>
++                </span>
++              </td>
++              <td className="tabular-nums text-adm-ink-2">{r.n}</td>
++              <td><Trend t={r.trend} /></td>
++              <td className={`text-right tabular-nums ${tone(r.points)}`}>{signed(r.points)}</td>
++            </tr>
++          ))}
++        </tbody>
++      </table>
++      {rows.length > limit && <button type="button" onClick={() => setAll((x) => !x)} className="mt-6 text-12 font-medium text-adm-s1 hover:underline">{all ? 'Show top ' + limit : `Show all ${rows.length}`}</button>}
++    </div>
++  )
++}
++
++const PATH_CLS = ['stroke-adm-s1', 'stroke-adm-s2', 'stroke-adm-s3', 'stroke-adm-s4', 'stroke-adm-s5']
++const DOT_CLS = ['bg-adm-s1', 'bg-adm-s2', 'bg-adm-s3', 'bg-adm-s4', 'bg-adm-s5']
++
++/** The weight of the top AKPs after each update: does it settle? */
++function WeightPaths({ rows }: { rows: RankRow[] }) {
++  const W = 640, H = 140
++  const n = Math.max(2, ...rows.map((r) => r.history.length))
++  const x = (i: number) => 30 + (i / (n - 1)) * (W - 40)
++  const y = (v: number) => 8 + (1 - v) * (H - 24)
++  return (
++    <div className={CARD} data-sim-weightpaths>
++      <p className={HEAD}><TrendingUp size={12} aria-hidden="true" /> How the top AKPs’ weights moved<InfoTip label="How the weights moved">Each line = one of the top five AKPs (3 updates or more): its weight after every chapter it was in. Flat lines late on = settled. The dashed line is 0.5, no evidence.</InfoTip></p>
++      <div className="mt-8 grid gap-12 lg:grid-cols-[minmax(0,1fr)_220px]">
++        <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={`Weights of ${rows.map((r) => r.name).join(', ')} after each update`}>
++          {[0, 0.5, 1].map((v) => <g key={v}><line x1={30} x2={W - 10} y1={y(v)} y2={y(v)} className="stroke-adm-grid" strokeDasharray={v === 0.5 ? '4 3' : undefined} /><text x={0} y={y(v) + 4} className="fill-adm-muted text-[10px]">{v}</text></g>)}
++          {rows.map((r, k) => <path key={r.id} d={[0.5, ...r.history].map((v, i) => `${i ? 'L' : 'M'}${x(i)},${y(v)}`).join(' ')} fill="none" className={PATH_CLS[k]} strokeWidth={1.75} />)}
++          <text x={W - 10} y={H - 2} textAnchor="end" className="fill-adm-muted text-[10px]">updates →</text>
++        </svg>
++        <ul className="space-y-4 text-12">
++          {rows.map((r, k) => <li key={r.id} className="flex items-center gap-6"><span className={`size-8 shrink-0 rounded-full ${DOT_CLS[k]}`} /><span className="truncate text-adm-ink">{r.name}</span><span className="ml-auto tabular-nums text-adm-muted">{r.weight.toFixed(2)}</span></li>)}
++        </ul>
++      </div>
++    </div>
++  )
++}
++
++const COL_X = [8, 270, 560, 840]
++const COL_LABEL = ['Bad state', 'AKP (practice or tweak)', 'Building block', 'Good state']
++
++function CausalNet({ personas, weights, only }: { personas: RunLike['personas']; weights: ReturnType<typeof toWeights>; only?: string }) {
++  const net = useMemo(() => causalNetwork(personas, weights, only), [personas, weights, only])
++  const [hi, setHi] = useState<string | null>(null)
++  const BW = 210, rowH = 28, W = 1060
++  const cols = [0, 1, 2, 3].map((c) => net.nodes.filter((n) => n.col === c))
++  const rows = Math.max(1, ...cols.map((c) => c.length))
++  const H = rows * rowH + 36
++  const pos = new Map<string, { x: number; y: number }>()
++  cols.forEach((c, ci) => c.forEach((n, i) => pos.set(n.id, { x: COL_X[ci], y: 30 + ((rows - c.length) * rowH) / 2 + i * rowH + rowH / 2 })))
++  const lit = (id: string) => !hi || hi === id || net.edges.some((e) => (e.from === hi && e.to === id) || (e.to === hi && e.from === id))
++  if (!net.nodes.length) return <p className={`${CARD} text-12 text-adm-muted`}>No chapter played, so nothing on the network.</p>
++  return (
++    <div className={`${CARD} overflow-x-auto`}>
++      <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full min-w-[860px]" role="img" aria-label={`Causal network: ${cols[1].length} AKPs, ${cols[2].length} building blocks, ${cols[3].length} good states`}>
++        {COL_LABEL.map((l, i) => <text key={l} x={COL_X[i]} y={14} className="fill-adm-muted text-[11px] font-semibold uppercase">{l}</text>)}
++        {net.edges.map((e) => {
++          const a = pos.get(e.from), b = pos.get(e.to)
++          if (!a || !b) return null
++          const x1 = a.x + BW, x2 = b.x, mx = (x1 + x2) / 2
++          const on = !hi || e.from === hi || e.to === hi
++          const s = e.strength
++          const cls = s === null ? 'stroke-adm-axis' : s > 0.02 ? 'stroke-adm-good-ink' : s < -0.02 ? 'stroke-adm-critical-ink' : 'stroke-adm-axis'
++          const dash = e.provenance === 'none' ? '2 4' : e.provenance === 'sample' ? '6 3' : undefined
++          return (
++            <path key={`${e.from}>${e.to}`} d={`M${x1},${a.y} C${mx},${a.y} ${mx},${b.y} ${x2},${b.y}`} fill="none" className={cls} strokeDasharray={dash} strokeWidth={s === null ? 1.2 : 1 + Math.abs(s) * 6} opacity={on ? 0.85 : 0.12}>
++              <title>{s === null ? `Wellness Map link: ${e.provenance && e.provenance !== 'none' ? PROVENANCE_TEXT[e.provenance] : ''}` : e.provenance === 'none' ? 'No building block on the Wellness Map for this AKP' : `Learned weight ${((s + 1) / 2).toFixed(2)}`}</title>
++            </path>
++          )
++        })}
++        {net.nodes.map((n) => {
++          const p = pos.get(n.id)!
++          return (
++            <g key={n.id} transform={`translate(${p.x},${p.y - 11})`} opacity={lit(n.id) ? 1 : 0.3} onMouseEnter={() => setHi(n.id)} onMouseLeave={() => setHi(null)} className="cursor-default" data-sim-net-node={n.col}>
++              <rect width={BW} height={22} rx={6} className={nodeCls(n)} />
++              <text x={8} y={15} className="fill-adm-ink text-[11px]">{n.label.length > 27 ? `${n.label.slice(0, 26)}…` : n.label}</text>
++              {n.weight !== undefined && <text x={BW - 6} y={15} textAnchor="end" className={`text-[11px] font-semibold ${n.weight >= 0.5 ? 'fill-adm-good-ink' : 'fill-adm-critical-ink'}`}>{n.weight.toFixed(2)}</text>}
++              <title>{n.col === 1 ? `${n.label}: weight ${n.weight?.toFixed(2)} · ${n.n} updates · in ${n.chapters} played chapters` : n.label}</title>
++            </g>
++          )
++        })}
++      </svg>
++      <p className="mt-6 flex flex-wrap gap-12 text-11 text-adm-muted">
++        <span><span className="mr-4 inline-block h-2 w-16 bg-adm-good-ink align-middle" />weight above 0.5</span>
++        <span><span className="mr-4 inline-block h-2 w-16 bg-adm-critical-ink align-middle" />below 0.5</span>
++        <span>thicker = further from 0.5</span>
++        <span>grey = Wellness Map link (research or sample)</span>
++        <span>dotted = no building block on the map</span>
++        <span>hover a box to follow it</span>
++      </p>
++    </div>
++  )
++}
++
++const nodeCls = (n: NetNode) =>
++  n.col === 0 ? 'fill-adm-critical/15 stroke-adm-critical/50' : n.col === 3 ? 'fill-adm-good/15 stroke-adm-good/50' : n.id === NO_BLOCK ? 'fill-adm-hover stroke-adm-line' : n.col === 2 ? 'fill-adm-brand-soft stroke-adm-line' : 'fill-adm-surface stroke-adm-line'
++
++/* ------------------------------------------------------------ the Loop & math tab */
++
++const STEPS: { icon: LucideIcon; title: string; line: string; file: string }[] = [
++  { icon: Target, title: 'Predict', line: 'Forecast each moment from the prior and the person’s past.', file: 'Analysis' },
++  { icon: Workflow, title: 'Act', line: 'Build the chapter with the chosen lead AKP; agents ask.', file: 'the chapter' },
++  { icon: Bot, title: 'Observe', line: 'The person plays, answers, rates (or not).', file: 'the persona' },
++  { icon: Sigma, title: 'Score', line: '± points: what happened vs the forecast.', file: 'Goal score' },
++  { icon: Scale, title: 'Update weights', line: 'Minus heavy, plus light, for every AKP and agent.', file: 'Learned weights' },
++  { icon: Dices, title: 'Choose next', line: 'Rank the candidates, draw, pick the best draw.', file: 'Thompson sampling' },
++]
++
++function Pipeline() {
++  const W = 1060, H = 150, bw = 150, gap = (W - 6 * bw) / 5
++  return (
++    <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label="The evaluation loop: predict, act, observe, score, update weights, choose next, then predict again">
++      <defs><marker id="sim-arrow" viewBox="0 0 8 8" refX={7} refY={4} markerWidth={7} markerHeight={7} orient="auto"><path d="M0,0 L8,4 L0,8 Z" className="fill-adm-muted" /></marker></defs>
++      {STEPS.map((s, i) => {
++        const x = i * (bw + gap)
++        return (
++          <g key={s.title}>
++            <rect x={x} y={8} width={bw} height={96} rx={10} className={i === 4 || i === 5 ? 'fill-adm-brand-soft stroke-adm-s1' : 'fill-adm-surface stroke-adm-line'} />
++            <text x={x + 12} y={32} className="fill-adm-muted text-[11px] font-semibold">{i + 1}</text>
++            <text x={x + 28} y={32} className="fill-adm-ink text-[14px] font-semibold">{s.title}</text>
++            <foreignObject x={x + 10} y={40} width={bw - 20} height={44}><p className="text-[11px] leading-[1.3] text-adm-ink-2">{s.line}</p></foreignObject>
++            <text x={x + 12} y={96} className="fill-adm-muted text-[10px]">{s.file}</text>
++            {i < 5 && <line x1={x + bw + 4} x2={x + bw + gap - 4} y1={56} y2={56} className="stroke-adm-muted" strokeWidth={1.5} markerEnd="url(#sim-arrow)" />}
++          </g>
++        )
++      })}
++      <path d={`M${5 * (bw + gap) + bw / 2},104 L${5 * (bw + gap) + bw / 2},134 L${bw / 2},134 L${bw / 2},108`} fill="none" className="stroke-adm-s1" strokeWidth={1.5} strokeDasharray="5 4" markerEnd="url(#sim-arrow)" />
++      <rect x={W / 2 - 130} y={124} width={260} height={18} className="fill-adm-surface" />
++      <text x={W / 2} y={137} textAnchor="middle" className="fill-adm-s1 text-[11px] font-semibold">next chapter: one loop, every chapter</text>
++    </svg>
++  )
++}
++
++function MathCard({ icon: Icon, title, line, formula, tip }: { icon: LucideIcon; title: string; line: string; formula: ReactNode; tip?: ReactNode }) {
++  return (
++    <div className={`${CARD} min-w-0`}>
++      <p className="flex items-center gap-6 text-14 font-semibold text-adm-ink"><Icon size={15} className="text-adm-s1" aria-hidden="true" /> {title}{tip && <InfoTip label={title}>{tip}</InfoTip>}</p>
++      <p className="mt-4 text-13 text-adm-ink-2">{line}</p>
++      <pre className="mt-8 overflow-x-auto whitespace-pre-wrap rounded-4 bg-adm-hover px-10 py-8 font-mono text-[12px] leading-[1.5] text-adm-ink">{formula}</pre>
++    </div>
++  )
++}
++
++const MODELS_USED: { name: string; file: string; why: string }[] = [
++  { name: 'Prediction (Beta–Bernoulli)', file: 'AI brain · Analysis', why: 'The forecast every score is measured against; learns per person.' },
++  { name: 'Goal score', file: 'AI brain · Goal score', why: 'Turns each moment into ± points toward the StateFlip.' },
++  { name: 'Learned weights + Thompson choice', file: 'AI brain · Learned weights (new)', why: 'New: minus-heavy weights and the ranked choice with exploration.' },
++  { name: 'Velocity & density', file: 'AI brain · Metrics (new entries)', why: 'New: how fast it converges; uplift per interaction and per $.' },
++  { name: 'Chapter cost', file: 'Cost model · price per chapter', why: 'The dollar in “uplift per $”, the cost model’s own price.' },
++  { name: 'Bad-state plans', file: 'AI brain · Bad-state plans', why: 'The candidates: the plan’s lead AKPs for the chapter’s layer.' },
++  { name: 'Check-in steering', file: 'AI brain · Check-in steering', why: 'Safety referral and dose-down stay in both arms, unchanged.' },
++  { name: 'Chapter repetition', file: 'Chapter repetition · missed days', why: 'When missed days end a journey, same as the run.' },
++  { name: 'Wellness Map', file: 'Product lab · Wellness Map', why: 'Building blocks → good states in the causal network.' },
++]
++const MODELS_NOT: { name: string; file: string; why: string }[] = [
++  { name: 'StateFlip trajectory', file: 'StateFlips · trajectory and uplift', why: 'A population curve on the 0–100 sleep score; the loop scores single moments on the 0–10 check-in. Mixing scales would be false precision.' },
++  { name: 'Chance it works', file: 'StateFlips · one model', why: 'A population chance per StateFlip; the loop learns per AKP and person.' },
++  { name: 'Uplift attribution by role', file: 'AKP Insights · credit by role', why: 'Fixed shares are assumed credit; the loop learns credit from outcomes. Using both would count twice.' },
++  { name: 'Pacing and reminders', file: 'AI brain · Pacing', why: 'Not part of this hypothesis (one change per iteration).' },
++  { name: 'Wellness simulator', file: 'Wellness simulator', why: 'A separate population simulator; the board runs its own 10 people.' },
++]
++
++export function LoopMathTab() {
++  const pri = Object.entries(PRIORS).map(([k, x]) => `${k} ${x}`).join(', ')
++  return (
++    <div className="mt-16 space-y-24" data-sim-math>
++      <section aria-label="The evaluation loop" className="space-y-8">
++        <h2 className={HEAD}><Workflow size={12} aria-hidden="true" /> Evaluation loop &amp; math<InfoTip label="Evaluation loop">One loop per chapter, through the brain’s Analysis function. The prediction never sees the person’s hidden traits or the dice; the person’s reaction never reads the prediction, the score or the weights. In the variant, the next choice reads the weights.</InfoTip></h2>
++        <div className={CARD}><Pipeline /></div>
++      </section>
++
++      <section aria-label="The math, step by step" className="grid gap-12 md:grid-cols-2 xl:grid-cols-3">
++        <MathCard icon={Target} title="1 · Predict" line="Chance of yes = prior, pulled toward what this person did." formula={`P = (${PRIOR_WEIGHT} × prior + yes) ÷ (${PRIOR_WEIGHT} + asked)\nmood = (${MOOD_PRIOR_WEIGHT} × ${MOOD_PRIOR} + Σ changes) ÷ (${MOOD_PRIOR_WEIGHT} + check-ins)`} tip={`Beta–Bernoulli with a prior worth ${PRIOR_WEIGHT} observations (assumption). Priors: ${pri}.`} />
++        <MathCard icon={Sigma} title="2 · Score" line="Each moment: what happened minus what was forecast." formula={`points = weight × (outcome − P)\n       + clamp(mood − forecast, ±${MOOD_CAP})\nweights: play ${SCORE_WEIGHTS.play}, answer ${SCORE_WEIGHTS['reply-typed']}, tap ${SCORE_WEIGHTS['reply-chips']}, rate ${SCORE_WEIGHTS.checkin}, change ${SCORE_WEIGHTS.suggestion}`} tip="The goal score. Above 0 = better than forecast. Assumed weights, never tuned." />
++        <MathCard icon={Scale} title="3 · Minus heavy, plus light" line={`A minus moves a weight ${NEG_WEIGHT / POS_WEIGHT}× as far as the same plus.`} formula={`a += ${POS_WEIGHT} × max(points, 0) ÷ ${POINTS_PER_OBS}\nb += ${NEG_WEIGHT} × max(−points, 0) ÷ ${POINTS_PER_OBS}`} tip={`The business owner’s rule. ${POINTS_PER_OBS} goal points count as one observation (assumption). AKPs update once per chapter they were in, with the chapter’s points; agents once per moment they asked for.`} />
++        <MathCard icon={Gauge} title="4 · Weight and uncertainty" line="Start at 0.5; evidence narrows the band." formula={`start  Beta(${PRIOR_A}, ${PRIOR_B})  → 0.5\nweight = a ÷ (a + b)\nsd     = √(a·b ÷ ((a+b)² (a+b+1)))\nband   = weight ± 1.645 × sd   (90%)`} tip="A Beta posterior: the standard way to learn a rate from successes and failures. Trend = change over the last 5 updates." />
++        <MathCard icon={Dices} title="5 · Choose (bandit)" line="Draw a plausible weight per candidate; the best draw leads." formula={`draw = weight + sd × z     z ~ Normal(0, 1)\npick = the candidate with the highest draw`} tip="Thompson sampling, a standard multi-armed bandit method. Thin evidence = wide draws = sometimes a lower-ranked AKP is tried (exploration). z from two seeded numbers (Box–Muller), so the run repeats exactly. Normal approximation to the Beta." />
++        <MathCard icon={TrendingUp} title="6 · Velocity" line="How fast things converge, per chapter." formula={`goal     = slope of running goal score vs chapter\naccuracy = −10 × slope of Brier per 5-chapter band\nweights  = mean |Δweight| per chapter,\n           first third → last third`} tip="Least-squares slopes. Settled = the step after which the top 3 AKPs (2+ updates) stop changing." />
++        <MathCard icon={Coins} title="7 · Density" line="Every dollar of compute must buy uplift toward the goal." formula={`per interaction = Σ (after − before) ÷ moments\nper $           = Σ (after − before) ÷ AI $`} tip={`Uplift = mood points on answered check-ins. AI $ = the cost model’s price per build (${usd(MODEL_PER_CHAPTER)} a 10-minute chapter); chat turns not priced, so the cost is a floor.`} />
++        <MathCard icon={Network} title="8 · Causal network" line="AKP → building block → good state, line = learned weight." formula={`edge strength = (weight − 0.5) × 2     −1 … +1`} tip="Built on the per-session Wellness Map mapping. Association in simulation, not proven cause." />
++        <MathCard icon={FlaskConical} title="9 · Assumed response (variant)" line="Hidden from the brain; the board grades picks with it." formula={`r = ${RESP_SHARED} × shared(AKP) + ${1 - RESP_SHARED} × own(person, AKP)   −1 … +1\nmood lift += ${RESP_MOOD} × r      next play chance += ${RESP_PLAY} × r`} tip="Needed because no persona rule reads which AKP leads a chapter (null check: 10 of 10 identical without it). The learning can only re-find these numbers." />
++      </section>
++
++      <section aria-label="Which AI-brain models are used" className="grid gap-12 lg:grid-cols-2">
++        <ModelList title="Used, and why" icon={CircleCheck} rows={MODELS_USED} good />
++        <ModelList title="Not used, and why" icon={Minus} rows={MODELS_NOT} />
++      </section>
++
++      <section aria-label="Assumptions and limits" className="grid gap-12 lg:grid-cols-2">
++        <div className={CARD}>
++          <p className={HEAD}><CircleAlert size={12} aria-hidden="true" /> Assumptions · set before looking, not tuned</p>
++          <ul className="mt-8 space-y-4 text-13 text-adm-ink-2">
++            <li>Minus {NEG_WEIGHT}×, plus {POS_WEIGHT}×; {POINTS_PER_OBS} points = one observation; prior Beta({PRIOR_A}, {PRIOR_B}).</li>
++            <li>Goal-score weights and forecast priors as before (unchanged).</li>
++            <li>Assumed response: mood {RESP_MOOD} × r, play {RESP_PLAY} × r, {RESP_SHARED * 100}% shared.</li>
++            <li>People queue in list order and the weights carry over (real people overlap).</li>
++            <li>Candidates = the plan’s lead AKPs for the chapter’s layer; voice, music and image stay the plan’s.</li>
++          </ul>
++        </div>
++        <div className={CARD}>
++          <p className={HEAD}><BookOpen size={12} aria-hidden="true" /> Limits · read before quoting</p>
++          <ul className="mt-8 space-y-4 text-13 text-adm-ink-2">
++            <li>Simulated people: the weights re-learn our own assumption, not a real effect.</li>
++            <li>A chapter’s ± score mixes the practice with replies, taps and plays: the AKP signal is weak.</li>
++            <li>10 people and about 100 chapters: one seed, no variance bands yet.</li>
++            <li>With minus heavier, a weight below 0.5 can mean “balanced”, not “harmful”: read the rank.</li>
++            <li>Every AKP in a chapter gets the same credit; who did what inside a chapter is not separated.</li>
++            <li>Association, not cause. A practice, dose or safety change still needs a person to decide.</li>
++          </ul>
++        </div>
++      </section>
++    </div>
++  )
++}
++
++function ModelList({ title, icon: Icon, rows, good }: { title: string; icon: LucideIcon; rows: { name: string; file: string; why: string }[]; good?: boolean }) {
++  return (
++    <div className={CARD}>
++      <p className={HEAD}><Icon size={12} className={good ? 'text-adm-good-ink' : undefined} aria-hidden="true" /> {title}</p>
++      <ul className="mt-8 divide-y divide-adm-line text-13">
++        {rows.map((r) => (
++          <li key={r.name} className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)] gap-12 py-6">
++            <span><b className="text-adm-ink">{r.name}</b><span className="block text-11 text-adm-muted">{r.file}</span></span>
++            <span className="text-adm-ink-2">{r.why}</span>
++          </li>
++        ))}
++      </ul>
++    </div>
++  )
++}
+diff --git a/src/admin/pages/SimulationScore.tsx b/src/admin/pages/SimulationScore.tsx
+index bbf0f4a..2d51c36 100644
+--- a/src/admin/pages/SimulationScore.tsx
++++ b/src/admin/pages/SimulationScore.tsx
+@@ -157,7 +157,7 @@ export function ScoreAndCost({ d, r, onPick }: { d: SimData; r: LoopResult; onPi
+   )
+ }
+ 
+-function Big({ icon: Icon, label, value, sub, cls = 'text-adm-ink', est, tip }: { icon: LucideIcon; label: string; value: string; sub?: string; cls?: string; est?: boolean; tip?: string }) {
++export function Big({ icon: Icon, label, value, sub, cls = 'text-adm-ink', est, tip }: { icon: LucideIcon; label: string; value: string; sub?: string; cls?: string; est?: boolean; tip?: string }) {
+   return (
+     <div className={`${CARD} min-w-0`}>
+       <p className={HEAD}><Icon size={12} aria-hidden="true" /> {label}{tip && <InfoTip label={label}>{tip}</InfoTip>}{est && <span className="ml-auto rounded-full bg-adm-warning/18 px-6 py-1 text-[10px] normal-case tracking-normal text-adm-ink">Estimate</span>}</p>
+@@ -229,7 +229,7 @@ function Node({ x, y, w, label, kind, note, title }: { x: number; y: number; w:
+ /* ------------------------------------------------------------ the brain's metric registry (Data used) */
+ 
+ export function MetricRegistry() {
+-  const groups: MetricGroup[] = ['wellness', 'product', 'cost', 'brain']
++  const groups: MetricGroup[] = ['wellness', 'product', 'cost', 'brain', 'intelligence']
+   return (
+     <section aria-label="Metrics in the AI brain" className="min-w-0" data-sim-metrics>
+       <h2 className={HEAD}><Ruler size={12} aria-hidden="true" /> Metrics in the AI brain · {METRICS.length}<InfoTip label="Metrics in the AI brain">One registry in the brain (src/brain/metrics.ts). Targets come from Admin → Product goals; “no target” means none is agreed. ⓘ on each: what it means, how it is computed, and which simulated number stands for it here (our mapping).</InfoTip></h2>
+diff --git a/src/brain/akpWeights.test.ts b/src/brain/akpWeights.test.ts
+new file mode 100644
+index 0000000..48174d1
+--- /dev/null
++++ b/src/brain/akpWeights.test.ts
+@@ -0,0 +1,64 @@
++import { describe, expect, it } from 'vitest'
++import { NEG_WEIGHT, POS_WEIGHT, WeightBook, band, evidence, freshWeight, mean, normalFrom, rank, sd, thompson, trend, updateWeight } from './akpWeights'
++
++describe('learned weights, minus heavy and plus light (U308)', () => {
++  it('starts at 0.5 with a wide band', () => {
++    const w = freshWeight('x', 'X', 'akp')
++    expect(mean(w)).toBe(0.5)
++    expect(sd(w)).toBeGreaterThan(0.2)
++    expect(band(w)[0]).toBeLessThan(0.2)
++  })
++
++  it('a minus moves the weight twice as much as the same plus', () => {
++    expect(NEG_WEIGHT / POS_WEIGHT).toBe(2)
++    expect(evidence(2)).toEqual({ pos: 1, neg: 0 })
++    expect(evidence(-2)).toEqual({ pos: 0, neg: 2 })
++    const w = freshWeight('x', 'X', 'akp')
++    const up = updateWeight(w, 2), down = updateWeight(w, -2)
++    expect(mean(up) - 0.5).toBeGreaterThan(0)
++    expect(0.5 - mean(down)).toBeGreaterThan(mean(up) - 0.5)
++    // +2 and −1 cancel out exactly
++    expect(mean(updateWeight(updateWeight(w, 2), -1))).toBe(0.5)
++  })
++
++  it('never mutates, keeps history, narrows with evidence and reports a trend', () => {
++    const w = freshWeight('x', 'X', 'akp')
++    let v = w
++    for (let i = 0; i < 6; i++) v = updateWeight(v, 1)
++    expect(w.n).toBe(0)
++    expect(v.n).toBe(6)
++    expect(v.history).toHaveLength(6)
++    expect(sd(v)).toBeLessThan(sd(w))
++    expect(trend(v)).toBeGreaterThan(0)
++    expect(trend(w)).toBe(0)
++  })
++
++  it('ranks by weight, then evidence', () => {
++    const a = updateWeight(freshWeight('a', 'A', 'akp'), 2)
++    const b = updateWeight(freshWeight('b', 'B', 'akp'), -2)
++    const c = freshWeight('c', 'C', 'akp')
++    expect(rank([b, c, a]).map((x) => x.id)).toEqual(['a', 'c', 'b'])
++  })
++
++  it('Thompson sampling: deterministic given the uniforms, explores an unknown candidate sometimes', () => {
++    expect(normalFrom(0.5, 0)).toBeCloseTo(Math.sqrt(-2 * Math.log(0.5)), 6)
++    let known = freshWeight('k', 'Known good', 'akp')
++    for (let i = 0; i < 20; i++) known = updateWeight(known, 1)
++    const unknown = freshWeight('u', 'Unknown', 'akp')
++    const median = thompson([known, unknown], () => [0.5, 0.25]) // z = 0: means decide
++    expect(median.pick.id).toBe('k')
++    const lucky = thompson([known, unknown], (id) => (id === 'u' ? [0.01, 0] : [0.5, 0.25]))
++    expect(lucky.pick.id).toBe('u')
++    expect(lucky.draws).toHaveLength(2)
++    expect(() => thompson([], () => [0.5, 0.5])).toThrow()
++  })
++
++  it('a weight book updates by id', () => {
++    const b = new WeightBook('agent')
++    b.update('Front coach', 'Front coach', 2)
++    b.update('Front coach', 'Front coach', -1)
++    expect(b.get('Front coach').n).toBe(2)
++    expect(b.ranked()[0].id).toBe('Front coach')
++    expect(b.has('nobody')).toBe(false)
++  })
++})
+diff --git a/src/brain/akpWeights.ts b/src/brain/akpWeights.ts
+new file mode 100644
+index 0000000..9a4b2b7
+--- /dev/null
++++ b/src/brain/akpWeights.ts
+@@ -0,0 +1,129 @@
++/**
++ * Learned weights for AKPs and agents (U308, J414; the business owner: "minus heavy, plus light").
++ *
++ * Every AKP and every agent carries a weight between 0 and 1, learned from the ± goal-score points
++ * (goalScore.ts) of the moments it took part in. 0.5 = no evidence either way; above 0.5 = the moments
++ * it took part in went better than the brain forecast, below = worse.
++ *
++ * The update is a standard Beta–Bernoulli posterior with weighted evidence:
++ *
++ *   weight ~ Beta(a, b), starting at Beta(PRIOR_A, PRIOR_B)               (mean 0.5)
++ *   a += POS_WEIGHT × max(points, 0) / POINTS_PER_OBS                       plus is light
++ *   b += NEG_WEIGHT × max(−points, 0) / POINTS_PER_OBS                      minus is heavy (× 2)
++ *   weight = a / (a + b),  uncertainty = the posterior's standard deviation
++ *
++ * So a −1 moment pulls the weight down as much as a +2 moment pushes it up. Choosing among candidates uses
++ * Thompson sampling: draw one plausible weight per candidate from its posterior and take the highest. A
++ * well-known candidate is drawn close to its mean; an unknown one is drawn widely, so it is still tried now
++ * and then (the "little exploration"). The draw uses a normal approximation to the Beta (mean ± sd × z),
++ * with z from two seeded uniform numbers (Box–Muller), so a run is reproducible.
++ *
++ * ASSUMPTIONS (labelled on the board, set before looking at any result, not tuned): NEG_WEIGHT 2,
++ * POS_WEIGHT 1, POINTS_PER_OBS 2 (two goal-score points count as one observation), prior Beta(2, 2).
++ *
++ * Pure, no clock, no randomness of its own (the caller passes the uniform numbers); tested in akpWeights.test.ts.
++ */
++
++export const NEG_WEIGHT = 2
++export const POS_WEIGHT = 1
++export const POINTS_PER_OBS = 2
++export const PRIOR_A = 2
++export const PRIOR_B = 2
++
++export type WeightKind = 'akp' | 'agent'
++
++export interface Weight {
++  id: string
++  name: string
++  kind: WeightKind
++  a: number
++  b: number
++  /** Updates (moments or chapters) it was scored on. */
++  n: number
++  /** Sum of the raw goal-score points it took part in (before the asymmetry). */
++  points: number
++  /** The weight after each update, oldest first (for the trend and the charts). */
++  history: number[]
++}
++
++const r4 = (x: number) => Math.round(x * 10000) / 10000
++
++export const freshWeight = (id: string, name: string, kind: WeightKind): Weight => ({ id, name, kind, a: PRIOR_A, b: PRIOR_B, n: 0, points: 0, history: [] })
++
++/** How much evidence a moment's points add: plus light, minus heavy. */
++export function evidence(points: number): { pos: number; neg: number } {
++  return { pos: r4((POS_WEIGHT * Math.max(points, 0)) / POINTS_PER_OBS), neg: r4((NEG_WEIGHT * Math.max(-points, 0)) / POINTS_PER_OBS) }
++}
++
++export const mean = (w: Pick<Weight, 'a' | 'b'>) => r4(w.a / (w.a + w.b))
++export const sd = (w: Pick<Weight, 'a' | 'b'>) => r4(Math.sqrt((w.a * w.b) / ((w.a + w.b) ** 2 * (w.a + w.b + 1))))
++
++/** A new weight with one update applied; the old one is never changed. */
++export function updateWeight(w: Weight, points: number): Weight {
++  const e = evidence(points)
++  const a = r4(w.a + e.pos)
++  const b = r4(w.b + e.neg)
++  return { ...w, a, b, n: w.n + 1, points: r4(w.points + points), history: [...w.history, mean({ a, b })] }
++}
++
++/** Change of the weight over its last `k` updates (0 with fewer than two). */
++export function trend(w: Weight, k = 5): number {
++  if (w.history.length < 2) return 0
++  const h = w.history
++  const from = h.length > k ? h[h.length - 1 - k] : mean({ a: PRIOR_A, b: PRIOR_B })
++  return r4(h[h.length - 1] - from)
++}
++
++/** A 90% band around the weight (normal approximation, clamped to 0–1). */
++export function band(w: Pick<Weight, 'a' | 'b'>): [number, number] {
++  const m = mean(w), s = sd(w)
++  return [r4(Math.max(0, m - 1.645 * s)), r4(Math.min(1, m + 1.645 * s))]
++}
++
++/** Ranked: highest weight first; on a tie, more evidence first, then by name. */
++export function rank(ws: Weight[]): Weight[] {
++  return [...ws].sort((x, y) => mean(y) - mean(x) || y.n - x.n || x.name.localeCompare(y.name))
++}
++
++/** A standard normal number from two uniform numbers in [0, 1) (Box–Muller). */
++export function normalFrom(u1: number, u2: number): number {
++  const u = Math.min(Math.max(u1, 1e-3), 1 - 1e-3)
++  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * u2)
++}
++
++export interface Draw { id: string; name: string; weight: number; sd: number; draw: number }
++
++/**
++ * Thompson sampling: one draw per candidate from its posterior (mean + sd × z), the highest draw wins.
++ * `uniforms(id)` gives the two uniform numbers for that candidate (seeded by the caller).
++ */
++export function thompson(cands: Weight[], uniforms: (id: string) => [number, number]): { pick: Weight; draws: Draw[] } {
++  if (!cands.length) throw new Error('thompson: no candidates')
++  const draws = cands.map((w) => {
++    const [u1, u2] = uniforms(w.id)
++    return { id: w.id, name: w.name, weight: mean(w), sd: sd(w), draw: r4(mean(w) + sd(w) * normalFrom(u1, u2)) }
++  })
++  let best = 0
++  for (let i = 1; i < draws.length; i++) if (draws[i].draw > draws[best].draw) best = i
++  return { pick: cands[best], draws }
++}
++
++/** A table of weights that learns: get-or-create, update by id. */
++export class WeightBook {
++  private m = new Map<string, Weight>()
++  readonly kind: WeightKind
++  constructor(kind: WeightKind) { this.kind = kind }
++  get(id: string, name = id): Weight {
++    let w = this.m.get(id)
++    if (!w) { w = freshWeight(id, name, this.kind); this.m.set(id, w) }
++    return w
++  }
++  update(id: string, name: string, points: number): Weight {
++    const w = updateWeight(this.get(id, name), points)
++    this.m.set(id, w)
++    return w
++  }
++  has(id: string) { return this.m.has(id) }
++  all(): Weight[] { return [...this.m.values()] }
++  ranked(): Weight[] { return rank(this.all()) }
++}
+diff --git a/src/brain/metrics.test.ts b/src/brain/metrics.test.ts
+index 0dd1ba2..c1d9bb6 100644
+--- a/src/brain/metrics.test.ts
++++ b/src/brain/metrics.test.ts
+@@ -1,6 +1,6 @@
+ import { describe, expect, it } from 'vitest'
+ import { GOALS } from '../admin/data/productGoals'
+-import { fmtMetric, metric, METRICS, status } from './metrics'
++import { density, fmtMetric, metric, METRICS, settledAt, settling, slope, status } from './metrics'
+ 
+ describe('brain metric registry (U307)', () => {
+   it('has unique ids, a definition, formula and simulated stand-in for each', () => {
+@@ -15,9 +15,9 @@ describe('brain metric registry (U307)', () => {
+     }
+   })
+ 
+-  it('covers the MVP goals the board scores, in all four groups', () => {
++  it('covers the MVP goals the board scores, in all five groups', () => {
+     for (const id of ['activation', 'felt', 'stateflip', 'd7', 'd30', 'chapters-week', 'cost-flip', 'goal-score', 'cost-chapter']) expect(metric(id), id).toBeTruthy()
+-    expect(new Set(METRICS.map((m) => m.group))).toEqual(new Set(['wellness', 'product', 'cost', 'brain']))
++    expect(new Set(METRICS.map((m) => m.group))).toEqual(new Set(['wellness', 'product', 'cost', 'brain', 'intelligence']))
+   })
+ 
+   it('formats and judges by direction', () => {
+@@ -28,4 +28,16 @@ describe('brain metric registry (U307)', () => {
+     expect(fmtMetric(cost, 4.5)).toBe('$4.50')
+     expect(fmtMetric(metric('felt')!, 0.6)).toBe('60%')
+   })
++
++  it('velocity and density (U308): slope, per interaction and per dollar, settling', () => {
++    expect(slope([[1, 0], [2, 2], [3, 4]])).toBe(2)
++    expect(slope([[1, 5]])).toBe(0)
++    expect(slope([[2, 1], [2, 3]])).toBe(0)
++    expect(density(6, 3, 2)).toEqual({ perInteraction: 2, perDollar: 3 })
++    expect(density(6, 0, 0)).toEqual({ perInteraction: null, perDollar: null })
++    expect(settledAt([['a'], ['b'], ['c'], ['c']])).toBe(2)
++    expect(settledAt([['a'], ['a']])).toBe(0)
++    expect(settling([3, 3, 3, 1, 1, 1, 0, 0, 0])).toEqual({ early: 3, late: 0 })
++    for (const id of ['velocity-goal', 'velocity-accuracy', 'velocity-weights', 'density-interaction', 'density-dollar']) expect(metric(id)?.group, id).toBe('intelligence')
++  })
+ })
+diff --git a/src/brain/metrics.ts b/src/brain/metrics.ts
+index c5bfa91..e3ab096 100644
+--- a/src/brain/metrics.ts
++++ b/src/brain/metrics.ts
+@@ -9,8 +9,8 @@
+  */
+ import { GOALS, type MetricId } from '../admin/data/productGoals'
+ 
+-export type MetricGroup = 'wellness' | 'product' | 'cost' | 'brain'
+-export type MetricUnit = 'share' | 'count' | 'usd' | 'points' | 'brier'
++export type MetricGroup = 'wellness' | 'product' | 'cost' | 'brain' | 'intelligence'
++export type MetricUnit = 'share' | 'count' | 'usd' | 'points' | 'brier' | 'rate'
+ 
+ export interface BrainMetric {
+   id: string
+@@ -97,9 +97,82 @@ export const METRICS: BrainMetric[] = [
+     formula: 'Mean of (forecast − outcome)².', unit: 'brier', better: 'down', target: null,
+     targetFrom: 'No target; must beat the static guess', source: 'Every engagement, once real.', sim: 'Every simulated moment.',
+   },
++  /* causal intelligence (U308, J414): how fast the brain learns, and how much each interaction and each dollar moves the goal */
++  {
++    id: 'velocity-goal', name: 'Goal velocity', group: 'intelligence',
++    definition: 'How fast a person’s goal score climbs, chapter by chapter.',
++    formula: 'Least-squares slope of the running goal score against chapter number, per person; the run = mean over people with 3 or more chapters.',
++    unit: 'rate', better: 'up', target: null, targetFrom: 'No target: a direction, read against 0',
++    source: 'Every engagement and check-in, once real.', sim: 'The simulated goal score per chapter.',
++  },
++  {
++    id: 'velocity-accuracy', name: 'Accuracy velocity', group: 'intelligence',
++    definition: 'How fast the brain’s forecasts get better as chapters pass.',
++    formula: 'Least-squares slope of the forecast error (Brier) per 5-chapter band against the band’s middle chapter, × −10: Brier points removed per 10 chapters (above 0 = learning).',
++    unit: 'rate', better: 'up', target: null, targetFrom: 'No target: above 0 means it learns',
++    source: 'Every engagement, once real.', sim: 'Every simulated moment.',
++  },
++  {
++    id: 'velocity-weights', name: 'Weight velocity', group: 'intelligence',
++    definition: 'How much the AKP weights still move per chapter learned from. Falling = settling (converging).',
++    formula: 'Mean |change| of the AKP weights updated at each chapter, first third vs last third of the run; settled = the step after which the top 3 no longer change.',
++    unit: 'rate', better: 'down', target: null, targetFrom: 'No target: should fall over time',
++    source: 'Every chapter with a check-in, once real.', sim: 'Every simulated chapter.',
++  },
++  {
++    id: 'density-interaction', name: 'Uplift per interaction', group: 'intelligence',
++    definition: 'Mood points gained toward the goal for each moment the AI asked something of the person.',
++    formula: 'Sum of (after − before) on answered check-ins ÷ scored interactions (plays, answers, taps, ratings, changes).',
++    unit: 'points', better: 'up', target: null, targetFrom: 'No target agreed',
++    source: 'Check-ins and engagements, once real.', sim: 'The simulated check-ins and moments.',
++  },
++  {
++    id: 'density-dollar', name: 'Uplift per $ of AI', group: 'intelligence',
++    definition: 'Mood points gained toward the goal for each dollar of AI compute: every build must earn its uplift.',
++    formula: 'Sum of (after − before) on answered check-ins ÷ AI cost in $ (the cost model’s price per build).',
++    unit: 'points', better: 'up', target: null, targetFrom: 'No target agreed',
++    source: 'Check-ins and supplier bills, once real.', sim: 'The simulated check-ins and the cost model’s estimate.',
++  },
+ ]
+ 
+-export const METRIC_GROUP_LABEL: Record<MetricGroup, string> = { wellness: 'Wellness', product: 'Product MVP', cost: 'AI cost', brain: 'Brain' }
++/* ------------------------------------------------------------------ velocity and density (U308) */
++
++const r3 = (x: number) => Math.round(x * 1000) / 1000
++
++/** Least-squares slope of y against x; 0 with fewer than two distinct x. */
++export function slope(points: [number, number][]): number {
++  const n = points.length
++  if (n < 2) return 0
++  const mx = points.reduce((s, p) => s + p[0], 0) / n
++  const my = points.reduce((s, p) => s + p[1], 0) / n
++  const sxx = points.reduce((s, p) => s + (p[0] - mx) ** 2, 0)
++  if (sxx === 0) return 0
++  return r3(points.reduce((s, p) => s + (p[0] - mx) * (p[1] - my), 0) / sxx)
++}
++
++/** Density: uplift per interaction and per dollar (null when there is nothing to divide by). */
++export function density(uplift: number, interactions: number, usd: number): { perInteraction: number | null; perDollar: number | null } {
++  return { perInteraction: interactions ? r3(uplift / interactions) : null, perDollar: usd > 0 ? r3(uplift / usd) : null }
++}
++
++/** The first step after which the top list never changes again (its length when it changes at the last step). */
++export function settledAt(tops: string[][]): number {
++  const key = (t: string[]) => t.join('|')
++  if (!tops.length) return 0
++  const last = key(tops[tops.length - 1])
++  let i = tops.length - 1
++  while (i > 0 && key(tops[i - 1]) === last) i--
++  return i
++}
++
++/** Mean movement in the first and the last third of a series of per-step movements. */
++export function settling(moves: number[]): { early: number; late: number } {
++  const k = Math.max(1, Math.floor(moves.length / 3))
++  const avg = (xs: number[]) => (xs.length ? r3(xs.reduce((a, b) => a + b, 0) / xs.length) : 0)
++  return { early: avg(moves.slice(0, k)), late: avg(moves.slice(-k)) }
++}
++
++export const METRIC_GROUP_LABEL: Record<MetricGroup, string> = { wellness: 'Wellness', product: 'Product MVP', cost: 'AI cost', brain: 'Brain', intelligence: 'Causal intelligence' }
+ export const metric = (id: string) => METRICS.find((m) => m.id === id)
+ 
+ /** A value in the metric's unit, for display. */
+@@ -108,6 +181,7 @@ export function fmtMetric(m: BrainMetric, v: number | null): string {
+   if (m.unit === 'share') return `${Math.round(v * 100)}%`
+   if (m.unit === 'usd') return `$${v.toFixed(2)}`
+   if (m.unit === 'brier') return v.toFixed(3)
++  if (m.unit === 'rate') return `${v > 0 ? '+' : ''}${Math.round(v * 1000) / 1000}`
+   return `${Math.round(v * 10) / 10}`
+ }
+ 
