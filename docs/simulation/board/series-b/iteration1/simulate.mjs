@@ -22,6 +22,9 @@ import { PERSONAS } from '../../v4/personas.mjs'
 import { BAD_STATES } from '../../iteration2/badStates.mjs'
 import { SOURCES } from './sources.mjs'
 import { VOICES, ANSWERS, INTENT_OF, REALISM, pickLine } from './voices.mjs'
+// Iteration 3rd (J418): life events (assumption A-life) and how people really answer; used only under the 3rd's switches.
+import { lifeOf, activeOn, TELL_EXTRA, TELL_MAX } from '../iteration3/life.mjs'
+import { STYLE, DEFLECT, ASIDE, EVENT_MSG, typo, FORMATS, FACES, WORDS, bandOf, READING, ASK } from '../iteration3/voices3.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const v4 = resolve(here, '../../v4')
@@ -90,7 +93,20 @@ let SEED = 'iter1'
 //                    tuned): no persona rule reads a card, so this labelled rule is the only way a card can matter.
 //                    After a played chapter whose cards showed an insight the person had not seen before, the next
 //                    chapter's play chance is CARD_NEW higher; if every insight shown was one they had seen, CARD_REPEAT.
-let MODE = { every: false, cardEffect: false }
+let MODE = { every: false, cardEffect: false, life: false, real: false, formats: false, variety: false, once: false, agent: false }
+// Iteration 3rd (J418 / U311): six more switches, all off for Iterations 1st and 2nd (their files stay byte-identical).
+//   life      ASSUMPTION A-life (../iteration3/life.mjs, set before the first run): seeded life events per person that
+//             move the play chance, the mood before and the typed-answer chance on the days they are on. Reality: the
+//             control gets it too.
+//   real      how people really answer (../iteration3/voices3.mjs): non-answers, answering a different thing on event
+//             days, rare typos, late replies, and an unprompted message when an event starts. Content and timing only:
+//             new roll keys, no play or answer roll moves. Reality: the control gets it too.
+//   formats   the check-in asked in rotating formats (face, word, now and then a number); the brain reads a band.
+//   variety   AI replies as varied as the app's chat: a plan card, a weekly data card, ranking bars, titled insight
+//             cards, Apply / Review changes on the change message.
+//   once      an insight card shows an insight once, and again only when it changed (Iteration 2nd's lesson).
+//   agent     the Insight agent owns insights and known life events: card or hold, a shorter chapter, a reminder shift.
+export const CHANGED_BY = 2
 export const CARD_NEW = 0.04
 export const CARD_REPEAT = -0.02
 function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 }
@@ -228,7 +244,9 @@ function sheetOf(plan, ch, lead, akpsNow, offer) {
 // Without `lab` every line below behaves exactly as before (the --check proves it byte for byte).
 function run(P, plan, playbook, data = null, lab = null) {
   const map = mapPlan(plan)
-  const st = { tweaks: [], history: [], played: 0, day: 0, nextMinutes: null, nextLead: null, seen: new Set(), cardBoost: 0 }
+  const st = { tweaks: [], history: [], played: 0, day: 0, nextMinutes: null, nextLead: null, seen: new Set(), cardBoost: 0, told: new Set(), shown: new Map(), ci: 0, week: 0, lastLayer: null, ranked: 0 }
+  // Iteration 3rd: this person's life events under this seed (none unless MODE.life).
+  const LIFE = MODE.life ? lifeOf(P.id, roll) : []
   // Persona voice (J411 / U305, standing rule): with data sources (this run) the persona types from ./voices.mjs; the
   // control keeps Series A's two-line bank so it still equals iteration 2's control byte for byte. Same roll values,
   // so only words change; the note after a mood chip has its own roll key and changes no other roll.
@@ -241,11 +259,31 @@ function run(P, plan, playbook, data = null, lab = null) {
     return intent === 'feel' ? V.typed[sent] : ANSWERS[P.id][intent][sent]
   }
   const typedLine = (id, sent, r) => V ? pickLine(bankOf(id, sent), r, used) : P.bank.typed[sent][Math.floor(r * 2)]
-  const ratingReply = (b, aft, d, key) => {
-    const k = d >= 1 ? 'pos' : d <= -1 ? 'neg' : 'neu'
-    if (!V) return `${b} → ${aft} · ${P.bank.note[k]}`
-    return roll(`${key}|note`) < V.noteRate ? `${b} → ${aft} · ${pickLine(V.note[k], roll(`${key}|notetxt`), used)}` : `${b} → ${aft}`
+  // Iteration 3rd (MODE.real): a typed answer the way people really answer: a non-answer, something else that is going
+  // on (event days only), or the answer; then a rare typo and maybe a late reply. Own roll keys: nothing else moves.
+  const realTyped = (id, sent, r, key, evNow) => {
+    if (!MODE.real) return { t: typedLine(id, sent, r) }
+    const S = STYLE[P.id]
+    const rs = roll(`${key}|style`)
+    const aside = evNow.map((ev) => ASIDE[P.id]?.[ev.type]).find(Boolean)
+    let style = 'bank', t
+    if (rs < S.deflect) { style = 'deflect'; t = pickLine(DEFLECT[P.id], roll(`${key}|styletxt`), used) }
+    else if (aside && rs < S.deflect + S.aside) { style = 'aside'; t = pickLine(aside, roll(`${key}|styletxt`), used) }
+    else t = typedLine(id, sent, r)
+    const out = { t, ...(style !== 'bank' ? { style } : {}) }
+    if (roll(`${key}|typo`) < S.typo) { const ty = typo(t, roll(`${key}|typopos`)); if (ty !== t) { out.base = t; out.t = ty } }
+    return { ...out, ...lateOf(key) }
   }
+  const lateOf = (key) => (MODE.real && roll(`${key}|late`) < STYLE[P.id].late ? { late: 15 + Math.floor(roll(`${key}|latemin`) * 226) } : {})
+  const ratingReply = (b, aft, d, key, chip = `${b} → ${aft}`) => {
+    const k = d >= 1 ? 'pos' : d <= -1 ? 'neg' : 'neu'
+    if (!V) return `${chip} · ${P.bank.note[k]}`
+    return roll(`${key}|note`) < V.noteRate ? `${chip} · ${pickLine(V.note[k], roll(`${key}|notetxt`), used)}` : chip
+  }
+  // Iteration 3rd (A-life): the typed-answer chance on an event day.
+  const talkNow = (evNow) => (MODE.life && evNow.length ? r2(P.talk * evNow.reduce((t, ev) => t * ev.talk, 1)) : P.talk)
+  // Iteration 3rd (MODE.once): what each insight rule last showed, so a card shows it again only when it changed.
+  const markShown = (cd) => { for (const b of cd.brain ?? []) { const t = cd.lines.find((l) => insightNum(l) !== null) ?? cd.lines[0]; st.shown.set(b.rule, insightNum(t) ?? t) } }
   const chapters = []
   let end = null
   for (const c of plan.chapters) {
@@ -253,14 +291,48 @@ function run(P, plan, playbook, data = null, lab = null) {
     const next = plan.chapters.find((x) => x.n === ch + 1)
     const choice = lab?.choose ? lab.choose(P, plan, c, chapters) : null
     const lead = choice ? choice.lead : st.nextLead ?? c.lead
+    // Iteration 4th: a chosen lead from the wider pool is not in the plan's own leads; this chapter sees it as one.
+    const planC = choice?.akp ? { ...plan, leadAkps: { ...plan.leadAkps, [choice.lead]: choice.akp } } : plan
     let minutes = st.nextMinutes ?? c.minutes
     const brainFacts = { lead: c.lead, minutes: c.minutes, kind: c.kind, day: c.day, layer: c.layer, revisits: c.revisits }
     // Data sources (Series B): the brain decides on the recent signals before the chapter is offered.
     const bd = data ? brainDecide(P, data, c.day + st.day, minutes, st.history) : null
     if (bd && bd.doseDown !== null) minutes = bd.doseDown
     const remAt = bd ? bd.reminderAt : null
+    // Iteration 3rd: life events on the day this chapter is offered; whether the brain knows (told, or in a connected
+    // calendar); the Insight agent's answer (MODE.agent): a shorter chapter and, after a miss, a morning reminder.
+    const evNow = MODE.life ? activeOn(LIFE, c.day + st.day) : []
+    const evLog = []
+    const agentActs = []
+    let morning = false
+    if (evNow.length) {
+      for (const ev of evNow) {
+        if (st.told.has(ev.i)) continue
+        st.told.add(ev.i)
+        const calSeen = ev.cal && data?.consent?.['google-calendar'] === 'connected'
+        let said = null
+        if (MODE.real) {
+          const thrT = Math.min(TELL_MAX, r2(P.talk + TELL_EXTRA))
+          const rt = roll(`${P.id}|${ch}|evmsg|${ev.i}`)
+          if (rt < thrT) said = pickLine(EVENT_MSG[P.id][ev.type], roll(`${P.id}|${ch}|evmsg|${ev.i}|txt`), used)
+        }
+        if (!said && !calSeen) continue
+        const before = minutes
+        if (MODE.agent && ev.type !== 'good') {
+          minutes = Math.min(minutes, Math.max(3, Math.round(minutes / 2)))
+          agentActs.push({ action: 'plan', event: ev.type, why: `${said ? 'told' : 'in the calendar'}: ${ev.what}`, effect: before === minutes ? `already ${minutes} min` : `${before} → ${minutes} min` })
+          if (ev.type !== 'good' && ev.type !== 'deadline') { morning = true; agentActs.push({ action: 'reminder', event: ev.type, why: ev.what, effect: 'a reminder after a miss comes next morning, not in the evening' }) }
+        }
+        const ack = ev.type === 'good'
+          ? `That sounds nice. Your chapter is here if you want it today.`
+          : MODE.agent
+          ? (said ? `Got it. Today’s is shorter, ${minutes} min, and it can wait if it needs to.` : `Your calendar looks full this week (${ev.what.toLowerCase()}), so today’s is shorter: ${minutes} min.`)
+          : `Got it. Your chapter will be here when you are.`
+        evLog.push({ id: 'EV', slot: 1, window: 'Before', agent: MODE.agent ? 'Insight agent' : AGENTS.FC, ui: 'say', text: ack, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: the coach answers what the person said.' }, sys: `life event ${ev.type} (${said ? 'told' : 'calendar'})${MODE.agent ? ` → Insight agent: ${before} → ${minutes} min` : ''}`, event: { type: ev.type, what: ev.what, label: ev.label, from: ev.from, to: ev.to, known: said ? 'told' : 'calendar' }, ...(said ? { said, userFirst: true } : {}) })
+      }
+    }
     // The clash penalty stays a persona trait (Siti attends to nothing in the kids' bedtime); the brain's reminder time decides whether the reminder lands in it.
-    const clash = bd ? !!P.clash && clashes(routineOf(P), remAt) : !!P.clash
+    const clash = (bd ? !!P.clash && clashes(routineOf(P), remAt) : !!P.clash) && !morning
     const steered = { lead: lead !== c.lead ? lead : null, minutes: minutes !== c.minutes ? minutes : null }
     st.nextLead = null; st.nextMinutes = null
     const m = map[ch]
@@ -268,7 +340,7 @@ function run(P, plan, playbook, data = null, lab = null) {
     // A merged chapter runs every Before action of its business-owner chapters in order, then every After action.
     const inGroup = BO.filter((a) => group.includes(a.chapter))
     const acts = group.length > 1 ? [...inGroup.filter((a) => a.window === 'Before'), ...inGroup.filter((a) => a.window !== 'Before')] : inGroup
-    const akps = chapterAkps(plan, ch, lead, st.tweaks)
+    const akps = chapterAkps(planC, ch, lead, st.tweaks)
     const last = mood(st.history)
     const sent = last ? (last.after - last.before >= 1 ? 'pos' : last.after - last.before <= -1 ? 'neg' : 'neu') : 'neu'
     const v = { name: P.name, ch, lead, min: minutes, kind: c.kind, nch: next ? next.n : ch, nlead: next ? next.lead : 'maintenance', nmin: next ? next.minutes : '', bad: plan.bad.toLowerCase(), good: plan.good.toLowerCase() }
@@ -286,8 +358,11 @@ function run(P, plan, playbook, data = null, lab = null) {
       if (shiftWeek) p -= 0.15
       p = r2(clamp(p, 0.05, 0.97))
       const attempts = []
+      // Iteration 3rd (A-life): an event on the day of an attempt moves that attempt's chance.
+      const evP = (dayN) => (MODE.life ? r2(activeOn(LIFE, dayN).reduce((t, ev) => t + ev.play, 0)) : 0)
       for (let i = 0; i <= TOLERANCE_DAYS; i++) {
-        const pi = i === 0 ? p : r2(clamp(p + 0.05 - (clash ? 0.1 : 0), 0.05, 0.97))
+        const ep = evP(c.day + st.day + i)
+        const pi = i === 0 ? (ep ? r2(clamp(p + ep, 0.05, 0.97)) : p) : r2(clamp(p + 0.05 - (clash ? 0.1 : 0) + ep, 0.05, 0.97))
         const r = roll(`${P.id}|${ch}|play|${i}`)
         attempts.push({ day: c.day + st.day + i, p: pi, roll: r, ok: r < pi })
         if (r < pi) break
@@ -300,17 +375,33 @@ function run(P, plan, playbook, data = null, lab = null) {
       if (c.kind === 'deload') parts.push('+0.05 deload')
       if (shiftWeek) parts.push('−0.15 night-shift week')
       if (respPlay) parts.push(`${respPlay > 0 ? '+' : '−'}${Math.abs(respPlay).toFixed(2)} assumed response to the last chapter’s practice`)
+      if (MODE.life && LIFE.some((ev) => attempts.some((x) => x.day >= ev.from && x.day <= ev.to))) parts.push(`life event on an attempt day (A-life): ${LIFE.filter((ev) => attempts.some((x) => x.day >= ev.from && x.day <= ev.to)).map((ev) => `${ev.label} ${ev.play > 0 ? '+' : '−'}${Math.abs(ev.play).toFixed(2)}`).join(', ')}`)
       if (cardP) parts.push(`${cardP > 0 ? '+' : '−'}${Math.abs(cardP).toFixed(2)} assumed (A-card): ${cardP > 0 ? 'saw a new insight on a card' : 'saw only insights already seen'} last chapter`)
       return { p, attempts, ok, rule: parts.join(', ') + ` = ${p}; after a miss, a reminder next day at p ${clash ? '+0.05 −0.10 (reminder at kids’ bedtime)' : '+0.05'}${bd && P.clash && !clash ? ` (the brain moved the reminder to ${hhmm(remAt)}, outside the kids’ bedtime, so no clash)` : ''}; more than ${TOLERANCE_DAYS} missed days in a row (brain TOLERANCE_DAYS) ends the journey` }
     }
+    log.push(...evLog)
+    if (MODE.variety) {
+      // A plan card on the first chapter and when a new stage starts (from the plan itself), and a weekly card from the
+      // person's own connected sources once a journey week (example readings, simulated), before the chapter.
+      if (ch === 1 || (st.lastLayer && c.layer !== st.lastLayer)) log.push({ id: ch === 1 ? 'AI-plan' : 'AI-stage', slot: 1, window: 'Before', agent: AGENTS.AP, ui: 'plan', text: ch === 1 ? 'Here’s the plan I made for you.' : `New stage from today: ${c.layer}.`, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: `plan card (${ch === 1 ? 'start' : `stage ${c.layer}`})`, card: planCard(plan, ch === 1 ? null : c.layer) })
+      const wk = Math.floor((c.day + st.day - 1) / 7) + 1
+      if (data && wk > st.week && wk >= 2) {
+        const wc = weeklyCard(data, c.day + st.day)
+        if (wc) log.push({ id: 'AI-week', slot: 1, window: 'Before', agent: AGENTS.SC, ui: 'data', text: 'Here’s your week.', akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: `weekly data card (week ${wk - 1})`, card: wc })
+        st.week = wk
+      }
+    }
+    st.lastLayer = c.layer
     if (bd?.alreadyOk) log.push({ id: 'DS-ok', slot: 1, window: 'Before', agent: AGENTS.SC ?? 'State & Context', ui: 'say', text: bd.alreadyOk, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement from the brain’s “I’m already ok” check.' }, sys: 'data already-ok', brain: 'already-ok' })
     if (bd?.missing) {
       // Missing data adds a typed ask (the brain's rule); the persona answers it by the existing typed-question rule.
       asks++
       const r = roll(`${P.id}|${ch}|missing`)
-      const ok = r < P.talk
+      const talkM = talkNow(evNow)
+      const ok = r < talkM
       const e = { id: 'DS-missing', slot: 1, window: 'Before', agent: 'State & Context', ui: 'typed', text: bd.missing, akps: [], brain: 'missing' }
-      e.reply = ok ? { t: typedLine('DS-missing', sent, roll(`${P.id}|${ch}|missing|txt`)), kind: 'typed', rule: `typed question (data ask): answers if roll < talk ${P.talk}`, roll: r, thr: P.talk } : { t: null, kind: 'none', rule: `typed question (data ask): answers if roll < talk ${P.talk}`, roll: r, thr: P.talk }
+      const ruleM = `typed question (data ask): answers if roll < talk ${talkM === P.talk ? P.talk : `${P.talk} × life event = ${talkM}`}`
+      e.reply = ok ? { ...realTyped('DS-missing', sent, roll(`${P.id}|${ch}|missing|txt`), `${P.id}|${ch}|missing`, evNow), kind: 'typed', rule: ruleM, roll: r, thr: talkM } : { t: null, kind: 'none', rule: ruleM, roll: r, thr: talkM }
       e.sys = `data missing → typed ask → ${ok ? 'answered' : 'no reply'}`
       if (!ok) unansweredBefore++
       log.push(e)
@@ -320,6 +411,16 @@ function run(P, plan, playbook, data = null, lab = null) {
       let [ag, ui, tpl, opts] = T[a.id]
       const sayMore = false // Series B · Iteration 1 is a baseline: the original playbook, slot 1 stays typed.
       const e = { id: a.id, slot, window: a.window, agent: AGENTS[ag], ui, text: render(tpl, v, P.flip), akps: [] }
+      // Iteration 3rd (MODE.formats): the check-in asked in a rotating format instead of "Mood 0–10, before and after".
+      let fmt = null
+      if (MODE.formats && ui === 'rating' && !log.some((x) => x.ui === 'rating')) {
+        fmt = FORMATS[st.ci % FORMATS.length]
+        st.ci++
+        e.text = e.text.replace(/Mood 0–10, before and after\./, ASK[fmt])
+        e.format = fmt
+        if (fmt !== 'number') e.opts = fmt === 'face' ? FACES : WORDS
+      }
+      if (MODE.variety && ui === 'change') e.apply = true
       if (slot === 3) {
         e.akps = akps.filter((k) => k.src !== 'ch1graph').map((k) => k.id ?? k.name)
         e.sys = `confirm ch${ch} lead=${lead} min=${minutes} kind=${c.kind}${bd && bd.doseDown !== null ? ' (brain dose-down)' : ''}`
@@ -337,7 +438,8 @@ function run(P, plan, playbook, data = null, lab = null) {
       if (['say', 'next', 'insight', 'data', 'flip'].includes(ui)) {
         e.reply = { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }
         if (ui === 'next') { e.akps = next ? [plan.leadAkps[next.lead]?.id ?? next.lead] : []; e.sys = `queue ch${v.nch} lead=${v.nlead} min=${v.nmin}` }
-        if (ui === 'insight' || ui === 'data') e.card = card(st, plan, ui, bd)
+        if (ui === 'insight' || ui === 'data') e.card = card(st, planC, ui, bd)
+        if (e.card?.brain) markShown(e.card)
         if (ui === 'flip') e.sys = `flip ${plan.flip} at ch${ch}`
         if (!e.sys) e.sys = `${ui} a${a.id}`
         if (slot >= 4 && pl && !pl.ok) continue
@@ -347,11 +449,17 @@ function run(P, plan, playbook, data = null, lab = null) {
       asks++
       const r = roll(`${P.id}|${ch}|${a.id}`)
       let thr, ruleTxt, reply = null, more = null
-      if (ui === 'typed') { thr = P.talk; ruleTxt = `typed question: answers if roll < talk ${P.talk}` }
+      if (ui === 'typed') { thr = talkNow(evNow); ruleTxt = `typed question: answers if roll < talk ${thr === P.talk ? P.talk : `${P.talk} × life event = ${thr}`}` }
       else if (ui === 'chips') { thr = r2(clamp(P.tap - 0.07 * (asks - 1), 0.05, 0.97)); ruleTxt = `chips: answers if roll < tap ${P.tap} − 0.07 × ${asks - 1} earlier question(s) this chapter = ${thr}` }
       else if (ui === 'rating') { thr = P.tap; ruleTxt = `rating card: answers if roll < tap ${P.tap}` }
       else if (ui === 'change') { thr = P.tap; ruleTxt = `change sheet (max 3): taps if roll < tap ${P.tap}; which one: “Fewer words” if the persona prefers it and it is offered, else the option at index floor(roll2 × 4) (index 3 = keep as is)` }
       if (sayMore) ruleTxt += `; then “say more” (optional, never waited on): types if roll3 < talk ${P.talk}`
+      if (ui === 'rating' && MODE.formats) {
+        // Iteration 3rd: a merged chapter asks its one check-in once, answered or not; the playbook's later check-in
+        // actions fold into it (listed on the first, so they still count as reached) instead of asking again.
+        const first = log.find((x) => x.ui === 'rating')
+        if (first) { (first.folded ??= []).push(a.id); asks--; continue }
+      }
       if (ui === 'rating' && checkin) {
         // A merged chapter's later rating card shows the chapter's one check-in (the brain takes one per chapter).
         e.checkin = checkin
@@ -360,7 +468,9 @@ function run(P, plan, playbook, data = null, lab = null) {
         log.push(e); continue
       }
       const ok = r < thr
-      if (ui === 'typed' && ok) reply = typedLine(a.id, sent, roll(`${P.id}|${ch}|${a.id}|txt`))
+      let real = null
+      if (ui === 'typed' && ok) { real = realTyped(a.id, sent, roll(`${P.id}|${ch}|${a.id}|txt`), `${P.id}|${ch}|${a.id}`, evNow); reply = real.t }
+      else if (ok) real = lateOf(`${P.id}|${ch}|${a.id}`)
       if (ui === 'chips' && ok) reply = opts[Math.floor(roll(`${P.id}|${ch}|${a.id}|opt`) * opts.length)]
       if (sayMore && ok) {
         const r3 = roll(`${P.id}|${ch}|${a.id}|more`)
@@ -396,26 +506,52 @@ function run(P, plan, playbook, data = null, lab = null) {
         }
       }
       if (ui === 'rating' && ok) {
-        const b = clamp(Math.round(P.mood0 + P.gain * st.played + (roll(`${P.id}|${ch}|b`) - 0.5) * 2), 0, 10)
-        const respMood = lab ? lab.RESP_MOOD * lab.resp(P, plan.leadAkps[lead]?.id ?? lead) : 0
+        const evMood = MODE.life ? activeOn(LIFE, c.day + st.day).reduce((t, ev) => t + ev.mood, 0) : 0
+        const b = clamp(Math.round(P.mood0 + P.gain * st.played + (roll(`${P.id}|${ch}|b`) - 0.5) * 2) + evMood, 0, 10)
+        const respMood = lab ? lab.RESP_MOOD * lab.resp(P, planC.leadAkps[lead]?.id ?? lead) : 0
         const aft = clamp(Math.round(b + P.lift + respMood + (roll(`${P.id}|${ch}|d`) - 0.5) * 3), 0, 10)
         const d = aft - b
-        e.checkin = checkin = { before: b, after: aft }
-        reply = ratingReply(b, aft, d, `${P.id}|${ch}|${a.id}`)
-        st.history.push({ chapter: ch, before: b, after: aft, lead: plan.leadAkps[lead]?.id ?? lead })
+        if (fmt) {
+          // The brain records what was tapped: a number as is, a face or a word as its band's reading.
+          const rb = fmt === 'number' ? b : READING[bandOf(b)], ra = fmt === 'number' ? aft : READING[bandOf(aft)]
+          e.checkin = checkin = { before: rb, after: ra, format: fmt, felt: { before: b, after: aft } }
+          const shown = (x) => (fmt === 'face' ? FACES[bandOf(x)] : fmt === 'word' ? WORDS[bandOf(x)] : `${x}`)
+          reply = ratingReply(b, aft, d, `${P.id}|${ch}|${a.id}`, `${shown(b)} → ${shown(aft)}`)
+          st.history.push({ chapter: ch, before: rb, after: ra, lead: planC.leadAkps[lead]?.id ?? lead })
+        } else {
+          e.checkin = checkin = { before: b, after: aft }
+          reply = ratingReply(b, aft, d, `${P.id}|${ch}|${a.id}`)
+          st.history.push({ chapter: ch, before: b, after: aft, lead: planC.leadAkps[lead]?.id ?? lead })
+        }
       }
       if (ui === 'chips' && ok && a.id === '100') reply = opts[0]
-      e.reply = ok ? { t: more ? `${reply} · “${more}”` : reply, kind: ui === 'typed' ? 'typed' : 'tap', rule: ruleTxt, roll: r, thr } : { t: null, kind: 'none', rule: ruleTxt, roll: r, thr }
+      e.reply = ok ? { t: more ? `${reply} · “${more}”` : reply, kind: ui === 'typed' ? 'typed' : 'tap', rule: ruleTxt, roll: r, thr, ...(real ? Object.fromEntries(Object.entries(real).filter(([k]) => k !== 't')) : {}) } : { t: null, kind: 'none', rule: ruleTxt, roll: r, thr }
       e.sys = `${ui}${sayMore ? '+say more' : ''} a${a.id} → ${ok ? (more ? 'answered + said more' : 'answered') : 'no reply'}`
       if (!ok && slot <= 2) unansweredBefore++
       log.push(e)
     }
     // Iteration 2nd (MODE.every): the brain's insights reach a card in the chapter they fire in, after the chapter.
+    const held = []
     if (MODE.every && pl.ok && bd?.insights.length && !log.some((e) => e.card?.brain)) {
-      const e = { id: 'DS-insight', slot: 4, window: 'After', agent: AGENTS.FE, ui: 'insight', text: 'Something your data shows:', akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: 'data insight → card (Iteration 2nd: every new insight on a card)', brain: 'insight' }
-      e.card = { kind: 'insight', lines: bd.insights.map((i) => i.text), brain: bd.insights.map((i) => ({ rule: i.rule, trigger: i.triggerLabel, sources: i.sources })) }
-      const at = log.findIndex((x) => x.window === 'After')
-      if (at < 0) log.push(e); else log.splice(at, 0, e)
+      // MODE.once: an insight shows once, and again only when its number moved by CHANGED_BY or more (set before looking).
+      const fresh = MODE.once ? bd.insights.filter((i) => isFresh(st.shown, i)) : bd.insights
+      for (const i of bd.insights) if (!fresh.includes(i)) held.push(i.rule)
+      if (MODE.agent) { for (const i of fresh) agentActs.push({ action: 'card', rule: i.rule, why: st.shown.has(i.rule) ? 'changed since it was last shown' : 'new' }); for (const r of held) agentActs.push({ action: 'hold', rule: r, why: 'shown before and unchanged' }) }
+      if (fresh.length) {
+        const e = { id: 'DS-insight', slot: 4, window: 'After', agent: MODE.agent ? 'Insight agent' : AGENTS.FE, ui: 'insight', text: 'Something your data shows:', akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: MODE.once ? `data insight → card (Iteration 3rd: new or changed only${held.length ? `; held ${held.join(', ')}` : ''})` : 'data insight → card (Iteration 2nd: every new insight on a card)', brain: 'insight' }
+        e.card = { kind: 'insight', lines: fresh.map((i) => i.text), brain: fresh.map((i) => ({ rule: i.rule, trigger: i.triggerLabel, sources: i.sources })), ...(MODE.variety ? { title: titleOf(fresh[0].rule) } : {}) }
+        markShown(e.card)
+        const at = log.findIndex((x) => x.window === 'After')
+        if (at < 0) log.push(e); else log.splice(at, 0, e)
+      }
+    }
+    // MODE.variety: "What helps you most" bars after every sixth check-in, from the person's own check-ins (2+ leads).
+    if (MODE.variety && pl.ok && st.history.length >= 6 && st.history.length % 6 === 0 && st.history.length !== st.ranked) {
+      const cb = cardBase(st, planC, 'insight')
+      if (rankRows(cb.rows).length >= 2) {
+        st.ranked = st.history.length
+        log.push({ id: 'AI-rank', slot: 4, window: 'After', agent: AGENTS.FE, ui: 'insight', text: 'From your own check-ins so far:', akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: `ranking card after ${st.history.length} check-ins`, card: { ...cb, rows: rankRows(cb.rows), kind: 'ranking', title: 'What helps you most' } })
+      }
     }
     // ASSUMPTION A-card (MODE.cardEffect only): what the person saw this chapter sets next chapter's nudge.
     const seenNow = [...new Set(log.flatMap((e) => e.card?.brain?.map((b) => b.rule) ?? []))]
@@ -443,7 +579,7 @@ function run(P, plan, playbook, data = null, lab = null) {
     } else {
       end = { outcome: 'drop', ch, rule: `missed ${pl.attempts.length} days in a row (> brain TOLERANCE_DAYS ${TOLERANCE_DAYS}); ${pl.rule.split(';')[0]}` }
     }
-    const reminders = pl.attempts.slice(1).map((x, i) => ({ agent: AGENTS.RM, text: bd ? `Your chapter is waiting whenever you are. (sent at ${hhmm(remAt)}, day ${x.day})` : P.clash ? `Your chapter is waiting whenever you are. (sent at 21:00, day ${x.day})` : `Your chapter is waiting whenever you are. (day ${x.day})`, day: x.day, n: i + 1 }))
+    const reminders = pl.attempts.slice(1).map((x, i) => ({ agent: AGENTS.RM, text: morning ? `No rush. It’s here when you’re ready. (sent at 08:00, day ${x.day})` : bd ? `Your chapter is waiting whenever you are. (sent at ${hhmm(remAt)}, day ${x.day})` : P.clash ? `Your chapter is waiting whenever you are. (sent at 21:00, day ${x.day})` : `Your chapter is waiting whenever you are. (day ${x.day})`, day: x.day, n: i + 1 }))
     const asked = log.filter((x) => x.reply && x.reply.kind !== 'n/a')
     const answered = asked.filter((x) => x.reply.kind !== 'none')
     const boTitle = [...new Set(group.map((g) => BO.find((x) => x.chapter === g).chapterTitle))].join(' + ')
@@ -451,13 +587,13 @@ function run(P, plan, playbook, data = null, lab = null) {
       if (x.type === 'insight') {
         const shown = log.some((e) => e.card?.brain?.some((b) => b.rule === x.rule))
         const viaNew = log.some((e) => e.id === 'DS-insight' && e.card.brain.some((b) => b.rule === x.rule))
-        return { ...x, shown, effect: shown ? (viaNew ? 'Shown on an insight card after the chapter (Iteration 2nd)' : 'Shown on this chapter’s insight card') : MODE.every ? 'Not shown: the chapter was not played' : 'Not shown: the playbook has no insight card in this chapter' }
+        return { ...x, shown, effect: shown ? (viaNew ? 'Shown on an insight card after the chapter (Iteration 2nd)' : 'Shown on this chapter’s insight card') : held.includes(x.rule) ? 'Held: shown before and unchanged (Iteration 3rd: once, again only when it changes)' : MODE.every ? 'Not shown: the chapter was not played' : 'Not shown: the playbook has no insight card in this chapter', ...(held.includes(x.rule) ? { held: true } : {}) }
       }
       if (x.type === 'reminder') return { ...x, shown: reminders.length > 0, effect: `${x.effect}${reminders.length ? ` (${reminders.length} reminder${reminders.length === 1 ? '' : 's'} sent)` : ' (no reminder needed this chapter)'}` }
       return { ...x, shown: true }
     }) } : undefined
-    chapters.push({ n: ch, brain: brainFacts, steered, bo: m, boTitle, akps, log, reminders, play, steer: steerOut, asked: asked.length, answered: answered.length, cont: !end && ch < plan.flipChapter, ...(dataOut ? { data: dataOut } : {}), ...(choice ? { choice: choice.record } : {}) })
-    if (pl.ok) st.lastLeadId = plan.leadAkps[lead]?.id ?? lead
+    chapters.push({ n: ch, brain: brainFacts, steered, bo: m, boTitle, akps, log, reminders, play, steer: steerOut, asked: asked.length, answered: answered.length, cont: !end && ch < plan.flipChapter, ...(dataOut ? { data: dataOut } : {}), ...(choice ? { choice: choice.record } : {}), ...(evNow.length ? { life: evNow.map((ev) => ({ type: ev.type, what: ev.what, label: ev.label, from: ev.from, to: ev.to })) } : {}), ...(agentActs.length ? { agent: agentActs } : {}) })
+    if (pl.ok) st.lastLeadId = planC.leadAkps[lead]?.id ?? lead
     if (lab?.learn) lab.learn(P, chapters)
     if (end) break
     if (ch === plan.flipChapter) { end = { outcome: 'flip', ch, rule: `played the brain plan's StateFlip chapter (${plan.flipChapter})` }; break }
@@ -467,8 +603,9 @@ function run(P, plan, playbook, data = null, lab = null) {
 
 function card(st, plan, ui, bd = null) {
   // Series B: an insight card carries the brain's insight text when the signals gave one; a data card adds the signal summary.
-  if (ui === 'insight' && bd?.insights.length) return { kind: 'insight', lines: bd.insights.map((i) => i.text), brain: bd.insights.map((i) => ({ rule: i.rule, trigger: i.triggerLabel, sources: i.sources })) }
+  if (ui === 'insight' && bd?.insights.length) return { kind: 'insight', lines: bd.insights.map((i) => i.text), brain: bd.insights.map((i) => ({ rule: i.rule, trigger: i.triggerLabel, sources: i.sources })), ...(MODE.variety ? { title: titleOf(bd.insights[0].rule) } : {}) }
   const base = cardBase(st, plan, ui)
+  if (MODE.variety && base.kind === 'insight' && rankRows(base.rows).length >= 2) return { ...base, rows: rankRows(base.rows), kind: 'ranking', title: 'What helps you most' }
   if (ui === 'data' && bd?.summary.length) return { ...base, lines: [...base.lines.filter((l) => !/wearable readings are not simulated/.test(l)), ...bd.summary.map((l) => `${l} (simulated)`)], sources: bd.used }
   return base
 }
@@ -480,6 +617,57 @@ function cardBase(st, plan, ui) {
   for (const x of h) (by[x.lead] ??= []).push(x.after - x.before)
   const rows = Object.entries(by).map(([id, ds]) => ({ id, name: Object.values(plan.leadAkps).find((a) => a && a.id === id)?.name ?? id, avg: r2(ds.reduce((s, d) => s + d, 0) / ds.length), n: ds.length })).sort((a, b) => b.avg - a.avg)
   return { kind: 'insight', rows, lines: [`Helped most: ${rows[0].name} (${rows[0].id}), average +${rows[0].avg} over ${rows[0].n} check-in(s) (simulated).`] }
+}
+
+/* ---------- Iteration 3rd helpers (MODE.variety / MODE.once) ---------- */
+// Titles for the brain's insights, written like the app's own insight cards ("Less coffee, better sleep"). Plain, no
+// diagnosis: each passes the brain's own guard (assertNoDiagnosis) in the generator.
+export const INSIGHT_TITLE = {
+  'late-tasks': 'Open tasks, busy nights', 'late-events': 'Late plans, later nights', 'late-workout': 'Late workouts, slower nights',
+  'high-stress': 'A run of tense days', 'low-energy': 'A low-energy morning', 'poor-recovery': 'A slower recovery day',
+}
+/** Ranking bars only for practices with 2+ of the person's own check-ins (one check-in is not a ranking). */
+const rankRows = (rows) => (rows ?? []).filter((r) => r.n >= 2)
+const titleOf = (rule) => INSIGHT_TITLE[rule] ?? 'From your data'
+/** The first number in an insight's text (what "changed" is measured on), or null. */
+export const insightNum = (t) => { const m = /(\d+)/.exec(t); return m ? Number(m[1]) : null }
+/** New (never shown) or changed (its number moved by CHANGED_BY or more, or its text changed when it has no number). */
+export const isFresh = (shown, i) => {
+  if (!shown.has(i.rule)) return true
+  const was = shown.get(i.rule), now = insightNum(i.text)
+  return typeof was === 'number' && now !== null ? Math.abs(now - was) >= CHANGED_BY : was !== (now ?? i.text)
+}
+/** The plan as the app's plan card: from bad to good, chapters, and the first three blocks of leads (or a stage's). */
+function planCard(plan, layer) {
+  const chs = plan.chapters.slice(0, plan.flipChapter).filter((c) => !layer || c.layer === layer)
+  const blocks = []
+  for (const c of chs) { const b = blocks.at(-1); if (b && b.lead === c.lead) b.to = c.n; else blocks.push({ from: c.n, to: c.n, lead: c.lead }) }
+  return { kind: 'plan', title: layer ? `Stage: ${layer}` : 'Your plan', lines: [`From ${plan.bad.toLowerCase()} to ${plan.good.toLowerCase()}`], plan: { from: plan.bad, to: plan.good, chapters: plan.flipChapter, stage: layer, blocks: blocks.slice(0, 3), more: Math.max(0, blocks.length - 3) } }
+}
+/** The person's last 7 days from their connected sources: average and a 7-point line per signal (simulated). */
+function weeklyCard(data, dayN) {
+  const end = Date.parse(`${dateOf(dayN)}T00:00:00Z`)
+  const days = Array.from({ length: 7 }, (_, i) => new Date(end - (7 - i) * 86400000).toISOString().slice(0, 10))
+  const prevDays = Array.from({ length: 7 }, (_, i) => new Date(end - (14 - i) * 86400000).toISOString().slice(0, 10))
+  const ok = data.readings.filter((x) => data.consent[x.source] === 'connected')
+  const SIG = [
+    { signal: 'sleep.duration', label: 'Sleep', fmt: (v) => `${Math.floor(v / 60)} h ${Math.round(v % 60)} min`, agg: 'avg' },
+    { signal: 'calendar.late_events', label: 'Past 21:00', fmt: (v) => `${v} event${v === 1 ? '' : 's'}`, agg: 'sum' },
+    { signal: 'tasks.late_open', label: 'Tasks open at 23:00', fmt: (v) => `${v} night${v === 1 ? '' : 's'}`, agg: 'nights' },
+  ]
+  const metrics = []
+  for (const s of SIG) {
+    const of = (ds) => ds.map((d) => ok.find((x) => x.day === d && x.signal === s.signal)).filter(Boolean)
+    const cur = of(days), prev = of(prevDays)
+    if (cur.length < 3) continue
+    const agg = (xs) => (s.agg === 'avg' ? Math.round(xs.reduce((t, x) => t + x.value, 0) / xs.length) : s.agg === 'sum' ? xs.reduce((t, x) => t + x.value, 0) : xs.filter((x) => x.value >= 1).length)
+    const v = agg(cur), pv = prev.length >= 3 ? agg(prev) : null
+    const diff = pv === null ? null : v - pv
+    const change = diff === null ? 'first week of readings' : diff === 0 ? 'same as last week' : s.agg === 'avg' ? `${Math.abs(diff)} min ${diff > 0 ? 'more' : 'less'} than last week` : `${Math.abs(diff)} ${diff > 0 ? 'more' : 'fewer'} than last week`
+    metrics.push({ signal: s.signal, source: cur[0].source, label: s.label, value: s.fmt(v), change, spark: days.map((d) => ok.find((x) => x.day === d && x.signal === s.signal)?.value ?? null) })
+  }
+  if (!metrics.length) return null
+  return { kind: 'weekly', title: 'Your week', lines: [], label: 'Example readings · simulated', metrics, sources: [...new Set(metrics.map((m) => m.source))] }
 }
 
 /* ---------- engine check: iteration 1's plans + playbook through this engine reproduce Series A iteration 1 (docs/simulation/board/v4/sim.json; the app copy was deleted in U301) ---------- */
@@ -580,13 +768,24 @@ const target = resolve(root, 'src/admin/data/simulation/seriesB-iteration1.json'
  * overlap in time). */
 const respOf = (P, akpId) => responsiveness(roll(`resp|akp|${akpId}`), roll(`resp|${P.id}|${akpId}`))
 const leadsOfLayer = (plan, layer) => [...new Set(plan.chapters.filter((x) => x.layer === layer).map((x) => x.lead))].filter((l) => plan.leadAkps[l]?.id)
-function lab({ choose, reality, credit = 'lead-only' }) {
+// Iteration 4th (U312): `pool(P, plan, chapter)` widens the choice to more AKPs of the catalogue (null = the plan's own
+// leads, as before). The record then keeps the 10 highest draws in `cands` and every candidate id in `pool`.
+function lab({ choose, reality, credit = 'lead-only', pool = null }) {
   const L = new Learner(credit)
   const resp = reality ? respOf : () => 0
   const run1 = (P, plan, data) => run(P, plan, 'iter1', data, {
     RESP_MOOD, RESP_PLAY, resp,
     learn: (Pp, chapters) => L.learn({ id: Pp.id, chapters }, chapters.at(-1).n),
     choose: choose ? (Pp, pl, c) => {
+      const wide = pool ? pool(Pp, pl, c) : null
+      if (wide && wide.length >= 2) {
+        const ws = wide.map((a) => L.akps.get(a.id, a.name))
+        const t = AW.thompson(ws, (id) => [roll(`ts|${Pp.id}|${c.n}|${id}|1`), roll(`ts|${Pp.id}|${c.n}|${id}|2`)])
+        const akp = wide[ws.indexOf(t.pick)]
+        const best = AW.rank(ws)[0]
+        const top = [...t.draws].sort((x, y) => y.draw - x.draw).slice(0, 10)
+        return { lead: akp.name, akp: { id: akp.id, name: akp.name, family: akp.family, dim: akp.dim }, record: { cands: top, pool: wide.map((a) => a.id), pick: t.pick.id, playbook: pl.leadAkps[c.lead]?.id ?? null, explored: t.pick.id !== best.id, rule: `Thompson sampling over ${wide.length} AKPs (${pool.label}): one draw per candidate from its learned weight, highest draw leads` } }
+      }
       const leads = leadsOfLayer(pl, c.layer)
       if (leads.length < 2) return { lead: c.lead, record: { cands: [], pick: pl.leadAkps[c.lead]?.id ?? null, playbook: pl.leadAkps[c.lead]?.id ?? null, rule: 'one lead AKP for this layer: nothing to choose' } }
       const ws = leads.map((l) => L.akps.get(pl.leadAkps[l].id, pl.leadAkps[l].name))
@@ -598,7 +797,7 @@ function lab({ choose, reality, credit = 'lead-only' }) {
   })
   return { L, run1 }
 }
-const runArm = (opts) => {
+const runArmBase = (opts) => {
   const { L, run1 } = lab(opts)
   const ps = PERSONAS.map((P) => {
     const b = BAD_STATES[P.id]
@@ -612,7 +811,11 @@ const runArm = (opts) => {
 // 2nd can rebuild the variant under its own MODE and show it is the same. Called once below for Iteration 1st.
 // U309: the seeds (iter1 = the committed seed, first). Iteration 2nd uses the same list.
 const SEEDS = ['iter1', ...Array.from({ length: 19 }, (_, i) => `seed-${String(i + 2).padStart(2, '0')}`)]
-function buildVariant(ref) {
+function buildVariant(ref, opts = {}) {
+// Iteration 3rd / 4th: `pool` widens the choice (4th); `extra` adds measures the earlier files do not carry (distinct
+// AKPs led, pool size). Both absent for Iterations 1st and 2nd, so their files stay byte-identical.
+const { pool = null, extra = false } = opts
+const runArm = (o) => runArmBase({ ...o, pool })
 // The null check first: under the committed reality the variant must end exactly where Series B · Iteration 1 ended.
 const nul = runArm({ choose: true, reality: false })
 for (let i = 0; i < ref.length; i++) {
@@ -643,7 +846,8 @@ const armOut = (arm, label) => ({
   weights: { akps: weightsOut(arm.L.akps), agents: weightsOut(arm.L.agents) },
   trace: arm.L.trace,
 })
-const tableOf = () => Object.fromEntries(PERSONAS.map((P) => [P.id, Object.fromEntries(leadIds.map((id) => [id, respOf(P, id)]))]))
+const poolIds = pool ? [...new Set(PERSONAS.flatMap((P) => { const pl = PLANS[shapeKey(BAD_STATES[P.id])]; return pl.chapters.flatMap((c) => (pool(P, pl, c) ?? []).map((a) => a.id)) }))] : []
+const tableOf = () => { const ids = [...new Set([...leadIds, ...poolIds])].sort(); return Object.fromEntries(PERSONAS.map((P) => [P.id, Object.fromEntries(ids.map((id) => [id, respOf(P, id)]))])) }
 /* ---------- U309 (J415): measures of one arm, the same ones the board computes (learning.ts), compact ---------- */
 const r3 = (x) => Math.round(x * 1000) / 1000
 const measure = (arm, table) => {
@@ -654,6 +858,7 @@ const measure = (arm, table) => {
     flip: s.outcomes.flip, care: s.outcomes.care, drop: s.outcomes.drop, played: s.played, goal: s.goal, uplift: s.uplift,
     usd: s.usd, perDollar: s.density.perDollar, brier: s.brier, velocity: s.velocity.goal,
     leadResponse: LM.meanLeadResponse(out, table),
+    ...(extra ? { distinct: new Set(out.personas.flatMap((p) => p.chapters.filter((c) => c.play.ok).map((c) => c.akps.find((k) => k.src === 'lead')?.id).filter(Boolean))).size, poolMean: (() => { const xs = out.personas.flatMap((p) => p.chapters.filter((c) => c.choice).map((c) => (c.choice.pool ?? c.choice.cands).length)); return xs.length ? r3(xs.reduce((a, b) => a + b, 0) / xs.length) : 0 })() } : {}),
     ...(pk.choices ? { choices: pk.choices, topShare: pk.topShare, randomTopShare: pk.randomTopShare, chosen: pk.chosen, best: pk.best, random: pk.random, explored: pk.explored } : {}),
   }
 }
@@ -712,7 +917,7 @@ const vtarget = resolve(root, 'src/admin/data/simulation/seriesB-iteration1-vari
  * to the caller. */
 const ENGINE_ONLY = globalThis.__SIM_ENGINE_ONLY__ === true
 export const ENGINE = {
-  run, persona, dataOf, tally, summaryOf, buildVariant, mapPlan, bosOf, PLANS, shapeKey, PERSONAS, BAD_STATES, BO, AGENTS, T, LM, SEEDS, out, main, variantOut,
+  run, persona, dataOf, tally, summaryOf, buildVariant, mapPlan, bosOf, PLANS, shapeKey, PERSONAS, BAD_STATES, BO, AGENTS, T, LM, AW, SEEDS, out, main, variantOut, respOf, lab, roll: (k) => roll(k), Learner, RESP_MOOD, RESP_PLAY,
   setSeed: (s) => { SEED = s }, setMode: (m) => { MODE = { ...MODE, ...m } }, mode: () => ({ ...MODE }),
 }
 if (ENGINE_ONLY) {

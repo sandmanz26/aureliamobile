@@ -72,6 +72,20 @@ export const VALUES: IterationValue[] = [
     tip: 'Insights the brain made from data sources that reached a card the person saw (the next iteration’s hypothesis is to show them all).',
     read: (d) => { const t = decisionTally(d).find((x) => x.type === 'insight'); return t && t.fired ? { value: `${t.shown} of ${t.fired}` } : null },
   },
+  {
+    id: 'felt-uplift', label: 'Felt uplift', icon: 'uplift', better: 'up', since: 'U311',
+    tip: 'Mood points people felt on answered check-ins of chapters played (after − before). From Iteration 3rd the brain reads a face or a word as a band, so this can differ from Mood uplift; before that they are the same.',
+    read: (d) => {
+      let x = 0
+      for (const p of d.personas) for (const c of p.chapters) { const e = c.log.find((y) => y.ui === 'rating' && y.checkin && !y.reply?.rule.startsWith('merged')); if (c.play.ok && e?.checkin) { const f = e.checkin.felt ?? e.checkin; x += f.after - f.before } }
+      return { value: `${x > 0 ? '+' : ''}${x}`, sub: 'what people felt' }
+    },
+  },
+  {
+    id: 'distinct-akps', label: 'Distinct AKPs led', icon: 'other', better: 'up', since: 'U312',
+    tip: 'Different lead practices (AKPs) in the chapters played, all people together. Iteration 4th chooses from far more of the catalogue.',
+    read: (d) => ({ value: `${new Set(d.personas.flatMap((p) => p.chapters.filter((c) => c.play.ok).map((c) => c.akps.find((k) => k.src === 'lead')?.id).filter(Boolean))).size}`, sub: 'of 4,058 in the catalogue' }),
+  },
 ]
 
 export const valueById = (id: string) => VALUES.find((v) => v.id === id)

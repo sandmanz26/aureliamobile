@@ -48,6 +48,8 @@ export type SimItem =
   | { type: 'message'; key: string; message: Message; n?: number }
   | { type: 'build'; key: string; state: 'building' | 'ready'; title: string; status: string }
   | { type: 'card'; key: string; card: Card }
+  /** U311: the app's own Apply / Review changes card (ChapterCard) under a change message; `open` until answered. */
+  | { type: 'apply'; key: string; title: string; offer: { id: string; label: string; dim: Dim }[]; open: boolean }
   | { type: 'notice'; key: string; icon: 'play' | 'pause' | 'bell' | 'end'; text: string; tone?: 'clash' }
 
 /** What the phone shows at one moment of the replay; posted to the iframe as is. */
@@ -125,8 +127,10 @@ export function toItems(p: Persona, c: Chapter, steps: SimStep[], shown: number,
       case 'ai': {
         const e = s.e
         const opts = e.opts ?? (e.offer ? [...e.offer.map((o) => o.label), 'Keep as is'] : undefined)
-        items.push({ type: 'message', key, n: s.n, message: msg(e.text, answered ? undefined : opts) })
+        // U311: the Apply / Review changes card replaces the change message's chips.
+        items.push({ type: 'message', key, n: s.n, message: msg(e.text, answered || (e.apply && e.offer) ? undefined : opts) })
         if (e.card) items.push({ type: 'card', key: `${key}-card`, card: e.card })
+        if (e.apply && e.offer) items.push({ type: 'apply', key: `${key}-apply`, title: `Chapter ${c.n}`, offer: e.offer.map((o) => ({ id: o.id, label: o.label, dim: o.dim })), open: !answered })
         return
       }
       case 'user':

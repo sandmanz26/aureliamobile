@@ -50,7 +50,8 @@ describe('Iteration 2nd (U310)', () => {
     expect(run.assumption.note).toMatch(/ASSUMPTION, hidden from the brain/)
     expect(changedPeople(run, 'asIs')).toEqual([])
     const a = attribution(run, 'asIs')
-    expect(a.filter((r) => r.diff !== 0).map((r) => r.row.id)).toEqual(['seen'])
+    // U311 added rows Iteration 2nd does not measure (felt uplift): they read null, not a difference.
+    expect(a.filter((r) => r.diff !== 0 && r.diff !== null).map((r) => r.row.id)).toEqual(['seen'])
     expect(run.asIs.first.goal).toBe(-24.53)
     expect(run.asIs.first.usd).toBe(38.48)
     // Under the assumption, the honest result (not tuned): fewer chapters played, Maya stops earlier.
@@ -62,7 +63,7 @@ describe('Iteration 2nd (U310)', () => {
 
   it('has 20 seeds; as-is nothing but the cards differs under any seed', () => {
     expect(run.seeds.rows.map((r) => r.seed)).toEqual(['iter1', ...Array.from({ length: 19 }, (_, i) => `seed-${String(i + 2).padStart(2, '0')}`)])
-    for (const row of COMPARE_ROWS) {
+    for (const row of COMPARE_ROWS.filter((r) => r.get(run.asIs.first) !== null)) {
       const s = seedDiff(run, 'asIs', row)
       if (row.id === 'seen') expect(s.better).toBe(20)
       else expect([s.better, s.worse, s.same]).toEqual([0, 0, 20])
@@ -92,7 +93,8 @@ describe('Iteration 2nd (U310)', () => {
     expect(n.plan.slice(0, 5).map((x) => x.id)).toEqual(['real-replies', 'ai-variety', 'more-akps', 'life-events', 'insight-agent'])
     const akpIds = new Set(d2.personas.flatMap((p) => p.chapters.flatMap((c) => [...c.akps.flatMap((a) => (a.id ? [a.id] : [])), ...c.log.flatMap((e) => e.akps)])))
     expect(akpIds.size).toBe(52)
-    expect(n.ran).toBeNull()
+    // U311: Iteration 3rd has since run (the product owner's plan, not Stage C).
+    expect(n.ran).toMatch(/Iteration 3rd/)
     expect(nextFor('series-b-iteration-1').ran).toMatch(/Iteration 2nd/)
     // The AI's own ideas: "insights never reach the person" closes; the rest stay.
     const rules = (d: SimData) => overallIdeas(d, runLoop(d)).map((x) => x.rule)

@@ -45,8 +45,9 @@ describe('Series B · Iteration 1', () => {
   })
 
   it('keeps Series B only (Series A deleted) and opens on Iteration 2nd, with Iteration 1st selectable (U310)', async () => {
-    expect(ITERATIONS.map((x) => x.label)).toEqual(['Iteration 2nd', 'Iteration 1st'])
-    expect(DEFAULT_ITERATION.id).toBe('series-b-iteration-2')
+    // Newest first (U311 added Iteration 3rd); Iteration 1st, the baseline, stays last and selectable.
+    expect(ITERATIONS.map((x) => x.label).slice(-3)).toEqual(['Iteration 3rd', 'Iteration 2nd', 'Iteration 1st'])
+    expect(DEFAULT_ITERATION.id).toBe(ITERATIONS[0].id)
     const loaded = await DEFAULT_ITERATION.load()
     expect(loaded.series).toBe('B')
   })

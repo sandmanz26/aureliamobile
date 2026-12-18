@@ -141,6 +141,8 @@ export function stampChapter(p: Persona, c: Chapter, steps: SimStep[]): Stamp[] 
         at += 1
         return
       default:
+        // U311: a late reply lands that many minutes later, and what follows waits for it.
+        if (s.k === 'user' && s.late) at += s.late
         out.push({ day, at })
         at += s.k === 'user' || s.k === 'build' ? 1 : 0
     }

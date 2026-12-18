@@ -16,12 +16,29 @@ export type Outcome = 'flip' | 'care' | 'drop'
 export type Goal = 'sleep' | 'stress' | 'anxiety' | 'low-mood'
 
 export interface Akp { dim: Dim; id: string; name: string; src?: string }
-export interface Reply { t: string | null; kind: 'none' | 'n/a' | 'tap' | 'typed'; rule: string; roll?: number; thr?: number }
+export interface Reply {
+  t: string | null; kind: 'none' | 'n/a' | 'tap' | 'typed'; rule: string; roll?: number; thr?: number
+  /** Iteration 3rd (U311): how the answer reads: a non-answer, or something else going on (absent = an answer). */
+  style?: 'deflect' | 'aside'
+  /** Iteration 3rd: the line before a slip of the thumb (a typo was made in `t`). */
+  base?: string
+  /** Iteration 3rd: the reply came this many minutes later. */
+  late?: number
+}
 /** Iteration 2's chips-with-say-more: the optional typed add-on, rolled after a chip was tapped. */
 export interface SayMore { roll: number; thr: number; typed: boolean }
+/** Iteration 3rd (U311): one signal of the weekly data card (simulated example readings). */
+export interface WeekMetric { signal: string; source: string; label: string; value: string; change: string; spark: (number | null)[] }
 export interface Card {
-  kind: 'data' | 'insight'
+  /** U311 adds ranking ("What helps you most" bars), weekly (data-source week) and plan (the plan card). */
+  kind: 'data' | 'insight' | 'ranking' | 'weekly' | 'plan'
   lines: string[]
+  /** U311: the card's title, as the app's own cards have ("Open tasks, busy nights", "What helps you most"). */
+  title?: string
+  /** U311: a label such as “Example readings · simulated”. */
+  label?: string
+  metrics?: WeekMetric[]
+  plan?: { from: string; to: string; chapters: number; stage: string | null; blocks: { from: number; to: number; lead: string }[]; more: number }
   series?: number[][]
   rows?: { id: string; name: string; avg: number; n: number }[]
   /** Series B: the brain's insights this card carries (rule id, the bad-state trigger it points at, the sources). */
@@ -42,8 +59,19 @@ export interface LogEntry {
   opts?: string[]
   offer?: { label: string; id: string; name: string; dim: Dim }[]
   swap?: { id: string; name: string; dim: Dim }
-  checkin?: { before: number; after: number }
+  /** From U311 a check-in may carry its format and, for a face or a word, what the person felt (the brain reads the band). */
+  checkin?: { before: number; after: number; format?: CheckinFormat; felt?: { before: number; after: number } }
   card?: Card
+  /** U311: how the check-in was asked, and the playbook check-ins folded into it in a merged chapter. */
+  format?: CheckinFormat
+  folded?: string[]
+  /** U311: the change message shows the app's Apply / Review changes card. */
+  apply?: boolean
+  /** U311: the person wrote first (an unprompted message); `text` is the coach's answer to it. */
+  said?: string
+  userFirst?: boolean
+  /** U311: the life event this message is about, and how the brain knew (told, or in the calendar). */
+  event?: { type: string; what: string; label: string; from: number; to: number; known: 'told' | 'calendar' }
   /** Iteration 2: this was a typed question and is now chips with an optional “say more” field. */
   sayMore?: boolean
   more?: SayMore
@@ -55,6 +83,9 @@ export interface LogEntry {
   trial?: Akp[]
 }
 /** One row of the change sheet. `basis` / `from` say where in the brain it came from. */
+export type CheckinFormat = 'number' | 'face' | 'word'
+/** U311: an action of the Insight agent in a chapter. */
+export interface AgentAction { action: 'card' | 'hold' | 'plan' | 'reminder'; rule?: string; event?: string; why: string; effect?: string }
 export interface SheetItem { id: string; name: string; dim: Dim; label?: string; replaces?: { id: string; name: string } | null; basis?: string; from?: string }
 /**
  * J408 (the business owner: the sheet lets the person choose from the AKPs our AI recommends, in the context of the
@@ -87,6 +118,8 @@ export interface BrainDecision {
   trigger?: string | null
   stale?: string[]
   selfReport?: string
+  /** U311: an insight held back because it was shown before and has not changed. */
+  held?: boolean
 }
 export interface ChapterData { day: number; date: string; used: string[]; ignored: string[]; decisions: BrainDecision[] }
 /** The business-owner chapter a brain chapter carries; `bos` when a short stage merges several into one (iteration 2). */
@@ -107,6 +140,9 @@ export interface Chapter {
   cont: boolean
   /** Series B: the brain's data-source decisions before this chapter. */
   data?: ChapterData
+  /** U311: life events on the day this chapter was offered (assumption A-life), and the Insight agent's actions. */
+  life?: { type: string; what: string; label: string; from: number; to: number }[]
+  agent?: AgentAction[]
 }
 export interface Persona {
   id: string
@@ -241,6 +277,12 @@ export const MODULES = {
   vsBaseline: { label: 'Against the previous iteration', tab: 'results', since: 'U310' },
   expectedActual: { label: 'Expected vs actual', tab: 'results', since: 'U310' },
   loopMath: { label: 'Loop & math', tab: 'math', since: 'U308' },
+  safety: { label: 'Safety line', tab: 'results', since: 'U311' },
+  replyVariety: { label: 'How the exchanges read', tab: 'results', since: 'U311' },
+  ablations: { label: 'Each change alone', tab: 'results', since: 'U311' },
+  insightAgent: { label: 'Insight agent', tab: 'results', since: 'U311' },
+  lifeEvents: { label: 'Life events', tab: 'data', since: 'U311' },
+  improvement: { label: 'Improvement test', tab: 'results', since: 'U312' },
 } as const satisfies Record<string, { label: string; tab: SimTab; since: string }>
 export type ModuleId = keyof typeof MODULES
 export const MODULE_IDS = Object.keys(MODULES) as ModuleId[]
@@ -280,18 +322,56 @@ export type IterationChanges = { baseline: true; note: string } | { baseline?: f
 
 /** Sections only an iteration run against a baseline has (U310): Iteration 1st was the baseline, so it reads "not measured". */
 const AGAINST_BASELINE: ModuleId[] = ['vsBaseline', 'expectedActual']
+/** Sections Iteration 3rd added (U311) and the one Iteration 4th added (U312): earlier iterations read "not measured". */
+const NEW_IN_3: ModuleId[] = ['safety', 'replyVariety', 'ablations', 'insightAgent', 'lifeEvents']
+const NEW_IN_4: ModuleId[] = ['improvement']
 const ALL_METRICS = ['felt', 'stateflip', 'mood-change', 'goal-score', 'activation', 'd7', 'd30', 'chapters-week', 'cost-chapter', 'cost-flip', 'right-calls', 'brier', 'velocity-goal', 'velocity-accuracy', 'velocity-weights', 'density-interaction', 'density-dollar']
 const ALL_VALUES = ['stateflips', 'goal-score', 'mood-uplift', 'typed-answered', 'cost-chapter', 'uplift-dollar', 'prediction', 'insights-seen']
+/** U311 / U312: values readable from any run's data, first reported by Iteration 3rd and 4th. */
+const VALUES_3 = [...ALL_VALUES, 'felt-uplift', 'distinct-akps']
 const variant1 = () => import('./seriesB-iteration1-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile)
 
 export const ITERATIONS: IterationEntry[] = [
+  {
+    id: 'series-b-iteration-3',
+    label: 'Iteration 3rd',
+    ran: '18 Dec 2026 · 20 seeds',
+    model: 'Five changes at once: real exchanges, varied AI replies, life events, insight once, an Insight agent.',
+    detail: 'The product owner’s plan for Iteration 3rd, approved to run all at once. Control: Iteration 2nd’s product under Iteration 3rd’s reality (the same people, life events, ways of answering, sources, plans, rules, scoring, cost model, learning loop and 20 seeds). Each change is also run alone against the control, because five changes at once make attribution unclear. Two realities: our rules plus life events (A-life), and the same with A-card. The learned-weights variant was re-run under it and now differs, so it has its own file.',
+    modules: MODULE_IDS.filter((m) => !NEW_IN_4.includes(m)),
+    metrics: ALL_METRICS,
+    values: VALUES_3,
+    load: () => import('./seriesB-iteration3.json?raw').then((m) => JSON.parse(m.default) as SimData),
+    variant: () => import('./seriesB-iteration3-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile),
+    changes: {
+      against: 'series-b-iteration-2',
+      changed: [
+        { icon: 'change', text: 'a · Real exchanges', tip: 'People answer like people: “idk”, “pass”, something else going on instead of the answer (on life-event days), a rare typo, a reply hours later, an unprompted “kid has a fever, not tonight”. And the coach asks the check-in like a real coach, in rotating formats (a face, a word, now and then a number) instead of “Mood 0–10, before and after” every chapter; the brain reads a face or a word as a band. Persona answers still fit the question and the voice (tests).' },
+        { icon: 'change', text: 'b · AI replies as varied as the app’s chat', tip: 'A plan card (Maya: “From bad sleep to good sleep, 32 short chapters; Ch. 1 Respiratory Awareness …”), a weekly data card with the app’s own sparkline chips and an “Example readings · simulated” label, “What helps you most” bars from the person’s own check-ins, titled insight cards (“Open tasks, busy nights”) and the app’s Apply / Review changes card. Numbers only from the run; every text passed the brain’s diagnosis guard.' },
+        { icon: 'change', text: 'c · Life events', tip: 'The business owner’s idea: 2 or 3 events per person from their story (deadline week, travel, a sick child, a cold, a rota change, bad news, a good day), placed by the seed. Their effects are assumption A-life, set before looking; the control lives through the same events.' },
+        { icon: 'change', text: 'd · An insight once, again only when it changes', tip: 'Iteration 2nd’s lesson: Maya saw the same insight in most chapters. Now an insight shows once, and again only when its number moved by 2 or more.' },
+        { icon: 'change', text: 'e · Insight agent', tip: 'One agent owns turning insights and known life events into actions: show or hold a card, a shorter chapter on a hard day, a morning reminder after a miss. Scored like the other agents, on what follows each action.' },
+        { icon: 'assumption', text: 'Two new labelled assumptions', tip: 'A-life (life events and their effects) and A-voice (how people answer: content and timing only, proven by a null check under all 20 seeds). A-card from Iteration 2nd is kept as the second reality.' },
+        { icon: 'engine', text: 'Shared engine: six more switches', tip: 'All off for Iterations 1st and 2nd, whose files stay byte-identical (checked by both generators).' },
+      ],
+      added: [
+        { icon: 'module', text: 'Each change alone (ablations)', tip: 'Results: each change alone vs the control over 20 seeds, so the five changes can be told apart.' },
+        { icon: 'module', text: 'How the exchanges read', tip: 'Results: check-in formats, card kinds, real answers, late replies and unprompted messages.' },
+        { icon: 'module', text: 'Insight agent score', tip: 'Results: the agent’s actions (card, hold, shorter chapter, reminder) with their ± points.' },
+        { icon: 'module', text: 'Safety line · Life events', tip: 'Results: guard passed, referral intact. Data used: each person’s events on the journey’s days.' },
+        { icon: 'value', text: 'Felt uplift · Distinct AKPs led', tip: 'Felt uplift: the mood people felt (the brain may read a band). Distinct AKPs: lead practices played. Readable from any run.' },
+        { icon: 'module', text: 'Phone: plan, weekly, ranking, insight, Apply cards', tip: 'The phone renders the new replies with the app’s own parts where they exist (ChapterCard, ProactiveMessage’s MetricChip, Progress insight card) and the person’s unprompted and late messages.' },
+      ],
+      same: ['10 personas, voices and answer banks', 'Data sources and signals', 'Plans and playbook', 'Persona play and answer rules', 'Scoring and cost model', 'Learning loop', 'Seeds: iter1 + 19', '52-AKP pool'],
+    },
+  },
   {
     id: 'series-b-iteration-2',
     label: 'Iteration 2nd',
     ran: '18 Dec 2026 · 20 seeds',
     model: 'One change: every new insight on a card.',
     detail: 'Iteration 1st with one change: when the brain has a new insight, the chapter’s After window shows it on an insight card, in every chapter it fires, instead of only in the playbook’s few insight-card chapters. Same personas, voices, sources, seeds, plans, rules, scoring, cost model and learning loop. No persona rule reads a card, so it is reported twice: as our rules are (outcomes cannot move) and under a labelled assumption set before looking (A-card). The learned-weights variant re-run under it is identical to Iteration 1st’s (checked), so the Learning tab shows that file.',
-    modules: MODULE_IDS,
+    modules: MODULE_IDS.filter((m) => !NEW_IN_3.includes(m) && !NEW_IN_4.includes(m)),
     metrics: ALL_METRICS,
     values: ALL_VALUES,
     load: () => import('./seriesB-iteration2.json?raw').then((m) => JSON.parse(m.default) as SimData),
@@ -319,7 +399,7 @@ export const ITERATIONS: IterationEntry[] = [
     ran: '18 Dec 2026 · seed “iter1”',
     model: 'First run with data sources (watch, calendar, to-dos).',
     detail: 'Baseline: the bad-state brain (planForBadState), the business owner’s original playbook (slot 1 typed), and data sources as the new input: each persona’s connected sources (our assumption), simulated signals, and decideFromSignals every chapter. Recorded until 18 Dec 2026 as “Series B · Iteration 1” (same run, same id and files).',
-    modules: MODULE_IDS.filter((m) => !AGAINST_BASELINE.includes(m)),
+    modules: MODULE_IDS.filter((m) => !AGAINST_BASELINE.includes(m) && !NEW_IN_3.includes(m) && !NEW_IN_4.includes(m)),
     metrics: ALL_METRICS,
     values: ALL_VALUES,
     load: () => import('./seriesB-iteration1.json?raw').then((m) => JSON.parse(m.default) as SimData),
@@ -437,7 +517,7 @@ export function akpsReceived(p: Persona): number {
 
 export type Step =
   | { k: 'ai'; n: number; e: LogEntry }
-  | { k: 'user'; text: string; kind: 'tap' | 'typed' }
+  | { k: 'user'; text: string; kind: 'tap' | 'typed'; late?: number }
   | { k: 'silent' }
   | { k: 'reminder'; text: string }
   | { k: 'player'; lead: string; minutes: number; ok: boolean; day: number; tries: number }
@@ -454,12 +534,16 @@ export function thread(p: Persona, c: Chapter): Step[] {
   let n = 0
   const pushReply = (e: LogEntry) => {
     if (!isAsk(e)) return
-    if (answeredOk(e.reply)) out.push({ k: 'user', text: e.reply!.t ?? '', kind: e.reply!.kind as 'tap' | 'typed' })
+    if (answeredOk(e.reply)) out.push({ k: 'user', text: e.reply!.t ?? '', kind: e.reply!.kind as 'tap' | 'typed', ...(e.reply!.late ? { late: e.reply!.late } : {}) })
     else out.push({ k: 'silent' })
   }
   const before = c.log.filter((e) => e.window === 'Before')
   const after = c.log.filter((e) => e.window === 'After')
-  for (const e of before) { out.push({ k: 'ai', n: ++n, e }); pushReply(e) }
+  for (const e of before) {
+    // U311: the person wrote first; the coach's message answers it.
+    if (e.userFirst && e.said) out.push({ k: 'user', text: e.said, kind: 'typed' })
+    out.push({ k: 'ai', n: ++n, e }); pushReply(e)
+  }
   for (const r of c.reminders) out.push({ k: 'reminder', text: r.text })
   const lastTry = c.play.attempts[c.play.attempts.length - 1]
   out.push({ k: 'player', lead: c.steered.lead ?? c.brain.lead, minutes: c.play.minutes, ok: c.play.ok, day: lastTry?.day ?? c.brain.day, tries: c.play.attempts.length })
@@ -475,4 +559,7 @@ export function thread(p: Persona, c: Chapter): Step[] {
  * J415 (product owner): "Series B · Iteration 1" is shown as "Iteration 1st". The committed JSON keeps its old strings
  * (so the generator's --check stays byte-identical); text read from it passes through here before it is shown.
  */
-export const displayRunName = (s: string) => s.replace(/Series B · Iteration 1/g, 'Iteration 1st').replace(/Series B · Iteration 2/g, 'Iteration 2nd')
+export const displayRunName = (s: string) => s.replace(/Series B · Iteration 1(?!\d)/g, 'Iteration 1st').replace(/Series B · Iteration 2(?!\d)/g, 'Iteration 2nd')
+
+/** U311: how a check-in reply reads in the format it was asked in (the chip itself). */
+export const FORMAT_LABEL: Record<CheckinFormat, string> = { number: 'Number 0–10', face: 'Face scale', word: 'A word' }

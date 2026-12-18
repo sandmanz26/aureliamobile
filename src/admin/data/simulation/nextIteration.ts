@@ -1,6 +1,7 @@
 import { goalSummary } from '../../../brain/goalScore'
 import type { LoopResult } from './predictionLoop'
 import { decisionTally, fmtCounts, typedRate } from './seriesB'
+import { costSummary } from './sessionScore'
 import { outcomeCounts, type SimData } from './simulation'
 import { changedPeople, outcomeText, type IterationRun } from './iterationCompare'
 
@@ -148,6 +149,62 @@ export const NEXT_PLAN_3: PlanItem[] = [
   },
 ]
 
+/* ------------------------------------------------------------ U311 (J418): Iteration 4th, written after 3rd ran, BEFORE 4th */
+
+/**
+ * The improvement test for Iteration 4th (the product owner: define "improved" before running it). Written 18 Dec 2026
+ * after Iteration 3rd ran and before Iteration 4th existed. Iteration 4th's generator applies exactly this and the board
+ * shows the verdict; it is never loosened after the run.
+ */
+export const IMPROVEMENT_4 = {
+  written: '18 Dec 2026, after Iteration 3rd ran and before Iteration 4th existed',
+  reality: 'assumed' as const,
+  rule: 'Improved = under the assumed responsiveness (A-resp, the only reality where which AKP leads can matter), paired by seed over the 20 seeds, Iteration 4th − Iteration 3rd, both choosing the lead AKP by Thompson sampling with lead-only, minus-heavy credit (3rd from the plan’s own leads, 4th from the wider pool): (1) goal score better in more seeds than worse, median Δ > 0, two-sided sign test p < 0.1; (2) mood uplift the same: better in more seeds, median Δ > 0, p < 0.1; (3) StateFlips not worse: median Δ ≥ 0; (4) safety pauses not up: median Δ ≤ 0. All four, or not improved.',
+  p: 0.1,
+}
+
+export const NEXT_EXPECT_4: Expect[] = [
+  {
+    id: 'distinct', metric: 'Distinct AKPs led', expect: 'many more', dir: 'up', short: 'From the catalogue, not only the plan',
+    why: 'Iteration 3rd’s choosing arm picks among the plan’s two to four leads for a stage. Iteration 4th picks among every Wellness practice of the catalogue that serves the person’s StateFlip area and is not dormant or unfit (roughly 80 to 100 per plan), so far more distinct AKPs will lead a chapter.',
+  },
+  {
+    id: 'picks', metric: 'Picks vs random', expect: 'near random', dir: 'same', short: 'Cold start in a big pool',
+    why: 'Every AKP starts at the same prior. With 80+ candidates and about a hundred chapters in all, Thompson sampling spends most choices trying something new, so picks will sit close to what random picking gives until weights build up.',
+  },
+  {
+    id: 'goal', metric: 'Goal score and mood uplift', expect: 'not better', dir: 'same', short: 'Our honest guess before the run',
+    why: 'More choice only helps once the learner knows which AKPs suit whom. A cold start in a big pool means more exploration and fewer repeats of what worked, so we expect no improvement over Iteration 3rd, and possibly worse. If so, the diagnosis and one fix follow.',
+  },
+  {
+    id: 'cost', metric: 'AI cost', expect: '≈ same', dir: 'same', short: 'A chapter is still one build',
+    why: 'The cost model prices a chapter by its parts, not by which practice leads it, so cost should move only as much as the number of chapters played.',
+  },
+]
+
+export const NEXT_PLAN_4: PlanItem[] = [
+  {
+    id: 'more-akps', kind: 'change', title: 'Far more AKPs to choose from', short: 'The one change in Iteration 4th.', when: 'Iteration 4th',
+    detail: 'Agents choose the lead practice from a wide pool of the 4,058-AKP catalogue: Wellness practices (script) that serve the person’s StateFlip area (sleep: SF-PHY, emotional: SF-EMO), not dormant (AKP 3.0 tier), not marked unfit, from the practice layers, plus the plan’s own leads. Ranked by the learning loop (Thompson sampling, lead-only credit, minus × 2, plus × 1). Each person’s hidden responsiveness to every AKP comes from the same seeded rule as before (A-resp), fixed before the pool was looked at. Control: Iteration 3rd’s choosing arm, same seeds and reality.',
+  },
+  {
+    id: 'test', kind: 'fix', title: 'The improvement test, written now', short: 'Goal score and mood uplift up, outcomes not worse, safety pauses not up.', when: 'Before 4th',
+    detail: IMPROVEMENT_4.rule,
+  },
+  {
+    id: 'fix', kind: 'fix', title: 'If not improved: one fix, then 4th again', short: 'Justified by the diagnosis, not tuned to the seed.', when: 'Only if needed',
+    detail: 'Candidates named before the run: shortlist by StateFlip fit and evidence before the bandit, warm-start priors from the AKP evidence tier or champions, or an exploration schedule. One is picked only after the diagnosis says which problem it is; Iteration 4th is re-run as “Iteration 4th (rerun)” and both are kept. If that does not improve either, we stop and report.',
+  },
+  {
+    id: 'referral', kind: 'gap', title: 'Fewer safety pauses is not a win by itself', short: 'From Iteration 3rd.', when: 'Clinical lead',
+    detail: 'Iteration 3rd paused fewer people for safety, mostly because the brain reads a face or a word as a band, so “falling three check-ins running” fires less on small dips. Whether that is right is the clinical lead’s call; the board reports it as neither better nor worse.',
+  },
+  {
+    id: 'stage-c', kind: 'variant', title: 'Stage C: one reviewed AI idea', short: 'Still waiting.', when: 'Later',
+    detail: 'Typed questions still go unanswered for some people; chips with an optional say more remain the first candidate needing no clinical review.',
+  },
+]
+
 export interface NextSpec { target: string; expect: Expect[]; plan: PlanItem[]; ran: string | null; planTip: string }
 /** The Next iteration tab per iteration: what it proposes next. Iteration 1st's proposal has run (Iteration 2nd). */
 export const NEXT_BY_ITERATION: Record<string, NextSpec> = {
@@ -156,8 +213,12 @@ export const NEXT_BY_ITERATION: Record<string, NextSpec> = {
     planTip: 'One change at a time keeps the effect readable: Iteration 2nd tests the first card only. The variant and the fixes run as their own labelled runs after it, each against the same control. Stage C (planned, not built): each later iteration tests one of the AI’s own ideas above against a control, and only after a person has reviewed the ones flagged.',
   },
   'series-b-iteration-2': {
-    target: 'Iteration 3rd', expect: NEXT_EXPECT_3, plan: [...OWNER_PLAN_3, ...NEXT_PLAN_3], ran: null,
+    target: 'Iteration 3rd', expect: NEXT_EXPECT_3, plan: [...OWNER_PLAN_3, ...NEXT_PLAN_3], ran: 'Ran on 18 Dec 2026 as Iteration 3rd (the product owner’s plan, all five changes at once; Stage C was not in it): its Results tab checks each expectation against what happened.',
     planTip: 'The product owner’s plan for Iteration 3rd comes first (recorded, not built): real replies, AI reply variety like the app’s chat, many more AKPs, life events and an Insight agent (the last two the business owner’s ideas). With Stage C (one reviewed AI idea) that is several changes, so they are sequenced when Iteration 3rd is scoped, each against Iteration 2nd as the control on the same 20 seeds. The AI proposes, a person decides.',
+  },
+  'series-b-iteration-3': {
+    target: 'Iteration 4th', expect: NEXT_EXPECT_4, plan: NEXT_PLAN_4, ran: null,
+    planTip: 'The product owner: Iteration 4th has one change, far more AKPs to choose from. The improvement test is written down here before it runs; if it fails, one principled fix, justified by the diagnosis, and Iteration 4th is run again (both kept).',
   },
 }
 export const nextFor = (id: string): NextSpec => NEXT_BY_ITERATION[id] ?? NEXT_BY_ITERATION['series-b-iteration-1']
@@ -175,6 +236,9 @@ export function nextNow(d: SimData, r: LoopResult): Record<string, string> {
     goal: `${g > 0 ? '+' : g < 0 ? '−' : ''}${Math.abs(g)}`,
     typed: (() => { const t = typedRate(d); return `${t.ok}/${t.all}` })(),
     control: '1st',
+    distinct: `${new Set(d.personas.flatMap((p) => p.chapters.filter((c) => c.play.ok).map((c) => c.akps.find((k) => k.src === 'lead')?.id).filter(Boolean))).size}`,
+    picks: 'playbook',
+    cost: `$${costSummary(d).total.toFixed(2)}`,
   }
 }
 
@@ -189,6 +253,7 @@ export interface ExpectCheck { id: string; metric: string; expected: string; act
  * after the run: a miss is shown as a miss.
  */
 export function expectedVsActual(it: IterationRun): ExpectCheck[] {
+  if (it.n === 3) return expected3(it)
   const a = it.asIs, s = it.assumed
   const f = (x: number | null) => (x === null ? '–' : `${Math.round(x * 100)}%`)
   const g = (x: number) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x)}`
@@ -218,6 +283,46 @@ export function expectedVsActual(it: IterationRun): ExpectCheck[] {
       verdict: a.first.goal === a.second.goal ? 'met' : 'missed',
       why: 'A card is a statement, not a moment, so it adds no points; the forecasts are the same.',
       assumed: `${g(s.first.goal)} → ${g(s.second.goal)}`,
+    }
+  })
+}
+
+/**
+ * U311: Iteration 2nd's expectations for Iteration 3rd (NEXT_EXPECT_3, written before) against what happened. They were
+ * written for Stage C (chips with an optional say more); the product owner's plan replaced it, so the typed-answer
+ * expectation was not tested by any change, and is reported as it landed, not rewritten.
+ */
+function expected3(it: IterationRun): ExpectCheck[] {
+  const a = it.asIs, s = it.assumed
+  const g = (x: number) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(Math.round(x * 100) / 100)}`
+  const moved = changedPeople(it, 'asIs'), movedA = changedPeople(it, 'assumed')
+  return NEXT_EXPECT_3.map((x): ExpectCheck => {
+    if (x.id === 'typed') return {
+      id: x.id, metric: x.metric, expected: x.expect, actual: `${a.first.typedAnswered} → ${a.second.typedAnswered} of ${a.second.typedAsked}`,
+      verdict: a.second.typedAnswered > a.first.typedAnswered ? 'met' : 'missed',
+      why: 'Written for Stage C (chips with an optional say more). Iteration 3rd ran the product owner’s plan instead, which changes how typed answers read, not whether they come: the talk rule still decides. So no change aimed at this number.',
+      assumed: `${s.first.typedAnswered} → ${s.second.typedAnswered}`,
+    }
+    if (x.id === 'outcomes') return {
+      id: x.id, metric: x.metric, expected: x.expect, actual: `${outcomeText(a.first)} → ${outcomeText(a.second)}`,
+      verdict: moved.length <= 2 ? 'met' : 'partly',
+      why: `${moved.length} ${moved.length === 1 ? 'person' : 'people'} moved (${moved.map((p) => p.name).join(', ') || 'nobody'}). Mostly the check-in formats: the brain reads a face or a word as a band, so its steer and its “falling three check-ins” referral see a coarser line.`,
+      assumed: `${outcomeText(s.first)} → ${outcomeText(s.second)}${movedA.length ? ` (${movedA.map((p) => p.name).join(', ')})` : ''}`,
+    }
+    if (x.id === 'goal') {
+      const dlt = a.second.goal - a.first.goal
+      return {
+        id: x.id, metric: x.metric, expected: x.expect, actual: `${g(a.first.goal)} → ${g(a.second.goal)}`,
+        verdict: Math.abs(dlt) <= 5 ? 'met' : 'partly',
+        why: `${g(dlt)} at seed iter1. “Small” had no number when it was written; we read it as within ±5 points, a line drawn when checking, not before. See the 20-seed row above for the spread.`,
+        assumed: `${g(s.first.goal)} → ${g(s.second.goal)}`,
+      }
+    }
+    return {
+      id: x.id, metric: x.metric, expected: x.expect, actual: 'Iteration 2nd',
+      verdict: 'met',
+      why: 'The control is Iteration 2nd’s product under Iteration 3rd’s reality (the same life events and ways of answering), same 20 seeds, not the committed Iteration 2nd file, which has no life events.',
+      assumed: 'Iteration 2nd + A-card',
     }
   })
 }

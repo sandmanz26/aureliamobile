@@ -13,11 +13,41 @@ export interface CompareMeasures {
   insightsFired: number; insightsSeen: number; typedAsked: number; typedAnswered: number
   checkins: number; felt: number | null
   goal: number; uplift: number; usd: number; perDollar: number | null; brier: number; velocity: number
+  /** Iteration 3rd on (U311): insights held back as unchanged repeats, the mood people felt (the brain may read a band),
+   *  how replies read, which cards were shown, check-in formats, the Insight agent's actions and its score. */
+  insightsHeld?: number
+  feltUplift?: number
+  replies?: { late: number; deflect: number; aside: number; typos: number; told: number }
+  eventChapters?: number
+  known?: number
+  cards?: Record<string, number>
+  formats?: Record<string, number>
+  actions?: Record<string, number>
+  minutesCut?: number
+  agentPoints?: number
+  /** Iteration 4th on (U312): distinct lead AKPs played, the mean pool chosen from, and how the picks graded. */
+  distinct?: number
+  poolMean?: number
+  chosen?: number
+  random?: number
+  topShare?: number
+  randomTopShare?: number
 }
 export interface PersonEnd { outcome: 'flip' | 'care' | 'drop'; ch: number; played: number; seen: number; fired: number }
 export interface ComparePerson { id: string; name: string; first: PersonEnd; second: PersonEnd }
 export interface CompareArm { first: CompareMeasures; second: CompareMeasures; people: ComparePerson[]; note: string }
-export interface CompareSeedRow { seed: string; asIs: { first: CompareMeasures; second: CompareMeasures }; assumed: { first: CompareMeasures; second: CompareMeasures } }
+export interface CompareSeedRow {
+  seed: string
+  asIs: { first: CompareMeasures; second: CompareMeasures }
+  assumed: { first: CompareMeasures; second: CompareMeasures }
+  /** U311: each change alone on top of the control, per reality. */
+  ablation?: Record<Reality, Record<string, CompareMeasures>>
+}
+/** U311: a labelled assumption the run lives under (A-life, A-voice, A-resp…). */
+export interface AssumptionNote { id: string; set: string; note: string; [k: string]: unknown }
+export interface AgentScoreRow { action: string; n: number; points: number; plus: number; minus: number }
+/** U312: the improvement test, written down before the run, and its verdict. */
+export interface ImprovementTest { rule: string; written: string; checks: { id: string; label: string; ok: boolean; detail: string }[]; improved: boolean; reality: Reality }
 export interface IterationRun {
   n: number
   /** Registry id of the iteration this one is compared with. */
@@ -28,10 +58,28 @@ export interface IterationRun {
   assumed: CompareArm
   seeds: { seeds: string[]; note: string; rows: CompareSeedRow[] }
   variant: { same: boolean; note: string }
+  /** U311 on: reality names for this run, every assumption it lives under, and what it added. */
+  realityLabels?: Record<Reality, string>
+  assumptions?: AssumptionNote[]
+  ablations?: { ids: string[]; note: string; asIs: Record<string, CompareMeasures>; assumed: Record<string, CompareMeasures> }
+  insightAgent?: { rule: string; asIs: { rows: AgentScoreRow[]; total: number; n: number }; assumed: { rows: AgentScoreRow[]; total: number; n: number } }
+  life?: Record<string, { type: string; what: string; label: string; from: number; to: number; play: number; mood: number; talk: number; cal: boolean }[]>
+  secondCommitted?: { flip: number; care: number; drop: number; played: number; goal: number; uplift: number; note: string }
+  safety?: { guarded: number; referralsKept: boolean; note: string }
+  rules?: Record<string, unknown>
+  /** U312: the reality the board opens on (4th: the assumed responsiveness, where a choice of AKP can matter). */
+  defaultReality?: Reality
+  improvement?: ImprovementTest
+  /** U312: what the pool and the choosing were, for 4th. */
+  pool?: Record<string, unknown>
 }
 
 export type Reality = 'asIs' | 'assumed'
 export const REALITY_LABEL: Record<Reality, string> = { asIs: 'As our rules are', assumed: 'With assumption A-card' }
+/** The reality's name in this run (U311: an iteration may name its own). */
+export const realityLabel = (it: IterationRun, r: Reality) => it.realityLabels?.[r] ?? REALITY_LABEL[r]
+/** "2nd", "3rd", "4th". */
+export const ordinal = (n: number) => `${n}${n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th'}`
 
 const r2 = (x: number) => Math.round(x * 100) / 100
 const r3 = (x: number) => Math.round(x * 1000) / 1000
@@ -62,7 +110,8 @@ export const COMPARE_ROWS: CompareRow[] = [
   { id: 'typed', label: 'Typed answered', icon: 'typed', get: (m) => m.typedAnswered, show: (x) => `${x}`, delta: (x) => sgn(x), up: true, tip: 'Typed questions answered (the playbook’s and the brain’s data asks).' },
   { id: 'felt', label: 'Feels better', icon: 'felt', get: (m) => m.felt, show: pct, delta: (x) => sgn(Math.round(x * 100), (v) => `${v} pts`), up: true, tip: 'Share of answered check-ins where mood after was higher than before.' },
   { id: 'goal', label: 'Goal score', icon: 'score', get: (m) => m.goal, show: (x) => sgn(r2(x)), delta: (x) => sgn(r2(x)), up: true, tip: 'Sum of every moment’s ± points against the brain’s forecast. A card is not a moment, so it scores nothing itself.' },
-  { id: 'uplift', label: 'Mood uplift', icon: 'uplift', get: (m) => m.uplift, show: (x) => `${x}`, delta: (x) => sgn(x), up: true, tip: 'Mood points gained on answered check-ins (after − before).' },
+  { id: 'uplift', label: 'Mood uplift', icon: 'uplift', get: (m) => m.uplift, show: (x) => `${x}`, delta: (x) => sgn(x), up: true, tip: 'Mood points gained on answered check-ins (after − before), as the brain recorded them. From Iteration 3rd a face or a word is recorded as its band, so this is coarser there.' },
+  { id: 'feltUplift', label: 'Felt uplift', icon: 'felt', get: (m) => m.feltUplift ?? null, show: (x) => `${x}`, delta: (x) => sgn(x), up: true, tip: 'U311: the mood points people felt (hidden from the brain, which reads a band for a face or a word). Only measured from Iteration 3rd.' },
   { id: 'usd', label: 'AI cost', icon: 'cost', get: (m) => m.usd, show: (x) => `$${x.toFixed(2)}`, delta: (x) => sgn(r2(x), (v) => `$${v.toFixed(2)}`), up: false, tip: 'The cost model’s estimate for the chapters built (chat turns not priced, so a floor). A card adds no build.' },
   { id: 'perDollar', label: 'Uplift per $', icon: 'dollar', get: (m) => m.perDollar, show: (x) => x.toFixed(2), delta: (x) => sgn(r2(x), (v) => v.toFixed(2)), up: true, tip: 'Mood uplift for each dollar of AI compute.' },
   { id: 'brier', label: 'Prediction error', icon: 'brier', get: (m) => m.brier, show: (x) => x.toFixed(3), delta: (x) => sgn(r3(x), (v) => v.toFixed(3)), up: false, tip: 'Brier score of the brain’s forecasts (lower is better). The brain does not know about the cards.' },
@@ -90,6 +139,15 @@ export function seedDiff(it: IterationRun, reality: Reality, row: CompareRow): S
 
 /** People whose end differs between the control and the new iteration in one reality (seed iter1). */
 export const changedPeople = (it: IterationRun, reality: Reality) => it[reality].people.filter((p) => p.first.outcome !== p.second.outcome || p.first.ch !== p.second.ch)
+
+/** U311: one change alone against the control, per seed (better / worse / same, median, sign test). */
+export function ablationDiff(it: IterationRun, reality: Reality, id: string, row: CompareRow): SeedDiff | null {
+  if (!it.seeds.rows.every((r) => r.ablation?.[reality]?.[id])) return null
+  const values = it.seeds.rows.map((r) => { const x = row.get(r[reality].first), y = row.get(r.ablation![reality][id]); return x === null || y === null ? null : r3(y - x) }).filter((x): x is number => x !== null)
+  const better = values.filter((d) => (row.up ? d > 0 : d < 0)).length
+  const worse = values.filter((d) => (row.up ? d < 0 : d > 0)).length
+  return { better, worse, same: values.length - better - worse, median: median(values), lo: quantile(values, 0.1), hi: quantile(values, 0.9), p: signTest(better, worse), values }
+}
 
 /** Outcome counts as goal/safety/stopped, e.g. 2/4/4. */
 export const outcomeText = (m: CompareMeasures) => `${m.flip}/${m.care}/${m.drop}`

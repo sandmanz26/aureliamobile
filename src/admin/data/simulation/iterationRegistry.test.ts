@@ -13,13 +13,16 @@ describe('the iteration registry (U309)', () => {
     for (const m of MODULE_IDS) expect(TAB_ORDER).toContain(MODULES[m].tab)
   })
 
-  it('Iteration 2nd has every module; Iteration 1st every one but the baseline comparison; old names map to new ones', () => {
-    expect(ITERATIONS[0].label).toBe('Iteration 2nd')
-    expect(ITERATIONS[0].id).toBe('series-b-iteration-2')
-    expect(ITERATIONS[0].modules).toEqual(MODULE_IDS)
-    expect(ITERATIONS[1].label).toBe('Iteration 1st')
-    expect(ITERATIONS[1].id).toBe('series-b-iteration-1')
-    expect(MODULE_IDS.filter((m) => !hasModule(ITERATIONS[1], m))).toEqual(['vsBaseline', 'expectedActual'])
+  it('newest first; each iteration declares what it measured; old names map to new ones', () => {
+    const by = (id: string) => ITERATIONS.find((x) => x.id === id)!
+    expect(ITERATIONS.at(-1)!.id).toBe('series-b-iteration-1')
+    expect(by('series-b-iteration-1').label).toBe('Iteration 1st')
+    expect(by('series-b-iteration-2').label).toBe('Iteration 2nd')
+    expect(by('series-b-iteration-3').label).toBe('Iteration 3rd')
+    const NEW3 = ['safety', 'replyVariety', 'ablations', 'insightAgent', 'lifeEvents']
+    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-1'), m))).toEqual(['vsBaseline', 'expectedActual', ...NEW3, 'improvement'])
+    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-2'), m))).toEqual([...NEW3, 'improvement'])
+    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-3'), m))).toEqual(['improvement'])
     expect(boardTabs()).toEqual(TAB_ORDER)
     expect(displayRunName('Series B · Iteration 2 (one change)')).toBe('Iteration 2nd (one change)')
     expect(displayRunName('Series B · Iteration 1-control: x')).toBe('Iteration 1st-control: x')

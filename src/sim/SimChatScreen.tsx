@@ -16,6 +16,14 @@ import { CoachOrb } from '../v15/CoachCardV15'
 import { sourceById } from '../admin/data/sourceRegistry'
 import type { SheetItem } from '../admin/data/simulation/simulation'
 import { AddSheet } from '../components/chat/AddSheet'
+import { ChapterCard } from '../components/chat/ChapterCard'
+import { MetricChip } from '../components/chat/ProactiveMessage'
+import { ChartMediumIcon } from '../components/ui/AureliaIcons'
+import type { Card } from '../admin/data/simulation/simulation'
+import type { Insight } from '../chat/proactive'
+
+/** A day with no reading repeats the day before (the sparkline needs seven points; nothing is invented above it). */
+const fillGaps = (xs: (number | null)[]) => { let last = xs.find((v) => v !== null) ?? 0; return xs.map((v) => (v === null ? last : (last = v))) }
 import type { AddOption } from '../chat/addOptions'
 import orb432hz from '../assets/orb-432hz.png'
 import orbIncreaseYellow from '../assets/orb-increase-yellow.png'
@@ -151,7 +159,21 @@ function Item({ x, prev, message, onOpenChapter }: { x: SimItem; prev?: SimItem;
           {x.state === 'building' ? <SessionProgressCardV2 title={x.title} /> : <SessionReasoningCard title={x.title} status={x.status} />}
         </div>
       )
+    case 'apply':
+      // U311: the app's own proposal card (ChapterCard): Review changes / Apply changes; a record once answered.
+      return (
+        <div className="u-message mt-8" data-sim-apply>
+          <ChapterCard
+            title={x.title}
+            count={x.offer.length}
+            recommendations={x.offer.map((o) => ({ id: o.id, title: o.label, description: o.dim, orb: ORB[o.dim] ?? orb432hz, preview: '' }))}
+            onReview={x.open ? noop : undefined}
+            onApply={x.open ? noop : undefined}
+          />
+        </div>
+      )
     case 'card':
+      if (x.card.kind === 'plan' || x.card.kind === 'weekly' || x.card.kind === 'ranking' || (x.card.kind === 'insight' && x.card.title)) return <RichCard card={x.card} />
       // Series B: a card the brain filled from data sources, in the v15 coach-card style (CoachOrb, warm gradient).
       if (x.card.brain?.length || x.card.sources?.length) {
         const ins = x.card.kind === 'insight'
@@ -194,6 +216,77 @@ function Item({ x, prev, message, onOpenChapter }: { x: SimItem; prev?: SimItem;
       )
     }
   }
+}
+
+/**
+ * U311 (Iteration 3rd): AI replies as varied as the app's chat. Each card uses the app's own parts and styles where they
+ * exist: the plan card is FlipPlanCardV10's layout, the weekly card is ProactiveMessage's "Here's your week" with its own
+ * MetricChip (sparkline) and "Example readings" pill, the insight card is Progress → Insights' card. The ranking bars have
+ * no app equivalent yet, so they are drawn in the same tokens. Every number comes from the run; nothing is invented here.
+ */
+function RichCard({ card }: { card: Card }) {
+  if (card.kind === 'plan' && card.plan) {
+    const p = card.plan
+    return (
+      <section aria-label={card.title} data-sim-rich="plan" className="u-message mt-8 flex flex-col gap-10 rounded-[20px] border border-[#EFA63C]/50 bg-[#FFF8EC] p-14 text-left">
+        <p className="text-[12px] font-medium uppercase leading-[16px] tracking-[0.08em] text-[#8A5A1E]">{card.title}</p>
+        <p className="text-[17px] leading-[23px] text-text-primary">From {p.from.toLowerCase()} to {p.to.toLowerCase()}</p>
+        <p className="text-[14px] leading-[20px] text-text-secondary">{p.stage ? `This stage, of ${p.chapters} chapters in all:` : `${p.chapters} short chapters, one a day. First:`}</p>
+        <ol className="flex flex-col gap-4">
+          {p.blocks.map((b) => (
+            <li key={b.from} className="flex gap-8 text-[14px] leading-[20px] text-text-primary">
+              <span className="w-64 shrink-0 tabular-nums text-text-secondary">Ch. {b.from === b.to ? b.from : `${b.from}–${b.to}`}</span>
+              <span className="min-w-0 truncate">{b.lead}</span>
+            </li>
+          ))}
+        </ol>
+        {p.more > 0 && <p className="text-[12px] leading-[16px] text-text-secondary">+ {p.more} more</p>}
+      </section>
+    )
+  }
+  if (card.kind === 'weekly' && card.metrics) {
+    return (
+      <section aria-label={card.title} data-sim-rich="weekly" className="u-message mt-8 flex flex-col gap-12 rounded-24 rounded-tl-8 border border-border-subtle bg-surface-default p-16">
+        <div className="flex items-center gap-8">
+          <p className="text-[16px] leading-[22px] text-text-primary">{card.title}</p>
+          <span className="ml-auto rounded-full bg-background-elevated px-8 py-2 text-[12px] leading-[16px] text-text-secondary">{card.label ?? 'Example readings'}</span>
+        </div>
+        <ul className="grid gap-8">
+          {card.metrics.map((m) => (
+            <MetricChip key={m.signal} insight={{ kind: m.signal.startsWith('sleep') ? 'sleep' : 'late', source: m.source, label: m.label, value: m.value, change: m.change, spark: fillGaps(m.spark), weight: 1 } satisfies Insight} />
+          ))}
+        </ul>
+        <p className="text-[11px] leading-[14px] text-text-secondary">Summaries only · from {[...new Set(card.metrics.map((m) => sourceById(m.source)?.name ?? m.source))].join(', ')}</p>
+      </section>
+    )
+  }
+  if (card.kind === 'ranking' && card.rows) {
+    const max = Math.max(...card.rows.map((r) => Math.abs(r.avg)), 1)
+    return (
+      <section aria-label={card.title} data-sim-rich="ranking" className={`u-message mt-8 rounded-[20px] bg-surface-default p-16 ${CARD_SHADOW}`}>
+        <p className="text-[16px] leading-[22px] text-text-primary">{card.title}</p>
+        <p className="text-[12px] leading-[16px] text-text-secondary">From your own check-ins: change during each practice</p>
+        <ul className="mt-10 flex flex-col gap-8">
+          {card.rows.slice(0, 4).map((r) => (
+            <li key={r.id} className="flex flex-col gap-4">
+              <span className="flex justify-between text-[14px] leading-[18px] text-text-primary"><span className="truncate">{r.name}</span><span className="tabular-nums text-text-secondary">{r.avg > 0 ? '+' : ''}{r.avg} · {r.n}×</span></span>
+              <span className="h-8 w-full overflow-hidden rounded-full bg-background-elevated"><span className="block h-full rounded-full" style={{ width: `${Math.max(4, (Math.max(0, r.avg) / max) * 100)}%`, background: r.avg > 0 ? '#FF881B' : '#D9D2C8' }} /></span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+  return (
+    <article data-sim-rich="insight" className={`u-message mt-8 flex gap-12 rounded-[20px] bg-surface-default p-16 ${CARD_SHADOW}`}>
+      <ChartMediumIcon size={20} className="shrink-0" />
+      <div className="flex min-w-0 flex-1 flex-col gap-8">
+        <h2 className="text-[14px] leading-[19px] text-text-primary">{card.title}</h2>
+        {card.lines.map((l) => <p key={l} className="text-[12px] font-light! leading-[19px] text-[#525252]">{l}</p>)}
+        {card.brain?.length ? <span className="text-[10px] leading-[15px] text-[#9a9a9a]">From {[...new Set(card.brain.flatMap((b) => b.sources))].map((id) => sourceById(id)?.name ?? id).join(', ')} · summaries only</span> : null}
+      </div>
+    </article>
+  )
 }
 
 /** A simulated sheet row as the app's own AddOption (J408). No improveScore: the brain has no measured effect to show. */

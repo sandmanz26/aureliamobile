@@ -114,6 +114,23 @@ iteration tab with Stage C; sequenced against the one-change rule when Iteration
 before the first run, hidden from the brain, applied to the control as well; never tune it after looking; report worse
 results as they land.
 
+## Iteration 3rd (J418 / U311)
+
+**Ran 18 Dec 2026; the product owner's plan, five changes at once.** Folder [`series-b/iteration3/`](series-b/iteration3/README.md),
+id `series-b-iteration-3`, data `seriesB-iteration3.json` and its own variant file. (a) real exchanges: people answer like
+people (non-answers, something else going on, late, rare typos, unprompted messages) and the check-in rotates formats (a
+face, a word, now and then a number; the brain reads a band); (b) AI replies like the app's chat (plan card, weekly data
+card with sparklines and "Example readings · simulated", ranking bars, titled insight cards, Apply / Review changes);
+(c) life events, assumption A-life; (d) an insight once, again only when it changes; (e) an Insight agent, scored.
+Control: Iteration 2nd's product under the same reality; each change also run alone (ablations). Result: StateFlips more
+in 12 of 20 seeds (p 0.035), but safety pauses fewer in 13 (p 0.049) and felt uplift the same: mostly the check-in
+formats (the brain sees a coarser line); a safety question for the clinical lead, not a win.
+
+**Rules added by Iteration 3rd, for later iterations:** a persona's answer is from the bank of its question's intent, a
+non-answer bank or (on an event day) that event's aside bank (`iteration3.test.ts`); every coach text and card line
+passes `assertNoDiagnosis`; example readings are labelled; ranking bars only for practices with 2+ own check-ins;
+several changes at once must come with per-change ablations.
+
 ## Persona voice (standing rule, J411 / U305)
 
 **From the product owner, for every simulation and every planned iteration: persona communication must be as

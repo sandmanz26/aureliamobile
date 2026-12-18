@@ -54,6 +54,7 @@ import { AiIdeas, NextIteration, ScoreAndCost, SessionWellnessMap } from './Simu
 import { LearningTab, LoopMathTab, VelocityDensity } from './SimulationLearning'
 import { IterationChangesBlock, IterationScope, IterationValues, Mod, NotMeasured } from './SimulationRegistry'
 import { ExpectedActual, IdeasVsBaseline, VsBaseline } from './SimulationCompare'
+import { Ablations, ImprovementVerdict, InsightAgentScore, LifeEvents, ReplyVariety, SafetyLine } from './SimulationThird'
 import { personaIdeas, scoredMoments } from '../data/simulation/sessionScore'
 import { runLoop } from '../data/simulation/predictionLoop'
 import {
@@ -1152,8 +1153,13 @@ function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: Si
       <div className="mt-16 space-y-24">
         <Mod id="changes"><IterationChangesBlock /></Mod>
         <Mod id="values"><IterationValues d={d} /></Mod>
+        <Mod id="improvement"><ImprovementVerdict d={d} /></Mod>
         <Mod id="vsBaseline"><VsBaseline d={d} /></Mod>
         <Mod id="expectedActual"><ExpectedActual d={d} /></Mod>
+        <Mod id="ablations"><Ablations d={d} /></Mod>
+        <Mod id="replyVariety"><ReplyVariety d={d} /></Mod>
+        <Mod id="insightAgent"><InsightAgentScore d={d} /></Mod>
+        <Mod id="safety"><SafetyLine d={d} /></Mod>
         <Mod id="outcomes">
         <section aria-label="Iteration summary" className="grid gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
           <div>
@@ -1193,7 +1199,7 @@ function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: Si
       </div>
     )}
     {tab === 'learning' && tabMeasured(it, tab) && <LearningTab d={d} load={it.variant} />}
-    {tab === 'data' && tabMeasured(it, tab) && <DataUsed d={d} />}
+    {tab === 'data' && tabMeasured(it, tab) && <div className="space-y-16"><Mod id="lifeEvents"><LifeEvents d={d} /></Mod><DataUsed d={d} /></div>}
     {tab === 'math' && tabMeasured(it, tab) && <LoopMathTab />}
     {tab === 'next' && tabMeasured(it, tab) && <NextIteration d={d} r={loop} id={it.id}>{d.iteration && <IdeasVsBaseline d={d} />}</NextIteration>}
     </div>

@@ -33,7 +33,8 @@ function Sparkline({ points }: { points: number[] }) {
   )
 }
 
-function MetricChip({ insight }: { insight: Insight }) {
+/** Exported (U311) so the admin Simulation Board's phone shows a weekly data card with the app's own chip; unchanged. */
+export function MetricChip({ insight }: { insight: Insight }) {
   const source = sourceOf(insight.source)
   return (
     <li className="flex min-w-0 items-center gap-10 rounded-16 bg-background-elevated px-12 py-10">

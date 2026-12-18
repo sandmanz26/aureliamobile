@@ -2,7 +2,7 @@ import { CircleCheck, CircleDot, CircleX, Coins, Crosshair, DollarSign, FlaskCon
 import { useEffect, useMemo, useState } from 'react'
 import { overallIdeas } from '../data/simulation/sessionScore'
 import { runLoop } from '../data/simulation/predictionLoop'
-import { REALITY_LABEL, attribution, changedPeople, outcomeText, seedDiff, type CompareIcon, type CompareRow, type IterationRun, type Reality } from '../data/simulation/iterationCompare'
+import { attribution, changedPeople, ordinal, outcomeText, realityLabel, seedDiff, type CompareIcon, type CompareRow, type IterationRun, type Reality } from '../data/simulation/iterationCompare'
 import { expectedVsActual, type Verdict } from '../data/simulation/nextIteration'
 import { OUTCOMES, iterationById, type SimData } from '../data/simulation/simulation'
 import { Big } from './SimulationScore'
@@ -30,10 +30,10 @@ function RealitySwitch({ value, onChange, it }: { value: Reality; onChange: (r: 
       {(['asIs', 'assumed'] as Reality[]).map((r) => (
         <button key={r} type="button" role="radio" aria-checked={value === r} onClick={() => onChange(r)} data-sim-reality={r}
           className={`inline-flex items-center gap-4 rounded-4 px-10 py-4 font-medium focus-visible:outline-2 focus-visible:outline-adm-s1 ${value === r ? 'bg-adm-ink text-adm-surface' : 'text-adm-ink-2 hover:bg-adm-hover'}`}>
-          {r === 'assumed' && <FlaskConical size={12} aria-hidden="true" />}{REALITY_LABEL[r]}
+          {r === 'assumed' && <FlaskConical size={12} aria-hidden="true" />}{realityLabel(it, r)}
         </button>
       ))}
-      <InfoTip label="Assumption A-card">{it.assumption.note} Set {it.assumption.set}. As our rules are, no persona rule reads a card, so nothing but the cards can differ.</InfoTip>
+      <InfoTip label={`Assumption ${it.assumption.id}`}>{it.assumption.note} Set {it.assumption.set}.{it.assumptions?.length ? ` Both realities also live under: ${it.assumptions.map((a) => `${a.id} (${a.note})`).join(' ')}` : ' As our rules are, no persona rule reads a card, so nothing but the cards can differ.'}</InfoTip>
     </div>
   )
 }
@@ -65,8 +65,8 @@ function SeedStrip({ it, reality, row }: { it: IterationRun; reality: Reality; r
 /** Results → the new iteration against its baseline: big numbers, the attribution table, 20 seeds and who moved. */
 export function VsBaseline({ d }: { d: SimData }) {
   const it = d.iteration
-  const [reality, setReality] = useState<Reality>('asIs')
-  const rows = useMemo(() => (it ? attribution(it, reality) : []), [it, reality])
+  const [reality, setReality] = useState<Reality>(it?.defaultReality ?? 'asIs')
+  const rows = useMemo(() => (it ? attribution(it, reality).filter((r) => r.first !== null || r.second !== null) : []), [it, reality])
   if (!it) return null
   const base = labelOf(it.baseline)
   const a = it[reality]
@@ -75,7 +75,7 @@ export function VsBaseline({ d }: { d: SimData }) {
   return (
     <section aria-label="Against the previous iteration" className="space-y-12" data-sim-compare>
       <div className="flex flex-wrap items-center gap-8">
-        <h2 className={HEAD}><GitCompareArrows size={12} aria-hidden="true" /> Iteration {it.n === 2 ? '2nd' : it.n} vs {base.replace('Iteration ', '')} · one change<InfoTip label="The one change">{it.change} Attribution = this iteration − control, where the control is {base} under the same reality: the same people, seeds, plans and rules, so only the change differs. {a.note}</InfoTip></h2>
+        <h2 className={HEAD}><GitCompareArrows size={12} aria-hidden="true" /> Iteration {ordinal(it.n)} vs {base.replace('Iteration ', '')} · {it.n === 3 ? 'five changes' : 'one change'}<InfoTip label="The one change">{it.change} Attribution = this iteration − control, where the control is {base} under the same reality: the same people, seeds, plans and rules, so only the change differs. {a.note}</InfoTip></h2>
         <span className="ml-auto"><RealitySwitch value={reality} onChange={setReality} it={it} /></span>
       </div>
       <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-5">
@@ -87,11 +87,11 @@ export function VsBaseline({ d }: { d: SimData }) {
       </div>
       {reality === 'assumed' && (
         <p className="flex items-center gap-6 rounded-8 bg-adm-warning/15 px-12 py-6 text-12 text-adm-ink" data-sim-assumption-banner>
-          <FlaskConical size={13} aria-hidden="true" /> Our assumption, not a result: +{it.assumption.CARD_NEW} play chance after a new insight, {it.assumption.CARD_REPEAT} after a repeat. Hidden from the brain, set before looking, not tuned.
+          <FlaskConical size={13} aria-hidden="true" /> {it.assumption.id === 'A-card' ? <>Our assumption, not a result: +{it.assumption.CARD_NEW} play chance after a new insight, {it.assumption.CARD_REPEAT} after a repeat. Hidden from the brain, set before looking, not tuned.</> : <>Our assumption, not a result ({it.assumption.id}): {it.assumption.note}</>}
         </p>
       )}
       <div className={`${CARD} overflow-x-auto`}>
-        <table className="w-full text-13" aria-label={`${base} and this iteration, ${REALITY_LABEL[reality]}`}>
+        <table className="w-full text-13" aria-label={`${base} and this iteration, ${realityLabel(it, reality)}`}>
           <thead>
             <tr className="text-left text-11 uppercase tracking-[0.06em] text-adm-muted">
               <th className="py-4 font-semibold">Measure</th>
