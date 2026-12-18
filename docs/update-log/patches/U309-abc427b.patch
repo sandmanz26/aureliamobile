@@ -1,0 +1,2283 @@
+From abc427b6ca7d30f3b4978f7f4671cc047e970692 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 17:03:52 +0000
+Subject: [PATCH] Simulation: lead-only AKP credit, 20 seeds with bands,
+ iteration registry, "Iteration 1st", audit gaps built (U309, J415)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- learningLoop.ts: the lead AKP alone is credited with the mood change after it and the
+  next chapter's play; supporting AKPs a labelled 0.25 share; 'equal-split' kept for before/after
+- generator: 20 seeds (iter1 first) for run, null check, control, variant (lead only) and
+  variant (equal split); measures in variant.json seeds.rows; sim.json unchanged
+- board: Many seeds (median, 10-90% band, a dot per seed, sign test), credit before -> after
+- iteration registry: modules, metrics and values per iteration; tabs and sections render
+  from it, "not measured in this iteration" otherwise; iterationValues.ts
+- "Series B · Iteration 1" shown as "Iteration 1st" (ids and files unchanged)
+- audit gaps: wellness map composed by the log row by row; what followed AI insights and
+  uplifts; reasoning plans per idea (ideas.ts); Admin -> Causal AI & AKPs page + doc
+- brain readiness v12 recorded, no score change
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/docs/simulation/board/README.md b/docs/simulation/board/README.md
+index ea9a7a3..4c06cc9 100644
+--- a/docs/simulation/board/README.md
++++ b/docs/simulation/board/README.md
+@@ -1,6 +1,8 @@
+ # Simulation board (J390, J391, J392, J393, J394, J395, J396, J397)
+ 
+-**Restarted 18 Dec 2026 (J406, U300): the current run is Series B · Iteration 1, in [`series-b/iteration1/`](series-b/iteration1/README.md)** (baseline, data sources as the new input). Everything below, iteration 1 (`v4/`) and iteration 2 (`iteration2/`), is **Series A (archived)**: kept unchanged and still reachable on `/admin/simulation` under "Archived · Series A".
++**Naming (J415, product owner): the run recorded until 18 Dec as "Series B · Iteration 1" is shown everywhere as "Iteration 1st"** (the next is "Iteration 2nd"). Ids and files keep the old name so nothing breaks: id `series-b-iteration-1`, folder `series-b/iteration1/`, `seriesB-iteration1*.json`; old strings inside the committed JSON pass through `displayRunName` before they are shown.
++
++**Restarted 18 Dec 2026 (J406, U300): the current run is Series B · Iteration 1 (now "Iteration 1st"), in [`series-b/iteration1/`](series-b/iteration1/README.md)** (baseline, data sources as the new input). Everything below, iteration 1 (`v4/`) and iteration 2 (`iteration2/`), is **Series A (archived)**: kept unchanged and still reachable on `/admin/simulation` under "Archived · Series A".
+ 
+ **Version 4 (current, J393) is in [`v4/`](v4/README.md).** Versions 3 (the 10 hand-written persona chats below) and 2 (the canvas) are superseded and kept for the record.
+ 
+@@ -41,6 +43,42 @@ Board tabs now: `?tab=results|simulation|learning|data|next|math`. Rules for thi
+ 4. **Report the difference honestly, including none or worse** (iteration 1's variant: 2 StateFlips vs the control's 4;
+    picks no better than random). Never tune weights, priors or the assumption after looking.
+ 
++## Lead-only credit and many seeds (J415 / U309)
++
++- **Credit rule:** a chapter's score no longer goes to every AKP in it. The **lead AKP** alone is credited with the
++  outcomes that follow it: the mood part of the check-in after it, and the play part of the next chapter (credited to
++  the lead of the last chapter played). Supporting AKPs get `SUPPORT_SHARE` = 0.25 of that (assumption, set before
++  looking). Replies, taps and change-sheet moments teach only the agents. `Learner(rule)` keeps `'equal-split'` (U308)
++  for before / after. Minus × 2, plus × 1 unchanged.
++- **Seeds:** the generator re-runs the run, the null check, the control, the variant (lead only) and the variant (equal
++  split) under 20 seeds (`iter1` first, then `seed-02` … `seed-20`): every roll is re-drawn (replies, plays, the
++  assumed response table, the Thompson draws); people, plans, playbook, data sources and rules stay. The null check must
++  hold under every seed or the generator throws. Measures per arm and seed go to `variant.json` → `seeds.rows`; the
++  board shows a median, a 10–90% band and a dot per seed, with a two-sided sign test for "better in k of 20".
++- **Result (honest):** picks beat random in 17 of 20 seeds (p 0.003; median 40% vs 32%); mood uplift beat the control in
++  15 of 20 (p 0.019); StateFlips more in 8, fewer in 5, same in 7 (p 0.58, no clear difference). Lead-only vs the old
++  equal split: better picks in 10 seeds, worse in 10: **the credit change itself made no clear difference**; U308's
++  "no better than random" was mostly the one seed (equal split beats random in 14 of 20). All under our own assumption.
++
++## Adding an iteration (registry, J415 / U309)
++
++The board renders from the registry in `src/admin/data/simulation/simulation.ts`; a new iteration plugs in without
++rewriting the board:
++
++1. **Generate its data** (its own folder under `series-b/` or a new one, its own generator with `--check`), and copy the
++   JSON to `src/admin/data/simulation/<id>.json`.
++2. **Add an entry to `ITERATIONS`** (newest first to make it the default): `id`, `label` ("Iteration 2nd"), `ran`,
++   `model`, `detail`, `load` (lazy `?raw` import), `variant` if it ran a learning variant, and what it measures:
++   `modules` (sections from `MODULES`), `metrics` (ids from `src/brain/metrics.ts` METRICS) and `values` (ids from
++   `iterationValues.ts` VALUES).
++3. **Something new?** A new headline number = one entry in `VALUES` (`iterationValues.ts`: id, label, icon, tip, `read(d)`)
++   plus its id in the iteration's `values`. A new metric = one entry in `METRICS` plus its id in `metrics`. A new
++   section = one key in `MODULES` (label, tab, since), its component wrapped in `<Mod id="…">` where it belongs, and the
++   id in `modules`. A new tab = one id in `SimTab` / `TAB_ORDER` and its label and icon in the page's `TAB_META`.
++4. **Older iterations need no change:** a value, metric, section or tab they do not declare shows "not measured in this
++   iteration" (values and sections), a "not measured" mark (metrics), or "not measured in Iteration 1st" (a whole tab).
++5. Tests: `iterationRegistry.test.ts` checks every declared id exists; the page test plugs in a probe iteration.
++
+ ## Persona voice (standing rule, J411 / U305)
+ 
+ **From the product owner, for every simulation and every planned iteration: persona communication must be as
+diff --git a/docs/simulation/board/series-b/iteration1/README.md b/docs/simulation/board/series-b/iteration1/README.md
+index ceb63b5..9f0a52f 100644
+--- a/docs/simulation/board/series-b/iteration1/README.md
++++ b/docs/simulation/board/series-b/iteration1/README.md
+@@ -1,4 +1,6 @@
+-# Series B · Iteration 1: baseline with data sources (J406, U300)
++# Iteration 1st (recorded until J415 as Series B · Iteration 1): baseline with data sources (J406, U300)
++
++Shown everywhere as **Iteration 1st** since J415 / U309; the id `series-b-iteration-1`, this folder and the file names are unchanged.
+ 
+ **The iterations were restarted from 1 on 18 Dec 2026, at the product owner's request.** The earlier runs
+ (`../../v4/` = iteration 1, `../../iteration2/` = iteration 2) are now **Series A (archived)**: their files are
+@@ -195,3 +197,31 @@ affect (the check-in after it, the next play); run the 1,000 personas; several s
+ On the board: Results → Velocity & density; the **Learning** tab (variant vs control, picks graded, ranking of AKPs and
+ agents with weight, band, n, trend, the top AKPs' weight paths, the causal network by run and person); the **Loop & math**
+ tab (the pipeline diagram, the math step by step, which AI-brain models are used and which are not, assumptions, limits).
++
++### U309 (J415): lead-only credit and 20 seeds
++
++- **Credit (the only rule change):** the lead AKP alone is credited, with the mood part of the check-in after it and the
++  play part of the next chapter (to the lead of the last chapter played); supporting AKPs get 0.25 of that; replies, taps
++  and change-sheet moments teach only the agents. The U308 table above is the old **equal split**; `variantEqual` in
++  `variant.json` reproduces it exactly (picks 29.7% vs 32.5% random).
++- **Seed iter1 with lead-only credit:** variant 3 / 3 / 4 (StateFlip / pause / stopped) vs control 4 / 2 / 4; chapters
++  played 91 vs 121; goal score +13.14 vs +9.13; mood uplift 48 vs 81; cost $36.95 vs $49.27; picks best 36% vs random
++  32% (95 choices, 46 explored, 69 differ from the playbook); response of picks +0.03 vs best +0.26. One seed: worse than
++  the control on uplift.
++- **20 seeds (median, 10–90% band):**
++
++| Measure | Control | Variant · lead only | Variant · equal split | Variant vs control (seeds better / worse, sign test) |
++| --- | --- | --- | --- | --- |
++| StateFlips (of 10) | 2 (1…4) | 3 (1…5) | 2.5 (1…5) | 8 / 5, p 0.58 |
++| Mood uplift (pts) | 46.5 (34…71) | 65 (42…79) | 59.5 (30…80) | 15 / 4, p 0.019 |
++| Goal score | −13.2 (−43.9…+7.3) | −10.2 (−39.4…+6.9) | −10.6 (−33.4…−1.1) | 14 / 6, p 0.12 |
++| AI cost | $41.61 ($33.21…$53.68) | $43.12 ($36.49…$52.23) | $44.44 ($35.09…$52.23) | 9 / 11, p 0.82 |
++| Uplift per $ | 1.22 (0.88…1.60) | 1.35 (1.11…1.77) | 1.44 (0.68…1.87) | 15 / 5, p 0.041 |
++| Picked the best AKP | – | 40% (30…50%) | 39% (28…53%) | random 32%; beats random in 17 of 20 (p 0.003); equal split 14 of 20 |
++| Response of the picks | – | +0.05 (−0.03…+0.20) | +0.08 (−0.07…+0.22) | lead only vs equal split 10 / 10, p 1 |
++
++**Honest read:** over 20 seeds the learning finds part of the planted response (picks beat random in 17 of 20) and the
++variant lifts mood more than the control in 15 of 20; StateFlips do not clearly differ. **The credit change itself made
++no clear difference** against the equal split; U308's single-seed "no better than random" was mostly that seed. All of
++it re-finds our own assumption: no practice is shown to help anyone.
++
+diff --git a/docs/simulation/board/series-b/iteration1/simulate.mjs b/docs/simulation/board/series-b/iteration1/simulate.mjs
+index 487d7e5..1e542bc 100644
+--- a/docs/simulation/board/series-b/iteration1/simulate.mjs
++++ b/docs/simulation/board/series-b/iteration1/simulate.mjs
+@@ -38,7 +38,9 @@ const { simulatedSignals } = await server.ssrLoadModule('/src/admin/data/simulat
+ const { decideFromSignals, ruleById } = await server.ssrLoadModule('/src/admin/data/signalRules.ts')
+ const { routineOf, clashes, hhmm } = await server.ssrLoadModule('/src/admin/data/simulation/timeline.ts')
+ // U308: the pipelined evaluation loop (learned weights, Thompson choice) for the learned-weights variant.
+-const { Learner, RESP_MOOD, RESP_PLAY, RESP_SHARED, responsiveness } = await server.ssrLoadModule('/src/admin/data/simulation/learningLoop.ts')
++const { Learner, RESP_MOOD, RESP_PLAY, RESP_SHARED, SUPPORT_SHARE, CREDIT_LABEL, responsiveness } = await server.ssrLoadModule('/src/admin/data/simulation/learningLoop.ts')
++// U309: the board's own measures, run per seed here so the multi-seed table is computed once and committed.
++const LM = await server.ssrLoadModule('/src/admin/data/simulation/learning.ts')
+ const AW = await server.ssrLoadModule('/src/brain/akpWeights.ts')
+ const FAM = { script: 'Script', voice: 'Voice', music: 'Music', image: 'Image' }
+ const byNorm = new Map()
+@@ -77,8 +79,11 @@ for (const b of Object.values(BAD_STATES)) {
+ await server.close()
+ 
+ /* ---------- seeded rolls (identical to iteration 1, seed "iter1") ---------- */
++// U309: the seed is a variable so the learned-weights variant can be re-run under other seeds (multi-seed). Every
++// committed file is written with SEED = 'iter1'; only the multi-seed block at the end sets another and puts it back.
++let SEED = 'iter1'
+ function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 }
+-function roll(key) { let t = (hash('iter1|' + key) + 0x6d2b79f5) >>> 0; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return Math.round((((t ^ (t >>> 14)) >>> 0) / 4294967296) * 1000) / 1000 }
++function roll(key) { let t = (hash(SEED + '|' + key) + 0x6d2b79f5) >>> 0; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return Math.round((((t ^ (t >>> 14)) >>> 0) / 4294967296) * 1000) / 1000 }
+ const r2 = (x) => Math.round(x * 100) / 100
+ const clamp = (x, a, b) => Math.max(a, Math.min(b, x))
+ 
+@@ -546,8 +551,8 @@ const target = resolve(root, 'src/admin/data/simulation/seriesB-iteration1.json'
+  * overlap in time). */
+ const respOf = (P, akpId) => responsiveness(roll(`resp|akp|${akpId}`), roll(`resp|${P.id}|${akpId}`))
+ const leadsOfLayer = (plan, layer) => [...new Set(plan.chapters.filter((x) => x.layer === layer).map((x) => x.lead))].filter((l) => plan.leadAkps[l]?.id)
+-function lab({ choose, reality }) {
+-  const L = new Learner()
++function lab({ choose, reality, credit = 'lead-only' }) {
++  const L = new Learner(credit)
+   const resp = reality ? respOf : () => 0
+   const run1 = (P, plan, data) => run(P, plan, 'iter1', data, {
+     RESP_MOOD, RESP_PLAY, resp,
+@@ -584,6 +589,8 @@ const nulDiffLeads = nul.ps.reduce((s, x) => s + x.r.chapters.filter((c) => c.ch
+ console.log(`variant null check: under the committed reality the variant ends like Series B · Iteration 1 for all 10 people (${nulDiffLeads} chapters led by another AKP, 0 outcomes moved)`)
+ const ctl = runArm({ choose: false, reality: true })
+ const vat = runArm({ choose: true, reality: true })
++// U309: the same variant with U308's credit rule (equal split over every AKP in the chapter), for before / after.
++const vatEq = runArm({ choose: true, reality: true, credit: 'equal-split' })
+ // Compact chapters: only what the loop, the score, the cost and the board's learning views read.
+ const compactChapter = (c) => ({
+   n: c.n,
+@@ -602,18 +609,62 @@ const armOut = (arm, label) => ({
+   weights: { akps: weightsOut(arm.L.akps), agents: weightsOut(arm.L.agents) },
+   trace: arm.L.trace,
+ })
++const tableOf = () => Object.fromEntries(PERSONAS.map((P) => [P.id, Object.fromEntries(leadIds.map((id) => [id, respOf(P, id)]))]))
++/* ---------- U309 (J415): measures of one arm, the same ones the board computes (learning.ts), compact ---------- */
++const r3 = (x) => Math.round(x * 1000) / 1000
++const measure = (arm, table) => {
++  const out = armOut(arm, '')
++  const s = LM.runStats(out)
++  const pk = LM.pickStats(out, table)
++  return {
++    flip: s.outcomes.flip, care: s.outcomes.care, drop: s.outcomes.drop, played: s.played, goal: s.goal, uplift: s.uplift,
++    usd: s.usd, perDollar: s.density.perDollar, brier: s.brier, velocity: s.velocity.goal,
++    leadResponse: LM.meanLeadResponse(out, table),
++    ...(pk.choices ? { choices: pk.choices, topShare: pk.topShare, randomTopShare: pk.randomTopShare, chosen: pk.chosen, best: pk.best, random: pk.random, explored: pk.explored } : {}),
++  }
++}
+ const leadIds = [...new Set(Object.values(PLANS).flatMap((pl) => Object.values(pl.leadAkps).filter(Boolean).map((a) => a.id)))].sort()
++/* ---------- U309 (J415): many seeds. Every roll (the persona's replies and plays, the assumed response table and the
++ * Thompson draws) is re-drawn per seed; personas, plans, playbook, data sources and every rule stay the same. Per seed:
++ * the run as committed (no lab), the null check (must end identically, or the generator refuses), the control, the
++ * variant with lead-only credit and the variant with U308's equal split. 'iter1' is the committed seed and comes first. */
++const SEEDS = ['iter1', ...Array.from({ length: 19 }, (_, i) => `seed-${String(i + 2).padStart(2, '0')}`)]
++function multiSeed() {
++  const rows = []
++  for (const seed of SEEDS) {
++    SEED = seed
++    const asRun = PERSONAS.map((P) => { const b = BAD_STATES[P.id]; return run(P, PLANS[shapeKey(b)], 'iter1', dataOf(P, b)) })
++    const nulS = runArm({ choose: true, reality: false })
++    nulS.ps.forEach((x, i) => {
++      if (JSON.stringify(x.r.end) !== JSON.stringify(asRun[i].end) || JSON.stringify(x.r.chapters.map((c) => c.play.ok)) !== JSON.stringify(asRun[i].chapters.map((c) => c.play.ok))) throw new Error(`variant null check failed for ${x.P.id} under seed ${seed}`)
++    })
++    const table = tableOf()
++    rows.push({
++      seed,
++      nullCheck: 10,
++      control: measure(runArm({ choose: false, reality: true }), table),
++      variant: measure(runArm({ choose: true, reality: true }), table),
++      variantEqual: measure(runArm({ choose: true, reality: true, credit: 'equal-split' }), table),
++    })
++  }
++  SEED = 'iter1'
++  return { seeds: SEEDS, note: 'Each seed re-draws every roll: replies, plays, the assumed response table and the Thompson draws. People, plans, playbook, data sources and rules are the same. The null check passed under every seed.', rows }
++}
+ const variantOut = {
+   generated: 'Series B · Iteration 1 · learned-weights variant (U308), seed "iter1", deterministic',
+   assumption: {
+     RESP_MOOD, RESP_PLAY, RESP_SHARED,
+     note: 'ASSUMPTION, hidden from the brain: each person reacts to each lead AKP with a fixed r in −1…+1 (half shared by everyone, half their own, seeded). It adds RESP_MOOD × r to that chapter’s mood lift and RESP_PLAY × r to the chance of playing the next chapter. Our numbers: the learning can only re-find them.',
+     // The table itself, shown on the board for honesty (the brain never reads it).
+-    table: Object.fromEntries(PERSONAS.map((P) => [P.id, Object.fromEntries(leadIds.map((id) => [id, respOf(P, id)]))])),
++    table: tableOf(),
+   },
++  credit: { rule: 'lead-only', label: CREDIT_LABEL['lead-only'], supportShare: SUPPORT_SHARE, before: { rule: 'equal-split', label: CREDIT_LABEL['equal-split'] } },
+   nullCheck: { same: main.length, of: main.length, leadsChanged: nulDiffLeads, note: 'Under the committed reality (no rule reads which AKP leads a chapter) the variant ends exactly like Series B · Iteration 1 for every person: the choice cannot change an outcome there.' },
+   control: armOut(ctl, 'Control: the playbook’s lead AKPs under the assumed responsiveness (weights learned, never read)'),
+-  variant: armOut(vat, 'Variant: lead AKP chosen by Thompson sampling from the learned weights, same assumed responsiveness'),
++  variant: armOut(vat, 'Variant: lead AKP chosen by Thompson sampling from the learned weights (lead-only credit), same assumed responsiveness'),
++  // U309: the same seed with U308's credit rule: only the measures, for the before / after card.
++  variantEqual: measure(vatEq, tableOf()),
++  seeds: multiSeed(),
+ }
+ const vjson = JSON.stringify(variantOut)
+ const vtarget = resolve(root, 'src/admin/data/simulation/seriesB-iteration1-variant.json')
+diff --git a/docs/simulation/causal-ai-and-akps.md b/docs/simulation/causal-ai-and-akps.md
+new file mode 100644
+index 0000000..ea35d0c
+--- /dev/null
++++ b/docs/simulation/causal-ai-and-akps.md
+@@ -0,0 +1,77 @@
++# Causal AI and AKPs: how the AI brain learns what helps (J415 / U309)
++
++Written for the business owner, the product owner and any agent taking this over. The same content, with live numbers,
++is on **Admin → Wellness model → Causal AI & AKPs** (`/admin/causal-ai`, staging). Everything measured so far is
++**simulated** (10 made-up people on the Simulation Board), never real users.
++
++## The words
++
++| Word | Meaning |
++| --- | --- |
++| **AKP** | A building block of a chapter: a practice (script), a voice, a music bed or an image. About 1,000 in the catalogue (`src/admin/data/akps.ts`). |
++| **Lead AKP** | The practice a chapter is built around (for example "Pink noise" or "Paradoxical intention"). The plan for a bad state lists which lead AKPs each layer (mood → habit → skill) may use. |
++| **Supporting AKPs** | The voice, music, image, the person's own tweaks and the experiments they tried in that chapter. |
++| **Building block** | A node on the Wellness Map (Admin → Product lab) that a lead AKP or tweak maps to, for example "longer exhale" or "no melody". |
++| **Bad state → good state** | The StateFlip: where the person starts (poor sleep, stress, racing mind, low mood) and where the plan wants them to end (deep sleep, calm, lighter mood). |
++| **Goal score** | Every moment scored against what the brain forecast for it: + when it went better than forecast, − when worse (`src/brain/goalScore.ts`). |
++| **Learned weight** | A number 0–1 per AKP and per agent: 0.5 = no evidence, higher = the moments after it went better than forecast (`src/brain/akpWeights.ts`). |
++
++## The causal chain
++
++```
++bad state  →  lead AKP (+ supporting AKPs)  →  building block  →  good state
++ (the goal)     (what the chapter plays)        (Wellness Map)     (the StateFlip)
++```
++
++The arrows from building block to good state come from the Wellness Map (research links solid, design samples
++dashed). The arrow strength from bad state through an AKP is that AKP's learned weight. On the Simulation Board this is
++the **causal network** (Learning tab) and, per person, the **wellness map per session** (Simulation tab), which the
++real-time log composes as it plays: a block appears when the log reaches that chapter's play, and lights when the
++check-in after it is better.
++
++## How the brain learns, one loop per chapter
++
++1. **Predict** (`src/brain/analysis.ts`): before every moment, the chance the person plays, answers, rates, and how
++   their mood will move, from a prior and that person's own past only.
++2. **Act**: the chapter is built around the chosen lead AKP; the agents ask their questions.
++3. **Observe**: the person plays or not, answers or not, rates the check-in.
++4. **Score**: each moment gets ± points against the forecast (minus and plus as above).
++5. **Credit (U309: lead AKP only)**: the lead AKP gets the two outcomes a practice can plausibly move: the mood change
++   on the check-in after it (against the forecast) and whether the next chapter is played (against the forecast).
++   Supporting AKPs get a quarter of that (an assumption, set before looking). Replies, taps and change-sheet moments
++   teach only the agents that asked them. Until U308 every AKP in a chapter got the chapter's whole ± score, which mixed
++   the practice with everything else.
++6. **Update the weights**: minus heavy, plus light (a minus moves a weight twice as far as the same plus), a Beta
++   posterior with a 90% band and a trend.
++7. **Choose next** (only in the learned-weights variant): Thompson sampling among the plan's lead AKPs for the
++   chapter's layer: one plausible weight drawn per candidate, the best draw leads. Thin evidence means wide draws, so
++   a lower-ranked AKP is still tried now and then.
++
++## What "causal" means here, and what it does not
++
++- **We can say**: in the simulation, chapters led by this AKP were followed by better (or worse) check-ins and returns
++  than the brain forecast; the learning machine finds a response we planted, across 20 seeds.
++- **We cannot say**: that a practice causes a person to feel better. The personas' reactions to a practice are our
++  assumption (hidden from the brain); the weights can only re-find it. A real causal claim needs real people in a
++  controlled comparison (variant vs control), which is what the iterations rehearse.
++- Every chart says "association in simulation, not proven cause". A practice, dose or safety change still needs a
++  person (wellness reviewer, clinical lead) to decide. The AI proposes, people decide.
++
++## How we keep it honest (the four rules for learning variants)
++
++Null check first (if no persona rule reads what the variant chooses, it must end identically, or the generator
++refuses); any responsiveness is an assumption hidden from the brain and labelled; control and variant share the same
++assumed reality; report none or worse. Since U309 every comparison is run under **20 seeds** and shown as a median with
++a 10–90% band, with a sign test for "better in k of 20 seeds".
++
++## Where it lives
++
++| What | Where |
++| --- | --- |
++| Admin explainer with live numbers | `/admin/causal-ai` (`src/admin/pages/CausalAiPage.tsx`) |
++| Simulation Board | `/admin/simulation` (tabs Learning, Loop & math) |
++| Forecast, score, weights | `src/brain/analysis.ts`, `goalScore.ts`, `akpWeights.ts`, `metrics.ts` |
++| Credit rule and loop | `src/admin/data/simulation/learningLoop.ts` (`leadCredit`, `Learner`, `SUPPORT_SHARE`) |
++| Network, ranking, seeds | `src/admin/data/simulation/learning.ts` |
++| The AI's ideas and reasoning plans | `src/brain/ideas.ts` (`proposeIdeas`, `reasoningPlan`) |
++| Generator | `docs/simulation/board/series-b/iteration1/simulate.mjs` |
+diff --git a/src/App.tsx b/src/App.tsx
+index 02be81b..690cbc1 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -95,6 +95,7 @@ const BusinessFunnelPage = lazy(() => import('./admin/pages/BusinessFunnelPage')
+ const SourceImpactPage = lazy(() => import('./admin/pages/SourceImpactPage').then((m) => ({ default: m.SourceImpactPage })))
+ const SourceDetailPage = lazy(() => import('./admin/pages/SourceImpactPage').then((m) => ({ default: m.SourceDetailPage })))
+ const BrainDataSourcesPage = lazy(() => import('./admin/pages/BrainDataSourcesPage').then((m) => ({ default: m.BrainDataSourcesPage })))
++const CausalAiPage = lazy(() => import('./admin/pages/CausalAiPage').then((m) => ({ default: m.CausalAiPage })))
+ const SimulationBoardPage = lazy(() => import('./admin/pages/SimulationBoardPage').then((m) => ({ default: m.SimulationBoardPage })))
+ const WellnessSimPage = lazy(() => import('./admin/pages/WellnessSimPage').then((m) => ({ default: m.WellnessSimPage })))
+ const PredictionsPage = lazy(() => import('./admin/pages/brain/PredictionsPage').then((m) => ({ default: m.PredictionsPage })))
+@@ -345,6 +346,7 @@ export default function App() {
+             {RELEASES.wellnessSim && <Route path="wellness-simulator" element={<WellnessSimPage />} />}
+             {/* U292 (J398): staging only (RELEASES). */}
+             {RELEASES.simulationBoard && <Route path="simulation" element={<SimulationBoardPage />} />}
++            {RELEASES.causalAiDoc && <Route path="causal-ai" element={<CausalAiPage />} />}
+             {/* U299: staging only (RELEASES). */}
+             {RELEASES.brainDataSources && <Route path="brain-data-sources" element={<BrainDataSourcesPage />} />}
+             {RELEASES.sourceImpact && <Route path="source-impact" element={<SourceImpactPage />} />}
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index a85f267..7c6bc31 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -406,7 +406,8 @@ const NAV2: NavGroup[] = [
+     description: 'StateFlips, chapters and how a session is built',
+     items: [
+       ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips', hint: 'The product: a bad state turned into a good one. Sleep in full and all 125 StateFlips' }] : []),
+-      ...(RELEASES.simulationBoard ? [{ to: '/admin/simulation', label: 'Simulation Board', flag: 'admin', hint: 'Iteration 1: 10 simulated people through every chapter, with the chat replayed per chapter and what the AI brain did behind it' }] : []),
++      ...(RELEASES.simulationBoard ? [{ to: '/admin/simulation', label: 'Simulation Board', flag: 'admin', hint: 'Iteration 1st: 10 simulated people through every chapter, with the chat replayed per chapter and what the AI brain did behind it' }] : []),
++      ...(RELEASES.causalAiDoc ? [{ to: '/admin/causal-ai', label: 'Causal AI & AKPs', flag: 'admin', hint: 'How the AI brain learns which AKPs help: the causal chain, the loop, lead-only credit, what we can and cannot say, live numbers' }] : []),
+       ...(RELEASES.wellnessSim ? [{ to: '/admin/wellness-simulator', label: 'Wellness simulator', flag: 'admin', hint: 'Pick a person and see what Aurelia would give them: StateFlips, AKPs, plan, journey and a simulated outcome' }] : []),
+       ...(RELEASES.chapters ? [{ to: '/admin/chapters', label: 'Chapters', flag: 'adminChapters', hint: 'One chapter = progress, learning, cost and habit: its five layers, cost per chapter, and the Coach Planner' }] : []),
+       ...(RELEASES.stateFlips
+diff --git a/src/admin/data/brainReadiness.ts b/src/admin/data/brainReadiness.ts
+index cb2e970..ff6549b 100644
+--- a/src/admin/data/brainReadiness.ts
++++ b/src/admin/data/brainReadiness.ts
+@@ -453,7 +453,7 @@ export const READINESS_CONFIG_V5: ReadinessConfig = configFor(SHIPPED_IDS)
+  * registry, goal score and own ideas. Nothing in the judgements changed (they measure simulated runs, they are not a
+  * readiness fact), so the scores are v9's; the review is recorded so the history says the AI change was looked at.
+  */
+-export const READINESS_CONFIG: ReadinessConfig = { ...configForV9(configForV10(READINESS_CONFIG_V5)), version: 'v11', lastReviewed: '2026-12-18' }
++export const READINESS_CONFIG: ReadinessConfig = { ...configForV9(configForV10(READINESS_CONFIG_V5)), version: 'v12', lastReviewed: '2026-12-18' }
+ // v11 (U308, J414), reviewed the same day: the brain now learns a weight for every AKP and agent (minus heavy, plus
+ // light) and can choose AKPs by rank with Thompson sampling in one pipelined loop. That is a design-side fact for the
+ // learning dimension, but the first run of it (the learned-weights variant) picked the better practice no more often
+@@ -472,6 +472,7 @@ export const READINESS_HISTORY: { version: string; date: string; real: number; b
+   { version: 'v9', date: '2026-12-13', real: 2, built: 73, thinking: 96, quality: 79, note: 'AKP backend readiness 95 → 100 via deterministic, safety-filtered chapter plans across all 125 StateFlips (7 hand-curated + 118 model-composed drafts prioritized by persona demand for wellness review). Model thinking readiness 70 → 96 with AKP 3.0 structural checks (10/10), zero-fallback semantic matching (1,000/1,000), AKP attribution × unit economics & cover-caching ROI, 12-dimension Wellness Identity audit, 3-layer outcome triangulation blueprint and 6-gate Pilot Launch Tracker. Production readiness stays honestly at 2: REAL_WORLD is unchanged pending backend and real pilot users.' },
+   { version: 'v10', date: '2026-12-18', real: 2, built: 73, thinking: 96, quality: 79, note: 'Recorded, no score change (U307): the brain gained a metric registry (src/brain/metrics.ts), a goal score per moment against its own forecast (goalScore.ts) and its own improvement ideas (ideas.ts). All three measure or propose on simulated runs; none is a readiness fact (no new plan, AKP, persona, judge, recommendation or real-world use), so thinking, production and quality are unchanged. The first real change would be a pilot measuring these metrics on real check-ins.' },
+   { version: 'v11', date: '2026-12-18', real: 2, built: 73, thinking: 96, quality: 79, note: 'Recorded, no score change (U308): every AKP and agent now has a learned weight from the ± goal score of its moments (minus × 2, plus × 1, a Beta posterior with uncertainty, src/brain/akpWeights.ts), agents can choose the lead AKP by rank with Thompson sampling, velocity and density are defined in the metric registry, and a causal network reads the weights. The learning dimension’s design side could rise, but its first run (Series B · Iteration 1, learned-weights variant, under an assumed per-person AKP response) picked the best AKP 30% of the time against 33% for random and reached 2 StateFlips against the control’s 4, so the judgement stays at 94 until a run shows the weights find the better practice. Production stays 2: nothing real.' },
++  { version: 'v12', date: '2026-12-18', real: 2, built: 73, thinking: 96, quality: 79, note: 'Recorded, no score change (U309): AKP weights now credit only the lead AKP with the outcomes that follow it (the mood change after it and whether the next chapter is played; supporting AKPs a labelled 0.25 share), and the learned-weights variant is run under 20 seeds with a median and a 10–90% band. Across the seeds its picks beat random in 17 of 20 and its mood uplift beat the control in 15 of 20, but the response it finds is our own assumption, hidden from the brain, and the credit change itself did not beat the old equal split (10 better, 10 worse). U308 kept the learning judgement at 94 “until a run shows the weights find the better practice”: across seeds they now do, but only a practice response we planted ourselves, so the judgement stays 94 until the product owner decides whether a planted signal counts (open). Thinking, production and quality are unchanged.' },
+ ]
+ 
+ /* ================================================================= Model */
+diff --git a/src/admin/data/simulation/iterationRegistry.test.ts b/src/admin/data/simulation/iterationRegistry.test.ts
+new file mode 100644
+index 0000000..26423e8
+--- /dev/null
++++ b/src/admin/data/simulation/iterationRegistry.test.ts
+@@ -0,0 +1,33 @@
++import { describe, expect, it } from 'vitest'
++import { METRICS } from '../../../brain/metrics'
++import { VALUES, valuesOnBoard } from './iterationValues'
++import { ITERATIONS, MODULES, MODULE_IDS, TAB_ORDER, boardTabs, displayRunName, hasModule, tabMeasured, type IterationEntry } from './simulation'
++
++describe('the iteration registry (U309)', () => {
++  it('every declared module, metric and value exists', () => {
++    for (const it of ITERATIONS) {
++      for (const m of it.modules) expect(MODULE_IDS).toContain(m)
++      for (const m of it.metrics) expect(METRICS.map((x) => x.id)).toContain(m)
++      for (const v of it.values) expect(VALUES.map((x) => x.id)).toContain(v)
++    }
++    for (const m of MODULE_IDS) expect(TAB_ORDER).toContain(MODULES[m].tab)
++  })
++
++  it('Iteration 1st has every module today, and its old name maps to the new one', () => {
++    expect(ITERATIONS[0].label).toBe('Iteration 1st')
++    expect(ITERATIONS[0].id).toBe('series-b-iteration-1')
++    expect(boardTabs()).toEqual(TAB_ORDER)
++    expect(displayRunName('Series B · Iteration 1-control: x')).toBe('Iteration 1st-control: x')
++  })
++
++  it('a later iteration with a new module plugs in; an older one without it reads as not measured', () => {
++    const older: IterationEntry = { ...ITERATIONS[0], id: 'old', modules: ['outcomes', 'replay'], values: ['stateflips'] }
++    const later: IterationEntry = { ...ITERATIONS[0], id: 'new', values: [...ITERATIONS[0].values, 'goal-score'] }
++    expect(hasModule(older, 'multiSeed')).toBe(false)
++    expect(tabMeasured(older, 'learning')).toBe(false)
++    expect(tabMeasured(older, 'results')).toBe(true)
++    expect(boardTabs([older])).toEqual(['results', 'simulation'])
++    expect(boardTabs([older, later])).toEqual(TAB_ORDER)
++    expect(valuesOnBoard([older.values, later.values]).map((v) => v.id)).toEqual(VALUES.map((v) => v.id))
++  })
++})
+diff --git a/src/admin/data/simulation/iterationValues.ts b/src/admin/data/simulation/iterationValues.ts
+new file mode 100644
+index 0000000..56c1b0a
+--- /dev/null
++++ b/src/admin/data/simulation/iterationValues.ts
+@@ -0,0 +1,65 @@
++import { committedRun, runStats } from './learning'
++import { runLoop } from './predictionLoop'
++import { decisionTally } from './seriesB'
++import { costSummary } from './sessionScore'
++import { goalSummary } from '../../../brain/goalScore'
++import type { SimData } from './simulation'
++
++/**
++ * Iteration values (U309, J415): the headline numbers an iteration reports on Results, as a registry. An iteration lists
++ * the ids it reports in `ITERATIONS[].values` (simulation.ts); the board shows the union over every iteration, and an
++ * iteration that does not report one shows "Not measured in this iteration". A new iteration that measures something
++ * new adds one entry here (id, label, how to read it from its own data) and its id to its registry entry: nothing else
++ * on the board changes. Pure; tested in iterationValues.test.ts.
++ */
++
++export type ValueIcon = 'flip' | 'score' | 'cost' | 'uplift' | 'insight' | 'other'
++
++export interface IterationValue {
++  id: string
++  label: string
++  icon: ValueIcon
++  /** What it means, for the ⓘ. */
++  tip: string
++  /** 'up' if more is better. */
++  better: 'up' | 'down'
++  /** The value from the iteration's own data, already formatted, plus an optional small line under it. */
++  read: (d: SimData) => { value: string; sub?: string } | null
++  /** The update that added it. */
++  since: string
++}
++
++const r2 = (x: number) => Math.round(x * 100) / 100
++
++export const VALUES: IterationValue[] = [
++  {
++    id: 'stateflips', label: 'Reached the StateFlip', icon: 'flip', better: 'up', since: 'U292',
++    tip: 'People of 10 who played every chapter of their plan.',
++    read: (d) => ({ value: `${d.personas.filter((p) => p.end.outcome === 'flip').length} of ${d.personas.length}` }),
++  },
++  {
++    id: 'goal-score', label: 'Goal score', icon: 'score', better: 'up', since: 'U307',
++    tip: 'Sum of every moment’s ± points against the brain’s forecast. Above 0 = ahead of forecast.',
++    read: (d) => { const g = goalSummary(runLoop(d).loop); return { value: `${g.score > 0 ? '+' : g.score < 0 ? '−' : ''}${Math.abs(g.score)}`, sub: `${g.up} up · ${g.down} down` } },
++  },
++  {
++    id: 'cost-chapter', label: 'AI cost a chapter', icon: 'cost', better: 'down', since: 'U307',
++    tip: 'The cost model’s estimate per chapter built (chat turns not priced, so a floor).',
++    read: (d) => { const c = costSummary(d); return { value: `$${c.perChapter.toFixed(2)}`, sub: `$${c.total.toFixed(2)} all` } },
++  },
++  {
++    id: 'uplift-dollar', label: 'Uplift per $', icon: 'uplift', better: 'up', since: 'U308',
++    tip: 'Mood points gained on answered check-ins for each dollar of AI compute.',
++    read: (d) => { const s = runStats(committedRun(d)); return s.density.perDollar === null ? null : { value: `${r2(s.density.perDollar)}`, sub: `${s.uplift} pts ÷ $${s.usd.toFixed(2)}` } },
++  },
++  {
++    id: 'insights-seen', label: 'Insights seen', icon: 'insight', better: 'up', since: 'U300',
++    tip: 'Insights the brain made from data sources that reached a card the person saw (the next iteration’s hypothesis is to show them all).',
++    read: (d) => { const t = decisionTally(d).find((x) => x.type === 'insight'); return t && t.fired ? { value: `${t.shown} of ${t.fired}` } : null },
++  },
++]
++
++export const valueById = (id: string) => VALUES.find((v) => v.id === id)
++
++/** The values to show: every value any listed iteration reports, in registry order. */
++export const valuesOnBoard = (lists: string[][]): IterationValue[] => VALUES.filter((v) => lists.some((l) => l.includes(v.id)))
+diff --git a/src/admin/data/simulation/learning.test.ts b/src/admin/data/simulation/learning.test.ts
+index 32a7f41..c587237 100644
+--- a/src/admin/data/simulation/learning.test.ts
++++ b/src/admin/data/simulation/learning.test.ts
+@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs'
+ import { resolve } from 'node:path'
+ import { describe, expect, it } from 'vitest'
+ import { mean } from '../../../brain/akpWeights'
+-import { learnRun, responsiveness, chapterCredit } from './learningLoop'
+-import { NO_BLOCK, causalNetwork, committedRun, meanLeadResponse, pickStats, rankRows, runStats, toWeights, type VariantFile } from './learning'
++import { SUPPORT_SHARE, learnRun, leadCredit, responsiveness, chapterCredit } from './learningLoop'
++import { NO_BLOCK, beatsRandom, causalNetwork, committedRun, meanLeadResponse, paired, pickStats, quantile, rankRows, runStats, seedBand, signTest, toWeights, type VariantFile } from './learning'
+ import type { SimData } from './simulation'
+ 
+ const d = JSON.parse(readFileSync(resolve(__dirname, 'seriesB-iteration1.json'), 'utf8')) as SimData
+@@ -54,7 +54,8 @@ describe('the learned-weights variant against its control (U308)', () => {
+     for (const arm of [v.control, v.variant]) {
+       const L = learnRun(arm.personas as never)
+       const re = new Map(L.akps.all().map((w) => [w.id, mean(w)]))
+-      for (const w of arm.weights.akps) expect(re.get(w.id), w.id).toBe(mean(w))
++      // a candidate the variant looked at but never credited stays at the prior (0.5) and is absent from a re-learn
++      for (const w of arm.weights.akps) expect(re.get(w.id) ?? 0.5, w.id).toBe(mean(w))
+       expect(L.trace.length).toBe(arm.trace.length)
+     }
+   })
+@@ -94,3 +95,56 @@ describe('the learned-weights variant against its control (U308)', () => {
+     expect(one.nodes.some((n) => n.id === NO_BLOCK) || one.edges.length > 0).toBe(true)
+   })
+ })
++
++describe('lead-only credit (U309)', () => {
++  it('credits the lead with the mood after it and the previous played lead with this chapter’s play; supporting AKPs a quarter', () => {
++    const p = d.personas.find((x) => x.id === 'tomas')!
++    for (const c of p.chapters.slice(1, 6)) {
++      const ev = leadCredit(p, c.n)
++      const leads = ev.filter((e) => e.role === 'lead')
++      expect(leads.length).toBeLessThanOrEqual(2)
++      for (const e of ev.filter((x) => x.role === 'support')) {
++        const lead = leads.find((l) => l.part === e.part)!
++        expect(e.points).toBeCloseTo(lead.points * SUPPORT_SHARE, 1)
++      }
++      const play = leads.find((e) => e.part === 'next-play')
++      if (play) expect(play.ch).toBeLessThan(c.n)
++      const mood = leads.find((e) => e.part === 'mood')
++      if (mood) expect(mood.ch).toBe(c.n)
++    }
++  })
++
++  it('the equal-split rule still reproduces U308’s ranking (before / after stays honest)', () => {
++    const before = rankRows(learnRun(d.personas, 'equal-split').akps.all())
++    expect(before[0].name).toBe('Relaxation Routines')
++    expect(before[0].weight).toBeCloseTo(0.74, 2)
++  })
++})
++
++describe('many seeds (U309)', () => {
++  const rows = v.seeds!.rows
++  it('runs 20 seeds, the committed one first, the null check holding under every seed', () => {
++    expect(rows).toHaveLength(20)
++    expect(rows[0].seed).toBe('iter1')
++    expect(rows.every((r) => r.nullCheck === 10)).toBe(true)
++    // seed iter1 with the equal split is U308's variant exactly
++    expect(rows[0].variantEqual.topShare).toBe(v.variantEqual!.topShare)
++    expect(v.variantEqual!.topShare).toBeCloseTo(0.297, 3)
++    expect(rows[0].variant.topShare).toBe(pickStats(v.variant, v.assumption.table).topShare)
++  })
++
++  it('bands, paired counts and the sign test', () => {
++    expect(quantile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 0.1)).toBe(1)
++    expect(quantile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 0.9)).toBe(9)
++    expect(signTest(10, 10)).toBe(1)
++    expect(signTest(15, 5)).toBeCloseTo(0.041, 3)
++    const b = seedBand(rows, 'control', (m) => m.flip)
++    expect(b.values).toHaveLength(20)
++    expect(b.lo).toBeLessThanOrEqual(b.median)
++    expect(b.median).toBeLessThanOrEqual(b.hi)
++    const p = paired(rows, 'variant', 'control', (m) => m.uplift)
++    expect(p.better + p.worse + p.same).toBe(20)
++    const br = beatsRandom(rows, 'variant')
++    expect(br.of).toBe(20)
++  })
++})
+diff --git a/src/admin/data/simulation/learning.ts b/src/admin/data/simulation/learning.ts
+index fa92c73..c9076d4 100644
+--- a/src/admin/data/simulation/learning.ts
++++ b/src/admin/data/simulation/learning.ts
+@@ -21,16 +21,29 @@ export type LabChapter = Pick<Chapter, 'n' | 'brain' | 'steered' | 'akps' | 'log
+ export interface LabPersona { id: string; name: string; flip: Goal; plan: { key: string; flipChapter: number }; end: Persona['end']; chapters: LabChapter[] }
+ export interface WeightRow { id: string; name: string; a: number; b: number; n: number; points: number; history: number[] }
+ export interface Arm { label: string; personas: LabPersona[]; weights: { akps: WeightRow[]; agents: WeightRow[] }; trace: TraceStep[] }
++/** U309: the measures of one arm under one seed (the generator computes them with runStats / pickStats below). */
++export interface ArmMeasures {
++  flip: number; care: number; drop: number; played: number; goal: number; uplift: number; usd: number
++  perDollar: number | null; brier: number; velocity: number; leadResponse: number
++  /** Only for an arm that chooses (the variants). */
++  choices?: number; topShare?: number; randomTopShare?: number; chosen?: number; best?: number; random?: number; explored?: number
++}
++export type SeedArm = 'control' | 'variant' | 'variantEqual'
++export interface SeedRow { seed: string; nullCheck: number; control: ArmMeasures; variant: ArmMeasures; variantEqual: ArmMeasures }
+ export interface VariantFile {
+   generated: string
+   assumption: { RESP_MOOD: number; RESP_PLAY: number; RESP_SHARED: number; note: string; table: Record<string, Record<string, number>> }
++  /** U309: which credit rule the variant used, and the one before it. */
++  credit?: { rule: string; label: string; supportShare: number; before: { rule: string; label: string } }
+   nullCheck: { same: number; of: number; leadsChanged: number; note: string }
+   control: Arm
+   variant: Arm
++  /** U309: the same seed and variant with U308's equal-split credit (measures only). */
++  variantEqual?: ArmMeasures
++  /** U309: every arm re-run under many seeds (measures only). */
++  seeds?: { seeds: string[]; note: string; rows: SeedRow[] }
+ }
+ 
+-export const loadVariant = () => import('./seriesB-iteration1-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile)
+-
+ export const toWeights = (rows: WeightRow[], kind: Weight['kind']): Weight[] => rows.map((r) => ({ ...r, kind }))
+ 
+ /* ------------------------------------------------------------ one run, measured */
+@@ -245,3 +258,51 @@ export function causalNetwork(personas: RunLike['personas'], weights: Weight[],
+   }
+   return { nodes: [...nodes.values()].sort((a, b) => a.col - b.col || (b.weight ?? 0) - (a.weight ?? 0) || a.label.localeCompare(b.label)), edges: [...edges.values()] }
+ }
++
++/* ------------------------------------------------------------ many seeds (U309) */
++
++/** Nearest-rank quantile of a list (q in 0…1). */
++export function quantile(xs: number[], q: number): number {
++  if (!xs.length) return 0
++  const a = [...xs].sort((x, y) => x - y)
++  return a[Math.min(a.length - 1, Math.max(0, Math.ceil(q * a.length) - 1))]
++}
++export const median = (xs: number[]) => {
++  if (!xs.length) return 0
++  const a = [...xs].sort((x, y) => x - y), n = a.length
++  return n % 2 ? a[(n - 1) / 2] : r3((a[n / 2 - 1] + a[n / 2]) / 2)
++}
++
++export interface Band { median: number; lo: number; hi: number; min: number; max: number; values: number[] }
++/** Median and the 10–90% band (nearest rank) of one measure over the seeds. */
++export function seedBand(rows: SeedRow[], arm: SeedArm, get: (m: ArmMeasures) => number | null | undefined): Band {
++  const values = rows.map((r) => get(r[arm])).filter((x): x is number => typeof x === 'number')
++  return { median: median(values), lo: quantile(values, 0.1), hi: quantile(values, 0.9), min: Math.min(...values), max: Math.max(...values), values }
++}
++
++/** Two-sided sign test: the chance of a split at least this uneven if better and worse were equally likely. */
++export function signTest(wins: number, losses: number): number {
++  const n = wins + losses
++  if (!n) return 1
++  const k = Math.min(wins, losses)
++  let c = 1, tail = 0
++  for (let i = 0; i <= k; i++) { tail += c; c = (c * (n - i)) / (i + 1) }
++  return r3(Math.min(1, (2 * tail) / 2 ** n))
++}
++
++export interface Paired { better: number; worse: number; same: number; median: number; lo: number; hi: number; p: number }
++/** Per seed, arm `a` minus arm `b`; better = in the measure's good direction. */
++export function paired(rows: SeedRow[], a: SeedArm, b: SeedArm, get: (m: ArmMeasures) => number | null | undefined, up = true): Paired {
++  const ds = rows.map((r) => { const x = get(r[a]), y = get(r[b]); return typeof x === 'number' && typeof y === 'number' ? r3(x - y) : null }).filter((x): x is number => x !== null)
++  const better = ds.filter((d) => (up ? d > 0 : d < 0)).length
++  const worse = ds.filter((d) => (up ? d < 0 : d > 0)).length
++  return { better, worse, same: ds.length - better - worse, median: median(ds), lo: quantile(ds, 0.1), hi: quantile(ds, 0.9), p: signTest(better, worse) }
++}
++
++/** Seeds where an arm's picks found the best AKP more often than random picking would. */
++export function beatsRandom(rows: SeedRow[], arm: 'variant' | 'variantEqual'): { seeds: number; of: number; p: number } {
++  const xs = rows.filter((r) => r[arm].topShare !== undefined)
++  const wins = xs.filter((r) => r[arm].topShare! > r[arm].randomTopShare!).length
++  const losses = xs.filter((r) => r[arm].topShare! < r[arm].randomTopShare!).length
++  return { seeds: wins, of: xs.length, p: signTest(wins, losses) }
++}
+diff --git a/src/admin/data/simulation/learningLoop.ts b/src/admin/data/simulation/learningLoop.ts
+index b8e4a4f..f2eb17c 100644
+--- a/src/admin/data/simulation/learningLoop.ts
++++ b/src/admin/data/simulation/learningLoop.ts
+@@ -8,9 +8,16 @@ import type { Chapter, Persona } from './simulation'
+  * Simulation Board (U308, J414): the pipelined evaluation loop, one chapter at a time.
+  *
+  *   predict (analysis.ts) → act (the chapter is built and offered) → score (goalScore.ts, against the forecast)
+- *   → update the weights (akpWeights.ts: every AKP in the chapter, every agent per moment it asked for)
++ *   → update the weights (akpWeights.ts: the lead AKP by the credit rule below, every agent per moment it asked for)
+  *   → the next choice reads the updated weights.
+  *
++ * Credit rule (U309, J415; the product owner): by default a chapter's score is no longer split equally over every AKP in
++ * it. The LEAD AKP alone is credited, and only with the outcomes that follow it and that a practice can plausibly
++ * move: the mood change on the check-in after it (against the forecast) and whether the next chapter is played
++ * (against the forecast). Supporting AKPs (voice, music, image, tweaks, experiments) get a small labelled share
++ * (SUPPORT_SHARE). Replies, taps and change-sheet moments no longer feed AKP weights (agents still learn from them).
++ * The old rule stays available as 'equal-split' so the board can show before and after; nothing else changed.
++ *
+  * This file is shared by the generator (docs/simulation/board/series-b/iteration1/simulate.mjs loads it to run the
+  * learned-weights variant, where the next choice really reads the weights) and by the board (to rank the AKPs and
+  * agents of any run). It reads only what the brain could observe; never a roll, a trait or the assumed
+@@ -50,6 +57,43 @@ export function chapterCredit(p: Run, ch: number): ChapterCredit {
+   return { ch, points: r2(pts.reduce((s, x) => s + x.points, 0)), moments: pts.length, lead: lead ? { id: lead.id, name: lead.name } : null, akps: akpsOfChapter(c), agents: pts }
+ }
+ 
++/** How a scored chapter's points reach the AKP weights. */
++export type CreditRule = 'lead-only' | 'equal-split'
++export const DEFAULT_CREDIT: CreditRule = 'lead-only'
++/** ASSUMPTION (set before looking, not tuned): a supporting AKP gets a quarter of the lead's credit. */
++export const SUPPORT_SHARE = 0.25
++export const CREDIT_LABEL: Record<CreditRule, string> = {
++  'lead-only': 'Lead AKP only: mood change after it + next chapter played (supporting AKPs × 0.25)',
++  'equal-split': 'Equal split: the chapter’s whole ± score to every AKP in it (U308)',
++}
++
++/** One credit given to one AKP in one learning step (lead-only rule). */
++export interface CreditEvent { id: string; name: string; points: number; part: 'mood' | 'next-play'; role: 'lead' | 'support'; ch: number }
++
++/**
++ * The lead-only credit of chapter `ch`: the mood part of its own check-in goes to its lead (if played and rated), and
++ * the engagement part of its play moment goes to the lead of the last chapter played before it (whether the person
++ * came back for this one). Supporting AKPs of the same chapter get SUPPORT_SHARE of the same points.
++ */
++export function leadCredit(p: Run, ch: number): CreditEvent[] {
++  const c = p.chapters.find((x) => x.n === ch)
++  if (!c) throw new Error(`no chapter ${ch} for ${p.id}`)
++  const preds = predictSequence(engagementsOf({ id: p.id, chapters: p.chapters.filter((x) => x.n <= ch) } as Persona)).filter((x) => x.chapter === ch)
++  const out: CreditEvent[] = []
++  const give = (chap: Chapter, points: number, part: CreditEvent['part']) => {
++    const lead = chap.akps.find((k) => k.src === 'lead' && k.id)
++    if (!lead) return
++    out.push({ id: lead.id, name: lead.name, points: r2(points), part, role: 'lead', ch: chap.n })
++    for (const k of akpsOfChapter(chap)) if (k.id !== lead.id) out.push({ id: k.id, name: k.name, points: r2(points * SUPPORT_SHARE), part, role: 'support', ch: chap.n })
++  }
++  const play = preds.find((x) => x.kind === 'play')
++  const prev = [...p.chapters].filter((x) => x.n < ch && x.play.ok).at(-1)
++  if (play && prev) give(prev, momentScore(play).parts.engagement, 'next-play')
++  const ck = preds.find((x) => x.kind === 'checkin' && x.moodDelta != null)
++  if (ck && c.play.ok) give(c, momentScore(ck).parts.mood, 'mood')
++  return out
++}
++
+ export interface TraceStep { step: number; person: string; ch: number; points: number; moved: number; top: string[] }
+ 
+ /** The weights the loop has learned so far, and a trace of every step (for velocity and the charts). */
+@@ -57,18 +101,27 @@ export class Learner {
+   readonly akps = new WeightBook('akp')
+   readonly agents = new WeightBook('agent')
+   readonly trace: TraceStep[] = []
++  readonly rule: CreditRule
++  constructor(rule: CreditRule = DEFAULT_CREDIT) { this.rule = rule }
+ 
+-  /** Score one finished chapter and update every AKP in it and every agent that asked something in it. */
++  /**
++   * Score one finished chapter: update the AKPs by the credit rule and every agent that asked something in it.
++   * 'lead-only' (default): the lead AKP with the outcomes that follow it (leadCredit); 'equal-split' (U308): every AKP in
++   * the chapter with the chapter's whole score.
++   */
+   learn(p: Run, ch: number): ChapterCredit {
+     const credit = chapterCredit(p, ch)
+     if (!credit.moments) return credit
++    const events = this.rule === 'equal-split'
++      ? credit.akps.map((k) => ({ id: k.id, name: k.name, points: credit.points }))
++      : leadCredit(p, ch)
+     let moved = 0
+-    for (const k of credit.akps) {
++    for (const k of events) {
+       const before = this.akps.has(k.id) ? mean(this.akps.get(k.id)) : 0.5
+-      moved += Math.abs(mean(this.akps.update(k.id, k.name, credit.points)) - before)
++      moved += Math.abs(mean(this.akps.update(k.id, k.name, k.points)) - before)
+     }
+     for (const a of credit.agents) this.agents.update(a.name, a.name, a.points)
+-    this.trace.push({ step: this.trace.length + 1, person: p.id, ch, points: credit.points, moved: Math.round((moved / Math.max(1, credit.akps.length)) * 10000) / 10000, top: topIds(this.akps.all()) })
++    this.trace.push({ step: this.trace.length + 1, person: p.id, ch, points: credit.points, moved: Math.round((moved / Math.max(1, events.length)) * 10000) / 10000, top: topIds(this.akps.all()) })
+     return credit
+   }
+ }
+@@ -77,8 +130,8 @@ export class Learner {
+ export const topIds = (ws: Weight[], k = 3) => rank(ws.filter((w) => w.n >= 2)).slice(0, k).map((w) => w.id)
+ 
+ /** Learn over a whole run: people in list order, chapters in order (in real use people overlap; here they queue). */
+-export function learnRun(personas: Run[]): Learner {
+-  const L = new Learner()
++export function learnRun(personas: Run[], rule: CreditRule = DEFAULT_CREDIT): Learner {
++  const L = new Learner(rule)
+   for (const p of personas) for (const c of p.chapters) L.learn(p, c.n)
+   return L
+ }
+diff --git a/src/admin/data/simulation/nextIteration.test.ts b/src/admin/data/simulation/nextIteration.test.ts
+index 7a1f5dd..4f469ba 100644
+--- a/src/admin/data/simulation/nextIteration.test.ts
++++ b/src/admin/data/simulation/nextIteration.test.ts
+@@ -15,7 +15,7 @@ describe('Next iteration (U307)', () => {
+     expect(now.outcomes).toBe('2/4/4')
+   })
+   it('tests one change in Iteration 2; the rest are later or someone else’s decision', () => {
+-    expect(NEXT_PLAN.filter((x) => x.when === 'Iteration 2')).toHaveLength(1)
++    expect(NEXT_PLAN.filter((x) => x.when === 'Iteration 2nd')).toHaveLength(1)
+     for (const x of NEXT_PLAN) expect(x.detail.length).toBeGreaterThan(x.short.length)
+   })
+ })
+diff --git a/src/admin/data/simulation/nextIteration.ts b/src/admin/data/simulation/nextIteration.ts
+index aa10ec5..cabe4c2 100644
+--- a/src/admin/data/simulation/nextIteration.ts
++++ b/src/admin/data/simulation/nextIteration.ts
+@@ -4,7 +4,7 @@ import { decisionTally, fmtCounts } from './seriesB'
+ import { outcomeCounts, type SimData } from './simulation'
+ 
+ /**
+- * Simulation Board → Next iteration (U307, J413): what we expect Series B · Iteration 2 to show, and what we plan.
++ * Simulation Board → Next iteration (U307, J413): what we expect Iteration 2nd to show, and what we plan.
+  * Expectations are written BEFORE the run from how the engine works today; they are not results. `nextNow` reads the
+  * current value of each from Iteration 1 so the card shows now → expected.
+  */
+@@ -14,7 +14,7 @@ export interface Expect { id: string; metric: string; expect: string; dir: 'up'
+ export const NEXT_EXPECT: Expect[] = [
+   {
+     id: 'insights', metric: 'Insights seen', expect: 'all', dir: 'up', short: 'Every new insight on a card',
+-    why: 'Today an insight only reaches the person when the playbook happens to have an insight card in that chapter. Iteration 2 adds a card in the chapter each new insight fires, so by construction every insight is seen.',
++    why: 'Today an insight only reaches the person when the playbook happens to have an insight card in that chapter. Iteration 2nd adds a card in the chapter each new insight fires, so by construction every insight is seen.',
+   },
+   {
+     id: 'outcomes', metric: 'Outcomes', expect: 'same', dir: 'same', short: 'Goal / safety / stopped',
+@@ -34,8 +34,8 @@ export interface PlanItem { id: string; kind: 'change' | 'variant' | 'fix' | 'ga
+ 
+ export const NEXT_PLAN: PlanItem[] = [
+   {
+-    id: 'insight-card', kind: 'change', title: 'Every new insight on a card', short: 'The one change in Iteration 2.', when: 'Iteration 2',
+-    detail: 'When decideFromSignals fires a new insight, the chapter it fires in shows it on an insight card. Same 10 personas, same seed; compared with Iteration 1 and the no-data control, with the prediction loop, goal score and cost beside it.',
++    id: 'insight-card', kind: 'change', title: 'Every new insight on a card', short: 'The one change in Iteration 2nd.', when: 'Iteration 2nd',
++    detail: 'When decideFromSignals fires a new insight, the chapter it fires in shows it on an insight card. Same 10 personas, same seed; compared with Iteration 1st and the no-data control, with the prediction loop, goal score and cost beside it.',
+   },
+   {
+     id: 'loop-decides', kind: 'variant', title: 'Loop feeds decisions', short: 'The brain’s estimate picks the reminder hour and question type.', when: 'Variant, later',
+diff --git a/src/admin/data/simulation/seriesB.test.ts b/src/admin/data/simulation/seriesB.test.ts
+index b9e5949..c849449 100644
+--- a/src/admin/data/simulation/seriesB.test.ts
++++ b/src/admin/data/simulation/seriesB.test.ts
+@@ -45,7 +45,7 @@ describe('Series B · Iteration 1', () => {
+   })
+ 
+   it('keeps only Series B · Iteration 1 (Series A deleted) and opens on it', async () => {
+-    expect(ITERATIONS.map((x) => x.label)).toEqual(['Series B · Iteration 1'])
++    expect(ITERATIONS.map((x) => x.label)).toEqual(['Iteration 1st'])
+     expect(DEFAULT_ITERATION.id).toBe('series-b-iteration-1')
+     const loaded = await DEFAULT_ITERATION.load()
+     expect(loaded.series).toBe('B')
+diff --git a/src/admin/data/simulation/seriesB.ts b/src/admin/data/simulation/seriesB.ts
+index f7777eb..e107100 100644
+--- a/src/admin/data/simulation/seriesB.ts
++++ b/src/admin/data/simulation/seriesB.ts
+@@ -119,7 +119,7 @@ export function findingsB(d: SimData): { findings: Finding[]; next: string; next
+       },
+     ],
+     nextShort: 'Next: show every new insight on a card.',
+-    next: 'Proposed for Series B · Iteration 2 (one change): when the brain has a new insight, the next After window shows it on an insight card, in every chapter it fires, instead of only in the playbook’s few insight-card chapters.',
++    next: 'Proposed for Iteration 2nd (one change): when the brain has a new insight, the next After window shows it on an insight card, in every chapter it fires, instead of only in the playbook’s few insight-card chapters.',
+   }
+ }
+ 
+diff --git a/src/admin/data/simulation/sessionScore.test.ts b/src/admin/data/simulation/sessionScore.test.ts
+index 23f7619..9796993 100644
+--- a/src/admin/data/simulation/sessionScore.test.ts
++++ b/src/admin/data/simulation/sessionScore.test.ts
+@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
+ import { total } from '../costModel'
+ import { costPerFlipAt, mediaCostAt } from '../chapters'
+ import { runLoop } from './predictionLoop'
+-import { chapterCost, costSummary, costUpTo, deskTotals, goalByPerson, logRows, MODEL_PER_CHAPTER, MODEL_PER_FLIP, overallIdeas, personaIdeas, scoredMoments, sessionMap } from './sessionScore'
++import { FOLLOW_N, followSummary, chapterCost, costSummary, costUpTo, deskTotals, goalByPerson, logRows, MODEL_PER_CHAPTER, MODEL_PER_FLIP, overallIdeas, personaIdeas, scoredMoments, sessionMap } from './sessionScore'
+ import type { SimData } from './simulation'
+ 
+ const d = JSON.parse(readFileSync(resolve(__dirname, 'seriesB-iteration1.json'), 'utf8')) as SimData
+@@ -49,6 +49,33 @@ describe('goal score, AI cost and wellness map per session (U307)', () => {
+     expect(sessionMap(p, ms, 0).blocks).toHaveLength(0)
+     expect(all.reached).toBe(true)
+   })
++
++  it('wellness map composed by the log (U309): grows with the moments shown, never ahead of them', () => {
++    const p = d.personas.find((x) => x.id === 'tomas')!
++    const ms = scoredMoments(r, p.id)
++    expect(sessionMap(p, ms, Infinity, 0).blocks).toHaveLength(0)
++    let prev = 0
++    for (const n of [5, 20, 60, ms.length]) {
++      const m = sessionMap(p, ms, Infinity, n)
++      expect(m.moments).toBe(Math.min(n, ms.length))
++      const checks = m.blocks.reduce((s, b) => s + b.checks, 0)
++      expect(checks).toBeGreaterThanOrEqual(prev)
++      prev = checks
++    }
++    expect(sessionMap(p, ms, Infinity, ms.length).blocks.map((b) => b.checks)).toEqual(sessionMap(p, ms).blocks.map((b) => b.checks))
++    expect(sessionMap(p, ms, Infinity, 10).reached).toBe(false)
++  })
++
++  it('what followed the AI’s insights and uplifts (U309): next moments summed, AI rows still score 0', () => {
++    const p = d.personas.find((x) => x.id === 'maya')!
++    const rows = logRows(p, scoredMoments(r, p.id))
++    const marked = rows.filter((x) => x.who === 'ai' && x.mark && x.follow)
++    expect(marked.length).toBeGreaterThan(0)
++    for (const x of marked) { expect(x.points).toBe(0); expect(x.follow!.n).toBeLessThanOrEqual(FOLLOW_N) }
++    const f = followSummary(rows)
++    expect(f.uplift.n + f.insight.n).toBe(marked.length)
++    expect(followSummary(rows, 0).insight.n).toBe(0)
++  })
+ })
+ 
+ describe('two-way log and the AI’s ideas on the run (U307 A and B)', () => {
+diff --git a/src/admin/data/simulation/sessionScore.ts b/src/admin/data/simulation/sessionScore.ts
+index 9a429e6..b222f76 100644
+--- a/src/admin/data/simulation/sessionScore.ts
++++ b/src/admin/data/simulation/sessionScore.ts
+@@ -101,7 +101,7 @@ export const BLOCK_OF_TWEAK: Record<string, string> = {
+   'Felt piano': 'steady-pulse', 'Extended exhale 4 in 6 out': 'longer-exhale', 'Clear mid-range': 'fewer-words',
+ }
+ 
+-export interface MapBlock { node: HealingNode; chapters: number[]; better: number; checks: number; points: number; lit: boolean; from: 'lead' | 'tweak' | 'both' }
++export interface MapBlock { node: HealingNode; chapters: number[]; better: number; checks: number; points: number; lit: boolean; from: 'lead' | 'tweak' | 'both'; /** U309: changed by the last chapter the log has reached. */ fresh?: boolean }
+ export interface SessionMap {
+   bad: HealingNode[]
+   good: HealingNode[]
+@@ -109,13 +109,22 @@ export interface SessionMap {
+   links: (HealingLink | { from: string; to: string; provenance: 'none' })[]
+   litGood: string[]
+   reached: boolean
++  /** U309: how many of the person's scored moments the map was composed from. */
++  moments: number
+ }
+ 
+ /**
+  * The person's own map up to chapter `upTo`. A block lights when a played chapter that used it had a better check-in
+  * after than before; its points are the goal-score points of that chapter's moments. Association, not cause.
++ *
++ * U309 (composed by the log): with `shown` (the number of the person's moments the real-time log has shown so far), the
++ * map is built only from those moments: a chapter's block appears once its play moment is in the log, its check-in
++ * counts once the check-in row is in the log, and its points are only the rows shown. As autoplay advances, the map grows.
+  */
+-export function sessionMap(p: Persona, moments: ScoredMoment[], upTo = Infinity): SessionMap {
++export function sessionMap(p: Persona, moments: ScoredMoment[], upTo = Infinity, shown = Infinity): SessionMap {
++  const vis = moments.slice(0, Math.max(0, shown))
++  const lastCh = shown === Infinity ? Infinity : (vis.at(-1)?.chapter ?? 0)
++  const seen = (ch: number, kind: ScoredMoment['kind']) => shown === Infinity || vis.some((x) => x.chapter === ch && x.kind === kind)
+   const bad = [BAD_OF[p.flip], p.badState?.trigger ? TRIGGER_BAD[p.badState.trigger] : undefined].filter((x, i, a): x is string => !!x && a.indexOf(x) === i).map((id) => node(id)!)
+   const goodIds = [GOOD_OF[p.flip]]
+   const m = new Map<string, MapBlock>()
+@@ -128,14 +137,15 @@ export function sessionMap(p: Persona, moments: ScoredMoment[], upTo = Infinity)
+     if (!b.chapters.includes(c.n)) {
+       b.chapters.push(c.n)
+       const ck = c.log.find((e) => e.ui === 'rating' && e.checkin)?.checkin
+-      if (c.play.ok && ck) { b.checks++; if (ck.after > ck.before) b.better++ }
+-      b.points += moments.filter((x) => x.chapter === c.n).reduce((s, x) => s + x.s.points, 0)
++      if (c.play.ok && ck && seen(c.n, 'checkin')) { b.checks++; if (ck.after > ck.before) b.better++ }
++      b.points += vis.filter((x) => x.chapter === c.n).reduce((s, x) => s + x.s.points, 0)
+     }
++    if (c.n === lastCh) b.fresh = true
+     b.lit = b.better > 0
+     m.set(id, b)
+   }
+   for (const c of p.chapters) {
+-    if (c.n > upTo || !c.play.ok) continue
++    if (c.n > upTo || c.n > lastCh || !c.play.ok || !seen(c.n, 'play')) continue
+     add(BLOCK_OF_LEAD[c.steered.lead ?? c.brain.lead], c, 'lead')
+     for (const t of p.tweaks) if (t.ch <= c.n) add(BLOCK_OF_TWEAK[t.name], c, 'tweak')
+   }
+@@ -148,7 +158,7 @@ export function sessionMap(p: Persona, moments: ScoredMoment[], upTo = Infinity)
+     for (const g of good) { const l = LINKS.find((x) => x.from === b.node.id && x.to === g.id); if (l) links.push(l) }
+   }
+   const litGood = good.filter((g) => blocks.some((b) => b.lit && links.some((l) => l.from === b.node.id && l.to === g.id))).map((g) => g.id)
+-  return { bad, good, blocks, links, litGood, reached: p.end.outcome === 'flip' && upTo >= p.end.ch }
++  return { bad, good, blocks, links, litGood, reached: p.end.outcome === 'flip' && upTo >= p.end.ch && lastCh >= p.end.ch, moments: vis.length }
+ }
+ 
+ /* ------------------------------------------------------------ the two-way log (U307 addendum) */
+@@ -172,8 +182,16 @@ export interface LogRow {
+   running: number
+   mark: RowMark
+   moment?: ScoredMoment
++  /**
++   * U309, AI insight and uplift rows only: the sum of the person's next FOLLOW_N scored moments after this row, and the
++   * row index where the last of them sits (shown only once the log has reached it). What followed, not what it caused.
++   */
++  follow?: { points: number; n: number; at: number }
+ }
+ 
++/** How many of the person's moments after an AI insight or uplift count as "what followed" (ASSUMPTION, not tuned). */
++export const FOLLOW_N = 3
++
+ const SOURCE_LABEL: Record<string, string> = { 'apple-health': 'Apple Health', 'health-connect': 'Health Connect', garmin: 'Garmin', todoist: 'Todoist', 'google-calendar': 'Google Calendar' }
+ const srcText = (vs: { source: string }[]) => [...new Set(vs.map((v) => SOURCE_LABEL[v.source] ?? v.source))].join(', ') || 'no data'
+ 
+@@ -215,9 +233,26 @@ export function logRows(p: Persona, moments: ScoredMoment[]): LogRow[] {
+       }
+     }
+   }
++  for (let i = 0; i < rows.length; i++) {
++    const r = rows[i]
++    if (r.who !== 'ai' || !r.mark) continue
++    let pts = 0, n = 0, at = i
++    for (let j = i + 1; j < rows.length && n < FOLLOW_N; j++) if (rows[j].who === 'user') { pts += rows[j].points; n++; at = j }
++    if (n) r.follow = { points: Math.round(pts * 100) / 100, n, at }
++  }
+   return rows
+ }
+ 
++/** Mean of what followed the AI's insights and uplifts (association, not credit), over the rows shown so far. */
++export function followSummary(rows: LogRow[], upTo = rows.length): Record<'insight' | 'uplift', { n: number; mean: number | null }> {
++  const out = { insight: { n: 0, mean: null as number | null }, uplift: { n: 0, mean: null as number | null } }
++  for (const k of ['insight', 'uplift'] as const) {
++    const xs = rows.filter((r) => r.mark === k && r.follow && r.follow.at < upTo).map((r) => r.follow!.points)
++    out[k] = { n: xs.length, mean: xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 100) / 100 : null }
++  }
++  return out
++}
++
+ /** Each desk member's running total of the scores of the moments they asked for, up to row `upTo`. */
+ export function deskTotals(rows: LogRow[], upTo: number): Record<string, number> {
+   const t: Record<string, number> = Object.fromEntries(DESK.map((a) => [a, 0]))
+diff --git a/src/admin/data/simulation/simulation.ts b/src/admin/data/simulation/simulation.ts
+index 5437c05..518140e 100644
+--- a/src/admin/data/simulation/simulation.ts
++++ b/src/admin/data/simulation/simulation.ts
+@@ -1,3 +1,4 @@
++import type { VariantFile } from './learning'
+ import type { Reading } from '../signals'
+ /**
+  * Admin → Simulation Board (U292, J398): the typed shape of a simulation iteration's output and
+@@ -200,10 +201,49 @@ export interface SimData {
+   dataSources?: { note: string; table: Record<string, { sources: string[]; consent: Record<string, string>; why: string; syncGap?: string }> }
+ }
+ 
++/* ------------------------------------------------------------ the iteration registry (U309, J415) */
++
++/**
++ * Extensible iterations (the product owner, J415): an iteration declares what it measures and the board renders from
++ * that, so a later iteration that adds a value, a metric, a section or a whole tab plugs in by adding an entry (and, for
++ * something new, one line in MODULES / iterationValues.ts and its component) without rewriting the board. A section an
++ * iteration does not declare shows "Not measured in this iteration". How to add one: docs/simulation/board/README.md.
++ */
++export type SimTab = 'results' | 'simulation' | 'learning' | 'data' | 'next' | 'math'
++export const TAB_ORDER: SimTab[] = ['results', 'simulation', 'learning', 'data', 'next', 'math']
++
++/** Every section the board knows how to draw, the tab it lives on and the update that added it. */
++export const MODULES = {
++  outcomes: { label: 'Outcome and what we learnt', tab: 'results', since: 'U292' },
++  values: { label: 'Iteration values', tab: 'results', since: 'U309' },
++  goals: { label: 'Goals vs simulated', tab: 'results', since: 'U306' },
++  scoreCost: { label: 'Goal score and AI cost', tab: 'results', since: 'U307' },
++  velocity: { label: 'Velocity & density', tab: 'results', since: 'U308' },
++  predictions: { label: 'What the brain predicted', tab: 'results', since: 'U306' },
++  dataSources: { label: 'Data sources', tab: 'results', since: 'U300' },
++  replay: { label: 'Personas, phone and behind the scenes', tab: 'simulation', since: 'U292' },
++  realtimeLog: { label: 'Real-time log, both ways', tab: 'simulation', since: 'U306' },
++  agentGraph: { label: 'Agent graph', tab: 'simulation', since: 'U306' },
++  wellnessMap: { label: 'Wellness map per session', tab: 'simulation', since: 'U307' },
++  aiIdeas: { label: 'The AI’s own ideas and reasoning plans', tab: 'simulation', since: 'U307' },
++  learningVariant: { label: 'Learned-weights variant vs control', tab: 'learning', since: 'U308' },
++  multiSeed: { label: 'Many seeds', tab: 'learning', since: 'U309' },
++  ranking: { label: 'Ranking of AKPs and agents', tab: 'learning', since: 'U308' },
++  causalNetwork: { label: 'Causal network', tab: 'learning', since: 'U308' },
++  dataUsed: { label: 'Personas, sources, plans, rules', tab: 'data', since: 'U306' },
++  personaVoice: { label: 'Persona voice', tab: 'data', since: 'U307' },
++  metricRegistry: { label: 'Metrics in the AI brain', tab: 'data', since: 'U307' },
++  nextPlan: { label: 'What we expect and plan', tab: 'next', since: 'U307' },
++  loopMath: { label: 'Loop & math', tab: 'math', since: 'U308' },
++} as const satisfies Record<string, { label: string; tab: SimTab; since: string }>
++export type ModuleId = keyof typeof MODULES
++export const MODULE_IDS = Object.keys(MODULES) as ModuleId[]
++
+ /**
+- * The picker's registry. The product owner restarted the iterations on 18 Dec 2026 as Series B (data sources
+- * as the new input) and, on the same day, had the old Series A runs deleted so they cannot confuse anyone.
+- * The first entry is the default.
++ * The picker's registry. The product owner restarted the iterations on 18 Dec 2026 (data sources as the new input)
++ * and, on the same day, had the old Series A runs deleted so they cannot confuse anyone. The first entry is the
++ * default. Labels are what people read ("Iteration 1st", J415); ids and file names stay stable (the id
++ * `series-b-iteration-1` and `seriesB-iteration1*.json` are the same run).
+  */
+ export interface IterationEntry {
+   id: string
+@@ -213,20 +253,37 @@ export interface IterationEntry {
+   model?: string
+   /** The longer description, behind the ⓘ. */
+   detail?: string
++  /** The sections this iteration has data for; any other section reads "Not measured in this iteration". */
++  modules: ModuleId[]
++  /** Ids of the AI brain's metrics (src/brain/metrics.ts METRICS) this iteration measures. */
++  metrics: string[]
++  /** Ids of iteration values (iterationValues.ts VALUES) this iteration reports. */
++  values: string[]
+   load: () => Promise<SimData>
++  /** The learned-weights variant file, if the iteration ran one (lazy). */
++  variant?: () => Promise<VariantFile>
+ }
+ 
+ export const ITERATIONS: IterationEntry[] = [
+   {
+     id: 'series-b-iteration-1',
+-    label: 'Series B · Iteration 1',
++    label: 'Iteration 1st',
+     ran: '18 Dec 2026 · seed “iter1”',
+     model: 'First run with data sources (watch, calendar, to-dos).',
+-    detail: 'Baseline of Series B: the bad-state brain (planForBadState), the business owner’s original playbook (slot 1 typed), and data sources as the new input: each persona’s connected sources (our assumption), simulated signals, and decideFromSignals every chapter.',
++    detail: 'Baseline: the bad-state brain (planForBadState), the business owner’s original playbook (slot 1 typed), and data sources as the new input: each persona’s connected sources (our assumption), simulated signals, and decideFromSignals every chapter. Recorded until 18 Dec 2026 as “Series B · Iteration 1” (same run, same id and files).',
++    modules: MODULE_IDS,
++    metrics: ['felt', 'stateflip', 'mood-change', 'goal-score', 'activation', 'd7', 'd30', 'chapters-week', 'cost-chapter', 'cost-flip', 'right-calls', 'brier', 'velocity-goal', 'velocity-accuracy', 'velocity-weights', 'density-interaction', 'density-dollar'],
++    values: ['stateflips', 'goal-score', 'cost-chapter', 'uplift-dollar', 'insights-seen'],
+     load: () => import('./seriesB-iteration1.json?raw').then((m) => JSON.parse(m.default) as SimData),
++    variant: () => import('./seriesB-iteration1-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile),
+   },
+ ]
+ 
++/** Tabs any iteration has something on, in board order (a tab only an older iteration lacks still shows, with the note). */
++export const boardTabs = (its: IterationEntry[] = ITERATIONS): SimTab[] => TAB_ORDER.filter((t) => its.some((it) => it.modules.some((m) => MODULES[m].tab === t)))
++export const hasModule = (it: IterationEntry, m: ModuleId) => it.modules.includes(m)
++export const tabMeasured = (it: IterationEntry, t: SimTab) => it.modules.some((m) => MODULES[m].tab === t)
++
+ export const loadIteration = (id: string) => (ITERATIONS.find((x) => x.id === id) ?? ITERATIONS[0]).load()
+ /** The default when the board opens. */
+ export const DEFAULT_ITERATION = ITERATIONS[0]
+@@ -363,3 +420,9 @@ export function thread(p: Persona, c: Chapter): Step[] {
+   }
+   return out
+ }
++
++/**
++ * J415 (product owner): "Series B · Iteration 1" is shown as "Iteration 1st". The committed JSON keeps its old strings
++ * (so the generator's --check stays byte-identical); text read from it passes through here before it is shown.
++ */
++export const displayRunName = (s: string) => s.replace(/Series B · Iteration 1/g, 'Iteration 1st').replace(/Series B · Iteration 2/g, 'Iteration 2nd')
+diff --git a/src/admin/pages/CausalAiPage.test.tsx b/src/admin/pages/CausalAiPage.test.tsx
+new file mode 100644
+index 0000000..b7f50b1
+--- /dev/null
++++ b/src/admin/pages/CausalAiPage.test.tsx
+@@ -0,0 +1,15 @@
++import { render, screen } from '@testing-library/react'
++import { MemoryRouter } from 'react-router-dom'
++import { describe, expect, it } from 'vitest'
++import { CausalAiPage } from './CausalAiPage'
++
++describe('CausalAiPage (U309)', () => {
++  it('explains the causal chain, the loop and the limits, with live numbers from the board', { timeout: 15000 }, async () => {
++    render(<MemoryRouter><CausalAiPage /></MemoryRouter>)
++    expect(screen.getByRole('region', { name: 'The causal chain' })).toBeTruthy()
++    expect(screen.getByRole('region', { name: 'How it learns' }).textContent).toMatch(/Lead AKP only/)
++    expect(screen.getByText('We cannot say')).toBeTruthy()
++    expect((await screen.findAllByText(/of 20/, {}, { timeout: 8000 })).length).toBe(2)
++    expect(screen.getByRole('link', { name: /Open the Learning tab/ }).getAttribute('href')).toBe('/admin/simulation?tab=learning')
++  })
++})
+diff --git a/src/admin/pages/CausalAiPage.tsx b/src/admin/pages/CausalAiPage.tsx
+new file mode 100644
+index 0000000..94d9751
+--- /dev/null
++++ b/src/admin/pages/CausalAiPage.tsx
+@@ -0,0 +1,171 @@
++import {
++  ArrowRight,
++  Blocks,
++  CircleCheck,
++  CircleX,
++  Dices,
++  Eye,
++  FlaskConical,
++  Layers,
++  Moon,
++  Network,
++  Scale,
++  Sigma,
++  Sparkles,
++  Sun,
++  Target,
++  Trophy,
++  Workflow,
++  Zap,
++  type LucideIcon,
++} from 'lucide-react'
++import { useEffect, useMemo, useState } from 'react'
++import { Link } from 'react-router-dom'
++import { PageHeader } from '../components/ui'
++import { NEG_WEIGHT, POS_WEIGHT } from '../../brain/akpWeights'
++import { beatsRandom, paired, rankRows, type VariantFile } from '../data/simulation/learning'
++import { SUPPORT_SHARE, learnRun } from '../data/simulation/learningLoop'
++import { DEFAULT_ITERATION, type SimData } from '../data/simulation/simulation'
++import { Big } from './SimulationScore'
++import { InfoTip } from './SimulationInfoTip'
++
++/**
++ * Admin → Wellness model → Causal AI & AKPs (U309, J415; the business owner: "inform it about our causal AI and AKPs
++ * via admin and documentation"). The plain-words explainer of how the AI brain learns which AKPs help, with live
++ * numbers from the open iteration of the Simulation Board. The same text is in docs/simulation/causal-ai-and-akps.md.
++ */
++
++const HEAD = 'flex items-center gap-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted'
++const CARD = 'rounded-8 border border-adm-line bg-adm-surface px-12 py-10'
++
++const WORDS: { icon: LucideIcon; word: string; line: string; tip: string }[] = [
++  { icon: Blocks, word: 'AKP', line: 'A building block of a chapter.', tip: 'A practice (script), a voice, a music bed or an image. About 1,000 in the catalogue (Admin → AKPs).' },
++  { icon: Target, word: 'Lead AKP', line: 'The practice the chapter is built around.', tip: 'The bad-state plan lists which lead AKPs each layer (mood → habit → skill) may use. Voice, music, image and the person’s tweaks are the supporting AKPs.' },
++  { icon: Sigma, word: 'Goal score', line: '± points: what happened vs the forecast.', tip: 'Every moment is forecast first (play, answer, rate, mood change); + when it went better, − when worse.' },
++  { icon: Scale, word: 'Learned weight', line: '0–1 per AKP and agent. 0.5 = no evidence.', tip: `Minus heavy, plus light: a minus moves a weight ${NEG_WEIGHT / POS_WEIGHT}× as far as the same plus. A Beta posterior with a 90% band.` },
++]
++
++const LOOP: { icon: LucideIcon; t: string; line: string }[] = [
++  { icon: Target, t: 'Predict', line: 'Forecast each moment from the person’s past.' },
++  { icon: Workflow, t: 'Act', line: 'Build the chapter around the lead AKP.' },
++  { icon: Eye, t: 'Observe', line: 'Play, answer, rate, or not.' },
++  { icon: Sigma, t: 'Score', line: '± against the forecast.' },
++  { icon: Scale, t: 'Credit', line: 'Lead AKP only: mood after it + next chapter played.' },
++  { icon: Dices, t: 'Choose', line: 'Draw a plausible weight per candidate; best draw leads.' },
++]
++
++const BOARD_LINKS: { to: string; icon: LucideIcon; label: string; line: string }[] = [
++  { to: '/admin/simulation?tab=simulation', icon: Layers, label: 'Wellness map per session', line: 'Composed live by the log.' },
++  { to: '/admin/simulation?tab=learning', icon: Network, label: 'Ranking, seeds, causal network', line: 'Weights, 20 seeds, the chain.' },
++  { to: '/admin/simulation?tab=math', icon: Sigma, label: 'Loop & math', line: 'Every formula, in plain words.' },
++]
++
++const CAN = ['In the simulation, chapters led by this AKP were followed by better (or worse) check-ins and returns than forecast.', 'The learning machine re-finds a response we planted, across 20 seeds.', 'Which agents’ questions go better or worse than forecast.']
++const CANNOT = ['That a practice causes anyone to feel better: the personas’ reactions are our assumption.', 'Anything about real users: none have used it yet.', 'That a practice, dose or safety rule should change: the AI proposes, people decide.']
++
++function Chain() {
++  const steps: { icon: LucideIcon; label: string; sub: string; cls: string }[] = [
++    { icon: Moon, label: 'Bad state', sub: 'poor sleep, stress…', cls: 'bg-adm-critical/12 text-adm-critical-ink' },
++    { icon: Blocks, label: 'Lead AKP', sub: '+ voice, music, image', cls: 'bg-adm-surface text-adm-ink' },
++    { icon: Layers, label: 'Building block', sub: 'Wellness Map node', cls: 'bg-adm-brand-soft text-adm-ink' },
++    { icon: Sun, label: 'Good state', sub: 'the StateFlip', cls: 'bg-adm-good/15 text-adm-good-ink' },
++  ]
++  return (
++    <div className={`${CARD} flex flex-wrap items-center gap-8`} data-causal-chain>
++      {steps.map((s, i) => (
++        <span key={s.label} className="contents">
++          <span className={`flex min-w-[150px] flex-1 items-center gap-8 rounded-12 border border-adm-line px-12 py-10 ${s.cls}`}>
++            <s.icon size={20} aria-hidden="true" />
++            <span><b className="block text-14">{s.label}</b><span className="text-11 text-adm-ink-2">{s.sub}</span></span>
++          </span>
++          {i < steps.length - 1 && <ArrowRight size={18} className="shrink-0 text-adm-muted" aria-hidden="true" />}
++        </span>
++      ))}
++      <p className="w-full text-11 text-adm-muted">Arrow strength through an AKP = its learned weight. Block → good state = the Wellness Map’s link (research solid, design sample dashed).</p>
++    </div>
++  )
++}
++
++export function CausalAiPage() {
++  const it = DEFAULT_ITERATION
++  const [d, setD] = useState<SimData | null>(null)
++  const [v, setV] = useState<VariantFile | null>(null)
++  useEffect(() => {
++    let live = true
++    it.load().then((x) => { if (live) setD(x) }, () => {})
++    it.variant?.().then((x) => { if (live) setV(x) }, () => {})
++    return () => { live = false }
++  }, [it])
++  const top = useMemo(() => (d ? rankRows(learnRun(d.personas).akps.all(), 3).slice(0, 5) : []), [d])
++  const seeds = v?.seeds?.rows ?? []
++  const br = seeds.length ? beatsRandom(seeds, 'variant') : null
++  const up = seeds.length ? paired(seeds, 'variant', 'control', (m) => m.uplift) : null
++  return (
++    <div data-causal-page>
++      <PageHeader title="Causal AI & AKPs" eyebrow="Wellness model" description="How the AI brain learns which building blocks help, in plain words. Simulated, not real users." />
++
++      <section aria-label="The words" className="mt-16 grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
++        {WORDS.map((w) => (
++          <div key={w.word} className={CARD}>
++            <p className="flex items-center gap-6 text-14 font-semibold text-adm-ink"><w.icon size={16} className="text-adm-s1" aria-hidden="true" /> {w.word}<InfoTip label={w.word}>{w.tip}</InfoTip></p>
++            <p className="mt-4 text-13 text-adm-ink-2">{w.line}</p>
++          </div>
++        ))}
++      </section>
++
++      <section aria-label="The causal chain" className="mt-24 space-y-8">
++        <h2 className={HEAD}><Network size={12} aria-hidden="true" /> The causal chain</h2>
++        <Chain />
++      </section>
++
++      <section aria-label="How it learns" className="mt-24 space-y-8">
++        <h2 className={HEAD}><Workflow size={12} aria-hidden="true" /> How it learns · one loop per chapter<InfoTip label="Credit">Since U309 only the lead AKP is credited, with the mood change after it and whether the next chapter is played; supporting AKPs get {SUPPORT_SHARE} of that (assumption). Replies and taps teach only the agents that asked.</InfoTip></h2>
++        <ol className="grid gap-8 sm:grid-cols-3 xl:grid-cols-6">
++          {LOOP.map((s, i) => (
++            <li key={s.t} className={`${CARD} ${s.t === 'Credit' ? 'border-adm-s1 bg-adm-brand-soft' : ''}`}>
++              <p className="flex items-center gap-6 text-13 font-semibold text-adm-ink"><span className="text-11 text-adm-muted">{i + 1}</span><s.icon size={14} className="text-adm-s1" aria-hidden="true" /> {s.t}</p>
++              <p className="mt-4 text-12 text-adm-ink-2">{s.line}</p>
++            </li>
++          ))}
++        </ol>
++      </section>
++
++      <section aria-label="What we can and cannot say" className="mt-24 grid gap-12 lg:grid-cols-2">
++        <div className={CARD}>
++          <p className={HEAD}><CircleCheck size={12} className="text-adm-good-ink" aria-hidden="true" /> We can say</p>
++          <ul className="mt-6 space-y-4 text-13 text-adm-ink-2">{CAN.map((x) => <li key={x} className="flex gap-6"><CircleCheck size={13} className="mt-2 shrink-0 text-adm-good-ink" aria-hidden="true" />{x}</li>)}</ul>
++        </div>
++        <div className={CARD}>
++          <p className={HEAD}><CircleX size={12} className="text-adm-critical-ink" aria-hidden="true" /> We cannot say</p>
++          <ul className="mt-6 space-y-4 text-13 text-adm-ink-2">{CANNOT.map((x) => <li key={x} className="flex gap-6"><CircleX size={13} className="mt-2 shrink-0 text-adm-critical-ink" aria-hidden="true" />{x}</li>)}</ul>
++        </div>
++      </section>
++
++      <section aria-label="Live from the Simulation Board" className="mt-24 space-y-8" data-causal-live>
++        <h2 className={HEAD}><Sparkles size={12} aria-hidden="true" /> Live from {it.label}<Link to="/admin/simulation?tab=learning" className="ml-auto normal-case tracking-normal text-adm-s1 hover:underline">Open the Learning tab →</Link></h2>
++        <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
++          <Big icon={Trophy} label="Top AKP" value={top[0] ? top[0].weight.toFixed(2) : '…'} sub={top[0]?.name ?? 'loading'} tip="Learned weight over the committed run, lead-only credit, 3 updates or more." />
++          <Big icon={Target} label="Picks beat random" value={br ? `${br.seeds} of ${br.of}` : '…'} sub={br ? `seeds · sign test p ${br.p}` : 'loading'} tip="Learned-weights variant: seeds where its picks found the best AKP (under our assumed response) more often than random picking." />
++          <Big icon={Zap} label="Uplift vs control" value={up ? `${up.better} of ${seeds.length}` : '…'} sub={up ? `seeds better · p ${up.p}` : 'loading'} tip="Mood points gained on answered check-ins, variant against control, seed by seed." />
++          <Big icon={FlaskConical} label="Assumed response" value="ours" sub="hidden from the brain" tip="Without it no persona reacts to which AKP leads (null check: identical). So these numbers show the machine works, not that a practice helps." />
++        </div>
++        {top.length > 0 && (
++          <ol className={`${CARD} grid gap-4 text-13 sm:grid-cols-5`}>
++            {top.map((r) => <li key={r.id} className="min-w-0"><span className="text-11 text-adm-muted">#{r.rank}</span> <b className="block truncate text-adm-ink" title={r.name}>{r.name}</b><span className="tabular-nums text-adm-ink-2">{r.weight.toFixed(2)} · n {r.n}</span></li>)}
++          </ol>
++        )}
++      </section>
++
++      <section aria-label="See it on the board" className="mt-24 space-y-8">
++        <h2 className={HEAD}><Eye size={12} aria-hidden="true" /> See it on the Simulation Board</h2>
++        <div className="grid gap-8 sm:grid-cols-3">
++          {BOARD_LINKS.map((l) => (
++            <Link key={l.to} to={l.to} className={`${CARD} flex items-center gap-8 text-13 text-adm-ink hover:bg-adm-hover`}>
++              <l.icon size={16} className="text-adm-s1" aria-hidden="true" /><span><b className="block">{l.label}</b><span className="text-12 text-adm-ink-2">{l.line}</span></span>
++            </Link>
++          ))}
++        </div>
++      </section>
++    </div>
++  )
++}
+diff --git a/src/admin/pages/SimulationBoardPage.test.tsx b/src/admin/pages/SimulationBoardPage.test.tsx
+index 57f4f08..f08a68d 100644
+--- a/src/admin/pages/SimulationBoardPage.test.tsx
++++ b/src/admin/pages/SimulationBoardPage.test.tsx
+@@ -2,14 +2,15 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
+ import { MemoryRouter } from 'react-router-dom'
+ import { describe, expect, it } from 'vitest'
+ import { SimulationBoardPage } from './SimulationBoardPage'
++import { ITERATIONS } from '../data/simulation/simulation'
+ 
+ describe('SimulationBoardPage', () => {
+   it('opens on Series B · Iteration 1 with the data-source summary and sources per persona', async () => {
+     render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
+-    await screen.findByRole('region', { name: 'Series B summary' }, { timeout: 5000 })
++    await screen.findByRole('region', { name: 'Data-source summary' }, { timeout: 5000 })
+     expect((screen.getByLabelText('Iteration') as HTMLSelectElement).value).toBe('series-b-iteration-1')
+     // Series A is deleted (U301): the picker offers the one run.
+-    expect([...document.querySelectorAll('#sim-iteration option')].map((o) => o.textContent)).toEqual(['Series B · Iteration 1 · 18 Dec 2026 · seed “iter1”'])
++    expect([...document.querySelectorAll('#sim-iteration option')].map((o) => o.textContent)).toEqual(['Iteration 1st · 18 Dec 2026 · seed “iter1”'])
+     expect(screen.getByText('Data-source effect')).toBeTruthy()
+     fireEvent.click(screen.getByRole('tab', { name: /Simulation/ }))
+     await screen.findByRole('list', { name: 'Personas' })
+@@ -59,7 +60,7 @@ describe('SimulationBoardPage', () => {
+ 
+   it('keeps each summary card short, with the full sentence behind the ⓘ', { timeout: 15000 }, async () => {
+     render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
+-    await screen.findByRole('region', { name: 'Series B summary' }, { timeout: 5000 })
++    await screen.findByRole('region', { name: 'Data-source summary' }, { timeout: 5000 })
+     const cards = [...document.querySelectorAll('[data-sim-finding]')]
+     expect(cards).toHaveLength(3)
+     expect(screen.getByText('outcomes changed by data')).toBeTruthy()
+@@ -147,4 +148,31 @@ describe('SimulationBoardPage', () => {
+     expect(screen.getByText('Not used, and why')).toBeTruthy()
+     expect(screen.getAllByText(/Minus heavy, plus light/).length).toBeGreaterThan(0)
+   })
++
++  it('shows many seeds with bands and the credit change before → after (U309)', { timeout: 20000 }, async () => {
++    render(<MemoryRouter initialEntries={['/admin/simulation?tab=learning']}><SimulationBoardPage /></MemoryRouter>)
++    await screen.findByRole('region', { name: 'Many seeds' }, { timeout: 8000 })
++    expect(document.querySelectorAll('[data-sim-seed-row]').length).toBe(7)
++    expect(document.querySelector('[data-sim-seeds-verdict]')?.textContent).toMatch(/20 seeds/)
++    expect(screen.getByRole('region', { name: 'Credit rule before and after' }).textContent).toMatch(/lead only/i)
++    expect(document.querySelectorAll('[data-sim-credit-row]').length).toBe(5)
++  })
++
++  it('renders from the iteration registry: a later iteration plugs in, an older one says what it did not measure (U309)', { timeout: 20000 }, async () => {
++    const base = ITERATIONS[0]
++    ITERATIONS.push({ ...base, id: 'probe', label: 'Iteration probe', modules: ['outcomes', 'values', 'replay'], metrics: ['felt'], values: ['stateflips'], variant: undefined })
++    try {
++      render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
++      await screen.findByRole('region', { name: 'Iteration values' }, { timeout: 5000 })
++      expect(document.querySelectorAll('[data-sim-value]').length).toBe(5)
++      fireEvent.change(screen.getByLabelText('Iteration'), { target: { value: 'probe' } })
++      await screen.findByText(/Goals vs simulated/, {}, { timeout: 5000 })
++      expect(document.querySelectorAll('[data-sim-not-measured]').length).toBeGreaterThan(3)
++      expect(screen.getAllByText(/not measured in this iteration/).length).toBe(4)
++      fireEvent.click(screen.getByRole('tab', { name: /Loop & math/ }))
++      expect(screen.getByText(/not measured in Iteration probe/)).toBeTruthy()
++    } finally {
++      ITERATIONS.pop()
++    }
++  })
+ })
+diff --git a/src/admin/pages/SimulationBoardPage.tsx b/src/admin/pages/SimulationBoardPage.tsx
+index f492725..01dabaa 100644
+--- a/src/admin/pages/SimulationBoardPage.tsx
++++ b/src/admin/pages/SimulationBoardPage.tsx
+@@ -46,18 +46,25 @@ import {
+   Wind,
+   type LucideIcon,
+ } from 'lucide-react'
+-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
++import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+ import { PageHeader } from '../components/ui'
+ import { useSearchParams } from 'react-router-dom'
+ import { AgentGraph, DataUsed, GoalsVsRun, InfoTip, Predictions, RealtimeLog } from './SimulationTabs'
+ import { AiIdeas, NextIteration, ScoreAndCost, SessionWellnessMap } from './SimulationScore'
+ import { LearningTab, LoopMathTab, VelocityDensity } from './SimulationLearning'
++import { IterationScope, IterationValues, Mod, NotMeasured } from './SimulationRegistry'
+ import { personaIdeas, scoredMoments } from '../data/simulation/sessionScore'
+ import { runLoop } from '../data/simulation/predictionLoop'
+ import {
+   GOALS,
+   DEFAULT_ITERATION,
+   ITERATIONS,
++  TAB_ORDER,
++  boardTabs,
++  displayRunName,
++  tabMeasured,
++  type IterationEntry,
++  type SimTab,
+   OUTCOMES,
+   OUTCOME_ORDER,
+   STEP_LABEL,
+@@ -267,7 +274,7 @@ function SeriesBSummary({ d, onPick }: { d: SimData; onPick: (id: string, ch?: n
+   const total = tally.reduce((t, x) => t + x.fired, 0)
+   const head = 'flex items-center gap-4 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted'
+   return (
+-    <section aria-label="Series B summary" data-sim-seriesb className="grid gap-12 rounded-8 border border-adm-line bg-adm-surface px-12 py-10 lg:grid-cols-4">
++    <section aria-label="Data-source summary" data-sim-seriesb className="grid gap-12 rounded-8 border border-adm-line bg-adm-surface px-12 py-10 lg:grid-cols-4">
+       <div className="min-w-0">
+         <h2 className={head}><Keyboard size={12} aria-hidden="true" /> Typed answers</h2>
+         <p className="mt-4 text-[22px] font-semibold leading-none tabular-nums text-adm-ink">{typed.all ? Math.round((100 * typed.ok) / typed.all) : 0}%</p>
+@@ -322,7 +329,7 @@ function SeriesBSummary({ d, onPick }: { d: SimData; onPick: (id: string, ch?: n
+             <InfoTip label="Data-source effect">
+               <span className="block tabular-nums">Without data {fmtCounts(eff.control)} → with data {fmtCounts(eff.run)} (goal/safety/stopped){eff.changed.length ? `: ${eff.changed.map((x) => x.name).join(', ')}` : ''}.</span>
+               <span className="block tabular-nums">Chapters played {eff.played.control} → {eff.played.run}. Play chance or length changed in {eff.chapters.length} chapters (below).</span>
+-              <span className="block text-adm-muted">{d.control?.label}</span>
++              <span className="block text-adm-muted">{displayRunName(d.control?.label ?? '')}</span>
+             </InfoTip>
+           </p>
+           <p className="mt-4 flex flex-wrap gap-4">
+@@ -1079,15 +1086,17 @@ function PersonaDetail({ d, p, startCh, view, setView }: { d: SimData; p: Person
+   )
+ }
+ 
+-export type SimTab = 'results' | 'simulation' | 'learning' | 'data' | 'next' | 'math'
+-const TABS: { id: SimTab; label: string; icon: LucideIcon }[] = [
+-  { id: 'results', label: 'Results', icon: ChartColumn },
+-  { id: 'simulation', label: 'Simulation', icon: Play },
+-  { id: 'learning', label: 'Learning', icon: Scale },
+-  { id: 'data', label: 'Data used', icon: Database },
+-  { id: 'next', label: 'Next iteration', icon: SkipForward },
+-  { id: 'math', label: 'Loop & math', icon: Sigma },
+-]
++export type { SimTab }
++const TAB_META: Record<SimTab, { label: string; icon: LucideIcon }> = {
++  results: { label: 'Results', icon: ChartColumn },
++  simulation: { label: 'Simulation', icon: Play },
++  learning: { label: 'Learning', icon: Scale },
++  data: { label: 'Data used', icon: Database },
++  next: { label: 'Next iteration', icon: SkipForward },
++  math: { label: 'Loop & math', icon: Sigma },
++}
++/** The tabs come from the registry: every tab any iteration has a module on (U309). */
++const TABS = boardTabs().map((id) => ({ id, ...TAB_META[id] }))
+ 
+ function TabBar({ tab, setTab }: { tab: SimTab; setTab: (t: SimTab) => void }) {
+   return (
+@@ -1110,11 +1119,15 @@ function TabBar({ tab, setTab }: { tab: SimTab; setTab: (t: SimTab) => void }) {
+   )
+ }
+ 
+-function Board({ d, iterationLabel, tab, setTab }: { d: SimData; iterationLabel: string; tab: SimTab; setTab: (t: SimTab) => void }) {
++function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: SimTab; setTab: (t: SimTab) => void }) {
++  const iterationLabel = it.label
++  const hasLog = it.modules.includes('realtimeLog')
+   const [sel, setSel] = useState({ pid: d.personas[0].id, ch: 1, nonce: 0 })
+   const p = d.personas.find((x) => x.id === sel.pid) ?? d.personas[0]
+   const [view, setView] = useState<'one' | 'all'>('one')
+   const [logCh, setLogCh] = useState(1)
++  const [logMoments, setLogMoments] = useState(0)
++  const onLog = useCallback((ch: number, n: number) => { setLogCh(ch); setLogMoments(n) }, [])
+   const detailRef = useRef<HTMLDivElement>(null)
+   const byId = useMemo(() => new Map(d.coverage.map((c) => [c.id, c])), [d])
+   const loop = useMemo(() => runLoop(d), [d])
+@@ -1129,11 +1142,15 @@ function Board({ d, iterationLabel, tab, setTab }: { d: SimData; iterationLabel:
+ 
+   return (
+     <BoContext.Provider value={byId}>
++    <IterationScope it={it}>
+     <style>{SIM_CSS}</style>
+     <TabBar tab={tab} setTab={setTab} />
+     <div role="tabpanel" id={`sim-panel-${tab}`} aria-labelledby={`sim-tab-${tab}`}>
+-    {tab === 'results' && (
++    {!tabMeasured(it, tab) && <NotMeasured className="mt-16" label={TAB_META[tab].label} />}
++    {tab === 'results' && tabMeasured(it, tab) && (
+       <div className="mt-16 space-y-24">
++        <Mod id="values"><IterationValues d={d} /></Mod>
++        <Mod id="outcomes">
+         <section aria-label="Iteration summary" className="grid gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+           <div>
+             <h2 className="mb-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">{iterationLabel} · outcome of 10 people</h2>
+@@ -1144,14 +1161,15 @@ function Board({ d, iterationLabel, tab, setTab }: { d: SimData; iterationLabel:
+             <Learnt d={d} onCite={(id, ch) => pick(id, ch)} />
+           </div>
+         </section>
+-        <GoalsVsRun d={d} />
+-        <ScoreAndCost d={d} r={loop} onPick={(id) => pick(id)} />
+-        <VelocityDensity d={d} />
+-        <Predictions d={d} />
+-        {d.series === 'B' && <SeriesBSummary d={d} onPick={(id, ch) => pick(id, ch)} />}
++        </Mod>
++        <Mod id="goals"><GoalsVsRun d={d} /></Mod>
++        <Mod id="scoreCost"><ScoreAndCost d={d} r={loop} onPick={(id) => pick(id)} /></Mod>
++        <Mod id="velocity"><VelocityDensity d={d} /></Mod>
++        <Mod id="predictions"><Predictions d={d} /></Mod>
++        {d.series === 'B' && <Mod id="dataSources"><SeriesBSummary d={d} onPick={(id, ch) => pick(id, ch)} /></Mod>}
+       </div>
+     )}
+-    {tab === 'simulation' && (
++    {tab === 'simulation' && tabMeasured(it, tab) && (
+       <div className="mt-16 space-y-16">
+         <section aria-label="Personas and their chats" className="grid gap-16 lg:grid-cols-[260px_minmax(0,1fr)]">
+           <aside className="lg:sticky lg:top-[calc(var(--staging-bar,0px)+16px)] lg:self-start">
+@@ -1162,24 +1180,25 @@ function Board({ d, iterationLabel, tab, setTab }: { d: SimData; iterationLabel:
+           </div>
+         </section>
+         <section aria-label="Log and graph" className="grid gap-16 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+-          <RealtimeLog key={p.id} d={d} p={p} onChapter={setLogCh} />
+-          <AgentGraph p={p} ch={logCh} />
++          <Mod id="realtimeLog"><RealtimeLog key={p.id} d={d} p={p} onChapter={onLog} /></Mod>
++          <Mod id="agentGraph"><AgentGraph p={p} ch={logCh} /></Mod>
+         </section>
+-        <SessionWellnessMap p={p} moments={moments} upTo={logCh} />
+-        <AiIdeas ideas={personaIdeas(p, moments)} title={`The AI’s own ideas · ${p.name}`} />
++        <Mod id="wellnessMap"><SessionWellnessMap p={p} moments={moments} upTo={logCh} shown={hasLog ? logMoments : undefined} /></Mod>
++        <Mod id="aiIdeas"><AiIdeas ideas={personaIdeas(p, moments)} title={`The AI’s own ideas · ${p.name}`} /></Mod>
+         <HowBuilt d={d} p={p} />
+       </div>
+     )}
+-    {tab === 'learning' && <LearningTab d={d} />}
+-    {tab === 'data' && <DataUsed d={d} />}
+-    {tab === 'math' && <LoopMathTab />}
+-    {tab === 'next' && <NextIteration d={d} r={loop} />}
++    {tab === 'learning' && tabMeasured(it, tab) && <LearningTab d={d} load={it.variant} />}
++    {tab === 'data' && tabMeasured(it, tab) && <DataUsed d={d} />}
++    {tab === 'math' && tabMeasured(it, tab) && <LoopMathTab />}
++    {tab === 'next' && tabMeasured(it, tab) && <NextIteration d={d} r={loop} />}
+     </div>
++    </IterationScope>
+     </BoContext.Provider>
+   )
+ }
+ 
+-const isTab = (x: string | null): x is SimTab => x === 'results' || x === 'simulation' || x === 'learning' || x === 'data' || x === 'next' || x === 'math'
++const isTab = (x: string | null): x is SimTab => (TAB_ORDER as (string | null)[]).includes(x)
+ 
+ export function SimulationBoardPage() {
+   const [params, setParams] = useSearchParams()
+@@ -1223,7 +1242,7 @@ export function SimulationBoardPage() {
+               {it.detail && <InfoTip label="this run">{it.detail}</InfoTip>}
+             </p>
+           )}
+-          <Board d={data.d} iterationLabel={it.label} tab={tab} setTab={setTab} />
++          <Board d={data.d} it={it} tab={tab} setTab={setTab} />
+         </>
+       ) : (
+         <p className="mt-16 text-13 text-adm-muted">Loading {it.label}…</p>
+diff --git a/src/admin/pages/SimulationLearning.tsx b/src/admin/pages/SimulationLearning.tsx
+index 21ec2a1..b465f04 100644
+--- a/src/admin/pages/SimulationLearning.tsx
++++ b/src/admin/pages/SimulationLearning.tsx
+@@ -32,7 +32,6 @@ import {
+   NO_BLOCK,
+   causalNetwork,
+   committedRun,
+-  loadVariant,
+   meanLeadResponse,
+   pickStats,
+   rankRows,
+@@ -44,11 +43,14 @@ import {
+   type RunStats,
+   type VariantFile,
+ } from '../data/simulation/learning'
+-import { RESP_MOOD, RESP_PLAY, RESP_SHARED } from '../data/simulation/learningLoop'
++import { RESP_MOOD, RESP_PLAY, RESP_SHARED, SUPPORT_SHARE } from '../data/simulation/learningLoop'
+ import { MODEL_PER_CHAPTER, signed, usd } from '../data/simulation/sessionScore'
+ import type { SimData } from '../data/simulation/simulation'
+ import { Big } from './SimulationScore'
+ import { InfoTip } from './SimulationInfoTip'
++import { CreditChange, MultiSeed } from './SimulationSeeds'
++import { Mod, NotMeasured } from './SimulationRegistry'
++import { beatsRandom, paired } from '../data/simulation/learning'
+ 
+ /**
+  * Simulation Board (U308, J414): velocity and density (Results), the Learning tab (variant vs control, the ranking of
+@@ -178,19 +180,20 @@ export function VelocityDensity({ d }: { d: SimData }) {
+ type RunId = 'run' | 'control' | 'variant'
+ const RUN_LABEL: Record<RunId, string> = { run: 'As run', control: 'Control', variant: 'Variant' }
+ const RUN_TIP: Record<RunId, string> = {
+-  run: 'Series B · Iteration 1 as committed: no reaction depends on which AKP leads a chapter. Weights are learned over it but read by nothing.',
++  run: 'Iteration 1st as committed: no reaction depends on which AKP leads a chapter. Weights are learned over it but read by nothing.',
+   control: 'The playbook’s own lead AKPs (plan + check-in swaps), with the assumed response per person and AKP switched on. Weights are learned, read by nothing.',
+   variant: 'Same people, seed and assumed response; at every chapter the lead AKP is chosen by Thompson sampling from the learned weights.',
+ }
+ 
+-export function LearningTab({ d }: { d: SimData }) {
++export function LearningTab({ d, load }: { d: SimData; load?: () => Promise<VariantFile> }) {
+   const [v, setV] = useState<VariantFile | null>(null)
+   const [err, setErr] = useState(false)
+   useEffect(() => {
+     let live = true
+-    loadVariant().then((x) => { if (live) setV(x) }, () => { if (live) setErr(true) })
++    load?.().then((x) => { if (live) setV(x) }, () => { if (live) setErr(true) })
+     return () => { live = false }
+-  }, [])
++  }, [load])
++  if (!load) return <NotMeasured className="mt-16" label="Learned-weights variant" />
+   if (err) return <p className="mt-16 text-13 text-adm-critical-ink">The variant could not be loaded.</p>
+   if (!v) return <p className="mt-16 text-13 text-adm-muted">Loading the learned-weights variant…</p>
+   return <Learning d={d} v={v} />
+@@ -212,19 +215,31 @@ function Learning({ d, v }: { d: SimData; v: VariantFile }) {
+   const [who, setWho] = useState('all')
+   const flipsDiff = stats.variant.outcomes.flip - stats.control.outcomes.flip
+   const better = picks.topShare > picks.randomTopShare + 0.05
++  const seeds = v.seeds?.rows ?? []
++  const many = seeds.length ? { top: beatsRandom(seeds, 'variant'), up: paired(seeds, 'variant', 'control', (m) => m.uplift), fl: paired(seeds, 'variant', 'control', (m) => m.flip), eq: paired(seeds, 'variant', 'variantEqual', (m) => m.chosen) } : null
+   return (
+     <div className="mt-16 space-y-24" data-sim-learning>
+       <section aria-label="What this variant is" className="rounded-12 border border-adm-warning/60 bg-adm-warning/10 px-14 py-12">
+         <p className="flex items-center gap-6 text-14 font-semibold text-adm-ink"><FlaskConical size={16} aria-hidden="true" /> Variant: agents pick AKPs by learned weight<span className="ml-auto rounded-full bg-adm-warning/25 px-8 py-1 text-11 font-medium">Simulated · separate run</span></p>
+         <ul className="mt-6 grid gap-6 text-13 text-adm-ink-2 lg:grid-cols-3">
+-          <li className="flex gap-6"><Shuffle size={14} className="mt-2 shrink-0 text-adm-muted" aria-hidden="true" /><span>Same 10 people, plans, data and seed. Each chapter’s lead AKP is picked by rank, with a little exploration.</span></li>
++          <li className="flex gap-6"><Shuffle size={14} className="mt-2 shrink-0 text-adm-muted" aria-hidden="true" /><span>Same 10 people, plans, data and seed. Each chapter’s lead AKP is picked by rank, with a little exploration. Credit goes to the <b>lead AKP only</b>.<InfoTip label="Credit">{v.credit?.label ?? ''}. Before this (U308) every AKP in a chapter got the chapter’s whole ± score.</InfoTip></span></li>
+           <li className="flex gap-6"><CircleCheck size={14} className="mt-2 shrink-0 text-adm-good-ink" aria-hidden="true" /><span>Null check: with today’s persona rules no reaction depends on the AKP, so the variant ends identically for <b>{v.nullCheck.same} of {v.nullCheck.of}</b> people.<InfoTip label="Null check">{v.nullCheck.note} {v.nullCheck.leadsChanged} chapters were led by another AKP and nothing moved. To give the learning something to find, both arms below add an assumed response per person and AKP, hidden from the brain.</InfoTip></span></li>
+           <li className="flex gap-6"><CircleAlert size={14} className="mt-2 shrink-0 text-adm-serious-ink" aria-hidden="true" /><span>The response is <b>our assumption</b>: the weights can only re-find it. This shows the learning machine works, not that any practice helps.<InfoTip label="Assumed response">{v.assumption.note} Mood: {RESP_MOOD} × r per chapter. Play: {RESP_PLAY} × r on the next chapter. Shared part {RESP_SHARED * 100}%.</InfoTip></span></li>
+         </ul>
+       </section>
+ 
++      {many && (
++        <p className="rounded-12 border border-adm-line bg-adm-surface px-14 py-10 text-13 leading-[1.5] text-adm-ink" data-sim-seeds-verdict>
++          <b>Honest read, {seeds.length} seeds:</b> picks beat random in <b>{many.top.seeds} of {many.top.of}</b> seeds (p {many.top.p}); mood uplift beat the control in <b>{many.up.better} of {seeds.length}</b> (p {many.up.p}); StateFlips more in {many.fl.better}, fewer in {many.fl.worse}, same in {many.fl.same} (p {many.fl.p}, {many.fl.p <= 0.05 ? 'a real difference' : 'not a clear difference'}). Lead-only against equal split: better picks in {many.eq.better}, worse in {many.eq.worse} (p {many.eq.p}){many.eq.p > 0.05 ? ': the credit change itself made no clear difference; the single seed’s 30% was mostly that seed' : ''}. All of it under our assumed response.
++        </p>
++      )}
++
++      <Mod id="multiSeed"><MultiSeed v={v} /></Mod>
++
++      <CreditChange v={v} picks={picks} />
++
+       <section aria-label="Variant against control" className="space-y-12" data-sim-variant>
+-        <h2 className={HEAD}><FlaskConical size={12} aria-hidden="true" /> Variant vs control<InfoTip label="Variant vs control">Control and variant share the same assumed response; only the choice of lead AKP differs. “As run” is the committed iteration (no assumed response), shown for reference: compare control with variant.</InfoTip></h2>
++        <h2 className={HEAD}><FlaskConical size={12} aria-hidden="true" /> Variant vs control · seed iter1<InfoTip label="Variant vs control">Control and variant share the same assumed response; only the choice of lead AKP differs. “As run” is the committed iteration (no assumed response), shown for reference: compare control with variant.</InfoTip></h2>
+         <div className="grid gap-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+           <CompareTable stats={stats} />
+           <div className="space-y-8">
+@@ -236,16 +251,17 @@ function Learning({ d, v }: { d: SimData; v: VariantFile }) {
+             </div>
+             <p className={`${CARD} text-13 leading-[1.5] text-adm-ink`} data-sim-verdict>
+               <b>Honest read:</b> the variant reached the StateFlip for {stats.variant.outcomes.flip}, the control for {stats.control.outcomes.flip} ({flipsDiff === 0 ? 'no difference' : `${signed(flipsDiff)}`}).{' '}
+-              {better ? 'Its picks beat random, so the weights found part of the assumed response.' : `Its picks were no better than random (${Math.round(picks.topShare * 100)}% vs ${Math.round(picks.randomTopShare * 100)}%): about ${picks.choices} choices over 10 people are too few, and a chapter’s ± score mixes the practice with everything else in it.`}{' '}
+-              The machine runs: weights move, ranks change, velocity is measurable.
++              {better ? `Its picks beat random in this seed (${Math.round(picks.topShare * 100)}% vs ${Math.round(picks.randomTopShare * 100)}%), so the weights found part of the assumed response.` : `In this one seed its picks were no better than random (${Math.round(picks.topShare * 100)}% vs ${Math.round(picks.randomTopShare * 100)}%): about ${picks.choices} choices over 10 people are few.`}{' '}
++              One seed is one draw: read the {seeds.length || 'many'}-seed bands above before quoting it.
+             </p>
+           </div>
+         </div>
+       </section>
+ 
++      <Mod id="ranking">
+       <section aria-label="Ranking of AKPs and agents" className="space-y-12" data-sim-ranking>
+         <div className="flex flex-wrap items-center gap-12">
+-          <h2 className={HEAD}><Trophy size={12} aria-hidden="true" /> Ranking · learned weights<InfoTip label="Ranking">Weight 0–1 from the ± goal score of the moments each took part in; 0.5 = no evidence. Minus counts {NEG_WEIGHT}×, plus {POS_WEIGHT}× (assumption). Band = 90% of where the weight could be. AKPs learn once per chapter they were in; agents once per moment they asked for. With minus heavier, something whose moments balance out sits below 0.5: read it as a rank, not a chance.</InfoTip></h2>
++          <h2 className={HEAD}><Trophy size={12} aria-hidden="true" /> Ranking · learned weights<InfoTip label="Ranking">Weight 0–1 from the ± goal score of the moments each took part in; 0.5 = no evidence. Minus counts {NEG_WEIGHT}×, plus {POS_WEIGHT}× (assumption). Band = 90% of where the weight could be. AKPs: the lead AKP learns from the mood change after it and whether the next chapter was played; supporting AKPs get {SUPPORT_SHARE} of that. Agents learn once per moment they asked for. With minus heavier, something whose moments balance out sits below 0.5: read it as a rank, not a chance.</InfoTip></h2>
+           <Seg label="Run" value={rk} onChange={setRk} options={(['variant', 'control', 'run'] as RunId[]).map((id) => ({ id, label: RUN_LABEL[id] }))} />
+           <InfoTip label={RUN_LABEL[rk]}>{RUN_TIP[rk]}</InfoTip>
+         </div>
+@@ -255,7 +271,9 @@ function Learning({ d, v }: { d: SimData; v: VariantFile }) {
+         </div>
+         <WeightPaths rows={rankRows(weights[rk].akps, 3).slice(0, 5)} />
+       </section>
++      </Mod>
+ 
++      <Mod id="causalNetwork">
+       <section aria-label="Causal network of AKPs" className="space-y-12" data-sim-network>
+         <div className="flex flex-wrap items-center gap-12">
+           <h2 className={HEAD}><Network size={12} aria-hidden="true" /> Causal network<InfoTip label="Causal network">Bad state → the AKPs played chapters used (lead practice and tweaks) → the building block each maps to (our mapping, as on the per-session Wellness Map) → the good states the Wellness Map links it to. Line colour and thickness = the AKP’s learned weight (green above 0.5, red below). Association in the simulation, not proven cause.</InfoTip></h2>
+@@ -269,6 +287,7 @@ function Learning({ d, v }: { d: SimData; v: VariantFile }) {
+         </div>
+         <CausalNet personas={runs[nk].personas} weights={weights[nk].akps} only={who === 'all' ? undefined : who} />
+       </section>
++      </Mod>
+     </div>
+   )
+ }
+@@ -455,7 +474,7 @@ const STEPS: { icon: LucideIcon; title: string; line: string; file: string }[] =
+   { icon: Workflow, title: 'Act', line: 'Build the chapter with the chosen lead AKP; agents ask.', file: 'the chapter' },
+   { icon: Bot, title: 'Observe', line: 'The person plays, answers, rates (or not).', file: 'the persona' },
+   { icon: Sigma, title: 'Score', line: '± points: what happened vs the forecast.', file: 'Goal score' },
+-  { icon: Scale, title: 'Update weights', line: 'Minus heavy, plus light, for every AKP and agent.', file: 'Learned weights' },
++  { icon: Scale, title: 'Update weights', line: 'Minus heavy, plus light: lead AKP and agents.', file: 'Learned weights' },
+   { icon: Dices, title: 'Choose next', line: 'Rank the candidates, draw, pick the best draw.', file: 'Thompson sampling' },
+ ]
+ 
+@@ -525,7 +544,8 @@ export function LoopMathTab() {
+       <section aria-label="The math, step by step" className="grid gap-12 md:grid-cols-2 xl:grid-cols-3">
+         <MathCard icon={Target} title="1 · Predict" line="Chance of yes = prior, pulled toward what this person did." formula={`P = (${PRIOR_WEIGHT} × prior + yes) ÷ (${PRIOR_WEIGHT} + asked)\nmood = (${MOOD_PRIOR_WEIGHT} × ${MOOD_PRIOR} + Σ changes) ÷ (${MOOD_PRIOR_WEIGHT} + check-ins)`} tip={`Beta–Bernoulli with a prior worth ${PRIOR_WEIGHT} observations (assumption). Priors: ${pri}.`} />
+         <MathCard icon={Sigma} title="2 · Score" line="Each moment: what happened minus what was forecast." formula={`points = weight × (outcome − P)\n       + clamp(mood − forecast, ±${MOOD_CAP})\nweights: play ${SCORE_WEIGHTS.play}, answer ${SCORE_WEIGHTS['reply-typed']}, tap ${SCORE_WEIGHTS['reply-chips']}, rate ${SCORE_WEIGHTS.checkin}, change ${SCORE_WEIGHTS.suggestion}`} tip="The goal score. Above 0 = better than forecast. Assumed weights, never tuned." />
+-        <MathCard icon={Scale} title="3 · Minus heavy, plus light" line={`A minus moves a weight ${NEG_WEIGHT / POS_WEIGHT}× as far as the same plus.`} formula={`a += ${POS_WEIGHT} × max(points, 0) ÷ ${POINTS_PER_OBS}\nb += ${NEG_WEIGHT} × max(−points, 0) ÷ ${POINTS_PER_OBS}`} tip={`The business owner’s rule. ${POINTS_PER_OBS} goal points count as one observation (assumption). AKPs update once per chapter they were in, with the chapter’s points; agents once per moment they asked for.`} />
++        <MathCard icon={Scale} title="3 · Minus heavy, plus light" line={`A minus moves a weight ${NEG_WEIGHT / POS_WEIGHT}× as far as the same plus.`} formula={`a += ${POS_WEIGHT} × max(points, 0) ÷ ${POINTS_PER_OBS}\nb += ${NEG_WEIGHT} × max(−points, 0) ÷ ${POINTS_PER_OBS}`} tip={`The business owner’s rule. ${POINTS_PER_OBS} goal points count as one observation (assumption). Credit (U309): the lead AKP gets the mood part of the check-in after it and the play part of the next chapter; supporting AKPs × ${SUPPORT_SHARE}; agents once per moment they asked for.`} />
++        <MathCard icon={Target} title="3b · Credit · lead AKP only" line="Only outcomes a practice can move, only to the practice that led." formula={`lead(ch)      += clamp(mood − forecast, ±${MOOD_CAP})   check-in after ch\nlead(last played) += ${SCORE_WEIGHTS.play} × (played − P)        next chapter\nsupporting AKPs   += ${SUPPORT_SHARE} × the same`} tip="Before (U308) the chapter’s whole ± score went to every AKP in it, replies and taps included: a weak signal. The share for supporting AKPs is an assumption, set before looking." />
+         <MathCard icon={Gauge} title="4 · Weight and uncertainty" line="Start at 0.5; evidence narrows the band." formula={`start  Beta(${PRIOR_A}, ${PRIOR_B})  → 0.5\nweight = a ÷ (a + b)\nsd     = √(a·b ÷ ((a+b)² (a+b+1)))\nband   = weight ± 1.645 × sd   (90%)`} tip="A Beta posterior: the standard way to learn a rate from successes and failures. Trend = change over the last 5 updates." />
+         <MathCard icon={Dices} title="5 · Choose (bandit)" line="Draw a plausible weight per candidate; the best draw leads." formula={`draw = weight + sd × z     z ~ Normal(0, 1)\npick = the candidate with the highest draw`} tip="Thompson sampling, a standard multi-armed bandit method. Thin evidence = wide draws = sometimes a lower-ranked AKP is tried (exploration). z from two seeded numbers (Box–Muller), so the run repeats exactly. Normal approximation to the Beta." />
+         <MathCard icon={TrendingUp} title="6 · Velocity" line="How fast things converge, per chapter." formula={`goal     = slope of running goal score vs chapter\naccuracy = −10 × slope of Brier per 5-chapter band\nweights  = mean |Δweight| per chapter,\n           first third → last third`} tip="Least-squares slopes. Settled = the step after which the top 3 AKPs (2+ updates) stop changing." />
+@@ -554,10 +574,10 @@ export function LoopMathTab() {
+           <p className={HEAD}><BookOpen size={12} aria-hidden="true" /> Limits · read before quoting</p>
+           <ul className="mt-8 space-y-4 text-13 text-adm-ink-2">
+             <li>Simulated people: the weights re-learn our own assumption, not a real effect.</li>
+-            <li>A chapter’s ± score mixes the practice with replies, taps and plays: the AKP signal is weak.</li>
+-            <li>10 people and about 100 chapters: one seed, no variance bands yet.</li>
++            <li>The credit reads the same two channels the assumed response moves (mood, next play): that is the product owner’s rule, not a tuning; it is why the response can be found at all.</li>
++            <li>10 people and about 100 chapters per seed; 20 seeds give the bands, not 20 new populations of people.</li>
+             <li>With minus heavier, a weight below 0.5 can mean “balanced”, not “harmful”: read the rank.</li>
+-            <li>Every AKP in a chapter gets the same credit; who did what inside a chapter is not separated.</li>
++            <li>Lead-only credit still cannot separate the lead from the voice, music and image played with it (they get a fixed {SUPPORT_SHARE}).</li>
+             <li>Association, not cause. A practice, dose or safety change still needs a person to decide.</li>
+           </ul>
+         </div>
+diff --git a/src/admin/pages/SimulationRegistry.tsx b/src/admin/pages/SimulationRegistry.tsx
+new file mode 100644
+index 0000000..6c2fd9d
+--- /dev/null
++++ b/src/admin/pages/SimulationRegistry.tsx
+@@ -0,0 +1,71 @@
++import { CircleDashed, Coins, Lightbulb, Sparkles, TrendingUp, Trophy, type LucideIcon } from 'lucide-react'
++import { createContext, useContext, useMemo, type ReactNode } from 'react'
++import { valuesOnBoard, type ValueIcon } from '../data/simulation/iterationValues'
++import { DEFAULT_ITERATION, ITERATIONS, MODULES, hasModule, type IterationEntry, type ModuleId, type SimData } from '../data/simulation/simulation'
++import { InfoTip } from './SimulationInfoTip'
++
++/**
++ * Simulation Board (U309, J415): the board renders from the iteration registry (simulation.ts ITERATIONS). A section is
++ * wrapped in <Mod id>; if the open iteration does not declare that module the section reads "Not measured in this
++ * iteration" instead of breaking or showing another run's numbers.
++ */
++
++const IterationContext = createContext<IterationEntry>(DEFAULT_ITERATION)
++const useIteration = () => useContext(IterationContext)
++
++/** The open iteration, for every <Mod> and value below it. */
++export function IterationScope({ it, children }: { it: IterationEntry; children: ReactNode }) {
++  return <IterationContext.Provider value={it}>{children}</IterationContext.Provider>
++}
++
++export function NotMeasured({ label, className = '' }: { label: string; className?: string }) {
++  const it = useIteration()
++  return (
++    <p className={`flex items-center gap-6 rounded-8 border border-dashed border-adm-line bg-adm-surface px-12 py-10 text-12 text-adm-muted ${className}`} data-sim-not-measured>
++      <CircleDashed size={13} aria-hidden="true" /> <b className="font-semibold text-adm-ink-2">{label}</b> · not measured in {it.label}
++    </p>
++  )
++}
++
++/** Renders children only when the open iteration has this module. */
++export function Mod({ id, children }: { id: ModuleId; children: ReactNode }) {
++  const it = useIteration()
++  return hasModule(it, id) ? <>{children}</> : <NotMeasured label={MODULES[id].label} />
++}
++
++const VALUE_ICON: Record<ValueIcon, LucideIcon> = { flip: Trophy, score: TrendingUp, cost: Coins, uplift: Sparkles, insight: Lightbulb, other: CircleDashed }
++
++/** The headline values of every iteration in the registry; the open one fills in what it measured. */
++export function IterationValues({ d }: { d: SimData }) {
++  const it = useIteration()
++  const vals = useMemo(() => valuesOnBoard(ITERATIONS.map((x) => x.values)), [])
++  const read = useMemo(() => new Map(vals.filter((v) => it.values.includes(v.id)).map((v) => [v.id, v.read(d)])), [vals, it, d])
++  return (
++    <section aria-label="Iteration values" className="grid gap-8 sm:grid-cols-2 xl:grid-cols-5" data-sim-values>
++      {vals.map((v) => {
++        const Icon = VALUE_ICON[v.icon]
++        const r = read.get(v.id)
++        return (
++          <div key={v.id} className="rounded-8 border border-adm-line bg-adm-surface px-12 py-10" data-sim-value={v.id}>
++            <p className="flex items-center gap-6 text-11 font-semibold uppercase tracking-[0.06em] text-adm-muted"><Icon size={12} aria-hidden="true" /> {v.label}<InfoTip label={v.label}>{v.tip} Added in {v.since}.</InfoTip></p>
++            {r ? (
++              <>
++                <p className="mt-4 text-[26px] font-semibold leading-none tabular-nums text-adm-ink">{r.value}</p>
++                {r.sub && <p className="mt-4 text-11 text-adm-muted">{r.sub}</p>}
++              </>
++            ) : (
++              <p className="mt-6 flex items-center gap-4 text-12 text-adm-muted"><CircleDashed size={12} aria-hidden="true" /> not measured in this iteration</p>
++            )}
++          </div>
++        )
++      })}
++    </section>
++  )
++}
++
++/** A small mark on a metric the open iteration did not measure (Data used → Metrics in the AI brain). */
++export function MetricMark({ id }: { id: string }) {
++  const it = useIteration()
++  if (it.metrics.includes(id)) return null
++  return <span className="shrink-0 rounded-full border border-dashed border-adm-line px-6 text-10 text-adm-muted" title={`Not measured in ${it.label}`} data-sim-metric-not-measured>not measured</span>
++}
+diff --git a/src/admin/pages/SimulationScore.tsx b/src/admin/pages/SimulationScore.tsx
+index 2d51c36..5febdb2 100644
+--- a/src/admin/pages/SimulationScore.tsx
++++ b/src/admin/pages/SimulationScore.tsx
+@@ -17,10 +17,11 @@ import {
+   TrendingUp,
+   Wrench,
+   type LucideIcon,
++  Route,
+ } from 'lucide-react'
+ import { useMemo } from 'react'
+ import { MOOD_CAP, MOOD_WEIGHT, SCORE_WEIGHTS } from '../../brain/goalScore'
+-import type { Idea } from '../../brain/ideas'
++import { reasoningPlan, type Idea } from '../../brain/ideas'
+ import { KIND_LABEL, type EngagementKind } from '../../brain/analysis'
+ import { METRICS, METRIC_GROUP_LABEL, fmtMetric, metric, type MetricGroup } from '../../brain/metrics'
+ import { PROVENANCE_TEXT } from '../data/healingMap'
+@@ -29,6 +30,7 @@ import type { LoopResult } from '../data/simulation/predictionLoop'
+ import { MODEL_PER_CHAPTER, MODEL_PER_FLIP, costSummary, goalByPerson, overallIdeas, sessionMap, signed, usd, type LogRow, type ScoredMoment } from '../data/simulation/sessionScore'
+ import type { Persona, SimData } from '../data/simulation/simulation'
+ import { InfoTip } from './SimulationInfoTip'
++import { MetricMark } from './SimulationRegistry'
+ 
+ /**
+  * Simulation Board (U307, J413): the goal score chart and the AI cost ticker (in the real-time log), the per-session
+@@ -169,8 +171,8 @@ export function Big({ icon: Icon, label, value, sub, cls = 'text-adm-ink', est,
+ 
+ /* ------------------------------------------------------------ wellness map per session */
+ 
+-export function SessionWellnessMap({ p, moments, upTo }: { p: Persona; moments: ScoredMoment[]; upTo: number }) {
+-  const m = useMemo(() => sessionMap(p, moments, upTo), [p, moments, upTo])
++export function SessionWellnessMap({ p, moments, upTo, shown }: { p: Persona; moments: ScoredMoment[]; upTo: number; shown?: number }) {
++  const m = useMemo(() => sessionMap(p, moments, upTo, shown ?? Infinity), [p, moments, upTo, shown])
+   const W = 640, rowH = 34
+   const rows = Math.max(m.bad.length, m.blocks.length, m.good.length, 1)
+   const H = rows * rowH + 16
+@@ -185,13 +187,14 @@ export function SessionWellnessMap({ p, moments, upTo }: { p: Persona; moments:
+     <section aria-label="Wellness map for this session" className={`${CARD} min-w-0`} data-sim-wellmap>
+       <p className={HEAD}>
+         <MapIcon size={12} aria-hidden="true" /> Wellness map · {p.name} · to chapter {upTo}
++        {shown !== undefined && <span className="rounded-full bg-adm-brand-soft px-6 normal-case tracking-normal text-adm-ink-2" data-sim-wellmap-live>composed by the log · {m.moments} of {moments.length} moments</span>}
+         <InfoTip label="Wellness map">The Wellness Map (Admin → Product lab) for this person: their bad state, the building blocks their chapters used (our mapping from lead practice and tweaks), and the good states those blocks lead to. A block lights up when a chapter that used it was followed by a better check-in; the number is the goal-score points of those chapters. Simulated, and association only: it does not show that a block caused the change.</InfoTip>
+         {m.reached && <span className="ml-auto inline-flex items-center gap-4 rounded-full bg-adm-good/20 px-8 py-1 normal-case tracking-normal text-adm-good-ink"><Sparkles size={11} aria-hidden="true" /> StateFlip reached</span>}
+       </p>
+       {m.blocks.length === 0 ? (
+         <p className="mt-8 text-12 text-adm-muted">No chapter played yet, so nothing on the path.</p>
+       ) : (
+-        <svg viewBox={`0 0 ${W} ${H}`} className="mt-8 block h-auto w-full" role="img" aria-label={`Path: ${m.bad.map((n) => n.label).join(', ')} → ${m.blocks.map((b) => `${b.node.label} ${b.better}/${b.checks}`).join(', ')} → ${m.good.map((n) => n.label).join(', ')}`}>
++        <svg viewBox={`0 0 ${W} ${H}`} className="mt-8 block h-auto w-full max-w-[880px]" role="img" aria-label={`Path: ${m.bad.map((n) => n.label).join(', ')} → ${m.blocks.map((b) => `${b.node.label} ${b.better}/${b.checks}`).join(', ')} → ${m.good.map((n) => n.label).join(', ')}`}>
+           {m.links.map((l, i) => {
+             const a = pos.get(l.from), b = pos.get(l.to)
+             if (!a || !b) return null
+@@ -200,7 +203,7 @@ export function SessionWellnessMap({ p, moments, upTo }: { p: Persona; moments:
+             return <path key={i} d={`M${x1},${a.y} C${mx},${a.y} ${mx},${b.y} ${x2},${b.y}`} fill="none" strokeWidth={on ? 2 : 1} strokeDasharray={l.provenance === 'none' ? '2 4' : l.provenance === 'sample' ? '6 3' : undefined} className={on ? 'stroke-adm-good-ink' : 'stroke-adm-line'} opacity={on ? 0.9 : 0.8}><title>{l.provenance === 'none' ? 'No link on the Wellness Map' : PROVENANCE_TEXT[l.provenance]}</title></path>
+           })}
+           {m.bad.map((n) => <Node key={n.id} x={X.bad} y={pos.get(n.id)!.y} w={BW} label={n.label} kind="bad" />)}
+-          {m.blocks.map((b) => <Node key={b.node.id} x={X.block} y={pos.get(b.node.id)!.y} w={BW} label={b.node.label} kind={b.lit ? 'lit' : 'dim'} note={`${b.better}/${b.checks} · ${signed(b.points)}`} title={`${b.node.label}: chapters ${b.chapters.join(', ')}; ${b.better} of ${b.checks} check-ins better; goal score ${signed(b.points)}; from ${b.from === 'both' ? 'lead practice and tweak' : b.from === 'lead' ? 'lead practice' : 'tweak'}.`} />)}
++          {m.blocks.map((b) => <Node key={b.node.id} x={X.block} y={pos.get(b.node.id)!.y} w={BW} label={b.node.label} kind={b.lit ? 'lit' : 'dim'} fresh={b.fresh} note={`${b.better}/${b.checks} · ${signed(b.points)}`} title={`${b.node.label}: chapters ${b.chapters.join(', ')}; ${b.better} of ${b.checks} check-ins better; goal score ${signed(b.points)}; from ${b.from === 'both' ? 'lead practice and tweak' : b.from === 'lead' ? 'lead practice' : 'tweak'}.`} />)}
+           {m.good.map((n) => <Node key={n.id} x={X.good} y={pos.get(n.id)!.y} w={BW} label={n.label} kind={m.litGood.includes(n.id) ? 'good' : 'dim'} />)}
+         </svg>
+       )}
+@@ -214,11 +217,12 @@ export function SessionWellnessMap({ p, moments, upTo }: { p: Persona; moments:
+   )
+ }
+ 
+-function Node({ x, y, w, label, kind, note, title }: { x: number; y: number; w: number; label: string; kind: 'bad' | 'lit' | 'dim' | 'good'; note?: string; title?: string }) {
++function Node({ x, y, w, label, kind, note, title, fresh }: { x: number; y: number; w: number; label: string; kind: 'bad' | 'lit' | 'dim' | 'good'; note?: string; title?: string; fresh?: boolean }) {
+   const fill = kind === 'bad' ? 'fill-adm-critical/15 stroke-adm-critical-ink' : kind === 'lit' || kind === 'good' ? 'fill-adm-good/20 stroke-adm-good-ink' : 'fill-adm-surface stroke-adm-line'
+   return (
+     <g>
+       {title && <title>{title}</title>}
++      {fresh && <rect x={x - 3} y={y - 16} width={w + 6} height={32} rx={16} fill="none" className="stroke-adm-s1" strokeWidth={1.5} strokeDasharray="3 2" data-sim-wellmap-fresh />}
+       <rect x={x} y={y - 13} width={w} height={26} rx={13} className={fill} strokeWidth={1.25} />
+       <text x={x + 12} y={y + 4} className="fill-adm-ink text-[12px] font-semibold">{label}</text>
+       {note && <text x={x + w - 10} y={y + 4} textAnchor="end" className="fill-adm-muted text-[10px] tabular-nums">{note}</text>}
+@@ -241,6 +245,7 @@ export function MetricRegistry() {
+               {METRICS.filter((m) => m.group === g).map((m) => (
+                 <li key={m.id} className="flex items-center gap-6">
+                   <span className="min-w-0 flex-1 truncate text-adm-ink">{m.name}</span>
++                  <MetricMark id={m.id} />
+                   <span className="shrink-0 tabular-nums text-adm-muted">{m.target === null ? 'no target' : `${m.better === 'down' ? '≤' : '≥'} ${fmtMetric(m, m.target)}`}</span>
+                   <InfoTip label={m.name}><b>{m.definition}</b> {m.formula} <span className="mt-4 block">Simulated as: {m.sim}</span><span className="mt-4 block text-adm-muted">Target: {m.targetFrom}.</span></InfoTip>
+                 </li>
+@@ -289,7 +294,7 @@ export function NextIteration({ d, r }: { d: SimData; r: LoopResult }) {
+     <div className="mt-16 space-y-20" data-sim-next>
+       <AiIdeas ideas={ideas} title="The AI’s own ideas · everyone" people />
+       <section aria-label="What we expect" className="min-w-0">
+-        <h2 className={HEAD}><Beaker size={12} aria-hidden="true" /> What we expect in Series B · Iteration 2<InfoTip label="What we expect">Expectations written before the run, from how the engine works today. They are not results; Iteration 2 will be scored against them, and a miss is reported as a miss.</InfoTip><span className="ml-auto rounded-full bg-adm-warning/18 px-8 py-1 normal-case tracking-normal text-adm-ink">Expectations, not results</span></h2>
++        <h2 className={HEAD}><Beaker size={12} aria-hidden="true" /> What we expect in Iteration 2nd<InfoTip label="What we expect">Expectations written before the run, from how the engine works today. They are not results; Iteration 2 will be scored against them, and a miss is reported as a miss.</InfoTip><span className="ml-auto rounded-full bg-adm-warning/18 px-8 py-1 normal-case tracking-normal text-adm-ink">Expectations, not results</span></h2>
+         <ul className="mt-8 grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
+           {NEXT_EXPECT.map((x) => {
+             const I = EXPECT_ICON[x.dir]
+@@ -308,7 +313,7 @@ export function NextIteration({ d, r }: { d: SimData; r: LoopResult }) {
+         </ul>
+       </section>
+       <section aria-label="What we plan" className="min-w-0">
+-        <h2 className={HEAD}><Wrench size={12} aria-hidden="true" /> What we plan<InfoTip label="What we plan">One change at a time keeps the effect readable: Iteration 2 tests the first card only. The variant and the fixes run as their own labelled runs after it, each against the same control. Stage C (planned, not built): each later iteration tests one of the AI’s own ideas above against a control, and only after a person has reviewed the ones flagged.</InfoTip></h2>
++        <h2 className={HEAD}><Wrench size={12} aria-hidden="true" /> What we plan<InfoTip label="What we plan">One change at a time keeps the effect readable: Iteration 2nd tests the first card only. The variant and the fixes run as their own labelled runs after it, each against the same control. Stage C (planned, not built): each later iteration tests one of the AI’s own ideas above against a control, and only after a person has reviewed the ones flagged.</InfoTip></h2>
+         <ol className="mt-8 grid gap-8 lg:grid-cols-2">
+           {NEXT_PLAN.map((x, i) => {
+             const I = PLAN_ICON[x.kind] ?? Lightbulb
+@@ -319,7 +324,7 @@ export function NextIteration({ d, r }: { d: SimData; r: LoopResult }) {
+                   <span className="flex items-center gap-6 text-13 font-semibold text-adm-ink">{x.title}<InfoTip label={x.title}>{x.detail}</InfoTip></span>
+                   <span className="mt-2 block text-12 text-adm-ink-2">{x.short}</span>
+                 </span>
+-                <span className={`shrink-0 rounded-full px-8 py-1 text-11 font-medium ${x.when === 'Iteration 2' ? 'bg-adm-good/20 text-adm-good-ink' : 'bg-adm-hover text-adm-ink-2'}`}>{x.when}</span>
++                <span className={`shrink-0 rounded-full px-8 py-1 text-11 font-medium ${x.when === 'Iteration 2nd' ? 'bg-adm-good/20 text-adm-good-ink' : 'bg-adm-hover text-adm-ink-2'}`}>{x.when}</span>
+               </li>
+             )
+           })}
+@@ -334,6 +339,19 @@ export function NextIteration({ d, r }: { d: SimData; r: LoopResult }) {
+ 
+ const IDEAS_TIP = 'The brain’s Analysis reads repeated red scores and gaps and writes up to three proposals: the gap, the evidence, a change to the plan or the coach’s reasoning, and the expected effect (an expectation, not a result). Fixed rules, generated from the data, not hand-written. The AI proposes, it never decides: anything touching the practice, the dose or safety needs a person to review it. Next (Stage C, not built): test one proposal per iteration against a control.'
+ 
++/** U309: the idea handed to the agent that owns the decision, as a better reasoning plan (now → next, watch, test). */
++function ReasoningPlanRow({ i }: { i: Idea }) {
++  const r = reasoningPlan(i)
++  return (
++    <div className="mt-8 rounded-4 bg-adm-hover px-8 py-6 text-11" data-sim-reasoning={r.rule}>
++      <p className="flex items-center gap-4 font-semibold text-adm-ink"><Route size={11} aria-hidden="true" /> {r.agent} · reasoning plan<InfoTip label="Reasoning plan">How {r.agent} reasons today: {r.now} After the change: {r.next} Watch: {r.watch}. Test: {r.test}.{r.gate ? ` Gate: ${r.gate}` : ''} Written by fixed rules from the idea; it never runs by itself.</InfoTip></p>
++      <p className="mt-2 text-adm-muted line-through decoration-adm-axis">{r.now}</p>
++      <p className="text-adm-ink-2">{r.next}</p>
++      <p className="mt-2 text-adm-muted">watch: {r.watch}</p>
++    </div>
++  )
++}
++
+ export function AiIdeas({ ideas, title, people }: { ideas: (Idea & { people?: string[] })[]; title: string; people?: boolean }) {
+   return (
+     <section aria-label={title} className={`${CARD} min-w-0`} data-sim-ideas>
+@@ -348,6 +366,7 @@ export function AiIdeas({ ideas, title, people }: { ideas: (Idea & { people?: st
+               <p className="mt-4 flex items-baseline gap-6 text-12"><span className={`tabular-nums font-semibold ${tone(i.evidence.score)}`}>{signed(i.evidence.score) || '0'}</span><span className="truncate text-adm-muted">{i.evidence.metric}</span></p>
+               <p className="mt-6 flex items-start gap-6 text-12 text-adm-ink"><Wrench size={12} className="mt-2 shrink-0 text-adm-info-ink" aria-hidden="true" />{i.change}</p>
+               <p className="mt-4 flex items-center gap-6 text-11 text-adm-ink-2"><ArrowUpRight size={11} aria-hidden="true" />{i.expect}</p>
++              <ReasoningPlanRow i={i} />
+               {i.review && <p className="mt-6 inline-flex items-center gap-4 rounded-full bg-adm-critical/12 px-8 py-1 text-11 font-medium text-adm-critical-ink" title={i.review.why} data-sim-review>Needs human review · {i.review.who}</p>}
+               {people && i.people && <p className="mt-6 text-11 text-adm-muted">{i.people.length ? `${i.people.length} people` : 'All together only'}</p>}
+             </li>
+diff --git a/src/admin/pages/SimulationSeeds.tsx b/src/admin/pages/SimulationSeeds.tsx
+new file mode 100644
+index 0000000..10380c5
+--- /dev/null
++++ b/src/admin/pages/SimulationSeeds.tsx
+@@ -0,0 +1,168 @@
++import { ArrowRight, Coins, Dices, Layers, Scale, Target, TrendingUp, Trophy, Zap, type LucideIcon } from 'lucide-react'
++import { useMemo } from 'react'
++import { beatsRandom, paired, seedBand, type ArmMeasures, type PickStats, type SeedArm, type SeedRow, type VariantFile } from '../data/simulation/learning'
++import { SUPPORT_SHARE } from '../data/simulation/learningLoop'
++import { signed, usd } from '../data/simulation/sessionScore'
++import { Big } from './SimulationScore'
++import { InfoTip } from './SimulationInfoTip'
++
++/**
++ * Simulation Board (U309, J415): the credit-rule change (before / after) and the learned-weights variant against its
++ * control under many seeds, shown as a median with a 10–90% band and one dot per seed. Reads only the variant file the
++ * generator wrote; computes nothing that changes it.
++ */
++
++const HEAD = 'flex items-center gap-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted'
++const CARD = 'rounded-8 border border-adm-line bg-adm-surface px-12 py-10'
++const pct = (x: number) => `${Math.round(x * 100)}%`
++const r2 = (x: number) => Math.round(x * 100) / 100
++
++const ARM_LABEL: Record<SeedArm, string> = { control: 'Control', variant: 'Variant · lead only', variantEqual: 'Variant · equal split' }
++const ARM_DOT: Record<SeedArm, string> = { control: 'fill-adm-axis', variant: 'fill-adm-s1', variantEqual: 'fill-adm-s3' }
++const ARM_BAND: Record<SeedArm, string> = { control: 'fill-adm-axis/30', variant: 'fill-adm-s1/25', variantEqual: 'fill-adm-s3/25' }
++const ARM_KEY: Record<SeedArm, string> = { control: 'bg-adm-axis', variant: 'bg-adm-s1', variantEqual: 'bg-adm-s3' }
++
++interface Measure { id: string; icon: LucideIcon; label: string; get: (m: ArmMeasures) => number | null | undefined; show: (x: number) => string; up: boolean; arms: SeedArm[] }
++const ALL: SeedArm[] = ['control', 'variant', 'variantEqual']
++const PICK: SeedArm[] = ['variant', 'variantEqual']
++const SEED_MEASURES: Measure[] = [
++  { id: 'flip', icon: Trophy, label: 'StateFlips (of 10)', get: (m) => m.flip, show: (x) => `${x}`, up: true, arms: ALL },
++  { id: 'uplift', icon: Zap, label: 'Mood uplift (pts)', get: (m) => m.uplift, show: (x) => `${x}`, up: true, arms: ALL },
++  { id: 'goal', icon: TrendingUp, label: 'Goal score', get: (m) => m.goal, show: (x) => signed(r2(x)), up: true, arms: ALL },
++  { id: 'usd', icon: Coins, label: 'AI cost', get: (m) => m.usd, show: (x) => usd(x), up: false, arms: ALL },
++  { id: 'perDollar', icon: Coins, label: 'Uplift per $', get: (m) => m.perDollar, show: (x) => x.toFixed(2), up: true, arms: ALL },
++  { id: 'top', icon: Target, label: 'Picked the best AKP', get: (m) => m.topShare, show: pct, up: true, arms: PICK },
++  { id: 'resp', icon: Scale, label: 'Response of the picks', get: (m) => m.chosen, show: (x) => signed(r2(x)), up: true, arms: PICK },
++]
++
++/** One row: per arm a band (10–90%), a median tick and a dot per seed, on one shared axis. */
++function BandRow({ rows, m }: { rows: SeedRow[]; m: Measure }) {
++  const bands = m.arms.map((a) => ({ a, b: seedBand(rows, a, m.get) }))
++  const random = m.id === 'top' ? seedBand(rows, 'variant', (x) => x.randomTopShare) : m.id === 'resp' ? seedBand(rows, 'variant', (x) => x.random) : null
++  const lo = Math.min(...bands.map((x) => x.b.min), random?.min ?? Infinity), hi = Math.max(...bands.map((x) => x.b.max), random?.max ?? -Infinity)
++  const pad = (hi - lo) * 0.06 || 1
++  const W = 420, rowH = 16, H = m.arms.length * rowH + 8
++  const x = (v: number) => 8 + ((v - (lo - pad)) / (hi - lo + 2 * pad)) * (W - 16)
++  return (
++    <tr className="border-t border-adm-line" data-sim-seed-row={m.id}>
++      <td className="py-6 pr-8 align-top"><span className="inline-flex items-center gap-6 text-13 text-adm-ink"><m.icon size={13} className="text-adm-muted" aria-hidden="true" />{m.label}</span></td>
++      <td className="min-w-[240px] py-4 pr-8">
++        <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={`${m.label}: ${bands.map(({ a, b }) => `${ARM_LABEL[a]} median ${m.show(b.median)}, 10–90% ${m.show(b.lo)} to ${m.show(b.hi)}`).join('; ')}`}>
++          {random && <g><line x1={x(random.median)} x2={x(random.median)} y1={0} y2={H} className="stroke-adm-critical-ink" strokeDasharray="3 3" /><title>{`Random picking: median ${m.show(random.median)}`}</title></g>}
++          {bands.map(({ a, b }, i) => {
++            const y = 4 + i * rowH + rowH / 2
++            return (
++              <g key={a}>
++                <rect x={x(b.lo)} y={y - 5} width={Math.max(2, x(b.hi) - x(b.lo))} height={10} rx={5} className={ARM_BAND[a]} />
++                {b.values.map((v, k) => <circle key={k} cx={x(v)} cy={y} r={2.2} className={ARM_DOT[a]} opacity={0.75}><title>{`${ARM_LABEL[a]}, ${rows[k]?.seed ?? ''}: ${m.show(v)}`}</title></circle>)}
++                <line x1={x(b.median)} x2={x(b.median)} y1={y - 7} y2={y + 7} className="stroke-adm-ink" strokeWidth={2} />
++              </g>
++            )
++          })}
++        </svg>
++      </td>
++      {ALL.map((a) => {
++        const b = m.arms.includes(a) ? bands.find((x) => x.a === a)!.b : null
++        return (
++          <td key={a} className="whitespace-nowrap py-4 pr-8 align-top tabular-nums">
++            {b ? <><b className="text-14 text-adm-ink">{m.show(b.median)}</b><span className="block text-11 text-adm-muted">{m.show(b.lo)} … {m.show(b.hi)}</span></> : <span className="text-11 text-adm-muted">–</span>}
++          </td>
++        )
++      })}
++      <td className="py-4 align-top text-12"><Duel rows={rows} m={m} /></td>
++    </tr>
++  )
++}
++
++/** Variant (lead only) against control, seed by seed; on the pick rows, against random picking. */
++function Duel({ rows, m }: { rows: SeedRow[]; m: Measure }) {
++  if (m.id === 'top') {
++    const b = beatsRandom(rows, 'variant')
++    return <span className={b.seeds > b.of / 2 ? 'text-adm-good-ink' : 'text-adm-critical-ink'}>beats random in <b>{b.seeds} of {b.of}</b><span className="block text-11 text-adm-muted">sign test p {b.p}</span></span>
++  }
++  if (m.id === 'resp') {
++    const p = paired(rows, 'variant', 'variantEqual', m.get)
++    return <span className="text-adm-ink-2">vs equal split: <b>{p.better}</b> better, <b>{p.worse}</b> worse<span className="block text-11 text-adm-muted">sign test p {p.p}</span></span>
++  }
++  const p = paired(rows, 'variant', 'control', m.get, m.up)
++  const cls = p.p <= 0.05 ? (p.better > p.worse ? 'text-adm-good-ink' : 'text-adm-critical-ink') : 'text-adm-ink-2'
++  return <span className={cls}>better in <b>{p.better}</b>, worse in <b>{p.worse}</b>, same {p.same}<span className="block text-11 text-adm-muted">median {m.show(p.median)} · sign test p {p.p}</span></span>
++}
++
++export function MultiSeed({ v }: { v: VariantFile }) {
++  const rows = useMemo(() => v.seeds?.rows ?? [], [v])
++  if (!rows.length) return <p className={`${CARD} text-12 text-adm-muted`}>Not measured in this iteration: one seed only.</p>
++  const top = beatsRandom(rows, 'variant'), topEq = beatsRandom(rows, 'variantEqual')
++  const up = paired(rows, 'variant', 'control', (m) => m.uplift)
++  const fl = paired(rows, 'variant', 'control', (m) => m.flip)
++  const vsEq = paired(rows, 'variant', 'variantEqual', (m) => m.chosen)
++  const med = (a: SeedArm, g: Measure['get']) => seedBand(rows, a, g).median
++  return (
++    <section aria-label="Many seeds" className="space-y-12" data-sim-seeds>
++      <h2 className={HEAD}><Layers size={12} aria-hidden="true" /> {rows.length} seeds · median and 10–90% band<InfoTip label="Many seeds">{v.seeds!.note} Bar = where the middle 80% of seeds landed; black tick = median; dots = one seed each. The red dashed line on the pick rows = random picking. Sign test = how likely a split this uneven would be if the variant were no better (two-sided). Seed “iter1” is the committed run.</InfoTip></h2>
++      <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
++        <Big icon={Target} label="Picks beat random" value={`${top.seeds} of ${top.of}`} cls={top.p <= 0.05 ? 'text-adm-good-ink' : 'text-adm-ink'} sub={`seeds · median ${pct(med('variant', (m) => m.topShare))} vs ${pct(med('variant', (m) => m.randomTopShare))} random`} tip={`Share of choices where the picked lead AKP was the best candidate under the hidden table, against random picking. Equal split (U308): ${topEq.seeds} of ${topEq.of}.`} />
++        <Big icon={Zap} label="Uplift vs control" value={`${up.better} of ${rows.length}`} cls={up.p <= 0.05 ? 'text-adm-good-ink' : 'text-adm-ink'} sub={`seeds better · median ${signed(up.median)} pts · p ${up.p}`} />
++        <Big icon={Trophy} label="StateFlips vs control" value={`${fl.better} : ${fl.worse}`} cls={fl.p <= 0.05 ? 'text-adm-good-ink' : 'text-adm-ink'} sub={`seeds more : fewer · ${fl.same} same · p ${fl.p}`} />
++        <Big icon={Scale} label="Lead only vs equal split" value={`${vsEq.better} : ${vsEq.worse}`} sub={`seeds with better picks · p ${vsEq.p}`} tip="Mean assumed response of the picked AKPs, lead-only credit against U308’s equal split, seed by seed." />
++      </div>
++      <div className={`${CARD} overflow-x-auto`}>
++        <table className="w-full text-13" aria-label="Control and variants over many seeds">
++          <thead>
++            <tr className="text-left text-11 uppercase tracking-[0.06em] text-adm-muted">
++              <th className="py-4 font-semibold">Measure</th>
++              <th className="font-semibold"><span className="flex flex-wrap gap-10 normal-case tracking-normal">{ALL.map((a) => <span key={a} className="inline-flex items-center gap-4"><span className={`size-8 rounded-full ${ARM_KEY[a]}`} />{ARM_LABEL[a]}</span>)}</span></th>
++              {ALL.map((a) => <th key={a} className="font-semibold">{ARM_LABEL[a]}</th>)}
++              <th className="font-semibold">Variant vs control</th>
++            </tr>
++          </thead>
++          <tbody>{SEED_MEASURES.map((m) => <BandRow key={m.id} rows={rows} m={m} />)}</tbody>
++        </table>
++      </div>
++    </section>
++  )
++}
++
++/** Before (U308, equal split) and after (lead only), same seed, and the same comparison over many seeds. */
++export function CreditChange({ v, picks }: { v: VariantFile; picks: PickStats }) {
++  const eq = v.variantEqual
++  if (!eq || !v.credit) return null
++  const rows = v.seeds?.rows ?? []
++  const b = rows.length ? { lead: beatsRandom(rows, 'variant'), eq: beatsRandom(rows, 'variantEqual') } : null
++  const medTop = (a: SeedArm) => (rows.length ? seedBand(rows, a, (m) => m.topShare).median : null)
++  const cells: { label: string; before: string; after: string; good: boolean | null }[] = [
++    { label: 'Picked the best AKP · seed iter1', before: pct(eq.topShare ?? 0), after: pct(picks.topShare), good: picks.topShare > (eq.topShare ?? 0) },
++    { label: 'Random would be', before: pct(eq.randomTopShare ?? 0), after: pct(picks.randomTopShare), good: null },
++    { label: 'Response of the picks · seed iter1', before: signed(r2(eq.chosen ?? 0)), after: signed(r2(picks.chosen)), good: picks.chosen > (eq.chosen ?? 0) },
++    ...(b ? [
++      { label: `Seeds where picks beat random · of ${b.lead.of}`, before: `${b.eq.seeds}`, after: `${b.lead.seeds}`, good: b.lead.seeds > b.eq.seeds },
++      { label: `Picked the best · median of ${rows.length} seeds`, before: pct(medTop('variantEqual') ?? 0), after: pct(medTop('variant') ?? 0), good: (medTop('variant') ?? 0) > (medTop('variantEqual') ?? 0) },
++    ] : []),
++  ]
++  return (
++    <section aria-label="Credit rule before and after" className="space-y-8" data-sim-credit>
++      <h2 className={HEAD}><Dices size={12} aria-hidden="true" /> Credit rule · before → after<InfoTip label="Credit rule">Before (U308): {v.credit.before.label}. After (U309): {v.credit.label}. Supporting AKPs get {SUPPORT_SHARE} of the lead’s credit (assumption, set before looking). Replies, taps and change-sheet moments now only teach the agents. Same seed, people, assumption and everything else.</InfoTip></h2>
++      <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
++        <div className={`${CARD} grid grid-cols-[1fr_auto_1fr] items-center gap-8 text-center`}>
++          <div><p className="text-11 font-semibold uppercase tracking-[0.06em] text-adm-muted">Before · equal split</p><p className="mt-4 text-12 text-adm-ink-2">every AKP in the chapter gets the chapter’s whole ± score</p></div>
++          <ArrowRight size={18} className="text-adm-muted" aria-hidden="true" />
++          <div><p className="text-11 font-semibold uppercase tracking-[0.06em] text-adm-s1">After · lead only</p><p className="mt-4 text-12 text-adm-ink-2">lead AKP ← mood change after it + next chapter played; others × {SUPPORT_SHARE}</p></div>
++        </div>
++        <div className={CARD}>
++        <table className="w-full text-13" aria-label="Credit rule before and after">
++          <thead><tr className="text-left text-11 uppercase tracking-[0.06em] text-adm-muted"><th className="py-4 font-semibold">Measure</th><th className="font-semibold">Before</th><th className="font-semibold">After</th></tr></thead>
++          <tbody>
++            {cells.map((c) => (
++              <tr key={c.label} className="border-t border-adm-line" data-sim-credit-row>
++                <td className="py-5 pr-8 text-adm-ink">{c.label}</td>
++                <td className="tabular-nums text-adm-muted">{c.before}</td>
++                <td className={`tabular-nums font-semibold ${c.good === null ? 'text-adm-ink' : c.good ? 'text-adm-good-ink' : 'text-adm-critical-ink'}`}>{c.after}</td>
++              </tr>
++            ))}
++          </tbody>
++        </table>
++        </div>
++      </div>
++    </section>
++  )
++}
+diff --git a/src/admin/pages/SimulationTabs.tsx b/src/admin/pages/SimulationTabs.tsx
+index 9e49bcd..ed1c99e 100644
+--- a/src/admin/pages/SimulationTabs.tsx
++++ b/src/admin/pages/SimulationTabs.tsx
+@@ -34,8 +34,9 @@ import { Link } from 'react-router-dom'
+ import { KIND_LABEL, MOOD_PRIOR, PRIORS, PRIOR_WEIGHT, MOOD_PRIOR_WEIGHT, type EngagementKind, type Prediction } from '../../brain/analysis'
+ import { ROSTER, WHY_SHORT, agentFlow, metricsVsTargets, runLoop, type LoopResult } from '../data/simulation/predictionLoop'
+ import type { Dim, Persona, SimData } from '../data/simulation/simulation'
+-import { DESK, costUpTo, deskTotals, logRows, personaCosts, scoredMoments, signed, usd, type LogRow } from '../data/simulation/sessionScore'
++import { DESK, FOLLOW_N, costUpTo, deskTotals, followSummary, logRows, personaCosts, scoredMoments, signed, usd, type LogRow } from '../data/simulation/sessionScore'
+ import { LiveScoreBar, MetricRegistry, PersonaVoices } from './SimulationScore'
++import { Mod } from './SimulationRegistry'
+ import { prefersReducedMotion } from '../data/simulation/autoplay'
+ import { InfoTip } from './SimulationInfoTip'
+ 
+@@ -251,7 +252,7 @@ const kindVerb = (x: Prediction) => {
+   return x.actual ? 'answered' : 'no reply'
+ }
+ 
+-export function RealtimeLog({ d, p, onChapter }: { d: SimData; p: Persona; onChapter: (ch: number) => void }) {
++export function RealtimeLog({ d, p, onChapter }: { d: SimData; p: Persona; onChapter: (ch: number, moments: number) => void }) {
+   const r = useLoop(d)
+   const moments = useMemo(() => scoredMoments(r, p.id), [r, p.id])
+   const rows = useMemo(() => logRows(p, moments), [p, moments])
+@@ -268,7 +269,9 @@ export function RealtimeLog({ d, p, onChapter }: { d: SimData; p: Persona; onCha
+     return () => clearTimeout(t)
+   }, [playing, shown, done])
+   const cur = rows[Math.min(shown, rows.length) - 1]
+-  useEffect(() => { if (cur) onChapter(cur.chapter) }, [cur, onChapter])
++  // U309: the wellness map is composed from the rows the log has shown, so it also gets how many moments that is.
++  const shownMoments = useMemo(() => rows.slice(0, shown).filter((x) => x.who === 'user').length, [rows, shown])
++  useEffect(() => { if (cur) onChapter(cur.chapter, shownMoments) }, [cur, shownMoments, onChapter])
+   useEffect(() => { const el = box.current; if (el && hi === null) el.scrollTop = el.scrollHeight }, [shown, hi])
+   useEffect(() => {
+     if (hi === null) return
+@@ -293,6 +296,7 @@ export function RealtimeLog({ d, p, onChapter }: { d: SimData; p: Persona; onCha
+         </div>
+       </div>
+       <AgentDesk rows={rows} shown={shown} active={playing && !done ? cur?.agent : undefined} />
++      <FollowChips rows={rows} shown={shown} name={p.name} />
+       <LiveScoreBar rows={rows} shown={shown} hi={hi} onHi={setHi} cost={cur ? costUpTo(p, cur.chapter) : 0} ch={cur?.chapter ?? 1} name={p.name} />
+       <ol ref={box} className="mt-8 max-h-[320px] space-y-2 overflow-y-auto pr-4" aria-live="polite">
+         {vis.map((x, i) => {
+@@ -324,6 +328,7 @@ export function RealtimeLog({ d, p, onChapter }: { d: SimData; p: Persona; onCha
+                     <span className={`shrink-0 rounded-full px-6 py-1 text-[10px] font-semibold uppercase tracking-[0.06em] ${x.mark === 'insight' ? 'bg-adm-gold/25 text-adm-ink' : x.mark === 'uplift' ? 'bg-adm-s1/15 text-adm-info-ink' : 'bg-adm-hover text-adm-muted'}`}>AI</span>
+                     <span className="shrink-0 font-medium text-adm-ink">{x.label}</span>
+                     <span className="truncate text-adm-ink-2">{x.why}</span>
++                    {x.follow && x.follow.at < shown && <span className={`shrink-0 text-11 italic tabular-nums ${x.follow.points > 0 ? 'text-adm-good-ink' : x.follow.points < 0 ? 'text-adm-critical-ink' : 'text-adm-muted'}`} title={`Then: the next ${x.follow.n} moments of ${p.name} scored ${signed(x.follow.points)} in total. What followed, not what it caused.`} data-sim-follow>then {signed(x.follow.points) || '0'}</span>}
+                   </>
+                 ) : (
+                   <>
+@@ -363,6 +368,23 @@ export function RealtimeLog({ d, p, onChapter }: { d: SimData; p: Persona; onCha
+ }
+ 
+ /** The coach and the agents, each with the running score of the moments they asked for; the one acting now is lit. */
++/** U309: the scores that followed the AI's insights and uplifts so far (gold / blue as on the goal line). */
++function FollowChips({ rows, shown, name }: { rows: LogRow[]; shown: number; name: string }) {
++  const f = useMemo(() => followSummary(rows, shown), [rows, shown])
++  const chip = (k: 'insight' | 'uplift', label: string, cls: string) => (
++    <span className={`inline-flex items-center gap-4 rounded-full px-8 py-1 text-11 ${cls}`} data-sim-follow-sum={k}>
++      {label} · {f[k].n} · then <b className={`tabular-nums ${f[k].mean === null ? '' : f[k].mean! > 0 ? 'text-adm-good-ink' : f[k].mean! < 0 ? 'text-adm-critical-ink' : ''}`}>{f[k].mean === null ? '–' : signed(f[k].mean!) || '0'}</b> avg
++    </span>
++  )
++  return (
++    <p className="mt-6 flex flex-wrap items-center gap-6 text-11 text-adm-muted">
++      {chip('insight', 'Insights', 'bg-adm-gold/20 text-adm-ink')}
++      {chip('uplift', 'Uplifts', 'bg-adm-s1/12 text-adm-ink')}
++      <InfoTip label="What followed the AI">The AI’s own rows score 0: we never credit it with a reaction. These chips show what followed instead: for each insight or uplift so far, the sum of {name}’s next {FOLLOW_N} scored moments, averaged. Association, not cause.</InfoTip>
++    </p>
++  )
++}
++
+ function AgentDesk({ rows, shown, active }: { rows: LogRow[]; shown: number; active?: string }) {
+   const t = deskTotals(rows, shown)
+   return (
+@@ -472,9 +494,9 @@ export function DataUsed({ d }: { d: SimData }) {
+         </div>
+       </section>
+ 
+-      <PersonaVoices d={d} />
++      <Mod id="personaVoice"><PersonaVoices d={d} /></Mod>
+ 
+-      <MetricRegistry />
++      <Mod id="metricRegistry"><MetricRegistry /></Mod>
+ 
+       <div className="grid gap-16 lg:grid-cols-2">
+         <section aria-label="Data sources used" className="min-w-0">
+diff --git a/src/admin/pages/SourceImpactPage.tsx b/src/admin/pages/SourceImpactPage.tsx
+index 32641f9..77001b0 100644
+--- a/src/admin/pages/SourceImpactPage.tsx
++++ b/src/admin/pages/SourceImpactPage.tsx
+@@ -265,7 +265,7 @@ function FeatureRow({ ft, impact }: { ft: SourceFeature; impact: SourceImpact |
+       </div>
+       <div className="flex items-center gap-8">
+         {c.state === 'used' && (
+-          <span className="whitespace-nowrap text-12 text-adm-ink-2" title="Series B · Iteration 1, simulated">
++          <span className="whitespace-nowrap text-12 text-adm-ink-2" title="Iteration 1st, simulated">
+             {impact?.personas.length ? <><b className="text-adm-ink">{fired}</b> fired · <b className="text-adm-ink">{shown}</b> shown</> : <span className="text-adm-muted">Never fired</span>}
+           </span>
+         )}
+diff --git a/src/brain/ideas.test.ts b/src/brain/ideas.test.ts
+index 0e02d4a..ee5cf4f 100644
+--- a/src/brain/ideas.test.ts
++++ b/src/brain/ideas.test.ts
+@@ -1,5 +1,5 @@
+ import { describe, expect, it } from 'vitest'
+-import { emptyKinds, mergeInputs, proposeIdeas, RULES, type IdeaInput } from './ideas'
++import { emptyKinds, mergeInputs, proposeIdeas, reasoningPlan, RULES, type IdeaInput } from './ideas'
+ 
+ const base = (): IdeaInput => ({ id: 'x', name: 'X', kinds: emptyKinds(), insights: { fired: 0, shown: 0, chapters: [] }, moodDown: { n: 0, score: 0, chapters: [] }, paused: false })
+ 
+@@ -43,3 +43,23 @@ describe('the AI’s own ideas (U307 Stage B)', () => {
+     expect(mergeInputs([a, b]).kinds.play).toEqual({ n: 4, yes: 1, score: -3, chapters: [] })
+   })
+ })
++
++describe('better reasoning plans (U309)', () => {
++  it('every rule hands its idea to an agent with now → next, a signal to watch, a test, and the review gate', () => {
++    const x = base()
++    x.kinds['reply-typed'] = { n: 5, yes: 1, score: -2.5, chapters: [1, 3] }
++    x.moodDown = { n: 4, score: -3, chapters: [2, 4, 6, 8] }
++    x.paused = true
++    const ideas = proposeIdeas(x, 9)
++    expect(ideas.length).toBeGreaterThanOrEqual(3)
++    for (const i of ideas) {
++      const p = reasoningPlan(i)
++      expect(p.agent).toBeTruthy()
++      expect(p.now).not.toBe(p.next)
++      expect(p.watch).toBeTruthy()
++      expect(p.gate === null).toBe(i.review === null)
++    }
++    expect(reasoningPlan(ideas.find((i) => i.rule === 'referral-noise')!).agent).toBe('Safety & Scope')
++    for (const r of RULES) expect(reasoningPlan({ ...ideas[0], rule: r.id }).rule).toBe(r.id)
++  })
++})
+diff --git a/src/brain/ideas.ts b/src/brain/ideas.ts
+index df22ddb..452b513 100644
+--- a/src/brain/ideas.ts
++++ b/src/brain/ideas.ts
+@@ -124,3 +124,42 @@ export function mergeInputs(xs: IdeaInput[], name = 'Everyone'): IdeaInput {
+     paused: xs.some((x) => x.paused),
+   }
+ }
++
++/* ------------------------------------------------------------ better reasoning plans (U309, J415) */
++
++/**
++ * The business owner (J415): AI agents close the gaps with better reasoning plans and ideas. Each idea is handed to the
++ * agent that owns that decision as a reasoning plan: how the agent reasons today, how it would reason after the
++ * change, the signal it will watch, and how the change is tested (one at a time, against a control, Stage C). The
++ * plan is written by fixed rules from the idea's rule, never free text: same idea, same plan. A plan never runs on
++ * its own; a review gate (from the idea) and the product owner's choice of the next iteration come first.
++ */
++export interface ReasoningPlan {
++  rule: IdeaRule
++  /** The agent that would carry the change. */
++  agent: 'Front coach' | 'State & Context' | 'Arc & Pacing' | 'AKP & Lego' | 'Reminder' | 'Safety & Scope'
++  /** How it reasons today, in one line. */
++  now: string
++  /** How it would reason after the change. */
++  next: string
++  /** The metric that says whether the plan closed the gap. */
++  watch: string
++  /** How it is tested. */
++  test: string
++  /** Who must say yes first, if anyone. */
++  gate: string | null
++}
++
++const PLAN: Record<IdeaRule, Omit<ReasoningPlan, 'rule' | 'gate'>> = {
++  'typed-silence': { agent: 'Front coach', now: 'Ask the playbook’s open question every time.', next: 'If this person’s typed replies are rare, ask with chips and keep “say more” optional.', watch: 'Replies per question', test: 'Variant vs control, same people and seed' },
++  'chips-silence': { agent: 'Front coach', now: 'Ask every question in the chapter’s window.', next: 'After one unanswered question in a chapter, stop asking until the next one.', watch: 'Questions skipped per chapter', test: 'Variant vs control, same people and seed' },
++  'skipped-plays': { agent: 'Arc & Pacing', now: 'Offer the plan’s chapter at the plan’s length.', next: 'After a skip, offer a shorter chapter at the hour they last played.', watch: 'Chapters played · goal velocity', test: 'Variant vs control, after the wellness reviewer agrees the shorter dose' },
++  'sheet-unused': { agent: 'AKP & Lego', now: 'Show the full change sheet.', next: 'Show the top-ranked change as one tap; the sheet stays behind it.', watch: 'Changes added per sheet', test: 'Variant vs control, same people and seed' },
++  'insights-unseen': { agent: 'State & Context', now: 'An insight waits for the playbook’s insight card.', next: 'Every new insight goes on a card in the chapter it is made.', watch: 'Insights seen', test: 'Iteration 2nd (the planned change)' },
++  'mood-falling': { agent: 'AKP & Lego', now: 'Keep the plan’s lead practice for the layer.', next: 'After falling check-ins, move to the next-ranked practice by learned weight.', watch: 'Falling check-ins · weight of the lead', test: 'Learned-weights variant, after the wellness reviewer agrees' },
++  'referral-noise': { agent: 'Safety & Scope', now: 'Refer after three falling check-ins, however small.', next: 'Weigh the size of the dips as well as their count.', watch: 'Pauses on small dips', test: 'Only if the clinical lead changes the rule' },
++}
++
++export function reasoningPlan(i: Idea): ReasoningPlan {
++  return { rule: i.rule, ...PLAN[i.rule], gate: i.review ? `${i.review.who}: ${i.review.why}` : null }
++}
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 38704d2..58a9265 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -166,4 +166,6 @@ export const RELEASES = {
+   brainDataSources: BUILD.environment !== 'production',
+   /** Admin → AI brain → Data sources · impact: one card per source with what it can do (signals → rules), what that changes in a chapter, and what it did for the Series B personas (simulated). For the business owner. Model in src/admin/data/sourceImpact.ts. Staging only until asked. */
+   sourceImpact: BUILD.environment !== 'production',
++  /** Admin → Wellness model → Causal AI & AKPs (U309, J415): the plain-words explainer of how the AI brain learns which AKPs help (the causal chain, the loop, lead-only credit, what we can and cannot say) with live numbers from the Simulation Board. Text also in docs/simulation/causal-ai-and-akps.md. Staging only until asked. */
++  causalAiDoc: BUILD.environment !== 'production',
+ } as const

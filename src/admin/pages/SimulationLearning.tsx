@@ -251,7 +251,7 @@ function Learning({ d, v }: { d: SimData; v: VariantFile }) {
             </div>
             <p className={`${CARD} text-13 leading-[1.5] text-adm-ink`} data-sim-verdict>
               <b>Honest read:</b> the variant reached the StateFlip for {stats.variant.outcomes.flip}, the control for {stats.control.outcomes.flip} ({flipsDiff === 0 ? 'no difference' : `${signed(flipsDiff)}`}).{' '}
-              {better ? `Its picks beat random in this seed (${Math.round(picks.topShare * 100)}% vs ${Math.round(picks.randomTopShare * 100)}%), so the weights found part of the assumed response.` : `In this one seed its picks were no better than random (${Math.round(picks.topShare * 100)}% vs ${Math.round(picks.randomTopShare * 100)}%): about ${picks.choices} choices over 10 people are few.`}{' '}
+              {better ? `Its picks beat random in this seed (${Math.round(picks.topShare * 100)}% vs ${Math.round(picks.randomTopShare * 100)}%), so the weights found part of the assumed response.` : `In this one seed its picks were ${picks.topShare > picks.randomTopShare ? 'only a little above' : 'no better than'} random (${Math.round(picks.topShare * 100)}% vs ${Math.round(picks.randomTopShare * 100)}%): about ${picks.choices} choices over 10 people are few.`}{' '}
               One seed is one draw: read the {seeds.length || 'many'}-seed bands above before quoting it.
             </p>
           </div>

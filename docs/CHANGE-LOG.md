@@ -19,6 +19,10 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-18 — Simulation Board: lead-only AKP credit, 20 seeds, iteration registry, "Iteration 1st" (U309, J415)
+
+- U309 (J415): AKP weights credit only the lead AKP with the mood change after it and the next chapter's play (supporting AKPs 0.25); the learned-weights variant runs under 20 seeds with a median and a 10–90% band (picks beat random in 17 of 20; uplift beats the control in 15 of 20; the credit change itself no clearer than the old equal split); an iteration registry drives the board's tabs, sections, values and metrics ("not measured in this iteration" otherwise); the run is shown as "Iteration 1st"; the business owner's asks audited and gaps built (wellness map composed by the log, what followed AI insights and uplifts, reasoning plans per idea, Admin → Causal AI & AKPs). Committed run unchanged. Reached `web_app` and `admin_cms`; not `web_prod`.
+
 ### 2026-12-18 — Simulation Board: learned weights, ranked AKP choice as a variant, causal network, velocity and density (U308, J414)
 
 Admin, staging:
