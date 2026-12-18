@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { METRICS } from '../../../brain/metrics'
 import { VALUES, valuesOnBoard } from './iterationValues'
-import { ITERATIONS, MODULES, MODULE_IDS, TAB_ORDER, boardTabs, displayRunName, hasModule, tabMeasured, type IterationEntry } from './simulation'
+import { ITERATIONS, MODULES, MODULE_IDS, TAB_ORDER, boardTabs, displayRunName, hasModule, iterationById, tabMeasured, type IterationEntry } from './simulation'
 
 describe('the iteration registry (U309)', () => {
   it('every declared module, metric and value exists', () => {
@@ -20,13 +20,15 @@ describe('the iteration registry (U309)', () => {
     expect(by('series-b-iteration-2').label).toBe('Iteration 2nd')
     expect(by('series-b-iteration-3').label).toBe('Iteration 3rd')
     expect(by('series-b-iteration-4').label).toBe('Iteration 4th')
-    expect(by('series-b-iteration-4-rerun').label).toBe('Iteration 4th (rerun)')
+    // U313 (J420): Iteration 4th is one iteration (two attempts); its old rerun id is an alias, not an entry.
+    expect(ITERATIONS.some((x) => x.id === 'series-b-iteration-4-rerun')).toBe(false)
+    expect(iterationById('series-b-iteration-4-rerun')?.id).toBe('series-b-iteration-4')
     const NEW3 = ['safety', 'replyVariety', 'ablations', 'insightAgent', 'lifeEvents']
     const NEW4 = ['improvement', 'poolDiagnosis']
     expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-1'), m))).toEqual(['vsBaseline', 'expectedActual', ...NEW3, ...NEW4])
     expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-2'), m))).toEqual([...NEW3, ...NEW4])
     expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-3'), m))).toEqual(NEW4)
-    for (const id of ['series-b-iteration-4', 'series-b-iteration-4-rerun']) expect(MODULE_IDS.filter((m) => !hasModule(by(id), m))).toEqual(['safety', 'replyVariety', 'ablations', 'insightAgent'])
+    for (const id of ['series-b-iteration-4']) expect(MODULE_IDS.filter((m) => !hasModule(by(id), m))).toEqual(['safety', 'replyVariety', 'ablations', 'insightAgent'])
     expect(boardTabs()).toEqual(TAB_ORDER)
     expect(displayRunName('Series B · Iteration 2 (one change)')).toBe('Iteration 2nd (one change)')
     expect(displayRunName('Series B · Iteration 1-control: x')).toBe('Iteration 1st-control: x')

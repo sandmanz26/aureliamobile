@@ -53,7 +53,8 @@ describe('Iteration 3rd (U311): real exchanges', () => {
     for (const { p, c, e } of entries(d3)) {
       if (e.ui !== 'typed' || !e.reply?.t) continue
       typed++
-      const said = e.reply.base ?? e.reply.t
+      // U313: a longer message starts with the short answer (`core`, before any typo); the add-on is linted in personaVoice.test.ts.
+      const said = e.reply.core ?? e.reply.base ?? e.reply.t
       if (e.reply.base) { typo++; expect(e.reply.t).not.toBe(e.reply.base); expect(e.reply.t.length).toBe(e.reply.base.length) }
       if (e.reply.style === 'deflect') { deflect++; expect(v3.DEFLECT[p.id]).toContain(said); continue }
       if (e.reply.style === 'aside') { aside++; expect(c.life?.length, `${p.id} ch${c.n} aside with no event`).toBeGreaterThan(0); expect(c.life!.flatMap((x) => v3.ASIDE[p.id][x.type] ?? [])).toContain(said); continue }

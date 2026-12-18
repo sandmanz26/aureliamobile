@@ -22,6 +22,7 @@ import { PERSONAS } from '../../v4/personas.mjs'
 import { BAD_STATES } from '../../iteration2/badStates.mjs'
 import { SOURCES } from './sources.mjs'
 import { VOICES, ANSWERS, INTENT_OF, REALISM, pickLine } from './voices.mjs'
+import { MORE, LONG, STORY, QMORE, lengthOf, joinLine } from './lengths.mjs'
 // Iteration 3rd (J418): life events (assumption A-life) and how people really answer; used only under the 3rd's switches.
 import { lifeOf, activeOn, TELL_EXTRA, TELL_MAX } from '../iteration3/life.mjs'
 import { STYLE, DEFLECT, ASIDE, EVENT_MSG, typo, FORMATS, FACES, WORDS, bandOf, READING, ASK } from '../iteration3/voices3.mjs'
@@ -259,10 +260,25 @@ function run(P, plan, playbook, data = null, lab = null) {
     return intent === 'feel' ? V.typed[sent] : ANSWERS[P.id][intent][sent]
   }
   const typedLine = (id, sent, r) => V ? pickLine(bankOf(id, sent), r, used) : P.bank.typed[sent][Math.floor(r * 2)]
+  // U313 (J420, ./lengths.mjs): how long the message is. Mostly the short answer alone; sometimes a sentence or two more,
+  // now and then a long one (a vent, some context, a small story), by the person, their mood and a life event that is on.
+  // Own roll keys (`|len`, `|lentxt`), content only: the short answer is unchanged and comes first.
+  const addOn = (key, { mood, evNow = [], kind = 'typed' }) => {
+    if (!V) return null
+    const evType = evNow.map((ev) => ev.type).find((t) => STORY[P.id]?.[t])
+    const len = lengthOf(P.id, { mood, event: !!evType, kind, r: roll(`${key}|len`) })
+    if (len === 'short') return null
+    const bank = kind === 'q' ? QMORE[P.id] : kind === 'told' ? (evType ? STORY[P.id][evType] : null) : len === 'long' ? LONG[P.id][mood] : MORE[P.id][mood]
+    if (!bank?.length) return null
+    return pickLine(bank, roll(`${key}|lentxt`), used)
+  }
+  const sizeOf = (t) => (t.split(/\s+/).length >= 40 ? 'long' : 'medium')
   // Iteration 3rd (MODE.real): a typed answer the way people really answer: a non-answer, something else that is going
   // on (event days only), or the answer; then a rare typo and maybe a late reply. Own roll keys: nothing else moves.
   const realTyped = (id, sent, r, key, evNow) => {
-    if (!MODE.real) return { t: typedLine(id, sent, r) }
+    // A "name it" question (label, cue, boundary) gets at most a second thought; a feel or data question may run on.
+    const qKind = ['feel', 'data'].includes(INTENT_OF[id]) ? 'typed' : 'q'
+    if (!MODE.real) { const core = typedLine(id, sent, r), add = addOn(key, { mood: sent, kind: qKind }); return add ? { t: joinLine(core, add), core, len: sizeOf(joinLine(core, add)) } : { t: core } }
     const S = STYLE[P.id]
     const rs = roll(`${key}|style`)
     const aside = evNow.map((ev) => ASIDE[P.id]?.[ev.type]).find(Boolean)
@@ -272,13 +288,19 @@ function run(P, plan, playbook, data = null, lab = null) {
     else t = typedLine(id, sent, r)
     const out = { t, ...(style !== 'bank' ? { style } : {}) }
     if (roll(`${key}|typo`) < S.typo) { const ty = typo(t, roll(`${key}|typopos`)); if (ty !== t) { out.base = t; out.t = ty } }
+    // U313: a non-answer stays short; an answer or an aside may run on (the typo stays in the short part).
+    const add = style === 'deflect' ? null : addOn(key, { mood: sent, evNow, kind: style === 'aside' ? 'typed' : qKind })
+    if (add) { out.core = t; out.t = joinLine(out.t, add); if (out.base) out.base = joinLine(out.base, add); out.len = sizeOf(out.t) }
     return { ...out, ...lateOf(key) }
   }
   const lateOf = (key) => (MODE.real && roll(`${key}|late`) < STYLE[P.id].late ? { late: 15 + Math.floor(roll(`${key}|latemin`) * 226) } : {})
-  const ratingReply = (b, aft, d, key, chip = `${b} → ${aft}`) => {
+  const ratingReply = (b, aft, d, key, chip = `${b} → ${aft}`, evNow = []) => {
     const k = d >= 1 ? 'pos' : d <= -1 ? 'neg' : 'neu'
     if (!V) return `${chip} · ${P.bank.note[k]}`
-    return roll(`${key}|note`) < V.noteRate ? `${chip} · ${pickLine(V.note[k], roll(`${key}|notetxt`), used)}` : chip
+    if (!(roll(`${key}|note`) < V.noteRate)) return chip
+    const note = pickLine(V.note[k], roll(`${key}|notetxt`), used)
+    const add = addOn(`${key}|note`, { mood: k, evNow, kind: 'note' })
+    return `${chip} · ${add ? joinLine(note, add) : note}`
   }
   // Iteration 3rd (A-life): the typed-answer chance on an event day.
   const talkNow = (evNow) => (MODE.life && evNow.length ? r2(P.talk * evNow.reduce((t, ev) => t * ev.talk, 1)) : P.talk)
@@ -315,6 +337,9 @@ function run(P, plan, playbook, data = null, lab = null) {
           const thrT = Math.min(TELL_MAX, r2(P.talk + TELL_EXTRA))
           const rt = roll(`${P.id}|${ch}|evmsg|${ev.i}`)
           if (rt < thrT) said = pickLine(EVENT_MSG[P.id][ev.type], roll(`${P.id}|${ch}|evmsg|${ev.i}|txt`), used)
+          // U313: sometimes the message says more about what is going on (./lengths.mjs STORY).
+          const add = said ? addOn(`${P.id}|${ch}|evmsg|${ev.i}`, { mood: 'neu', evNow: [ev], kind: 'told' }) : null
+          if (add) said = joinLine(said, add)
         }
         if (!said && !calSeen) continue
         const before = minutes
@@ -516,11 +541,11 @@ function run(P, plan, playbook, data = null, lab = null) {
           const rb = fmt === 'number' ? b : READING[bandOf(b)], ra = fmt === 'number' ? aft : READING[bandOf(aft)]
           e.checkin = checkin = { before: rb, after: ra, format: fmt, felt: { before: b, after: aft } }
           const shown = (x) => (fmt === 'face' ? FACES[bandOf(x)] : fmt === 'word' ? WORDS[bandOf(x)] : `${x}`)
-          reply = ratingReply(b, aft, d, `${P.id}|${ch}|${a.id}`, `${shown(b)} → ${shown(aft)}`)
+          reply = ratingReply(b, aft, d, `${P.id}|${ch}|${a.id}`, `${shown(b)} → ${shown(aft)}`, evNow)
           st.history.push({ chapter: ch, before: rb, after: ra, lead: planC.leadAkps[lead]?.id ?? lead })
         } else {
           e.checkin = checkin = { before: b, after: aft }
-          reply = ratingReply(b, aft, d, `${P.id}|${ch}|${a.id}`)
+          reply = ratingReply(b, aft, d, `${P.id}|${ch}|${a.id}`, undefined, evNow)
           st.history.push({ chapter: ch, before: b, after: aft, lead: planC.leadAkps[lead]?.id ?? lead })
         }
       }
@@ -770,9 +795,12 @@ const respOf = (P, akpId) => responsiveness(roll(`resp|akp|${akpId}`), roll(`res
 const leadsOfLayer = (plan, layer) => [...new Set(plan.chapters.filter((x) => x.layer === layer).map((x) => x.lead))].filter((l) => plan.leadAkps[l]?.id)
 // Iteration 4th (U312): `pool(P, plan, chapter)` widens the choice to more AKPs of the catalogue (null = the plan's own
 // leads, as before). The record then keeps the 10 highest draws in `cands` and every candidate id in `pool`.
-function lab({ choose, reality, credit = 'lead-only', pool = null }) {
+// U313 (J420, the evaluation's power check): `salt` gives the Thompson draws an independent stream (an A/A arm: same
+// product, different luck) and `plant` adds a known +r to the response of every lead this arm plays (a planted
+// positive). Both default to nothing, so every earlier file stays byte-identical.
+function lab({ choose, reality, credit = 'lead-only', pool = null, salt = '', plant = 0 }) {
   const L = new Learner(credit)
-  const resp = reality ? respOf : () => 0
+  const resp = reality ? (plant ? (P, id) => respOf(P, id) + plant : respOf) : () => 0
   const run1 = (P, plan, data) => run(P, plan, 'iter1', data, {
     RESP_MOOD, RESP_PLAY, resp,
     learn: (Pp, chapters) => L.learn({ id: Pp.id, chapters }, chapters.at(-1).n),
@@ -780,7 +808,7 @@ function lab({ choose, reality, credit = 'lead-only', pool = null }) {
       const wide = pool ? pool(Pp, pl, c) : null
       if (wide && wide.length >= 2) {
         const ws = wide.map((a) => L.akps.get(a.id, a.name))
-        const t = AW.thompson(ws, (id) => [roll(`ts|${Pp.id}|${c.n}|${id}|1`), roll(`ts|${Pp.id}|${c.n}|${id}|2`)])
+        const t = AW.thompson(ws, (id) => [roll(`ts${salt}|${Pp.id}|${c.n}|${id}|1`), roll(`ts${salt}|${Pp.id}|${c.n}|${id}|2`)])
         const akp = wide[ws.indexOf(t.pick)]
         const best = AW.rank(ws)[0]
         const top = [...t.draws].sort((x, y) => y.draw - x.draw).slice(0, 10)
@@ -789,7 +817,7 @@ function lab({ choose, reality, credit = 'lead-only', pool = null }) {
       const leads = leadsOfLayer(pl, c.layer)
       if (leads.length < 2) return { lead: c.lead, record: { cands: [], pick: pl.leadAkps[c.lead]?.id ?? null, playbook: pl.leadAkps[c.lead]?.id ?? null, rule: 'one lead AKP for this layer: nothing to choose' } }
       const ws = leads.map((l) => L.akps.get(pl.leadAkps[l].id, pl.leadAkps[l].name))
-      const t = AW.thompson(ws, (id) => [roll(`ts|${Pp.id}|${c.n}|${id}|1`), roll(`ts|${Pp.id}|${c.n}|${id}|2`)])
+      const t = AW.thompson(ws, (id) => [roll(`ts${salt}|${Pp.id}|${c.n}|${id}|1`), roll(`ts${salt}|${Pp.id}|${c.n}|${id}|2`)])
       const lead = leads[ws.indexOf(t.pick)]
       const best = AW.rank(ws)[0]
       return { lead, record: { cands: t.draws, pick: t.pick.id, playbook: pl.leadAkps[c.lead]?.id ?? null, explored: t.pick.id !== best.id, rule: 'Thompson sampling: one draw per candidate from its learned weight (mean ± sd × z), highest draw leads' } }
@@ -811,6 +839,9 @@ const runArmBase = (opts) => {
 // 2nd can rebuild the variant under its own MODE and show it is the same. Called once below for Iteration 1st.
 // U309: the seeds (iter1 = the committed seed, first). Iteration 2nd uses the same list.
 const SEEDS = ['iter1', ...Array.from({ length: 19 }, (_, i) => `seed-${String(i + 2).padStart(2, '0')}`)]
+// U313 (J420): the iterations' own comparisons use the seed count the power check adopted (EVAL_SEEDS in
+// ../power/power.mjs); the first 20 are SEEDS, so a longer list only adds seeds.
+const seedList = (n) => ['iter1', ...Array.from({ length: n - 1 }, (_, i) => `seed-${String(i + 2).padStart(2, '0')}`)]
 function buildVariant(ref, opts = {}) {
 // Iteration 3rd / 4th: `pool` widens the choice (4th); `extra` adds measures the earlier files do not carry (distinct
 // AKPs led, pool size). Both absent for Iterations 1st and 2nd, so their files stay byte-identical.
@@ -917,7 +948,7 @@ const vtarget = resolve(root, 'src/admin/data/simulation/seriesB-iteration1-vari
  * to the caller. */
 const ENGINE_ONLY = globalThis.__SIM_ENGINE_ONLY__ === true
 export const ENGINE = {
-  run, persona, dataOf, tally, summaryOf, buildVariant, mapPlan, bosOf, PLANS, shapeKey, PERSONAS, BAD_STATES, BO, AGENTS, T, LM, AW, SEEDS, out, main, variantOut, respOf, lab, roll: (k) => roll(k), Learner, RESP_MOOD, RESP_PLAY,
+  run, persona, dataOf, tally, summaryOf, buildVariant, mapPlan, bosOf, PLANS, shapeKey, PERSONAS, BAD_STATES, BO, AGENTS, T, LM, AW, SEEDS, seedList, out, main, variantOut, respOf, lab, roll: (k) => roll(k), Learner, RESP_MOOD, RESP_PLAY,
   setSeed: (s) => { SEED = s }, setMode: (m) => { MODE = { ...MODE, ...m } }, mode: () => ({ ...MODE }),
 }
 if (ENGINE_ONLY) {

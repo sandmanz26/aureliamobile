@@ -2,6 +2,10 @@ import {
   Activity,
   Bell,
   CalendarDays,
+  CircleAlert,
+  Bot,
+  Coins,
+  Users,
   Database,
   ListChecks,
   Watch,
@@ -53,6 +57,7 @@ import { AgentGraph, DataUsed, GoalsVsRun, InfoTip, Predictions, RealtimeLog } f
 import { AiIdeas, NextIteration, ScoreAndCost, SessionWellnessMap } from './SimulationScore'
 import { LearningTab, LoopMathTab, VelocityDensity } from './SimulationLearning'
 import { IterationChangesBlock, IterationScope, IterationValues, Mod, NotMeasured } from './SimulationRegistry'
+import { Caveats, ResultGroup, VerdictHeader } from './SimulationVerdict'
 import { ExpectedActual, IdeasVsBaseline, VsBaseline } from './SimulationCompare'
 import { Ablations, ImprovementVerdict, InsightAgentScore, LifeEvents, PoolDiagnosis, ReplyVariety, SafetyLine } from './SimulationThird'
 import { personaIdeas, scoredMoments } from '../data/simulation/sessionScore'
@@ -63,6 +68,7 @@ import {
   ITERATIONS,
   TAB_ORDER,
   boardTabs,
+  resolveIterationId,
   displayRunName,
   tabMeasured,
   type IterationEntry,
@@ -102,6 +108,11 @@ import { SIM_FRAME_URL, SIM_READY, SIM_SCREEN, isFromFrame } from '../../sim/pro
  * left and, on the right, the persona's timeline (the bad state's own plan), a phone that replays the chapter's chat
  * and the "Behind the scenes" list numbered to match. The data is lazy-loaded per iteration.
  */
+
+/** U313: the headline values each Results group shows (ids in iterationValues.ts). */
+const PEOPLE_VALUES = ['stateflips', 'felt-uplift', 'mood-uplift', 'typed-answered', 'insights-seen']
+const AI_VALUES = ['goal-score', 'prediction', 'distinct-akps']
+const COST_VALUES = ['cost-chapter', 'uplift-dollar']
 
 const OUTCOME_ICON: Record<Outcome, LucideIcon> = { flip: CircleCheck, care: ShieldAlert, drop: LogOut }
 const OUTCOME_BG: Record<Outcome, string> = { flip: 'bg-adm-good', care: 'bg-adm-gold', drop: 'bg-adm-axis' }
@@ -654,7 +665,8 @@ function ChapterLine({ p, c }: { p: Persona; c: Chapter }) {
 
 const SIM_CSS = `@keyframes sim-in{from{opacity:0;transform:translateY(6px)}}
 .sim-in{animation:sim-in 260ms cubic-bezier(.22,1,.36,1)}
-@media (prefers-reduced-motion: reduce){.sim-in{animation:none}}`
+@media (prefers-reduced-motion: reduce){.sim-in{animation:none}}
+.sim-tabs{scrollbar-width:thin}`
 
 const ACTION: Record<string, { label: string; icon: LucideIcon }> = {
   typed: { label: 'Asks · typed', icon: PenLine },
@@ -1101,8 +1113,9 @@ const TAB_META: Record<SimTab, { label: string; icon: LucideIcon }> = {
 const TABS = boardTabs().map((id) => ({ id, ...TAB_META[id] }))
 
 function TabBar({ tab, setTab }: { tab: SimTab; setTab: (t: SimTab) => void }) {
+  // U313 (J420, responsive): on a narrow screen the row scrolls inside itself, never the page.
   return (
-    <div role="tablist" aria-label="Iteration views" className="mt-12 flex gap-4 border-b border-adm-line">
+    <div role="tablist" aria-label="Iteration views" className="sim-tabs -mx-16 mt-12 flex gap-4 overflow-x-auto border-b border-adm-line px-16 sm:mx-0 sm:px-0">
       {TABS.map((t) => (
         <button
           key={t.id}
@@ -1112,7 +1125,7 @@ function TabBar({ tab, setTab }: { tab: SimTab; setTab: (t: SimTab) => void }) {
           aria-selected={tab === t.id}
           aria-controls={`sim-panel-${t.id}`}
           onClick={() => setTab(t.id)}
-          className={`-mb-px inline-flex h-36 items-center gap-6 border-b-2 px-12 text-13 font-semibold focus-visible:outline-2 focus-visible:outline-adm-s1 ${tab === t.id ? 'border-adm-ink text-adm-ink' : 'border-transparent text-adm-muted hover:text-adm-ink'}`}
+          className={`-mb-px inline-flex h-36 shrink-0 items-center gap-6 whitespace-nowrap border-b-2 px-12 text-13 font-semibold focus-visible:outline-2 focus-visible:outline-adm-s1 ${tab === t.id ? 'border-adm-ink text-adm-ink' : 'border-transparent text-adm-muted hover:text-adm-ink'}`}
         >
           <t.icon size={14} aria-hidden="true" /> {t.label}
         </button>
@@ -1150,34 +1163,60 @@ function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: Si
     <div role="tabpanel" id={`sim-panel-${tab}`} aria-labelledby={`sim-tab-${tab}`}>
     {!tabMeasured(it, tab) && <NotMeasured className="mt-16" label={TAB_META[tab].label} />}
     {tab === 'results' && tabMeasured(it, tab) && (
-      <div className="mt-16 space-y-24">
-        <Mod id="changes"><IterationChangesBlock /></Mod>
-        <Mod id="values"><IterationValues d={d} /></Mod>
-        <Mod id="improvement"><ImprovementVerdict d={d} /></Mod>
-        <Mod id="vsBaseline"><VsBaseline d={d} /></Mod>
-        <Mod id="poolDiagnosis"><PoolDiagnosis d={d} /></Mod>
-        <Mod id="expectedActual"><ExpectedActual d={d} /></Mod>
-        <Mod id="ablations"><Ablations d={d} /></Mod>
-        <Mod id="replyVariety"><ReplyVariety d={d} /></Mod>
-        <Mod id="insightAgent"><InsightAgentScore d={d} /></Mod>
-        <Mod id="safety"><SafetyLine d={d} /></Mod>
-        <Mod id="outcomes">
-        <section aria-label="Iteration summary" className="grid gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
-          <div>
-            <h2 className="mb-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">{iterationLabel} · outcome of 10 people</h2>
-            <OutcomeBar d={d} onPick={(id) => pick(id)} />
-          </div>
-          <div>
-            <h2 className="mb-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">What we learnt</h2>
-            <Learnt d={d} onCite={(id, ch) => pick(id, ch)} />
-          </div>
-        </section>
-        </Mod>
-        <Mod id="goals"><GoalsVsRun d={d} /></Mod>
-        <Mod id="scoreCost"><ScoreAndCost d={d} r={loop} onPick={(id) => pick(id)} /></Mod>
-        <Mod id="velocity"><VelocityDensity d={d} /></Mod>
-        <Mod id="predictions"><Predictions d={d} /></Mod>
-        {d.series === 'B' && <Mod id="dataSources"><SeriesBSummary d={d} onPick={(id, ch) => pick(id, ch)} /></Mod>}
+      // U313 (J420): five groups, the answer first. Each shows what answers it; the rest sits behind “More detail”.
+      <div className="mt-16 space-y-32" data-sim-results>
+        <ResultGroup id="verdict" icon={Scale} title="Verdict vs previous" sub="Better, worse or the same, by the rule written before the run"
+          moreLabel="every measure, seed by seed"
+          more={<>
+            <Mod id="vsBaseline"><VsBaseline d={d} /></Mod>
+            <Mod id="improvement"><ImprovementVerdict d={d} /></Mod>
+            <Mod id="expectedActual"><ExpectedActual d={d} /></Mod>
+            <Mod id="ablations"><Ablations d={d} /></Mod>
+          </>}>
+          <VerdictHeader d={d} it={it} />
+          <Mod id="changes"><IterationChangesBlock d={d} /></Mod>
+        </ResultGroup>
+        <ResultGroup id="people" icon={Users} title="People’s outcomes" sub="Who reached the goal, how they felt, safety pauses, who stopped"
+          moreLabel="goals, exchanges, safety"
+          more={<>
+            <Mod id="goals"><GoalsVsRun d={d} /></Mod>
+            <Mod id="replyVariety"><ReplyVariety d={d} /></Mod>
+            <Mod id="safety"><SafetyLine d={d} /></Mod>
+          </>}>
+          <Mod id="outcomes">
+            <div className="grid gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]" aria-label="Iteration summary">
+              <div className="min-w-0">
+                <h3 className="mb-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">{iterationLabel} · outcome of 10 people</h3>
+                <OutcomeBar d={d} onPick={(id) => pick(id)} />
+              </div>
+              <div className="min-w-0">
+                <h3 className="mb-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">What we learnt</h3>
+                <Learnt d={d} onCite={(id, ch) => pick(id, ch)} />
+              </div>
+            </div>
+          </Mod>
+          <Mod id="values"><IterationValues d={d} only={PEOPLE_VALUES} /></Mod>
+        </ResultGroup>
+        <ResultGroup id="ai" icon={Bot} title="How the AI performed" sub="Goal score against its own forecast, predictions, picks, agents"
+          moreLabel="predictions, learning, agents, data sources"
+          more={<>
+            <Mod id="predictions"><Predictions d={d} /></Mod>
+            <Mod id="velocity"><VelocityDensity d={d} /></Mod>
+            <Mod id="poolDiagnosis"><PoolDiagnosis d={d} /></Mod>
+            <Mod id="insightAgent"><InsightAgentScore d={d} /></Mod>
+            {d.series === 'B' && <Mod id="dataSources"><SeriesBSummary d={d} onPick={(id, ch) => pick(id, ch)} /></Mod>}
+          </>}>
+          <Mod id="values"><IterationValues d={d} only={AI_VALUES} /></Mod>
+          <Mod id="scoreCost"><ScoreAndCost d={d} r={loop} onPick={(id) => pick(id)} part="score" /></Mod>
+        </ResultGroup>
+        <ResultGroup id="cost" icon={Coins} title="Cost" sub="AI cost per chapter and per StateFlip (an estimate)"
+          moreLabel="every cost tile, per person"
+          more={<Mod id="scoreCost"><ScoreAndCost d={d} r={loop} onPick={(id) => pick(id)} part="cost" /></Mod>}>
+          <Mod id="values"><IterationValues d={d} only={COST_VALUES} /></Mod>
+        </ResultGroup>
+        <ResultGroup id="caveats" icon={CircleAlert} title="Caveats" sub="What these numbers are, and are not">
+          <Caveats d={d} it={it} />
+        </ResultGroup>
       </div>
     )}
     {tab === 'simulation' && tabMeasured(it, tab) && (
@@ -1216,7 +1255,10 @@ export function SimulationBoardPage() {
   const tabParam = params.get('tab')
   const tab: SimTab = isTab(tabParam) ? tabParam : 'results'
   const setTab = (t: SimTab) => setParams((q) => { const n = new URLSearchParams(q); n.set('tab', t); return n }, { replace: true })
-  const [itId, setItId] = useState(DEFAULT_ITERATION.id)
+  // U313: the iteration can be linked (`?it=`); an old id (Iteration 4th (rerun)) resolves to the iteration it is now part of.
+  const itParam = params.get('it')
+  const itId = resolveIterationId(itParam ?? DEFAULT_ITERATION.id)
+  const setItId = (id: string) => setParams((q) => { const n = new URLSearchParams(q); n.set('it', id); return n }, { replace: true })
   const it = ITERATIONS.find((x) => x.id === itId) ?? DEFAULT_ITERATION
   const [data, setData] = useState<{ id: string; d: SimData } | null>(null)
   const [error, setError] = useState(false)
@@ -1234,7 +1276,7 @@ export function SimulationBoardPage() {
         actions={
           <div className="flex flex-wrap items-center gap-8">
             <label className="sr-only" htmlFor="sim-iteration">Iteration</label>
-            <select id="sim-iteration" value={itId} onChange={(e) => setItId(e.target.value)} className="h-30 rounded-8 border border-adm-line bg-adm-surface px-8 text-12 font-medium text-adm-ink">
+            <select id="sim-iteration" value={it.id} onChange={(e) => setItId(e.target.value)} className="h-30 min-w-0 max-w-full rounded-8 border border-adm-line bg-adm-surface px-8 text-12 font-medium text-adm-ink">
               {ITERATIONS.map((x) => <option key={x.id} value={x.id}>{x.label} · {x.ran}</option>)}
             </select>
             <span className="inline-flex items-center gap-4 rounded-full bg-adm-warning/18 px-8 py-2 text-11 font-medium text-adm-ink">

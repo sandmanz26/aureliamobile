@@ -113,6 +113,11 @@ const people = (a, b) => a.map((p, i) => {
   const one = (x) => ({ outcome: x.end.outcome, ch: x.end.ch, played: x.chapters.filter((c) => c.play.ok).length, seen: x.chapters.reduce((t, c) => t + (c.data?.decisions ?? []).filter((d) => d.type === 'insight' && d.shown).length, 0), fired: x.chapters.reduce((t, c) => t + (c.data?.decisions ?? []).filter((d) => d.type === 'insight').length, 0) })
   return { id: p.id, name: p.name, first: one(p), second: one(q) }
 })
+// U313 (J420): paired = the same people on the same days with the same life events, data-source signals and rolls. The
+// first chapter comes before the change can act, so its life events and the signals the brain used must match person by
+// person (checked under every seed).
+const firstKey = (p) => JSON.stringify([p.chapters[0]?.n, p.chapters[0]?.life ?? null, p.chapters[0]?.data?.used ?? null, p.chapters[0]?.data?.day ?? null])
+const assertPaired = (a, b, where) => a.forEach((p, i) => { if (firstKey(p) !== firstKey(b[i])) throw new Error(`not paired: ${where} ${p.id}`) })
 const sameEnds = (a, b) => a.every((p, i) => JSON.stringify(p.end) === JSON.stringify(b[i].end) && JSON.stringify(p.chapters.map((c) => [c.play.ok, c.play.attempts.length])) === JSON.stringify(b[i].chapters.map((c) => [c.play.ok, c.play.attempts.length])))
 
 /* ---------- seed iter1 ---------- */
@@ -143,6 +148,7 @@ for (const seed of E.SEEDS) {
   const row = { seed, asIs: {}, assumed: {}, ablation: { asIs: {}, assumed: {} } }
   for (const [rk, assumed] of [['asIs', false], ['assumed', true]]) {
     const ctl = runAll(modeOf('control', assumed)), thd = runAll(modeOf('third', assumed))
+    assertPaired(ctl, thd, seed)
     row[rk] = { first: measure(ctl), second: measure(thd, true) }
     for (const k of ABLATIONS) row.ablation[rk][k] = measure(runAll(modeOf(k, assumed)))
   }

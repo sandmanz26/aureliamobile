@@ -63,39 +63,107 @@ corrected method, and their verdicts are reported as they come out, including if
 
 ## Interpretation and assumptions
 
-Filled in after the work.
+- (1) Responsive applies to this admin page only (admin, so below `lg` is allowed here); the consumer mobile layout is not
+  touched. Checked at 375, 768, 1024 and 1440: no horizontal page scroll, the tab row scrolls inside itself, tables and
+  wide charts scroll inside their own card, the ⓘ bubble is nudged back inside the screen.
+- (2)+(3) "Better or not than yesterday" = against the previous iteration, by the board's own pre-registered rule; the
+  honest words are Better / Worse / Mixed / Same / Not better. Results is regrouped into five groups.
+- (4) Length is simulator realism, not an outcome: text only, applied to every iteration so comparisons stay fair (the
+  honest option: the archived files of 1st and 2nd change their persona text, every number in them stays byte-for-byte
+  the same, checked).
+- (5) "Make sure the iteration is effective" = test the verdict rule on changes whose answer is known, pre-registered
+  above, then re-run.
+- (6) Iteration 4th's two runs become one iteration with two attempts; the old id stays an alias.
 
 ## What was done
 
-Filled in after the work.
+1. Pre-registration committed (`e4ed21b`) before anything ran.
+2. **Power check** (`docs/simulation/board/series-b/power/power.mjs` → `seriesB-power.json`): engine `lab({ salt, plant })`
+   (default off, every earlier file byte-identical). 400 seeds × (base, A/A null, plants 0.1 / 0.25 / 0.5), paired per
+   seed (life events, hidden responses and the first chapter's mood before checked identical, 1,600 times).
+3. The verdict rule as one function, `src/admin/data/simulation/verdict.ts` (`judge`, `groupMarks`, `iterationVerdict`),
+   used by the board, the power check and Iteration 4th's generator.
+4. **Pairing asserted in every generator** (2nd, 3rd, 4th): each seed's control and iteration start with the same life
+   events and data signals per person (`assertPaired`). Double counting checked in code: merged-chapter check-ins are
+   excluded from uplift, goal score and the loop (`kindOf`, `upliftOf`, every `measure`); goal score and mood uplift
+   share the mood part of a check-in, so the rule's two "must be better" checks are correlated, not independent (a
+   conservative choice, noted).
+5. **Persona reply length**: `docs/simulation/board/series-b/iteration1/lengths.mjs` (RATE, MORE, LONG, QMORE, STORY,
+   `lengthOf`, `joinLine`), wired into the shared engine with new roll keys; `reply.core` and `reply.len`. Every
+   iteration regenerated; a strip-and-compare against the files before the fix showed every number identical
+   (persona text only); variant files byte-identical.
+6. **Iteration 4th as one iteration**: its generator runs both attempts and writes one file (`iteration.attempts`);
+   `seriesB-iteration4-rerun*.json` and `iteration4/rerun/` deleted; registry has one entry; `ITERATION_ALIASES`,
+   `resolveIterationId`, `NEXT_ALIAS`, `?it=` in the URL.
+7. **Results regrouped** (`SimulationVerdict.tsx`: `VerdictHeader`, `ResultGroup`, `Attempts`, `Caveats`, `HowWeKnow`):
+   A Verdict vs previous (+ Changes, attempts), B People's outcomes, C How the AI performed, D Cost, E Caveats; details
+   behind "More detail". Loop & math → How we know this works.
+8. Responsive pass (tab row, values grid, ⓘ clamp, min-w-0 on grid children, chips that wrap).
+9. Tests, records, Playwright check at 375 / 768 / 1024 / 1440 across every tab and iteration.
 
 ## Files and pages touched
 
-Filled in after the work.
+`src/admin/data/simulation/verdict.ts`, `power.ts`, `seriesB-power.json` (new); `simulation.ts`, `iterationCompare.ts`,
+`nextIteration.ts`, `seriesB-iteration{1,2,3,4}.json` (+ variant files where they changed: none did);
+`src/admin/pages/SimulationVerdict.tsx` (new), `SimulationBoardPage.tsx`, `SimulationRegistry.tsx`, `SimulationScore.tsx`,
+`SimulationLearning.tsx`, `SimulationInfoTip.tsx`; tests `personaVoice`, `iteration3`, `iteration4`,
+`iterationRegistry`, `SimulationBoardPage`; generators `series-b/iteration1/{simulate,lengths}.mjs`, `iteration2/`,
+`iteration3/`, `iteration4/simulate.mjs`, `power/power.mjs`; READMEs. Page: Admin → Wellness model → Simulation Board
+(`/admin/simulation`, `?it=` and `?tab=`).
 
 ## Staging location
 
-Filled in after the work.
+`/admin/simulation` on staging (`RELEASES.simulationBoard`, staging only). Not on production.
 
 ## Goal, baseline and "done when"
 
-Filled in after the work.
+Done when: the top of Results answers better / not better at once; Results is grouped; the page has no horizontal
+scroll at 375–1440; replies vary in length within the voice rule; the verdict rule is shown to detect a planted
+improvement at the adopted seed count without flagging a null; Iteration 4th is one entry. All met.
 
 ## Results and numbers
 
-Filled in after the work.
+All simulated. **Power check (pre-registered, 400 paired seeds, 2,000 resamples):**
+
+| Planted change | 20 seeds | 50 | 100 | median Δ felt uplift |
+| --- | --- | --- | --- | --- |
+| A/A null: called better | 0% | 0.1% | 0.1% | −1 |
+| A/A null: called worse (after the fix below) | 13% | 19% | 22% | |
+| +0.1 (small) | 83% | 99.9% | 100% | +12 |
+| **+0.25 (target)** | **98%** (19 of 20 disjoint blocks) | 100% | 100% | +32 |
+| +0.5 (large) | 98% | 100% | 100% | +67 |
+
+**Adopted seed count: 20** (the smallest that passed; the seed count is unchanged). No check was blind to the large
+plant, so no guard was added. Found by the check and fixed before any re-run: the guards (StateFlips, safety pauses) by
+median alone called a no-change run "worse" 29% of the time at 20 seeds; the header now calls "worse" only with a sign
+test (the improved rule itself is unchanged). The "worse" rate rising with more seeds is an artefact of resampling a
+finite 400-seed set (its tiny chance differences look real at 100); read 20 seeds' 13% as the false "worse" rate.
+
+**Re-runs under the corrected method (felt uplift; 20 seeds):** Iteration 2nd vs 1st: Same as our rules are, Not better
+under A-card. Iteration 3rd vs 2nd: Not better (goal 8 / 12, felt uplift 10 / 10; StateFlips more in 12 of 20 and safety
+pauses fewer in 13, which the rule does not count as better). Iteration 4th vs 3rd under A-resp: Not better (attempt 2:
+goal 10 / 10, felt uplift 9 / 11; attempt 1 also Not better). **No verdict changed.**
+
+**Reply length (seed iter1):** messages of two sentences or more 33% (1st, 2nd) and 35% (3rd, 4th); 40 words or more:
+3 and 5 messages; still mostly short.
 
 ## Verification
 
-Filled in after the work.
+`npm run typecheck`, `npm run lint`, `npx vitest run --maxWorkers=2` (full suite), `npm run build`, every generator's
+`--check` (1st, 2nd, 3rd, 4th, power) byte-identical; Playwright on the dev server at 375 / 768 / 1024 / 1440 across all
+six tabs and all four iterations with every disclosure open: no horizontal page scroll; wide tables and the causal
+network scroll inside their own card. Screenshots kept in the session's scratchpad (not committed).
 
 ## Commits
 
-Filled in after the work.
+Filled in with the records commit (see `docs/UPDATE-LOG.md` U313).
 
 ## Open questions
 
-Filled in after the work.
+- Whether fewer safety pauses should count as "better" in the People chip (it does today, as a measure; the clinical
+  lead's call, open since Iteration 3rd).
+- The power check plants an effect on every person; a change that helps only a few people is smaller and may need more
+  seeds. A per-person planted effect is a possible next check.
 
 ## Related
 

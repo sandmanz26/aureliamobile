@@ -24,6 +24,9 @@ export interface Reply {
   base?: string
   /** Iteration 3rd: the reply came this many minutes later. */
   late?: number
+  /** U313 (J420): a message that runs on: the short answer it starts with, and how long it is (lengths.mjs). */
+  core?: string
+  len?: 'medium' | 'long'
 }
 /** Iteration 2's chips-with-say-more: the optional typed add-on, rolled after a chip was tapped. */
 export interface SayMore { roll: number; thr: number; typed: boolean }
@@ -331,45 +334,23 @@ const NEW_IN_4: ModuleId[] = ['improvement', 'poolDiagnosis']
 /** Sections only Iteration 3rd's own changes fill (its ablations, replies, agent and safety line). */
 const ONLY_3: ModuleId[] = ['ablations', 'replyVariety', 'insightAgent', 'safety']
 const variant3 = () => import('./seriesB-iteration3-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile)
-/** What Iteration 4th and its rerun keep the same as Iteration 3rd. */
+/** What Iteration 4th keeps the same as Iteration 3rd. */
 const SAME_4 = ['10 personas, voices, answer banks and ways of answering', 'Life events (A-life)', 'Iteration 3rd’s five changes', 'Data sources and signals', 'Plans and playbook', 'Persona rules', 'Learner: Thompson, lead-only credit, minus × 2', 'Hidden responsiveness rule (A-resp)', 'Scoring and cost model', 'Seeds: iter1 + 19']
 const ALL_METRICS = ['felt', 'stateflip', 'mood-change', 'goal-score', 'activation', 'd7', 'd30', 'chapters-week', 'cost-chapter', 'cost-flip', 'right-calls', 'brier', 'velocity-goal', 'velocity-accuracy', 'velocity-weights', 'density-interaction', 'density-dollar']
 const ALL_VALUES = ['stateflips', 'goal-score', 'mood-uplift', 'typed-answered', 'cost-chapter', 'uplift-dollar', 'prediction', 'insights-seen']
 /** U311 / U312: values readable from any run's data, first reported by Iteration 3rd and 4th. */
 const VALUES_3 = [...ALL_VALUES, 'felt-uplift', 'distinct-akps']
+/** U313 (J420): the simulator realism fix, the same in every iteration's Changes. */
+const REALISM_TIP = 'U313: persona replies vary in length (mostly short, sometimes two or three sentences, now and then a long one: a vent, some context, a question back, a small story), by person, mood and life events, from their own new rolls. Applied to every iteration so comparisons stay fair; text only: every play, answer, check-in, outcome and seed row is unchanged (checked against the files before the fix).'
 const variant1 = () => import('./seriesB-iteration1-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile)
 
 export const ITERATIONS: IterationEntry[] = [
   {
-    id: 'series-b-iteration-4-rerun',
-    label: 'Iteration 4th (rerun)',
-    ran: '18 Dec 2026 · 20 seeds · with the fix',
-    model: 'Iteration 4th again with one fix: a shortlist by evidence before the bandit. Still not improved.',
-    detail: 'Iteration 4th did not pass its improvement test (written before it ran). Diagnosis: in pools of 5 to 71 the learner spent most choices exploring (72% explored, 46% first tries, 115 of 170 weights learnt from one update or none), so it rarely used what it learnt. One fix, justified by that: the bandit chooses from a shortlist per stage (the plan’s own leads first, then by AKP 3.0 evidence, tier, planned chapters and specialism) sized by the exploration budget (each candidate tried about 3 times), computed from the plans, not from any result. Same control (Iteration 3rd’s choosing arm), seeds and reality. Still not improved: we stop here and report, as agreed.',
-    modules: MODULE_IDS.filter((m) => !ONLY_3.includes(m)),
-    metrics: ALL_METRICS,
-    values: VALUES_3,
-    load: () => import('./seriesB-iteration4-rerun.json?raw').then((m) => JSON.parse(m.default) as SimData),
-    variant: () => import('./seriesB-iteration4-rerun-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile),
-    changes: {
-      against: 'series-b-iteration-3',
-      changed: [
-        { icon: 'change', text: 'Far more AKPs to choose from (4th’s one change)', tip: 'As in Iteration 4th: the lead practice is chosen by the learning loop from Wellness practices of the catalogue serving the StateFlip area and the stage, not only the plan’s own leads.' },
-        { icon: 'change', text: 'The fix: a shortlist of 7 per stage before the bandit', tip: 'From the diagnosis of Iteration 4th (too much exploration for the chapters available). The plan’s own leads first, then AKP 3.0 evidence (evidence-backed, practice-based, draft), tier (core, extended), planned chapters and specialism; 7 = 3 people sharing an area × 7.7 chapters a stage ÷ 3 tries each, from the plans. Nothing tuned to a result.' },
-        { icon: 'engine', text: 'Same generator, --fix', tip: '`docs/simulation/board/series-b/iteration4/simulate.mjs --fix`; the first run is kept as Iteration 4th.' },
-      ],
-      added: [
-        { icon: 'module', text: 'Improvement test · AKP pool and diagnosis', tip: 'Results: the test written before 4th ran, its verdict for the rerun, and the shortlist’s pool and learner behaviour.' },
-      ],
-      same: SAME_4,
-    },
-  },
-  {
     id: 'series-b-iteration-4',
     label: 'Iteration 4th',
-    ran: '18 Dec 2026 · 20 seeds',
-    model: 'One change: far more AKPs to choose from (152 instead of the plan’s own). Not improved.',
-    detail: 'Iteration 3rd with one change: the lead practice of each chapter is chosen by the learning loop (Thompson sampling, lead-only credit, minus × 2, plus × 1) from every Wellness practice of the 4,058-AKP catalogue that serves the person’s StateFlip area and the chapter’s stage (5 to 71 per stage, 152 in all), instead of the plan’s own two to four leads. Control: Iteration 3rd’s choosing arm, same reality and 20 seeds. As our rules are no rule reads which AKP leads, so nothing moves (checked); under A-resp, the hidden responsiveness defined by the same rule as before, it did worse. The improvement test was written before the run; it failed, so a fix and a rerun follow (Iteration 4th (rerun)).',
+    ran: '18 Dec 2026 · 20 seeds · 2 attempts',
+    model: 'One change: far more AKPs to choose from (attempt 2 with one fix). Not improved.',
+    detail: 'Iteration 3rd with one change: the lead practice of each chapter is chosen by the learning loop (Thompson sampling, lead-only credit, minus × 2, plus × 1) from Wellness practices of the 4,058-AKP catalogue that serve the person’s StateFlip area and the chapter’s stage, instead of the plan’s own two to four leads. Control: Iteration 3rd’s choosing arm, same reality and 20 seeds. The improvement test was written before it ran. Attempt 1 (152 AKPs, 5 to 71 per stage) was not improved; its diagnosis (72% of choices exploring) justified one fix, a shortlist of 7 per stage by evidence before the bandit, and attempt 2, still not improved. We stopped there, as agreed. Results show attempt 2; attempt 1’s numbers are in Changes. One iteration since U313 (until then two picker entries, “Iteration 4th” and “Iteration 4th (rerun)”).',
     modules: MODULE_IDS.filter((m) => !ONLY_3.includes(m)),
     metrics: ALL_METRICS,
     values: VALUES_3,
@@ -378,9 +359,10 @@ export const ITERATIONS: IterationEntry[] = [
     changes: {
       against: 'series-b-iteration-3',
       changed: [
-        { icon: 'change', text: 'Far more AKPs to choose from', tip: 'The one change. Candidates per chapter: Wellness practices (script) of the catalogue, not dormant (AKP 3.0), not unfit for the StateFlip, serving its area (SF-PHY for sleep, SF-EMO for the others) and the chapter’s stage (practice layers), plus the plan’s own leads: 5 to 71 per stage, 152 distinct, against the plan’s 2 to 4. Ranked by the learning loop.' },
+        { icon: 'change', text: 'Far more AKPs to choose from', tip: 'The one change. Candidates per chapter: Wellness practices (script) of the catalogue, not dormant (AKP 3.0), not unfit for the StateFlip, serving its area (SF-PHY for sleep, SF-EMO for the others) and the chapter’s stage (practice layers), plus the plan’s own leads, ranked by the learning loop. Attempt 1: 5 to 71 per stage, 152 distinct. Attempt 2 (the fix): a shortlist of 7 per stage.' },
         { icon: 'assumption', text: 'Reality for a choice to matter: A-resp', tip: 'Each person’s hidden response to each AKP, from the same seeded rule as since U308, defined for every AKP id before the pool was looked at. As our rules are nothing reads the lead AKP, so that reality is reported too (nothing moves).' },
-        { icon: 'engine', text: 'Shared engine: a pool for the chooser', tip: '`lab({ pool })` and `buildVariant(ref, { pool })`; the run sees a lead from outside the plan as one of its own (`planC`). Off for 1st to 3rd (byte-identical).' },
+        { icon: 'engine', text: 'Shared engine: a pool for the chooser', tip: '`lab({ pool })` and `buildVariant(ref, { pool })`; the run sees a lead from outside the plan as one of its own (`planC`). Off for 1st to 3rd (byte-identical). One generator runs both attempts and writes one file.' },
+        { icon: 'engine', text: 'Simulator realism: reply length (all iterations)', tip: REALISM_TIP },
       ],
       added: [
         { icon: 'module', text: 'Improvement test (written before)', tip: 'Results: the four checks, each with seeds and the sign test, and the verdict.' },
@@ -411,6 +393,7 @@ export const ITERATIONS: IterationEntry[] = [
         { icon: 'change', text: 'e · Insight agent', tip: 'One agent owns turning insights and known life events into actions: show or hold a card, a shorter chapter on a hard day, a morning reminder after a miss. Scored like the other agents, on what follows each action.' },
         { icon: 'assumption', text: 'Two new labelled assumptions', tip: 'A-life (life events and their effects) and A-voice (how people answer: content and timing only, proven by a null check under all 20 seeds). A-card from Iteration 2nd is kept as the second reality.' },
         { icon: 'engine', text: 'Shared engine: six more switches', tip: 'All off for Iterations 1st and 2nd, whose files stay byte-identical (checked by both generators).' },
+        { icon: 'engine', text: 'Simulator realism: reply length (all iterations)', tip: REALISM_TIP },
       ],
       added: [
         { icon: 'module', text: 'Each change alone (ablations)', tip: 'Results: each change alone vs the control over 20 seeds, so the five changes can be told apart.' },
@@ -440,6 +423,7 @@ export const ITERATIONS: IterationEntry[] = [
         { icon: 'change', text: 'Every new insight on a card', tip: 'The one change: when the brain has insights in a chapter and no playbook card carries them, the chapter’s After window opens with an insight card that does, in every chapter it fires. 37 new cards; insights seen 5 → 42 of 44.' },
         { icon: 'assumption', text: 'A second reality: assumption A-card', tip: 'No persona rule reads a card, so the run is also shown under a labelled assumption set before looking and hidden from the brain: +0.04 next play chance after a new insight, −0.02 after a repeat. The control (Iteration 1st) gets it too.' },
         { icon: 'engine', text: 'Shared generator engine', tip: 'Iteration 1st’s generator is the engine with two switches, both off for Iteration 1st, whose files stay byte-identical.' },
+        { icon: 'engine', text: 'Simulator realism: reply length (all iterations)', tip: REALISM_TIP },
       ],
       added: [
         { icon: 'module', text: 'Iteration 2nd vs 1st', tip: 'Results: reality switch, big tiles, attribution table against the control, a 20-seed dot strip with a sign test per row, who moved, the learning-variant check.' },
@@ -462,7 +446,7 @@ export const ITERATIONS: IterationEntry[] = [
     values: ALL_VALUES,
     load: () => import('./seriesB-iteration1.json?raw').then((m) => JSON.parse(m.default) as SimData),
     variant: variant1,
-    changes: { baseline: true, note: 'The first run with data sources: the baseline every later iteration is compared with.' },
+    changes: { baseline: true, note: 'The first run with data sources: the baseline every later iteration is compared with. Since U313 persona replies vary in length (text only, every number unchanged), as in every iteration.' },
   },
 ]
 
@@ -471,8 +455,11 @@ export const boardTabs = (its: IterationEntry[] = ITERATIONS): SimTab[] => TAB_O
 export const hasModule = (it: IterationEntry, m: ModuleId) => it.modules.includes(m)
 export const tabMeasured = (it: IterationEntry, t: SimTab) => it.modules.some((m) => MODULES[m].tab === t)
 
-export const loadIteration = (id: string) => (ITERATIONS.find((x) => x.id === id) ?? ITERATIONS[0]).load()
-export const iterationById = (id: string) => ITERATIONS.find((x) => x.id === id)
+/** U313 (J420): old ids that still resolve. "Iteration 4th (rerun)" is now Iteration 4th's second attempt. */
+export const ITERATION_ALIASES: Record<string, string> = { 'series-b-iteration-4-rerun': 'series-b-iteration-4' }
+export const resolveIterationId = (id: string) => ITERATION_ALIASES[id] ?? id
+export const loadIteration = (id: string) => (ITERATIONS.find((x) => x.id === resolveIterationId(id)) ?? ITERATIONS[0]).load()
+export const iterationById = (id: string) => ITERATIONS.find((x) => x.id === resolveIterationId(id))
 /** The default when the board opens. */
 export const DEFAULT_ITERATION = ITERATIONS[0]
 

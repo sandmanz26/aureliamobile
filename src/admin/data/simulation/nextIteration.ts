@@ -237,19 +237,18 @@ export const NEXT_BY_ITERATION: Record<string, NextSpec> = {
     planTip: 'The product owner’s plan for Iteration 3rd comes first (recorded, not built): real replies, AI reply variety like the app’s chat, many more AKPs, life events and an Insight agent (the last two the business owner’s ideas). With Stage C (one reviewed AI idea) that is several changes, so they are sequenced when Iteration 3rd is scoped, each against Iteration 2nd as the control on the same 20 seeds. The AI proposes, a person decides.',
   },
   'series-b-iteration-3': {
-    target: 'Iteration 4th', expect: NEXT_EXPECT_4, plan: NEXT_PLAN_4, ran: 'Ran on 18 Dec 2026 as Iteration 4th (not improved), then once more with one fix as Iteration 4th (rerun) (still not improved; stopped there, as agreed). Their Results tabs check each expectation and the improvement test.',
-    planTip: 'The product owner: Iteration 4th has one change, far more AKPs to choose from. The improvement test is written down here before it runs; if it fails, one principled fix, justified by the diagnosis, and Iteration 4th is run again (both kept).',
+    target: 'Iteration 4th', expect: NEXT_EXPECT_4, plan: NEXT_PLAN_4, ran: 'Ran on 18 Dec 2026 as Iteration 4th, in two attempts: attempt 1 not improved, then one fix (a shortlist by evidence) and attempt 2, still not improved; stopped there, as agreed. Its Results tab checks each expectation and the improvement test.',
+    planTip: 'The product owner: Iteration 4th has one change, far more AKPs to choose from. The improvement test is written down here before it runs; if it fails, one principled fix, justified by the diagnosis, and Iteration 4th is run again as its second attempt (both kept, one iteration since U313).',
   },
+  // U313 (J420): Iteration 4th is one iteration with two attempts; its Next tab is what follows the final attempt.
   'series-b-iteration-4': {
-    target: 'Iteration 4th (rerun)', expect: NEXT_EXPECT_4, plan: NEXT_PLAN_4, ran: 'Ran on 18 Dec 2026 as Iteration 4th (rerun) with the fix: a shortlist by evidence before the bandit. Still not improved, so we stopped.',
-    planTip: 'The test failed, so the agreed path: one fix justified by the diagnosis (too much exploration for the chapters available → a shortlist sized by the exploration budget), then Iteration 4th again.',
-  },
-  'series-b-iteration-4-rerun': {
     target: 'After Iteration 4th', expect: [], plan: NEXT_PLAN_5, ran: null,
-    planTip: 'Stopped after the rerun, as agreed: no more loops on the same test. What would change the picture is information the learner does not have today (real check-ins, or a prior that predicts who responds to what), not a bigger or smaller pool.',
+    planTip: 'Stopped after the second attempt, as agreed: no more loops on the same test. What would change the picture is information the learner does not have today (real check-ins, or a prior that predicts who responds to what), not a bigger or smaller pool.',
   },
 }
-export const nextFor = (id: string): NextSpec => NEXT_BY_ITERATION[id] ?? NEXT_BY_ITERATION['series-b-iteration-1']
+/** U313: old ids that still resolve (Iteration 4th (rerun) is Iteration 4th's second attempt). */
+export const NEXT_ALIAS: Record<string, string> = { 'series-b-iteration-4-rerun': 'series-b-iteration-4' }
+export const nextFor = (id: string): NextSpec => NEXT_BY_ITERATION[NEXT_ALIAS[id] ?? id] ?? NEXT_BY_ITERATION['series-b-iteration-1']
 
 /** The current value of each expectation, for “now → expected” (any iteration's data). */
 export function nextNow(d: SimData, r: LoopResult): Record<string, string> {

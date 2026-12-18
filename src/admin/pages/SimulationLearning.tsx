@@ -23,6 +23,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { HowWeKnow } from './SimulationVerdict'
 import { NEG_WEIGHT, POINTS_PER_OBS, POS_WEIGHT, PRIOR_A, PRIOR_B } from '../../brain/akpWeights'
 import { MOOD_PRIOR, MOOD_PRIOR_WEIGHT, PRIOR_WEIGHT, PRIORS } from '../../brain/analysis'
 import { MOOD_CAP, SCORE_WEIGHTS } from '../../brain/goalScore'
@@ -545,6 +546,8 @@ export function LoopMathTab() {
         <h2 className={HEAD}><Workflow size={12} aria-hidden="true" /> Evaluation loop &amp; math<InfoTip label="Evaluation loop">One loop per chapter, through the brain’s Analysis function. The prediction never sees the person’s hidden traits or the dice; the person’s reaction never reads the prediction, the score or the weights. In the variant, the next choice reads the weights.</InfoTip></h2>
         <div className={CARD}><Pipeline /></div>
       </section>
+
+      <HowWeKnow />
 
       <section aria-label="The math, step by step" className="grid gap-12 md:grid-cols-2 xl:grid-cols-3">
         <MathCard icon={Target} title="1 · Predict" line="Chance of yes = prior, pulled toward what this person did." formula={`P = (${PRIOR_WEIGHT} × prior + yes) ÷ (${PRIOR_WEIGHT} + asked)\nmood = (${MOOD_PRIOR_WEIGHT} × ${MOOD_PRIOR} + Σ changes) ÷ (${MOOD_PRIOR_WEIGHT} + check-ins)`} tip={`Beta–Bernoulli with a prior worth ${PRIOR_WEIGHT} observations (assumption). Priors: ${pri}.`} />

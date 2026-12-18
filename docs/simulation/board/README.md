@@ -131,20 +131,45 @@ non-answer bank or (on an event day) that event's aside bank (`iteration3.test.t
 passes `assertNoDiagnosis`; example readings are labelled; ranking bars only for practices with 2+ own check-ins;
 several changes at once must come with per-change ablations.
 
-## Iteration 4th and Iteration 4th (rerun) (J419 / U312)
+## Iteration 4th (J419 / U312; one iteration with two attempts since U313 / J420)
 
-**Ran 18 Dec 2026; the rerun is the board's default, the first run stays beside it.** Folder
-[`series-b/iteration4/`](series-b/iteration4/README.md) (`--fix` writes `rerun/`), ids `series-b-iteration-4` and
-`series-b-iteration-4-rerun`. One change against Iteration 3rd: the learning loop chooses the lead practice from 152
-catalogue AKPs (Wellness practices serving the StateFlip area and the stage, not dormant, not unfit) instead of the
-plan's own two to four per stage. Control: Iteration 3rd's choosing arm, same reality and seeds; compared under A-resp
-(the only reality where the lead AKP can matter; as our rules are nothing moves, null-checked). **The improvement test
-was committed before the run** (`IMPROVEMENT_4`): not improved (goal worse in 14 of 20 seeds). Diagnosis: 72% of choices
-explored, 115 of 170 weights barely learnt. One fix (a shortlist of 7 per stage by evidence, sized by the exploration
-budget) and a rerun: still not improved (goal 10 / 10, uplift 8 / 11); stopped, as agreed.
+**Ran 18 Dec 2026; the board's default.** Folder [`series-b/iteration4/`](series-b/iteration4/README.md), id
+`series-b-iteration-4` (the old `series-b-iteration-4-rerun` is an alias: `ITERATION_ALIASES`, `?it=` resolves it). One
+change against Iteration 3rd: the learning loop chooses the lead practice from catalogue AKPs (Wellness practices serving
+the StateFlip area and the stage, not dormant, not unfit) instead of the plan's own two to four per stage. Control:
+Iteration 3rd's choosing arm, same reality and seeds; compared under A-resp. **The improvement test was committed before
+the run** (`IMPROVEMENT_4`). Attempt 1 (152 AKPs): not improved (goal worse in 14 of 20 seeds); diagnosis 72% of choices
+explored; one fix (a shortlist of 7 per stage by evidence) and attempt 2: still not improved (goal 10 / 10); stopped. One
+generator run writes one file: attempt 2 is the run, attempt 1's test, diagnosis, pool and headline numbers sit in
+`iteration.attempts` and show in Changes ("Attempt 1 → not improved → fix → Attempt 2 (final)", numbers behind a
+disclosure).
 
 **Rule for later iterations:** an "improved" test is written down and committed before the run and applied unchanged;
-a failed test allows one fix justified by a diagnosis and one rerun, both kept; then stop and report.
+a failed test allows one fix justified by a diagnosis and one more attempt **inside the same iteration**, both kept; then
+stop and report.
+
+## The verdict and how we know it works (J420 / U313)
+
+**Results opens with the answer:** Better / Worse / Mixed / Same / Not better than the previous iteration, from one rule
+in `src/admin/data/simulation/verdict.ts` (`judge`, `iterationVerdict`): paired by seed in the iteration's default
+reality, goal score and **felt** mood uplift each better in more seeds, median above 0, sign test p < 0.1; StateFlips not
+fewer and safety pauses not more by the median. "Worse" needs the same evidence as "better" (a sign test), because a
+median-only guard fires on luck in about 3 of 10 no-change comparisons. Chips per group (People, AI, Cost) with the seed
+count of the measure behind the mark; the other reality's verdict in one line under it. Iteration 1st says "Baseline —
+nothing to compare". Then four groups: People's outcomes, How the AI performed, Cost, Caveats, each with "More detail".
+
+**The power check** (`series-b/power/power.mjs`, pre-registered in `docs/requests/J420-…md` before it ran; output
+`src/admin/data/simulation/seriesB-power.json`, shown on Loop & math → How we know this works and in the Results
+caveats): base = Iteration 3rd's product and reality with the learner choosing among the plan's leads under A-resp;
+arms paired on the same seed: an A/A null (independent Thompson draws) and planted positives (every lead responds +r
+better, r = 0.1 / 0.25 / 0.5). 400 seeds, 2,000 resamples per seed count. At **20 seeds** the rule finds r = 0.25 in 98%
+(19 of 20 disjoint blocks), r = 0.1 in 83%, calls the null better 0% and worse 13%. Adopted seed count: **20** (the
+smallest that passed; unchanged). No check was blind to the large plant, so no guard was added. Re-running 2nd, 3rd and
+4th with the corrected rule (felt uplift) changed no verdict: 2nd Same (as our rules are) / Not better (A-card); 3rd Not
+better; 4th Not better (both attempts).
+
+**Rule for later iterations:** any change to the verdict rule or the seed count is re-checked with `power.mjs` first;
+every generator asserts its arms are paired (same first-chapter life events and data signals per person, every seed).
 
 ## Persona voice (standing rule, J411 / U305)
 
@@ -154,7 +179,7 @@ rule is about what the personas type.
 
 A persona types the way a real person types in a chat app:
 
-- **Short and casual.** Fragments are fine: "ok", "meh", "not really", "slept badly again". Lowercase, loose
+- **Mostly short and casual** (see "Length varies" below). Fragments are fine: "ok", "meh", "not really", "slept badly again". Lowercase, loose
   punctuation and the odd typo when it fits the person.
 - **In their own voice.** Length, case, emoji, formality and typical words follow the persona's traits, age, mood,
   time of day and tiredness. Each persona has a written voice profile (`series-b/iteration1/voices.mjs`), shown on
@@ -170,6 +195,15 @@ A persona types the way a real person types in a chat app:
 - **Varied, not templated.** One persona does not send the same line over and over; two personas do not share a
   sentence.
 - **Feelings shown, not diagnosed.** "head full", "couldn't get up today", not "I am experiencing low mood".
+
+**Length varies (U313 / J420, the product owner: "always short is not natural").** Mostly the short answer alone;
+sometimes a sentence or two more (a detail, context, a question back); now and then a long message (a vent after a bad
+day, a small story, what is going on). By person (`lengths.mjs` `RATE`: Ken and Hana talk, Sofia and Lina rarely do),
+mood (a bad day makes a long one likelier), life events (an unprompted message may go on, `STORY`) and kind (a "name it"
+answer gets at most a second thought, `QMORE`). The short answer always comes first (`reply.core`), so it still answers
+what was asked; `reply.len` marks medium or long. About a third of messages run to two sentences or more, a few to 40
+words (tested per run in `personaVoice.test.ts`). Applied to every iteration so comparisons stay fair; text only (own roll
+keys `|len`, `|lentxt`): every number in every file was checked unchanged against the files before the fix.
 
 Wording is content only: lines are picked with the same seeded roll values, so plays, answers and outcomes do not
 move. If a wording change would ever feed a rule (for example text-based classification), report it; do not tune.

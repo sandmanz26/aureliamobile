@@ -1,7 +1,10 @@
-# Iteration 4th and Iteration 4th (rerun): a far larger AKP pool (J419, U312)
+# Iteration 4th: a far larger AKP pool, two attempts (J419, U312; one iteration since U313)
 
-Simulated, not real users. Every number below is in `sim.json` / `rerun/sim.json` (copied to
-`src/admin/data/simulation/seriesB-iteration4.json` and `seriesB-iteration4-rerun.json`); none is typed in.
+Simulated, not real users. Every number below is in `sim.json` (copied to `src/admin/data/simulation/seriesB-iteration4.json`);
+none is typed in. **Since U313 (J420) this is one iteration with two attempts**: one run of `simulate.mjs` does attempt 1
+(the wide pool) and attempt 2 (the fix) and writes one file; attempt 2 is the run on the board, attempt 1's test,
+diagnosis, pool and headline numbers are in `iteration.attempts`. Until U313 the second attempt was a separate entry,
+"Iteration 4th (rerun)", with its own files under `rerun/` (deleted; its id resolves to this iteration).
 
 ## The one change
 
@@ -27,9 +30,9 @@ On Iteration 3rd's Next tab (`IMPROVEMENT_4`, committed in `6dda468` before 4th 
 over 20 seeds, 4th − 3rd: (1) goal score better in more seeds, median > 0, sign test p < 0.1; (2) mood uplift the same;
 (3) StateFlips median Δ ≥ 0; (4) safety pauses median Δ ≤ 0. All four, or not improved.
 
-## Iteration 4th: not improved
+## Attempt 1: not improved
 
-| Under A-resp (seed iter1) | 3rd (control) | 4th |
+| Under A-resp (seed iter1) | 3rd (control) | 4th, attempt 1 |
 | --- | --- | --- |
 | Goal / safety / stopped | 4/2/4 | 3/2/5 |
 | Chapters played | 103 | 92 |
@@ -49,14 +52,14 @@ AKP's first try (22%), and 115 of 170 AKP weights were learnt from one update or
 chapters a stage and three or seven people share an area, so a pool of 20 to 70 cannot be learnt before the run ends:
 it is a cold start in a big pool, not a weak credit rule (the same credit works with the small pool).
 
-## The fix and Iteration 4th (rerun): still not improved
+## The fix and attempt 2 (final): still not improved
 
 **One fix, justified by the diagnosis:** shortlist before the bandit. The plan's own leads first, then the rest by AKP 3.0
 evidence (evidence-backed, practice-based, draft), tier (core, extended), planned chapters (more first) and specialism
 (fewer StateFlips first); cut to **7** per stage = the exploration budget: 3 people sharing the smallest area × 7.7
 chapters a stage ÷ 3 tries each, computed from the plans, not from any result. `--fix`; 38 distinct AKPs.
 
-| Under A-resp (seed iter1) | 3rd (control) | 4th (rerun) |
+| Under A-resp (seed iter1) | 3rd (control) | 4th, attempt 2 |
 | --- | --- | --- |
 | Goal / safety / stopped | 4/2/4 | 3/2/5 |
 | Chapters played | 103 | 95 |
@@ -83,8 +86,10 @@ $40.67 → $36.16, partly (fewer chapters played).
 ## Files and rebuild
 
 ```bash
-node docs/simulation/board/series-b/iteration4/simulate.mjs --pools          # the pool rule's sizes, no run
-node docs/simulation/board/series-b/iteration4/simulate.mjs                  # Iteration 4th → sim.json, variant.json, src copies
-node docs/simulation/board/series-b/iteration4/simulate.mjs --fix            # Iteration 4th (rerun) → rerun/sim.json, rerun/variant.json
-node docs/simulation/board/series-b/iteration4/simulate.mjs [--fix] --check  # reruns and compares byte for byte
+node docs/simulation/board/series-b/iteration4/simulate.mjs --pools [--fix]  # the pool rule's sizes (or the shortlist), no run
+node docs/simulation/board/series-b/iteration4/simulate.mjs                  # both attempts → sim.json, variant.json, src copies
+node docs/simulation/board/series-b/iteration4/simulate.mjs --check          # reruns both and compares byte for byte
 ```
+
+**Re-checked under the corrected verdict rule (U313, felt uplift, `verdict.ts`):** attempt 1 and attempt 2 both "Not
+better" (no change of verdict). Persona reply text varies in length since U313 (text only; every number unchanged).

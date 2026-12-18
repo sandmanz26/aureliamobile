@@ -7,10 +7,14 @@
 // (A-resp, learningLoop.ts `responsiveness`, U308), defined for every AKP id before this pool was looked at.
 // The improvement test was written down on Iteration 3rd's Next tab before this file existed (IMPROVEMENT_4 in
 // src/admin/data/simulation/nextIteration.ts) and is applied here unchanged.
-// If 4th does not improve: ONE principled fix, justified by the diagnosis (FIX below, switched on with --fix), and the
-// run is repeated as "Iteration 4th (rerun)", kept beside the first.
+// If 4th does not improve: ONE principled fix, justified by the diagnosis (FIX below), and the run is repeated.
+// U313 (J420, the product owner: "Iteration 4th should be one iteration, not two"): both attempts are ONE iteration.
+// This file runs attempt 1 (the wide pool) and attempt 2 (the wide pool with the fix, the final one) and writes one
+// file: attempt 2 is the run the board shows; attempt 1's test, diagnosis and headline numbers sit in
+// `iteration.attempts` (shown behind a disclosure in Changes). Until U313 they were two files and two picker entries
+// ("Iteration 4th" and "Iteration 4th (rerun)").
 // Deterministic. Run from the repo root:
-//   node docs/simulation/board/series-b/iteration4/simulate.mjs [--fix] [--check] [--pools]
+//   node docs/simulation/board/series-b/iteration4/simulate.mjs [--check] [--pools [--fix]]
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -20,17 +24,18 @@ globalThis.__SIM_ENGINE_ONLY__ = true
 const { ENGINE: E } = await import('../iteration1/simulate.mjs')
 const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, '../../../../..')
-const FIXED = process.argv.includes('--fix')
-const NAME = FIXED ? 'iteration4-rerun' : 'iteration4'
-const outDir = resolve(here, FIXED ? 'rerun' : '.')
-const target = resolve(root, `src/admin/data/simulation/seriesB-${NAME}.json`)
-const vtarget = resolve(root, `src/admin/data/simulation/seriesB-${NAME}-variant.json`)
+// FIXED is a let: the run below does attempt 1 (false) and then attempt 2 (true). `--pools --fix` prints the shortlist.
+let FIXED = process.argv.includes('--pools') && process.argv.includes('--fix')
+const outDir = here
+const target = resolve(root, 'src/admin/data/simulation/seriesB-iteration4.json')
+const vtarget = resolve(root, 'src/admin/data/simulation/seriesB-iteration4-variant.json')
 const server = await createServer({ root, configFile: resolve(root, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' })
 const { akps } = await server.ssrLoadModule('/src/admin/data/akps.ts')
 const { akp3ByLegacy } = await server.ssrLoadModule('/src/admin/data/akp3/akp3.ts')
 const { UNFIT } = await server.ssrLoadModule('/src/admin/data/flipPlans.ts')
 const { IMPROVEMENT_4 } = await server.ssrLoadModule('/src/admin/data/simulation/nextIteration.ts')
 const { signTest, median } = await server.ssrLoadModule('/src/admin/data/simulation/learning.ts')
+const V = await server.ssrLoadModule('/src/admin/data/simulation/verdict.ts')
 await server.close()
 
 const r3 = (x) => Math.round(x * 1000) / 1000
@@ -79,7 +84,8 @@ const stageChapters = (() => { const xs = E.PERSONAS.flatMap((P) => { const pl =
 const areaPeople = (() => { const t = {}; for (const P of E.PERSONAS) { const a = E.PLANS[E.shapeKey(E.BAD_STATES[P.id])].flip.split('-').slice(0, 2).join('-'); t[a] = (t[a] ?? 0) + 1 } return t })()
 const SHORTLIST = Math.max(3, Math.floor((Math.min(...Object.values(areaPeople)) * stageChapters) / TRIES_EACH))
 const pool = (P, plan, c) => { const all = poolFor(plan, c.layer); return FIXED ? [...all].sort(byPrior).slice(0, SHORTLIST) : all }
-pool.label = FIXED ? `shortlist of ${SHORTLIST} by evidence prior, from the wide pool` : 'every Wellness practice serving the StateFlip area and the stage'
+const setLabel = () => { pool.label = FIXED ? `shortlist of ${SHORTLIST} by evidence prior, from the wide pool` : 'every Wellness practice serving the StateFlip area and the stage' }
+setLabel()
 
 const poolStats = () => {
   const rows = []
@@ -161,87 +167,106 @@ const people = (a, b) => a.map((p, i) => {
 })
 const sameEnds = (a, b) => a.every((p, i) => JSON.stringify(p.end) === JSON.stringify(b[i].end) && JSON.stringify(p.chapters.map((c) => [c.play.ok, c.play.attempts.length])) === JSON.stringify(b[i].chapters.map((c) => [c.play.ok, c.play.attempts.length])))
 
-/* ---------- seed iter1 ---------- */
-E.setSeed('iter1')
-const third = (() => { E.setMode(THIRD); const ps = E.PERSONAS.map((P) => E.persona(P, true)); E.setMode(OFF); return ps })()
-const runs = { control: arm(false, false), fourth: arm(true, false), controlA: arm(false, true), fourthA: arm(true, true) }
-if (!sameEnds(third, runs.fourth.ps) || !sameEnds(third, runs.control.ps)) throw new Error('null check failed: under our rules no rule reads which AKP leads, so choosing must not move a play or an end')
-console.log('null check: as our rules are, choosing from the wide pool ends exactly like Iteration 3rd for all 10 people')
-
-/* ---------- 20 seeds ---------- */
-const rows = []
-for (const seed of E.SEEDS) {
-  E.setSeed(seed)
-  const t = (() => { E.setMode(THIRD); const ps = E.PERSONAS.map((P) => E.persona(P, true)); E.setMode(OFF); return ps })()
-  const c0 = arm(false, false).ps, f0 = arm(true, false).ps
-  if (!sameEnds(t, f0)) throw new Error(`null check failed under seed ${seed}`)
-  rows.push({ seed, asIs: { first: measure(c0), second: measure(f0) }, assumed: { first: measure(arm(false, true).ps), second: measure(arm(true, true).ps) } })
-}
-E.setSeed('iter1')
-
-/* ---------- the improvement test, exactly as written before the run ---------- */
-const diffs = (get) => rows.map((r) => r3(get(r.assumed.second) - get(r.assumed.first)))
-const tally = (ds, up = true) => { const b = ds.filter((d) => (up ? d > 0 : d < 0)).length, w = ds.filter((d) => (up ? d < 0 : d > 0)).length; return { better: b, worse: w, median: median(ds), p: signTest(b, w) } }
-const g = tally(diffs((m) => m.goal)), u = tally(diffs((m) => m.uplift)), fl = tally(diffs((m) => m.flip)), ca = tally(diffs((m) => m.care), false)
+// U313 (J420): paired = the same people on the same days with the same life events, data-source signals and rolls. The
+// first chapter comes before the change can act, so its life events and the signals the brain used must match person by
+// person (checked under every seed).
+const firstKey = (p) => JSON.stringify([p.chapters[0]?.n, p.chapters[0]?.life ?? null, p.chapters[0]?.data?.used ?? null, p.chapters[0]?.data?.day ?? null])
+const assertPaired = (a, b, where) => a.forEach((p, i) => { if (firstKey(p) !== firstKey(b[i])) throw new Error(`not paired: ${where} ${p.id}`) })
 const fmt = (t, unit = '') => `better in ${t.better}, worse in ${t.worse}, median ${t.median > 0 ? '+' : ''}${t.median}${unit}, p ${t.p}`
-const checks = [
-  { id: 'goal', label: 'Goal score up', ok: g.better > g.worse && g.median > 0 && g.p < IMPROVEMENT_4.p, detail: fmt(g) },
-  { id: 'uplift', label: 'Mood uplift up', ok: u.better > u.worse && u.median > 0 && u.p < IMPROVEMENT_4.p, detail: fmt(u, ' pts') },
-  { id: 'flip', label: 'StateFlips not worse', ok: median(diffs((m) => m.flip)) >= 0, detail: `median Δ ${median(diffs((m) => m.flip))} (more in ${fl.better}, fewer in ${fl.worse})` },
-  { id: 'care', label: 'Safety pauses not up', ok: median(diffs((m) => m.care)) <= 0, detail: `median Δ ${median(diffs((m) => m.care))} (fewer in ${ca.better}, more in ${ca.worse})` },
-]
-const improvement = { rule: IMPROVEMENT_4.rule, written: IMPROVEMENT_4.written, checks, improved: checks.every((c) => c.ok), reality: 'assumed' }
-console.log('improvement', improvement.improved, checks.map((c) => `${c.id}:${c.ok} (${c.detail})`).join(' | '))
-
-/* ---------- diagnosis (what the learner did), for the fix and the board ---------- */
 const diag = (ps, L) => {
   const st = pickStats(ps)
   const ws = L.akps.all()
   return { ...st, weights: ws.length, settled: ws.filter((w) => w.n >= 3).length, onePick: ws.filter((w) => w.n <= 1).length }
 }
-const diagnosis = { control: diag(runs.controlA.ps, runs.controlA.L), fourth: diag(runs.fourthA.ps, runs.fourthA.L) }
-console.log('diagnosis', JSON.stringify(diagnosis))
 
-/* ---------- the learned-weights variant file (Learning tab): playbook control vs the wide pool, lead-only and equal split ---------- */
+/** One attempt: the wide pool (attempt 1) or the wide pool with the fix (attempt 2). */
+function attempt(fixed) {
+  FIXED = fixed
+  setLabel()
+  E.setSeed('iter1')
+  const runs = { control: arm(false, false), fourth: arm(true, false), controlA: arm(false, true), fourthA: arm(true, true) }
+  if (!sameEnds(third, runs.fourth.ps) || !sameEnds(third, runs.control.ps)) throw new Error('null check failed: under our rules no rule reads which AKP leads, so choosing must not move a play or an end')
+  console.log(`attempt ${fixed ? 2 : 1}: null check: as our rules are, choosing from the ${fixed ? 'shortlist' : 'wide pool'} ends exactly like Iteration 3rd for all 10 people`)
+  /* ---------- 20 seeds (the count the power check adopted, J420: ../power/) ---------- */
+  const rows = []
+  for (const seed of E.SEEDS) {
+    E.setSeed(seed)
+    const t = (() => { E.setMode(THIRD); const ps = E.PERSONAS.map((P) => E.persona(P, true)); E.setMode(OFF); return ps })()
+    const c0 = arm(false, false).ps, f0 = arm(true, false).ps
+    if (!sameEnds(t, f0)) throw new Error(`null check failed under seed ${seed}`)
+    const cA = arm(false, true).ps, fA = arm(true, true).ps
+    assertPaired(c0, f0, seed); assertPaired(cA, fA, seed)
+    rows.push({ seed, asIs: { first: measure(c0), second: measure(f0) }, assumed: { first: measure(cA), second: measure(fA) } })
+  }
+  E.setSeed('iter1')
+  /* ---------- the improvement test, exactly as written before the run ---------- */
+  const diffs = (get) => rows.map((r) => r3(get(r.assumed.second) - get(r.assumed.first)))
+  const tally = (ds, up = true) => { const b = ds.filter((d) => (up ? d > 0 : d < 0)).length, w = ds.filter((d) => (up ? d < 0 : d > 0)).length; return { better: b, worse: w, median: median(ds), p: signTest(b, w) } }
+  const g = tally(diffs((m) => m.goal)), u = tally(diffs((m) => m.uplift)), fl = tally(diffs((m) => m.flip)), ca = tally(diffs((m) => m.care), false)
+  const checks = [
+    { id: 'goal', label: 'Goal score up', ok: g.better > g.worse && g.median > 0 && g.p < IMPROVEMENT_4.p, detail: fmt(g) },
+    { id: 'uplift', label: 'Mood uplift up', ok: u.better > u.worse && u.median > 0 && u.p < IMPROVEMENT_4.p, detail: fmt(u, ' pts') },
+    { id: 'flip', label: 'StateFlips not worse', ok: median(diffs((m) => m.flip)) >= 0, detail: `median Δ ${median(diffs((m) => m.flip))} (more in ${fl.better}, fewer in ${fl.worse})` },
+    { id: 'care', label: 'Safety pauses not up', ok: median(diffs((m) => m.care)) <= 0, detail: `median Δ ${median(diffs((m) => m.care))} (fewer in ${ca.better}, more in ${ca.worse})` },
+  ]
+  const improvement = { rule: IMPROVEMENT_4.rule, written: IMPROVEMENT_4.written, checks, improved: checks.every((c) => c.ok), reality: 'assumed' }
+  // U313: the same test with the pre-registered measurement correction (felt uplift), the board's verdict rule.
+  const corrected = V.judge(rows.map((r) => r.assumed))
+  console.log(`attempt ${fixed ? 2 : 1}: improvement`, improvement.improved, checks.map((c) => `${c.id}:${c.ok} (${c.detail})`).join(' | '), '| corrected', corrected.verdict)
+  const diagnosis = { control: diag(runs.controlA.ps, runs.controlA.L), fourth: diag(runs.fourthA.ps, runs.fourthA.L) }
+  return { runs, rows, improvement, corrected: { verdict: corrected.verdict, improved: corrected.improved }, diagnosis, pool: poolStats() }
+}
+
+E.setSeed('iter1')
+const third = (() => { E.setMode(THIRD); const ps = E.PERSONAS.map((P) => E.persona(P, true)); E.setMode(OFF); return ps })()
+const first = attempt(false)
+const final = attempt(true)
+const CHANGE1 = 'The lead practice of each chapter is chosen by the learning loop from every Wellness practice of the catalogue that serves the person’s StateFlip area and the chapter’s stage, instead of the plan’s own two to four leads for that stage.'
+const CHANGE2 = `Iteration 4th’s one change (choose the lead from far more of the catalogue) with one fix after its first attempt’s diagnosis: the bandit chooses from a shortlist of ${SHORTLIST} per stage (the plan’s own leads first, then by AKP 3.0 evidence, tier, planned chapters and specialism), sized so each candidate can be tried about ${TRIES_EACH} times.`
+
+/* ---------- the learned-weights variant file (Learning tab): playbook control vs the final pool, lead-only and equal split ---------- */
 E.setMode(THIRD)
 const variant = E.buildVariant(third, { pool, extra: true })
 E.setMode(OFF)
-variant.generated = `Iteration 4th${FIXED ? ' (rerun)' : ''} · learned-weights variant over the ${FIXED ? 'shortlisted' : 'wide'} pool (U312), seed "iter1", deterministic`
+variant.generated = 'Iteration 4th (attempt 2, final) · learned-weights variant over the shortlisted pool (U312, one file since U313), seed "iter1", deterministic'
 const vjson = JSON.stringify(variant)
 
-/* ---------- the file the board reads: the wide-pool run as our rules are (null check: same ends as 3rd) ---------- */
+/* ---------- the file the board reads: the final attempt as our rules are (null check: same ends as 3rd) ---------- */
 const third3 = JSON.parse(readFileSync(resolve(root, 'src/admin/data/simulation/seriesB-iteration3.json'), 'utf8'))
+const runs = final.runs
 const main = runs.fourth.ps
 const out = {
   ...third3,
-  generated: `Iteration 4th${FIXED ? ' (rerun, with the fix)' : ''} (one change: a far larger AKP pool), seed "iter1", deterministic`,
+  generated: 'Iteration 4th (one change: a far larger AKP pool; attempt 2 with the fix is the run shown, attempt 1 kept in iteration.attempts), seed "iter1", deterministic',
   byUi: E.tally(main),
   personas: main,
   iteration: {
     n: 4,
     baseline: 'series-b-iteration-3',
-    change: FIXED
-      ? `Iteration 4th’s one change (choose the lead from far more of the catalogue) with one fix after its diagnosis: the bandit chooses from a shortlist of ${SHORTLIST} per stage (the plan’s own leads first, then by AKP 3.0 evidence, tier, planned chapters and specialism), sized so each candidate can be tried about ${TRIES_EACH} times.`
-      : 'The lead practice of each chapter is chosen by the learning loop from every Wellness practice of the catalogue that serves the person’s StateFlip area and the chapter’s stage, instead of the plan’s own two to four leads for that stage.',
+    change: CHANGE2,
     realityLabels: { asIs: 'Our rules (3rd’s reality)', assumed: '+ assumption A-resp' },
     defaultReality: 'assumed',
     assumption: { id: 'A-resp', set: '18 Dec 2026 for U308, the same rule for every AKP id; not tuned', note: 'Each person reacts to each lead AKP with a fixed r in −1…+1 (half shared by everyone, half their own, seeded): +1.5 × r to that chapter’s mood lift and +0.08 × r to the next play chance. Hidden from the brain. The only reality in which which AKP leads can matter.' },
     assumptions: [{ id: 'A-life', set: 'Iteration 3rd', note: 'Iteration 3rd’s life events, unchanged.' }, { id: 'A-voice', set: 'Iteration 3rd', note: 'How people answer, unchanged.' }],
     asIs: { first: measure(runs.control.ps), second: measure(runs.fourth.ps), people: people(runs.control.ps, runs.fourth.ps), note: 'As our rules are no rule reads which AKP leads a chapter: every play and end is the same as Iteration 3rd (checked under all 20 seeds); only the AKPs differ.' },
-    assumed: { first: measure(runs.controlA.ps), second: measure(runs.fourthA.ps), people: people(runs.controlA.ps, runs.fourthA.ps), note: 'Under A-resp: control = Iteration 3rd’s choosing arm (the plan’s own leads), this iteration = the wider pool; same learner, credit, seeds and reality.' },
-    seeds: { seeds: E.SEEDS, note: 'Each seed re-draws every roll, the hidden responsiveness and the Thompson draws; people, plans, pools and rules are the same. The null check passed under every seed.', rows },
-    improvement,
-    diagnosis,
-    pool: poolStats(),
+    assumed: { first: measure(runs.controlA.ps), second: measure(runs.fourthA.ps), people: people(runs.controlA.ps, runs.fourthA.ps), note: 'Under A-resp: control = Iteration 3rd’s choosing arm (the plan’s own leads), this iteration = the shortlisted wider pool; same learner, credit, seeds and reality.' },
+    seeds: { seeds: E.SEEDS, note: 'Each seed re-draws every roll, the hidden responsiveness and the Thompson draws; people, plans, pools and rules are the same. The null check passed under every seed; control and iteration are paired (same first mood before for every person).', rows: final.rows },
+    improvement: final.improvement,
+    diagnosis: final.diagnosis,
+    pool: final.pool,
+    attempts: [
+      { n: 1, label: 'Attempt 1', change: CHANGE1, improvement: first.improvement, corrected: first.corrected, diagnosis: first.diagnosis, pool: first.pool, assumed: { first: measure(first.runs.controlA.ps), second: measure(first.runs.fourthA.ps) }, fix: `Fix after its diagnosis: a shortlist of ${SHORTLIST} per stage before the bandit` },
+      { n: 2, label: 'Attempt 2 (final)', change: CHANGE2, improvement: final.improvement, corrected: final.corrected, final: true },
+    ],
     life: third3.iteration.life,
-    variant: { same: false, note: 'The Learning tab’s variant here is the playbook control against the wider pool (lead-only and equal split), under Iteration 3rd’s reality.' },
+    variant: { same: false, note: 'The Learning tab’s variant here is the playbook control against the shortlisted wider pool (lead-only and equal split), under Iteration 3rd’s reality.' },
   },
 }
 const json = JSON.stringify(out)
 if (process.argv.includes('--check')) {
   const same = readFileSync(target, 'utf8') === json, vsame = readFileSync(vtarget, 'utf8') === vjson
-  console.log(same ? `check: identical to seriesB-${NAME}.json` : `check: DIFFERS from seriesB-${NAME}.json`)
-  console.log(vsame ? `check: identical to seriesB-${NAME}-variant.json` : `check: DIFFERS from seriesB-${NAME}-variant.json`)
+  console.log(same ? 'check: identical to seriesB-iteration4.json' : 'check: DIFFERS from seriesB-iteration4.json')
+  console.log(vsame ? 'check: identical to seriesB-iteration4-variant.json' : 'check: DIFFERS from seriesB-iteration4-variant.json')
   process.exit(same && vsame ? 0 : 1)
 }
 mkdirSync(outDir, { recursive: true })
@@ -251,4 +276,5 @@ writeFileSync(resolve(outDir, 'variant.json'), vjson)
 writeFileSync(vtarget, vjson)
 const show = (m) => `${m.flip}/${m.care}/${m.drop} played ${m.played} goal ${m.goal} uplift ${m.uplift} felt ${m.feltUplift} $${m.usd} per$ ${m.perDollar} distinct ${m.distinct} pool ${m.poolMean} picks ${m.chosen} vs ${m.random} top ${m.topShare}/${m.randomTopShare}`
 for (const k of ['asIs', 'assumed']) for (const a of ['first', 'second']) console.log(k.padEnd(8), a.padEnd(7), show(out.iteration[k][a]))
+console.log('attempt 1 assumed', show(out.iteration.attempts[0].assumed.second))
 console.log('bytes', json.length, 'variant bytes', vjson.length)

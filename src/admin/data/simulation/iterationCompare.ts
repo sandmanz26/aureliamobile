@@ -76,7 +76,23 @@ export interface IterationRun {
   improvement?: ImprovementTest
   /** U312: what the pool and the choosing were, for 4th, and what the learner did (the diagnosis). */
   pool?: { rows: { plan: string; stage: string; size: number; own: number; tiers: Record<string, number>; evidence: Record<string, number> }[]; distinct: number; catalogue: number; wellnessScript: number; rule: string; shortlist?: number; triesEach?: number; stageChapters?: number }
-  diagnosis?: Record<'control' | 'fourth', { choices: number; chosen: number; random: number; topShare: number; randomTopShare: number; explored: number; firstTries: number; poolMean: number; tried: number; weights: number; settled: number; onePick: number }>
+  diagnosis?: Record<'control' | 'fourth', Diagnosis>
+  /** U313 (J420): Iteration 4th is one iteration with two attempts; the file is the final one, attempt 1 is kept here. */
+  attempts?: Attempt[]
+}
+export interface Diagnosis { choices: number; chosen: number; random: number; topShare: number; randomTopShare: number; explored: number; firstTries: number; poolMean: number; tried: number; weights: number; settled: number; onePick: number }
+export interface Attempt {
+  n: number
+  label: string
+  change: string
+  improvement: ImprovementTest
+  /** The same test with the pre-registered correction (felt uplift): the board's verdict rule (verdict.ts). */
+  corrected: { verdict: string; improved: boolean }
+  final?: boolean
+  diagnosis?: Record<'control' | 'fourth', Diagnosis>
+  pool?: IterationRun['pool']
+  assumed?: { first: CompareMeasures; second: CompareMeasures }
+  fix?: string
 }
 
 export type Reality = 'asIs' | 'assumed'

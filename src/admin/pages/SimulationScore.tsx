@@ -112,7 +112,8 @@ export function LiveScoreBar({ rows, shown, hi, onHi, cost, ch, name }: { rows: 
 
 /* ------------------------------------------------------------ Results: score and cost overall */
 
-export function ScoreAndCost({ d, r, onPick }: { d: SimData; r: LoopResult; onPick: (id: string) => void }) {
+/** U313: `part` splits it between the Results groups: the goal score (How the AI performed) and the cost (Cost). */
+export function ScoreAndCost({ d, r, onPick, part = 'both' }: { d: SimData; r: LoopResult; onPick: (id: string) => void; part?: 'score' | 'cost' | 'both' }) {
   const people = useMemo(() => goalByPerson(d, r), [d, r])
   const cost = useMemo(() => costSummary(d), [d])
   const total = Math.round(people.reduce((s, p) => s + p.score, 0) * 100) / 100
@@ -120,28 +121,33 @@ export function ScoreAndCost({ d, r, onPick }: { d: SimData; r: LoopResult; onPi
   const target = metric('cost-flip')!.target!
   const maxUsd = Math.max(...cost.rows.map((x) => x.usd))
   return (
-    <section aria-label="Goal score and AI cost" className="space-y-12" data-sim-scorecost>
-      <h2 className={HEAD}><Target size={12} aria-hidden="true" /> Goal score and AI cost<InfoTip label="Goal score and AI cost">{WEIGHTS_TIP} Cost: the cost model’s estimate per chapter, reused.</InfoTip></h2>
-      <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-5">
-        <Big icon={TrendingUp} label="Goal score, all" value={signed(total)} cls={tone(total)} sub={`${ahead} of ${people.length} ahead of forecast`} />
-        <Big icon={Coins} label="AI cost, all" value={usd(cost.total)} sub={`${cost.chapters} chapters built`} est />
-        <Big icon={CircleDollarSign} label="Per chapter" value={usd(cost.perChapter)} sub={`model ${usd(MODEL_PER_CHAPTER)} at 10 min`} est tip="Average over every chapter built. Simulated chapters are 3 to 8 minutes, so cheaper than the model’s 10-minute chapter." />
-        <Big icon={Target} label="Per StateFlip" value={cost.perFlip === null ? '–' : usd(cost.perFlip)} cls={cost.perFlip !== null && cost.perFlip <= target ? 'text-adm-good-ink' : 'text-adm-critical-ink'} sub={`target ${usd(target)} · model ${usd(MODEL_PER_FLIP)}`} est tip={`All ten people’s cost ÷ ${cost.flips} StateFlips reached. Target from Product goals (stage 1). The model’s ${usd(MODEL_PER_FLIP)} assumes 10-minute chapters and its own chance.`} />
-        <Big icon={CircleDollarSign} label="Per played chapter" value={usd(cost.perPlayed)} sub="built ÷ played" est />
-      </div>
-      <div className="grid gap-12 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <ul className="grid grid-cols-2 gap-8 md:grid-cols-5" aria-label="Goal score by person">
+    <section aria-label={part === 'score' ? 'Goal score' : part === 'cost' ? 'AI cost' : 'Goal score and AI cost'} className="min-w-0 space-y-12" data-sim-scorecost={part}>
+      <h2 className={HEAD}><Target size={12} aria-hidden="true" /> {part === 'score' ? `Goal score by person · ${ahead} of ${people.length} ahead of forecast` : part === 'cost' ? 'AI cost' : 'Goal score and AI cost'}<InfoTip label="Goal score and AI cost">{WEIGHTS_TIP} Cost: the cost model’s estimate per chapter, reused.</InfoTip></h2>
+      {part !== 'score' && <div className="grid grid-cols-2 gap-8 xl:grid-cols-5">
+        {part === 'both' && <Big icon={TrendingUp} label="Goal score, all" value={signed(total)} cls={tone(total)} sub={`${ahead} of ${people.length} ahead of forecast`} />}
+        <>
+          <Big icon={Coins} label="AI cost, all" value={usd(cost.total)} sub={`${cost.chapters} chapters built`} est />
+          <Big icon={CircleDollarSign} label="Per chapter" value={usd(cost.perChapter)} sub={`model ${usd(MODEL_PER_CHAPTER)} at 10 min`} est tip="Average over every chapter built. Simulated chapters are 3 to 8 minutes, so cheaper than the model’s 10-minute chapter." />
+          <Big icon={Target} label="Per StateFlip" value={cost.perFlip === null ? '–' : usd(cost.perFlip)} cls={cost.perFlip !== null && cost.perFlip <= target ? 'text-adm-good-ink' : 'text-adm-critical-ink'} sub={`target ${usd(target)} · model ${usd(MODEL_PER_FLIP)}`} est tip={`All ten people’s cost ÷ ${cost.flips} StateFlips reached. Target from Product goals (stage 1). The model’s ${usd(MODEL_PER_FLIP)} assumes 10-minute chapters and its own chance.`} />
+          <Big icon={CircleDollarSign} label="Per played chapter" value={usd(cost.perPlayed)} sub="built ÷ played" est />
+        </>
+      </div>}
+      <div className={`grid gap-12 ${part === 'both' ? 'lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]' : ''}`}>
+        {part !== 'cost' && (
+        <ul className="grid min-w-0 grid-cols-2 gap-8 md:grid-cols-5" aria-label="Goal score by person">
           {people.map((p) => (
-            <li key={p.id}>
-              <button type="button" onClick={() => onPick(p.id)} className={`${CARD} block w-full text-left hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-adm-s1`} data-sim-person-score>
+            <li key={p.id} className="min-w-0">
+              <button type="button" onClick={() => onPick(p.id)} className={`${CARD} block w-full min-w-0 text-left hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-adm-s1`} data-sim-person-score>
                 <span className="flex items-baseline justify-between gap-4 text-12"><b className="truncate text-adm-ink">{p.name}</b><span className={`tabular-nums font-semibold ${tone(p.score)}`}>{signed(p.score)}</span></span>
                 <span className="mt-4 block"><GoalScoreChart line={p.line} w={160} h={40} label={`${p.name}`} /></span>
-                <span className="mt-2 block text-11 text-adm-muted">{p.up}↑ {p.down}↓ · {p.outcome === 'flip' ? 'StateFlip' : p.outcome === 'care' ? 'safety pause' : 'stopped'}</span>
+                <span className="mt-2 block truncate text-11 text-adm-muted">{p.up}↑ {p.down}↓ · {p.outcome === 'flip' ? 'StateFlip' : p.outcome === 'care' ? 'safety pause' : 'stopped'}</span>
               </button>
             </li>
           ))}
         </ul>
-        <div className={CARD}>
+        )}
+        {part !== 'score' && (
+        <div className={`${CARD} min-w-0`}>
           <p className={HEAD}><Coins size={12} aria-hidden="true" /> Cost per person</p>
           <ul className="mt-8 space-y-4 text-12" aria-label="AI cost per person">
             {[...cost.rows].sort((a, b) => b.usd - a.usd).map((x) => (
@@ -154,6 +160,7 @@ export function ScoreAndCost({ d, r, onPick }: { d: SimData; r: LoopResult; onPi
           </ul>
           <p className="mt-6 text-11 text-adm-muted">Green = reached the StateFlip · {cost.chapters} chapters</p>
         </div>
+        )}
       </div>
     </section>
   )
