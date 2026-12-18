@@ -26,6 +26,7 @@ import { progressModel } from '../lib/progressModel'
 import { readSources } from '../lib/sourceSync'
 import { buildChatStateUrl } from './chatParams'
 import { DataSourcesV13 } from './DataSourcesV13'
+import { DataSourcesV15 } from '../v15/DataSourcesV15'
 import { NoticedV13 } from './NoticedV13'
 import { NumbersV13 } from './NumbersV13'
 import { ProgressHomeV14 } from '../v14/ProgressHomeV14'
@@ -550,7 +551,8 @@ export default function ProgressV13({
       )}
 
       {/* TAB 3 — DATA SOURCES (v2 Sanctuary with universal toggles) */}
-      {tab === 'Connect' && <DataSourcesV13 variant={2} onRequest={onRequestSource} fromChat={fromChat} />}
+      {/* v15 (U299): the list reads the AI brain's source registry; v13–v14 unchanged. */}
+      {tab === 'Connect' && (v15 ? <DataSourcesV15 onRequest={onRequestSource} fromChat={fromChat} /> : <DataSourcesV13 variant={2} onRequest={onRequestSource} fromChat={fromChat} />)}
 
       {openJourney && (
         <JourneyDetailSheet

@@ -19,6 +19,14 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-18 — Data sources in the AI brain (U299, J405)
+
+AI brain, admin and consumer (v15 only), staging:
+
+- U299 (J405): source registry, unified signals, rules, consent and `signalsForPerson` / `decideFromSignals`; v15 Progress → Data sources from the registry; Admin → Overview → Data sources (`RELEASES.brainDataSources`).
+
+Reached: `web_app` and `admin_cms` (staging). Not `web_prod`. Not `mobile_app`.
+
 ### 2026-12-17 — Fix: Simulation Board phone refused to connect on Vercel (U298, J404)
 
 Production headers (take effect wherever `vercel.json` deploys):

@@ -162,4 +162,6 @@ export const RELEASES = {
   simulationBoard: BUILD.environment !== 'production',
   /** Admin → Chapters → Bad states (U296, J402; option B): each StateFlip's difficulty and calibrated speed, its severity bands and triggers, and what still needs sign-off. Model in src/admin/data/badStates.ts. Staging only until asked. */
   badStates: BUILD.environment !== 'production',
+  /** Admin → AI brain → Data sources (U299): the business owner's data-sources brief as the brain's model (registry, unified signals, rules, consent, removed list). Model in src/admin/data/sourceRegistry.ts, signals.ts, signalRules.ts, dataConsent.ts. Staging only until asked. */
+  brainDataSources: BUILD.environment !== 'production',
 } as const

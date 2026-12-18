@@ -20,3 +20,5 @@ export { monthlyRecap, recapFromPlan, type PlayedChapter, type Recap, type Recap
 export { recommendFromPlan, INSIGHT_PLAN, type PlanRecommendation } from '../chat/proactive'
 // Design v10 (U261): helpers that only combine the exports above.
 export { sessionCautions, exampleRecap, planOutline, planLead, akpName, type SessionCaution } from './appHelpers'
+// Data sources (U299): the registry, the unified signals, consent and the decisions from signals.
+export { signalsForPerson, decideFromSignals, assertNoDiagnosis, SIGNAL_RULES, consentTransition, usableReadings, CONSENT_STATES, DATA_SOURCES, appSources, approvedSources, isNativeOnly, PRIVACY_PROMISE, SIGNALS, resolveReadings, type SourcePayloads, type Decision, type SignalInput, type Insight, type ConsentMap, type ConsentState, type DataSource, type Reading } from './dataSignals'

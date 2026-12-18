@@ -1,3 +1,4 @@
+import type { Reading } from '../signals'
 /**
  * Admin → Simulation Board (U292, J398): the typed shape of a simulation iteration's output and
  * the small selectors the page reads. The data is the real run in docs/simulation/board/v4/sim.json,
@@ -74,6 +75,13 @@ export interface Persona {
    * was made with the previous brain model, where every plan was sleep's.
    */
   badState?: PersonaBadState
+  /**
+   * Data sources (U299): the registry ids this person has connected, and a
+   * simulated series of daily signal summaries (personaSignals.ts). Optional;
+   * iterations 1 and 2 have none. Always simulated, never real data.
+   */
+  sources?: string[]
+  signals?: Reading[]
 }
 
 /** A persona's bad state for planForBadState (src/admin/data/badStatePlan.ts). */

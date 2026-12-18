@@ -718,6 +718,12 @@ Consequences:
 
 ---
 
+## 6a · External data sources (U299, J405)
+
+The business owner's brief (`docs/briefs/2026-12-17-data-sources-open-api.md`) approves seven connectors: Apple Health and Google Health Connect first, then Garmin, Fitbit, Samsung Health, Strava and Todoist. The model is in code and tested: registry `src/admin/data/sourceRegistry.ts`, unified signals and normalisers `src/admin/data/signals.ts`, rules `signalRules.ts`, consent `dataConsent.ts`, API `signalsForPerson` / `decideFromSignals` from `src/brain`. Full write-up: `docs/research/data-sources-model.md`.
+
+What you must build: a native iOS and Android app for HealthKit, Health Connect and Samsung Health (no web path exists); OAuth apps for Fitbit, Strava, Todoist (and Whoop, Google Calendar, Oura if approved); Garmin partner approval; webhooks and scheduled sync feeding a worker that runs the normalisers and stores only daily summaries (`Reading`: signal, value, day, source, syncedAt); per-source consent (not connected, connected, paused, disconnected, deleted) the brain checks before every read. Never store raw samples, task text or event titles. Field names for Garmin and Samsung in `signals.ts` are illustrative until checked against the partner documentation.
+
 ## 7 · Privacy, consent and the things a lawyer will ask about
 
 This is a **mental-health product**. Four items are already live decisions in
