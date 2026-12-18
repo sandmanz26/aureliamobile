@@ -1,0 +1,47 @@
+commit 47b8654918c97facc8812b452f92c98b1b8a577e
+Author: Claude <noreply@anthropic.com>
+Date:   Fri Dec 18 00:58:23 2026 +0000
+
+    Allow same-origin framing so the Simulation Board phone loads (U298, J404)
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 69fe22c..d25b340 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -221,6 +221,13 @@ into. New code goes through it:
+ 
+ ## The things that will mislead you
+ 
++**Framing is same-origin only, and the Simulation Board phone depends on it.**
++`vercel.json` sends `X-Frame-Options: SAMEORIGIN` and CSP `frame-ancestors 'self'`.
++`/admin/simulation` shows its phone as an iframe of `/__sim/chat.html`; with `DENY` /
++`'none'` the deployed site says "refused to connect" while local dev (no such headers)
++works fine. Do not tighten them back without removing the iframe. No other site may
++frame Aurelia, and none can today.
++
+ **Everything is mock data and it is meant to look real.** `src/lib/` holds 26
+ sessions, two challenges, a notification feed and six signal sources. The figures
+ in them — play counts, "−43% stress" — are invented. They are deliberately
+diff --git a/vercel.json b/vercel.json
+index f6faed0..cae59eb 100644
+--- a/vercel.json
++++ b/vercel.json
+@@ -14,13 +14,13 @@
+       "headers": [
+         { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" },
+         { "key": "X-Content-Type-Options", "value": "nosniff" },
+-        { "key": "X-Frame-Options", "value": "DENY" },
++        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
+         { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload" },
+         {
+           "key": "Content-Security-Policy",
+-          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://images.unsplash.com; media-src 'self'; connect-src 'self' https://images.unsplash.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
++          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://images.unsplash.com; media-src 'self'; connect-src 'self' https://images.unsplash.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+         }
+       ]
+     }
