@@ -8,8 +8,15 @@ import type { Chapter, Persona } from './simulation'
  * Simulation Board (U308, J414): the pipelined evaluation loop, one chapter at a time.
  *
  *   predict (analysis.ts) → act (the chapter is built and offered) → score (goalScore.ts, against the forecast)
- *   → update the weights (akpWeights.ts: every AKP in the chapter, every agent per moment it asked for)
+ *   → update the weights (akpWeights.ts: the lead AKP by the credit rule below, every agent per moment it asked for)
  *   → the next choice reads the updated weights.
+ *
+ * Credit rule (U309, J415; the product owner): by default a chapter's score is no longer split equally over every AKP in
+ * it. The LEAD AKP alone is credited, and only with the outcomes that follow it and that a practice can plausibly
+ * move: the mood change on the check-in after it (against the forecast) and whether the next chapter is played
+ * (against the forecast). Supporting AKPs (voice, music, image, tweaks, experiments) get a small labelled share
+ * (SUPPORT_SHARE). Replies, taps and change-sheet moments no longer feed AKP weights (agents still learn from them).
+ * The old rule stays available as 'equal-split' so the board can show before and after; nothing else changed.
  *
  * This file is shared by the generator (docs/simulation/board/series-b/iteration1/simulate.mjs loads it to run the
  * learned-weights variant, where the next choice really reads the weights) and by the board (to rank the AKPs and
@@ -50,6 +57,43 @@ export function chapterCredit(p: Run, ch: number): ChapterCredit {
   return { ch, points: r2(pts.reduce((s, x) => s + x.points, 0)), moments: pts.length, lead: lead ? { id: lead.id, name: lead.name } : null, akps: akpsOfChapter(c), agents: pts }
 }
 
+/** How a scored chapter's points reach the AKP weights. */
+export type CreditRule = 'lead-only' | 'equal-split'
+export const DEFAULT_CREDIT: CreditRule = 'lead-only'
+/** ASSUMPTION (set before looking, not tuned): a supporting AKP gets a quarter of the lead's credit. */
+export const SUPPORT_SHARE = 0.25
+export const CREDIT_LABEL: Record<CreditRule, string> = {
+  'lead-only': 'Lead AKP only: mood change after it + next chapter played (supporting AKPs × 0.25)',
+  'equal-split': 'Equal split: the chapter’s whole ± score to every AKP in it (U308)',
+}
+
+/** One credit given to one AKP in one learning step (lead-only rule). */
+export interface CreditEvent { id: string; name: string; points: number; part: 'mood' | 'next-play'; role: 'lead' | 'support'; ch: number }
+
+/**
+ * The lead-only credit of chapter `ch`: the mood part of its own check-in goes to its lead (if played and rated), and
+ * the engagement part of its play moment goes to the lead of the last chapter played before it (whether the person
+ * came back for this one). Supporting AKPs of the same chapter get SUPPORT_SHARE of the same points.
+ */
+export function leadCredit(p: Run, ch: number): CreditEvent[] {
+  const c = p.chapters.find((x) => x.n === ch)
+  if (!c) throw new Error(`no chapter ${ch} for ${p.id}`)
+  const preds = predictSequence(engagementsOf({ id: p.id, chapters: p.chapters.filter((x) => x.n <= ch) } as Persona)).filter((x) => x.chapter === ch)
+  const out: CreditEvent[] = []
+  const give = (chap: Chapter, points: number, part: CreditEvent['part']) => {
+    const lead = chap.akps.find((k) => k.src === 'lead' && k.id)
+    if (!lead) return
+    out.push({ id: lead.id, name: lead.name, points: r2(points), part, role: 'lead', ch: chap.n })
+    for (const k of akpsOfChapter(chap)) if (k.id !== lead.id) out.push({ id: k.id, name: k.name, points: r2(points * SUPPORT_SHARE), part, role: 'support', ch: chap.n })
+  }
+  const play = preds.find((x) => x.kind === 'play')
+  const prev = [...p.chapters].filter((x) => x.n < ch && x.play.ok).at(-1)
+  if (play && prev) give(prev, momentScore(play).parts.engagement, 'next-play')
+  const ck = preds.find((x) => x.kind === 'checkin' && x.moodDelta != null)
+  if (ck && c.play.ok) give(c, momentScore(ck).parts.mood, 'mood')
+  return out
+}
+
 export interface TraceStep { step: number; person: string; ch: number; points: number; moved: number; top: string[] }
 
 /** The weights the loop has learned so far, and a trace of every step (for velocity and the charts). */
@@ -57,18 +101,27 @@ export class Learner {
   readonly akps = new WeightBook('akp')
   readonly agents = new WeightBook('agent')
   readonly trace: TraceStep[] = []
+  readonly rule: CreditRule
+  constructor(rule: CreditRule = DEFAULT_CREDIT) { this.rule = rule }
 
-  /** Score one finished chapter and update every AKP in it and every agent that asked something in it. */
+  /**
+   * Score one finished chapter: update the AKPs by the credit rule and every agent that asked something in it.
+   * 'lead-only' (default): the lead AKP with the outcomes that follow it (leadCredit); 'equal-split' (U308): every AKP in
+   * the chapter with the chapter's whole score.
+   */
   learn(p: Run, ch: number): ChapterCredit {
     const credit = chapterCredit(p, ch)
     if (!credit.moments) return credit
+    const events = this.rule === 'equal-split'
+      ? credit.akps.map((k) => ({ id: k.id, name: k.name, points: credit.points }))
+      : leadCredit(p, ch)
     let moved = 0
-    for (const k of credit.akps) {
+    for (const k of events) {
       const before = this.akps.has(k.id) ? mean(this.akps.get(k.id)) : 0.5
-      moved += Math.abs(mean(this.akps.update(k.id, k.name, credit.points)) - before)
+      moved += Math.abs(mean(this.akps.update(k.id, k.name, k.points)) - before)
     }
     for (const a of credit.agents) this.agents.update(a.name, a.name, a.points)
-    this.trace.push({ step: this.trace.length + 1, person: p.id, ch, points: credit.points, moved: Math.round((moved / Math.max(1, credit.akps.length)) * 10000) / 10000, top: topIds(this.akps.all()) })
+    this.trace.push({ step: this.trace.length + 1, person: p.id, ch, points: credit.points, moved: Math.round((moved / Math.max(1, events.length)) * 10000) / 10000, top: topIds(this.akps.all()) })
     return credit
   }
 }
@@ -77,8 +130,8 @@ export class Learner {
 export const topIds = (ws: Weight[], k = 3) => rank(ws.filter((w) => w.n >= 2)).slice(0, k).map((w) => w.id)
 
 /** Learn over a whole run: people in list order, chapters in order (in real use people overlap; here they queue). */
-export function learnRun(personas: Run[]): Learner {
-  const L = new Learner()
+export function learnRun(personas: Run[], rule: CreditRule = DEFAULT_CREDIT): Learner {
+  const L = new Learner(rule)
   for (const p of personas) for (const c of p.chapters) L.learn(p, c.n)
   return L
 }

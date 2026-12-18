@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { mean } from '../../../brain/akpWeights'
-import { learnRun, responsiveness, chapterCredit } from './learningLoop'
-import { NO_BLOCK, causalNetwork, committedRun, meanLeadResponse, pickStats, rankRows, runStats, toWeights, type VariantFile } from './learning'
+import { SUPPORT_SHARE, learnRun, leadCredit, responsiveness, chapterCredit } from './learningLoop'
+import { NO_BLOCK, beatsRandom, causalNetwork, committedRun, meanLeadResponse, paired, pickStats, quantile, rankRows, runStats, seedBand, signTest, toWeights, type VariantFile } from './learning'
 import type { SimData } from './simulation'
 
 const d = JSON.parse(readFileSync(resolve(__dirname, 'seriesB-iteration1.json'), 'utf8')) as SimData
@@ -54,7 +54,8 @@ describe('the learned-weights variant against its control (U308)', () => {
     for (const arm of [v.control, v.variant]) {
       const L = learnRun(arm.personas as never)
       const re = new Map(L.akps.all().map((w) => [w.id, mean(w)]))
-      for (const w of arm.weights.akps) expect(re.get(w.id), w.id).toBe(mean(w))
+      // a candidate the variant looked at but never credited stays at the prior (0.5) and is absent from a re-learn
+      for (const w of arm.weights.akps) expect(re.get(w.id) ?? 0.5, w.id).toBe(mean(w))
       expect(L.trace.length).toBe(arm.trace.length)
     }
   })
@@ -92,5 +93,58 @@ describe('the learned-weights variant against its control (U308)', () => {
     const one = causalNetwork(d.personas, [], 'arjun')
     expect(one.nodes.filter((n) => n.col === 0)).toHaveLength(1)
     expect(one.nodes.some((n) => n.id === NO_BLOCK) || one.edges.length > 0).toBe(true)
+  })
+})
+
+describe('lead-only credit (U309)', () => {
+  it('credits the lead with the mood after it and the previous played lead with this chapter’s play; supporting AKPs a quarter', () => {
+    const p = d.personas.find((x) => x.id === 'tomas')!
+    for (const c of p.chapters.slice(1, 6)) {
+      const ev = leadCredit(p, c.n)
+      const leads = ev.filter((e) => e.role === 'lead')
+      expect(leads.length).toBeLessThanOrEqual(2)
+      for (const e of ev.filter((x) => x.role === 'support')) {
+        const lead = leads.find((l) => l.part === e.part)!
+        expect(e.points).toBeCloseTo(lead.points * SUPPORT_SHARE, 1)
+      }
+      const play = leads.find((e) => e.part === 'next-play')
+      if (play) expect(play.ch).toBeLessThan(c.n)
+      const mood = leads.find((e) => e.part === 'mood')
+      if (mood) expect(mood.ch).toBe(c.n)
+    }
+  })
+
+  it('the equal-split rule still reproduces U308’s ranking (before / after stays honest)', () => {
+    const before = rankRows(learnRun(d.personas, 'equal-split').akps.all())
+    expect(before[0].name).toBe('Relaxation Routines')
+    expect(before[0].weight).toBeCloseTo(0.74, 2)
+  })
+})
+
+describe('many seeds (U309)', () => {
+  const rows = v.seeds!.rows
+  it('runs 20 seeds, the committed one first, the null check holding under every seed', () => {
+    expect(rows).toHaveLength(20)
+    expect(rows[0].seed).toBe('iter1')
+    expect(rows.every((r) => r.nullCheck === 10)).toBe(true)
+    // seed iter1 with the equal split is U308's variant exactly
+    expect(rows[0].variantEqual.topShare).toBe(v.variantEqual!.topShare)
+    expect(v.variantEqual!.topShare).toBeCloseTo(0.297, 3)
+    expect(rows[0].variant.topShare).toBe(pickStats(v.variant, v.assumption.table).topShare)
+  })
+
+  it('bands, paired counts and the sign test', () => {
+    expect(quantile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 0.1)).toBe(1)
+    expect(quantile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 0.9)).toBe(9)
+    expect(signTest(10, 10)).toBe(1)
+    expect(signTest(15, 5)).toBeCloseTo(0.041, 3)
+    const b = seedBand(rows, 'control', (m) => m.flip)
+    expect(b.values).toHaveLength(20)
+    expect(b.lo).toBeLessThanOrEqual(b.median)
+    expect(b.median).toBeLessThanOrEqual(b.hi)
+    const p = paired(rows, 'variant', 'control', (m) => m.uplift)
+    expect(p.better + p.worse + p.same).toBe(20)
+    const br = beatsRandom(rows, 'variant')
+    expect(br.of).toBe(20)
   })
 })

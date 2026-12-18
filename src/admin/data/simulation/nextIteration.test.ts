@@ -15,7 +15,7 @@ describe('Next iteration (U307)', () => {
     expect(now.outcomes).toBe('2/4/4')
   })
   it('tests one change in Iteration 2; the rest are later or someone else’s decision', () => {
-    expect(NEXT_PLAN.filter((x) => x.when === 'Iteration 2')).toHaveLength(1)
+    expect(NEXT_PLAN.filter((x) => x.when === 'Iteration 2nd')).toHaveLength(1)
     for (const x of NEXT_PLAN) expect(x.detail.length).toBeGreaterThan(x.short.length)
   })
 })

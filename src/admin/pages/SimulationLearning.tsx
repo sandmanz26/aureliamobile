@@ -32,7 +32,6 @@ import {
   NO_BLOCK,
   causalNetwork,
   committedRun,
-  loadVariant,
   meanLeadResponse,
   pickStats,
   rankRows,
@@ -44,11 +43,14 @@ import {
   type RunStats,
   type VariantFile,
 } from '../data/simulation/learning'
-import { RESP_MOOD, RESP_PLAY, RESP_SHARED } from '../data/simulation/learningLoop'
+import { RESP_MOOD, RESP_PLAY, RESP_SHARED, SUPPORT_SHARE } from '../data/simulation/learningLoop'
 import { MODEL_PER_CHAPTER, signed, usd } from '../data/simulation/sessionScore'
 import type { SimData } from '../data/simulation/simulation'
 import { Big } from './SimulationScore'
 import { InfoTip } from './SimulationInfoTip'
+import { CreditChange, MultiSeed } from './SimulationSeeds'
+import { Mod, NotMeasured } from './SimulationRegistry'
+import { beatsRandom, paired } from '../data/simulation/learning'
 
 /**
  * Simulation Board (U308, J414): velocity and density (Results), the Learning tab (variant vs control, the ranking of
@@ -178,19 +180,20 @@ export function VelocityDensity({ d }: { d: SimData }) {
 type RunId = 'run' | 'control' | 'variant'
 const RUN_LABEL: Record<RunId, string> = { run: 'As run', control: 'Control', variant: 'Variant' }
 const RUN_TIP: Record<RunId, string> = {
-  run: 'Series B · Iteration 1 as committed: no reaction depends on which AKP leads a chapter. Weights are learned over it but read by nothing.',
+  run: 'Iteration 1st as committed: no reaction depends on which AKP leads a chapter. Weights are learned over it but read by nothing.',
   control: 'The playbook’s own lead AKPs (plan + check-in swaps), with the assumed response per person and AKP switched on. Weights are learned, read by nothing.',
   variant: 'Same people, seed and assumed response; at every chapter the lead AKP is chosen by Thompson sampling from the learned weights.',
 }
 
-export function LearningTab({ d }: { d: SimData }) {
+export function LearningTab({ d, load }: { d: SimData; load?: () => Promise<VariantFile> }) {
   const [v, setV] = useState<VariantFile | null>(null)
   const [err, setErr] = useState(false)
   useEffect(() => {
     let live = true
-    loadVariant().then((x) => { if (live) setV(x) }, () => { if (live) setErr(true) })
+    load?.().then((x) => { if (live) setV(x) }, () => { if (live) setErr(true) })
     return () => { live = false }
-  }, [])
+  }, [load])
+  if (!load) return <NotMeasured className="mt-16" label="Learned-weights variant" />
   if (err) return <p className="mt-16 text-13 text-adm-critical-ink">The variant could not be loaded.</p>
   if (!v) return <p className="mt-16 text-13 text-adm-muted">Loading the learned-weights variant…</p>
   return <Learning d={d} v={v} />
@@ -212,19 +215,31 @@ function Learning({ d, v }: { d: SimData; v: VariantFile }) {
   const [who, setWho] = useState('all')
   const flipsDiff = stats.variant.outcomes.flip - stats.control.outcomes.flip
   const better = picks.topShare > picks.randomTopShare + 0.05
+  const seeds = v.seeds?.rows ?? []
+  const many = seeds.length ? { top: beatsRandom(seeds, 'variant'), up: paired(seeds, 'variant', 'control', (m) => m.uplift), fl: paired(seeds, 'variant', 'control', (m) => m.flip), eq: paired(seeds, 'variant', 'variantEqual', (m) => m.chosen) } : null
   return (
     <div className="mt-16 space-y-24" data-sim-learning>
       <section aria-label="What this variant is" className="rounded-12 border border-adm-warning/60 bg-adm-warning/10 px-14 py-12">
         <p className="flex items-center gap-6 text-14 font-semibold text-adm-ink"><FlaskConical size={16} aria-hidden="true" /> Variant: agents pick AKPs by learned weight<span className="ml-auto rounded-full bg-adm-warning/25 px-8 py-1 text-11 font-medium">Simulated · separate run</span></p>
         <ul className="mt-6 grid gap-6 text-13 text-adm-ink-2 lg:grid-cols-3">
-          <li className="flex gap-6"><Shuffle size={14} className="mt-2 shrink-0 text-adm-muted" aria-hidden="true" /><span>Same 10 people, plans, data and seed. Each chapter’s lead AKP is picked by rank, with a little exploration.</span></li>
+          <li className="flex gap-6"><Shuffle size={14} className="mt-2 shrink-0 text-adm-muted" aria-hidden="true" /><span>Same 10 people, plans, data and seed. Each chapter’s lead AKP is picked by rank, with a little exploration. Credit goes to the <b>lead AKP only</b>.<InfoTip label="Credit">{v.credit?.label ?? ''}. Before this (U308) every AKP in a chapter got the chapter’s whole ± score.</InfoTip></span></li>
           <li className="flex gap-6"><CircleCheck size={14} className="mt-2 shrink-0 text-adm-good-ink" aria-hidden="true" /><span>Null check: with today’s persona rules no reaction depends on the AKP, so the variant ends identically for <b>{v.nullCheck.same} of {v.nullCheck.of}</b> people.<InfoTip label="Null check">{v.nullCheck.note} {v.nullCheck.leadsChanged} chapters were led by another AKP and nothing moved. To give the learning something to find, both arms below add an assumed response per person and AKP, hidden from the brain.</InfoTip></span></li>
           <li className="flex gap-6"><CircleAlert size={14} className="mt-2 shrink-0 text-adm-serious-ink" aria-hidden="true" /><span>The response is <b>our assumption</b>: the weights can only re-find it. This shows the learning machine works, not that any practice helps.<InfoTip label="Assumed response">{v.assumption.note} Mood: {RESP_MOOD} × r per chapter. Play: {RESP_PLAY} × r on the next chapter. Shared part {RESP_SHARED * 100}%.</InfoTip></span></li>
         </ul>
       </section>
 
+      {many && (
+        <p className="rounded-12 border border-adm-line bg-adm-surface px-14 py-10 text-13 leading-[1.5] text-adm-ink" data-sim-seeds-verdict>
+          <b>Honest read, {seeds.length} seeds:</b> picks beat random in <b>{many.top.seeds} of {many.top.of}</b> seeds (p {many.top.p}); mood uplift beat the control in <b>{many.up.better} of {seeds.length}</b> (p {many.up.p}); StateFlips more in {many.fl.better}, fewer in {many.fl.worse}, same in {many.fl.same} (p {many.fl.p}, {many.fl.p <= 0.05 ? 'a real difference' : 'not a clear difference'}). Lead-only against equal split: better picks in {many.eq.better}, worse in {many.eq.worse} (p {many.eq.p}){many.eq.p > 0.05 ? ': the credit change itself made no clear difference; the single seed’s 30% was mostly that seed' : ''}. All of it under our assumed response.
+        </p>
+      )}
+
+      <Mod id="multiSeed"><MultiSeed v={v} /></Mod>
+
+      <CreditChange v={v} picks={picks} />
+
       <section aria-label="Variant against control" className="space-y-12" data-sim-variant>
-        <h2 className={HEAD}><FlaskConical size={12} aria-hidden="true" /> Variant vs control<InfoTip label="Variant vs control">Control and variant share the same assumed response; only the choice of lead AKP differs. “As run” is the committed iteration (no assumed response), shown for reference: compare control with variant.</InfoTip></h2>
+        <h2 className={HEAD}><FlaskConical size={12} aria-hidden="true" /> Variant vs control · seed iter1<InfoTip label="Variant vs control">Control and variant share the same assumed response; only the choice of lead AKP differs. “As run” is the committed iteration (no assumed response), shown for reference: compare control with variant.</InfoTip></h2>
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           <CompareTable stats={stats} />
           <div className="space-y-8">
@@ -236,16 +251,17 @@ function Learning({ d, v }: { d: SimData; v: VariantFile }) {
             </div>
             <p className={`${CARD} text-13 leading-[1.5] text-adm-ink`} data-sim-verdict>
               <b>Honest read:</b> the variant reached the StateFlip for {stats.variant.outcomes.flip}, the control for {stats.control.outcomes.flip} ({flipsDiff === 0 ? 'no difference' : `${signed(flipsDiff)}`}).{' '}
-              {better ? 'Its picks beat random, so the weights found part of the assumed response.' : `Its picks were no better than random (${Math.round(picks.topShare * 100)}% vs ${Math.round(picks.randomTopShare * 100)}%): about ${picks.choices} choices over 10 people are too few, and a chapter’s ± score mixes the practice with everything else in it.`}{' '}
-              The machine runs: weights move, ranks change, velocity is measurable.
+              {better ? `Its picks beat random in this seed (${Math.round(picks.topShare * 100)}% vs ${Math.round(picks.randomTopShare * 100)}%), so the weights found part of the assumed response.` : `In this one seed its picks were no better than random (${Math.round(picks.topShare * 100)}% vs ${Math.round(picks.randomTopShare * 100)}%): about ${picks.choices} choices over 10 people are few.`}{' '}
+              One seed is one draw: read the {seeds.length || 'many'}-seed bands above before quoting it.
             </p>
           </div>
         </div>
       </section>
 
+      <Mod id="ranking">
       <section aria-label="Ranking of AKPs and agents" className="space-y-12" data-sim-ranking>
         <div className="flex flex-wrap items-center gap-12">
-          <h2 className={HEAD}><Trophy size={12} aria-hidden="true" /> Ranking · learned weights<InfoTip label="Ranking">Weight 0–1 from the ± goal score of the moments each took part in; 0.5 = no evidence. Minus counts {NEG_WEIGHT}×, plus {POS_WEIGHT}× (assumption). Band = 90% of where the weight could be. AKPs learn once per chapter they were in; agents once per moment they asked for. With minus heavier, something whose moments balance out sits below 0.5: read it as a rank, not a chance.</InfoTip></h2>
+          <h2 className={HEAD}><Trophy size={12} aria-hidden="true" /> Ranking · learned weights<InfoTip label="Ranking">Weight 0–1 from the ± goal score of the moments each took part in; 0.5 = no evidence. Minus counts {NEG_WEIGHT}×, plus {POS_WEIGHT}× (assumption). Band = 90% of where the weight could be. AKPs: the lead AKP learns from the mood change after it and whether the next chapter was played; supporting AKPs get {SUPPORT_SHARE} of that. Agents learn once per moment they asked for. With minus heavier, something whose moments balance out sits below 0.5: read it as a rank, not a chance.</InfoTip></h2>
           <Seg label="Run" value={rk} onChange={setRk} options={(['variant', 'control', 'run'] as RunId[]).map((id) => ({ id, label: RUN_LABEL[id] }))} />
           <InfoTip label={RUN_LABEL[rk]}>{RUN_TIP[rk]}</InfoTip>
         </div>
@@ -255,7 +271,9 @@ function Learning({ d, v }: { d: SimData; v: VariantFile }) {
         </div>
         <WeightPaths rows={rankRows(weights[rk].akps, 3).slice(0, 5)} />
       </section>
+      </Mod>
 
+      <Mod id="causalNetwork">
       <section aria-label="Causal network of AKPs" className="space-y-12" data-sim-network>
         <div className="flex flex-wrap items-center gap-12">
           <h2 className={HEAD}><Network size={12} aria-hidden="true" /> Causal network<InfoTip label="Causal network">Bad state → the AKPs played chapters used (lead practice and tweaks) → the building block each maps to (our mapping, as on the per-session Wellness Map) → the good states the Wellness Map links it to. Line colour and thickness = the AKP’s learned weight (green above 0.5, red below). Association in the simulation, not proven cause.</InfoTip></h2>
@@ -269,6 +287,7 @@ function Learning({ d, v }: { d: SimData; v: VariantFile }) {
         </div>
         <CausalNet personas={runs[nk].personas} weights={weights[nk].akps} only={who === 'all' ? undefined : who} />
       </section>
+      </Mod>
     </div>
   )
 }
@@ -455,7 +474,7 @@ const STEPS: { icon: LucideIcon; title: string; line: string; file: string }[] =
   { icon: Workflow, title: 'Act', line: 'Build the chapter with the chosen lead AKP; agents ask.', file: 'the chapter' },
   { icon: Bot, title: 'Observe', line: 'The person plays, answers, rates (or not).', file: 'the persona' },
   { icon: Sigma, title: 'Score', line: '± points: what happened vs the forecast.', file: 'Goal score' },
-  { icon: Scale, title: 'Update weights', line: 'Minus heavy, plus light, for every AKP and agent.', file: 'Learned weights' },
+  { icon: Scale, title: 'Update weights', line: 'Minus heavy, plus light: lead AKP and agents.', file: 'Learned weights' },
   { icon: Dices, title: 'Choose next', line: 'Rank the candidates, draw, pick the best draw.', file: 'Thompson sampling' },
 ]
 
@@ -525,7 +544,8 @@ export function LoopMathTab() {
       <section aria-label="The math, step by step" className="grid gap-12 md:grid-cols-2 xl:grid-cols-3">
         <MathCard icon={Target} title="1 · Predict" line="Chance of yes = prior, pulled toward what this person did." formula={`P = (${PRIOR_WEIGHT} × prior + yes) ÷ (${PRIOR_WEIGHT} + asked)\nmood = (${MOOD_PRIOR_WEIGHT} × ${MOOD_PRIOR} + Σ changes) ÷ (${MOOD_PRIOR_WEIGHT} + check-ins)`} tip={`Beta–Bernoulli with a prior worth ${PRIOR_WEIGHT} observations (assumption). Priors: ${pri}.`} />
         <MathCard icon={Sigma} title="2 · Score" line="Each moment: what happened minus what was forecast." formula={`points = weight × (outcome − P)\n       + clamp(mood − forecast, ±${MOOD_CAP})\nweights: play ${SCORE_WEIGHTS.play}, answer ${SCORE_WEIGHTS['reply-typed']}, tap ${SCORE_WEIGHTS['reply-chips']}, rate ${SCORE_WEIGHTS.checkin}, change ${SCORE_WEIGHTS.suggestion}`} tip="The goal score. Above 0 = better than forecast. Assumed weights, never tuned." />
-        <MathCard icon={Scale} title="3 · Minus heavy, plus light" line={`A minus moves a weight ${NEG_WEIGHT / POS_WEIGHT}× as far as the same plus.`} formula={`a += ${POS_WEIGHT} × max(points, 0) ÷ ${POINTS_PER_OBS}\nb += ${NEG_WEIGHT} × max(−points, 0) ÷ ${POINTS_PER_OBS}`} tip={`The business owner’s rule. ${POINTS_PER_OBS} goal points count as one observation (assumption). AKPs update once per chapter they were in, with the chapter’s points; agents once per moment they asked for.`} />
+        <MathCard icon={Scale} title="3 · Minus heavy, plus light" line={`A minus moves a weight ${NEG_WEIGHT / POS_WEIGHT}× as far as the same plus.`} formula={`a += ${POS_WEIGHT} × max(points, 0) ÷ ${POINTS_PER_OBS}\nb += ${NEG_WEIGHT} × max(−points, 0) ÷ ${POINTS_PER_OBS}`} tip={`The business owner’s rule. ${POINTS_PER_OBS} goal points count as one observation (assumption). Credit (U309): the lead AKP gets the mood part of the check-in after it and the play part of the next chapter; supporting AKPs × ${SUPPORT_SHARE}; agents once per moment they asked for.`} />
+        <MathCard icon={Target} title="3b · Credit · lead AKP only" line="Only outcomes a practice can move, only to the practice that led." formula={`lead(ch)      += clamp(mood − forecast, ±${MOOD_CAP})   check-in after ch\nlead(last played) += ${SCORE_WEIGHTS.play} × (played − P)        next chapter\nsupporting AKPs   += ${SUPPORT_SHARE} × the same`} tip="Before (U308) the chapter’s whole ± score went to every AKP in it, replies and taps included: a weak signal. The share for supporting AKPs is an assumption, set before looking." />
         <MathCard icon={Gauge} title="4 · Weight and uncertainty" line="Start at 0.5; evidence narrows the band." formula={`start  Beta(${PRIOR_A}, ${PRIOR_B})  → 0.5\nweight = a ÷ (a + b)\nsd     = √(a·b ÷ ((a+b)² (a+b+1)))\nband   = weight ± 1.645 × sd   (90%)`} tip="A Beta posterior: the standard way to learn a rate from successes and failures. Trend = change over the last 5 updates." />
         <MathCard icon={Dices} title="5 · Choose (bandit)" line="Draw a plausible weight per candidate; the best draw leads." formula={`draw = weight + sd × z     z ~ Normal(0, 1)\npick = the candidate with the highest draw`} tip="Thompson sampling, a standard multi-armed bandit method. Thin evidence = wide draws = sometimes a lower-ranked AKP is tried (exploration). z from two seeded numbers (Box–Muller), so the run repeats exactly. Normal approximation to the Beta." />
         <MathCard icon={TrendingUp} title="6 · Velocity" line="How fast things converge, per chapter." formula={`goal     = slope of running goal score vs chapter\naccuracy = −10 × slope of Brier per 5-chapter band\nweights  = mean |Δweight| per chapter,\n           first third → last third`} tip="Least-squares slopes. Settled = the step after which the top 3 AKPs (2+ updates) stop changing." />
@@ -554,10 +574,10 @@ export function LoopMathTab() {
           <p className={HEAD}><BookOpen size={12} aria-hidden="true" /> Limits · read before quoting</p>
           <ul className="mt-8 space-y-4 text-13 text-adm-ink-2">
             <li>Simulated people: the weights re-learn our own assumption, not a real effect.</li>
-            <li>A chapter’s ± score mixes the practice with replies, taps and plays: the AKP signal is weak.</li>
-            <li>10 people and about 100 chapters: one seed, no variance bands yet.</li>
+            <li>The credit reads the same two channels the assumed response moves (mood, next play): that is the product owner’s rule, not a tuning; it is why the response can be found at all.</li>
+            <li>10 people and about 100 chapters per seed; 20 seeds give the bands, not 20 new populations of people.</li>
             <li>With minus heavier, a weight below 0.5 can mean “balanced”, not “harmful”: read the rank.</li>
-            <li>Every AKP in a chapter gets the same credit; who did what inside a chapter is not separated.</li>
+            <li>Lead-only credit still cannot separate the lead from the voice, music and image played with it (they get a fixed {SUPPORT_SHARE}).</li>
             <li>Association, not cause. A practice, dose or safety change still needs a person to decide.</li>
           </ul>
         </div>

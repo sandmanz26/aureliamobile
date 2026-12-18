@@ -1,6 +1,8 @@
 # Simulation board (J390, J391, J392, J393, J394, J395, J396, J397)
 
-**Restarted 18 Dec 2026 (J406, U300): the current run is Series B · Iteration 1, in [`series-b/iteration1/`](series-b/iteration1/README.md)** (baseline, data sources as the new input). Everything below, iteration 1 (`v4/`) and iteration 2 (`iteration2/`), is **Series A (archived)**: kept unchanged and still reachable on `/admin/simulation` under "Archived · Series A".
+**Naming (J415, product owner): the run recorded until 18 Dec as "Series B · Iteration 1" is shown everywhere as "Iteration 1st"** (the next is "Iteration 2nd"). Ids and files keep the old name so nothing breaks: id `series-b-iteration-1`, folder `series-b/iteration1/`, `seriesB-iteration1*.json`; old strings inside the committed JSON pass through `displayRunName` before they are shown.
+
+**Restarted 18 Dec 2026 (J406, U300): the current run is Series B · Iteration 1 (now "Iteration 1st"), in [`series-b/iteration1/`](series-b/iteration1/README.md)** (baseline, data sources as the new input). Everything below, iteration 1 (`v4/`) and iteration 2 (`iteration2/`), is **Series A (archived)**: kept unchanged and still reachable on `/admin/simulation` under "Archived · Series A".
 
 **Version 4 (current, J393) is in [`v4/`](v4/README.md).** Versions 3 (the 10 hand-written persona chats below) and 2 (the canvas) are superseded and kept for the record.
 
@@ -40,6 +42,42 @@ Board tabs now: `?tab=results|simulation|learning|data|next|math`. Rules for thi
    them for reference.
 4. **Report the difference honestly, including none or worse** (iteration 1's variant: 2 StateFlips vs the control's 4;
    picks no better than random). Never tune weights, priors or the assumption after looking.
+
+## Lead-only credit and many seeds (J415 / U309)
+
+- **Credit rule:** a chapter's score no longer goes to every AKP in it. The **lead AKP** alone is credited with the
+  outcomes that follow it: the mood part of the check-in after it, and the play part of the next chapter (credited to
+  the lead of the last chapter played). Supporting AKPs get `SUPPORT_SHARE` = 0.25 of that (assumption, set before
+  looking). Replies, taps and change-sheet moments teach only the agents. `Learner(rule)` keeps `'equal-split'` (U308)
+  for before / after. Minus × 2, plus × 1 unchanged.
+- **Seeds:** the generator re-runs the run, the null check, the control, the variant (lead only) and the variant (equal
+  split) under 20 seeds (`iter1` first, then `seed-02` … `seed-20`): every roll is re-drawn (replies, plays, the
+  assumed response table, the Thompson draws); people, plans, playbook, data sources and rules stay. The null check must
+  hold under every seed or the generator throws. Measures per arm and seed go to `variant.json` → `seeds.rows`; the
+  board shows a median, a 10–90% band and a dot per seed, with a two-sided sign test for "better in k of 20".
+- **Result (honest):** picks beat random in 17 of 20 seeds (p 0.003; median 40% vs 32%); mood uplift beat the control in
+  15 of 20 (p 0.019); StateFlips more in 8, fewer in 5, same in 7 (p 0.58, no clear difference). Lead-only vs the old
+  equal split: better picks in 10 seeds, worse in 10: **the credit change itself made no clear difference**; U308's
+  "no better than random" was mostly the one seed (equal split beats random in 14 of 20). All under our own assumption.
+
+## Adding an iteration (registry, J415 / U309)
+
+The board renders from the registry in `src/admin/data/simulation/simulation.ts`; a new iteration plugs in without
+rewriting the board:
+
+1. **Generate its data** (its own folder under `series-b/` or a new one, its own generator with `--check`), and copy the
+   JSON to `src/admin/data/simulation/<id>.json`.
+2. **Add an entry to `ITERATIONS`** (newest first to make it the default): `id`, `label` ("Iteration 2nd"), `ran`,
+   `model`, `detail`, `load` (lazy `?raw` import), `variant` if it ran a learning variant, and what it measures:
+   `modules` (sections from `MODULES`), `metrics` (ids from `src/brain/metrics.ts` METRICS) and `values` (ids from
+   `iterationValues.ts` VALUES).
+3. **Something new?** A new headline number = one entry in `VALUES` (`iterationValues.ts`: id, label, icon, tip, `read(d)`)
+   plus its id in the iteration's `values`. A new metric = one entry in `METRICS` plus its id in `metrics`. A new
+   section = one key in `MODULES` (label, tab, since), its component wrapped in `<Mod id="…">` where it belongs, and the
+   id in `modules`. A new tab = one id in `SimTab` / `TAB_ORDER` and its label and icon in the page's `TAB_META`.
+4. **Older iterations need no change:** a value, metric, section or tab they do not declare shows "not measured in this
+   iteration" (values and sections), a "not measured" mark (metrics), or "not measured in Iteration 1st" (a whole tab).
+5. Tests: `iterationRegistry.test.ts` checks every declared id exists; the page test plugs in a probe iteration.
 
 ## Persona voice (standing rule, J411 / U305)
 

@@ -45,7 +45,7 @@ describe('Series B · Iteration 1', () => {
   })
 
   it('keeps only Series B · Iteration 1 (Series A deleted) and opens on it', async () => {
-    expect(ITERATIONS.map((x) => x.label)).toEqual(['Series B · Iteration 1'])
+    expect(ITERATIONS.map((x) => x.label)).toEqual(['Iteration 1st'])
     expect(DEFAULT_ITERATION.id).toBe('series-b-iteration-1')
     const loaded = await DEFAULT_ITERATION.load()
     expect(loaded.series).toBe('B')

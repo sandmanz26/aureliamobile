@@ -46,18 +46,25 @@ import {
   Wind,
   type LucideIcon,
 } from 'lucide-react'
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { PageHeader } from '../components/ui'
 import { useSearchParams } from 'react-router-dom'
 import { AgentGraph, DataUsed, GoalsVsRun, InfoTip, Predictions, RealtimeLog } from './SimulationTabs'
 import { AiIdeas, NextIteration, ScoreAndCost, SessionWellnessMap } from './SimulationScore'
 import { LearningTab, LoopMathTab, VelocityDensity } from './SimulationLearning'
+import { IterationScope, IterationValues, Mod, NotMeasured } from './SimulationRegistry'
 import { personaIdeas, scoredMoments } from '../data/simulation/sessionScore'
 import { runLoop } from '../data/simulation/predictionLoop'
 import {
   GOALS,
   DEFAULT_ITERATION,
   ITERATIONS,
+  TAB_ORDER,
+  boardTabs,
+  displayRunName,
+  tabMeasured,
+  type IterationEntry,
+  type SimTab,
   OUTCOMES,
   OUTCOME_ORDER,
   STEP_LABEL,
@@ -267,7 +274,7 @@ function SeriesBSummary({ d, onPick }: { d: SimData; onPick: (id: string, ch?: n
   const total = tally.reduce((t, x) => t + x.fired, 0)
   const head = 'flex items-center gap-4 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted'
   return (
-    <section aria-label="Series B summary" data-sim-seriesb className="grid gap-12 rounded-8 border border-adm-line bg-adm-surface px-12 py-10 lg:grid-cols-4">
+    <section aria-label="Data-source summary" data-sim-seriesb className="grid gap-12 rounded-8 border border-adm-line bg-adm-surface px-12 py-10 lg:grid-cols-4">
       <div className="min-w-0">
         <h2 className={head}><Keyboard size={12} aria-hidden="true" /> Typed answers</h2>
         <p className="mt-4 text-[22px] font-semibold leading-none tabular-nums text-adm-ink">{typed.all ? Math.round((100 * typed.ok) / typed.all) : 0}%</p>
@@ -322,7 +329,7 @@ function SeriesBSummary({ d, onPick }: { d: SimData; onPick: (id: string, ch?: n
             <InfoTip label="Data-source effect">
               <span className="block tabular-nums">Without data {fmtCounts(eff.control)} → with data {fmtCounts(eff.run)} (goal/safety/stopped){eff.changed.length ? `: ${eff.changed.map((x) => x.name).join(', ')}` : ''}.</span>
               <span className="block tabular-nums">Chapters played {eff.played.control} → {eff.played.run}. Play chance or length changed in {eff.chapters.length} chapters (below).</span>
-              <span className="block text-adm-muted">{d.control?.label}</span>
+              <span className="block text-adm-muted">{displayRunName(d.control?.label ?? '')}</span>
             </InfoTip>
           </p>
           <p className="mt-4 flex flex-wrap gap-4">
@@ -1079,15 +1086,17 @@ function PersonaDetail({ d, p, startCh, view, setView }: { d: SimData; p: Person
   )
 }
 
-export type SimTab = 'results' | 'simulation' | 'learning' | 'data' | 'next' | 'math'
-const TABS: { id: SimTab; label: string; icon: LucideIcon }[] = [
-  { id: 'results', label: 'Results', icon: ChartColumn },
-  { id: 'simulation', label: 'Simulation', icon: Play },
-  { id: 'learning', label: 'Learning', icon: Scale },
-  { id: 'data', label: 'Data used', icon: Database },
-  { id: 'next', label: 'Next iteration', icon: SkipForward },
-  { id: 'math', label: 'Loop & math', icon: Sigma },
-]
+export type { SimTab }
+const TAB_META: Record<SimTab, { label: string; icon: LucideIcon }> = {
+  results: { label: 'Results', icon: ChartColumn },
+  simulation: { label: 'Simulation', icon: Play },
+  learning: { label: 'Learning', icon: Scale },
+  data: { label: 'Data used', icon: Database },
+  next: { label: 'Next iteration', icon: SkipForward },
+  math: { label: 'Loop & math', icon: Sigma },
+}
+/** The tabs come from the registry: every tab any iteration has a module on (U309). */
+const TABS = boardTabs().map((id) => ({ id, ...TAB_META[id] }))
 
 function TabBar({ tab, setTab }: { tab: SimTab; setTab: (t: SimTab) => void }) {
   return (
@@ -1110,11 +1119,15 @@ function TabBar({ tab, setTab }: { tab: SimTab; setTab: (t: SimTab) => void }) {
   )
 }
 
-function Board({ d, iterationLabel, tab, setTab }: { d: SimData; iterationLabel: string; tab: SimTab; setTab: (t: SimTab) => void }) {
+function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: SimTab; setTab: (t: SimTab) => void }) {
+  const iterationLabel = it.label
+  const hasLog = it.modules.includes('realtimeLog')
   const [sel, setSel] = useState({ pid: d.personas[0].id, ch: 1, nonce: 0 })
   const p = d.personas.find((x) => x.id === sel.pid) ?? d.personas[0]
   const [view, setView] = useState<'one' | 'all'>('one')
   const [logCh, setLogCh] = useState(1)
+  const [logMoments, setLogMoments] = useState(0)
+  const onLog = useCallback((ch: number, n: number) => { setLogCh(ch); setLogMoments(n) }, [])
   const detailRef = useRef<HTMLDivElement>(null)
   const byId = useMemo(() => new Map(d.coverage.map((c) => [c.id, c])), [d])
   const loop = useMemo(() => runLoop(d), [d])
@@ -1129,11 +1142,15 @@ function Board({ d, iterationLabel, tab, setTab }: { d: SimData; iterationLabel:
 
   return (
     <BoContext.Provider value={byId}>
+    <IterationScope it={it}>
     <style>{SIM_CSS}</style>
     <TabBar tab={tab} setTab={setTab} />
     <div role="tabpanel" id={`sim-panel-${tab}`} aria-labelledby={`sim-tab-${tab}`}>
-    {tab === 'results' && (
+    {!tabMeasured(it, tab) && <NotMeasured className="mt-16" label={TAB_META[tab].label} />}
+    {tab === 'results' && tabMeasured(it, tab) && (
       <div className="mt-16 space-y-24">
+        <Mod id="values"><IterationValues d={d} /></Mod>
+        <Mod id="outcomes">
         <section aria-label="Iteration summary" className="grid gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
           <div>
             <h2 className="mb-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">{iterationLabel} · outcome of 10 people</h2>
@@ -1144,14 +1161,15 @@ function Board({ d, iterationLabel, tab, setTab }: { d: SimData; iterationLabel:
             <Learnt d={d} onCite={(id, ch) => pick(id, ch)} />
           </div>
         </section>
-        <GoalsVsRun d={d} />
-        <ScoreAndCost d={d} r={loop} onPick={(id) => pick(id)} />
-        <VelocityDensity d={d} />
-        <Predictions d={d} />
-        {d.series === 'B' && <SeriesBSummary d={d} onPick={(id, ch) => pick(id, ch)} />}
+        </Mod>
+        <Mod id="goals"><GoalsVsRun d={d} /></Mod>
+        <Mod id="scoreCost"><ScoreAndCost d={d} r={loop} onPick={(id) => pick(id)} /></Mod>
+        <Mod id="velocity"><VelocityDensity d={d} /></Mod>
+        <Mod id="predictions"><Predictions d={d} /></Mod>
+        {d.series === 'B' && <Mod id="dataSources"><SeriesBSummary d={d} onPick={(id, ch) => pick(id, ch)} /></Mod>}
       </div>
     )}
-    {tab === 'simulation' && (
+    {tab === 'simulation' && tabMeasured(it, tab) && (
       <div className="mt-16 space-y-16">
         <section aria-label="Personas and their chats" className="grid gap-16 lg:grid-cols-[260px_minmax(0,1fr)]">
           <aside className="lg:sticky lg:top-[calc(var(--staging-bar,0px)+16px)] lg:self-start">
@@ -1162,24 +1180,25 @@ function Board({ d, iterationLabel, tab, setTab }: { d: SimData; iterationLabel:
           </div>
         </section>
         <section aria-label="Log and graph" className="grid gap-16 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-          <RealtimeLog key={p.id} d={d} p={p} onChapter={setLogCh} />
-          <AgentGraph p={p} ch={logCh} />
+          <Mod id="realtimeLog"><RealtimeLog key={p.id} d={d} p={p} onChapter={onLog} /></Mod>
+          <Mod id="agentGraph"><AgentGraph p={p} ch={logCh} /></Mod>
         </section>
-        <SessionWellnessMap p={p} moments={moments} upTo={logCh} />
-        <AiIdeas ideas={personaIdeas(p, moments)} title={`The AI’s own ideas · ${p.name}`} />
+        <Mod id="wellnessMap"><SessionWellnessMap p={p} moments={moments} upTo={logCh} shown={hasLog ? logMoments : undefined} /></Mod>
+        <Mod id="aiIdeas"><AiIdeas ideas={personaIdeas(p, moments)} title={`The AI’s own ideas · ${p.name}`} /></Mod>
         <HowBuilt d={d} p={p} />
       </div>
     )}
-    {tab === 'learning' && <LearningTab d={d} />}
-    {tab === 'data' && <DataUsed d={d} />}
-    {tab === 'math' && <LoopMathTab />}
-    {tab === 'next' && <NextIteration d={d} r={loop} />}
+    {tab === 'learning' && tabMeasured(it, tab) && <LearningTab d={d} load={it.variant} />}
+    {tab === 'data' && tabMeasured(it, tab) && <DataUsed d={d} />}
+    {tab === 'math' && tabMeasured(it, tab) && <LoopMathTab />}
+    {tab === 'next' && tabMeasured(it, tab) && <NextIteration d={d} r={loop} />}
     </div>
+    </IterationScope>
     </BoContext.Provider>
   )
 }
 
-const isTab = (x: string | null): x is SimTab => x === 'results' || x === 'simulation' || x === 'learning' || x === 'data' || x === 'next' || x === 'math'
+const isTab = (x: string | null): x is SimTab => (TAB_ORDER as (string | null)[]).includes(x)
 
 export function SimulationBoardPage() {
   const [params, setParams] = useSearchParams()
@@ -1223,7 +1242,7 @@ export function SimulationBoardPage() {
               {it.detail && <InfoTip label="this run">{it.detail}</InfoTip>}
             </p>
           )}
-          <Board d={data.d} iterationLabel={it.label} tab={tab} setTab={setTab} />
+          <Board d={data.d} it={it} tab={tab} setTab={setTab} />
         </>
       ) : (
         <p className="mt-16 text-13 text-adm-muted">Loading {it.label}…</p>

@@ -95,6 +95,7 @@ const BusinessFunnelPage = lazy(() => import('./admin/pages/BusinessFunnelPage')
 const SourceImpactPage = lazy(() => import('./admin/pages/SourceImpactPage').then((m) => ({ default: m.SourceImpactPage })))
 const SourceDetailPage = lazy(() => import('./admin/pages/SourceImpactPage').then((m) => ({ default: m.SourceDetailPage })))
 const BrainDataSourcesPage = lazy(() => import('./admin/pages/BrainDataSourcesPage').then((m) => ({ default: m.BrainDataSourcesPage })))
+const CausalAiPage = lazy(() => import('./admin/pages/CausalAiPage').then((m) => ({ default: m.CausalAiPage })))
 const SimulationBoardPage = lazy(() => import('./admin/pages/SimulationBoardPage').then((m) => ({ default: m.SimulationBoardPage })))
 const WellnessSimPage = lazy(() => import('./admin/pages/WellnessSimPage').then((m) => ({ default: m.WellnessSimPage })))
 const PredictionsPage = lazy(() => import('./admin/pages/brain/PredictionsPage').then((m) => ({ default: m.PredictionsPage })))
@@ -345,6 +346,7 @@ export default function App() {
             {RELEASES.wellnessSim && <Route path="wellness-simulator" element={<WellnessSimPage />} />}
             {/* U292 (J398): staging only (RELEASES). */}
             {RELEASES.simulationBoard && <Route path="simulation" element={<SimulationBoardPage />} />}
+            {RELEASES.causalAiDoc && <Route path="causal-ai" element={<CausalAiPage />} />}
             {/* U299: staging only (RELEASES). */}
             {RELEASES.brainDataSources && <Route path="brain-data-sources" element={<BrainDataSourcesPage />} />}
             {RELEASES.sourceImpact && <Route path="source-impact" element={<SourceImpactPage />} />}

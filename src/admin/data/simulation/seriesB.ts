@@ -119,7 +119,7 @@ export function findingsB(d: SimData): { findings: Finding[]; next: string; next
       },
     ],
     nextShort: 'Next: show every new insight on a card.',
-    next: 'Proposed for Series B · Iteration 2 (one change): when the brain has a new insight, the next After window shows it on an insight card, in every chapter it fires, instead of only in the playbook’s few insight-card chapters.',
+    next: 'Proposed for Iteration 2nd (one change): when the brain has a new insight, the next After window shows it on an insight card, in every chapter it fires, instead of only in the playbook’s few insight-card chapters.',
   }
 }
 

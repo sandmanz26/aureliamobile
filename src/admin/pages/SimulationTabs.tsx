@@ -34,8 +34,9 @@ import { Link } from 'react-router-dom'
 import { KIND_LABEL, MOOD_PRIOR, PRIORS, PRIOR_WEIGHT, MOOD_PRIOR_WEIGHT, type EngagementKind, type Prediction } from '../../brain/analysis'
 import { ROSTER, WHY_SHORT, agentFlow, metricsVsTargets, runLoop, type LoopResult } from '../data/simulation/predictionLoop'
 import type { Dim, Persona, SimData } from '../data/simulation/simulation'
-import { DESK, costUpTo, deskTotals, logRows, personaCosts, scoredMoments, signed, usd, type LogRow } from '../data/simulation/sessionScore'
+import { DESK, FOLLOW_N, costUpTo, deskTotals, followSummary, logRows, personaCosts, scoredMoments, signed, usd, type LogRow } from '../data/simulation/sessionScore'
 import { LiveScoreBar, MetricRegistry, PersonaVoices } from './SimulationScore'
+import { Mod } from './SimulationRegistry'
 import { prefersReducedMotion } from '../data/simulation/autoplay'
 import { InfoTip } from './SimulationInfoTip'
 
@@ -251,7 +252,7 @@ const kindVerb = (x: Prediction) => {
   return x.actual ? 'answered' : 'no reply'
 }
 
-export function RealtimeLog({ d, p, onChapter }: { d: SimData; p: Persona; onChapter: (ch: number) => void }) {
+export function RealtimeLog({ d, p, onChapter }: { d: SimData; p: Persona; onChapter: (ch: number, moments: number) => void }) {
   const r = useLoop(d)
   const moments = useMemo(() => scoredMoments(r, p.id), [r, p.id])
   const rows = useMemo(() => logRows(p, moments), [p, moments])
@@ -268,7 +269,9 @@ export function RealtimeLog({ d, p, onChapter }: { d: SimData; p: Persona; onCha
     return () => clearTimeout(t)
   }, [playing, shown, done])
   const cur = rows[Math.min(shown, rows.length) - 1]
-  useEffect(() => { if (cur) onChapter(cur.chapter) }, [cur, onChapter])
+  // U309: the wellness map is composed from the rows the log has shown, so it also gets how many moments that is.
+  const shownMoments = useMemo(() => rows.slice(0, shown).filter((x) => x.who === 'user').length, [rows, shown])
+  useEffect(() => { if (cur) onChapter(cur.chapter, shownMoments) }, [cur, shownMoments, onChapter])
   useEffect(() => { const el = box.current; if (el && hi === null) el.scrollTop = el.scrollHeight }, [shown, hi])
   useEffect(() => {
     if (hi === null) return
@@ -293,6 +296,7 @@ export function RealtimeLog({ d, p, onChapter }: { d: SimData; p: Persona; onCha
         </div>
       </div>
       <AgentDesk rows={rows} shown={shown} active={playing && !done ? cur?.agent : undefined} />
+      <FollowChips rows={rows} shown={shown} name={p.name} />
       <LiveScoreBar rows={rows} shown={shown} hi={hi} onHi={setHi} cost={cur ? costUpTo(p, cur.chapter) : 0} ch={cur?.chapter ?? 1} name={p.name} />
       <ol ref={box} className="mt-8 max-h-[320px] space-y-2 overflow-y-auto pr-4" aria-live="polite">
         {vis.map((x, i) => {
@@ -324,6 +328,7 @@ export function RealtimeLog({ d, p, onChapter }: { d: SimData; p: Persona; onCha
                     <span className={`shrink-0 rounded-full px-6 py-1 text-[10px] font-semibold uppercase tracking-[0.06em] ${x.mark === 'insight' ? 'bg-adm-gold/25 text-adm-ink' : x.mark === 'uplift' ? 'bg-adm-s1/15 text-adm-info-ink' : 'bg-adm-hover text-adm-muted'}`}>AI</span>
                     <span className="shrink-0 font-medium text-adm-ink">{x.label}</span>
                     <span className="truncate text-adm-ink-2">{x.why}</span>
+                    {x.follow && x.follow.at < shown && <span className={`shrink-0 text-11 italic tabular-nums ${x.follow.points > 0 ? 'text-adm-good-ink' : x.follow.points < 0 ? 'text-adm-critical-ink' : 'text-adm-muted'}`} title={`Then: the next ${x.follow.n} moments of ${p.name} scored ${signed(x.follow.points)} in total. What followed, not what it caused.`} data-sim-follow>then {signed(x.follow.points) || '0'}</span>}
                   </>
                 ) : (
                   <>
@@ -363,6 +368,23 @@ export function RealtimeLog({ d, p, onChapter }: { d: SimData; p: Persona; onCha
 }
 
 /** The coach and the agents, each with the running score of the moments they asked for; the one acting now is lit. */
+/** U309: the scores that followed the AI's insights and uplifts so far (gold / blue as on the goal line). */
+function FollowChips({ rows, shown, name }: { rows: LogRow[]; shown: number; name: string }) {
+  const f = useMemo(() => followSummary(rows, shown), [rows, shown])
+  const chip = (k: 'insight' | 'uplift', label: string, cls: string) => (
+    <span className={`inline-flex items-center gap-4 rounded-full px-8 py-1 text-11 ${cls}`} data-sim-follow-sum={k}>
+      {label} · {f[k].n} · then <b className={`tabular-nums ${f[k].mean === null ? '' : f[k].mean! > 0 ? 'text-adm-good-ink' : f[k].mean! < 0 ? 'text-adm-critical-ink' : ''}`}>{f[k].mean === null ? '–' : signed(f[k].mean!) || '0'}</b> avg
+    </span>
+  )
+  return (
+    <p className="mt-6 flex flex-wrap items-center gap-6 text-11 text-adm-muted">
+      {chip('insight', 'Insights', 'bg-adm-gold/20 text-adm-ink')}
+      {chip('uplift', 'Uplifts', 'bg-adm-s1/12 text-adm-ink')}
+      <InfoTip label="What followed the AI">The AI’s own rows score 0: we never credit it with a reaction. These chips show what followed instead: for each insight or uplift so far, the sum of {name}’s next {FOLLOW_N} scored moments, averaged. Association, not cause.</InfoTip>
+    </p>
+  )
+}
+
 function AgentDesk({ rows, shown, active }: { rows: LogRow[]; shown: number; active?: string }) {
   const t = deskTotals(rows, shown)
   return (
@@ -472,9 +494,9 @@ export function DataUsed({ d }: { d: SimData }) {
         </div>
       </section>
 
-      <PersonaVoices d={d} />
+      <Mod id="personaVoice"><PersonaVoices d={d} /></Mod>
 
-      <MetricRegistry />
+      <Mod id="metricRegistry"><MetricRegistry /></Mod>
 
       <div className="grid gap-16 lg:grid-cols-2">
         <section aria-label="Data sources used" className="min-w-0">

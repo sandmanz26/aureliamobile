@@ -38,7 +38,9 @@ const { simulatedSignals } = await server.ssrLoadModule('/src/admin/data/simulat
 const { decideFromSignals, ruleById } = await server.ssrLoadModule('/src/admin/data/signalRules.ts')
 const { routineOf, clashes, hhmm } = await server.ssrLoadModule('/src/admin/data/simulation/timeline.ts')
 // U308: the pipelined evaluation loop (learned weights, Thompson choice) for the learned-weights variant.
-const { Learner, RESP_MOOD, RESP_PLAY, RESP_SHARED, responsiveness } = await server.ssrLoadModule('/src/admin/data/simulation/learningLoop.ts')
+const { Learner, RESP_MOOD, RESP_PLAY, RESP_SHARED, SUPPORT_SHARE, CREDIT_LABEL, responsiveness } = await server.ssrLoadModule('/src/admin/data/simulation/learningLoop.ts')
+// U309: the board's own measures, run per seed here so the multi-seed table is computed once and committed.
+const LM = await server.ssrLoadModule('/src/admin/data/simulation/learning.ts')
 const AW = await server.ssrLoadModule('/src/brain/akpWeights.ts')
 const FAM = { script: 'Script', voice: 'Voice', music: 'Music', image: 'Image' }
 const byNorm = new Map()
@@ -77,8 +79,11 @@ for (const b of Object.values(BAD_STATES)) {
 await server.close()
 
 /* ---------- seeded rolls (identical to iteration 1, seed "iter1") ---------- */
+// U309: the seed is a variable so the learned-weights variant can be re-run under other seeds (multi-seed). Every
+// committed file is written with SEED = 'iter1'; only the multi-seed block at the end sets another and puts it back.
+let SEED = 'iter1'
 function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 }
-function roll(key) { let t = (hash('iter1|' + key) + 0x6d2b79f5) >>> 0; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return Math.round((((t ^ (t >>> 14)) >>> 0) / 4294967296) * 1000) / 1000 }
+function roll(key) { let t = (hash(SEED + '|' + key) + 0x6d2b79f5) >>> 0; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return Math.round((((t ^ (t >>> 14)) >>> 0) / 4294967296) * 1000) / 1000 }
 const r2 = (x) => Math.round(x * 100) / 100
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x))
 
@@ -546,8 +551,8 @@ const target = resolve(root, 'src/admin/data/simulation/seriesB-iteration1.json'
  * overlap in time). */
 const respOf = (P, akpId) => responsiveness(roll(`resp|akp|${akpId}`), roll(`resp|${P.id}|${akpId}`))
 const leadsOfLayer = (plan, layer) => [...new Set(plan.chapters.filter((x) => x.layer === layer).map((x) => x.lead))].filter((l) => plan.leadAkps[l]?.id)
-function lab({ choose, reality }) {
-  const L = new Learner()
+function lab({ choose, reality, credit = 'lead-only' }) {
+  const L = new Learner(credit)
   const resp = reality ? respOf : () => 0
   const run1 = (P, plan, data) => run(P, plan, 'iter1', data, {
     RESP_MOOD, RESP_PLAY, resp,
@@ -584,6 +589,8 @@ const nulDiffLeads = nul.ps.reduce((s, x) => s + x.r.chapters.filter((c) => c.ch
 console.log(`variant null check: under the committed reality the variant ends like Series B · Iteration 1 for all 10 people (${nulDiffLeads} chapters led by another AKP, 0 outcomes moved)`)
 const ctl = runArm({ choose: false, reality: true })
 const vat = runArm({ choose: true, reality: true })
+// U309: the same variant with U308's credit rule (equal split over every AKP in the chapter), for before / after.
+const vatEq = runArm({ choose: true, reality: true, credit: 'equal-split' })
 // Compact chapters: only what the loop, the score, the cost and the board's learning views read.
 const compactChapter = (c) => ({
   n: c.n,
@@ -602,18 +609,62 @@ const armOut = (arm, label) => ({
   weights: { akps: weightsOut(arm.L.akps), agents: weightsOut(arm.L.agents) },
   trace: arm.L.trace,
 })
+const tableOf = () => Object.fromEntries(PERSONAS.map((P) => [P.id, Object.fromEntries(leadIds.map((id) => [id, respOf(P, id)]))]))
+/* ---------- U309 (J415): measures of one arm, the same ones the board computes (learning.ts), compact ---------- */
+const r3 = (x) => Math.round(x * 1000) / 1000
+const measure = (arm, table) => {
+  const out = armOut(arm, '')
+  const s = LM.runStats(out)
+  const pk = LM.pickStats(out, table)
+  return {
+    flip: s.outcomes.flip, care: s.outcomes.care, drop: s.outcomes.drop, played: s.played, goal: s.goal, uplift: s.uplift,
+    usd: s.usd, perDollar: s.density.perDollar, brier: s.brier, velocity: s.velocity.goal,
+    leadResponse: LM.meanLeadResponse(out, table),
+    ...(pk.choices ? { choices: pk.choices, topShare: pk.topShare, randomTopShare: pk.randomTopShare, chosen: pk.chosen, best: pk.best, random: pk.random, explored: pk.explored } : {}),
+  }
+}
 const leadIds = [...new Set(Object.values(PLANS).flatMap((pl) => Object.values(pl.leadAkps).filter(Boolean).map((a) => a.id)))].sort()
+/* ---------- U309 (J415): many seeds. Every roll (the persona's replies and plays, the assumed response table and the
+ * Thompson draws) is re-drawn per seed; personas, plans, playbook, data sources and every rule stay the same. Per seed:
+ * the run as committed (no lab), the null check (must end identically, or the generator refuses), the control, the
+ * variant with lead-only credit and the variant with U308's equal split. 'iter1' is the committed seed and comes first. */
+const SEEDS = ['iter1', ...Array.from({ length: 19 }, (_, i) => `seed-${String(i + 2).padStart(2, '0')}`)]
+function multiSeed() {
+  const rows = []
+  for (const seed of SEEDS) {
+    SEED = seed
+    const asRun = PERSONAS.map((P) => { const b = BAD_STATES[P.id]; return run(P, PLANS[shapeKey(b)], 'iter1', dataOf(P, b)) })
+    const nulS = runArm({ choose: true, reality: false })
+    nulS.ps.forEach((x, i) => {
+      if (JSON.stringify(x.r.end) !== JSON.stringify(asRun[i].end) || JSON.stringify(x.r.chapters.map((c) => c.play.ok)) !== JSON.stringify(asRun[i].chapters.map((c) => c.play.ok))) throw new Error(`variant null check failed for ${x.P.id} under seed ${seed}`)
+    })
+    const table = tableOf()
+    rows.push({
+      seed,
+      nullCheck: 10,
+      control: measure(runArm({ choose: false, reality: true }), table),
+      variant: measure(runArm({ choose: true, reality: true }), table),
+      variantEqual: measure(runArm({ choose: true, reality: true, credit: 'equal-split' }), table),
+    })
+  }
+  SEED = 'iter1'
+  return { seeds: SEEDS, note: 'Each seed re-draws every roll: replies, plays, the assumed response table and the Thompson draws. People, plans, playbook, data sources and rules are the same. The null check passed under every seed.', rows }
+}
 const variantOut = {
   generated: 'Series B · Iteration 1 · learned-weights variant (U308), seed "iter1", deterministic',
   assumption: {
     RESP_MOOD, RESP_PLAY, RESP_SHARED,
     note: 'ASSUMPTION, hidden from the brain: each person reacts to each lead AKP with a fixed r in −1…+1 (half shared by everyone, half their own, seeded). It adds RESP_MOOD × r to that chapter’s mood lift and RESP_PLAY × r to the chance of playing the next chapter. Our numbers: the learning can only re-find them.',
     // The table itself, shown on the board for honesty (the brain never reads it).
-    table: Object.fromEntries(PERSONAS.map((P) => [P.id, Object.fromEntries(leadIds.map((id) => [id, respOf(P, id)]))])),
+    table: tableOf(),
   },
+  credit: { rule: 'lead-only', label: CREDIT_LABEL['lead-only'], supportShare: SUPPORT_SHARE, before: { rule: 'equal-split', label: CREDIT_LABEL['equal-split'] } },
   nullCheck: { same: main.length, of: main.length, leadsChanged: nulDiffLeads, note: 'Under the committed reality (no rule reads which AKP leads a chapter) the variant ends exactly like Series B · Iteration 1 for every person: the choice cannot change an outcome there.' },
   control: armOut(ctl, 'Control: the playbook’s lead AKPs under the assumed responsiveness (weights learned, never read)'),
-  variant: armOut(vat, 'Variant: lead AKP chosen by Thompson sampling from the learned weights, same assumed responsiveness'),
+  variant: armOut(vat, 'Variant: lead AKP chosen by Thompson sampling from the learned weights (lead-only credit), same assumed responsiveness'),
+  // U309: the same seed with U308's credit rule: only the measures, for the before / after card.
+  variantEqual: measure(vatEq, tableOf()),
+  seeds: multiSeed(),
 }
 const vjson = JSON.stringify(variantOut)
 const vtarget = resolve(root, 'src/admin/data/simulation/seriesB-iteration1-variant.json')

@@ -1,3 +1,4 @@
+import type { VariantFile } from './learning'
 import type { Reading } from '../signals'
 /**
  * Admin → Simulation Board (U292, J398): the typed shape of a simulation iteration's output and
@@ -200,10 +201,49 @@ export interface SimData {
   dataSources?: { note: string; table: Record<string, { sources: string[]; consent: Record<string, string>; why: string; syncGap?: string }> }
 }
 
+/* ------------------------------------------------------------ the iteration registry (U309, J415) */
+
 /**
- * The picker's registry. The product owner restarted the iterations on 18 Dec 2026 as Series B (data sources
- * as the new input) and, on the same day, had the old Series A runs deleted so they cannot confuse anyone.
- * The first entry is the default.
+ * Extensible iterations (the product owner, J415): an iteration declares what it measures and the board renders from
+ * that, so a later iteration that adds a value, a metric, a section or a whole tab plugs in by adding an entry (and, for
+ * something new, one line in MODULES / iterationValues.ts and its component) without rewriting the board. A section an
+ * iteration does not declare shows "Not measured in this iteration". How to add one: docs/simulation/board/README.md.
+ */
+export type SimTab = 'results' | 'simulation' | 'learning' | 'data' | 'next' | 'math'
+export const TAB_ORDER: SimTab[] = ['results', 'simulation', 'learning', 'data', 'next', 'math']
+
+/** Every section the board knows how to draw, the tab it lives on and the update that added it. */
+export const MODULES = {
+  outcomes: { label: 'Outcome and what we learnt', tab: 'results', since: 'U292' },
+  values: { label: 'Iteration values', tab: 'results', since: 'U309' },
+  goals: { label: 'Goals vs simulated', tab: 'results', since: 'U306' },
+  scoreCost: { label: 'Goal score and AI cost', tab: 'results', since: 'U307' },
+  velocity: { label: 'Velocity & density', tab: 'results', since: 'U308' },
+  predictions: { label: 'What the brain predicted', tab: 'results', since: 'U306' },
+  dataSources: { label: 'Data sources', tab: 'results', since: 'U300' },
+  replay: { label: 'Personas, phone and behind the scenes', tab: 'simulation', since: 'U292' },
+  realtimeLog: { label: 'Real-time log, both ways', tab: 'simulation', since: 'U306' },
+  agentGraph: { label: 'Agent graph', tab: 'simulation', since: 'U306' },
+  wellnessMap: { label: 'Wellness map per session', tab: 'simulation', since: 'U307' },
+  aiIdeas: { label: 'The AI’s own ideas and reasoning plans', tab: 'simulation', since: 'U307' },
+  learningVariant: { label: 'Learned-weights variant vs control', tab: 'learning', since: 'U308' },
+  multiSeed: { label: 'Many seeds', tab: 'learning', since: 'U309' },
+  ranking: { label: 'Ranking of AKPs and agents', tab: 'learning', since: 'U308' },
+  causalNetwork: { label: 'Causal network', tab: 'learning', since: 'U308' },
+  dataUsed: { label: 'Personas, sources, plans, rules', tab: 'data', since: 'U306' },
+  personaVoice: { label: 'Persona voice', tab: 'data', since: 'U307' },
+  metricRegistry: { label: 'Metrics in the AI brain', tab: 'data', since: 'U307' },
+  nextPlan: { label: 'What we expect and plan', tab: 'next', since: 'U307' },
+  loopMath: { label: 'Loop & math', tab: 'math', since: 'U308' },
+} as const satisfies Record<string, { label: string; tab: SimTab; since: string }>
+export type ModuleId = keyof typeof MODULES
+export const MODULE_IDS = Object.keys(MODULES) as ModuleId[]
+
+/**
+ * The picker's registry. The product owner restarted the iterations on 18 Dec 2026 (data sources as the new input)
+ * and, on the same day, had the old Series A runs deleted so they cannot confuse anyone. The first entry is the
+ * default. Labels are what people read ("Iteration 1st", J415); ids and file names stay stable (the id
+ * `series-b-iteration-1` and `seriesB-iteration1*.json` are the same run).
  */
 export interface IterationEntry {
   id: string
@@ -213,19 +253,36 @@ export interface IterationEntry {
   model?: string
   /** The longer description, behind the ⓘ. */
   detail?: string
+  /** The sections this iteration has data for; any other section reads "Not measured in this iteration". */
+  modules: ModuleId[]
+  /** Ids of the AI brain's metrics (src/brain/metrics.ts METRICS) this iteration measures. */
+  metrics: string[]
+  /** Ids of iteration values (iterationValues.ts VALUES) this iteration reports. */
+  values: string[]
   load: () => Promise<SimData>
+  /** The learned-weights variant file, if the iteration ran one (lazy). */
+  variant?: () => Promise<VariantFile>
 }
 
 export const ITERATIONS: IterationEntry[] = [
   {
     id: 'series-b-iteration-1',
-    label: 'Series B · Iteration 1',
+    label: 'Iteration 1st',
     ran: '18 Dec 2026 · seed “iter1”',
     model: 'First run with data sources (watch, calendar, to-dos).',
-    detail: 'Baseline of Series B: the bad-state brain (planForBadState), the business owner’s original playbook (slot 1 typed), and data sources as the new input: each persona’s connected sources (our assumption), simulated signals, and decideFromSignals every chapter.',
+    detail: 'Baseline: the bad-state brain (planForBadState), the business owner’s original playbook (slot 1 typed), and data sources as the new input: each persona’s connected sources (our assumption), simulated signals, and decideFromSignals every chapter. Recorded until 18 Dec 2026 as “Series B · Iteration 1” (same run, same id and files).',
+    modules: MODULE_IDS,
+    metrics: ['felt', 'stateflip', 'mood-change', 'goal-score', 'activation', 'd7', 'd30', 'chapters-week', 'cost-chapter', 'cost-flip', 'right-calls', 'brier', 'velocity-goal', 'velocity-accuracy', 'velocity-weights', 'density-interaction', 'density-dollar'],
+    values: ['stateflips', 'goal-score', 'cost-chapter', 'uplift-dollar', 'insights-seen'],
     load: () => import('./seriesB-iteration1.json?raw').then((m) => JSON.parse(m.default) as SimData),
+    variant: () => import('./seriesB-iteration1-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile),
   },
 ]
+
+/** Tabs any iteration has something on, in board order (a tab only an older iteration lacks still shows, with the note). */
+export const boardTabs = (its: IterationEntry[] = ITERATIONS): SimTab[] => TAB_ORDER.filter((t) => its.some((it) => it.modules.some((m) => MODULES[m].tab === t)))
+export const hasModule = (it: IterationEntry, m: ModuleId) => it.modules.includes(m)
+export const tabMeasured = (it: IterationEntry, t: SimTab) => it.modules.some((m) => MODULES[m].tab === t)
 
 export const loadIteration = (id: string) => (ITERATIONS.find((x) => x.id === id) ?? ITERATIONS[0]).load()
 /** The default when the board opens. */
@@ -363,3 +420,9 @@ export function thread(p: Persona, c: Chapter): Step[] {
   }
   return out
 }
+
+/**
+ * J415 (product owner): "Series B · Iteration 1" is shown as "Iteration 1st". The committed JSON keeps its old strings
+ * (so the generator's --check stays byte-identical); text read from it passes through here before it is shown.
+ */
+export const displayRunName = (s: string) => s.replace(/Series B · Iteration 1/g, 'Iteration 1st').replace(/Series B · Iteration 2/g, 'Iteration 2nd')

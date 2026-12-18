@@ -2,14 +2,15 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { SimulationBoardPage } from './SimulationBoardPage'
+import { ITERATIONS } from '../data/simulation/simulation'
 
 describe('SimulationBoardPage', () => {
   it('opens on Series B · Iteration 1 with the data-source summary and sources per persona', async () => {
     render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
-    await screen.findByRole('region', { name: 'Series B summary' }, { timeout: 5000 })
+    await screen.findByRole('region', { name: 'Data-source summary' }, { timeout: 5000 })
     expect((screen.getByLabelText('Iteration') as HTMLSelectElement).value).toBe('series-b-iteration-1')
     // Series A is deleted (U301): the picker offers the one run.
-    expect([...document.querySelectorAll('#sim-iteration option')].map((o) => o.textContent)).toEqual(['Series B · Iteration 1 · 18 Dec 2026 · seed “iter1”'])
+    expect([...document.querySelectorAll('#sim-iteration option')].map((o) => o.textContent)).toEqual(['Iteration 1st · 18 Dec 2026 · seed “iter1”'])
     expect(screen.getByText('Data-source effect')).toBeTruthy()
     fireEvent.click(screen.getByRole('tab', { name: /Simulation/ }))
     await screen.findByRole('list', { name: 'Personas' })
@@ -59,7 +60,7 @@ describe('SimulationBoardPage', () => {
 
   it('keeps each summary card short, with the full sentence behind the ⓘ', { timeout: 15000 }, async () => {
     render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
-    await screen.findByRole('region', { name: 'Series B summary' }, { timeout: 5000 })
+    await screen.findByRole('region', { name: 'Data-source summary' }, { timeout: 5000 })
     const cards = [...document.querySelectorAll('[data-sim-finding]')]
     expect(cards).toHaveLength(3)
     expect(screen.getByText('outcomes changed by data')).toBeTruthy()
@@ -146,5 +147,32 @@ describe('SimulationBoardPage', () => {
     expect(screen.getByRole('region', { name: 'The evaluation loop' })).toBeTruthy()
     expect(screen.getByText('Not used, and why')).toBeTruthy()
     expect(screen.getAllByText(/Minus heavy, plus light/).length).toBeGreaterThan(0)
+  })
+
+  it('shows many seeds with bands and the credit change before → after (U309)', { timeout: 20000 }, async () => {
+    render(<MemoryRouter initialEntries={['/admin/simulation?tab=learning']}><SimulationBoardPage /></MemoryRouter>)
+    await screen.findByRole('region', { name: 'Many seeds' }, { timeout: 8000 })
+    expect(document.querySelectorAll('[data-sim-seed-row]').length).toBe(7)
+    expect(document.querySelector('[data-sim-seeds-verdict]')?.textContent).toMatch(/20 seeds/)
+    expect(screen.getByRole('region', { name: 'Credit rule before and after' }).textContent).toMatch(/lead only/i)
+    expect(document.querySelectorAll('[data-sim-credit-row]').length).toBe(5)
+  })
+
+  it('renders from the iteration registry: a later iteration plugs in, an older one says what it did not measure (U309)', { timeout: 20000 }, async () => {
+    const base = ITERATIONS[0]
+    ITERATIONS.push({ ...base, id: 'probe', label: 'Iteration probe', modules: ['outcomes', 'values', 'replay'], metrics: ['felt'], values: ['stateflips'], variant: undefined })
+    try {
+      render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
+      await screen.findByRole('region', { name: 'Iteration values' }, { timeout: 5000 })
+      expect(document.querySelectorAll('[data-sim-value]').length).toBe(5)
+      fireEvent.change(screen.getByLabelText('Iteration'), { target: { value: 'probe' } })
+      await screen.findByText(/Goals vs simulated/, {}, { timeout: 5000 })
+      expect(document.querySelectorAll('[data-sim-not-measured]').length).toBeGreaterThan(3)
+      expect(screen.getAllByText(/not measured in this iteration/).length).toBe(4)
+      fireEvent.click(screen.getByRole('tab', { name: /Loop & math/ }))
+      expect(screen.getByText(/not measured in Iteration probe/)).toBeTruthy()
+    } finally {
+      ITERATIONS.pop()
+    }
   })
 })

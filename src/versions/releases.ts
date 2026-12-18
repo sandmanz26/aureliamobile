@@ -166,4 +166,6 @@ export const RELEASES = {
   brainDataSources: BUILD.environment !== 'production',
   /** Admin → AI brain → Data sources · impact: one card per source with what it can do (signals → rules), what that changes in a chapter, and what it did for the Series B personas (simulated). For the business owner. Model in src/admin/data/sourceImpact.ts. Staging only until asked. */
   sourceImpact: BUILD.environment !== 'production',
+  /** Admin → Wellness model → Causal AI & AKPs (U309, J415): the plain-words explainer of how the AI brain learns which AKPs help (the causal chain, the loop, lead-only credit, what we can and cannot say) with live numbers from the Simulation Board. Text also in docs/simulation/causal-ai-and-akps.md. Staging only until asked. */
+  causalAiDoc: BUILD.environment !== 'production',
 } as const

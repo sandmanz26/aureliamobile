@@ -21,15 +21,28 @@ export type LabChapter = Pick<Chapter, 'n' | 'brain' | 'steered' | 'akps' | 'log
 export interface LabPersona { id: string; name: string; flip: Goal; plan: { key: string; flipChapter: number }; end: Persona['end']; chapters: LabChapter[] }
 export interface WeightRow { id: string; name: string; a: number; b: number; n: number; points: number; history: number[] }
 export interface Arm { label: string; personas: LabPersona[]; weights: { akps: WeightRow[]; agents: WeightRow[] }; trace: TraceStep[] }
+/** U309: the measures of one arm under one seed (the generator computes them with runStats / pickStats below). */
+export interface ArmMeasures {
+  flip: number; care: number; drop: number; played: number; goal: number; uplift: number; usd: number
+  perDollar: number | null; brier: number; velocity: number; leadResponse: number
+  /** Only for an arm that chooses (the variants). */
+  choices?: number; topShare?: number; randomTopShare?: number; chosen?: number; best?: number; random?: number; explored?: number
+}
+export type SeedArm = 'control' | 'variant' | 'variantEqual'
+export interface SeedRow { seed: string; nullCheck: number; control: ArmMeasures; variant: ArmMeasures; variantEqual: ArmMeasures }
 export interface VariantFile {
   generated: string
   assumption: { RESP_MOOD: number; RESP_PLAY: number; RESP_SHARED: number; note: string; table: Record<string, Record<string, number>> }
+  /** U309: which credit rule the variant used, and the one before it. */
+  credit?: { rule: string; label: string; supportShare: number; before: { rule: string; label: string } }
   nullCheck: { same: number; of: number; leadsChanged: number; note: string }
   control: Arm
   variant: Arm
+  /** U309: the same seed and variant with U308's equal-split credit (measures only). */
+  variantEqual?: ArmMeasures
+  /** U309: every arm re-run under many seeds (measures only). */
+  seeds?: { seeds: string[]; note: string; rows: SeedRow[] }
 }
-
-export const loadVariant = () => import('./seriesB-iteration1-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile)
 
 export const toWeights = (rows: WeightRow[], kind: Weight['kind']): Weight[] => rows.map((r) => ({ ...r, kind }))
 
@@ -244,4 +257,52 @@ export function causalNetwork(personas: RunLike['personas'], weights: Weight[], 
     }
   }
   return { nodes: [...nodes.values()].sort((a, b) => a.col - b.col || (b.weight ?? 0) - (a.weight ?? 0) || a.label.localeCompare(b.label)), edges: [...edges.values()] }
+}
+
+/* ------------------------------------------------------------ many seeds (U309) */
+
+/** Nearest-rank quantile of a list (q in 0…1). */
+export function quantile(xs: number[], q: number): number {
+  if (!xs.length) return 0
+  const a = [...xs].sort((x, y) => x - y)
+  return a[Math.min(a.length - 1, Math.max(0, Math.ceil(q * a.length) - 1))]
+}
+export const median = (xs: number[]) => {
+  if (!xs.length) return 0
+  const a = [...xs].sort((x, y) => x - y), n = a.length
+  return n % 2 ? a[(n - 1) / 2] : r3((a[n / 2 - 1] + a[n / 2]) / 2)
+}
+
+export interface Band { median: number; lo: number; hi: number; min: number; max: number; values: number[] }
+/** Median and the 10–90% band (nearest rank) of one measure over the seeds. */
+export function seedBand(rows: SeedRow[], arm: SeedArm, get: (m: ArmMeasures) => number | null | undefined): Band {
+  const values = rows.map((r) => get(r[arm])).filter((x): x is number => typeof x === 'number')
+  return { median: median(values), lo: quantile(values, 0.1), hi: quantile(values, 0.9), min: Math.min(...values), max: Math.max(...values), values }
+}
+
+/** Two-sided sign test: the chance of a split at least this uneven if better and worse were equally likely. */
+export function signTest(wins: number, losses: number): number {
+  const n = wins + losses
+  if (!n) return 1
+  const k = Math.min(wins, losses)
+  let c = 1, tail = 0
+  for (let i = 0; i <= k; i++) { tail += c; c = (c * (n - i)) / (i + 1) }
+  return r3(Math.min(1, (2 * tail) / 2 ** n))
+}
+
+export interface Paired { better: number; worse: number; same: number; median: number; lo: number; hi: number; p: number }
+/** Per seed, arm `a` minus arm `b`; better = in the measure's good direction. */
+export function paired(rows: SeedRow[], a: SeedArm, b: SeedArm, get: (m: ArmMeasures) => number | null | undefined, up = true): Paired {
+  const ds = rows.map((r) => { const x = get(r[a]), y = get(r[b]); return typeof x === 'number' && typeof y === 'number' ? r3(x - y) : null }).filter((x): x is number => x !== null)
+  const better = ds.filter((d) => (up ? d > 0 : d < 0)).length
+  const worse = ds.filter((d) => (up ? d < 0 : d > 0)).length
+  return { better, worse, same: ds.length - better - worse, median: median(ds), lo: quantile(ds, 0.1), hi: quantile(ds, 0.9), p: signTest(better, worse) }
+}
+
+/** Seeds where an arm's picks found the best AKP more often than random picking would. */
+export function beatsRandom(rows: SeedRow[], arm: 'variant' | 'variantEqual'): { seeds: number; of: number; p: number } {
+  const xs = rows.filter((r) => r[arm].topShare !== undefined)
+  const wins = xs.filter((r) => r[arm].topShare! > r[arm].randomTopShare!).length
+  const losses = xs.filter((r) => r[arm].topShare! < r[arm].randomTopShare!).length
+  return { seeds: wins, of: xs.length, p: signTest(wins, losses) }
 }

@@ -1,4 +1,6 @@
-# Series B · Iteration 1: baseline with data sources (J406, U300)
+# Iteration 1st (recorded until J415 as Series B · Iteration 1): baseline with data sources (J406, U300)
+
+Shown everywhere as **Iteration 1st** since J415 / U309; the id `series-b-iteration-1`, this folder and the file names are unchanged.
 
 **The iterations were restarted from 1 on 18 Dec 2026, at the product owner's request.** The earlier runs
 (`../../v4/` = iteration 1, `../../iteration2/` = iteration 2) are now **Series A (archived)**: their files are
@@ -195,3 +197,31 @@ affect (the check-in after it, the next play); run the 1,000 personas; several s
 On the board: Results → Velocity & density; the **Learning** tab (variant vs control, picks graded, ranking of AKPs and
 agents with weight, band, n, trend, the top AKPs' weight paths, the causal network by run and person); the **Loop & math**
 tab (the pipeline diagram, the math step by step, which AI-brain models are used and which are not, assumptions, limits).
+
+### U309 (J415): lead-only credit and 20 seeds
+
+- **Credit (the only rule change):** the lead AKP alone is credited, with the mood part of the check-in after it and the
+  play part of the next chapter (to the lead of the last chapter played); supporting AKPs get 0.25 of that; replies, taps
+  and change-sheet moments teach only the agents. The U308 table above is the old **equal split**; `variantEqual` in
+  `variant.json` reproduces it exactly (picks 29.7% vs 32.5% random).
+- **Seed iter1 with lead-only credit:** variant 3 / 3 / 4 (StateFlip / pause / stopped) vs control 4 / 2 / 4; chapters
+  played 91 vs 121; goal score +13.14 vs +9.13; mood uplift 48 vs 81; cost $36.95 vs $49.27; picks best 36% vs random
+  32% (95 choices, 46 explored, 69 differ from the playbook); response of picks +0.03 vs best +0.26. One seed: worse than
+  the control on uplift.
+- **20 seeds (median, 10–90% band):**
+
+| Measure | Control | Variant · lead only | Variant · equal split | Variant vs control (seeds better / worse, sign test) |
+| --- | --- | --- | --- | --- |
+| StateFlips (of 10) | 2 (1…4) | 3 (1…5) | 2.5 (1…5) | 8 / 5, p 0.58 |
+| Mood uplift (pts) | 46.5 (34…71) | 65 (42…79) | 59.5 (30…80) | 15 / 4, p 0.019 |
+| Goal score | −13.2 (−43.9…+7.3) | −10.2 (−39.4…+6.9) | −10.6 (−33.4…−1.1) | 14 / 6, p 0.12 |
+| AI cost | $41.61 ($33.21…$53.68) | $43.12 ($36.49…$52.23) | $44.44 ($35.09…$52.23) | 9 / 11, p 0.82 |
+| Uplift per $ | 1.22 (0.88…1.60) | 1.35 (1.11…1.77) | 1.44 (0.68…1.87) | 15 / 5, p 0.041 |
+| Picked the best AKP | – | 40% (30…50%) | 39% (28…53%) | random 32%; beats random in 17 of 20 (p 0.003); equal split 14 of 20 |
+| Response of the picks | – | +0.05 (−0.03…+0.20) | +0.08 (−0.07…+0.22) | lead only vs equal split 10 / 10, p 1 |
+
+**Honest read:** over 20 seeds the learning finds part of the planted response (picks beat random in 17 of 20) and the
+variant lifts mood more than the control in 15 of 20; StateFlips do not clearly differ. **The credit change itself made
+no clear difference** against the equal split; U308's single-seed "no better than random" was mostly that seed. All of
+it re-finds our own assumption: no practice is shown to help anyone.
+

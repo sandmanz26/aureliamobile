@@ -4,7 +4,7 @@ import { decisionTally, fmtCounts } from './seriesB'
 import { outcomeCounts, type SimData } from './simulation'
 
 /**
- * Simulation Board → Next iteration (U307, J413): what we expect Series B · Iteration 2 to show, and what we plan.
+ * Simulation Board → Next iteration (U307, J413): what we expect Iteration 2nd to show, and what we plan.
  * Expectations are written BEFORE the run from how the engine works today; they are not results. `nextNow` reads the
  * current value of each from Iteration 1 so the card shows now → expected.
  */
@@ -14,7 +14,7 @@ export interface Expect { id: string; metric: string; expect: string; dir: 'up' 
 export const NEXT_EXPECT: Expect[] = [
   {
     id: 'insights', metric: 'Insights seen', expect: 'all', dir: 'up', short: 'Every new insight on a card',
-    why: 'Today an insight only reaches the person when the playbook happens to have an insight card in that chapter. Iteration 2 adds a card in the chapter each new insight fires, so by construction every insight is seen.',
+    why: 'Today an insight only reaches the person when the playbook happens to have an insight card in that chapter. Iteration 2nd adds a card in the chapter each new insight fires, so by construction every insight is seen.',
   },
   {
     id: 'outcomes', metric: 'Outcomes', expect: 'same', dir: 'same', short: 'Goal / safety / stopped',
@@ -34,8 +34,8 @@ export interface PlanItem { id: string; kind: 'change' | 'variant' | 'fix' | 'ga
 
 export const NEXT_PLAN: PlanItem[] = [
   {
-    id: 'insight-card', kind: 'change', title: 'Every new insight on a card', short: 'The one change in Iteration 2.', when: 'Iteration 2',
-    detail: 'When decideFromSignals fires a new insight, the chapter it fires in shows it on an insight card. Same 10 personas, same seed; compared with Iteration 1 and the no-data control, with the prediction loop, goal score and cost beside it.',
+    id: 'insight-card', kind: 'change', title: 'Every new insight on a card', short: 'The one change in Iteration 2nd.', when: 'Iteration 2nd',
+    detail: 'When decideFromSignals fires a new insight, the chapter it fires in shows it on an insight card. Same 10 personas, same seed; compared with Iteration 1st and the no-data control, with the prediction loop, goal score and cost beside it.',
   },
   {
     id: 'loop-decides', kind: 'variant', title: 'Loop feeds decisions', short: 'The brain’s estimate picks the reminder hour and question type.', when: 'Variant, later',

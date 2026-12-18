@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { emptyKinds, mergeInputs, proposeIdeas, RULES, type IdeaInput } from './ideas'
+import { emptyKinds, mergeInputs, proposeIdeas, reasoningPlan, RULES, type IdeaInput } from './ideas'
 
 const base = (): IdeaInput => ({ id: 'x', name: 'X', kinds: emptyKinds(), insights: { fired: 0, shown: 0, chapters: [] }, moodDown: { n: 0, score: 0, chapters: [] }, paused: false })
 
@@ -41,5 +41,25 @@ describe('the AI’s own ideas (U307 Stage B)', () => {
     a.kinds.play = { n: 2, yes: 1, score: -1, chapters: [1] }
     b.kinds.play = { n: 2, yes: 0, score: -2, chapters: [1] }
     expect(mergeInputs([a, b]).kinds.play).toEqual({ n: 4, yes: 1, score: -3, chapters: [] })
+  })
+})
+
+describe('better reasoning plans (U309)', () => {
+  it('every rule hands its idea to an agent with now → next, a signal to watch, a test, and the review gate', () => {
+    const x = base()
+    x.kinds['reply-typed'] = { n: 5, yes: 1, score: -2.5, chapters: [1, 3] }
+    x.moodDown = { n: 4, score: -3, chapters: [2, 4, 6, 8] }
+    x.paused = true
+    const ideas = proposeIdeas(x, 9)
+    expect(ideas.length).toBeGreaterThanOrEqual(3)
+    for (const i of ideas) {
+      const p = reasoningPlan(i)
+      expect(p.agent).toBeTruthy()
+      expect(p.now).not.toBe(p.next)
+      expect(p.watch).toBeTruthy()
+      expect(p.gate === null).toBe(i.review === null)
+    }
+    expect(reasoningPlan(ideas.find((i) => i.rule === 'referral-noise')!).agent).toBe('Safety & Scope')
+    for (const r of RULES) expect(reasoningPlan({ ...ideas[0], rule: r.id }).rule).toBe(r.id)
   })
 })

@@ -265,7 +265,7 @@ function FeatureRow({ ft, impact }: { ft: SourceFeature; impact: SourceImpact | 
       </div>
       <div className="flex items-center gap-8">
         {c.state === 'used' && (
-          <span className="whitespace-nowrap text-12 text-adm-ink-2" title="Series B · Iteration 1, simulated">
+          <span className="whitespace-nowrap text-12 text-adm-ink-2" title="Iteration 1st, simulated">
             {impact?.personas.length ? <><b className="text-adm-ink">{fired}</b> fired · <b className="text-adm-ink">{shown}</b> shown</> : <span className="text-adm-muted">Never fired</span>}
           </span>
         )}

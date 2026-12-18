@@ -124,3 +124,42 @@ export function mergeInputs(xs: IdeaInput[], name = 'Everyone'): IdeaInput {
     paused: xs.some((x) => x.paused),
   }
 }
+
+/* ------------------------------------------------------------ better reasoning plans (U309, J415) */
+
+/**
+ * The business owner (J415): AI agents close the gaps with better reasoning plans and ideas. Each idea is handed to the
+ * agent that owns that decision as a reasoning plan: how the agent reasons today, how it would reason after the
+ * change, the signal it will watch, and how the change is tested (one at a time, against a control, Stage C). The
+ * plan is written by fixed rules from the idea's rule, never free text: same idea, same plan. A plan never runs on
+ * its own; a review gate (from the idea) and the product owner's choice of the next iteration come first.
+ */
+export interface ReasoningPlan {
+  rule: IdeaRule
+  /** The agent that would carry the change. */
+  agent: 'Front coach' | 'State & Context' | 'Arc & Pacing' | 'AKP & Lego' | 'Reminder' | 'Safety & Scope'
+  /** How it reasons today, in one line. */
+  now: string
+  /** How it would reason after the change. */
+  next: string
+  /** The metric that says whether the plan closed the gap. */
+  watch: string
+  /** How it is tested. */
+  test: string
+  /** Who must say yes first, if anyone. */
+  gate: string | null
+}
+
+const PLAN: Record<IdeaRule, Omit<ReasoningPlan, 'rule' | 'gate'>> = {
+  'typed-silence': { agent: 'Front coach', now: 'Ask the playbook’s open question every time.', next: 'If this person’s typed replies are rare, ask with chips and keep “say more” optional.', watch: 'Replies per question', test: 'Variant vs control, same people and seed' },
+  'chips-silence': { agent: 'Front coach', now: 'Ask every question in the chapter’s window.', next: 'After one unanswered question in a chapter, stop asking until the next one.', watch: 'Questions skipped per chapter', test: 'Variant vs control, same people and seed' },
+  'skipped-plays': { agent: 'Arc & Pacing', now: 'Offer the plan’s chapter at the plan’s length.', next: 'After a skip, offer a shorter chapter at the hour they last played.', watch: 'Chapters played · goal velocity', test: 'Variant vs control, after the wellness reviewer agrees the shorter dose' },
+  'sheet-unused': { agent: 'AKP & Lego', now: 'Show the full change sheet.', next: 'Show the top-ranked change as one tap; the sheet stays behind it.', watch: 'Changes added per sheet', test: 'Variant vs control, same people and seed' },
+  'insights-unseen': { agent: 'State & Context', now: 'An insight waits for the playbook’s insight card.', next: 'Every new insight goes on a card in the chapter it is made.', watch: 'Insights seen', test: 'Iteration 2nd (the planned change)' },
+  'mood-falling': { agent: 'AKP & Lego', now: 'Keep the plan’s lead practice for the layer.', next: 'After falling check-ins, move to the next-ranked practice by learned weight.', watch: 'Falling check-ins · weight of the lead', test: 'Learned-weights variant, after the wellness reviewer agrees' },
+  'referral-noise': { agent: 'Safety & Scope', now: 'Refer after three falling check-ins, however small.', next: 'Weigh the size of the dips as well as their count.', watch: 'Pauses on small dips', test: 'Only if the clinical lead changes the rule' },
+}
+
+export function reasoningPlan(i: Idea): ReasoningPlan {
+  return { rule: i.rule, ...PLAN[i.rule], gate: i.review ? `${i.review.who}: ${i.review.why}` : null }
+}

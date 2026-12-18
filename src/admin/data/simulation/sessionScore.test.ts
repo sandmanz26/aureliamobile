@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { total } from '../costModel'
 import { costPerFlipAt, mediaCostAt } from '../chapters'
 import { runLoop } from './predictionLoop'
-import { chapterCost, costSummary, costUpTo, deskTotals, goalByPerson, logRows, MODEL_PER_CHAPTER, MODEL_PER_FLIP, overallIdeas, personaIdeas, scoredMoments, sessionMap } from './sessionScore'
+import { FOLLOW_N, followSummary, chapterCost, costSummary, costUpTo, deskTotals, goalByPerson, logRows, MODEL_PER_CHAPTER, MODEL_PER_FLIP, overallIdeas, personaIdeas, scoredMoments, sessionMap } from './sessionScore'
 import type { SimData } from './simulation'
 
 const d = JSON.parse(readFileSync(resolve(__dirname, 'seriesB-iteration1.json'), 'utf8')) as SimData
@@ -48,6 +48,33 @@ describe('goal score, AI cost and wellness map per session (U307)', () => {
     for (const b of all.blocks) expect(b.lit).toBe(b.better > 0)
     expect(sessionMap(p, ms, 0).blocks).toHaveLength(0)
     expect(all.reached).toBe(true)
+  })
+
+  it('wellness map composed by the log (U309): grows with the moments shown, never ahead of them', () => {
+    const p = d.personas.find((x) => x.id === 'tomas')!
+    const ms = scoredMoments(r, p.id)
+    expect(sessionMap(p, ms, Infinity, 0).blocks).toHaveLength(0)
+    let prev = 0
+    for (const n of [5, 20, 60, ms.length]) {
+      const m = sessionMap(p, ms, Infinity, n)
+      expect(m.moments).toBe(Math.min(n, ms.length))
+      const checks = m.blocks.reduce((s, b) => s + b.checks, 0)
+      expect(checks).toBeGreaterThanOrEqual(prev)
+      prev = checks
+    }
+    expect(sessionMap(p, ms, Infinity, ms.length).blocks.map((b) => b.checks)).toEqual(sessionMap(p, ms).blocks.map((b) => b.checks))
+    expect(sessionMap(p, ms, Infinity, 10).reached).toBe(false)
+  })
+
+  it('what followed the AI’s insights and uplifts (U309): next moments summed, AI rows still score 0', () => {
+    const p = d.personas.find((x) => x.id === 'maya')!
+    const rows = logRows(p, scoredMoments(r, p.id))
+    const marked = rows.filter((x) => x.who === 'ai' && x.mark && x.follow)
+    expect(marked.length).toBeGreaterThan(0)
+    for (const x of marked) { expect(x.points).toBe(0); expect(x.follow!.n).toBeLessThanOrEqual(FOLLOW_N) }
+    const f = followSummary(rows)
+    expect(f.uplift.n + f.insight.n).toBe(marked.length)
+    expect(followSummary(rows, 0).insight.n).toBe(0)
   })
 })
 

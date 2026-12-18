@@ -101,7 +101,7 @@ export const BLOCK_OF_TWEAK: Record<string, string> = {
   'Felt piano': 'steady-pulse', 'Extended exhale 4 in 6 out': 'longer-exhale', 'Clear mid-range': 'fewer-words',
 }
 
-export interface MapBlock { node: HealingNode; chapters: number[]; better: number; checks: number; points: number; lit: boolean; from: 'lead' | 'tweak' | 'both' }
+export interface MapBlock { node: HealingNode; chapters: number[]; better: number; checks: number; points: number; lit: boolean; from: 'lead' | 'tweak' | 'both'; /** U309: changed by the last chapter the log has reached. */ fresh?: boolean }
 export interface SessionMap {
   bad: HealingNode[]
   good: HealingNode[]
@@ -109,13 +109,22 @@ export interface SessionMap {
   links: (HealingLink | { from: string; to: string; provenance: 'none' })[]
   litGood: string[]
   reached: boolean
+  /** U309: how many of the person's scored moments the map was composed from. */
+  moments: number
 }
 
 /**
  * The person's own map up to chapter `upTo`. A block lights when a played chapter that used it had a better check-in
  * after than before; its points are the goal-score points of that chapter's moments. Association, not cause.
+ *
+ * U309 (composed by the log): with `shown` (the number of the person's moments the real-time log has shown so far), the
+ * map is built only from those moments: a chapter's block appears once its play moment is in the log, its check-in
+ * counts once the check-in row is in the log, and its points are only the rows shown. As autoplay advances, the map grows.
  */
-export function sessionMap(p: Persona, moments: ScoredMoment[], upTo = Infinity): SessionMap {
+export function sessionMap(p: Persona, moments: ScoredMoment[], upTo = Infinity, shown = Infinity): SessionMap {
+  const vis = moments.slice(0, Math.max(0, shown))
+  const lastCh = shown === Infinity ? Infinity : (vis.at(-1)?.chapter ?? 0)
+  const seen = (ch: number, kind: ScoredMoment['kind']) => shown === Infinity || vis.some((x) => x.chapter === ch && x.kind === kind)
   const bad = [BAD_OF[p.flip], p.badState?.trigger ? TRIGGER_BAD[p.badState.trigger] : undefined].filter((x, i, a): x is string => !!x && a.indexOf(x) === i).map((id) => node(id)!)
   const goodIds = [GOOD_OF[p.flip]]
   const m = new Map<string, MapBlock>()
@@ -128,14 +137,15 @@ export function sessionMap(p: Persona, moments: ScoredMoment[], upTo = Infinity)
     if (!b.chapters.includes(c.n)) {
       b.chapters.push(c.n)
       const ck = c.log.find((e) => e.ui === 'rating' && e.checkin)?.checkin
-      if (c.play.ok && ck) { b.checks++; if (ck.after > ck.before) b.better++ }
-      b.points += moments.filter((x) => x.chapter === c.n).reduce((s, x) => s + x.s.points, 0)
+      if (c.play.ok && ck && seen(c.n, 'checkin')) { b.checks++; if (ck.after > ck.before) b.better++ }
+      b.points += vis.filter((x) => x.chapter === c.n).reduce((s, x) => s + x.s.points, 0)
     }
+    if (c.n === lastCh) b.fresh = true
     b.lit = b.better > 0
     m.set(id, b)
   }
   for (const c of p.chapters) {
-    if (c.n > upTo || !c.play.ok) continue
+    if (c.n > upTo || c.n > lastCh || !c.play.ok || !seen(c.n, 'play')) continue
     add(BLOCK_OF_LEAD[c.steered.lead ?? c.brain.lead], c, 'lead')
     for (const t of p.tweaks) if (t.ch <= c.n) add(BLOCK_OF_TWEAK[t.name], c, 'tweak')
   }
@@ -148,7 +158,7 @@ export function sessionMap(p: Persona, moments: ScoredMoment[], upTo = Infinity)
     for (const g of good) { const l = LINKS.find((x) => x.from === b.node.id && x.to === g.id); if (l) links.push(l) }
   }
   const litGood = good.filter((g) => blocks.some((b) => b.lit && links.some((l) => l.from === b.node.id && l.to === g.id))).map((g) => g.id)
-  return { bad, good, blocks, links, litGood, reached: p.end.outcome === 'flip' && upTo >= p.end.ch }
+  return { bad, good, blocks, links, litGood, reached: p.end.outcome === 'flip' && upTo >= p.end.ch && lastCh >= p.end.ch, moments: vis.length }
 }
 
 /* ------------------------------------------------------------ the two-way log (U307 addendum) */
@@ -172,7 +182,15 @@ export interface LogRow {
   running: number
   mark: RowMark
   moment?: ScoredMoment
+  /**
+   * U309, AI insight and uplift rows only: the sum of the person's next FOLLOW_N scored moments after this row, and the
+   * row index where the last of them sits (shown only once the log has reached it). What followed, not what it caused.
+   */
+  follow?: { points: number; n: number; at: number }
 }
+
+/** How many of the person's moments after an AI insight or uplift count as "what followed" (ASSUMPTION, not tuned). */
+export const FOLLOW_N = 3
 
 const SOURCE_LABEL: Record<string, string> = { 'apple-health': 'Apple Health', 'health-connect': 'Health Connect', garmin: 'Garmin', todoist: 'Todoist', 'google-calendar': 'Google Calendar' }
 const srcText = (vs: { source: string }[]) => [...new Set(vs.map((v) => SOURCE_LABEL[v.source] ?? v.source))].join(', ') || 'no data'
@@ -215,7 +233,24 @@ export function logRows(p: Persona, moments: ScoredMoment[]): LogRow[] {
       }
     }
   }
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i]
+    if (r.who !== 'ai' || !r.mark) continue
+    let pts = 0, n = 0, at = i
+    for (let j = i + 1; j < rows.length && n < FOLLOW_N; j++) if (rows[j].who === 'user') { pts += rows[j].points; n++; at = j }
+    if (n) r.follow = { points: Math.round(pts * 100) / 100, n, at }
+  }
   return rows
+}
+
+/** Mean of what followed the AI's insights and uplifts (association, not credit), over the rows shown so far. */
+export function followSummary(rows: LogRow[], upTo = rows.length): Record<'insight' | 'uplift', { n: number; mean: number | null }> {
+  const out = { insight: { n: 0, mean: null as number | null }, uplift: { n: 0, mean: null as number | null } }
+  for (const k of ['insight', 'uplift'] as const) {
+    const xs = rows.filter((r) => r.mark === k && r.follow && r.follow.at < upTo).map((r) => r.follow!.points)
+    out[k] = { n: xs.length, mean: xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 100) / 100 : null }
+  }
+  return out
 }
 
 /** Each desk member's running total of the scores of the moments they asked for, up to row `upTo`. */

@@ -1,0 +1,65 @@
+import { committedRun, runStats } from './learning'
+import { runLoop } from './predictionLoop'
+import { decisionTally } from './seriesB'
+import { costSummary } from './sessionScore'
+import { goalSummary } from '../../../brain/goalScore'
+import type { SimData } from './simulation'
+
+/**
+ * Iteration values (U309, J415): the headline numbers an iteration reports on Results, as a registry. An iteration lists
+ * the ids it reports in `ITERATIONS[].values` (simulation.ts); the board shows the union over every iteration, and an
+ * iteration that does not report one shows "Not measured in this iteration". A new iteration that measures something
+ * new adds one entry here (id, label, how to read it from its own data) and its id to its registry entry: nothing else
+ * on the board changes. Pure; tested in iterationValues.test.ts.
+ */
+
+export type ValueIcon = 'flip' | 'score' | 'cost' | 'uplift' | 'insight' | 'other'
+
+export interface IterationValue {
+  id: string
+  label: string
+  icon: ValueIcon
+  /** What it means, for the ⓘ. */
+  tip: string
+  /** 'up' if more is better. */
+  better: 'up' | 'down'
+  /** The value from the iteration's own data, already formatted, plus an optional small line under it. */
+  read: (d: SimData) => { value: string; sub?: string } | null
+  /** The update that added it. */
+  since: string
+}
+
+const r2 = (x: number) => Math.round(x * 100) / 100
+
+export const VALUES: IterationValue[] = [
+  {
+    id: 'stateflips', label: 'Reached the StateFlip', icon: 'flip', better: 'up', since: 'U292',
+    tip: 'People of 10 who played every chapter of their plan.',
+    read: (d) => ({ value: `${d.personas.filter((p) => p.end.outcome === 'flip').length} of ${d.personas.length}` }),
+  },
+  {
+    id: 'goal-score', label: 'Goal score', icon: 'score', better: 'up', since: 'U307',
+    tip: 'Sum of every moment’s ± points against the brain’s forecast. Above 0 = ahead of forecast.',
+    read: (d) => { const g = goalSummary(runLoop(d).loop); return { value: `${g.score > 0 ? '+' : g.score < 0 ? '−' : ''}${Math.abs(g.score)}`, sub: `${g.up} up · ${g.down} down` } },
+  },
+  {
+    id: 'cost-chapter', label: 'AI cost a chapter', icon: 'cost', better: 'down', since: 'U307',
+    tip: 'The cost model’s estimate per chapter built (chat turns not priced, so a floor).',
+    read: (d) => { const c = costSummary(d); return { value: `$${c.perChapter.toFixed(2)}`, sub: `$${c.total.toFixed(2)} all` } },
+  },
+  {
+    id: 'uplift-dollar', label: 'Uplift per $', icon: 'uplift', better: 'up', since: 'U308',
+    tip: 'Mood points gained on answered check-ins for each dollar of AI compute.',
+    read: (d) => { const s = runStats(committedRun(d)); return s.density.perDollar === null ? null : { value: `${r2(s.density.perDollar)}`, sub: `${s.uplift} pts ÷ $${s.usd.toFixed(2)}` } },
+  },
+  {
+    id: 'insights-seen', label: 'Insights seen', icon: 'insight', better: 'up', since: 'U300',
+    tip: 'Insights the brain made from data sources that reached a card the person saw (the next iteration’s hypothesis is to show them all).',
+    read: (d) => { const t = decisionTally(d).find((x) => x.type === 'insight'); return t && t.fired ? { value: `${t.shown} of ${t.fired}` } : null },
+  },
+]
+
+export const valueById = (id: string) => VALUES.find((v) => v.id === id)
+
+/** The values to show: every value any listed iteration reports, in registry order. */
+export const valuesOnBoard = (lists: string[][]): IterationValue[] => VALUES.filter((v) => lists.some((l) => l.includes(v.id)))
