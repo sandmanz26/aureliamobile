@@ -48,6 +48,9 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import { PageHeader } from '../components/ui'
 import { useSearchParams } from 'react-router-dom'
 import { AgentGraph, DataUsed, GoalsVsRun, InfoTip, Predictions, RealtimeLog } from './SimulationTabs'
+import { AiIdeas, NextIteration, ScoreAndCost, SessionWellnessMap } from './SimulationScore'
+import { personaIdeas, scoredMoments } from '../data/simulation/sessionScore'
+import { runLoop } from '../data/simulation/predictionLoop'
 import {
   GOALS,
   DEFAULT_ITERATION,
@@ -1073,11 +1076,12 @@ function PersonaDetail({ d, p, startCh, view, setView }: { d: SimData; p: Person
   )
 }
 
-export type SimTab = 'results' | 'simulation' | 'data'
+export type SimTab = 'results' | 'simulation' | 'data' | 'next'
 const TABS: { id: SimTab; label: string; icon: LucideIcon }[] = [
   { id: 'results', label: 'Results', icon: ChartColumn },
   { id: 'simulation', label: 'Simulation', icon: Play },
   { id: 'data', label: 'Data used', icon: Database },
+  { id: 'next', label: 'Next iteration', icon: SkipForward },
 ]
 
 function TabBar({ tab, setTab }: { tab: SimTab; setTab: (t: SimTab) => void }) {
@@ -1108,6 +1112,8 @@ function Board({ d, iterationLabel, tab, setTab }: { d: SimData; iterationLabel:
   const [logCh, setLogCh] = useState(1)
   const detailRef = useRef<HTMLDivElement>(null)
   const byId = useMemo(() => new Map(d.coverage.map((c) => [c.id, c])), [d])
+  const loop = useMemo(() => runLoop(d), [d])
+  const moments = useMemo(() => scoredMoments(loop, p.id), [loop, p.id])
 
   const pick = (id: string, ch = 1) => {
     setSel((x) => ({ pid: id, ch, nonce: x.nonce + 1 }))
@@ -1134,6 +1140,7 @@ function Board({ d, iterationLabel, tab, setTab }: { d: SimData; iterationLabel:
           </div>
         </section>
         <GoalsVsRun d={d} />
+        <ScoreAndCost d={d} r={loop} onPick={(id) => pick(id)} />
         <Predictions d={d} />
         {d.series === 'B' && <SeriesBSummary d={d} onPick={(id, ch) => pick(id, ch)} />}
       </div>
@@ -1152,16 +1159,19 @@ function Board({ d, iterationLabel, tab, setTab }: { d: SimData; iterationLabel:
           <RealtimeLog key={p.id} d={d} p={p} onChapter={setLogCh} />
           <AgentGraph p={p} ch={logCh} />
         </section>
+        <SessionWellnessMap p={p} moments={moments} upTo={logCh} />
+        <AiIdeas ideas={personaIdeas(p, moments)} title={`The AI’s own ideas · ${p.name}`} />
         <HowBuilt d={d} p={p} />
       </div>
     )}
     {tab === 'data' && <DataUsed d={d} />}
+    {tab === 'next' && <NextIteration d={d} r={loop} />}
     </div>
     </BoContext.Provider>
   )
 }
 
-const isTab = (x: string | null): x is SimTab => x === 'results' || x === 'simulation' || x === 'data'
+const isTab = (x: string | null): x is SimTab => x === 'results' || x === 'simulation' || x === 'data' || x === 'next'
 
 export function SimulationBoardPage() {
   const [params, setParams] = useSearchParams()

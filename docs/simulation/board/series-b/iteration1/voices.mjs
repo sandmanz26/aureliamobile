@@ -134,3 +134,93 @@ export function pickLine(bank, r, used) {
   used.set(bank, seen)
   return bank[i]
 }
+
+/* ---------- answers by question intent (J413 / U307) ----------
+ * The business owner's typed questions ask different things, so a reply is picked from the bank for WHAT WAS ASKED,
+ * then by how the last chapter went (pos / neu / neg). Before U307 every typed question drew from `typed` (a mood
+ * bank), so Hana answered "Give the loudest thought loop a one-line label" with "Library till late".
+ *   feel      001  "When [bad state] last showed up, what was it like?"      -> VOICES[id].typed (unchanged)
+ *   label     011  "Give the loudest thought loop a one-line label."
+ *   cue       072  "Name your own reset cue, in a word or two."
+ *   boundary  082  "What's your own boundary phrase?"
+ *   data      DS-missing  "No readings for 3 days. How have your nights been?"
+ * Same roll values as before: only which bank the words come from changed (personaVoice.test.ts checks every typed
+ * reply in the run is in the bank of its question's intent). Deflecting ("idk", "don't have one") is a real answer. */
+export const INTENT_OF = { '001': 'feel', '011': 'label', '072': 'cue', '082': 'boundary', 'DS-missing': 'data' }
+
+export const ANSWERS = {
+  maya: {
+    label: { pos: ['the deadline thing, quieter now', 'work, less loud'], neu: ['the launch', 'idk, work', 'the slack pings'], neg: ['did i mess up the review', 'everything i didnt finish', 'the deadline. always'] },
+    cue: { pos: ['tea', 'window'], neu: ['idk. lamp off?', 'headphones'], neg: ['no idea tbh', 'cant think of one'] },
+    boundary: { pos: ['its done for today', 'tomorrow maya'], neu: ['logging off', 'laptop shut, done'], neg: ['idk', 'doesnt work for me tbh'] },
+    data: { pos: ['bit better actually', 'asleep before one twice'], neu: ['late, like usual', 'same as ever'], neg: ['bad. awake till late', 'not great tbh'] },
+  },
+  tomas: {
+    label: { pos: ['The inbox, smaller today.', 'Targets. Less of it.'], neu: ['Quarter numbers.', 'Email.'], neg: ['Missing target.', 'What the boss will say.'] },
+    cue: { pos: ['Coffee.', 'Walk.'], neu: ['Door shut.', 'Jaw.'], neg: ['Don’t have one.', 'Skip.'] },
+    boundary: { pos: ['Done for today.', 'Tomorrow’s problem.'], neu: ['Later.', 'Not now.'], neg: ['Doesn’t work in sales.', 'None.'] },
+    data: { pos: ['Slept fine.', 'Better than usual.'], neu: ['Normal nights.', 'Up early as usual.'], neg: ['Short nights.', 'Badly.'] },
+  },
+  siti: {
+    label: { pos: ['money, but less', 'school stuff'], neu: ['the what ifs', 'bills', 'did i lock the door'], neg: ['what if something happens to them', 'money money money'] },
+    cue: { pos: ['kettle', 'kids asleep'], neu: ['deep breath i guess', 'hands on the sink'], neg: ['no time for that', 'dunno'] },
+    boundary: { pos: ['tomorrow siti', 'enough for today'], neu: ['it can wait', 'later'], neg: ['doesnt stop it', 'not really'] },
+    data: { pos: ['ok, kids slept too', 'better'], neu: ['up with the little one', 'the usual'], neg: ['up at two worrying', 'not good'] },
+  },
+  ken: {
+    label: { pos: ['The empty chair, less so today.', 'Old memories, the kind ones.'], neu: ['The quiet house.', 'What she would have said.'], neg: ['Being on my own.', 'That I should have done more.'] },
+    cue: { pos: ['The kettle.', 'My coat and the door.'], neu: ['The radio, perhaps.', 'A walk.'], neg: ['I am not sure I have one.', 'I will think about it.'] },
+    boundary: { pos: ['That will keep till morning.', 'Enough for one day.'], neu: ['Leave it for tomorrow.', 'That is for another day.'], neg: ['I do not think that works for me.', 'I cannot quite do that.'] },
+    data: { pos: ['I slept a little better.', 'Quite well, for once.'], neu: ['Much the same as ever.', 'I wake early, as always.'], neg: ['Poorly, I am afraid.', 'Up in the small hours again.'] },
+  },
+  lina: {
+    label: { pos: ['rota', 'not much'], neu: ['the rota', 'sleep'], neg: ['will i sleep before next shift', 'the rota again'] },
+    cue: { pos: ['shower', 'scrubs off'], neu: ['blackout blinds', 'car park'], neg: ['none', 'no'] },
+    boundary: { pos: ['off duty', 'shift over'], neu: ['not my shift', 'handover done'], neg: ['doesnt work', 'nah'] },
+    data: { pos: ['not bad', 'ok actually'], neu: ['nights', 'didnt sync'], neg: ['awful', 'barely slept'] },
+  },
+  arjun: {
+    label: { pos: ['The deploy. Less now.', 'Tomorrow’s standup.'], neu: ['The three am check.', 'Sprint review.'], neg: ['Whether I’ll wake at three again.', 'The on-call pager.'] },
+    cue: { pos: ['Phone face down.', 'Lights off.'], neu: ['Alarm set.', 'Laptop shut.'], neg: ['Not sure it matters.', 'Haven’t got one.'] },
+    boundary: { pos: ['Ticket closed.', 'Ship it tomorrow.'], neu: ['Out of office.', 'That’s a tomorrow task.'], neg: ['Doesn’t stick.', 'Not really my style.'] },
+    data: { pos: ['Asleep by eleven, up at six.', 'Better than last week.'], neu: ['Woke once around three.', 'Average night.'], neg: ['Awake at three again.', 'Poor. Short night.'] },
+  },
+  sofia: {
+    label: { pos: ['marking', 'nothing'], neu: ['reports', 'the noise'], neg: ['the head', 'parents evening'] },
+    cue: { pos: ['silence', 'door'], neu: ['earplugs', 'car'], neg: ['none', 'skip'] },
+    boundary: { pos: ['bell rang', 'done'], neu: ['not now', 'school’s out'], neg: ['no', 'pass'] },
+    data: { pos: ['fine', 'slept'], neu: ['ok', 'short'], neg: ['bad', 'late'] },
+  },
+  budi: {
+    label: { pos: ['runway lol', 'the round'], neu: ['fundraising', 'is this even working'], neg: ['we run out of cash', 'everything rn'] },
+    cue: { pos: ['coffee lol', 'close tabs'], neu: ['idk walk', 'hoodie up'], neg: ['skip', 'dont have one'] },
+    boundary: { pos: ['ship tmrw', 'later lol'], neu: ['not today', 'eh fine'], neg: ['doesnt work for founders', 'nope'] },
+    data: { pos: ['better ish', 'slept fine'], neu: ['late as usual', 'dunno didnt track'], neg: ['barely', 'up all night coding'] },
+  },
+  grace: {
+    label: { pos: ['Not as loud.', 'Work, a bit.'], neu: ['That I’m behind.', 'Everything.'], neg: ['That nothing will change.', 'All of it.'] },
+    cue: { pos: ['Tea.', 'Curtains open.'], neu: ['Not sure.', 'Blanket.'], neg: ['Nothing.', 'Can’t think.'] },
+    boundary: { pos: ['Tomorrow.', 'That’s enough.'], neu: ['Maybe later.', 'Leave it.'], neg: ['Can’t.', 'No.'] },
+    data: { pos: ['A bit better.', 'Slept more.'], neu: ['As usual.', 'Up and down.'], neg: ['Badly.', 'Not well.'] },
+  },
+  hana: {
+    label: { pos: ['Missing home, less tonight', 'Everyone has friends here'], neu: ['Am I fitting in', 'Group chat silence'], neg: ['Everyone’s moving on without me', 'I don’t belong here'] },
+    cue: { pos: ['Call mum', 'Tea and fairy lights :)'], neu: ['Music on', 'Window open'], neg: ['Not sure tbh', 'No idea yet'] },
+    boundary: { pos: ['Tomorrow is a new day!', 'Enough studying'], neu: ['Phone down', 'It can wait till morning'], neg: ['Doesn’t really work for me', 'Hmm not sure'] },
+    data: { pos: ['Slept okay actually', 'Bit better this week'], neu: ['On and off', 'Late again, phone'], neg: ['Up late, overthinking', 'Not great :('] },
+  },
+}
+
+/** What each persona would never type, and how they go quiet: the other half of the realism brief (shown on Data used). */
+export const REALISM = {
+  maya: { never: ['Capital letters and full stops', 'Long explanations', 'Thanks or praise'], quiet: 'Ignores most typed questions; answers when it is short.' },
+  tomas: { never: ['Feelings words', 'Emoji', 'Small talk'], quiet: 'Skips anything that feels like therapy talk.' },
+  siti: { never: ['More than one line', 'Replies after the kids’ bedtime alert', 'Formal words'], quiet: 'Answers later or not at all when the house is busy.' },
+  ken: { never: ['Slang or emoji', 'One-word replies to an open question', 'Talk about apps'], quiet: 'Answers most questions, slowly, in full sentences.' },
+  lina: { never: ['Chatting', 'Punctuation', 'Anything after a night shift'], quiet: 'Mostly silent; one or two words when she does reply.' },
+  arjun: { never: ['Vague feelings', 'Emoji', 'Praise'], quiet: 'Replies with times and facts, sometimes “not sure”.' },
+  sofia: { never: ['More than three words', 'Questions back', 'Exclamation marks'], quiet: 'Taps rather than types; often silent.' },
+  budi: { never: ['Perfect spelling', 'Long answers', 'Earnest tone'], quiet: 'Fast and sceptical; may test the app instead of answering.' },
+  grace: { never: ['Many words', 'Cheerful tone', 'Detail'], quiet: 'Very low energy: often no reply.' },
+  hana: { never: ['Cold one-word replies', 'Jargon', 'Formal tone'], quiet: 'Chatty at night, quiet in the day.' },
+}

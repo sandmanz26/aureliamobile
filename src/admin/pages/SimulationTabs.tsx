@@ -10,7 +10,6 @@ import {
   Database,
   Dices,
   Gauge,
-  Info,
   ListChecks,
   MessageCircle,
   Mic,
@@ -35,7 +34,10 @@ import { Link } from 'react-router-dom'
 import { KIND_LABEL, MOOD_PRIOR, PRIORS, PRIOR_WEIGHT, MOOD_PRIOR_WEIGHT, type EngagementKind, type Prediction } from '../../brain/analysis'
 import { ROSTER, WHY_SHORT, agentFlow, metricsVsTargets, runLoop, type LoopResult } from '../data/simulation/predictionLoop'
 import type { Dim, Persona, SimData } from '../data/simulation/simulation'
+import { DESK, costUpTo, deskTotals, logRows, personaCosts, scoredMoments, signed, usd, type LogRow } from '../data/simulation/sessionScore'
+import { LiveScoreBar, MetricRegistry, PersonaVoices } from './SimulationScore'
 import { prefersReducedMotion } from '../data/simulation/autoplay'
+import { InfoTip } from './SimulationInfoTip'
 
 /**
  * Simulation Board tabs (U306, J412): Results (what we learnt, what the brain predicted, the run against our
@@ -43,28 +45,7 @@ import { prefersReducedMotion } from '../data/simulation/autoplay'
  * the long sentence is always behind an ⓘ.
  */
 
-export function InfoTip({ label, children }: { label: string; children: ReactNode }) {
-  const [open, setOpen] = useState(false)
-  return (
-    <span className="relative inline-flex">
-      <button
-        type="button"
-        aria-label={`What “${label}” means`}
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-        onBlur={() => setOpen(false)}
-        className="inline-flex size-16 items-center justify-center rounded-full text-adm-muted hover:text-adm-ink focus-visible:outline-2 focus-visible:outline-adm-s1"
-      >
-        <Info size={13} aria-hidden="true" />
-      </button>
-      {open && (
-        <span role="tooltip" className="absolute left-1/2 top-20 z-20 w-[240px] -translate-x-1/2 rounded-8 border border-adm-line bg-adm-surface px-10 py-8 text-left text-12 font-normal normal-case leading-[1.45] tracking-normal text-adm-ink shadow-lg">
-          {children}
-        </span>
-      )}
-    </span>
-  )
-}
+export { InfoTip }
 
 const HEAD = 'flex items-center gap-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted'
 const CARD = 'rounded-8 border border-adm-line bg-adm-surface px-12 py-10'
@@ -272,62 +253,133 @@ const kindVerb = (x: Prediction) => {
 
 export function RealtimeLog({ d, p, onChapter }: { d: SimData; p: Persona; onChapter: (ch: number) => void }) {
   const r = useLoop(d)
-  const rows = useMemo(() => r.loop.filter((x) => x.person === p.id), [r, p.id])
+  const moments = useMemo(() => scoredMoments(r, p.id), [r, p.id])
+  const rows = useMemo(() => logRows(p, moments), [p, moments])
+  const costs = useMemo(() => new Map(personaCosts(p).map((c) => [c.ch, c])), [p])
   const bo = useMemo(() => new Map(d.coverage.map((c) => [c.id, c])), [d])
   const [shown, setShown] = useState(1)
   const [playing, setPlaying] = useState(!prefersReducedMotion())
+  const [hi, setHi] = useState<number | null>(null)
   const box = useRef<HTMLOListElement>(null)
   const done = shown >= rows.length
   useEffect(() => {
     if (!playing || done) return
-    const t = setTimeout(() => setShown((n) => n + 1), 900)
+    const t = setTimeout(() => setShown((n) => n + 1), 700)
     return () => clearTimeout(t)
   }, [playing, shown, done])
   const cur = rows[Math.min(shown, rows.length) - 1]
   useEffect(() => { if (cur) onChapter(cur.chapter) }, [cur, onChapter])
-  useEffect(() => { const el = box.current; if (el) el.scrollTop = el.scrollHeight }, [shown])
+  useEffect(() => { const el = box.current; if (el && hi === null) el.scrollTop = el.scrollHeight }, [shown, hi])
+  useEffect(() => {
+    if (hi === null) return
+    box.current?.querySelector<HTMLElement>(`[data-row="${hi}"]`)?.scrollIntoView?.({ block: 'nearest' })
+  }, [hi])
   const vis = rows.slice(0, shown)
-  const hits = vis.filter((x) => x.hit).length
+  const users = vis.filter((x) => x.who === 'user')
+  const hits = users.filter((x) => x.moment!.hit).length
   return (
     <section aria-label="Real-time log" className={`${CARD} min-w-0`} data-sim-log>
       <div className="flex flex-wrap items-center justify-between gap-8">
         <p className={HEAD}>
-          <ScrollText size={12} aria-hidden="true" /> Real-time log · {p.name}
-          <InfoTip label="Real-time log">Each moment as it happens: the brain’s guess first, then what {p.name} did, ✓ when the guess was right. ⓘ on a row says why the moment is built that way and what the guess was based on.</InfoTip>
+          <ScrollText size={12} aria-hidden="true" /> Real-time log · {p.name} · both ways
+          <InfoTip label="Real-time log">Both sides, in order: what the AI did (insight made, uplift such as an AKP swapped, a reminder moved, a chapter shortened or a change sheet built, coach messages, builds), then what {p.name} did. Only {p.name}’s moments are scored, against the brain’s forecast: green +, red −. AI rows score 0 (grey): the reaction after them carries the score, and we do not credit the AI with it (that would claim cause).</InfoTip>
         </p>
         <div className="flex items-center gap-8 text-12 text-adm-ink-2">
-          <span className="tabular-nums" data-sim-log-count>{shown}/{rows.length} · <b className="text-adm-ink">{vis.length ? pct(hits / vis.length) : '–'}</b> right</span>
+          <span className="tabular-nums" data-sim-log-count>{shown}/{rows.length} · <b className="text-adm-ink">{users.length ? pct(hits / users.length) : '–'}</b> right</span>
           <button type="button" onClick={() => (done ? (setShown(1), setPlaying(true)) : setPlaying((x) => !x))} aria-label={playing && !done ? 'Pause log' : 'Play log'} className="inline-flex size-28 items-center justify-center rounded-8 border border-adm-line hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-adm-s1">
             {playing && !done ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
           </button>
           <button type="button" onClick={() => { setShown(rows.length); setPlaying(false) }} className="h-28 rounded-8 border border-adm-line px-8 text-11 font-medium hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-adm-s1">All moments</button>
         </div>
       </div>
-      <ol ref={box} className="mt-8 max-h-[300px] space-y-2 overflow-y-auto pr-4" aria-live="polite">
+      <AgentDesk rows={rows} shown={shown} active={playing && !done ? cur?.agent : undefined} />
+      <LiveScoreBar rows={rows} shown={shown} hi={hi} onHi={setHi} cost={cur ? costUpTo(p, cur.chapter) : 0} ch={cur?.chapter ?? 1} name={p.name} />
+      <ol ref={box} className="mt-8 max-h-[320px] space-y-2 overflow-y-auto pr-4" aria-live="polite">
         {vis.map((x, i) => {
           const A = AGENT_ICONS[x.agent] ?? MessageCircle
-          const row = bo.get(String(x.ref?.action ?? ''))
+          const m = x.moment
+          const row = m ? bo.get(String(m.ref?.action ?? '')) : undefined
+          const cc = i === 0 || vis[i - 1].chapter !== x.chapter ? costs.get(x.chapter) : undefined
+          const live = i === vis.length - 1 && playing
           return (
-            <li key={i} className={`grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-8 rounded-8 px-8 py-4 text-12 ${i === vis.length - 1 && playing ? 'bg-adm-s1/10' : 'hover:bg-adm-hover'}`} data-sim-log-row>
+            <li key={i} className="contents">
+            {cc && (
+              <p className="mt-4 flex items-center gap-8 rounded-8 bg-adm-hover px-8 py-2 text-11 font-semibold text-adm-ink-2" data-sim-log-chapter>
+                <span>Chapter {cc.ch}</span>
+                <span className="font-normal text-adm-muted">{cc.minutes} min{cc.builds > 1 ? ` · ${cc.builds} builds` : ''}{cc.played ? '' : ' · not played'}</span>
+                <span className="ml-auto tabular-nums" data-sim-chapter-cost>{usd(cc.usd)}</span>
+              </p>
+            )}
+            <div
+              data-row={i}
+              onClick={() => setHi(hi === i ? null : i)}
+              className={`grid cursor-pointer grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-8 rounded-8 px-8 py-4 text-12 ${hi === i ? 'bg-adm-s1/20 ring-1 ring-adm-s1' : live ? 'bg-adm-s1/10' : 'hover:bg-adm-hover'}`}
+              data-sim-log-row={x.who}
+            >
               <span className="tabular-nums text-adm-muted">D{x.day} · ch{x.chapter}</span>
               <span className="flex min-w-0 items-center gap-6">
-                <A size={13} className="shrink-0 text-adm-muted" aria-label={x.agent} />
-                <span className="truncate text-adm-ink">{KIND_LABEL[x.kind]}</span>
-                <span className="shrink-0 tabular-nums text-adm-ink-2">{pct(x.p)} → {kindVerb(x)}{x.moodDelta != null ? ` (${x.moodDelta >= 0 ? '+' : ''}${x.moodDelta})` : ''}</span>
+                <A size={13} className={`shrink-0 ${x.who === 'ai' ? 'text-adm-info-ink' : 'text-adm-muted'}`} aria-label={x.agent} />
+                {x.who === 'ai' ? (
+                  <>
+                    <span className={`shrink-0 rounded-full px-6 py-1 text-[10px] font-semibold uppercase tracking-[0.06em] ${x.mark === 'insight' ? 'bg-adm-gold/25 text-adm-ink' : x.mark === 'uplift' ? 'bg-adm-s1/15 text-adm-info-ink' : 'bg-adm-hover text-adm-muted'}`}>AI</span>
+                    <span className="shrink-0 font-medium text-adm-ink">{x.label}</span>
+                    <span className="truncate text-adm-ink-2">{x.why}</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="shrink-0 rounded-full bg-adm-hover px-6 py-1 text-[10px] font-semibold uppercase tracking-[0.06em] text-adm-ink-2">{p.name}</span>
+                    <span className="truncate text-adm-ink">{KIND_LABEL[m!.kind]}</span>
+                    <span className="shrink-0 tabular-nums text-adm-ink-2">{pct(m!.p)} → {kindVerb(m!)}{m!.moodDelta != null ? ` (${m!.moodDelta >= 0 ? '+' : ''}${m!.moodDelta})` : ''}</span>
+                  </>
+                )}
               </span>
               <span className="flex items-center gap-4">
-                {x.hit ? <Check size={14} className="text-adm-good-ink" aria-label="right" /> : <X size={14} className="text-adm-critical-ink" aria-label="wrong" />}
-                <InfoTip label={`moment ${i + 1}`}>
-                  <span className="block font-semibold">{WHY_SHORT[x.kind]}</span>
-                  {row && <span className="mt-4 block text-adm-ink-2">Playbook {row.id}: {row.rationale}</span>}
-                  <span className="mt-4 block text-adm-ink-2">{x.agent} · day {x.day}, chapter {x.chapter}. Guess {pct(x.p)} from a starting {pct(PRIORS[x.kind])} and {p.name}’s past {KIND_LABEL[x.kind].toLowerCase()} moments. Error {x.brier}.{x.moodP !== undefined ? ` Mood change guessed ${x.moodP >= 0 ? '+' : ''}${x.moodP}, off by ${x.moodErr}.` : ''}</span>
+                <span className={`min-w-[44px] rounded-full px-6 py-1 text-center text-11 font-semibold tabular-nums ${x.points > 0 ? 'bg-adm-good/20 text-adm-good-ink' : x.points < 0 ? 'bg-adm-critical/15 text-adm-critical-ink' : 'bg-adm-hover text-adm-muted'}`} title={x.why} data-sim-points>{x.who === 'ai' || x.points === 0 ? '0' : signed(x.points)}</span>
+                {m ? (m.hit ? <Check size={14} className="text-adm-good-ink" aria-label="forecast right" /> : <X size={14} className="text-adm-critical-ink" aria-label="forecast wrong" />) : <span className="inline-block w-14" aria-hidden="true" />}
+                <InfoTip label={`row ${i + 1}`}>
+                  {m ? (
+                    <>
+                      <span className="block font-semibold">{WHY_SHORT[m.kind]}</span>
+                      {row && <span className="mt-4 block text-adm-ink-2">Playbook {row.id}: {row.rationale}</span>}
+                      <span className="mt-4 block text-adm-ink-2">{m.agent} · day {m.day}, chapter {m.chapter}. Guess {pct(m.p)} from a starting {pct(PRIORS[m.kind])} and {p.name}’s past {KIND_LABEL[m.kind].toLowerCase()} moments. Error {m.brier}.{m.moodP !== undefined ? ` Mood change guessed ${m.moodP >= 0 ? '+' : ''}${m.moodP}, off by ${m.moodErr}.` : ''}</span>
+                      <span className="mt-4 block"><b>Goal score {signed(m.s.points)}:</b> {m.s.why}. {m.s.detail} Running {signed(m.running)}.</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="block font-semibold">{x.agent} · {x.label}</span>
+                      <span className="mt-4 block text-adm-ink-2">{x.detail}</span>
+                      <span className="mt-4 block">Scores 0: an AI action is not scored; {p.name}’s next moment is.</span>
+                    </>
+                  )}
                 </InfoTip>
               </span>
+            </div>
             </li>
           )
         })}
       </ol>
     </section>
+  )
+}
+
+/** The coach and the agents, each with the running score of the moments they asked for; the one acting now is lit. */
+function AgentDesk({ rows, shown, active }: { rows: LogRow[]; shown: number; active?: string }) {
+  const t = deskTotals(rows, shown)
+  return (
+    <ul className="mt-8 flex flex-wrap gap-6" aria-label="Agent desk" data-sim-desk>
+      {DESK.map((a) => {
+        const A = AGENT_ICONS[a] ?? MessageCircle
+        const on = a === active
+        const v = t[a] ?? 0
+        return (
+          <li key={a} className={`flex items-center gap-6 rounded-full border px-6 py-2 text-11 ${on ? 'border-adm-s1 bg-adm-s1/15' : 'border-adm-line'}`} data-sim-desk-agent={on ? 'active' : 'idle'} title={`${a}: running score of the moments it asked for`}>
+            <span className={`inline-flex size-22 items-center justify-center rounded-full ${on ? 'bg-adm-s1-solid text-adm-on-solid' : a === 'Front coach' ? 'bg-adm-s1/15 text-adm-info-ink' : 'bg-adm-hover text-adm-ink-2'}`}><A size={12} aria-hidden="true" /></span>
+            <span className="font-medium text-adm-ink">{a}</span>
+            <span className={`tabular-nums font-semibold ${v > 0 ? 'text-adm-good-ink' : v < 0 ? 'text-adm-critical-ink' : 'text-adm-muted'}`}>{v === 0 ? '0' : signed(v)}</span>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 
@@ -420,6 +472,10 @@ export function DataUsed({ d }: { d: SimData }) {
         </div>
       </section>
 
+      <PersonaVoices d={d} />
+
+      <MetricRegistry />
+
       <div className="grid gap-16 lg:grid-cols-2">
         <section aria-label="Data sources used" className="min-w-0">
           <h2 className={HEAD}><Database size={12} aria-hidden="true" /> Data sources<InfoTip label="Data sources">Which person has which source is our assumption, read from their story. Every signal is simulated. Open a source for what it lets the brain do and its impact on AKPs and wellness.</InfoTip></h2>
@@ -501,7 +557,10 @@ const RULES: { t: string; kind: 'rule' | 'assumed'; icon: LucideIcon; more: stri
   { t: 'No chapter skipped', kind: 'rule', icon: ListChecks, more: 'Every person runs every chapter of their plan until the StateFlip, safety or stopping. All 100 playbook actions are planned for every plan.' },
   { t: 'Reality from the persona only', kind: 'rule', icon: Dices, more: 'Replies, plays and check-ins come from each persona’s traits and seeded rolls. The brain’s predictions never feed them.' },
   { t: 'No tuning to look good', kind: 'rule', icon: Target, more: 'Priors and rules are set before the run and kept when the result is worse (the mood guess is).' },
-  { t: 'Voice of a real person', kind: 'rule', icon: MessageCircle, more: 'Persona text is plain and neutral, the way a real person types: short, no therapy words, no performing.' },
+  { t: 'Voice of a real person', kind: 'rule', icon: MessageCircle, more: 'Persona text is plain and neutral, the way a real person types: short, no therapy words, no performing. Each typed answer answers what was asked (answer banks per question intent, U307).' },
+  { t: 'Goal score weights', kind: 'assumed', icon: Target, more: 'Play 3, typed answer 1, chip 1, rating 1, adds a change 0.5; mood 1 a point vs forecast, capped at ±3. Set before any result, not tuned.' },
+  { t: 'AI cost per chapter', kind: 'assumed', icon: Database, more: 'The cost model’s estimate (Balanced, stage 1) at each chapter’s own minutes; one build per chapter offered, one more per swap tweak; chat turns not priced.' },
+  { t: 'Wellness map mapping', kind: 'assumed', icon: Route, more: 'Which building block each lead practice and tweak stands for is our mapping; a lit block shows association with a better check-in, not cause.' },
   { t: 'Starting guesses', kind: 'assumed', icon: Brain, more: `Before knowing a person: play ${pct(PRIORS.play)}, typed answer ${pct(PRIORS['reply-typed'])}, chip ${pct(PRIORS['reply-chips'])}, rating ${pct(PRIORS.checkin)}, adds a change ${pct(PRIORS.suggestion)}, mood +${MOOD_PRIOR}. Weight ${PRIOR_WEIGHT} (yes/no) and ${MOOD_PRIOR_WEIGHT} (mood) past moments.` },
   { t: 'Who has which source', kind: 'assumed', icon: Database, more: d0note },
   { t: 'Talk, tap and play chances', kind: 'assumed', icon: Users, more: 'Each persona’s chance to type, tap and play, and the wording of each message.' },

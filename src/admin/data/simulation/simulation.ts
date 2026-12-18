@@ -139,7 +139,14 @@ export interface Persona {
   sourcesWhy?: string
   syncGap?: string
   /** Series B (J411): how this persona types, one plain line plus the profile behind the ⓘ (voices.mjs). */
-  voice?: { line: string; profile: Record<string, string> }
+  voice?: {
+    line: string
+    profile: Record<string, string>
+    /** J413 / U307: what they would never type, how they go quiet, and one example answer per question intent. */
+    never?: string[]
+    quiet?: string
+    examples?: Record<string, string>
+  }
 }
 
 /** A persona's bad state for planForBadState (src/admin/data/badStatePlan.ts). */

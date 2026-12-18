@@ -53,6 +53,13 @@ A persona types the way a real person types in a chat app:
 Wording is content only: lines are picked with the same seeded roll values, so plays, answers and outcomes do not
 move. If a wording change would ever feed a rule (for example text-based classification), report it; do not tune.
 
+**Answers fit the question (U307 / J413).** A persona's typed reply answers what was asked. Each typed question has an
+intent (`INTENT_OF` in `series-b/iteration1/voices.mjs`: feel 001, label 011, cue 072, boundary 082, data DS-missing)
+and each persona has an answer bank per intent and mood (`ANSWERS`), in their own voice, including deflections
+("idk", "don't have one") where a real person would give one. `REALISM` holds what each would never type and how
+they go quiet; both are shown on Data used → Persona voice. `personaVoice.test.ts` fails if a reply is not from the
+bank of its question's intent. Same roll values: 10 replies changed wording, 0 outcomes moved.
+
 **Checklist before a run ships**
 
 1. Every persona has a voice profile and a one-line summary.

@@ -1,0 +1,359 @@
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  Beaker,
+  Bug,
+  CircleCheck,
+  CircleDollarSign,
+  CircleX,
+  Coins,
+  FlaskConical,
+  Lightbulb,
+  Map as MapIcon,
+  MessageCircle,
+  Ruler,
+  Sparkles,
+  Target,
+  TrendingUp,
+  Wrench,
+  type LucideIcon,
+} from 'lucide-react'
+import { useMemo } from 'react'
+import { MOOD_CAP, MOOD_WEIGHT, SCORE_WEIGHTS } from '../../brain/goalScore'
+import type { Idea } from '../../brain/ideas'
+import { KIND_LABEL, type EngagementKind } from '../../brain/analysis'
+import { METRICS, METRIC_GROUP_LABEL, fmtMetric, metric, type MetricGroup } from '../../brain/metrics'
+import { PROVENANCE_TEXT } from '../data/healingMap'
+import { NEXT_EXPECT, NEXT_PLAN, nextNow, type Expect } from '../data/simulation/nextIteration'
+import type { LoopResult } from '../data/simulation/predictionLoop'
+import { MODEL_PER_CHAPTER, MODEL_PER_FLIP, costSummary, goalByPerson, overallIdeas, sessionMap, signed, usd, type LogRow, type ScoredMoment } from '../data/simulation/sessionScore'
+import type { Persona, SimData } from '../data/simulation/simulation'
+import { InfoTip } from './SimulationInfoTip'
+
+/**
+ * Simulation Board (U307, J413): the goal score chart and the AI cost ticker (in the real-time log), the per-session
+ * wellness map, the overall score and cost on Results, the brain's metric registry and the Next iteration tab.
+ */
+
+const HEAD = 'flex items-center gap-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted'
+const CARD = 'rounded-8 border border-adm-line bg-adm-surface px-12 py-10'
+const tone = (x: number) => (x > 0 ? 'text-adm-good-ink' : x < 0 ? 'text-adm-critical-ink' : 'text-adm-muted')
+
+/* ------------------------------------------------------------ the goal score line */
+
+/** A running score line around 0: green above, red below, like a balance chart. `upTo` = points visible. */
+export function GoalScoreChart({ line, upTo = line.length, w = 360, h = 96, label, marks = [], hi = null, onHi }: { line: number[]; upTo?: number; w?: number; h?: number; label: string; marks?: { i: number; kind: 'insight' | 'uplift'; title: string }[]; hi?: number | null; onHi?: (i: number | null) => void }) {
+  const pts = line.slice(0, Math.max(0, upTo))
+  const n = Math.max(line.length, 2)
+  const span = Math.max(1, ...line.map((v) => Math.abs(v)))
+  const T = 6, B = 6
+  const x = (i: number) => (i / (n - 1)) * w
+  const y = (v: number) => T + ((span - v) / (2 * span)) * (h - T - B)
+  const path = pts.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')
+  const area = pts.length ? `${path} L${x(pts.length - 1).toFixed(1)},${y(0)} L0,${y(0)} Z` : ''
+  const last = pts.at(-1)
+  const id = `gs-${label.replace(/\W+/g, '')}`
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} className="block h-auto w-full" role="img" aria-label={`${label}: goal score ${last === undefined ? 'not started' : signed(last)} after ${pts.length} moments`} data-sim-goalchart>
+      <defs>
+        <clipPath id={`${id}-up`}><rect x={0} y={0} width={w} height={y(0)} /></clipPath>
+        <clipPath id={`${id}-dn`}><rect x={0} y={y(0)} width={w} height={h - y(0)} /></clipPath>
+      </defs>
+      <line x1={0} x2={w} y1={y(0)} y2={y(0)} className="stroke-adm-axis" strokeDasharray="3 3" strokeWidth={1} />
+      {area && <path d={area} clipPath={`url(#${id}-up)`} className="fill-adm-good" opacity={0.18} />}
+      {area && <path d={area} clipPath={`url(#${id}-dn)`} className="fill-adm-critical" opacity={0.18} />}
+      {path && <path d={path} fill="none" clipPath={`url(#${id}-up)`} className="stroke-adm-good-ink" strokeWidth={1.75} strokeLinejoin="round" />}
+      {path && <path d={path} fill="none" clipPath={`url(#${id}-dn)`} className="stroke-adm-critical-ink" strokeWidth={1.75} strokeLinejoin="round" />}
+      {marks.map((m) => (
+        <circle key={m.i} cx={x(m.i)} cy={y(line[m.i])} r={hi === m.i ? 5.5 : 3.5} strokeWidth={hi === m.i ? 2 : 1} className={`${m.kind === 'insight' ? 'fill-adm-gold' : 'fill-adm-s1'} cursor-pointer stroke-adm-surface`} onMouseEnter={() => onHi?.(m.i)} onClick={() => onHi?.(m.i)} data-sim-mark={m.kind}>
+          <title>{m.title}</title>
+        </circle>
+      ))}
+      {hi !== null && hi < pts.length && <line x1={x(hi)} x2={x(hi)} y1={0} y2={h} className="stroke-adm-s1" strokeWidth={1} opacity={0.5} />}
+      {last !== undefined && <circle cx={x(pts.length - 1)} cy={y(last)} r={3.5} className={last >= 0 ? 'fill-adm-good-ink' : 'fill-adm-critical-ink'} />}
+    </svg>
+  )
+}
+
+const WEIGHTS_TIP = (
+  <>
+    Each moment: weight × (what happened − the brain’s forecast), plus mood change vs forecast on a check-in. Weights
+    (assumptions, not tuned): {(Object.keys(SCORE_WEIGHTS) as EngagementKind[]).map((k) => `${KIND_LABEL[k].toLowerCase()} ${SCORE_WEIGHTS[k]}`).join(', ')}; mood {MOOD_WEIGHT} a point, capped at ±{MOOD_CAP}. Above 0 = ahead of forecast. The person’s choices never read the score.
+  </>
+)
+
+/** The headline goal score with its line (dots = AI insights and uplifts, linked to the log rows) and the AI cost so far. */
+export function LiveScoreBar({ rows, shown, hi, onHi, cost, ch, name }: { rows: LogRow[]; shown: number; hi: number | null; onHi: (i: number | null) => void; cost: number; ch: number; name: string }) {
+  const line = useMemo(() => rows.map((m) => m.running), [rows])
+  const now = line[Math.min(shown, line.length) - 1] ?? 0
+  const last = [...rows.slice(0, shown)].reverse().find((r) => r.who === 'user')
+  const marks = rows.map((r, i) => (r.mark && i < shown ? { i, kind: r.mark, title: `${r.label}: ${r.why}` } : null)).filter((x): x is { i: number; kind: 'insight' | 'uplift'; title: string } => !!x)
+  return (
+    <div className="mt-8 grid gap-8 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]" data-sim-live>
+      <div className="rounded-8 border border-adm-line px-10 py-8">
+        <p className={HEAD}><TrendingUp size={12} aria-hidden="true" /> Goal score<InfoTip label="Goal score">{WEIGHTS_TIP} Dots on the line: gold = an insight the AI made, blue = an uplift (AKP swapped, reminder moved, chapter shortened, change sheet built). Hover a dot or click a log row to link the two.</InfoTip></p>
+        <p className="mt-2 flex flex-wrap items-baseline gap-8">
+          <span className={`text-[28px] font-semibold leading-none tabular-nums ${tone(now)}`} data-sim-goal-now>{now === 0 ? '0' : signed(now)}</span>
+          <span className="text-12 text-adm-muted">{now > 0 ? '↑' : now < 0 ? '↓' : '·'} from 0</span>
+          {last && <span className={`text-12 tabular-nums ${tone(last.points)}`}>{last.points > 0 ? <ArrowUpRight size={12} className="inline" aria-hidden="true" /> : last.points < 0 ? <ArrowDownRight size={12} className="inline" aria-hidden="true" /> : null} {signed(last.points)} · {last.why}</span>}
+        </p>
+        <div className="mt-6"><GoalScoreChart line={line} upTo={shown} label={`${name} goal score`} marks={marks} hi={hi} onHi={onHi} /></div>
+      </div>
+      <div className="rounded-8 border border-adm-line px-10 py-8" data-sim-cost>
+        <p className={HEAD}><Coins size={12} aria-hidden="true" /> AI cost so far<InfoTip label="AI cost so far">The cost model’s price per chapter (Admin → Cost: Balanced preset, stage 1, priced at the chapter’s own minutes; ${MODEL_PER_CHAPTER.toFixed(2)} at 10 minutes). Estimate. A chapter is counted when it is built (offered), a swap tweak builds it again. Chat turns are not priced (no price in the model).</InfoTip></p>
+        <p className="mt-2 text-[28px] font-semibold leading-none tabular-nums text-adm-ink" data-sim-cost-now>{usd(cost)}</p>
+        <p className="mt-4 text-12 text-adm-ink-2">to chapter {ch} · <span className="rounded-full bg-adm-warning/18 px-6 py-1 text-11">Estimate</span></p>
+      </div>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------ Results: score and cost overall */
+
+export function ScoreAndCost({ d, r, onPick }: { d: SimData; r: LoopResult; onPick: (id: string) => void }) {
+  const people = useMemo(() => goalByPerson(d, r), [d, r])
+  const cost = useMemo(() => costSummary(d), [d])
+  const total = Math.round(people.reduce((s, p) => s + p.score, 0) * 100) / 100
+  const ahead = people.filter((p) => p.score > 0).length
+  const target = metric('cost-flip')!.target!
+  const maxUsd = Math.max(...cost.rows.map((x) => x.usd))
+  return (
+    <section aria-label="Goal score and AI cost" className="space-y-12" data-sim-scorecost>
+      <h2 className={HEAD}><Target size={12} aria-hidden="true" /> Goal score and AI cost<InfoTip label="Goal score and AI cost">{WEIGHTS_TIP} Cost: the cost model’s estimate per chapter, reused.</InfoTip></h2>
+      <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-5">
+        <Big icon={TrendingUp} label="Goal score, all" value={signed(total)} cls={tone(total)} sub={`${ahead} of ${people.length} ahead of forecast`} />
+        <Big icon={Coins} label="AI cost, all" value={usd(cost.total)} sub={`${cost.chapters} chapters built`} est />
+        <Big icon={CircleDollarSign} label="Per chapter" value={usd(cost.perChapter)} sub={`model ${usd(MODEL_PER_CHAPTER)} at 10 min`} est tip="Average over every chapter built. Simulated chapters are 3 to 8 minutes, so cheaper than the model’s 10-minute chapter." />
+        <Big icon={Target} label="Per StateFlip" value={cost.perFlip === null ? '–' : usd(cost.perFlip)} cls={cost.perFlip !== null && cost.perFlip <= target ? 'text-adm-good-ink' : 'text-adm-critical-ink'} sub={`target ${usd(target)} · model ${usd(MODEL_PER_FLIP)}`} est tip={`All ten people’s cost ÷ ${cost.flips} StateFlips reached. Target from Product goals (stage 1). The model’s ${usd(MODEL_PER_FLIP)} assumes 10-minute chapters and its own chance.`} />
+        <Big icon={CircleDollarSign} label="Per played chapter" value={usd(cost.perPlayed)} sub="built ÷ played" est />
+      </div>
+      <div className="grid gap-12 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <ul className="grid grid-cols-2 gap-8 md:grid-cols-5" aria-label="Goal score by person">
+          {people.map((p) => (
+            <li key={p.id}>
+              <button type="button" onClick={() => onPick(p.id)} className={`${CARD} block w-full text-left hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-adm-s1`} data-sim-person-score>
+                <span className="flex items-baseline justify-between gap-4 text-12"><b className="truncate text-adm-ink">{p.name}</b><span className={`tabular-nums font-semibold ${tone(p.score)}`}>{signed(p.score)}</span></span>
+                <span className="mt-4 block"><GoalScoreChart line={p.line} w={160} h={40} label={`${p.name}`} /></span>
+                <span className="mt-2 block text-11 text-adm-muted">{p.up}↑ {p.down}↓ · {p.outcome === 'flip' ? 'StateFlip' : p.outcome === 'care' ? 'safety pause' : 'stopped'}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className={CARD}>
+          <p className={HEAD}><Coins size={12} aria-hidden="true" /> Cost per person</p>
+          <ul className="mt-8 space-y-4 text-12" aria-label="AI cost per person">
+            {[...cost.rows].sort((a, b) => b.usd - a.usd).map((x) => (
+              <li key={x.id} className="grid grid-cols-[64px_minmax(0,1fr)_56px] items-center gap-8">
+                <span className="truncate text-adm-ink-2">{x.name}</span>
+                <span className="h-8 rounded-full bg-adm-hover"><span className={`block h-8 rounded-full ${x.flip ? 'bg-adm-good' : 'bg-adm-s1'}`} style={{ width: `${(x.usd / maxUsd) * 100}%` }} /></span>
+                <span className="text-right tabular-nums text-adm-ink">{usd(x.usd)}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-11 text-adm-muted">Green = reached the StateFlip · {cost.chapters} chapters</p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Big({ icon: Icon, label, value, sub, cls = 'text-adm-ink', est, tip }: { icon: LucideIcon; label: string; value: string; sub?: string; cls?: string; est?: boolean; tip?: string }) {
+  return (
+    <div className={`${CARD} min-w-0`}>
+      <p className={HEAD}><Icon size={12} aria-hidden="true" /> {label}{tip && <InfoTip label={label}>{tip}</InfoTip>}{est && <span className="ml-auto rounded-full bg-adm-warning/18 px-6 py-1 text-[10px] normal-case tracking-normal text-adm-ink">Estimate</span>}</p>
+      <p className={`mt-6 text-[26px] font-semibold leading-none tabular-nums tracking-[-0.02em] ${cls}`}>{value}</p>
+      {sub && <p className="mt-4 text-12 text-adm-ink-2">{sub}</p>}
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------ wellness map per session */
+
+export function SessionWellnessMap({ p, moments, upTo }: { p: Persona; moments: ScoredMoment[]; upTo: number }) {
+  const m = useMemo(() => sessionMap(p, moments, upTo), [p, moments, upTo])
+  const W = 640, rowH = 34
+  const rows = Math.max(m.bad.length, m.blocks.length, m.good.length, 1)
+  const H = rows * rowH + 16
+  const X = { bad: 8, block: 236, good: 464 }, BW = 168
+  const yOf = (i: number, n: number) => 8 + ((rows - n) * rowH) / 2 + i * rowH + rowH / 2
+  const pos = new Map<string, { x: number; y: number }>()
+  m.bad.forEach((n, i) => pos.set(n.id, { x: X.bad, y: yOf(i, m.bad.length) }))
+  m.blocks.forEach((b, i) => pos.set(b.node.id, { x: X.block, y: yOf(i, m.blocks.length) }))
+  m.good.forEach((n, i) => pos.set(n.id, { x: X.good, y: yOf(i, m.good.length) }))
+  const lit = new Set(m.blocks.filter((b) => b.lit).map((b) => b.node.id))
+  return (
+    <section aria-label="Wellness map for this session" className={`${CARD} min-w-0`} data-sim-wellmap>
+      <p className={HEAD}>
+        <MapIcon size={12} aria-hidden="true" /> Wellness map · {p.name} · to chapter {upTo}
+        <InfoTip label="Wellness map">The Wellness Map (Admin → Product lab) for this person: their bad state, the building blocks their chapters used (our mapping from lead practice and tweaks), and the good states those blocks lead to. A block lights up when a chapter that used it was followed by a better check-in; the number is the goal-score points of those chapters. Simulated, and association only: it does not show that a block caused the change.</InfoTip>
+        {m.reached && <span className="ml-auto inline-flex items-center gap-4 rounded-full bg-adm-good/20 px-8 py-1 normal-case tracking-normal text-adm-good-ink"><Sparkles size={11} aria-hidden="true" /> StateFlip reached</span>}
+      </p>
+      {m.blocks.length === 0 ? (
+        <p className="mt-8 text-12 text-adm-muted">No chapter played yet, so nothing on the path.</p>
+      ) : (
+        <svg viewBox={`0 0 ${W} ${H}`} className="mt-8 block h-auto w-full" role="img" aria-label={`Path: ${m.bad.map((n) => n.label).join(', ')} → ${m.blocks.map((b) => `${b.node.label} ${b.better}/${b.checks}`).join(', ')} → ${m.good.map((n) => n.label).join(', ')}`}>
+          {m.links.map((l, i) => {
+            const a = pos.get(l.from), b = pos.get(l.to)
+            if (!a || !b) return null
+            const on = l.provenance !== 'none' && (lit.has(l.from) || lit.has(l.to))
+            const x1 = a.x + BW, x2 = b.x, mx = (x1 + x2) / 2
+            return <path key={i} d={`M${x1},${a.y} C${mx},${a.y} ${mx},${b.y} ${x2},${b.y}`} fill="none" strokeWidth={on ? 2 : 1} strokeDasharray={l.provenance === 'none' ? '2 4' : l.provenance === 'sample' ? '6 3' : undefined} className={on ? 'stroke-adm-good-ink' : 'stroke-adm-line'} opacity={on ? 0.9 : 0.8}><title>{l.provenance === 'none' ? 'No link on the Wellness Map' : PROVENANCE_TEXT[l.provenance]}</title></path>
+          })}
+          {m.bad.map((n) => <Node key={n.id} x={X.bad} y={pos.get(n.id)!.y} w={BW} label={n.label} kind="bad" />)}
+          {m.blocks.map((b) => <Node key={b.node.id} x={X.block} y={pos.get(b.node.id)!.y} w={BW} label={b.node.label} kind={b.lit ? 'lit' : 'dim'} note={`${b.better}/${b.checks} · ${signed(b.points)}`} title={`${b.node.label}: chapters ${b.chapters.join(', ')}; ${b.better} of ${b.checks} check-ins better; goal score ${signed(b.points)}; from ${b.from === 'both' ? 'lead practice and tweak' : b.from === 'lead' ? 'lead practice' : 'tweak'}.`} />)}
+          {m.good.map((n) => <Node key={n.id} x={X.good} y={pos.get(n.id)!.y} w={BW} label={n.label} kind={m.litGood.includes(n.id) ? 'good' : 'dim'} />)}
+        </svg>
+      )}
+      <p className="mt-6 flex flex-wrap gap-x-12 gap-y-2 text-11 text-adm-muted">
+        <span>Bad state → building block → good state</span>
+        <span>─ research · ╌ design sample · ┈ no link on the map</span>
+        <span>better check-ins / check-ins · goal-score points</span>
+        <span className="rounded-full bg-adm-warning/18 px-6 text-adm-ink">Association, not cause</span>
+      </p>
+    </section>
+  )
+}
+
+function Node({ x, y, w, label, kind, note, title }: { x: number; y: number; w: number; label: string; kind: 'bad' | 'lit' | 'dim' | 'good'; note?: string; title?: string }) {
+  const fill = kind === 'bad' ? 'fill-adm-critical/15 stroke-adm-critical-ink' : kind === 'lit' || kind === 'good' ? 'fill-adm-good/20 stroke-adm-good-ink' : 'fill-adm-surface stroke-adm-line'
+  return (
+    <g>
+      {title && <title>{title}</title>}
+      <rect x={x} y={y - 13} width={w} height={26} rx={13} className={fill} strokeWidth={1.25} />
+      <text x={x + 12} y={y + 4} className="fill-adm-ink text-[12px] font-semibold">{label}</text>
+      {note && <text x={x + w - 10} y={y + 4} textAnchor="end" className="fill-adm-muted text-[10px] tabular-nums">{note}</text>}
+    </g>
+  )
+}
+
+/* ------------------------------------------------------------ the brain's metric registry (Data used) */
+
+export function MetricRegistry() {
+  const groups: MetricGroup[] = ['wellness', 'product', 'cost', 'brain']
+  return (
+    <section aria-label="Metrics in the AI brain" className="min-w-0" data-sim-metrics>
+      <h2 className={HEAD}><Ruler size={12} aria-hidden="true" /> Metrics in the AI brain · {METRICS.length}<InfoTip label="Metrics in the AI brain">One registry in the brain (src/brain/metrics.ts). Targets come from Admin → Product goals; “no target” means none is agreed. ⓘ on each: what it means, how it is computed, and which simulated number stands for it here (our mapping).</InfoTip></h2>
+      <div className="mt-8 grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
+        {groups.map((g) => (
+          <div key={g} className={CARD}>
+            <p className={HEAD}>{METRIC_GROUP_LABEL[g]}</p>
+            <ul className="mt-6 space-y-4 text-12">
+              {METRICS.filter((m) => m.group === g).map((m) => (
+                <li key={m.id} className="flex items-center gap-6">
+                  <span className="min-w-0 flex-1 truncate text-adm-ink">{m.name}</span>
+                  <span className="shrink-0 tabular-nums text-adm-muted">{m.target === null ? 'no target' : `${m.better === 'down' ? '≤' : '≥'} ${fmtMetric(m, m.target)}`}</span>
+                  <InfoTip label={m.name}><b>{m.definition}</b> {m.formula} <span className="mt-4 block">Simulated as: {m.sim}</span><span className="mt-4 block text-adm-muted">Target: {m.targetFrom}.</span></InfoTip>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+/* ------------------------------------------------------------ persona voice (Data used) */
+
+export function PersonaVoices({ d }: { d: SimData }) {
+  return (
+    <section aria-label="Persona voice" className="min-w-0" data-sim-voices>
+      <h2 className={HEAD}><MessageCircle size={12} aria-hidden="true" /> Persona voice · how each one types<InfoTip label="Persona voice">Standing rule: personas type like real people in a chat app: short, casual, neutral, in their own voice, no thanks, no coach words, no metrics, and silence when that is what they would do. Each typed answer is picked for what the question asked (a feeling, a label, a cue, a phrase, a night), then by how the last chapter went. Same dice as before, so no outcome moved.</InfoTip></h2>
+      <ul className="mt-8 grid gap-8 sm:grid-cols-2 xl:grid-cols-5">
+        {d.personas.map((p) => p.voice && (
+          <li key={p.id} className={`${CARD} min-w-0`} data-sim-voice-card>
+            <p className="flex items-center gap-4 text-12"><b className="text-adm-ink">{p.name}</b><InfoTip label={`${p.name}’s voice`}>{Object.entries(p.voice.profile).map(([k, v]) => <span key={k} className="block"><b>{k}:</b> {v}</span>)}{p.voice.quiet && <span className="mt-4 block"><b>Silence:</b> {p.voice.quiet}</span>}</InfoTip></p>
+            <p className="mt-2 text-11 text-adm-ink-2">{p.voice.line}</p>
+            {p.voice.examples && (
+              <ul className="mt-6 space-y-2">
+                {Object.entries(p.voice.examples).slice(0, 3).map(([k, v]) => <li key={k} className="truncate rounded-[10px] bg-adm-hover px-8 py-2 text-11 text-adm-ink" title={k}>“{v}”</li>)}
+              </ul>
+            )}
+            {p.voice.never && <p className="mt-6 flex items-start gap-4 text-11 text-adm-muted"><CircleX size={11} className="mt-2 shrink-0" aria-hidden="true" /><span>Never: {p.voice.never.join(' · ')}</span></p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/* ------------------------------------------------------------ Next iteration tab */
+
+const EXPECT_ICON: Record<Expect['dir'], LucideIcon> = { up: ArrowUpRight, same: Target, down: ArrowDownRight }
+const PLAN_ICON: Record<string, LucideIcon> = { change: Lightbulb, variant: FlaskConical, fix: Wrench, gap: Bug }
+
+export function NextIteration({ d, r }: { d: SimData; r: LoopResult }) {
+  const now = useMemo(() => nextNow(d, r), [d, r])
+  const ideas = useMemo(() => overallIdeas(d, r), [d, r])
+  return (
+    <div className="mt-16 space-y-20" data-sim-next>
+      <AiIdeas ideas={ideas} title="The AI’s own ideas · everyone" people />
+      <section aria-label="What we expect" className="min-w-0">
+        <h2 className={HEAD}><Beaker size={12} aria-hidden="true" /> What we expect in Series B · Iteration 2<InfoTip label="What we expect">Expectations written before the run, from how the engine works today. They are not results; Iteration 2 will be scored against them, and a miss is reported as a miss.</InfoTip><span className="ml-auto rounded-full bg-adm-warning/18 px-8 py-1 normal-case tracking-normal text-adm-ink">Expectations, not results</span></h2>
+        <ul className="mt-8 grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
+          {NEXT_EXPECT.map((x) => {
+            const I = EXPECT_ICON[x.dir]
+            return (
+              <li key={x.id} className={`${CARD} min-w-0`} data-sim-expect>
+                <p className={HEAD}><I size={12} aria-hidden="true" className={x.dir === 'up' ? 'text-adm-good-ink' : x.dir === 'down' ? 'text-adm-critical-ink' : ''} /> {x.metric}<InfoTip label={x.metric}>{x.why}</InfoTip></p>
+                <p className="mt-6 flex items-baseline gap-6 tabular-nums">
+                  <span className="text-[20px] font-semibold leading-none text-adm-muted">{now[x.id] ?? '–'}</span>
+                  <span className="text-adm-muted">→</span>
+                  <span className="text-[24px] font-semibold leading-none text-adm-ink">{x.expect}</span>
+                </p>
+                <p className="mt-4 text-12 text-adm-ink-2">{x.short}</p>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+      <section aria-label="What we plan" className="min-w-0">
+        <h2 className={HEAD}><Wrench size={12} aria-hidden="true" /> What we plan<InfoTip label="What we plan">One change at a time keeps the effect readable: Iteration 2 tests the first card only. The variant and the fixes run as their own labelled runs after it, each against the same control. Stage C (planned, not built): each later iteration tests one of the AI’s own ideas above against a control, and only after a person has reviewed the ones flagged.</InfoTip></h2>
+        <ol className="mt-8 grid gap-8 lg:grid-cols-2">
+          {NEXT_PLAN.map((x, i) => {
+            const I = PLAN_ICON[x.kind] ?? Lightbulb
+            return (
+              <li key={x.id} className={`${CARD} flex items-start gap-10`} data-sim-plan>
+                <span className={`inline-flex size-28 shrink-0 items-center justify-center rounded-full ${i === 0 ? 'bg-adm-s1/15 text-adm-info-ink' : 'bg-adm-hover text-adm-ink-2'}`}><I size={14} aria-hidden="true" /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-6 text-13 font-semibold text-adm-ink">{x.title}<InfoTip label={x.title}>{x.detail}</InfoTip></span>
+                  <span className="mt-2 block text-12 text-adm-ink-2">{x.short}</span>
+                </span>
+                <span className={`shrink-0 rounded-full px-8 py-1 text-11 font-medium ${x.when === 'Iteration 2' ? 'bg-adm-good/20 text-adm-good-ink' : 'bg-adm-hover text-adm-ink-2'}`}>{x.when}</span>
+              </li>
+            )
+          })}
+        </ol>
+      </section>
+      <p className="flex items-center gap-6 text-12 text-adm-muted"><CircleCheck size={13} aria-hidden="true" /> Same 10 personas, same seed, same control. Not run yet.</p>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------ the AI's own ideas (Stage B) */
+
+const IDEAS_TIP = 'The brain’s Analysis reads repeated red scores and gaps and writes up to three proposals: the gap, the evidence, a change to the plan or the coach’s reasoning, and the expected effect (an expectation, not a result). Fixed rules, generated from the data, not hand-written. The AI proposes, it never decides: anything touching the practice, the dose or safety needs a person to review it. Next (Stage C, not built): test one proposal per iteration against a control.'
+
+export function AiIdeas({ ideas, title, people }: { ideas: (Idea & { people?: string[] })[]; title: string; people?: boolean }) {
+  return (
+    <section aria-label={title} className={`${CARD} min-w-0`} data-sim-ideas>
+      <p className={HEAD}><Lightbulb size={12} aria-hidden="true" /> {title}<InfoTip label={title}>{IDEAS_TIP}</InfoTip><span className="ml-auto rounded-full bg-adm-warning/18 px-8 py-1 normal-case tracking-normal text-adm-ink">AI proposes · people decide</span></p>
+      {ideas.length === 0 ? (
+        <p className="mt-8 text-12 text-adm-muted">No repeated gap found: nothing to propose.</p>
+      ) : (
+        <ol className="mt-8 grid gap-8 lg:grid-cols-3">
+          {ideas.map((i) => (
+            <li key={i.rule} className="min-w-0 rounded-8 border border-adm-line px-10 py-8" data-sim-idea={i.rule}>
+              <p className="flex items-center gap-6 text-13 font-semibold text-adm-ink"><Bug size={13} className="shrink-0 text-adm-critical-ink" aria-hidden="true" /><span className="min-w-0 truncate">{i.gap}</span><InfoTip label={i.gap}>{i.evidence.metric}.{i.evidence.chapters.length ? ` Chapters ${i.evidence.chapters.slice(0, 12).join(', ')}${i.evidence.chapters.length > 12 ? '…' : ''}.` : ''} Goal score of these moments {signed(i.evidence.score) || '0'}.{people && i.people ? ` Also fires for: ${i.people.join(', ') || 'nobody alone, only all together'}.` : ''}</InfoTip></p>
+              <p className="mt-4 flex items-baseline gap-6 text-12"><span className={`tabular-nums font-semibold ${tone(i.evidence.score)}`}>{signed(i.evidence.score) || '0'}</span><span className="truncate text-adm-muted">{i.evidence.metric}</span></p>
+              <p className="mt-6 flex items-start gap-6 text-12 text-adm-ink"><Wrench size={12} className="mt-2 shrink-0 text-adm-info-ink" aria-hidden="true" />{i.change}</p>
+              <p className="mt-4 flex items-center gap-6 text-11 text-adm-ink-2"><ArrowUpRight size={11} aria-hidden="true" />{i.expect}</p>
+              {i.review && <p className="mt-6 inline-flex items-center gap-4 rounded-full bg-adm-critical/12 px-8 py-1 text-11 font-medium text-adm-critical-ink" title={i.review.why} data-sim-review>Needs human review · {i.review.who}</p>}
+              {people && i.people && <p className="mt-6 text-11 text-adm-muted">{i.people.length ? `${i.people.length} people` : 'All together only'}</p>}
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  )
+}

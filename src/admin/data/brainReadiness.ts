@@ -448,8 +448,12 @@ export function configForV9(base: ReadinessConfig): ReadinessConfig {
 
 /** The approved features shipped (sim) on production's design (v5): U260's configuration. */
 export const READINESS_CONFIG_V5: ReadinessConfig = configFor(SHIPPED_IDS)
-/** Today's configuration: v9 with 125/125 chapter plans and AKP strategic intelligence. */
-export const READINESS_CONFIG: ReadinessConfig = configForV9(configForV10(READINESS_CONFIG_V5))
+/**
+ * Today's configuration: v9's judgements, reviewed again on 18 Dec 2026 (v10, U307) when the brain gained its metric
+ * registry, goal score and own ideas. Nothing in the judgements changed (they measure simulated runs, they are not a
+ * readiness fact), so the scores are v9's; the review is recorded so the history says the AI change was looked at.
+ */
+export const READINESS_CONFIG: ReadinessConfig = { ...configForV9(configForV10(READINESS_CONFIG_V5)), version: 'v10', lastReviewed: '2026-12-18' }
 
 /** One entry per review of the model. Append, never rewrite; the dashboard draws the trend from it. */
 export const READINESS_HISTORY: { version: string; date: string; real: number; built: number; thinking?: number; quality?: number; note: string }[] = [
@@ -462,6 +466,7 @@ export const READINESS_HISTORY: { version: string; date: string; real: number; b
   { version: 'v7', date: '2026-12-11', real: 2, built: 53, thinking: 70, quality: 77, note: 'Scored on design v10, the current design with the approved features on screen (U262), instead of production v3 (staging v5). Design-side judgements re-made for the product, safety, measurement and brain design; simulation quality 74 → 77 from what the v10 screens add, mock screens (example data, no real generation) at half weight. Production readiness stays 2: v10 is on staging and nothing real changed.' },
   { version: 'v8', date: '2026-12-11', real: 2, built: 53, thinking: 70, quality: 79, note: 'Scored on design v11, the new current design: v10 plus the market-validation UX (your week, welcome back, a reminder that learns the hour, the change after each chapter and why, Plus offered at the value moment with a 7-day trial, indirect crisis phrases routed to help). Simulation quality 77 → 79 from what the v11 screens add (V11_SCREEN_CREDITS; the reminder is mock, half weight). Production readiness stays 2: v11 is on staging and nothing real changed.' },
   { version: 'v9', date: '2026-12-13', real: 2, built: 73, thinking: 96, quality: 79, note: 'AKP backend readiness 95 → 100 via deterministic, safety-filtered chapter plans across all 125 StateFlips (7 hand-curated + 118 model-composed drafts prioritized by persona demand for wellness review). Model thinking readiness 70 → 96 with AKP 3.0 structural checks (10/10), zero-fallback semantic matching (1,000/1,000), AKP attribution × unit economics & cover-caching ROI, 12-dimension Wellness Identity audit, 3-layer outcome triangulation blueprint and 6-gate Pilot Launch Tracker. Production readiness stays honestly at 2: REAL_WORLD is unchanged pending backend and real pilot users.' },
+  { version: 'v10', date: '2026-12-18', real: 2, built: 73, thinking: 96, quality: 79, note: 'Recorded, no score change (U307): the brain gained a metric registry (src/brain/metrics.ts), a goal score per moment against its own forecast (goalScore.ts) and its own improvement ideas (ideas.ts). All three measure or propose on simulated runs; none is a readiness fact (no new plan, AKP, persona, judge, recommendation or real-world use), so thinking, production and quality are unchanged. The first real change would be a pilot measuring these metrics on real check-ins.' },
 ]
 
 /* ================================================================= Model */

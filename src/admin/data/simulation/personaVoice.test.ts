@@ -13,7 +13,11 @@ type Voice = { line: string; profile: Record<string, string>; noteRate: number; 
 
 const d = JSON.parse(readFileSync(resolve(__dirname, 'seriesB-iteration1.json'), 'utf8')) as SimData
 const voicesPath = pathToFileURL(resolve(__dirname, '../../../../docs/simulation/board/series-b/iteration1/voices.mjs')).href
-const loadVoices = async () => ((await import(/* @vite-ignore */ voicesPath)) as { VOICES: Record<string, Voice> }).VOICES
+type Mod = { VOICES: Record<string, Voice>; ANSWERS: Record<string, Record<string, Bank>>; INTENT_OF: Record<string, string>; REALISM: Record<string, { never: string[]; quiet: string }> }
+const loadMod = async () => (await import(/* @vite-ignore */ voicesPath)) as Mod
+const loadVoices = async () => (await loadMod()).VOICES
+/** Every bank a persona types from: feel (the old typed bank), the intent banks (U307) and the mood-chip notes. */
+const banksOf = (m: Mod, id: string): Bank[] => [m.VOICES[id].typed, m.VOICES[id].note, ...Object.values(m.ANSWERS[id] ?? {})]
 
 /** Words a person would not type to a wellness app: its metrics and catalogue, therapy jargon, and praise or thanks. */
 const BANNED = [
@@ -50,9 +54,9 @@ describe('persona voice (standing rule J411)', () => {
   })
 
   it('keeps every bank line short, digit-free, neutral and jargon-free, with no AKP name', async () => {
-    const V = await loadVoices()
+    const m = await loadMod()
     const names = akps().map((a) => a.name.toLowerCase()).filter((n) => n.length > 5)
-    for (const [id, v] of Object.entries(V)) for (const bank of [v.typed, v.note]) for (const line of Object.values(bank).flat()) {
+    for (const id of Object.keys(m.VOICES)) for (const bank of banksOf(m, id)) for (const line of Object.values(bank).flat()) {
       const where = `${id}: “${line}”`
       expect(line.length, where).toBeLessThanOrEqual(MAX_CHARS)
       expect(/\d/.test(line), `${where} has a number`).toBe(false)
@@ -62,9 +66,9 @@ describe('persona voice (standing rule J411)', () => {
   }, 30_000)
 
   it('varies: no line twice in one bank, and no sentence of 3+ words shared by two personas', async () => {
-    const V = await loadVoices()
+    const m = await loadMod()
     const owner = new Map<string, string>()
-    for (const [id, v] of Object.entries(V)) for (const bank of [v.typed, v.note]) for (const xs of Object.values(bank)) {
+    for (const id of Object.keys(m.VOICES)) for (const bank of banksOf(m, id)) for (const xs of Object.values(bank)) {
       expect(new Set(xs).size, `${id} repeats a line`).toBe(xs.length)
       for (const x of xs) {
         if (x.split(/\s+/).length < 3) continue
@@ -92,5 +96,31 @@ describe('persona voice (standing rule J411)', () => {
     for (const t of ratings) expect(t).toMatch(/^\d+ → \d+( · \D+)?$/)
     const bare = ratings.filter((t) => !t.includes(' · ')).length
     expect(bare / ratings.length).toBeGreaterThan(0.4)
+  })
+
+  it('answers what was asked: every typed reply comes from the bank of its question’s intent (J413 / U307)', async () => {
+    const m = await loadMod()
+    let n = 0
+    for (const p of d.personas) for (const c of p.chapters) for (const e of c.log) {
+      if (e.ui !== 'typed' || !e.reply?.t) continue
+      const intent = m.INTENT_OF[e.id]
+      expect(intent, `${p.id} ${e.id} has no intent`).toBeTruthy()
+      const bank = intent === 'feel' ? m.VOICES[p.id].typed : m.ANSWERS[p.id][intent]
+      expect(Object.values(bank).flat(), `${p.id} answered ${e.id} (${intent}) with “${e.reply.t}”`).toContain(e.reply.t)
+      n++
+    }
+    expect(n).toBeGreaterThanOrEqual(10)
+  })
+
+  it('every persona has answer banks for every intent and mood, a never-list and how they go quiet, all shown on the board', async () => {
+    const m = await loadMod()
+    const intents = [...new Set(Object.values(m.INTENT_OF))].filter((x) => x !== 'feel')
+    for (const p of d.personas) {
+      for (const i of intents) for (const k of ['pos', 'neu', 'neg'] as const) expect(m.ANSWERS[p.id][i][k].length, `${p.id} ${i} ${k}`).toBeGreaterThanOrEqual(2)
+      expect(m.REALISM[p.id].never.length).toBeGreaterThanOrEqual(3)
+      expect(p.voice?.never).toEqual(m.REALISM[p.id].never)
+      expect(p.voice?.quiet).toBe(m.REALISM[p.id].quiet)
+      expect(Object.keys(p.voice?.examples ?? {})).toEqual(['feel', 'label', 'cue', 'boundary'])
+    }
   })
 })

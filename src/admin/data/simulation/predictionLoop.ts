@@ -9,7 +9,8 @@ import {
   type Prediction,
   type Score,
 } from '../../../brain/analysis'
-import { GOALS, type MetricId } from '../productGoals'
+import { metric } from '../../../brain/metrics'
+import type { MetricId } from '../productGoals'
 import type { Chapter, LogEntry, Persona, SimData } from './simulation'
 
 /**
@@ -24,7 +25,7 @@ import type { Chapter, LogEntry, Persona, SimData } from './simulation'
 
 const isMerged = (e: LogEntry) => !!e.reply?.rule.startsWith('merged chapter')
 
-function kindOf(e: LogEntry): EngagementKind | null {
+export function kindOf(e: LogEntry): EngagementKind | null {
   if (!e.reply || e.reply.kind === 'n/a' || isMerged(e)) return null
   if (e.ui === 'confirm') return 'play'
   if (e.ui === 'typed') return 'reply-typed'
@@ -119,12 +120,12 @@ export interface MetricRow { id: MetricId; label: string; target: number; value:
 const playedDays = (p: Persona) => p.chapters.filter((c) => c.play.ok).map((c) => c.play.attempts.at(-1)!.day)
 
 /**
- * The product goals (Admin → Product goals, productGoals.ts) the simulation can stand in for, computed from the run.
- * Each mapping is ours and stated in `how`; the targets are the product goals' own numbers, never re-set here.
+ * The product goals the simulation can stand in for, computed from the run. Names, targets and the mapping text
+ * (`how` = the registry's `sim`) come from the AI brain's metric registry (src/brain/metrics.ts, U307), which reads
+ * its targets from Admin → Product goals; nothing is re-set here.
  */
 export function metricsVsTargets(d: SimData): MetricRow[] {
   const ps = d.personas
-  const goal = (id: MetricId) => GOALS.find((g) => g.id === id)!
   const share = (k: number, n: number) => (n ? Math.round((k / n) * 1000) / 1000 : 0)
   const act = ps.filter((p) => p.chapters[0]?.play.attempts[0]?.ok).length
   const checks = ps.flatMap((p) => p.chapters.flatMap((c) => c.log.filter((e) => e.ui === 'rating' && e.checkin && !isMerged(e)).map((e) => e.checkin!)))
@@ -134,13 +135,16 @@ export function metricsVsTargets(d: SimData): MetricRow[] {
   const d30 = ps.filter((p) => playedDays(p).some((x) => x >= 31)).length
   const perWeek = ps.map((p) => { const ds = playedDays(p); return ds.length ? ds.length / Math.max(1, Math.ceil(Math.max(...ds) / 7)) : 0 }).sort((a, b) => a - b)
   const median = perWeek.length ? (perWeek[(perWeek.length - 1) >> 1] + perWeek[perWeek.length >> 1]) / 2 : 0
-  const row = (id: MetricId, value: number, unit: 'share' | 'count', how: string, n: string): MetricRow => ({ id, label: goal(id).label, target: goal(id).target, value, unit, how, n })
+  const row = (id: MetricId, value: number, unit: 'share' | 'count', n: string): MetricRow => {
+    const m = metric(id)!
+    return { id, label: m.name, target: m.target as number, value, unit, how: m.sim, n }
+  }
   return [
-    row('activation', share(act, ps.length), 'share', 'Played chapter 1 on the first day it was offered.', `${act}/${ps.length} people`),
-    row('felt', share(better, checks.length), 'share', 'Check-ins where after is higher than before.', `${better}/${checks.length} check-ins`),
-    row('stateflip', share(flips, ps.length), 'share', 'Reached the StateFlip chapter of their plan.', `${flips}/${ps.length} people`),
-    row('d7', share(d7, ps.length), 'share', 'Played a chapter on day 8 or later.', `${d7}/${ps.length} people`),
-    row('d30', share(d30, ps.length), 'share', 'Played a chapter on day 31 or later.', `${d30}/${ps.length} people`),
-    row('chapters-week', Math.round(median * 10) / 10, 'count', 'Median chapters played per active week.', `${ps.length} people`),
+    row('activation', share(act, ps.length), 'share', `${act}/${ps.length} people`),
+    row('felt', share(better, checks.length), 'share', `${better}/${checks.length} check-ins`),
+    row('stateflip', share(flips, ps.length), 'share', `${flips}/${ps.length} people`),
+    row('d7', share(d7, ps.length), 'share', `${d7}/${ps.length} people`),
+    row('d30', share(d30, ps.length), 'share', `${d30}/${ps.length} people`),
+    row('chapters-week', Math.round(median * 10) / 10, 'count', `${ps.length} people`),
   ]
 }
