@@ -57,7 +57,7 @@ import { AgentGraph, DataUsed, GoalsVsRun, InfoTip, Predictions, RealtimeLog } f
 import { AiIdeas, NextIteration, ScoreAndCost, SessionWellnessMap } from './SimulationScore'
 import { LearningTab, LoopMathTab, VelocityDensity } from './SimulationLearning'
 import { IterationChangesBlock, IterationScope, IterationValues, Mod, NotMeasured } from './SimulationRegistry'
-import { Caveats, ResultGroup, VerdictHeader } from './SimulationVerdict'
+import { Caveats, RealityNote, ResultGroup, VerdictHeader } from './SimulationVerdict'
 import { FeatureNeeds, NeedProposals, TopNeedLine } from './SimulationNeeds'
 import { ExpectedActual, IdeasVsBaseline, VsBaseline } from './SimulationCompare'
 import { Ablations, ImprovementVerdict, InsightAgentScore, LifeEvents, PoolDiagnosis, ReplyVariety, SafetyLine } from './SimulationThird'
@@ -1186,6 +1186,7 @@ function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: Si
             <Mod id="replyVariety"><ReplyVariety d={d} /></Mod>
             <Mod id="safety"><SafetyLine d={d} /></Mod>
           </>}>
+          <RealityNote d={d} />
           <Mod id="outcomes">
             <div className="grid gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]" aria-label="Iteration summary">
               <div className="min-w-0">

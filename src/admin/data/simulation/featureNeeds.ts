@@ -127,12 +127,17 @@ export function personaMessages(d: SimData): PersonaMessage[] {
     if (e.said) out.push({ who: p.id, ch: c.n, text: e.said, intent: e.said.includes('?') ? 'question back' : 'life context', unprompted: true, e, next })
     const t = e.reply?.kind === 'typed' ? e.reply.t : null
     if (t) out.push({ who: p.id, ch: c.n, text: t, intent: classify(t, e), unprompted: false, e, next })
+    // J422 audit: the words a person adds to a check-in ("low → ok · bit lighter. …") are theirs too; U314 missed them.
+    const note = e.ui === 'rating' && e.reply?.t?.includes(' · ') ? e.reply.t.split(' · ').slice(1).join(' · ') : null
+    if (note) out.push({ who: p.id, ch: c.n, text: note, intent: classify(note, e), unprompted: false, e, next })
   })
   return out
 }
 const NOT_NOW = /^(not now|pass|idk|no idea|later|that is for another day|done for today)/i
+/** A question without its mark, as people type in a hurry ("is it weird that …"); "am I …" is left out (a label, not a question). */
+const ASKS = /(^|[.!]\s+)(is it|is that|should i|can i|do i|how do i|what if i)\b/i
 function classify(t: string, e: LogEntry): MessageIntent {
-  if (t.includes('?')) return 'question back'
+  if (t.includes('?') || ASKS.test(t)) return 'question back'
   if (e.reply?.style === 'deflect' || NOT_NOW.test(t.trim())) return 'not now'
   if (e.reply?.style === 'aside') return 'life context'
   return 'answer'
@@ -351,7 +356,7 @@ export const NEED_DEFS: NeedDef[] = [
       }
       if (!asked || !chs.length) return null
       const people = [...new Set(chs.map((x) => x.who))]
-      const quotes = personaMessages(d).filter((m) => m.intent === 'not now' && !m.unprompted).slice(0, 2).map((m) => ({ who: nameOf(d, m.who), ch: m.ch, text: m.text }))
+      const quotes = personaMessages(d).filter((m) => m.intent === 'not now' && m.e.ui === 'typed').slice(0, 2).map((m) => ({ who: nameOf(d, m.who), ch: m.ch, text: m.text }))
       return {
         people, instances: chs.length,
         line: `Typed questions answered ${ok} of ${asked}; ${plural(chs.length, 'chapter')} with a missed day followed an unanswered question (${names(d, people)}).`,

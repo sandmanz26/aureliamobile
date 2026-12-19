@@ -78,7 +78,7 @@ function Summary({ r }: { r: FeatureNeedsReport }) {
       <p className="font-semibold text-adm-ink" data-sim-needs-summary>{needsSummary(r)}</p>
       <span className="inline-flex items-center gap-4 rounded-full border border-adm-line bg-adm-hover px-8 py-1 text-11 text-adm-ink-2"><FlaskConical size={11} aria-hidden="true" /> {FROM_SIMULATION}</span>
       <InfoTip label="How feature needs are found">
-        <span className="block">Twelve fixed checks read this iteration’s own run: persona messages ({r.messages.total}: {m.answer} answers, {m['life context']} life context, {m['question back']} question back, {m['not now']} not now), data sources and rules, missed days and stops, life events, repeated insights, the AKP pool, safety and cost. Each need is checked against the code (file in its ⓘ).</span>
+        <span className="block">Twelve fixed checks read this iteration’s committed run (seed iter1, as stored): persona messages ({r.messages.total}: {m.answer} answers, {m['life context']} life context, {m['question back']} question back, {m['not now']} not now), data sources and rules, missed days and stops, life events, repeated insights, the AKP pool, safety and cost. Each need is checked against the code (file in its ⓘ).</span>
         <span className="mt-6 block font-semibold">Priority</span>
         <span className="mt-2 block">{PRIORITY_TIP}</span>
         <span className="mt-6 block text-adm-muted">Proposals, not decisions: nothing is built from this. Safety needs go to the clinical lead. No medical claims.</span>

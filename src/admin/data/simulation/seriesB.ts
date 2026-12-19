@@ -4,8 +4,8 @@
  * answer rate, the brain's data-source decisions by type, the data-source effect against the control
  * (same everything, no data sources) and the three findings with the one change proposed next.
  */
-import { OUTCOME_ORDER, isAsk, type BrainDecisionType, type Finding, type Outcome, type SimData } from './simulation'
-import { changedPeople, outcomeText } from './iterationCompare'
+import { OUTCOME_ORDER, isAsk, iterationById, type BrainDecisionType, type Finding, type Outcome, type SimData } from './simulation'
+import { changedPeople, outcomeText, realityLabel } from './iterationCompare'
 
 export const DECISION_LABEL: Record<BrainDecisionType, string> = {
   insight: 'Insight',
@@ -103,18 +103,29 @@ export function findingsB(d: SimData): { findings: Finding[]; next: string; next
   if (it) {
     const moved = changedPeople(it, 'assumed')
     const unseen = insChapters.filter(({ c }) => !c.play.ok)
+    const second = it.baseline === 'series-b-iteration-1'
+    const prev = iterationById(it.baseline)?.label ?? it.baseline
+    let held = 0
+    for (const p of d.personas) for (const c of p.chapters) for (const x of c.data?.decisions ?? []) if (x.type === 'insight' && x.held) held++
     return {
       findings: [
         {
+          // J422 audit: this finding was written for Iteration 2nd and was shown unchanged on 3rd and 4th ("by the cards",
+          // "in Iteration 1st", "Under assumption A-card" over 4th's A-resp numbers). Now it names the run's own baseline
+          // and reality; Iteration 2nd reads as before.
           value: `${changedPeople(it, 'asIs').length} of ${d.personas.length}`,
-          short: 'outcomes changed by the cards',
-          line: `outcomes changed by showing every insight (goal/safety/stopped ${outcomeText(it.asIs.first)} in Iteration 1st, ${outcomeText(it.asIs.second)} now): no persona rule reads a card. Under assumption A-card (labelled, set before looking): ${outcomeText(it.assumed.first)} → ${outcomeText(it.assumed.second)}${moved.length ? `, ${moved.map((p) => p.name).join(' and ')} moved` : ''}`,
+          short: second ? 'outcomes changed by the cards' : `outcomes changed vs ${prev}`,
+          line: second
+            ? `outcomes changed by showing every insight (goal/safety/stopped ${outcomeText(it.asIs.first)} in Iteration 1st, ${outcomeText(it.asIs.second)} now): no persona rule reads a card. Under assumption A-card (labelled, set before looking): ${outcomeText(it.assumed.first)} → ${outcomeText(it.assumed.second)}${moved.length ? `, ${moved.map((p) => p.name).join(' and ')} moved` : ''}`
+            : `outcomes changed against ${prev}, seed iter1, ${realityLabel(it, 'asIs')} (goal/safety/stopped ${outcomeText(it.asIs.first)} → ${outcomeText(it.asIs.second)}). ${realityLabel(it, 'assumed')}: ${outcomeText(it.assumed.first)} → ${outcomeText(it.assumed.second)}${moved.length ? `, ${moved.map((p) => p.name).join(' and ')} moved` : ''}`,
           cites: moved.slice(0, 3).map((p) => ({ persona: p.id, name: p.name, ch: Math.min(p.first.ch, p.second.ch) })),
         },
         {
-          value: `${ins.shown} of ${ins.fired}`,
+          // J422 audit: from Iteration 3rd an unchanged repeat is held on purpose; it was counted as "fired in a chapter the
+          // person never played" (Iteration 4th: "31 … never played", really 29 held and 2 unplayed).
+          value: `${ins.shown} of ${ins.fired - held}`,
           short: 'insights the person saw',
-          line: `insights reached a card (${it.asIs.first.insightsSeen} of ${it.asIs.first.insightsFired} in Iteration 1st): each now shows after the chapter it fires in; ${ins.fired - ins.shown} fired in a chapter the person never played`,
+          line: `insights reached a card (${it.asIs.first.insightsSeen} of ${it.asIs.first.insightsFired - (it.asIs.first.insightsHeld ?? 0)} in ${prev}): each shows after the chapter it fires in; ${ins.fired - held - ins.shown} fired in a chapter the person never played${held ? `; ${held} repeats held on purpose (an insight shows once)` : ''}`,
           cites: [...unseen, ...insShown].slice(0, 3).map((x) => ({ persona: x.p.id, name: x.p.name, ch: x.c.n })),
         },
         {
@@ -124,8 +135,8 @@ export function findingsB(d: SimData): { findings: Finding[]; next: string; next
           cites: asks.slice(0, 3).map((a) => ({ persona: a.p.id, name: a.p.name, ch: a.c.n })),
         },
       ],
-      nextShort: 'Next: test one reviewed AI idea against a control.',
-      next: 'Proposed for Iteration 3rd (Stage C): a person reviews the AI’s own ideas from this run and picks one; Iteration 3rd tests it against Iteration 2nd as the control, same 20 seeds.',
+      nextShort: second ? 'Next: test one reviewed AI idea against a control.' : 'Next: see the Next iteration tab.',
+      next: second ? 'Proposed for Iteration 3rd (Stage C): a person reviews the AI’s own ideas from this run and picks one; Iteration 3rd tests it against Iteration 2nd as the control, same 20 seeds.' : 'What the next iteration tests, and what we expect, is on the Next iteration tab (written before it runs).',
     }
   }
   return {

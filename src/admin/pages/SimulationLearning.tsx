@@ -47,6 +47,7 @@ import {
 } from '../data/simulation/learning'
 import { RESP_MOOD, RESP_PLAY, RESP_SHARED, SUPPORT_SHARE } from '../data/simulation/learningLoop'
 import { BASIS_CAP, CONFIDENCE_WEIGHT, PRIORITY_FORMULA, PRIORITY_TIP } from '../data/simulation/featureNeeds'
+import { VALIDITY } from '../data/simulation/validity'
 import { MODEL_PER_CHAPTER, signed, usd } from '../data/simulation/sessionScore'
 import type { SimData } from '../data/simulation/simulation'
 import { Big } from './SimulationScore'
@@ -540,6 +541,20 @@ const MODELS_NOT: { name: string; file: string; why: string }[] = [
   { name: 'Wellness simulator', file: 'Wellness simulator', why: 'A separate population simulator; the board runs its own 10 people.' },
 ]
 
+/** J422: the adversarial validity audit of every iteration, in one line, with the file behind it. */
+function ValidityLine() {
+  const v = VALIDITY
+  return (
+    <p className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-8 border border-adm-line bg-adm-surface px-12 py-8 text-12 text-adm-ink-2" data-sim-validity>
+      <CircleCheck size={13} aria-hidden="true" className="shrink-0 text-adm-good-ink" />
+      <b className="font-semibold text-adm-ink">Validity check · {v.date}</b>
+      <span className="tabular-nums">{v.automated.pass} of {v.automated.checks} checks pass, {v.automated.fail} fail · page {v.page.match} of {v.page.numbers} numbers match the data · {v.fixed} defects fixed, {v.open} open</span>
+      <InfoTip label="Validity check">Adversarial: it tried to break the claims, not confirm them. Checked: {v.checked}. Every number recomputed from the JSON by code written for the audit; generators re-run from a clean checkout. Defects, fixes (before → after) and what stays open are in the audit file.</InfoTip>
+      <a href={v.url} target="_blank" rel="noreferrer" className="font-semibold text-adm-ink underline decoration-adm-line underline-offset-2 hover:decoration-adm-ink">Audit file</a>
+    </p>
+  )
+}
+
 export function LoopMathTab() {
   const pri = Object.entries(PRIORS).map(([k, x]) => `${k} ${x}`).join(', ')
   return (
@@ -550,6 +565,7 @@ export function LoopMathTab() {
       </section>
 
       <HowWeKnow />
+      <ValidityLine />
 
       <section aria-label="The math, step by step" className="grid gap-12 md:grid-cols-2 xl:grid-cols-3">
         <MathCard icon={Target} title="1 · Predict" line="Chance of yes = prior, pulled toward what this person did." formula={`P = (${PRIOR_WEIGHT} × prior + yes) ÷ (${PRIOR_WEIGHT} + asked)\nmood = (${MOOD_PRIOR_WEIGHT} × ${MOOD_PRIOR} + Σ changes) ÷ (${MOOD_PRIOR_WEIGHT} + check-ins)`} tip={`Beta–Bernoulli with a prior worth ${PRIOR_WEIGHT} observations (assumption). Priors: ${pri}.`} />

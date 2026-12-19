@@ -69,8 +69,14 @@ export const VALUES: IterationValue[] = [
   },
   {
     id: 'insights-seen', label: 'Insights seen', icon: 'insight', better: 'up', since: 'U300',
-    tip: 'Insights the brain made from data sources that reached a card the person saw (the next iteration’s hypothesis is to show them all).',
-    read: (d) => { const t = decisionTally(d).find((x) => x.type === 'insight'); return t && t.fired ? { value: `${t.shown} of ${t.fired}` } : null },
+    tip: 'Insights the brain made from data sources that reached a card the person saw. From Iteration 3rd an insight shows once and a repeat that has not changed is held on purpose, so held repeats are left out of the count and named under it (J422 audit: before, “10 of 41” read as 31 insights lost).',
+    read: (d) => {
+      const t = decisionTally(d).find((x) => x.type === 'insight')
+      if (!t || !t.fired) return null
+      let held = 0
+      for (const p of d.personas) for (const c of p.chapters) for (const x of c.data?.decisions ?? []) if (x.type === 'insight' && x.held) held++
+      return held ? { value: `${t.shown} of ${t.fired - held}`, sub: `${held} repeats held (shown once)` } : { value: `${t.shown} of ${t.fired}` }
+    },
   },
   {
     id: 'felt-uplift', label: 'Felt uplift', icon: 'uplift', better: 'up', since: 'U311',

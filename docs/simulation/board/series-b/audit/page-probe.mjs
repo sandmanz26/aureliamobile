@@ -1,0 +1,59 @@
+// J422 audit, check 1c: the page shows exactly the numbers the board's functions compute from the JSON.
+// Needs a running dev server: node page-probe.mjs <url> <site-lock value>. Read-only; prints the mismatches.
+import { readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { createServer } from 'vite'
+const [url, lock, pwPath = '/opt/node22/lib/node_modules/playwright/index.mjs', exe = '/opt/pw-browsers/chromium'] = process.argv.slice(2)
+const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../../../../..')
+const server = await createServer({ root, configFile: resolve(root, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' })
+const Vals = await server.ssrLoadModule('/src/admin/data/simulation/iterationValues.ts')
+const Ver = await server.ssrLoadModule('/src/admin/data/simulation/verdict.ts')
+const Needs = await server.ssrLoadModule('/src/admin/data/simulation/featureNeeds.ts')
+const Reg = await server.ssrLoadModule('/src/admin/data/simulation/simulation.ts')
+await server.close()
+const files = { 'series-b-iteration-1': 1, 'series-b-iteration-2': 2, 'series-b-iteration-3': 3, 'series-b-iteration-4': 4 }
+const { chromium } = await import(pwPath)
+const b = await chromium.launch({ executablePath: exe })
+const page = await b.newPage({ viewport: { width: 1440, height: 900 } })
+await page.addInitScript((l) => { localStorage.setItem('aurelia.site.unlocked', l); localStorage.setItem('aurelia.demo.flags', JSON.stringify({ clickInsights: false, annotations: false })) }, lock)
+let n = 0
+const bad = []
+const cmp = (what, a, b) => { n++; if (a !== b) bad.push(`${what}: page “${a}” vs data “${b}”`) }
+for (const [id, k] of Object.entries(files)) {
+  const d = JSON.parse(readFileSync(resolve(root, `src/admin/data/simulation/seriesB-iteration${k}.json`), 'utf8'))
+  const it = Reg.ITERATIONS.find((x) => x.id === id)
+  await page.goto(`${url}/admin/simulation?it=${id}&tab=results`)
+  await page.waitForSelector('[data-sim-group="caveats"]', { timeout: 30000 }); await page.waitForTimeout(800)
+  const shown = await page.$$eval('[data-sim-value]', (xs) => xs.map((x) => [x.getAttribute('data-sim-value'), x.querySelector('p.text-\\[26px\\]')?.textContent ?? null]))
+  for (const [vid, text] of shown) { if (!it.values.includes(vid)) continue; const r = Vals.valueById(vid).read(d); cmp(`${id} ${vid}`, text, r ? r.value : null) }
+  if (d.iteration && !it.changes.baseline) {
+    const v = Ver.iterationVerdict(d.iteration)
+    cmp(`${id} verdict`, await page.getAttribute('[data-sim-iteration-verdict]', 'data-sim-iteration-verdict'), v.judgement.verdict)
+    for (const g of v.groups) {
+      const t = await page.textContent(`[data-sim-iteration-verdict-group="${g.id}"] [data-sim-chip-count]`)
+      const h = g.headline
+      cmp(`${id} chip ${g.id}`, t?.trim(), `· ${h.short} ${g.mark === 'down' ? h.t.worse : h.t.better}/${h.t.n} seeds`)
+    }
+  }
+  if (it.modules.includes('featureNeeds')) {
+    const r = Needs.featureNeeds(d)
+    const cards = await page.$$eval('[data-sim-need]', (xs) => xs.map((x) => [x.getAttribute('data-sim-need'), x.querySelector('[data-sim-need-priority]')?.getAttribute('data-sim-need-priority')]))
+    cmp(`${id} needs order`, cards.map((c) => c.join(':')).join(','), r.needs.map((x) => `${x.id}:${x.priority}`).join(','))
+  }
+}
+await page.goto(`${url}/admin/simulation?tab=math`); await page.waitForSelector('[data-sim-power-row]', { timeout: 30000 })
+const POWER = JSON.parse(readFileSync(resolve(root, 'src/admin/data/simulation/seriesB-power.json'), 'utf8'))
+const rows = await page.$$eval('[data-sim-power-row]', (xs) => xs.map((x) => [x.getAttribute('data-sim-power-row'), [...x.querySelectorAll('td')].slice(1).map((td) => td.textContent.match(/[<>]?\d+(\.\d+)?%/)?.[0] ?? '')]))
+const shownNs = await page.$$eval('[aria-label="How often the rule says better, by seeds"] thead th', (xs) => xs.map((x) => parseInt(x.textContent)).filter((x) => !Number.isNaN(x)))
+for (const [k, cells] of rows) shownNs.forEach((N, i) => {
+  const x = POWER.corrected[String(N)][k].improved, t = cells[i] ?? ''
+  const v = Number(t.replace(/[<>%]/g, ''))
+  // independent rule: within half a point, and never 0% / 100% unless exact
+  const ok = /^[<>]/.test(t) ? (t.startsWith('<') ? x > 0 && x < 0.01 : x < 1 && x > 0.99) : Math.abs(v - x * 100) <= 0.5 && !((v === 0 && x > 0) || (v === 100 && x < 1))
+  n++; if (!ok) bad.push(`power ${k} @${N}: page “${t}” vs ${x}`)
+})
+await b.close()
+console.log(`${n - bad.length} of ${n} page numbers match the data`)
+for (const x of bad) console.log('MISMATCH', x)
+process.exit(bad.length ? 1 : 0)

@@ -16,9 +16,8 @@ their code is identical, since one is React and the other Flutter.
 from, it should read the same. Update it in the same commit as the change,
 every time — that is the whole point of it existing.
 
-## Entry format
+## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
-```
 ### 2026-12-19 — Simulation Board: feature needs from Iteration 4th on (U314, J421)
 
 - U314 (J421): every iteration from Iteration 4th on now shows which features the run says are needed or must be built: status checked against the code, evidence and real persona lines from the run, the metric it would move, a priority from a formula written before the ranking, a confidence and a next step (proposals only). Iteration 4th: 2 missing, 9 partial, 1 exists; top need: price chat turns in the cost model. No number changed. Reached `web_app` and `admin_cms`; not `web_prod`.
@@ -2072,6 +2071,9 @@ Mobile re-measured at 402px: gap and grid unchanged.
 
 ---
 
+## Entry format
+
+```
 ### <date> — <short name of the change>
 **Lands on:** <branch(es) the commit actually reached>
 **Not on:** <branch(es) that could plausibly want it but do not have it yet, and why>

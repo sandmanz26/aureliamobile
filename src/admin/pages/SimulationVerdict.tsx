@@ -114,6 +114,22 @@ export function VerdictHeader({ d, it }: { d: SimData; it: IterationEntry }) {
   )
 }
 
+/**
+ * J422 audit: an iteration whose verdict is read under an assumption (Iteration 4th: A-resp) still commits seed iter1 as
+ * our rules are, and the values, outcome bar and feature needs read that file. Before, nothing on Results said so.
+ */
+export function RealityNote({ d }: { d: SimData }) {
+  const run = d.iteration
+  if (!run || (run.defaultReality ?? 'asIs') === 'asIs') return null
+  return (
+    <p className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-8 bg-adm-hover px-10 py-6 text-12 text-adm-ink-2" data-sim-reality-note>
+      <FlaskConical size={12} aria-hidden="true" className="shrink-0 text-adm-muted" />
+      <span>Values below: seed iter1, <b className="font-semibold text-adm-ink">{realityLabel(run, 'asIs')}</b>. The verdict above: {run.seeds.rows.length} seeds, {realityLabel(run, run.defaultReality ?? 'asIs')}.</span>
+      <InfoTip label="Which run the values read">The committed run is seed iter1 under our rules. Under them nothing reads which practice leads a chapter, so people’s outcomes equal the previous iteration’s; the change shows only under the assumption, which is why the verdict reads it. Per-seed numbers under the assumption are in More detail.</InfoTip>
+    </p>
+  )
+}
+
 /** One group of the Results tab: a heading with an icon, a short line, what answers it, and the rest behind a disclosure. */
 export function ResultGroup({ id, icon: Icon, title, sub, children, more, moreLabel }: { id: string; icon: LucideIcon; title: string; sub: string; children?: ReactNode; more?: ReactNode; moreLabel?: string }) {
   return (
@@ -203,7 +219,8 @@ export function HowWeKnow() {
     { k: 'null', label: 'No change (A/A)', want: 'never better', good: (x: PowerRates) => x.improved <= 0.1 },
     ...PLANT_KEYS.map((k) => ({ k, label: `Truly better, +${plantR(k)}`, want: plantR(k) === p.target ? 'target: found ≥ 80%' : 'found', good: (x: PowerRates) => x.improved >= 0.8 })),
   ]
-  const pc = (x: number) => `${Math.round(x * 100)}%`
+  // J422 audit: a rate is never rounded to 0% or 100% unless it is exactly that (0.1% read as 0%, 99.9% as 100% before).
+  const pc = (x: number) => (x > 0 && x < 0.005 ? '<1%' : x < 1 && x >= 0.995 ? '>99%' : `${Math.round(x * 100)}%`)
   return (
     <section aria-label="How we know this works" className="space-y-8" data-sim-howweknow>
       <h2 className="flex items-center gap-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted"><ShieldCheck size={12} aria-hidden="true" /> How we know this works
