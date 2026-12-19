@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-19 — Natural-conversation skill: the mandatory standard for coach and persona text (U320, J427)
+
+- U320 (J427): a project skill, `.claude/skills/natural-conversation/`, is now the mandatory standard for every Simulation Board iteration and all conversation text between the AI coach and a person (non-negotiables, coach rules C1–C12, persona realism model, the gate with N1–N28 pending Phase A, the per-iteration reading process, worked examples, the research verbatim). Wired into CLAUDE.md, HANDOFF §2 rule 18, AI-KNOWLEDGE and the Simulation Board README; a test guards it. Docs and skill only. Reached `web_app` and `admin_cms`; not `web_prod`, `mobile_app` or `storybook`.
+
 ### 2026-12-19 — Design v15: floating ask button, Social Impact in Progress, a calmer Create top (U319, J426)
 
 - U319 (J426): design v15 only (staging). The ask on Create, Discover, Progress and Me is a floating sparkle button that opens into the same field; Send opens the chat with the text sent. Progress reads You and Others (how your shared sessions helped other people; Example figures; See Your Social Impact when nothing is shared); a session's About → Social Impact links to it. Consumer copy says plan, not StateFlip; milestone 5 is Arrived. Create before a plan: no card above the hero, a "New here? Start with two questions" pill under the composer, no demo name. The v14 journey prototype is not offered in v15. Reached `web_app` and `admin_cms`; not `web_prod`, `mobile_app` (the Flutter app has no v15) or `storybook` (stories for `AskFabV15` and `ImpactV15` to follow).
