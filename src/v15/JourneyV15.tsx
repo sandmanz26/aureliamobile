@@ -1,6 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CoachCardV15 } from './CoachCardV15'
+import { ArrowRight } from 'lucide-react'
+import { CoachCardV15, CoachOrb } from './CoachCardV15'
+import { KICK_FLIPS } from './kickstart'
+import { milestonesFor } from './milestones'
 import { MilestoneMomentV15 } from './MilestoneMomentV15'
 import { MilestonePathV15, NextMilestoneLine } from './MilestonePathV15'
 import { logEvent, markSeen } from './store'
@@ -35,11 +38,18 @@ function Moment({ j }: { j: JourneyV15 }) {
   )
 }
 
-/** Create, v15: the kickstart until a StateFlip has begun; then Aurelia's moment and the next milestone. */
+/**
+ * Create, v15: once a plan has begun, Aurelia's moment and the next milestone
+ * above the hero. Before that, nothing above it: the hero (the mark, the
+ * headline, the composer) is the one first thing, and the way into a plan is
+ * the quieter line under the composer (JourneyStartLinkV15). Two primary
+ * actions at the top had left the page without one focus (J426).
+ */
 export function JourneyCreateV15() {
   const j = useJourneyV15()
   const act = useCoachAction(j)
   const navigate = useNavigate()
+  if (!j.flip) return null
   return (
     <div data-v15-create="" className="pt-8 text-left">
       <CoachCardV15 coach={j.coach} where="create" onAction={act} />
@@ -49,15 +59,79 @@ export function JourneyCreateV15() {
   )
 }
 
-/** Progress, v15: Aurelia's moment, then the StateFlip as a path of milestones. */
+/** Create, v15, before a plan has begun: one line under the composer for whoever has no words yet. */
+export function JourneyStartLinkV15() {
+  const j = useJourneyV15()
+  const navigate = useNavigate()
+  const first = !j.flip
+  useEffect(() => {
+    if (first) logEvent('coach.shown', { c: 'kickstart', at: 'create' })
+  }, [first])
+  if (!first) return null
+  return (
+    <button
+      type="button"
+      data-v15-start-link=""
+      onClick={() => {
+        logEvent('coach.tap', { c: 'kickstart', at: 'create' })
+        navigate('/start')
+      }}
+      className="u-press relative mx-auto mt-14 flex min-h-[44px] items-center gap-8 rounded-full border border-[#F1DDB4] bg-[#FFFBF3] pl-6 pr-14 text-[14px] leading-[20px] text-text-primary"
+    >
+      <CoachOrb size={28} />
+      <span>
+        New here? <span className="font-semibold">Start with two questions</span>
+      </span>
+      <ArrowRight size={15} aria-hidden="true" className="shrink-0 text-[#8A4B08]" />
+    </button>
+  )
+}
+
+/** Progress, v15: Aurelia's moment, then the plan as a path of milestones; before a plan, a preview of that path. */
 export function JourneyProgressV15() {
   const j = useJourneyV15()
   const act = useCoachAction(j)
   return (
     <div data-v15-progress="" id="journey" className="flex flex-col gap-14">
-      <CoachCardV15 coach={j.coach} where="progress" onAction={act} />
+      {j.flip ? <CoachCardV15 coach={j.coach} where="progress" onAction={act} /> : <PathPreviewV15 onStart={() => act(j.coach)} />}
       {j.flip && j.progress && <MilestonePathV15 flip={j.flip} milestones={j.milestones} progress={j.progress} checkIns={j.checkIns} example={!!j.record?.example} />}
       <Moment j={j} />
     </div>
+  )
+}
+
+/**
+ * Progress, v15, before a plan has begun. Not a second copy of Create's way
+ * in: it shows what will be here (the five milestones, still to come) and
+ * starts the same two questions.
+ */
+function PathPreviewV15({ onStart }: { onStart: () => void }) {
+  useEffect(() => logEvent('coach.shown', { c: 'kickstart', at: 'progress' }), [])
+  const steps = milestonesFor(KICK_FLIPS[0])
+  return (
+    <section data-v15-coach="kickstart" data-v15-path-preview="" aria-labelledby="v15-path-preview" className="rounded-24 border border-[#EFE6D8] bg-white p-16">
+      <h2 id="v15-path-preview" className="text-[18px] font-medium leading-[24px] text-text-primary">Your path shows here</h2>
+      <p className="mt-4 text-[14px] leading-[20px] text-text-secondary">Once you start a plan, each milestone lights up as you reach it.</p>
+      <ol aria-label="The five milestones of a plan" className="mt-14 flex flex-col gap-8">
+        {steps.map((m) => (
+          <li key={m.id} className="flex items-center gap-10 text-[14px] leading-[20px] text-[#9A8B7A]">
+            <span aria-hidden="true" className="size-14 shrink-0 rounded-full border-2 border-[#EADFCF] bg-white" />
+            {m.name}
+          </li>
+        ))}
+      </ol>
+      <button
+        type="button"
+        data-v15-coach-action="start"
+        onClick={() => {
+          logEvent('coach.tap', { c: 'kickstart', at: 'progress' })
+          onStart()
+        }}
+        className="u-press mt-16 inline-flex h-44 items-center gap-8 rounded-full bg-[#331B04] px-18 text-[15px] font-semibold text-white"
+      >
+        Start your first plan
+        <ArrowRight size={16} aria-hidden="true" />
+      </button>
+    </section>
   )
 }

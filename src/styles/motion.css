@@ -377,6 +377,162 @@
   }
 }
 
+/* v15 (AskFabV15): the ask as a floating button that opens into the field.
+   Fixed through a portal (the page's transform would trap it), bottom-right
+   above the tab bar; above the floating player when one is out; lifted further
+   by --ask-fab-lift to clear the review-annotations pen, and by --ask-fab-kb
+   to sit on the keyboard while open. Only rendered in v15. */
+:root[data-ui-version='15'] .u-ask-fab {
+  --ask-fab-base: calc(80px + env(safe-area-inset-bottom));
+  position: fixed;
+  z-index: 45;
+  left: 20px;
+  right: 20px;
+  bottom: calc(var(--ask-fab-base) + var(--ask-fab-lift, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px) scale(0.92);
+  transform-origin: right center;
+  transition: opacity 220ms ease, transform 360ms var(--ease-out), visibility 0s linear 360ms;
+}
+:root[data-ui-version='15'][data-floating-player] .u-ask-fab {
+  --ask-fab-base: calc(164px + env(safe-area-inset-bottom));
+}
+:root[data-ui-version='15'] .u-ask-fab[data-on] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 220ms ease, transform 360ms var(--ease-out), visibility 0s;
+}
+/* Open with the keyboard up: the field rides on top of it. */
+:root[data-ui-version='15'] .u-ask-fab[data-open][data-kb] {
+  bottom: calc(var(--ask-fab-kb) + 8px);
+}
+:root[data-ui-version='15'] .u-ask-fab-button {
+  position: relative;
+  display: flex;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #ffe682 0%, #f2b705 55%, #ff881b 100%);
+  color: #331b04;
+  pointer-events: auto;
+  box-shadow:
+    0 0 0 4px rgba(255, 230, 130, 0.35),
+    0 12px 28px -10px rgba(51, 27, 4, 0.45);
+  transition: transform 360ms var(--ease-out), box-shadow 260ms ease;
+}
+:root[data-ui-version='15'] .u-ask-fab-button:focus-visible {
+  outline: 2px solid #331b04;
+  outline-offset: 3px;
+}
+:root[data-ui-version='15'] .u-ask-fab[data-open] .u-ask-fab-button {
+  box-shadow: 0 10px 24px -12px rgba(51, 27, 4, 0.45);
+}
+:root[data-ui-version='15'] .u-ask-fab-icon {
+  position: absolute;
+  transition: opacity 200ms ease, transform 360ms var(--ease-out);
+}
+:root[data-ui-version='15'] .u-ask-fab-x {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.6);
+}
+:root[data-ui-version='15'] .u-ask-fab[data-open] .u-ask-fab-spark {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.6);
+}
+:root[data-ui-version='15'] .u-ask-fab[data-open] .u-ask-fab-x {
+  opacity: 1;
+  transform: none;
+}
+/* The field: the v14 bar's pill, grown out of the button towards the left. */
+:root[data-ui-version='15'] .u-ask-fab-pill {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  max-width: 362px;
+  height: 52px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 0 0;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow:
+    0 0 0 1px rgba(201, 138, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 14px 32px -14px rgba(51, 27, 4, 0.38);
+  opacity: 0;
+  visibility: hidden;
+  transform: scaleX(0.2);
+  transform-origin: right center;
+  transition: opacity 180ms ease, transform 380ms var(--ease-out), visibility 0s linear 380ms;
+}
+:root[data-ui-version='15'] .u-ask-fab[data-open] .u-ask-fab-pill {
+  pointer-events: auto;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 220ms ease 40ms, transform 380ms var(--ease-out), visibility 0s;
+}
+:root[data-ui-version='15'] .u-ask-fab-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding-left: 20px;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: 16px; /* 16 or more: iOS would zoom the page on focus otherwise */
+  line-height: 20px;
+  outline: none;
+}
+:root[data-ui-version='15'] .u-ask-fab-input::placeholder {
+  color: var(--color-text-secondary);
+}
+:root[data-ui-version='15'] .u-ask-fab-action {
+  display: flex;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #331b04;
+  color: #fff;
+}
+@media (min-width: 1024px) {
+  :root[data-ui-version='15'] .u-ask-fab {
+    --ask-fab-base: 24px;
+    left: auto;
+    right: 24px;
+    width: 560px;
+  }
+  /* The floating player sits bottom-right here: the button rises above it. */
+  :root[data-ui-version='15'][data-floating-player] .u-ask-fab {
+    --ask-fab-base: 112px;
+  }
+  :root[data-ui-version='15'] .u-ask-fab-pill {
+    max-width: 480px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-ui-version='15'] .u-ask-fab,
+  :root[data-ui-version='15'] .u-ask-fab-pill,
+  :root[data-ui-version='15'] .u-ask-fab-icon {
+    transform: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

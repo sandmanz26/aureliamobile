@@ -36,7 +36,7 @@ export function pickCoachMoment(input: { flip: KickFlip | null; checkIns: CheckI
     return {
       kind: 'kickstart',
       eyebrow: 'Start here',
-      title: 'Start your first StateFlip',
+      title: 'Start your first plan',
       line: 'Two questions, then tonight’s first chapter.',
       action: { label: 'Start', to: 'start' },
     }

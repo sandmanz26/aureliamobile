@@ -53,7 +53,7 @@ export function JourneyFunnelsV15({ events }: { events: ClickEvent[] }) {
         {ev.length} journey events in these filters, counted per browser session. Measured from this deployment’s visitors; the goals and targets are from the product goals tree.
       </p>
       <div className="mt-12 grid grid-cols-1 gap-16 lg:grid-cols-2">
-        <Box title="Kickstart → chapter 1" hint="Opened Start your first StateFlip, answered, pressed Begin, chapter 1 played.">
+        <Box title="Kickstart → chapter 1" hint="Opened Start your first plan, answered, pressed Begin, chapter 1 played.">
           <Funnel steps={kickstartFunnel(ev)} />
         </Box>
         <Box title="Milestones (MVP validation)" hint="Of the sessions that began a StateFlip, how many reached each milestone.">

@@ -22,6 +22,7 @@ export function ProgressHomeV14({
   onNext,
   onOpen,
   lead,
+  others,
 }: {
   calm: CalmOverview
   home: ProgressHome
@@ -32,6 +33,8 @@ export function ProgressHomeV14({
   onOpen: (view: DetailView) => void
   /** v15: the StateFlip's coach card and milestone path. Once a StateFlip has begun it replaces the sentence, line and tonight (one tonight, not two). */
   lead?: { node: ReactNode; replacesStory: boolean }
+  /** v15: Progress in two parts. Given, the page is headed You, and Others (how your sessions helped other people) follows. */
+  others?: ReactNode
 }) {
   const first = calm.demoState === 'first_time'
   const rows: { view: DetailView; label: string; value: string }[] = [
@@ -45,6 +48,7 @@ export function ProgressHomeV14({
   ]
   return (
     <div data-v14-progress={calm.demoState} className="mx-auto w-full max-w-[560px]">
+      {others && <PartHeading id="you" title="You" line="How you’ve helped yourself" />}
       {lead && <div className={lead.replacesStory ? '' : 'mb-24'}>{lead.node}</div>}
       {!lead?.replacesStory && (
         <>
@@ -89,7 +93,23 @@ export function ProgressHomeV14({
           </li>
         ))}
       </ul>
+      {others && (
+        <section data-v15-part="others" aria-labelledby="progress-part-others" className="mt-40">
+          <PartHeading id="others" title="Others" line="How your sessions helped other people" />
+          {others}
+        </section>
+      )}
     </div>
+  )
+}
+
+/** v15: the heading of each half of Progress, You and Others. */
+function PartHeading({ id, title, line }: { id: string; title: string; line: string }) {
+  return (
+    <header data-v15-part-heading={id} className="mb-14">
+      <h2 id={`progress-part-${id}`} className="text-[22px] font-medium leading-[28px] tracking-[-0.01em] text-text-primary">{title}</h2>
+      <p className="text-style-body-small mt-2 text-text-secondary">{line}</p>
+    </header>
   )
 }
 

@@ -4,11 +4,13 @@ import { JOURNEY_MILESTONE_GOALS, goal } from '../data/productGoals'
 import { V15_OFFERS } from '../data/buyerSim'
 
 const SHOTS = [
-  { src: '/versions/v15/create-kickstart.webp', tag: 'Create · nothing started', caption: 'One card says where to begin' },
+  { src: '/versions/v15/create-start.webp', tag: 'Create · nothing started', caption: 'The hero first; New here? Start with two questions under the composer (J426)' },
   { src: '/versions/v15/kick-goal.webp', tag: 'Start · 1', caption: 'What would you most like to change?' },
   { src: '/versions/v15/kick-time.webp', tag: 'Start · 2', caption: 'Minutes most evenings' },
-  { src: '/versions/v15/kick-plan.webp', tag: 'Start · 3', caption: 'One StateFlip, why, what it takes, Begin' },
-  { src: '/versions/v15/progress-path.webp', tag: 'Progress', caption: 'The StateFlip as a calm path of five milestones' },
+  { src: '/versions/v15/kick-plan.webp', tag: 'Start · 3', caption: 'One plan, why, what it takes, Begin' },
+  { src: '/versions/v15/progress-path.webp', tag: 'Progress', caption: 'The plan as a calm path of five milestones' },
+  { src: '/versions/v15/progress-others.webp', tag: 'Progress · Others', caption: 'You and Others: how your shared sessions helped other people (J426)' },
+  { src: '/versions/v15/ask-fab.webp', tag: 'Ask button', caption: 'One floating sparkle button that opens into the field (J426)' },
   { src: '/versions/v15/moment.webp', tag: 'Milestone moment', caption: 'What changed, one sentence from the check-ins, what is next' },
   { src: '/versions/v15/coach-missed.webp', tag: 'Coach · missed night', caption: 'No catching up needed' },
   { src: '/versions/v15/coach-tonight.webp', tag: 'Coach · before tonight', caption: 'Why tonight matters' },
@@ -27,7 +29,7 @@ export function V15BeforeAfterPage() {
     <div data-v15-changelog="" className="flex flex-col gap-24">
       <Panel title="Guided journeys, screen by screen">
         <p className="mb-16 max-w-[760px] text-13 leading-[1.6] text-adm-ink-2">
-          The business owner found it hard to kickstart a journey toward a StateFlip, with no real guidance, milestone insights or coaching. Version 15 is Version 14 with a two-question start, five milestones from the plan, and Aurelia reaching out at the right moments, on Create, Progress and in chat. Example data is labelled on screen.
+          The business owner found it hard to kickstart a journey toward a StateFlip, with no real guidance, milestone insights or coaching. Version 15 is Version 14 with a two-question start, five milestones from the plan, and Aurelia reaching out at the right moments, on Create, Progress and in chat. Since J426 the ask is one floating button, Progress reads in two parts (You and Others), and consumer words say plan, not StateFlip (an internal name). Example data is labelled on screen.
         </p>
         <ul className="grid grid-cols-2 gap-16 lg:grid-cols-4">
           {SHOTS.map((s) => (

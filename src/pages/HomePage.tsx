@@ -34,6 +34,7 @@ import { SignedOutStickyBarV13 } from '../v13/SignedOutStickyBarV13'
 import { SectionHeaderV13 } from '../v13/SectionHeaderV13'
 import { useV13 } from '../v13/useV13'
 import { useV15 } from '../v15/useV15'
+import { applySampleFromSearch, readV15Journey } from '../v15/store'
 import { ProtoEntryV14 } from '../v14/proto/ProtoEntryV14'
 // v13 (U281): help and Discover close the page; Your numbers moved to Progress.
 const HomeMoreV13 = lazy(() => import('../v13/HomeMoreV13'))
@@ -41,6 +42,7 @@ const HomeMoreV13 = lazy(() => import('../v13/HomeMoreV13'))
 const RecentChatsV13 = lazy(() => import('../v13/RecentChatsV13'))
 // v15: the kickstart, then Aurelia's coach card and the next milestone, at the top of Create.
 const JourneyCreateV15 = lazy(() => import('../v15/JourneyV15').then((m) => ({ default: m.JourneyCreateV15 })))
+const JourneyStartLinkV15 = lazy(() => import('../v15/JourneyV15').then((m) => ({ default: m.JourneyStartLinkV15 })))
 
 // v10 (U261): a plan for every brief, and one Next for you card. Both load the AI brain, lazily.
 const FlipPlanCardV10 = lazy(() => import('../v10/FlipPlanCardV10'))
@@ -182,7 +184,13 @@ export function HomePage() {
   // of it rather than about selling the app to someone already inside it.
   const [journey] = useState(() => readJourney())
   const member = v4 && signedIn
-  const identityHints = v13 && member ? resolveIdentityAkpHints({ journey }) : null
+  // v15: before a plan has begun this is someone new, so the hero does not greet them with the demo account's name (J426).
+  const [v15New] = useState(() => {
+    if (!v15) return false
+    applySampleFromSearch(window.location.search)
+    return !readV15Journey()
+  })
+  const identityHints = v13 && member ? resolveIdentityAkpHints(v15New ? { journey, userName: '' } : { journey }) : null
   // v13 (U273): the hero's personal line is always there, signed in or out, so
   // the hero has one fixed height. Signed out it is the same quiet line without a name.
   const heroHint = v13 ? (identityHints ?? resolveIdentityAkpHints({ userName: '', journey })).heroHint : null
@@ -571,6 +579,13 @@ export function HomePage() {
               </div>
             </form>
           </div>
+
+          {/* v15: before a plan has begun, the way into one sits under the composer, not above the hero (J426). */}
+          {member && v15 && (
+            <Suspense fallback={null}>
+              <JourneyStartLinkV15 />
+            </Suspense>
+          )}
 
           {v10 && <BriefPlan ask={ask} onStart={() => gate('/chat', { ask: ask.trim() })} />}
 
