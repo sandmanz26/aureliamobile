@@ -548,7 +548,7 @@ function ValidityLine() {
     <p className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-8 border border-adm-line bg-adm-surface px-12 py-8 text-12 text-adm-ink-2" data-sim-validity>
       <CircleCheck size={13} aria-hidden="true" className="shrink-0 text-adm-good-ink" />
       <b className="font-semibold text-adm-ink">Validity check · {v.date}</b>
-      <span className="tabular-nums">{v.automated.pass} of {v.automated.checks} checks pass, {v.automated.fail} fail · page {v.page.match} of {v.page.numbers} numbers match the data · {v.fixed} defects fixed, {v.open} open</span>
+      <span className="tabular-nums">{v.automated.pass} of {v.automated.checks} checks pass, {v.automated.fail} fail · page {v.page.match} of {v.page.numbers} numbers match the data · {v.fixed} defects fixed, {v.open} open · naturalness gate: {v.natural.findings} findings in {v.natural.iterations} iterations ({v.natural.checks} checks)</span>
       <InfoTip label="Validity check">Adversarial: it tried to break the claims, not confirm them. Checked: {v.checked}. Every number recomputed from the JSON by code written for the audit; generators re-run from a clean checkout. Defects, fixes (before → after) and what stays open are in the audit file.</InfoTip>
       <a href={v.url} target="_blank" rel="noreferrer" className="font-semibold text-adm-ink underline decoration-adm-line underline-offset-2 hover:decoration-adm-ink">Audit file</a>
     </p>

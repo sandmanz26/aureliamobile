@@ -14,8 +14,9 @@ const P = (id: string) => d.personas.find((p) => p.id === id)!
 describe('Series B · Iteration 1', () => {
   it('fills every change sheet from the chapter, with no expected % and picks only when opened (J408)', () => {
     const t = sheetTally(d)
-    expect(t.offered).toBe(30)
-    expect([t.diagnosis.added, t.diagnosis.shown, t.experiments.added, t.experiments.shown]).toEqual([17, 82, 3, 38])
+    // J423 (natural coach turns): one change sheet per chapter, none after an unanswered question: 30 → 22 offered.
+    expect(t.offered).toBe(22)
+    expect([t.diagnosis.added, t.diagnosis.shown, t.experiments.added, t.experiments.shown]).toEqual([13, 63, 3, 26])
     for (const p of d.personas) for (const c of p.chapters) for (const e of c.log) {
       if (e.ui !== 'change') continue
       const s = e.sheet!
@@ -29,7 +30,8 @@ describe('Series B · Iteration 1', () => {
   })
 
   it('leaves every outcome as it was before the sheet was simulated (J408: 0 of 10 changed)', () => {
-    const before = { maya: ['care', 29], tomas: ['flip', 18], siti: ['care', 6], ken: ['care', 7], lina: ['drop', 9], arjun: ['flip', 16], sofia: ['care', 11], budi: ['drop', 1], grace: ['drop', 1], hana: ['drop', 3] } as Record<string, [string, number]>
+    // J423: Ken care 7 → care 17 (natural coach turns; the sheet itself still moves nothing).
+    const before = { maya: ['care', 29], tomas: ['flip', 18], siti: ['care', 6], ken: ['care', 17], lina: ['drop', 9], arjun: ['flip', 16], sofia: ['care', 11], budi: ['drop', 1], grace: ['drop', 1], hana: ['drop', 3] } as Record<string, [string, number]>
     for (const p of d.personas) expect([p.end.outcome, p.end.ch]).toEqual(before[p.id])
   })
 
@@ -39,9 +41,9 @@ describe('Series B · Iteration 1', () => {
     const steps = withBuilds(c, thread(maya, c))
     const i = steps.findIndex((s) => s.k === 'ai' && !!s.e.sheet)
     expect(sheetAt(steps, i + 1)?.added).toEqual([])
-    expect(sheetAt(steps, i + 2)?.added).toEqual(['WN-TB01', 'WI-LFT1'])
+    expect(sheetAt(steps, i + 2)?.added).toEqual(['WS-TQ006', 'WI-LFT3'])
     const build = steps.find((s) => s.k === 'build' && s.reason === 'tweak')
-    expect(build && build.k === 'build' && build.akps.map((a) => a.id)).toEqual(['WI-LFT1'])
+    expect(build && build.k === 'build' && build.akps.map((a) => a.id)).toEqual(['WI-LFT3'])
   })
 
   it('keeps Series B only (Series A deleted) and opens on Iteration 2nd, with Iteration 1st selectable (U310)', async () => {

@@ -128,7 +128,8 @@ describe.each(RUNS)('persona voice in %s (standing rule J411)', (_name, d) => {
       if (e.reply.core) expect(e.reply.t.startsWith(e.reply.core.slice(0, 1)), `${p.id}: “${e.reply.t}”`).toBe(true)
       n++
     }
-    expect(n).toBeGreaterThanOrEqual(10)
+    // J423: fewer typed questions are asked since the natural-turns composer (24 per run in Iteration 1st, was 42).
+    expect(n).toBeGreaterThanOrEqual(5)
   })
 
   it('every persona has answer banks for every intent and mood, a never-list and how they go quiet, all shown on the board', async () => {

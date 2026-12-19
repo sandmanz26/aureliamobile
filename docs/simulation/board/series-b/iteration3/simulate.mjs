@@ -174,7 +174,7 @@ const CHANGE = 'Five changes at once (the product owner’s plan): real exchange
 const out = {
   ...E.out,
   generated: 'Iteration 3rd (five changes: real exchanges, AI reply variety, life events, insight once, Insight agent), seed "iter1", deterministic',
-  coverage: E.out.coverage.map((c) => ({ ...c, reached: main.filter((p) => p.chapters.some((ch) => ch.log.some((e) => e.id === c.id || e.folded?.includes(c.id)))).map((p) => p.id) })),
+  coverage: E.out.coverage.map((c) => ({ ...c, reached: main.filter((p) => p.chapters.some((ch) => ch.log.some((e) => E.reaches(e, c.id)))).map((p) => p.id) })),
   byUi: E.tally(main),
   personas: main,
   iteration: {

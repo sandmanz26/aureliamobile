@@ -62,7 +62,9 @@ describe('Iteration 3rd (U311): real exchanges', () => {
       const bank = intent === 'feel' ? v1.VOICES[p.id].typed : v1.ANSWERS[p.id][intent]
       expect(Object.values(bank).flat(), `${p.id} ${e.id}`).toContain(said)
     }
-    expect(typed).toBeGreaterThanOrEqual(10)
+    // J423: the natural-turns composer asks fewer typed questions (at most two before a chapter, none after one goes
+    // unanswered, none the person already answered), so fewer typed replies exist to check.
+    expect(typed).toBeGreaterThanOrEqual(5)
     expect(deflect + aside).toBeGreaterThan(0)
     expect(typo).toBeLessThanOrEqual(Math.ceil(typed * 0.25))
   })

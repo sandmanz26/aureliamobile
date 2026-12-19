@@ -87,12 +87,14 @@ describe('toItems: every action kind maps to the app’s own shapes', () => {
     expect(live.some((x) => x.type === 'time' && /^Aurelia · 21:1\d$/.test(x.label))).toBe(true)
   })
 
-  it('shows a missed day as a gap with no chapter', () => {
+  it('shows each missed day with its own day and reminder (J423: the chat is on the day it was offered)', () => {
     const p = by('siti')
     const hit = all(p).find(({ c }) => c.play.attempts.length > 2)
     if (!hit) return
     const items = toItems(p, hit.c, hit.steps, hit.steps.length, false)
-    expect(items.some((x) => x.type === 'gap' && /no chapter/.test(x.label))).toBe(true)
+    const days = items.filter((x) => x.type === 'day').map((x) => (x.type === 'day' ? x.label : ''))
+    expect(days.length).toBeGreaterThanOrEqual(hit.c.play.attempts.length)
+    expect(items.filter((x) => x.type === 'notice' && x.icon === 'bell').length).toBe(hit.c.play.attempts.length - 1)
   })
 })
 

@@ -369,19 +369,23 @@ export const NEED_DEFS: NeedDef[] = [
     id: 'answer-back',
     name: 'Answer a question the person asks back',
     status: 'partial',
-    statusNote: 'People can type to Aurelia (the ask bar), but the chat is mock and the chapter playbook moves on to its next line.',
-    code: [{ path: 'src/v14/askDock.ts', has: 'ASK_DOCK', note: 'Ask bar: a place to ask' }],
+    statusNote: 'People can type to Aurelia (the ask bar), but the chat is mock. Since J423 the simulation’s coach answers from a short written bank (simulation only); the product has no such step.',
+    code: [
+      { path: 'src/v14/askDock.ts', has: 'ASK_DOCK', note: 'Ask bar: a place to ask' },
+      { path: 'docs/simulation/board/series-b/iteration1/compose.mjs', has: 'const ANSWER_BACK', note: 'Simulation only: written answers to questions back (J423)' },
+    ],
     metrics: ['People', 'AI'], severity: 2, basis: 'run', step: 'design',
     restsOn: 'Persona lines from the run’s answer banks.',
     detect: (d) => {
       const qs = personaMessages(d).filter((m) => m.intent === 'question back')
-      const open = qs.filter((m) => !(m.next?.reply?.rule ?? '').includes('answers what the person said'))
-      if (!open.length) return null
+      if (!qs.length) return null
+      const bank = qs.filter((m) => !!m.next?.answersBack || (m.next?.reply?.rule ?? '').includes('answers what the person said'))
+      const open = qs.filter((m) => !bank.includes(m))
       return {
-        people: [...new Set(open.map((m) => m.who))], instances: open.length,
-        line: `${plural(open.length, 'question')} back, ${open.length === qs.length ? 'none' : `${qs.length - open.length}`} answered; the next line was the playbook’s.`,
-        detail: open.map((m) => `${nameOf(d, m.who)} ch ${m.ch}: next message “${m.next?.text ?? '—'}”`),
-        quotes: open.slice(0, 2).map((m) => ({ who: nameOf(d, m.who), ch: m.ch, text: m.text })),
+        people: [...new Set(qs.map((m) => m.who))], instances: qs.length,
+        line: `${plural(qs.length, 'question')} back: ${bank.length} answered by the simulation’s written bank, ${open.length} not answered; the product has no step that answers them.`,
+        detail: qs.map((m) => `${nameOf(d, m.who)} ch ${m.ch}: next message “${m.next?.text ?? '—'}”${bank.includes(m) ? ' (written answer)' : ''}`),
+        quotes: qs.slice(0, 2).map((m) => ({ who: nameOf(d, m.who), ch: m.ch, text: m.text })),
       }
     },
   },

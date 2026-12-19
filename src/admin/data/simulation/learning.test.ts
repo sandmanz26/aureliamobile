@@ -63,7 +63,7 @@ describe('the learned-weights variant against its control (U308)', () => {
   it('measures each run: outcomes, goal, density, velocity', () => {
     const base = runStats(committedRun(d))
     expect(base.outcomes).toEqual({ flip: 2, care: 4, drop: 4 })
-    expect(base.goal).toBeCloseTo(-24.53, 1)
+    expect(base.goal).toBeCloseTo(-2.06, 1) // J423: −24.53 → −2.06 (natural coach turns: fewer questions, so fewer unanswered moments)
     for (const arm of [v.control, v.variant]) {
       const s = runStats(arm)
       expect(s.outcomes.flip + s.outcomes.care + s.outcomes.drop).toBe(10)
@@ -129,7 +129,7 @@ describe('many seeds (U309)', () => {
     expect(rows.every((r) => r.nullCheck === 10)).toBe(true)
     // seed iter1 with the equal split is U308's variant exactly
     expect(rows[0].variantEqual.topShare).toBe(v.variantEqual!.topShare)
-    expect(v.variantEqual!.topShare).toBeCloseTo(0.297, 3)
+    expect(v.variantEqual!.topShare).toBeCloseTo(0.347, 3) // J423: 0.297 → 0.347
     expect(rows[0].variant.topShare).toBe(pickStats(v.variant, v.assumption.table).topShare)
   })
 

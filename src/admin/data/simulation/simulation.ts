@@ -78,6 +78,12 @@ export interface LogEntry {
   /** Iteration 2: this was a typed question and is now chips with an optional “say more” field. */
   sayMore?: boolean
   more?: SayMore
+  /** J423: the consent after an unanswered question when the turn is full: kept for the loop, not shown in the phone. */
+  quiet?: boolean
+  /** J423: this message opens with an answer to the question the person just asked (the composer's written bank). */
+  answersBack?: boolean
+  /** J423: playbook actions said in this message (merged by the composer). */
+  merged?: string[]
   /** Series B: this message was added by a brain decision from data sources (`missing` ask, `already-ok` check; U310 Iteration 2nd: `insight`, a card after the chapter). */
   brain?: 'missing' | 'already-ok' | 'insight'
   /** J408: the change sheet this message opens, filled from the chapter's context. */
@@ -349,6 +355,14 @@ const ALL_VALUES = ['stateflips', 'goal-score', 'mood-uplift', 'typed-answered',
 const VALUES_3 = [...ALL_VALUES, 'felt-uplift', 'distinct-akps']
 /** U313 (J420): the simulator realism fix, the same in every iteration's Changes. */
 const REALISM_TIP = 'U313: persona replies vary in length (mostly short, sometimes two or three sentences, now and then a long one: a vent, some context, a question back, a small story), by person, mood and life events, from their own new rolls. Applied to every iteration so comparisons stay fair; text only: every play, answer, check-in, outcome and seed row is unchanged (checked against the files before the fix).'
+/**
+ * J423 / U316 (the product owner: "completely unreasonable and not natural"): every iteration regenerated with the
+ * coach's turn composer (docs/simulation/board/series-b/iteration1/compose.mjs) in both arms, every seed and the power
+ * check. Verdicts recomputed by the same rule, not chosen; before → after per iteration below.
+ */
+const NATURAL = 'Natural coach turns (all iterations, J423)'
+const NATURAL_HOW = 'One consent ask per chapter, last; at most two bubbles and one question per turn; the branch follows the answer (“Body” no longer gets the thought-loop script); nothing more asked after a question goes unanswered; a question the person answered is not asked again; the chapter named naturally (“tonight’s 3-minute wind-down”), its title never said; a question back answered; one check-in per chapter. Roll keys and persona rules unchanged. Gate: docs/simulation/board/series-b/audit/naturalness.mjs, 0 findings.'
+const NATURAL_1 = `${NATURAL_HOW} This file before → after: chapters played 97 → 107; outcomes 2/4/4 → 2/4/4 (Ken care at ch 7 → ch 17); typed answered 13 of 42 → 7 of 24; mood uplift +57 → +60; goal score −24.53 → −2.06 (fewer questions, so fewer unanswered moments: compare iterations only on the same composer); Brier 0.197 → 0.183; AI cost $38.48 → $41.03; outcomes changed by data sources 0 → 1 (Siti: the reminder moved out of the kids’ bedtime now decides her third try).`
 const variant1 = () => import('./seriesB-iteration1-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile)
 
 export const ITERATIONS: IterationEntry[] = [
@@ -356,7 +370,7 @@ export const ITERATIONS: IterationEntry[] = [
     id: 'series-b-iteration-4',
     label: 'Iteration 4th',
     ran: '18 Dec 2026 · 20 seeds · 2 attempts',
-    model: 'One change: far more AKPs to choose from (attempt 2 with one fix). Not improved.',
+    model: 'One change: far more AKPs to choose from (attempt 2 with one fix). Not improved: worse since J423’s rerun.',
     detail: 'Iteration 3rd with one change: the lead practice of each chapter is chosen by the learning loop (Thompson sampling, lead-only credit, minus × 2, plus × 1) from Wellness practices of the 4,058-AKP catalogue that serve the person’s StateFlip area and the chapter’s stage, instead of the plan’s own two to four leads. Control: Iteration 3rd’s choosing arm, same reality and 20 seeds. The improvement test was written before it ran. Attempt 1 (152 AKPs, 5 to 71 per stage) was not improved; its diagnosis (72% of choices exploring) justified one fix, a shortlist of 7 per stage by evidence before the bandit, and attempt 2, still not improved. We stopped there, as agreed. Results show attempt 2; attempt 1’s numbers are in Changes. One iteration since U313 (until then two picker entries, “Iteration 4th” and “Iteration 4th (rerun)”).',
     modules: MODULE_IDS.filter((m) => !ONLY_3.includes(m)),
     metrics: ALL_METRICS,
@@ -370,6 +384,7 @@ export const ITERATIONS: IterationEntry[] = [
         { icon: 'assumption', text: 'Reality for a choice to matter: A-resp', tip: 'Each person’s hidden response to each AKP, from the same seeded rule as since U308, defined for every AKP id before the pool was looked at. As our rules are nothing reads the lead AKP, so that reality is reported too (nothing moves).' },
         { icon: 'engine', text: 'Shared engine: a pool for the chooser', tip: '`lab({ pool })` and `buildVariant(ref, { pool })`; the run sees a lead from outside the plan as one of its own (`planC`). Off for 1st to 3rd (byte-identical). One generator runs both attempts and writes one file.' },
         { icon: 'engine', text: 'Simulator realism: reply length (all iterations)', tip: REALISM_TIP },
+        { icon: 'engine', text: `${NATURAL}: verdict Not better → Worse`, tip: `${NATURAL_HOW} Verdict under A-resp, before → after: Not better → Worse. Goal score better in 10 / worse in 10 → 9 / 11; felt uplift 9 / 11 → 8 / 11; StateFlips more in 4, fewer in 11 (p 0.118) → more in 2, fewer in 11 (p 0.022); safety pauses fewer in 5, more in 9 (p 0.424) → fewer in 3, more in 12 (p 0.035). Attempt 1: Not better → Worse. As our rules are: Same (unchanged). Pool and shortlist unchanged. Seed iter1 (as our rules are): goal −3.85 → 3.33, typed 16 of 43 → 7 of 22, Brier 0.198 → 0.186, cost $39.99 → $38.85.` },
       ],
       added: [
         { icon: 'module', text: 'Improvement test (written before)', tip: 'Results: the four checks, each with seeds and the sign test, and the verdict.' },
@@ -402,6 +417,7 @@ export const ITERATIONS: IterationEntry[] = [
         { icon: 'assumption', text: 'Two new labelled assumptions', tip: 'A-life (life events and their effects) and A-voice (how people answer: content and timing only, proven by a null check under all 20 seeds). A-card from Iteration 2nd is kept as the second reality.' },
         { icon: 'engine', text: 'Shared engine: six more switches', tip: 'All off for Iterations 1st and 2nd, whose files stay byte-identical (checked by both generators).' },
         { icon: 'engine', text: 'Simulator realism: reply length (all iterations)', tip: REALISM_TIP },
+        { icon: 'engine', text: `${NATURAL}: verdict unchanged`, tip: `${NATURAL_HOW} Verdict, before → after: Not better → Not better (both realities). Goal score better in 8 / worse in 12 → 8 / 12; felt uplift 10 / 10 → 12 / 6 (p 0.238); StateFlips more in 12 / fewer in 3 → 12 / 4; safety pauses fewer in 13 / more in 4 → 13 / 3. Under A-card: goal 11 / 9 → 10 / 10, felt 11 / 9 → 14 / 5 (p 0.064), still Not better. Seed iter1: goal −3.85 → 3.33, typed 16 of 43 → 7 of 22, Brier 0.198 → 0.186, cost $39.99 → $38.85.` },
       ],
       added: [
         { icon: 'module', text: 'Each change alone (ablations)', tip: 'Results: each change alone vs the control over 20 seeds, so the five changes can be told apart.' },
@@ -432,6 +448,7 @@ export const ITERATIONS: IterationEntry[] = [
         { icon: 'assumption', text: 'A second reality: assumption A-card', tip: 'No persona rule reads a card, so the run is also shown under a labelled assumption set before looking and hidden from the brain: +0.04 next play chance after a new insight, −0.02 after a repeat. The control (Iteration 1st) gets it too.' },
         { icon: 'engine', text: 'Shared generator engine', tip: 'Iteration 1st’s generator is the engine with two switches, both off for Iteration 1st, whose files stay byte-identical.' },
         { icon: 'engine', text: 'Simulator realism: reply length (all iterations)', tip: REALISM_TIP },
+        { icon: 'engine', text: `${NATURAL}: A-card verdict Not better → Worse`, tip: `${NATURAL_HOW} As our rules are: Same → Same (insights seen 5 → 42 of 44, unchanged). Under A-card, before → after: Not better → Worse (goal score better in 4 / worse in 10, p 0.18 → 2 / 11, p 0.022); seed iter1 2/4/4 → 2/3/5 (Maya) became 2/4/4 → 2/4/4 (Hana moves). Seed iter1 as our rules are: played 97 → 107, goal −24.53 → −2.06.` },
       ],
       added: [
         { icon: 'module', text: 'Iteration 2nd vs 1st', tip: 'Results: reality switch, big tiles, attribution table against the control, a 20-seed dot strip with a sign test per row, who moved, the learning-variant check.' },
@@ -454,7 +471,7 @@ export const ITERATIONS: IterationEntry[] = [
     values: ALL_VALUES,
     load: () => import('./seriesB-iteration1.json?raw').then((m) => JSON.parse(m.default) as SimData),
     variant: variant1,
-    changes: { baseline: true, note: 'The first run with data sources: the baseline every later iteration is compared with. Since U313 persona replies vary in length (text only, every number unchanged), as in every iteration.' },
+    changes: { baseline: true, note: `The first run with data sources: the baseline every later iteration is compared with. Since U313 persona replies vary in length (text only, every number unchanged), as in every iteration. Since J423, natural coach turns, as in every iteration: ${NATURAL_1}` },
   },
 ]
 
@@ -590,8 +607,9 @@ export function thread(p: Persona, c: Chapter): Step[] {
     if (answeredOk(e.reply)) out.push({ k: 'user', text: e.reply!.t ?? '', kind: e.reply!.kind as 'tap' | 'typed', ...(e.reply!.late ? { late: e.reply!.late } : {}) })
     else out.push({ k: 'silent' })
   }
-  const before = c.log.filter((e) => e.window === 'Before')
-  const after = c.log.filter((e) => e.window === 'After')
+  // J423: a quiet entry (a consent the composer did not send) is not in the chat.
+  const before = c.log.filter((e) => e.window === 'Before' && !e.quiet)
+  const after = c.log.filter((e) => e.window === 'After' && !e.quiet)
   for (const e of before) {
     // U311: the person wrote first; the coach's message answers it.
     if (e.userFirst && e.said) out.push({ k: 'user', text: e.said, kind: 'typed' })

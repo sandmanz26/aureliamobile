@@ -26,6 +26,8 @@ import { MORE, LONG, STORY, QMORE, lengthOf, joinLine } from './lengths.mjs'
 // Iteration 3rd (J418): life events (assumption A-life) and how people really answer; used only under the 3rd's switches.
 import { lifeOf, activeOn, TELL_EXTRA, TELL_MAX } from '../iteration3/life.mjs'
 import { STYLE, DEFLECT, ASIDE, EVENT_MSG, typo, FORMATS, FACES, WORDS, bandOf, READING, ASK } from '../iteration3/voices3.mjs'
+// J423 / U316: the coach's turn composer (MODE.compose).
+import * as CK from './compose.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const v4 = resolve(here, '../../v4')
@@ -49,6 +51,8 @@ const AW = await server.ssrLoadModule('/src/brain/akpWeights.ts')
 const FAM = { script: 'Script', voice: 'Voice', music: 'Music', image: 'Image' }
 const byNorm = new Map()
 for (const a of akps()) if (!byNorm.has(norm(a.name))) byNorm.set(norm(a.name), a)
+// J423: a practice's name by id, for the brain's steer sentence (the wide pool's leads are not in the plan's own list).
+const byId = new Map(akps().map((a) => [a.id, a]))
 const leadAkpOf = (name) => { const a = byNorm.get(norm(name)); return a ? { id: a.id, name: a.name, family: a.family, dim: FAM[a.family] ?? a.family } : null }
 
 /* ---------- the plan of each bad state (from the brain) ---------- */
@@ -94,7 +98,13 @@ let SEED = 'iter1'
 //                    tuned): no persona rule reads a card, so this labelled rule is the only way a card can matter.
 //                    After a played chapter whose cards showed an insight the person had not seen before, the next
 //                    chapter's play chance is CARD_NEW higher; if every insight shown was one they had seen, CARD_REPEAT.
-let MODE = { every: false, cardEffect: false, life: false, real: false, formats: false, variety: false, once: false, agent: false }
+let MODE = { every: false, cardEffect: false, life: false, real: false, formats: false, variety: false, once: false, agent: false, compose: true }
+// J423 / U316 (the product owner: "completely unreasonable and not natural"):
+//   compose   ON for every Series B run from J423 (all four iterations and the power check were regenerated with it).
+//             The coach's turn composer (./compose.mjs): one consent per chapter, last; at most two bubbles and one
+//             question per turn; the branch follows the answer; agents merged by priority; the chapter named naturally;
+//             a question the person asks back is answered. OFF only for the Series A reproduction checks below, which
+//             prove the engine without it is unchanged byte for byte.
 // Iteration 3rd (J418 / U311): six more switches, all off for Iterations 1st and 2nd (their files stay byte-identical).
 //   life      ASSUMPTION A-life (../iteration3/life.mjs, set before the first run): seeded life events per person that
 //             move the play chance, the mood before and the typed-answer chance on the days they are on. Reality: the
@@ -150,6 +160,8 @@ export function mapPlan(plan) {
   return map
 }
 const bosOf = (m) => m.bos ?? [m.bo]
+/** J423: a log entry reaches a playbook action when it is that action or carries it merged or folded into it. */
+export const reaches = (e, id) => e.id === id || !!e.merged?.includes(id) || !!e.folded?.includes(id)
 
 /* ---------- AKPs (unchanged) ---------- */
 const TW = Object.fromEntries(brain.tweaks.map((t) => [t.label, t]))
@@ -245,7 +257,7 @@ function sheetOf(plan, ch, lead, akpsNow, offer) {
 // Without `lab` every line below behaves exactly as before (the --check proves it byte for byte).
 function run(P, plan, playbook, data = null, lab = null) {
   const map = mapPlan(plan)
-  const st = { tweaks: [], history: [], played: 0, day: 0, nextMinutes: null, nextLead: null, seen: new Set(), cardBoost: 0, told: new Set(), shown: new Map(), ci: 0, week: 0, lastLayer: null, ranked: 0 }
+  const st = { tweaks: [], history: [], played: 0, day: 0, nextMinutes: null, nextLead: null, seen: new Set(), cardBoost: 0, told: new Set(), shown: new Map(), ci: 0, week: 0, lastLayer: null, ranked: 0, asked: new Map(), frames: new Set(), used: { consent: new Map(), revisit: new Map(), week: new Map(), insight: new Map(), ack: new Map(), missing: new Map(), ok: new Map(), rating: new Map(), ack2: new Map(), note: new Map() }, ratingN: new Map(), rankDue: false }
   // Iteration 3rd: this person's life events under this seed (none unless MODE.life).
   const LIFE = MODE.life ? lifeOf(P.id, roll) : []
   // Persona voice (J411 / U305, standing rule): with data sources (this run) the persona types from ./voices.mjs; the
@@ -351,7 +363,9 @@ function run(P, plan, playbook, data = null, lab = null) {
         const ack = ev.type === 'good'
           ? `That sounds nice. Your chapter is here if you want it today.`
           : MODE.agent
-          ? (said ? `Got it. Today’s is shorter, ${minutes} min, and it can wait if it needs to.` : `Your calendar looks full this week (${ev.what.toLowerCase()}), so today’s is shorter: ${minutes} min.`)
+          ? (MODE.compose
+            ? (said ? CK.EVENT_ACK[CK.pickLeast(CK.EVENT_ACK, st.used.ack, ch)] : `Your calendar looks full this week (${ev.what.toLowerCase()}), so today’s is a shorter one.`)
+            : said ? `Got it. Today’s is shorter, ${minutes} min, and it can wait if it needs to.` : `Your calendar looks full this week (${ev.what.toLowerCase()}), so today’s is shorter: ${minutes} min.`)
           : `Got it. Your chapter will be here when you are.`
         evLog.push({ id: 'EV', slot: 1, window: 'Before', agent: MODE.agent ? 'Insight agent' : AGENTS.FC, ui: 'say', text: ack, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: the coach answers what the person said.' }, sys: `life event ${ev.type} (${said ? 'told' : 'calendar'})${MODE.agent ? ` → Insight agent: ${before} → ${minutes} min` : ''}`, event: { type: ev.type, what: ev.what, label: ev.label, from: ev.from, to: ev.to, known: said ? 'told' : 'calendar' }, ...(said ? { said, userFirst: true } : {}) })
       }
@@ -370,6 +384,8 @@ function run(P, plan, playbook, data = null, lab = null) {
     const sent = last ? (last.after - last.before >= 1 ? 'pos' : last.after - last.before <= -1 ? 'neg' : 'neu') : 'neu'
     const v = { name: P.name, ch, lead, min: minutes, kind: c.kind, nch: next ? next.n : ch, nlead: next ? next.lead : 'maintenance', nmin: next ? next.minutes : '', bad: plan.bad.toLowerCase(), good: plan.good.toLowerCase() }
     const log = []
+    // J423: what to undo when the composer makes a card wait for the next chapter.
+    const undo = new Map()
     let asks = 0, unansweredBefore = 0
     let pl = null
     let checkin = null
@@ -408,30 +424,318 @@ function run(P, plan, playbook, data = null, lab = null) {
     if (MODE.variety) {
       // A plan card on the first chapter and when a new stage starts (from the plan itself), and a weekly card from the
       // person's own connected sources once a journey week (example readings, simulated), before the chapter.
-      if (ch === 1 || (st.lastLayer && c.layer !== st.lastLayer)) log.push({ id: ch === 1 ? 'AI-plan' : 'AI-stage', slot: 1, window: 'Before', agent: AGENTS.AP, ui: 'plan', text: ch === 1 ? 'Here’s the plan I made for you.' : `New stage from today: ${c.layer}.`, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: `plan card (${ch === 1 ? 'start' : `stage ${c.layer}`})`, card: planCard(plan, ch === 1 ? null : c.layer) })
+      if (ch === 1 || (st.lastLayer && c.layer !== st.lastLayer)) log.push({ id: ch === 1 ? 'AI-plan' : 'AI-stage', slot: 1, window: 'Before', agent: AGENTS.AP, ui: 'plan', text: ch === 1 ? 'Here’s the plan I made for you.' : MODE.compose ? CK.STAGE_TEXT[c.layer] ?? `New stage from today: ${c.layer}.` : `New stage from today: ${c.layer}.`, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: `plan card (${ch === 1 ? 'start' : `stage ${c.layer}`})`, card: planCard(plan, ch === 1 ? null : c.layer) })
       const wk = Math.floor((c.day + st.day - 1) / 7) + 1
       if (data && wk > st.week && wk >= 2) {
         const wc = weeklyCard(data, c.day + st.day)
-        if (wc) log.push({ id: 'AI-week', slot: 1, window: 'Before', agent: AGENTS.SC, ui: 'data', text: 'Here’s your week.', akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: `weekly data card (week ${wk - 1})`, card: wc })
+        const wasWeek = st.week
+        if (wc) {
+          const we = { id: 'AI-week', slot: 1, window: 'Before', agent: AGENTS.SC, ui: 'data', text: MODE.compose ? CK.WEEK_INTRO[CK.pickLeast(CK.WEEK_INTRO, st.used.week, wk)] : 'Here’s your week.', akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: `weekly data card (week ${wk - 1})`, card: wc }
+          log.push(we)
+          // J423: a full turn makes the weekly card wait for the next chapter (the composer calls this).
+          undo.set(we, () => { st.week = wasWeek })
+        }
         st.week = wk
       }
     }
     st.lastLayer = c.layer
-    if (bd?.alreadyOk) log.push({ id: 'DS-ok', slot: 1, window: 'Before', agent: AGENTS.SC ?? 'State & Context', ui: 'say', text: bd.alreadyOk, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement from the brain’s “I’m already ok” check.' }, sys: 'data already-ok', brain: 'already-ok' })
+    if (bd?.alreadyOk) log.push({ id: 'DS-ok', slot: 1, window: 'Before', agent: AGENTS.SC ?? 'State & Context', ui: 'say', text: MODE.compose ? CK.okText(bd.alreadyOk, st.used.ok, ch) : bd.alreadyOk, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement from the brain’s “I’m already ok” check.' }, sys: 'data already-ok', brain: 'already-ok' })
     if (bd?.missing) {
       // Missing data adds a typed ask (the brain's rule); the persona answers it by the existing typed-question rule.
       asks++
       const r = roll(`${P.id}|${ch}|missing`)
       const talkM = talkNow(evNow)
       const ok = r < talkM
-      const e = { id: 'DS-missing', slot: 1, window: 'Before', agent: 'State & Context', ui: 'typed', text: bd.missing, akps: [], brain: 'missing' }
+      const e = { id: 'DS-missing', slot: 1, window: 'Before', agent: 'State & Context', ui: 'typed', text: MODE.compose ? CK.MISSING_ASK[CK.pickLeast(CK.MISSING_ASK, st.used.missing, ch)] : bd.missing, akps: [], brain: 'missing' }
       const ruleM = `typed question (data ask): answers if roll < talk ${talkM === P.talk ? P.talk : `${P.talk} × life event = ${talkM}`}`
       e.reply = ok ? { ...realTyped('DS-missing', sent, roll(`${P.id}|${ch}|missing|txt`), `${P.id}|${ch}|missing`, evNow), kind: 'typed', rule: ruleM, roll: r, thr: talkM } : { t: null, kind: 'none', rule: ruleM, roll: r, thr: talkM }
       e.sys = `data missing → typed ask → ${ok ? 'answered' : 'no reply'}`
       if (!ok) unansweredBefore++
       log.push(e)
     }
-    for (const a of acts) {
+    // J423 / U316: one ask (typed, chips, rating, change) with the legacy loop's own rule and roll keys, for the composer.
+    const askAct = (a, e, ui, opts, slot, fmt = null) => {
+      const sayMore = false
+      asks++
+      const r = roll(`${P.id}|${ch}|${a.id}`)
+      let thr, ruleTxt, reply = null, more = null
+      if (ui === 'typed') { thr = talkNow(evNow); ruleTxt = `typed question: answers if roll < talk ${thr === P.talk ? P.talk : `${P.talk} × life event = ${thr}`}` }
+      else if (ui === 'chips') { thr = r2(clamp(P.tap - 0.07 * (asks - 1), 0.05, 0.97)); ruleTxt = `chips: answers if roll < tap ${P.tap} − 0.07 × ${asks - 1} earlier question(s) this chapter = ${thr}` }
+      else if (ui === 'rating') { thr = P.tap; ruleTxt = `rating card: answers if roll < tap ${P.tap}` }
+      else if (ui === 'change') { thr = P.tap; ruleTxt = `change sheet (max 3): taps if roll < tap ${P.tap}; which one: “Fewer words” if the persona prefers it and it is offered, else the option at index floor(roll2 × 4) (index 3 = keep as is)` }
+      if (sayMore) ruleTxt += `; then “say more” (optional, never waited on): types if roll3 < talk ${P.talk}`
+      if (ui === 'rating' && MODE.formats) {
+        // Iteration 3rd: a merged chapter asks its one check-in once, answered or not; the playbook's later check-in
+        // actions fold into it (listed on the first, so they still count as reached) instead of asking again.
+        const first = log.find((x) => x.ui === 'rating')
+        if (first) { (first.folded ??= []).push(a.id); asks--; return null }
+      }
+      if (ui === 'rating' && checkin) {
+        // A merged chapter's later rating card shows the chapter's one check-in (the brain takes one per chapter).
+        e.checkin = checkin
+        e.reply = { t: `${checkin.before} → ${checkin.after}`, kind: 'tap', rule: 'merged chapter: the brain takes one check-in per chapter; this card shows it (no new roll)' }
+        e.sys = `rating a${a.id} → same check-in`
+        return e
+      }
+      const ok = r < thr
+      let real = null
+      if (ui === 'typed' && ok) { real = realTyped(a.id, sent, roll(`${P.id}|${ch}|${a.id}|txt`), `${P.id}|${ch}|${a.id}`, evNow); reply = real.t }
+      else if (ok) real = lateOf(`${P.id}|${ch}|${a.id}`)
+      if (ui === 'chips' && ok) reply = opts[Math.floor(roll(`${P.id}|${ch}|${a.id}|opt`) * opts.length)]
+      if (sayMore && ok) {
+        const r3 = roll(`${P.id}|${ch}|${a.id}|more`)
+        if (r3 < P.talk) more = P.bank.typed[sent][Math.floor(roll(`${P.id}|${ch}|${a.id}|txt`) * 2)]
+        e.more = { roll: r3, thr: P.talk, typed: !!more }
+      }
+      if (ui === 'change') {
+        const offer = offerTweaks(P.flip, st.tweaks)
+        e.offer = offer.map((t) => ({ label: t.label, id: t.id, name: t.name, dim: t.dim }))
+        e.akps = offer.map((t) => t.id)
+        if (ok) {
+          const r2b = roll(`${P.id}|${ch}|${a.id}|pick`)
+          const pick = P.fewerWords && offer.find((t) => t.label.startsWith('Fewer words')) ? offer.find((t) => t.label.startsWith('Fewer words')) : offer[Math.floor(r2b * 4)]
+          if (pick) { st.tweaks.push({ ...pick, ch }); reply = pick.label; e.swap = { id: pick.id, name: pick.name, dim: pick.dim } } else reply = 'Keep as is'
+        }
+        if (data) {
+          // The sheet (Series B only, so the engine and control checks stay exact). Diagnosis picks = the existing tap roll's
+          // pick. Experiments: each added if roll < tap × 0.5 (ASSUMPTION: an untested change is taken half as often as a
+          // tap), only when the person picked a change (keep-as-is adds nothing). Experiments go into this build only.
+          const sh = sheetOf(plan, ch, lead, akps, offer)
+          const thrX = r2(P.tap * 0.5)
+          const picked = ok && e.swap
+          const rolls = sh.experiments.map((x, i) => { const rr = roll(`${P.id}|${ch}|${a.id}|exp|${i}`); return { id: x.id, roll: rr, thr: thrX, added: !!picked && rr < thrX } })
+          sh.added = { diagnosis: picked ? [e.swap.id] : [], experiments: rolls.filter((x) => x.added).map((x) => x.id) }
+          sh.rolls = rolls
+          sh.opened = ok
+          sh.rule = ok ? (picked ? `opened (roll ${r} < tap ${P.tap}); diagnosis pick by the existing change rule; each experiment added if roll < tap ${P.tap} × 0.5 = ${thrX} (assumption)` : `opened (roll ${r} < tap ${P.tap}) and kept as is, so nothing added`) : `not opened (roll ${r} ≥ tap ${P.tap})`
+          e.sheet = sh
+          if (sh.added.experiments.length) {
+            e.trial = sh.experiments.filter((x) => sh.added.experiments.includes(x.id)).map((x) => ({ dim: x.dim, id: x.id, name: x.name }))
+            if (reply) reply = `${reply} + ${e.trial.map((x) => x.name).join(', ')}`
+          }
+        }
+      }
+      if (ui === 'rating' && ok) {
+        const evMood = MODE.life ? activeOn(LIFE, c.day + st.day).reduce((t, ev) => t + ev.mood, 0) : 0
+        const b = clamp(Math.round(P.mood0 + P.gain * st.played + (roll(`${P.id}|${ch}|b`) - 0.5) * 2) + evMood, 0, 10)
+        const respMood = lab ? lab.RESP_MOOD * lab.resp(P, planC.leadAkps[lead]?.id ?? lead) : 0
+        const aft = clamp(Math.round(b + P.lift + respMood + (roll(`${P.id}|${ch}|d`) - 0.5) * 3), 0, 10)
+        const d = aft - b
+        if (fmt) {
+          // The brain records what was tapped: a number as is, a face or a word as its band's reading.
+          const rb = fmt === 'number' ? b : READING[bandOf(b)], ra = fmt === 'number' ? aft : READING[bandOf(aft)]
+          e.checkin = checkin = { before: rb, after: ra, format: fmt, felt: { before: b, after: aft } }
+          const shown = (x) => (fmt === 'face' ? FACES[bandOf(x)] : fmt === 'word' ? WORDS[bandOf(x)] : `${x}`)
+          reply = ratingReply(b, aft, d, `${P.id}|${ch}|${a.id}`, `${shown(b)} → ${shown(aft)}`, evNow)
+          st.history.push({ chapter: ch, before: rb, after: ra, lead: planC.leadAkps[lead]?.id ?? lead })
+        } else {
+          e.checkin = checkin = { before: b, after: aft }
+          reply = ratingReply(b, aft, d, `${P.id}|${ch}|${a.id}`, undefined, evNow)
+          st.history.push({ chapter: ch, before: b, after: aft, lead: planC.leadAkps[lead]?.id ?? lead })
+        }
+      }
+      if (ui === 'chips' && ok && a.id === '100') reply = opts[0]
+      e.reply = ok ? { t: more ? `${reply} · “${more}”` : reply, kind: ui === 'typed' ? 'typed' : 'tap', rule: ruleTxt, roll: r, thr, ...(real ? Object.fromEntries(Object.entries(real).filter(([k]) => k !== 't')) : {}) } : { t: null, kind: 'none', rule: ruleTxt, roll: r, thr }
+      e.sys = `${ui}${sayMore ? '+say more' : ''} a${a.id} → ${ok ? (more ? 'answered + said more' : 'answered') : 'no reply'}`
+      if (!ok && slot <= 2) unansweredBefore++
+      return e
+    }
+    // J423 / U316: the coach's turn composer (./compose.mjs). Builds the chapter's Before window as turns of at most two
+    // bubbles and one question, one consent last, the branch following the answer; and its After window as one check-in
+    // and the next morning's messages merged by priority (packed again once the steer is known, below).
+    const composeActs = () => {
+      const R = CK.refOf({ flip: P.flip, minutes, kind: c.kind, playAt: routineOf(P).play })
+      const vv = { ...v, When: R.When, when: R.when, badEvent: CK.BAD_EVENT[P.flip] ?? 'it' }
+      const txt = (id) => render(CK.CT[id] ?? T[id][2], vv, P.flip)
+      const mk = (a, text) => { const [ag, ui] = T[a.id]; return { id: a.id, slot: slotOf(a.id), window: a.window, agent: AGENTS[ag], ui, text, akps: [] } }
+      const say = (e, sys) => { e.reply = { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }; e.sys = sys; return e }
+      const answers = {}
+      let prefix = null
+      const take = (t) => { const x = prefix; prefix = null; return CK.joinText(x, t) }
+      const contra = (id) => Object.entries(CK.CONTRA).some(([q, by]) => answers[q] && by[answers[q]]?.includes(id))
+      const alt = (id) => { const q = CK.DEPENDS[id]; const x = q && answers[q] ? CK.FRAME_BY_ANSWER[q]?.[answers[q]] : null; return x ? (/^\d{3}$/.test(x) ? txt(x) : x) : null }
+      const salt = ch * 7 + P.id.length
+      const dm = log.find((x) => x.id === 'DS-missing')
+      let nQ = dm ? 1 : 0
+      let stopped = !!dm && dm.reply.kind === 'none'
+      if (dm && !stopped) prefix = CK.ackOf(dm.reply.t, st.used.ack2, ch)
+      const before = acts.filter((a) => a.window === 'Before')
+      const after = acts.filter((a) => a.window !== 'Before')
+      // Questions: in the playbook's order, at most two (a data ask counts), none after one goes unanswered, none that
+      // contradicts an answer, none the person already answered (one left unanswered is asked once more at most).
+      for (const a of before) {
+        const ui = T[a.id][1]
+        if ((ui !== 'typed' && ui !== 'chips') || stopped || nQ >= 2 || contra(a.id)) continue
+        const prior = st.asked.get(a.id)
+        if (prior && (prior.answered || prior.n >= 2)) continue
+        let qt = txt(a.id)
+        // The first chapter's greeting goes on the plan card when there is one, so "Hi" comes first.
+        const plan1 = a.id === '001' ? log.find((x) => x.id === 'AI-plan') : null
+        if (plan1 && qt.startsWith(`Hi ${P.name}. `)) { plan1.text = `Hi ${P.name}. ${plan1.text}`; qt = qt.slice(`Hi ${P.name}. `.length) }
+        const e = mk(a, take(qt))
+        if (ui === 'chips') e.opts = T[a.id][3]
+        askAct(a, e, ui, T[a.id][3], slotOf(a.id))
+        log.push(e)
+        nQ++
+        const ok = e.reply.kind !== 'none'
+        st.asked.set(a.id, { n: (prior?.n ?? 0) + 1, answered: ok })
+        if (!ok) stopped = true
+        else { answers[a.id] = e.reply.t; prefix = CK.ackOf(e.reply.t, st.used.ack2, ch + nQ) }
+      }
+      // The framing line: the first that fits the answers; a line this person already had becomes a revisit line.
+      const fa = before.find((a) => ['say', 'data'].includes(T[a.id][1]) && slotOf(a.id) <= 2 && !contra(a.id))
+      let frame = null
+      if (fa) {
+        if (st.frames.has(fa.id)) frame = say({ id: fa.id, slot: slotOf(fa.id), window: 'Before', agent: AGENTS.FC, ui: 'say', text: CK.revisitText(R, st.used.revisit, salt), akps: [] }, `revisit: ${fa.id} said before`)
+        else {
+          frame = say(mk(fa, alt(fa.id) ?? txt(fa.id)), `${T[fa.id][1]} a${fa.id}`)
+          if (frame.ui === 'data') { frame.card = card(st, planC, 'data', bd); if (frame.card?.brain) markShown(frame.card) }
+          st.frames.add(fa.id)
+        }
+      } else {
+        // Nothing to frame and every question already asked: a chapter that repeats one the person has had.
+        if (m.repeat || nQ === 0) frame = say({ id: 'AI-revisit', slot: 2, window: 'Before', agent: AGENTS.FC, ui: 'say', text: CK.revisitText(R, st.used.revisit, salt), akps: [] }, 'revisit line')
+      }
+      // The change sheet: one per chapter.
+      const ca = stopped ? null : before.find((a) => T[a.id][1] === 'change')
+      let change = null
+      if (ca) {
+        change = mk(ca, alt(ca.id) ?? txt(ca.id))
+        if (MODE.variety) change.apply = true
+        askAct(ca, change, 'change', T[ca.id][3], slotOf(ca.id))
+      }
+      // The consent: once, last. A question when nothing else waits for an answer in the turn, else a statement.
+      const confirms = before.filter((a) => slotOf(a.id) === 3)
+      const changeOpen = change && change.reply.kind === 'none'
+      const asQ = !stopped && !changeOpen
+      const ce = mk(confirms[0], CK.consentText({ R, ch, asQuestion: asQ, used: st.used.consent, salt }))
+      if (confirms.length > 1) ce.merged = confirms.slice(1).map((x) => x.id)
+      ce.akps = akps.filter((k) => k.src !== 'ch1graph').map((k) => k.id ?? k.name)
+      ce.sys = `confirm ch${ch} lead=${lead} min=${minutes} kind=${c.kind}${bd && bd.doseDown !== null ? ' (brain dose-down)' : ''}`
+      ce.opts = T[confirms[0].id][3]
+      pl = playDecide()
+      const first = pl.attempts[0]
+      ce.reply = first.ok ? { t: 'Ready', kind: 'tap', rule: `play rule: ${pl.rule}`, roll: first.roll, thr: first.p } : { t: null, kind: 'none', rule: `play rule: ${pl.rule}`, roll: first.roll, thr: first.p }
+      // The last turn: [frame, change] then [consent]; or [frame, consent]. A frame card does not fit beside an
+      // unanswered question or an open change sheet, so it goes; a frame line joins the next bubble then.
+      if (frame && frame.card && (stopped || changeOpen)) frame = null
+      if (stopped) {
+        ce.text = CK.joinText(frame && !frame.card ? frame.text : null, ce.text)
+        if (frame && !frame.card) (ce.merged ??= []).push(frame.id)
+        ce.text = take(ce.text)
+        log.push(ce)
+      } else if (change) {
+        if (frame && !frame.card) { change.text = take(CK.joinText(frame.text, change.text)); (change.merged ??= []).push(frame.id) }
+        else { if (frame) { frame.text = take(frame.text); log.push(frame) } else change.text = take(change.text) }
+        log.push(change)
+        log.push(ce)
+      } else {
+        if (frame) { frame.text = take(frame.text); log.push(frame) } else ce.text = take(ce.text)
+        log.push(ce)
+      }
+      packBefore()
+      if (!pl.ok) return
+      // After the chapter: one check-in (the playbook's later check-ins fold into it), its statements and cards, the
+      // last "next" line only, and the closing question on the last chapter.
+      let rating = null
+      for (const a of after) {
+        const [, ui] = T[a.id]
+        if (ui === 'rating') {
+          if (rating) { (rating.folded ??= []).push(a.id); continue }
+          const e = mk(a, txt(a.id))
+          // A check-in this person has had twice gets other words, so the same question does not come round again.
+          const seenN = st.ratingN.get(a.id) ?? 0
+          st.ratingN.set(a.id, seenN + 1)
+          if (seenN >= 2) e.text = e.text.replace(/^.*?\?(?=\s)/, CK.RATING_ALT[CK.pickLeast(CK.RATING_ALT, st.used.rating, ch)])
+          let fmt = null
+          if (MODE.formats) {
+            fmt = FORMATS[st.ci % FORMATS.length]
+            st.ci++
+            e.text = e.text.replace(/Mood 0–10, before and after\./, CK.ASK_S[fmt])
+            e.format = fmt
+            if (fmt !== 'number') e.opts = fmt === 'face' ? FACES : WORDS
+          }
+          askAct(a, e, 'rating', T[a.id][3], slotOf(a.id), fmt)
+          rating = e
+          log.push(e)
+        } else if (ui === 'insight' || ui === 'data') {
+          const e = say(mk(a, txt(a.id)), `${ui} a${a.id}`)
+          e.card = card(st, planC, ui, bd)
+          // The card carries the brain's insight, so the line introduces that, not the person's check-ins.
+          if (e.card?.brain) { markShown(e.card); e.text = CK.INSIGHT_INTRO[CK.pickLeast(CK.INSIGHT_INTRO, st.used.insight, ch)] }
+          log.push(e)
+        } else if (ui === 'flip') log.push(say(mk(a, txt(a.id)), `flip ${plan.flip} at ch${ch}`))
+        else if (ui === 'chips') {
+          const e = mk(a, txt(a.id))
+          e.opts = T[a.id][3]
+          askAct(a, e, 'chips', T[a.id][3], slotOf(a.id))
+          log.push(e)
+        }
+      }
+      const na = [...after].reverse().find((a) => T[a.id][1] === 'next')
+      if (na && next && ch !== plan.flipChapter) {
+        const e = say(mk(na, txt(na.id)), `queue ch${v.nch} lead=${v.nlead} min=${v.nmin}`)
+        e.akps = [plan.leadAkps[next.lead]?.id ?? next.lead]
+        const others = after.filter((a) => T[a.id][1] === 'next' && a.id !== na.id).map((a) => a.id)
+        if (others.length) e.merged = others
+        log.push(e)
+      }
+      const ab = rating && rating.reply.kind !== 'none' && rating.checkin ? CK.noteAck(rating.reply.t, rating.checkin.after - rating.checkin.before, st.used.note, ch) : null
+      if (ab) log.splice(log.indexOf(rating) + 1, 0, say({ id: 'AI-answer', slot: 4, window: 'After', agent: AGENTS.FC, ui: 'say', text: ab, akps: [] }, 'answers what the person wrote with their check-in'))
+    }
+    // Turns of the Before window: a turn ends with an answered question; a message the person wrote first starts one.
+    const isAskE = (e) => !!e.reply && e.reply.kind !== 'n/a'
+    const textOnly = (e) => !isAskE(e) && !e.card
+    const packTurn = (t, budget) => {
+      t = [...t]
+      const keep = (e) => e.userFirst || isAskE(e) || e.card?.brain || e.ui === 'flip'
+      while (t.length > budget) {
+        // 1. A line on its own joins the next bubble (said first), or the bubble before it when that is not a card.
+        const iOk = t.findIndex((e, k) => textOnly(e) && !e.userFirst && (t[k + 1] || (t[k - 1] && !t[k - 1].card)))
+        if (iOk >= 0) {
+          const from = t[iOk], nx = t[iOk + 1]
+          const into = nx ?? t[iOk - 1]
+          into.text = nx ? CK.joinText(from.text, into.text) : CK.joinText(into.text, from.text)
+          ;(into.merged ??= []).push(from.id, ...(from.merged ?? []))
+          t.splice(iOk, 1)
+          continue
+        }
+        // 2. A card that can wait, or go: the weekly card waits a chapter; a stage card says its line; a playbook card
+        //    goes; the ranking waits; a line no bubble can take goes.
+        const pick = (f) => t.findIndex((e) => !keep(e) && f(e))
+        let j = pick((e) => e.id === 'AI-week')
+        if (j >= 0) { const u = undo.get(t[j]); if (u) u(); t.splice(j, 1); continue }
+        j = pick((e) => e.id === 'AI-stage' && e.card)
+        if (j >= 0) { delete t[j].card; continue }
+        j = pick((e) => e.id === 'AI-rank')
+        if (j >= 0) { st.rankDue = true; t.splice(j, 1); continue }
+        // 3. A consent after a question that went unanswered is not sent when the turn is full (the chapter is simply
+        //    there; the play moment stays in the data, `quiet`, and the phone shows the chapter card and the player).
+        const q = t.findIndex((e) => e.ui === 'confirm' && !e.quiet && t.some((x) => x !== e && isAskE(x) && x.reply.kind === 'none'))
+        if (q >= 0) { t[q].quiet = true; budget++; continue }
+        // 4. Then a playbook card goes, then a line no bubble can take, and last the first chapter's plan card.
+        j = pick((e) => !!e.card && e.id !== 'AI-plan')
+        if (j < 0) j = pick((e) => textOnly(e))
+        if (j < 0) j = pick((e) => e.id === 'AI-plan')
+        if (j >= 0) { t.splice(j, 1); continue }
+        break
+      }
+      return t
+    }
+    const packBefore = () => {
+      const turns = []
+      let cur = []
+      for (const e of log) {
+        if (e.userFirst && cur.length) { turns.push(cur); cur = [] }
+        cur.push(e)
+        if (isAskE(e) && e.reply.kind !== 'none') { turns.push(cur); cur = [] }
+      }
+      if (cur.length) turns.push(cur)
+      log.length = 0
+      for (const t of turns) log.push(...packTurn(t, 2))
+    }
+    if (MODE.compose) composeActs()
+    else for (const a of acts) {
       const slot = slotOf(a.id)
       let [ag, ui, tpl, opts] = T[a.id]
       const sayMore = false // Series B · Iteration 1 is a baseline: the original playbook, slot 1 stays typed.
@@ -563,18 +867,20 @@ function run(P, plan, playbook, data = null, lab = null) {
       for (const i of bd.insights) if (!fresh.includes(i)) held.push(i.rule)
       if (MODE.agent) { for (const i of fresh) agentActs.push({ action: 'card', rule: i.rule, why: st.shown.has(i.rule) ? 'changed since it was last shown' : 'new' }); for (const r of held) agentActs.push({ action: 'hold', rule: r, why: 'shown before and unchanged' }) }
       if (fresh.length) {
-        const e = { id: 'DS-insight', slot: 4, window: 'After', agent: MODE.agent ? 'Insight agent' : AGENTS.FE, ui: 'insight', text: 'Something your data shows:', akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: MODE.once ? `data insight → card (Iteration 3rd: new or changed only${held.length ? `; held ${held.join(', ')}` : ''})` : 'data insight → card (Iteration 2nd: every new insight on a card)', brain: 'insight' }
+        const e = { id: 'DS-insight', slot: 4, window: 'After', agent: MODE.agent ? 'Insight agent' : AGENTS.FE, ui: 'insight', text: MODE.compose ? CK.INSIGHT_INTRO[CK.pickLeast(CK.INSIGHT_INTRO, st.used.insight, ch)] : 'Something your data shows:', akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: MODE.once ? `data insight → card (Iteration 3rd: new or changed only${held.length ? `; held ${held.join(', ')}` : ''})` : 'data insight → card (Iteration 2nd: every new insight on a card)', brain: 'insight' }
         e.card = { kind: 'insight', lines: fresh.map((i) => i.text), brain: fresh.map((i) => ({ rule: i.rule, trigger: i.triggerLabel, sources: i.sources })), ...(MODE.variety ? { title: titleOf(fresh[0].rule) } : {}) }
         markShown(e.card)
-        const at = log.findIndex((x) => x.window === 'After')
+        // J423: with the composer the card comes after the check-in (the next morning), not before it.
+        const at = MODE.compose ? log.findIndex((x) => x.window === 'After' && x.ui !== 'rating' && x.id !== 'AI-answer') : log.findIndex((x) => x.window === 'After')
         if (at < 0) log.push(e); else log.splice(at, 0, e)
       }
     }
     // MODE.variety: "What helps you most" bars after every sixth check-in, from the person's own check-ins (2+ leads).
-    if (MODE.variety && pl.ok && st.history.length >= 6 && st.history.length % 6 === 0 && st.history.length !== st.ranked) {
+    if (MODE.variety && pl.ok && st.history.length >= 6 && (st.history.length % 6 === 0 || st.rankDue) && st.history.length !== st.ranked) {
       const cb = cardBase(st, planC, 'insight')
       if (rankRows(cb.rows).length >= 2) {
         st.ranked = st.history.length
+        st.rankDue = false
         log.push({ id: 'AI-rank', slot: 4, window: 'After', agent: AGENTS.FE, ui: 'insight', text: 'From your own check-ins so far:', akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: `ranking card after ${st.history.length} check-ins`, card: { ...cb, rows: rankRows(cb.rows), kind: 'ranking', title: 'What helps you most' } })
       }
     }
@@ -589,7 +895,7 @@ function run(P, plan, playbook, data = null, lab = null) {
       const ci = log.find((x) => x.checkin)
       if (ci && next) {
         const alternates = [...new Set(plan.chapters.filter((x) => x.layer === c.layer).map((x) => plan.leadAkps[x.lead]?.id ?? x.lead))]
-        const nameOf = (id) => Object.values(plan.leadAkps).find((x) => x && x.id === id)?.name ?? id
+        const nameOf = (id) => Object.values(plan.leadAkps).find((x) => x && x.id === id)?.name ?? (MODE.compose ? Object.values(planC.leadAkps).find((x) => x && x.id === id)?.name ?? byId.get(id)?.name ?? id : id)
         const s = steer(st.history, { next: { chapter: next.n, minutes: next.minutes, lead: plan.leadAkps[next.lead]?.id ?? next.lead, skipRepeat: false }, alternates, leadName: nameOf })
         steerOut = { change: s.change, sentence: s.sentence, rule: s.rule }
         if (s.change === 'dose-down') st.nextMinutes = s.next.minutes
@@ -603,6 +909,29 @@ function run(P, plan, playbook, data = null, lab = null) {
       } else if (!ci) steerOut = { change: 'none', sentence: 'No check-in answered, so the brain has nothing to steer on; the plan holds.', rule: 'no check-in' }
     } else {
       end = { outcome: 'drop', ch, rule: `missed ${pl.attempts.length} days in a row (> brain TOLERANCE_DAYS ${TOLERANCE_DAYS}); ${pl.rule.split(';')[0]}` }
+    }
+    // J423 / U316: the next morning's messages, packed now that the steer is known. A steer that changes the next
+    // chapter (shorter, another practice, a referral) replaces the "next" line, and so does the end of the journey.
+    if (MODE.compose && pl.ok) {
+      const visible = !!steerOut && steerOut.change !== 'none' && steerOut.change !== 'keep'
+      const dropNext = (steerOut && ['dose-down', 'swap', 'referral'].includes(steerOut.change)) || !!end
+      // The answer to what the person wrote with the check-in leads the next turn and counts in it (a late reply lands
+      // next to the morning's messages).
+      const isHead = (x) => x.window !== 'After' || x.ui === 'rating'
+      const head = log.filter(isHead)
+      const morn = log.filter((x) => !isHead(x) && !(dropNext && x.ui === 'next'))
+      // An unanswered check-in can sit in the same turn as the morning's messages (two chapters on one day), so it counts.
+      const silentCheckin = head.some((x) => x.window === 'After' && x.ui === 'rating' && x.reply?.kind === 'none')
+      log.length = 0
+      log.push(...head, ...packTurn(morn, Math.max(1, 2 - (visible ? 1 : 0) - (silentCheckin ? 1 : 0))))
+    }
+    // J423: mark the message that answers a question the person asked back (featureNeeds reads it).
+    if (MODE.compose) {
+      let ab = null
+      for (const e of log) {
+        if (ab && e.text.startsWith(ab)) e.answersBack = true
+        ab = e.reply && e.reply.kind !== 'n/a' && e.reply.kind !== 'none' ? CK.answerBack(e.reply.t) : null
+      }
     }
     const reminders = pl.attempts.slice(1).map((x, i) => ({ agent: AGENTS.RM, text: morning ? `No rush. It’s here when you’re ready. (sent at 08:00, day ${x.day})` : bd ? `Your chapter is waiting whenever you are. (sent at ${hhmm(remAt)}, day ${x.day})` : P.clash ? `Your chapter is waiting whenever you are. (sent at 21:00, day ${x.day})` : `Your chapter is waiting whenever you are. (day ${x.day})`, day: x.day, n: i + 1 }))
     const asked = log.filter((x) => x.reply && x.reply.kind !== 'n/a')
@@ -640,8 +969,8 @@ function cardBase(st, plan, ui) {
   if (ui === 'data') return { kind: 'data', series: h.map((x) => [x.chapter, x.before, x.after]), lines: [`${h.length} check-ins; first ${h[0].before}→${h[0].after}, latest ${h.at(-1).before}→${h.at(-1).after} (0–10, simulated).`] }
   const by = {}
   for (const x of h) (by[x.lead] ??= []).push(x.after - x.before)
-  const rows = Object.entries(by).map(([id, ds]) => ({ id, name: Object.values(plan.leadAkps).find((a) => a && a.id === id)?.name ?? id, avg: r2(ds.reduce((s, d) => s + d, 0) / ds.length), n: ds.length })).sort((a, b) => b.avg - a.avg)
-  return { kind: 'insight', rows, lines: [`Helped most: ${rows[0].name} (${rows[0].id}), average +${rows[0].avg} over ${rows[0].n} check-in(s) (simulated).`] }
+  const rows = Object.entries(by).map(([id, ds]) => ({ id, name: Object.values(plan.leadAkps).find((a) => a && a.id === id)?.name ?? (MODE.compose ? byId.get(id)?.name ?? id : id), avg: r2(ds.reduce((s, d) => s + d, 0) / ds.length), n: ds.length })).sort((a, b) => b.avg - a.avg)
+  return { kind: 'insight', rows, lines: [MODE.compose ? CK.helpedLine(rows[0]) : `Helped most: ${rows[0].name} (${rows[0].id}), average +${rows[0].avg} over ${rows[0].n} check-in(s) (simulated).`] }
 }
 
 /* ---------- Iteration 3rd helpers (MODE.variety / MODE.once) ---------- */
@@ -697,6 +1026,7 @@ function weeklyCard(data, dayN) {
 
 /* ---------- engine check: iteration 1's plans + playbook through this engine reproduce Series A iteration 1 (docs/simulation/board/v4/sim.json; the app copy was deleted in U301) ---------- */
 const it1 = JSON.parse(readFileSync(resolve(root, 'docs/simulation/board/v4/sim.json'), 'utf8'))
+MODE.compose = false
 for (const P of PERSONAS) {
   const pl = { ...brain.plans[P.flip], goal: P.flip }
   const r = run(P, pl, 'iter1')
@@ -704,7 +1034,8 @@ for (const P of PERSONAS) {
   const strip = (cs) => JSON.stringify(cs.map((c) => ({ ...c, play: { ...c.play, akps: undefined } })))
   if (JSON.stringify(r.end) !== JSON.stringify(ref.end) || strip(r.chapters) !== strip(ref.chapters)) throw new Error(`engine check failed for ${P.id}`)
 }
-console.log('engine check: iteration 1 reproduced exactly for all 10 personas')
+console.log('engine check: iteration 1 reproduced exactly for all 10 personas (composer off)')
+MODE.compose = true
 
 /* ---------- the runs ---------- */
 // Each persona's signal series: one seeded series from 7 days before day 1 to day 120 (personaSignals.ts), with
@@ -733,21 +1064,26 @@ const persona = (P, withData) => {
   }
 }
 const main = PERSONAS.map((P) => persona(P, true))
+// J423: the control is written with the composer on (like every Series B run); the check against Series A's control
+// reruns it with the composer off.
 const control = PERSONAS.map((P) => persona(P, false))
+MODE.compose = false
+const controlA = PERSONAS.map((P) => persona(P, false))
+MODE.compose = true
 
 /* ---------- control check: no data sources = Series A iteration 2's control, exactly ---------- */
 const a2c = JSON.parse(readFileSync(resolve(root, 'docs/simulation/board/iteration2/control.json'), 'utf8'))
-for (const p of control) {
+for (const p of controlA) {
   const ref = a2c.personas.find((x) => x.id === p.id)
   if (JSON.stringify(p.end) !== JSON.stringify(ref.end) || JSON.stringify(p.chapters) !== JSON.stringify(ref.chapters)) throw new Error(`control check failed for ${p.id}`)
 }
-console.log('control check: no data sources reproduces Series A iteration 2-control exactly for all 10 personas')
+console.log('control check: no data sources reproduces Series A iteration 2-control exactly for all 10 personas (composer off)')
 
 const usedShapes = [...new Set(main.map((p) => p.plan.key))]
 const coverage = BO.map((a) => {
   const planned = {}
   for (const k of usedShapes) { const mp = mapPlan(PLANS[k]); planned[k] = Object.keys(mp).filter((n) => bosOf(mp[n]).includes(a.chapter)).map(Number) }
-  const reached = main.filter((p) => p.chapters.some((c) => c.log.some((e) => e.id === a.id))).map((p) => p.id)
+  const reached = main.filter((p) => p.chapters.some((c) => c.log.some((e) => reaches(e, a.id)))).map((p) => p.id)
   return { id: a.id, chapter: a.chapter, stage: a.stage, window: a.window, action: a.action, rationale: a.rationale, uiux: a.uiux, agent: AGENTS[T[a.id][0]], ui: T[a.id][1], planned, reached }
 })
 for (const k of usedShapes) { const n = coverage.filter((c) => c.planned[k].length).length; if (n !== 100) throw new Error(`coverage ${n}/100 for ${k}`) }
@@ -948,7 +1284,7 @@ const vtarget = resolve(root, 'src/admin/data/simulation/seriesB-iteration1-vari
  * to the caller. */
 const ENGINE_ONLY = globalThis.__SIM_ENGINE_ONLY__ === true
 export const ENGINE = {
-  run, persona, dataOf, tally, summaryOf, buildVariant, mapPlan, bosOf, PLANS, shapeKey, PERSONAS, BAD_STATES, BO, AGENTS, T, LM, AW, SEEDS, seedList, out, main, variantOut, respOf, lab, roll: (k) => roll(k), Learner, RESP_MOOD, RESP_PLAY,
+  run, persona, dataOf, tally, reaches, summaryOf, buildVariant, mapPlan, bosOf, PLANS, shapeKey, PERSONAS, BAD_STATES, BO, AGENTS, T, LM, AW, SEEDS, seedList, out, main, variantOut, respOf, lab, roll: (k) => roll(k), Learner, RESP_MOOD, RESP_PLAY,
   setSeed: (s) => { SEED = s }, setMode: (m) => { MODE = { ...MODE, ...m } }, mode: () => ({ ...MODE }),
 }
 if (ENGINE_ONLY) {

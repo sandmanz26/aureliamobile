@@ -33,7 +33,8 @@ describe('simulation board selectors', () => {
   it('builds a numbered thread with the player and the end', () => {
     const p = P('budi')
     const t = thread(p, p.chapters[0])
-    expect(t.filter((s) => s.k === 'ai').map((s) => (s.k === 'ai' ? s.n : 0))).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9])
+    // J423: the plan card and one question; nothing more is asked after it goes unanswered (was nine messages).
+    expect(t.filter((s) => s.k === 'ai').map((s) => (s.k === 'ai' ? s.n : 0))).toEqual([1, 2])
     expect(t.some((s) => s.k === 'player' && !s.ok)).toBe(true)
     expect(t[t.length - 1]).toMatchObject({ k: 'end', outcome: 'drop' })
   })

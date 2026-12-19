@@ -202,11 +202,14 @@ check('2 Pairing', 'Iteration 4 vs 3: same life events per person (A-life)', eq(
   const j3 = myJudge(IT[3].iteration.seeds.rows.map((r) => r[IT[3].iteration.defaultReality ?? 'asIs']))
   const flipsMore = IT[3].iteration.seeds.rows.filter((r) => r.asIs.second.flip > r.asIs.first.flip).length
   const careFewer = IT[3].iteration.seeds.rows.filter((r) => r.asIs.second.care < r.asIs.first.care).length
-  check('8 Records', 'HANDOFF §4.8: 3rd vs 2nd goal 8 / 12, felt 10 / 10, StateFlips more in 12, pauses fewer in 13', j3.checks.goal.better === 8 && j3.checks.goal.worse === 12 && j3.checks.uplift.better === 10 && j3.checks.uplift.worse === 10 && flipsMore === 12 && careFewer === 13, `goal ${j3.checks.goal.better}/${j3.checks.goal.worse}, felt ${j3.checks.uplift.better}/${j3.checks.uplift.worse}, flips more ${flipsMore}, pauses fewer ${careFewer}`)
+  // J423 (natural turns, all four iterations regenerated): felt 10 / 10 → 12 / 6; the rest unchanged.
+  check('8 Records', 'HANDOFF §4.8: 3rd vs 2nd goal 8 / 12, felt 12 / 6, StateFlips more in 12, pauses fewer in 13', j3.checks.goal.better === 8 && j3.checks.goal.worse === 12 && j3.checks.uplift.better === 12 && j3.checks.uplift.worse === 6 && flipsMore === 12 && careFewer === 13, `goal ${j3.checks.goal.better}/${j3.checks.goal.worse}, felt ${j3.checks.uplift.better}/${j3.checks.uplift.worse}, flips more ${flipsMore}, pauses fewer ${careFewer}`)
   const j4 = myJudge(IT[4].iteration.seeds.rows.map((r) => r.assumed))
-  check('8 Records', 'HANDOFF §4.8: 4th vs 3rd under A-resp goal 10 / 10, felt 9 / 11', j4.checks.goal.better === 10 && j4.checks.goal.worse === 10 && j4.checks.uplift.better === 9 && j4.checks.uplift.worse === 11, `goal ${j4.checks.goal.better}/${j4.checks.goal.worse}, felt ${j4.checks.uplift.better}/${j4.checks.uplift.worse}`)
+  // J423: goal 10 / 10 → 9 / 11, felt 9 / 11 → 8 / 11, and the verdict Not better → Worse (more safety pauses in 12 of 20).
+  check('8 Records', 'HANDOFF §4.8: 4th vs 3rd under A-resp goal 9 / 11, felt 8 / 11, Worse', j4.checks.goal.better === 9 && j4.checks.goal.worse === 11 && j4.checks.uplift.better === 8 && j4.checks.uplift.worse === 11 && B.verdict.iterationVerdict(IT[4].iteration).judgement.verdict === 'worse', `goal ${j4.checks.goal.better}/${j4.checks.goal.worse}, felt ${j4.checks.uplift.better}/${j4.checks.uplift.worse}`)
   const pw = B.power.powerAt(20)
-  check('8 Records', 'HANDOFF §4.8 power: at 20 seeds +0.25 found 98% (19 of 20 blocks), null better 0%', Math.round(pw.target * 100) === 98 && pw.blocks.improved === 19 && pw.nullImproved === 0, `target ${pw.target}, blocks ${pw.blocks.improved}/${pw.blocks.of}, null better ${pw.nullImproved}, worse ${pw.nullWorse}`)
+  // J423: 19 → 20 of 20 blocks (+0.25 found 97.8% → 98.2%).
+  check('8 Records', 'HANDOFF §4.8 power: at 20 seeds +0.25 found 98% (20 of 20 blocks), null better 0%', Math.round(pw.target * 100) === 98 && pw.blocks.improved === 20 && pw.nullImproved === 0, `target ${pw.target}, blocks ${pw.blocks.improved}/${pw.blocks.of}, null better ${pw.nullImproved}, worse ${pw.nullWorse}`)
 }
 
 // "What we learnt" names the run's own baseline and assumption (it once carried Iteration 2nd's wording onto 3rd and 4th)

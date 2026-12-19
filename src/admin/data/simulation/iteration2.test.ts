@@ -52,12 +52,14 @@ describe('Iteration 2nd (U310)', () => {
     const a = attribution(run, 'asIs')
     // U311 added rows Iteration 2nd does not measure (felt uplift): they read null, not a difference.
     expect(a.filter((r) => r.diff !== 0 && r.diff !== null).map((r) => r.row.id)).toEqual(['seen'])
-    expect(run.asIs.first.goal).toBe(-24.53)
-    expect(run.asIs.first.usd).toBe(38.48)
-    // Under the assumption, the honest result (not tuned): fewer chapters played, Maya stops earlier.
+    // J423 (natural coach turns, every iteration regenerated): goal −24.53 → −2.06, cost $38.48 → $41.03.
+    expect(run.asIs.first.goal).toBe(-2.06)
+    expect(run.asIs.first.usd).toBe(41.03)
+    // Under the assumption, the honest result (not tuned). Before J423: 2/4/4 → 2/3/5 (Maya stopped earlier); since
+    // J423: 2/4/4 → 2/4/4, and Hana is the one whose journey moves.
     expect([run.assumed.first.flip, run.assumed.first.care, run.assumed.first.drop]).toEqual([2, 4, 4])
-    expect([run.assumed.second.flip, run.assumed.second.care, run.assumed.second.drop]).toEqual([2, 3, 5])
-    expect(changedPeople(run, 'assumed').map((p) => p.id)).toContain('maya')
+    expect([run.assumed.second.flip, run.assumed.second.care, run.assumed.second.drop]).toEqual([2, 4, 4])
+    expect(changedPeople(run, 'assumed').map((p) => p.id)).toContain('hana')
     expect(run.variant.same).toBe(true)
   })
 
@@ -76,7 +78,7 @@ describe('Iteration 2nd (U310)', () => {
     expect(c.map((x) => x.id)).toEqual(NEXT_EXPECT.map((x) => x.id))
     expect(c.map((x) => x.verdict)).toEqual(['partly', 'met', 'met', 'met'])
     expect(c[0].actual).toBe('42 of 44')
-    expect(c[1].assumed).toMatch(/2\/4\/4 → 2\/3\/5/)
+    expect(c[1].assumed).toMatch(/2\/4\/4 → 2\/4\/4/)
   })
 
   it('finds what changed and proposes Iteration 3rd: one reviewed AI idea against Iteration 2nd', () => {
@@ -92,7 +94,8 @@ describe('Iteration 2nd (U310)', () => {
     // life events, an Insight agent.
     expect(n.plan.slice(0, 5).map((x) => x.id)).toEqual(['real-replies', 'ai-variety', 'more-akps', 'life-events', 'insight-agent'])
     const akpIds = new Set(d2.personas.flatMap((p) => p.chapters.flatMap((c) => [...c.akps.flatMap((a) => (a.id ? [a.id] : [])), ...c.log.flatMap((e) => e.akps)])))
-    expect(akpIds.size).toBe(52)
+    // J423: 52 → 53 (one more chapter played brings one more AKP into a build).
+    expect(akpIds.size).toBe(53)
     // U311: Iteration 3rd has since run (the product owner's plan, not Stage C).
     expect(n.ran).toMatch(/Iteration 3rd/)
     expect(nextFor('series-b-iteration-1').ran).toMatch(/Iteration 2nd/)

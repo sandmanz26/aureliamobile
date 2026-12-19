@@ -94,7 +94,7 @@ const CHANGE = 'When the brain has a new insight, the chapter’s After window s
 const out = {
   ...E.out,
   generated: 'Series B · Iteration 2 (one change: every new insight on a card), seed "iter1", deterministic',
-  coverage: E.out.coverage.map((c) => ({ ...c, reached: main.filter((p) => p.chapters.some((ch) => ch.log.some((e) => e.id === c.id))).map((p) => p.id) })),
+  coverage: E.out.coverage.map((c) => ({ ...c, reached: main.filter((p) => p.chapters.some((ch) => ch.log.some((e) => E.reaches(e, c.id)))).map((p) => p.id) })),
   byUi: E.tally(main),
   personas: main,
   iteration: {

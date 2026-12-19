@@ -29,6 +29,8 @@ describe('sourceImpact', () => {
     expect(by('health-connect').byRule.missing.fired).toBe(3)
     const t = impactTotals(d)
     expect(t.personas).toBe(10)
-    expect(t.changed).toBe(0)
+    // J423: with the natural-turns composer, the brain's reminder move (out of the kids' bedtime) now decides Siti's
+    // chapter 2 (played on the third day at p 0.67 instead of 0.57): 0 → 1 outcome changed by data sources.
+    expect(t.changed).toBe(1)
   })
 })

@@ -100,7 +100,7 @@ import {
 } from '../data/simulation/simulation'
 import { DECISION_LABEL, dataEffect, decisionTally, sheetTally, findingsB, fmtCounts, typedRate } from '../data/simulation/seriesB'
 import { SPEEDS, prefersReducedMotion, useAutoplay, type AutoAction, type AutoState } from '../data/simulation/autoplay'
-import { dayLabel, routineOf } from '../data/simulation/timeline'
+import { dayLabel, offerDay, routineOf } from '../data/simulation/timeline'
 import { BUILD_AGENTS, BUILD_LABEL, clockAt, toAllScreen, toScreen, withBuilds, type SimScreen, type SimStep } from '../data/simulation/toThread'
 import { SIM_FRAME_URL, SIM_READY, SIM_SCREEN, isFromFrame } from '../../sim/protocol'
 
@@ -980,7 +980,7 @@ function AllChapters({ p, onOpen }: { p: Persona; onOpen: (n: number) => void })
             <li key={c.n}>
               <button type="button" onClick={() => onOpen(c.n)} aria-label={`Chapter ${c.n}`} className="flex w-full items-center gap-6 rounded-8 border border-adm-line px-8 py-4 text-left text-12 text-adm-ink hover:bg-adm-hover">
                 <span className={`size-8 shrink-0 rounded-2 ${STEP_BG[states[c.n - 1]]}`} aria-label={STEP_LABEL[states[c.n - 1]]} />
-                <b className="font-semibold">Ch {c.n}</b><span className="text-adm-muted">· {dayLabel(c.brain.day)}</span>
+                <b className="font-semibold">Ch {c.n}</b><span className="text-adm-muted">· {dayLabel(offerDay(c))}</span>
               </button>
             </li>
           ))}

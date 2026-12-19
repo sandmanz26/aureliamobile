@@ -8,7 +8,7 @@
  */
 import type { Message } from '../../../chat/thread'
 import type { Akp, Card, ChangeSheet, Chapter, Dim, Persona, Step } from './simulation'
-import { dayLabel, gapDays, hhmm, reminderBody, stampChapter, type Stamp } from './timeline'
+import { dayLabel, gapDays, hhmm, offerDay, reminderBody, stampChapter, type Stamp } from './timeline'
 
 export type BuildReason = 'create' | 'tweak' | 'prepare'
 export type SimStep =
@@ -105,11 +105,12 @@ export function toItems(p: Persona, c: Chapter, steps: SimStep[], shown: number,
     }
     const from = s.k === 'user' ? 'You' : 'Aurelia'
     const speaks = s.k === 'ai' || s.k === 'user' || s.k === 'steer' || s.k === 'build'
-    if (speaks && st && (from !== lastFrom || st.at - lastAt > 20)) {
+    const atAbs = st ? (st.day - 1) * 1440 + st.at : 0
+    if (speaks && st && (from !== lastFrom || atAbs - lastAt > 20)) {
       items.push({ type: 'time', key: `${key}-t`, label: `${from} · ${hhmm(st.at)}` })
       lastFrom = from
     }
-    if (st) lastAt = st.at
+    if (st && s.k !== 'silent') lastAt = atAbs
     const answered = (() => {
       const nx = steps[i + 1]
       return !!nx && (nx.k === 'user' || nx.k === 'silent') && shown > i + 1
@@ -185,10 +186,16 @@ export function toScreen(p: Persona, c: Chapter, steps: SimStep[], shown: number
   }
 }
 
-/** The clock above the phone: "Day 2 · 07:10", for the newest visible step. */
+/**
+ * The clock above the phone: "Day 2 · Tue · 07:10", for the newest visible step the person can see (J423: a
+ * missing reply has no moment of its own, so it never moves the clock past the messages on screen).
+ */
 export function clockAt(p: Persona, c: Chapter, steps: SimStep[], shown: number): string {
-  const st = stampChapter(p, c, steps)[Math.max(0, Math.min(shown, steps.length) - 1)]
-  return st ? `${dayLabel(st.day)} · ${hhmm(st.at)}` : dayLabel(c.brain.day)
+  const stamps = stampChapter(p, c, steps)
+  const n = Math.max(0, Math.min(shown, steps.length))
+  let st: Stamp | undefined
+  for (let i = n - 1; i >= 0 && !st; i--) if (steps[i].k !== 'silent') st = stamps[i]
+  return st ? `${dayLabel(st.day)} · ${hhmm(st.at)}` : dayLabel(offerDay(c))
 }
 
 /** The whole journey as one scrolled history: a chapter marker (tappable) before each chapter. */
@@ -196,7 +203,7 @@ export function toAllScreen(p: Persona, chapters: SimStep[][]): SimScreen {
   const items: SimItem[] = []
   p.chapters.forEach((c, idx) => {
     const steps = chapters[idx] ?? []
-    items.push({ type: 'chapter', key: `ch-${c.n}`, ch: c.n, label: `Chapter ${c.n} · ${dayLabel(c.brain.day)}` })
+    items.push({ type: 'chapter', key: `ch-${c.n}`, ch: c.n, label: `Chapter ${c.n} · ${dayLabel(offerDay(c))}` })
     // Ids stay unique across chapters (Aurelia's numbers restart in each one).
     items.push(...toItems(p, c, steps, steps.length, false, undefined, 'all-', (idx + 1) * 10_000))
   })

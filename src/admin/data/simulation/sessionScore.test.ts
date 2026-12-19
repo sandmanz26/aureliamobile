@@ -96,7 +96,8 @@ describe('two-way log and the AI’s ideas on the run (U307 A and B)', () => {
   it('the AI’s ideas come from the data: Iteration 1 flags typed silence, unseen insights and the referral rule', () => {
     const all = overallIdeas(d, r).map((i) => i.rule)
     expect(all).toEqual(expect.arrayContaining(['typed-silence', 'insights-unseen', 'referral-noise']))
-    expect(personaIdeas(d.personas[1], scoredMoments(r, 'tomas'))).toEqual([])
+    // J423: with fewer, natural questions, Tomás's few typed questions go unanswered, so typed silence shows for him too.
+    expect(personaIdeas(d.personas[1], scoredMoments(r, 'tomas')).map((i) => i.rule)).toEqual(['typed-silence'])
     for (const p of d.personas) for (const i of personaIdeas(p, scoredMoments(r, p.id))) if (i.rule === 'referral-noise') expect(i.review?.who).toBe('Clinical lead')
   })
 })

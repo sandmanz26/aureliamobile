@@ -35,7 +35,7 @@ describe('timeline', () => {
     expect(clashes(ROUTINES.lina, 3 * 60)).toBe(true) // wraps midnight
   })
 
-  it('stamps every step: evening chat, chapter at the play slot on the day played, reminders on their day', () => {
+  it('stamps every step: evening chat on the day offered, the chapter at the slot (or right after “Ready”) on the day played, reminders on their day', () => {
     const p = by('siti')
     for (const c of p.chapters) {
       const steps = withBuilds(c, thread(p, c))
@@ -44,7 +44,10 @@ describe('timeline', () => {
       steps.forEach((s, i) => {
         if (s.k === 'player') {
           expect(st[i].day).toBe(c.play.attempts[c.play.attempts.length - 1]?.day ?? c.brain.day)
-          expect(st[i].at - ROUTINES.siti.play).toBeLessThan(7)
+          // J423: started with “Ready” on the day offered, it plays right after the tap; otherwise at the slot.
+          const ready = steps.findIndex((x, k) => k > 0 && x.k === 'user' && x.text === 'Ready' && steps[k - 1].k === 'ai')
+          if (ready >= 0 && c.play.attempts.length === 1) expect(st[i].at - st[ready].at).toBe(1)
+          else expect(st[i].at - ROUTINES.siti.play).toBeLessThan(7)
         }
         if (s.k === 'reminder') {
           // Series B: the brain can move a reminder, so the time is the one the reminder says it was sent at.
@@ -52,7 +55,10 @@ describe('timeline', () => {
           if (m) expect(st[i].at).toBe(Number(m[1]) * 60 + Number(m[2]))
         }
       })
-      expect(st[0].day).toBe(c.brain.day)
+      // J423: the chat is on the day the chapter was offered (its first attempt), not the plan's day.
+      expect(st[0].day).toBe(c.play.attempts[0]?.day ?? c.brain.day)
+      // and every stamp runs forward
+      for (let k = 1; k < st.length; k++) if (steps[k].k !== 'silent') expect((st[k].day - 1) * 1440 + st[k].at).toBeGreaterThanOrEqual((st[k - 1].day - 1) * 1440 + st[k - 1].at)
     }
   })
 

@@ -194,13 +194,13 @@ describe('SimulationBoardPage', () => {
     await screen.findByText(/Iteration 2nd vs 1st · one change/, {}, { timeout: 5000 })
     const sec = screen.getByRole('region', { name: 'Against the previous iteration' })
     expect(document.querySelector('[data-sim-changes]')?.textContent).toMatch(/Changed vs Iteration 1st/)
-    expect(document.querySelectorAll('[data-sim-change-line]').length).toBe(9)
+    expect(document.querySelectorAll('[data-sim-change-line]').length).toBe(10) // J423 adds the natural-turns line
     expect(sec.textContent).toMatch(/5 → 42/)
     expect(document.querySelectorAll('[data-sim-vs-row]').length).toBe(12)
     expect(screen.getByText(/Nobody: every journey ends where it did/)).toBeTruthy()
     fireEvent.click(screen.getByRole('radio', { name: /With assumption A-card/ }))
     expect(document.querySelector('[data-sim-assumption-banner]')?.textContent).toMatch(/not a result/)
-    expect(document.querySelector('[data-sim-moved]')?.textContent).toMatch(/Maya/)
+    expect(document.querySelector('[data-sim-moved]')?.textContent).toMatch(/Hana/)
     expect(document.querySelectorAll('[data-sim-check]').length).toBe(4)
     expect(document.querySelector('[data-sim-check="partly"]')?.textContent).toMatch(/42 of 44/)
     fireEvent.click(screen.getByRole('tab', { name: /Next iteration/ }))
@@ -264,8 +264,9 @@ describe('SimulationBoardPage', () => {
     const groups = [...document.querySelectorAll('[data-sim-group]')].map((x) => x.getAttribute('data-sim-group'))
     expect(groups).toEqual(['verdict', 'people', 'ai', 'needs', 'cost', 'caveats'])
     const v = document.querySelector('[data-sim-iteration-verdict]')!
-    expect(v.getAttribute('data-sim-iteration-verdict')).toBe('not-better')
-    expect(v.textContent).toMatch(/Not better than Iteration 3rd/)
+    // J423 (all four iterations regenerated with natural coach turns, verdicts recomputed): Not better → Worse.
+    expect(v.getAttribute('data-sim-iteration-verdict')).toBe('worse')
+    expect(v.textContent).toMatch(/Worse than Iteration 3rd/)
     expect(v.textContent).toMatch(/20 seeds/)
     expect([...document.querySelectorAll('[data-sim-iteration-verdict-group]')].map((x) => x.getAttribute('data-sim-iteration-verdict-group'))).toEqual(['people', 'ai', 'cost'])
     for (const c of document.querySelectorAll('[data-sim-chip-count]')) expect(c.textContent).toMatch(/\d+\/20 seeds/)
@@ -275,7 +276,8 @@ describe('SimulationBoardPage', () => {
     await screen.findByText(/Baseline — nothing to compare/, {}, { timeout: 5000 })
     fireEvent.change(screen.getByLabelText('Iteration'), { target: { value: 'series-b-iteration-2' } })
     await screen.findByText(/Same as Iteration 1st/, {}, { timeout: 5000 })
-    expect(document.querySelector('[data-sim-iteration-verdict-other]')?.getAttribute('data-sim-iteration-verdict-other')).toBe('not-better')
+    // J423: under A-card, Iteration 2nd vs 1st went Not better → Worse (goal score worse in 11 of 13 seeds that differ).
+    expect(document.querySelector('[data-sim-iteration-verdict-other]')?.getAttribute('data-sim-iteration-verdict-other')).toBe('worse')
     fireEvent.click(screen.getByRole('tab', { name: /Loop & math/ }))
     expect(screen.getByRole('region', { name: 'How we know this works' }).textContent).toMatch(/Seeds kept at 20/)
     expect(document.querySelectorAll('[data-sim-power-row]').length).toBe(4)
