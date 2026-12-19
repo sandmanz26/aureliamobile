@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-19 — Simulation Board: Iteration 4th perfected before 5th and 6th (U323, J430)
+
+- U323 (J430): admin, `web_app` and `admin_cms` (staging). The adversarial review's nine fixes: engine frozen at 37ddcf2 (hash manifest), assumptions in their own registry commit, verdict rule version 2 pre-registered before any run (mood per person decides; end outcome and chapters played under Holm; goal score a diagnostic), the power check extended on 400 fresh seeds (20 seeds kept), learner L-v2 in both arms of Iteration 4th's one-attempt re-run (Not better under A-resp; its proof test: no novelty bias, but a planted better practice not found more often), feature needs over every seed, cost labelled chapter builds only, Iteration 4th relabelled and the pilot document's overclaim corrected. Verdicts: 2nd vs 1st under A-card Worse → Not better, 3rd unchanged, 4th Worse → Not better. Not on `web_prod`, `mobile_app` or `storybook` (admin only).
+
 ### 2026-12-19 — Simulation Board: a person talking with a coach that listens (U322, J429)
 
 - U322 (J429): admin, `web_app` and `admin_cms` (staging). The simulation's chats now read like a person texting a coach that listens: reflections of what people wrote, one remembered fact per chapter, one neutral check-in with the format as a caption, chip questions the chips answer, the person's register and hour, no teaser alone at dawn, a bridge line before a referral (referral unchanged), varied reminders, no catalogue practice names (plain chapter label, plan card by stages); people type like themselves and take real time; Phase B adds chip preference, a typed yes, memory answers and short conversations. All four iterations regenerated: every outcome, verdict and the power check unchanged (strip-compare). New gate checks N1–N28 (three measured and not met, reported). Not on `web_prod`, `mobile_app` or `storybook` (admin only).
