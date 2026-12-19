@@ -85,6 +85,8 @@ Summary: **2 missing, 9 partial, 1 exists — top need: Price chat turns in the 
 | 11 | Use the signals people already connect | partial | 6 | medium | Apple Health: HRV, Mindful minutes, State of Mind, Time in daylight; Health Connect: Mindfulness sessions, not read |
 | 12 | Answer a question the person asks back | partial | 2 | low | 1 question (Hana ch 1 “Queit evening. Is it ok to do it lying in bed?”), not answered; thin evidence |
 
+**Updated by the J422 audit (U315):** the analysis now also reads the 36 check-in notes (messages 24 → 60); “Answer a question the person asks back” rose from 2 (low, 1 person) to 8 (medium, 2 people: Maya ch 22 “is it weird that the quiet bit felt long”, Hana ch 1); the chat-cost line counts 60 written replies; the rest is unchanged.
+
 Honest reading: the top two are facts about the product (cost is a floor; a band can hide a fall), not outcome claims.
 The people-side needs rest on simulated people and our assumptions (A-life, play rules); they are leads to check with
 real users, not results.
