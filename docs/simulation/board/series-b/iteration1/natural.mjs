@@ -1,10 +1,10 @@
-// The person's side of a natural chat (J428, .claude/skills/natural-conversation/reference/research.md §6), used by the
+// The person's side of a natural chat (J429, .claude/skills/natural-conversation/reference/research.md §6), used by the
 // shared engine under MODE.natural. Everything here is words and timing: which reply is sent, when a chapter is played
 // and every check-in value are still decided by the existing rolls; this file only says how the message LOOKS (case,
 // punctuation, bubbles, a typo and its fix, laughter), WHEN it arrives (think time, typing time) and what the person
 // says first where the outcome is already decided (a missed day, a better check-in). New roll keys only (`|nx…`).
 //
-// Phase B (each switched on alone, pre-registered in docs/requests/J428-simulator-natural-conversation.md): CHIP_PREF (B1), TYPED_YES (B2),
+// Phase B (each switched on alone, pre-registered in docs/requests/J429-simulator-natural-conversation.md): CHIP_PREF (B1), TYPED_YES (B2),
 // FEEL_MEMORY (B3), TALK (B4). Phase B may move numbers; Phase A must not.
 //
 // The persona voice rule (HANDOFF §2 rule 16) holds for every line here: short, casual, the person's own voice; no
@@ -22,16 +22,16 @@
  *   laugh      laughter on a good or ordinary day, and the tokens; emoji likewise (Hana only)
  */
 export const FINGERPRINT = {
-  maya: { lower: true, stop: false, caps: 0.08, stopDev: 0.06, split: 0.4, typo: 0.08, repair: { rate: 0.6, style: 'star' }, wpm: 36, think: [4, 1.0], init: { rate: 0.2, kinds: ['cant', 'update', 'q'] }, bc: { rate: 0.15, lines: ['ok', 'yeah', 'mm', 'ok yeah', 'ugh ok'] }, laugh: { rate: 0.05, tokens: ['lol'] } },
-  tomas: { lower: false, stop: true, caps: 0.06, stopDev: 0.1, split: 0, typo: 0, repair: null, wpm: 30, think: [6, 0.9], init: { rate: 0.12, kinds: ['cant', 'q'] }, bc: { rate: 0.08, lines: ['Ok.', 'Fine.', 'Understood.'] }, laugh: null },
-  siti: { lower: true, stop: false, caps: 0.12, stopDev: 0.06, split: 0.35, typo: 0.06, repair: { rate: 0.5, style: 'star' }, wpm: 34, think: [8, 1.1], init: { rate: 0.2, kinds: ['cant', 'update', 'q'] }, bc: { rate: 0.1, lines: ['ok', 'yes', 'ok ok', 'alright'] }, laugh: { rate: 0.08, tokens: ['lol'] } },
-  ken: { lower: false, stop: true, caps: 0.04, stopDev: 0.08, split: 0, typo: 0.03, repair: { rate: 0.8, style: 'resend' }, wpm: 22, think: [12, 0.9], init: { rate: 0.2, kinds: ['update', 'q'] }, bc: { rate: 0.12, lines: ['Yes.', 'I see.', 'Right you are.', 'Very well.'] }, laugh: null },
-  lina: { lower: true, stop: false, caps: 0.06, stopDev: 0.06, split: 0.35, typo: 0.06, repair: { rate: 0.5, style: 'star' }, wpm: 40, think: [10, 1.2], init: { rate: 0.15, kinds: ['cant', 'q'] }, bc: { rate: 0.1, lines: ['ok', 'k', 'yeah', 'cool'] }, laugh: null },
-  arjun: { lower: false, stop: true, caps: 0.06, stopDev: 0.08, split: 0, typo: 0.02, repair: { rate: 0.8, style: 'imean' }, wpm: 36, think: [5, 0.9], init: { rate: 0.2, kinds: ['update', 'q'] }, bc: { rate: 0.08, lines: ['Ok.', 'Noted.', 'Got it.'] }, laugh: null },
-  sofia: { lower: true, stop: false, caps: 0.08, stopDev: 0.1, split: 0, typo: 0, repair: null, wpm: 34, think: [6, 1.0], init: { rate: 0.08, kinds: ['cant'] }, bc: { rate: 0.1, lines: ['ok', 'k', 'hm'] }, laugh: null },
-  budi: { lower: true, stop: false, caps: 0.06, stopDev: 0.04, split: 0.45, typo: 0.12, repair: { rate: 0.3, style: 'star' }, wpm: 38, think: [1.5, 1.0], init: { rate: 0.3, kinds: ['test', 'q', 'cant'] }, bc: { rate: 0.15, lines: ['lol ok', 'ok', 'k', 'sure'] }, laugh: { rate: 0.2, tokens: ['lol'] } },
-  grace: { lower: false, stop: true, caps: 0.08, stopDev: 0.12, split: 0, typo: 0, repair: null, wpm: 28, think: [15, 1.2], init: { rate: 0.08, kinds: ['cant'] }, bc: { rate: 0.08, lines: ['Okay.', 'Yes.'] }, laugh: null },
-  hana: { lower: false, stop: null, caps: 0.08, stopDev: 0, split: 0.4, typo: 0.05, repair: { rate: 0.6, style: 'star' }, wpm: 42, think: [3, 1.0], init: { rate: 0.25, kinds: ['update', 'q'] }, bc: { rate: 0.15, lines: ['haha okay', 'okay :)', 'mm okay', 'oh okay'] }, laugh: { rate: 0.12, tokens: ['haha'] }, emoji: { rate: 0.25, set: ['🥲', '😅', '🙂'] } },
+  maya: { lower: true, stop: false, caps: 0.08, stopDev: 0.06, split: 0.4, typo: 0.08, repair: { rate: 0.6, style: 'star' }, wpm: 36, think: [4, 1.0], init: { rate: 0.25, kinds: ['cant', 'update', 'q'] }, bc: { rate: 0.15, lines: ['ok', 'yeah', 'mm', 'ok yeah', 'ugh ok'] }, laugh: { rate: 0.05, tokens: ['lol'] } },
+  tomas: { lower: false, stop: true, caps: 0.06, stopDev: 0.1, split: 0, typo: 0, repair: null, wpm: 30, think: [6, 0.9], init: { rate: 0.15, kinds: ['cant', 'q'] }, bc: { rate: 0.08, lines: ['Ok.', 'Fine.', 'Understood.', 'Right.'] }, laugh: null },
+  siti: { lower: true, stop: false, caps: 0.12, stopDev: 0.06, split: 0.35, typo: 0.06, repair: { rate: 0.5, style: 'star' }, wpm: 34, think: [8, 1.1], init: { rate: 0.25, kinds: ['cant', 'update', 'q'] }, bc: { rate: 0.1, lines: ['ok', 'yes', 'ok ok', 'alright'] }, laugh: { rate: 0.08, tokens: ['lol'] } },
+  ken: { lower: false, stop: true, caps: 0.04, stopDev: 0.08, split: 0, typo: 0.03, repair: { rate: 0.8, style: 'resend' }, wpm: 22, think: [12, 0.9], init: { rate: 0.25, kinds: ['update', 'q'] }, bc: { rate: 0.12, lines: ['Yes.', 'I see.', 'Very well.', 'Quite so.'] }, laugh: null },
+  lina: { lower: true, stop: false, caps: 0.06, stopDev: 0.06, split: 0.35, typo: 0.06, repair: { rate: 0.5, style: 'star' }, wpm: 40, think: [10, 1.2], init: { rate: 0.2, kinds: ['cant', 'q'] }, bc: { rate: 0.1, lines: ['ok', 'k', 'yeah', 'cool'] }, laugh: null },
+  arjun: { lower: false, stop: true, caps: 0.06, stopDev: 0.08, split: 0, typo: 0.02, repair: { rate: 0.8, style: 'imean' }, wpm: 36, think: [5, 0.9], init: { rate: 0.25, kinds: ['update', 'q'] }, bc: { rate: 0.08, lines: ['Ok.', 'Noted.', 'Got it.'] }, laugh: null },
+  sofia: { lower: true, stop: false, caps: 0.08, stopDev: 0.1, split: 0, typo: 0, repair: null, wpm: 34, think: [6, 1.0], init: { rate: 0.1, kinds: ['cant'] }, bc: { rate: 0.1, lines: ['ok', 'k', 'hm'] }, laugh: null },
+  budi: { lower: true, stop: false, caps: 0.06, stopDev: 0.04, split: 0.45, typo: 0.12, repair: { rate: 0.3, style: 'star' }, wpm: 38, think: [1.5, 1.0], init: { rate: 0.35, kinds: ['test', 'q', 'cant'] }, bc: { rate: 0.15, lines: ['lol ok', 'ok', 'k', 'sure'] }, laugh: { rate: 0.2, tokens: ['lol'] } },
+  grace: { lower: false, stop: true, caps: 0.08, stopDev: 0.12, split: 0, typo: 0, repair: null, wpm: 28, think: [15, 1.2], init: { rate: 0.1, kinds: ['cant'] }, bc: { rate: 0.08, lines: ['Okay.', 'Yes.'] }, laugh: null },
+  hana: { lower: false, stop: null, caps: 0.08, stopDev: 0, split: 0.4, typo: 0.05, repair: { rate: 0.6, style: 'star' }, wpm: 42, think: [3, 1.0], init: { rate: 0.3, kinds: ['update', 'q'] }, bc: { rate: 0.15, lines: ['haha okay', 'okay :)', 'mm okay', 'oh okay'] }, laugh: { rate: 0.12, tokens: ['haha'] }, emoji: { rate: 0.25, set: ['🥲', '😅', '🙂'] } },
 }
 
 /** A rate realised by error diffusion: deterministic, starts at one half (a rate of 0.1 fires on the 5th, 15th …). */
@@ -74,7 +74,7 @@ export function styleLine(t, fp, { caps = false, stop = false } = {}) {
   if (fp.lower) s = caps ? s.charAt(0).toUpperCase() + s.slice(1) : s
   else if (caps) s = s.charAt(0).toLowerCase() + s.slice(1)
   if (fp.stop === true && stop) s = s.replace(/\.$/, '')
-  else if (fp.stop === false) s = stop && /[a-z]$/i.test(s) ? `${s}.` : s.replace(/\.$/, '')
+  else if (fp.stop === false) s = stop && /[a-z]$/i.test(s) && !/^(can|is|does|do|should|what|how|why|will) /i.test(s) ? `${s}.` : s.replace(/\.$/, '')
   return s
 }
 /** Sentences of a message, for bubbles (a person splitting a long message as they type it). */
@@ -110,9 +110,9 @@ export const REPHRASE_NO_PRIOR = [[/ like I said I would\b/, ''], [/ like i said
 /* ---------- writing first (§6.6): only where the outcome is already decided ---------- */
 /** "Not today": after a consent that went unanswered on a day the chapter was missed. */
 export const CANT = {
-  maya: ['cant tonight, wiped', 'not tonight sorry, still at my desk', 'skipping tonight', 'too late now, tomorrow'],
+  maya: ['cant tonight, wiped', 'still at my desk, skip', 'skipping tonight', 'too late now, tomorrow'],
   tomas: ['Not today.', 'Can’t now, in a call.', 'Tomorrow.', 'No time today.'],
-  siti: ['kids still up, maybe later', 'not tonight, sorry', 'too much on, tomorrow ok', 'cant now, little one awake'],
+  siti: ['kids still up, maybe later', 'not tonight, sorry', 'too much on', 'little one awake, cant'],
   lina: ['cant, on shift', 'too wrecked, skip', 'not this one', 'next time'],
   sofia: ['not today', 'skip', 'no time', 'later'],
   budi: ['cant rn', 'busy busy', 'skip today', 'nah not now'],
@@ -123,16 +123,16 @@ export const CANT = {
 }
 /** A small update the day after a played chapter whose check-in went up. */
 export const UPDATE = {
-  maya: ['slept before one lol', 'actually slept ok last night', 'woke up before the alarm for once', 'no laptop in bed last night', 'less wired this morning'],
-  tomas: ['Jaw was looser today.', 'Left work on time.', 'Quiet morning, for once.', 'Slept through.'],
-  siti: ['kids went down easy last night', 'slept a bit better', 'quieter head this morning', 'had a calm breakfast for once'],
-  ken: ['Walked to the river again this morning.', 'I slept a little better, I think.', 'Had a chat with the neighbour over the fence.', 'Made soup and took some next door.', 'Went to the club after all.'],
-  lina: ['slept after nights for once', 'blinds trick again, ok sleep', 'woke up less groggy'],
-  arjun: ['No three am wake-up last night.', 'Slept through till the alarm again.', 'Asleep before midnight two nights running.', 'Phone stayed in the kitchen again.'],
-  sofia: ['quiet morning', 'slept fine'],
-  budi: ['slept like six hours lol', 'woke up not panicking for once'],
-  grace: ['Got up a bit earlier.', 'Opened the curtains this morning.'],
-  hana: ['Had breakfast with my flatmate :)', 'Slept okay for once', 'Someone from class messaged me', 'Woke up feeling lighter'],
+  maya: [{ a: 'slept before one lol', r: 'Before one. Nice.' }, { a: 'actually slept ok last night', r: 'An ok night, actually.' }, { a: 'woke up before the alarm for once', r: 'Up before the alarm, for once.' }, { a: 'no laptop in bed last night', r: 'No laptop in bed. That’s the one.' }, { a: 'less wired this morning', r: 'Less wired this morning.' }],
+  tomas: [{ a: 'Jaw was looser today.', r: 'Looser jaw today.' }, { a: 'Left work on time.', r: 'Out on time.' }, { a: 'Quiet morning, for once.', r: 'A quiet morning.' }, { a: 'Slept through.', r: 'Slept through. Good.' }],
+  siti: [{ a: 'kids went down easy last night', r: 'Kids down easy.' }, { a: 'slept a bit better', r: 'A bit better sleep.' }, { a: 'quieter head this morning', r: 'A quieter head.' }, { a: 'had a calm breakfast for once', r: 'A calm breakfast.' }],
+  ken: [{ a: 'Walked to the river again this morning.', r: 'The river again this morning. Good to hear.' }, { a: 'I slept a little better, I think.', r: 'Slept a little better.' }, { a: 'Had a chat with the neighbour over the fence.', r: 'A chat over the fence with your neighbour.' }, { a: 'Made soup and took some next door.', r: 'Soup, and some taken next door. That’s kind.' }, { a: 'Went to the club after all.', r: 'The club after all.' }],
+  lina: [{ a: 'slept after nights for once', r: 'Slept after nights.' }, { a: 'blinds trick again, ok sleep', r: 'The blinds again.' }, { a: 'woke up less groggy', r: 'Less groggy.' }],
+  arjun: [{ a: 'No three am wake-up last night.', r: 'No three o’clock wake-up.' }, { a: 'Slept through till the alarm again.', r: 'Through to the alarm again.' }, { a: 'Asleep before midnight two nights running.', r: 'Before midnight, two nights running.' }, { a: 'Phone stayed in the kitchen again.', r: 'Phone in the kitchen again.' }],
+  sofia: [{ a: 'quiet morning', r: 'Quiet morning.' }, { a: 'slept fine', r: 'Good.' }],
+  budi: [{ a: 'slept like six hours lol', r: 'Six hours. Progress.' }, { a: 'woke up not panicking for once', r: 'No panic on waking, for once.' }],
+  grace: [{ a: 'Got up a bit earlier.', r: 'Up a bit earlier.' }, { a: 'Opened the curtains this morning.', r: 'Curtains open this morning.' }],
+  hana: [{ a: 'Had breakfast with my flatmate :)', r: 'Breakfast with your flatmate.' }, { a: 'Slept okay for once', r: 'An okay night.' }, { a: 'Someone from class messaged me', r: 'Someone from class messaged you.' }, { a: 'Woke up feeling lighter', r: 'Waking up lighter.' }],
 }
 /** A question of their own (answered by the coach's ANSWER_BACK bank in compose.mjs). */
 export const ASKS_FIRST = {
@@ -181,7 +181,7 @@ export const TYPED_YES = {
   maya: { rate: 0.5, lines: ['ok go', 'yeah ok', 'fine, go', 'ok doing it', 'go on then', 'sure'] },
   tomas: { rate: 0.4, lines: ['Go.', 'Yes.', 'Ok, now.', 'Fine, start it.'] },
   siti: { rate: 0.5, lines: ['ok now quick', 'yes now', 'ok go', 'yes before they wake', 'ok ok'] },
-  ken: { rate: 0.85, lines: ['Yes, go on then.', 'Yes please.', 'Go ahead.', 'I am ready now.', 'Yes, let us do it.', 'Now is fine.', 'Yes, I have a moment.', 'Go on.'] },
+  ken: { rate: 0.85, lines: ['Yes, go on then.', 'Yes please.', 'Go ahead.', 'I am ready now.', 'Yes, let us do it.', 'Now is fine.', 'Yes, I have a moment.', 'Go on.', 'Yes.', 'Alright.', 'Please do.', 'Yes, now.'] },
   lina: { rate: 0.3, lines: ['ok', 'yep', 'go', 'ok quick'] },
   arjun: { rate: 0.5, lines: ['Yes, starting now.', 'Go.', 'Ok, lights off, go.', 'Yes.', 'Starting it.'] },
   sofia: { rate: 0.1, lines: ['go', 'yes'] },

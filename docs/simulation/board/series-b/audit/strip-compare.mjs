@@ -1,4 +1,4 @@
-// Phase A proof (J428): the naturalness layer changes words and timing only. Every simulation file is reduced to what
+// Phase A proof (J429): the naturalness layer changes words and timing only. Every simulation file is reduced to what
 // is NOT text or time (plays, check-in values, answers taken or not, chip picks, swaps, outcomes, uplift, goal score,
 // Brier, seeds, verdict inputs, power, cost) and compared byte for byte with a saved copy of the files before.
 // The J420 method (strip and compare), written before the naturalness layer was built.
@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, '../../../../..')
-const DROP = new Set(['text', 'said', 'parts', 'lat', 'bc', 'hint', 'say', 'label', 'voice', 'merged', 'folded', 'nx', 'quiet', 'sys', 'core', 'len', 'base', 'consent'])
+const DROP = new Set(['text', 'said', 'parts', 'lat', 'bc', 'hint', 'say', 'label', 'voice', 'merged', 'folded', 'nx', 'natural', 'saidParts', 'saidLat', 'tease', 'quiet', 'sys', 'core', 'len', 'base', 'consent'])
 const ASK_KEYS = ['id', 'ui', 'slot', 'window', 'reply', 'checkin', 'swap', 'trial', 'sheet', 'offer', 'brain', 'format']
 function strip(x, key = '') {
   if (Array.isArray(x)) {

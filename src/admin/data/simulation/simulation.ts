@@ -27,7 +27,14 @@ export interface Reply {
   /** U313 (J420): a message that runs on: the short answer it starts with, and how long it is (lengths.mjs). */
   core?: string
   len?: 'medium' | 'long'
+  /** J429 (MODE.natural): the bubbles the person sends for this reply (display only; `t` stays the one message), the
+   * minutes from the question to the first bubble, and a yes to the consent (typed or tapped). */
+  parts?: Bubble[]
+  lat?: number
+  consent?: boolean
 }
+/** J429: one bubble of a persona message: its text, minutes after the bubble before it, and whether it fixes a typo. */
+export interface Bubble { t: string; gap: number; repair?: boolean }
 /** Iteration 2's chips-with-say-more: the optional typed add-on, rolled after a chip was tapped. */
 export interface SayMore { roll: number; thr: number; typed: boolean }
 /** Iteration 3rd (U311): one signal of the weekly data card (simulated example readings). */
@@ -90,6 +97,13 @@ export interface LogEntry {
   sheet?: ChangeSheet
   /** J408: experiments the person added, tried in this build only. */
   trial?: Akp[]
+  /** J429: the caption over a check-in's chips ("Tap a face for before and now"); the bubble keeps only the question. */
+  hint?: string
+  /** J429: the bubbles of a message the person wrote first, and its delay after the step above. */
+  saidParts?: Bubble[]
+  saidLat?: number
+  /** J429: a one-word reply the person sends after this message ("ok"), and when. */
+  bc?: { t: string; lat: number }
 }
 /** One row of the change sheet. `basis` / `from` say where in the brain it came from. */
 export type CheckinFormat = 'number' | 'face' | 'word'
@@ -143,7 +157,10 @@ export interface Chapter {
   log: LogEntry[]
   reminders: { agent: string; text: string; day: number; n: number }[]
   play: { attempts: { day: number; p: number; roll: number; ok: boolean }[]; ok: boolean; rule: string; p: number; minutes: number }
-  steer: { change: string; sentence: string; rule: string; why?: string } | null
+  steer: { change: string; sentence: string; rule: string; why?: string; say?: string } | null
+  /** J429: the natural layer ran on this chapter (the timeline reads the persona's own timing), and the chapter's card label. */
+  natural?: boolean
+  label?: string
   asked: number
   answered: number
   cont: boolean
@@ -587,10 +604,10 @@ export function akpsReceived(p: Persona): number {
 
 export type Step =
   | { k: 'ai'; n: number; e: LogEntry }
-  | { k: 'user'; text: string; kind: 'tap' | 'typed'; late?: number }
+  | { k: 'user'; text: string; kind: 'tap' | 'typed'; late?: number; lat?: number; part?: number; gap?: number; repair?: boolean; bc?: boolean; consent?: boolean }
   | { k: 'silent' }
   | { k: 'reminder'; text: string }
-  | { k: 'player'; lead: string; minutes: number; ok: boolean; day: number; tries: number }
+  | { k: 'player'; lead: string; minutes: number; ok: boolean; day: number; tries: number; label?: string }
   | { k: 'steer'; text: string; change: string }
   | { k: 'end'; outcome: Outcome; text: string }
 
@@ -604,22 +621,32 @@ export function thread(p: Persona, c: Chapter): Step[] {
   let n = 0
   const pushReply = (e: LogEntry) => {
     if (!isAsk(e)) return
-    if (answeredOk(e.reply)) out.push({ k: 'user', text: e.reply!.t ?? '', kind: e.reply!.kind as 'tap' | 'typed', ...(e.reply!.late ? { late: e.reply!.late } : {}) })
+    const r = e.reply!
+    if (answeredOk(r) && r.parts?.length) {
+      // J429: the reply as the person sent it, one bubble at a time (the first one a check-in's chip is a tap).
+      r.parts.forEach((b, i) => out.push({ k: 'user', text: b.t, kind: i === 0 ? (r.kind as 'tap' | 'typed') : 'typed', part: i, ...(i === 0 ? { lat: r.lat, ...(r.late ? { late: r.late } : {}), ...(r.consent ? { consent: true } : {}) } : { gap: b.gap }), ...(b.repair ? { repair: true } : {}) }))
+    } else if (answeredOk(r)) out.push({ k: 'user', text: r.t ?? '', kind: r.kind as 'tap' | 'typed', ...(r.late ? { late: r.late } : {}) })
     else out.push({ k: 'silent' })
   }
+  const pushSaid = (e: LogEntry) => {
+    if (e.saidParts?.length) e.saidParts.forEach((b, i) => out.push({ k: 'user', text: b.t, kind: 'typed', part: i, ...(i === 0 ? { lat: e.saidLat ?? 0 } : { gap: b.gap }), ...(b.repair ? { repair: true } : {}) }))
+    else out.push({ k: 'user', text: e.said!, kind: 'typed' })
+  }
+  const pushBc = (e: LogEntry) => { if (e.bc) out.push({ k: 'user', text: e.bc.t, kind: 'typed', lat: e.bc.lat, bc: true }) }
   // J423: a quiet entry (a consent the composer did not send) is not in the chat.
   const before = c.log.filter((e) => e.window === 'Before' && !e.quiet)
   const after = c.log.filter((e) => e.window === 'After' && !e.quiet)
   for (const e of before) {
     // U311: the person wrote first; the coach's message answers it.
-    if (e.userFirst && e.said) out.push({ k: 'user', text: e.said, kind: 'typed' })
-    out.push({ k: 'ai', n: ++n, e }); pushReply(e)
+    if (e.userFirst && e.said) pushSaid(e)
+    out.push({ k: 'ai', n: ++n, e }); pushReply(e); pushBc(e)
   }
   for (const r of c.reminders) out.push({ k: 'reminder', text: r.text })
   const lastTry = c.play.attempts[c.play.attempts.length - 1]
-  out.push({ k: 'player', lead: c.steered.lead ?? c.brain.lead, minutes: c.play.minutes, ok: c.play.ok, day: lastTry?.day ?? c.brain.day, tries: c.play.attempts.length })
-  if (c.play.ok) for (const e of after) { out.push({ k: 'ai', n: ++n, e }); pushReply(e) }
-  if (c.steer && c.steer.change !== 'none' && c.steer.change !== 'keep') out.push({ k: 'steer', text: c.steer.sentence, change: c.steer.change })
+  out.push({ k: 'player', lead: c.steered.lead ?? c.brain.lead, minutes: c.play.minutes, ok: c.play.ok, day: lastTry?.day ?? c.brain.day, tries: c.play.attempts.length, ...(c.label ? { label: c.label } : {}) })
+  if (c.play.ok) for (const e of after) { out.push({ k: 'ai', n: ++n, e }); pushReply(e); pushBc(e) }
+  // J429: the person hears the steer in plain words (no practice names); the referral's text is never reworded.
+  if (c.steer && c.steer.change !== 'none' && c.steer.change !== 'keep') out.push({ k: 'steer', text: c.steer.change === 'referral' ? c.steer.sentence : c.steer.say ?? c.steer.sentence, change: c.steer.change })
   if (c.n === p.end.ch && p.end.outcome !== 'flip') {
     out.push({ k: 'end', outcome: p.end.outcome, text: p.end.outcome === 'care' ? 'Plan paused by the safety rule.' : 'No chapter for 3 days in a row: the journey ends here.' })
   }

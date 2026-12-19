@@ -124,7 +124,8 @@ export function personaMessages(d: SimData): PersonaMessage[] {
   const out: PersonaMessage[] = []
   for (const p of d.personas) for (const c of p.chapters) c.log.forEach((e, i) => {
     const next = c.log[i + 1]
-    if (e.said) out.push({ who: p.id, ch: c.n, text: e.said, intent: e.said.includes('?') ? 'question back' : 'life context', unprompted: true, e, next })
+    // J429: a message the person writes first is a life event, a question of their own, a "not today", or an update.
+    if (e.said) out.push({ who: p.id, ch: c.n, text: e.said, intent: e.said.includes('?') || ASKS.test(e.said) ? 'question back' : e.event ? 'life context' : CANT_FIRST.test(e.said) ? 'not now' : 'life context', unprompted: true, e, next })
     const t = e.reply?.kind === 'typed' ? e.reply.t : null
     if (t) out.push({ who: p.id, ch: c.n, text: t, intent: classify(t, e), unprompted: false, e, next })
     // J422 audit: the words a person adds to a check-in ("low → ok · bit lighter. …") are theirs too; U314 missed them.
@@ -133,6 +134,7 @@ export function personaMessages(d: SimData): PersonaMessage[] {
   })
   return out
 }
+const CANT_FIRST = /\b(cant|can.t|not today|not tonight|not this|skip|skipping|too (tired|late|much|wrecked)|busy|no time|later|tomorrow|leave it)\b/i
 const NOT_NOW = /^(not now|pass|idk|no idea|later|that is for another day|done for today)/i
 /** A question without its mark, as people type in a hurry ("is it weird that …"); "am I …" is left out (a label, not a question). */
 const ASKS = /(^|[.!]\s+)(is it|is that|should i|can i|do i|how do i|what if i)\b/i

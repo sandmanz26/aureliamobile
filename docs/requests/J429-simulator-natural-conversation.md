@@ -1,12 +1,12 @@
-# J428 · Simulator: a person talking with a coach that listens (naturalness, Phase A and Phase B)
+# J429 · Simulator: a person talking with a coach that listens (naturalness, Phase A and Phase B)
 
 | | |
 | --- | --- |
 | **Date** | 2026-12-19 |
 | **Requested by** | product owner |
 | **Kind** | Code |
-| **Journal** | J428 in `docs/WORK-JOURNAL.md` |
-| **Update** | U321 in `docs/UPDATE-LOG.md` (filled in when the work lands) |
+| **Journal** | J429 in `docs/WORK-JOURNAL.md` |
+| **Update** | U322 in `docs/UPDATE-LOG.md` (filled in when the work lands) |
 
 ## Pre-registration (committed before any file was regenerated)
 

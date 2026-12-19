@@ -13,7 +13,7 @@ import { dayLabel, gapDays, hhmm, offerDay, reminderBody, stampChapter, type Sta
 export type BuildReason = 'create' | 'tweak' | 'prepare'
 export type SimStep =
   | Step
-  | { k: 'build'; reason: BuildReason; title: string; minutes: number; akps: Akp[]; swap?: { id: string; name: string; dim: Dim } }
+  | { k: 'build'; reason: BuildReason; title: string; minutes: number; akps: Akp[]; swap?: { id: string; name: string; dim: Dim }; label?: string }
 
 /** Which agents a build involves, for Behind the scenes. */
 export const BUILD_AGENTS: Record<BuildReason, string[]> = {
@@ -31,10 +31,11 @@ export function withBuilds(c: Chapter, steps: Step[]): SimStep[] {
   const firstConfirm = steps.findIndex((s) => s.k === 'ai' && s.e.ui === 'confirm')
   const at = firstConfirm >= 0 ? firstConfirm : steps.findIndex((s) => s.k === 'player')
   steps.forEach((s, i) => {
-    if (i === at) out.push({ k: 'build', reason: c.n === 1 ? 'create' : 'prepare', title: lead, minutes, akps: c.akps })
+    // J429: the person sees the chapter's label ("Tonight · 3 min wind-down"), never the practice's catalogue title.
+    if (i === at) out.push({ k: 'build', reason: c.n === 1 ? 'create' : 'prepare', title: lead, minutes, akps: c.akps, ...(c.label ? { label: c.label } : {}) })
     out.push(s)
     const prev = steps[i - 1]
-    if (s.k === 'user' && prev?.k === 'ai' && prev.e.swap) out.push({ k: 'build', reason: 'tweak', title: lead, minutes, akps: prev.e.trial ?? [], swap: prev.e.swap })
+    if (s.k === 'user' && !s.part && prev?.k === 'ai' && prev.e.swap) out.push({ k: 'build', reason: 'tweak', title: lead, minutes, akps: prev.e.trial ?? [], swap: prev.e.swap, ...(c.label ? { label: c.label } : {}) })
   })
   return out
 }
@@ -45,8 +46,8 @@ export type SimItem =
   | { type: 'gap'; key: string; label: string }
   | { type: 'chapter'; key: string; ch: number; label: string }
   | { type: 'time'; key: string; label: string }
-  | { type: 'message'; key: string; message: Message; n?: number }
-  | { type: 'build'; key: string; state: 'building' | 'ready'; title: string; status: string }
+  | { type: 'message'; key: string; message: Message; n?: number; hint?: string }
+  | { type: 'build'; key: string; state: 'building' | 'ready'; title: string; status: string; plain?: boolean }
   | { type: 'card'; key: string; card: Card }
   /** U311: the app's own Apply / Review changes card (ChapterCard) under a change message; `open` until answered. */
   | { type: 'apply'; key: string; title: string; offer: { id: string; label: string; dim: Dim }[]; open: boolean }
@@ -129,7 +130,7 @@ export function toItems(p: Persona, c: Chapter, steps: SimStep[], shown: number,
         const e = s.e
         const opts = e.opts ?? (e.offer ? [...e.offer.map((o) => o.label), 'Keep as is'] : undefined)
         // U311: the Apply / Review changes card replaces the change message's chips.
-        items.push({ type: 'message', key, n: s.n, message: msg(e.text, answered || (e.apply && e.offer) ? undefined : opts) })
+        items.push({ type: 'message', key, n: s.n, message: msg(e.text, answered || (e.apply && e.offer) ? undefined : opts), ...(e.hint && !answered ? { hint: e.hint } : {}) })
         if (e.card) items.push({ type: 'card', key: `${key}-card`, card: e.card })
         if (e.apply && e.offer) items.push({ type: 'apply', key: `${key}-apply`, title: `Chapter ${c.n}`, offer: e.offer.map((o) => ({ id: o.id, label: o.label, dim: o.dim })), open: !answered })
         return
@@ -148,7 +149,7 @@ export function toItems(p: Persona, c: Chapter, steps: SimStep[], shown: number,
           type: 'notice',
           key,
           icon: s.ok ? 'play' : 'pause',
-          text: s.ok ? `Played ${s.lead} · ${s.minutes} min${st ? ` · ${hhmm(st.at)}` : ''}` : `${s.lead} not played`,
+          text: s.label ? (s.ok ? `Played · ${s.label}${st ? ` · ${hhmm(st.at)}` : ''}` : `${s.label} · not played`) : s.ok ? `Played ${s.lead} · ${s.minutes} min${st ? ` · ${hhmm(st.at)}` : ''}` : `${s.lead} not played`,
         })
         return
       case 'steer':
@@ -159,8 +160,8 @@ export function toItems(p: Persona, c: Chapter, steps: SimStep[], shown: number,
         return
       case 'build': {
         const building = live && i === visible.length - 1
-        const status = s.reason === 'tweak' && s.swap ? `${s.minutes} min · ${s.swap.name}` : `${s.minutes} min · Chapter ${c.n}`
-        items.push({ type: 'build', key, state: building ? 'building' : 'ready', title: s.title, status })
+        const status = s.label ? (s.reason === 'tweak' ? 'Rebuilt with your change' : `Chapter ${c.n}`) : s.reason === 'tweak' && s.swap ? `${s.minutes} min · ${s.swap.name}` : `${s.minutes} min · Chapter ${c.n}`
+        items.push({ type: 'build', key, state: building ? 'building' : 'ready', title: s.label ?? s.title, status, ...(s.label ? { plain: true } : {}) })
         return
       }
     }

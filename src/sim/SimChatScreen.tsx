@@ -26,6 +26,7 @@ import type { Insight } from '../chat/proactive'
 const fillGaps = (xs: (number | null)[]) => { let last = xs.find((v) => v !== null) ?? 0; return xs.map((v) => (v === null ? last : (last = v))) }
 import type { AddOption } from '../chat/addOptions'
 import orb432hz from '../assets/orb-432hz.png'
+import sessionThumb from '../assets/session-thumb.png'
 import orbIncreaseYellow from '../assets/orb-increase-yellow.png'
 import orbLessMovement from '../assets/orb-less-movement.png'
 import { SimChatSessionProvider } from './SimChatSessionProvider'
@@ -138,7 +139,7 @@ function Item({ x, prev, message, onOpenChapter }: { x: SimItem; prev?: SimItem;
     case 'message': {
       const m = message ?? x.message
       const startsRun = !prev || prev.type !== 'message' || prev.message.from !== m.from
-      return (
+      const item = (
         <ChatMessageItem
           message={m}
           startsRun={startsRun}
@@ -152,11 +153,13 @@ function Item({ x, prev, message, onOpenChapter }: { x: SimItem; prev?: SimItem;
           onSendPrompt={noop}
         />
       )
+      // J429: how to answer a check-in is a caption over its chips, not a sentence in the coach's mouth.
+      return x.hint ? <>{item}<p data-sim-hint="" className="-mt-2 text-[12px] leading-[16px] text-text-secondary">{x.hint}</p></> : item
     }
     case 'build':
       return (
         <div className="u-message mt-12">
-          {x.state === 'building' ? <SessionProgressCardV2 title={x.title} /> : <SessionReasoningCard title={x.title} status={x.status} />}
+          {x.state === 'building' ? <SessionProgressCardV2 title={x.title} /> : x.plain ? <ChapterReady title={x.title} status={x.status} /> : <SessionReasoningCard title={x.title} status={x.status} />}
         </div>
       )
     case 'apply':
@@ -309,4 +312,24 @@ function SimSheet({ s }: { s: NonNullable<SimScreen['sheet']> }) {
   const options = useMemo(() => ({ diagnosis: s.sheet.diagnosis.map((x) => asOption(x, false)), experiments: s.sheet.experiments.map((x) => asOption(x, true)) }), [s.sheet])
   if (!open) return null
   return <AddSheet added={s.added} onToggle={noop} onApply={noop} onClose={() => setOpen(false)} options={options} basis={s.sheet.context} nextLabel={`Chapter ${s.sheet.ch}`} />
+}
+
+/**
+ * J429: the chapter as the person sees it once it is made: its plain label ("Tonight · 3 min wind-down") and a play
+ * button, in SessionReasoningCard's own card style, without that card's "Here it is: Reasoning" header (the coach's
+ * own message says the chapter is ready, so the header read as a second, empty sentence).
+ */
+function ChapterReady({ title, status }: { title: string; status: string }) {
+  return (
+    <div data-sim-chapter="" className="flex items-center gap-12 rounded-16 bg-surface-default p-12 shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]">
+      <div className="relative shrink-0">
+        <img src={sessionThumb} alt="" className="size-54 rounded-full object-cover" />
+        <span className="absolute inset-0 flex items-center justify-center text-text-inverse"><Play size={20} fill="currentColor" /></span>
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="text-style-body-small truncate text-text-primary">{title}</p>
+        <p className="text-style-caption truncate text-text-secondary">{status}</p>
+      </div>
+    </div>
+  )
 }

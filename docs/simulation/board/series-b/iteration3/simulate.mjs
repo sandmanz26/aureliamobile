@@ -93,7 +93,7 @@ function measure(ps, withAgent = false) {
       if (e.reply?.style === 'deflect') deflect++
       if (e.reply?.style === 'aside') aside++
       if (e.reply?.base) typos++
-      if (e.said) told++
+      if (e.said && e.event) told++ // J429: life events told (a message the person writes first about something else is not one)
       if (e.event) known++
       if (e.card && (c.play.ok || e.window === 'Before')) { const k = e.card.kind; if (k in cards) cards[k]++ }
       if (e.apply && e.reply?.kind !== 'none' && e.reply?.kind !== 'n/a') cards.apply++

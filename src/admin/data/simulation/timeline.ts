@@ -169,6 +169,10 @@ export function stampChapter(p: Persona | Pick<Persona, 'id'>, c: Chapter, steps
     if (phase !== 'morning') { phase = 'morning'; now = Math.max(now, morningAt()) }
   }
   let readyAt: number | null = null
+  // J429: a chapter the natural layer ran on carries each reply's own timing (think and typing time, bubbles a minute or
+  // so apart); the coach's second bubble is in the same minute as its first. Older files keep the two-minute rhythm.
+  const natural = !!c.natural
+  const words = (t: string) => t.trim().split(/\s+/).filter(Boolean).length
   steps.forEach((s, i) => {
     switch (s.k) {
       case 'reminder': {
@@ -184,9 +188,9 @@ export function stampChapter(p: Persona | Pick<Persona, 'id'>, c: Chapter, steps
         now += s.minutes + 1
         return
       case 'ai':
-        if (phase === 'after' && s.e.window === 'After' && s.e.ui !== 'rating' && s.e.ui !== 'say') toMorning()
+        if (phase === 'after' && s.e.window === 'After' && s.e.ui !== 'rating' && s.e.ui !== 'say' && !(natural && s.e.ui === 'flip')) toMorning()
         out.push(stamp(now))
-        now += 2
+        now += natural ? 0 : 2
         return
       case 'steer':
       case 'end':
@@ -195,6 +199,27 @@ export function stampChapter(p: Persona | Pick<Persona, 'id'>, c: Chapter, steps
         now += 1
         return
       default:
+        if (natural && s.k === 'user' && (s.lat !== undefined || s.part)) {
+          if (s.part) now += s.gap ?? 0
+          else {
+            // The fastest it could have been typed (at a slow 20 words a minute), so a clamp never makes it instant.
+            const floor = now + Math.min(s.lat ?? 1, 1 + (s.kind === 'typed' ? Math.ceil(words(s.text) / 20) : 0))
+            const want = now + (s.lat ?? 1)
+            if (phase === 'before') now = Math.max(floor, Math.min(want, offerPlayAt - 10))
+            else if (phase === 'after') {
+              if (want < bedAt) now = want
+              else if (early) now = Math.max(floor, bedAt)
+              else { phase = 'morning'; now = Math.max(floor, morningAt() + ((s.lat ?? 0) % 40)) }
+            } else now = want
+          }
+          out.push(stamp(now))
+          if ((s.consent || s.text === 'Ready') && !s.part && phase === 'before' && steps[i - 1]?.k === 'ai') {
+            const q = steps[i - 1]
+            if (q.k === 'ai' && q.e.ui === 'confirm') readyAt = now
+          }
+          now += 1
+          return
+        }
         if (s.k === 'user' && s.late) {
           if (phase === 'before') now = Math.max(now, Math.min(now + s.late, offerPlayAt - 10))
           else if (phase === 'after') {

@@ -1,4 +1,4 @@
-// The coach's reflections (J428, rule C1 of .claude/skills/natural-conversation/reference/research.md): what a coach who
+// The coach's reflections (J429, rule C1 of .claude/skills/natural-conversation/reference/research.md): what a coach who
 // listened would say back to each persona line of six words or more, written by hand, one per line. The composer reads
 // this sidecar by the exact line the persona engine already chose (bank metadata, never parsed), so no roll moves.
 //

@@ -1,10 +1,10 @@
-// The coach's words under MODE.natural (J428, rules C1–C12 of .claude/skills/natural-conversation/reference/research.md
+// The coach's words under MODE.natural (J429, rules C1–C12 of .claude/skills/natural-conversation/reference/research.md
 // §5). The composer (./compose.mjs, J423) still decides the SHAPE of every turn: how many bubbles, which question, the
 // one consent, what waits. This file decides the WORDS: a coach who listens, remembers, fits the person and the hour,
 // and never says a practice's catalogue name. Words only: no roll is read here except through `pick`, which spreads
 // lines across people and within a person, deterministically.
 //
-// The banks are ours, written before the regeneration (pre-registered in docs/requests/J428-simulator-natural-conversation.md): calm, plain, no
+// The banks are ours, written before the regeneration (pre-registered in docs/requests/J429-simulator-natural-conversation.md): calm, plain, no
 // exclamation marks, no therapy-speak, no diagnosis words, no claims of the coach's own feelings, no outcome promises.
 
 import { META } from './reflect.mjs'
@@ -39,9 +39,13 @@ export function pick(bank, id, used, salt = 0, fill = (x) => x) {
   let best = null, bn = Infinity
   for (let k = 0; k < pool.length; k++) {
     const x = pool[(k + salt) % pool.length]
-    const n = seen.get(x.i) ?? 0
+    // Least used first; on a tie, a line written for this person's register before a general one.
+    // A line this person has had three times already waits while there are others (the gate's reuse cap).
+    const c0 = seen.get(x.i) ?? 0
+    const n = (c0 >= 3 ? 1000 : 0) + c0 * 2 + (x.tone === tone ? 0 : 1)
     if (n < bn) { best = x; bn = n }
   }
+  bn = Math.floor((bn % 1000) / 2)
   seen.set(best.i, bn + 1)
   return fill(best.t)
 }
@@ -58,7 +62,7 @@ export function daypartOf(id, playAt) {
 /** How the chapter is referred to, and the label on its card ("Tonight · 3 min wind-down"). */
 export function chapterRef(id, flip, minutes, playAt, kind) {
   const d = daypartOf(id, playAt)
-  const noun = NOUN[flip] ?? 'session'
+  const noun = flip === 'sleep' && !d.evening ? 'rest' : NOUN[flip] ?? 'session'
   const ref = kind === 'deload' ? `${d.poss} lighter one, ${minutes} minutes` : `${d.poss} ${minutes}-minute ${noun}`
   const label = `${d.When} · ${minutes} min ${kind === 'deload' ? `lighter ${noun}` : noun}`
   return { ...d, noun, minutes, ref, Ref: cap(ref), label, short: `${minutes} minutes` }
@@ -74,7 +78,7 @@ export const OPENER = {
   arjun: 'Hi Arjun. About six hours, awake at three, and the ring’s score every morning, you said. Here’s a plan for that.',
   sofia: 'Hi Sofia. Few words, as asked. Your plan:',
   budi: 'Hi Budi. Restless, and you test everything. Fair. Here’s the plan.',
-  grace: 'Hi Grace. Starting things has been hard for a while. Here’s a gentle plan.',
+  grace: 'Hi Grace. A gentle plan, for when starting is hard.',
   hana: 'Hi Hana. You said the evenings are the hardest since you moved. Here’s a plan for those.',
 }
 /** The first question, optional, in each person's terms; with the chapter offered either way (no answer needed). */
@@ -87,26 +91,26 @@ export const FIRST_Q = {
   arjun: 'If you’d like to say: what does a bad night look like, roughly?',
   sofia: 'If you want: a bad day, in a few words?',
   budi: 'If you want: what does a bad night look like for you?',
-  grace: 'Only if you want to: what does a hard day look like?',
+  grace: 'Only if you want: a hard day, in a few words?',
   hana: 'If you feel like sharing: what’s a lonely evening like for you?',
 }
 /** After the optional question, the chapter is there anyway (said in the same bubble when nothing is answered). */
 export const EITHER_WAY = [
   { t: 'Either way, {ref} is there whenever suits.', tone: 'any' },
-  { t: 'Either way, {ref} is ready.', tone: 'short' },
+  { t: 'Either way, it’s ready.', tone: 'short' },
   { t: 'Either way, {ref} is ready when you are, no answer needed.', tone: 'warm' },
 ]
 
 /* ---------- C5: every chip question phrased so each chip answers it (the gate keeps its own copy) ---------- */
 export const CHIP_Q = {
   '006': [{ t: 'When things wind you up, is it more in your body or your thoughts?', tone: 'any' }, { t: 'Body or thoughts, where does it sit most?', tone: 'short' }, { t: 'When the day winds you up, does it sit more in your body or in your thoughts?', tone: 'warm' }],
-  '016': [{ t: 'Where do you notice the bracing most?', tone: 'any' }, { t: 'Where does it sit in your body?', tone: 'short' }, { t: 'Where in your body do you notice the heaviness most?', tone: 'warm' }],
+  '016': [{ t: 'Where do you notice the bracing most?', tone: 'any' }, { t: 'Where does it sit in your body?', tone: 'short' }, { t: 'Where in your body do you notice the heaviness most?', tone: 'warm' }, { t: 'Where do you hold it most, would you say?', tone: 'any' }, { t: 'Where do you feel it?', tone: 'short' }],
   '021': [{ t: 'Is it more the clock or tomorrow’s worries that keep you up?', tone: 'any' }, { t: 'More the clock, or tomorrow?', tone: 'short' }, { t: 'What keeps you on more: watching the clock, or worries about tomorrow?', tone: 'warm' }],
   '021d': [{ t: 'Is it more the clock or tomorrow’s worries that keep you switched on?', tone: 'any' }, { t: 'More the clock, or tomorrow?', tone: 'short' }],
   '026': [{ t: 'What mostly keeps you wired before you sleep?', tone: 'any' }, { t: 'What wires you most before sleep?', tone: 'short' }],
-  '036': [{ t: 'What could be your cue to start winding down?', tone: 'any' }, { t: 'Which cue could start it?', tone: 'short' }, { t: 'What small thing could be your cue to start winding down?', tone: 'warm' }],
-  '041': [{ t: 'What eats into your wind-down most, if anything?', tone: 'any' }, { t: 'What eats into it most, if anything?', tone: 'short' }],
-  '041d': [{ t: 'What eats into your reset most, if anything?', tone: 'any' }, { t: 'What eats into it most, if anything?', tone: 'short' }],
+  '036': [{ t: 'What could be your cue to wind down?', tone: 'any' }, { t: 'Which cue would you use?', tone: 'short' }, { t: 'What small thing could be your cue to wind down?', tone: 'warm' }],
+  '041': [{ t: 'What eats into your {noun} most, if anything?', tone: 'any' }, { t: 'What eats into it most, if anything?', tone: 'short' }],
+  '041d': [{ t: 'What eats into your {noun} most, if anything?', tone: 'any' }, { t: 'What eats into it most, if anything?', tone: 'short' }],
   '046': [{ t: 'Are you thinking about one rough {night}, or the bigger picture?', tone: 'any' }, { t: 'One rough {night}, or the bigger picture?', tone: 'short' }],
   '051': [{ t: 'When you wake at night, what usually happens first?', tone: 'any' }, { t: 'Woken at night, what happens first?', tone: 'short' }],
   '051o': [{ t: 'When it flares up, what usually happens first?', tone: 'any' }, { t: 'When it flares, what happens first?', tone: 'short' }],
@@ -137,7 +141,7 @@ export const MISSING_Q = [
 // {When} {when} {poss} come from daypartOf; [[sleep||other]] as in the playbook. Lines with evening words are skipped
 // for people whose chapter is not in the evening.
 export const FRAME = {
-  '002': [{ t: '[[{When} isn’t about forcing sleep, just somewhere quiet to land.||{When} isn’t about fixing anything, just somewhere quiet to land.]]', tone: 'any' }, { t: 'Nothing to fix {when}.', tone: 'short' }, { t: '[[{When} isn’t about forcing sleep. It’s about giving yourself a quiet place to land.||{When} isn’t about fixing anything. It’s about giving yourself a quiet place to land.]]', tone: 'warm' }],
+  '002': [{ t: '[[{When} isn’t about forcing sleep, just somewhere quiet to land.||{When} isn’t about fixing anything, just somewhere quiet to land.]]', tone: 'any' }, { t: 'Nothing to fix {when}.', tone: 'short' }, { t: 'No goal {when}, just a quiet few minutes.', tone: 'short' }, { t: '[[Sleep can come when it comes. This is just somewhere quiet to land.||Nothing needs fixing. This is just somewhere quiet to land.]]', tone: 'any' }, { t: '[[{When} isn’t about forcing sleep. It’s about giving yourself a quiet place to land.||{When} isn’t about fixing anything. It’s about giving yourself a quiet place to land.]]', tone: 'warm' }],
   '007': [{ t: 'A slow out-breath is a brake for your body, not a test.', tone: 'any' }, { t: 'Slow out-breath. Nothing to get right.', tone: 'short' }, { t: '{When}, a slow out-breath is a brake for your body, not a test. Nothing to get right.', tone: 'warm' }],
   '012': [{ t: 'Whatever isn’t solved can wait for daytime. For now, it’s parked.', tone: 'any' }, { t: 'Unsolved things can wait. Parked.', tone: 'short' }],
   '012d': [{ t: 'Whatever isn’t solved can wait. For now, it’s parked.', tone: 'any' }, { t: 'Unsolved things can wait. Parked.', tone: 'short' }],
@@ -158,12 +162,12 @@ export const FRAME = {
 }
 /** The change sheet's line. */
 export const CHANGE = {
-  '027': [{ t: 'One small buffer to go with {poss} one. Pick one, or keep it as is:', tone: 'any' }, { t: 'One small change? Or keep it:', tone: 'short' }],
-  '042': [{ t: 'One small boundary to protect it. Pick one, or keep it as is:', tone: 'any' }, { t: 'A boundary? Or keep it:', tone: 'short' }],
-  '057': [{ t: 'One gentle change to test over a few days. Pick one, or keep it as is:', tone: 'any' }, { t: 'One change to test? Or keep it:', tone: 'short' }],
-  '062': [{ t: 'On a heavy day, a lighter version still counts. Pick one, or keep it as is:', tone: 'any' }, { t: 'Lighter version? Or keep it:', tone: 'short' }],
-  '062n': [{ t: 'A lighter version is always there if you want it. Pick one, or keep it as is:', tone: 'any' }, { t: 'Lighter if you like. Or keep it:', tone: 'short' }],
-  '097': [{ t: 'What helped you most so far. Keep the one that fits from here:', tone: 'any' }, { t: 'Keep one from here:', tone: 'short' }],
+  '027': [{ t: 'One small buffer to go with {poss} one. Pick one, or keep it as is:', tone: 'any' }, { t: 'One small change? Or keep it:', tone: 'short' }, { t: 'A small buffer could go with {poss} one. Choose one if you like, or leave it:', tone: 'any' }, { t: 'Something small to go with it, if you like. Any of these, or none:', tone: 'warm' }],
+  '042': [{ t: 'One small boundary to protect it. Pick one, or keep it as is:', tone: 'any' }, { t: 'A boundary? Or keep it:', tone: 'short' }, { t: 'A small boundary could protect it. Take one, or leave things as they are:', tone: 'any' }, { t: 'If you’d like, one small boundary to keep it safe. Any of these, or none:', tone: 'warm' }],
+  '057': [{ t: 'One gentle change to test over a few days. Pick one, or keep it as is:', tone: 'any' }, { t: 'One change to test? Or keep it:', tone: 'short' }, { t: 'Something gentle to try for a few days. Choose one, or leave it:', tone: 'any' }, { t: 'One gentle change to test over the next few days, if you like. Any of these, or none:', tone: 'warm' }],
+  '062': [{ t: 'On a heavy day, a lighter version still counts. Pick one, or keep it as is:', tone: 'any' }, { t: 'Lighter version? Or keep it:', tone: 'short' }, { t: 'A lighter version still counts on a day like this. Take one, or leave it:', tone: 'any' }],
+  '062n': [{ t: 'A lighter version is always there if you want it. Pick one, or keep it as is:', tone: 'any' }, { t: 'Lighter if you like. Or keep it:', tone: 'short' }, { t: 'There’s a lighter version whenever you want it. Choose one, or leave it:', tone: 'any' }],
+  '097': [{ t: 'What helped you most so far. Keep the one that fits from here:', tone: 'any' }, { t: 'Keep one from here:', tone: 'short' }, { t: 'These helped most so far. Which one would you keep?', tone: 'warm' }],
 }
 /** C5: "Nothing" eats into the wind-down. */
 export const NOTHING = [{ t: 'Good, then let’s keep it that way.', tone: 'any' }, { t: 'Good. Keep it that way.', tone: 'short' }]
@@ -185,8 +189,8 @@ export const PREVIEW = {
   '060': ['This one is for the busy days.', 'Today is a version for busy days.'],
   '065': ['Today settles your routine in.', 'This one fixes the routine in place.'],
   '070': ['From today you lead more of it yourself.', 'This part is about doing it on your own.'],
-  '075': ['This time you lead the settling, and the voice follows.', 'Today you lead and the voice follows.'],
-  '080': ['Today turns this into your own boundary for the mind.', 'This one is about a boundary of your own.'],
+  '075': ['This time you lead the settling, and the voice follows.', 'Today you lead and the voice follows.', 'You set the pace in this one; the voice keeps up.', 'This one is yours to lead.'],
+  '080': ['Today turns this into your own boundary for the mind.', 'This one is about a boundary of your own.', 'This one is about drawing a line for your thoughts.', 'Today is about a phrase that closes the day.'],
   '085': ['[[Today is about bouncing back after an off night.||Today is about bouncing back after an off day.]]', 'This one is for the day after a bad one.'],
   '090': ['This one takes it into the rest of your day.', 'Today carries it into the rest of the day.'],
   '095': ['This is the last one, and then your plan after it.', 'Last one today, then what comes after.'],
@@ -202,6 +206,10 @@ export const CONSENT_Q = [
   { t: 'Time for {ref}?', tone: 'any' }, { t: 'Go for {ref}?', tone: 'short' }, { t: 'Shall we do {ref} together now?', tone: 'warm' },
   { t: '{Ref} is good to go. Start?', tone: 'any' }, { t: 'Now for {ref}?', tone: 'short' }, { t: 'Whenever you’re ready, {ref} is waiting. Now?', tone: 'warm' },
   { t: 'Start {ref}?', tone: 'short' }, { t: 'Shall I start {ref}?', tone: 'any' }, { t: 'Would {ref} suit now?', tone: 'warm' },
+  { t: 'Got a few minutes for {ref}?', tone: 'any' }, { t: '{Ref} now?', tone: 'short' }, { t: 'If you have a quiet moment, shall we do {ref}?', tone: 'warm' },
+  { t: 'Is now good for {ref}?', tone: 'any' }, { t: 'Up for it now?', tone: 'short' }, { t: 'Would you like {ref} now, or a little later?', tone: 'warm' },
+  { t: 'Shall we go with {ref}?', tone: 'any' }, { t: 'Ready when you are. Now?', tone: 'short' }, { t: 'There’s {ref} waiting. Shall we begin?', tone: 'warm' },
+  { t: 'How about {ref} now?', tone: 'any' }, { t: 'Quick one now?', tone: 'short' }, { t: 'When it suits you, shall we start {ref}?', tone: 'warm' },
 ]
 export const CONSENT_S = [
   { t: '{Ref} is ready whenever you are.', tone: 'any' }, { t: '{Ref} is there when you want it.', tone: 'short' },
@@ -216,8 +224,9 @@ export const CALLBACK = {
   cueS: ['{Said} first, if you like.', 'Start with {said} again.'],
   boundary: ['“{said}”, then {ref}?', 'Your phrase, “{said}”, then {ref}?'],
   boundaryS: ['“{said}” still works here.', 'Your phrase, “{said}”, is there if you need it.'],
-  event: ['Hope {gist} went alright.', 'Thinking of {gist}. Hope it went alright.', 'How did {gist} go, in the end? No need to answer.'],
+  event: ['Hope {gist} went alright.', 'Thinking of you after {gist}.', 'Hope {gist} has eased off.'],
   eventGood: ['Hope {gist} was a good one.', 'Hope you enjoyed {gist}.'],
+  eventBusy: ['Hope {gist} went alright.', 'Hope {gist} wasn’t too much.', 'Hope you’re through {gist} now.'],
 }
 
 /* ---------- the check-in (C4): one neutral question; the format is the caption over the chips ---------- */
@@ -230,6 +239,10 @@ export const CHECKIN = [
   { t: 'How did that one leave you, compared with before?', tone: 'any' }, { t: 'Now versus before?', tone: 'short' }, { t: 'How are you now, compared with before you sat down?', tone: 'warm' },
   { t: 'How is it now, set against before?', tone: 'any' }, { t: 'How do you feel now?', tone: 'short' }, { t: 'Now that it’s done, how do you feel, compared with before?', tone: 'warm' },
   { t: 'How are things now, against before you started?', tone: 'any' }, { t: 'And now, compared with before?', tone: 'short' }, { t: 'How has that left you, set against before you began?', tone: 'warm' },
+  { t: 'How do you find yourself now, next to before?', tone: 'any' }, { t: 'How now, next to before?', tone: 'short' }, { t: 'How are you finding things now, compared with before you began?', tone: 'warm' },
+  { t: 'Now it’s done, how are you compared with before?', tone: 'any' }, { t: 'Before versus now?', tone: 'short' }, { t: 'In your own time: how do you feel now, against before?', tone: 'warm' },
+  { t: 'How has your state moved, if at all, since before?', tone: 'any' }, { t: 'Any change, before to now?', tone: 'short' }, { t: 'How are you feeling now, set next to before you started?', tone: 'warm' },
+  { t: 'Before you go: how are you now, against before?', tone: 'any' }, { t: 'Now, next to before?', tone: 'short' }, { t: 'However that felt, where are you now, against before?', tone: 'warm' },
 ]
 export const HINT = { face: 'Tap a face for before and now', word: 'Pick a word for before and now', number: 'A number from 0 to 10, before and now' }
 
@@ -242,9 +255,12 @@ export const SHORT_ECHO = [{ t: '“{said}”.', tone: 'any' }, { t: '{said}. Go
 export const DEFLECTED = [{ t: 'That’s fine.', tone: 'any' }, { t: 'Fine.', tone: 'short' }, { t: 'That’s alright, no need.', tone: 'warm' }, { t: '', tone: 'any' }]
 /** After a check-in, by what the person saw (band up, same, down) and whether they wrote words. */
 export const AFTER_CHECKIN = {
-  up: [{ t: 'A notch easier.', tone: 'any' }, { t: 'Up a notch.', tone: 'short' }, { t: 'A little easier than before. That was you doing it.', tone: 'warm' }, { t: 'Some movement.', tone: 'any' }, { t: 'Easier than before.', tone: 'short' }],
-  same: [{ t: 'About the same, then. That’s fine.', tone: 'any' }, { t: 'Same. Fine.', tone: 'short' }, { t: 'Much the same as before. Not every one moves things.', tone: 'warm' }, { t: 'No change this time. That happens.', tone: 'any' }, { t: 'Same as before.', tone: 'short' }],
-  down: [{ t: 'Lower than before. Sorry that one didn’t sit well.', tone: 'any' }, { t: 'A bit lower. Noted.', tone: 'short' }, { t: 'Lower than when you started. Sorry it didn’t help this time.', tone: 'warm' }, { t: 'Down a little. That happens.', tone: 'any' }],
+  up: [{ t: 'A notch easier.', tone: 'any' }, { t: 'Up a notch.', tone: 'short' }, { t: 'A little easier than before. That was you doing it.', tone: 'warm' }, { t: 'Some movement.', tone: 'any' }, { t: 'Easier than before.', tone: 'short' },
+    { t: 'A step up from before.', tone: 'any' }, { t: 'Lighter, then.', tone: 'short' }, { t: 'A bit better than when you began. You did that.', tone: 'warm' }, { t: 'Moved the right way.', tone: 'any' }, { t: 'Good shift.', tone: 'short' }, { t: 'Easier now than at the start. That’s worth noticing.', tone: 'warm' }],
+  same: [{ t: 'About the same, then. That’s fine.', tone: 'any' }, { t: 'Same. Fine.', tone: 'short' }, { t: 'Much the same as before. Not every one moves things.', tone: 'warm' }, { t: 'No change this time. That happens.', tone: 'any' }, { t: 'Same as before.', tone: 'short' },
+    { t: 'Level with before. That still counts as doing it.', tone: 'any' }, { t: 'Unchanged. Okay.', tone: 'short' }, { t: 'About where you started. Some evenings are like that.', tone: 'warm' }, { t: 'Held steady, then.', tone: 'any' }, { t: 'No change. Fine.', tone: 'short' }, { t: 'Neither better nor worse this time. That’s alright.', tone: 'warm' }],
+  down: [{ t: 'Lower than before. Sorry that one didn’t sit well.', tone: 'any' }, { t: 'A bit lower. Noted.', tone: 'short' }, { t: 'Lower than when you started. Sorry it didn’t help this time.', tone: 'warm' }, { t: 'Down a little. That happens.', tone: 'any' },
+    { t: 'A dip, then. Sorry.', tone: 'short' }, { t: 'Lower this time. Not every one lands.', tone: 'any' }, { t: 'A little lower than before. Thank you for being straight about it.', tone: 'warm' }, { t: 'Worse than before. Sorry.', tone: 'short' }],
 }
 /** When a check-in comes with a note: by band, what to say back to the note. */
 export const NOTE_BACK = {
@@ -293,13 +309,13 @@ export const CANT_BACK = [{ t: 'No problem. It’ll keep.', tone: 'any' }, { t: 
 export const UPDATE_BACK = [{ t: '{r} Good to hear.', tone: 'any' }]
 export const TEST_BACK = ['It’s Aurelia, an app, not a person. The plan’s still here when you want it.', 'It’s an app, yes. The plan’s here whenever.', 'It’s Aurelia. Not a person, an app.']
 
-/** The persona's own questions, answered first (J423's ANSWER_BACK, widened for J428's new questions). */
+/** The persona's own questions, answered first (J423's ANSWER_BACK, widened for J429's new questions). */
 export const ANSWER_BACK = [
   [/lying in bed|do it in bed|in bed\?/i, 'Yes, in bed is fine. Whatever lets you settle.'],
   [/felt long/i, 'Not weird at all. The quiet part often feels long at first.'],
   [/tired when i have done very little/i, 'Yes, that’s common, and it isn’t a failing. A slow day can still leave you tired.'],
   [/fall ?asleep (halfway|during)/i, 'Not at all. Falling asleep partway is fine.'],
-  [/better in the morning/i, 'Evening is where it fits your plan, but any time you can sit with it is fine.'],
+  [/better in the morning/i, 'It’s fine any time you can sit with it. Around the same time most days helps.'],
   [/just listen/i, 'Yes. Just listening is enough.'],
   [/skip this one/i, 'Sure, skipping is fine. It’ll be here later.'],
   [/kind of thing you mean/i, 'Yes, that’s exactly the kind of thing.'],
@@ -317,7 +333,7 @@ export const ANSWER_BACK = [
   [/twice in a day/i, 'Yes, twice is fine if you want it.'],
   [/on the bus/i, 'Yes, on the bus is fine.'],
   [/daylight/i, 'Yes. Darker helps, but daylight is fine.'],
-  [/time i do it matter/i, 'A bit. Around the same time most days helps most.'],
+  [/time i do it matter/i, 'It’s fine any time, but around the same time most days helps most.'],
   [/speed it up/i, 'Not the speed, but a shorter one, yes. The next can be shorter.'],
   [/music on/i, 'Yes, though it has its own sound. Try it without first.'],
   [/lights on/i, 'Yes, lights on is fine.'],
@@ -367,8 +383,8 @@ export const REMIND = {
 
 /** C12: the brain's swap sentence names catalogue practices; the person hears what changes instead. */
 export function steerSay(s, minutes) {
-  if (s.change === 'swap') return 'The last two haven’t moved much, so next time is a different approach, same length.'
-  if (s.change === 'dose-down') return `Next time is shorter, ${minutes} minutes, so it fits more easily.`
+  if (s.change === 'swap') return 'The last two haven’t moved much, so we’ll switch the approach, same length.'
+  if (s.change === 'dose-down') return `We’ll make it shorter, ${minutes} minutes, so it fits more easily.`
   return null
 }
 
@@ -379,3 +395,17 @@ export function fill(t, v) {
 /** True when a line uses evening words (C7: not for people whose chapter is in the day). */
 export const EVENING_WORDS = /\b(evening|evenings|tonight|tonight’s|bed|bedtime|wind-down)\b/i
 export { wordsN }
+
+/** C2: how the coach names a told life event later (each holds a word from life.mjs's own description). */
+export const EVENT_GIST = {
+  maya: { deadline: 'launch week', travel: 'the work trip', 'bad-news': 'the design review' },
+  tomas: { deadline: 'the quarter-end close', travel: 'the client visit' },
+  siti: { 'sick-kid': 'the little one’s fever', deadline: 'the tax returns' },
+  ken: { good: 'your daughter’s visit', 'bad-news': 'the anniversary' },
+  lina: { 'shift-change': 'the rota change', sick: 'the cold' },
+  arjun: { travel: 'the conference', deadline: 'the on-call week' },
+  sofia: { deadline: 'the report cards', sick: 'the cold' },
+  budi: { deadline: 'the investor deadline', travel: 'the pitch trip', 'bad-news': 'the deal' },
+  grace: { sick: 'the flu', good: 'your sister’s stay' },
+  hana: { deadline: 'exam week', 'bad-news': 'the news from home', good: 'the party' },
+}

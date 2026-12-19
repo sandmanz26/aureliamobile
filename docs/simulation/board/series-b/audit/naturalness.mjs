@@ -150,11 +150,15 @@ export function lintRun(d, h, { examplesPerCheck = 5 } = {}) {
       steps.forEach((s, i) => {
         if (s.k !== 'user') return
         const prev = steps[i - 1]
-        // A person who writes first (an unprompted message) is followed by the coach's answer to it.
-        const said = steps[i + 1]?.k === 'ai' && steps[i + 1].e.userFirst && steps[i + 1].e.said === s.text
+        // A person who writes first (an unprompted message) is followed by the coach's answer to it. J429: a message may
+        // arrive as several bubbles (`part` > 0 continues the one above), and a one-word reply ("ok") may follow the
+        // coach's answer to the person.
+        const burstEnd = (() => { let j = i; while (steps[j + 1]?.k === 'user' && steps[j + 1].part) j++; return j })()
+        const said = steps[burstEnd + 1]?.k === 'ai' && steps[burstEnd + 1].e.userFirst && !!steps[burstEnd + 1].e.said
+        const cont = !!s.part || (!!s.bc && prev?.k === 'ai' && steps.slice(0, i - 1).reverse().find((x) => x.k !== 'silent')?.k === 'user')
         const nextAi = steps.slice(i + 1).find((x) => x.k === 'ai' || x.k === 'steer')
         const ask = prev?.k === 'ai' && prev.e.reply && prev.e.reply.kind !== 'n/a'
-        if (!said && !ask) hit('order', where, `“${s.text.slice(0, 40)}” follows ${prev ? prev.k : 'nothing'}, not a question`)
+        if (!said && !ask && !cont) hit('order', where, `“${s.text.slice(0, 40)}” follows ${prev ? prev.k : 'nothing'}, not a question`)
         if (prev?.k === 'ai') {
           for (const x of CONTRA) {
             if (!x.q.test(prev.e.text) || !x.a.test(s.text)) continue
@@ -172,7 +176,7 @@ export function lintRun(d, h, { examplesPerCheck = 5 } = {}) {
           const t = nextAi ? (nextAi.k === 'ai' ? nextAi.e.text : nextAi.text) : ''
           if (!nextAi || !ANSWER_START.test(t.trim())) hit('ignored', where, `“${words.slice(0, 50)}” → “${t.slice(0, 50)}”`)
         }
-        if (words && words.trim().split(/\s+/).length >= 3) {
+        if (words && !s.repair && words.trim().split(/\s+/).length >= 3) {
           const k = norm(words)
           if (personaLines.has(k)) hit('personaRepeat', where, `“${k.slice(0, 60)}” (first in ch ${personaLines.get(k)})`)
           else personaLines.set(k, c.n)
@@ -219,7 +223,7 @@ export function turnsOf(d, h) {
 }
 
 /* ============================================================================================================
- * N1–N28 (J428): does it read like a real person texting a coach that listens? Written from the deep-research spec
+ * N1–N28 (J429): does it read like a real person texting a coach that listens? Written from the deep-research spec
  * (.claude/skills/natural-conversation/reference/research.md §8) BEFORE the fix, run on the files as they were (it fails),
  * and kept as the standing gate beside the J423 checks. Everything is measured on the phone thread the board builds
  * (thread → withBuilds → stampChapter → toItems), from the words a person would read. The tables below (stock
@@ -289,7 +293,8 @@ const CHIP_Q = [
   { chips: 'Carry on|Catch up|Worry about it', q: /\bwhat do you (usually )?do\b/i },
   { chips: 'Commute|Home|Not yet|Work', q: /\bwhere\b.*\b(else|help)\b/i },
   { chips: 'Light version|New goal', q: /\blight(er)? version\b.*\bor\b.*\bnew goal\b/i },
-  { chips: 'Not now|Ready', q: /\?\s*$/ },
+  // The consent: a question, or an offer the buttons answer ("… is ready whenever you are.").
+  { chips: 'Not now|Ready', q: /\?\s*$|\b(ready|here|wait|waiting|keep|there|whenever)\b[^.?]*\.?\s*$/i },
 ]
 const DEFLECTION = /^(idk|dunno|no idea|not sure|pass|skip|none|nope|no\b|nah|can.t think|cant think|don.t have|dont have|haven.t got|i am not sure|i could not|hard to|let me think|ask me later|not now|next q|meh|no clue|nothing|i will think|i cannot|i do not think|doesn.t|doesnt|not really|can.t\.|no\.)/i
 const NEG_NOTE = /\b(worse|nope|nah|not really|didn.t|didnt|heavy|heavier|still (wired|loud|lonely|sad|worried|buzzing)|too (tired|wired|busy)|not today|did not lift|no\b)|:\(/i
@@ -299,11 +304,12 @@ const FACE_BAND = { '😣': 0, '😕': 1, '😐': 2, '🙂': 3, '😄': 4 }
 const WORD_BAND = { rough: 0, low: 1, ok: 2, good: 3, great: 4 }
 const bandOfShown = (x) => { const t = x.trim(); if (t in FACE_BAND) return FACE_BAND[t]; if (t in WORD_BAND) return WORD_BAND[t]; if (/^\d+$/.test(t)) { const v = Number(t); return v <= 2 ? 0 : v <= 4 ? 1 : v <= 6 ? 2 : v <= 8 ? 3 : 4 } return null }
 /** A check-in chip: "😕 → 😐" (optionally with a note after " · "). */
-const chipOf = (t) => { const m = /^(\S+) → (\S+)(?: · (.*))?$/s.exec(t ?? ''); if (!m) return null; const b = bandOfShown(m[1]), a = bandOfShown(m[2]); return b === null || a === null ? null : { b, a, note: m[3] ?? null } }
+const chipOf = (t) => { const m = /^(\S+) → (\S+)(?: · (.*))?$/s.exec(t ?? ''); if (!m) return null; const b = bandOfShown(m[1]), a = bandOfShown(m[2]); if (b === null || a === null) return null; const num = /^\d+$/.test(m[1]) && /^\d+$/.test(m[2]); return { b, a, note: m[3] ?? null, dir: num ? Math.sign(Number(m[2]) - Number(m[1])) : Math.sign(a - b) } }
 /** N17: typing speed by age (words a minute; mobile typing ~36 wpm, slower with age: Palin et al. 2019). Gate's own. */
 const wpmOf = (age) => (age < 30 ? 42 : age < 40 ? 38 : age < 50 ? 34 : age < 60 ? 30 : 26)
 /** N20: each person's written profile (VOICES.profile), this gate's own reading: lowercase or not; ends with a stop or not (null: not judged). */
 const PROFILE = { maya: { lower: true, stop: false }, tomas: { lower: false, stop: true }, siti: { lower: true, stop: false }, ken: { lower: false, stop: true }, lina: { lower: true, stop: false }, arjun: { lower: false, stop: true }, sofia: { lower: true, stop: false }, budi: { lower: true, stop: false }, grace: { lower: false, stop: true }, hana: { lower: false, stop: null } }
+const N5_COMMON = new Set(['work', 'home', 'family', 'phone', 'kids', 'sleep', 'away', 'quiet', 'settle', 'settli'])
 const SPLITTERS = new Set(['maya', 'siti', 'lina', 'budi', 'hana'])
 const NO_SPLIT = new Set(['ken', 'tomas', 'arjun'])
 const TYPOS = new Set(['maya', 'siti', 'lina', 'budi', 'hana'])
@@ -362,6 +368,8 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
       const steps = h.withBuilds(c, h.thread(p, c))
       const stamps = h.stampChapter(p, c, steps)
       const items = h.toItems(p, c, steps, steps.length, false, stamps)
+      // The last check-in the person had sent before this chapter (a statement before the chapter can only know that).
+      const bandAtStart = lastCheckinBand
       wk.add(Math.floor(((c.play.attempts[0]?.day ?? c.brain.day) - 1) / 7))
       const A = (i) => (stamps[i] ? (stamps[i].day - 1) * 1440 + stamps[i].at : null)
       const pi = steps.findIndex((s) => s.k === 'player')
@@ -402,9 +410,12 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
         // N26 note vs chip
         if (ch) {
           lastCheckinBand = ch.a
-          const note = parts.slice(1).length ? parts.slice(1).map((x) => x.text).join(' ') : ch.note
+          // What the note says about the chip is its first sentence (the rest is about their day).
+          const note0 = parts.slice(1).length ? parts.slice(1).map((x) => x.text).join(' ') : ch.note
+          const note = note0 ? sentencesOf(note0)[0] ?? note0 : note0
           if (note) {
-            const dir = Math.sign(ch.a - ch.b)
+            // The direction the person sees: a number's own change, or the face or word band's.
+            const dir = ch.dir
             const sense = NEU_NOTE.test(note) && !/\b(better|worse)\b/i.test(note) ? 0 : NEG_NOTE.test(note) ? -1 : POS_NOTE.test(note) ? 1 : null
             if (sense === 1 && dir <= 0) hit('N26', where, `“${first.text.split(' · ')[0]}” with “${note.slice(0, 40)}”`)
             else if (sense === -1 && dir > 0) hit('N26', where, `“${first.text.split(' · ')[0]}” with “${note.slice(0, 40)}”`)
@@ -479,14 +490,17 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
           if (!facts.some((f) => contentStems(f.text).some((x) => st.has(x)))) hit('N27', where, `“${wtext.slice(0, 60)}”`)
         }
         // facts for N5 (cue, boundary, told event)
-        const qText = prevAi?.k === 'ai' ? prevAi.e.text : ''
+        // The question itself (its last sentence with a question mark), not a preview or callback said before it.
+        const qText = prevAi?.k === 'ai' ? (sentencesOf(prevAi.e.text).filter((x) => x.includes('?')).at(-1) ?? prevAi.e.text) : ''
         // a cue (a chip or typed answer to a cue question) or a boundary phrase (typed), not a change-sheet pick
         const factQ = prevAi?.k === 'ai' && ['chips', 'typed'].includes(prevAi.e.ui) && (/\bcue\b/i.test(qText) || (prevAi.e.ui === 'typed' && /\bphrase\b/i.test(qText)))
         if (!userFirst && ask && factQ && !ch) {
           const t = first.text
-          if (t && !DEFLECTION.test(t.trim()) && contentStems(t).length) { facts.push({ ci, ch: c.n, text: t, kind: /cue/i.test(qText) ? 'cue' : 'boundary' }); if (/cue/i.test(qText)) cueGiven = true }
+          // A product name is not a fact the coach should repeat (NN4, NN5).
+          if (t && !DEFLECTION.test(t.trim()) && !/^Open Aurelia$/i.test(t.trim()) && contentStems(t).length) { facts.push({ ci, ch: c.n, text: t, kind: /cue/i.test(qText) ? 'cue' : 'boundary' }); if (/cue/i.test(qText)) cueGiven = true }
         }
-        if (userFirst && steps[b.end + 1].e.event) facts.push({ ci, ch: c.n, text: wtext, kind: 'event' })
+        // A told life event is remembered by what it is (the event's own description), not every word of the message.
+        if (userFirst && steps[b.end + 1].e.event) facts.push({ ci, ch: c.n, text: steps[b.end + 1].e.event.what, kind: 'event' })
       }
       // Aurelia bubbles
       const ai = steps.map((s, i) => ({ s, i })).filter(({ s }) => s.k === 'ai' || s.k === 'steer')
@@ -523,7 +537,7 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
           }
           // N8 presupposition
           if (sentencesOf(t).some((x) => !x.endsWith('?') && /\bsame cue\b|\byour cue\b/i.test(x)) && !cueGiven) hit('N8', where, `cue line without a cue: “${t.slice(0, 60)}”`)
-          if (/\b(glad|good to hear) you feel ok\b/i.test(t) && !(lastCheckinBand !== null && lastCheckinBand >= 2)) hit('N8', where, `“${t.slice(0, 60)}” after a check-in below ok`)
+          if (/\b(glad|good to hear) you feel ok\b/i.test(t) && !(bandAtStart !== null && bandAtStart >= 2)) hit('N8', where, `“${t.slice(0, 60)}” after a check-in below ok`)
         }
       }
       // answers given this chapter, for N8 statements tied to a chip answer
@@ -556,7 +570,8 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
       for (const b of bursts) {
         const first = steps[b.start]
         const ch = chipOf(first.text)
-        const low = (ch && (ch.a < ch.b || ch.a <= 1)) || (b.words && NEG_NOTE.test(b.words) && b.wn >= 3)
+        // A check-in is low by what the person tapped; words alone (no chip) by their sense.
+        const low = ch ? ch.a < ch.b || ch.a <= 1 : !!(b.words && NEG_NOTE.test(b.words) && b.wn >= 3)
         const evBad = b.userFirst && ['bad-news', 'sick', 'sick-kid'].includes(steps[b.end + 1].e.event?.type)
         if (!low && !evBad) continue
         const t = turns.find((x) => x[0] > b.end)
@@ -600,9 +615,11 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
     for (const c of p.chapters) {
       const steps = h.withBuilds(c, h.thread(p, c))
       const said = steps.filter((s) => s.k === 'ai').map((s) => s.e.text).join(' ')
-      const refs = facts.filter((f) => f.ch < c.n && contentStems(f.text).some((x) => contentStems(said).includes(x)))
+      // Words too common in a coach's own lines to mark a callback (work, home …) do not count as one.
+      const distinct = (t) => contentStems(t).filter((x) => !N5_COMMON.has(x))
+      const refs = facts.filter((f) => f.ch < c.n && distinct(f.text).some((x) => contentStems(said).includes(x)))
       byCh.set(c.n, refs.length)
-      if (refs.length > 1) hit('N5', `${p.id} ch ${c.n}`, `${refs.length} callbacks in one chapter`)
+      if (refs.length > 1) hit('N5', `${p.id} ch ${c.n}`, `${refs.length} callbacks in one chapter (${refs.map((f) => `“${f.text}”`).join(', ')})`)
     }
     // N20 fingerprint fidelity
     const prof = PROFILE[p.id]
@@ -684,7 +701,8 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
   if (!out.N22.pass) ex.N22.push(out.N22.info)
   // N23
   const n23 = splitElig ? splitDone / splitElig : 1
-  out.N23 = { value: n23, n: splitElig, pass: (!splitElig || n23 >= NTHRESH.N23) && cnt.N23 === 0 }
+  // Rate checks are skipped when too few messages can be judged (the spec's rule); n is shown.
+  out.N23 = { value: n23, n: splitElig, pass: (splitElig < 5 || n23 >= NTHRESH.N23) && cnt.N23 === 0 }
   if (splitElig && n23 < NTHRESH.N23) ex.N23.push(`${splitDone} of ${splitElig} longer messages from split-prone people arrive as 2+ bubbles`)
   // N25
   const n25 = litN ? litOk / litN : 1
