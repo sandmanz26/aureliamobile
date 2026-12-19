@@ -29,7 +29,7 @@ describe('SimulationBoardPage', () => {
     expect(within(list).getAllByRole('button')).toHaveLength(10)
 
     fireEvent.click(within(list).getByText('Tomás'))
-    expect(screen.getByRole('heading', { level: 2, name: /Tomás/ })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 3, name: /^Tomás/ })).toBeTruthy()
     expect(screen.getByText('Ch 1 of 18')).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: 'Next chapter' }))
@@ -206,12 +206,12 @@ describe('SimulationBoardPage', () => {
     fireEvent.click(screen.getByRole('tab', { name: /Next iteration/ }))
     expect(document.querySelector('[data-sim-next="Iteration 3rd"]')).toBeTruthy()
     expect(document.querySelector('[data-sim-next-status]')?.textContent).toMatch(/Ran on 18 Dec 2026 as Iteration 3rd/)
-    expect(screen.getByText(/What we expect in Iteration 3rd/)).toBeTruthy()
+    expect(screen.getByText(/Our guesses for Iteration 3rd/)).toBeTruthy()
     expect(screen.getByText('Replies the way real people chat')).toBeTruthy()
     await screen.findByText(/Insights never reach the person/, {}, { timeout: 8000 })
     expect(document.querySelector('[data-sim-idea-gone="insights-unseen"]')).toBeTruthy()
     fireEvent.change(screen.getByLabelText('Iteration'), { target: { value: 'series-b-iteration-1' } })
-    await screen.findByText(/What we expect in Iteration 2nd/, {}, { timeout: 5000 })
+    await screen.findByText(/Our guesses for Iteration 2nd/, {}, { timeout: 5000 })
     fireEvent.click(screen.getByRole('tab', { name: /Results/ }))
     // vsBaseline and expectedActual, plus the Results sections Iteration 3rd and 4th added (U311 / U312) and feature needs (U314).
     expect(screen.getAllByText(/not measured in Iteration 1st/).length).toBe(9)
@@ -273,7 +273,7 @@ describe('SimulationBoardPage', () => {
     expect(document.querySelectorAll('[data-sim-more]').length).toBe(4)
     expect(document.querySelector('[data-sim-caveats]')?.textContent).toMatch(/How we know the verdict works: on planted changes/)
     fireEvent.change(screen.getByLabelText('Iteration'), { target: { value: 'series-b-iteration-1' } })
-    await screen.findByText(/Baseline — nothing to compare/, {}, { timeout: 5000 })
+    await screen.findByText(/Baseline: nothing to compare/, {}, { timeout: 5000 })
     fireEvent.change(screen.getByLabelText('Iteration'), { target: { value: 'series-b-iteration-2' } })
     await screen.findByText(/Same as Iteration 1st/, {}, { timeout: 5000 })
     // J423: under A-card, Iteration 2nd vs 1st went Not better → Worse (goal score worse in 11 of 13 seeds that differ).

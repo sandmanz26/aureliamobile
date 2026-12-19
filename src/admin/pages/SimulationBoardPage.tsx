@@ -57,7 +57,9 @@ import { AgentGraph, DataUsed, GoalsVsRun, InfoTip, Predictions, RealtimeLog } f
 import { AiIdeas, NextIteration, ScoreAndCost, SessionWellnessMap } from './SimulationScore'
 import { LearningTab, LoopMathTab, VelocityDensity } from './SimulationLearning'
 import { IterationChangesBlock, IterationScope, IterationValues, Mod, NotMeasured } from './SimulationRegistry'
-import { Caveats, RealityNote, ResultGroup, VerdictHeader } from './SimulationVerdict'
+import { Caveats, RealityNote, VerdictHeader } from './SimulationVerdict'
+import { Disclosure, SimSection } from './SimulationSection'
+import { SIM_CARD, SIM_H3, SIM_H4, SIM_LABEL, SIM_TAB, SIM_TILE } from './simulationUi'
 import { FeatureNeeds, NeedProposals, TopNeedLine } from './SimulationNeeds'
 import { ExpectedActual, IdeasVsBaseline, VsBaseline } from './SimulationCompare'
 import { Ablations, ImprovementVerdict, InsightAgentScore, LifeEvents, PoolDiagnosis, ReplyVariety, SafetyLine } from './SimulationThird'
@@ -196,11 +198,11 @@ function OutcomeBar({ d, onPick }: { d: SimData; onPick: (id: string) => void })
           </button>
         ))}
       </div>
-      <ul className="mt-8 flex flex-wrap gap-x-16 gap-y-4 text-12 text-adm-ink">
+      <ul className="mt-12 flex flex-wrap gap-x-20 gap-y-6 text-13 text-adm-ink">
         {OUTCOME_ORDER.map((o) => {
           const Icon = OUTCOME_ICON[o]
           return (
-            <li key={o} className="inline-flex items-center gap-4">
+            <li key={o} className="inline-flex items-center gap-6">
               <Icon size={14} className={OUTCOME_TEXT[o]} aria-hidden="true" />
               <b className="tabular-nums">{counts[o]}</b> {OUTCOMES[o].label}
               <InfoTip label={OUTCOMES[o].label}>{OUTCOMES[o].def}</InfoTip>
@@ -216,15 +218,15 @@ function Learnt({ d, onCite }: { d: SimData; onCite: (persona: string, ch: numbe
   const v = useMemo(() => findingsB(d), [d])
   return (
     <div>
-      <ul className="grid gap-8 sm:grid-cols-3">
+      <ul className="grid gap-12 sm:grid-cols-3">
         {v.findings.map((f) => (
-          <li key={f.value + f.short} data-sim-finding className="rounded-8 border border-adm-line bg-adm-surface px-12 py-10">
+          <li key={f.value + f.short} data-sim-finding className={`${SIM_TILE} flex min-w-0 flex-col gap-6`}>
             <p className="text-[22px] font-semibold leading-none tracking-[-0.02em] text-adm-ink tabular-nums">{f.value}</p>
-            <p className="mt-4 flex items-center gap-4 text-12 text-adm-ink-2">
+            <p className="flex items-center gap-4 text-12 leading-[1.45] text-adm-ink-2">
               {f.short}
               <InfoTip label={f.short}>{f.line}</InfoTip>
             </p>
-            <p className="mt-6 flex flex-wrap gap-4">
+            <p className="flex flex-wrap gap-6">
               {f.cites.map((c) => (
                 <button
                   key={c.persona + c.ch}
@@ -239,7 +241,7 @@ function Learnt({ d, onCite }: { d: SimData; onCite: (persona: string, ch: numbe
           </li>
         ))}
       </ul>
-      <p className="mt-8 flex items-center gap-6 text-12 text-adm-ink">
+      <p className="mt-12 flex items-center gap-6 text-13 text-adm-ink">
         <SkipForward size={14} className="shrink-0 text-adm-brand-ink" aria-hidden="true" />
         <span data-sim-next>{v.nextShort}</span>
         <InfoTip label="the next change">{v.next}</InfoTip>
@@ -287,11 +289,13 @@ function SeriesBSummary({ d, onPick }: { d: SimData; onPick: (id: string, ch?: n
   const eff = useMemo(() => dataEffect(d), [d])
   const sheets = useMemo(() => sheetTally(d), [d])
   const total = tally.reduce((t, x) => t + x.fired, 0)
-  const head = 'flex items-center gap-4 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted'
+  const head = SIM_LABEL
   return (
-    <section aria-label="Data-source summary" data-sim-seriesb className="grid gap-12 rounded-8 border border-adm-line bg-adm-surface px-12 py-10 lg:grid-cols-4">
+    <section aria-label="Data-source summary" data-sim-seriesb className="flex min-w-0 flex-col gap-12">
+    <h3 className={SIM_H3}><Database size={15} aria-hidden="true" className="text-adm-muted" /> Data sources at work · seed iter1</h3>
+    <div className={`${SIM_CARD} grid gap-20 lg:grid-cols-4`}>
       <div className="min-w-0">
-        <h2 className={head}><Keyboard size={12} aria-hidden="true" /> Typed answers</h2>
+        <p className={head}><Keyboard size={12} aria-hidden="true" /> Typed answers</p>
         <p className="mt-4 text-[22px] font-semibold leading-none tabular-nums text-adm-ink">{typed.all ? Math.round((100 * typed.ok) / typed.all) : 0}%</p>
         <p className="mt-4 flex items-center gap-4 text-12 text-adm-ink-2">
           of typed questions answered
@@ -299,7 +303,7 @@ function SeriesBSummary({ d, onPick }: { d: SimData; onPick: (id: string, ch?: n
         </p>
       </div>
       <div className="min-w-0">
-        <h2 className={head}><Database size={12} aria-hidden="true" /> Brain decisions</h2>
+        <p className={head}><Database size={12} aria-hidden="true" /> Brain decisions</p>
         <p className="mt-4 text-[22px] font-semibold leading-none tabular-nums text-adm-ink">{total}</p>
         <ul className="mt-6 flex flex-wrap gap-x-10 gap-y-4 text-12 text-adm-ink-2" data-sim-decisions>
           {tally.map((x) => {
@@ -318,7 +322,7 @@ function SeriesBSummary({ d, onPick }: { d: SimData; onPick: (id: string, ch?: n
         </ul>
       </div>
       <div className="min-w-0" data-sim-sheets>
-        <h2 className={head}><SlidersHorizontal size={12} aria-hidden="true" /> Change sheet</h2>
+        <p className={head}><SlidersHorizontal size={12} aria-hidden="true" /> Change sheet</p>
         <p className="mt-4 text-[22px] font-semibold leading-none tabular-nums text-adm-ink">{sheets.diagnosis.added + sheets.experiments.added} of {sheets.diagnosis.shown + sheets.experiments.shown}</p>
         <p className="mt-4 flex items-center gap-4 text-12 text-adm-ink-2">
           suggestions added
@@ -337,7 +341,7 @@ function SeriesBSummary({ d, onPick }: { d: SimData; onPick: (id: string, ch?: n
       </div>
       {eff && (
         <div className="min-w-0">
-          <h2 className={head}><Activity size={12} aria-hidden="true" /> Data-source effect</h2>
+          <p className={head}><Activity size={12} aria-hidden="true" /> Data-source effect</p>
           <p className="mt-4 text-[22px] font-semibold leading-none tabular-nums text-adm-ink" data-sim-effect>{eff.changed.length} of {d.personas.length}</p>
           <p className="mt-4 flex items-center gap-4 text-12 text-adm-ink-2">
             outcomes changed with data
@@ -356,6 +360,7 @@ function SeriesBSummary({ d, onPick }: { d: SimData; onPick: (id: string, ch?: n
           </p>
         </div>
       )}
+    </div>
     </section>
   )
 }
@@ -500,10 +505,10 @@ function PersonaHeader({ p }: { p: Persona }) {
   return (
     <div className="flex flex-wrap items-start gap-x-14 gap-y-6">
       <div className="min-w-0 flex-1">
-        <h2 className="flex flex-wrap items-center gap-x-8 text-[17px] font-semibold text-adm-ink">
+        <h3 className="flex flex-wrap items-baseline gap-x-8 text-[18px] font-semibold leading-[1.3] text-adm-ink">
           {p.name}
-          <span className="text-12 font-normal text-adm-ink-2">{p.age} · {p.job}</span>
-        </h2>
+          <span className="text-13 font-normal text-adm-ink-2">{p.age} · {p.job}</span>
+        </h3>
         <p className="mt-2 flex items-start gap-6 text-12 text-adm-ink-2">
           <G size={14} className="mt-1 shrink-0" aria-hidden="true" />
           <span><b className="font-semibold text-adm-ink">{p.plan.title}</b> · {p.start}</span>
@@ -856,8 +861,8 @@ function BehindScenes({ items, builds, upTo, active, chapter, onJump }: { items:
   const cur = items.find((x) => x.n === active)
   return (
     <section aria-label="Behind the scenes" className="min-w-0">
-      <div className="mb-6 flex items-center justify-between">
-        <h3 className="text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">Behind the scenes</h3>
+      <div className="mb-8 flex items-center justify-between">
+        <h4 className={SIM_H4}>Behind the scenes</h4>
         <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="inline-flex items-center gap-4 text-12 font-medium text-adm-info-ink lg:hidden">
           {open ? 'Show current only' : `All ${items.length + 1} steps`}
           <ChevronDown size={13} className={`transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
@@ -974,7 +979,7 @@ function AllChapters({ p, onOpen }: { p: Persona; onOpen: (n: number) => void })
     <div className="grid gap-12 lg:grid-cols-[var(--sim-phone)_minmax(0,1fr)]" style={{ ['--sim-phone' as string]: `${PHONE_COL}px` }}>
       <SimPhone screen={screen} height={820} onOpen={onOpen} label={`${p.name}: all chapters in the Aurelia chat`} />
       <nav aria-label="Chapters" className="min-w-0">
-        <h3 className="mb-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">Open a chapter</h3>
+        <h4 className={`mb-8 ${SIM_H4}`}>Open a chapter</h4>
         <ol className="grid grid-cols-[repeat(auto-fill,minmax(112px,1fr))] gap-4">
           {p.chapters.map((c) => (
             <li key={c.n}>
@@ -999,18 +1004,16 @@ function HowBuilt({ d, p }: { d: SimData; p: Persona }) {
   const covered = d.coverage.filter((c) => Object.values(c.planned).every((x) => x.length)).length
   const reached = d.coverage.filter((c) => c.reached.length).length
   return (
-    <details className="rounded-8 border border-adm-line bg-adm-surface px-12 py-8">
-      <summary className="cursor-pointer text-13 font-semibold text-adm-ink">How this was built</summary>
-      <div className="mt-8 grid gap-12 text-12 leading-[1.5] text-adm-ink-2 lg:grid-cols-2">
-        <div>
-          <h4 className="font-semibold text-adm-ink">Real, simulated, assumed</h4>
-          <ul className="mt-2 list-disc pl-16">
+    <Disclosure label="Show how it was built" inner={`${SIM_CARD} grid gap-24 text-12 leading-[1.55] text-adm-ink-2 lg:grid-cols-2`}>
+        <div className="flex min-w-0 flex-col gap-8">
+          <h3 className={SIM_H4}>Real, simulated, assumed</h3>
+          <ul className="flex list-disc flex-col gap-4 pl-16">
             <li><b>Real:</b> the AI brain’s chapter plans, lead practices, AKP kits, steer() and the 2-day tolerance; the business owner’s 100 actions.</li>
             <li><b>Simulated:</b> the 10 people, their replies, check-in scores and play days (seeded rolls, seed “iter1”).</li>
             <li><b>Assumed:</b> talk, tap and play chances per person, and the message wording per action.</li>
             <li><b>Assumed (U294):</b> each person’s daily routine and so every clock time in the phone (day 1 is a Monday; chat in their evening window, the chapter at bedtime or their slot, the check-in right after, insights next morning, reminders at the plan’s 21:00 unless moved). Build cards are derived only where certain: chapter 1 is created, every tweak with a swap rebuilds, each next chapter is prepared before it is offered.</li>
           </ul>
-          <h4 className="mt-8 font-semibold text-adm-ink">20 → {len} chapters</h4>
+          <h3 className={`mt-8 ${SIM_H4}`}>20 → {len} chapters</h3>
           <p>Each of the business owner’s stages (Mood 1–7, Habit 8–14, Skill 15–20) goes on the brain’s stage of the same name; extra brain chapters repeat the one before (deloads first). {d.control ? 'Where a stage has fewer brain chapters than his, one brain chapter carries several of his in order (merged, shown with +); a stage the plan starts past hands its chapters to the next.' : ''} His chapter 20 always lands on {len}. Strip for {p.badState ? `${p.name}’s plan` : GOALS[p.flip].toLowerCase()}:</p>
           <div className="mt-4 grid gap-1" style={{ gridTemplateColumns: `repeat(${len}, minmax(0, 1fr))` }} aria-label="Business-owner chapter for each brain chapter">
             {Array.from({ length: len }, (_, i) => {
@@ -1024,23 +1027,22 @@ function HowBuilt({ d, p }: { d: SimData; p: Persona }) {
             })}
           </div>
         </div>
-        <div>
-          <h4 className="font-semibold text-adm-ink">Coverage of actions 001–100</h4>
+        <div className="flex min-w-0 flex-col gap-8">
+          <h3 className={SIM_H4}>Coverage of actions 001–100</h3>
           <p><b className="text-adm-ink">{covered}/100</b> land on a brain chapter for every plan shape ({shapes}); <b className="text-adm-ink">{reached}/100</b> were reached by at least one person in this run.</p>
           <div className="mt-4 grid grid-cols-[repeat(20,minmax(0,1fr))] gap-1" aria-label="Actions reached">
             {d.coverage.map((c) => (
               <span key={c.id} title={`${c.id} · ${c.action} · reached by ${c.reached.length}`} className={`h-10 ${c.reached.length ? 'bg-adm-good' : 'bg-adm-line'}`} style={{ opacity: c.reached.length ? 0.35 + c.reached.length / 15 : 1 }} />
             ))}
           </div>
-          <h4 className="mt-8 font-semibold text-adm-ink">AI brain sources</h4>
-          <ul className="mt-2 space-y-2">
+          <h3 className={`mt-8 ${SIM_H4}`}>AI brain sources</h3>
+          <ul className="flex flex-col gap-4">
             {Object.entries(d.brainSources).map(([k, v]) => (
               <li key={k}><code className="text-[10px] text-adm-ink">{k}</code> · {v.split(':')[0]}</li>
             ))}
           </ul>
         </div>
-      </div>
-    </details>
+    </Disclosure>
   )
 }
 
@@ -1117,7 +1119,7 @@ const TABS = boardTabs().map((id) => ({ id, ...TAB_META[id] }))
 function TabBar({ tab, setTab }: { tab: SimTab; setTab: (t: SimTab) => void }) {
   // U313 (J420, responsive): on a narrow screen the row scrolls inside itself, never the page.
   return (
-    <div role="tablist" aria-label="Iteration views" className="sim-tabs -mx-16 mt-12 flex gap-4 overflow-x-auto border-b border-adm-line px-16 sm:mx-0 sm:px-0">
+    <div role="tablist" aria-label="Iteration views" className="sim-tabs -mx-16 mt-16 flex gap-4 overflow-x-auto border-b border-adm-line px-16 sm:mx-0 sm:px-0">
       {TABS.map((t) => (
         <button
           key={t.id}
@@ -1127,9 +1129,9 @@ function TabBar({ tab, setTab }: { tab: SimTab; setTab: (t: SimTab) => void }) {
           aria-selected={tab === t.id}
           aria-controls={`sim-panel-${t.id}`}
           onClick={() => setTab(t.id)}
-          className={`-mb-px inline-flex h-36 shrink-0 items-center gap-6 whitespace-nowrap border-b-2 px-12 text-13 font-semibold focus-visible:outline-2 focus-visible:outline-adm-s1 ${tab === t.id ? 'border-adm-ink text-adm-ink' : 'border-transparent text-adm-muted hover:text-adm-ink'}`}
+          className={`-mb-px inline-flex h-40 shrink-0 items-center gap-6 whitespace-nowrap rounded-t-8 border-b-[3px] px-14 text-13 font-semibold focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-adm-s1 ${tab === t.id ? 'border-adm-brand-ink bg-adm-brand-soft text-adm-ink' : 'border-transparent text-adm-muted hover:bg-adm-hover hover:text-adm-ink'}`}
         >
-          <t.icon size={14} aria-hidden="true" /> {t.label}
+          <t.icon size={15} aria-hidden="true" className={tab === t.id ? 'text-adm-brand-ink' : ''} /> {t.label}
         </button>
       ))}
     </div>
@@ -1165,9 +1167,9 @@ function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: Si
     <div role="tabpanel" id={`sim-panel-${tab}`} aria-labelledby={`sim-tab-${tab}`}>
     {!tabMeasured(it, tab) && <NotMeasured className="mt-16" label={TAB_META[tab].label} />}
     {tab === 'results' && tabMeasured(it, tab) && (
-      // U313 (J420): five groups, the answer first. Each shows what answers it; the rest sits behind “More detail”.
-      <div className="mt-16 space-y-32" data-sim-results>
-        <ResultGroup id="verdict" icon={Scale} title="Verdict vs previous" sub="Better, worse or the same, by the rule written before the run"
+      // U313 (J420): six groups, the answer first. U317 (J424): one heading scale, 48px between groups, 20px inside.
+      <div className={SIM_TAB} data-sim-results>
+        <SimSection id="verdict" icon={Scale} title="Verdict vs previous" sub="Better, worse or the same as the iteration before, by the rule written before the run."
           moreLabel="every measure, seed by seed"
           more={<>
             <Mod id="vsBaseline"><VsBaseline d={d} /></Mod>
@@ -1178,8 +1180,8 @@ function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: Si
           <VerdictHeader d={d} it={it} />
           {hasModule(it, 'featureNeeds') && <TopNeedLine d={d} />}
           <Mod id="changes"><IterationChangesBlock d={d} /></Mod>
-        </ResultGroup>
-        <ResultGroup id="people" icon={Users} title="People’s outcomes" sub="Who reached the goal, how they felt, safety pauses, who stopped"
+        </SimSection>
+        <SimSection id="people" icon={Users} title="People’s outcomes" sub="Who reached the goal, how they felt, who was paused for safety and who stopped."
           moreLabel="goals, exchanges, safety"
           more={<>
             <Mod id="goals"><GoalsVsRun d={d} /></Mod>
@@ -1188,20 +1190,20 @@ function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: Si
           </>}>
           <RealityNote d={d} />
           <Mod id="outcomes">
-            <div className="grid gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]" aria-label="Iteration summary">
+            <div className={`${SIM_CARD} grid gap-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]`} aria-label="Iteration summary">
               <div className="min-w-0">
-                <h3 className="mb-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">{iterationLabel} · outcome of 10 people</h3>
+                <h3 className={`mb-12 ${SIM_H3}`}>Outcome of the 10 people <span className="text-13 font-normal text-adm-muted">· {iterationLabel}</span></h3>
                 <OutcomeBar d={d} onPick={(id) => pick(id)} />
               </div>
               <div className="min-w-0">
-                <h3 className="mb-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">What we learnt</h3>
+                <h3 className={`mb-12 ${SIM_H3}`}>What we learnt</h3>
                 <Learnt d={d} onCite={(id, ch) => pick(id, ch)} />
               </div>
             </div>
           </Mod>
           <Mod id="values"><IterationValues d={d} only={PEOPLE_VALUES} /></Mod>
-        </ResultGroup>
-        <ResultGroup id="ai" icon={Bot} title="How the AI performed" sub="Goal score against its own forecast, predictions, picks, agents"
+        </SimSection>
+        <SimSection id="ai" icon={Bot} title="How the AI performed" sub="How its forecasts and picks did against what really happened in the run."
           moreLabel="predictions, learning, agents, data sources"
           more={<>
             <Mod id="predictions"><Predictions d={d} /></Mod>
@@ -1212,41 +1214,47 @@ function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: Si
           </>}>
           <Mod id="values"><IterationValues d={d} only={AI_VALUES} /></Mod>
           <Mod id="scoreCost"><ScoreAndCost d={d} r={loop} onPick={(id) => pick(id)} part="score" /></Mod>
-        </ResultGroup>
-        <ResultGroup id="needs" icon={ListChecks} title="Feature needs" sub="What the run shows is needed or must be built (proposals)">
+        </SimSection>
+        <SimSection id="needs" icon={ListChecks} title="Feature needs" sub="What the run shows the product needs or should build. Proposals only.">
           <Mod id="featureNeeds"><FeatureNeeds d={d} /></Mod>
-        </ResultGroup>
-        <ResultGroup id="cost" icon={Coins} title="Cost" sub="AI cost per chapter and per StateFlip (an estimate)"
+        </SimSection>
+        <SimSection id="cost" icon={Coins} title="Cost" sub="AI cost per chapter and per StateFlip. An estimate."
           moreLabel="every cost tile, per person"
           more={<Mod id="scoreCost"><ScoreAndCost d={d} r={loop} onPick={(id) => pick(id)} part="cost" /></Mod>}>
           <Mod id="values"><IterationValues d={d} only={COST_VALUES} /></Mod>
-        </ResultGroup>
-        <ResultGroup id="caveats" icon={CircleAlert} title="Caveats" sub="What these numbers are, and are not">
+        </SimSection>
+        <SimSection id="caveats" icon={CircleAlert} title="Caveats" sub="What these numbers are, and what they are not.">
           <Caveats d={d} it={it} />
-        </ResultGroup>
+        </SimSection>
       </div>
     )}
     {tab === 'simulation' && tabMeasured(it, tab) && (
-      <div className="mt-16 space-y-16">
-        <section aria-label="Personas and their chats" className="grid gap-16 lg:grid-cols-[260px_minmax(0,1fr)]">
-          <aside className="lg:sticky lg:top-[calc(var(--staging-bar,0px)+16px)] lg:self-start">
-            <PersonaList d={d} selected={p.id} onSelect={(id) => pick(id)} />
-          </aside>
-          <div ref={detailRef} className="min-w-0 scroll-mt-[calc(var(--staging-bar,0px)+16px)] space-y-12 rounded-12 border border-adm-line bg-adm-surface p-14">
-            <PersonaDetail key={`${p.id}-${sel.nonce}`} d={d} p={p} startCh={sel.ch} view={view} setView={setView} />
+      <div className={SIM_TAB}>
+        <SimSection id="chats" icon={Users} title="People and their chats" sub="Pick a person, then replay their chat chapter by chapter." label="Personas and their chats">
+          <div className="grid min-w-0 gap-20 lg:grid-cols-[260px_minmax(0,1fr)]">
+            <aside className="lg:sticky lg:top-[calc(var(--staging-bar,0px)+16px)] lg:self-start">
+              <PersonaList d={d} selected={p.id} onSelect={(id) => pick(id)} />
+            </aside>
+            <div ref={detailRef} className="flex min-w-0 scroll-mt-[calc(var(--staging-bar,0px)+16px)] flex-col gap-16 rounded-12 border border-adm-line bg-adm-surface px-16 py-16 lg:px-20">
+              <PersonaDetail key={`${p.id}-${sel.nonce}`} d={d} p={p} startCh={sel.ch} view={view} setView={setView} />
+            </div>
           </div>
-        </section>
-        <section aria-label="Log and graph" className="grid gap-16 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-          <Mod id="realtimeLog"><RealtimeLog key={p.id} d={d} p={p} onChapter={onLog} /></Mod>
-          <Mod id="agentGraph"><AgentGraph p={p} ch={logCh} /></Mod>
-        </section>
-        <Mod id="wellnessMap"><SessionWellnessMap p={p} moments={moments} upTo={logCh} shown={hasLog ? logMoments : undefined} /></Mod>
-        <Mod id="aiIdeas"><AiIdeas ideas={personaIdeas(p, moments)} title={`The AI’s own ideas · ${p.name}`} /></Mod>
-        <HowBuilt d={d} p={p} />
+        </SimSection>
+        <SimSection id="moments" icon={Activity} title={`What happened, moment by moment · ${p.name}`} sub="The real-time log, the agents behind each moment, the wellness map and the AI’s own ideas.">
+          <div role="group" className="grid min-w-0 gap-16 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]" aria-label="Log and graph">
+            <Mod id="realtimeLog"><RealtimeLog key={p.id} d={d} p={p} onChapter={onLog} /></Mod>
+            <Mod id="agentGraph"><AgentGraph p={p} ch={logCh} /></Mod>
+          </div>
+          <Mod id="wellnessMap"><SessionWellnessMap p={p} moments={moments} upTo={logCh} shown={hasLog ? logMoments : undefined} /></Mod>
+          <Mod id="aiIdeas"><AiIdeas ideas={personaIdeas(p, moments)} title={`The AI’s own ideas · ${p.name}`} /></Mod>
+        </SimSection>
+        <SimSection id="built" icon={Hammer} title="How this was built" sub="What is real, simulated or assumed, and how chapters and actions were mapped.">
+          <HowBuilt d={d} p={p} />
+        </SimSection>
       </div>
     )}
     {tab === 'learning' && tabMeasured(it, tab) && <LearningTab d={d} load={it.variant} />}
-    {tab === 'data' && tabMeasured(it, tab) && <div className="space-y-16"><Mod id="lifeEvents"><LifeEvents d={d} /></Mod><DataUsed d={d} /></div>}
+    {tab === 'data' && tabMeasured(it, tab) && <DataUsed d={d} life={<Mod id="lifeEvents"><LifeEvents d={d} /></Mod>} />}
     {tab === 'math' && tabMeasured(it, tab) && <LoopMathTab />}
     {tab === 'next' && tabMeasured(it, tab) && <NextIteration d={d} r={loop} id={it.id}>{d.iteration && <IdeasVsBaseline d={d} />}<Mod id="featureNeeds"><NeedProposals d={d} /></Mod></NextIteration>}
     </div>

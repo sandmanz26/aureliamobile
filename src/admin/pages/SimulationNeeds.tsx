@@ -1,11 +1,13 @@
 import {
-  ArrowRight, BellRing, Bot, Calendar, ChevronDown, CircleDashed, Coins, Database, FlaskConical, Hand, HeartPulse, Layers, Library, ListChecks,
+  ArrowRight, BellRing, Bot, Calendar, CircleDashed, Coins, Database, FlaskConical, Hand, HeartPulse, Layers, Library, ListChecks,
   MessageCircleQuestionMark, PenTool, Hammer, Repeat, Search, ShieldAlert, Stethoscope, Users, Watch, type LucideIcon,
 } from 'lucide-react'
 import { useMemo } from 'react'
 import { FROM_SIMULATION, PRIORITY_TIP, SEVERITY_LABEL, featureNeeds, needsSummary, type FeatureNeed, type FeatureNeedsReport, type NeedMetric, type NeedStatus, type NeedStep } from '../data/simulation/featureNeeds'
 import type { SimData } from '../data/simulation/simulation'
 import { InfoTip } from './SimulationInfoTip'
+import { Disclosure } from './SimulationSection'
+import { SIM_H3, SIM_H4 } from './simulationUi'
 
 /**
  * Simulation Board → Results → Feature needs (U314, J421): what the run shows is needed or must be built, from
@@ -51,10 +53,10 @@ function NeedCard({ n, rank }: { n: FeatureNeed; rank: number }) {
   const I = NEED_ICON[n.id] ?? ListChecks
   const S = STEP_ICON[n.step]
   return (
-    <li className="flex min-w-0 flex-col gap-6 rounded-8 border border-adm-line bg-adm-surface px-12 py-10" data-sim-need={n.id}>
-      <div className="flex min-w-0 items-start gap-8">
+    <li className="flex min-w-0 flex-col gap-10 rounded-12 border border-adm-line bg-adm-surface px-16 py-14" data-sim-need={n.id}>
+      <div className="flex min-w-0 items-start gap-10">
         <span className={`inline-flex size-28 shrink-0 items-center justify-center rounded-full ${rank === 0 ? 'bg-adm-brand-soft text-adm-brand-ink' : 'bg-adm-hover text-adm-ink-2'}`}><I size={14} aria-hidden="true" /></span>
-        <p className="min-w-0 flex-1 text-13 font-semibold leading-snug text-adm-ink">{n.name}</p>
+        <h3 className={`min-w-0 flex-1 ${SIM_H4} pt-4`}>{n.name}</h3>
         <NeedTip n={n} />
       </div>
       <div className="flex flex-wrap items-center gap-6 text-11">
@@ -62,7 +64,7 @@ function NeedCard({ n, rank }: { n: FeatureNeed; rank: number }) {
         <span className="inline-flex items-center gap-4 rounded-full bg-adm-hover px-8 py-1 font-semibold tabular-nums text-adm-ink" data-sim-need-priority={n.priority}>Priority {n.priority}</span>
         <span className="text-adm-muted">{n.confidence} confidence</span>
       </div>
-      <p className="text-12 leading-snug text-adm-ink-2">{n.line}</p>
+      <p className="text-12 leading-[1.5] text-adm-ink-2">{n.line}</p>
       <div className="mt-auto flex flex-wrap items-center gap-6 text-11">
         {n.metrics.map((m) => { const M = METRIC_ICON[m]; return <span key={m} className="inline-flex items-center gap-4 rounded-full border border-adm-line px-6 py-1 text-adm-ink-2" data-sim-need-metric={m}><M size={11} aria-hidden="true" /> {m}</span> })}
         <span className="inline-flex items-center gap-4 text-adm-muted"><ArrowRight size={11} aria-hidden="true" /><S size={11} aria-hidden="true" /> {n.step}</span>
@@ -74,7 +76,7 @@ function NeedCard({ n, rank }: { n: FeatureNeed; rank: number }) {
 function Summary({ r }: { r: FeatureNeedsReport }) {
   const m = r.messages.byIntent
   return (
-    <div className="flex flex-wrap items-center gap-x-8 gap-y-4 text-12">
+    <div className="flex flex-wrap items-center gap-x-10 gap-y-6 text-13">
       <p className="font-semibold text-adm-ink" data-sim-needs-summary>{needsSummary(r)}</p>
       <span className="inline-flex items-center gap-4 rounded-full border border-adm-line bg-adm-hover px-8 py-1 text-11 text-adm-ink-2"><FlaskConical size={11} aria-hidden="true" /> {FROM_SIMULATION}</span>
       <InfoTip label="How feature needs are found">
@@ -92,25 +94,20 @@ export function FeatureNeeds({ d }: { d: SimData }) {
   const r = useFeatureNeeds(d)
   const top = r.needs.slice(0, 5), rest = r.needs.slice(5)
   return (
-    <div className="min-w-0 space-y-10" data-sim-needs={r.needs.length}>
+    <div className="flex min-w-0 flex-col gap-16" data-sim-needs={r.needs.length}>
       <Summary r={r} />
-      <ol className="grid min-w-0 gap-8 sm:grid-cols-2 xl:grid-cols-3" aria-label="Top feature needs">
+      <ol className="grid min-w-0 gap-16 sm:grid-cols-2 xl:grid-cols-3" aria-label="Top feature needs">
         {top.map((n, i) => <NeedCard key={n.id} n={n} rank={i} />)}
       </ol>
       {(rest.length > 0 || r.checked.length > 0) && (
-        <details className="group min-w-0 rounded-8 border border-adm-line bg-adm-surface" data-sim-needs-all>
-          <summary className="flex cursor-pointer list-none items-center gap-6 px-12 py-8 text-12 font-semibold text-adm-ink-2 hover:text-adm-ink focus-visible:outline-2 focus-visible:outline-adm-s1 [&::-webkit-details-marker]:hidden">
-            <ChevronDown size={13} aria-hidden="true" className="transition-transform group-open:rotate-180" /> See all · {rest.length} more{r.checked.length ? `, ${r.checked.length} checked with no evidence` : ''}
-          </summary>
-          <div className="min-w-0 space-y-10 border-t border-adm-line px-12 pb-12 pt-12">
-            {rest.length > 0 && <ol className="grid min-w-0 gap-8 sm:grid-cols-2 xl:grid-cols-3">{rest.map((n, i) => <NeedCard key={n.id} n={n} rank={i + 5} />)}</ol>}
+        <Disclosure label={`See all · ${rest.length} more${r.checked.length ? `, ${r.checked.length} checked with no evidence` : ''}`} data={{ 'data-sim-needs-all': '' }} inner="flex min-w-0 flex-col gap-16">
+            {rest.length > 0 && <ol className="grid min-w-0 gap-16 sm:grid-cols-2 xl:grid-cols-3">{rest.map((n, i) => <NeedCard key={n.id} n={n} rank={i + 5} />)}</ol>}
             {r.checked.length > 0 && (
-              <ul className="space-y-2 text-12 text-adm-muted" data-sim-needs-checked>
+              <ul className="flex flex-col gap-6 text-12 text-adm-muted" data-sim-needs-checked>
                 {r.checked.map((c) => <li key={c.id} className="flex items-center gap-6"><CircleDashed size={12} aria-hidden="true" /> {c.name} · {c.why}</li>)}
               </ul>
             )}
-          </div>
-        </details>
+        </Disclosure>
       )}
     </div>
   )
@@ -122,7 +119,7 @@ export function TopNeedLine({ d }: { d: SimData }) {
   const n = r.needs[0]
   if (!n) return null
   return (
-    <p className="flex flex-wrap items-center gap-x-6 gap-y-2 text-12 text-adm-ink-2" data-sim-top-need={n.id}>
+    <p className="flex flex-wrap items-center gap-x-8 gap-y-4 text-13 text-adm-ink-2" data-sim-top-need={n.id}>
       <Layers size={12} aria-hidden="true" className="text-adm-muted" />
       <span>Top feature need:</span>
       <a href="#sim-group-needs" className="font-semibold text-adm-ink underline decoration-adm-line underline-offset-2 hover:decoration-adm-ink">{n.name}</a>
@@ -138,22 +135,23 @@ export function NeedProposals({ d }: { d: SimData }) {
   const top = r.needs.slice(0, 5)
   if (!top.length) return null
   return (
-    <section aria-label="Feature needs as proposals" className="min-w-0" data-sim-next-needs>
-      <h2 className="flex items-center gap-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted"><Layers size={12} aria-hidden="true" /> Feature needs · proposals for the plan
+    <section aria-label="Feature needs as proposals" className="flex min-w-0 flex-col gap-12" data-sim-next-needs>
+      <h3 className={SIM_H3}><Layers size={15} aria-hidden="true" /> What the product needs · top {top.length}
         <InfoTip label="Feature needs as proposals">The top needs from this iteration’s Results, by the pre-written priority. Proposals only: a person decides what is built and when; safety needs go to the clinical lead first. {FROM_SIMULATION}.</InfoTip>
-      </h2>
-      <ol className="mt-8 grid gap-8 lg:grid-cols-2">
+      </h3>
+      <ol className="grid gap-16 lg:grid-cols-2">
         {top.map((n, i) => {
           const I = NEED_ICON[n.id] ?? ListChecks
           const S = STEP_ICON[n.step]
           return (
-            <li key={n.id} className="flex min-w-0 items-start gap-10 rounded-8 border border-adm-line bg-adm-surface px-12 py-10" data-sim-next-need={n.id}>
+            <li key={n.id} className="flex min-w-0 items-start gap-12 rounded-12 border border-adm-line bg-adm-surface px-16 py-14" data-sim-next-need={n.id}>
               <span className={`inline-flex size-28 shrink-0 items-center justify-center rounded-full ${i === 0 ? 'bg-adm-s1/15 text-adm-info-ink' : 'bg-adm-hover text-adm-ink-2'}`}><I size={14} aria-hidden="true" /></span>
               <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-6 text-13 font-semibold text-adm-ink">{n.name}<NeedTip n={n} /></span>
-                <span className="mt-2 block text-12 text-adm-ink-2">{n.line}</span>
+                <h4 className={SIM_H4}>{n.name}<NeedTip n={n} /></h4>
+                <span className="mt-4 block text-12 leading-[1.5] text-adm-ink-2">{n.line}</span>
+                <span className="mt-8 flex items-center gap-8 sm:hidden"><StatusPill s={n.status} /><span className="inline-flex items-center gap-4 text-11 text-adm-muted"><S size={11} aria-hidden="true" /> {n.step}</span></span>
               </span>
-              <span className="flex shrink-0 flex-col items-end gap-4">
+              <span className="hidden shrink-0 flex-col items-end gap-4 sm:flex">
                 <StatusPill s={n.status} />
                 <span className="inline-flex items-center gap-4 text-11 text-adm-muted"><S size={11} aria-hidden="true" /> {n.step}</span>
               </span>

@@ -4,6 +4,7 @@ import { valuesOnBoard, type ValueIcon } from '../data/simulation/iterationValue
 import { DEFAULT_ITERATION, ITERATIONS, MODULES, hasModule, iterationById, type ChangeIcon, type IterationEntry, type ModuleId, type SimData } from '../data/simulation/simulation'
 import { InfoTip } from './SimulationInfoTip'
 import { Attempts } from './SimulationVerdict'
+import { SIM_CARD, SIM_LABEL, SIM_TILE } from './simulationUi'
 
 /**
  * Simulation Board (U309, J415): the board renders from the iteration registry (simulation.ts ITERATIONS). A section is
@@ -43,20 +44,20 @@ export function IterationValues({ d, only }: { d: SimData; only?: string[] }) {
   const vals = useMemo(() => { const all = valuesOnBoard(ITERATIONS.map((x) => x.values)); return only ? only.map((id) => all.find((v) => v.id === id)).filter((v): v is (typeof all)[number] => !!v) : all }, [only])
   const read = useMemo(() => new Map(vals.filter((v) => it.values.includes(v.id)).map((v) => [v.id, v.read(d)])), [vals, it, d])
   return (
-    <section aria-label="Iteration values" className={`grid grid-cols-2 gap-8 ${vals.length <= 3 ? 'md:grid-cols-3' : 'lg:grid-cols-3 xl:grid-cols-5'}`} data-sim-values>
+    <section aria-label="Iteration values" className={`grid grid-cols-2 gap-12 ${vals.length <= 3 ? 'md:grid-cols-3' : 'lg:grid-cols-3 xl:grid-cols-5'}`} data-sim-values>
       {vals.map((v) => {
         const Icon = VALUE_ICON[v.icon]
         const r = read.get(v.id)
         return (
-          <div key={v.id} className="min-w-0 rounded-8 border border-adm-line bg-adm-surface px-12 py-10" data-sim-value={v.id}>
-            <p className="flex items-center gap-6 text-11 font-semibold uppercase tracking-[0.06em] text-adm-muted"><Icon size={12} aria-hidden="true" /> {v.label}<InfoTip label={v.label}>{v.tip} Added in {v.since}.</InfoTip></p>
+          <div key={v.id} className={`${SIM_TILE} flex min-w-0 flex-col gap-8`} data-sim-value={v.id}>
+            <p className={SIM_LABEL}><Icon size={12} aria-hidden="true" /> {v.label}<InfoTip label={v.label}>{v.tip} Added in {v.since}.</InfoTip></p>
             {r ? (
               <>
-                <p className="mt-4 text-[26px] font-semibold leading-none tabular-nums text-adm-ink">{r.value}</p>
-                {r.sub && <p className="mt-4 text-11 text-adm-muted">{r.sub}</p>}
+                <p className="text-[26px] font-semibold leading-none tabular-nums tracking-[-0.02em] text-adm-ink">{r.value}</p>
+                {r.sub && <p className="text-12 leading-[1.45] text-adm-muted">{r.sub}</p>}
               </>
             ) : (
-              <p className="mt-6 flex items-center gap-4 text-12 text-adm-muted"><CircleDashed size={12} aria-hidden="true" /> not measured in this iteration</p>
+              <p className="flex items-center gap-4 text-12 text-adm-muted"><CircleDashed size={12} aria-hidden="true" /> not measured in this iteration</p>
             )}
           </div>
         )
@@ -79,7 +80,7 @@ const CHANGE_ICON: Record<ChangeIcon, LucideIcon> = { change: SquarePen, module:
 export function IterationChangesBlock({ d }: { d?: SimData } = {}) {
   const it = useIteration()
   const c = it.changes
-  const head = 'flex items-center gap-6 text-11 font-semibold uppercase tracking-[0.06em] text-adm-muted'
+  const head = SIM_LABEL
   if (c.baseline) {
     return (
       <section aria-label="Changes" className="flex items-center gap-8 rounded-8 border border-adm-line bg-adm-surface px-12 py-8 text-12 text-adm-ink-2" data-sim-changes="baseline">
@@ -89,22 +90,22 @@ export function IterationChangesBlock({ d }: { d?: SimData } = {}) {
   }
   const Line = ({ l }: { l: { icon: ChangeIcon; text: string; tip: string } }) => {
     const I = CHANGE_ICON[l.icon]
-    return <li className="flex items-start gap-6 text-13 text-adm-ink" data-sim-change-line><I size={13} aria-hidden="true" className="mt-2 shrink-0 text-adm-muted" /><span className="min-w-0">{l.text}<InfoTip label={l.text}>{l.tip}</InfoTip></span></li>
+    return <li className="flex items-start gap-8 text-13 leading-[1.5] text-adm-ink" data-sim-change-line><I size={13} aria-hidden="true" className="mt-3 shrink-0 text-adm-muted" /><span className="min-w-0">{l.text}<span className="ml-4 inline-flex align-middle"><InfoTip label={l.text}>{l.tip}</InfoTip></span></span></li>
   }
   return (
-    <section aria-label="Changes" className="grid gap-12 rounded-8 border border-adm-line bg-adm-surface px-12 py-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1.2fr)_minmax(0,1fr)]" data-sim-changes>
+    <section aria-label="Changes" className={`${SIM_CARD} grid gap-20 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1.2fr)_minmax(0,1fr)]`} data-sim-changes>
       {d && <div className="min-w-0 lg:col-span-3"><Attempts d={d} /></div>}
       <div className="min-w-0">
         <p className={head}><SquarePen size={12} aria-hidden="true" /> Changed vs {iterationById(c.against)?.label ?? c.against}</p>
-        <ul className="mt-6 space-y-4">{c.changed.map((l) => <Line key={l.text} l={l} />)}</ul>
+        <ul className="mt-10 flex flex-col gap-8">{c.changed.map((l) => <Line key={l.text} l={l} />)}</ul>
       </div>
       <div className="min-w-0">
         <p className={head}><Plus size={12} aria-hidden="true" /> Added to the board</p>
-        <ul className="mt-6 space-y-4">{c.added.map((l) => <Line key={l.text} l={l} />)}</ul>
+        <ul className="mt-10 flex flex-col gap-8">{c.added.map((l) => <Line key={l.text} l={l} />)}</ul>
       </div>
       <div className="min-w-0">
         <p className={head}><Equal size={12} aria-hidden="true" /> Same</p>
-        <p className="mt-6 flex flex-wrap gap-4">{c.same.map((x) => <span key={x} className="rounded-full bg-adm-hover px-8 py-1 text-11 text-adm-ink-2">{x}</span>)}</p>
+        <p className="mt-10 flex flex-wrap gap-6">{c.same.map((x) => <span key={x} className="rounded-full bg-adm-hover px-10 py-2 text-11 text-adm-ink-2">{x}</span>)}</p>
       </div>
     </section>
   )

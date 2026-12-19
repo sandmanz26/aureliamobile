@@ -26,6 +26,8 @@ import {
   Image as ImageIcon,
   Activity,
   Watch,
+  LayoutGrid,
+  Ruler,
   X,
   type LucideIcon,
 } from 'lucide-react'
@@ -39,6 +41,8 @@ import { LiveScoreBar, MetricRegistry, PersonaVoices } from './SimulationScore'
 import { Mod } from './SimulationRegistry'
 import { prefersReducedMotion } from '../data/simulation/autoplay'
 import { InfoTip } from './SimulationInfoTip'
+import { SimSection } from './SimulationSection'
+import { SIM_H3, SIM_H4, SIM_LABEL, SIM_TAB, SIM_TILE } from './simulationUi'
 
 /**
  * Simulation Board tabs (U306, J412): Results (what we learnt, what the brain predicted, the run against our
@@ -48,8 +52,8 @@ import { InfoTip } from './SimulationInfoTip'
 
 export { InfoTip }
 
-const HEAD = 'flex items-center gap-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted'
-const CARD = 'rounded-8 border border-adm-line bg-adm-surface px-12 py-10'
+const HEAD = SIM_LABEL
+const CARD = SIM_TILE
 const pct = (x: number) => `${Math.round(x * 100)}%`
 
 const AGENT_ICONS: Record<string, LucideIcon> = {
@@ -84,12 +88,12 @@ export function GoalsVsRun({ d }: { d: SimData }) {
   const rows = useMemo(() => metricsVsTargets(d), [d])
   const met = rows.filter((r) => r.value >= r.target).length
   return (
-    <section aria-label="Against our goals" className="min-w-0">
-      <h2 className={HEAD}>
+    <section aria-label="Against our goals" className="flex min-w-0 flex-col gap-12">
+      <h3 className={SIM_H3}>
         <Target size={12} aria-hidden="true" /> Against our goals · {met} of {rows.length} met
         <InfoTip label="Against our goals">Targets are the closed pilot’s, from Admin → Product goals. Which simulated number stands for each goal is our mapping (ⓘ on each row). Simulated people, so a direction, not a measurement.</InfoTip>
-      </h2>
-      <ul className="mt-8 grid gap-8 sm:grid-cols-2 xl:grid-cols-3">
+      </h3>
+      <ul className="grid gap-12 sm:grid-cols-2 xl:grid-cols-3">
         {rows.map((r) => {
           const ok = r.value >= r.target
           const max = r.unit === 'share' ? 1 : Math.max(r.target, r.value) * 1.25
@@ -210,28 +214,28 @@ export function Predictions({ d }: { d: SimData }) {
   const better = loop.brier < baseline.brier
   const agents = [...r.byAgent].sort((a, b) => a.s.brier - b.s.brier)
   return (
-    <section aria-label="What the brain predicted" className="space-y-12" data-sim-predictions>
-      <h2 className={HEAD}>
+    <section aria-label="What the brain predicted" className="flex min-w-0 flex-col gap-16" data-sim-predictions>
+      <h3 className={SIM_H3}>
         <Brain size={12} aria-hidden="true" /> What the brain predicted
         <InfoTip label="What the brain predicted">Before every moment the brain guesses what the person will do, from only what it knows: a starting guess for everyone, then this person’s own past answers. The person’s real choice comes from their own traits and dice, never from the guess. Afterwards it scores itself and updates its guess for next time. It only measures: no choice on the board changed.</InfoTip>
-      </h2>
-      <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
+      </h3>
+      <div className="grid gap-12 sm:grid-cols-2 xl:grid-cols-4">
         <Tile icon={Target} label="Right calls" value={pct(loop.hit)} sub={<>static guess {pct(baseline.hit)}</>} tip={<>Of {loop.n} predictions, the share where the brain’s yes/no call (50% or more = yes) matched what happened.</>} />
         <Tile icon={Gauge} label="Error (Brier)" value={loop.brier.toFixed(3)} tone={better ? 'text-adm-good-ink' : 'text-adm-critical-ink'} sub={<>static {baseline.brier.toFixed(3)} · coin 0.250</>} tip={<>Average of (prediction − what happened)². 0 is perfect, 0.25 is a coin flip at 50%. With the loop {loop.brier} vs {baseline.brier} with the same starting guess every time.</>} />
         <Tile icon={Activity} label="Mood guess off by" value={loop.moodMae === null ? '–' : `${loop.moodMae}`} sub={<>points (0–10) · static {baseline.moodMae}</>} tip={<>Mean absolute error of the expected mood change (after − before), over {loop.moodN} answered check-ins. Here the loop does slightly worse than the fixed +{MOOD_PRIOR} guess: these people’s mood changes are close to that guess, and early check-ins pull the estimate around.</>} />
         <Tile icon={ListChecks} label="Predictions" value={`${loop.n}`} sub={<>predicted {pct(loop.meanP)} · happened {pct(loop.rate)}</>} tip={<>Every question asked, chapter offered, check-in and change sheet, across 10 people. Repeats in merged chapters are left out (no new choice).</>} />
       </div>
-      <div className="grid gap-12 lg:grid-cols-3">
+      <div className="grid gap-16 lg:grid-cols-3">
         <div className={CARD}>
-          <p className={HEAD}>Calibration<InfoTip label="Calibration">Predictions grouped by how sure the brain was. A dot on the dashed line means “when it said 70%, it happened 70% of the time”. Dot size = how many predictions.</InfoTip></p>
+          <h4 className={SIM_H4}>Calibration<InfoTip label="Calibration">Predictions grouped by how sure the brain was. A dot on the dashed line means “when it said 70%, it happened 70% of the time”. Dot size = how many predictions.</InfoTip></h4>
           <div className="mt-8"><CalibrationChart r={r} /></div>
         </div>
         <div className={CARD}>
-          <p className={HEAD}>Does it learn?<InfoTip label="Does it learn?">Error per five chapters. The blue line uses the loop (each person’s own past); the grey one is the same starting guess every time. Below grey = the loop helps.</InfoTip></p>
+          <h4 className={SIM_H4}>Does it learn?<InfoTip label="Does it learn?">Error per five chapters. The blue line uses the loop (each person’s own past); the grey one is the same starting guess every time. Below grey = the loop helps.</InfoTip></h4>
           <div className="mt-8"><LearningChart r={r} /></div>
         </div>
         <div className={CARD}>
-          <p className={HEAD}>Right calls by moment<InfoTip label="Right calls by moment">Blue bar = with the loop; grey tick = static guess. The number after the dot is how many predictions.</InfoTip></p>
+          <h4 className={SIM_H4}>Right calls by moment<InfoTip label="Right calls by moment">Blue bar = with the loop; grey tick = static guess. The number after the dot is how many predictions.</InfoTip></h4>
           <div className="mt-8"><KindBars r={r} /></div>
           <p className="mt-10 flex flex-wrap items-center gap-4 text-11 text-adm-muted">
             Best agent: <b className="text-adm-ink">{agents[0]?.key}</b> · hardest: <b className="text-adm-ink">{agents.at(-1)?.key}</b>
@@ -283,10 +287,10 @@ export function RealtimeLog({ d, p, onChapter }: { d: SimData; p: Persona; onCha
   return (
     <section aria-label="Real-time log" className={`${CARD} min-w-0`} data-sim-log>
       <div className="flex flex-wrap items-center justify-between gap-8">
-        <p className={HEAD}>
-          <ScrollText size={12} aria-hidden="true" /> Real-time log · {p.name} · both ways
+        <h3 className={SIM_H3}>
+          <ScrollText size={15} aria-hidden="true" /> Real-time log · {p.name} · both ways
           <InfoTip label="Real-time log">Both sides, in order: what the AI did (insight made, uplift such as an AKP swapped, a reminder moved, a chapter shortened or a change sheet built, coach messages, builds), then what {p.name} did. Only {p.name}’s moments are scored, against the brain’s forecast: green +, red −. AI rows score 0 (grey): the reaction after them carries the score, and we do not credit the AI with it (that would claim cause).</InfoTip>
-        </p>
+        </h3>
         <div className="flex items-center gap-8 text-12 text-adm-ink-2">
           <span className="tabular-nums" data-sim-log-count>{shown}/{rows.length} · <b className="text-adm-ink">{users.length ? pct(hits / users.length) : '–'}</b> right</span>
           <button type="button" onClick={() => (done ? (setShown(1), setPlaying(true)) : setPlaying((x) => !x))} aria-label={playing && !done ? 'Pause log' : 'Play log'} className="inline-flex size-28 items-center justify-center rounded-8 border border-adm-line hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-adm-s1">
@@ -412,10 +416,10 @@ export function AgentGraph({ p, ch }: { p: Persona; ch: number }) {
   const spoke = new Set(f.agents)
   return (
     <section aria-label="Agent graph" className={`${CARD} min-w-0`} data-sim-graph>
-      <p className={HEAD}>
-        <Route size={12} aria-hidden="true" /> Graph · chapter {c.n} · {f.handoffs} handoffs
+      <h3 className={SIM_H3}>
+        <Route size={15} aria-hidden="true" /> Agent graph · chapter {c.n} · {f.handoffs} handoffs
         <InfoTip label="Graph">Who takes the turn after whom in this chapter, in order: the coach and the agents behind it (repeats folded). Builds come from AKP & Lego and Audio & Cache when the chapter is played. Follows the log. The harness (running the real agents on this graph) is later: not built.</InfoTip>
-      </p>
+      </h3>
       <ol className="mt-8 flex flex-wrap items-center gap-4 text-11">
         {f.agents.map((a, i) => {
           const A = AGENT_ICONS[a] ?? MessageCircle
@@ -444,7 +448,7 @@ const SOURCE_ICON: Record<string, LucideIcon> = { 'apple-health': Watch, 'health
 const SOURCE_NAME: Record<string, string> = { 'apple-health': 'Apple Health', 'health-connect': 'Health Connect', garmin: 'Garmin Connect', todoist: 'Todoist', 'google-calendar': 'Google Calendar' }
 const DIM_ICON: Record<Dim, LucideIcon> = { Script: ScrollText, Voice: Mic, Music: Music, Image: ImageIcon }
 
-export function DataUsed({ d }: { d: SimData }) {
+export function DataUsed({ d, life }: { d: SimData; life?: ReactNode }) {
   const table = d.dataSources?.table ?? {}
   const sourceIds = [...new Set(Object.values(table).flatMap((x) => Object.keys(x.consent)))]
   const plans = Object.values(d.plans)
@@ -455,8 +459,9 @@ export function DataUsed({ d }: { d: SimData }) {
   const th = 'px-8 py-6 text-left text-11 font-semibold uppercase tracking-[0.06em] text-adm-muted'
   const td = 'px-8 py-6 align-top'
   return (
-    <div className="mt-16 space-y-16" data-sim-dataused>
-      <div className="grid gap-8 sm:grid-cols-3 xl:grid-cols-6">
+    <div className={SIM_TAB} data-sim-dataused>
+      <SimSection id="glance" icon={LayoutGrid} title="The run at a glance" sub="What this simulation was made of.">
+      <div className="grid gap-12 sm:grid-cols-3 xl:grid-cols-6">
         <Tile icon={Users} label="Personas" value={`${d.personas.length}`} sub="made-up people" />
         <Tile icon={Database} label="Data sources" value={`${sourceIds.length}`} sub="connected, simulated" />
         <Tile icon={Route} label="Brain plans" value={`${plans.length}`} sub="one per bad state" />
@@ -464,10 +469,12 @@ export function DataUsed({ d }: { d: SimData }) {
         <Tile icon={Blocks} label="AKPs" value={`${akps.size}`} sub="used in chapters" />
         <Tile icon={Dices} label="Seed" value="iter1" sub="same run every time" tip="Every reply, play and check-in is a seeded roll on the persona’s own traits. Rerunning gives the same file byte for byte (generator --check)." />
       </div>
+      </SimSection>
 
-      <section aria-label="Personas used" className="min-w-0">
-        <h2 className={HEAD}><Users size={12} aria-hidden="true" /> Personas</h2>
-        <div className="mt-8 overflow-x-auto rounded-8 border border-adm-line bg-adm-surface">
+      <SimSection id="people-used" icon={Users} title="The people" sub="Who the 10 made-up people are, how they type, and what happens in their lives.">
+      <section aria-label="Personas used" className="flex min-w-0 flex-col gap-12">
+        <h3 className={SIM_H3}><Users size={15} aria-hidden="true" /> Personas</h3>
+        <div className="overflow-x-auto rounded-12 border border-adm-line bg-adm-surface">
           <table className="w-full min-w-[820px] text-12">
             <thead className="border-b border-adm-line"><tr><th className={th}>Person</th><th className={th}>Bad state</th><th className={th}>Voice</th><th className={th}>Traits</th><th className={th}>Sources</th><th className={th}>Plan</th></tr></thead>
             <tbody>
@@ -495,13 +502,14 @@ export function DataUsed({ d }: { d: SimData }) {
       </section>
 
       <Mod id="personaVoice"><PersonaVoices d={d} /></Mod>
+      {life}
+      </SimSection>
 
-      <Mod id="metricRegistry"><MetricRegistry /></Mod>
-
-      <div className="grid gap-16 lg:grid-cols-2">
-        <section aria-label="Data sources used" className="min-w-0">
-          <h2 className={HEAD}><Database size={12} aria-hidden="true" /> Data sources<InfoTip label="Data sources">Which person has which source is our assumption, read from their story. Every signal is simulated. Open a source for what it lets the brain do and its impact on AKPs and wellness.</InfoTip></h2>
-          <ul className="mt-8 grid gap-8 sm:grid-cols-2">
+      <SimSection id="inputs" icon={Database} title="Data, plans and practices" sub="The data sources, the AI’s plans, the playbook and the practices the chapters used.">
+      <div className="grid gap-24 lg:grid-cols-2">
+        <section aria-label="Data sources used" className="flex min-w-0 flex-col gap-12">
+          <h3 className={SIM_H3}><Database size={15} aria-hidden="true" /> Data sources<InfoTip label="Data sources">Which person has which source is our assumption, read from their story. Every signal is simulated. Open a source for what it lets the brain do and its impact on AKPs and wellness.</InfoTip></h3>
+          <ul className="grid gap-12 sm:grid-cols-2">
             {sourceIds.map((id) => {
               const I = SOURCE_ICON[id] ?? Database
               const users = d.personas.filter((p) => p.consent && id in p.consent)
@@ -521,11 +529,11 @@ export function DataUsed({ d }: { d: SimData }) {
             })}
           </ul>
         </section>
-        <section aria-label="Brain plans used" className="min-w-0">
-          <h2 className={HEAD}><Route size={12} aria-hidden="true" /> Brain plans (StateFlips)</h2>
-          <ul className="mt-8 space-y-4 text-12">
+        <section aria-label="Brain plans used" className="flex min-w-0 flex-col gap-12">
+          <h3 className={SIM_H3}><Route size={15} aria-hidden="true" /> Brain plans (StateFlips)</h3>
+          <ul className="flex flex-col gap-8 text-12">
             {plans.map((pl) => (
-              <li key={pl.key} className="flex items-center gap-8 rounded-8 border border-adm-line bg-adm-surface px-10 py-6">
+              <li key={pl.key} className="flex items-center gap-8 rounded-8 border border-adm-line bg-adm-surface px-12 py-8">
                 <span className="min-w-0 flex-1 truncate"><b className="text-adm-ink">{pl.title}</b> <span className="text-adm-muted">· {pl.severity} · {pl.triggerLabel ?? pl.trigger}</span></span>
                 <span className="shrink-0 tabular-nums text-adm-ink-2">{pl.flipChapter} ch</span>
                 <span className="shrink-0 text-adm-muted">{d.personas.filter((p) => p.plan.key === pl.key).map((p) => p.name).join(', ')}</span>
@@ -535,20 +543,20 @@ export function DataUsed({ d }: { d: SimData }) {
         </section>
       </div>
 
-      <div className="grid gap-16 lg:grid-cols-2">
-        <section aria-label="Playbook coverage" className="min-w-0">
-          <h2 className={HEAD}><BookOpen size={12} aria-hidden="true" /> Business-owner playbook · 100 actions<InfoTip label="Playbook coverage">One square per action, in playbook order. Hover for the action, its chapter and how many of the 10 people reached it.</InfoTip></h2>
-          <div className="mt-8 grid grid-cols-[repeat(20,minmax(0,1fr))] gap-2" role="list" aria-label="Actions reached">
+      <div className="grid gap-24 lg:grid-cols-2">
+        <section aria-label="Playbook coverage" className="flex min-w-0 flex-col gap-12">
+          <h3 className={SIM_H3}><BookOpen size={15} aria-hidden="true" /> Business-owner playbook · 100 actions<InfoTip label="Playbook coverage">One square per action, in playbook order. Hover for the action, its chapter and how many of the 10 people reached it.</InfoTip></h3>
+          <div className="grid grid-cols-[repeat(20,minmax(0,1fr))] gap-2" role="list" aria-label="Actions reached">
             {d.coverage.map((c) => {
               const n = c.reached.length
               return <span key={c.id} role="listitem" title={`${c.id} · ch ${c.chapter} · ${c.action} · ${n}/10 reached`} className="aspect-square rounded-2 bg-adm-s1" style={{ opacity: n ? 0.25 + (0.75 * n) / 10 : 0.08 }} />
             })}
           </div>
-          <p className="mt-4 text-11 text-adm-muted">In order, action 001 to 100 · darker = more people reached it</p>
+          <p className="text-11 text-adm-muted">In order, action 001 to 100 · darker = more people reached it</p>
         </section>
-        <section aria-label="AKPs used" className="min-w-0">
-          <h2 className={HEAD}><Blocks size={12} aria-hidden="true" /> AKPs in chapters</h2>
-          <ul className="mt-8 grid grid-cols-2 gap-8 sm:grid-cols-4">
+        <section aria-label="AKPs used" className="flex min-w-0 flex-col gap-12">
+          <h3 className={SIM_H3}><Blocks size={15} aria-hidden="true" /> Practices (AKPs) in chapters</h3>
+          <ul className="grid grid-cols-2 gap-12 sm:grid-cols-4">
             {dims.map((x) => {
               const I = DIM_ICON[x.dim]
               return <li key={x.dim} className={CARD}><p className={HEAD}><I size={12} aria-hidden="true" />{x.dim}</p><p className="mt-4 text-[22px] font-semibold leading-none tabular-nums text-adm-ink">{x.n}</p></li>
@@ -557,9 +565,13 @@ export function DataUsed({ d }: { d: SimData }) {
         </section>
       </div>
 
-      <section aria-label="Rules and assumptions" className="min-w-0">
-        <h2 className={HEAD}><ShieldAlert size={12} aria-hidden="true" /> Rules and assumptions</h2>
-        <ul className="mt-8 grid gap-8 text-12 sm:grid-cols-2 xl:grid-cols-3">
+      </SimSection>
+
+      <SimSection id="rules" icon={Ruler} title="Metrics, rules and assumptions" sub="What the AI brain measures, and the rules and assumptions the run follows.">
+      <Mod id="metricRegistry"><MetricRegistry /></Mod>
+      <section aria-label="Rules and assumptions" className="flex min-w-0 flex-col gap-12">
+        <h3 className={SIM_H3}><ShieldAlert size={15} aria-hidden="true" /> Rules and assumptions</h3>
+        <ul className="grid gap-12 text-12 sm:grid-cols-2 xl:grid-cols-3">
           {RULES.map((r) => (
             <li key={r.t} className={`${CARD} flex items-start gap-8`}>
               <r.icon size={14} className="mt-2 shrink-0 text-adm-muted" aria-hidden="true" />
@@ -570,6 +582,7 @@ export function DataUsed({ d }: { d: SimData }) {
           ))}
         </ul>
       </section>
+      </SimSection>
     </div>
   )
 }
