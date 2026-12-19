@@ -234,7 +234,7 @@ function RichCard({ card }: { card: Card }) {
       <section aria-label={card.title} data-sim-rich="plan" className="u-message mt-8 flex flex-col gap-10 rounded-[20px] border border-[#EFA63C]/50 bg-[#FFF8EC] p-14 text-left">
         <p className="text-[12px] font-medium uppercase leading-[16px] tracking-[0.08em] text-[#8A5A1E]">{card.title}</p>
         <p className="text-[17px] leading-[23px] text-text-primary">From {p.from.toLowerCase()} to {p.to.toLowerCase()}</p>
-        <p className="text-[14px] leading-[20px] text-text-secondary">{p.stage ? `This stage, of ${p.chapters} chapters in all:` : `${p.chapters} short chapters, one a day. First:`}</p>
+        <p className="text-[14px] leading-[20px] text-text-secondary">{p.blocks[0]?.stage ? `${p.chapters} short chapters, one a day, in ${p.blocks.length === 1 ? 'this part' : `${p.blocks.length} parts`}:` : p.stage ? `This stage, of ${p.chapters} chapters in all:` : `${p.chapters} short chapters, one a day. First:`}</p>
         <ol className="flex flex-col gap-4">
           {p.blocks.map((b) => (
             <li key={b.from} className="flex gap-8 text-[14px] leading-[20px] text-text-primary">
