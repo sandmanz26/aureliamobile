@@ -289,6 +289,7 @@ export const MODULES = {
   lifeEvents: { label: 'Life events', tab: 'data', since: 'U311' },
   improvement: { label: 'Improvement test', tab: 'results', since: 'U312' },
   poolDiagnosis: { label: 'AKP pool and diagnosis', tab: 'results', since: 'U312' },
+  featureNeeds: { label: 'Feature needs', tab: 'results', since: 'U314' },
 } as const satisfies Record<string, { label: string; tab: SimTab; since: string }>
 export type ModuleId = keyof typeof MODULES
 export const MODULE_IDS = Object.keys(MODULES) as ModuleId[]
@@ -331,6 +332,12 @@ const AGAINST_BASELINE: ModuleId[] = ['vsBaseline', 'expectedActual']
 /** Sections Iteration 3rd added (U311) and the one Iteration 4th added (U312): earlier iterations read "not measured". */
 const NEW_IN_3: ModuleId[] = ['safety', 'replyVariety', 'ablations', 'insightAgent', 'lifeEvents']
 const NEW_IN_4: ModuleId[] = ['improvement', 'poolDiagnosis']
+/**
+ * U314 (J421, the product owner): from Iteration 4th on, every iteration says which features the run shows are needed
+ * (featureNeeds.ts, a pure analysis of the iteration's own file). Any later entry built as `MODULE_IDS.filter(...)` gets
+ * it; 1st to 3rd read "not measured" (tested in iterationRegistry.test.ts).
+ */
+export const FROM_4_ON: ModuleId[] = ['featureNeeds']
 /** Sections only Iteration 3rd's own changes fill (its ablations, replies, agent and safety line). */
 const ONLY_3: ModuleId[] = ['ablations', 'replyVariety', 'insightAgent', 'safety']
 const variant3 = () => import('./seriesB-iteration3-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile)
@@ -368,6 +375,7 @@ export const ITERATIONS: IterationEntry[] = [
         { icon: 'module', text: 'Improvement test (written before)', tip: 'Results: the four checks, each with seeds and the sign test, and the verdict.' },
         { icon: 'module', text: 'AKP pool and diagnosis', tip: 'Results: how many AKPs, and what the learner did: explored, first tries, weights barely learnt, pick vs random.' },
         { icon: 'value', text: 'Rows: distinct AKPs, picks’ hidden response, picked the best', tip: 'In the comparison table; earlier iterations do not measure them.' },
+        { icon: 'module', text: 'Feature needs (U314)', tip: 'Results and Next iteration: which features the run shows are needed or must be built, each with its status in the code, the run’s evidence and real persona lines, the metric it would move, a priority from a formula written before the ranking, a confidence and a next step. A pure analysis of this iteration’s own file: no number changed. Every later iteration gets it; 1st to 3rd read “not measured”.' },
       ],
       same: SAME_4,
     },
@@ -378,7 +386,7 @@ export const ITERATIONS: IterationEntry[] = [
     ran: '18 Dec 2026 · 20 seeds',
     model: 'Five changes at once: real exchanges, varied AI replies, life events, insight once, an Insight agent.',
     detail: 'The product owner’s plan for Iteration 3rd, approved to run all at once. Control: Iteration 2nd’s product under Iteration 3rd’s reality (the same people, life events, ways of answering, sources, plans, rules, scoring, cost model, learning loop and 20 seeds). Each change is also run alone against the control, because five changes at once make attribution unclear. Two realities: our rules plus life events (A-life), and the same with A-card. The learned-weights variant was re-run under it and now differs, so it has its own file.',
-    modules: MODULE_IDS.filter((m) => !NEW_IN_4.includes(m)),
+    modules: MODULE_IDS.filter((m) => !NEW_IN_4.includes(m) && !FROM_4_ON.includes(m)),
     metrics: ALL_METRICS,
     values: VALUES_3,
     load: () => import('./seriesB-iteration3.json?raw').then((m) => JSON.parse(m.default) as SimData),
@@ -412,7 +420,7 @@ export const ITERATIONS: IterationEntry[] = [
     ran: '18 Dec 2026 · 20 seeds',
     model: 'One change: every new insight on a card.',
     detail: 'Iteration 1st with one change: when the brain has a new insight, the chapter’s After window shows it on an insight card, in every chapter it fires, instead of only in the playbook’s few insight-card chapters. Same personas, voices, sources, seeds, plans, rules, scoring, cost model and learning loop. No persona rule reads a card, so it is reported twice: as our rules are (outcomes cannot move) and under a labelled assumption set before looking (A-card). The learned-weights variant re-run under it is identical to Iteration 1st’s (checked), so the Learning tab shows that file.',
-    modules: MODULE_IDS.filter((m) => !NEW_IN_3.includes(m) && !NEW_IN_4.includes(m)),
+    modules: MODULE_IDS.filter((m) => !NEW_IN_3.includes(m) && !NEW_IN_4.includes(m) && !FROM_4_ON.includes(m)),
     metrics: ALL_METRICS,
     values: ALL_VALUES,
     load: () => import('./seriesB-iteration2.json?raw').then((m) => JSON.parse(m.default) as SimData),
@@ -441,7 +449,7 @@ export const ITERATIONS: IterationEntry[] = [
     ran: '18 Dec 2026 · seed “iter1”',
     model: 'First run with data sources (watch, calendar, to-dos).',
     detail: 'Baseline: the bad-state brain (planForBadState), the business owner’s original playbook (slot 1 typed), and data sources as the new input: each persona’s connected sources (our assumption), simulated signals, and decideFromSignals every chapter. Recorded until 18 Dec 2026 as “Series B · Iteration 1” (same run, same id and files).',
-    modules: MODULE_IDS.filter((m) => !AGAINST_BASELINE.includes(m) && !NEW_IN_3.includes(m) && !NEW_IN_4.includes(m)),
+    modules: MODULE_IDS.filter((m) => !AGAINST_BASELINE.includes(m) && !NEW_IN_3.includes(m) && !NEW_IN_4.includes(m) && !FROM_4_ON.includes(m)),
     metrics: ALL_METRICS,
     values: ALL_VALUES,
     load: () => import('./seriesB-iteration1.json?raw').then((m) => JSON.parse(m.default) as SimData),

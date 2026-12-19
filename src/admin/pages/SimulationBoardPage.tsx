@@ -58,6 +58,7 @@ import { AiIdeas, NextIteration, ScoreAndCost, SessionWellnessMap } from './Simu
 import { LearningTab, LoopMathTab, VelocityDensity } from './SimulationLearning'
 import { IterationChangesBlock, IterationScope, IterationValues, Mod, NotMeasured } from './SimulationRegistry'
 import { Caveats, ResultGroup, VerdictHeader } from './SimulationVerdict'
+import { FeatureNeeds, NeedProposals, TopNeedLine } from './SimulationNeeds'
 import { ExpectedActual, IdeasVsBaseline, VsBaseline } from './SimulationCompare'
 import { Ablations, ImprovementVerdict, InsightAgentScore, LifeEvents, PoolDiagnosis, ReplyVariety, SafetyLine } from './SimulationThird'
 import { personaIdeas, scoredMoments } from '../data/simulation/sessionScore'
@@ -71,6 +72,7 @@ import {
   resolveIterationId,
   displayRunName,
   tabMeasured,
+  hasModule,
   type IterationEntry,
   type SimTab,
   OUTCOMES,
@@ -1174,6 +1176,7 @@ function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: Si
             <Mod id="ablations"><Ablations d={d} /></Mod>
           </>}>
           <VerdictHeader d={d} it={it} />
+          {hasModule(it, 'featureNeeds') && <TopNeedLine d={d} />}
           <Mod id="changes"><IterationChangesBlock d={d} /></Mod>
         </ResultGroup>
         <ResultGroup id="people" icon={Users} title="People’s outcomes" sub="Who reached the goal, how they felt, safety pauses, who stopped"
@@ -1209,6 +1212,9 @@ function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: Si
           <Mod id="values"><IterationValues d={d} only={AI_VALUES} /></Mod>
           <Mod id="scoreCost"><ScoreAndCost d={d} r={loop} onPick={(id) => pick(id)} part="score" /></Mod>
         </ResultGroup>
+        <ResultGroup id="needs" icon={ListChecks} title="Feature needs" sub="What the run shows is needed or must be built (proposals)">
+          <Mod id="featureNeeds"><FeatureNeeds d={d} /></Mod>
+        </ResultGroup>
         <ResultGroup id="cost" icon={Coins} title="Cost" sub="AI cost per chapter and per StateFlip (an estimate)"
           moreLabel="every cost tile, per person"
           more={<Mod id="scoreCost"><ScoreAndCost d={d} r={loop} onPick={(id) => pick(id)} part="cost" /></Mod>}>
@@ -1241,7 +1247,7 @@ function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: Si
     {tab === 'learning' && tabMeasured(it, tab) && <LearningTab d={d} load={it.variant} />}
     {tab === 'data' && tabMeasured(it, tab) && <div className="space-y-16"><Mod id="lifeEvents"><LifeEvents d={d} /></Mod><DataUsed d={d} /></div>}
     {tab === 'math' && tabMeasured(it, tab) && <LoopMathTab />}
-    {tab === 'next' && tabMeasured(it, tab) && <NextIteration d={d} r={loop} id={it.id}>{d.iteration && <IdeasVsBaseline d={d} />}</NextIteration>}
+    {tab === 'next' && tabMeasured(it, tab) && <NextIteration d={d} r={loop} id={it.id}>{d.iteration && <IdeasVsBaseline d={d} />}<Mod id="featureNeeds"><NeedProposals d={d} /></Mod></NextIteration>}
     </div>
     </IterationScope>
     </BoContext.Provider>

@@ -213,8 +213,8 @@ describe('SimulationBoardPage', () => {
     fireEvent.change(screen.getByLabelText('Iteration'), { target: { value: 'series-b-iteration-1' } })
     await screen.findByText(/What we expect in Iteration 2nd/, {}, { timeout: 5000 })
     fireEvent.click(screen.getByRole('tab', { name: /Results/ }))
-    // vsBaseline and expectedActual, plus the Results sections Iteration 3rd and 4th added (U311 / U312).
-    expect(screen.getAllByText(/not measured in Iteration 1st/).length).toBe(8)
+    // vsBaseline and expectedActual, plus the Results sections Iteration 3rd and 4th added (U311 / U312) and feature needs (U314).
+    expect(screen.getAllByText(/not measured in Iteration 1st/).length).toBe(9)
     expect(document.querySelector('[data-sim-changes="baseline"]')?.textContent).toMatch(/Baseline/)
   })
 
@@ -232,7 +232,9 @@ describe('SimulationBoardPage', () => {
     expect(document.querySelector('[data-sim-safety]')?.textContent).toMatch(/referral intact/)
     expect(document.querySelector('[data-sim-vs-row="feltUplift"]')).toBeTruthy()
     expect(document.querySelectorAll('[data-sim-check]').length).toBe(4)
-    expect(screen.getAllByText(/not measured in Iteration 3rd/).length).toBe(2)
+    expect(screen.getAllByText(/not measured in Iteration 3rd/).length).toBe(3)
+    expect(screen.getByText('Feature needs', { selector: 'b' })).toBeTruthy()
+    expect(document.querySelector('[data-sim-top-need]')).toBeNull()
     fireEvent.click(screen.getByRole('tab', { name: /Data used/ }))
     expect(document.querySelector('[data-sim-life]')?.textContent).toMatch(/Life events/)
   })
@@ -260,7 +262,7 @@ describe('SimulationBoardPage', () => {
     render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
     await screen.findByRole('region', { name: 'Verdict' }, { timeout: 5000 })
     const groups = [...document.querySelectorAll('[data-sim-group]')].map((x) => x.getAttribute('data-sim-group'))
-    expect(groups).toEqual(['verdict', 'people', 'ai', 'cost', 'caveats'])
+    expect(groups).toEqual(['verdict', 'people', 'ai', 'needs', 'cost', 'caveats'])
     const v = document.querySelector('[data-sim-iteration-verdict]')!
     expect(v.getAttribute('data-sim-iteration-verdict')).toBe('not-better')
     expect(v.textContent).toMatch(/Not better than Iteration 3rd/)
@@ -277,5 +279,19 @@ describe('SimulationBoardPage', () => {
     fireEvent.click(screen.getByRole('tab', { name: /Loop & math/ }))
     expect(screen.getByRole('region', { name: 'How we know this works' }).textContent).toMatch(/Seeds kept at 20/)
     expect(document.querySelectorAll('[data-sim-power-row]').length).toBe(4)
+  })
+
+  it('Feature needs on Results from Iteration 4th: summary, top 5 cards, see all, the top need beside the verdict, proposals on Next (U314)', { timeout: 20000 }, async () => {
+    render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
+    await screen.findByRole('region', { name: 'Verdict' }, { timeout: 5000 })
+    const sum = document.querySelector('[data-sim-needs-summary]')!
+    expect(sum.textContent).toMatch(/missing, .* partial.* — top need: /)
+    expect(document.querySelectorAll('[data-sim-needs] ol[aria-label="Top feature needs"] [data-sim-need]').length).toBe(5)
+    expect(document.querySelector('[data-sim-needs-all]')).toBeTruthy()
+    expect(screen.getByText('From simulation — confirm with real users')).toBeTruthy()
+    const top = document.querySelector('[data-sim-top-need]')!
+    expect(top.getAttribute('data-sim-top-need')).toBe(document.querySelector('[data-sim-need]')!.getAttribute('data-sim-need'))
+    fireEvent.click(screen.getByRole('tab', { name: /Next iteration/ }))
+    expect(document.querySelectorAll('[data-sim-next-need]').length).toBe(5)
   })
 })

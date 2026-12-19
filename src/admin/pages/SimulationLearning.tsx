@@ -10,6 +10,7 @@ import {
   Dices,
   FlaskConical,
   Gauge,
+  ListChecks,
   Minus,
   Network,
   Scale,
@@ -45,6 +46,7 @@ import {
   type VariantFile,
 } from '../data/simulation/learning'
 import { RESP_MOOD, RESP_PLAY, RESP_SHARED, SUPPORT_SHARE } from '../data/simulation/learningLoop'
+import { BASIS_CAP, CONFIDENCE_WEIGHT, PRIORITY_FORMULA, PRIORITY_TIP } from '../data/simulation/featureNeeds'
 import { MODEL_PER_CHAPTER, signed, usd } from '../data/simulation/sessionScore'
 import type { SimData } from '../data/simulation/simulation'
 import { Big } from './SimulationScore'
@@ -560,6 +562,7 @@ export function LoopMathTab() {
         <MathCard icon={Coins} title="7 · Density" line="Every dollar of compute must buy uplift toward the goal." formula={`per interaction = Σ (after − before) ÷ moments\nper $           = Σ (after − before) ÷ AI $`} tip={`Uplift = mood points on answered check-ins. AI $ = the cost model’s price per build (${usd(MODEL_PER_CHAPTER)} a 10-minute chapter); chat turns not priced, so the cost is a floor.`} />
         <MathCard icon={Network} title="8 · Causal network" line="AKP → building block → good state, line = learned weight." formula={`edge strength = (weight − 0.5) × 2     −1 … +1`} tip="Built on the per-session Wellness Map mapping. Association in simulation, not proven cause." />
         <MathCard icon={FlaskConical} title="9 · Assumed response (variant)" line="Hidden from the brain; the board grades picks with it." formula={`r = ${RESP_SHARED} × shared(AKP) + ${1 - RESP_SHARED} × own(person, AKP)   −1 … +1\nmood lift += ${RESP_MOOD} × r      next play chance += ${RESP_PLAY} × r`} tip="Needed because no persona rule reads which AKP leads a chapter (null check: 10 of 10 identical without it). The learning can only re-find these numbers." />
+        <MathCard icon={ListChecks} title="10 · Feature-need priority" line="Which need first: how many people, how bad, how sure. Written before the ranking." formula={`${PRIORITY_FORMULA}\nreach      = people with evidence ÷ people\nseverity   = 3 safety or stopping · 2 what a person gets · 1 cost, measurement\nconfidence = high ${CONFIDENCE_WEIGHT.high} · medium ${CONFIDENCE_WEIGHT.medium} · low ${CONFIDENCE_WEIGHT.low}\n  cap: system ${BASIS_CAP.system}, simulated people ${BASIS_CAP.run}, our persona rule ${BASIS_CAP.rule}`} tip={PRIORITY_TIP} />
       </section>
 
       <section aria-label="Which AI-brain models are used" className="grid gap-12 lg:grid-cols-2">

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { METRICS } from '../../../brain/metrics'
 import { VALUES, valuesOnBoard } from './iterationValues'
-import { ITERATIONS, MODULES, MODULE_IDS, TAB_ORDER, boardTabs, displayRunName, hasModule, iterationById, tabMeasured, type IterationEntry } from './simulation'
+import { FROM_4_ON, ITERATIONS, MODULES, MODULE_IDS, TAB_ORDER, boardTabs, displayRunName, hasModule, iterationById, tabMeasured, type IterationEntry } from './simulation'
 
 describe('the iteration registry (U309)', () => {
   it('every declared module, metric and value exists', () => {
@@ -24,7 +24,7 @@ describe('the iteration registry (U309)', () => {
     expect(ITERATIONS.some((x) => x.id === 'series-b-iteration-4-rerun')).toBe(false)
     expect(iterationById('series-b-iteration-4-rerun')?.id).toBe('series-b-iteration-4')
     const NEW3 = ['safety', 'replyVariety', 'ablations', 'insightAgent', 'lifeEvents']
-    const NEW4 = ['improvement', 'poolDiagnosis']
+    const NEW4 = ['improvement', 'poolDiagnosis', 'featureNeeds']
     expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-1'), m))).toEqual(['vsBaseline', 'expectedActual', ...NEW3, ...NEW4])
     expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-2'), m))).toEqual([...NEW3, ...NEW4])
     expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-3'), m))).toEqual(NEW4)
@@ -58,5 +58,15 @@ describe('the iteration registry (U309)', () => {
       for (const l of [...c.changed, ...c.added]) expect(l.tip.length).toBeGreaterThan(l.text.length)
     }
     for (const it of ITERATIONS) expect(hasModule(it, 'changes')).toBe(true)
+  })
+
+  it('every iteration from 4th on carries feature needs; 1st to 3rd do not (U314, J421)', () => {
+    const fourth = ITERATIONS.findIndex((x) => x.id === 'series-b-iteration-4')
+    expect(fourth).toBeGreaterThanOrEqual(0)
+    ITERATIONS.forEach((it, i) => {
+      // newest first: everything at or before 4th's index is 4th or later
+      for (const m of FROM_4_ON) expect(hasModule(it, m), `${it.id} ${m}`).toBe(i <= fourth)
+    })
+    expect(MODULES.featureNeeds.tab).toBe('results')
   })
 })
