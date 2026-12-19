@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-19 — Simulation Board: Next iteration with features to build and UI to work on (U321, J428)
+
+- U321 (J428): admin, `web_app` and `admin_cms` (staging). Next iteration reads in about 30 seconds: one-line summary, Features to build, UI to work on (new `uiNeeds.ts` analyser, from Iteration 4th on), Before the next run, How we'll know, and one Details disclosure. No data, number or verdict changed. Not on `web_prod`, `mobile_app` or `storybook` (admin only).
+
 ### 2026-12-19 — Natural-conversation skill: the mandatory standard for coach and persona text (U320, J427)
 
 - U320 (J427): a project skill, `.claude/skills/natural-conversation/`, is now the mandatory standard for every Simulation Board iteration and all conversation text between the AI coach and a person (non-negotiables, coach rules C1–C12, persona realism model, the gate with N1–N28 pending Phase A, the per-iteration reading process, worked examples, the research verbatim). Wired into CLAUDE.md, HANDOFF §2 rule 18, AI-KNOWLEDGE and the Simulation Board README; a test guards it. Docs and skill only. Reached `web_app` and `admin_cms`; not `web_prod`, `mobile_app` or `storybook`.

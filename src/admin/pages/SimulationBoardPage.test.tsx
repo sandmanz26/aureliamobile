@@ -294,6 +294,25 @@ describe('SimulationBoardPage', () => {
     const top = document.querySelector('[data-sim-top-need]')!
     expect(top.getAttribute('data-sim-top-need')).toBe(document.querySelector('[data-sim-need]')!.getAttribute('data-sim-need'))
     fireEvent.click(screen.getByRole('tab', { name: /Next iteration/ }))
-    expect(document.querySelectorAll('[data-sim-next-need]').length).toBe(5)
+    expect(document.querySelectorAll('ol[aria-label="Features to build"] [data-sim-next-feature]').length).toBe(5)
+  })
+
+  it('Next iteration in 30 seconds: one line, features to build, UI to work on, before the next run, how we’ll know (J428)', { timeout: 20000 }, async () => {
+    render(<MemoryRouter initialEntries={['/admin/simulation?tab=next']}><SimulationBoardPage /></MemoryRouter>)
+    await screen.findByRole('region', { name: 'Features to build' }, { timeout: 5000 })
+    const groups = [...document.querySelectorAll('[data-sim-group]')].map((x) => x.getAttribute('data-sim-group'))
+    expect(groups).toEqual(['next-features', 'next-ui', 'next-before', 'next-know'])
+    const top = [...document.querySelectorAll('ol[aria-label="Features to build"] [data-sim-next-feature]')]
+    const ui = [...document.querySelectorAll('ol[aria-label="UI to work on"] [data-sim-ui-need]')]
+    expect(document.querySelector('[data-sim-next-summary]')?.textContent).toBe(`Next: ${document.querySelector('[data-sim-pilot-next]') ? 'collect real check-ins' : 'stop changing the size of the practice list'}. Then build ${top.length} features and fix ${ui.length} UI issues.`)
+    for (const c of top) expect(c.querySelector('[data-sim-level]')?.getAttribute('data-sim-level')).toMatch(/High|Medium/)
+    for (const c of document.querySelectorAll('[data-sim-next-feature]')) if (c.querySelector('[data-sim-need-metric="Safety"]')) expect(c.querySelector('[data-sim-clinical]')?.textContent?.trim()).toBe('Needs clinical review')
+    expect(document.querySelector('[data-sim-ui-checked]')?.textContent).toMatch(/Not measurable/)
+    expect(document.querySelectorAll('[data-sim-group="next-before"] [data-sim-plan]').length).toBeLessThanOrEqual(3)
+    expect(document.querySelector('[data-sim-next-details] [data-sim-expect-none]')).toBeTruthy()
+    fireEvent.change(screen.getByLabelText('Iteration'), { target: { value: 'series-b-iteration-1' } })
+    await screen.findByText(/Our guesses for Iteration 2nd/, {}, { timeout: 5000 })
+    expect(document.querySelector('[data-sim-next-summary]')?.textContent).toBe('Next: show every new insight on a card.')
+    expect([...document.querySelectorAll('[data-sim-not-measured]')].map((x) => x.textContent?.trim())).toEqual(['Feature needs · not measured in Iteration 1st', 'UI to work on · not measured in Iteration 1st'])
   })
 })

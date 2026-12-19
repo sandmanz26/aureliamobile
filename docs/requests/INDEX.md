@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J428 | 2026-12-19 | [Simulation Board: a simpler Next iteration with features to build and UI to work on](J428-simulator-next-iteration-features-and-ui.md) | The product owner | U321 |
 | J427 | 2026-12-19 | [Natural-conversation skill: the mandatory standard for coach and persona text](J427-natural-conversation-skill.md) | The product owner | U320 |
 | J426 | 2026-12-19 | [Design v15: the ask as a floating button, Social Impact in Progress, a calmer Create top](J426-v15-ask-fab-social-impact-create-top.md) | The product owner; the business owner (relayed) | U319 |
 | J425 | 2026-12-19 | [Simulation Board: heading levels, spacing, a calmer interface, plain words on Next iteration](J425-simulator-ui-headings-spacing-plain-next.md) | The product owner | U318 |
