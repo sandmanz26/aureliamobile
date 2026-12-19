@@ -228,6 +228,18 @@ into. New code goes through it:
 works fine. Do not tighten them back without removing the iframe. No other site may
 frame Aurelia, and none can today.
 
+**Any conversation text between the AI coach and a person follows
+`.claude/skills/natural-conversation/`: a mandatory standard (the product owner,
+2026-12-19, J427; HANDOFF §2 rule 18).** That covers planning or running a
+Simulation Board iteration, the composer and persona banks
+(`docs/simulation/board/series-b/`: `compose.mjs`, `voices.mjs`, `lengths.mjs`,
+`voices3.mjs`), the board's thread and timing code, and real app chat copy,
+check-in prompts, reminders and coach moments. Load the skill before writing a
+line. It sits under this file and the safety and clinical rules, and above
+`design-taste-frontend`. Its gate (the naturalness checks) must be at 0 and 30
+turns read before an iteration is shown; `naturalConversationSkill.test.ts`
+fails `npm run check` if the skill goes missing or drifts from the gate.
+
 **Everything is mock data and it is meant to look real.** `src/lib/` holds 26
 sessions, two challenges, a notification feed and six signal sources. The figures
 in them — play counts, "−43% stress" — are invented. They are deliberately

@@ -171,6 +171,17 @@ better; 4th Not better (both attempts).
 **Rule for later iterations:** any change to the verdict rule or the seed count is re-checked with `power.mjs` first;
 every generator asserts its arms are paired (same first-chapter life events and data signals per person, every seed).
 
+## The natural-conversation standard (mandatory, J427 / U320)
+
+**From the product owner (19 Dec 2026): the human, natural-language standard is a skill used as the reference for every
+iteration.** It is `.claude/skills/natural-conversation/` (HANDOFF §2 rule 18). Load `SKILL.md` before planning or
+running an iteration or touching any coach line, persona bank, check-in question, chip, reminder or the timing and
+thread code. It holds the non-negotiables (safety text never delayed or softened, no diagnosis, labels kept, no internal
+names, persona voice, English only, no tuning toward outcomes, every compared iteration on the same engine), the coach
+rules C1–C12, the persona realism model (texting fingerprint, mood, timing, memory from tagged facts), the gate (the 15
+checks below, enforced; N1–N28, pending Phase A) and the per-iteration process with its 30-turn sampling recipe and the
+blind before/after read (`checklist.md`). Worked examples: `examples.md`; the research behind it: `reference/research.md`.
+
 ## Natural coach turns and the naturalness gate (standing rule, J423 / U316)
 
 **From the product owner (19 Dec 2026): every iteration must read naturally and be re-checked.** What Aurelia says is

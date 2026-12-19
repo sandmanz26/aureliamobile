@@ -188,6 +188,23 @@ Each of these came from the owner, or from a mistake that was expensive once.
     iteration (`turnsOf` in the same file) and writes what they found in the
     request file. A new playbook action or agent line goes through the
     composer (`series-b/iteration1/compose.mjs`), never straight into the chat.
+18. **The natural-conversation skill is the standard for all conversation
+    text** (product owner, 19 Dec 2026, J427: "the human and natural-language
+    standard … must be a skill you always use as a reference every time you
+    build an iteration; a standard that is truly mature"). Before planning or
+    running an iteration, or writing or changing any coach line, persona bank,
+    check-in prompt, reminder, coach moment or app chat copy, load
+    `.claude/skills/natural-conversation/SKILL.md` and follow it:
+    non-negotiables NN1–NN8 (safety text never delayed or softened, no
+    diagnosis, labels kept, no internal names, rule 16's persona voice,
+    English only, no tuning toward outcomes, every compared iteration on the
+    same engine), coach rules C1–C12, the persona realism model, the gate
+    (rule 17's 15 checks enforced; N1–N28 pending Phase A) and the
+    per-iteration process (pre-register, gate, 30-turn read with its sampling
+    recipe, blind before/after read with the product owner on 12 fixed spots
+    when the engine changes, stop and fix). Rule and threshold changes are the
+    product owner's, dated in the skill's §9. `naturalConversationSkill.test.ts`
+    fails `npm run check` if the skill is missing or drifts from the gate.
 
 ---
 
