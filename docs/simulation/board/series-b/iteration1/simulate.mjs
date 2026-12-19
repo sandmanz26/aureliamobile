@@ -28,7 +28,7 @@ import { lifeOf, activeOn, TELL_EXTRA, TELL_MAX } from '../iteration3/life.mjs'
 import { STYLE, DEFLECT, ASIDE, EVENT_MSG, typo, FORMATS, FACES, WORDS, bandOf, READING, ASK } from '../iteration3/voices3.mjs'
 // J423 / U316: the coach's turn composer (MODE.compose).
 import * as CK from './compose.mjs'
-// J425: the natural layer (MODE.natural): the coach's words (./coach.mjs) and the person's texting (./natural.mjs).
+// J428: the natural layer (MODE.natural): the coach's words (./coach.mjs) and the person's texting (./natural.mjs).
 import * as CO from './coach.mjs'
 import * as NAT from './natural.mjs'
 import { FEEL_MEMORY } from './natural.mjs'
@@ -103,14 +103,14 @@ let SEED = 'iter1'
 //                    After a played chapter whose cards showed an insight the person had not seen before, the next
 //                    chapter's play chance is CARD_NEW higher; if every insight shown was one they had seen, CARD_REPEAT.
 let MODE = { every: false, cardEffect: false, life: false, real: false, formats: false, variety: false, once: false, agent: false, compose: true, natural: true, nb: { chipPref: false, typedYes: false, memoryFeel: false, convo: false } }
-// J425 (the product owner: "a simulation should be like a person talking with an agent"):
+// J428 (the product owner: "a simulation should be like a person talking with an agent"):
 //   natural   ON for every Series B run with data sources (both arms, 20 seeds, the variants, the power check); OFF with
 //             the composer for the Series A reproduction checks. Words and timing only (Phase A): the coach listens,
 //             remembers, fits the person and the hour (./coach.mjs, ./reflect.mjs); the person texts like themselves
 //             (./natural.mjs: case, bubbles, typos and fixes, think and typing time, writing first where the outcome
 //             is already decided). New roll keys only (`|nx…`); docs/simulation/board/series-b/audit/strip-compare.mjs
 //             proves every outcome, verdict and power number is unchanged.
-//   nb        Phase B, each pre-registered in docs/requests/J425-*.md and switched on one at a time; these may move
+//   nb        Phase B, each pre-registered in docs/requests/J428-simulator-natural-conversation.md and switched on one at a time; these may move
 //             numbers: chipPref (B1), typedYes (B2), memoryFeel (B3), convo (B4).
 // J423 / U316 (the product owner: "completely unreasonable and not natural"):
 //   compose   ON for every Series B run from J423 (all four iterations and the power check were regenerated with it).
@@ -273,7 +273,7 @@ function run(P, plan, playbook, data = null, lab = null) {
   const st = { tweaks: [], history: [], played: 0, day: 0, nextMinutes: null, nextLead: null, seen: new Set(), cardBoost: 0, told: new Set(), shown: new Map(), ci: 0, week: 0, lastLayer: null, ranked: 0, asked: new Map(), frames: new Set(), used: { consent: new Map(), revisit: new Map(), week: new Map(), insight: new Map(), ack: new Map(), missing: new Map(), ok: new Map(), rating: new Map(), ack2: new Map(), note: new Map() }, ratingN: new Map(), rankDue: false }
   // Iteration 3rd: this person's life events under this seed (none unless MODE.life).
   const LIFE = MODE.life ? lifeOf(P.id, roll) : []
-  // J425: the natural layer, for a run with data sources (the persona types from voices.mjs).
+  // J428: the natural layer, for a run with data sources (the persona types from voices.mjs).
   const NX = MODE.natural && MODE.compose && !!data
   const NB = MODE.nb ?? {}
   const FP = NAT.FINGERPRINT[P.id]
@@ -391,7 +391,7 @@ function run(P, plan, playbook, data = null, lab = null) {
             ? (said ? CK.EVENT_ACK[CK.pickLeast(CK.EVENT_ACK, st.used.ack, ch)] : `Your calendar looks full this week (${ev.what.toLowerCase()}), so today’s is a shorter one.`)
             : said ? `Got it. Today’s is shorter, ${minutes} min, and it can wait if it needs to.` : `Your calendar looks full this week (${ev.what.toLowerCase()}), so today’s is shorter: ${minutes} min.`)
           : `Got it. Your chapter will be here when you are.`
-        // J425 (C1): the coach says back what they told it, then what it did.
+        // J428 (C1): the coach says back what they told it, then what it did.
         const natAck = NX && said ? (() => {
           const base = said.split(/(?<=[.!?])\s+/)[0]
           const head = EVENT_MSG[P.id]?.[ev.type]?.find((x) => said.startsWith(x)) ?? null
@@ -579,7 +579,7 @@ function run(P, plan, playbook, data = null, lab = null) {
     const composeActs = () => {
       const R = NX ? CO.chapterRef(P.id, P.flip, minutes, routine.play, c.kind) : CK.refOf({ flip: P.flip, minutes, kind: c.kind, playAt: routineOf(P).play })
       const vv = { ...v, When: R.When, when: R.when, badEvent: CK.BAD_EVENT[P.flip] ?? 'it' }
-      // J425: the natural words for a playbook line (questions, frames, the change sheet), daypart and register fitted.
+      // J428: the natural words for a playbook line (questions, frames, the change sheet), daypart and register fitted.
       const nv = NX ? { ...R, noun: R.noun, night: P.flip === 'sleep' ? 'night' : 'day', short: P.flip === 'sleep' ? 'short night' : 'rough day' } : null
       const natTxt = (id) => {
         const key = id === '021' && !evening ? '021d' : id === '041' && !evening ? '041d' : id === '051' && P.flip !== 'sleep' ? '051o' : id === '012' && !evening ? '012d' : id === '017' && !evening && P.flip === 'sleep' ? '017d' : id
@@ -600,7 +600,7 @@ function run(P, plan, playbook, data = null, lab = null) {
         const q = CK.DEPENDS[id]
         const x = q && answers[q] ? CK.FRAME_BY_ANSWER[q]?.[answers[q]] : null
         if (NX && x) {
-          // J425: the natural alternative for the person's answer (C5, C6), and "Nothing" eats into it (C5).
+          // J428: the natural alternative for the person's answer (C5, C6), and "Nothing" eats into it (C5).
           if (/^\d{3}$/.test(x)) return txt(x)
           if (q === '046') return say1(CO.FRAME.bigger, ch, nv)
           if (q === '061') return say1(CO.CHANGE['062n'], ch, nv)
@@ -615,7 +615,7 @@ function run(P, plan, playbook, data = null, lab = null) {
       if (dm && !stopped) prefix = NX ? ackTok(dm) : CK.ackOf(dm.reply.t, st.used.ack2, ch)
       const before = acts.filter((a) => a.window === 'Before')
       const after = acts.filter((a) => a.window !== 'Before')
-      // J425 B4: a conversation-first chapter. Engaged today (roll below the person's own talk rate: persona reality,
+      // J428 B4: a conversation-first chapter. Engaged today (roll below the person's own talk rate: persona reality,
       // never the brain) and with something new to say: 2–4 exchanges in words before the playbook's steps. Not a
       // playbook ask and not an engagement the brain scores (ui 'talk'); the coach's last reflection leads what follows.
       if (NX && NB.convo && !stopped && roll(`${P.id}|${ch}|nxengage`) < P.talk) {
@@ -690,7 +690,7 @@ function run(P, plan, playbook, data = null, lab = null) {
       ce.reply = first.ok ? { t: 'Ready', kind: 'tap', rule: `play rule: ${pl.rule}`, roll: first.roll, thr: first.p } : { t: null, kind: 'none', rule: `play rule: ${pl.rule}`, roll: first.roll, thr: first.p }
       if (NX && first.ok) {
         ce.reply.consent = true
-        // J425 B2: the yes typed in the person's words at their rate (the same play roll decided it).
+        // J428 B2: the yes typed in the person's words at their rate (the same play roll decided it).
         const Y = NAT.TYPED_YES[P.id]
         if (NB.typedYes && Y && NAT.quota(nx.q, 'yes', Y.rate)) { ce.reply.t = pickLine(Y.lines, roll(`${P.id}|${ch}|nxyes`), used); ce.reply.kind = 'typed' }
       }
@@ -733,7 +733,7 @@ function run(P, plan, playbook, data = null, lab = null) {
             e.format = fmt
             if (fmt !== 'number') e.opts = fmt === 'face' ? FACES : WORDS
           }
-          // J425 (C4): one neutral question; the format is the caption over the chips; the playbook's evaluative
+          // J428 (C4): one neutral question; the format is the caption over the chips; the playbook's evaluative
           // question ("Did the cue feel natural?") is dropped (option a of the spec).
           if (NX) { e.text = say1(CO.CHECKIN, ch, nv); e.hint = CO.HINT[fmt ?? 'number'] }
           askAct(a, e, 'rating', T[a.id][3], slotOf(a.id), fmt)
@@ -756,7 +756,7 @@ function run(P, plan, playbook, data = null, lab = null) {
       const na = [...after].reverse().find((a) => T[a.id][1] === 'next')
       if (na && next && ch !== plan.flipChapter) {
         const e = say(mk(na, NX ? '\u0001' : txt(na.id)), `queue ch${v.nch} lead=${v.nlead} min=${v.nmin}`)
-        // J425 (C9): the "next" line is said as the next chapter's opener, never alone the next morning.
+        // J428 (C9): the "next" line is said as the next chapter's opener, never alone the next morning.
         if (NX) { e.tease = na.id; nx.teaseNow = na.id }
         e.akps = [plan.leadAkps[next.lead]?.id ?? next.lead]
         const others = after.filter((a) => T[a.id][1] === 'next' && a.id !== na.id).map((a) => a.id)
@@ -1019,7 +1019,7 @@ function run(P, plan, playbook, data = null, lab = null) {
     const reminders = pl.attempts.slice(1).map((x, i) => ({ agent: AGENTS.RM, text: morning ? `No rush. It’s here when you’re ready. (sent at 08:00, day ${x.day})` : bd ? `Your chapter is waiting whenever you are. (sent at ${hhmm(remAt)}, day ${x.day})` : P.clash ? `Your chapter is waiting whenever you are. (sent at 21:00, day ${x.day})` : `Your chapter is waiting whenever you are. (day ${x.day})`, day: x.day, n: i + 1 }))
     const asked = log.filter((x) => x.reply && x.reply.kind !== 'n/a' && x.ui !== 'talk')
     const answered = asked.filter((x) => x.reply.kind !== 'none')
-    // J425: the natural layer's post-pass (words and timing only; every roll above is already spent).
+    // J428: the natural layer's post-pass (words and timing only; every roll above is already spent).
     if (NX) naturalize({ log, reminders, steerOut, pl, end, next, evNow, minutes, kind: c.kind, layer: c.layer })
     const boTitle = [...new Set(group.map((g) => BO.find((x) => x.chapter === g).chapterTitle))].join(' + ')
     const dataOut = bd ? { day: bd.day, date: bd.date, used: bd.used, ignored: bd.ignored, decisions: bd.decisions.map((x) => {

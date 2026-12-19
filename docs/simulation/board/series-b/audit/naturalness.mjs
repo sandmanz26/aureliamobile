@@ -219,8 +219,8 @@ export function turnsOf(d, h) {
 }
 
 /* ============================================================================================================
- * N1–N28 (J425): does it read like a real person texting a coach that listens? Written from the deep-research spec
- * (docs/simulation/board/series-b/NATURALNESS-RESEARCH.md §8) BEFORE the fix, run on the files as they were (it fails),
+ * N1–N28 (J428): does it read like a real person texting a coach that listens? Written from the deep-research spec
+ * (.claude/skills/natural-conversation/reference/research.md §8) BEFORE the fix, run on the files as they were (it fails),
  * and kept as the standing gate beside the J423 checks. Everything is measured on the phone thread the board builds
  * (thread → withBuilds → stampChapter → toItems), from the words a person would read. The tables below (stock
  * acknowledgements, chip questions, style profiles, typing speeds, deflections) are this gate's own copies, written

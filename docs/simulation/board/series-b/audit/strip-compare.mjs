@@ -1,4 +1,4 @@
-// Phase A proof (J425): the naturalness layer changes words and timing only. Every simulation file is reduced to what
+// Phase A proof (J428): the naturalness layer changes words and timing only. Every simulation file is reduced to what
 // is NOT text or time (plays, check-in values, answers taken or not, chip picks, swaps, outcomes, uplift, goal score,
 // Brier, seeds, verdict inputs, power, cost) and compared byte for byte with a saved copy of the files before.
 // The J420 method (strip and compare), written before the naturalness layer was built.

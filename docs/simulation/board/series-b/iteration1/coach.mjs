@@ -1,10 +1,10 @@
-// The coach's words under MODE.natural (J425, rules C1–C12 of docs/simulation/board/series-b/NATURALNESS-RESEARCH.md
+// The coach's words under MODE.natural (J428, rules C1–C12 of .claude/skills/natural-conversation/reference/research.md
 // §5). The composer (./compose.mjs, J423) still decides the SHAPE of every turn: how many bubbles, which question, the
 // one consent, what waits. This file decides the WORDS: a coach who listens, remembers, fits the person and the hour,
 // and never says a practice's catalogue name. Words only: no roll is read here except through `pick`, which spreads
 // lines across people and within a person, deterministically.
 //
-// The banks are ours, written before the regeneration (pre-registered in docs/requests/J425-*.md): calm, plain, no
+// The banks are ours, written before the regeneration (pre-registered in docs/requests/J428-simulator-natural-conversation.md): calm, plain, no
 // exclamation marks, no therapy-speak, no diagnosis words, no claims of the coach's own feelings, no outcome promises.
 
 import { META } from './reflect.mjs'
@@ -293,7 +293,7 @@ export const CANT_BACK = [{ t: 'No problem. It’ll keep.', tone: 'any' }, { t: 
 export const UPDATE_BACK = [{ t: '{r} Good to hear.', tone: 'any' }]
 export const TEST_BACK = ['It’s Aurelia, an app, not a person. The plan’s still here when you want it.', 'It’s an app, yes. The plan’s here whenever.', 'It’s Aurelia. Not a person, an app.']
 
-/** The persona's own questions, answered first (J423's ANSWER_BACK, widened for J425's new questions). */
+/** The persona's own questions, answered first (J423's ANSWER_BACK, widened for J428's new questions). */
 export const ANSWER_BACK = [
   [/lying in bed|do it in bed|in bed\?/i, 'Yes, in bed is fine. Whatever lets you settle.'],
   [/felt long/i, 'Not weird at all. The quiet part often feels long at first.'],

@@ -1,18 +1,18 @@
-# J425 · Simulator: a person talking with a coach that listens (naturalness, Phase A and Phase B)
+# J428 · Simulator: a person talking with a coach that listens (naturalness, Phase A and Phase B)
 
 | | |
 | --- | --- |
 | **Date** | 2026-12-19 |
 | **Requested by** | product owner |
 | **Kind** | Code |
-| **Journal** | J425 in `docs/WORK-JOURNAL.md` |
-| **Update** | U318 in `docs/UPDATE-LOG.md` (filled in when the work lands) |
+| **Journal** | J428 in `docs/WORK-JOURNAL.md` |
+| **Update** | U321 in `docs/UPDATE-LOG.md` (filled in when the work lands) |
 
 ## Pre-registration (committed before any file was regenerated)
 
 Everything in this section was written and committed before the naturalness layer was built and before any iteration,
 seed table, verdict or power number was regenerated. Nothing below is adjusted after a result is seen. The spec is
-`docs/simulation/board/series-b/NATURALNESS-RESEARCH.md` (the deep-research report, committed with this file).
+`.claude/skills/natural-conversation/reference/research.md` (the deep-research report; the standard is the `natural-conversation` skill, J427).
 
 ### The gate (written first, run on the files as they are)
 

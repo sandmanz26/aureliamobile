@@ -58,7 +58,7 @@ describe('naturalness gate', () => {
     }, 60_000)
   }
 
-  // J425: N1–N28, a person texting a coach that listens (docs/simulation/board/series-b/NATURALNESS-RESEARCH.md §8).
+  // J428: N1–N28, a person texting a coach that listens (.claude/skills/natural-conversation/reference/research.md §8).
   for (const [name, d] of RUNS) {
     it(`${name}: N1–N28 pass`, async () => {
       const { lintNatural, NCHECKS } = await load()

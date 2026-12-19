@@ -1,10 +1,10 @@
-// The person's side of a natural chat (J425, docs/simulation/board/series-b/NATURALNESS-RESEARCH.md §6), used by the
+// The person's side of a natural chat (J428, .claude/skills/natural-conversation/reference/research.md §6), used by the
 // shared engine under MODE.natural. Everything here is words and timing: which reply is sent, when a chapter is played
 // and every check-in value are still decided by the existing rolls; this file only says how the message LOOKS (case,
 // punctuation, bubbles, a typo and its fix, laughter), WHEN it arrives (think time, typing time) and what the person
 // says first where the outcome is already decided (a missed day, a better check-in). New roll keys only (`|nx…`).
 //
-// Phase B (each switched on alone, pre-registered in docs/requests/J425-*.md): CHIP_PREF (B1), TYPED_YES (B2),
+// Phase B (each switched on alone, pre-registered in docs/requests/J428-simulator-natural-conversation.md): CHIP_PREF (B1), TYPED_YES (B2),
 // FEEL_MEMORY (B3), TALK (B4). Phase B may move numbers; Phase A must not.
 //
 // The persona voice rule (HANDOFF §2 rule 16) holds for every line here: short, casual, the person's own voice; no
