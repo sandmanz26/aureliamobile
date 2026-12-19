@@ -1,0 +1,81 @@
+{
+ "id": "J430",
+ "written": "19 Dec 2026, before any run of the rule, the learner or the seeds below",
+ "engine": "37ddcf2",
+ "rule": {
+  "version": 2,
+  "alpha": 0.05,
+  "test": "two-sided exact sign test over paired seeds, ties dropped",
+  "primary": { "id": "mood", "measure": "moodPerPerson", "definition": "mean over people (each person once) of that person's mean felt change per counted check-in of a played chapter (after - before, what the person felt)", "up": true },
+  "secondaries": [
+   { "id": "end", "measure": "endScore", "definition": "sum over the 10 people of the end outcome on one ordinal scale: StateFlip 2, stopped 1, safety pause 0", "up": true },
+   { "id": "played", "measure": "played", "definition": "chapters played", "up": true }
+  ],
+  "multiplicity": "Holm across the secondaries at alpha; the primary alone at alpha",
+  "better": "primary better in more seeds than worse, median delta > 0, p < alpha; and no secondary worse",
+  "secondaryWorse": "worse in more seeds than better and Holm-adjusted p < alpha",
+  "worse": "primary worse (more seeds worse, median delta < 0, p < alpha) or a secondary worse, unless the primary is better (then mixed)",
+  "mixed": "primary better and a secondary worse",
+  "same": "every seed's delta is 0 on the primary and both secondaries",
+  "notBetter": "anything else",
+  "diagnostics": "goal score, felt and recorded uplift sums, StateFlips, pauses and stops one by one, Brier, picks, cost: shown, never judged; chips carry no multiplicity control (about 1 in 20 may move by luck)"
+ },
+ "power": {
+  "seeds": "pw2-001 ... pw2-400 (fresh: never run before)",
+  "seedsTotal": 400,
+  "resamples": 2000,
+  "ns": [20, 30, 40, 50, 60, 80, 100, 200],
+  "base": "Iteration 3rd's product and reality, under A-resp, lead chosen by learner L-v2 among the plan's own leads",
+  "arms": {
+   "null": "A/A: the same arm with an independent stream of Thompson draws (salt ~aa)",
+   "plant0.1": "every lead played responds +0.1 better",
+   "plant0.25": "every lead played responds +0.25 better",
+   "plant0.5": "every lead played responds +0.5 better",
+   "het0.25": "+0.25 for every lead played by 3 of the 10 people (maya, tomas, siti: the first three of the persona list)",
+   "het0.833": "+0.833 for the same 3 people (the same total as +0.25 for everyone)",
+   "gold0.5": "mechanism of Iteration 4th: one gold AKP per plan and stage responds +0.5 for everyone in both arms; the arm chooses from the wide pool with L-v2 and can reach it, the base (plan's own leads) cannot",
+   "gold1": "the same with +1.0"
+  },
+  "gold": "per (plan, stage) pool: the first AKP in the evidence-prior order of attempt 2's shortlist (own leads first, then AKP 3.0 evidence, tier, planned chapters, specialism, id) that is not any plan's own lead",
+  "adopt": "the smallest N of 20, 30, 40, 50, 60, 80, 100 with het0.25 improved >= 0.80, plant0.25 improved >= 0.80, null improved <= 0.05 and null flagged worse (worse or mixed) <= 0.10; else 200 if it qualifies; else 200, labelled underpowered",
+  "mechanismReported": "gold0.5 and gold1 detection at the adopted N and in disjoint 20-seed blocks: reported, no bar for adoption"
+ },
+ "learner": {
+  "id": "L-v2",
+  "reward": "brain-visible only: recorded after - before of a played chapter's counted check-in (a face or word as its band's reading), minus the person's own mean of earlier recorded changes (every practice), or minus MOOD_PRIOR (1) before the first",
+  "model": "residual = shared AKP effect + the person's own effect + noise; normal priors; shared part estimated from the other people only",
+  "SIGMA": 1,
+  "TAU_SHARED": 0.5,
+  "TAU_PERSON": 0.5,
+  "choice": "Thompson sampling: posterior mean + sd x z, z from rolls ts2<salt>|<person>|<chapter>|<akp>|1 and |2 (the same keys in both arms)",
+  "stay": "the lead of the person's previous played chapter of the same stage is kept until it has led MIN_RUN consecutive played chapters of that stage, unless its last residual was a clear drop (<= DROP): minus-heavy, applied at the decision",
+  "MIN_RUN": 2,
+  "DROP": -2,
+  "symmetric": "plus and minus count the same in the estimate (the business owner's minus-heavy moves from the likelihood to the stay rule)",
+  "perPerson": "yes: hierarchical (shared + per person); one learner per arm, the people in list order",
+  "noNextPlayCredit": "the next-play part of lead-only credit is dropped (A-resp's play effect is 0.08 r, one binary outcome per chapter)",
+  "test": {
+   "seeds": "lrn-001 ... lrn-100 (fresh)",
+   "golds": [0, 0.5, 1],
+   "pools": ["shortlist of 7 (attempt 2's, gold always inside)", "the wide pool (attempt 1's)"],
+   "learners": ["L-v1 (as Iterations 1st to 4th)", "L-v2"],
+   "pass": [
+    "(a) no novelty bias: on the null (gold 0, wide pool) the share of tried AKPs whose final estimate is below the prior is between 0.40 and 0.60 for L-v2 (L-v1 measured 0.74 to 0.82 below 0.5), and L-v2's first-try share of choices is lower than L-v1's",
+    "(b) it finds a planted better practice: with gold +1.0 in the shortlist, L-v2's share of second-half choices on gold is at least 2x the chance share (1 / pool size) and above L-v1's; with gold +0.5 above L-v1's",
+    "(c) reported without a bar: the rule's detection of gold +0.5 in the wide pool (from the power check)"
+   ]
+  }
+ },
+ "rerun": {
+  "what": "Iteration 4th re-run: one attempt, one hypothesis",
+  "question": "Does a far larger AKP pool help? (attempt 1's construct: the wide pool, every Wellness practice serving the StateFlip area and the stage)",
+  "control": "Iteration 3rd's product and reality, lead chosen by L-v2 among the plan's own leads",
+  "change": "the same, lead chosen by L-v2 from the wide pool",
+  "identical": "the same learner, priors, Thompson keys, stay rule, people order and seeds in both arms; only the candidate list differs (asserted in code)",
+  "realities": "verdict under A-resp (the only reality where the lead can matter); as our rules are reported with its null check",
+  "seeds": "it4r-001 ... it4r-N, N = the power check's adopted count (fresh: never run before)",
+  "expected": "Not better: mood per person about the same (a cold start in pools of 5 to 71 with about 4 chapters a stage per person), end outcome and chapters played about the same",
+  "attempts": "attempts 1 and 2 (L-v1, 20 seeds, IMPROVEMENT_4) are kept as history, re-judged by rule v2 for before -> after; no fix-and-rerun after this one",
+  "featureNeeds": "computed for every seed of the change arm as our rules are, then aggregated (seen in k of N seeds, mean reach, mean priority)"
+ }
+}

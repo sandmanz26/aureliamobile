@@ -1,0 +1,52 @@
+// Simulation board: the frozen engine (J430, roast fix 1). Every compared iteration (both arms, every seed, the power
+// check, the learner test) runs on the conversation engine of commit 37ddcf2 (J429's natural layer, Phase A + B). This
+// script hashes the engine's files; ENGINE.json was written at the freeze and the audit fails if any file changes.
+// A later engine change is a new freeze: new ENGINE.json in its own commit, and every compared iteration regenerated.
+//
+//   node docs/simulation/board/series-b/prereg/engine.mjs           writes ENGINE.json
+//   node docs/simulation/board/series-b/prereg/engine.mjs --check   exits 1 if a frozen file changed
+import { createHash } from 'node:crypto'
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const root = resolve(here, '../../../../..')
+const target = resolve(here, 'ENGINE.json')
+const I1 = 'docs/simulation/board/series-b/iteration1'
+export const ENGINE_FILES = [
+  ...readdirSync(resolve(root, I1)).filter((f) => f.endsWith('.mjs')).sort().map((f) => `${I1}/${f}`),
+  'docs/simulation/board/series-b/iteration3/life.mjs',
+  'docs/simulation/board/series-b/iteration3/voices3.mjs',
+  'docs/simulation/board/v4/templates.mjs',
+  'docs/simulation/board/v4/personas.mjs',
+  'docs/simulation/board/iteration2/badStates.mjs',
+  'src/admin/data/akps.ts',
+  'src/admin/data/badStatePlan.ts',
+  'src/admin/data/chapterRepetition.ts',
+  'src/admin/data/checkInSteer.ts',
+  'src/admin/data/signalRules.ts',
+  'src/admin/data/simulation/learning.ts',
+  'src/admin/data/simulation/learningLoop.ts',
+  'src/admin/data/simulation/personaSignals.ts',
+  'src/admin/data/simulation/predictionLoop.ts',
+  'src/admin/data/simulation/timeline.ts',
+  'src/brain/akpWeights.ts',
+  'src/brain/analysis.ts',
+  'src/brain/goalScore.ts',
+  'src/v14/proto/scenarioGraph.ts',
+]
+const sha = (f) => createHash('sha256').update(readFileSync(resolve(root, f))).digest('hex')
+export const manifest = () => ({
+  frozen: '37ddcf2',
+  what: 'J429 natural conversation engine (Phase A + B): the engine every compared iteration runs on from J430. Iteration generators (iteration2–4/simulate.mjs), the verdict rule and the power check are not the engine.',
+  files: Object.fromEntries(ENGINE_FILES.map((f) => [f, sha(f)])),
+})
+const json = `${JSON.stringify(manifest(), null, 1)}\n`
+if (process.argv.includes('--check')) {
+  const same = readFileSync(target, 'utf8') === json
+  console.log(same ? `check: engine unchanged since ${manifest().frozen} (${ENGINE_FILES.length} files)` : 'check: the engine CHANGED since its freeze')
+  process.exit(same ? 0 : 1)
+}
+writeFileSync(target, json)
+console.log('wrote', target, ENGINE_FILES.length, 'files')
