@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J424 | 2026-12-19 | [Real check-in pilot: infrastructure and a pre-registered plan](J424-real-checkin-pilot.md) | The product owner | U317 |
 | J423 | 2026-12-19 | [Simulator: natural coach turns, a real clock, and a standing naturalness gate](J423-simulator-natural-turns.md) | The product owner | U316 |
 | J422 | 2026-12-19 | [Simulation Board: an adversarial validity audit of every iteration](J422-simulator-validity-audit.md) | The product owner | U315 |
 | J421 | 2026-12-19 | [Simulation Board: feature needs from every iteration, from Iteration 4th on](J421-simulator-feature-needs.md) | The product owner | U314 |

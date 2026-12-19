@@ -44,6 +44,8 @@ export interface RequestOptions<T> {
   timeoutMs?: number
   /** Survive the page being closed (analytics flushes). */
   keepalive?: boolean
+  /** Extra request headers (U317: the pilot admin token, from sessionStorage, never from the bundle). */
+  headers?: Record<string, string>
 }
 
 const DEFAULT_TIMEOUT_MS = 10_000
@@ -70,7 +72,7 @@ function anySignal(signals: AbortSignal[]): AbortSignal {
 }
 
 export async function requestJson<T>(url: string, options: RequestOptions<T>): Promise<T> {
-  const { schema, method = 'GET', body, signal, timeoutMs = DEFAULT_TIMEOUT_MS, keepalive } = options
+  const { schema, method = 'GET', body, signal, timeoutMs = DEFAULT_TIMEOUT_MS, keepalive, headers } = options
   const deadline = timeoutSignal(timeoutMs)
   const combined = signal ? anySignal([signal, deadline]) : deadline
 
@@ -81,7 +83,7 @@ export async function requestJson<T>(url: string, options: RequestOptions<T>): P
       cache: 'no-store',
       signal: combined,
       keepalive,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      headers: body === undefined && !headers ? undefined : { ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...headers },
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch (error) {

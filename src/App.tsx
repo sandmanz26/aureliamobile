@@ -96,6 +96,9 @@ const SourceImpactPage = lazy(() => import('./admin/pages/SourceImpactPage').the
 const SourceDetailPage = lazy(() => import('./admin/pages/SourceImpactPage').then((m) => ({ default: m.SourceDetailPage })))
 const BrainDataSourcesPage = lazy(() => import('./admin/pages/BrainDataSourcesPage').then((m) => ({ default: m.BrainDataSourcesPage })))
 const CausalAiPage = lazy(() => import('./admin/pages/CausalAiPage').then((m) => ({ default: m.CausalAiPage })))
+const AdminPilotPage = lazy(() => import('./admin/pages/PilotPage').then((m) => ({ default: m.PilotPage })))
+const PilotPage = lazy(() => import('./pilot/PilotPage'))
+const PilotCheckInPage = lazy(() => import('./pilot/PilotCheckInPage'))
 const SimulationBoardPage = lazy(() => import('./admin/pages/SimulationBoardPage').then((m) => ({ default: m.SimulationBoardPage })))
 const WellnessSimPage = lazy(() => import('./admin/pages/WellnessSimPage').then((m) => ({ default: m.WellnessSimPage })))
 const PredictionsPage = lazy(() => import('./admin/pages/brain/PredictionsPage').then((m) => ({ default: m.PredictionsPage })))
@@ -347,6 +350,7 @@ export default function App() {
             {/* U292 (J398): staging only (RELEASES). */}
             {RELEASES.simulationBoard && <Route path="simulation" element={<SimulationBoardPage />} />}
             {RELEASES.causalAiDoc && <Route path="causal-ai" element={<CausalAiPage />} />}
+            {RELEASES.checkinPilot && <Route path="pilot" element={<AdminPilotPage />} />}
             {/* U299: staging only (RELEASES). */}
             {RELEASES.brainDataSources && <Route path="brain-data-sources" element={<BrainDataSourcesPage />} />}
             {RELEASES.sourceImpact && <Route path="source-impact" element={<SourceImpactPage />} />}
@@ -637,6 +641,21 @@ export default function App() {
                 <RequireAuth>
                   <Suspense fallback={<PageSkeleton />}>
                     <KickstartV15 />
+                  </Suspense>
+                </RequireAuth>
+              }
+            />
+          )}
+          {/* U317: the real check-in pilot (staging only). The invite is open, like /help-now: a participant has no
+              account, only a random id. The check-in after a chapter is full screen like the player. */}
+          {RELEASES.checkinPilot && <Route path="/pilot" element={<Suspense fallback={<PageSkeleton />}><PilotPage /></Suspense>} />}
+          {RELEASES.checkinPilot && (
+            <Route
+              path="/pilot/check-in"
+              element={
+                <RequireAuth>
+                  <Suspense fallback={<PageSkeleton />}>
+                    <PilotCheckInPage />
                   </Suspense>
                 </RequireAuth>
               }

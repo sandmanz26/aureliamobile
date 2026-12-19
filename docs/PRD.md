@@ -1927,6 +1927,21 @@ before engineering meets them in QA.
 
 ---
 
+### Real check-in pilot (U317, J424; staging only, `RELEASES.checkinPilot`)
+
+After four simulated iterations the product owner chose to collect real check-ins. Requirements, as built:
+
+- **Invite only:** `/pilot?code=…`, codes made and revoked on Admin → Real check-in pilot.
+- **Consent first, in plain words:** what is collected (check-ins, chapters played and when, an optional note), what is
+  never collected (name, email, contact, location), not medical care, Get help now, how to stop and delete; 18 or over.
+- **The check-in after each chapter** of design v15, the simulator's way: a face, a word or a number (rotating), before
+  and now, an optional note of at most 280 characters. A note with a safety word shows Get help now and is never stored,
+  only a flag. Skip is always there.
+- **Delete my data** in Settings while in the pilot (server first, then the device).
+- **Reads need the pilot admin token** (`PILOT_ADMIN_TOKEN`, server side); `/admin` has no auth (P0 below).
+- **Pre-registered plan:** `docs/pilot/REAL-CHECKIN-PILOT.md` (10 to 20 people, 3 to 4 weeks, thresholds to rank,
+  stop rules, retention). Not live until recruiting, the clinical lead's review and the staging env vars are decided.
+
 ## 09 · Open gaps
 
 **P0**

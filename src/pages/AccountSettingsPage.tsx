@@ -11,9 +11,12 @@ import { resetOnboarding } from '../lib/onboarding'
 import { resetJourney } from '../lib/journey'
 import { useUiVersion } from '../versions/useUiVersion'
 import { useV10 } from '../v10/useV10'
+import { inPilot } from '../pilot/store'
 
 // v10 (U261): pace, one daily reminder and health notes.
 const PacingSettingsV10 = lazy(() => import('../v10/PacingSettingsV10'))
+// U317: Delete my data, only on a browser in the real check-in pilot (staging).
+const PilotSettings = lazy(() => import('../pilot/PilotSettings'))
 
 /** One tappable line in the list under the accounts block. Plain — every row
  *  here reads the same, Account Deletion included. */
@@ -193,6 +196,7 @@ export function AccountSettingsPage() {
   const { signOut } = useAuth()
   const v4 = useUiVersion() >= 4
   const v10 = useV10()
+  const [pilot] = useState(inPilot)
   const navigate = useNavigate()
   const [accountsOpen, setAccountsOpen] = useState(true)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
@@ -242,7 +246,8 @@ export function AccountSettingsPage() {
         <CoinPill points="1,323" className="shadow-sm" />
       </header>
 
-      <section className="mt-32">
+      {/* U317: hidden in the real check-in pilot, whose participants have no account (the rows are sample data). */}
+      {!pilot && <section className="mt-32">
         <button
           type="button"
           onClick={() => setAccountsOpen((open) => !open)}
@@ -304,12 +309,20 @@ export function AccountSettingsPage() {
             )}
           </div>
         )}
-      </section>
+      </section>}
 
       {v10 && (
         <div className="mt-32">
           <Suspense fallback={<div className="h-[600px]" />}>
             <PacingSettingsV10 />
+          </Suspense>
+        </div>
+      )}
+
+      {pilot && (
+        <div className="mt-32">
+          <Suspense fallback={null}>
+            <PilotSettings />
           </Suspense>
         </div>
       )}

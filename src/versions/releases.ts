@@ -168,4 +168,12 @@ export const RELEASES = {
   sourceImpact: BUILD.environment !== 'production',
   /** Admin → Wellness model → Causal AI & AKPs (U309, J415): the plain-words explainer of how the AI brain learns which AKPs help (the causal chain, the loop, lead-only credit, what we can and cannot say) with live numbers from the Simulation Board. Text also in docs/simulation/causal-ai-and-akps.md. Staging only until asked. */
   causalAiDoc: BUILD.environment !== 'production',
+  /**
+   * Real check-in pilot (U317, J424; the product owner's "Kumpulkan check-in nyata" after Iteration 4th): an invite-only
+   * pilot on staging. /pilot?code=… (consent in plain words), the face / word / number check-in after each chapter of
+   * design v15 with an optional note (safety words store only a flag), Delete my data in Settings, /api/pilot (reads need
+   * PILOT_ADMIN_TOKEN) and Admin → Wellness model → Real check-in pilot. Plan: docs/pilot/REAL-CHECKIN-PILOT.md.
+   * Never on production: the endpoint also refuses there.
+   */
+  checkinPilot: BUILD.environment !== 'production',
 } as const

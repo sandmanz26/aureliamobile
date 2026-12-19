@@ -111,7 +111,7 @@ describe('playground overrides (U288)', () => {
       ['src/main.tsx', 'PLAYGROUND ?'],
       ['src/App.tsx', 'PLAYGROUND ? <PlaygroundBridge />'],
       ['src/components/SiteLock.tsx', 'if (PLAYGROUND ||'],
-      ['src/auth/AuthContext.tsx', 'useState(PLAYGROUND)'],
+      ['src/auth/AuthContext.tsx', 'useState(() => PLAYGROUND ||'], // U317: or a browser in the real check-in pilot
       ['src/versions/versions.ts', 'if (PLAYGROUND) return playgroundUi()'],
       ['src/lib/photos.ts', 'if (PLAYGROUND) return'],
       ['src/demo/FeatureFlags.tsx', 'enabled: !PLAYGROUND'],

@@ -320,7 +320,7 @@ const WHEN_PLAIN: Record<string, string> = {
  * Next iteration is not easy to understand"): four plain sections in reading order, What we'll change next, Why, What
  * we expect, How we'll know. The technical words stay behind each ⓘ.
  */
-export function NextIteration({ d, r, id, children }: { d: SimData; r: LoopResult; id: string; children?: ReactNode }) {
+export function NextIteration({ d, r, id, children, lead }: { d: SimData; r: LoopResult; id: string; children?: ReactNode; lead?: ReactNode }) {
   const now = useMemo(() => nextNow(d, r), [d, r])
   const ideas = useMemo(() => overallIdeas(d, r), [d, r])
   const spec = nextFor(id)
@@ -330,6 +330,7 @@ export function NextIteration({ d, r, id, children }: { d: SimData; r: LoopResul
       <SimSection id="next-change" icon={Wrench} label="What we plan"
         title={<span className="inline-flex flex-wrap items-center gap-6">What we’ll change next<InfoTip label="What we plan">{spec.planTip}</InfoTip></span>}
         sub={after ? `What comes ${spec.target.charAt(0).toLowerCase()}${spec.target.slice(1)}. One change at a time, so we can see what it did.` : `The plan for ${spec.target}. One change at a time, so we can see what it did.`}>
+        {lead}
         <ol className="grid gap-16 lg:grid-cols-2">
           {spec.plan.map((x, i) => {
             const I = PLAN_ICON[x.kind] ?? Lightbulb

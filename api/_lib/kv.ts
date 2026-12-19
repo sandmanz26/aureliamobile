@@ -17,6 +17,16 @@
 export interface Req {
   method?: string
   body?: unknown
+  /** Lower-case header names, as Node gives them (U317: the pilot's admin token header). */
+  headers?: Record<string, string | string[] | undefined>
+  /** The parsed query string, as Vercel gives it (U317: the pilot's delete fallback). */
+  query?: Record<string, string | string[] | undefined>
+}
+
+/** One header's value, the first one when it was sent twice. */
+export function headerOf(req: Req, name: string): string | undefined {
+  const v = req.headers?.[name.toLowerCase()]
+  return Array.isArray(v) ? v[0] : v
 }
 
 export interface Res {

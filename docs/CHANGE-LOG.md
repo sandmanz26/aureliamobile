@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-19 — Real check-in pilot: infrastructure and a pre-registered plan (U317, J424)
+
+- U317 (J424): an invite-only real check-in pilot on staging (`RELEASES.checkinPilot`, false on production; `/api/pilot` also refuses there). Participants: `/pilot?code=…` consent, design v15's chapters, the simulator's face / word / number check-in with an optional note (safety words: Get help now, flag only), Delete my data in Settings. `/api/pilot`: reads only with `PILOT_ADMIN_TOKEN`. Admin → Wellness model → Real check-in pilot: codes, stats, export, the learning loop read-only, the plan. Plan: `docs/pilot/REAL-CHECKIN-PILOT.md`. **Branches:** `web_app`, `admin_cms`. Not `web_prod`, `mobile_app` or `storybook` (a new consumer screen set behind a staging flag; a story can follow if it ships).
+
 ### 2026-12-19 — Simulation Board: natural coach turns, a real clock, a standing naturalness gate (U316, J423)
 
 - U316 (J423): the simulator's phone now reads like one real chat in every iteration: at most two bubbles and one question a turn, one consent ask per chapter, the branch following the person's answer, the chapter named naturally and its title never said, questions back answered, and a clock that only runs forward within each person's waking day. A naturalness gate (15 checks) runs in `npm run check`: 1,168 / 1,173 / 1,645 / 1,604 findings before, 0 after. All four iterations regenerated; verdicts recomputed by the same rule: Iteration 2nd under A-card and Iteration 4th under A-resp went from Not better to Worse. Reached `web_app` and `admin_cms`; not `web_prod`.
