@@ -24,7 +24,7 @@ describe('the iteration registry (U309)', () => {
     expect(ITERATIONS.some((x) => x.id === 'series-b-iteration-4-rerun')).toBe(false)
     expect(iterationById('series-b-iteration-4-rerun')?.id).toBe('series-b-iteration-4')
     const NEW3 = ['safety', 'replyVariety', 'ablations', 'insightAgent', 'lifeEvents']
-    const NEW4 = ['improvement', 'poolDiagnosis', 'featureNeeds']
+    const NEW4 = ['improvement', 'poolDiagnosis', 'featureNeeds', 'uiNeeds']
     expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-1'), m))).toEqual(['vsBaseline', 'expectedActual', ...NEW3, ...NEW4])
     expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-2'), m))).toEqual([...NEW3, ...NEW4])
     expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-3'), m))).toEqual(NEW4)
@@ -68,5 +68,6 @@ describe('the iteration registry (U309)', () => {
       for (const m of FROM_4_ON) expect(hasModule(it, m), `${it.id} ${m}`).toBe(i <= fourth)
     })
     expect(MODULES.featureNeeds.tab).toBe('results')
+    expect(MODULES.uiNeeds.tab).toBe('next')
   })
 })

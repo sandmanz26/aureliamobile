@@ -296,6 +296,7 @@ export const MODULES = {
   improvement: { label: 'Improvement test', tab: 'results', since: 'U312' },
   poolDiagnosis: { label: 'AKP pool and diagnosis', tab: 'results', since: 'U312' },
   featureNeeds: { label: 'Feature needs', tab: 'results', since: 'U314' },
+  uiNeeds: { label: 'UI to work on', tab: 'next', since: 'U321' },
 } as const satisfies Record<string, { label: string; tab: SimTab; since: string }>
 export type ModuleId = keyof typeof MODULES
 export const MODULE_IDS = Object.keys(MODULES) as ModuleId[]
@@ -341,9 +342,10 @@ const NEW_IN_4: ModuleId[] = ['improvement', 'poolDiagnosis']
 /**
  * U314 (J421, the product owner): from Iteration 4th on, every iteration says which features the run shows are needed
  * (featureNeeds.ts, a pure analysis of the iteration's own file). Any later entry built as `MODULE_IDS.filter(...)` gets
- * it; 1st to 3rd read "not measured" (tested in iterationRegistry.test.ts).
+ * it; 1st to 3rd read "not measured" (tested in iterationRegistry.test.ts). J428 (U321): the UI issues the run shows
+ * (uiNeeds.ts, on the Next iteration tab) join it on the same terms.
  */
-export const FROM_4_ON: ModuleId[] = ['featureNeeds']
+export const FROM_4_ON: ModuleId[] = ['featureNeeds', 'uiNeeds']
 /** Sections only Iteration 3rd's own changes fill (its ablations, replies, agent and safety line). */
 const ONLY_3: ModuleId[] = ['ablations', 'replyVariety', 'insightAgent', 'safety']
 const variant3 = () => import('./seriesB-iteration3-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile)

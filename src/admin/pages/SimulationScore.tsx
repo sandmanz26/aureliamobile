@@ -3,14 +3,18 @@ import {
   ArrowUpRight,
   Beaker,
   Bug,
+  ChevronDown,
   CircleCheck,
   CircleDollarSign,
   CircleX,
   Coins,
-  FlaskConical,
+  Compass,
+  Hammer,
   Lightbulb,
+  ListChecks,
   Map as MapIcon,
   MessageCircle,
+  PenTool,
   Ruler,
   Sparkles,
   Target,
@@ -19,7 +23,6 @@ import {
   type LucideIcon,
   Route,
   Scale,
-  Users,
 } from 'lucide-react'
 import { useMemo, type ReactNode } from 'react'
 import { MOOD_CAP, MOOD_WEIGHT, SCORE_WEIGHTS } from '../../brain/goalScore'
@@ -27,15 +30,18 @@ import { reasoningPlan, type Idea } from '../../brain/ideas'
 import { KIND_LABEL, type EngagementKind } from '../../brain/analysis'
 import { METRICS, METRIC_GROUP_LABEL, fmtMetric, metric, type MetricGroup } from '../../brain/metrics'
 import { PROVENANCE_TEXT } from '../data/healingMap'
-import { nextFor, nextNow, type Expect } from '../data/simulation/nextIteration'
+import { featureNeeds } from '../data/simulation/featureNeeds'
+import { nextFor, nextNow, type Expect, type PlanItem } from '../data/simulation/nextIteration'
 import type { LoopResult } from '../data/simulation/predictionLoop'
 import { MODEL_PER_CHAPTER, MODEL_PER_FLIP, costSummary, goalByPerson, overallIdeas, sessionMap, signed, usd, type LogRow, type ScoredMoment } from '../data/simulation/sessionScore'
-import type { Persona, SimData } from '../data/simulation/simulation'
+import { hasModule, type IterationEntry, type Persona, type SimData } from '../data/simulation/simulation'
+import { nextCounts, nextThen, uiNeeds } from '../data/simulation/uiNeeds'
 import { RULE } from '../data/simulation/verdict'
 import { InfoTip } from './SimulationInfoTip'
-import { MetricMark } from './SimulationRegistry'
+import { NextFeatures, NextUiNeeds, PriorityTip } from './SimulationNeeds'
+import { MetricMark, Mod } from './SimulationRegistry'
 import { SimSection } from './SimulationSection'
-import { SIM_H3, SIM_H4, SIM_LABEL, SIM_TAB, SIM_TILE } from './simulationUi'
+import { SIM_H3, SIM_H4, SIM_LABEL, SIM_SUB, SIM_SUMMARY, SIM_TAB, SIM_TILE } from './simulationUi'
 
 /**
  * Simulation Board (U307, J413): the goal score chart and the AI cost ticker (in the real-time log), the per-session
@@ -299,7 +305,6 @@ export function PersonaVoices({ d }: { d: SimData }) {
 /* ------------------------------------------------------------ Next iteration tab */
 
 const EXPECT_ICON: Record<Expect['dir'], LucideIcon> = { up: ArrowUpRight, same: Target, down: ArrowDownRight }
-const PLAN_ICON: Record<string, LucideIcon> = { change: Lightbulb, variant: FlaskConical, fix: Wrench, gap: Bug }
 
 /** U317 (J424): the plan's `when` in plain words (the stored value is kept; the old word stays in the tooltip). */
 const WHEN_PLAIN: Record<string, string> = {
@@ -316,76 +321,111 @@ const WHEN_PLAIN: Record<string, string> = {
 }
 
 /**
- * U310: the tab reads the open iteration's own proposal (nextFor(id)). U317 (J424, the product owner: "the language on
- * Next iteration is not easy to understand"): four plain sections in reading order, What we'll change next, Why, What
- * we expect, How we'll know. The technical words stay behind each ⓘ.
+ * U310: the tab reads the open iteration's own proposal (nextFor(id)). U318 (J425): plain words. J428 (U321, the product
+ * owner: "Next iteration is still complicated and hard to understand; I want the features and UI that must be worked on")
+ * : readable in about 30 seconds. One line on top, then Features to build, UI to work on, Before the next run and How
+ * we'll know. Everything else (the rest of the plan, our guesses, the AI's ideas) sits behind one Details disclosure.
  */
-export function NextIteration({ d, r, id, children, lead }: { d: SimData; r: LoopResult; id: string; children?: ReactNode; lead?: ReactNode }) {
+export function NextIteration({ d, r, it, lead, extra }: { d: SimData; r: LoopResult; it: IterationEntry; lead?: ReactNode; extra?: ReactNode }) {
   const now = useMemo(() => nextNow(d, r), [d, r])
   const ideas = useMemo(() => overallIdeas(d, r), [d, r])
-  const spec = nextFor(id)
+  const spec = nextFor(it.id)
   const after = spec.target.startsWith('After')
+  const measured = { features: hasModule(it, 'featureNeeds'), ui: hasModule(it, 'uiNeeds') }
+  const counts = useMemo(() => nextCounts(measured.features ? featureNeeds(d) : null, measured.ui ? uiNeeds(d) : null), [d, measured.features, measured.ui])
+  const pilot = !!lead
+  const first = pilot ? 'Collect real check-ins' : (spec.plan[0]?.title ?? '')
+  const then = nextThen(counts)
+  const steps = spec.plan.filter((x) => !(pilot && x.id === 'pilot'))
+  const shown = steps.slice(0, 3), later = steps.slice(3)
+  const guesses = after ? `what comes ${spec.target.charAt(0).toLowerCase()}${spec.target.slice(1)}` : spec.target
   return (
     <div className={SIM_TAB} data-sim-next={spec.target}>
-      <SimSection id="next-change" icon={Wrench} label="What we plan"
-        title={<span className="inline-flex flex-wrap items-center gap-6">What we’ll change next<InfoTip label="What we plan">{spec.planTip}</InfoTip></span>}
-        sub={after ? `What comes ${spec.target.charAt(0).toLowerCase()}${spec.target.slice(1)}. One change at a time, so we can see what it did.` : `The plan for ${spec.target}. One change at a time, so we can see what it did.`}>
+      <p className="flex min-w-0 items-start gap-12 rounded-12 bg-adm-brand-soft px-16 py-14 text-[16px] leading-[1.45] text-adm-ink" data-sim-next-summary>
+        <Compass size={18} aria-hidden="true" className="mt-2 shrink-0 text-adm-brand-ink" />
+        <span className="min-w-0"><b className="font-semibold">Next: {first.charAt(0).toLowerCase()}{first.slice(1)}.</b>{then && <> {then}</>}</span>
+      </p>
+
+      <SimSection id="next-features" icon={Hammer} title={<span className="inline-flex flex-wrap items-center gap-6">Features to build<PriorityTip label="How features are ranked" /></span>} label="Features to build"
+        sub="What this run shows the product needs. Most urgent first.">
+        <Mod id="featureNeeds"><NextFeatures d={d} /></Mod>
+      </SimSection>
+
+      <SimSection id="next-ui" icon={PenTool} title={<span className="inline-flex flex-wrap items-center gap-6">UI to work on<PriorityTip label="How UI issues are ranked" /></span>} label="UI to work on"
+        sub="Screens that tripped people up in this run.">
+        <Mod id="uiNeeds"><NextUiNeeds d={d} /></Mod>
+      </SimSection>
+
+      <SimSection id="next-before" icon={ListChecks} title={<span className="inline-flex flex-wrap items-center gap-6">Before the next run<InfoTip label="Before the next run">{spec.planTip}</InfoTip></span>} label="Before the next run"
+        sub={after ? 'Do these first. One change at a time.' : `The plan for ${spec.target}. One change at a time.`}>
         {lead}
-        <ol className="grid gap-16 lg:grid-cols-2">
-          {spec.plan.map((x, i) => {
-            const I = PLAN_ICON[x.kind] ?? Lightbulb
-            const lead = i === 0
-            return (
-              <li key={x.id} className={`flex min-w-0 items-start gap-12 rounded-12 border px-16 py-14 ${lead ? 'border-adm-s1/40 bg-adm-s1/5 lg:col-span-2' : 'border-adm-line bg-adm-surface'}`} data-sim-plan>
-                <span className={`inline-flex size-32 shrink-0 items-center justify-center rounded-full ${lead ? 'bg-adm-s1/15 text-adm-info-ink' : 'bg-adm-hover text-adm-ink-2'}`}><I size={15} aria-hidden="true" /></span>
-                <span className="flex min-w-0 flex-1 flex-col gap-4">
-                  <h3 className={`${SIM_H4} ${lead ? 'text-[15px]' : ''}`}>{x.title}<InfoTip label={x.title}>{x.detail}</InfoTip></h3>
-                  <span className="text-13 leading-[1.5] text-adm-ink-2">{x.short}</span>
-                  <span title={x.when} className={`mt-4 self-start rounded-full px-10 py-2 text-11 font-medium sm:hidden ${x.when === spec.target ? 'bg-adm-good/20 text-adm-good-ink' : x.when.startsWith('Owner plan') ? 'bg-adm-warning/18 text-adm-ink' : 'bg-adm-hover text-adm-ink-2'}`}>{WHEN_PLAIN[x.when] ?? x.when}</span>
-                </span>
-                <span title={x.when} className={`hidden shrink-0 sm:inline-flex rounded-full px-10 py-2 text-11 font-medium ${x.when === spec.target ? 'bg-adm-good/20 text-adm-good-ink' : x.when.startsWith('Owner plan') ? 'bg-adm-warning/18 text-adm-ink' : 'bg-adm-hover text-adm-ink-2'}`}>{WHEN_PLAIN[x.when] ?? x.when}</span>
-              </li>
-            )
-          })}
+        <ol className="flex min-w-0 flex-col gap-12">
+          {shown.map((x, i) => <PlanStep key={x.id} x={x} n={i + 1} target={spec.target} />)}
         </ol>
       </SimSection>
-      <SimSection id="next-why" icon={Lightbulb} title="Why" sub="What the AI and this run found, and what the product needs.">
-        <AiIdeas ideas={ideas} title="The AI’s own ideas · everyone" people />
-        {children}
+
+      <SimSection id="next-know" icon={CircleCheck} title="How we’ll know" label="How we’ll know">
+        <p className="flex min-w-0 items-start gap-10 text-13 leading-[1.5] text-adm-ink-2"><Scale size={14} aria-hidden="true" className="mt-3 shrink-0 text-adm-muted" />
+          <span>Same 10 people and 20 seeds, compared with the iteration before. <InfoTip label="The verdict rule">Same 10 made-up people, the same 20 seeds, plans and rules; the previous iteration is the control, so only the change differs. The verdict says better, worse, mixed or the same: {RULE.text} “Worse” needs the same evidence as “better”. See Results → Verdict vs previous.</InfoTip></span>
+        </p>
+        <p className="flex min-w-0 items-start gap-10 text-13 leading-[1.5] text-adm-ink" data-sim-next-status><CircleCheck size={14} aria-hidden="true" className="mt-3 shrink-0 text-adm-muted" /> <span>{spec.ran ?? 'Not run yet.'}</span></p>
       </SimSection>
-      <SimSection id="next-expect" icon={Beaker} label="What we expect"
-        title={<span className="inline-flex flex-wrap items-center gap-6">What we expect<InfoTip label="What we expect">Expectations written before the run, from how the engine works today. They are not results; {spec.target} will be scored against them, and a miss is reported as a miss.</InfoTip></span>}
-        sub={`Our guesses for ${after ? `what comes ${spec.target.charAt(0).toLowerCase()}${spec.target.slice(1)}` : spec.target}, written before the run. Not results.`}>
-        {spec.expect.length === 0 ? (
-          <p className="rounded-8 bg-adm-hover px-14 py-12 text-13 text-adm-ink-2" data-sim-expect-none>No guesses written yet: the next run is not set up.</p>
-        ) : (
-          <ul className="grid gap-16 sm:grid-cols-2 xl:grid-cols-4">
-            {spec.expect.map((x) => {
-              const I = EXPECT_ICON[x.dir]
-              return (
-                <li key={x.id} className={`${CARD} flex min-w-0 flex-col gap-8`} data-sim-expect>
-                  <p className={HEAD}><I size={12} aria-hidden="true" className={x.dir === 'up' ? 'text-adm-good-ink' : x.dir === 'down' ? 'text-adm-critical-ink' : ''} /> {x.metric}<InfoTip label={x.metric}>{x.why}</InfoTip></p>
-                  <p className="flex flex-wrap items-baseline gap-x-8 gap-y-2 tabular-nums">
-                    <span className="flex flex-col"><span className="text-11 text-adm-muted">now</span><span className="text-[20px] font-semibold leading-none text-adm-muted">{now[x.id] ?? '–'}</span></span>
-                    <span className="text-adm-muted" aria-hidden="true">→</span>
-                    <span className="flex flex-col"><span className="text-11 text-adm-muted">expected</span><span className="text-[24px] font-semibold leading-none text-adm-ink">{x.expect}</span></span>
-                  </p>
-                  <p className="text-12 leading-[1.45] text-adm-ink-2">{x.short}</p>
-                </li>
-              )
-            })}
-          </ul>
+
+      <details className="group min-w-0" data-sim-next-details="">
+        <summary className={SIM_SUMMARY}>
+          <ChevronDown size={14} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-180" />
+          <h2 className="text-13 font-semibold">Details · the rest of the plan, our guesses, the AI’s ideas</h2>
+        </summary>
+        <div className="mt-16 flex min-w-0 flex-col gap-32">
+        {later.length > 0 && (
+          <section aria-label="The rest of the plan" className="flex min-w-0 flex-col gap-12">
+            <h3 className={SIM_H3}><ListChecks size={15} aria-hidden="true" /> The rest of the plan</h3>
+            <ol className="flex min-w-0 flex-col gap-12">{later.map((x, i) => <PlanStep key={x.id} x={x} n={shown.length + i + 1} target={spec.target} />)}</ol>
+          </section>
         )}
-      </SimSection>
-      <SimSection id="next-know" icon={CircleCheck} title="How we’ll know" sub="The same people and seeds, judged by a rule written before the run.">
-        <ul className="grid gap-12 text-13 leading-[1.5] text-adm-ink-2 md:grid-cols-3">
-          <li className="flex items-start gap-10 rounded-8 bg-adm-hover px-14 py-12"><Users size={14} aria-hidden="true" className="mt-3 shrink-0 text-adm-muted" /><span>Same 10 made-up people and the same 20 seeds.</span></li>
-          <li className="flex items-start gap-10 rounded-8 bg-adm-hover px-14 py-12"><Scale size={14} aria-hidden="true" className="mt-3 shrink-0 text-adm-muted" /><span>Compared with the iteration before it. <InfoTip label="Control">The previous iteration is the control: same people, seeds, plans and rules, so only the change differs.</InfoTip></span></li>
-          <li className="flex items-start gap-10 rounded-8 bg-adm-hover px-14 py-12"><Ruler size={14} aria-hidden="true" className="mt-3 shrink-0 text-adm-muted" /><span>The verdict says better, worse, mixed or the same. <InfoTip label="The verdict rule">{RULE.text} “Worse” needs the same evidence as “better”. See Results → Verdict vs previous.</InfoTip></span></li>
-        </ul>
-        <p className="flex items-start gap-8 text-13 text-adm-ink" data-sim-next-status><CircleCheck size={14} aria-hidden="true" className="mt-3 shrink-0 text-adm-muted" /> <span>{spec.ran ?? 'Not run yet. When it runs: the same 10 personas and 20 seeds, with the previous iteration as the control.'}</span></p>
-      </SimSection>
+        <section aria-label="What we expect" className="flex min-w-0 flex-col gap-12">
+          <h3 className={SIM_H3}><Beaker size={15} aria-hidden="true" /> What we expect<InfoTip label="What we expect">Expectations written before the run, from how the engine works today. They are not results; {spec.target} will be scored against them, and a miss is reported as a miss.</InfoTip></h3>
+          <p className={SIM_SUB}>Our guesses for {guesses}, written before the run. Not results.</p>
+          {spec.expect.length === 0 ? (
+            <p className="rounded-8 bg-adm-hover px-14 py-12 text-13 text-adm-ink-2" data-sim-expect-none>No guesses written yet: the next run is not set up.</p>
+          ) : (
+            <ul className="grid gap-16 sm:grid-cols-2 xl:grid-cols-4">
+              {spec.expect.map((x) => {
+                const I = EXPECT_ICON[x.dir]
+                return (
+                  <li key={x.id} className={`${CARD} flex min-w-0 flex-col gap-8`} data-sim-expect>
+                    <p className={HEAD}><I size={12} aria-hidden="true" className={x.dir === 'up' ? 'text-adm-good-ink' : x.dir === 'down' ? 'text-adm-critical-ink' : ''} /> {x.metric}<InfoTip label={x.metric}>{x.why}</InfoTip></p>
+                    <p className="flex flex-wrap items-baseline gap-x-8 gap-y-2 tabular-nums">
+                      <span className="flex flex-col"><span className="text-11 text-adm-muted">now</span><span className="text-[20px] font-semibold leading-none text-adm-muted">{now[x.id] ?? '–'}</span></span>
+                      <span className="text-adm-muted" aria-hidden="true">→</span>
+                      <span className="flex flex-col"><span className="text-11 text-adm-muted">expected</span><span className="text-[24px] font-semibold leading-none text-adm-ink">{x.expect}</span></span>
+                    </p>
+                    <p className="text-12 leading-[1.45] text-adm-ink-2">{x.short}</p>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </section>
+        <AiIdeas ideas={ideas} title="The AI’s own ideas · everyone" people />
+        {extra}
+        </div>
+      </details>
     </div>
+  )
+}
+
+function PlanStep({ x, n, target }: { x: PlanItem; n: number; target: string }) {
+  const tag = WHEN_PLAIN[x.when] ?? x.when
+  return (
+    <li className="flex min-w-0 items-start gap-12 rounded-12 border border-adm-line bg-adm-surface px-16 py-12" data-sim-plan={x.id}>
+      <span className="inline-flex size-28 shrink-0 items-center justify-center rounded-full bg-adm-hover text-12 font-semibold tabular-nums text-adm-ink-2" aria-hidden="true">{n}</span>
+      <span className="flex min-w-0 flex-1 flex-col gap-2">
+        <h3 className={SIM_H4}>{x.title}<InfoTip label={x.title}>{x.detail}</InfoTip></h3>
+        <span className="text-13 leading-[1.5] text-adm-ink-2">{x.short}</span>
+      </span>
+      <span title={x.when} className={`hidden shrink-0 rounded-full px-10 py-2 text-11 font-medium sm:inline-flex ${x.when === target ? 'bg-adm-good/20 text-adm-good-ink' : x.when.startsWith('Owner plan') ? 'bg-adm-warning/18 text-adm-ink' : 'bg-adm-hover text-adm-ink-2'}`}>{tag}</span>
+    </li>
   )
 }
 

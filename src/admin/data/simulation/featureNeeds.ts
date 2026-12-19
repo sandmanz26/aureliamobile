@@ -59,6 +59,8 @@ export interface NeedEvidence {
 interface NeedDef {
   id: string
   name: string
+  /** J428: why it matters, one plain line (no numbers: the counts come from the run). */
+  why: string
   status: NeedStatus
   statusNote: string
   code: CodeRef[]
@@ -107,6 +109,19 @@ export function confidenceOf(people: number, instances: number, basis: Basis): C
 }
 export const priorityOf = (reach: number, severity: Severity, c: Confidence) => Math.round(100 * reach * (severity / 3) * CONFIDENCE_WEIGHT[c])
 
+/**
+ * J428: the priority as a word on the Next iteration tab. Cut-offs from the formula's own anchors, not fitted to a list:
+ * High = 30 or more, as urgent as a severity-3 problem for 3 of 10 people at high confidence (100 × 0.3 × 3 ÷ 3 × 1);
+ * Medium = 15 to 29, half that; Low = under 15. The number stays behind the ⓘ.
+ */
+export type PriorityLevel = 'High' | 'Medium' | 'Low'
+export const PRIORITY_CUTS = { high: 30, medium: 15 } as const
+export const levelOf = (p: number): PriorityLevel => (p >= PRIORITY_CUTS.high ? 'High' : p >= PRIORITY_CUTS.medium ? 'Medium' : 'Low')
+export const LEVEL_TIP = `High = priority ${PRIORITY_CUTS.high} or more: as urgent as a safety problem for 3 of 10 people, with high confidence. Medium = ${PRIORITY_CUTS.medium} to ${PRIORITY_CUTS.high - 1}, half that. Low = under ${PRIORITY_CUTS.medium}.`
+/** J428: who picks it up first, from the need's next step and review. */
+export type Owner = 'Product' | 'Design' | 'Clinical lead'
+export const ownerOf = (n: { review?: string; step: NeedStep }): Owner => (n.review === 'Clinical lead' ? 'Clinical lead' : n.step === 'design' ? 'Design' : 'Product')
+
 /* ------------------------------------------------------------ reading the run */
 
 const nameOf = (d: SimData, id: string) => d.personas.find((p) => p.id === id)?.name ?? id
@@ -151,6 +166,7 @@ export const NEED_DEFS: NeedDef[] = [
   {
     id: 'band-hides-drop',
     name: 'See a drop in a face or word check-in',
+    why: 'Faces and words can make a mood drop look smaller.',
     status: 'partial',
     statusNote: 'The app’s check-in is five faces and the referral rule reads the number it gives. Nothing compares a face or a word with the size of a drop.',
     code: [
@@ -185,6 +201,7 @@ export const NEED_DEFS: NeedDef[] = [
   {
     id: 'referral-size',
     name: 'Referral that weighs the size of a dip',
+    why: 'Safety pauses fire on tiny dips, not only real drops.',
     status: 'partial',
     statusNote: 'The referral rule pauses after three falling check-ins of any size; the AI’s own idea “referral on small dips” proposes weighing size, not built. Safety & Scope is on the roster but speaks only when a rule fires.',
     code: [
@@ -217,6 +234,7 @@ export const NEED_DEFS: NeedDef[] = [
   {
     id: 'chat-cost',
     name: 'Price chat turns in the cost model',
+    why: 'Chat messages cost money, but the cost model leaves them out.',
     status: 'missing',
     statusNote: 'The cost model prices a chapter’s media (script, voice, music, image) at its minutes; no price for a chat turn.',
     code: [{ path: 'src/admin/data/chapters.ts', has: 'export function mediaCostAt', lacks: 'chat', note: 'Cost model: media only' }],
@@ -239,6 +257,7 @@ export const NEED_DEFS: NeedDef[] = [
   {
     id: 'event-span',
     name: 'Keep a known life event in view for its whole span',
+    why: 'The coach reacts on the first day of an event, then forgets.',
     status: 'partial',
     statusNote: 'The app reads the calendar for late evenings only; the coach’s moments do not know about life events. In the simulation the Insight agent acts on the first day of a known event and not after.',
     code: [
@@ -276,6 +295,7 @@ export const NEED_DEFS: NeedDef[] = [
   {
     id: 'untold-event',
     name: 'Notice a hard time nobody told us about',
+    why: 'Hard days nobody mentioned went unnoticed.',
     status: 'missing',
     statusNote: 'Nothing in the app picks up a hard day the person did not mention and the calendar does not show. Closest: the “welcome back” moment after two missed days.',
     code: [{ path: 'src/v15/coach.ts', has: "kind: 'missed'", note: 'Closest: welcome back after 2+ days' }],
@@ -308,6 +328,7 @@ export const NEED_DEFS: NeedDef[] = [
   {
     id: 'win-back',
     name: 'A different way back after missed days',
+    why: 'People who missed days got the same reminder, then stopped.',
     status: 'partial',
     statusNote: 'The app’s “welcome back” moment fires after two missed days and offers the same chapter at the same length; in the run the same reminder line repeats each missed day until the journey ends.',
     code: [{ path: 'src/v15/coach.ts', has: "kind: 'missed'", note: 'Welcome back: same length' }],
@@ -339,6 +360,7 @@ export const NEED_DEFS: NeedDef[] = [
   {
     id: 'tap-first',
     name: 'Tap to answer first, typing optional',
+    why: 'Typed questions go unanswered more often than taps.',
     status: 'partial',
     statusNote: 'The app already asks by taps in places (the kickstart’s two questions, chips in chat); the chapter playbook still opens with a typed question.',
     code: [
@@ -368,6 +390,7 @@ export const NEED_DEFS: NeedDef[] = [
   {
     id: 'answer-back',
     name: 'Answer a question the person asks back',
+    why: 'Questions people ask back have no step that answers them.',
     status: 'partial',
     statusNote: 'People can type to Aurelia (the ask bar), but the chat is mock. Since J423 the simulation’s coach answers from a short written bank (simulation only); the product has no such step.',
     code: [
@@ -392,6 +415,7 @@ export const NEED_DEFS: NeedDef[] = [
   {
     id: 'pattern-persists',
     name: 'Offer a change when the same pattern keeps showing',
+    why: 'The same pattern kept showing, and the plan stayed the same.',
     status: 'partial',
     statusNote: 'An insight shows once and is held while unchanged; the app’s “stall” moment proposes a change only for flat check-ins, not for a data pattern that keeps firing.',
     code: [
@@ -423,6 +447,7 @@ export const NEED_DEFS: NeedDef[] = [
   {
     id: 'unread-signals',
     name: 'Use the signals people already connect',
+    why: 'Connected apps send signals we never read.',
     status: 'partial',
     statusNote: 'The source catalogue lists what each platform gives; several are marked “No rule yet” or “Not read yet”.',
     code: [{ path: 'src/admin/data/sourceFeatures.ts', has: 'No rule yet', note: 'Features without a rule' }],
@@ -447,6 +472,7 @@ export const NEED_DEFS: NeedDef[] = [
   {
     id: 'untested-rules',
     name: 'Test the stress and energy rules on someone',
+    why: 'No one connects a source for the stress and energy rules.',
     status: 'exists',
     statusNote: 'The rules exist, but no person in the run connects a source that gives their signals, so they never fired.',
     code: [{ path: 'src/admin/data/signalRules.ts', has: "'high-stress'", note: 'Rules exist' }],
@@ -471,6 +497,7 @@ export const NEED_DEFS: NeedDef[] = [
   {
     id: 'thin-catalogue',
     name: 'More practices where the catalogue is thin',
+    why: 'Some stages have too few practices to choose from.',
     status: 'partial',
     statusNote: 'The catalogue has Wellness practices for every StateFlip area and stage, but some stages have fewer than the learner’s shortlist.',
     code: [{ path: 'docs/simulation/board/series-b/iteration4/simulate.mjs', has: 'POOL', note: 'Pool rule over the catalogue' }],
@@ -516,6 +543,14 @@ export function featureNeeds(d: SimData): FeatureNeedsReport {
   for (const m of msgs) byIntent[m.intent]++
   return { needs, checked, messages: { total: msgs.length, byIntent }, people }
 }
+
+/** J428: Next iteration → Features to build: the needs that are missing or partial, in priority order. */
+export const toBuild = (needs: FeatureNeed[]) => needs.filter((n) => n.status !== 'exists')
+/**
+ * J428: how many cards of a priority-ordered list go on top of the Next tab: every High and Medium one; if there is
+ * none, the first 3 (up to the list's length). The rest sit behind See all. The tab's summary counts the same set.
+ */
+export const onTop = (levels: PriorityLevel[]) => { const n = levels.filter((l) => l !== 'Low').length; return n || Math.min(3, levels.length) }
 
 /** One line: "3 missing, 5 partial — top need: …". */
 export function needsSummary(r: FeatureNeedsReport): string {
