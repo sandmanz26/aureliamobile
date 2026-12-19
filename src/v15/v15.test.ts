@@ -49,7 +49,7 @@ describe('v15 milestones', () => {
   const sleep = KICK_FLIPS[0]
   const ms = milestonesFor(sleep)
   it('five, from the plan, the last one is the StateFlip', () => {
-    expect(ms.map((m) => m.name)).toEqual(['First calm night', 'Three nights in a row', 'It feels easier', 'Halfway', 'Flipped'])
+    expect(ms.map((m) => m.name)).toEqual(['First calm night', 'Three nights in a row', 'It feels easier', 'Halfway', 'Arrived'])
     expect(ms.map((m) => m.chapter)).toEqual([1, null, 9, 22, 42])
     expect(ms[4].line).toBe(`${flipName(sleep)}.`)
   })

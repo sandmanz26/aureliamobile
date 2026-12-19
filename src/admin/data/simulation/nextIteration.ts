@@ -15,19 +15,19 @@ export interface Expect { id: string; metric: string; expect: string; dir: 'up' 
 
 export const NEXT_EXPECT: Expect[] = [
   {
-    id: 'insights', metric: 'Insights seen', expect: 'all', dir: 'up', short: 'Every new insight on a card',
+    id: 'insights', metric: 'Insights seen', expect: 'all', dir: 'up', short: 'Each new insight shows on a card',
     why: 'Today an insight only reaches the person when the playbook happens to have an insight card in that chapter. Iteration 2nd adds a card in the chapter each new insight fires, so by construction every insight is seen.',
   },
   {
-    id: 'outcomes', metric: 'Outcomes', expect: 'same', dir: 'same', short: 'Goal / safety / stopped',
+    id: 'outcomes', metric: 'Outcomes', expect: 'same', dir: 'same', short: 'Reached the goal, paused for safety, or stopped',
     why: 'A card’s text feeds no persona rule: plays, replies and check-ins are rolled on the persona’s traits, not on what the card says. So the outcomes should not move. If they do, the engine changed and we say so.',
   },
   {
-    id: 'felt', metric: 'Feels better', expect: 'same', dir: 'same', short: 'Check-ins after > before',
+    id: 'felt', metric: 'Feels better', expect: 'same', dir: 'same', short: 'Mood after a chapter higher than before',
     why: 'Check-in numbers come from the persona’s own lift and dice, which no card reads. Expect the same share; a real person might feel seen, a simulated one cannot.',
   },
   {
-    id: 'goal', metric: 'Goal score, all', expect: '≈ same', dir: 'same', short: 'Moments vs forecast',
+    id: 'goal', metric: 'Goal score, all', expect: '≈ same', dir: 'same', short: 'Each moment against the AI’s forecast',
     why: 'A card is a statement, not a question, so it adds no moment to score and changes no outcome. The brain’s forecasts stay the same. Expect the same total, give or take nothing.',
   },
 ]
@@ -36,31 +36,31 @@ export interface PlanItem { id: string; kind: 'change' | 'variant' | 'fix' | 'ga
 
 export const NEXT_PLAN: PlanItem[] = [
   {
-    id: 'insight-card', kind: 'change', title: 'Every new insight on a card', short: 'The one change in Iteration 2nd.', when: 'Iteration 2nd',
+    id: 'insight-card', kind: 'change', title: 'Show every new insight on a card', short: 'The one change in Iteration 2nd.', when: 'Iteration 2nd',
     detail: 'When decideFromSignals fires a new insight, the chapter it fires in shows it on an insight card. Same 10 personas, same seed; compared with Iteration 1st and the no-data control, with the prediction loop, goal score and cost beside it.',
   },
   {
-    id: 'loop-decides', kind: 'variant', title: 'Loop feeds decisions', short: 'The brain’s estimate picks the reminder hour and question type.', when: 'Variant, later',
+    id: 'loop-decides', kind: 'variant', title: 'Let the AI’s forecast make choices', short: 'It picks the reminder time and the type of question.', when: 'Variant, later',
     detail: 'A separate labelled variant: the per-person estimate (for example “typed answers unlikely”) changes what the coach does: chips instead of a typed question, or the reminder at the hour they play. Reality still comes from the persona. Compared against Iteration 2, never mixed into it.',
   },
   {
-    id: 'answers-fit', kind: 'fix', title: 'Answers fit the question', short: 'Typed replies picked by what was asked.', when: 'Done · U307',
+    id: 'answers-fit', kind: 'fix', title: 'Answers fit the question', short: 'Each typed reply fits what was asked.', when: 'Done · U307',
     detail: 'Before U307 every typed answer came from one mood bank, so a persona could answer “label the loudest thought” with “Library till late”. Each persona now has answers per question intent in their own voice. Same dice: 10 replies changed wording, 0 outcomes moved.',
   },
   {
-    id: 'garmin', kind: 'gap', title: 'Stress rules never fire', short: 'Nobody has a source with stress or energy.', when: 'Later',
+    id: 'garmin', kind: 'gap', title: 'The stress rules never run', short: 'No one has a data source for stress or energy.', when: 'Later',
     detail: 'No persona has Garmin (or another source with a stress or body-battery signal), so the stress and energy rules cannot fire. Give one persona Garmin, where their story allows it, as its own labelled run.',
   },
   {
-    id: 'referral', kind: 'gap', title: 'Referral fires on noise', short: '“Falling three check-ins” pauses people on small dips.', when: 'Clinical lead',
+    id: 'referral', kind: 'gap', title: 'Safety pauses on tiny mood dips', short: 'Three lower check-ins in a row pause a person, even for small dips.', when: 'Clinical lead',
     detail: 'The brain’s rule refers someone after three falling check-ins; on simulated noise it pauses four of ten people. The threshold is the clinical lead’s decision, not ours to tune.',
   },
   {
-    id: 'chat-cost', kind: 'gap', title: 'Chat turns not priced', short: 'Cost counts chapters only.', when: 'Later',
+    id: 'chat-cost', kind: 'gap', title: 'Chat messages have no price', short: 'The cost counts chapters only.', when: 'Later',
     detail: 'The cost model prices a chapter (script, voice, music, image). The chat agents’ own turns have no price in it yet, so cost per chapter here is a floor.',
   },
   {
-    id: 'harness', kind: 'gap', title: 'Agent harness', short: 'Real agents on the graph: not built.', when: 'Later',
+    id: 'harness', kind: 'gap', title: 'Run the real agents', short: 'Running the real agents on the graph is not built yet.', when: 'Later',
     detail: 'The graph shows who hands off to whom; running the real agents on it (the harness) is a later step.',
   },
 ]
@@ -74,19 +74,19 @@ export const NEXT_PLAN: PlanItem[] = [
  */
 export const NEXT_EXPECT_3: Expect[] = [
   {
-    id: 'typed', metric: 'Typed answered', expect: 'up', dir: 'up', short: 'Chips + optional say more',
+    id: 'typed', metric: 'Typed questions answered', expect: 'up', dir: 'up', short: 'Tap an answer, with an optional “say more”',
     why: 'The AI’s idea “typed questions go unanswered” proposes answer chips with an optional say more for the people it fires for. Chips are answered when a roll is under the person’s tap rate, which is higher than their talk rate for these people, so more of those questions get an answer. Typed words may get fewer (say more is optional).',
   },
   {
-    id: 'outcomes', metric: 'Outcomes', expect: 'small move', dir: 'same', short: 'Goal / safety / stopped',
+    id: 'outcomes', metric: 'Outcomes', expect: 'small move', dir: 'same', short: 'Reached the goal, paused for safety, or stopped',
     why: 'An unanswered question before a chapter costs −0.10 on the play chance. More answers means fewer of those costs, so a few plays can change, and with them where a journey ends. Expect at most a small move, in either direction; a move is reported as it lands.',
   },
   {
-    id: 'goal', metric: 'Goal score, all', expect: '± small', dir: 'same', short: 'Moments vs forecast',
+    id: 'goal', metric: 'Goal score, all', expect: '± small', dir: 'same', short: 'Each moment against the AI’s forecast',
     why: 'A chip moment is forecast at the chip prior (70%) instead of the typed one (50%), so a chip answer earns fewer points than a typed one did, and a miss costs more. The total can go either way; we do not tune the forecast to make it look better.',
   },
   {
-    id: 'control', metric: 'Control', expect: '2nd', dir: 'same', short: 'Same seeds, same reality',
+    id: 'control', metric: 'Compared with', expect: '2nd', dir: 'same', short: 'Same seeds, same assumptions',
     why: 'Iteration 2nd is the control: same personas, voices, sources, plans, rules and 20 seeds; only the reviewed idea differs. Reported as our rules are and under any assumption it needs, labelled and set before looking.',
   },
 ]
@@ -97,54 +97,54 @@ export const NEXT_EXPECT_3: Expect[] = [
  */
 export const OWNER_PLAN_3: PlanItem[] = [
   {
-    id: 'real-replies', kind: 'change', title: 'Replies the way real people chat', short: 'Not “4 → 5” every chapter.', when: 'Owner plan · 3rd',
+    id: 'real-replies', kind: 'change', title: 'Replies the way real people chat', short: 'Not the same “4 → 5” every chapter.', when: 'Owner plan · 3rd',
     detail: 'The product owner: far more real exchanges between the person and the AI. Today a persona answers the mood card with the chip every chapter (“Mood 0–10, before and after” → “4 → 5”), which nobody would do. Improve the personas, above all in how they answer: skip, answer late, answer in words, answer part of it, ask back. The persona voice rule stays and gets stricter.',
   },
   {
-    id: 'ai-variety', kind: 'change', title: 'AI replies as varied as the real chat', short: 'Cards, rankings, weekly data, plans, Apply chips.', when: 'Owner plan · 3rd',
+    id: 'ai-variety', kind: 'change', title: 'AI replies as varied as the real chat', short: 'Cards, rankings, weekly data, plans and Apply buttons.', when: 'Owner plan · 3rd',
     detail: 'The business owner’s screenshots: the AI answers like the app’s own chat: insight cards (“Less coffee, better sleep”), a “what helps you most” ranking with bars (for example slow breathing, rain, body scan), a weekly data-source summary (watch and calendar: sleep, HRV, late nights, with sparklines and an “Example readings” label), a plan card (“Your plan: from feeling anxious to security, 42 chapters, chapters 1–3 …”) and Apply / Review changes chips. Every one correct and safe: numbers only from the run, example data labelled, nothing that reads as a diagnosis.',
   },
   {
-    id: 'more-akps', kind: 'change', title: 'Many more AKPs in use', short: '52 AKPs used of 4,058 in the catalogue.', when: 'Owner plan · 3rd',
+    id: 'more-akps', kind: 'change', title: 'Use many more practices', short: 'Only 52 of the 4,058 practices (AKPs) are used.', when: 'Owner plan · 3rd',
     detail: 'Iteration 2nd uses 52 distinct AKPs (counted from its data) of the 4,058 in the catalogue. Draw the plan’s practices, voices, music and images from far more of the catalogue, still through the brain’s plan and the safety filters.',
   },
   {
-    id: 'life-events', kind: 'change', title: 'Real-world life scenarios and events', short: 'The business owner’s idea.', when: 'Owner plan · 3rd',
+    id: 'life-events', kind: 'change', title: 'Add real-life events', short: 'The business owner’s idea.', when: 'Owner plan · 3rd',
     detail: 'The business owner: give the personas more of real life (a deadline week, a sick child, travel, a late shift, a good weekend) as events in the run, so the brain has to react to them. Each event and its effect is labelled as our assumption.',
   },
   {
-    id: 'insight-agent', kind: 'variant', title: 'An Insight agent that owns insights', short: 'Scored; kept only if the ± rises.', when: 'Owner plan · 3rd',
+    id: 'insight-agent', kind: 'variant', title: 'Give insights their own agent', short: 'It is scored, and kept only if the score rises.', when: 'Owner plan · 3rd',
     detail: 'The business owner’s idea: one agent owns the insights, is scored on what follows them, and keeps an insight type only if the ± score rises. Iteration 2nd shows why it matters: one insight repeated in most chapters scored worse under our assumption.',
   },
 ]
 
 export const NEXT_PLAN_3: PlanItem[] = [
   {
-    id: 'stage-c', kind: 'change', title: 'Stage C: one reviewed AI idea vs a control', short: 'The one change in Iteration 3rd.', when: 'Iteration 3rd',
-    detail: 'The AI proposes, a person decides: a person reviews the AI’s own ideas from Iteration 2nd (above) and picks one. The first candidate that needs no clinical review is “typed questions go unanswered → chips with an optional say more”, only for the people it fired for. Ideas that touch the practice (mood falling: wellness reviewer) or safety (referral on small dips: clinical lead) wait for their reviewer. Control: Iteration 2nd, same 20 seeds.',
+    id: 'stage-c', kind: 'change', title: 'Test one AI idea a person has reviewed', short: 'The one change in Iteration 3rd.', when: 'Iteration 3rd',
+    detail: 'Stage C. The AI proposes, a person decides: a person reviews the AI’s own ideas from Iteration 2nd (above) and picks one. The first candidate that needs no clinical review is “typed questions go unanswered → chips with an optional say more”, only for the people it fired for. Ideas that touch the practice (mood falling: wellness reviewer) or safety (referral on small dips: clinical lead) wait for their reviewer. Control: Iteration 2nd, same 20 seeds.',
   },
   {
-    id: 'repeat-cards', kind: 'variant', title: 'Show an insight once, then only when it changes', short: 'From Iteration 2nd under A-card.', when: 'Only with evidence',
+    id: 'repeat-cards', kind: 'variant', title: 'Show an insight once, then only when it changes', short: 'From Iteration 2nd, under an assumption.', when: 'Only with evidence',
     detail: 'Under assumption A-card a repeated insight card lowers the next play chance, and Iteration 2nd showed Maya the same insight in most chapters. A repeat-aware card would only help if real people react that way: our assumption, not a finding. Needs real-user evidence before it becomes an iteration.',
   },
   {
-    id: 'card-rule', kind: 'gap', title: 'A card feeds no persona rule', short: 'Outcomes move only under an assumption.', when: 'Pilot',
+    id: 'card-rule', kind: 'gap', title: 'No simulated person reacts to a card', short: 'So outcomes move only under an assumption.', when: 'Pilot',
     detail: 'Iteration 2nd showed every insight but no outcome could move: no persona rule reads what a card says. How a real person reacts to seeing their own data is unknown here; a pilot with real check-ins, or a harness with real agents and people, is the only way to learn it.',
   },
   {
-    id: 'ablations', kind: 'gap', title: 'Ablations', short: 'Remove one input at a time.', when: 'Later',
+    id: 'ablations', kind: 'gap', title: 'Test each part alone', short: 'Remove one input at a time.', when: 'Later',
     detail: 'Run without one source, one agent or one rule at a time to see which part carries the result. Not built.',
   },
   {
-    id: 'garmin', kind: 'gap', title: 'Stress rules never fire', short: 'Nobody has a source with stress or energy.', when: 'Later',
+    id: 'garmin', kind: 'gap', title: 'The stress rules never run', short: 'No one has a data source for stress or energy.', when: 'Later',
     detail: 'No persona has Garmin (or another source with a stress or body-battery signal), so the stress and energy rules cannot fire. Give one persona Garmin, where their story allows it, as its own labelled run.',
   },
   {
-    id: 'referral', kind: 'gap', title: 'Referral fires on noise', short: '“Falling three check-ins” pauses people on small dips.', when: 'Clinical lead',
+    id: 'referral', kind: 'gap', title: 'Safety pauses on tiny mood dips', short: 'Three lower check-ins in a row pause a person, even for small dips.', when: 'Clinical lead',
     detail: 'The brain’s rule refers someone after three falling check-ins; on simulated noise it pauses four of ten people. The threshold is the clinical lead’s decision, not ours to tune.',
   },
   {
-    id: 'chat-cost', kind: 'gap', title: 'Chat turns not priced', short: 'Cost counts chapters only.', when: 'Later',
+    id: 'chat-cost', kind: 'gap', title: 'Chat messages have no price', short: 'The cost counts chapters only.', when: 'Later',
     detail: 'The cost model prices a chapter (script, voice, music, image). The chat agents’ own turns have no price in it yet, so cost per chapter here is a floor.',
   },
 ]
@@ -165,62 +165,62 @@ export const IMPROVEMENT_4 = {
 
 export const NEXT_EXPECT_4: Expect[] = [
   {
-    id: 'distinct', metric: 'Distinct AKPs led', expect: 'many more', dir: 'up', short: 'From the catalogue, not only the plan',
+    id: 'distinct', metric: 'Different practices leading', expect: 'many more', dir: 'up', short: 'From the whole catalogue, not only the plan',
     why: 'Iteration 3rd’s choosing arm picks among the plan’s two to four leads for a stage. Iteration 4th picks among every Wellness practice of the catalogue that serves the person’s StateFlip area and is not dormant or unfit (roughly 80 to 100 per plan), so far more distinct AKPs will lead a chapter.',
   },
   {
-    id: 'picks', metric: 'Picks vs random', expect: 'near random', dir: 'same', short: 'Cold start in a big pool',
+    id: 'picks', metric: 'Picks vs random', expect: 'near random', dir: 'same', short: 'It starts knowing nothing, in a big list',
     why: 'Every AKP starts at the same prior. With 80+ candidates and about a hundred chapters in all, Thompson sampling spends most choices trying something new, so picks will sit close to what random picking gives until weights build up.',
   },
   {
-    id: 'goal', metric: 'Goal score and mood uplift', expect: 'not better', dir: 'same', short: 'Our honest guess before the run',
+    id: 'goal', metric: 'Goal score and mood lift', expect: 'not better', dir: 'same', short: 'Our honest guess before the run',
     why: 'More choice only helps once the learner knows which AKPs suit whom. A cold start in a big pool means more exploration and fewer repeats of what worked, so we expect no improvement over Iteration 3rd, and possibly worse. If so, the diagnosis and one fix follow.',
   },
   {
-    id: 'cost', metric: 'AI cost', expect: '≈ same', dir: 'same', short: 'A chapter is still one build',
+    id: 'cost', metric: 'AI cost', expect: '≈ same', dir: 'same', short: 'Each chapter is still built once',
     why: 'The cost model prices a chapter by its parts, not by which practice leads it, so cost should move only as much as the number of chapters played.',
   },
 ]
 
 export const NEXT_PLAN_4: PlanItem[] = [
   {
-    id: 'more-akps', kind: 'change', title: 'Far more AKPs to choose from', short: 'The one change in Iteration 4th.', when: 'Iteration 4th',
+    id: 'more-akps', kind: 'change', title: 'Far more practices to choose from', short: 'The one change in Iteration 4th.', when: 'Iteration 4th',
     detail: 'Agents choose the lead practice from a wide pool of the 4,058-AKP catalogue: Wellness practices (script) that serve the person’s StateFlip area (sleep: SF-PHY, emotional: SF-EMO), not dormant (AKP 3.0 tier), not marked unfit, from the practice layers, plus the plan’s own leads. Ranked by the learning loop (Thompson sampling, lead-only credit, minus × 2, plus × 1). Each person’s hidden responsiveness to every AKP comes from the same seeded rule as before (A-resp), fixed before the pool was looked at. Control: Iteration 3rd’s choosing arm, same seeds and reality.',
   },
   {
-    id: 'test', kind: 'fix', title: 'The improvement test, written now', short: 'Goal score and mood uplift up, outcomes not worse, safety pauses not up.', when: 'Before 4th',
+    id: 'test', kind: 'fix', title: 'Write the “improved” test first', short: 'Goal score and mood up. Goals reached and safety pauses no worse.', when: 'Before 4th',
     detail: IMPROVEMENT_4.rule,
   },
   {
-    id: 'fix', kind: 'fix', title: 'If not improved: one fix, then 4th again', short: 'Justified by the diagnosis, not tuned to the seed.', when: 'Only if needed',
+    id: 'fix', kind: 'fix', title: 'If it fails: one fix, then run again', short: 'The fix follows the diagnosis, not tuning to the seed.', when: 'Only if needed',
     detail: 'Candidates named before the run: shortlist by StateFlip fit and evidence before the bandit, warm-start priors from the AKP evidence tier or champions, or an exploration schedule. One is picked only after the diagnosis says which problem it is; Iteration 4th is re-run as “Iteration 4th (rerun)” and both are kept. If that does not improve either, we stop and report.',
   },
   {
-    id: 'referral', kind: 'gap', title: 'Fewer safety pauses is not a win by itself', short: 'From Iteration 3rd.', when: 'Clinical lead',
+    id: 'referral', kind: 'gap', title: 'Fewer safety pauses is not a win by itself', short: 'Found in Iteration 3rd.', when: 'Clinical lead',
     detail: 'Iteration 3rd paused fewer people for safety, mostly because the brain reads a face or a word as a band, so “falling three check-ins running” fires less on small dips. Whether that is right is the clinical lead’s call; the board reports it as neither better nor worse.',
   },
   {
-    id: 'stage-c', kind: 'variant', title: 'Stage C: one reviewed AI idea', short: 'Still waiting.', when: 'Later',
-    detail: 'Typed questions still go unanswered for some people; chips with an optional say more remain the first candidate needing no clinical review.',
+    id: 'stage-c', kind: 'variant', title: 'Test one AI idea a person has reviewed', short: 'Still waiting.', when: 'Later',
+    detail: 'Stage C. Typed questions still go unanswered for some people; chips with an optional say more remain the first candidate needing no clinical review.',
   },
 ]
 
 /** U312: after Iteration 4th and its rerun, both not improved: what we propose instead of looping. */
 export const NEXT_PLAN_5: PlanItem[] = [
   {
-    id: 'stop', kind: 'fix', title: 'Stop looping on pool size', short: 'Two runs, both not improved.', when: 'Now',
+    id: 'stop', kind: 'fix', title: 'Stop changing the size of the practice list', short: 'We tried twice. Neither run improved.', when: 'Now',
     detail: 'A wide pool explored too much (72% of choices); a shortlist explored less but still did not beat the plan’s own leads. Under A-resp every AKP’s response is drawn at random, so no prior that reads the catalogue (evidence, tier, champions) can know who responds to what: the plan’s own leads, tried more often, win by being learnt faster. Larger pools will only pay off with information the learner can use.',
   },
   {
-    id: 'pilot', kind: 'gap', title: 'Real check-ins first', short: 'Then priors that mean something.', when: 'Pilot',
+    id: 'pilot', kind: 'gap', title: 'Collect real check-ins first', short: 'Then the AI starts from evidence, not a flat guess.', when: 'Pilot',
     detail: 'With real people’s check-ins the weights start from evidence instead of a flat prior, and a wider pool can be opened one practice at a time (an experiment slot, as the change sheet already offers) rather than to the bandit all at once.',
   },
   {
-    id: 'experiment-slot', kind: 'variant', title: 'One experiment slot per stage', short: 'Plan’s leads + one new AKP at a time.', when: 'Variant, later',
+    id: 'experiment-slot', kind: 'variant', title: 'Try one new practice per stage', short: 'Keep the plan’s practices. Add one new one at a time.', when: 'Variant, later',
     detail: 'A labelled variant: the bandit keeps the plan’s own leads and adds one candidate from the wide pool per stage, replacing it only after it has been tried enough. To be tested against Iteration 3rd with the same improvement test.',
   },
   {
-    id: 'referral', kind: 'gap', title: 'Coarser check-ins and referral', short: 'Still open from Iteration 3rd.', when: 'Clinical lead',
+    id: 'referral', kind: 'gap', title: 'Face and word check-ins hide mood drops', short: 'Still open from Iteration 3rd.', when: 'Clinical lead',
     detail: 'The check-in formats make the falling-mood referral fire less. Decide whether a falling face or word should trigger a number check-in.',
   },
 ]
@@ -229,15 +229,15 @@ export interface NextSpec { target: string; expect: Expect[]; plan: PlanItem[]; 
 /** The Next iteration tab per iteration: what it proposes next. Iteration 1st's proposal has run (Iteration 2nd). */
 export const NEXT_BY_ITERATION: Record<string, NextSpec> = {
   'series-b-iteration-1': {
-    target: 'Iteration 2nd', expect: NEXT_EXPECT, plan: NEXT_PLAN, ran: 'Ran on 18 Dec 2026 as Iteration 2nd: its Results tab checks each expectation against what happened.',
+    target: 'Iteration 2nd', expect: NEXT_EXPECT, plan: NEXT_PLAN, ran: 'Ran on 18 Dec 2026 as Iteration 2nd. Its Results tab checks each guess against what happened.',
     planTip: 'One change at a time keeps the effect readable: Iteration 2nd tests the first card only. The variant and the fixes run as their own labelled runs after it, each against the same control. Stage C (planned, not built): each later iteration tests one of the AI’s own ideas above against a control, and only after a person has reviewed the ones flagged.',
   },
   'series-b-iteration-2': {
-    target: 'Iteration 3rd', expect: NEXT_EXPECT_3, plan: [...OWNER_PLAN_3, ...NEXT_PLAN_3], ran: 'Ran on 18 Dec 2026 as Iteration 3rd (the product owner’s plan, all five changes at once; Stage C was not in it): its Results tab checks each expectation against what happened.',
+    target: 'Iteration 3rd', expect: NEXT_EXPECT_3, plan: [...OWNER_PLAN_3, ...NEXT_PLAN_3], ran: 'Ran on 18 Dec 2026 as Iteration 3rd, with all five of the product owner’s changes at once. Testing one reviewed AI idea was not part of it. Its Results tab checks each guess against what happened.',
     planTip: 'The product owner’s plan for Iteration 3rd comes first (recorded, not built): real replies, AI reply variety like the app’s chat, many more AKPs, life events and an Insight agent (the last two the business owner’s ideas). With Stage C (one reviewed AI idea) that is several changes, so they are sequenced when Iteration 3rd is scoped, each against Iteration 2nd as the control on the same 20 seeds. The AI proposes, a person decides.',
   },
   'series-b-iteration-3': {
-    target: 'Iteration 4th', expect: NEXT_EXPECT_4, plan: NEXT_PLAN_4, ran: 'Ran on 18 Dec 2026 as Iteration 4th, in two attempts: attempt 1 not improved, then one fix (a shortlist by evidence) and attempt 2, still not improved; stopped there, as agreed. Its Results tab checks each expectation and the improvement test.',
+    target: 'Iteration 4th', expect: NEXT_EXPECT_4, plan: NEXT_PLAN_4, ran: 'Ran on 18 Dec 2026 as Iteration 4th, in two attempts. Attempt 1 did not improve. One fix followed: a shortlist chosen by evidence. Attempt 2 still did not improve, so we stopped, as agreed. Its Results tab checks each guess and the improvement test.',
     planTip: 'The product owner: Iteration 4th has one change, far more AKPs to choose from. The improvement test is written down here before it runs; if it fails, one principled fix, justified by the diagnosis, and Iteration 4th is run again as its second attempt (both kept, one iteration since U313).',
   },
   // U313 (J420): Iteration 4th is one iteration with two attempts; its Next tab is what follows the final attempt.

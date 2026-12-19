@@ -1,5 +1,6 @@
 import { ChevronRight, Sparkles } from 'lucide-react'
 import { useV14 } from '../useV14'
+import { useV15 } from '../../v15/useV15'
 import { protoRequest, useProtoSnapshot } from './protoStore'
 
 const GOLD = 'linear-gradient(135deg, #FFB25E 0%, #FFE682 100%)'
@@ -12,8 +13,10 @@ const GOLD = 'linear-gradient(135deg, #FFB25E 0%, #FFE682 100%)'
  */
 export function ProtoEntryV14({ where, className = '' }: { where: 'create' | 'progress' | 'me'; className?: string }) {
   const v14 = useV14()
+  const v15 = useV15()
   const snap = useProtoSnapshot()
-  if (!v14) return null
+  // v15 starts journeys at /start; Create and Progress already left this out, Me now does too.
+  if (!v14 || v15) return null
 
   if (!snap?.active) {
     return (

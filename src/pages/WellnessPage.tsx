@@ -13,6 +13,7 @@ import { useV11 } from '../v11/useV11'
 import { useV12 } from '../v12/useV12'
 import { useV13 } from '../v13/useV13'
 import { useV14 } from '../v14/useV14'
+import { useV15 } from '../v15/useV15'
 import type { ProgressDemoState } from '../v13/progressSessions'
 import { useDrawer } from '../layouts/DrawerContext'
 import type { SignalGroup } from '../lib/signals'
@@ -27,10 +28,10 @@ import { DataSourcesV6 } from '../components/wellness/DataSourcesV6'
 // v6 (U178): read from the AI brain's chapter plan, so it loads only in v6.
 const ProgressAnalyticsV6 = lazy(() => import('../components/wellness/ProgressAnalyticsV6'))
 
-type WellnessTab = 'Overview' | 'Analytics' | 'Connect' | 'Plan' | 'Noticed'
+type WellnessTab = 'Overview' | 'Analytics' | 'Connect' | 'Plan' | 'Noticed' | 'Others'
 
 /** v14 (U285): the three quiet rows open as screens of their own, each with a way back. */
-const V14_TITLES: Partial<Record<WellnessTab, string>> = { Analytics: 'Your journeys', Plan: 'Your journeys', Connect: 'Data sources', Noticed: 'What works for you' }
+const V14_TITLES: Partial<Record<WellnessTab, string>> = { Analytics: 'Your journeys', Plan: 'Your journeys', Connect: 'Data sources', Noticed: 'What works for you', Others: 'Your impact on others' }
 
 // v7 (U182): the Coach Planner, read from the AI brain's chapter time model, so it loads only in v7.
 const CoachPlannerV7 = lazy(() => import('../components/wellness/CoachPlannerV7'))
@@ -195,6 +196,7 @@ export function WellnessPage() {
   const v13 = useV13()
   const fromChat = v13 && chatReturn !== null
   const v14 = useV14()
+  const v15 = useV15()
   const [demoState, setDemoState] = useState<ProgressDemoState>(() => {
     const param = new URLSearchParams(location.search).get('demo')
     if (param === 'first_time' || param === 'new') return 'first_time'
@@ -204,7 +206,7 @@ export function WellnessPage() {
   // U281: the demo states are a review tool, so they show only on /wellness?demo=active|rough|new.
   const [showStates] = useState(() => new URLSearchParams(location.search).has('demo'))
   const [tab, setTab] = useState<WellnessTab>(
-    asked === 'Connect' && v6 ? 'Connect' : v13 ? 'Overview' : v7 && !v8 ? 'Plan' : 'Analytics',
+    asked === 'Connect' && v6 ? 'Connect' : asked === 'Others' && v15 ? 'Others' : v13 ? 'Overview' : v7 && !v8 ? 'Plan' : 'Analytics',
   )
   const detail = v14 && !fromChat ? V14_TITLES[tab] : undefined
   const [requestSent, setRequestSent] = useState(false)

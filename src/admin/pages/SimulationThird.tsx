@@ -2,6 +2,7 @@ import { Bot, CalendarClock, CircleCheck, CircleX, FlaskConical, Gauge, Layers, 
 import { useMemo, useState } from 'react'
 import { COMPARE_ROWS, ablationDiff, realityLabel, type IterationRun, type Reality } from '../data/simulation/iterationCompare'
 import { FORMAT_LABEL, type CheckinFormat, type SimData } from '../data/simulation/simulation'
+import { SIM_H3, SIM_H4, SIM_LABEL, SIM_TILE } from './simulationUi'
 import { InfoTip } from './SimulationInfoTip'
 
 /**
@@ -10,8 +11,8 @@ import { InfoTip } from './SimulationInfoTip'
  * improvement test written before Iteration 4th ran. Pure display; computes no outcome.
  */
 
-const HEAD = 'flex items-center gap-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted'
-const CARD = 'rounded-8 border border-adm-line bg-adm-surface px-12 py-10'
+const HEAD = SIM_LABEL
+const CARD = SIM_TILE
 const pText = (p: number) => (p < 0.001 ? '< 0.001' : `${p}`)
 const ABL_LABEL: Record<string, { label: string; tip: string }> = {
   formats: { label: 'Check-in formats', tip: 'Only the check-in in rotating formats (a face, a word, now and then a number); the brain reads a band for a face or a word.' },
@@ -38,9 +39,9 @@ export function Ablations({ d }: { d: SimData }) {
   if (!it?.ablations) return null
   const ids = it.ablations.ids
   return (
-    <section aria-label="Each change alone" className="space-y-8" data-sim-ablations>
+    <section aria-label="Each change alone" className="flex min-w-0 flex-col gap-16" data-sim-ablations>
       <div className="flex flex-wrap items-center gap-8">
-        <h2 className={HEAD}><Puzzle size={12} aria-hidden="true" /> Each change alone vs control · {it.seeds.rows.length} seeds<InfoTip label="Ablations">{it.ablations.note} Cell: median of (change alone − control) over the seeds; under it, better · worse in how many seeds, and the two-sided sign test p. Five changes at once make attribution unclear: this is the cheap check.</InfoTip></h2>
+        <h3 className={SIM_H3}><Puzzle size={12} aria-hidden="true" /> Each change alone vs control · {it.seeds.rows.length} seeds<InfoTip label="Ablations">{it.ablations.note} Cell: median of (change alone − control) over the seeds; under it, better · worse in how many seeds, and the two-sided sign test p. Five changes at once make attribution unclear: this is the cheap check.</InfoTip></h3>
         <Switch it={it} value={reality} onChange={setReality} />
       </div>
       <div className={`${CARD} overflow-x-auto`}>
@@ -96,11 +97,11 @@ export function ReplyVariety({ d }: { d: SimData }) {
     )
   }
   return (
-    <section aria-label="How the exchanges read" className="space-y-8" data-sim-variety>
-      <h2 className={HEAD}><MessageSquareText size={12} aria-hidden="true" /> How the exchanges read · seed iter1<InfoTip label="How the exchanges read">Counted from this run’s chat. Iteration 3rd’s product beside the control’s (Iteration 2nd’s product, same people and life).</InfoTip></h2>
-      <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
+    <section aria-label="How the exchanges read" className="flex min-w-0 flex-col gap-16" data-sim-variety>
+      <h3 className={SIM_H3}><MessageSquareText size={12} aria-hidden="true" /> How the exchanges read · seed iter1<InfoTip label="How the exchanges read">Counted from this run’s chat. Iteration 3rd’s product beside the control’s (Iteration 2nd’s product, same people and life).</InfoTip></h3>
+      <div className="grid gap-12 sm:grid-cols-2 xl:grid-cols-4">
         <div className={`${CARD} min-w-0`}>
-          <p className={HEAD}><Gauge size={12} aria-hidden="true" /> Check-in formats<InfoTip label="Check-in formats">The coach no longer ends every check-in with “Mood 0–10, before and after”: a face, a word, and only now and then a number. The control asks the number every time ({c?.checkins ?? 0} check-ins).</InfoTip></p>
+          <h4 className={SIM_H4}><Gauge size={13} aria-hidden="true" /> Check-in formats<InfoTip label="Check-in formats">The coach no longer ends every check-in with “Mood 0–10, before and after”: a face, a word, and only now and then a number. The control asks the number every time ({c?.checkins ?? 0} check-ins).</InfoTip></h4>
           <div className="mt-8 flex h-10 overflow-hidden rounded-full" aria-hidden="true">
             {(Object.keys(fm) as CheckinFormat[]).map((k, i) => <span key={k} style={{ width: `${(fm[k] / total) * 100}%` }} className={['bg-adm-s1', 'bg-adm-s2', 'bg-adm-s3'][i % 3]} />)}
           </div>
@@ -124,9 +125,9 @@ export function InsightAgentScore({ d }: { d: SimData }) {
   if (!it?.insightAgent || !a) return null
   const max = Math.max(1, ...a.rows.map((r) => Math.abs(r.points)))
   return (
-    <section aria-label="Insight agent" className={`${CARD} space-y-8`} data-sim-insight-agent>
+    <section aria-label="Insight agent" className={`${CARD} flex min-w-0 flex-col gap-12`} data-sim-insight-agent>
       <div className="flex flex-wrap items-center gap-8">
-        <p className={HEAD}><Bot size={12} aria-hidden="true" /> Insight agent · {a.n} actions · {a.total > 0 ? '+' : ''}{a.total} pts<InfoTip label="Insight agent">{it.insightAgent.rule} Seed iter1. The same goal-score points every agent is ranked on; the agent does not yet drop an action type when its points fall (that needs real people).</InfoTip></p>
+        <h3 className={SIM_H3}><Bot size={15} aria-hidden="true" /> Insight agent · {a.n} actions · {a.total > 0 ? '+' : ''}{a.total} pts<InfoTip label="Insight agent">{it.insightAgent.rule} Seed iter1. The same goal-score points every agent is ranked on; the agent does not yet drop an action type when its points fall (that needs real people).</InfoTip></h3>
         <Switch it={it} value={reality} onChange={setReality} />
       </div>
       <ul className="space-y-6">
@@ -155,8 +156,8 @@ export function LifeEvents({ d }: { d: SimData }) {
   const a = it?.assumptions?.find((x) => x.id === 'A-life')
   const TONE: Record<string, string> = { good: 'bg-adm-good/60', 'bad-news': 'bg-adm-critical/60', sick: 'bg-adm-serious/60', 'sick-kid': 'bg-adm-serious/60' }
   return (
-    <section aria-label="Life events" className={`${CARD} space-y-8`} data-sim-life>
-      <p className={HEAD}><CalendarClock size={12} aria-hidden="true" /> Life events · seed iter1<InfoTip label="A-life">{a?.note ?? ''} Set {a?.set ?? ''}.</InfoTip></p>
+    <section aria-label="Life events" className={`${CARD} flex min-w-0 flex-col gap-12`} data-sim-life>
+      <h3 className={SIM_H3}><CalendarClock size={15} aria-hidden="true" /> Life events · seed iter1<InfoTip label="A-life">{a?.note ?? ''} Set {a?.set ?? ''}.</InfoTip></h3>
       <ul className="space-y-4">
         {people.map((p) => (
           <li key={p.id} className="grid grid-cols-[64px_minmax(0,1fr)] items-center gap-8 text-12">
@@ -180,11 +181,12 @@ export function ImprovementVerdict({ d }: { d: SimData }) {
   const t = d.iteration?.improvement
   if (!t) return null
   return (
-    <section aria-label="Improvement test" className={`${CARD} space-y-8`} data-sim-improvement={t.improved ? 'yes' : 'no'}>
-      <p className={HEAD}><Scale size={12} aria-hidden="true" /> Improved? · written before the run<InfoTip label="The test">{t.rule} Written {t.written}.</InfoTip>
+    <section aria-label="Improvement test" className={`${CARD} flex min-w-0 flex-col gap-12`} data-sim-improvement={t.improved ? 'yes' : 'no'}>
+      <div className="flex flex-wrap items-center gap-x-12 gap-y-6">
+        <h3 className={SIM_H3}><Scale size={15} aria-hidden="true" /> Improved? · the test written before the run<InfoTip label="The test">{t.rule} Written {t.written}.</InfoTip></h3>
         <span className={`ml-auto inline-flex items-center gap-4 rounded-full px-8 py-2 text-12 normal-case tracking-normal ${t.improved ? 'bg-adm-good/15 text-adm-good-ink' : 'bg-adm-critical/12 text-adm-critical-ink'}`}>{t.improved ? <CircleCheck size={12} aria-hidden="true" /> : <CircleX size={12} aria-hidden="true" />}{t.improved ? 'Improved' : 'Not improved'}</span>
-      </p>
-      <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+      </div>
+      <ul className="grid gap-12 sm:grid-cols-2 xl:grid-cols-4">
         {t.checks.map((c) => (
           <li key={c.id} className="flex items-start gap-6 rounded-8 bg-adm-hover px-10 py-8 text-12" data-sim-improvement-check={c.ok ? 'ok' : 'fail'}>
             {c.ok ? <CircleCheck size={14} className="mt-1 shrink-0 text-adm-good-ink" aria-hidden="true" /> : <CircleX size={14} className="mt-1 shrink-0 text-adm-critical-ink" aria-hidden="true" />}
@@ -223,11 +225,11 @@ export function PoolDiagnosis({ d }: { d: SimData }) {
     { label: 'Pick vs random', tip: 'Mean hidden response (A-resp) of the pick, against a random pick from the same pool. The gap is what the learning found.', a: `${g.control.chosen.toFixed(2)} vs ${g.control.random.toFixed(2)}`, b: `${g.fourth.chosen.toFixed(2)} vs ${g.fourth.random.toFixed(2)}`, worse: g.fourth.chosen - g.fourth.random < g.control.chosen - g.control.random },
   ]
   return (
-    <section aria-label="Pool and diagnosis" className="space-y-8" data-sim-pool>
-      <h2 className={HEAD}><Layers size={12} aria-hidden="true" /> The pool and what the learner did · seed iter1 · A-resp<InfoTip label="Pool">{p.rule}. Candidates: Wellness practices of the catalogue ({p.wellnessScript} of {p.catalogue.toLocaleString('en')} AKPs) that serve the StateFlip area and the chapter’s stage, not dormant, not unfit, plus the plan’s own leads.{p.shortlist ? ` The fix: a shortlist of ${p.shortlist} per stage (each tried about ${p.triesEach} times in ${p.stageChapters} chapters a stage).` : ''}</InfoTip></h2>
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+    <section aria-label="Pool and diagnosis" className="flex min-w-0 flex-col gap-16" data-sim-pool>
+      <h3 className={SIM_H3}><Layers size={12} aria-hidden="true" /> The pool and what the learner did · seed iter1 · A-resp<InfoTip label="Pool">{p.rule}. Candidates: Wellness practices of the catalogue ({p.wellnessScript} of {p.catalogue.toLocaleString('en')} AKPs) that serve the StateFlip area and the chapter’s stage, not dormant, not unfit, plus the plan’s own leads.{p.shortlist ? ` The fix: a shortlist of ${p.shortlist} per stage (each tried about ${p.triesEach} times in ${p.stageChapters} chapters a stage).` : ''}</InfoTip></h3>
+      <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <div className={`${CARD} min-w-0`}>
-          <p className={HEAD}>AKPs to choose from</p>
+          <h4 className={SIM_H4}>Practices (AKPs) to choose from</h4>
           <p className="mt-6 text-[28px] font-semibold leading-none tabular-nums text-adm-ink" data-sim-pool-distinct>{p.distinct}</p>
           <p className="mt-4 text-12 text-adm-ink-2">{Math.min(...sizes)}–{Math.max(...sizes)} per stage · Iteration 3rd: the plan’s own {g.control.poolMean.toFixed(1)} on average</p>
         </div>

@@ -48,7 +48,7 @@ export const VALUES: IterationValue[] = [
     read: (d) => { const s = runStats(committedRun(d)); return { value: `${s.uplift > 0 ? '+' : ''}${s.uplift}`, sub: `${s.played} chapters played` } },
   },
   {
-    id: 'typed-answered', label: 'Typed answered', icon: 'other', better: 'up', since: 'U310',
+    id: 'typed-answered', label: 'Typed questions answered', icon: 'other', better: 'up', since: 'U310',
     tip: 'Typed questions the person answered, of those asked (the playbook’s and the brain’s data asks).',
     read: (d) => { const t = typedRate(d); return t.all ? { value: `${t.ok} of ${t.all}`, sub: `${Math.round((t.ok / t.all) * 100)}%` } : null },
   },
@@ -88,7 +88,7 @@ export const VALUES: IterationValue[] = [
     },
   },
   {
-    id: 'distinct-akps', label: 'Distinct AKPs led', icon: 'other', better: 'up', since: 'U312',
+    id: 'distinct-akps', label: 'Different practices leading', icon: 'other', better: 'up', since: 'U312',
     tip: 'Different lead practices (AKPs) in the chapters played, all people together. Iteration 4th chooses from far more of the catalogue.',
     read: (d) => ({ value: `${new Set(d.personas.flatMap((p) => p.chapters.filter((c) => c.play.ok).map((c) => c.akps.find((k) => k.src === 'lead')?.id).filter(Boolean))).size}`, sub: 'of 4,058 in the catalogue' }),
   },

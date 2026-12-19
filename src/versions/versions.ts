@@ -755,15 +755,15 @@ export const UI_VERSIONS: UiVersion[] = [
         {
           id: 15,
           name: 'Version 15',
-          summary: 'Version 14 with guided journeys: a clear start to your first StateFlip, five milestones with what your check-ins show, and Aurelia reaching out at the right moments.',
+          summary: 'Version 14 with guided journeys: a clear start to your first plan, five milestones with what your check-ins show, Aurelia reaching out at the right moments, Progress in two parts (You and Others), and the ask as one floating button.',
           previews: [
             {
               key: 'v15-create',
               screen: 'Create',
               before: '/versions/v14/ask-create.webp',
-              after: '/versions/v15/create-kickstart.webp',
-              caption: 'Nothing started yet: one card says where to begin.',
-              changes: ['Start your first StateFlip', 'Two questions, then chapter 1'],
+              after: '/versions/v15/create-start.webp',
+              caption: 'Nothing started yet: the hero stays the one first thing, with a quiet way in under it.',
+              changes: ['New here? Start with two questions', 'No demo name for someone new', 'Two questions, then chapter 1'],
             },
             {
               key: 'v15-kick-goal',
@@ -775,10 +775,10 @@ export const UI_VERSIONS: UiVersion[] = [
             },
             {
               key: 'v15-kick-plan',
-              screen: 'Start · your StateFlip',
+              screen: 'Start · your plan',
               before: '/versions/v14/ask-create.webp',
               after: '/versions/v15/kick-plan.webp',
-              caption: 'One StateFlip, why, what it takes, and Begin.',
+              caption: 'One plan, why, what it takes, and Begin.',
               changes: ['Minutes a night and weeks, from the plan', 'Five milestones on the way', 'Begin plays chapter 1'],
             },
             {
@@ -786,7 +786,7 @@ export const UI_VERSIONS: UiVersion[] = [
               screen: 'Progress',
               before: '/versions/v14/progress.webp',
               after: '/versions/v15/progress-path.webp',
-              caption: 'Your StateFlip as a calm path of five milestones.',
+              caption: 'Your plan as a calm path of five milestones.',
               changes: ['What each reached one showed you', 'What the next one takes', 'No points, nothing to lose'],
             },
             {
@@ -829,13 +829,31 @@ export const UI_VERSIONS: UiVersion[] = [
               caption: 'The sparkle flips up a small chat with this chapter as context.',
               changes: ['Context chip: chapter and length', 'Type or speak; it goes to the session’s chat'],
             },
+            {
+              key: 'v15-ask-fab',
+              screen: 'Ask button',
+              before: '/versions/v14/ask-discover.webp',
+              after: '/versions/v15/ask-fab.webp',
+              caption: 'The ask bar is now one floating button; a tap opens the field.',
+              changes: ['Same words per menu, focused, with the mic', 'Send goes to the chat with what you typed', 'X, a tap outside or Escape closes it'],
+            },
+            {
+              key: 'v15-others',
+              screen: 'Progress · Others',
+              before: '/versions/v14/progress.webp',
+              after: '/versions/v15/progress-others.webp',
+              caption: 'Progress in two parts: You, and Others (how your sessions helped other people).',
+              changes: ['Plays, recreations and coins from your shared sessions', 'What people did with them, no ranks', 'Nothing shared yet: See Your Social Impact'],
+            },
           ],
           changes: [
-            { group: 'Start', items: ['Create opens with Start your first StateFlip until one has begun: two questions, one StateFlip in plain words with why and what it takes, and Begin plays chapter 1.'] },
-            { group: 'Milestones', items: ['Five milestones from the plan: First calm night, Three nights in a row, It feels easier, Halfway, Flipped. Progress shows them as a path; Create shows the next one.', 'Each one reached gets a short moment with one sentence from your own check-ins (labelled Example on sample data).'] },
+            { group: 'Start', items: ['Until a plan has begun, Create keeps its hero first and offers New here? Start with two questions under the composer: two questions, one plan in plain words with why and what it takes, and Begin plays chapter 1. Progress shows a preview of the path.'] },
+            { group: 'Milestones', items: ['Five milestones from the plan: First calm night, Three nights in a row, It feels easier, Halfway, Arrived. Progress shows them as a path; Create shows the next one.', 'Each one reached gets a short moment with one sentence from your own check-ins (labelled Example on sample data).'] },
             { group: 'Player', items: ['The cover fills the top, fading into a panel in the cover’s own colour (darkened so text stays readable). One Play/Pause; the current line of the script over the fade; the time left large, a thin bar, the title and the chapter. The sparkle opens a small chat with the chapter as context. Paused, Finish ends the chapter and opens the chat.'] },
             { group: 'Coaching', items: ['A card at the top of Create and Progress, and the first message in the chat: after a missed night, before tonight’s chapter, after a few nights in a row, or when it stalls (one change from the plan).'] },
-            { group: 'Good to know', items: ['Everything else is Version 14, ask bar included.', 'Journey events are recorded in click insights (ids and numbers only) and shown in /__demo/insights.', 'Staging only. Not tested with real people.'] },
+            { group: 'Progress: You and Others', items: ['Progress reads in two parts: You (your plan, milestones and how you feel) and Others (plays, recreations and coins from the sessions you shared, and what people did with them, without ranks). Example figures; See Your Social Impact when nothing is shared. A session’s About → Social Impact stays that one session’s view and links here.'] },
+            { group: 'Ask', items: ['The ask bar on Create (after the hero), Discover, Progress and Me is one floating sparkle button above the tab bar. A tap opens the same field with that menu’s words; Send opens the chat with what you typed already sent. It steps aside for the keyboard of another field, sheets and the feeling bar, rises above the floating player and the review pen.'] },
+            { group: 'Good to know', items: ['Everything else is Version 14.', 'The Try the journey prototype is not offered in Version 15 (it has its own start).', 'Journey events are recorded in click insights (ids and numbers only) and shown in /__demo/insights.', 'Staging only. Not tested with real people.'] },
           ],
         },
       ]

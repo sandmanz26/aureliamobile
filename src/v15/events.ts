@@ -61,7 +61,7 @@ export const kickstartFunnel = (events: Ev[]) =>
     { label: 'Played chapter 1', match: (e) => e.name === 'ch.play' && e.props.src === 'kick' },
   ])
 
-export const MILESTONE_LABELS: Record<string, string> = { m1: 'First calm night', m2: 'Three nights in a row', m3: 'It feels easier', m4: 'Halfway', m5: 'Flipped' }
+export const MILESTONE_LABELS: Record<string, string> = { m1: 'First calm night', m2: 'Three nights in a row', m3: 'It feels easier', m4: 'Halfway', m5: 'Arrived' }
 
 /** The MVP validation path: began, then each milestone reached. */
 export const milestoneFunnel = (events: Ev[]) =>

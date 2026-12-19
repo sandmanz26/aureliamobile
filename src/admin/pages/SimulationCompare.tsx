@@ -6,6 +6,7 @@ import { attribution, changedPeople, ordinal, outcomeText, realityLabel, seedDif
 import { expectedVsActual, type Verdict } from '../data/simulation/nextIteration'
 import { OUTCOMES, iterationById, type SimData } from '../data/simulation/simulation'
 import { Big } from './SimulationScore'
+import { SIM_H3, SIM_H4, SIM_LABEL, SIM_TILE } from './simulationUi'
 import { InfoTip } from './SimulationInfoTip'
 
 /**
@@ -14,8 +15,8 @@ import { InfoTip } from './SimulationInfoTip'
  * seed iter1 and 20 seeds. Computes nothing that changes it.
  */
 
-const HEAD = 'flex items-center gap-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted'
-const CARD = 'rounded-8 border border-adm-line bg-adm-surface px-12 py-10'
+const HEAD = SIM_LABEL
+const CARD = SIM_TILE
 const ICON: Record<CompareIcon, LucideIcon> = { flip: Trophy, care: ShieldAlert, drop: UserX, play: Play, insight: Lightbulb, typed: Keyboard, felt: Heart, score: TrendingUp, uplift: Zap, cost: Coins, dollar: DollarSign, brier: Crosshair }
 const tone = (good: boolean | null) => (good === null ? 'text-adm-ink-2' : good ? 'text-adm-good-ink' : 'text-adm-critical-ink')
 const labelOf = (id: string) => iterationById(id)?.label ?? id
@@ -73,12 +74,12 @@ export function VsBaseline({ d }: { d: SimData }) {
   const moved = changedPeople(it, reality)
   const cell = (id: string) => rows.find((r) => r.row.id === id)!
   return (
-    <section aria-label="Against the previous iteration" className="space-y-12" data-sim-compare>
+    <section aria-label="Against the previous iteration" className="flex min-w-0 flex-col gap-16" data-sim-compare>
       <div className="flex flex-wrap items-center gap-8">
-        <h2 className={HEAD}><GitCompareArrows size={12} aria-hidden="true" /> Iteration {ordinal(it.n)} vs {base.replace('Iteration ', '')} · {it.n === 3 ? 'five changes' : it.pool?.shortlist ? 'one change + one fix' : 'one change'}<InfoTip label="The one change">{it.change} Attribution = this iteration − control, where the control is {base} under the same reality: the same people, seeds, plans and rules, so only the change differs. {a.note}</InfoTip></h2>
+        <h3 className={SIM_H3}><GitCompareArrows size={12} aria-hidden="true" /> Iteration {ordinal(it.n)} vs {base.replace('Iteration ', '')} · {it.n === 3 ? 'five changes' : it.pool?.shortlist ? 'one change + one fix' : 'one change'}<InfoTip label="The one change">{it.change} Attribution = this iteration − control, where the control is {base} under the same reality: the same people, seeds, plans and rules, so only the change differs. {a.note}</InfoTip></h3>
         <span className="ml-auto"><RealitySwitch value={reality} onChange={setReality} it={it} /></span>
       </div>
-      <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid gap-12 sm:grid-cols-2 xl:grid-cols-5">
         <Big icon={Lightbulb} label="Insights seen" value={`${a.first.insightsSeen} → ${a.second.insightsSeen}`} cls="text-adm-good-ink" sub={`of ${a.first.insightsFired === a.second.insightsFired ? a.second.insightsFired : `${a.first.insightsFired} → ${a.second.insightsFired}`} made · ${base.replace('Iteration ', '')} → now`} tip="Insights the brain made from data sources that reached a card the person saw: the change itself. Under the assumption fewer are made when journeys end sooner." />
         <Big icon={Trophy} label="Outcomes" value={`${outcomeText(a.first)} → ${outcomeText(a.second)}`} cls={moved.length ? 'text-adm-critical-ink' : 'text-adm-ink'} sub={moved.length ? `${moved.length} ${moved.length === 1 ? 'person' : 'people'} moved` : 'goal / safety / stopped · nobody moved'} tip="Reached the StateFlip / paused for safety / stopped, control → this iteration." />
         <Big icon={TrendingUp} label="Goal score" value={diffText(cell('goal'))} cls={tone(cell('goal').good)} sub={`${cell('goal').row.show(cell('goal').first ?? 0)} → ${cell('goal').row.show(cell('goal').second ?? 0)}`} />
@@ -117,9 +118,9 @@ export function VsBaseline({ d }: { d: SimData }) {
           </tbody>
         </table>
       </div>
-      <div className="grid gap-8 lg:grid-cols-2">
+      <div className="grid gap-16 lg:grid-cols-2">
         <div className={CARD} data-sim-moved>
-          <p className={HEAD}><UserX size={12} aria-hidden="true" /> Who moved · seed iter1<InfoTip label="Who moved">People whose journey ended differently in this iteration than in the control, in the reality chosen above.</InfoTip></p>
+          <h4 className={SIM_H4}><UserX size={13} aria-hidden="true" /> Who moved · seed iter1<InfoTip label="Who moved">People whose journey ended differently in this iteration than in the control, in the reality chosen above.</InfoTip></h4>
           {moved.length === 0
             ? <p className="mt-6 text-13 text-adm-ink-2">Nobody: every journey ends where it did in {base}.</p>
             : <ul className="mt-6 space-y-4">{moved.map((p) => (
@@ -127,7 +128,7 @@ export function VsBaseline({ d }: { d: SimData }) {
             ))}</ul>}
         </div>
         <div className={CARD} data-sim-variant-same>
-          <p className={HEAD}><CircleDot size={12} aria-hidden="true" /> Learning variant<InfoTip label="Learning variant">{it.variant.note}</InfoTip></p>
+          <h4 className={SIM_H4}><CircleDot size={13} aria-hidden="true" /> Learning variant<InfoTip label="Learning variant">{it.variant.note}</InfoTip></h4>
           <p className="mt-6 text-13 text-adm-ink-2">{it.variant.same ? `Re-run under this iteration: identical to ${base}’s. It reads no card.` : 'Differs from the baseline’s: see the Learning tab.'}</p>
         </div>
       </div>
@@ -147,9 +148,9 @@ export function ExpectedActual({ d }: { d: SimData }) {
   const checks = useMemo(() => (it ? expectedVsActual(it) : []), [it])
   if (!it) return null
   return (
-    <section aria-label="Expected vs actual" className="space-y-8" data-sim-expected-actual>
-      <h2 className={HEAD}><CircleCheck size={12} aria-hidden="true" /> Expected vs actual<InfoTip label="Expected vs actual">What {labelOf(it.baseline)}’s Next iteration tab expected, written before this run, against what happened as our rules are. The expectations are not rewritten after the run. The small line is the same measure under assumption A-card.</InfoTip></h2>
-      <ul className="grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
+    <section aria-label="Expected vs actual" className="flex min-w-0 flex-col gap-16" data-sim-expected-actual>
+      <h3 className={SIM_H3}><CircleCheck size={12} aria-hidden="true" /> Expected vs actual<InfoTip label="Expected vs actual">What {labelOf(it.baseline)}’s Next iteration tab expected, written before this run, against what happened as our rules are. The expectations are not rewritten after the run. The small line is the same measure under assumption A-card.</InfoTip></h3>
+      <ul className="grid gap-12 sm:grid-cols-2 xl:grid-cols-4">
         {checks.map((c) => {
           const V = VERDICT[c.verdict]
           return (
@@ -188,9 +189,9 @@ export function IdeasVsBaseline({ d }: { d: SimData }) {
   const chip = (cls: string) => `inline-flex items-center gap-4 rounded-full px-8 py-2 text-12 ${cls}`
   return (
     <section aria-label="The AI’s ideas against the previous iteration" className={CARD} data-sim-ideas-diff>
-      <p className={HEAD}><Lightbulb size={12} aria-hidden="true" /> The AI’s ideas · now vs {labelOf(it.baseline)}<InfoTip label="Ideas against the previous iteration">The same fixed rules (src/brain/ideas.ts) run on both iterations’ data. An idea is gone when its gap closed; new when a gap opened.</InfoTip></p>
-      {!diff ? <p className="mt-6 text-12 text-adm-muted">Loading {labelOf(it.baseline)}…</p> : (
-        <div className="mt-6 flex flex-wrap gap-6">
+      <h3 className={SIM_H3}><Lightbulb size={15} aria-hidden="true" /> The AI’s ideas · now vs {labelOf(it.baseline)}<InfoTip label="Ideas against the previous iteration">The same fixed rules (src/brain/ideas.ts) run on both iterations’ data. An idea is gone when its gap closed; new when a gap opened.</InfoTip></h3>
+      {!diff ? <p className="mt-10 text-12 text-adm-muted">Loading {labelOf(it.baseline)}…</p> : (
+        <div className="mt-12 flex flex-wrap gap-8">
           {diff.gone.map((x) => <span key={`g-${x.rule}`} className={chip('bg-adm-good/15 text-adm-good-ink line-through decoration-adm-good-ink/40')} data-sim-idea-gone={x.rule}><CircleCheck size={12} aria-hidden="true" />{x.gap}</span>)}
           {diff.kept.map((x) => <span key={`k-${x.rule}`} className={chip('bg-adm-hover text-adm-ink-2')} data-sim-idea-kept={x.rule}>{x.gap}</span>)}
           {diff.fresh.map((x) => <span key={`n-${x.rule}`} className={chip('bg-adm-critical/12 text-adm-critical-ink')} data-sim-idea-new={x.rule}>new · {x.gap}</span>)}

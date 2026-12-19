@@ -33,7 +33,7 @@ export function milestonesFor(k: Pick<KickFlip, 'bad' | 'good'> & { shape?: Plan
     { id: 'm2', n: 2, name: 'Three nights in a row', line: 'A rhythm starting.', chapter: null, streak: STREAK_NIGHTS, changed: 'Three nights in a row is how a habit starts.' },
     { id: 'm3', n: 3, name: 'It feels easier', line: 'Winding down comes more easily.', chapter: shape.x, changed: 'The first stretch of the plan is done: the practice is starting to come on its own.' },
     { id: 'm4', n: 4, name: 'Halfway', line: 'It is becoming a habit.', chapter: shape.y, changed: 'Halfway. The practice is part of your evenings now.' },
-    { id: 'm5', n: 5, name: 'Flipped', line: `${flipName(k)}.`, chapter: shape.chapters, changed: `${flipName(k)}. This is the StateFlip.` },
+    { id: 'm5', n: 5, name: 'Arrived', line: `${flipName(k)}.`, chapter: shape.chapters, changed: `${flipName(k)}. This is the change you came for.` },
   ]
 }
 

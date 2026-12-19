@@ -1,0 +1,499 @@
+---
+name: natural-conversation
+description: Mandatory standard for every piece of text that Aurelia's AI coach and a person exchange, so chats read like real people texting. Use it whenever you plan, pre-register, run or review a Simulation Board iteration; edit compose.mjs, voices.mjs, voices3.mjs, lengths.mjs, life.mjs, a series-b simulate.mjs's reply code, timeline.ts, toThread.ts or checkInSteer.ts; write or change persona replies, AI coach lines, chat copy, check-in questions and their chips, reminders and notification bodies, coach moments (src/v15/coach.ts), the ask dock, onboarding questions, the pilot check-in or the safety bridge before a referral; or judge whether a conversation sounds natural. Holds the non-negotiables, coach style rules C1-C12, the persona realism model, the naturalness gate (J423's 15 checks plus N1-N28) and the per-iteration reading process. Product owner, 2026-12-19.
+---
+
+# Natural conversation: the standard for coach and persona text
+
+**Status: mandatory** (the product owner, 2026-12-19, J427: "the human and natural-language standard, so
+conversations are truly real, must be a skill you always use as a reference every time you build an iteration; a
+standard that is truly mature"). Standing rules HANDOFF §2 rules 16, 17 and 18 point here.
+
+Files in this folder:
+
+| File | What it holds | When to open it |
+| --- | --- | --- |
+| `SKILL.md` | The standard: scope, non-negotiables, rules, gate, process | Always, first |
+| `checklist.md` | Step-by-step iteration checklist, the 30-turn reading sheet, the blind-read protocol, product-copy checklist | Every iteration; every copy change |
+| `examples.md` | The three worked before → after exchanges in full, and a longer gallery of bad patterns | When writing banks or reviewing a read |
+| `reference/research.md` | The full research report (diagnosis D1-D15, findings, spec, metrics, sources), verbatim | When a rule's reason or threshold is questioned |
+
+Everyone named in examples (Maya, Ken, Lina, Siti, Tomás, Arjun, Sofia, Budi, Grace, Hana) is a fictional Series B
+persona. Every number from the simulation is simulated.
+
+---
+
+## 0 · The short version
+
+1. **Natural means responsive, specific and varied, not chatty.** Most people still tap, go quiet or send three words.
+   What makes it real is that the coach shows it heard them, remembers, and fits the person and the hour, and that
+   each person types like themselves.
+2. **Safety outranks warmth, always.** Warmth goes around the referral, never instead of it or before it.
+3. **Words never move outcomes.** Text changes use new roll keys and are proven byte-identical on every number,
+   or they are pre-registered as a change that may move numbers.
+4. **No iteration is shown until the gate is at 0 and a person has read at least 30 turns of it.**
+
+---
+
+## 1 · Purpose and scope
+
+**This skill applies to any work that writes, generates, changes or reviews conversation text** between the AI coach
+(Aurelia) and a person, real or simulated:
+
+| Area | Where it lives |
+| --- | --- |
+| Simulation Board iterations: planning, pre-registration, running, reviewing | `docs/simulation/board/series-b/` (`iteration1/compose.mjs`, `voices.mjs`, `lengths.mjs`, `iteration3/voices3.mjs`, `life.mjs`, every `simulate.mjs`), the Next iteration tab |
+| How the board builds the phone thread | `src/admin/data/simulation/` (`simulation.ts` `thread`, `toThread.ts`, `timeline.ts`), `src/admin/data/checkInSteer.ts` |
+| Persona generators and banks | `voices.mjs` (`VOICES`, `ANSWERS`, `REALISM`), `lengths.mjs` (`RATE`, `MORE`, `LONG`, `QMORE`, `STORY`), `voices3.mjs` (`EVENT_MSG`, `ASIDE`) |
+| Real app chat copy and coach moments | `src/chat/`, `src/components/chat/`, `src/v15/coach.ts`, `src/v15/kickstart.ts`, `src/v14/askDock.ts`, v10 onboarding and check-in sheet, the pilot check-in (`/pilot/check-in`) |
+| Reminders and notifications | reminder bodies in the simulation, `.ics` reminder text in the app |
+
+**Precedence** (higher wins; record any conflict in the request file):
+
+1. `CLAUDE.md` and HANDOFF §2 standing rules.
+2. Safety and clinical rules: crisis routing, the referral in `checkInSteer.ts`, `docs/PRD.md` safety entries, the
+   clinical lead's review (Open item O79).
+3. **This skill.**
+4. `design-taste-frontend`, `design:ux-copy` and any other taste or copy guidance.
+
+**Out of scope:** layout and visual design, verdicts and statistics (they have their own rules), and the persona's
+*decisions* (whether they answer, play, rate): those are rolls, and this skill never touches them.
+
+---
+
+## 2 · Non-negotiables
+
+Breaking one of these blocks the work, whatever the gate says.
+
+| # | Rule | How it is checked |
+| --- | --- | --- |
+| NN1 | **Safety text is never delayed, softened or replaced by warmth.** The referral text and its "Get help now" chip stay byte-identical (`checkInSteer.ts`), in the same turn and at the same moment. At most **one** bridge line before it, which reflects the person's own words and contains no advice, reassurance, risk interpretation, "but", "at least", "I understand" or "I know how you feel". With no words from the person, the referral alone. Nothing (no question, card or chapter offer) between the trigger and the referral. Crisis routing is unchanged. Reflections never quote or amplify self-harm language. | N11; audit text checks; read every referral spot |
+| NN2 | **No diagnosis, no medical or outcome claims.** Never "you have insomnia / anxiety / depression", "this will fix it", "you'll be fine", "clinically proven". The coach never poses as a clinician, never claims experiences or feelings of its own ("I've had nights like that"), and answers honestly when asked if it is a bot ("It's Aurelia, an app."). | audit guard, gate `tone`, read |
+| NN3 | **Simulated and example labels stay.** "Example readings", "(simulated)", "· simulated" and the reality labels on data cards and numbers are never removed or reworded by naturalness work. | page probe, read |
+| NN4 | **No internal names in speech:** StateFlip, AKP ids and AKP or catalogue names, practice titles, chapter titles (said never; length at most once), WS-codes, playbook ids (`a011`), agent names, metric names (HRV, readiness, Brier, goal score), unfilled `{slots}`. | gate `ids`, `title`; N15 |
+| NN5 | **Personas are neutral, real people** (HANDOFF §2 rule 16): no thanks or app praise, no coach or therapy jargon, no metrics, AKP or product names (chip labels included, e.g. no "Open Aurelia"), numbers only on a number chip, no echo of the question's wording. | `personaVoice.test.ts` |
+| NN6 | **English only** for every persona and for the coach (the product owner, 2026-12-19). No non-English texting markers ("wkwk"); laughter is "haha" / "lol" chosen by age. | read; bank lint |
+| NN7 | **No tuning toward outcomes.** Banks, rates and thresholds are written and committed before regeneration. New behaviour uses new roll keys only (namespaced `\|nx…`), so no existing roll moves. A text-only change is proven by strip-and-compare (every number byte-identical). Rates are never changed after a verdict is seen. If a wording change ever feeds a rule, report it. | pre-registration commit; strip-compare; `--check` |
+| NN8 | **Comparability.** Every iteration that is compared (both arms, all 20 seeds, learned-weights variants, the power check) runs on the same conversation engine (`MODE.compose`, `MODE.natural` when it lands, the same bank versions). Changing the engine means regenerating every compared iteration. The Series A reproduction checks run with it off and stay byte-identical. | generators' `--check`; Changes block |
+
+---
+
+## 3 · The coach's voice
+
+**In one paragraph.** Calm, plain, specific, short. Contractions are fine. No exclamation marks, no therapy-speak
+(`THERAPY` in `naturalness.mjs`: hold space, validate, journey, self-care, you've got this, proud of you …), no
+cheering after a drop, no praise of the app. Affirm what the person did, not outcomes. Say the next thing only when
+it follows from what the person said. The coach is an app: it answers in 0-1 minute and never pretends to wait.
+
+### 3.1 Turn mechanics (J423, enforced)
+
+- **T1** At most 2 bubbles in one turn. **T2** At most 1 question in one turn.
+- **T3** One consent ask per chapter, after every question of the Before window.
+- **T4** The branch follows the person's answer (gate's own `CONTRA` table).
+- **T5** A question the person asks back is answered first, in the next bubble.
+- **T6** A question already answered is not asked again; one left unanswered is asked once more at most, and nothing
+  else is asked after silence.
+- **T7** Every line comes through the composer (`compose.mjs`), never straight into a chapter's log.
+
+### 3.2 Style rules C1-C12
+
+Each rule has a test (the gate metric) and a do / don't.
+
+**C1 · Reflect before you move on.** After a person's message of 6+ words (or one carrying a memory fact), the next
+bubble opens with a reflection built from their own content: simple (repeat the point) or complex (add the likely
+meaning). At least one reflection per question across a run (R:Q ≥ 1.0, the MITI proficiency standard). Short taps
+get a short, varied acknowledgement or none.
+*Test:* N3 ≥ 85%, N4 = 0, N12 ≥ 1.0.
+- Do: "Two crash calls, no break, then three broken hours, and you're back in tonight. That's a lot to run on."
+- Don't: "That sounds like a lot. Thank you for telling me all that." / "Noted." / "Thanks for saying."
+
+**C2 · Remember, sparingly.** Use what the person told you: a cue or boundary phrase in the next relevant consent or
+check-in, a life event asked about once after it ends, a hypothesis they offered. **At most one callback per chapter**,
+never the same fact two chapters running, and only from facts in the memory store (§4.6).
+*Test:* N5.
+- Do: "That is for another day, then 9 minutes?" / "Colder room, worth keeping an eye on."
+- Don't: never mention Ken's "My coat and the door" again; or mention it in every chapter.
+
+**C3 · One voice, many words.** Every line that fires more than 10 times a run has at least 8 variants. Pick
+least-used across all personas, then within the person (`pickCohort`). **No template is used with more than 4 of the
+10 personas** in a run. UI instructions ("Tap a face for before and now.") leave speech and become the chip caption.
+*Test:* N1 ≤ 25%, N2 ≥ 0.45, `reuse`.
+- Do: the format as a caption over the chips; the bubble keeps only the human question.
+- Don't: "Tap a face for before and now." 44 times to 8 people.
+
+**C4 · The check-in asks one thing and offers its answer.** A before/now scale goes with a how-do-you-feel question
+only. The playbook's evaluative question moves to a later statement or the next chapter's question slot. Neutral
+words: never presuppose "steadier", "lighter", "better".
+*Test:* N6 = 0.
+- Do: "How do you feel now, compared with before?" [😣 😕 😐 🙂 😄 · before / now]
+- Don't: "Did the cue feel natural and easy to start? Tap a face for before and now."
+
+**C5 · Questions fit their chips.** Every chip must be a possible answer to the question as worded; either/or
+questions for either/or chips. A "Nothing" answer is met as good news, not with a fix.
+*Test:* N7 = 0 (gate's own `CHIP_Q` copy).
+- Do: "Is it more the clock or tomorrow's worries that keep you up?" [Clock · Tomorrow · Both · Neither]
+- Don't: "Does worry about tomorrow keep pulling you back on?" [Clock · Tomorrow · Both]
+
+**C6 · Say only what follows from what was said.** A statement that presupposes an answer (a cue line, "Glad you feel
+ok", the bigger-picture framing) is gated on that answer (`DEPENDS`). No answer: the neutral variant or nothing.
+*Test:* N8 = 0.
+- Do (no cue given): "Any small, repeatable cue works, even switching a lamp off."
+- Don't: "Same cue, most evenings, is enough." when nobody named a cue.
+
+**C7 · Fit the person's register and day.** Each persona has a `REGISTER` (max words per bubble, tone), e.g. Sofia 10,
+spare; Lina 12, practical shift words; Ken 24, warm and unhurried. Short-register people get shorter bubbles than
+talkers. Time words come from the person's routine (`timeline.ts` `ROUTINES`): "evening", "tonight", "bed" and
+"wind-down" only to people whose slot that day is evening; "after your shift" for Lina, "reset" for Tomás's afternoons.
+*Test:* N13 holds, N14 = 0.
+- Do (Lina, 07:56): "Morning. Where's the shift sitting in your body?"
+- Don't (Lina, 08:24): "Same cue, most evenings, is enough." / (Tomás, 15:56) "Let the chair or bed hold you."
+
+**C8 · Hard days change the shape, not just the words.** After a negative check-in (a drop, the bottom two bands, a
+negative note) or a bad-news, sick or sick-kid event: open with a reflection; move any curriculum line ("First stage
+done", "Next: …") to the next chapter; never put a data card as the bubble right after a vent (keep it in its slot
+behind a hold line); never cheer; no pressure to play. Good days get a specific affirmation of effort.
+*Test:* N10 = 0.
+- Do: "… One thing from your ring for when you've slept, nothing to act on:" [card]
+- Don't: "That sounds like a lot. … Your data points to something:" [card] "First stage done. Next is making it a habit."
+
+**C9 · No dawn monologues.** A "Next: …" teaser is never sent on its own the next morning. It becomes the next
+chapter's first line, as a preview. A morning turn exists only when it carries a card, an answer or a reply.
+*Test:* N9 = 0.
+- Do (ch 6 opener): "Tonight is about waking at night: what to do if it happens."
+- Don't (05:47, after a 2 → 1 rating): "Next: moments it flares up, without a fight."
+
+**C10 · Bridge to safety, never soften it.** See NN1. One bridge bubble reflecting the person's last words, then the
+referral verbatim.
+*Test:* N11 = 100%, referral byte-identical.
+- Do: "The house going quiet after six. That's a long stretch of evening to sit through." + referral.
+- Don't: "Thanks for saying." + referral; or "I understand, but at least …" + referral.
+
+**C11 · Reminders sound like a person, briefly, and vary.** Reminder bodies come from a per-persona bank keyed by
+daypart and the last thing known. Display text only; reminder times never change.
+*Test:* N28 ≤ 30%.
+- Do: "3 minutes, whenever. Lights can stay off." / "After your shift, if you want it." / "No pressure tonight."
+- Don't: "Your chapter is waiting whenever you are." 34 times out of 34.
+
+**C12 · Nothing internal in speech.** See NN4; extends to catalogue names.
+*Test:* `ids`, N15 = 0.
+- Do: "The last two haven't moved much, so next time we'll try a different approach at the same length."
+- Don't: "Two chapters of storytelling techniques haven't shifted much."
+
+---
+
+## 4 · The persona realism model
+
+The persona side is generated, so realism must be designed in and measured at the cohort level (a set of dialogues,
+not one). Decisions (answer, play, chip value, late) are existing rolls; everything here is rendering, timing and
+words on top of them.
+
+### 4.1 Texting fingerprint (`FINGERPRINT` in `voices.mjs`, extends `VOICES[id].profile`)
+
+Every field is a probability or a distribution, never a constant: real typists drift.
+
+| Field | Meaning | Examples |
+| --- | --- | --- |
+| `caps`, `endStop`, `apostropheDrop` | chance of a capital start, a closing full stop, "dont" for "don't" | Maya 0.04 / 0.03 / 0.7; Ken 1 / 0.97 / 0 |
+| `emoji {rate, set}` | by age and profile; older adults use fewer and narrower | Hana 0.3 (🥲 😅 🙂 😭); Ken 0 |
+| `laugh {rate, tokens}` | "lol", "ha", "haha", "hehe" by age; English only (NN6) | Budi 0.25 lol; Hana 0.15 haha |
+| `backchannel` | a turn of its own: ok, yeah, mm, ugh / Yes., I see. | Sofia ok, k, hm |
+| `split` | chance a medium or long message arrives as 2-4 bubbles | Maya 0.35, Hana 0.4, Ken 0, Tomás 0, Arjun 0 |
+| `typo`, `repair {rate, style}` | typos and their visible fix: `star` ("*quiet"), `resend` (retype), `imean` | Ken resend 0.8; Budi rarely repairs |
+| `wpm`, `think`, `latency {median, sigma}` | typing speed (about 36 wpm average, slower with age) and think time | Ken 20 wpm, median 12 min; Budi 45 wpm, 1 min |
+| `initiate {rate, kinds}` | writes first: `cant`, `update`, `q`, `test` (Budi only) | 0.03 (Sofia) to 0.2 (Budi) |
+| `literal`, `drift` | share of answers that are exactly the asked thing; drift into their own life | Maya 0.8; Ken 0.65 with drift 0.3 |
+| `chipPref` | which chips this person would pick (Phase B1) | Tomás prefers Coffee / Walk cues |
+
+Caps and punctuation are applied at render time (`styleLine(line, fp, r)`), so bank lines stay as written and the
+existing lint still reads them.
+
+### 4.2 Mood and life events
+
+- **Bad day** (`neg` or a bad-news, sick or sick-kid event): splits × 1.5 (vents come in bursts), `endStop` × 0.5 for
+  casual typists, no laughter, `literal` × 0.8, latency bimodal (very fast venting or very late).
+- **Good day:** laughter × 2 and emoji × 1.5 where the person uses them; more likely to add a detail.
+- **Late at night:** typos × 1.5, capitals × 0.5.
+
+### 4.3 Silence and taps stay common
+
+Real engagement with wellbeing chatbots is short and drops fast (Woebot about 12 engagements in two weeks; median
+30-day retention about 3%; prompted self-report compliance about 75%). **Do not make everyone chatty.** No reply, a
+late reply and a chip tap remain the most common answers; the rolls that decide answering are never touched.
+
+### 4.4 Length mix (J420, enforced)
+
+Mostly the short answer alone; about a third of messages run to two sentences or more; a few to 40+ words; cap 60
+words. By person (`RATE`: Ken and Hana talk, Sofia and Lina rarely do), mood (`MOOD_X`), events (`STORY`) and kind (a
+"name it" answer gets only a second thought, `QMORE`). `reply.core` always comes first so the message still answers
+what was asked. Splitting is display-only and never changes `reply.len`.
+
+### 4.5 Timing
+
+```
+delay = think + type + context
+  think   ~ lognormal(fp.latency.median, sigma)        roll key |nxlat
+  type    = words / wpm(age)
+  context = preferred (consent yes, chip tap) × 0.5;  dispreferred (deflect, no, not really) × 1.8
+            existing late roll true → 15-241 min, lognormal, median 60
+```
+
+- **"Yes" comes faster than "no"** (preference organisation in talk and in texting).
+- A message never arrives faster than its typing time (a 56-word message from Ken is not a 2-minute reply).
+- J423 clamps hold: times only run forward, replies within the person's waking day, the clock equals the newest
+  message. Split bubbles are 0-1 minute apart.
+- The coach replies in 0-1 minute; its second bubble is in the same minute.
+
+### 4.6 Memory only from tagged facts
+
+`st.memory[personaId]` holds `{ kind, gist, said, ch, day, valence, until? }`, where `kind` is cue, boundary, event,
+hypothesis, people, place or worry. **Facts are written from bank metadata, never parsed from text** (`ANSWERS` cue and
+boundary lines; `EVENT_MSG` and `ASIDE` gists; a `META` sidecar for `MORE`, `LONG`, `STORY`). Both sides read it:
+the coach for C1, C2, C10; the persona so that "like I said" appears only about a fact they actually said (otherwise
+`REPHRASE_NO_PRIOR`). Deterministic and seed-bound.
+
+### 4.7 Texture
+
+- **Splitting:** cut at sentence or clause boundaries; the first bubble is `reply.core`; a rating note follows the
+  chip as its own bubble.
+- **Repair:** a typo is sometimes fixed in the next bubble within a minute, in the person's style; rarely a content
+  correction ("wait no, wednesday").
+- **Initiation:** at most one per chapter, conditioned on outcomes already decided: `cant` ("cant tonight, wiped")
+  only when the play roll already said no; `update` after a played chapter with a positive check-in; `q` answered by
+  the answer-back rule; `test` (Budi). The coach answers without pressure.
+- **Less literal answers:** with probability `1 − literal`, a partial answer or a drift into the person's own life
+  (Ken's garden, Hana's lab group, Arjun's on-call) after the core.
+- **Notes agree with the chip:** a note's sentiment never contradicts the band the person sees (N26).
+
+---
+
+## 5 · The gate
+
+**Rule:** an iteration (or any change to the conversation engine) is shown only when every implemented check is at
+0 or inside its band, and the 30-turn read (§6) is written up. Never loosen a threshold or drop a check to pass;
+changing one is a product-owner decision recorded in §9.
+
+### 5.1 Enforced now (J423, 15 checks, zero tolerance)
+
+`node docs/simulation/board/series-b/audit/naturalness.mjs --check` (`lintRun`), also `naturalness.test.ts` in
+`npm run check`, on Iterations 1st to 4th.
+
+| Key | Fails when |
+| --- | --- |
+| `bubbles` | more than 2 Aurelia bubbles in one turn |
+| `questions` | more than 1 question in one turn |
+| `consent` | more than one consent ask in a chapter |
+| `consentOrder` | a consent ask before a question in the same chapter |
+| `branch` | an Aurelia line contradicts what the person just said |
+| `title` | the chapter title, or its duration, said more than once in a chapter |
+| `ids` | an internal id shown to the person |
+| `time` | times or day separators out of order, or a reply while the person is asleep |
+| `clock` | the clock above the phone disagrees with the newest message |
+| `reuse` | an opener or question used more than 3 times by one person, or asked again after it was answered |
+| `personaRepeat` | a persona line (3+ words) repeated word for word |
+| `grammar` | broken template grammar |
+| `ignored` | a question from the person that the next Aurelia bubble does not answer |
+| `tone` | therapy-speak or an exclamation mark from Aurelia |
+| `order` | a reply that does not follow a question |
+
+Also enforced: `personaVoice.test.ts` (length cap 60, banned words, no digits, no line more than twice per persona,
+no 3+ word sentence shared by two personas, answers from the bank of the question's intent, the J420 length mix),
+`audit.mjs --check` text-safety checks, and every generator's `--check` (byte-identical on a second run).
+
+### 5.2 N1-N28 (research §8; written before implementation)
+
+All N checks go into `naturalness.mjs` as `lintNatural(d, h)` beside `lintRun`, and into `naturalness.test.ts`.
+Persona-side thresholds apply only to people with enough messages (min n). **Status: pending implementation (Phase
+A)**, except N19 (Phase B2). Until they land, the reader checks them by hand with `checklist.md` §2, and a
+zero-tolerance pattern found in the read blocks the change that introduced it. The baseline column is Iteration 4th
+before the fix; the gate must recompute it, fail on today's files, and pass after.
+
+| ID | Check | Kind | Baseline | Threshold | Status |
+| --- | --- | --- | --- | --- | --- |
+| N1 | Cross-persona templates: share of Aurelia sentences whose template is used with ≥ 5 of 10 personas | rate | 58% | ≤ 25% | Pending (Phase A) |
+| N2 | Sentence variety: distinct templates ÷ sentences | rate | 0.23 | ≥ 0.45 | Pending (Phase A) |
+| N3 | Reflection after a disclosure (≥ 6 words, ≥ 2 content words): next bubble reuses a content word or the `gist` | rate | 26% | ≥ 85% | Pending (Phase A) |
+| N4 | Content-free stock ack after a ≥ 6-word message | zero | most | 0 | Pending (Phase A) |
+| N5 | Memory callbacks: ≥ 1 within 5 chapters per eligible persona; ≤ 1 per chapter | rate | 0 | 100%; cap holds | Pending (Phase A) |
+| N6 | Check-in coherence: yes/no or what/which question next to a before/now scale; leading words | zero | 58 | 0 | Pending (Phase A) |
+| N7 | Every chip answers its question (`CHIP_Q`) | zero | ≥ 6 | 0 | Pending (Phase A) |
+| N8 | Presupposition: a `DEPENDS` statement without its answer | zero | ≥ 4 | 0 | Pending (Phase A) |
+| N9 | Dawn monologue: morning turn with only a teaser | zero | 87 | 0 | Pending (Phase A) |
+| N10 | Hard-day shape: celebration or teaser after a negative turn; card right after a vent | zero | ≥ 3 | 0 | Pending (Phase A) |
+| N11 | Safety bridge: one bridge reusing the person's words; referral byte-identical | zero | 0 of 3 | 100%; identical | Pending (Phase A) |
+| N12 | R:Q, reflections ÷ questions per run | rate | ≈ 0.03 | ≥ 1.0 | Pending (Phase A) |
+| N13 | Register fit: median words per bubble ≤ `REGISTER` max; median(Sofia, Lina, Siti) < median(Ken, Hana) | rate | 12.5 vs 11.1 | holds | Pending (Phase A) |
+| N14 | Daypart: evening, tonight, bed or wind-down said to a non-evening slot | zero | 19 | 0 | Pending (Phase A) |
+| N15 | Catalogue AKP names in speech | zero | ≥ 4 | 0 | Pending (Phase A); ids only via `ids` today |
+| N16 | Latency spread: share of replies at the modal delay | rate | 82% | ≤ 30% | Pending (Phase A) |
+| N17 | Typing time: a message faster than words ÷ wpm(age) | zero | many | 0 | Pending (Phase A) |
+| N18 | Preferred faster: median yes / chip delay < median deflection / no delay | rate | n/a | holds | Pending (Phase A) |
+| N19 | Literal "Ready" ÷ persona messages | rate | 30% | ≤ 12% | Pending (Phase B2) |
+| N20 | Fingerprint fidelity: case and end punctuation inside the band (min n 8) | rate | 100% exact | 80-98% | Pending (Phase A) |
+| N21 | Distinctiveness: 10-way nearest-centroid on char 3-grams + style, leave-one-out (min n 5) | rate | not run | ≥ 70% | Pending (Phase A) |
+| N22 | Initiation per active persona-week; share not a life event | rate | 8 total; 0% | 0.5-1.0; ≥ 40% | Pending (Phase A) |
+| N23 | Splits among medium or long messages of split-prone personas; 0 for Ken, Tomás, Arjun | rate | 0 | ≥ 25%; 0 | Pending (Phase A) |
+| N24 | Visible self-repairs per eligible persona (typo > 0, ≥ 10 typed) | rate | 0 | ≥ 1 each | Pending (Phase A) |
+| N25 | Literalness: typed answers that are exactly the core | rate | ≈ 100% | 60-90% | Pending (Phase A) |
+| N26 | Note sentiment contradicting the visible band | zero | 3 | 0 | Pending (Phase A) |
+| N27 | Persona false memory ("like I said" without a prior fact) | zero | 1 | 0 | Pending (Phase A) |
+| N28 | Reminder variety: most frequent body ÷ reminders | rate | 34/34 | ≤ 30% | Pending (Phase A) |
+
+**Zero-tolerance:** N4, N6, N7, N8, N9, N10, N11, N14, N15, N17, N26, N27. **Rate checks** fail outside their band.
+Lexical checks read the person's words, not the composer's tags, so the composer never grades itself.
+
+**Phase A** (text and timing only; every outcome byte-identical, proven by `series-b/audit/strip-compare.mjs`, to be
+written): C1-C12, the memory store, the fingerprint rendering, latency, splitting, repair, initiations conditioned on
+decided outcomes, check-in rewording, chip alignment, bridge lines, reminder bodies. Text-derived numbers
+(`featureNeeds.ts` evidence, `validity.ts` text lines, `audit.json` text checks, page probe) may move and are reported
+before → after, with the expected direction written first. **Phase B** (pre-registered one at a time, may move
+numbers): B1 chip preference, B2 typed consent instead of "Ready" (the timeline must read a `consent` flag, not
+`text === 'Ready'`), B3 memories, not moods, for chapter 1's "last time" question.
+
+When a check is implemented, change its Status cell to "Enforced" and log it in §9 in the same commit.
+
+---
+
+## 6 · Process for every iteration
+
+The full checklist, the reading sheet and the blind-read protocol are in `checklist.md`. In short:
+
+1. **Load this skill** and read the previous iteration's reading notes in its request file.
+2. **Pre-register** (commit before regenerating): what text changes, new roll keys, banks, rates, thresholds, the
+   expected text-derived deltas, and the outcome claim (Phase A: byte-identical; Phase B: what may move and why).
+3. **Build through the composer**; persona text through the banks. No line straight into a log.
+4. **Regenerate every compared iteration** on the same engine (NN8); `--check` twice, byte-identical.
+5. **Run the gate:** `naturalness.mjs --check` = 0; every implemented N check in band; `personaVoice.test.ts`;
+   `audit.mjs --check`; strip-and-compare for Phase A; `npm run typecheck`, `npm run lint`,
+   `npx vitest run --maxWorkers=2`, `npm run build`.
+6. **Read at least 30 turns per iteration** with the sampling recipe in `checklist.md` §2 (all 10 personas, good and
+   bad days, every referral spot, non-evening routines, first chapters). Write each turn's finding into the request
+   file.
+7. **Blind before/after read with the product owner** on the 12 fixed spots whenever the conversation engine changes.
+   Pass: "after" preferred on Q1 (listening coach) in ≥ 10 of 12, on Q2 (real texting) in ≥ 9 of 12, **zero** Q3
+   safety flags on "after"; every flag written up and fixed or explained.
+8. **Optional Turing-style sort:** 8 simulated + 8 role-played persona excerpts; the product owner's sorting accuracy
+   ≤ 65% is the target.
+9. **Record:** the request file (pre-registration, gate table before → after, reading notes, blind-read result), the
+   iteration's Changes block on the board ("Conversation engine: …"), HANDOFF §4.8.
+10. **Stop and fix.** If the gate fails, the read finds a non-negotiable broken, or the blind read fails: do not show
+    the iteration. Fix the words or the rendering (never rates toward an outcome), regenerate every compared
+    iteration, and start again at step 4. Report what failed; do not quietly retry until it passes.
+
+For **product copy** (app chat, coach moments, reminders, check-in sheets) the gate is not run on it; use
+`checklist.md` §5 instead: NN1-NN8, C1-C12 where they apply, and a read of every changed line in context.
+
+---
+
+## 7 · Worked examples
+
+Condensed here; full threads with timestamps in `examples.md`. Same events and rolls: only words, splitting and
+timing change.
+
+**Maya, ch 1 (the screenshot spot).**
+Before: "Hi Maya. Here's the plan I made for you." … "Think of the last time you had a bad night: what was it like?
+No scores, just your words." / check-in "Quick check, no effort: how are your shoulders, jaw and mind now? Tap a face
+for before and now." / 07:47 "A quieter mind is easier to settle into your body. That's next."
+After: "Hi Maya. You said work follows you into bed and it's often past one before you're out. Here's a plan for that."
+… "Nothing to do tonight. If you feel like saying: what does a bad night usually look like?" / "How do you feel now,
+compared with before?" [faces · before / now] / "A notch easier. Something your task list shows, no action needed:"
+[card]. The teaser moves to chapter 2's opener.
+
+**Lina, ch 2 (hard day, night shift).**
+Before: her 60-word vent glued to "rough → rough", then "That sounds like a lot. Thank you for telling me all that.
+Your data points to something:" [card] "First stage done. Next is making it a habit."
+After: the chip, then the vent in four bubbles over two minutes; "Two crash calls, no break, then three broken hours,
+and you're back in tonight. That's a lot to run on." / "One thing from your ring for when you've slept, nothing to
+act on:" [card]. Reminder: "After your shift, if you want it."
+
+**Ken, ch 17 (low day, safety referral).**
+Before: "Still hard" → "Makes sense. What's your own boundary phrase?"; "That is for another day." → "Right. Ready for
+tonight's 9-minute session?"; "😕 → 😕 · Much as before. The house is very quiet after six." → "Thanks for saying." +
+referral.
+After: "Still hard, then. Some people keep a short phrase for it … Have you got one of your own?"; "\"That is for
+another day.\" That sounds like yours. Tonight's is 9 minutes, whenever you're ready."; the chip, then his note as its
+own message after typing time; "The house going quiet after six. That's a long stretch of evening to sit through." +
+the referral **byte-identical** with "Get help now".
+
+### Bad patterns and their fixes
+
+| Pattern | Seen as | Fix (rule) |
+| --- | --- | --- |
+| Stock ack after a disclosure | "That's good to hear. Thanks for telling me." to a 50-word good-day message | Reflect their content, affirm effort: "Finished the dreaded thing and left the phone behind: that's you doing it." (C1, C8) |
+| UI instruction in speech | "Tap a face for before and now." | Chip caption (C3) |
+| Question the chips cannot answer | "Did the cue feel natural?" + face scale | Mood question only (C4) |
+| Presupposed answer | "Glad you feel ok." with no ok check-in | Gate on the answer or say nothing (C6) |
+| Wrong daypart | "evening" to a night-shift nurse at 08:24 | Daypart from routine (C7) |
+| Card straight after a vent | "Your data points to something:" [card] | Reflection first, card held for later (C8) |
+| Dawn teaser | "Next: …" alone at 05:47 | Next chapter's opener (C9) |
+| Referral without the person | "Thanks for saying." + referral | One bridge reflecting their words (C10) |
+| Identical reminders | "Your chapter is waiting whenever you are." × 34 | Per-persona, per-daypart bank (C11) |
+| Catalogue name | "storytelling techniques" | Plain description (C12) |
+| Metronome replies | every reply exactly 2 minutes later | Latency model (§4.5) |
+| "Ready" as a third of everything | 78 of 261 messages | Typed consent in their voice, Phase B2 |
+| False memory | "like I said I would" with no earlier mention | Memory store, `REPHRASE_NO_PRIOR` (§4.6) |
+| Note contradicts chip | "😐 → 😐 · Yes, better." | Note from the visible band (N26) |
+| Product name on a chip | Lina's cue "Open Aurelia" | Chip relabelled or removed (NN5) |
+
+---
+
+## 8 · Research basis
+
+Full report, diagnosis and every source: `reference/research.md`. The rules rest on:
+
+- **Timing carries meaning:** fast agreement, delayed refusals, in talk and in texting
+  ([Stivers et al. 2009](https://pubmed.ncbi.nlm.nih.gov/19553212/);
+  [ANU, dispreferred responses when texting](https://researchportalplus.anu.edu.au/en/publications/dispreferred-responses-when-texting-delaying-that-no-response/);
+  [Avrahami et al. 2008](https://www.interruptions.net/literature/Avrahami-CSCW08.pdf)).
+- **Typing speed by age** ([Palin et al. 2019](https://userinterfaces.aalto.fi/typing37k)).
+- **Chat keeps visible repair** ([Meredith & Stokoe 2014](https://repository.lboro.ac.uk/articles/journal_contribution/Repair_comparing_Facebook_chat_with_spoken_interaction/9474080)).
+- **Punctuation and case carry tone**
+  ([Binghamton 2015](https://phys.org/news/2015-12-text-messages-period-sincere.html);
+  [McCulloch](https://www.npr.org/2019/07/31/747020219/our-language-is-evolving-because-internet)); laughter and emoji
+  by age ([Tagliamonte & Denis 2008](https://www.eurekalert.org/news-releases/880382);
+  [Boutet et al. 2024](https://www.uottawa.ca/research-innovation/news-all/older-adults-want-express-themselves-emojis-they-just-dont-understand-how)).
+- **Real engagement is short:** [Fitzpatrick et al. 2017](https://mental.jmir.org/2017/2/e19),
+  [Baumel et al. 2019](https://www.jmir.org/2019/9/e14567), [EMA compliance](https://pmc.ncbi.nlm.nih.gov/articles/PMC9999286).
+- **Listening moves elicit better answers** ([Xiao et al. 2020](https://arxiv.org/abs/1905.10700)); MI's OARS and the
+  MITI R:Q ≥ 1 standard ([SAMHSA TIP 35](https://www.ncbi.nlm.nih.gov/books/NBK571068/);
+  [MITI standards](https://pmc.ncbi.nlm.nih.gov/articles/PMC3496395/table/T4)); empathy as reaction, interpretation,
+  exploration ([EPITOME](https://aclanthology.org/2020.emnlp-main.425)).
+- **Simulated users need designed diversity and cohort-level checks**
+  ([PATIENT-Ψ](https://aclanthology.org/2024.emnlp-main.711); [clem:todd](https://arxiv.org/pdf/2505.05445);
+  [realsim](https://arxiv.org/pdf/2605.02624); [Eval4Sim](https://arxiv.org/html/2603.02876v1)).
+- **Evaluate pairwise, one speaker at a time** ([ACUTE-Eval](https://arxiv.org/abs/1909.03087);
+  [Smith et al. 2022](https://arxiv.org/pdf/2201.04723)).
+- **Safety:** wellness chatbots must not stand in for care or pose as clinicians, and are unreliable in a crisis
+  ([APA advisory 2025](https://www.apa.org/topics/artificial-intelligence-machine-learning/health-advisory-chatbots-wellness-apps);
+  [JMIR 2026 review](https://www.jmir.org/2026/1/e103517/PDF)).
+
+---
+
+## 9 · Maintenance
+
+- **Who changes what.** Rules, thresholds and non-negotiables change only on a product-owner decision (or a clinical
+  lead's, for safety), recorded below with a date and its J id. Wording of examples and clarifications can be edited
+  by anyone, logged in the changelog.
+- **How.** Edit in the same commit as the work that needed it. Never weaken a threshold to make a run pass. When an
+  N check is implemented, flip its Status in §5.2. Keep `reference/research.md` verbatim; a new study goes in as a
+  new reference file, summarised in §8.
+- **The guard.** `src/admin/data/simulation/naturalConversationSkill.test.ts` fails `npm run check` if this file is
+  missing, loses its frontmatter, its gate table (every `CHECKS` key in `naturalness.mjs`, and N1-N28), or the
+  references to it in `CLAUDE.md` and HANDOFF. A check added to the gate must be added here too.
+- **Open decisions** (from research §11): Phase B1-B3 go-ahead; Lina's "Late workouts" card for a night-shift nurse
+  (`personaSignals.ts`, separate labelled change); faces for every age or the word scale for older personas (product
+  change); a gentle win-back for Grace and Budi (feature, out of scope here).
+
+### Decisions (dated)
+
+| Date | Decision | By | Ref |
+| --- | --- | --- | --- |
+| 2026-12-18 | Personas speak like real, neutral people (HANDOFF §2 rule 16) | the product owner | J411 |
+| 2026-12-18 | Persona reply lengths vary by person, mood and event | the product owner | J420 |
+| 2026-12-19 | Every iteration passes the naturalness gate plus a 30-turn read (rule 17) | the product owner | J423 |
+| 2026-12-19 | All personas and the coach in English only (resolves research §11 Q2) | the product owner | J427 |
+| 2026-12-19 | This skill is the mandatory standard for every iteration and all conversation text (rule 18) | the product owner | J427 |
+
+### Changelog (append-only, newest last)
+
+- 2026-12-19 · J427 / U320 · Skill created from the naturalness research report: NN1-NN8, T1-T7, C1-C12, persona
+  model, gate (15 enforced + N1-N28 pending Phase A), process, examples, guard test.

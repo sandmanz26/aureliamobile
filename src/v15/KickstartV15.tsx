@@ -35,7 +35,7 @@ export default function KickstartV15() {
 
   return (
     <div data-v15-kickstart={step} className="flex min-h-dvh flex-col bg-[radial-gradient(120%_60%_at_50%_0%,#FFF1DB_0%,#FFFFFF_62%)] lg:items-center lg:justify-center lg:py-40">
-      <PageMeta title="Start your first StateFlip" />
+      <PageMeta title="Start your first plan" />
       <div className="flex w-full flex-1 flex-col lg:max-w-[520px] lg:flex-none lg:rounded-24 lg:bg-white lg:shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]">
         <header className="flex h-64 shrink-0 items-center gap-12 px-20">
           <button
@@ -134,7 +134,7 @@ function Recommendation({ flip, minutes, onBegin, onOther }: { flip: KickFlip; m
   const path = milestonesFor(flip)
   return (
     <div data-v15-kick-plan={flip.id} className="flex flex-1 flex-col">
-      <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#A0611A]">Your first StateFlip</p>
+      <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#A0611A]">Your first plan</p>
       <h1 className="mt-6 text-[30px] font-medium leading-[36px] tracking-[-0.02em] text-text-primary">{flipName(flip)}</h1>
       <p className="mt-10 text-[15px] leading-[22px] text-[#6B5A49]">{flip.why}</p>
 

@@ -16,6 +16,7 @@ import {
   Scale,
   Shuffle,
   Sigma,
+  ShieldCheck,
   Target,
   TrendingUp,
   Trophy,
@@ -51,6 +52,8 @@ import { VALIDITY } from '../data/simulation/validity'
 import { MODEL_PER_CHAPTER, signed, usd } from '../data/simulation/sessionScore'
 import type { SimData } from '../data/simulation/simulation'
 import { Big } from './SimulationScore'
+import { SIM_CARD, SIM_H3, SIM_H4, SIM_TAB, SIM_TILE } from './simulationUi'
+import { SimSection } from './SimulationSection'
 import { InfoTip } from './SimulationInfoTip'
 import { CreditChange, MultiSeed } from './SimulationSeeds'
 import { Mod, NotMeasured } from './SimulationRegistry'
@@ -61,8 +64,7 @@ import { beatsRandom, paired } from '../data/simulation/learning'
  * AKPs and agents, how the weights moved, the causal network) and the Loop & math tab (the documentation).
  */
 
-const HEAD = 'flex items-center gap-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted'
-const CARD = 'rounded-8 border border-adm-line bg-adm-surface px-12 py-10'
+const CARD = SIM_TILE
 const tone = (x: number) => (x > 0 ? 'text-adm-good-ink' : x < 0 ? 'text-adm-critical-ink' : 'text-adm-muted')
 const fmt = (x: number | null, d = 2) => (x === null ? '–' : (Math.round(x * 10 ** d) / 10 ** d).toString())
 const OUTCOME = { flip: 'StateFlip', care: 'safety pause', drop: 'stopped' } as const
@@ -145,22 +147,22 @@ export function VelocityDensity({ d }: { d: SimData }) {
   const maxV = Math.max(...s.people.map((p) => Math.abs(p.velocity)))
   const maxD = Math.max(...s.people.map((p) => Math.abs(p.perDollar ?? 0)))
   return (
-    <section aria-label="Velocity and density" className="space-y-12" data-sim-velocity>
-      <h2 className={HEAD}><Gauge size={12} aria-hidden="true" /> Velocity &amp; density<InfoTip label="Velocity and density">{VEL_TIP}</InfoTip></h2>
+    <section aria-label="Velocity and density" className="flex min-w-0 flex-col gap-16" data-sim-velocity>
+      <h3 className={SIM_H3}><Gauge size={12} aria-hidden="true" /> Velocity &amp; density<InfoTip label="Velocity and density">{VEL_TIP}</InfoTip></h3>
       <VelocityDensityTiles s={s} />
-      <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-        <div className="space-y-12">
+      <div className="grid gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+        <div className="flex min-w-0 flex-col gap-16">
         <div className={CARD}>
-          <p className={HEAD}><Scale size={12} aria-hidden="true" /> Weight movement per chapter learned<InfoTip label="Weight movement">Each bar = how much the AKP weights moved when one chapter was scored, in the order chapters happened. Blue = the last third. Shorter bars later = the weights settle.</InfoTip></p>
+          <h4 className={SIM_H4}><Scale size={13} aria-hidden="true" /> Weight movement per chapter learned<InfoTip label="Weight movement">Each bar = how much the AKP weights moved when one chapter was scored, in the order chapters happened. Blue = the last third. Shorter bars later = the weights settle.</InfoTip></h4>
           <div className="mt-8"><MoveBars moves={s.moves} label={`Weight movement over ${s.moves.length} chapters`} /></div>
         </div>
         <div className={CARD}>
-          <p className={HEAD}><Target size={12} aria-hidden="true" /> Forecast error by chapter<InfoTip label="Forecast error by chapter">Brier score of the brain’s forecasts per 5-chapter band (bands with 5 forecasts or more). Down = the brain forecasts better as it learns.</InfoTip></p>
+          <h4 className={SIM_H4}><Target size={13} aria-hidden="true" /> Forecast error by chapter<InfoTip label="Forecast error by chapter">Brier score of the brain’s forecasts per 5-chapter band (bands with 5 forecasts or more). Down = the brain forecasts better as it learns.</InfoTip></h4>
           <div className="mt-8"><BrierLine bands={s.bands} label="Forecast error per 5-chapter band" /></div>
         </div>
         </div>
         <div className={CARD}>
-          <p className={HEAD}><Gauge size={12} aria-hidden="true" /> Per person</p>
+          <h4 className={SIM_H4}><Gauge size={13} aria-hidden="true" /> Per person</h4>
           <table className="mt-6 w-full text-12" aria-label="Velocity and density per person">
             <thead><tr className="text-left text-11 text-adm-muted"><th className="py-2 font-medium">Person</th><th className="font-medium">Goal velocity</th><th className="font-medium">Uplift per $</th></tr></thead>
             <tbody>
@@ -200,15 +202,10 @@ export function LearningTab({ d, load }: { d: SimData; load?: () => Promise<Vari
   if (!load) return <NotMeasured className="mt-16" label="Learned-weights variant" />
   if (err) return <p className="mt-16 text-13 text-adm-critical-ink">The variant could not be loaded.</p>
   if (!v) return <p className="mt-16 text-13 text-adm-muted">Loading the learned-weights variant…</p>
-  return (
-    <>
-      {d.iteration && <p className="mt-16 rounded-8 border border-adm-line bg-adm-surface px-12 py-8 text-12 text-adm-ink-2" data-sim-variant-note>{d.iteration.variant.note}</p>}
-      <Learning d={d} v={v} />
-    </>
-  )
+  return <Learning d={d} v={v} note={d.iteration ? <p className="rounded-8 bg-adm-hover px-14 py-12 text-13 leading-[1.5] text-adm-ink-2" data-sim-variant-note>{d.iteration.variant.note}</p> : null} />
 }
 
-function Learning({ d, v }: { d: SimData; v: VariantFile }) {
+function Learning({ d, v, note }: { d: SimData; v: VariantFile; note?: ReactNode }) {
   const committed = useMemo(() => committedRun(d), [d])
   const runs: Record<RunId, RunLike> = useMemo(() => ({ run: committed, control: v.control, variant: v.variant }), [committed, v])
   const stats = useMemo(() => ({ run: runStats(runs.run), control: runStats(runs.control), variant: runStats(runs.variant) }), [runs])
@@ -227,10 +224,12 @@ function Learning({ d, v }: { d: SimData; v: VariantFile }) {
   const seeds = v.seeds?.rows ?? []
   const many = seeds.length ? { top: beatsRandom(seeds, 'variant'), up: paired(seeds, 'variant', 'control', (m) => m.uplift), fl: paired(seeds, 'variant', 'control', (m) => m.flip), eq: paired(seeds, 'variant', 'variantEqual', (m) => m.chosen) } : null
   return (
-    <div className="mt-16 space-y-24" data-sim-learning>
-      <section aria-label="What this variant is" className="rounded-12 border border-adm-warning/60 bg-adm-warning/10 px-14 py-12">
-        <p className="flex items-center gap-6 text-14 font-semibold text-adm-ink"><FlaskConical size={16} aria-hidden="true" /> Variant: agents pick AKPs by learned weight<span className="ml-auto rounded-full bg-adm-warning/25 px-8 py-1 text-11 font-medium">Simulated · separate run</span></p>
-        <ul className="mt-6 grid gap-6 text-13 text-adm-ink-2 lg:grid-cols-3">
+    <div className={SIM_TAB} data-sim-learning>
+      <SimSection id="variant" icon={FlaskConical} title="The learning test" sub="A separate run where the AI picks each chapter’s practice by what it has learnt.">
+      {note}
+      <section aria-label="What this variant is" className="rounded-12 border border-adm-warning/60 bg-adm-warning/10 px-16 py-14">
+        <h3 className={SIM_H3}><FlaskConical size={15} aria-hidden="true" /> Variant: agents pick practices (AKPs) by learned weight<span className="ml-auto rounded-full bg-adm-warning/25 px-8 py-1 text-11 font-medium text-adm-ink">Simulated · separate run</span></h3>
+        <ul className="mt-10 grid gap-12 text-13 leading-[1.5] text-adm-ink-2 lg:grid-cols-3">
           <li className="flex gap-6"><Shuffle size={14} className="mt-2 shrink-0 text-adm-muted" aria-hidden="true" /><span>Same 10 people, plans, data and seed. Each chapter’s lead AKP is picked by rank, with a little exploration. Credit goes to the <b>lead AKP only</b>.<InfoTip label="Credit">{v.credit?.label ?? ''}. Before this (U308) every AKP in a chapter got the chapter’s whole ± score.</InfoTip></span></li>
           <li className="flex gap-6"><CircleCheck size={14} className="mt-2 shrink-0 text-adm-good-ink" aria-hidden="true" /><span>Null check: with today’s persona rules no reaction depends on the AKP, so the variant ends identically for <b>{v.nullCheck.same} of {v.nullCheck.of}</b> people.<InfoTip label="Null check">{v.nullCheck.note} {v.nullCheck.leadsChanged} chapters were led by another AKP and nothing moved. To give the learning something to find, both arms below add an assumed response per person and AKP, hidden from the brain.</InfoTip></span></li>
           <li className="flex gap-6"><CircleAlert size={14} className="mt-2 shrink-0 text-adm-serious-ink" aria-hidden="true" /><span>The response is <b>our assumption</b>: the weights can only re-find it. This shows the learning machine works, not that any practice helps.<InfoTip label="Assumed response">{v.assumption.note} Mood: {RESP_MOOD} × r per chapter. Play: {RESP_PLAY} × r on the next chapter. Shared part {RESP_SHARED * 100}%.</InfoTip></span></li>
@@ -238,7 +237,7 @@ function Learning({ d, v }: { d: SimData; v: VariantFile }) {
       </section>
 
       {many && (
-        <p className="rounded-12 border border-adm-line bg-adm-surface px-14 py-10 text-13 leading-[1.5] text-adm-ink" data-sim-seeds-verdict>
+        <p className={`${SIM_CARD} text-13 leading-[1.55] text-adm-ink`} data-sim-seeds-verdict>
           <b>Honest read, {seeds.length} seeds:</b> picks beat random in <b>{many.top.seeds} of {many.top.of}</b> seeds (p {many.top.p}); mood uplift beat the control in <b>{many.up.better} of {seeds.length}</b> (p {many.up.p}); StateFlips more in {many.fl.better}, fewer in {many.fl.worse}, same in {many.fl.same} (p {many.fl.p}, {many.fl.p <= 0.05 ? 'a real difference' : 'not a clear difference'}). Lead-only against equal split: better picks in {many.eq.better}, worse in {many.eq.worse} (p {many.eq.p}){many.eq.p > 0.05 ? ': the credit change itself made no clear difference; the single seed’s 30% was mostly that seed' : ''}. All of it under our assumed response.
         </p>
       )}
@@ -246,13 +245,14 @@ function Learning({ d, v }: { d: SimData; v: VariantFile }) {
       <Mod id="multiSeed"><MultiSeed v={v} /></Mod>
 
       <CreditChange v={v} picks={picks} />
+      </SimSection>
 
-      <section aria-label="Variant against control" className="space-y-12" data-sim-variant>
-        <h2 className={HEAD}><FlaskConical size={12} aria-hidden="true" /> Variant vs control · seed iter1<InfoTip label="Variant vs control">Control and variant share the same assumed response; only the choice of lead AKP differs. “As run” is the committed iteration (no assumed response), shown for reference: compare control with variant.</InfoTip></h2>
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <SimSection id="vs-control" icon={Scale} label="Variant against control" title={<span className="inline-flex flex-wrap items-center gap-6">Variant vs control · seed iter1<InfoTip label="Variant vs control">Control and variant share the same assumed response; only the choice of lead AKP differs. “As run” is the committed iteration (no assumed response), shown for reference: compare control with variant.</InfoTip></span>} sub="The same people and assumed response. Only the choice of practice differs.">
+      <div className="flex min-w-0 flex-col gap-16" data-sim-variant>
+        <div className="grid gap-16 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           <CompareTable stats={stats} />
-          <div className="space-y-8">
-            <div className="grid gap-8 sm:grid-cols-2">
+          <div className="flex min-w-0 flex-col gap-12">
+            <div className="grid gap-12 sm:grid-cols-2">
               <Big icon={Trophy} label="Picked the best AKP" value={`${Math.round(picks.topShare * 100)}%`} cls={better ? 'text-adm-good-ink' : 'text-adm-critical-ink'} sub={`random would be ${Math.round(picks.randomTopShare * 100)}% · ${picks.choices} choices`} tip="Share of choices where the picked lead AKP had the highest assumed response among the candidates (the board grades with the hidden table; the brain never sees it)." />
               <Big icon={Target} label="Response of the picks" value={sgn2(picks.chosen)} cls={tone(Math.round((picks.chosen - picks.random) * 20) / 20)} sub={`best ${sgn2(picks.best)} · random ${sgn2(picks.random)}`} tip={`Mean assumed response r (−1…+1) of the picked lead AKP, of the best candidate, and of a random pick. Over every chapter: control’s leads ${sgn2(leadR.control)}, variant’s ${sgn2(leadR.variant)}.`} />
               <Big icon={Dices} label="Explored" value={`${picks.explored} of ${picks.choices}`} sub="picks that were not the top weight" tip="Thompson sampling draws a plausible weight per candidate; when the evidence is thin, a lower-ranked AKP sometimes wins the draw. That is the exploration." />
@@ -265,12 +265,14 @@ function Learning({ d, v }: { d: SimData; v: VariantFile }) {
             </p>
           </div>
         </div>
-      </section>
+      </div>
+      </SimSection>
 
+      <SimSection id="ranking" icon={Trophy} label="Ranking of AKPs and agents" title="Ranking by learned weight" sub="Which practices and agents the learning rates highest, and how their weights moved.">
       <Mod id="ranking">
-      <section aria-label="Ranking of AKPs and agents" className="space-y-12" data-sim-ranking>
+      <div className="flex min-w-0 flex-col gap-16" data-sim-ranking>
         <div className="flex flex-wrap items-center gap-12">
-          <h2 className={HEAD}><Trophy size={12} aria-hidden="true" /> Ranking · learned weights<InfoTip label="Ranking">Weight 0–1 from the ± goal score of the moments each took part in; 0.5 = no evidence. Minus counts {NEG_WEIGHT}×, plus {POS_WEIGHT}× (assumption). Band = 90% of where the weight could be. AKPs: the lead AKP learns from the mood change after it and whether the next chapter was played; supporting AKPs get {SUPPORT_SHARE} of that. Agents learn once per moment they asked for. With minus heavier, something whose moments balance out sits below 0.5: read it as a rank, not a chance.</InfoTip></h2>
+          <p className="flex items-center gap-6 text-13 font-medium text-adm-ink-2">Run<InfoTip label="Ranking">Weight 0–1 from the ± goal score of the moments each took part in; 0.5 = no evidence. Minus counts {NEG_WEIGHT}×, plus {POS_WEIGHT}× (assumption). Band = 90% of where the weight could be. AKPs: the lead AKP learns from the mood change after it and whether the next chapter was played; supporting AKPs get {SUPPORT_SHARE} of that. Agents learn once per moment they asked for. With minus heavier, something whose moments balance out sits below 0.5: read it as a rank, not a chance.</InfoTip></p>
           <Seg label="Run" value={rk} onChange={setRk} options={(['variant', 'control', 'run'] as RunId[]).map((id) => ({ id, label: RUN_LABEL[id] }))} />
           <InfoTip label={RUN_LABEL[rk]}>{RUN_TIP[rk]}</InfoTip>
         </div>
@@ -279,13 +281,15 @@ function Learning({ d, v }: { d: SimData; v: VariantFile }) {
           <RankTable title="Agents" icon={Bot} rows={rankRows(weights[rk].agents)} limit={12} />
         </div>
         <WeightPaths rows={rankRows(weights[rk].akps, 3).slice(0, 5)} />
-      </section>
+      </div>
       </Mod>
+      </SimSection>
 
+      <SimSection id="network" icon={Network} label="Causal network of AKPs" title="Causal network" sub="Bad state → practice → building block → good state. Association, not proven cause.">
       <Mod id="causalNetwork">
-      <section aria-label="Causal network of AKPs" className="space-y-12" data-sim-network>
+      <div className="flex min-w-0 flex-col gap-16" data-sim-network>
         <div className="flex flex-wrap items-center gap-12">
-          <h2 className={HEAD}><Network size={12} aria-hidden="true" /> Causal network<InfoTip label="Causal network">Bad state → the AKPs played chapters used (lead practice and tweaks) → the building block each maps to (our mapping, as on the per-session Wellness Map) → the good states the Wellness Map links it to. Line colour and thickness = the AKP’s learned weight (green above 0.5, red below). Association in the simulation, not proven cause.</InfoTip></h2>
+          <p className="flex items-center gap-6 text-13 font-medium text-adm-ink-2">Show<InfoTip label="Causal network">Bad state → the AKPs played chapters used (lead practice and tweaks) → the building block each maps to (our mapping, as on the per-session Wellness Map) → the good states the Wellness Map links it to. Line colour and thickness = the AKP’s learned weight (green above 0.5, red below). Association in the simulation, not proven cause.</InfoTip></p>
           <Seg label="Run" value={nk} onChange={setNk} options={(['variant', 'control', 'run'] as RunId[]).map((id) => ({ id, label: RUN_LABEL[id] }))} />
           <label className="sr-only" htmlFor="sim-net-who">Person</label>
           <select id="sim-net-who" value={who} onChange={(e) => setWho(e.target.value)} className="h-30 rounded-8 border border-adm-line bg-adm-surface px-8 text-12 font-medium text-adm-ink">
@@ -295,8 +299,9 @@ function Learning({ d, v }: { d: SimData; v: VariantFile }) {
           <span className="rounded-full bg-adm-warning/18 px-8 py-2 text-11 text-adm-ink">Association in simulation · not proven cause</span>
         </div>
         <CausalNet personas={runs[nk].personas} weights={weights[nk].akps} only={who === 'all' ? undefined : who} />
-      </section>
+      </div>
       </Mod>
+      </SimSection>
     </div>
   )
 }
@@ -357,7 +362,7 @@ function RankTable({ title, icon: Icon, rows, limit }: { title: string; icon: Lu
   const shown = all ? rows : rows.slice(0, limit)
   return (
     <div className={`${CARD} min-w-0`}>
-      <p className={HEAD}><Icon size={12} aria-hidden="true" /> {title} · {rows.length}</p>
+      <h3 className={SIM_H3}><Icon size={15} aria-hidden="true" /> {title} · {rows.length}</h3>
       <table className="mt-6 w-full text-12" aria-label={`${title} ranked by learned weight`}>
         <thead>
           <tr className="text-left text-11 text-adm-muted">
@@ -402,7 +407,7 @@ function WeightPaths({ rows }: { rows: RankRow[] }) {
   const y = (v: number) => 8 + (1 - v) * (H - 24)
   return (
     <div className={CARD} data-sim-weightpaths>
-      <p className={HEAD}><TrendingUp size={12} aria-hidden="true" /> How the top AKPs’ weights moved<InfoTip label="How the weights moved">Each line = one of the top five AKPs (3 updates or more): its weight after every chapter it was in. Flat lines late on = settled. The dashed line is 0.5, no evidence.</InfoTip></p>
+      <h3 className={SIM_H3}><TrendingUp size={15} aria-hidden="true" /> How the top practices’ weights moved<InfoTip label="How the weights moved">Each line = one of the top five AKPs (3 updates or more): its weight after every chapter it was in. Flat lines late on = settled. The dashed line is 0.5, no evidence.</InfoTip></h3>
       <div className="mt-8 grid gap-12 lg:grid-cols-[minmax(0,1fr)_220px]">
         <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={`Weights of ${rows.map((r) => r.name).join(', ')} after each update`}>
           {[0, 0.5, 1].map((v) => <g key={v}><line x1={30} x2={W - 10} y1={y(v)} y2={y(v)} className="stroke-adm-grid" strokeDasharray={v === 0.5 ? '4 3' : undefined} /><text x={0} y={y(v) + 4} className="fill-adm-muted text-[10px]">{v}</text></g>)}
@@ -514,9 +519,9 @@ function Pipeline() {
 
 function MathCard({ icon: Icon, title, line, formula, tip }: { icon: LucideIcon; title: string; line: string; formula: ReactNode; tip?: ReactNode }) {
   return (
-    <div className={`${CARD} min-w-0`}>
-      <p className="flex items-center gap-6 text-14 font-semibold text-adm-ink"><Icon size={15} className="text-adm-s1" aria-hidden="true" /> {title}{tip && <InfoTip label={title}>{tip}</InfoTip>}</p>
-      <p className="mt-4 text-13 text-adm-ink-2">{line}</p>
+    <div className={`${SIM_CARD} min-w-0`}>
+      <h3 className={SIM_H3}><Icon size={15} className="text-adm-s1!" aria-hidden="true" /> {title}{tip && <InfoTip label={title}>{tip}</InfoTip>}</h3>
+      <p className="mt-6 text-13 leading-[1.5] text-adm-ink-2">{line}</p>
       <pre className="mt-8 overflow-x-auto whitespace-pre-wrap rounded-4 bg-adm-hover px-10 py-8 font-mono text-[12px] leading-[1.5] text-adm-ink">{formula}</pre>
     </div>
   )
@@ -545,7 +550,7 @@ const MODELS_NOT: { name: string; file: string; why: string }[] = [
 function ValidityLine() {
   const v = VALIDITY
   return (
-    <p className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-8 border border-adm-line bg-adm-surface px-12 py-8 text-12 text-adm-ink-2" data-sim-validity>
+    <p className="flex flex-wrap items-center gap-x-6 gap-y-4 rounded-8 bg-adm-hover px-14 py-12 text-12 leading-[1.5] text-adm-ink-2" data-sim-validity>
       <CircleCheck size={13} aria-hidden="true" className="shrink-0 text-adm-good-ink" />
       <b className="font-semibold text-adm-ink">Validity check · {v.date}</b>
       <span className="tabular-nums">{v.automated.pass} of {v.automated.checks} checks pass, {v.automated.fail} fail · page {v.page.match} of {v.page.numbers} numbers match the data · {v.fixed} defects fixed, {v.open} open · naturalness gate: {v.natural.findings} findings in {v.natural.iterations} iterations ({v.natural.checks} checks)</span>
@@ -558,16 +563,19 @@ function ValidityLine() {
 export function LoopMathTab() {
   const pri = Object.entries(PRIORS).map(([k, x]) => `${k} ${x}`).join(', ')
   return (
-    <div className="mt-16 space-y-24" data-sim-math>
-      <section aria-label="The evaluation loop" className="space-y-8">
-        <h2 className={HEAD}><Workflow size={12} aria-hidden="true" /> Evaluation loop &amp; math<InfoTip label="Evaluation loop">One loop per chapter, through the brain’s Analysis function. The prediction never sees the person’s hidden traits or the dice; the person’s reaction never reads the prediction, the score or the weights. In the variant, the next choice reads the weights.</InfoTip></h2>
-        <div className={CARD}><Pipeline /></div>
-      </section>
+    <div className={SIM_TAB} data-sim-math>
+      <SimSection id="loop" icon={Workflow} label="The evaluation loop" sub="One loop per chapter: predict, act, observe, score, learn, then choose the next practice."
+        title={<span className="inline-flex flex-wrap items-center gap-6">The evaluation loop<InfoTip label="Evaluation loop">One loop per chapter, through the brain’s Analysis function. The prediction never sees the person’s hidden traits or the dice; the person’s reaction never reads the prediction, the score or the weights. In the variant, the next choice reads the weights.</InfoTip></span>}>
+        <div className={SIM_CARD}><Pipeline /></div>
+      </SimSection>
 
-      <HowWeKnow />
-      <ValidityLine />
+      <SimSection id="proof" icon={ShieldCheck} title="How we know it works" sub="The verdict rule tested on changes with a known answer, and the validity audit.">
+        <HowWeKnow />
+        <ValidityLine />
+      </SimSection>
 
-      <section aria-label="The math, step by step" className="grid gap-12 md:grid-cols-2 xl:grid-cols-3">
+      <SimSection id="math" icon={Sigma} title="The math, step by step" sub="Each step of the loop as a formula. Open ⓘ for where it comes from.">
+      <div role="group" aria-label="The math, step by step" className="grid gap-16 md:grid-cols-2 xl:grid-cols-3">
         <MathCard icon={Target} title="1 · Predict" line="Chance of yes = prior, pulled toward what this person did." formula={`P = (${PRIOR_WEIGHT} × prior + yes) ÷ (${PRIOR_WEIGHT} + asked)\nmood = (${MOOD_PRIOR_WEIGHT} × ${MOOD_PRIOR} + Σ changes) ÷ (${MOOD_PRIOR_WEIGHT} + check-ins)`} tip={`Beta–Bernoulli with a prior worth ${PRIOR_WEIGHT} observations (assumption). Priors: ${pri}.`} />
         <MathCard icon={Sigma} title="2 · Score" line="Each moment: what happened minus what was forecast." formula={`points = weight × (outcome − P)\n       + clamp(mood − forecast, ±${MOOD_CAP})\nweights: play ${SCORE_WEIGHTS.play}, answer ${SCORE_WEIGHTS['reply-typed']}, tap ${SCORE_WEIGHTS['reply-chips']}, rate ${SCORE_WEIGHTS.checkin}, change ${SCORE_WEIGHTS.suggestion}`} tip="The goal score. Above 0 = better than forecast. Assumed weights, never tuned." />
         <MathCard icon={Scale} title="3 · Minus heavy, plus light" line={`A minus moves a weight ${NEG_WEIGHT / POS_WEIGHT}× as far as the same plus.`} formula={`a += ${POS_WEIGHT} × max(points, 0) ÷ ${POINTS_PER_OBS}\nb += ${NEG_WEIGHT} × max(−points, 0) ÷ ${POINTS_PER_OBS}`} tip={`The business owner’s rule. ${POINTS_PER_OBS} goal points count as one observation (assumption). Credit (U309): the lead AKP gets the mood part of the check-in after it and the play part of the next chapter; supporting AKPs × ${SUPPORT_SHARE}; agents once per moment they asked for.`} />
@@ -579,17 +587,21 @@ export function LoopMathTab() {
         <MathCard icon={Network} title="8 · Causal network" line="AKP → building block → good state, line = learned weight." formula={`edge strength = (weight − 0.5) × 2     −1 … +1`} tip="Built on the per-session Wellness Map mapping. Association in simulation, not proven cause." />
         <MathCard icon={FlaskConical} title="9 · Assumed response (variant)" line="Hidden from the brain; the board grades picks with it." formula={`r = ${RESP_SHARED} × shared(AKP) + ${1 - RESP_SHARED} × own(person, AKP)   −1 … +1\nmood lift += ${RESP_MOOD} × r      next play chance += ${RESP_PLAY} × r`} tip="Needed because no persona rule reads which AKP leads a chapter (null check: 10 of 10 identical without it). The learning can only re-find these numbers." />
         <MathCard icon={ListChecks} title="10 · Feature-need priority" line="Which need first: how many people, how bad, how sure. Written before the ranking." formula={`${PRIORITY_FORMULA}\nreach      = people with evidence ÷ people\nseverity   = 3 safety or stopping · 2 what a person gets · 1 cost, measurement\nconfidence = high ${CONFIDENCE_WEIGHT.high} · medium ${CONFIDENCE_WEIGHT.medium} · low ${CONFIDENCE_WEIGHT.low}\n  cap: system ${BASIS_CAP.system}, simulated people ${BASIS_CAP.run}, our persona rule ${BASIS_CAP.rule}`} tip={PRIORITY_TIP} />
-      </section>
+      </div>
+      </SimSection>
 
-      <section aria-label="Which AI-brain models are used" className="grid gap-12 lg:grid-cols-2">
+      <SimSection id="models" icon={Bot} title="Which AI-brain models are used" sub="What the loop uses from the AI brain, and what it leaves out on purpose." label="Which AI-brain models are used">
+      <div className="grid gap-16 lg:grid-cols-2">
         <ModelList title="Used, and why" icon={CircleCheck} rows={MODELS_USED} good />
         <ModelList title="Not used, and why" icon={Minus} rows={MODELS_NOT} />
-      </section>
+      </div>
+      </SimSection>
 
-      <section aria-label="Assumptions and limits" className="grid gap-12 lg:grid-cols-2">
-        <div className={CARD}>
-          <p className={HEAD}><CircleAlert size={12} aria-hidden="true" /> Assumptions · set before looking, not tuned</p>
-          <ul className="mt-8 space-y-4 text-13 text-adm-ink-2">
+      <SimSection id="limits" icon={CircleAlert} title="Assumptions and limits" sub="Read these before quoting any number." label="Assumptions and limits">
+      <div className="grid gap-16 lg:grid-cols-2">
+        <div className={SIM_CARD}>
+          <h3 className={SIM_H3}><CircleAlert size={15} aria-hidden="true" /> Assumptions · set before looking, not tuned</h3>
+          <ul className="mt-12 flex list-disc flex-col gap-6 pl-16 text-13 leading-[1.5] text-adm-ink-2">
             <li>Minus {NEG_WEIGHT}×, plus {POS_WEIGHT}×; {POINTS_PER_OBS} points = one observation; prior Beta({PRIOR_A}, {PRIOR_B}).</li>
             <li>Goal-score weights and forecast priors as before (unchanged).</li>
             <li>Assumed response: mood {RESP_MOOD} × r, play {RESP_PLAY} × r, {RESP_SHARED * 100}% shared.</li>
@@ -597,9 +609,9 @@ export function LoopMathTab() {
             <li>Candidates = the plan’s lead AKPs for the chapter’s layer; voice, music and image stay the plan’s.</li>
           </ul>
         </div>
-        <div className={CARD}>
-          <p className={HEAD}><BookOpen size={12} aria-hidden="true" /> Limits · read before quoting</p>
-          <ul className="mt-8 space-y-4 text-13 text-adm-ink-2">
+        <div className={SIM_CARD}>
+          <h3 className={SIM_H3}><BookOpen size={15} aria-hidden="true" /> Limits · read before quoting</h3>
+          <ul className="mt-12 flex list-disc flex-col gap-6 pl-16 text-13 leading-[1.5] text-adm-ink-2">
             <li>Simulated people: the weights re-learn our own assumption, not a real effect.</li>
             <li>The credit reads the same two channels the assumed response moves (mood, next play): that is the product owner’s rule, not a tuning; it is why the response can be found at all.</li>
             <li>10 people and about 100 chapters per seed; 20 seeds give the bands, not 20 new populations of people.</li>
@@ -608,18 +620,19 @@ export function LoopMathTab() {
             <li>Association, not cause. A practice, dose or safety change still needs a person to decide.</li>
           </ul>
         </div>
-      </section>
+      </div>
+      </SimSection>
     </div>
   )
 }
 
 function ModelList({ title, icon: Icon, rows, good }: { title: string; icon: LucideIcon; rows: { name: string; file: string; why: string }[]; good?: boolean }) {
   return (
-    <div className={CARD}>
-      <p className={HEAD}><Icon size={12} className={good ? 'text-adm-good-ink' : undefined} aria-hidden="true" /> {title}</p>
+    <div className={SIM_CARD}>
+      <h3 className={SIM_H3}><Icon size={15} className={good ? 'text-adm-good-ink!' : undefined} aria-hidden="true" /> {title}</h3>
       <ul className="mt-8 divide-y divide-adm-line text-13">
         {rows.map((r) => (
-          <li key={r.name} className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)] gap-12 py-6">
+          <li key={r.name} className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)] gap-16 py-10">
             <span><b className="text-adm-ink">{r.name}</b><span className="block text-11 text-adm-muted">{r.file}</span></span>
             <span className="text-adm-ink-2">{r.why}</span>
           </li>

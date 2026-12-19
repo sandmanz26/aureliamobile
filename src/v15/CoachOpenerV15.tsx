@@ -8,7 +8,7 @@ import { useJourneyV15 } from './useJourneyV15'
 
 /** Two things a person might say back, per moment. */
 const REPLIES: Record<CoachKind, string[]> = {
-  kickstart: ['Help me choose', 'What is a StateFlip?'],
+  kickstart: ['Help me choose', 'How does a plan work?'],
   missed: ['I had a rough few days', 'Make tonight shorter'],
   stall: ['Yes, let’s try that', 'Keep it as it is'],
   streak: ['What has changed so far?', 'Keep tonight short'],

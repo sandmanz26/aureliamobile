@@ -31,6 +31,8 @@ import { findSession, isPublished } from '../lib/sessions'
 import { useChatSession } from '../chat/ChatSessionContext'
 import { analysisForSession } from '../lib/wellnessAnalysis'
 import { useUiVersion } from '../versions/useUiVersion'
+import { useV15 } from '../v15/useV15'
+import { CURRENT_USER } from '../lib/people'
 
 type TabIcon = ComponentType<{ size?: number; className?: string }>
 
@@ -285,6 +287,8 @@ export function ProgressPage() {
   // rather than here — the screen is not where a goal should be kept.
   const [saved, setSaved] = useState(0)
   const v4 = useUiVersion() >= 4
+  // v15: Social Impact also lives in Progress, as Others (all your sessions together); this tab stays the one session's view.
+  const v15 = useV15()
 
   if (!session) return <Navigate to="/sessions" replace />
   // v4 (U051, simplification D5): this page is retired. Each of its tabs
@@ -448,6 +452,18 @@ export function ProgressPage() {
 
           {tab === 'social' && !unpublished && (
             <div className="flex flex-col gap-16">
+              {v15 && session.author === CURRENT_USER && (
+                <Link
+                  to="/wellness"
+                  state={{ tab: 'Others' }}
+                  data-v15-impact-all=""
+                  className="u-press flex min-h-[44px] items-center gap-8 rounded-16 bg-[#FFF7EA] px-14 text-[14px] leading-[20px] text-text-primary"
+                >
+                  <Users size={16} aria-hidden="true" className="shrink-0 text-[#C98A00]" />
+                  <span className="min-w-0 flex-1">This session only. All your sessions together are in Progress.</span>
+                  <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-[#C98A00]" />
+                </Link>
+              )}
               {/* 174 tall: one 180-wide tile beside two 81s, as the frame has
                   it — earnings is the figure the other two explain. */}
               <div className="flex h-174 gap-12">

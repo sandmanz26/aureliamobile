@@ -20,6 +20,8 @@ import { DrawerContext } from './DrawerContext'
 import { TabBar } from '../components/ui/TabBar'
 import { AskDockV14 } from '../v14/AskDockV14'
 import { useV14 } from '../v14/useV14'
+import { AskFabV15 } from '../v15/AskFabV15'
+import { useV15 } from '../v15/useV15'
 import { AureliaLogo } from '../components/ui/AureliaLogo'
 import { readString, writeString } from '../lib/storage'
 import { RELEASES } from '../versions/releases'
@@ -358,6 +360,7 @@ export function AppLayout() {
   const v13 = useV13()
   // v14 and v15: one ask bar above the tab bar on every menu.
   const v14 = useV14()
+  const v15 = useV15()
   const hideTabBar =
     location.pathname.startsWith('/chat') ||
     (v13 && (!signedIn || location.pathname.startsWith('/session/')))
@@ -440,7 +443,8 @@ export function AppLayout() {
             {/* v4 (U051): four tabs below lg. Not in the cockpit; in v13 also
                 hidden while signed out and on Session Detail (which replaces the
                 bar with a sticky Recreate CTA). */}
-            {v14 && !hideTabBar && <AskDockV14 />}
+            {/* v15: the same ask as a floating button that opens into the field (AskFabV15). */}
+            {v14 && !hideTabBar && (v15 ? <AskFabV15 /> : <AskDockV14 />)}
             {v4 && !hideTabBar && <TabBar />}
           </div>
         </div>

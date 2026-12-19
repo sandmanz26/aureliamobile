@@ -4,6 +4,7 @@ import { beatsRandom, paired, seedBand, type ArmMeasures, type PickStats, type S
 import { SUPPORT_SHARE } from '../data/simulation/learningLoop'
 import { signed, usd } from '../data/simulation/sessionScore'
 import { Big } from './SimulationScore'
+import { SIM_H3, SIM_TILE } from './simulationUi'
 import { InfoTip } from './SimulationInfoTip'
 
 /**
@@ -12,8 +13,7 @@ import { InfoTip } from './SimulationInfoTip'
  * generator wrote; computes nothing that changes it.
  */
 
-const HEAD = 'flex items-center gap-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted'
-const CARD = 'rounded-8 border border-adm-line bg-adm-surface px-12 py-10'
+const CARD = SIM_TILE
 const pct = (x: number) => `${Math.round(x * 100)}%`
 const r2 = (x: number) => Math.round(x * 100) / 100
 
@@ -98,9 +98,9 @@ export function MultiSeed({ v }: { v: VariantFile }) {
   const vsEq = paired(rows, 'variant', 'variantEqual', (m) => m.chosen)
   const med = (a: SeedArm, g: Measure['get']) => seedBand(rows, a, g).median
   return (
-    <section aria-label="Many seeds" className="space-y-12" data-sim-seeds>
-      <h2 className={HEAD}><Layers size={12} aria-hidden="true" /> {rows.length} seeds · median and 10–90% band<InfoTip label="Many seeds">{v.seeds!.note} Bar = where the middle 80% of seeds landed; black tick = median; dots = one seed each. The red dashed line on the pick rows = random picking. Sign test = how likely a split this uneven would be if the variant were no better (two-sided). Seed “iter1” is the committed run.</InfoTip></h2>
-      <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
+    <section aria-label="Many seeds" className="flex min-w-0 flex-col gap-16" data-sim-seeds>
+      <h3 className={SIM_H3}><Layers size={12} aria-hidden="true" /> {rows.length} seeds · median and 10–90% band<InfoTip label="Many seeds">{v.seeds!.note} Bar = where the middle 80% of seeds landed; black tick = median; dots = one seed each. The red dashed line on the pick rows = random picking. Sign test = how likely a split this uneven would be if the variant were no better (two-sided). Seed “iter1” is the committed run.</InfoTip></h3>
+      <div className="grid gap-12 sm:grid-cols-2 xl:grid-cols-4">
         <Big icon={Target} label="Picks beat random" value={`${top.seeds} of ${top.of}`} cls={top.p <= 0.05 ? 'text-adm-good-ink' : 'text-adm-ink'} sub={`seeds · median ${pct(med('variant', (m) => m.topShare))} vs ${pct(med('variant', (m) => m.randomTopShare))} random`} tip={`Share of choices where the picked lead AKP was the best candidate under the hidden table, against random picking. Equal split (U308): ${topEq.seeds} of ${topEq.of}.`} />
         <Big icon={Zap} label="Uplift vs control" value={`${up.better} of ${rows.length}`} cls={up.p <= 0.05 ? 'text-adm-good-ink' : 'text-adm-ink'} sub={`seeds better · median ${signed(up.median)} pts · p ${up.p}`} />
         <Big icon={Trophy} label="StateFlips vs control" value={`${fl.better} : ${fl.worse}`} cls={fl.p <= 0.05 ? 'text-adm-good-ink' : 'text-adm-ink'} sub={`seeds more : fewer · ${fl.same} same · p ${fl.p}`} />
@@ -140,8 +140,8 @@ export function CreditChange({ v, picks }: { v: VariantFile; picks: PickStats })
     ] : []),
   ]
   return (
-    <section aria-label="Credit rule before and after" className="space-y-8" data-sim-credit>
-      <h2 className={HEAD}><Dices size={12} aria-hidden="true" /> Credit rule · before → after<InfoTip label="Credit rule">Before (U308): {v.credit.before.label}. After (U309): {v.credit.label}. Supporting AKPs get {SUPPORT_SHARE} of the lead’s credit (assumption, set before looking). Replies, taps and change-sheet moments now only teach the agents. Same seed, people, assumption and everything else.</InfoTip></h2>
+    <section aria-label="Credit rule before and after" className="flex min-w-0 flex-col gap-16" data-sim-credit>
+      <h3 className={SIM_H3}><Dices size={12} aria-hidden="true" /> Credit rule · before → after<InfoTip label="Credit rule">Before (U308): {v.credit.before.label}. After (U309): {v.credit.label}. Supporting AKPs get {SUPPORT_SHARE} of the lead’s credit (assumption, set before looking). Replies, taps and change-sheet moments now only teach the agents. Same seed, people, assumption and everything else.</InfoTip></h3>
       <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <div className={`${CARD} grid grid-cols-[1fr_auto_1fr] items-center gap-8 text-center`}>
           <div><p className="text-11 font-semibold uppercase tracking-[0.06em] text-adm-muted">Before · equal split</p><p className="mt-4 text-12 text-adm-ink-2">every AKP in the chapter gets the chapter’s whole ± score</p></div>

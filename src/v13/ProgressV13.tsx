@@ -33,6 +33,9 @@ import { ProgressHomeV14 } from '../v14/ProgressHomeV14'
 import { progressHome } from '../v14/progressHome'
 import { useV14 } from '../v14/useV14'
 import { useV15 } from '../v15/useV15'
+import { impactFor } from '../v15/impact'
+import { CURRENT_USER } from '../lib/people'
+import { SESSIONS, findSession, isPublished } from '../lib/sessions'
 import { applySampleFromSearch, readV15Journey } from '../v15/store'
 import { ProtoEntryV14 } from '../v14/proto/ProtoEntryV14'
 import { protoHome } from '../v14/proto/protoHome'
@@ -63,10 +66,13 @@ import { TRAJECTORY_CHAT_URL, journeyChatUrl, journeyDates, moodInWords, moodSho
 
 // v15: the StateFlip's coach card and milestone path lead Progress (lazy: only v15 loads it).
 const JourneyProgressV15 = lazy(() => import('../v15/JourneyV15').then((m) => ({ default: m.JourneyProgressV15 })))
+// v15: Others, how your sessions helped other people (the second half of Progress).
+const ImpactCardV15 = lazy(() => import('../v15/ImpactV15').then((m) => ({ default: m.ImpactCardV15 })))
+const ImpactDetailV15 = lazy(() => import('../v15/ImpactV15').then((m) => ({ default: m.ImpactDetailV15 })))
 
 const ProgressAnalyticsV6 = lazy(() => import('../components/wellness/ProgressAnalyticsV6'))
 
-export type ProgressTabV13 = 'Overview' | 'Analytics' | 'Plan' | 'Connect' | 'Noticed'
+export type ProgressTabV13 = 'Overview' | 'Analytics' | 'Plan' | 'Connect' | 'Noticed' | 'Others'
 
 const TABS: readonly { id: ProgressTabV13; label: string }[] = [
   { id: 'Overview', label: 'Overview' },
@@ -334,6 +340,12 @@ export default function ProgressV13({
   )
   const noticed = useMemo(() => whatWasNoticed(demoState, checkIns, readDaily(), readRecentChats()), [demoState, checkIns])
   const calm = useMemo(() => buildCalmOverview(overview), [overview])
+  // v15: the sessions you made and shared, and what they did for other people (mock, labelled Example).
+  const impact = useMemo(
+    () => (v15 ? impactFor(SESSIONS, { author: CURRENT_USER, isPublished: (slug) => { const s = findSession(slug); return !!s && isPublished(s) }, firstTime: demoState === 'first_time' }) : null),
+    [v15, demoState],
+  )
+  const shareASession = () => navigate('/sessions')
 
 
   const openJourney = overview.journeys.find((j) => j.id === openJourneyId) ?? null
@@ -399,8 +411,14 @@ export default function ProgressV13({
             onOpen={onTabChange}
             lead={v15 ? { node: <Suspense fallback={null}><JourneyProgressV15 /></Suspense>, replacesStory: v15Started } : undefined}
             onNext={() => navigate(calm.next.slug ? `/chat/${calm.next.slug}` : buildChatStateUrl({ state: 'empty', from: 'home' }))}
+            others={impact ? <Suspense fallback={null}><ImpactCardV15 impact={impact} onOpen={() => onTabChange('Others')} onPublish={shareASession} /></Suspense> : undefined}
           />
         </div>
+      )}
+      {impact && tab === 'Others' && (
+        <Suspense fallback={null}>
+          <ImpactDetailV15 impact={impact} onPublish={shareASession} />
+        </Suspense>
       )}
       {v14 && tab === 'Noticed' && (
         <div data-v14-noticed="" className="mt-16 flex flex-col gap-32">
