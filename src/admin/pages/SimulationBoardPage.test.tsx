@@ -194,7 +194,7 @@ describe('SimulationBoardPage', () => {
     await screen.findByText(/Iteration 2nd vs 1st · one change/, {}, { timeout: 5000 })
     const sec = screen.getByRole('region', { name: 'Against the previous iteration' })
     expect(document.querySelector('[data-sim-changes]')?.textContent).toMatch(/Changed vs Iteration 1st/)
-    expect(document.querySelectorAll('[data-sim-change-line]').length).toBe(10) // J423 adds the natural-turns line
+    expect(document.querySelectorAll('[data-sim-change-line]').length).toBe(11) // J423 adds the natural-turns line; J429 the natural-conversation line
     expect(sec.textContent).toMatch(/5 → 42/)
     expect(document.querySelectorAll('[data-sim-vs-row]').length).toBe(12)
     expect(screen.getByText(/Nobody: every journey ends where it did/)).toBeTruthy()
@@ -294,7 +294,8 @@ describe('SimulationBoardPage', () => {
     const top = document.querySelector('[data-sim-top-need]')!
     expect(top.getAttribute('data-sim-top-need')).toBe(document.querySelector('[data-sim-need]')!.getAttribute('data-sim-need'))
     fireEvent.click(screen.getByRole('tab', { name: /Next iteration/ }))
-    expect(document.querySelectorAll('ol[aria-label="Features to build"] [data-sim-next-feature]').length).toBe(5)
+    // J429: answer-back rose (people now ask their own questions in the chat), so six needs qualify (was five).
+    expect(document.querySelectorAll('ol[aria-label="Features to build"] [data-sim-next-feature]').length).toBe(6)
   })
 
   it('Next iteration in 30 seconds: one line, features to build, UI to work on, before the next run, how we’ll know (J428)', { timeout: 20000 }, async () => {
@@ -304,7 +305,7 @@ describe('SimulationBoardPage', () => {
     expect(groups).toEqual(['next-features', 'next-ui', 'next-before', 'next-know'])
     const top = [...document.querySelectorAll('ol[aria-label="Features to build"] [data-sim-next-feature]')]
     const ui = [...document.querySelectorAll('ol[aria-label="UI to work on"] [data-sim-ui-need]')]
-    expect(document.querySelector('[data-sim-next-summary]')?.textContent).toBe(`Next: ${document.querySelector('[data-sim-pilot-next]') ? 'collect real check-ins' : 'stop changing the size of the practice list'}. Then build ${top.length} features and fix ${ui.length} UI issues.`)
+    expect(document.querySelector('[data-sim-next-summary]')?.textContent).toBe(`Next: ${document.querySelector('[data-sim-pilot-next]') ? 'collect real check-ins' : 'stop changing the size of the practice list'}. Then build ${top.length} features and fix ${ui.length} UI issue${ui.length === 1 ? '' : 's'}.`)
     for (const c of top) expect(c.querySelector('[data-sim-level]')?.getAttribute('data-sim-level')).toMatch(/High|Medium/)
     for (const c of document.querySelectorAll('[data-sim-next-feature]')) if (c.querySelector('[data-sim-need-metric="Safety"]')) expect(c.querySelector('[data-sim-clinical]')?.textContent?.trim()).toBe('Needs clinical review')
     expect(document.querySelector('[data-sim-ui-checked]')?.textContent).toMatch(/Not measurable/)

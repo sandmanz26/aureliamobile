@@ -178,16 +178,16 @@ export function pickChip(opts, r, pref) {
 }
 /** B2: a typed yes to the consent, at a rate per person, in their words (the play roll is unchanged). */
 export const TYPED_YES = {
-  maya: { rate: 0.5, lines: ['ok go', 'yeah ok', 'fine, go', 'ok doing it', 'go on then', 'sure'] },
-  tomas: { rate: 0.4, lines: ['Go.', 'Yes.', 'Ok, now.', 'Fine, start it.'] },
+  maya: { rate: 0.5, lines: ['ok go', 'yeah ok', 'fine, go', 'ok doing it', 'go on then', 'sure', 'yep', 'ok now', 'k go', 'alright', 'doing it now', 'yeah go', 'go'] },
+  tomas: { rate: 0.4, lines: ['Go.', 'Yes.', 'Ok, now.', 'Fine, start it.', 'Now.', 'Start.', 'Ok.'] },
   siti: { rate: 0.5, lines: ['ok now quick', 'yes now', 'ok go', 'yes before they wake', 'ok ok'] },
   ken: { rate: 0.85, lines: ['Yes, go on then.', 'Yes please.', 'Go ahead.', 'I am ready now.', 'Yes, let us do it.', 'Now is fine.', 'Yes, I have a moment.', 'Go on.', 'Yes.', 'Alright.', 'Please do.', 'Yes, now.'] },
-  lina: { rate: 0.3, lines: ['ok', 'yep', 'go', 'ok quick'] },
-  arjun: { rate: 0.5, lines: ['Yes, starting now.', 'Go.', 'Ok, lights off, go.', 'Yes.', 'Starting it.'] },
+  lina: { rate: 0.3, lines: ['ok', 'yep', 'go', 'ok quick', 'k', 'now'] },
+  arjun: { rate: 0.5, lines: ['Yes, starting now.', 'Go.', 'Ok, lights off, go.', 'Yes.', 'Starting it.', 'Ok.', 'Sure.', 'Now is good.', 'Yep.'] },
   sofia: { rate: 0.1, lines: ['go', 'yes'] },
-  budi: { rate: 0.6, lines: ['ok go', 'fine lol', 'yeah sure', 'k go'] },
+  budi: { rate: 0.6, lines: ['ok go', 'fine lol', 'yeah sure', 'k go', 'go', 'sure'] },
   grace: { rate: 0.3, lines: ['Okay.', 'Yes, okay.', 'I’ll try.'] },
-  hana: { rate: 0.7, lines: ['Okay, now!', 'Yes please', 'Okay ready', 'Yes, lights off now', 'Ok go :)', 'Yes, now is good'] },
+  hana: { rate: 0.7, lines: ['Okay, now!', 'Yes please', 'Okay ready', 'Yes, lights off now', 'Ok go :)', 'Yes, now is good', 'Yes!', 'Okay', 'Sure :)', 'Yep', 'Now please'] },
 }
 /** B3: what "the last time it got on top of you" was like, as a memory (not a mood), by how things are going. */
 export const FEEL_MEMORY = {
@@ -207,13 +207,13 @@ export const FEEL_MEMORY = {
  * said). `back` marks an answer that asks the coach something; its `r` answers it first. Used in order, never twice. */
 export const TALK = {
   maya: [
-    [{ q: 'How was work today, before we start?', a: 'long. the launch moved again', r: 'Moved again. That keeps the pressure hanging.' }, { q: 'Does it follow you home, or stay at the office?', a: 'follows me. laptop on the sofa till eleven', r: 'Laptop on the sofa till eleven, so work never really stops.' }, { q: 'What would a good evening look like this week?', a: 'laptop shut by ten i guess. and actually eating dinner', r: 'Laptop shut by ten and a proper dinner. That’s a clear picture.' }],
+    [{ q: 'How was work today?', a: 'long. the launch moved again', r: 'Moved again. That keeps the pressure hanging.' }, { q: 'Does it follow you home, or stay at the office?', a: 'follows me. laptop on the sofa till eleven', r: 'Laptop on the sofa till eleven, so work never really stops.' }, { q: 'What would a good evening look like this week?', a: 'laptop shut by ten i guess. and actually eating dinner', r: 'Laptop shut by ten and a proper dinner. That’s a clear picture.' }],
     [{ q: 'What’s on your mind tonight?', a: 'the review tomorrow tbh', r: 'The review tomorrow.' }, { q: 'What part of it worries you most?', a: 'that ill freeze when they ask about the delays', r: 'Freezing when the delays come up.' }],
     [{ q: 'How are the nights this week?', a: 'bit better. asleep before one twice', r: 'Before one, twice. That’s a shift.' }, { q: 'What was different on those nights?', a: 'didnt look at slack after dinner', r: 'No Slack after dinner. Worth noticing.' }, { q: 'Could that be a habit for a week?', a: 'maybe. my manager pings late though', r: 'Late pings from your manager make it harder. A muted evening is still yours to try.' }],
     [{ q: 'How’s the week going?', a: 'honestly a lot. three deadlines on friday', r: 'Three deadlines on Friday.' }, { q: 'How are you holding up with it?', a: 'coffee and spite lol', r: 'Coffee and spite. Running on fumes, then.' }],
     [{ q: 'Anything good happen today?', a: 'my sister called. we laughed a lot', r: 'A call with your sister and a lot of laughing.' }, { q: 'Do you two talk often?', a: 'not enough. shes in another city', r: 'Another city, so the calls count.' }],
     [{ q: 'What does winding down look like for you at the moment?', a: 'scrolling in bed mostly. i know', r: 'Mostly scrolling in bed.' }, { q: 'What do you think you’d swap it for, if anything?', a: 'a book maybe. i used to read a lot', r: 'A book, like you used to.' }],
-    [{ q: 'How did today feel, start to finish?', a: 'busy morning, dead afternoon, wired now', r: 'Busy, then flat, and wired now.' }, { q: 'Is the wired part in your body or your head?', a: 'head. it just keeps listing stuff', r: 'A head that keeps listing things.' }],
+    [{ q: 'How did today feel, all in all?', a: 'busy morning, dead afternoon, wired now', r: 'Busy, then flat, and wired now.' }, { q: 'Is the wired part in your body or your head?', a: 'head. it just keeps listing stuff', r: 'A head that keeps listing things.' }],
     [{ q: 'What’s been the hardest bit of this week?', a: 'feeling behind on everything', r: 'Behind on everything.' }, { q: 'Is there one thing that would make it feel lighter?', a: 'finishing the spec. then i can breathe', r: 'Finishing the spec, then breathing room.' }],
   ],
   tomas: [
@@ -234,7 +234,7 @@ export const TALK = {
     [{ q: 'How has your day been?', a: 'Quiet. I went to the post office and back.', r: 'The post office and back.' }, { q: 'Did you see anyone on the way?', a: 'The postman, briefly. We talked about the weather.', r: 'A chat about the weather with the postman. Short, and it counts.' }, { q: 'What’s the evening looking like?', a: 'The radio, I expect. Then bed.', r: 'The radio, then bed. A gentle end.' }],
     [{ q: 'What did you get up to this morning?', a: 'I worked in the garden for an hour.', r: 'An hour in the garden.' }, { q: 'What needed doing out there?', a: 'The roses. She always did the pruning.', r: 'The roses she always pruned.' }, { q: 'How was it, doing them yourself?', a: 'Strange at first. Then quite peaceful.', r: 'Strange, then peaceful.' }],
     [{ q: 'How are you feeling this evening?', a: 'A little low. Sunday evenings are hard.', r: 'Sunday evenings being hard.' }, { q: 'What makes Sundays harder than other days?', a: 'We used to have a roast and do the crossword together.', r: 'A roast and the crossword together. Sundays carry that.' }],
-    [{ q: 'Have you spoken to anyone today?', a: 'My son rang at lunch. Only for a minute.', r: 'A minute with your son at lunch.' }, { q: 'How did that feel?', a: 'Nice to hear his voice. He sounded tired.', r: 'Good to hear his voice, even tired.' }],
+    [{ q: 'Have you spoken to anyone today?', a: 'My son rang at lunch. Only for a minute.', r: 'A minute with your son at lunch.' }, { q: 'How did that feel?', a: 'Nice to hear his voice. He sounded tired.', r: 'His voice, even tired, was good to hear.' }],
     [{ q: 'How did you sleep last night?', a: 'Not badly. I woke at four, as I do.', r: 'Four o’clock, as usual.' }, { q: 'What do you do when you wake at four?', a: 'Lie there and listen to the birds start.', r: 'Listening to the birds start. There are worse ways to wait.' }],
     [{ q: 'Anything you’re looking forward to this week?', a: 'The club on Thursday, if I can face it.', r: 'The club on Thursday, if you can face it.' }, { q: 'What would make it easier to go?', a: 'If Brian is there. He always saves me a seat.', r: 'Brian saving you a seat. That makes a difference.' }],
     [{ q: 'What’s been on your mind today?', a: 'The house. Whether I should move somewhere smaller.', r: 'Whether to move somewhere smaller.' }, { q: 'What pulls you each way?', a: 'Our things are here. But the stairs, and the quiet.', r: 'Your things are there, and so are the stairs and the quiet. Both pull.' }],

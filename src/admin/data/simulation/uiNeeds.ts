@@ -201,7 +201,8 @@ export const UI_DEFS: UiDef[] = [
         if (!plan) continue
         for (const c of p.chapters) {
           const b = plan.blocks.find((x) => c.n >= x.from && c.n <= x.to)
-          if (!b) continue
+          // J429: a plan card that lists the plan's stages names no practice, so nothing on it can disagree.
+          if (!b || b.stage) continue
           listed++
           const played = c.steered.lead ?? c.brain.lead
           if (b.lead !== played) hits.push({ who: p.id, ch: c.n, plan: b.lead, played })
@@ -233,7 +234,8 @@ export const UI_DEFS: UiDef[] = [
       let n = 0
       for (const p of d.personas) for (const c of p.chapters) {
         const lead = c.steered.lead ?? c.brain.lead
-        if (!lead || !c.akps.some((a) => a.name === lead)) continue
+        // J429: a chapter with a plain label shows that on its card and its played notice, not the catalogue name.
+        if (!lead || c.label || !c.akps.some((a) => a.name === lead)) continue
         n++
         const s = shown.get(p.id) ?? new Set<string>()
         s.add(lead)

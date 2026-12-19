@@ -29,10 +29,11 @@ describe('prediction loop over Series B · Iteration 1', () => {
     expect(JSON.stringify(d)).toBe(JSON.stringify(load()))
   })
 
+  // J429: a conversation turn (ui 'talk', B4) is not a playbook ask and not an engagement the brain scores.
   it('counts every answered and unanswered question once (merged repeats left out)', () => {
     const d = load()
     const n = runLoop(d).loop.length
-    const asked = d.personas.reduce((s, p) => s + p.chapters.reduce((t, c) => t + c.log.filter((e) => e.reply && e.reply.kind !== 'n/a' && !e.reply.rule.startsWith('merged chapter')).length, 0), 0)
+    const asked = d.personas.reduce((s, p) => s + p.chapters.reduce((t, c) => t + c.log.filter((e) => e.reply && e.reply.kind !== 'n/a' && e.ui !== 'talk' && !e.reply.rule.startsWith('merged chapter')).length, 0), 0)
     expect(n).toBe(asked)
     expect(n).toBeGreaterThan(300)
   })

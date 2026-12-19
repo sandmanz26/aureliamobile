@@ -28,7 +28,8 @@ function strip(x, key = '') {
     const out = {}
     for (const [k, v] of Object.entries(x)) {
       if (DROP.has(k)) continue
-      if (k === 'reply' && v && typeof v === 'object') { const { t, late, ...rest } = v; out.reply = strip({ ...rest, answered: t !== null && t !== undefined }); continue }
+      // A chip or change-sheet pick is a decision (it can steer the branch), so its label is kept; typed words are not.
+      if (k === 'reply' && v && typeof v === 'object') { const { t, late, ...rest } = v; out.reply = strip({ ...rest, answered: t !== null && t !== undefined, ...(x.ui === 'chips' || x.ui === 'change' ? { pick: t } : {}) }); continue }
       if (k === 'steer' && v && typeof v === 'object') { const { sentence, ...rest } = v; out.steer = strip({ ...rest, referral: v.change === 'referral' ? sentence : undefined }); continue }
       out[k] = strip(v, k)
     }

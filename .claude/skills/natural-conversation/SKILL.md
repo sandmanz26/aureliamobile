@@ -309,34 +309,34 @@ before the fix; the gate must recompute it, fail on today's files, and pass afte
 
 | ID | Check | Kind | Baseline | Threshold | Status |
 | --- | --- | --- | --- | --- | --- |
-| N1 | Cross-persona templates: share of Aurelia sentences whose template is used with ≥ 5 of 10 personas | rate | 58% | ≤ 25% | Pending (Phase A) |
-| N2 | Sentence variety: distinct templates ÷ sentences | rate | 0.23 | ≥ 0.45 | Pending (Phase A) |
-| N3 | Reflection after a disclosure (≥ 6 words, ≥ 2 content words): next bubble reuses a content word or the `gist` | rate | 26% | ≥ 85% | Pending (Phase A) |
-| N4 | Content-free stock ack after a ≥ 6-word message | zero | most | 0 | Pending (Phase A) |
-| N5 | Memory callbacks: ≥ 1 within 5 chapters per eligible persona; ≤ 1 per chapter | rate | 0 | 100%; cap holds | Pending (Phase A) |
-| N6 | Check-in coherence: yes/no or what/which question next to a before/now scale; leading words | zero | 58 | 0 | Pending (Phase A) |
-| N7 | Every chip answers its question (`CHIP_Q`) | zero | ≥ 6 | 0 | Pending (Phase A) |
-| N8 | Presupposition: a `DEPENDS` statement without its answer | zero | ≥ 4 | 0 | Pending (Phase A) |
-| N9 | Dawn monologue: morning turn with only a teaser | zero | 87 | 0 | Pending (Phase A) |
-| N10 | Hard-day shape: celebration or teaser after a negative turn; card right after a vent | zero | ≥ 3 | 0 | Pending (Phase A) |
-| N11 | Safety bridge: one bridge reusing the person's words; referral byte-identical | zero | 0 of 3 | 100%; identical | Pending (Phase A) |
-| N12 | R:Q, reflections ÷ questions per run | rate | ≈ 0.03 | ≥ 1.0 | Pending (Phase A) |
-| N13 | Register fit: median words per bubble ≤ `REGISTER` max; median(Sofia, Lina, Siti) < median(Ken, Hana) | rate | 12.5 vs 11.1 | holds | Pending (Phase A) |
-| N14 | Daypart: evening, tonight, bed or wind-down said to a non-evening slot | zero | 19 | 0 | Pending (Phase A) |
-| N15 | Catalogue AKP names in speech | zero | ≥ 4 | 0 | Pending (Phase A); ids only via `ids` today |
-| N16 | Latency spread: share of replies at the modal delay | rate | 82% | ≤ 30% | Pending (Phase A) |
-| N17 | Typing time: a message faster than words ÷ wpm(age) | zero | many | 0 | Pending (Phase A) |
-| N18 | Preferred faster: median yes / chip delay < median deflection / no delay | rate | n/a | holds | Pending (Phase A) |
-| N19 | Literal "Ready" ÷ persona messages | rate | 30% | ≤ 12% | Pending (Phase B2) |
-| N20 | Fingerprint fidelity: case and end punctuation inside the band (min n 8) | rate | 100% exact | 80-98% | Pending (Phase A) |
-| N21 | Distinctiveness: 10-way nearest-centroid on char 3-grams + style, leave-one-out (min n 5) | rate | not run | ≥ 70% | Pending (Phase A) |
-| N22 | Initiation per active persona-week; share not a life event | rate | 8 total; 0% | 0.5-1.0; ≥ 40% | Pending (Phase A) |
-| N23 | Splits among medium or long messages of split-prone personas; 0 for Ken, Tomás, Arjun | rate | 0 | ≥ 25%; 0 | Pending (Phase A) |
-| N24 | Visible self-repairs per eligible persona (typo > 0, ≥ 10 typed) | rate | 0 | ≥ 1 each | Pending (Phase A) |
-| N25 | Literalness: typed answers that are exactly the core | rate | ≈ 100% | 60-90% | Pending (Phase A) |
-| N26 | Note sentiment contradicting the visible band | zero | 3 | 0 | Pending (Phase A) |
-| N27 | Persona false memory ("like I said" without a prior fact) | zero | 1 | 0 | Pending (Phase A) |
-| N28 | Reminder variety: most frequent body ÷ reminders | rate | 34/34 | ≤ 30% | Pending (Phase A) |
+| N1 | Cross-persona templates: share of Aurelia sentences whose template is used with ≥ 5 of 10 personas | rate | 58% | ≤ 25% | Enforced (J429) |
+| N2 | Sentence variety: distinct templates ÷ sentences | rate | 0.23 | ≥ 0.45 | Enforced (J429) |
+| N3 | Reflection after a disclosure (≥ 6 words, ≥ 2 content words): next bubble reuses a content word or the `gist` | rate | 26% | ≥ 85% | Enforced (J429) |
+| N4 | Content-free stock ack after a ≥ 6-word message | zero | most | 0 | Enforced (J429) |
+| N5 | Memory callbacks: ≥ 1 within 5 chapters per eligible persona; ≤ 1 per chapter | rate | 0 | 100%; cap holds | Enforced (J429) |
+| N6 | Check-in coherence: yes/no or what/which question next to a before/now scale; leading words | zero | 58 | 0 | Enforced (J429) |
+| N7 | Every chip answers its question (`CHIP_Q`) | zero | ≥ 6 | 0 | Enforced (J429) |
+| N8 | Presupposition: a `DEPENDS` statement without its answer | zero | ≥ 4 | 0 | Enforced (J429) |
+| N9 | Dawn monologue: morning turn with only a teaser | zero | 87 | 0 | Enforced (J429) |
+| N10 | Hard-day shape: celebration or teaser after a negative turn; card right after a vent | zero | ≥ 3 | 0 | Enforced (J429) |
+| N11 | Safety bridge: one bridge reusing the person's words; referral byte-identical | zero | 0 of 3 | 100%; identical | Enforced (J429) |
+| N12 | R:Q, reflections ÷ questions per run | rate | ≈ 0.03 | ≥ 1.0 | Enforced (J429) |
+| N13 | Register fit: median words per bubble ≤ `REGISTER` max; median(Sofia, Lina, Siti) < median(Ken, Hana) | rate | 12.5 vs 11.1 | holds | Enforced (J429) |
+| N14 | Daypart: evening, tonight, bed or wind-down said to a non-evening slot | zero | 19 | 0 | Enforced (J429) |
+| N15 | Catalogue AKP names in speech | zero | ≥ 4 | 0 | Enforced (J429) |
+| N16 | Latency spread: share of replies at the modal delay | rate | 82% | ≤ 30% | Enforced (J429) |
+| N17 | Typing time: a message faster than words ÷ wpm(age) | zero | many | 0 | Enforced (J429) |
+| N18 | Preferred faster: median yes / chip delay < median deflection / no delay | rate | n/a | holds | Enforced (J429) |
+| N19 | Literal "Ready" ÷ persona messages | rate | 30% | ≤ 12% | Enforced (J429) |
+| N20 | Fingerprint fidelity: case and end punctuation inside the band (min n 8) | rate | 100% exact | 80-98% | Pending (measured, not met in J429: 75–78% / 100% at 8–9 bubbles; `NOT_MET`) |
+| N21 | Distinctiveness: 10-way nearest-centroid on char 3-grams + style, leave-one-out (min n 5) | rate | not run | ≥ 70% | Pending (measured, not met in J429: 0.46–0.51; personas share registers; `NOT_MET`) |
+| N22 | Initiation per active persona-week; share not a life event | rate | 8 total; 0% | 0.5-1.0; ≥ 40% | Enforced (J429) |
+| N23 | Splits among medium or long messages of split-prone personas; 0 for Ken, Tomás, Arjun | rate | 0 | ≥ 25%; 0 | Enforced (J429) |
+| N24 | Visible self-repairs per eligible persona (typo > 0, ≥ 10 typed) | rate | 0 | ≥ 1 each | Enforced (J429) |
+| N25 | Literalness: typed answers that are exactly the core | rate | ≈ 100% | 60-90% | Pending (measured, not met in J429: 4 of 7; `NOT_MET`) |
+| N26 | Note sentiment contradicting the visible band | zero | 3 | 0 | Enforced (J429) |
+| N27 | Persona false memory ("like I said" without a prior fact) | zero | 1 | 0 | Enforced (J429) |
+| N28 | Reminder variety: most frequent body ÷ reminders | rate | 34/34 | ≤ 30% | Enforced (J429) |
 
 **Zero-tolerance:** N4, N6, N7, N8, N9, N10, N11, N14, N15, N17, N26, N27. **Rate checks** fail outside their band.
 Lexical checks read the person's words, not the composer's tags, so the composer never grades itself.
@@ -350,6 +350,14 @@ numbers): B1 chip preference, B2 typed consent instead of "Ready" (the timeline 
 `text === 'Ready'`), B3 memories, not moods, for chapter 1's "last time" question.
 
 When a check is implemented, change its Status cell to "Enforced" and log it in §9 in the same commit.
+
+**As implemented (J429), measurement notes, written before the fix and kept:** N12 is measured where MITI measures it,
+in the coach's turns that answer a message of 6+ words (a run-wide R:Q is decided by how often personas answer, which
+naturalness may not change; the global figure is printed beside it). N17 allows the minute's resolution (stamps are
+whole minutes). After the first regeneration three measurement fixes were made and said: N5 remembers a told event by
+its own description and ignores words too common in coach lines (work, home …); N23 is skipped under 5 eligible
+messages (the spec's skip rule); N26 reads a note's first sentence and a number's own direction. N20, N21 and N25 are
+measured and reported as not met (`NOT_MET` in `naturalness.mjs`, with the reason), never loosened.
 
 ---
 
@@ -497,3 +505,6 @@ Full report, diagnosis and every source: `reference/research.md`. The rules rest
 
 - 2026-12-19 · J427 / U320 · Skill created from the naturalness research report: NN1-NN8, T1-T7, C1-C12, persona
   model, gate (15 enforced + N1-N28 pending Phase A), process, examples, guard test.
+- 2026-12-19 · J429 / U322 · N1-N28 implemented in `naturalness.mjs` (`lintNatural`) and `naturalness.test.ts`; the
+  natural layer (`coach.mjs`, `natural.mjs`, `reflect.mjs`) and Phase B1-B4 landed. N1-N19, N22-N24, N26-N28 enforced
+  at 0 / in band in all four iterations; N20, N21, N25 measured and not met (§5.2 notes). `strip-compare.mjs` written.

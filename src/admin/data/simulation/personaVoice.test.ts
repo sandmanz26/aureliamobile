@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { akps } from '../akps'
 import type { SimData } from './simulation'
 
@@ -54,6 +54,11 @@ function personaTexts(d: SimData) {
   return out
 }
 const hasWord = (text: string, w: string) => new RegExp(`(^|[^a-z])${w.replace(/[-]/g, '\\-')}`, 'i').test(text)
+
+// J429 (B3): the memory answers to chapter 1's "last time" question (natural.mjs).
+type Feel = Record<string, Record<string, string[]>>
+let FEEL_MEMORY: Feel = {}
+beforeAll(async () => { FEEL_MEMORY = ((await import(/* @vite-ignore */ pathToFileURL(resolve(__dirname, '../../../../docs/simulation/board/series-b/iteration1/natural.mjs')).href)) as { FEEL_MEMORY: Feel }).FEEL_MEMORY })
 
 describe('persona voice (standing rule J411)', () => {
   it('keeps every bank line short, digit-free, neutral and jargon-free, with no AKP name', async () => {
@@ -121,7 +126,8 @@ describe.each(RUNS)('persona voice in %s (standing rule J411)', (_name, d) => {
       if (e.reply.style) continue
       const intent = m.INTENT_OF[e.id]
       expect(intent, `${p.id} ${e.id} has no intent`).toBeTruthy()
-      const bank = intent === 'feel' ? m.VOICES[p.id].typed : m.ANSWERS[p.id][intent]
+      // J429 (B3): chapter 1's "last time" is answered as a memory under the natural layer.
+      const bank = intent === 'feel' ? (c.natural ? (FEEL_MEMORY[p.id] as unknown as typeof m.VOICES[string]['typed']) : m.VOICES[p.id].typed) : m.ANSWERS[p.id][intent]
       // U313: a longer message starts with the short answer (`core`), the rest comes after it.
       const said = e.reply.core ?? e.reply.base ?? e.reply.t
       expect(Object.values(bank).flat(), `${p.id} answered ${e.id} (${intent}) with “${e.reply.t}”`).toContain(said)

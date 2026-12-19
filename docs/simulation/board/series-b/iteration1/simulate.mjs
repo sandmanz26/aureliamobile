@@ -102,7 +102,7 @@ let SEED = 'iter1'
 //                    tuned): no persona rule reads a card, so this labelled rule is the only way a card can matter.
 //                    After a played chapter whose cards showed an insight the person had not seen before, the next
 //                    chapter's play chance is CARD_NEW higher; if every insight shown was one they had seen, CARD_REPEAT.
-let MODE = { every: false, cardEffect: false, life: false, real: false, formats: false, variety: false, once: false, agent: false, compose: true, natural: true, nb: { chipPref: false, typedYes: false, memoryFeel: false, convo: false } }
+let MODE = { every: false, cardEffect: false, life: false, real: false, formats: false, variety: false, once: false, agent: false, compose: true, natural: true, nb: { chipPref: true, typedYes: true, memoryFeel: true, convo: true } }
 // J429 (the product owner: "a simulation should be like a person talking with an agent"):
 //   natural   ON for every Series B run with data sources (both arms, 20 seeds, the variants, the power check); OFF with
 //             the composer for the Series A reproduction checks. Words and timing only (Phase A): the coach listens,
@@ -429,13 +429,14 @@ function run(P, plan, playbook, data = null, lab = null) {
     const lat = NAT.latencyOf(FP, { text: firstTyped ? parts[0].t : '', kind: firstTyped ? 'typed' : 'tap', pref, dispref, late, r: roll(`${key}|nxlat`), rLate: roll(`${key}|nxlate`) })
     return { parts, lat }
   }
-  const onceUsed = new Set()
+  const onceUsed = new Map()
   const pickOnce = (bank, key) => {
-    // Lines of three words or more are used once each (a person does not send the same sentence twice); short ones cycle.
-    const fresh = bank.filter((x) => !onceUsed.has(x) || x.split(/\s+/).length < 3)
+    // Lines of three words or more are used once each (a person does not send the same sentence twice); short ones at
+    // most twice (the persona voice rule's cap); when nothing is left the caller falls back (a tap, or nothing).
+    const fresh = bank.filter((x) => (onceUsed.get(x) ?? 0) < (x.split(/\s+/).length < 3 ? 2 : 1))
     if (!fresh.length) return null
     const x = fresh[Math.floor(roll(key) * fresh.length) % fresh.length]
-    onceUsed.add(x)
+    onceUsed.set(x, (onceUsed.get(x) ?? 0) + 1)
     return x
   }
   function naturalize({ ch, c, log, reminders, steerOut, pl, end, next, minutes }) {
@@ -446,7 +447,8 @@ function run(P, plan, playbook, data = null, lab = null) {
     // 1. the preview carried from the last chapter (C9) opens this one
     let calledBack = false
     if (nx.teaser) {
-      const first = log.find(visible)
+      // Said next to the offer of the chapter it describes (else the first bubble), never before a conversation.
+      const first = log.find((x) => x.ui === 'confirm' && !x.quiet) ?? log.find((x) => visible(x) && x.ui !== 'talk')
       // The preview that names their cue is this chapter's one callback (C2).
       if (nx.teaser[0] === '040' && nx.cue) { for (const f of nx.facts) if (f.kind === 'cue' && !f.done) f.done = ch; calledBack = true }
       if (first) {
@@ -488,10 +490,11 @@ function run(P, plan, playbook, data = null, lab = null) {
     const lastRating = log.find((x) => x.ui === 'rating' && x.reply?.kind !== 'none' && x.reply?.t)
     const referral = steerOut?.change === 'referral'
     let teased = false
+    const saidBack = new Map()
     for (let i = log.length - 1; i >= 0; i--) if (log[i].tease && log[i].text === '\u0001') { log.splice(i, 1); teased = true }
     for (const e of log) {
       if (e.text.includes('\u0001')) { e.text = e.text.replace(/\u0001\s?/g, '').trim(); teased = true }
-      e.text = e.text.replace(/\u0002(\d+)\u0002\s?/g, (_, k) => { const x = replyTo(nx.toks.get(Number(k))); return x ? `${x} ` : '' }).trim()
+      e.text = e.text.replace(/\u0002(\d+)\u0002\s?/g, (_, k) => { const src = nx.toks.get(Number(k)); const x = replyTo(src); if (src) saidBack.set(src, x); return x ? `${x} ` : '' }).trim()
     }
     if (teased && nx.teaseNow && next && !end) nx.teaser = nx.teaseNow
     nx.teaseNow = null
@@ -510,7 +513,7 @@ function run(P, plan, playbook, data = null, lab = null) {
       const at = log.indexOf(lastRating)
       const nx1 = log[at + 1]
       if (nx1 && nx1.card && nx1.window === 'After') {
-        const said = replyTo(lastRating)
+        const said = saidBack.get(lastRating)
         if (said && nx1.text.startsWith(said)) {
           nx1.text = say1(CO.HOLD, ch)
           log.splice(at + 1, 0, { id: 'AI-answer', slot: 4, window: 'After', agent: AGENTS.FC, ui: 'say', text: said, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: 'answers what the person wrote with their check-in (J429: apart from the card)' })
@@ -732,7 +735,7 @@ function run(P, plan, playbook, data = null, lab = null) {
     if (MODE.variety) {
       // A plan card on the first chapter and when a new stage starts (from the plan itself), and a weekly card from the
       // person's own connected sources once a journey week (example readings, simulated), before the chapter.
-      if (ch === 1 || (st.lastLayer && c.layer !== st.lastLayer)) log.push({ id: ch === 1 ? 'AI-plan' : 'AI-stage', slot: 1, window: 'Before', agent: AGENTS.AP, ui: 'plan', text: ch === 1 ? (NX ? CO.OPENER[P.id] : 'Here’s the plan I made for you.') : NX && CO.STAGE[c.layer] ? say1(CO.STAGE[c.layer], ch) : MODE.compose ? CK.STAGE_TEXT[c.layer] ?? `New stage from today: ${c.layer}.` : `New stage from today: ${c.layer}.`, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: `plan card (${ch === 1 ? 'start' : `stage ${c.layer}`})`, card: planCard(plan, ch === 1 ? null : c.layer) })
+      if (ch === 1 || (st.lastLayer && c.layer !== st.lastLayer)) log.push({ id: ch === 1 ? 'AI-plan' : 'AI-stage', slot: 1, window: 'Before', agent: AGENTS.AP, ui: 'plan', text: ch === 1 ? (NX ? CO.OPENER[P.id] : 'Here’s the plan I made for you.') : NX && CO.STAGE[c.layer] ? say1(CO.STAGE[c.layer], ch) : MODE.compose ? CK.STAGE_TEXT[c.layer] ?? `New stage from today: ${c.layer}.` : `New stage from today: ${c.layer}.`, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: `plan card (${ch === 1 ? 'start' : `stage ${c.layer}`})`, card: planCard(plan, ch === 1 ? null : c.layer, NX) })
       const wk = Math.floor((c.day + st.day - 1) / 7) + 1
       if (data && wk > st.week && wk >= 2) {
         const wc = weeklyCard(data, c.day + st.day)
@@ -747,7 +750,7 @@ function run(P, plan, playbook, data = null, lab = null) {
       }
     }
     st.lastLayer = c.layer
-    if (bd?.alreadyOk) log.push({ id: 'DS-ok', slot: 1, window: 'Before', agent: AGENTS.SC ?? 'State & Context', ui: 'say', text: NX ? say1(/^Your nights agree/.test(bd.alreadyOk) ? CO.OK_GOOD : /not enough readings/.test(bd.alreadyOk) ? (nx.lastBand !== null && nx.lastBand >= 2 ? CO.OK_SAID : CO.OK_NEUTRAL) : [nx.lastBand !== null && nx.lastBand >= 2 ? bd.alreadyOk : bd.alreadyOk.replace(/^(Glad|Good to hear) you feel ok\.\s*/, '')], ch) : MODE.compose ? CK.okText(bd.alreadyOk, st.used.ok, ch) : bd.alreadyOk, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement from the brain’s “I’m already ok” check.' }, sys: 'data already-ok', brain: 'already-ok' })
+    if (bd?.alreadyOk) log.push({ id: 'DS-ok', slot: 1, window: 'Before', agent: AGENTS.SC ?? 'State & Context', ui: 'say', text: NX ? say1(/^Your nights agree/.test(bd.alreadyOk) ? CO.OK_GOOD : /not enough readings/.test(bd.alreadyOk) ? (nx.lastBand !== null && nx.lastBand >= 2 ? CO.OK_SAID : CO.OK_NEUTRAL) : [(nx.lastBand !== null && nx.lastBand >= 2 ? bd.alreadyOk : bd.alreadyOk.replace(/^(Glad|Good to hear) you feel ok\.\s*/, '')).replace(/;\s*you can still choose maintenance\./, '.')], ch) : MODE.compose ? CK.okText(bd.alreadyOk, st.used.ok, ch) : bd.alreadyOk, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement from the brain’s “I’m already ok” check.' }, sys: 'data already-ok', brain: 'already-ok' })
     if (bd?.missing) {
       // Missing data adds a typed ask (the brain's rule); the persona answers it by the existing typed-question rule.
       asks++
@@ -1355,9 +1358,17 @@ export const isFresh = (shown, i) => {
   return typeof was === 'number' && now !== null ? Math.abs(now - was) >= CHANGED_BY : was !== (now ?? i.text)
 }
 /** The plan as the app's plan card: from bad to good, chapters, and the first three blocks of leads (or a stage's). */
-function planCard(plan, layer) {
+/** J429 (natural): the plan card lists the plan's stages in plain words, not catalogue practice names (the practice a
+ * chapter plays can change; the stage it belongs to does not). */
+const STAGE_NAME = { mood: 'Feeling a bit steadier', habit: 'Making it a habit', skill: 'Doing it on your own' }
+function planCard(plan, layer, natural = false) {
   const chs = plan.chapters.slice(0, plan.flipChapter).filter((c) => !layer || c.layer === layer)
   const blocks = []
+  if (natural) {
+    for (const c of chs) { const b = blocks.at(-1); if (b && b.layerOf === c.layer) b.to = c.n; else blocks.push({ from: c.n, to: c.n, lead: STAGE_NAME[c.layer] ?? c.layer, stage: true, layerOf: c.layer }) }
+    for (const b of blocks) delete b.layerOf
+    return { kind: 'plan', title: layer ? 'This part of your plan' : 'Your plan', lines: [`From ${plan.bad.toLowerCase()} to ${plan.good.toLowerCase()}`], plan: { from: plan.bad, to: plan.good, chapters: plan.flipChapter, stage: layer, blocks, more: 0 } }
+  }
   for (const c of chs) { const b = blocks.at(-1); if (b && b.lead === c.lead) b.to = c.n; else blocks.push({ from: c.n, to: c.n, lead: c.lead }) }
   return { kind: 'plan', title: layer ? `Stage: ${layer}` : 'Your plan', lines: [`From ${plan.bad.toLowerCase()} to ${plan.good.toLowerCase()}`], plan: { from: plan.bad, to: plan.good, chapters: plan.flipChapter, stage: layer, blocks: blocks.slice(0, 3), more: Math.max(0, blocks.length - 3) } }
 }

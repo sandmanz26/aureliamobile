@@ -166,7 +166,7 @@ export const CHANGE = {
   '042': [{ t: 'One small boundary to protect it. Pick one, or keep it as is:', tone: 'any' }, { t: 'A boundary? Or keep it:', tone: 'short' }, { t: 'A small boundary could protect it. Take one, or leave things as they are:', tone: 'any' }, { t: 'If you’d like, one small boundary to keep it safe. Any of these, or none:', tone: 'warm' }],
   '057': [{ t: 'One gentle change to test over a few days. Pick one, or keep it as is:', tone: 'any' }, { t: 'One change to test? Or keep it:', tone: 'short' }, { t: 'Something gentle to try for a few days. Choose one, or leave it:', tone: 'any' }, { t: 'One gentle change to test over the next few days, if you like. Any of these, or none:', tone: 'warm' }],
   '062': [{ t: 'On a heavy day, a lighter version still counts. Pick one, or keep it as is:', tone: 'any' }, { t: 'Lighter version? Or keep it:', tone: 'short' }, { t: 'A lighter version still counts on a day like this. Take one, or leave it:', tone: 'any' }],
-  '062n': [{ t: 'A lighter version is always there if you want it. Pick one, or keep it as is:', tone: 'any' }, { t: 'Lighter if you like. Or keep it:', tone: 'short' }, { t: 'There’s a lighter version whenever you want it. Choose one, or leave it:', tone: 'any' }],
+  '062n': [{ t: 'A normal day, then. Keep it as it is, or pick one small change:', tone: 'any' }, { t: 'Keep it, or one change:', tone: 'short' }, { t: 'Then no need to change much. Choose one small thing, or leave it:', tone: 'any' }],
   '097': [{ t: 'What helped you most so far. Keep the one that fits from here:', tone: 'any' }, { t: 'Keep one from here:', tone: 'short' }, { t: 'These helped most so far. Which one would you keep?', tone: 'warm' }],
 }
 /** C5: "Nothing" eats into the wind-down. */
@@ -231,17 +231,17 @@ export const CALLBACK = {
 
 /* ---------- the check-in (C4): one neutral question; the format is the caption over the chips ---------- */
 export const CHECKIN = [
-  { t: 'How do you feel now, compared with before?', tone: 'any' }, { t: 'Before and now?', tone: 'short' }, { t: 'When you’re ready, how do you feel now, compared with before you began?', tone: 'warm' },
+  { t: 'How do you feel now, compared with before?', tone: 'any' }, { t: 'Before and now?', tone: 'short' }, { t: 'How do you feel now, compared with before you began? No rush.', tone: 'warm' },
   { t: 'How are you now, next to before you started?', tone: 'any' }, { t: 'Now, against before?', tone: 'short' }, { t: 'How are you feeling after that, set against before you started?', tone: 'warm' },
   { t: 'How has that left you, against before?', tone: 'any' }, { t: 'How now, against before?', tone: 'short' }, { t: 'Take a moment. How do you feel now, compared with when you began?', tone: 'warm' },
-  { t: 'Where are you now, compared with before?', tone: 'any' }, { t: 'How’s that, before and now?', tone: 'short' }, { t: 'How does now sit next to before you started?', tone: 'warm' },
+  { t: 'How are you doing now, compared with before?', tone: 'any' }, { t: 'How’s that, before and now?', tone: 'short' }, { t: 'How does now sit next to before you started?', tone: 'warm' },
   { t: 'How would you put now against before?', tone: 'any' }, { t: 'Before, and now?', tone: 'short' }, { t: 'However it went, how do you feel now, against before?', tone: 'warm' },
   { t: 'How did that one leave you, compared with before?', tone: 'any' }, { t: 'Now versus before?', tone: 'short' }, { t: 'How are you now, compared with before you sat down?', tone: 'warm' },
   { t: 'How is it now, set against before?', tone: 'any' }, { t: 'How do you feel now?', tone: 'short' }, { t: 'Now that it’s done, how do you feel, compared with before?', tone: 'warm' },
   { t: 'How are things now, against before you started?', tone: 'any' }, { t: 'And now, compared with before?', tone: 'short' }, { t: 'How has that left you, set against before you began?', tone: 'warm' },
   { t: 'How do you find yourself now, next to before?', tone: 'any' }, { t: 'How now, next to before?', tone: 'short' }, { t: 'How are you finding things now, compared with before you began?', tone: 'warm' },
   { t: 'Now it’s done, how are you compared with before?', tone: 'any' }, { t: 'Before versus now?', tone: 'short' }, { t: 'In your own time: how do you feel now, against before?', tone: 'warm' },
-  { t: 'How has your state moved, if at all, since before?', tone: 'any' }, { t: 'Any change, before to now?', tone: 'short' }, { t: 'How are you feeling now, set next to before you started?', tone: 'warm' },
+  { t: 'How has your state moved, if at all, since before?', tone: 'any' }, { t: 'How much change, before to now?', tone: 'short' }, { t: 'How are you feeling now, set next to before you started?', tone: 'warm' },
   { t: 'Before you go: how are you now, against before?', tone: 'any' }, { t: 'Now, next to before?', tone: 'short' }, { t: 'However that felt, where are you now, against before?', tone: 'warm' },
 ]
 export const HINT = { face: 'Tap a face for before and now', word: 'Pick a word for before and now', number: 'A number from 0 to 10, before and now' }
@@ -298,9 +298,10 @@ export const REVISIT = [
   { t: 'Nothing new {when}.', tone: 'any' }, { t: 'A repeat.', tone: 'short' }, { t: 'Nothing new {when}, just the same practice again.', tone: 'warm' },
 ]
 /** The brain's "already ok" (C6: "Glad you feel ok" only when the last check-in the person saw was ok or better). */
-export const OK_GOOD = [{ t: 'Steady nights in your data this week. The plan carries on, and a lighter rhythm is there any time.', tone: 'any' }, { t: 'Steady week in your data. Plan carries on.', tone: 'short' }, { t: 'Your readings look settled this week. Nothing changes unless you want a lighter rhythm.', tone: 'warm' }]
+// J429: no offer in words without a button to take it (the product has no "lighter rhythm" switch in the chat yet).
+export const OK_GOOD = [{ t: 'Steady nights in your data this week. The plan carries on as it is.', tone: 'any' }, { t: 'Steady week in your data. Plan carries on.', tone: 'short' }, { t: 'Your readings look settled this week. Nothing needs to change.', tone: 'warm' }]
 export const OK_SAID = [{ t: 'Glad you feel ok. Not enough readings to compare yet, so the plan carries on.', tone: 'any' }, { t: 'Good to hear you feel ok. Plan carries on.', tone: 'short' }]
-export const OK_NEUTRAL = [{ t: 'Not enough readings to compare yet, so the plan carries on. A lighter rhythm is yours to choose any time.', tone: 'any' }, { t: 'Too few readings to compare yet. Plan carries on.', tone: 'short' }]
+export const OK_NEUTRAL = [{ t: 'Not enough readings to compare yet, so the plan carries on.', tone: 'any' }, { t: 'Too few readings to compare yet. Plan carries on.', tone: 'short' }]
 /** The person told a life event: the reflection, then what the coach did. */
 export const EVENT_PLAN = [{ t: 'Today’s is a shorter one, and it can wait.', tone: 'any' }, { t: 'Shorter today, no pressure.', tone: 'short' }, { t: 'I’ve made today’s shorter, and there’s no pressure on when.', tone: 'warm' }]
 export const EVENT_GOOD = [{ t: 'It’s here if you want it.', tone: 'any' }, { t: 'It’ll keep.', tone: 'short' }, { t: 'The chapter is here if you want it, and fine to leave.', tone: 'warm' }]
@@ -369,6 +370,7 @@ export const REMIND = {
     { t: 'Still here for tonight, if you want it.', tone: 'any' }, { t: 'Tonight, if you want.', tone: 'short' }, { t: 'A quiet {short}, whenever you’re ready this evening.', tone: 'warm' },
     { t: 'Whenever suits tonight.', tone: 'any' }, { t: '{short}. Whenever.', tone: 'short' }, { t: 'Your evening one is here, no rush.', tone: 'warm' },
     { t: 'Here when you’re winding down.', tone: 'any' }, { t: 'Still here.', tone: 'short' }, { t: 'No pressure at all. It’ll be here later this evening.', tone: 'warm' },
+    { t: 'Quiet one, whenever.', tone: 'short' }, { t: 'Later is fine.', tone: 'short' }, { t: 'If tonight works.', tone: 'short' }, { t: 'When the house is quiet.', tone: 'short' },
   ],
   day: [
     { t: '{short} at your desk, whenever.', tone: 'any' }, { t: 'Break time, if you want it.', tone: 'short' }, { t: '{short}, whenever you get a minute.', tone: 'any' },

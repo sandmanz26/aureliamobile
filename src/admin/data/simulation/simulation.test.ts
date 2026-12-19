@@ -34,7 +34,9 @@ describe('simulation board selectors', () => {
     const p = P('budi')
     const t = thread(p, p.chapters[0])
     // J423: the plan card and one question; nothing more is asked after it goes unanswered (was nine messages).
-    expect(t.filter((s) => s.k === 'ai').map((s) => (s.k === 'ai' ? s.n : 0))).toEqual([1, 2])
+    // J429 (B4): on a day Budi feels like talking, a short conversation comes first; it is not a playbook step.
+    const ai = t.filter((s) => s.k === 'ai' && s.e.ui !== 'talk')
+    expect(ai.length).toBe(2)
     expect(t.some((s) => s.k === 'player' && !s.ok)).toBe(true)
     expect(t[t.length - 1]).toMatchObject({ k: 'end', outcome: 'drop' })
   })

@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { akps } from '../akps'
 import { assertNoDiagnosis } from '../signalRules'
 import { COMPARE_ROWS, ablationDiff, changedPeople, seedDiff } from './iterationCompare'
@@ -29,6 +29,11 @@ const entries = (d: SimData) => d.personas.flatMap((p) => p.chapters.flatMap((c)
 // The same lint as personaVoice.test.ts (standing rule J411).
 const BANNED = ['akp', 'stateflip', 'chapter', 'readiness', 'hrv', 'heart rate', 'score', 'sleep efficiency', 'rem', 'deep sleep', 'steps', 'mood score', 'anxiety', 'rumination', 'ruminat', 'mindful', 'grounding', 'cognitive', 'nervous system', 'self-care', 'self care', 'breathwork', 'coping', 'regulat', 'wellbeing', 'wellness', 'trigger', 'intention', 'thank', 'helped', 'helpful', 'love this', 'love it', 'great app', 'this app', 'amazing', 'awesome', 'game changer', 'so good']
 const hasWord = (text: string, w: string) => new RegExp(`(^|[^a-z])${w.replace(/[-]/g, '\\-')}`, 'i').test(text)
+
+// J429 (B3): the memory answers to chapter 1's "last time" question (natural.mjs).
+type Feel = Record<string, Record<string, string[]>>
+let FEEL_MEMORY: Feel = {}
+beforeAll(async () => { FEEL_MEMORY = ((await import(/* @vite-ignore */ pathToFileURL(resolve(__dirname, '../../../../docs/simulation/board/series-b/iteration1/natural.mjs')).href)) as { FEEL_MEMORY: Feel }).FEEL_MEMORY })
 
 describe('Iteration 3rd (U311): real exchanges', () => {
   it('the new lines a person types are short, digit-free, neutral, jargon-free, and no two people share a sentence', async () => {
@@ -59,7 +64,8 @@ describe('Iteration 3rd (U311): real exchanges', () => {
       if (e.reply.style === 'deflect') { deflect++; expect(v3.DEFLECT[p.id]).toContain(said); continue }
       if (e.reply.style === 'aside') { aside++; expect(c.life?.length, `${p.id} ch${c.n} aside with no event`).toBeGreaterThan(0); expect(c.life!.flatMap((x) => v3.ASIDE[p.id][x.type] ?? [])).toContain(said); continue }
       const intent = v1.INTENT_OF[e.id]
-      const bank = intent === 'feel' ? v1.VOICES[p.id].typed : v1.ANSWERS[p.id][intent]
+      // J429 (B3): chapter 1's "last time" is answered as a memory under the natural layer.
+      const bank = intent === 'feel' ? (c.natural ? (FEEL_MEMORY[p.id] as unknown as typeof v1.VOICES[string]['typed']) : v1.VOICES[p.id].typed) : v1.ANSWERS[p.id][intent]
       expect(Object.values(bank).flat(), `${p.id} ${e.id}`).toContain(said)
     }
     // J423: the natural-turns composer asks fewer typed questions (at most two before a chapter, none after one goes
@@ -99,7 +105,11 @@ describe('Iteration 3rd (U311): real exchanges', () => {
     const { p, c, e } = told[0]
     const steps = thread(p, c)
     const i = steps.findIndex((s) => s.k === 'ai' && s.e === e)
-    expect(steps[i - 1]).toEqual({ k: 'user', text: e.said, kind: 'typed' })
+    // J429: the message may arrive as bubbles (display only); together they are what the person said.
+    const before = []
+    for (let j = i - 1; j >= 0 && steps[j].k === 'user'; j--) before.unshift(steps[j])
+    expect(before[0]).toMatchObject({ k: 'user', kind: 'typed' })
+    expect(before.map((s) => (s.k === 'user' ? s.text : '')).join(' ').toLowerCase().replace(/[^a-z]/g, '').length).toBeGreaterThan(e.said!.replace(/[^a-z]/gi, '').length * 0.8)
     expect(entries(d3).some(({ e: x }) => (x.reply?.late ?? 0) >= 15)).toBe(true)
   })
 })

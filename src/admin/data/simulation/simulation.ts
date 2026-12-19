@@ -48,7 +48,8 @@ export interface Card {
   /** U311: a label such as “Example readings · simulated”. */
   label?: string
   metrics?: WeekMetric[]
-  plan?: { from: string; to: string; chapters: number; stage: string | null; blocks: { from: number; to: number; lead: string }[]; more: number }
+  /** J429: `stage` marks a block that is one of the plan's stages (its `lead` is then the stage's plain name). */
+  plan?: { from: string; to: string; chapters: number; stage: string | null; blocks: { from: number; to: number; lead: string; stage?: boolean }[]; more: number }
   series?: number[][]
   rows?: { id: string; name: string; avg: number; n: number }[]
   /** Series B: the brain's insights this card carries (rule id, the bad-state trigger it points at, the sources). */
@@ -381,6 +382,15 @@ const REALISM_TIP = 'U313: persona replies vary in length (mostly short, sometim
  */
 const NATURAL = 'Natural coach turns (all iterations, J423)'
 const NATURAL_HOW = 'One consent ask per chapter, last; at most two bubbles and one question per turn; the branch follows the answer (“Body” no longer gets the thought-loop script); nothing more asked after a question goes unanswered; a question the person answered is not asked again; the chapter named naturally (“tonight’s 3-minute wind-down”), its title never said; a question back answered; one check-in per chapter. Roll keys and persona rules unchanged. Gate: docs/simulation/board/series-b/audit/naturalness.mjs, 0 findings.'
+/**
+ * J429 (the product owner: "a simulation should be like a person talking with an agent"): every iteration regenerated
+ * with the natural layer (docs/simulation/board/series-b/iteration1/coach.mjs, natural.mjs, reflect.mjs) in both arms,
+ * every seed and the power check. Phase A is words and timing only (proved by strip-compare); Phase B's four changes
+ * were switched on one at a time and every verdict recomputed after each.
+ */
+const TALK = 'A person talking with a coach that listens (all iterations, J429)'
+const TALK_HOW = 'The coach says back what the person wrote, remembers one thing they told it, asks one neutral check-in question (the format is the caption over the chips), and never sends the next chapter’s teaser alone at dawn or names a practice’s catalogue title (the chapter card says “Tonight · 3 min wind-down”). People type like themselves: their own case and punctuation, longer messages in two or three bubbles, a typo fixed in the next one, replies that take as long as thinking and typing do, a message of their own now and then (only where the outcome was already decided). Then, one at a time: chips each person would pick (B1), a typed “ok go” instead of the Ready button at each person’s rate (B2), chapter 1 answered with a memory (B3), and a short conversation in words on days the person feels like talking (B4).'
+const TALK_EFFECT = 'Phase A (words and timing) left every outcome, seed row, variant and power number byte-identical. B1 changed 12 chip picks and no outcome; B2 turned about half the “Ready” taps into typed yeses; B3 changed answer words only; B4 added 72 conversation turns (not playbook steps, not scored). Every verdict and the power check are the same as before the change.'
 const NATURAL_1 = `${NATURAL_HOW} This file before → after: chapters played 97 → 107; outcomes 2/4/4 → 2/4/4 (Ken care at ch 7 → ch 17); typed answered 13 of 42 → 7 of 24; mood uplift +57 → +60; goal score −24.53 → −2.06 (fewer questions, so fewer unanswered moments: compare iterations only on the same composer); Brier 0.197 → 0.183; AI cost $38.48 → $41.03; outcomes changed by data sources 0 → 1 (Siti: the reminder moved out of the kids’ bedtime now decides her third try).`
 const variant1 = () => import('./seriesB-iteration1-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile)
 
@@ -403,6 +413,7 @@ export const ITERATIONS: IterationEntry[] = [
         { icon: 'assumption', text: 'Reality for a choice to matter: A-resp', tip: 'Each person’s hidden response to each AKP, from the same seeded rule as since U308, defined for every AKP id before the pool was looked at. As our rules are nothing reads the lead AKP, so that reality is reported too (nothing moves).' },
         { icon: 'engine', text: 'Shared engine: a pool for the chooser', tip: '`lab({ pool })` and `buildVariant(ref, { pool })`; the run sees a lead from outside the plan as one of its own (`planC`). Off for 1st to 3rd (byte-identical). One generator runs both attempts and writes one file.' },
         { icon: 'engine', text: 'Simulator realism: reply length (all iterations)', tip: REALISM_TIP },
+        { icon: 'engine', text: `${TALK}: verdict unchanged`, tip: `${TALK_HOW} ${TALK_EFFECT}` },
         { icon: 'engine', text: `${NATURAL}: verdict Not better → Worse`, tip: `${NATURAL_HOW} Verdict under A-resp, before → after: Not better → Worse. Goal score better in 10 / worse in 10 → 9 / 11; felt uplift 9 / 11 → 8 / 11; StateFlips more in 4, fewer in 11 (p 0.118) → more in 2, fewer in 11 (p 0.022); safety pauses fewer in 5, more in 9 (p 0.424) → fewer in 3, more in 12 (p 0.035). Attempt 1: Not better → Worse. As our rules are: Same (unchanged). Pool and shortlist unchanged. Seed iter1 (as our rules are): goal −3.85 → 3.33, typed 16 of 43 → 7 of 22, Brier 0.198 → 0.186, cost $39.99 → $38.85.` },
       ],
       added: [
@@ -436,6 +447,7 @@ export const ITERATIONS: IterationEntry[] = [
         { icon: 'assumption', text: 'Two new labelled assumptions', tip: 'A-life (life events and their effects) and A-voice (how people answer: content and timing only, proven by a null check under all 20 seeds). A-card from Iteration 2nd is kept as the second reality.' },
         { icon: 'engine', text: 'Shared engine: six more switches', tip: 'All off for Iterations 1st and 2nd, whose files stay byte-identical (checked by both generators).' },
         { icon: 'engine', text: 'Simulator realism: reply length (all iterations)', tip: REALISM_TIP },
+        { icon: 'engine', text: `${TALK}: verdict unchanged`, tip: `${TALK_HOW} ${TALK_EFFECT}` },
         { icon: 'engine', text: `${NATURAL}: verdict unchanged`, tip: `${NATURAL_HOW} Verdict, before → after: Not better → Not better (both realities). Goal score better in 8 / worse in 12 → 8 / 12; felt uplift 10 / 10 → 12 / 6 (p 0.238); StateFlips more in 12 / fewer in 3 → 12 / 4; safety pauses fewer in 13 / more in 4 → 13 / 3. Under A-card: goal 11 / 9 → 10 / 10, felt 11 / 9 → 14 / 5 (p 0.064), still Not better. Seed iter1: goal −3.85 → 3.33, typed 16 of 43 → 7 of 22, Brier 0.198 → 0.186, cost $39.99 → $38.85.` },
       ],
       added: [
@@ -467,6 +479,7 @@ export const ITERATIONS: IterationEntry[] = [
         { icon: 'assumption', text: 'A second reality: assumption A-card', tip: 'No persona rule reads a card, so the run is also shown under a labelled assumption set before looking and hidden from the brain: +0.04 next play chance after a new insight, −0.02 after a repeat. The control (Iteration 1st) gets it too.' },
         { icon: 'engine', text: 'Shared generator engine', tip: 'Iteration 1st’s generator is the engine with two switches, both off for Iteration 1st, whose files stay byte-identical.' },
         { icon: 'engine', text: 'Simulator realism: reply length (all iterations)', tip: REALISM_TIP },
+        { icon: 'engine', text: `${TALK}: verdict unchanged`, tip: `${TALK_HOW} ${TALK_EFFECT}` },
         { icon: 'engine', text: `${NATURAL}: A-card verdict Not better → Worse`, tip: `${NATURAL_HOW} As our rules are: Same → Same (insights seen 5 → 42 of 44, unchanged). Under A-card, before → after: Not better → Worse (goal score better in 4 / worse in 10, p 0.18 → 2 / 11, p 0.022); seed iter1 2/4/4 → 2/3/5 (Maya) became 2/4/4 → 2/4/4 (Hana moves). Seed iter1 as our rules are: played 97 → 107, goal −24.53 → −2.06.` },
       ],
       added: [
@@ -490,7 +503,7 @@ export const ITERATIONS: IterationEntry[] = [
     values: ALL_VALUES,
     load: () => import('./seriesB-iteration1.json?raw').then((m) => JSON.parse(m.default) as SimData),
     variant: variant1,
-    changes: { baseline: true, note: `The first run with data sources: the baseline every later iteration is compared with. Since U313 persona replies vary in length (text only, every number unchanged), as in every iteration. Since J423, natural coach turns, as in every iteration: ${NATURAL_1}` },
+    changes: { baseline: true, note: `The first run with data sources: the baseline every later iteration is compared with. Since U313 persona replies vary in length (text only, every number unchanged), as in every iteration. Since J423, natural coach turns, as in every iteration: ${NATURAL_1} Since J429, a person talking with a coach that listens, as in every iteration: ${TALK_HOW} ${TALK_EFFECT}` },
   },
 ]
 

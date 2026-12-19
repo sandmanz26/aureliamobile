@@ -64,11 +64,15 @@ describe('SimChatScreen renders the real chat components', () => {
     expect(screen.queryByText('Here it is:')).toBeNull()
   })
 
-  it('a finished build is SessionReasoningCard; confirm shows Ready / Not now prompts', () => {
-    const conf = steps.findIndex((s) => s.k === 'ai' && s.e.ui === 'confirm')
+  // J429: a finished chapter shows its plain label ("Tonight · 3 min wind-down"), without the "Here it is: Reasoning"
+  // header and without the practice's catalogue title; the consent offers Ready / Not now.
+  it('a finished build shows the chapter’s plain label; confirm shows Ready / Not now prompts', () => {
+    const conf = steps.findIndex((s) => s.k === 'ai' && s.e.ui === 'confirm' && !!s.e.opts)
     const sc = toScreen(maya, c, steps, conf + 1, false)
-    render(<MemoryRouter><SimChatScreen screen={sc} /></MemoryRouter>)
-    expect(screen.getByText('Here it is:')).toBeTruthy()
+    const { container } = render(<MemoryRouter><SimChatScreen screen={sc} /></MemoryRouter>)
+    expect(screen.queryByText('Here it is:')).toBeNull()
+    expect(container.querySelector('[data-sim-chapter]')?.textContent).toMatch(/· \d+ min /)
+    expect(container.querySelector('[data-sim-chapter]')?.textContent).not.toContain(c.steered.lead ?? c.brain.lead)
     expect(screen.getByRole('button', { name: 'Ready' })).toBeTruthy()
   })
 })
