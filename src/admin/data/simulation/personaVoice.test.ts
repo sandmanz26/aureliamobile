@@ -148,7 +148,8 @@ describe.each(RUNS)('persona voice in %s (standing rule J411)', (_name, d) => {
 // U313 (J420): replies were always a few words. Now mostly short, sometimes two or three sentences, now and then long
 // (a vent, some context, a question back, a small story), by person, mood and life events (lengths.mjs).
 describe('persona reply length (U313)', () => {
-  it('keeps every add-on neutral, digit-free, jargon-free, within its cap, and no two people share a sentence', async () => {
+  // J423: 30 s, not the default 5 s: on a loaded CI runner this loop over every bank × every AKP name timed out (also on dee5ea1).
+  it('keeps every add-on neutral, digit-free, jargon-free, within its cap, and no two people share a sentence', { timeout: 30_000 }, async () => {
     const L = await loadLengths()
     const names = akps().map((a) => a.name.toLowerCase()).filter((n) => n.length > 5)
     const owner = new Map<string, string>()
