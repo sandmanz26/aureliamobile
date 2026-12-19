@@ -60,6 +60,8 @@ import { IterationChangesBlock, IterationScope, IterationValues, Mod, NotMeasure
 import { Caveats, RealityNote, ResultGroup, VerdictHeader } from './SimulationVerdict'
 import { FeatureNeeds, NeedProposals, TopNeedLine } from './SimulationNeeds'
 import { ExpectedActual, IdeasVsBaseline, VsBaseline } from './SimulationCompare'
+import { PilotNextStep } from './SimulationPilotStep'
+import { RELEASES } from '../../versions/releases'
 import { Ablations, ImprovementVerdict, InsightAgentScore, LifeEvents, PoolDiagnosis, ReplyVariety, SafetyLine } from './SimulationThird'
 import { personaIdeas, scoredMoments } from '../data/simulation/sessionScore'
 import { runLoop } from '../data/simulation/predictionLoop'
@@ -1248,7 +1250,7 @@ function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: Si
     {tab === 'learning' && tabMeasured(it, tab) && <LearningTab d={d} load={it.variant} />}
     {tab === 'data' && tabMeasured(it, tab) && <div className="space-y-16"><Mod id="lifeEvents"><LifeEvents d={d} /></Mod><DataUsed d={d} /></div>}
     {tab === 'math' && tabMeasured(it, tab) && <LoopMathTab />}
-    {tab === 'next' && tabMeasured(it, tab) && <NextIteration d={d} r={loop} id={it.id}>{d.iteration && <IdeasVsBaseline d={d} />}<Mod id="featureNeeds"><NeedProposals d={d} /></Mod></NextIteration>}
+    {tab === 'next' && tabMeasured(it, tab) && <NextIteration d={d} r={loop} id={it.id} lead={RELEASES.checkinPilot && it.id === DEFAULT_ITERATION.id ? <PilotNextStep /> : undefined}>{d.iteration && <IdeasVsBaseline d={d} />}<Mod id="featureNeeds"><NeedProposals d={d} /></Mod></NextIteration>}
     </div>
     </IterationScope>
     </BoContext.Provider>

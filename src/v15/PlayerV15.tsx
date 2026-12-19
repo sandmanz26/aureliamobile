@@ -14,6 +14,8 @@ import { DEFAULT_FLIP } from '../v10/store'
 import { PlayerAskSheetV15 } from './PlayerAskSheetV15'
 import { FALLBACK_TONE, SCRIPT_LINES, askWithContext, clock, contextChip, contextLine, finishVisible, rgb, transcriptIndex } from './player'
 import { logEvent } from './store'
+import { inPilot } from '../pilot/store'
+import type { PilotFinish } from '../pilot/shape'
 import { useCoverTone } from './useCoverTone'
 import { useJourneyV15 } from './useJourneyV15'
 
@@ -83,7 +85,14 @@ export function PlayerV15() {
     if (playing) toggle()
     logEvent('feat.use', { f: 'player.finish', ch: chapter })
     // The after-chapter step: the session's chat, which asks how it went.
-    navigate(chatPath, { state: { ask: `I finished chapter ${chapter} of ${title}.` } })
+    const ask = { ask: `I finished chapter ${chapter} of ${title}.` }
+    // U317: in the real check-in pilot, the check-in comes first, then the same chat.
+    if (inPilot()) {
+      const state: PilotFinish = { id: `${Date.now()}`, title, minutes: duration / 60, listened: Math.min(elapsed, duration), next: chatPath, nextState: ask }
+      navigate('/pilot/check-in', { state })
+      return
+    }
+    navigate(chatPath, { state: ask })
   }
 
   const fade = {

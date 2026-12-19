@@ -295,12 +295,13 @@ const EXPECT_ICON: Record<Expect['dir'], LucideIcon> = { up: ArrowUpRight, same:
 const PLAN_ICON: Record<string, LucideIcon> = { change: Lightbulb, variant: FlaskConical, fix: Wrench, gap: Bug }
 
 /** U310: the tab reads the open iteration's own proposal (nextFor(id)): Iteration 1st → 2nd (ran), Iteration 2nd → 3rd. */
-export function NextIteration({ d, r, id, children }: { d: SimData; r: LoopResult; id: string; children?: ReactNode }) {
+export function NextIteration({ d, r, id, children, lead }: { d: SimData; r: LoopResult; id: string; children?: ReactNode; lead?: ReactNode }) {
   const now = useMemo(() => nextNow(d, r), [d, r])
   const ideas = useMemo(() => overallIdeas(d, r), [d, r])
   const spec = nextFor(id)
   return (
     <div className="mt-16 space-y-20" data-sim-next={spec.target}>
+      {lead}
       <AiIdeas ideas={ideas} title="The AI’s own ideas · everyone" people />
       {children}
       <section aria-label="What we expect" className="min-w-0">

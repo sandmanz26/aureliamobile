@@ -760,6 +760,39 @@ Backed by Upstash Redis over its REST API (`KV_REST_API_URL` +
 > courtesy, not a control: the check runs in the browser and the password is
 > inlined into the JavaScript bundle.
 
+### 8.1 `/api/pilot` — the real check-in pilot (U317, J424; staging only)
+
+The first endpoint that holds data from real people, so it is built differently from `/api/config`: **every read needs
+a server-side secret**. Plan: `docs/pilot/REAL-CHECKIN-PILOT.md`. Code: `api/pilot.ts`, rules in `api/_lib/pilot.ts`
+(tests `api/_lib/pilot.test.ts`), client shapes `src/pilot/shape.ts`, fetchers `src/api/pilot.ts`.
+
+```
+POST   /api/pilot  { code, pid, event }           participant: one consent | chapter | checkin event
+DELETE /api/pilot  { pid }  (or ?pid=)            participant: delete every event of that id
+GET    /api/pilot  header x-pilot-admin-token      admin: { codes, participants: [{ pid, events }], deleted }
+POST   /api/pilot  { admin: 'create-code', label? } | { admin: 'revoke-code', code }   admin, same header
+```
+
+- **Configured** only with KV (`KV_REST_API_URL`, `KV_REST_API_TOKEN`) **and** `PILOT_ADMIN_TOKEN` of 24+ characters,
+  and never on production (the bare, unscoped key means production: the endpoint refuses). Otherwise every call answers
+  `{ configured: false, kv, token, production, stored: false }` and touches nothing.
+- **Shapes** (Zod, strict: an extra field such as `email` is a 400). `pid` = `p-` + 20 base32 characters, made on the
+  device. `code` = 8 characters without look-alikes, made on the server. Events:
+  `consent { at, v: 1 }`, `chapter { at, ch, flip: sleep|stress|worry|mood|none, lead, minutes, listened }`,
+  `checkin { at, ch, format: face|word|number, before 0–10, after 0–10, note? ≤ 280, safety?: crisis|care }`. A face or a
+  word is sent as its band's top (2, 4, 6, 8, 10), as the simulator records it. Stored as the event plus `code` and the
+  server time `t`.
+- **Rules:** a valid, unrevoked code; consent before any other event; 60 events per participant per hour and 600 per code
+  per hour; 3,000 events per participant; events older than 30 days refused; a note matching the crisis or care words
+  (the same as the app's `screenBriefV11`, a test checks they agree) is dropped and only the flag stored.
+- **Admin token:** compared in constant time (hashed first); 20 failed tries a minute → 429. The admin page asks for it,
+  keeps it in sessionStorage only and sends it as the header. It is never in the bundle.
+- **Keys** (scoped like `/api/config`): `aurelia:pilot:<branch>:codes` (hash), `…:people` (set), `…:events:<pid>`
+  (list), `…:deleted` (count), `…:rl:*` (rate windows).
+- **No name, email, contact, location or IP** is stored; rate limits use the id and the code.
+- **For the real backend:** this is the shape a check-in service needs (pseudonymous subject, consent event first,
+  delete-by-subject, a safety flag instead of text, admin reads behind auth). Replace the token with real admin auth.
+
 ---
 
 ## 9 · Decisions you are blocked on
