@@ -1,0 +1,49 @@
+{
+ "id": "J431",
+ "iteration": 5,
+ "written": "19 Dec 2026, before any run of the change, its power check or the seeds below",
+ "engine": "37ddcf2",
+ "hooks": "docs/simulation/board/series-b/hooks/ (the frozen engine file loaded with named hook points; the file on disk is untouched)",
+ "change": {
+  "id": "wayback",
+  "label": "A way back after missed days",
+  "when": "the chapter was not played on two days in a row (attempt index >= 2 of the same chapter)",
+  "message": "one warm, non-guilting line that refers to where they left off, no question, instead of a second reminder",
+  "minutes": 3,
+  "minutesRule": "the way-back version runs min(chapter minutes, 3) minutes (3 = the shortest chapter any plan has)",
+  "firstReminder": "unchanged (the day-1 reminder)"
+ },
+ "rules": {
+  "assumption": "none added (assumption registry unchanged)",
+  "unanswered": "the chapter's -0.10 per unanswered before-chapter question does not apply on the way-back day",
+  "maxMin": "the -0.12 for a chapter longer than maxMin does not apply when the way-back length is within maxMin",
+  "unchanged": "base, +0.05 after a miss, kids' bedtime clash -0.10, life event, A-resp, A-card, night-shift week, deload; the same roll <person>|<chapter>|play|2",
+  "cost": "a second build at the way-back length, priced by mediaCostAt (chapter builds only)"
+ },
+ "control": "Iteration 3rd's product on the frozen engine, lead chosen by learner L-v2 among the plan's own leads (the J430 re-run's control arm)",
+ "whyNot4th": "Iteration 4th was Not better than 3rd (end outcome better in 4 seeds, worse in 11) and was not adopted; as our rules are 3rd and 4th end identically",
+ "identical": "same learner, priors, Thompson keys, stay rule, people order, seeds and reality; only the wayback switch differs (asserted)",
+ "inert": "hooks off: the engine's Iteration 1st self-check passes on import, and the control arm reproduces the J430 re-run control measures at seed it4r-001 exactly",
+ "reality": { "judged": "asIs", "asIs": "our rules (Iteration 3rd's reality: A-life, A-voice)", "assumed": "+ A-resp (reported, not judged)" },
+ "rule": { "version": 2, "alpha": 0.05, "source": "prereg/J430.json (unchanged)" },
+ "power": {
+  "seeds": "pw5-001 ... pw5-400 (fresh)",
+  "seedsTotal": 400,
+  "resamples": 2000,
+  "ns": [20, 30, 40, 50, 60, 80, 100, 200],
+  "base": "the control, as our rules are",
+  "arms": {
+   "null": "the base again (as our rules are an arm that changes nothing ends identically)",
+   "plant0.1": "on the third day after two missed days the play chance is +0.1",
+   "plant0.2": "the same, +0.2",
+   "plant0.3": "the same, +0.3"
+  },
+  "size": "from the base arm only: mean over third-day attempts of 0.10 x unanswered before-chapter questions + 0.12 if the chapter was longer than maxMin",
+  "adopt": "the smallest N of 20, 30, 40, 50, 60, 80, 100 at which plant0.2 moves chapters played or the end outcome better (more seeds better, p < 0.05) in >= 80% of resamples; else 20, labelled underpowered for this mechanism",
+  "target": 0.2
+ },
+ "seeds": "it5-001 ... it5-N, N adopted by the power check above (fresh)",
+ "expected": "way backs offered at about 8 chapters a run; mood per person about the same; chapters played up a little; stopped down a little; end outcome unclear; verdict Not better; cost up by one 3-minute build per way back",
+ "attempts": "one; a defect (never a result) is fixed with a dated note and the run repeated once",
+ "needs": "feature and UI needs for every seed of the 5th arm as our rules are, aggregated"
+}
