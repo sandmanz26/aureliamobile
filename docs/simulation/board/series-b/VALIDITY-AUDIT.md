@@ -207,3 +207,25 @@ The Results values, outcome bar and feature needs read the file, and the page di
 node docs/simulation/board/series-b/audit/audit.mjs --check      # 109 of 109, identical to audit.json
 node docs/simulation/board/series-b/audit/page-probe.mjs http://localhost:5173 <site-lock value>   # 61 of 61
 ```
+
+## Addendum: J423 / U316 (19 Dec 2026), natural coach turns and the naturalness gate
+
+The product owner's screenshot of the phone (Iteration 4th, Maya chapter 1) showed defects this audit had not checked:
+the chat as a person reads it. A ninth area is now checked by `docs/simulation/board/series-b/audit/naturalness.mjs`
+(15 checks, run in `npm run check` by `naturalness.test.ts`): before 1,168 / 1,173 / 1,645 / 1,604 findings in
+Iterations 1st / 2nd / 3rd / 4th, after 0. Every iteration was regenerated with the coach's turn composer
+(`series-b/iteration1/compose.mjs`), pre-registered first (`34d97d1`), and every number here recomputed.
+
+- **O2 closed:** the ranking card reads, for example, “Helped most so far: Sleep Optimization, +1.5 on average over 4 check-ins (simulated).” (Iteration 3rd); no
+  id anywhere a person reads (the gate's `ids` check: 8 / 8 / 17 / 35 → 0, including AKP ids from Iteration 4th's
+  wider pool in card rows and the steer sentence).
+- **O3 closed:** “This evening isn’t about fixing anything. It’s about giving yourself a quiet place to land.” (and the
+  first question no longer says “When feeling anxious or on edge last showed up”).
+- **O4 closed:** a question the person answered is not asked again (once more at most after silence); a check-in had
+  twice gets other words.
+- **O1 stays open.**
+- **Numbers and verdicts moved** (all recomputed by the same code; the table is in `docs/requests/J423-simulator-natural-turns.md`):
+  2nd vs 1st under A-card Not better → Worse; 4th vs 3rd under A-resp Not better → Worse (attempt 1 too); 3rd vs 2nd
+  Not better (unchanged; felt 10 / 10 → 12 / 6). Power at 20 seeds: +0.25 97.8% → 98.2% (20 of 20 blocks). The record
+  checks in `audit.mjs` were updated to the new numbers; `audit.mjs --check`: 109 of 109. Page probe: 61 of 61.
+- **Text sample re-read after the fix:** 64 AI turns (16 per iteration) and 60 persona replies.

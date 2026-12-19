@@ -171,6 +171,17 @@ better; 4th Not better (both attempts).
 **Rule for later iterations:** any change to the verdict rule or the seed count is re-checked with `power.mjs` first;
 every generator asserts its arms are paired (same first-chapter life events and data signals per person, every seed).
 
+## Natural coach turns and the naturalness gate (standing rule, J423 / U316)
+
+**From the product owner (19 Dec 2026): every iteration must read naturally and be re-checked.** What Aurelia says is
+composed by `series-b/iteration1/compose.mjs` (the shared engine's `MODE.compose`): at most two bubbles and one question
+in a turn; one consent ask per chapter, last; the branch follows the person's answer; at most two questions before a
+chapter and none after one goes unanswered; a question answered is not asked again; the chapter named naturally
+(“tonight's 3-minute wind-down”), its title never said; a question the person asks back is answered first. Before an
+iteration is shown, `node docs/simulation/board/series-b/audit/naturalness.mjs --check` must exit 0 (it runs in
+`npm run check` too) and at least 30 sampled turns are read by hand (`turnsOf`). A new playbook line or agent message goes
+through the composer, never straight into a chapter's log.
+
 ## Persona voice (standing rule, J411 / U305)
 
 **From the product owner, for every simulation and every planned iteration: persona communication must be as

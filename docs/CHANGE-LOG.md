@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-19 — Simulation Board: natural coach turns, a real clock, a standing naturalness gate (U316, J423)
+
+- U316 (J423): the simulator's phone now reads like one real chat in every iteration: at most two bubbles and one question a turn, one consent ask per chapter, the branch following the person's answer, the chapter named naturally and its title never said, questions back answered, and a clock that only runs forward within each person's waking day. A naturalness gate (15 checks) runs in `npm run check`: 1,168 / 1,173 / 1,645 / 1,604 findings before, 0 after. All four iterations regenerated; verdicts recomputed by the same rule: Iteration 2nd under A-card and Iteration 4th under A-resp went from Not better to Worse. Reached `web_app` and `admin_cms`; not `web_prod`.
+
 ### 2026-12-19 — Simulation Board: adversarial validity audit of every iteration (U315, J422)
 
 - U315 (J422): an audit that tried to break every claim of Iterations 1st to 4th and the feature needs (109 automated checks, the page checked against the data, generators re-run from a clean clone). Six display and records defects fixed; no iteration number and no verdict changed; four items left open with reasons. A Validity check line on Loop & math links the audit file. Reached `web_app` and `admin_cms`; not `web_prod`.

@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J423 | 2026-12-19 | [Simulator: natural coach turns, a real clock, and a standing naturalness gate](J423-simulator-natural-turns.md) | The product owner | U316 |
 | J422 | 2026-12-19 | [Simulation Board: an adversarial validity audit of every iteration](J422-simulator-validity-audit.md) | The product owner | U315 |
 | J421 | 2026-12-19 | [Simulation Board: feature needs from every iteration, from Iteration 4th on](J421-simulator-feature-needs.md) | The product owner | U314 |
 | J420 | 2026-12-18 | [Simulation Board: verdict at the top of Results, Results grouped, responsive page, natural reply lengths, the evaluation checked for power, Iteration 4th as one iteration](J420-simulator-verdict-power-responsive.md) | The product owner | U313 |
