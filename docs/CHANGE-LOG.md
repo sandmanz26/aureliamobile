@@ -19,6 +19,10 @@ every time — that is the whole point of it existing.
 ## Entry format
 
 ```
+### 2026-12-19 — Simulation Board: feature needs from Iteration 4th on (U314, J421)
+
+- U314 (J421): every iteration from Iteration 4th on now shows which features the run says are needed or must be built: status checked against the code, evidence and real persona lines from the run, the metric it would move, a priority from a formula written before the ranking, a confidence and a next step (proposals only). Iteration 4th: 2 missing, 9 partial, 1 exists; top need: price chat turns in the cost model. No number changed. Reached `web_app` and `admin_cms`; not `web_prod`.
+
 ### 2026-12-18 — Simulation Board: verdict first, Results grouped, responsive, natural reply lengths, power check, Iteration 4th as one iteration (U313, J420)
 
 - U313 (J420): Results opens with the verdict against the previous iteration (Better / Worse / Mixed / Same / Not better, by the rule written before the runs, chips for People, AI and Cost with seed counts) and is grouped into Verdict, People's outcomes, How the AI performed, Cost and Caveats. A pre-registered power check (400 paired seeds, A/A null and planted improvements) shows the rule finds the target improvement 98% of the time at 20 seeds and never calls a no-change run better; 20 seeds kept; no verdict changed. Persona replies vary in length (text only, every number unchanged). Iteration 4th is one iteration with two attempts. The page is responsive (375 to 1440). Reached `web_app` and `admin_cms`; not `web_prod`.
