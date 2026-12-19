@@ -28,6 +28,10 @@ import { lifeOf, activeOn, TELL_EXTRA, TELL_MAX } from '../iteration3/life.mjs'
 import { STYLE, DEFLECT, ASIDE, EVENT_MSG, typo, FORMATS, FACES, WORDS, bandOf, READING, ASK } from '../iteration3/voices3.mjs'
 // J423 / U316: the coach's turn composer (MODE.compose).
 import * as CK from './compose.mjs'
+// J425: the natural layer (MODE.natural): the coach's words (./coach.mjs) and the person's texting (./natural.mjs).
+import * as CO from './coach.mjs'
+import * as NAT from './natural.mjs'
+import { FEEL_MEMORY } from './natural.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const v4 = resolve(here, '../../v4')
@@ -98,7 +102,16 @@ let SEED = 'iter1'
 //                    tuned): no persona rule reads a card, so this labelled rule is the only way a card can matter.
 //                    After a played chapter whose cards showed an insight the person had not seen before, the next
 //                    chapter's play chance is CARD_NEW higher; if every insight shown was one they had seen, CARD_REPEAT.
-let MODE = { every: false, cardEffect: false, life: false, real: false, formats: false, variety: false, once: false, agent: false, compose: true }
+let MODE = { every: false, cardEffect: false, life: false, real: false, formats: false, variety: false, once: false, agent: false, compose: true, natural: true, nb: { chipPref: false, typedYes: false, memoryFeel: false, convo: false } }
+// J425 (the product owner: "a simulation should be like a person talking with an agent"):
+//   natural   ON for every Series B run with data sources (both arms, 20 seeds, the variants, the power check); OFF with
+//             the composer for the Series A reproduction checks. Words and timing only (Phase A): the coach listens,
+//             remembers, fits the person and the hour (./coach.mjs, ./reflect.mjs); the person texts like themselves
+//             (./natural.mjs: case, bubbles, typos and fixes, think and typing time, writing first where the outcome
+//             is already decided). New roll keys only (`|nx…`); docs/simulation/board/series-b/audit/strip-compare.mjs
+//             proves every outcome, verdict and power number is unchanged.
+//   nb        Phase B, each pre-registered in docs/requests/J425-*.md and switched on one at a time; these may move
+//             numbers: chipPref (B1), typedYes (B2), memoryFeel (B3), convo (B4).
 // J423 / U316 (the product owner: "completely unreasonable and not natural"):
 //   compose   ON for every Series B run from J423 (all four iterations and the power check were regenerated with it).
 //             The coach's turn composer (./compose.mjs): one consent per chapter, last; at most two bubbles and one
@@ -260,6 +273,17 @@ function run(P, plan, playbook, data = null, lab = null) {
   const st = { tweaks: [], history: [], played: 0, day: 0, nextMinutes: null, nextLead: null, seen: new Set(), cardBoost: 0, told: new Set(), shown: new Map(), ci: 0, week: 0, lastLayer: null, ranked: 0, asked: new Map(), frames: new Set(), used: { consent: new Map(), revisit: new Map(), week: new Map(), insight: new Map(), ack: new Map(), missing: new Map(), ok: new Map(), rating: new Map(), ack2: new Map(), note: new Map() }, ratingN: new Map(), rankDue: false }
   // Iteration 3rd: this person's life events under this seed (none unless MODE.life).
   const LIFE = MODE.life ? lifeOf(P.id, roll) : []
+  // J425: the natural layer, for a run with data sources (the persona types from voices.mjs).
+  const NX = MODE.natural && MODE.compose && !!data
+  const NB = MODE.nb ?? {}
+  const FP = NAT.FINGERPRINT[P.id]
+  const nx = { used: new Map(), q: new Map(), facts: [], teaser: null, lastBand: null, talk: 0, toks: new Map(), tok: 0, cue: null, lastWords: null }
+  const routine = routineOf(P)
+  const evening = P.id !== 'lina' && (routine.play >= 17 * 60 || routine.play < 4 * 60)
+  const dayFit = (bank) => { if (evening) return bank; const b = bank.filter((x) => !CO.EVENING_WORDS.test(typeof x === 'string' ? x : x.t)); return b.length ? b : bank }
+  const say1 = (bank, salt, vals) => CO.pick(dayFit(bank), P.id, nx.used, salt, (t) => (vals ? CO.fill(t, { flip: P.flip, ...vals }) : t))
+  /** A token the post-pass turns into what the coach says back to an answer (C1). */
+  const ackTok = (e) => { const k = ++nx.tok; nx.toks.set(k, e); return `\u0002${k}\u0002` }
   // Persona voice (J411 / U305, standing rule): with data sources (this run) the persona types from ./voices.mjs; the
   // control keeps Series A's two-line bank so it still equals iteration 2's control byte for byte. Same roll values,
   // so only words change; the note after a mood chip has its own roll key and changes no other roll.
@@ -269,7 +293,7 @@ function run(P, plan, playbook, data = null, lab = null) {
   const bankOf = (id, sent) => {
     const intent = INTENT_OF[id]
     if (!intent) throw new Error(`typed question ${id} has no intent`)
-    return intent === 'feel' ? V.typed[sent] : ANSWERS[P.id][intent][sent]
+    return intent === 'feel' ? (NX && NB.memoryFeel ? FEEL_MEMORY[P.id][sent] : V.typed[sent]) : ANSWERS[P.id][intent][sent]
   }
   const typedLine = (id, sent, r) => V ? pickLine(bankOf(id, sent), r, used) : P.bank.typed[sent][Math.floor(r * 2)]
   // U313 (J420, ./lengths.mjs): how long the message is. Mostly the short answer alone; sometimes a sentence or two more,
@@ -367,7 +391,16 @@ function run(P, plan, playbook, data = null, lab = null) {
             ? (said ? CK.EVENT_ACK[CK.pickLeast(CK.EVENT_ACK, st.used.ack, ch)] : `Your calendar looks full this week (${ev.what.toLowerCase()}), so today’s is a shorter one.`)
             : said ? `Got it. Today’s is shorter, ${minutes} min, and it can wait if it needs to.` : `Your calendar looks full this week (${ev.what.toLowerCase()}), so today’s is shorter: ${minutes} min.`)
           : `Got it. Your chapter will be here when you are.`
-        evLog.push({ id: 'EV', slot: 1, window: 'Before', agent: MODE.agent ? 'Insight agent' : AGENTS.FC, ui: 'say', text: ack, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: the coach answers what the person said.' }, sys: `life event ${ev.type} (${said ? 'told' : 'calendar'})${MODE.agent ? ` → Insight agent: ${before} → ${minutes} min` : ''}`, event: { type: ev.type, what: ev.what, label: ev.label, from: ev.from, to: ev.to, known: said ? 'told' : 'calendar' }, ...(said ? { said, userFirst: true } : {}) })
+        // J425 (C1): the coach says back what they told it, then what it did.
+        const natAck = NX && said ? (() => {
+          const base = said.split(/(?<=[.!?])\s+/)[0]
+          const head = EVENT_MSG[P.id]?.[ev.type]?.find((x) => said.startsWith(x)) ?? null
+          const add = head && said.length > head.length ? said.slice(head.length).replace(/^\.?\s+/, '') : null
+          const r = CO.reflectionOf(add) ?? CO.reflectionOf(head) ?? CO.reflectionOf(said)
+          const tail = ev.type === 'good' ? say1(CO.EVENT_GOOD, ch) : MODE.agent ? say1(CO.EVENT_PLAN, ch) : say1(CO.EVENT_GOOD, ch)
+          return CK.joinText(r ?? `${base.replace(/[.!?]$/, '')}.`, tail)
+        })() : null
+        evLog.push({ id: 'EV', slot: 1, window: 'Before', agent: MODE.agent ? 'Insight agent' : AGENTS.FC, ui: 'say', text: natAck ?? ack, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: the coach answers what the person said.' }, sys: `life event ${ev.type} (${said ? 'told' : 'calendar'})${MODE.agent ? ` → Insight agent: ${before} → ${minutes} min` : ''}`, event: { type: ev.type, what: ev.what, label: ev.label, from: ev.from, to: ev.to, known: said ? 'told' : 'calendar' }, ...(said ? { said, userFirst: true } : {}) })
       }
     }
     // The clash penalty stays a persona trait (Siti attends to nothing in the kids' bedtime); the brain's reminder time decides whether the reminder lands in it.
@@ -424,13 +457,13 @@ function run(P, plan, playbook, data = null, lab = null) {
     if (MODE.variety) {
       // A plan card on the first chapter and when a new stage starts (from the plan itself), and a weekly card from the
       // person's own connected sources once a journey week (example readings, simulated), before the chapter.
-      if (ch === 1 || (st.lastLayer && c.layer !== st.lastLayer)) log.push({ id: ch === 1 ? 'AI-plan' : 'AI-stage', slot: 1, window: 'Before', agent: AGENTS.AP, ui: 'plan', text: ch === 1 ? 'Here’s the plan I made for you.' : MODE.compose ? CK.STAGE_TEXT[c.layer] ?? `New stage from today: ${c.layer}.` : `New stage from today: ${c.layer}.`, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: `plan card (${ch === 1 ? 'start' : `stage ${c.layer}`})`, card: planCard(plan, ch === 1 ? null : c.layer) })
+      if (ch === 1 || (st.lastLayer && c.layer !== st.lastLayer)) log.push({ id: ch === 1 ? 'AI-plan' : 'AI-stage', slot: 1, window: 'Before', agent: AGENTS.AP, ui: 'plan', text: ch === 1 ? (NX ? CO.OPENER[P.id] : 'Here’s the plan I made for you.') : NX && CO.STAGE[c.layer] ? say1(CO.STAGE[c.layer], ch) : MODE.compose ? CK.STAGE_TEXT[c.layer] ?? `New stage from today: ${c.layer}.` : `New stage from today: ${c.layer}.`, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: `plan card (${ch === 1 ? 'start' : `stage ${c.layer}`})`, card: planCard(plan, ch === 1 ? null : c.layer) })
       const wk = Math.floor((c.day + st.day - 1) / 7) + 1
       if (data && wk > st.week && wk >= 2) {
         const wc = weeklyCard(data, c.day + st.day)
         const wasWeek = st.week
         if (wc) {
-          const we = { id: 'AI-week', slot: 1, window: 'Before', agent: AGENTS.SC, ui: 'data', text: MODE.compose ? CK.WEEK_INTRO[CK.pickLeast(CK.WEEK_INTRO, st.used.week, wk)] : 'Here’s your week.', akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: `weekly data card (week ${wk - 1})`, card: wc }
+          const we = { id: 'AI-week', slot: 1, window: 'Before', agent: AGENTS.SC, ui: 'data', text: NX ? say1(CO.WEEK_INTRO, wk) : MODE.compose ? CK.WEEK_INTRO[CK.pickLeast(CK.WEEK_INTRO, st.used.week, wk)] : 'Here’s your week.', akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: `weekly data card (week ${wk - 1})`, card: wc }
           log.push(we)
           // J423: a full turn makes the weekly card wait for the next chapter (the composer calls this).
           undo.set(we, () => { st.week = wasWeek })
@@ -439,14 +472,14 @@ function run(P, plan, playbook, data = null, lab = null) {
       }
     }
     st.lastLayer = c.layer
-    if (bd?.alreadyOk) log.push({ id: 'DS-ok', slot: 1, window: 'Before', agent: AGENTS.SC ?? 'State & Context', ui: 'say', text: MODE.compose ? CK.okText(bd.alreadyOk, st.used.ok, ch) : bd.alreadyOk, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement from the brain’s “I’m already ok” check.' }, sys: 'data already-ok', brain: 'already-ok' })
+    if (bd?.alreadyOk) log.push({ id: 'DS-ok', slot: 1, window: 'Before', agent: AGENTS.SC ?? 'State & Context', ui: 'say', text: NX ? say1(/^Your nights agree/.test(bd.alreadyOk) ? CO.OK_GOOD : /not enough readings/.test(bd.alreadyOk) ? (nx.lastBand !== null && nx.lastBand >= 2 ? CO.OK_SAID : CO.OK_NEUTRAL) : [bd.alreadyOk], ch) : MODE.compose ? CK.okText(bd.alreadyOk, st.used.ok, ch) : bd.alreadyOk, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement from the brain’s “I’m already ok” check.' }, sys: 'data already-ok', brain: 'already-ok' })
     if (bd?.missing) {
       // Missing data adds a typed ask (the brain's rule); the persona answers it by the existing typed-question rule.
       asks++
       const r = roll(`${P.id}|${ch}|missing`)
       const talkM = talkNow(evNow)
       const ok = r < talkM
-      const e = { id: 'DS-missing', slot: 1, window: 'Before', agent: 'State & Context', ui: 'typed', text: MODE.compose ? CK.MISSING_ASK[CK.pickLeast(CK.MISSING_ASK, st.used.missing, ch)] : bd.missing, akps: [], brain: 'missing' }
+      const e = { id: 'DS-missing', slot: 1, window: 'Before', agent: 'State & Context', ui: 'typed', text: NX ? say1(CO.MISSING_Q, ch) : MODE.compose ? CK.MISSING_ASK[CK.pickLeast(CK.MISSING_ASK, st.used.missing, ch)] : bd.missing, akps: [], brain: 'missing' }
       const ruleM = `typed question (data ask): answers if roll < talk ${talkM === P.talk ? P.talk : `${P.talk} × life event = ${talkM}`}`
       e.reply = ok ? { ...realTyped('DS-missing', sent, roll(`${P.id}|${ch}|missing|txt`), `${P.id}|${ch}|missing`, evNow), kind: 'typed', rule: ruleM, roll: r, thr: talkM } : { t: null, kind: 'none', rule: ruleM, roll: r, thr: talkM }
       e.sys = `data missing → typed ask → ${ok ? 'answered' : 'no reply'}`
@@ -481,7 +514,7 @@ function run(P, plan, playbook, data = null, lab = null) {
       let real = null
       if (ui === 'typed' && ok) { real = realTyped(a.id, sent, roll(`${P.id}|${ch}|${a.id}|txt`), `${P.id}|${ch}|${a.id}`, evNow); reply = real.t }
       else if (ok) real = lateOf(`${P.id}|${ch}|${a.id}`)
-      if (ui === 'chips' && ok) reply = opts[Math.floor(roll(`${P.id}|${ch}|${a.id}|opt`) * opts.length)]
+      if (ui === 'chips' && ok) reply = NX && NB.chipPref ? NAT.pickChip(opts, roll(`${P.id}|${ch}|${a.id}|opt`), NAT.CHIP_PREF[P.id]) : opts[Math.floor(roll(`${P.id}|${ch}|${a.id}|opt`) * opts.length)]
       if (sayMore && ok) {
         const r3 = roll(`${P.id}|${ch}|${a.id}|more`)
         if (r3 < P.talk) more = P.bank.typed[sent][Math.floor(roll(`${P.id}|${ch}|${a.id}|txt`) * 2)]
@@ -544,23 +577,61 @@ function run(P, plan, playbook, data = null, lab = null) {
     // bubbles and one question, one consent last, the branch following the answer; and its After window as one check-in
     // and the next morning's messages merged by priority (packed again once the steer is known, below).
     const composeActs = () => {
-      const R = CK.refOf({ flip: P.flip, minutes, kind: c.kind, playAt: routineOf(P).play })
+      const R = NX ? CO.chapterRef(P.id, P.flip, minutes, routine.play, c.kind) : CK.refOf({ flip: P.flip, minutes, kind: c.kind, playAt: routineOf(P).play })
       const vv = { ...v, When: R.When, when: R.when, badEvent: CK.BAD_EVENT[P.flip] ?? 'it' }
-      const txt = (id) => render(CK.CT[id] ?? T[id][2], vv, P.flip)
+      // J425: the natural words for a playbook line (questions, frames, the change sheet), daypart and register fitted.
+      const nv = NX ? { ...R, noun: R.noun, night: P.flip === 'sleep' ? 'night' : 'day', short: P.flip === 'sleep' ? 'short night' : 'rough day' } : null
+      const natTxt = (id) => {
+        const key = id === '021' && !evening ? '021d' : id === '041' && !evening ? '041d' : id === '051' && P.flip !== 'sleep' ? '051o' : id === '012' && !evening ? '012d' : id === '017' && !evening && P.flip === 'sleep' ? '017d' : id
+        const bank = id === '001' ? [FIRST_Q_OF()] : CO.CHIP_Q[key] ?? CO.TYPED_Q[key] ?? CO.FRAME[key] ?? CO.CHANGE[key]
+        if (!bank) return null
+        const b = id === '037' ? bank.filter((x) => !x.needs || (x.needs === 'cue' && (nx.cue || answers['036']))) : bank
+        return say1(b, ch, nv)
+      }
+      const FIRST_Q_OF = () => ({ t: CO.FIRST_Q[P.id], tone: 'any' })
+      const txt = (id) => (NX ? natTxt(id) : null) ?? render(CK.CT[id] ?? T[id][2], vv, P.flip)
       const mk = (a, text) => { const [ag, ui] = T[a.id]; return { id: a.id, slot: slotOf(a.id), window: a.window, agent: AGENTS[ag], ui, text, akps: [] } }
       const say = (e, sys) => { e.reply = { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }; e.sys = sys; return e }
       const answers = {}
       let prefix = null
       const take = (t) => { const x = prefix; prefix = null; return CK.joinText(x, t) }
       const contra = (id) => Object.entries(CK.CONTRA).some(([q, by]) => answers[q] && by[answers[q]]?.includes(id))
-      const alt = (id) => { const q = CK.DEPENDS[id]; const x = q && answers[q] ? CK.FRAME_BY_ANSWER[q]?.[answers[q]] : null; return x ? (/^\d{3}$/.test(x) ? txt(x) : x) : null }
+      const alt = (id) => {
+        const q = CK.DEPENDS[id]
+        const x = q && answers[q] ? CK.FRAME_BY_ANSWER[q]?.[answers[q]] : null
+        if (NX && x) {
+          // J425: the natural alternative for the person's answer (C5, C6), and "Nothing" eats into it (C5).
+          if (/^\d{3}$/.test(x)) return txt(x)
+          if (q === '046') return say1(CO.FRAME.bigger, ch, nv)
+          if (q === '061') return say1(CO.CHANGE['062n'], ch, nv)
+        }
+        if (NX && id === '042' && answers['041'] === 'Nothing') return `${say1(CO.NOTHING, ch, nv)} If you’d like a small change anyway, pick one, or keep it as is:`
+        return x ? (/^\d{3}$/.test(x) ? txt(x) : x) : null
+      }
       const salt = ch * 7 + P.id.length
       const dm = log.find((x) => x.id === 'DS-missing')
       let nQ = dm ? 1 : 0
       let stopped = !!dm && dm.reply.kind === 'none'
-      if (dm && !stopped) prefix = CK.ackOf(dm.reply.t, st.used.ack2, ch)
+      if (dm && !stopped) prefix = NX ? ackTok(dm) : CK.ackOf(dm.reply.t, st.used.ack2, ch)
       const before = acts.filter((a) => a.window === 'Before')
       const after = acts.filter((a) => a.window !== 'Before')
+      // J425 B4: a conversation-first chapter. Engaged today (roll below the person's own talk rate: persona reality,
+      // never the brain) and with something new to say: 2–4 exchanges in words before the playbook's steps. Not a
+      // playbook ask and not an engagement the brain scores (ui 'talk'); the coach's last reflection leads what follows.
+      if (NX && NB.convo && !stopped && roll(`${P.id}|${ch}|nxengage`) < P.talk) {
+        const threads = NAT.TALK[P.id] ?? []
+        const th = threads[nx.talk]
+        if (th) {
+          nx.talk++
+          const n = Math.min(th.length, 2 + Math.floor(roll(`${P.id}|${ch}|nxtalklen`) * 3))
+          for (let k = 0; k < n; k++) {
+            const x = th[k]
+            const lead = k === 0 ? take(x.q) : `${th[k - 1].r} ${x.q}`
+            log.push({ id: 'NX-talk', slot: 1, window: 'Before', agent: AGENTS.FC, ui: 'talk', text: lead, akps: [], reply: { t: x.a, kind: 'typed', rule: `conversation (B4): engaged today (roll < talk ${P.talk}); not a playbook ask, not scored` }, sys: `conversation ${k + 1} of ${n}` })
+          }
+          prefix = th[n - 1].r
+        }
+      }
       // Questions: in the playbook's order, at most two (a data ask counts), none after one goes unanswered, none that
       // contradicts an answer, none the person already answered (one left unanswered is asked once more at most).
       for (const a of before) {
@@ -572,6 +643,7 @@ function run(P, plan, playbook, data = null, lab = null) {
         // The first chapter's greeting goes on the plan card when there is one, so "Hi" comes first.
         const plan1 = a.id === '001' ? log.find((x) => x.id === 'AI-plan') : null
         if (plan1 && qt.startsWith(`Hi ${P.name}. `)) { plan1.text = `Hi ${P.name}. ${plan1.text}`; qt = qt.slice(`Hi ${P.name}. `.length) }
+        if (NX && plan1) plan1.text = CO.OPENER[P.id]
         const e = mk(a, take(qt))
         if (ui === 'chips') e.opts = T[a.id][3]
         askAct(a, e, ui, T[a.id][3], slotOf(a.id))
@@ -580,13 +652,13 @@ function run(P, plan, playbook, data = null, lab = null) {
         const ok = e.reply.kind !== 'none'
         st.asked.set(a.id, { n: (prior?.n ?? 0) + 1, answered: ok })
         if (!ok) stopped = true
-        else { answers[a.id] = e.reply.t; prefix = CK.ackOf(e.reply.t, st.used.ack2, ch + nQ) }
+        else { answers[a.id] = e.reply.t; prefix = NX ? ackTok(e) : CK.ackOf(e.reply.t, st.used.ack2, ch + nQ) }
       }
       // The framing line: the first that fits the answers; a line this person already had becomes a revisit line.
       const fa = before.find((a) => ['say', 'data'].includes(T[a.id][1]) && slotOf(a.id) <= 2 && !contra(a.id))
       let frame = null
       if (fa) {
-        if (st.frames.has(fa.id)) frame = say({ id: fa.id, slot: slotOf(fa.id), window: 'Before', agent: AGENTS.FC, ui: 'say', text: CK.revisitText(R, st.used.revisit, salt), akps: [] }, `revisit: ${fa.id} said before`)
+        if (st.frames.has(fa.id)) frame = say({ id: fa.id, slot: slotOf(fa.id), window: 'Before', agent: AGENTS.FC, ui: 'say', text: NX ? say1(CO.REVISIT, salt, nv) : CK.revisitText(R, st.used.revisit, salt), akps: [] }, `revisit: ${fa.id} said before`)
         else {
           frame = say(mk(fa, alt(fa.id) ?? txt(fa.id)), `${T[fa.id][1]} a${fa.id}`)
           if (frame.ui === 'data') { frame.card = card(st, planC, 'data', bd); if (frame.card?.brain) markShown(frame.card) }
@@ -594,7 +666,7 @@ function run(P, plan, playbook, data = null, lab = null) {
         }
       } else {
         // Nothing to frame and every question already asked: a chapter that repeats one the person has had.
-        if (m.repeat || nQ === 0) frame = say({ id: 'AI-revisit', slot: 2, window: 'Before', agent: AGENTS.FC, ui: 'say', text: CK.revisitText(R, st.used.revisit, salt), akps: [] }, 'revisit line')
+        if (m.repeat || nQ === 0) frame = say({ id: 'AI-revisit', slot: 2, window: 'Before', agent: AGENTS.FC, ui: 'say', text: NX ? say1(CO.REVISIT, salt, nv) : CK.revisitText(R, st.used.revisit, salt), akps: [] }, 'revisit line')
       }
       // The change sheet: one per chapter.
       const ca = stopped ? null : before.find((a) => T[a.id][1] === 'change')
@@ -608,7 +680,7 @@ function run(P, plan, playbook, data = null, lab = null) {
       const confirms = before.filter((a) => slotOf(a.id) === 3)
       const changeOpen = change && change.reply.kind === 'none'
       const asQ = !stopped && !changeOpen
-      const ce = mk(confirms[0], CK.consentText({ R, ch, asQuestion: asQ, used: st.used.consent, salt }))
+      const ce = mk(confirms[0], NX ? say1(ch === 1 ? (asQ ? CO.FIRST_CONSENT_Q : CO.FIRST_CONSENT_S) : asQ ? CO.CONSENT_Q : CO.CONSENT_S, salt, nv) : CK.consentText({ R, ch, asQuestion: asQ, used: st.used.consent, salt }))
       if (confirms.length > 1) ce.merged = confirms.slice(1).map((x) => x.id)
       ce.akps = akps.filter((k) => k.src !== 'ch1graph').map((k) => k.id ?? k.name)
       ce.sys = `confirm ch${ch} lead=${lead} min=${minutes} kind=${c.kind}${bd && bd.doseDown !== null ? ' (brain dose-down)' : ''}`
@@ -616,6 +688,12 @@ function run(P, plan, playbook, data = null, lab = null) {
       pl = playDecide()
       const first = pl.attempts[0]
       ce.reply = first.ok ? { t: 'Ready', kind: 'tap', rule: `play rule: ${pl.rule}`, roll: first.roll, thr: first.p } : { t: null, kind: 'none', rule: `play rule: ${pl.rule}`, roll: first.roll, thr: first.p }
+      if (NX && first.ok) {
+        ce.reply.consent = true
+        // J425 B2: the yes typed in the person's words at their rate (the same play roll decided it).
+        const Y = NAT.TYPED_YES[P.id]
+        if (NB.typedYes && Y && NAT.quota(nx.q, 'yes', Y.rate)) { ce.reply.t = pickLine(Y.lines, roll(`${P.id}|${ch}|nxyes`), used); ce.reply.kind = 'typed' }
+      }
       // The last turn: [frame, change] then [consent]; or [frame, consent]. A frame card does not fit beside an
       // unanswered question or an open change sheet, so it goes; a frame line joins the next bubble then.
       if (frame && frame.card && (stopped || changeOpen)) frame = null
@@ -655,6 +733,9 @@ function run(P, plan, playbook, data = null, lab = null) {
             e.format = fmt
             if (fmt !== 'number') e.opts = fmt === 'face' ? FACES : WORDS
           }
+          // J425 (C4): one neutral question; the format is the caption over the chips; the playbook's evaluative
+          // question ("Did the cue feel natural?") is dropped (option a of the spec).
+          if (NX) { e.text = say1(CO.CHECKIN, ch, nv); e.hint = CO.HINT[fmt ?? 'number'] }
           askAct(a, e, 'rating', T[a.id][3], slotOf(a.id), fmt)
           rating = e
           log.push(e)
@@ -662,9 +743,9 @@ function run(P, plan, playbook, data = null, lab = null) {
           const e = say(mk(a, txt(a.id)), `${ui} a${a.id}`)
           e.card = card(st, planC, ui, bd)
           // The card carries the brain's insight, so the line introduces that, not the person's check-ins.
-          if (e.card?.brain) { markShown(e.card); e.text = CK.INSIGHT_INTRO[CK.pickLeast(CK.INSIGHT_INTRO, st.used.insight, ch)] }
+          if (e.card?.brain) { markShown(e.card); e.text = NX ? say1(CO.INSIGHT_INTRO, ch, nv) : CK.INSIGHT_INTRO[CK.pickLeast(CK.INSIGHT_INTRO, st.used.insight, ch)] }
           log.push(e)
-        } else if (ui === 'flip') log.push(say(mk(a, txt(a.id)), `flip ${plan.flip} at ch${ch}`))
+        } else if (ui === 'flip') log.push(say(mk(a, NX ? say1([{ t: 'Your check-ins say you’ve made the shift you came for. These skills are yours now.', tone: 'any' }, { t: 'You’ve made the shift you came for. It’s yours.', tone: 'short' }, { t: 'Your check-ins say you’ve made the change you came for. These skills are yours to keep.', tone: 'warm' }], ch, nv) : txt(a.id)), `flip ${plan.flip} at ch${ch}`))
         else if (ui === 'chips') {
           const e = mk(a, txt(a.id))
           e.opts = T[a.id][3]
@@ -674,13 +755,15 @@ function run(P, plan, playbook, data = null, lab = null) {
       }
       const na = [...after].reverse().find((a) => T[a.id][1] === 'next')
       if (na && next && ch !== plan.flipChapter) {
-        const e = say(mk(na, txt(na.id)), `queue ch${v.nch} lead=${v.nlead} min=${v.nmin}`)
+        const e = say(mk(na, NX ? '\u0001' : txt(na.id)), `queue ch${v.nch} lead=${v.nlead} min=${v.nmin}`)
+        // J425 (C9): the "next" line is said as the next chapter's opener, never alone the next morning.
+        if (NX) { e.tease = na.id; nx.teaseNow = na.id }
         e.akps = [plan.leadAkps[next.lead]?.id ?? next.lead]
         const others = after.filter((a) => T[a.id][1] === 'next' && a.id !== na.id).map((a) => a.id)
         if (others.length) e.merged = others
         log.push(e)
       }
-      const ab = rating && rating.reply.kind !== 'none' && rating.checkin ? CK.noteAck(rating.reply.t, rating.checkin.after - rating.checkin.before, st.used.note, ch) : null
+      const ab = rating && rating.reply.kind !== 'none' && rating.checkin ? (NX ? (rating.reply.t.includes(' · ') ? ackTok(rating) : null) : CK.noteAck(rating.reply.t, rating.checkin.after - rating.checkin.before, st.used.note, ch)) : null
       if (ab) log.splice(log.indexOf(rating) + 1, 0, say({ id: 'AI-answer', slot: 4, window: 'After', agent: AGENTS.FC, ui: 'say', text: ab, akps: [] }, 'answers what the person wrote with their check-in'))
     }
     // Turns of the Before window: a turn ends with an answered question; a message the person wrote first starts one.
@@ -800,7 +883,7 @@ function run(P, plan, playbook, data = null, lab = null) {
       let real = null
       if (ui === 'typed' && ok) { real = realTyped(a.id, sent, roll(`${P.id}|${ch}|${a.id}|txt`), `${P.id}|${ch}|${a.id}`, evNow); reply = real.t }
       else if (ok) real = lateOf(`${P.id}|${ch}|${a.id}`)
-      if (ui === 'chips' && ok) reply = opts[Math.floor(roll(`${P.id}|${ch}|${a.id}|opt`) * opts.length)]
+      if (ui === 'chips' && ok) reply = NX && NB.chipPref ? NAT.pickChip(opts, roll(`${P.id}|${ch}|${a.id}|opt`), NAT.CHIP_PREF[P.id]) : opts[Math.floor(roll(`${P.id}|${ch}|${a.id}|opt`) * opts.length)]
       if (sayMore && ok) {
         const r3 = roll(`${P.id}|${ch}|${a.id}|more`)
         if (r3 < P.talk) more = P.bank.typed[sent][Math.floor(roll(`${P.id}|${ch}|${a.id}|txt`) * 2)]
@@ -867,7 +950,7 @@ function run(P, plan, playbook, data = null, lab = null) {
       for (const i of bd.insights) if (!fresh.includes(i)) held.push(i.rule)
       if (MODE.agent) { for (const i of fresh) agentActs.push({ action: 'card', rule: i.rule, why: st.shown.has(i.rule) ? 'changed since it was last shown' : 'new' }); for (const r of held) agentActs.push({ action: 'hold', rule: r, why: 'shown before and unchanged' }) }
       if (fresh.length) {
-        const e = { id: 'DS-insight', slot: 4, window: 'After', agent: MODE.agent ? 'Insight agent' : AGENTS.FE, ui: 'insight', text: MODE.compose ? CK.INSIGHT_INTRO[CK.pickLeast(CK.INSIGHT_INTRO, st.used.insight, ch)] : 'Something your data shows:', akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: MODE.once ? `data insight → card (Iteration 3rd: new or changed only${held.length ? `; held ${held.join(', ')}` : ''})` : 'data insight → card (Iteration 2nd: every new insight on a card)', brain: 'insight' }
+        const e = { id: 'DS-insight', slot: 4, window: 'After', agent: MODE.agent ? 'Insight agent' : AGENTS.FE, ui: 'insight', text: NX ? say1(CO.INSIGHT_INTRO, ch + 3) : MODE.compose ? CK.INSIGHT_INTRO[CK.pickLeast(CK.INSIGHT_INTRO, st.used.insight, ch)] : 'Something your data shows:', akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: MODE.once ? `data insight → card (Iteration 3rd: new or changed only${held.length ? `; held ${held.join(', ')}` : ''})` : 'data insight → card (Iteration 2nd: every new insight on a card)', brain: 'insight' }
         e.card = { kind: 'insight', lines: fresh.map((i) => i.text), brain: fresh.map((i) => ({ rule: i.rule, trigger: i.triggerLabel, sources: i.sources })), ...(MODE.variety ? { title: titleOf(fresh[0].rule) } : {}) }
         markShown(e.card)
         // J423: with the composer the card comes after the check-in (the next morning), not before it.
@@ -881,7 +964,7 @@ function run(P, plan, playbook, data = null, lab = null) {
       if (rankRows(cb.rows).length >= 2) {
         st.ranked = st.history.length
         st.rankDue = false
-        log.push({ id: 'AI-rank', slot: 4, window: 'After', agent: AGENTS.FE, ui: 'insight', text: 'From your own check-ins so far:', akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: `ranking card after ${st.history.length} check-ins`, card: { ...cb, rows: rankRows(cb.rows), kind: 'ranking', title: 'What helps you most' } })
+        log.push({ id: 'AI-rank', slot: 4, window: 'After', agent: AGENTS.FE, ui: 'insight', text: NX ? say1(CO.RANK_INTRO, ch) : 'From your own check-ins so far:', akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: `ranking card after ${st.history.length} check-ins`, card: { ...cb, rows: rankRows(cb.rows), kind: 'ranking', title: 'What helps you most' } })
       }
     }
     // ASSUMPTION A-card (MODE.cardEffect only): what the person saw this chapter sets next chapter's nudge.
@@ -930,12 +1013,14 @@ function run(P, plan, playbook, data = null, lab = null) {
       let ab = null
       for (const e of log) {
         if (ab && e.text.startsWith(ab)) e.answersBack = true
-        ab = e.reply && e.reply.kind !== 'n/a' && e.reply.kind !== 'none' ? CK.answerBack(e.reply.t) : null
+        ab = e.reply && e.reply.kind !== 'n/a' && e.reply.kind !== 'none' && e.ui !== 'confirm' ? (NX ? CO.answerBack(e.reply.t) : CK.answerBack(e.reply.t)) : null
       }
     }
     const reminders = pl.attempts.slice(1).map((x, i) => ({ agent: AGENTS.RM, text: morning ? `No rush. It’s here when you’re ready. (sent at 08:00, day ${x.day})` : bd ? `Your chapter is waiting whenever you are. (sent at ${hhmm(remAt)}, day ${x.day})` : P.clash ? `Your chapter is waiting whenever you are. (sent at 21:00, day ${x.day})` : `Your chapter is waiting whenever you are. (day ${x.day})`, day: x.day, n: i + 1 }))
-    const asked = log.filter((x) => x.reply && x.reply.kind !== 'n/a')
+    const asked = log.filter((x) => x.reply && x.reply.kind !== 'n/a' && x.ui !== 'talk')
     const answered = asked.filter((x) => x.reply.kind !== 'none')
+    // J425: the natural layer's post-pass (words and timing only; every roll above is already spent).
+    if (NX) naturalize({ log, reminders, steerOut, pl, end, next, evNow, minutes, kind: c.kind, layer: c.layer })
     const boTitle = [...new Set(group.map((g) => BO.find((x) => x.chapter === g).chapterTitle))].join(' + ')
     const dataOut = bd ? { day: bd.day, date: bd.date, used: bd.used, ignored: bd.ignored, decisions: bd.decisions.map((x) => {
       if (x.type === 'insight') {
