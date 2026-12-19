@@ -17,6 +17,7 @@ import { thread, type SimData } from './simulation'
 import { routineOf, stampChapter } from './timeline'
 import { VALIDITY } from './validity'
 import { clockAt, toItems, withBuilds } from './toThread'
+import { akps } from '../akps'
 
 interface Lint {
   counts: Record<string, number>
@@ -25,13 +26,20 @@ interface Lint {
   aiBubbles: number
   failed: number
 }
+interface NLint {
+  checks: Record<string, { value: number | string; n?: number; pass: boolean; info?: string }>
+  examples: Record<string, string[]>
+  failed: number
+}
 interface Gate {
   CHECKS: Record<string, string>
+  NCHECKS: Record<string, string>
   lintRun: (d: SimData, h: unknown) => Lint
+  lintNatural: (d: SimData, h: unknown) => NLint
 }
 const gatePath = pathToFileURL(resolve(__dirname, '../../../../docs/simulation/board/series-b/audit/naturalness.mjs')).href
 const load = async () => (await import(/* @vite-ignore */ gatePath)) as Gate
-const helpers = { thread, withBuilds, toItems, clockAt, stampChapter, routineOf }
+const helpers = { thread, withBuilds, toItems, clockAt, stampChapter, routineOf, akpNames: [...new Set(akps().map((a) => a.name))] }
 const RUNS: [string, SimData][] = [
   ['Iteration 1st', d1 as unknown as SimData],
   ['Iteration 2nd', d2 as unknown as SimData],
@@ -48,6 +56,16 @@ describe('naturalness gate', () => {
       expect(failing).toEqual([])
       expect(res.turns).toBeGreaterThan(300)
     }, 60_000)
+  }
+
+  // J425: N1–N28, a person texting a coach that listens (docs/simulation/board/series-b/NATURALNESS-RESEARCH.md §8).
+  for (const [name, d] of RUNS) {
+    it(`${name}: N1–N28 pass`, async () => {
+      const { lintNatural, NCHECKS } = await load()
+      const res = lintNatural(d, helpers)
+      const failing = Object.entries(res.checks).filter(([, v]) => !v.pass).map(([k, v]) => `${k} (${NCHECKS[k]}): ${v.value}${v.info ? ` [${v.info}]` : ''}\n  ${res.examples[k].join('\n  ')}`)
+      expect(failing).toEqual([])
+    }, 120_000)
   }
 
   it('the Loop & math validity line quotes the gate', async () => {

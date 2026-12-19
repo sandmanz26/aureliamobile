@@ -1,0 +1,53 @@
+// Phase A proof (J425): the naturalness layer changes words and timing only. Every simulation file is reduced to what
+// is NOT text or time (plays, check-in values, answers taken or not, chip picks, swaps, outcomes, uplift, goal score,
+// Brier, seeds, verdict inputs, power, cost) and compared byte for byte with a saved copy of the files before.
+// The J420 method (strip and compare), written before the naturalness layer was built.
+//
+//   node docs/simulation/board/series-b/audit/strip-compare.mjs <dir with the files before>
+//
+// Stripped: every message text (Aurelia's and the person's), the person's display parts, latency and typing stamps,
+// chip captions, reminder bodies, card intros and labels, statements (messages nobody answers: they carry no roll),
+// the composer's merge bookkeeping, and the persona voice brief. Kept: every log entry that asks something (its id,
+// kind, roll, threshold, answer kind, check-in, swap, trial, sheet picks), every chapter's play, steer change, data
+// decisions, life events, agent actions, choice, and every number in the iteration, variant and power files.
+import { readFileSync, readdirSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const root = resolve(here, '../../../../..')
+const DROP = new Set(['text', 'said', 'parts', 'lat', 'bc', 'hint', 'say', 'label', 'voice', 'merged', 'folded', 'nx', 'quiet', 'sys', 'core', 'len', 'base', 'consent'])
+const ASK_KEYS = ['id', 'ui', 'slot', 'window', 'reply', 'checkin', 'swap', 'trial', 'sheet', 'offer', 'brain', 'format']
+function strip(x, key = '') {
+  if (Array.isArray(x)) {
+    if (key === 'log') return x.filter((e) => e && e.reply && e.reply.kind !== 'n/a').map((e) => strip(Object.fromEntries(ASK_KEYS.filter((k) => k in e).map((k) => [k, e[k]])), 'entry'))
+    if (key === 'reminders') return x.map((r) => ({ day: r.day, n: r.n, agent: r.agent, at: /sent at ([\d:]+)/.exec(r.text)?.[1] ?? null }))
+    return x.map((v) => strip(v))
+  }
+  if (x && typeof x === 'object') {
+    const out = {}
+    for (const [k, v] of Object.entries(x)) {
+      if (DROP.has(k)) continue
+      if (k === 'reply' && v && typeof v === 'object') { const { t, late, ...rest } = v; out.reply = strip({ ...rest, answered: t !== null && t !== undefined }); continue }
+      if (k === 'steer' && v && typeof v === 'object') { const { sentence, ...rest } = v; out.steer = strip({ ...rest, referral: v.change === 'referral' ? sentence : undefined }); continue }
+      out[k] = strip(v, k)
+    }
+    return out
+  }
+  return x
+}
+const before = process.argv[2]
+if (!before) { console.error('usage: strip-compare.mjs <dir with the files before>'); process.exit(2) }
+const dir = resolve(root, 'src/admin/data/simulation')
+const files = readdirSync(before).filter((f) => /^seriesB-.*\.json$/.test(f))
+let bad = 0
+for (const f of files) {
+  const a = JSON.stringify(strip(JSON.parse(readFileSync(resolve(before, f), 'utf8'))))
+  const b = JSON.stringify(strip(JSON.parse(readFileSync(resolve(dir, f), 'utf8'))))
+  if (a === b) { console.log(`identical  ${f}  (${a.length} bytes after stripping)`); continue }
+  bad++
+  let i = 0
+  while (i < a.length && a[i] === b[i]) i++
+  console.log(`DIFFERS    ${f}  at byte ${i}:\n  before …${a.slice(Math.max(0, i - 160), i + 120)}\n  after  …${b.slice(Math.max(0, i - 160), i + 120)}`)
+}
+process.exit(bad ? 1 : 0)

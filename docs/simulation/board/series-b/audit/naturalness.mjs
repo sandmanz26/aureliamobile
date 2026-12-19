@@ -218,6 +218,491 @@ export function turnsOf(d, h) {
   return out
 }
 
+/* ============================================================================================================
+ * N1–N28 (J425): does it read like a real person texting a coach that listens? Written from the deep-research spec
+ * (docs/simulation/board/series-b/NATURALNESS-RESEARCH.md §8) BEFORE the fix, run on the files as they were (it fails),
+ * and kept as the standing gate beside the J423 checks. Everything is measured on the phone thread the board builds
+ * (thread → withBuilds → stampChapter → toItems), from the words a person would read. The tables below (stock
+ * acknowledgements, chip questions, style profiles, typing speeds, deflections) are this gate's own copies, written
+ * apart from the generator, so the composer does not grade itself.
+ * ============================================================================================================ */
+export const NCHECKS = {
+  N1: 'Cross-persona templates: share of Aurelia sentences whose template is used with 5+ of the 10 people (≤ 25%)',
+  N2: 'Sentence variety: distinct templates ÷ Aurelia sentences (≥ 0.45)',
+  N3: 'Reflection: after a persona message of 6+ words (2+ content words), the next Aurelia bubble reuses one of its content words (≥ 85%)',
+  N4: 'Content-free acknowledgement (“Noted.”, “Thanks for telling me…”) right after a message of 6+ words (0)',
+  N5: 'Memory: every cue, boundary or told life event with 3+ later chapters is called back within the next 5 chapters; at most one callback a chapter',
+  N6: 'Check-in coherence: a yes/no or what/which question, or a leading word (steadier, lighter, better…), in a check-in (0)',
+  N7: 'Chips fit the question: every chip set is offered with a question each chip answers (0)',
+  N8: 'Presupposition: a statement that assumes an answer nobody gave (a cue, feeling ok, the bigger picture, parked thoughts) (0)',
+  N9: 'Dawn monologue: a later Aurelia turn after the chapter with no card, no question, no reply to the person (0)',
+  N10: 'Hard-day shape: after a low check-in or a bad event, a stage celebration or teaser in the next turn, or a card on the bubble right after a vent (0)',
+  N11: 'Safety bridge: a referral after the person wrote words has exactly one bridge bubble reusing their words; the referral text is the rule’s, byte for byte (0)',
+  N12: 'Reflections ÷ questions in the coach’s turns that answer a message of 6+ words (≥ 1.0)',
+  N13: 'Register: median words per Aurelia bubble within each person’s cap; Sofia, Lina, Siti get fewer words than Ken, Hana',
+  N14: 'Daypart: “evening”, “tonight”, “bed”, “wind-down” said in a chapter that is not played in the evening (0)',
+  N15: 'Internal names: a catalogue practice name in speech, the chapter card or the played notice (0)',
+  N16: 'Latency spread: share of replies at the single most common delay (≤ 30%)',
+  N17: 'Typing time: a persona message that arrives faster than its words at that person’s typing speed (0)',
+  N18: 'Preferred replies come faster: median delay of a yes or a chip tap < median delay of a no or a deflection',
+  N19: '“Ready” share: the literal word “Ready” ÷ persona messages (≤ 12%)',
+  N20: 'Fingerprint fidelity: each person’s case and end punctuation match their profile in 80–98% of typed bubbles (8+)',
+  N21: 'Distinctiveness: who wrote a typed bubble, from character 3-grams and style alone, leave-one-out (≥ 70%)',
+  N22: 'Initiation: persona-first messages per active person-week in 0.5–1.0; at least 40% not about a life event',
+  N23: 'Splits: 25%+ of longer messages from split-prone people arrive as 2+ bubbles; none for Ken, Tomás, Arjun',
+  N24: 'Repair: every person who makes typos and sends 10+ typed bubbles fixes one visibly at least once',
+  N25: 'Literalness: typed answers that are only the literal answer in 60–90%',
+  N26: 'Note vs chip: a note whose sense contradicts the before → now it is sent with (0)',
+  N27: 'Persona false memory: “like I said” with nothing said before (0)',
+  N28: 'Reminder variety: the most frequent reminder text ÷ reminders (≤ 30%)',
+}
+/** Checks that fail on any finding; the others fail outside their band. */
+export const NZERO = ['N4', 'N6', 'N7', 'N8', 'N9', 'N10', 'N11', 'N14', 'N15', 'N17', 'N26', 'N27']
+export const NTHRESH = { N1: 0.25, N2: 0.45, N3: 0.85, N12: 1.0, N16: 0.3, N19: 0.12, N20: [0.8, 0.98], N21: 0.7, N22: [0.5, 1.0], N22share: 0.4, N23: 0.25, N25: [0.6, 0.9], N28: 0.3 }
+const NAMES = ['Maya', 'Tomás', 'Siti', 'Ken', 'Lina', 'Arjun', 'Sofia', 'Budi', 'Grace', 'Hana']
+const STOP = new Set(('a an the and or but if so to of in on at by for with from up out off as is am are was were be been being it its it’s its i i’m im i’ve ive i’d id me my mine you your you’re youre we our they them their he she him her his hers this that these those there here then than too very just really '
+  + 'not no yes do does did done doing have has had having get got go went going will would can could should may might must about into over after before again once only also even still all any some more most much many each other such own same what which who whom when where why how '
+  + 'like one two three four five six seven eight nine ten bit lot thing things kind sort way time day days night nights week today tonight morning evening afternoon now well okay ok yeah yep maybe sure think feel felt know make made say said tell told want wanted need let lets let’s '
+  + 'don’t dont didn’t didnt can’t cant isn’t isnt wasn’t wasnt it’ll ill that’s thats there’s theres what’s whats tbh idk lol haha though').split(/\s+/))
+const stemOf = (w) => { let x = w.toLowerCase().replace(/[’']/g, '').replace(/[^a-zà-ÿ]/g, ''); if (x.length > 5) x = x.replace(/(ing|ed|es|ly|s)$/, ''); return x.slice(0, 6) }
+/** Content words: letters only, 3+ characters, not on the stop list (time words included there). */
+export const contentStems = (t) => [...new Set((t ?? '').split(/\s+/).map((w) => w.toLowerCase().replace(/^[^a-zà-ÿ’']+|[^a-zà-ÿ’']+$/g, '')).filter((w) => w.length >= 3 && !STOP.has(w)).map(stemOf).filter((x) => x.length >= 3))]
+const wordsN = (t) => (t ?? '').trim().split(/\s+/).filter((w) => /[a-z0-9]/i.test(w)).length
+/** A stock acknowledgement (this gate's own list). */
+const STOCK = /^(okay|ok|got it|thanks|thank you|noted|makes sense|right|good to know|good to hear|glad|nice that|i hear you|that sounds like a lot|that.s a lot|understood|sorry it didn.t)\b/i
+/** N7: each chip set and the question form its chips answer (this gate's own table). */
+const CHIP_Q = [
+  { chips: 'Body|Both|Thoughts', q: /\bbody\b.*\bor\b.*\b(thoughts|head|mind)\b/i },
+  { chips: 'Chest|Jaw|Shoulders|Stomach', q: /\bwhere\b/i },
+  { chips: 'Both|Clock|Neither|Tomorrow', q: /\bclock\b.*\bor\b.*\btomorrow|\btomorrow\b.*\bor\b.*\bclock\b/i },
+  { chips: 'Family|Screens|Thoughts|Work', q: /\b(what|which)\b.*\b(most|usually|mostly)\b/i },
+  { chips: 'Dim lights|Open Aurelia|Tea|Wash up', q: /\b(what|which)\b.*\bcue\b/i },
+  { chips: 'Family|Late tasks|Nothing|Scrolling', q: /\b(what|which)\b.*\b(eats|squeezes|gets in the way|cuts into)\b.*\bmost\b|\bif anything\b/i },
+  { chips: 'One rough one|The bigger picture', q: /\bone rough\b.*\bor\b.*\bbigger picture\b/i },
+  { chips: 'Check the time|Phone|Tense up|Try harder', q: /\bwhat\b.*\b(first|usually)\b/i },
+  { chips: 'Caffeine timing|Morning light|Movement', q: /\b(which|what)\b.*\b(could|might)\b/i },
+  { chips: 'Busy|Calm|Normal', q: /\bbusy\b.*\bnormal\b.*\bcalm\b|\bbusy\b.*\bcalm\b|\bhow\b.*\b(day|today)\b/i },
+  { chips: 'The boundary|The chapter|The cue', q: /\bwhich\b.*\b(easiest|keep)\b/i },
+  { chips: 'Body|Mood|Not sure|Thoughts', q: /\b(what|where)\b.*\b(first|earliest)\b/i },
+  { chips: 'Fewer prompts|Same as now|Silence at the end', q: /\b(fewer prompts|same as now|silence)\b|\bhow would you like\b/i },
+  { chips: 'Park them|Still hard|Write them down', q: /\bhow\b.*\b(worries|tomorrow)\b/i },
+  { chips: 'Carry on|Catch up|Worry about it', q: /\bwhat do you (usually )?do\b/i },
+  { chips: 'Commute|Home|Not yet|Work', q: /\bwhere\b.*\b(else|help)\b/i },
+  { chips: 'Light version|New goal', q: /\blight(er)? version\b.*\bor\b.*\bnew goal\b/i },
+  { chips: 'Not now|Ready', q: /\?\s*$/ },
+]
+const DEFLECTION = /^(idk|dunno|no idea|not sure|pass|skip|none|nope|no\b|nah|can.t think|cant think|don.t have|dont have|haven.t got|i am not sure|i could not|hard to|let me think|ask me later|not now|next q|meh|no clue|nothing|i will think|i cannot|i do not think|doesn.t|doesnt|not really|can.t\.|no\.)/i
+const NEG_NOTE = /\b(worse|nope|nah|not really|didn.t|didnt|heavy|heavier|still (wired|loud|lonely|sad|worried|buzzing)|too (tired|wired|busy)|not today|did not lift|no\b)|:\(/i
+const NEU_NOTE = /\b(same|no change|no diff|no real change|about the same|much as before|neither|so so|so-so|flat|neutral|unclear|hard to (say|tell)|can.t (say|tell)|not sure|dunno|idk|meh|eh\b|hm+\b)/i
+const POS_NOTE = /\b(better|lighter|easier|calmer|quieter|warmer|nicer|brighter|clearer|looser|helped|good|yes|yeah|a bit|a little|kinda|somewhat|slightly|less wired|fine)\b|:\)/i
+const FACE_BAND = { '😣': 0, '😕': 1, '😐': 2, '🙂': 3, '😄': 4 }
+const WORD_BAND = { rough: 0, low: 1, ok: 2, good: 3, great: 4 }
+const bandOfShown = (x) => { const t = x.trim(); if (t in FACE_BAND) return FACE_BAND[t]; if (t in WORD_BAND) return WORD_BAND[t]; if (/^\d+$/.test(t)) { const v = Number(t); return v <= 2 ? 0 : v <= 4 ? 1 : v <= 6 ? 2 : v <= 8 ? 3 : 4 } return null }
+/** A check-in chip: "😕 → 😐" (optionally with a note after " · "). */
+const chipOf = (t) => { const m = /^(\S+) → (\S+)(?: · (.*))?$/s.exec(t ?? ''); if (!m) return null; const b = bandOfShown(m[1]), a = bandOfShown(m[2]); return b === null || a === null ? null : { b, a, note: m[3] ?? null } }
+/** N17: typing speed by age (words a minute; mobile typing ~36 wpm, slower with age: Palin et al. 2019). Gate's own. */
+const wpmOf = (age) => (age < 30 ? 42 : age < 40 ? 38 : age < 50 ? 34 : age < 60 ? 30 : 26)
+/** N20: each person's written profile (VOICES.profile), this gate's own reading: lowercase or not; ends with a stop or not (null: not judged). */
+const PROFILE = { maya: { lower: true, stop: false }, tomas: { lower: false, stop: true }, siti: { lower: true, stop: false }, ken: { lower: false, stop: true }, lina: { lower: true, stop: false }, arjun: { lower: false, stop: true }, sofia: { lower: true, stop: false }, budi: { lower: true, stop: false }, grace: { lower: false, stop: true }, hana: { lower: false, stop: null } }
+const SPLITTERS = new Set(['maya', 'siti', 'lina', 'budi', 'hana'])
+const NO_SPLIT = new Set(['ken', 'tomas', 'arjun'])
+const TYPOS = new Set(['maya', 'siti', 'lina', 'budi', 'hana'])
+const REGISTER_MAX = { sofia: 10, lina: 12, siti: 12, tomas: 14, arjun: 18, maya: 16, budi: 14, grace: 14, hana: 20, ken: 24 }
+const REFERRAL = new Set(['Your check-ins have stayed low, so we’ve paused the plan and suggest talking to a doctor or therapist; the chapters will be here alongside.', 'What you wrote matters more than the next chapter, so the plan pauses and the helplines are here now.'])
+const BRIDGE_BAD = /\b(but|at least|i understand|i know how you feel|you.ll be (fine|ok)|will be (fine|ok)|could be worse)\b/i
+const STAGEY = /\b(stage done|new stage|first stage|habit stage|well done|great job|brilliant|celebrat)/i
+const TEASER = /(^|[.?]\s+)(next[:,]|next is|next time|next one|the next one|that.s next|tomorrow.s is)|\bnext\b.*\b(is|moves|turns|takes|locks)\b/i
+const DAYPART = /\b(evening|evenings|tonight|tonight’s|tonight's|bed|bedtime|wind-down)\b/i
+const LAUGH = /\b(lol|haha|hehe|ha)\b/i
+const EMOJI = /\p{Extended_Pictographic}|:\)|:\(|:\//u
+const median = (xs) => { if (!xs.length) return null; const s = [...xs].sort((a, b) => a - b); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2 }
+const sentencesOf = (t) => (t ?? '').split(/(?<=[.?!:])\s+/).map((x) => x.trim()).filter((x) => /[a-z]/i.test(x))
+const templateOf = (s) => s.toLowerCase().replace(/\d+/g, 'N').replace(new RegExp(`\\b(${NAMES.join('|').toLowerCase()})\\b`, 'g'), 'NAME').replace(/\b(tonight|this evening|this afternoon|this morning|today|evening|afternoon|morning)(’s|'s)?\b/g, 'WHEN').replace(/\b(wind-down|reset|breather|session|chapter)s?\b/g, 'NOUN').replace(/\s+/g, ' ').trim()
+const isRepair = (t, prev) => /^\*\S/.test(t) || /^(i mean|i meant|wait no|sorry,? i meant)\b/i.test(t) || (prev && lev(t, prev) <= 2 && t !== prev)
+function lev(a, b) { if (Math.abs(a.length - b.length) > 2) return 9; const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length] }
+
+/**
+ * Lint one iteration file for N1–N28. `h` = lintRun's helpers plus `akpNames` (catalogue practice names, optional).
+ * Returns { checks: { id: { value, n, pass, findings } }, examples, failed } where failed counts failing checks.
+ */
+export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
+  const ex = Object.fromEntries(Object.keys(NCHECKS).map((k) => [k, []]))
+  const cnt = Object.fromEntries(Object.keys(NCHECKS).map((k) => [k, 0]))
+  const hit = (k, where, what) => { cnt[k]++; if (ex[k].length < examplesPerCheck) ex[k].push(`${where}: ${what}`) }
+  const tplPeople = new Map(), tplN = new Map()
+  let sentN = 0
+  let n3 = 0, n3ok = 0, n12R = 0, n12Q = 0, globalQ = 0
+  const delays = [], pref = [], dispref = []
+  let personaMsgs = 0, ready = 0
+  const typedTexts = []
+  let initN = 0, initNonEvent = 0, weeks = 0
+  let splitElig = 0, splitDone = 0
+  let litN = 0, litOk = 0
+  const reminders = new Map()
+  let remN = 0
+  const bubbleWords = {}
+  const names = (h.akpNames ?? []).filter((x) => x && x.length >= 4)
+  // Practice names as the catalogue writes them (Title Case): a multi-word name anywhere, a one-word name capitalised
+  // inside a sentence (so “calmness” the word is not “Calmness” the practice).
+  const multi = names.filter((x) => /\s/.test(x) && /^[A-Z]/.test(x))
+  const single = new Set(names.filter((x) => !/\s/.test(x)))
+  const nameIn = (t) => { const m = multi.find((x) => t.includes(x)); if (m) return m; for (const s of sentencesOf(t)) for (const w of s.split(/\s+/).slice(1)) { const c = w.replace(/[^A-Za-zÀ-ÿ-]/g, ''); if (single.has(c)) return c } return null }
+  for (const p of d.personas) {
+    const wpm = wpmOf(p.age ?? 40)
+    const r = h.routineOf(p)
+    const facts = []
+    const typedBubbles = []
+    let repairs = 0
+    const wk = new Set()
+    bubbleWords[p.id] = []
+    let lastCheckinBand = null
+    let cueGiven = false
+    p.chapters.forEach((c, ci) => {
+      const where = `${p.id} ch ${c.n}`
+      const steps = h.withBuilds(c, h.thread(p, c))
+      const stamps = h.stampChapter(p, c, steps)
+      const items = h.toItems(p, c, steps, steps.length, false, stamps)
+      wk.add(Math.floor(((c.play.attempts[0]?.day ?? c.brain.day) - 1) / 7))
+      const A = (i) => (stamps[i] ? (stamps[i].day - 1) * 1440 + stamps[i].at : null)
+      const pi = steps.findIndex((s) => s.k === 'player')
+      const playAt = pi >= 0 && steps[pi].ok && stamps[pi] ? stamps[pi].at : r.play
+      const evening = playAt >= 17 * 60 || playAt < 4 * 60
+      const textOf = (s) => (s.k === 'ai' ? s.e.text : s.k === 'steer' ? s.text : s.k === 'user' ? s.text : '')
+      // bursts of persona messages
+      const bursts = []
+      for (let i = 0; i < steps.length; i++) {
+        const s = steps[i]
+        if (s.k !== 'user') continue
+        const prevBurst = bursts.at(-1)
+        if (prevBurst && prevBurst.end === i - 1) { prevBurst.idx.push(i); prevBurst.end = i; continue }
+        bursts.push({ idx: [i], start: i, end: i })
+      }
+      for (const b of bursts) {
+        const parts = b.idx.map((i) => steps[i])
+        const prevAi = (() => { for (let j = b.start - 1; j >= 0; j--) { if (steps[j].k === 'silent') continue; return steps[j] } return null })()
+        const nextAiI = steps.findIndex((s, j) => j > b.end && (s.k === 'ai' || s.k === 'steer'))
+        const first = parts[0]
+        const ch = chipOf(first.text)
+        const isRating = prevAi?.k === 'ai' && prevAi.e.ui === 'rating'
+        const userFirst = steps[b.end + 1]?.k === 'ai' && steps[b.end + 1].e.userFirst
+        const bc = parts.every((x) => x.bc)
+        // the words of the burst
+        let words = []
+        parts.forEach((x, k) => {
+          if (k === 0 && ch) { if (ch.note) words.push(ch.note) }
+          else if (k === 0 && x.kind === 'tap' && !userFirst) { /* a chip label */ }
+          else words.push(x.text)
+        })
+        const wtext = words.join(' ')
+        b.words = wtext
+        b.wn = wordsN(wtext)
+        b.userFirst = userFirst
+        personaMsgs++
+        if (parts.length === 1 && first.text === 'Ready') ready++
+        // N26 note vs chip
+        if (ch) {
+          lastCheckinBand = ch.a
+          const note = parts.slice(1).length ? parts.slice(1).map((x) => x.text).join(' ') : ch.note
+          if (note) {
+            const dir = Math.sign(ch.a - ch.b)
+            const sense = NEU_NOTE.test(note) && !/\b(better|worse)\b/i.test(note) ? 0 : NEG_NOTE.test(note) ? -1 : POS_NOTE.test(note) ? 1 : null
+            if (sense === 1 && dir <= 0) hit('N26', where, `“${first.text.split(' · ')[0]}” with “${note.slice(0, 40)}”`)
+            else if (sense === -1 && dir > 0) hit('N26', where, `“${first.text.split(' · ')[0]}” with “${note.slice(0, 40)}”`)
+            else if (sense === 0 && dir !== 0 && /\b(same|no change|no diff|much as before|about the same)\b/i.test(note)) hit('N26', where, `“${first.text.split(' · ')[0]}” with “${note.slice(0, 40)}”`)
+          }
+        }
+        // N3 / N4 / N12
+        if (b.wn >= 6 && contentStems(wtext).length >= 2) {
+          n3++
+          const nx = nextAiI >= 0 ? steps[nextAiI] : null
+          const t = nx ? textOf(nx) : ''
+          const stems = new Set(contentStems(wtext))
+          const ok = !!nx && contentStems(t).some((x) => stems.has(x))
+          if (ok) n3ok++
+          else hit('N3', where, `“${wtext.slice(0, 50)}” → “${t.slice(0, 50)}”`)
+          if (nx && STOCK.test(t.trim())) hit('N4', where, `“${wtext.slice(0, 40)}” → “${t.slice(0, 50)}”`)
+          // the coach's turn that answers it: bubbles until the person speaks again or the chapter plays
+          let q = 0
+          for (let j = nextAiI; j >= 0 && j < steps.length; j++) { const s = steps[j]; if (s.k === 'ai' || s.k === 'steer') q += (textOf(s).match(/\?/g) ?? []).length; else if (s.k !== 'build' && s.k !== 'silent') break }
+          n12Q += q
+          if (ok) n12R++
+        }
+        // typed bubbles for N20/N21/N24
+        parts.forEach((x, k) => {
+          if (x.kind !== 'typed' && !(k > 0) && !userFirst && !(k === 0 && ch?.note)) return
+          const t = k === 0 && ch ? ch.note : x.text
+          if (!t) return
+          if (!/[a-z]/i.test(t)) return
+          const prevT = k > 0 ? parts[k - 1].text : null
+          const rep = isRepair(t, prevT)
+          if (rep) repairs++
+          typedBubbles.push({ t, rep })
+        })
+        // N16 / N18 latency (replies to an Aurelia question only)
+        const ask = prevAi?.k === 'ai' && prevAi.e.reply && prevAi.e.reply.kind !== 'n/a'
+        if (ask && !userFirst && !bc) {
+          const pIdx = steps.indexOf(prevAi)
+          const dl = A(b.start) - A(pIdx)
+          if (Number.isFinite(dl)) {
+            delays.push(dl)
+            const t = (ch ? '' : first.text).trim()
+            if (prevAi.e.ui === 'confirm' || (first.kind === 'tap' && !ch)) pref.push(dl)
+            if (DEFLECTION.test(wtext.trim()) || /^(no|not really|nope|nah)\b/i.test(t)) dispref.push(dl)
+          }
+        }
+        // N17 typing time: every bubble against the step above it
+        b.idx.forEach((i, k) => {
+          const s = steps[i]
+          if (s.kind !== 'typed' && k === 0) return
+          const w = wordsN(s.text)
+          let j = i - 1
+          while (j >= 0 && (steps[j].k === 'silent' || steps[j].k === 'build')) j--
+          if (j < 0 || A(i) === null || A(j) === null) return
+          const gap = A(i) - A(j)
+          if (gap + 1 < w / wpm) hit('N17', where, `${w} words in ${gap} min (“${s.text.slice(0, 30)}”)`)
+        })
+        // N22 initiation
+        if (userFirst) { initN++; const e = steps[b.end + 1].e; if (!e.event) initNonEvent++ }
+        // N23 splits
+        const full = parts.filter((x, k) => !(k === 0 && ch) && !isRepair(x.text, k > 0 ? parts[k - 1].text : null))
+        const joined = full.map((x) => x.text).join(' ')
+        const longish = wordsN(joined) >= 12 && sentencesOf(joined).length >= 2
+        const nBubbles = full.length
+        if (NO_SPLIT.has(p.id) && nBubbles >= 2) hit('N23', where, `${p.name} sent ${nBubbles} bubbles in a row`)
+        if (SPLITTERS.has(p.id) && longish) { splitElig++; if (nBubbles >= 2) splitDone++ }
+        // N25 literalness (answers to typed questions)
+        if (prevAi?.k === 'ai' && prevAi.e.ui === 'typed' && !userFirst) { litN++; if (sentencesOf(joined).length <= 1 && full.length <= 1 && !/\b(idk really|i guess|sort of|anyway|but)\b/i.test(joined)) litOk++ }
+        // N27
+        if (/\b(like|as) i said\b/i.test(wtext)) {
+          const tail = wtext.split(/\b(?:like|as) i said\b/i)[0]
+          const st = new Set(contentStems(tail))
+          if (!facts.some((f) => contentStems(f.text).some((x) => st.has(x)))) hit('N27', where, `“${wtext.slice(0, 60)}”`)
+        }
+        // facts for N5 (cue, boundary, told event)
+        const qText = prevAi?.k === 'ai' ? prevAi.e.text : ''
+        // a cue (a chip or typed answer to a cue question) or a boundary phrase (typed), not a change-sheet pick
+        const factQ = prevAi?.k === 'ai' && ['chips', 'typed'].includes(prevAi.e.ui) && (/\bcue\b/i.test(qText) || (prevAi.e.ui === 'typed' && /\bphrase\b/i.test(qText)))
+        if (!userFirst && ask && factQ && !ch) {
+          const t = first.text
+          if (t && !DEFLECTION.test(t.trim()) && contentStems(t).length) { facts.push({ ci, ch: c.n, text: t, kind: /cue/i.test(qText) ? 'cue' : 'boundary' }); if (/cue/i.test(qText)) cueGiven = true }
+        }
+        if (userFirst && steps[b.end + 1].e.event) facts.push({ ci, ch: c.n, text: wtext, kind: 'event' })
+      }
+      // Aurelia bubbles
+      const ai = steps.map((s, i) => ({ s, i })).filter(({ s }) => s.k === 'ai' || s.k === 'steer')
+      for (const { s } of ai) {
+        const t = textOf(s)
+        bubbleWords[p.id].push(wordsN(t))
+        globalQ += (t.match(/\?/g) ?? []).length
+        for (const x of sentencesOf(t)) {
+          sentN++
+          const k = templateOf(x)
+          tplN.set(k, (tplN.get(k) ?? 0) + 1)
+          if (!tplPeople.has(k)) tplPeople.set(k, new Set())
+          tplPeople.get(k).add(p.id)
+        }
+        // N14 daypart
+        if (!evening && DAYPART.test(t)) hit('N14', where, `${p.name} plays at ${String(Math.floor(playAt / 60)).padStart(2, '0')}:${String(playAt % 60).padStart(2, '0')}: “${t.slice(0, 60)}”`)
+        // N15 names
+        const nm = nameIn(t)
+        if (nm) hit('N15', where, `“${nm}” in “${t.slice(0, 60)}”`)
+        if (s.k === 'ai') {
+          // N6 check-in coherence
+          if (s.e.ui === 'rating') {
+            for (const x of sentencesOf(t)) if (/\?$/.test(x) && /^(did|does|do|is|are|was|were|can|could|has|have|will|would|what|which)\b/i.test(x)) hit('N6', where, `“${x.slice(0, 60)}”`)
+            if (/\b(steadier|lighter|better|easier|calmer|looser|further away)\b/i.test(t)) hit('N6', where, `leading: “${t.slice(0, 60)}”`)
+          }
+          // N7 chips fit the question
+          const opts = s.e.opts
+          if (opts && opts.length && s.e.ui !== 'rating') {
+            const key = [...opts].sort().join('|')
+            const row = CHIP_Q.find((x) => x.chips === key)
+            const q = sentencesOf(t).filter((x) => x.includes('?')).at(-1) ?? t
+            if (!row) hit('N7', where, `no question form known for chips ${key}`)
+            else if (!row.q.test(q)) hit('N7', where, `“${q.slice(0, 60)}” with ${key}`)
+          }
+          // N8 presupposition
+          if (sentencesOf(t).some((x) => !x.endsWith('?') && /\bsame cue\b|\byour cue\b/i.test(x)) && !cueGiven) hit('N8', where, `cue line without a cue: “${t.slice(0, 60)}”`)
+          if (/\b(glad|good to hear) you feel ok\b/i.test(t) && !(lastCheckinBand !== null && lastCheckinBand >= 2)) hit('N8', where, `“${t.slice(0, 60)}” after a check-in below ok`)
+        }
+      }
+      // answers given this chapter, for N8 statements tied to a chip answer
+      steps.forEach((s, i) => {
+        if (s.k !== 'ai' || !s.e.reply) return
+        const ans = steps[i + 1]?.k === 'user' ? steps[i + 1].text : null
+        const later = steps.slice(i + 1).filter((x) => x.k === 'ai').map((x) => x.e.text).join(' ')
+        if (/bigger picture/i.test(s.e.text) && s.e.ui === 'chips' && ans !== 'The bigger picture' && /bigger picture, from/i.test(later)) hit('N8', where, '“the bigger picture” framing without that answer')
+        if (/body or (your )?(thoughts|head|mind)/i.test(s.e.text) && s.e.ui === 'chips' && !/^(Thoughts|Both)$/.test(ans ?? '') && /\bparked\b|can wait for daytime/i.test(later)) hit('N8', where, '“parked” without a thoughts answer')
+        if (s.e.ui === 'chips' && (s.e.opts ?? []).includes('Nothing') && ans === 'Nothing' && /\bone boundary\b|protect your/i.test(later)) hit('N8', where, 'a boundary sheet after “Nothing”')
+      })
+      // turns (J423's definition) for N9 / N10
+      const turns = []
+      let cur = [], lastA = null
+      steps.forEach((s, i) => {
+        if (s.k === 'ai' || s.k === 'steer') { if (cur.length && lastA !== null && A(i) - lastA > 60) { turns.push(cur); cur = [] } cur.push(i); lastA = A(i) }
+        else if (s.k === 'user' || s.k === 'player' || s.k === 'reminder' || s.k === 'end') { if (cur.length) turns.push(cur); cur = [] }
+      })
+      if (cur.length) turns.push(cur)
+      const cardAfter = (i) => { const k = steps[i]; return k.k === 'ai' && !!k.e.card }
+      for (const t of turns) {
+        const i0 = t[0]
+        if (pi < 0 || i0 < pi || !steps[pi].ok) continue
+        const prev = (() => { for (let j = i0 - 1; j >= 0; j--) if (steps[j].k !== 'silent' && steps[j].k !== 'build') return steps[j]; return null })()
+        const late = A(i0) - A(pi) >= 360
+        const hasCard = t.some(cardAfter), hasQ = t.some((i) => textOf(steps[i]).includes('?')), hasSteer = t.some((i) => steps[i].k === 'steer')
+        if (late && !hasCard && !hasQ && !hasSteer && prev?.k !== 'user') hit('N9', where, `“${t.map((i) => textOf(steps[i])).join(' / ').slice(0, 70)}”`)
+      }
+      // N10 hard days: a low check-in or a vent, then the next turn
+      for (const b of bursts) {
+        const first = steps[b.start]
+        const ch = chipOf(first.text)
+        const low = (ch && (ch.a < ch.b || ch.a <= 1)) || (b.words && NEG_NOTE.test(b.words) && b.wn >= 3)
+        const evBad = b.userFirst && ['bad-news', 'sick', 'sick-kid'].includes(steps[b.end + 1].e.event?.type)
+        if (!low && !evBad) continue
+        const t = turns.find((x) => x[0] > b.end)
+        if (!t) continue
+        for (const i of t) { const tx = textOf(steps[i]); if (STAGEY.test(tx) || TEASER.test(tx)) { hit('N10', where, `after “${(b.words || first.text).slice(0, 30)}”: “${tx.slice(0, 50)}”`); break } }
+        if (b.wn >= 6 && cardAfter(t[0]) && steps[t[0]].k === 'ai') hit('N10', where, `a card on the bubble right after a vent: “${textOf(steps[t[0]]).slice(0, 50)}”`)
+      }
+      // N11 the referral
+      steps.forEach((s, i) => {
+        if (s.k !== 'steer' || s.change !== 'referral') return
+        if (!REFERRAL.has(s.text)) hit('N11', where, `referral text changed: “${s.text.slice(0, 60)}”`)
+        const lb = [...bursts].reverse().find((b) => b.end < i)
+        if (!lb || !lb.words || !contentStems(lb.words).length) return
+        const between = steps.slice(lb.end + 1, i).filter((x) => x.k === 'ai' || x.k === 'steer')
+        const bridge = between.at(-1)
+        const st = new Set(contentStems(lb.words))
+        if (between.length !== 1 || !contentStems(textOf(bridge)).some((x) => st.has(x))) hit('N11', where, `after “${lb.words.slice(0, 40)}”: ${between.length} bubble(s) before the referral${bridge ? `, “${textOf(bridge).slice(0, 40)}”` : ''}`)
+        else if (BRIDGE_BAD.test(textOf(bridge))) hit('N11', where, `bridge “${textOf(bridge).slice(0, 60)}”`)
+      })
+      // N15 in the phone's chapter card and notices
+      for (const it of items) {
+        const t = it.type === 'build' ? `${it.title} · ${it.status}` : it.type === 'notice' && it.icon !== 'bell' ? it.text : null
+        if (t) { const nm = nameIn(t) ?? (names.includes(c.steered.lead ?? c.brain.lead) && t.includes(c.steered.lead ?? c.brain.lead) ? c.steered.lead ?? c.brain.lead : null); if (nm) hit('N15', where, `“${nm}” in “${t.slice(0, 60)}”`) }
+        if (it.type === 'notice' && it.icon === 'bell') { remN++; const body = it.text.replace(/^Reminder [\d:]+ · /, '').replace(/ · during .*$/, ''); reminders.set(body, (reminders.get(body) ?? 0) + 1) }
+      }
+    })
+    // N5 memory callbacks
+    const byCh = new Map()
+    for (const f of facts) {
+      const later = p.chapters.filter((c) => c.n > f.ch)
+      if (later.length < 3) continue
+      const st = new Set(contentStems(f.text))
+      const win = later.slice(0, 5)
+      let found = false
+      for (const c of win) {
+        const steps = h.withBuilds(c, h.thread(p, c))
+        if (steps.some((s) => (s.k === 'ai' || s.k === 'steer') && contentStems(s.k === 'ai' ? s.e.text : s.text).some((x) => st.has(x)))) { found = true; break }
+      }
+      if (!found) hit('N5', p.id, `${f.kind} “${f.text.slice(0, 40)}” (ch ${f.ch}) never called back in the next ${win.length} chapters`)
+    }
+    for (const c of p.chapters) {
+      const steps = h.withBuilds(c, h.thread(p, c))
+      const said = steps.filter((s) => s.k === 'ai').map((s) => s.e.text).join(' ')
+      const refs = facts.filter((f) => f.ch < c.n && contentStems(f.text).some((x) => contentStems(said).includes(x)))
+      byCh.set(c.n, refs.length)
+      if (refs.length > 1) hit('N5', `${p.id} ch ${c.n}`, `${refs.length} callbacks in one chapter`)
+    }
+    // N20 fingerprint fidelity
+    const prof = PROFILE[p.id]
+    const judged = typedBubbles.filter((x) => !x.rep)
+    if (prof && judged.length >= 8) {
+      const ok = judged.filter(({ t }) => {
+        const lowerOk = prof.lower === null ? true : prof.lower ? !/[A-Z]/.test(t.replace(/\bI\b/g, 'i')) : /^[^a-z]*[A-Z0-9\p{Extended_Pictographic}]/u.test(t)
+        const end = t.trim().replace(/[\s\p{Extended_Pictographic}:()/]+$/u, '')
+        const stopOk = prof.stop === null ? true : prof.stop ? /[.?!]$/.test(end) : !/\.$/.test(end)
+        return lowerOk && stopOk
+      }).length
+      const share = ok / judged.length
+      if (share < NTHRESH.N20[0] || share > NTHRESH.N20[1]) hit('N20', p.id, `${Math.round(share * 100)}% of ${judged.length} typed bubbles match the profile`)
+    }
+    // N24 repair
+    if (TYPOS.has(p.id) && typedBubbles.length >= 10 && repairs === 0) hit('N24', p.id, `${typedBubbles.length} typed bubbles, no visible repair`)
+    for (const x of typedBubbles) typedTexts.push({ p: p.id, t: x.t })
+    weeks += wk.size
+  }
+  const out = {}
+  // N1 / N2
+  let crossN = 0
+  for (const [k, n] of tplN) if (tplPeople.get(k).size >= 5) crossN += n
+  const n1 = sentN ? crossN / sentN : 0
+  const n2 = sentN ? tplN.size / sentN : 1
+  out.N1 = { value: n1, n: sentN, pass: n1 <= NTHRESH.N1 }
+  if (!out.N1.pass) for (const [k, n] of [...tplN].filter(([k]) => tplPeople.get(k).size >= 5).sort((a, b) => b[1] - a[1]).slice(0, examplesPerCheck)) ex.N1.push(`${n}× with ${tplPeople.get(k).size} people: “${k.slice(0, 70)}”`)
+  out.N2 = { value: n2, n: sentN, pass: n2 >= NTHRESH.N2 }
+  if (!out.N2.pass) ex.N2.push(`${tplN.size} templates in ${sentN} sentences`)
+  out.N3 = { value: n3 ? n3ok / n3 : 1, n: n3, pass: !n3 || n3ok / n3 >= NTHRESH.N3 }
+  out.N12 = { value: n12Q ? n12R / n12Q : n12R ? Infinity : 1, n: n12Q, pass: !n12Q || n12R / n12Q >= NTHRESH.N12, info: `global R:Q ${globalQ ? (n12R / globalQ).toFixed(3) : 'n/a'} (${n12R} reflections, ${globalQ} questions)` }
+  if (!out.N12.pass) ex.N12.push(`${n12R} reflections, ${n12Q} questions in those turns`)
+  // N13
+  const meds = Object.fromEntries(Object.entries(bubbleWords).map(([k, v]) => [k, median(v)]))
+  let n13bad = 0
+  for (const [k, m] of Object.entries(meds)) if (m !== null && REGISTER_MAX[k] && m > REGISTER_MAX[k]) { n13bad++; ex.N13.push(`${k}: median ${m} words > ${REGISTER_MAX[k]}`) }
+  const lo = median(['sofia', 'lina', 'siti'].flatMap((k) => bubbleWords[k] ?? [])), hi = median(['ken', 'hana'].flatMap((k) => bubbleWords[k] ?? []))
+  if (lo !== null && hi !== null && !(lo < hi)) { n13bad++; ex.N13.push(`median Sofia/Lina/Siti ${lo} ≥ Ken/Hana ${hi}`) }
+  out.N13 = { value: n13bad, pass: n13bad === 0, info: Object.entries(meds).map(([k, m]) => `${k} ${m}`).join(', ') }
+  // N16 / N18
+  const mode = (() => { const t = new Map(); for (const x of delays) t.set(x, (t.get(x) ?? 0) + 1); let best = null, bn = 0; for (const [k, n] of t) if (n > bn) { best = k; bn = n } return { best, bn } })()
+  const n16 = delays.length ? mode.bn / delays.length : 0
+  out.N16 = { value: n16, n: delays.length, pass: n16 <= NTHRESH.N16 }
+  if (!out.N16.pass) ex.N16.push(`${mode.bn} of ${delays.length} replies at exactly ${mode.best} min`)
+  const mp = median(pref), md = median(dispref)
+  out.N18 = { value: mp !== null && md !== null ? `${mp} vs ${md}` : 'n/a', n: dispref.length, pass: dispref.length < 3 || pref.length < 3 || mp < md }
+  if (!out.N18.pass) ex.N18.push(`preferred median ${mp} min (n ${pref.length}), dispreferred ${md} min (n ${dispref.length})`)
+  out.N19 = { value: personaMsgs ? ready / personaMsgs : 0, n: personaMsgs, pass: !personaMsgs || ready / personaMsgs <= NTHRESH.N19 }
+  if (!out.N19.pass) ex.N19.push(`${ready} of ${personaMsgs} persona messages are “Ready”`)
+  // N21 nearest centroid, leave one out
+  const grams = (t) => { const s = ` ${t} `; const m = new Map(); for (let i = 0; i < s.length - 2; i++) { const g = s.slice(i, i + 3); m.set(g, (m.get(g) ?? 0) + 1) } return m }
+  const feat = (t) => { const m = grams(t); const add = (k, v) => m.set(k, v * 3); add('§lower', /[A-Z]/.test(t) ? 0 : 1); add('§stop', /\.$/.test(t.trim()) ? 1 : 0); add('§len', Math.min(1, wordsN(t) / 20)); add('§emoji', EMOJI.test(t) ? 1 : 0); add('§laugh', LAUGH.test(t) ? 1 : 0); let n = 0; for (const v of m.values()) n += v * v; n = Math.sqrt(n) || 1; for (const [k, v] of m) m.set(k, v / n); return m }
+  const byP = new Map()
+  for (const x of typedTexts) { if (!byP.has(x.p)) byP.set(x.p, []); byP.get(x.p).push({ ...x, f: feat(x.t) }) }
+  const elig = [...byP].filter(([, xs]) => xs.length >= 5)
+  const sums = new Map(elig.map(([k, xs]) => { const m = new Map(); for (const x of xs) for (const [g, v] of x.f) m.set(g, (m.get(g) ?? 0) + v); return [k, m] }))
+  let right = 0, tot = 0
+  for (const [k, xs] of elig) for (const x of xs) {
+    let best = null, bs = -Infinity
+    for (const [k2, xs2] of elig) {
+      const sum = sums.get(k2), nn = k2 === k ? xs2.length - 1 : xs2.length
+      if (!nn) continue
+      let dot = 0, norm = 0
+      const cent = new Map()
+      for (const [g, v] of sum) { const w = (v - (k2 === k ? x.f.get(g) ?? 0 : 0)) / nn; if (w) cent.set(g, w) }
+      for (const v of cent.values()) norm += v * v
+      for (const [g, v] of x.f) dot += v * (cent.get(g) ?? 0)
+      const sim = dot / (Math.sqrt(norm) || 1)
+      if (sim > bs) { bs = sim; best = k2 }
+    }
+    tot++; if (best === k) right++
+  }
+  out.N21 = { value: tot ? right / tot : 1, n: tot, pass: !tot || right / tot >= NTHRESH.N21 }
+  if (!out.N21.pass) ex.N21.push(`${right} of ${tot} typed bubbles attributed to the right person`)
+  // N22
+  const rate = weeks ? initN / weeks : 0
+  const share = initN ? initNonEvent / initN : 0
+  out.N22 = { value: rate, n: weeks, pass: rate >= NTHRESH.N22[0] && rate <= NTHRESH.N22[1] && share >= NTHRESH.N22share, info: `${initN} persona-first messages in ${weeks} active person-weeks; ${Math.round(share * 100)}% not about a life event` }
+  if (!out.N22.pass) ex.N22.push(out.N22.info)
+  // N23
+  const n23 = splitElig ? splitDone / splitElig : 1
+  out.N23 = { value: n23, n: splitElig, pass: (!splitElig || n23 >= NTHRESH.N23) && cnt.N23 === 0 }
+  if (splitElig && n23 < NTHRESH.N23) ex.N23.push(`${splitDone} of ${splitElig} longer messages from split-prone people arrive as 2+ bubbles`)
+  // N25
+  const n25 = litN ? litOk / litN : 1
+  out.N25 = { value: n25, n: litN, pass: !litN || (n25 >= NTHRESH.N25[0] && n25 <= NTHRESH.N25[1]) }
+  if (!out.N25.pass) ex.N25.push(`${litOk} of ${litN} typed answers are only the literal answer`)
+  // N28
+  const top = Math.max(0, ...reminders.values())
+  out.N28 = { value: remN ? top / remN : 0, n: remN, pass: !remN || top / remN <= NTHRESH.N28 }
+  if (!out.N28.pass) ex.N28.push(`${top} of ${remN} reminders say “${[...reminders].find(([, n]) => n === top)?.[0]}”`)
+  // zero-tolerance and per-person checks
+  for (const k of NZERO) out[k] = { value: cnt[k], pass: cnt[k] === 0 }
+  out.N5 = { value: cnt.N5, pass: cnt.N5 === 0 }
+  out.N20 = { value: cnt.N20, pass: cnt.N20 === 0 }
+  out.N24 = { value: cnt.N24, pass: cnt.N24 === 0 }
+  const checks = Object.fromEntries(Object.keys(NCHECKS).map((k) => [k, out[k]]))
+  return { checks, examples: ex, failed: Object.values(checks).filter((x) => !x.pass).length }
+}
+
 /* ---------- CLI ---------- */
 const isMain = typeof process !== 'undefined' && process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href
 if (isMain) {
@@ -244,5 +729,19 @@ if (isMain) {
       for (const e of res.examples[k]) console.log(`         ${e}`)
     }
   }
-  if (process.argv.includes('--check')) process.exit(bad ? 1 : 0)
+  const { akps } = await (async () => { const s2 = await createServer({ root, configFile: resolve(root, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' }); const m = await s2.ssrLoadModule('/src/admin/data/akps.ts'); await s2.close(); return m })()
+  const hn = { ...h, akpNames: [...new Set(akps().map((a) => a.name))] }
+  let badN = 0
+  for (const n of [1, 2, 3, 4]) {
+    const d = JSON.parse(readFileSync(resolve(root, `src/admin/data/simulation/seriesB-iteration${n}.json`), 'utf8'))
+    const res = lintNatural(d, hn, { examplesPerCheck: process.argv.includes('--verbose') ? 12 : 2 })
+    badN += res.failed
+    console.log(`Iteration ${n} · N1–N28: ${res.failed} failing`)
+    for (const [k, v] of Object.entries(res.checks)) {
+      const val = typeof v.value === 'number' ? (Number.isInteger(v.value) ? v.value : v.value.toFixed(3)) : v.value
+      console.log(`  ${v.pass ? 'pass' : 'FAIL'} ${k.padEnd(4)} ${String(val).padStart(8)}${v.n !== undefined ? ` (n ${v.n})` : ''}${v.info ? `  [${v.info}]` : ''}  ${NCHECKS[k]}`)
+      for (const e of res.examples[k]) console.log(`         ${e}`)
+    }
+  }
+  if (process.argv.includes('--check')) process.exit(bad || badN ? 1 : 0)
 }
