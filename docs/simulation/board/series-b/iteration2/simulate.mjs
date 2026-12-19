@@ -20,6 +20,7 @@ import { fileURLToPath } from 'node:url'
 
 globalThis.__SIM_ENGINE_ONLY__ = true
 const { ENGINE: E, CARD_NEW, CARD_REPEAT } = await import('../iteration1/simulate.mjs')
+const { personMeasures } = await import('../measures.mjs')
 const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, '../../../../..')
 const target = resolve(root, 'src/admin/data/simulation/seriesB-iteration2.json')
@@ -48,6 +49,7 @@ function measure(ps) {
     flip: s.outcomes.flip, care: s.outcomes.care, drop: s.outcomes.drop, played: s.played,
     insightsFired: fired, insightsSeen: seen, typedAsked: tAsk, typedAnswered: tOk, checkins: checks, felt: checks ? r3(better / checks) : null,
     goal: s.goal, uplift: s.uplift, usd: s.usd, perDollar: s.density.perDollar === null ? null : r3(s.density.perDollar), brier: s.brier, velocity: s.velocity.goal,
+    ...personMeasures(ps), // J430: verdict rule version 2
   }
 }
 const people = (a, b) => a.map((p, i) => {

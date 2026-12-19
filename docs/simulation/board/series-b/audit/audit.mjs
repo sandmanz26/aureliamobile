@@ -7,6 +7,7 @@
 //
 // Read-only: it never writes an iteration file.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
@@ -17,6 +18,8 @@ const SRC = resolve(root, 'src/admin/data/simulation')
 const load = (f) => JSON.parse(readFileSync(resolve(SRC, f), 'utf8'))
 const IT = { 1: load('seriesB-iteration1.json'), 2: load('seriesB-iteration2.json'), 3: load('seriesB-iteration3.json'), 4: load('seriesB-iteration4.json') }
 const POWER = load('seriesB-power.json')
+const LEARNER = load('seriesB-learner.json')
+const PREREG = JSON.parse(readFileSync(resolve(here, '../prereg/J430.json'), 'utf8'))
 
 const server = await createServer({ root, configFile: resolve(root, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' })
 const B = {
@@ -30,6 +33,7 @@ const B = {
   needs: await server.ssrLoadModule('/src/admin/data/simulation/featureNeeds.ts'),
   power: await server.ssrLoadModule('/src/admin/data/simulation/power.ts'),
   learning: await server.ssrLoadModule('/src/admin/data/simulation/learning.ts'),
+  person: await server.ssrLoadModule('/src/admin/data/simulation/personLearner.ts'),
 }
 await server.close()
 
@@ -92,23 +96,37 @@ function myLoop(d) {
 const lnF = (k) => { let s = 0; for (let i = 2; i <= k; i++) s += Math.log(i); return s }
 function mySign(w, l) { const n = w + l; if (!n) return 1; const k = Math.min(w, l); let t = 0; for (let i = 0; i <= k; i++) t += Math.exp(lnF(n) - lnF(i) - lnF(n - i) - n * Math.log(2)); return r3(Math.min(1, 2 * t)) }
 const myMedian = (xs) => { if (!xs.length) return 0; const a = [...xs].sort((x, y) => x - y); const m = a.length >> 1; return a.length % 2 ? a[m] : r3((a[m - 1] + a[m]) / 2) }
+// J430: verdict rule version 2, re-implemented from the pre-registration (prereg/J430.json), not from verdict.ts.
+const myHolm = (ps) => { const o = ps.map((p, i) => [p, i]).sort((x, y) => x[0] - y[0] || x[1] - y[1]); const adj = []; let run = 0; o.forEach(([p, i], k) => { run = Math.max(run, Math.min(1, (ps.length - k) * p)); adj[i] = r3(run) }); return adj }
 function myJudge(pairs) {
-  const get = { goal: (m) => m.goal, uplift: (m) => m.feltUplift ?? m.uplift, flip: (m) => m.flip, care: (m) => m.care }
+  const A = PREREG.rule.alpha
+  const get = { mood: (m) => m.moodPerPerson, end: (m) => (m.endScore ?? 2 * m.flip + m.drop), played: (m) => m.played }
   const out = {}
-  for (const id of ['goal', 'uplift', 'flip', 'care']) {
-    const ds = pairs.map((x) => r3(get[id](x.second) - get[id](x.first)))
-    const up = id !== 'care'
-    const better = ds.filter((v) => (up ? v > 0 : v < 0)).length, worse = ds.filter((v) => (up ? v < 0 : v > 0)).length
-    const md = myMedian(ds), p = mySign(better, worse)
-    const ok = id === 'flip' ? md >= 0 : id === 'care' ? md <= 0 : better > worse && md > 0 && p < 0.1
-    out[id] = { better, worse, md, p, ok }
+  for (const id of ['mood', 'end', 'played']) {
+    const ds = pairs.map((x) => { const a = get[id](x.second), b = get[id](x.first); return typeof a === 'number' && typeof b === 'number' ? r3(a - b) : null }).filter((x) => x !== null)
+    const better = ds.filter((v) => v > 0).length, worse = ds.filter((v) => v < 0).length
+    out[id] = { better, worse, md: myMedian(ds), p: mySign(better, worse), n: ds.length }
   }
-  return { improved: Object.values(out).every((c) => c.ok), checks: out }
+  const adj = myHolm([out.end.p, out.played.p])
+  out.end.pAdj = adj[0]; out.played.pAdj = adj[1]
+  const pb = out.mood.better > out.mood.worse && out.mood.md > 0 && out.mood.p < A
+  const pw = out.mood.worse > out.mood.better && out.mood.md < 0 && out.mood.p < A
+  const sw = ['end', 'played'].some((id) => out[id].worse > out[id].better && out[id].pAdj < A)
+  const moved = Object.values(out).some((c) => c.better + c.worse > 0)
+  const verdict = pb && !sw ? 'better' : pb && sw ? 'mixed' : pw || sw ? 'worse' : !moved ? 'same' : 'not-better'
+  return { improved: verdict === 'better', verdict, checks: out }
 }
+const myMoodPerPerson = (d) => { const per = []; for (const p of d.personas) { let n = 0, t = 0; for (const c of p.chapters) { if (!c.play.ok) continue; const e = ratingOf(c)[0]; if (!e) continue; const f = e.checkin.felt ?? e.checkin; n++; t += f.after - f.before } if (n) per.push(t / n) } return per.length ? r3(per.reduce((a, b) => a + b, 0) / per.length) : null }
 
 /* ------------------------------------------------------------ 1 reproducibility: seeds listed */
 const SEEDS = ['iter1', ...Array.from({ length: 19 }, (_, i) => `seed-${String(i + 2).padStart(2, '0')}`)]
-for (const n of [2, 3, 4]) check('1 Reproducibility', `Iteration ${n}: the 20 seeds are iter1, seed-02 … seed-20`, eq(IT[n].iteration.seeds.rows.map((r) => r.seed), SEEDS), IT[n].iteration.seeds.rows.map((r) => r.seed).join(','))
+for (const n of [2, 3]) check('1 Reproducibility', `Iteration ${n}: the 20 seeds are iter1, seed-02 … seed-20`, eq(IT[n].iteration.seeds.rows.map((r) => r.seed), SEEDS), IT[n].iteration.seeds.rows.map((r) => r.seed).join(','))
+{
+  // J430: the re-run's seeds are fresh (never run before) and as many as the extended power check adopted.
+  const rs = IT[4].iteration.seeds.rows.map((r) => r.seed)
+  const want = Array.from({ length: POWER.adopted }, (_, i) => `it4r-${String(i + 1).padStart(3, '0')}`)
+  check('1 Reproducibility', `Iteration 4 (re-run): ${POWER.adopted} fresh seeds it4r-001 … (none in the old list, the power or the learner seeds)`, eq(rs, want) && !rs.some((x) => SEEDS.includes(x) || /^pw2-|^lrn-/.test(x)), rs.join(','))
+}
 
 /* ------------------------------------------------------------ 4 metric correctness: independent vs board */
 const V = (d, id) => B.values.valueById(id).read(d)
@@ -137,10 +155,14 @@ for (const n of [1, 2, 3, 4]) {
   check('4 Metrics', `Iteration ${n}: all 100 business-owner actions planned for every plan`, d.coverage.length === 100 && !unplanned.length, `${d.coverage.length} actions; unplanned: ${unplanned.join(', ') || 'none'}`)
   // the committed file is the seed-iter1 run of which reality?
   if (d.iteration?.seeds) {
-    const row = d.iteration.seeds.rows[0]
+    const row = d.iteration.seeds.rows[0].seed === 'iter1' ? d.iteration.seeds.rows[0] : { asIs: d.iteration.asIs, assumed: d.iteration.assumed }
     const which = ['asIs', 'assumed'].filter((r) => row[r]?.second && row[r].second.played === m.played && row[r].second.flip === m.flip && eq(row[r].second.goal, L.goal, 0.011))
     check('4 Metrics', `Iteration ${n}: the file is seed iter1 of a stored arm (${which.join(', ') || 'none'})`, which.length > 0, `played ${m.played}, goal ${L.goal}; default reality ${d.iteration.defaultReality ?? 'asIs'}`)
     IT[n].__fileReality = which
+    // J430: the two person-level measures of rule version 2, recomputed from the file's people.
+    const mpp = myMoodPerPerson(d), es = d.personas.reduce((t, p) => t + { flip: 2, drop: 1, care: 0 }[p.end.outcome], 0)
+    const arm = row[which[0] ?? 'asIs'].second
+    check('4 Metrics', `Iteration ${n}: mood per person and end outcome (rule v2) recomputed`, eq(arm.moodPerPerson, mpp, 0.0011) && arm.endScore === es, `${arm.moodPerPerson} vs ${mpp}; ${arm.endScore} vs ${es}`)
   }
 }
 
@@ -150,8 +172,11 @@ for (const n of [2, 3, 4]) {
   const run = IT[n].iteration, real = run.defaultReality ?? 'asIs'
   const mj = myJudge(run.seeds.rows.map((r) => r[real]))
   const bv = B.verdict.iterationVerdict(run)
-  const same = ['goal', 'uplift', 'flip', 'care'].every((id) => { const a = mj.checks[id], b = bv.judgement.checks.find((c) => c.id === id); return a.better === b.t.better && a.worse === b.t.worse && eq(a.md, id === 'care' ? b.t.median : b.t.median) && eq(a.p, b.t.p) && a.ok === b.ok })
-  check('5 Verdict', `Iteration ${n} vs ${PREV[n]}: the rule recomputed independently`, same && mj.improved === bv.judgement.improved, `${bv.judgement.verdict}; goal ${mj.checks.goal.better}/${mj.checks.goal.worse} p ${mj.checks.goal.p}, felt ${mj.checks.uplift.better}/${mj.checks.uplift.worse} p ${mj.checks.uplift.p}, flips md ${mj.checks.flip.md}, pauses md ${mj.checks.care.md}`)
+  const same = ['mood', 'end', 'played'].every((id) => { const a = mj.checks[id], b = bv.judgement.checks.find((c) => c.id === id); return a.better === b.t.better && a.worse === b.t.worse && eq(a.md, b.t.median) && eq(a.p, b.t.p) && (a.pAdj === undefined || eq(a.pAdj, b.pAdj)) })
+  check('5 Verdict', `Iteration ${n} vs ${PREV[n]}: rule version 2 recomputed independently (mood per person, end outcome and played under Holm)`, same && mj.verdict === bv.judgement.verdict && mj.improved === bv.judgement.improved, `${bv.judgement.verdict}; mood ${mj.checks.mood.better}/${mj.checks.mood.worse} p ${mj.checks.mood.p}, end ${mj.checks.end.better}/${mj.checks.end.worse} Holm ${mj.checks.end.pAdj}, played ${mj.checks.played.better}/${mj.checks.played.worse} Holm ${mj.checks.played.pAdj}`)
+  // the other reality too
+  const other = real === 'asIs' ? 'assumed' : 'asIs'
+  check('5 Verdict', `Iteration ${n} vs ${PREV[n]}: the other reality (${other}) recomputed`, bv.other?.verdict === myJudge(run.seeds.rows.map((r) => r[other])).verdict, `${bv.other?.verdict}`)
   for (const g of bv.groups) for (const mm of g.metrics) {
     const ds = run.seeds.rows.map((r) => r[real]).map((x) => { const def = B.verdict.GROUPS.find((y) => y.id === g.id).metrics.find((y) => y.id === mm.id); const a = def.get(x.second), b = def.get(x.first); return typeof a === 'number' && typeof b === 'number' ? r3(a - b) : null }).filter((x) => x !== null)
     const up = B.verdict.GROUPS.find((y) => y.id === g.id).metrics.find((y) => y.id === mm.id).up
@@ -167,6 +192,16 @@ for (const n of [2, 3, 4]) {
 }
 // power check: the validity clause (each check must see r = 0.5 in ≥ 50% at 100 seeds) and the adoption criterion
 check('5 Verdict', 'power: file present and read by the board', !!B.power.POWER && JSON.stringify(B.power.POWER) === JSON.stringify(POWER), Object.keys(POWER).join(', '))
+{
+  // J430: the pre-registered adoption recomputed from the stored rates.
+  const q = (n) => POWER.corrected[n]['het0.25'].improved >= 0.8 && POWER.corrected[n]['plant0.25'].improved >= 0.8 && POWER.corrected[n].null.improved <= 0.05 && POWER.corrected[n].null.flaggedWorse <= 0.1
+  const small = [20, 30, 40, 50, 60, 80, 100].find(q)
+  const want = small ?? 200
+  check('5 Verdict', `power: adopted ${POWER.adopted} seeds by the pre-registered rule (het 0.25 and plant 0.25 ≥ 80%, null better ≤ 5%, flagged worse ≤ 10%)`, POWER.adopted === want && POWER.ruleVersion === 2 && POWER.alpha === PREREG.rule.alpha && POWER.seedsTotal === PREREG.power.seedsTotal && eq(POWER.ns, PREREG.power.ns), `adopted ${POWER.adopted}, recomputed ${want}`)
+  check('5 Verdict', 'power: every pre-registered arm ran (null, plants, het, gold), on fresh seeds pw2-…', eq(Object.keys(POWER.arms).sort(), Object.keys(PREREG.power.arms).sort()) && /^pw2-001/.test(POWER.seeds), Object.keys(POWER.arms).join(', '))
+  check('5 Verdict', 'learner test: the pre-registered pass recomputed (a: no novelty bias; b: finds a planted better practice)', (() => { const T = (k) => LEARNER.table[k]; const a = T('v2|wide|0').below >= 0.4 && T('v2|wide|0').below <= 0.6 && T('v2|wide|0').firstTries < T('v1|wide|0').firstTries; const b = T('v2|short|1').goldShare2 >= 2 * T('v2|short|1').chance2 && T('v2|short|1').goldShare2 > T('v1|short|1').goldShare2 && T('v2|short|0.5').goldShare2 > T('v1|short|0.5').goldShare2; return a === LEARNER.pass.a.ok && b === LEARNER.pass.b.ok })(), `a ${LEARNER.pass.a.ok}, b ${LEARNER.pass.b.ok}`)
+  check('5 Verdict', 'learner L-v2 constants equal the pre-registration', ['SIGMA', 'TAU_SHARED', 'TAU_PERSON', 'MIN_RUN', 'DROP'].every((k) => B.person[k] === PREREG.learner[k]) && B.verdict.RULE.p === PREREG.rule.alpha, 'SIGMA, TAU_SHARED, TAU_PERSON, MIN_RUN, DROP, alpha')
+}
 
 /* ------------------------------------------------------------ 2 pairing and fairness */
 const STATIC = (p) => JSON.stringify({ id: p.id, name: p.name, age: p.age, job: p.job, flip: p.flip, traits: p.traits, sources: p.sources, consent: p.consent, badState: p.badState, plan: p.plan?.key, maxMin: p.maxMin, voice: p.voice?.line })
@@ -176,14 +211,14 @@ for (const n of [2, 3, 4]) {
   check('2 Pairing', `Iteration ${n} vs ${PREV[n]}: same 10 people (identity, traits, sources, plan, voice)`, !diff.length, diff.join(', ') || 'identical')
 }
 check('2 Pairing', 'Iteration 4 vs 3: same life events per person (A-life)', eq(IT[3].iteration.life, IT[4].iteration.life), 'iteration.life compared')
-// 4th's control arm = 3rd's product: as our rules are (nothing reads the lead) every measure 3rd's second arm has must match
+// 4th's re-run (J430): fresh seeds, so its control is not 3rd's file row by row; as our rules are nothing reads the lead,
+// so control and change must be equal on every seed (null check), and seed iter1's control must equal Iteration 3rd's file.
 {
-  const keys = ['flip', 'care', 'drop', 'played', 'insightsFired', 'insightsSeen', 'typedAsked', 'typedAnswered', 'checkins', 'goal', 'uplift', 'feltUplift', 'usd', 'brier']
-  const bad = []
-  IT[4].iteration.seeds.rows.forEach((r, i) => { const c3 = IT[3].iteration.seeds.rows[i].asIs.second; for (const k of keys) if (!eq(r.asIs.first[k], c3[k], 0.0011)) bad.push(`${r.seed} ${k} ${r.asIs.first[k]} vs ${c3[k]}`) })
-  check('2 Pairing', 'Iteration 4 control (as our rules are) = Iteration 3 per seed on 14 measures', !bad.length, bad.slice(0, 6).join('; ') || '20 seeds × 14 measures equal')
+  const keys = ['flip', 'care', 'drop', 'played', 'insightsFired', 'insightsSeen', 'typedAsked', 'typedAnswered', 'checkins', 'goal', 'uplift', 'feltUplift', 'usd', 'brier', 'moodPerPerson', 'endScore']
   const asIsSame = IT[4].iteration.seeds.rows.every((r) => keys.every((k) => eq(r.asIs.first[k], r.asIs.second[k], 0.0011)))
   check('2 Pairing', 'Iteration 4 as our rules are: control = change on every seed (nothing reads the lead: null check)', asIsSame, 'asIs first vs second')
+  const m3 = mine(IT[3]), c4 = IT[4].iteration.asIs.first
+  check('2 Pairing', 'Iteration 4 control at seed iter1 (as our rules are) = Iteration 3rd’s file', c4.flip === m3.flip && c4.care === m3.care && c4.drop === m3.drop && c4.played === m3.played, `${c4.flip}/${c4.care}/${c4.drop} played ${c4.played} vs ${m3.flip}/${m3.care}/${m3.drop} played ${m3.played}`)
 }
 {
   const keys = ['flip', 'care', 'drop', 'played', 'typedAsked', 'typedAnswered', 'goal', 'uplift', 'usd', 'brier']
@@ -198,18 +233,32 @@ check('2 Pairing', 'Iteration 4 vs 3: same life events per person (A-life)', eq(
   check('8 Records', 'Iteration 2nd Changes: insights seen 5 → 42 of 44', m1.insShown === 5 && m1.insFired === 44 && m2.insShown === 42 && m2.insFired === 44, `${m1.insShown}/${m1.insFired} → ${m2.insShown}/${m2.insFired}`)
   const a1 = IT[4].iteration.attempts?.[0]?.pool
   const sizes = a1?.rows.map((r) => r.size) ?? []
-  check('8 Records', 'Iteration 4th Changes: attempt 1 pool 5 to 71 per stage, 152 distinct; attempt 2 shortlist of 7', a1 && Math.min(...sizes) === 5 && Math.max(...sizes) === 71 && a1.distinct === 152 && IT[4].iteration.pool.shortlist === 7, `${Math.min(...sizes)}–${Math.max(...sizes)}, ${a1?.distinct}, shortlist ${IT[4].iteration.pool.shortlist}`)
-  const j3 = myJudge(IT[3].iteration.seeds.rows.map((r) => r[IT[3].iteration.defaultReality ?? 'asIs']))
-  const flipsMore = IT[3].iteration.seeds.rows.filter((r) => r.asIs.second.flip > r.asIs.first.flip).length
-  const careFewer = IT[3].iteration.seeds.rows.filter((r) => r.asIs.second.care < r.asIs.first.care).length
-  // J423 (natural turns, all four iterations regenerated): felt 10 / 10 → 12 / 6; the rest unchanged.
-  check('8 Records', 'HANDOFF §4.8: 3rd vs 2nd goal 8 / 12, felt 12 / 6, StateFlips more in 12, pauses fewer in 13', j3.checks.goal.better === 8 && j3.checks.goal.worse === 12 && j3.checks.uplift.better === 12 && j3.checks.uplift.worse === 6 && flipsMore === 12 && careFewer === 13, `goal ${j3.checks.goal.better}/${j3.checks.goal.worse}, felt ${j3.checks.uplift.better}/${j3.checks.uplift.worse}, flips more ${flipsMore}, pauses fewer ${careFewer}`)
+  check('8 Records', 'Iteration 4th Changes: attempt 1 and the re-run pool 5 to 71 per stage, 152 distinct', a1 && Math.min(...sizes) === 5 && Math.max(...sizes) === 71 && a1.distinct === 152 && IT[4].iteration.pool.distinct === 152 && !IT[4].iteration.pool.shortlist, `${Math.min(...sizes)}–${Math.max(...sizes)}, ${a1?.distinct}, re-run ${IT[4].iteration.pool.distinct}`)
+  // J430 (rule version 2): the numbers HANDOFF §4.8 and the Changes blocks quote.
+  const j2 = myJudge(IT[2].iteration.seeds.rows.map((r) => r.assumed))
+  check('8 Records', 'HANDOFF §4.8: 2nd vs 1st under A-card Not better (mood 1 / 2, end 0 / 3, played 0 / 4)', j2.verdict === 'not-better' && j2.checks.mood.better === 1 && j2.checks.mood.worse === 2 && j2.checks.end.worse === 3 && j2.checks.played.worse === 4, `${j2.verdict}`)
+  const j3 = myJudge(IT[3].iteration.seeds.rows.map((r) => r.asIs))
+  check('8 Records', 'HANDOFF §4.8: 3rd vs 2nd Not better (mood 5 / 12, end 13 / 4, played 13 / 5)', j3.verdict === 'not-better' && j3.checks.mood.better === 5 && j3.checks.mood.worse === 12 && j3.checks.end.better === 13 && j3.checks.end.worse === 4 && j3.checks.played.better === 13 && j3.checks.played.worse === 5, `${j3.verdict} mood ${j3.checks.mood.better}/${j3.checks.mood.worse}, end ${j3.checks.end.better}/${j3.checks.end.worse}, played ${j3.checks.played.better}/${j3.checks.played.worse}`)
   const j4 = myJudge(IT[4].iteration.seeds.rows.map((r) => r.assumed))
-  // J423: goal 10 / 10 → 9 / 11, felt 9 / 11 → 8 / 11, and the verdict Not better → Worse (more safety pauses in 12 of 20).
-  check('8 Records', 'HANDOFF §4.8: 4th vs 3rd under A-resp goal 9 / 11, felt 8 / 11, Worse', j4.checks.goal.better === 9 && j4.checks.goal.worse === 11 && j4.checks.uplift.better === 8 && j4.checks.uplift.worse === 11 && B.verdict.iterationVerdict(IT[4].iteration).judgement.verdict === 'worse', `goal ${j4.checks.goal.better}/${j4.checks.goal.worse}, felt ${j4.checks.uplift.better}/${j4.checks.uplift.worse}`)
-  const pw = B.power.powerAt(20)
-  // J423: 19 → 20 of 20 blocks (+0.25 found 97.8% → 98.2%).
-  check('8 Records', 'HANDOFF §4.8 power: at 20 seeds +0.25 found 98% (20 of 20 blocks), null better 0%', Math.round(pw.target * 100) === 98 && pw.blocks.improved === 20 && pw.nullImproved === 0, `target ${pw.target}, blocks ${pw.blocks.improved}/${pw.blocks.of}, null better ${pw.nullImproved}, worse ${pw.nullWorse}`)
+  check('8 Records', 'HANDOFF §4.8: 4th re-run vs 3rd under A-resp Not better (mood 7 / 13, end 4 / 11, played 9 / 11)', j4.verdict === 'not-better' && j4.checks.mood.better === 7 && j4.checks.mood.worse === 13 && j4.checks.end.better === 4 && j4.checks.end.worse === 11 && j4.checks.played.better === 9 && j4.checks.played.worse === 11 && B.verdict.iterationVerdict(IT[4].iteration).judgement.verdict === 'not-better', `${j4.verdict} mood ${j4.checks.mood.better}/${j4.checks.mood.worse}, end ${j4.checks.end.better}/${j4.checks.end.worse}, played ${j4.checks.played.better}/${j4.checks.played.worse}`)
+  const at = IT[4].iteration.attempts
+  check('8 Records', 'Iteration 4th attempts: rule v1 Worse, Worse → rule v2 Not better, Worse; re-run Not better', eq(at.map((x) => x.corrected.verdict), ['worse', 'worse', 'not-better']) && eq(at.map((x) => x.rule2.verdict), ['not-better', 'worse', 'not-better']), at.map((x) => `${x.corrected.verdict}→${x.rule2.verdict}`).join(', '))
+  const pw = B.power.powerAt()
+  check('8 Records', `HANDOFF §4.8 power: at ${POWER.adopted} seeds het 0.25 found ${Math.round(pw.het * 100)}%, +0.25 ${Math.round(pw.target * 100)}%, gold 0.5 ${Math.round(pw.gold * 100)}%, null better ${Math.round(pw.nullImproved * 100)}%, worse ${Math.round(pw.nullWorse * 100)}%`, pw.n === POWER.adopted && pw.het >= 0.8 && pw.target >= 0.8 && pw.nullImproved <= 0.05 && pw.nullWorse <= 0.1, `het ${pw.het}, target ${pw.target}, gold ${pw.gold}, null ${pw.nullImproved}/${pw.nullWorse}`)
+}
+
+/* ------------------------------------------------------------ 9 pre-registration, engine and assumptions (J430) */
+{
+  const git = (...a) => { try { return execFileSync('git', a, { cwd: root, encoding: 'utf8' }).trim() } catch { return '' } }
+  const firstTime = (f) => { const t = git('log', '--diff-filter=A', '--format=%ct', '--', f).split('\n').filter(Boolean).at(-1); return t ? Number(t) : null }
+  // A file changed in the working tree is newer than any commit.
+  const lastTime = (f) => { if (git('status', '--porcelain', '--', f)) return Infinity; const t = git('log', '-1', '--format=%ct', '--', f); return t ? Number(t) : Infinity }
+  const reg = firstTime('docs/simulation/board/series-b/assumptions/ASSUMPTIONS.json'), pre = firstTime('docs/simulation/board/series-b/prereg/J430.json'), data = lastTime('src/admin/data/simulation/seriesB-iteration4.json'), pwr = lastTime('src/admin/data/simulation/seriesB-power.json')
+  check('9 Pre-registration', 'assumptions committed alone before the pre-registration; the pre-registration before the power and 4th data', reg !== null && pre !== null && reg <= pre && pre <= pwr && pre <= data, `registry ${reg ? 'committed' : 'missing'} ≤ prereg ${pre ? 'committed' : 'missing'} ≤ power and 4th data: ${reg <= pre && pre <= pwr && pre <= data ? 'in order' : 'OUT OF ORDER'}`)
+  const engineOk = (() => { try { execFileSync('node', [resolve(here, '../prereg/engine.mjs'), '--check'], { cwd: root, stdio: 'pipe' }); return true } catch { return false } })()
+  check('9 Pre-registration', 'engine frozen: every engine file hashes as at 37ddcf2 (prereg/ENGINE.json)', engineOk, 'engine.mjs --check')
+  const regOk = (() => { try { execFileSync('node', [resolve(here, '../assumptions/registry.mjs'), '--check'], { cwd: root, stdio: 'pipe' }); return true } catch { return false } })()
+  check('9 Pre-registration', 'assumptions: the code equals ASSUMPTIONS.json (A-resp, A-card, A-life, A-voice, L-v1)', regOk, 'registry.mjs --check')
 }
 
 // "What we learnt" names the run's own baseline and assumption (it once carried Iteration 2nd's wording onto 3rd and 4th)
@@ -247,8 +296,11 @@ for (const n of [2, 3, 4]) {
   const codeBad = []
   for (const def of B.needs.NEED_DEFS) for (const c of def.code) { const p = resolve(root, c.path); if (!existsSync(p)) { codeBad.push(`${def.id}: ${c.path} missing`); continue } const s = readFileSync(p, 'utf8'); if (c.has && !s.includes(c.has)) codeBad.push(`${def.id}: lacks ${c.has}`); if (c.lacks && s.toLowerCase().includes(c.lacks.toLowerCase())) codeBad.push(`${def.id}: has ${c.lacks}`) }
   check('7 Feature needs', 'every status reference holds in the code', !codeBad.length, codeBad.join('; ') || `${B.needs.NEED_DEFS.reduce((s, x) => s + x.code.length, 0)} references`)
-  const pri = r.needs.every((x) => x.priority === Math.round(100 * (x.people.length / 10) * (x.severity / 3) * { high: 1, medium: 0.6, low: 0.3 }[x.confidence]))
-  check('7 Feature needs', 'priority = round(100 × reach × severity ÷ 3 × confidence) for every need', pri, r.needs.map((x) => `${x.id} ${x.priority}`).join(', '))
+  const pri = r.needs.every((x) => (x.across?.seedPriority ?? null) === null ? x.people.length === 0 : x.across.seedPriority === Math.round(100 * (x.people.length / 10) * (x.severity / 3) * { high: 1, medium: 0.6, low: 0.3 }[x.confidence]))
+  check('7 Feature needs', 'seed iter1: priority = round(100 × reach × severity ÷ 3 × confidence) for every need', pri, r.needs.map((x) => `${x.id} ${x.across?.seedPriority}`).join(', '))
+  const ac = IT[4].iteration.needsAcross
+  const meanOk = r.needs.every((x) => { const a = ac.feature.find((y) => y.id === x.id); return a && x.priority === Math.round(a.priority) && x.across.seen === a.seen })
+  check('7 Feature needs', `ranked over every seed (${ac.seeds}): priority = the mean over all seeds, each need says in how many it was seen`, ac.seeds === IT[4].iteration.seeds.rows.length && meanOk, r.needs.map((x) => `${x.id} ${x.priority} (${x.across?.seen}/${ac.seeds})`).join(', '))
 }
 
 const summary = { checks: checks.length, pass: checks.filter((c) => c.ok).length, fail: checks.filter((c) => !c.ok).length }

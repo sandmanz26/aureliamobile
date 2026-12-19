@@ -6,10 +6,13 @@ import type { SimData } from './simulation'
 
 const load = (f: string) => JSON.parse(readFileSync(resolve(__dirname, f), 'utf8')) as SimData
 const d4 = load('seriesB-iteration4.json')
+/** J430: seed iter1 alone (the file without its every-seed spread), for the per-seed formula. */
+const one = { ...d4, iteration: { ...d4.iteration!, needsAcross: undefined } } as SimData
 const ROOT = resolve(__dirname, '../../../..')
 
 describe('feature needs (U314, J421)', () => {
-  const r = featureNeeds(d4)
+  const r = featureNeeds(one)
+  const all = featureNeeds(d4)
 
   it('every status is checked against the code: the file exists, holds what it should and lacks what it should', () => {
     for (const def of NEED_DEFS) {
@@ -46,6 +49,24 @@ describe('feature needs (U314, J421)', () => {
     expect(confidenceOf(10, 50, 'run')).toBe('medium')
     expect(confidenceOf(10, 50, 'system')).toBe('high')
     expect(confidenceOf(1, 1, 'system')).toBe('low')
+  })
+
+  it('J430: over every seed — priority and reach are the means over all seeds, each need says in how many it was seen', () => {
+    const ac = d4.iteration!.needsAcross!
+    expect(ac.seeds).toBe(d4.iteration!.seeds.rows.length)
+    for (const n of all.needs) {
+      const a = ac.feature.find((x) => x.id === n.id)!
+      expect(n.across!.seeds).toBe(ac.seeds)
+      expect(n.across!.seen).toBe(a.seen)
+      expect(n.across!.seen).toBeGreaterThan(0)
+      expect(n.priority).toBe(Math.round(a.priority))
+      expect(n.reach).toBe(a.reach)
+      const s1 = r.needs.find((x) => x.id === n.id)
+      expect(n.across!.seedPriority).toBe(s1 ? s1.priority : null)
+    }
+    for (let i = 1; i < all.needs.length; i++) expect(all.needs[i - 1].priority).toBeGreaterThanOrEqual(all.needs[i].priority)
+    expect(all.checked.length + all.needs.length).toBe(NEED_DEFS.length)
+    expect(all.needs.map((n) => [n.id, n.priority, n.across!.seen, n.across!.rankMedian])).toMatchSnapshot()
   })
 
   it('Iteration 4th: the needs it finds (a snapshot of the ranking, so a change shows in review)', () => {

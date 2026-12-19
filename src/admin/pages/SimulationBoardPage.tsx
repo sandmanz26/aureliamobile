@@ -1220,7 +1220,7 @@ function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: Si
         <SimSection id="needs" icon={ListChecks} title="Feature needs" sub="What the run shows the product needs or should build. Proposals only.">
           <Mod id="featureNeeds"><FeatureNeeds d={d} /></Mod>
         </SimSection>
-        <SimSection id="cost" icon={Coins} title="Cost" sub="AI cost per chapter and per StateFlip. An estimate."
+        <SimSection id="cost" icon={Coins} title="Cost" sub="AI cost per chapter and per StateFlip. An estimate: chapter builds only (chat not priced)."
           moreLabel="every cost tile, per person"
           more={<Mod id="scoreCost"><ScoreAndCost d={d} r={loop} onPick={(id) => pick(id)} part="cost" /></Mod>}>
           <Mod id="values"><IterationValues d={d} only={COST_VALUES} /></Mod>

@@ -53,7 +53,7 @@ export const VALUES: IterationValue[] = [
     read: (d) => { const t = typedRate(d); return t.all ? { value: `${t.ok} of ${t.all}`, sub: `${Math.round((t.ok / t.all) * 100)}%` } : null },
   },
   {
-    id: 'cost-chapter', label: 'AI cost a chapter', icon: 'cost', better: 'down', since: 'U307',
+    id: 'cost-chapter', label: 'AI cost a chapter (builds only)', icon: 'cost', better: 'down', since: 'U307',
     tip: 'The cost model’s estimate per chapter built (chat turns not priced, so a floor).',
     read: (d) => { const c = costSummary(d); return { value: `$${c.perChapter.toFixed(2)}`, sub: `$${c.total.toFixed(2)} all` } },
   },

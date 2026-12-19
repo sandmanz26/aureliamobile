@@ -6,11 +6,11 @@
  */
 export const VALIDITY = {
   date: '19 Dec 2026',
-  checked: 'reproducibility, pairing, independence, metrics, the verdict rule, persona and AI text, feature needs, records; since J423 the naturalness of every phone thread',
+  checked: 'reproducibility, pairing, independence, metrics, the verdict rule, persona and AI text, feature needs, records; since J423 the naturalness of every phone thread; since J430 the pre-registration order, the frozen engine, the assumption registry, rule version 2, the power adoption and the learner test',
   /** audit.json's summary. */
-  automated: { checks: 109, pass: 109, fail: 0 },
+  automated: { checks: 131, pass: 131, fail: 0 },
   /** The page against the data (series-b/audit/page-probe.mjs). */
-  page: { numbers: 61, match: 61 },
+  page: { numbers: 105, match: 105 },
   /** Defects found and fixed (each with before → after in the audit file): D1–D6 in J422, O2–O4 closed by J423. */
   fixed: 9,
   /** Found and left open, with the reason, in the audit file: O1 (git cannot prove A-card and A-life came first). */

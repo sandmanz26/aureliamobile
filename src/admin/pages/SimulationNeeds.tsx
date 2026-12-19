@@ -44,7 +44,8 @@ function NeedTip({ n }: { n: FeatureNeed }) {
       {n.detail.map((x, i) => <span key={i} className="mt-2 block">{x}</span>)}
       {n.quotes.map((q, i) => <span key={i} className="mt-4 block italic text-adm-ink-2">“{q.text}” · {q.who}, ch {q.ch}</span>)}
       <span className="mt-6 block font-semibold">Priority {n.priority}</span>
-      <span className="mt-2 block">Reach {Math.round(n.reach * 100)}% ({n.people.length} of 10) × severity {n.severity} ({SEVERITY_LABEL[n.severity]}) ÷ 3 × confidence {n.confidence}.</span>
+      {n.across ? <span className="mt-2 block" data-sim-need-across>Mean over all {n.across.seeds} seeds: reach {Math.round(n.reach * 100)}%, priority {n.priority}; seen in {n.across.seen} of {n.across.seeds} seeds (rank {n.across.rankMin}–{n.across.rankMax}, median {n.across.rankMedian}). Seed iter1 alone: {n.across.seedPriority ?? 'not seen'} = 100 × reach ({n.people.length} of 10) × severity {n.severity} ({SEVERITY_LABEL[n.severity]}) ÷ 3 × confidence {n.confidence}.</span>
+        : <span className="mt-2 block">Reach {Math.round(n.reach * 100)}% ({n.people.length} of 10) × severity {n.severity} ({SEVERITY_LABEL[n.severity]}) ÷ 3 × confidence {n.confidence}.</span>}
       <span className="mt-2 block text-adm-muted">Rests on: {n.restsOn}{n.thin ? ' Thin evidence: one person, few moments.' : ''}{n.review ? ` Review: ${n.review}.` : ''}</span>
     </InfoTip>
   )
@@ -64,6 +65,7 @@ function NeedCard({ n, rank }: { n: FeatureNeed; rank: number }) {
         <StatusPill s={n.status} />
         <span className="inline-flex items-center gap-4 rounded-full bg-adm-hover px-8 py-1 font-semibold tabular-nums text-adm-ink" data-sim-need-priority={n.priority}>Priority {n.priority}</span>
         <span className="text-adm-muted">{n.confidence} confidence</span>
+        {n.across && <span className="tabular-nums text-adm-muted" data-sim-need-seen={n.across.seen}>seen in {n.across.seen} of {n.across.seeds} seeds</span>}
       </div>
       <p className="text-12 leading-[1.5] text-adm-ink-2">{n.line}</p>
       <div className="mt-auto flex flex-wrap items-center gap-6 text-11">
@@ -81,7 +83,7 @@ function Summary({ r }: { r: FeatureNeedsReport }) {
       <p className="font-semibold text-adm-ink" data-sim-needs-summary>{needsSummary(r)}</p>
       <span className="inline-flex items-center gap-4 rounded-full border border-adm-line bg-adm-hover px-8 py-1 text-11 text-adm-ink-2"><FlaskConical size={11} aria-hidden="true" /> {FROM_SIMULATION}</span>
       <InfoTip label="How feature needs are found">
-        <span className="block">Twelve fixed checks read this iteration’s committed run (seed iter1, as stored): persona messages ({r.messages.total}: {m.answer} answers, {m['life context']} life context, {m['question back']} question back, {m['not now']} not now), data sources and rules, missed days and stops, life events, repeated insights, the AKP pool, safety and cost. Each need is checked against the code (file in its ⓘ).</span>
+        <span className="block">Twelve fixed checks read this iteration’s committed run (seed iter1, as stored){r.needs[0]?.across ? `, and the same checks ran on every one of its ${r.needs[0].across.seeds} seeds: the ranking uses the mean priority over all seeds (J430)` : ''}: persona messages ({r.messages.total}: {m.answer} answers, {m['life context']} life context, {m['question back']} question back, {m['not now']} not now), data sources and rules, missed days and stops, life events, repeated insights, the AKP pool, safety and cost. Each need is checked against the code (file in its ⓘ).</span>
         <span className="mt-6 block font-semibold">Priority</span>
         <span className="mt-2 block">{PRIORITY_TIP}</span>
         <span className="mt-6 block text-adm-muted">Proposals, not decisions: nothing is built from this. Safety needs go to the clinical lead. No medical claims.</span>
@@ -160,7 +162,7 @@ function FeatureCard({ n, people, lead }: { n: FeatureNeed; people: number; lead
         <h3 className={`min-w-0 flex-1 ${SIM_H4} pt-4`}>{n.name}</h3>
         <NeedTip n={n} />
       </div>
-      <p className="text-13 leading-[1.5] text-adm-ink-2">{n.why} <span className="whitespace-nowrap text-adm-muted">{n.people.length} of {people} people.</span></p>
+      <p className="text-13 leading-[1.5] text-adm-ink-2">{n.why} <span className="whitespace-nowrap text-adm-muted">{n.across ? `Seen in ${n.across.seen} of ${n.across.seeds} seeds.` : `${n.people.length} of ${people} people.`}</span></p>
       <div className="mt-auto flex flex-wrap items-center gap-6 text-11">
         <LevelPill level={levelOf(n.priority)} priority={n.priority} />
         <StatusPill s={n.status} />
@@ -204,7 +206,7 @@ function UiTip({ n }: { n: UiNeed }) {
       <span className="mt-6 block font-semibold">Where in the code</span>
       {n.code.map((c) => <span key={c.path} className="mt-2 block break-all font-mono text-11 text-adm-ink-2">{c.path}<span className="font-sans text-adm-muted"> · {c.note}</span></span>)}
       <span className="mt-6 block font-semibold">Priority {n.priority} · {n.level}</span>
-      <span className="mt-2 block">Reach {Math.round(n.reach * 100)}% ({n.people.length} people) × severity {n.severity} ({UI_SEVERITY_LABEL[n.severity]}) ÷ 3 × confidence {n.confidence}.</span>
+      <span className="mt-2 block">{n.across ? `Mean over all ${n.across.seeds} seeds (seen in ${n.across.seen}): reach ${Math.round(n.reach * 100)}%. Seed iter1 alone: ${n.across.seedPriority ?? 'not seen'}, from ` : `Reach ${Math.round(n.reach * 100)}% (`}{n.people.length} people{n.across ? ' at iter1' : ')'} × severity {n.severity} ({UI_SEVERITY_LABEL[n.severity]}) ÷ 3 × confidence {n.confidence}.</span>
       <span className="mt-2 block text-adm-muted">{n.basis === 'rule' ? 'Rests on our own persona rules, so confidence is capped at low. ' : ''}{FROM_SIMULATION}.</span>
     </InfoTip>
   )
@@ -223,7 +225,7 @@ function UiCard({ n, people, alsoFeature }: { n: UiNeed; people: number; alsoFea
       <p className="flex items-start gap-6 text-13 leading-[1.5] text-adm-ink"><Wrench size={13} aria-hidden="true" className="mt-3 shrink-0 text-adm-info-ink" /><span><span className="sr-only">Fix: </span>{n.fix}</span></p>
       <div className="mt-auto flex flex-wrap items-center gap-6 text-11">
         <LevelPill level={n.level} priority={n.priority} />
-        <span className="text-adm-muted">{n.people.length} of {people} people</span>
+        <span className="text-adm-muted">{n.across ? `seen in ${n.across.seen} of ${n.across.seeds} seeds` : `${n.people.length} of ${people} people`}</span>
         {alsoFeature && <span className="inline-flex items-center gap-4 rounded-full border border-adm-line px-6 py-1 text-adm-ink-2" data-sim-ui-feature={n.feature}><Layers size={11} aria-hidden="true" /> Also a feature</span>}
       </div>
     </li>

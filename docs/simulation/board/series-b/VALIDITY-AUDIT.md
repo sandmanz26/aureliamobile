@@ -204,8 +204,8 @@ The Results values, outcome bar and feature needs read the file, and the page di
 ## Re-run
 
 ```bash
-node docs/simulation/board/series-b/audit/audit.mjs --check      # 109 of 109, identical to audit.json
-node docs/simulation/board/series-b/audit/page-probe.mjs http://localhost:5173 <site-lock value>   # 61 of 61
+node docs/simulation/board/series-b/audit/audit.mjs --check      # 131 of 131 since J430 (109 before), identical to audit.json
+node docs/simulation/board/series-b/audit/page-probe.mjs http://localhost:5173 <site-lock value>   # 105 of 105 since J430 (61 before)
 ```
 
 ## Addendum: J423 / U316 (19 Dec 2026), natural coach turns and the naturalness gate
@@ -229,3 +229,27 @@ Iterations 1st / 2nd / 3rd / 4th, after 0. Every iteration was regenerated with 
   Not better (unchanged; felt 10 / 10 → 12 / 6). Power at 20 seeds: +0.25 97.8% → 98.2% (20 of 20 blocks). The record
   checks in `audit.mjs` were updated to the new numbers; `audit.mjs --check`: 109 of 109. Page probe: 61 of 61.
 - **Text sample re-read after the fix:** 64 AI turns (16 per iteration) and 60 persona replies.
+
+## Addendum: J430 (19 Dec 2026), Iteration 4th perfected: the review's nine fixes
+
+An adversarial review of Iteration 4th (GO-WITH-FIXES) asked for nine fixes before 5th. They were applied in this
+order, each in its own commit: the assumption registry (`series-b/assumptions/`), the pre-registration
+(`series-b/prereg/J430-iteration4-rerun.md` and `J430.json`), then the code and the data.
+
+- **New area 9, pre-registration:** the audit checks that the assumption registry was committed before the
+  pre-registration and the pre-registration before the power check's and 4th's data; that every engine file still
+  hashes as at the freeze (`prereg/engine.mjs --check`, 27 files, 37ddcf2); and that the code's assumption values equal
+  the registry (`assumptions/registry.mjs --check`).
+- **Area 5 rewritten for rule version 2:** mood per person (primary), end outcome and chapters played under Holm, all
+  re-implemented here from the pre-registration; the other reality of each iteration too; the power adoption
+  recomputed from its stored rates; the learner test's pass recomputed; L-v2's constants equal the pre-registration.
+- **Area 2:** 4th's re-run runs on fresh seeds, so its control is no longer Iteration 3rd's file row by row; instead the
+  null check (control = change on every seed as our rules are, 16 measures) and seed iter1's control equal to 3rd's file.
+- **Area 7:** feature needs ranked over every seed (mean priority, seen in k of 20); the per-seed formula still holds at
+  seed iter1.
+- **O1 (A-card and A-life could not be proven to predate their results):** history cannot be fixed; the standing rule it
+  proposed is now in force and checked: assumptions live in `ASSUMPTIONS.json`, committed alone, and the audit fails if
+  the code drifts from it. O1 stays open for the past.
+- **Verdicts moved by the rule, not the data:** 2nd vs 1st under A-card Worse → Not better; 3rd vs 2nd Not better
+  (unchanged); 4th: the re-run under A-resp Not better (attempts 1 and 2 under rule version 2: Not better and Worse).
+- `audit.mjs --check`: 131 of 131. Page probe: 105 of 105 (the power table grew to eight arms).

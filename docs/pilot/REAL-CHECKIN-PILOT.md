@@ -5,9 +5,11 @@ infrastructure. Nothing in this plan is changed after the first consent arrives;
 below as a dated amendment, with the reason, and never moves a threshold to suit the data.
 
 **Decision behind it:** after four simulated iterations of the Simulation Board, the product owner chose "collect real
-check-ins" (Indonesian: "Kumpulkan check-in nyata"). Iteration 4th showed that guessing more AKPs without real data
-makes the result worse (goal score worse in 11 of 20 seeds after the J423 recompute). The simulated people react to AKPs
-only through our own assumption **A-resp**; the next useful step is real reactions, not another assumption.
+check-ins" (Indonesian: "Kumpulkan check-in nyata"). Iteration 4th found no detectable difference from guessing among
+far more AKPs without real data (corrected 19 Dec 2026, J430: re-run with a fixed learner and the pre-registered rule
+version 2, Not better; the earlier "Worse" came from more safety referrals when the lead switched often, a model
+artefact pending the clinical lead, counted twice by two guards). The simulated people react to AKPs only through our
+own assumption **A-resp**; the next useful step is real reactions, not another assumption.
 
 **Status:** infrastructure built and on staging behind `RELEASES.checkinPilot` (false on production; the endpoint also
 refuses there). **Not live** until the decisions at the end are taken. Recruiting, the clinical lead's review and the
@@ -66,8 +68,9 @@ registry, Admin → Product goals): **felt better** (share of check-ins with now
 chapter 1 on the day of consent), **D7** (played a chapter on day 8 or later, among people 8+ days in), **chapters per
 active week**. Plus check-in completion (check-ins ÷ chapters played), formats used, and the A-resp comparison.
 
-**Felt better** uses the board's verdict rule (`verdict.ts`, `RULE.p`): more check-ins up than down, median change above
-0, two-sided sign test p < 0.1. **Felt worse** is the mirror and needs the same evidence. Anything else reads "not clear
+**Felt better** uses the board's verdict rule as it was when this plan was registered (`pilotPlan.ts` `p`, rule version
+1): more check-ins up than down, median change above 0, two-sided sign test p < 0.1. (The board moved to rule version 2
+with p < 0.05 in J430; this pre-registered threshold does not move.) **Felt worse** is the mirror and needs the same evidence. Anything else reads "not clear
 yet".
 
 ## 6. Thresholds: enough data to rank
@@ -132,4 +135,7 @@ code disagree.
 
 ## Amendments
 
-None.
+- **19 Dec 2026 (J430), wording only, before any consent:** the "Decision behind it" paragraph said Iteration 4th
+  showed that more AKPs make the result worse. That overclaimed: after the adversarial review of Iteration 4th and its
+  pre-registered re-run it reads "no detectable difference". No threshold, metric or rule of this plan changed; the
+  felt-better p stays 0.1 although the board's own rule moved to 0.05.

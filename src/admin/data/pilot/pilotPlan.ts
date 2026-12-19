@@ -1,5 +1,3 @@
-import { RULE } from '../simulation/verdict'
-
 /**
  * The real check-in pilot's pre-registered plan (U317, J424), as constants: the same numbers as
  * docs/pilot/REAL-CHECKIN-PILOT.md (pilot.test.ts fails if they disagree). Its own file so the Simulation Board's
@@ -14,8 +12,9 @@ export const PILOT_PLAN = {
   rank: { checkins: 150, people: 10, perPerson: 3, days: 14 },
   /** A lead AKP gets a row in the ranking only with this many answered check-ins from this many people. */
   perLead: { checkins: 20, people: 5 },
-  /** The board's verdict rule's p (verdict.ts RULE.p), used for "felt better" here: more up than down, median > 0, sign test p < 0.1. */
-  p: RULE.p,
+  /** "Felt better" here: more up than down, median > 0, sign test p < 0.1. Registered with the plan (it equalled the board's
+   *  rule version 1); J430's rule version 2 (p < 0.05 on the board) does not move a pre-registered pilot threshold. */
+  p: 0.1,
   /** Felt better / worse is read only from this many answered check-ins on (section 9 of the plan). */
   feltFrom: 60,
   stop: [

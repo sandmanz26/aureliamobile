@@ -1,4 +1,4 @@
-import { confidenceOf, levelOf, onTop, priorityOf, toBuild, type FeatureNeedsReport, type Basis, type CodeRef, type Confidence, type PriorityLevel, type Severity } from './featureNeeds'
+import { applyAcross, confidenceOf, levelOf, onTop, priorityOf, toBuild, type AcrossNote, type FeatureNeedsReport, type Basis, type CodeRef, type Confidence, type PriorityLevel, type Severity } from './featureNeeds'
 import type { LogEntry, SimData } from './simulation'
 
 /**
@@ -55,6 +55,8 @@ export interface UiNeed extends Omit<UiDef, 'detect'>, UiEvidence {
   confidence: Confidence
   priority: number
   level: PriorityLevel
+  /** J430: the spread over every seed of the run (featureNeeds.ts `applyAcross`). */
+  across?: AcrossNote
 }
 
 export interface UiNeedsReport {
@@ -351,6 +353,12 @@ export function uiNeeds(d: SimData): UiNeedsReport {
     const confidence = confidenceOf(ev.people.length, ev.instances, def.basis)
     const priority = priorityOf(r, def.severity, confidence)
     needs.push({ ...meta, ...ev, reach: r, confidence, priority, level: levelOf(priority) })
+  }
+  const ac = d.iteration?.needsAcross
+  if (ac) {
+    applyAcross(needs, checked.map((c) => ({ id: c.id, why: c.why, what: c.what })) as UiNeedsReport['checked'], ac.ui, ac.seeds, (id) => { const { detect: _d, ...m } = UI_DEFS.find((x) => x.id === id)!; void _d; return { ...m, people: [], instances: 0, line: '', detail: [], examples: [], reach: 0, confidence: 'low' as Confidence, priority: 0, level: 'Low' as PriorityLevel } })
+    for (let i = checked.length - 1; i >= 0; i--) if (needs.some((n) => n.id === checked[i].id)) checked.splice(i, 1)
+    for (const n of needs) n.level = levelOf(n.priority)
   }
   needs.sort((a, b) => b.priority - a.priority || UI_DEFS.findIndex((x) => x.id === a.id) - UI_DEFS.findIndex((x) => x.id === b.id))
   return { needs, checked, people }

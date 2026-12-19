@@ -6,7 +6,6 @@ import { FACES, WORDS, bandOf, pilotEvent, type CheckinFormat, type PilotEvent }
 import { median, rankRows, signTest, type RankRow } from '../simulation/learning'
 import { RESP_MOOD, RESP_SHARED, learnRun } from '../simulation/learningLoop'
 import type { Chapter, LogEntry } from '../simulation/simulation'
-import { RULE } from '../simulation/verdict'
 import { PILOT_PLAN } from './pilotPlan'
 
 /**
@@ -100,7 +99,7 @@ export function pilotStats(d: Pick<PilotData, 'participants' | 'codes'>, now = D
   const up = deltas.filter((x) => x > 0).length, down = deltas.filter((x) => x < 0).length
   const p = signTest(up, down)
   const md = deltas.length ? median(deltas) : null
-  const verdict = !deltas.length ? 'none' : deltas.length < PILOT_PLAN.feltFrom ? 'early' : up > down && (md ?? 0) > 0 && p < RULE.p ? 'better' : down > up && (md ?? 0) < 0 && p < RULE.p ? 'worse' : 'unclear'
+  const verdict = !deltas.length ? 'none' : deltas.length < PILOT_PLAN.feltFrom ? 'early' : up > down && (md ?? 0) > 0 && p < PILOT_PLAN.p ? 'better' : down > up && (md ?? 0) < 0 && p < PILOT_PLAN.p ? 'worse' : 'unclear'
 
   const played = (q: Participant) => chapters(q).map((c) => Math.floor((c.at - consentAt(q)) / DAY) + 1)
   const startedPs = ps.filter((q) => chapters(q).length > 0)

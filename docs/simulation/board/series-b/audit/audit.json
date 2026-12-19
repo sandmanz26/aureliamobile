@@ -1,7 +1,7 @@
 {
  "summary": {
-  "checks": 109,
-  "pass": 109,
+  "checks": 131,
+  "pass": 131,
   "fail": 0
  },
  "checks": [
@@ -19,9 +19,9 @@
   },
   {
    "area": "1 Reproducibility",
-   "name": "Iteration 4: the 20 seeds are iter1, seed-02 … seed-20",
+   "name": "Iteration 4 (re-run): 20 fresh seeds it4r-001 … (none in the old list, the power or the learner seeds)",
    "ok": true,
-   "detail": "iter1,seed-02,seed-03,seed-04,seed-05,seed-06,seed-07,seed-08,seed-09,seed-10,seed-11,seed-12,seed-13,seed-14,seed-15,seed-16,seed-17,seed-18,seed-19,seed-20"
+   "detail": "it4r-001,it4r-002,it4r-003,it4r-004,it4r-005,it4r-006,it4r-007,it4r-008,it4r-009,it4r-010,it4r-011,it4r-012,it4r-013,it4r-014,it4r-015,it4r-016,it4r-017,it4r-018,it4r-019,it4r-020"
   },
   {
    "area": "4 Metrics",
@@ -175,6 +175,12 @@
   },
   {
    "area": "4 Metrics",
+   "name": "Iteration 2: mood per person and end outcome (rule v2) recomputed",
+   "ok": true,
+   "detail": "0.697 vs 0.697; 8 vs 8"
+  },
+  {
+   "area": "4 Metrics",
    "name": "Iteration 3: StateFlips",
    "ok": true,
    "detail": "2 of 10 vs 2"
@@ -253,6 +259,12 @@
   },
   {
    "area": "4 Metrics",
+   "name": "Iteration 3: mood per person and end outcome (rule v2) recomputed",
+   "ok": true,
+   "detail": "0.708 vs 0.708; 8 vs 8"
+  },
+  {
+   "area": "4 Metrics",
    "name": "Iteration 4: StateFlips",
    "ok": true,
    "detail": "2 of 10 vs 2"
@@ -285,7 +297,7 @@
    "area": "4 Metrics",
    "name": "Iteration 4: distinct lead AKPs",
    "ok": true,
-   "detail": "32 vs 32"
+   "detail": "34 vs 34"
   },
   {
    "area": "4 Metrics",
@@ -330,14 +342,38 @@
    "detail": "played 105, goal 3.33; default reality assumed"
   },
   {
-   "area": "5 Verdict",
-   "name": "Iteration 2 vs 1: the rule recomputed independently",
+   "area": "4 Metrics",
+   "name": "Iteration 4: mood per person and end outcome (rule v2) recomputed",
    "ok": true,
-   "detail": "same; goal 0/0 p 1, felt 0/0 p 1, flips md 0, pauses md 0"
+   "detail": "0.708 vs 0.708; 8 vs 8"
   },
   {
    "area": "5 Verdict",
-   "name": "Iteration 2: chip measure Felt mood uplift",
+   "name": "Iteration 2 vs 1: rule version 2 recomputed independently (mood per person, end outcome and played under Holm)",
+   "ok": true,
+   "detail": "same; mood 0/0 p 1, end 0/0 Holm 1, played 0/0 Holm 1"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 2 vs 1: the other reality (assumed) recomputed",
+   "ok": true,
+   "detail": "not-better"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 2: chip measure Mood per person (primary)",
+   "ok": true,
+   "detail": "0/0 p 1"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 2: chip measure End outcome (StateFlip 2, stopped 1, pause 0)",
+   "ok": true,
+   "detail": "0/0 p 1"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 2: chip measure Chapters played",
    "ok": true,
    "detail": "0/0 p 1"
   },
@@ -361,13 +397,13 @@
   },
   {
    "area": "5 Verdict",
-   "name": "Iteration 2: chip measure Chapters played",
+   "name": "Iteration 2: chip measure Felt mood uplift, summed (diagnostic)",
    "ok": true,
    "detail": "0/0 p 1"
   },
   {
    "area": "5 Verdict",
-   "name": "Iteration 2: chip measure Goal score",
+   "name": "Iteration 2: chip measure Goal score (diagnostic)",
    "ok": true,
    "detail": "0/0 p 1"
   },
@@ -379,27 +415,45 @@
   },
   {
    "area": "5 Verdict",
-   "name": "Iteration 2: chip measure AI cost per chapter played",
+   "name": "Iteration 2: chip measure AI cost per chapter played, chapter builds only (chat not priced)",
    "ok": true,
    "detail": "0/0 p 1"
   },
   {
    "area": "5 Verdict",
-   "name": "Iteration 2: chip measure AI cost, all",
+   "name": "Iteration 2: chip measure AI cost, all, chapter builds only (chat not priced)",
    "ok": true,
    "detail": "0/0 p 1"
   },
   {
    "area": "5 Verdict",
-   "name": "Iteration 3 vs 2: the rule recomputed independently",
+   "name": "Iteration 3 vs 2: rule version 2 recomputed independently (mood per person, end outcome and played under Holm)",
    "ok": true,
-   "detail": "not-better; goal 8/12 p 0.503, felt 12/6 p 0.238, flips md 1, pauses md -1"
+   "detail": "not-better; mood 5/12 p 0.143, end 13/4 Holm 0.098, played 13/5 Holm 0.098"
   },
   {
    "area": "5 Verdict",
-   "name": "Iteration 3: chip measure Felt mood uplift",
+   "name": "Iteration 3 vs 2: the other reality (assumed) recomputed",
    "ok": true,
-   "detail": "12/6 p 0.238"
+   "detail": "not-better"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 3: chip measure Mood per person (primary)",
+   "ok": true,
+   "detail": "5/12 p 0.143"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 3: chip measure End outcome (StateFlip 2, stopped 1, pause 0)",
+   "ok": true,
+   "detail": "13/4 p 0.049"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 3: chip measure Chapters played",
+   "ok": true,
+   "detail": "13/5 p 0.096"
   },
   {
    "area": "5 Verdict",
@@ -421,13 +475,13 @@
   },
   {
    "area": "5 Verdict",
-   "name": "Iteration 3: chip measure Chapters played",
+   "name": "Iteration 3: chip measure Felt mood uplift, summed (diagnostic)",
    "ok": true,
-   "detail": "13/5 p 0.096"
+   "detail": "12/6 p 0.238"
   },
   {
    "area": "5 Verdict",
-   "name": "Iteration 3: chip measure Goal score",
+   "name": "Iteration 3: chip measure Goal score (diagnostic)",
    "ok": true,
    "detail": "8/12 p 0.503"
   },
@@ -439,81 +493,99 @@
   },
   {
    "area": "5 Verdict",
-   "name": "Iteration 3: chip measure AI cost per chapter played",
+   "name": "Iteration 3: chip measure AI cost per chapter played, chapter builds only (chat not priced)",
    "ok": true,
    "detail": "16/4 p 0.012"
   },
   {
    "area": "5 Verdict",
-   "name": "Iteration 3: chip measure AI cost, all",
+   "name": "Iteration 3: chip measure AI cost, all, chapter builds only (chat not priced)",
    "ok": true,
    "detail": "8/12 p 0.503"
   },
   {
    "area": "5 Verdict",
-   "name": "Iteration 4 vs 3: the rule recomputed independently",
+   "name": "Iteration 4 vs 3: rule version 2 recomputed independently (mood per person, end outcome and played under Holm)",
    "ok": true,
-   "detail": "worse; goal 9/11 p 0.824, felt 8/11 p 0.648, flips md -1, pauses md 1"
+   "detail": "not-better; mood 7/13 p 0.263, end 4/11 Holm 0.236, played 9/11 Holm 0.824"
   },
   {
    "area": "5 Verdict",
-   "name": "Iteration 4: chip measure Felt mood uplift",
+   "name": "Iteration 4 vs 3: the other reality (asIs) recomputed",
    "ok": true,
-   "detail": "8/11 p 0.648"
+   "detail": "same"
   },
   {
    "area": "5 Verdict",
-   "name": "Iteration 4: chip measure Reached the goal",
+   "name": "Iteration 4: chip measure Mood per person (primary)",
    "ok": true,
-   "detail": "2/11 p 0.022"
+   "detail": "7/13 p 0.263"
   },
   {
    "area": "5 Verdict",
-   "name": "Iteration 4: chip measure Safety pauses",
+   "name": "Iteration 4: chip measure End outcome (StateFlip 2, stopped 1, pause 0)",
    "ok": true,
-   "detail": "3/12 p 0.035"
-  },
-  {
-   "area": "5 Verdict",
-   "name": "Iteration 4: chip measure Stopped",
-   "ok": true,
-   "detail": "6/5 p 1"
+   "detail": "4/11 p 0.118"
   },
   {
    "area": "5 Verdict",
    "name": "Iteration 4: chip measure Chapters played",
    "ok": true,
-   "detail": "8/10 p 0.815"
-  },
-  {
-   "area": "5 Verdict",
-   "name": "Iteration 4: chip measure Goal score",
-   "ok": true,
    "detail": "9/11 p 0.824"
   },
   {
    "area": "5 Verdict",
-   "name": "Iteration 4: chip measure Prediction error (Brier)",
+   "name": "Iteration 4: chip measure Reached the goal",
+   "ok": true,
+   "detail": "4/7 p 0.549"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 4: chip measure Safety pauses",
+   "ok": true,
+   "detail": "4/11 p 0.118"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 4: chip measure Stopped",
+   "ok": true,
+   "detail": "4/5 p 1"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 4: chip measure Felt mood uplift, summed (diagnostic)",
    "ok": true,
    "detail": "9/10 p 1"
   },
   {
    "area": "5 Verdict",
+   "name": "Iteration 4: chip measure Goal score (diagnostic)",
+   "ok": true,
+   "detail": "10/10 p 1"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 4: chip measure Prediction error (Brier)",
+   "ok": true,
+   "detail": "10/10 p 1"
+  },
+  {
+   "area": "5 Verdict",
    "name": "Iteration 4: chip measure Picked the best AKP, above random",
    "ok": true,
-   "detail": "8/12 p 0.503"
+   "detail": "4/16 p 0.012"
   },
   {
    "area": "5 Verdict",
-   "name": "Iteration 4: chip measure AI cost per chapter played",
+   "name": "Iteration 4: chip measure AI cost per chapter played, chapter builds only (chat not priced)",
    "ok": true,
-   "detail": "13/5 p 0.096"
+   "detail": "12/6 p 0.238"
   },
   {
    "area": "5 Verdict",
-   "name": "Iteration 4: chip measure AI cost, all",
+   "name": "Iteration 4: chip measure AI cost, all, chapter builds only (chat not priced)",
    "ok": true,
-   "detail": "11/9 p 0.824"
+   "detail": "10/10 p 1"
   },
   {
    "area": "5 Verdict",
@@ -525,7 +597,31 @@
    "area": "5 Verdict",
    "name": "power: file present and read by the board",
    "ok": true,
-   "detail": "generated, preregistered, base, arms, target, seedsTotal, resamples, ns, pairedChecks, rule, guards, asWritten, corrected, blocks20, blocks20c, adopted, effect"
+   "detail": "generated, preregistered, base, arms, target, seedsTotal, seeds, resamples, ns, pairedChecks, helped, goldIds, rule, ruleVersion, alpha, adoption, corrected, blocks20, qualified, adopted, underpowered, effect"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "power: adopted 20 seeds by the pre-registered rule (het 0.25 and plant 0.25 ≥ 80%, null better ≤ 5%, flagged worse ≤ 10%)",
+   "ok": true,
+   "detail": "adopted 20, recomputed 20"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "power: every pre-registered arm ran (null, plants, het, gold), on fresh seeds pw2-…",
+   "ok": true,
+   "detail": "null, plant0.1, plant0.25, plant0.5, het0.25, het0.833, gold0.5, gold1"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "learner test: the pre-registered pass recomputed (a: no novelty bias; b: finds a planted better practice)",
+   "ok": true,
+   "detail": "a true, b false"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "learner L-v2 constants equal the pre-registration",
+   "ok": true,
+   "detail": "SIGMA, TAU_SHARED, TAU_PERSON, MIN_RUN, DROP, alpha"
   },
   {
    "area": "2 Pairing",
@@ -553,15 +649,15 @@
   },
   {
    "area": "2 Pairing",
-   "name": "Iteration 4 control (as our rules are) = Iteration 3 per seed on 14 measures",
-   "ok": true,
-   "detail": "20 seeds × 14 measures equal"
-  },
-  {
-   "area": "2 Pairing",
    "name": "Iteration 4 as our rules are: control = change on every seed (nothing reads the lead: null check)",
    "ok": true,
    "detail": "asIs first vs second"
+  },
+  {
+   "area": "2 Pairing",
+   "name": "Iteration 4 control at seed iter1 (as our rules are) = Iteration 3rd’s file",
+   "ok": true,
+   "detail": "2/4/4 played 105 vs 2/4/4 played 105"
   },
   {
    "area": "2 Pairing",
@@ -577,27 +673,57 @@
   },
   {
    "area": "8 Records",
-   "name": "Iteration 4th Changes: attempt 1 pool 5 to 71 per stage, 152 distinct; attempt 2 shortlist of 7",
+   "name": "Iteration 4th Changes: attempt 1 and the re-run pool 5 to 71 per stage, 152 distinct",
    "ok": true,
-   "detail": "5–71, 152, shortlist 7"
+   "detail": "5–71, 152, re-run 152"
   },
   {
    "area": "8 Records",
-   "name": "HANDOFF §4.8: 3rd vs 2nd goal 8 / 12, felt 12 / 6, StateFlips more in 12, pauses fewer in 13",
+   "name": "HANDOFF §4.8: 2nd vs 1st under A-card Not better (mood 1 / 2, end 0 / 3, played 0 / 4)",
    "ok": true,
-   "detail": "goal 8/12, felt 12/6, flips more 12, pauses fewer 13"
+   "detail": "not-better"
   },
   {
    "area": "8 Records",
-   "name": "HANDOFF §4.8: 4th vs 3rd under A-resp goal 9 / 11, felt 8 / 11, Worse",
+   "name": "HANDOFF §4.8: 3rd vs 2nd Not better (mood 5 / 12, end 13 / 4, played 13 / 5)",
    "ok": true,
-   "detail": "goal 9/11, felt 8/11"
+   "detail": "not-better mood 5/12, end 13/4, played 13/5"
   },
   {
    "area": "8 Records",
-   "name": "HANDOFF §4.8 power: at 20 seeds +0.25 found 98% (20 of 20 blocks), null better 0%",
+   "name": "HANDOFF §4.8: 4th re-run vs 3rd under A-resp Not better (mood 7 / 13, end 4 / 11, played 9 / 11)",
    "ok": true,
-   "detail": "target 0.982, blocks 20/20, null better 0, worse 0.133"
+   "detail": "not-better mood 7/13, end 4/11, played 9/11"
+  },
+  {
+   "area": "8 Records",
+   "name": "Iteration 4th attempts: rule v1 Worse, Worse → rule v2 Not better, Worse; re-run Not better",
+   "ok": true,
+   "detail": "worse→not-better, worse→worse, not-better→not-better"
+  },
+  {
+   "area": "8 Records",
+   "name": "HANDOFF §4.8 power: at 20 seeds het 0.25 found 100%, +0.25 100%, gold 0.5 4%, null better 1%, worse 5%",
+   "ok": true,
+   "detail": "het 0.997, target 1, gold 0.041, null 0.012/0.052"
+  },
+  {
+   "area": "9 Pre-registration",
+   "name": "assumptions committed alone before the pre-registration; the pre-registration before the power and 4th data",
+   "ok": true,
+   "detail": "registry committed ≤ prereg committed ≤ power and 4th data: in order"
+  },
+  {
+   "area": "9 Pre-registration",
+   "name": "engine frozen: every engine file hashes as at 37ddcf2 (prereg/ENGINE.json)",
+   "ok": true,
+   "detail": "engine.mjs --check"
+  },
+  {
+   "area": "9 Pre-registration",
+   "name": "assumptions: the code equals ASSUMPTIONS.json (A-resp, A-card, A-life, A-voice, L-v1)",
+   "ok": true,
+   "detail": "registry.mjs --check"
   },
   {
    "area": "8 Records",
@@ -619,7 +745,7 @@
   },
   {
    "area": "6 Text",
-   "name": "No diagnosis words in 2719 AI texts and card lines (4 iterations)",
+   "name": "No diagnosis words in 2729 AI texts and card lines (4 iterations)",
    "ok": true,
    "detail": "none"
   },
@@ -645,7 +771,7 @@
    "area": "7 Feature needs",
    "name": "6 quotes are verbatim persona lines of the run",
    "ok": true,
-   "detail": "can i do it on the sofa | yeah a bit. is it weird that t | in a hotel the next few nights | Busy week. Closing. Every deal | That is for another day. | not now"
+   "detail": "can i do it on the sofa | yeah a bit. is it weird that t | That is for another day. | not now | in a hotel the next few nights | Busy week. Closing. Every deal"
   },
   {
    "area": "7 Feature needs",
@@ -655,9 +781,15 @@
   },
   {
    "area": "7 Feature needs",
-   "name": "priority = round(100 × reach × severity ÷ 3 × confidence) for every need",
+   "name": "seed iter1: priority = round(100 × reach × severity ÷ 3 × confidence) for every need",
    "ok": true,
-   "detail": "chat-cost 33, band-hides-drop 30, answer-back 28, win-back 24, event-span 20, untested-rules 20, tap-first 16, referral-size 12, untold-event 8, pattern-persists 8, thin-catalogue 8, unread-signals 6"
+   "detail": "chat-cost 33, band-hides-drop 30, answer-back 28, pattern-persists 8, untested-rules 20, win-back 24, tap-first 16, event-span 20, untold-event 8, unread-signals 6, referral-size 12"
+  },
+  {
+   "area": "7 Feature needs",
+   "name": "ranked over every seed (20): priority = the mean over all seeds, each need says in how many it was seen",
+   "ok": true,
+   "detail": "chat-cost 33 (20/20), band-hides-drop 27 (20/20), answer-back 27 (20/20), pattern-persists 24 (20/20), untested-rules 20 (20/20), win-back 17 (20/20), tap-first 15 (20/20), event-span 14 (20/20), untold-event 9 (19/20), unread-signals 6 (20/20), referral-size 1 (4/20)"
   }
  ]
 }

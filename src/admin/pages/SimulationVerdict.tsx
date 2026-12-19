@@ -3,7 +3,7 @@ import { useMemo, type ReactNode } from 'react'
 import { Disclosure } from './SimulationSection'
 import { SIM_CARD, SIM_H3, SIM_LABEL } from './simulationUi'
 import { realityLabel } from '../data/simulation/iterationCompare'
-import { PLANT_KEYS, POWER, plantR, powerAt, powerLine, type PowerRates } from '../data/simulation/power'
+import { ARM_LABEL, ARM_ORDER, ARM_WANT, LEARNER, POWER, learnerRow, powerAt, powerLine, powerPct, type ArmKey, type PowerRates } from '../data/simulation/power'
 import { RULE, VERDICT_SUB, VERDICT_TEXT, iterationVerdict, type GroupMark, type Mark, type Verdict } from '../data/simulation/verdict'
 import { iterationById, type IterationEntry, type SimData } from '../data/simulation/simulation'
 import { InfoTip } from './SimulationInfoTip'
@@ -56,7 +56,7 @@ function GroupChip({ g }: { g: GroupMark }) {
             <span>{m.label}: better in {m.t.better}, worse in {m.t.worse}, same in {m.t.same} of {m.t.n} · p {m.t.p}</span>
           </span>
         ))}
-        <span className="mt-6 block text-adm-muted">The chip counts the seeds where {h?.label.toLowerCase()} was {g.mark === 'down' ? 'worse' : 'better'}. A clear move needs more seeds one way and a sign test p &lt; {RULE.p}; the group is better when a measure moved clearly up and none clearly down.</span>
+        <span className="mt-6 block text-adm-muted">The chip counts the seeds where {h?.label.toLowerCase()} was {g.mark === 'down' ? 'worse' : 'better'}. A clear move needs more seeds one way and a sign test p &lt; {RULE.p}; the group is better when a measure moved clearly up and none clearly down. Chips are diagnostics with no multiplicity control (about one in 20 can move by luck); the verdict above is the rule.</span>
       </InfoTip>
     </li>
   )
@@ -114,10 +114,10 @@ export function VerdictHeader({ d, it }: { d: SimData; it: IterationEntry }) {
           {j.checks.map((c) => (
             <span key={c.id} className="mt-2 flex items-start gap-4">
               {c.ok ? <CircleCheck size={12} aria-hidden="true" className="mt-1 shrink-0 text-adm-good-ink" /> : <CircleX size={12} aria-hidden="true" className="mt-1 shrink-0 text-adm-critical-ink" />}
-              <span>{c.label}: better in {c.t.better}, worse in {c.t.worse}, median Δ {c.t.median > 0 ? '+' : ''}{c.t.median}, p {c.t.p}</span>
+              <span>{c.guard ? 'Guard · ' : 'Primary · '}{c.label}: better in {c.t.better}, worse in {c.t.worse}, median Δ {c.t.median > 0 ? '+' : ''}{c.t.median}, p {c.t.p}{c.pAdj !== undefined ? ` (Holm ${c.pAdj})` : ''}</span>
             </span>
           ))}
-          <span className="mt-6 block text-adm-muted">{powerLine()} “Worse” needs the same evidence as “better”.</span>
+          <span className="mt-6 block text-adm-muted">{powerLine()} “Worse” needs the same evidence as “better”. Goal score and the chips below are diagnostics, never judged; chips have no multiplicity control, so about one in 20 can move by luck.</span>
         </InfoTip>
       </div>
       <div className="flex min-w-0 flex-col gap-8 sm:pl-54">
@@ -150,21 +150,28 @@ export function RealityNote({ d }: { d: SimData }) {
   )
 }
 
-/** (A) Changes → the attempts of an iteration that took more than one (Iteration 4th): one line, attempt 1 behind a disclosure. */
+/** (A) Changes → the attempts of Iteration 4th: two attempts (learner L-v1, 20 seeds, rule version 1) and the J430 re-run. */
 export function Attempts({ d }: { d: SimData }) {
   const at = d.iteration?.attempts
   if (!at || at.length < 2) return null
-  const first = at[0], last = at[at.length - 1]
-  const verdict = (ok: boolean) => (ok ? <span className="font-semibold text-adm-good-ink">improved</span> : <span className="font-semibold text-adm-critical-ink">not improved</span>)
+  const first = at[0]
+  const verdict = (v: string) => <span className={`font-semibold ${v === 'better' ? 'text-adm-good-ink' : v === 'worse' ? 'text-adm-critical-ink' : 'text-adm-ink'}`}>{VERDICT_TEXT[v as Verdict] ?? v}</span>
   const pc = (x: number) => `${Math.round(x * 100)}%`
   const a = first.assumed
   return (
     <div className="flex min-w-0 flex-col gap-12 rounded-8 bg-adm-hover px-14 py-12" data-sim-attempts={at.length}>
-      <p className="flex flex-wrap items-center gap-x-6 gap-y-4 text-13 leading-[1.5] text-adm-ink">
-        <b className="font-semibold">Attempt 1</b> larger AKP pool <ArrowRight size={12} aria-hidden="true" className="text-adm-muted" /> {verdict(first.improvement.improved)}
-        <ArrowRight size={12} aria-hidden="true" className="text-adm-muted" /> <Wrench size={12} aria-hidden="true" className="text-adm-muted" /> fix: {first.fix?.replace(/^Fix after its diagnosis: /, '') ?? 'one fix'}
-        <ArrowRight size={12} aria-hidden="true" className="text-adm-muted" /> <b className="font-semibold">{last.label}</b> {verdict(last.improvement.improved)}
-      </p>
+      <ul className="flex flex-col gap-6 text-13 leading-[1.5] text-adm-ink">
+        {at.map((x) => (
+          <li key={x.n} className="flex flex-wrap items-center gap-x-6 gap-y-2" data-sim-attempt={x.n}>
+            <b className="font-semibold">{x.label}</b>
+            <span className="text-adm-ink-2">{x.n === 1 ? 'far more AKPs (wide pool)' : x.n === 2 ? 'a slightly larger pool (shortlist of 7)' : 'wide pool again, fixed learner, fresh seeds'} · learner {x.learner ?? 'L-v1'} · {x.seeds ?? 20} seeds</span>
+            <ArrowRight size={12} aria-hidden="true" className="text-adm-muted" />
+            {x.n < 3 ? <>rule v1 {verdict(x.corrected.verdict)} <ArrowRight size={12} aria-hidden="true" className="text-adm-muted" /> rule v2 {verdict(x.rule2?.verdict ?? '–')}</> : <>rule v2 {verdict(x.corrected.verdict)}</>}
+            {x.n === 1 && <span className="text-adm-muted">· then <Wrench size={12} aria-hidden="true" className="inline" /> {first.fix?.replace(/^Fix after its diagnosis: /, '') ?? 'one fix'}</span>}
+          </li>
+        ))}
+      </ul>
+      <p className="text-12 leading-[1.5] text-adm-ink-2">Attempt 2 tested a slightly larger pool (the plan’s own leads plus 3 to 5 others), not “far more AKPs”. Attempts 1 and 2 used a learner biased toward untried practices and 20 seeds; their “worse” came from more safety referrals when the lead switched often, a model artefact pending the clinical lead, not evidence that more practices make things worse.</p>
       <Disclosure label="Attempt 1 numbers" data={{ 'data-sim-attempt1': '' }} inner="grid gap-16 text-12 leading-[1.5] text-adm-ink-2 md:grid-cols-2">
           <ul className="flex flex-col gap-6">
             {first.improvement.checks.map((c) => (
@@ -175,7 +182,7 @@ export function Attempts({ d }: { d: SimData }) {
             {a && <li>Under A-resp, seed iter1: goal {a.first.flip}/{a.first.care}/{a.first.drop} → {a.second.flip}/{a.second.care}/{a.second.drop} · goal score {a.first.goal} → {a.second.goal} · felt uplift {a.first.feltUplift ?? a.first.uplift} → {a.second.feltUplift ?? a.second.uplift}</li>}
             {first.pool && <li>{first.pool.distinct} AKPs to choose from ({Math.min(...first.pool.rows.map((r) => r.size))}–{Math.max(...first.pool.rows.map((r) => r.size))} per stage)</li>}
             {first.diagnosis && <li>Diagnosis: explored {pc(first.diagnosis.fourth.explored)} of choices (3rd {pc(first.diagnosis.control.explored)}), first tries {pc(first.diagnosis.fourth.firstTries)}, {first.diagnosis.fourth.onePick} of {first.diagnosis.fourth.weights} weights learnt from one update or none</li>}
-            <li>Corrected rule (felt uplift): {first.corrected.improved ? 'improved' : 'not improved'} ({VERDICT_TEXT[first.corrected.verdict as Verdict] ?? first.corrected.verdict})</li>
+            <li>Rule v1 (felt uplift): {VERDICT_TEXT[first.corrected.verdict as Verdict] ?? first.corrected.verdict} · rule v2: {VERDICT_TEXT[(first.rule2?.verdict ?? '') as Verdict] ?? '–'}</li>
           </ul>
       </Disclosure>
     </div>
@@ -203,59 +210,68 @@ export function Caveats({ d, it }: { d: SimData; it: IterationEntry }) {
 }
 
 
-/** Loop & math → How we know this works: the verdict rule on planted changes with a known answer (the power check). */
+/** Loop & math → How we know this works: the verdict rule on planted changes with a known answer (the power check), and the learner test. */
 export function HowWeKnow() {
   const p = POWER
   const at = powerAt()
   const ns = p.ns.filter((n) => n <= 100)
-  const rows = [
-    { k: 'null', label: 'No change (A/A)', want: 'never better', good: (x: PowerRates) => x.improved <= 0.1 },
-    ...PLANT_KEYS.map((k) => ({ k, label: `Truly better, +${plantR(k)}`, want: plantR(k) === p.target ? 'target: found ≥ 80%' : 'found', good: (x: PowerRates) => x.improved >= 0.8 })),
-  ]
-  // J422 audit: a rate is never rounded to 0% or 100% unless it is exactly that (0.1% read as 0%, 99.9% as 100% before).
-  const pc = (x: number) => (x > 0 && x < 0.005 ? '<1%' : x < 1 && x >= 0.995 ? '>99%' : `${Math.round(x * 100)}%`)
+  const good = (k: ArmKey, x: PowerRates) => (k === 'null' ? x.improved <= 0.05 && x.flaggedWorse <= 0.1 : k.startsWith('gold') ? x.improved >= 0.8 : x.improved >= 0.8)
+  const pc = powerPct
+  const L1 = learnerRow('v1', 'wide', 0), L2 = learnerRow('v2', 'wide', 0), G1 = learnerRow('v1', 'short', 1), G2 = learnerRow('v2', 'short', 1)
   return (
     <section aria-label="How we know this works" className="flex min-w-0 flex-col gap-16" data-sim-howweknow>
       <h3 className={SIM_H3}><ShieldCheck size={15} aria-hidden="true" className="text-adm-muted" /> The verdict rule, tested on planted changes
-        <InfoTip label="The power check">Pre-registered before it ran ({p.preregistered}). Base: {p.base}. Each arm is paired with the base on the same seed (same people, rolls, life events and hidden responses; checked {p.pairedChecks} times). {p.seedsTotal} seeds, resampled {p.resamples.toLocaleString('en')} times at each count. Rule: {p.rule}</InfoTip>
+        <InfoTip label="The power check">Pre-registered before it ran ({p.preregistered}). Base: {p.base}. Each arm is paired with the base on the same seed (same people, rolls, life events and hidden responses; checked {p.pairedChecks} times). {p.seedsTotal} fresh seeds ({p.seeds}), resampled {p.resamples.toLocaleString('en')} times at each count. Rule version {p.ruleVersion}: {p.rule} Adoption: {p.adoption}.</InfoTip>
       </h3>
       <div className="grid gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        <div className={`${SIM_CARD} min-w-0`}>
-          <p className={SIM_LABEL}>Truly better practice found</p>
-          <p className="mt-6 text-[28px] font-semibold leading-none tabular-nums text-adm-good-ink" data-sim-detection>{pc(at.target)}</p>
-          <p className="mt-4 text-12 text-adm-ink-2">at {at.n} seeds · {at.blocks.improved} of {at.blocks.of} separate blocks · no-change called better {pc(at.nullImproved)}, worse {pc(at.nullWorse)}</p>
-          <p className="mt-8 flex items-start gap-4 text-12 text-adm-ink"><CircleCheck size={13} aria-hidden="true" className="mt-2 shrink-0 text-adm-good-ink" /><span>Seeds kept at <b className="font-semibold">{p.adopted ?? '–'}</b>: the smallest count that passed{p.guards.length ? ` · ${p.guards.join(', ')} became a guard` : ' · every check could see the planted effect'}</span></p>
+        <div className="flex min-w-0 flex-col gap-16">
+          <div className={`${SIM_CARD} min-w-0`}>
+            <p className={SIM_LABEL}>Helps 3 of 10 people, found</p>
+            <p className="mt-6 text-[28px] font-semibold leading-none tabular-nums text-adm-good-ink" data-sim-detection>{pc(at.het)}</p>
+            <p className="mt-4 text-12 text-adm-ink-2">at {at.n} seeds · everyone +{p.target}: {pc(at.target)} · no-change called better {pc(at.nullImproved)}, worse {pc(at.nullWorse)}</p>
+            <p className="mt-8 flex items-start gap-4 text-12 text-adm-ink">{p.underpowered ? <CircleAlert size={13} aria-hidden="true" className="mt-2 shrink-0 text-adm-critical-ink" /> : <CircleCheck size={13} aria-hidden="true" className="mt-2 shrink-0 text-adm-good-ink" />}<span>Seeds kept at <b className="font-semibold" data-sim-adopted>{p.adopted}</b>{p.underpowered ? ': no count up to 200 met the bar (underpowered)' : ': the smallest count that passed'}</span></p>
+            <p className="mt-4 text-12 text-adm-ink-2">Iteration 4th’s own mechanism (a better practice in the wide pool the learner has to find, +0.5): found {pc(at.gold)} at {at.n} seeds, {at.goldBlocks.improved} of {at.goldBlocks.of} blocks of 20.</p>
+          </div>
+          <div className={`${SIM_CARD} min-w-0`} data-sim-learner-test={LEARNER.pass.ok ? 'pass' : 'fail'}>
+            <p className={SIM_LABEL}>The learner, tested <InfoTip label="The learner test">Pre-registered ({LEARNER.preregistered}). {LEARNER.seedsTotal} fresh seeds ({LEARNER.seeds}); a planted better practice per plan and stage. (a) {LEARNER.pass.a.detail}. (b) {LEARNER.pass.b.detail}. {LEARNER.exploratory}</InfoTip></p>
+            <ul className="mt-6 flex flex-col gap-4 text-12 text-adm-ink-2">
+              <li className="flex items-start gap-4">{LEARNER.pass.a.ok ? <CircleCheck size={12} aria-hidden="true" className="mt-2 shrink-0 text-adm-good-ink" /> : <CircleX size={12} aria-hidden="true" className="mt-2 shrink-0 text-adm-critical-ink" />}<span>No pull toward untried practices: {pc(L2.below)} of tried practices below the prior (was {pc(L1.below)}); first tries {pc(L2.firstTries)} (was {pc(L1.firstTries)}); lead changed {pc(L2.switchRate)} of chapters (was {pc(L1.switchRate)}).</span></li>
+              <li className="flex items-start gap-4">{LEARNER.pass.b.ok ? <CircleCheck size={12} aria-hidden="true" className="mt-2 shrink-0 text-adm-good-ink" /> : <CircleX size={12} aria-hidden="true" className="mt-2 shrink-0 text-adm-critical-ink" />}<span>Picks a planted better practice (+1, shortlist) in {pc(G2.goldShare2)} of later choices, chance {pc(G2.chance2)} (was {pc(G1.goldShare2)}): {LEARNER.pass.b.ok ? 'passed' : 'not more often than before: failed the bar'}. Its estimate ranks it higher than before (exploratory): {G2.goldRank !== undefined && G1.goldRank !== undefined ? `${pc(G2.goldRank)} of tried practices above it, was ${pc(G1.goldRank)}` : '–'}.</span></li>
+            </ul>
+          </div>
         </div>
         <div className={`${SIM_CARD} min-w-0 overflow-x-auto`}>
           <table className="w-full min-w-[420px] text-12" aria-label="How often the rule says better, by seeds">
             <thead>
               <tr className="text-left text-11 uppercase tracking-[0.06em] text-adm-muted">
                 <th className="py-2 font-semibold">Planted change</th>
-                {ns.map((n) => <th key={n} className="font-semibold">{n} seeds</th>)}
-                <th className="font-semibold">Effect (felt)</th>
+                {ns.map((n) => <th key={n} className="font-semibold">{n}</th>)}
+                <th className="font-semibold">Effect (mood per person)</th>
               </tr>
             </thead>
             <tbody>
-              {rows.map((r) => (
-                <tr key={r.k} className="border-t border-adm-line" data-sim-power-row={r.k}>
-                  <td className="py-4 pr-8"><span className="block font-medium text-adm-ink">{r.label}</span><span className="text-11 text-adm-muted">{r.want}</span></td>
+              {ARM_ORDER.map((k) => (
+                <tr key={k} className="border-t border-adm-line" data-sim-power-row={k}>
+                  <td className="py-4 pr-8"><span className="block font-medium text-adm-ink">{ARM_LABEL[k]}</span><span className="text-11 text-adm-muted">{ARM_WANT[k]}{k === 'null' ? ` · flagged worse ${pc(p.corrected[String(at.n)].null.flaggedWorse)} at ${at.n}` : ''}</span></td>
                   {ns.map((n) => {
-                    const x = p.corrected[String(n)][r.k]
+                    const x = p.corrected[String(n)][k]
+                    const v = x.improved
+                    const ok = good(k, x)
                     return (
                       <td key={n} className="pr-8">
                         <span className="flex items-center gap-6">
-                          <span className="h-8 w-[56px] shrink-0 rounded-full bg-adm-hover"><span className={`block h-8 rounded-full ${r.good(x) ? 'bg-adm-good' : 'bg-adm-critical'}`} style={{ width: `${Math.max(2, x.improved * 100)}%` }} /></span>
-                          <b className={`tabular-nums ${r.good(x) ? 'text-adm-good-ink' : 'text-adm-critical-ink'}`}>{pc(x.improved)}</b>
+                          <span className="h-8 w-[40px] shrink-0 rounded-full bg-adm-hover"><span className={`block h-8 rounded-full ${ok ? 'bg-adm-good' : 'bg-adm-critical'}`} style={{ width: `${Math.max(2, v * 100)}%` }} /></span>
+                          <b className={`tabular-nums ${ok ? 'text-adm-good-ink' : 'text-adm-critical-ink'}`}>{pc(v)}</b>
                         </span>
                       </td>
                     )
                   })}
-                  <td className="tabular-nums text-adm-ink-2">{p.effect[r.k].feltUplift > 0 ? '+' : ''}{p.effect[r.k].feltUplift} pts</td>
+                  <td className="tabular-nums text-adm-ink-2">{p.effect[k].moodPerPerson > 0 ? '+' : ''}{p.effect[k].moodPerPerson}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className="mt-6 text-11 text-adm-muted">Bar = how often the rule says “better”. Effect = median felt uplift change over {p.seedsTotal} seeds. The planted change helps every person in every chapter they play (under A-resp); a change that helps only a few people is smaller and may not be seen at 20 seeds.</p>
+          <p className="mt-6 text-11 text-adm-muted">Columns are seed counts. Bar = how often the rule says “better” (no change: green while ≤ 5% better and ≤ 10% flagged worse; its flagged-worse rate rises with more seeds because the 400 seeds are resampled, a finite-sample effect). Effect = the median change in mood per person over {p.seedsTotal} seeds. A better practice the learner has to find is far harder to see than one given to every chapter.</p>
         </div>
       </div>
     </section>

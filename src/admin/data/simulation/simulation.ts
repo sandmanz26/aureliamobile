@@ -368,7 +368,7 @@ export const FROM_4_ON: ModuleId[] = ['featureNeeds', 'uiNeeds']
 const ONLY_3: ModuleId[] = ['ablations', 'replyVariety', 'insightAgent', 'safety']
 const variant3 = () => import('./seriesB-iteration3-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile)
 /** What Iteration 4th keeps the same as Iteration 3rd. */
-const SAME_4 = ['10 personas, voices, answer banks and ways of answering', 'Life events (A-life)', 'Iteration 3rd’s five changes', 'Data sources and signals', 'Plans and playbook', 'Persona rules', 'Learner: Thompson, lead-only credit, minus × 2', 'Hidden responsiveness rule (A-resp)', 'Scoring and cost model', 'Seeds: iter1 + 19']
+const SAME_4 = ['10 personas, voices, answer banks and ways of answering', 'Life events (A-life)', 'Iteration 3rd’s five changes', 'Data sources and signals', 'Plans and playbook', 'Persona rules', 'Learner: the same in both arms (L-v1 in attempts 1 and 2, L-v2 in the J430 re-run)', 'Hidden responsiveness rule (A-resp)', 'Scoring and cost model (cost: chapter builds only, chat not priced)', 'Seeds: iter1 + 19 (attempts), it4r-001 … 020 (re-run, fresh)']
 const ALL_METRICS = ['felt', 'stateflip', 'mood-change', 'goal-score', 'activation', 'd7', 'd30', 'chapters-week', 'cost-chapter', 'cost-flip', 'right-calls', 'brier', 'velocity-goal', 'velocity-accuracy', 'velocity-weights', 'density-interaction', 'density-dollar']
 const ALL_VALUES = ['stateflips', 'goal-score', 'mood-uplift', 'typed-answered', 'cost-chapter', 'uplift-dollar', 'prediction', 'insights-seen']
 /** U311 / U312: values readable from any run's data, first reported by Iteration 3rd and 4th. */
@@ -392,15 +392,23 @@ const TALK = 'A person talking with a coach that listens (all iterations, J429)'
 const TALK_HOW = 'The coach says back what the person wrote, remembers one thing they told it, asks one neutral check-in question (the format is the caption over the chips), and never sends the next chapter’s teaser alone at dawn or names a practice’s catalogue title (the chapter card says “Tonight · 3 min wind-down”). People type like themselves: their own case and punctuation, longer messages in two or three bubbles, a typo fixed in the next one, replies that take as long as thinking and typing do, a message of their own now and then (only where the outcome was already decided). Then, one at a time: chips each person would pick (B1), a typed “ok go” instead of the Ready button at each person’s rate (B2), chapter 1 answered with a memory (B3), and a short conversation in words on days the person feels like talking (B4).'
 const TALK_EFFECT = 'Phase A (words and timing) left every outcome, seed row, variant and power number byte-identical. B1 changed 12 chip picks and no outcome; B2 turned about half the “Ready” taps into typed yeses; B3 changed answer words only; B4 added 72 conversation turns (not playbook steps, not scored). Every verdict and the power check are the same as before the change.'
 const NATURAL_1 = `${NATURAL_HOW} This file before → after: chapters played 97 → 107; outcomes 2/4/4 → 2/4/4 (Ken care at ch 7 → ch 17); typed answered 13 of 42 → 7 of 24; mood uplift +57 → +60; goal score −24.53 → −2.06 (fewer questions, so fewer unanswered moments: compare iterations only on the same composer); Brier 0.197 → 0.183; AI cost $38.48 → $41.03; outcomes changed by data sources 0 → 1 (Siti: the reminder moved out of the kids’ bedtime now decides her third try).`
+/**
+ * J430 (the product owner: "iterasi 4 sempurnakan"): the adversarial review's nine fixes, pre-registered in
+ * docs/simulation/board/series-b/prereg/J430.json before any run. Verdict rule version 2 for every iteration (mood per
+ * person decides; end outcome and chapters played guard under Holm; goal score a diagnostic), re-read from the same
+ * seed rows (new fields only, every earlier number unchanged by strip-compare).
+ */
+const RULE2 = 'Verdict rule version 2 (all iterations, J430)'
+const RULE2_HOW = 'Mood per person decides: each person’s mean felt change per check-in, averaged over people, better in more seeds with a sign test p < 0.05. Two guards, Holm-corrected: the end outcome on one scale (StateFlip 2, stopped 1, safety pause 0; it replaces StateFlips and safety pauses, which counted one event twice) and chapters played. Goal score, uplift sums, Brier and cost are shown, never judged. Pre-registered before any run; the power check was re-run on 400 fresh seeds with a heterogeneous plant and Iteration 4th’s own mechanism, and kept 20 seeds.'
 const variant1 = () => import('./seriesB-iteration1-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile)
 
 export const ITERATIONS: IterationEntry[] = [
   {
     id: 'series-b-iteration-4',
     label: 'Iteration 4th',
-    ran: '18 Dec 2026 · 20 seeds · 2 attempts',
-    model: 'One change: far more AKPs to choose from (attempt 2 with one fix). Not improved: worse since J423’s rerun.',
-    detail: 'Iteration 3rd with one change: the lead practice of each chapter is chosen by the learning loop (Thompson sampling, lead-only credit, minus × 2, plus × 1) from Wellness practices of the 4,058-AKP catalogue that serve the person’s StateFlip area and the chapter’s stage, instead of the plan’s own two to four leads. Control: Iteration 3rd’s choosing arm, same reality and 20 seeds. The improvement test was written before it ran. Attempt 1 (152 AKPs, 5 to 71 per stage) was not improved; its diagnosis (72% of choices exploring) justified one fix, a shortlist of 7 per stage by evidence before the bandit, and attempt 2, still not improved. We stopped there, as agreed. Results show attempt 2; attempt 1’s numbers are in Changes. One iteration since U313 (until then two picker entries, “Iteration 4th” and “Iteration 4th (rerun)”).',
+    ran: '19 Dec 2026 · re-run · 20 fresh seeds',
+    model: 'One change: far more AKPs to choose from. Re-run with a fixed learner and rule v2: Not better, no detectable difference.',
+    detail: 'Iteration 3rd with one change: the lead practice of each chapter is chosen by the learning loop from Wellness practices of the 4,058-AKP catalogue that serve the person’s StateFlip area and the chapter’s stage, instead of the plan’s own two to four leads. Control: Iteration 3rd’s choosing arm, same reality. Attempt 1 (the wide pool, 152 AKPs, 5 to 71 per stage) and attempt 2 (a shortlist of 7, which tested a slightly larger pool, not far more AKPs) used a learner biased toward untried practices and 20 seeds; their “Worse” came from more safety referrals when the lead switched often, a model artefact pending the clinical lead. J430 re-ran the original question once, as pre-registered: the wide pool against the plan’s own leads, the fixed learner (L-v2) in both arms, verdict rule version 2, 20 fresh seeds. Result under A-resp: Not better (mood per person better in 7 seeds, worse in 13, p 0.26; end outcome 4 / 11, Holm p 0.24). As our rules are: Same. Results show the re-run; attempts 1 and 2 are in Changes.',
     modules: MODULE_IDS.filter((m) => !ONLY_3.includes(m)),
     metrics: ALL_METRICS,
     values: VALUES_3,
@@ -409,7 +417,9 @@ export const ITERATIONS: IterationEntry[] = [
     changes: {
       against: 'series-b-iteration-3',
       changed: [
-        { icon: 'change', text: 'Far more AKPs to choose from', tip: 'The one change. Candidates per chapter: Wellness practices (script) of the catalogue, not dormant (AKP 3.0), not unfit for the StateFlip, serving its area (SF-PHY for sleep, SF-EMO for the others) and the chapter’s stage (practice layers), plus the plan’s own leads, ranked by the learning loop. Attempt 1: 5 to 71 per stage, 152 distinct. Attempt 2 (the fix): a shortlist of 7 per stage.' },
+        { icon: 'change', text: 'Far more AKPs to choose from', tip: 'The one change. Candidates per chapter: Wellness practices (script) of the catalogue, not dormant (AKP 3.0), not unfit for the StateFlip, serving its area (SF-PHY for sleep, SF-EMO for the others) and the chapter’s stage (practice layers), plus the plan’s own leads, ranked by the learning loop. Attempt 1 and the J430 re-run: 5 to 71 per stage, 152 distinct. Attempt 2 (the fix): a shortlist of 7 per stage, which tested a slightly larger pool.' },
+        { icon: 'engine', text: 'Re-run with the fixed learner (J430): Worse → Not better', tip: 'The old learner (L-v1) credited the lead against the brain’s own adaptive forecast and counted a minus twice, so 74% to 82% of tried practices sat below the prior and it kept preferring practices it had never tried; one table served 10 people; it switched the lead in most chapters. L-v2 (personLearner.ts), the same in both arms: the recorded mood change against the person’s own average, plus and minus counted the same, a shared and a per-person effect, and a lead kept for two chapters of a stage unless it was followed by a clear drop. Learner test on 100 fresh seeds: no pull toward untried practices (56% below the prior, first tries 34% instead of 50%, lead changed in 48% of chapters instead of 90%), but a planted better practice was not picked more often than before (26% of later choices in a shortlist of 7 against 26%; chance 13%): the pre-registered bar was missed. Re-run, 20 fresh seeds, rule v2, A-resp: Not better (mood per person 7 / 13, p 0.26; end outcome 4 / 11, Holm p 0.24; played 9 / 11). As our rules are: Same.' },
+        { icon: 'engine', text: `${RULE2}: attempts Worse → Not better / Worse`, tip: `${RULE2_HOW} Attempt 1 (20 seeds, L-v1): Worse → Not better (mood per person 11 / 9; end outcome 4 / 10, p 0.18). Attempt 2: Worse → Worse (end outcome 3 / 14, Holm p 0.026: more safety referrals when the lead switches often).` },
         { icon: 'assumption', text: 'Reality for a choice to matter: A-resp', tip: 'Each person’s hidden response to each AKP, from the same seeded rule as since U308, defined for every AKP id before the pool was looked at. As our rules are nothing reads the lead AKP, so that reality is reported too (nothing moves).' },
         { icon: 'engine', text: 'Shared engine: a pool for the chooser', tip: '`lab({ pool })` and `buildVariant(ref, { pool })`; the run sees a lead from outside the plan as one of its own (`planC`). Off for 1st to 3rd (byte-identical). One generator runs both attempts and writes one file.' },
         { icon: 'engine', text: 'Simulator realism: reply length (all iterations)', tip: REALISM_TIP },
@@ -420,6 +430,8 @@ export const ITERATIONS: IterationEntry[] = [
         { icon: 'module', text: 'Improvement test (written before)', tip: 'Results: the four checks, each with seeds and the sign test, and the verdict.' },
         { icon: 'module', text: 'AKP pool and diagnosis', tip: 'Results: how many AKPs, and what the learner did: explored, first tries, weights barely learnt, pick vs random.' },
         { icon: 'value', text: 'Rows: distinct AKPs, picks’ hidden response, picked the best', tip: 'In the comparison table; earlier iterations do not measure them.' },
+        { icon: 'module', text: 'Feature needs over every seed (J430)', tip: 'Each need’s reach and priority are now the means over every seed of the run (computed per seed with the same analyser, 0 where a seed did not show it), with “seen in k of 20 seeds”. Evidence, quotes and confidence stay seed iter1’s.' },
+        { icon: 'module', text: 'Learner test and extended power check (J430)', tip: 'Loop & math: the rule on 400 fresh seeds with a plant for 3 of 10 people and Iteration 4th’s own mechanism (a better practice the learner has to find), and the learner test on 100 fresh seeds.' },
         { icon: 'module', text: 'Feature needs (U314)', tip: 'Results and Next iteration: which features the run shows are needed or must be built, each with its status in the code, the run’s evidence and real persona lines, the metric it would move, a priority from a formula written before the ranking, a confidence and a next step. A pure analysis of this iteration’s own file: no number changed. Every later iteration gets it; 1st to 3rd read “not measured”.' },
       ],
       same: SAME_4,
@@ -448,6 +460,7 @@ export const ITERATIONS: IterationEntry[] = [
         { icon: 'engine', text: 'Shared engine: six more switches', tip: 'All off for Iterations 1st and 2nd, whose files stay byte-identical (checked by both generators).' },
         { icon: 'engine', text: 'Simulator realism: reply length (all iterations)', tip: REALISM_TIP },
         { icon: 'engine', text: `${TALK}: verdict unchanged`, tip: `${TALK_HOW} ${TALK_EFFECT}` },
+        { icon: 'engine', text: `${RULE2}: verdict unchanged`, tip: `${RULE2_HOW} Before → after: Not better → Not better in both realities. Our rules + life events: mood per person better in 5 seeds, worse in 12 (p 0.14); end outcome better in 13, worse in 4 (a guard: only “worse” counts); chapters played 13 / 5. Under A-card: mood 8 / 10; end outcome 14 / 4.` },
         { icon: 'engine', text: `${NATURAL}: verdict unchanged`, tip: `${NATURAL_HOW} Verdict, before → after: Not better → Not better (both realities). Goal score better in 8 / worse in 12 → 8 / 12; felt uplift 10 / 10 → 12 / 6 (p 0.238); StateFlips more in 12 / fewer in 3 → 12 / 4; safety pauses fewer in 13 / more in 4 → 13 / 3. Under A-card: goal 11 / 9 → 10 / 10, felt 11 / 9 → 14 / 5 (p 0.064), still Not better. Seed iter1: goal −3.85 → 3.33, typed 16 of 43 → 7 of 22, Brier 0.198 → 0.186, cost $39.99 → $38.85.` },
       ],
       added: [
@@ -480,6 +493,7 @@ export const ITERATIONS: IterationEntry[] = [
         { icon: 'engine', text: 'Shared generator engine', tip: 'Iteration 1st’s generator is the engine with two switches, both off for Iteration 1st, whose files stay byte-identical.' },
         { icon: 'engine', text: 'Simulator realism: reply length (all iterations)', tip: REALISM_TIP },
         { icon: 'engine', text: `${TALK}: verdict unchanged`, tip: `${TALK_HOW} ${TALK_EFFECT}` },
+        { icon: 'engine', text: `${RULE2}: A-card verdict Worse → Not better`, tip: `${RULE2_HOW} As our rules are: Same → Same. Under A-card: Worse → Not better (mood per person better in 1 seed, worse in 2; end outcome 0 / 3, p 0.25; chapters played 0 / 4, Holm p 0.25): the old “Worse” rested on goal score, which is now a diagnostic.` },
         { icon: 'engine', text: `${NATURAL}: A-card verdict Not better → Worse`, tip: `${NATURAL_HOW} As our rules are: Same → Same (insights seen 5 → 42 of 44, unchanged). Under A-card, before → after: Not better → Worse (goal score better in 4 / worse in 10, p 0.18 → 2 / 11, p 0.022); seed iter1 2/4/4 → 2/3/5 (Maya) became 2/4/4 → 2/4/4 (Hana moves). Seed iter1 as our rules are: played 97 → 107, goal −24.53 → −2.06.` },
       ],
       added: [
@@ -503,7 +517,7 @@ export const ITERATIONS: IterationEntry[] = [
     values: ALL_VALUES,
     load: () => import('./seriesB-iteration1.json?raw').then((m) => JSON.parse(m.default) as SimData),
     variant: variant1,
-    changes: { baseline: true, note: `The first run with data sources: the baseline every later iteration is compared with. Since U313 persona replies vary in length (text only, every number unchanged), as in every iteration. Since J423, natural coach turns, as in every iteration: ${NATURAL_1} Since J429, a person talking with a coach that listens, as in every iteration: ${TALK_HOW} ${TALK_EFFECT}` },
+    changes: { baseline: true, note: `The first run with data sources: the baseline every later iteration is compared with. Since U313 persona replies vary in length (text only, every number unchanged), as in every iteration. Since J423, natural coach turns, as in every iteration: ${NATURAL_1} Since J429, a person talking with a coach that listens, as in every iteration: ${TALK_HOW} ${TALK_EFFECT} Since J430, every later iteration is judged by verdict rule version 2: ${RULE2_HOW}` },
   },
 ]
 

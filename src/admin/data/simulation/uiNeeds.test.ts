@@ -6,7 +6,9 @@ import type { LogEntry, SimData } from './simulation'
 import { NO_EVIDENCE, UI_DEFS, chipsFit, nextCounts, nextThen, questionOf, questionWord, scaleFits, uiNeeds } from './uiNeeds'
 
 const load = (f: string) => JSON.parse(readFileSync(resolve(__dirname, f), 'utf8')) as SimData
-const d4 = load('seriesB-iteration4.json')
+const d4full = load('seriesB-iteration4.json')
+/** J430: seed iter1 alone (without the every-seed spread), for the per-seed detectors and formula. */
+const d4 = { ...d4full, iteration: { ...d4full.iteration!, needsAcross: undefined } } as SimData
 const ROOT = resolve(__dirname, '../../../..')
 
 /** A one-person run whose chapter 1 log is `log` (everything else from Iteration 4th's first persona). */
@@ -88,6 +90,19 @@ describe('UI to work on (J428)', () => {
     expect(nextThen({ features: null, ui: null })).toBe('')
     const c = nextCounts(featureNeeds(d4), r)
     expect(c.features).toBe(onTop(toBuild(featureNeeds(d4).needs).map((n) => levelOf(n.priority))))
+  })
+
+  it('J430: over every seed — priority is the mean over all seeds, each issue says in how many it was seen', () => {
+    const all = uiNeeds(d4full)
+    const ac = d4full.iteration!.needsAcross!
+    for (const n of all.needs) {
+      const a = ac.ui.find((x) => x.id === n.id)!
+      expect(n.priority).toBe(Math.round(a.priority))
+      expect(n.level).toBe(levelOf(n.priority))
+      expect(n.across!.seen).toBe(a.seen)
+    }
+    expect(all.needs.length + all.checked.length).toBe(UI_DEFS.length)
+    expect(all.needs.map((n) => [n.id, n.priority, n.level, n.across!.seen])).toMatchSnapshot()
   })
 
   it('Iteration 4th: the issues it finds (a snapshot, so a change shows in review)', () => {

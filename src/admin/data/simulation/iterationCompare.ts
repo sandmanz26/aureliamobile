@@ -35,6 +35,13 @@ export interface CompareMeasures {
   explored?: number
   firstTries?: number
   leadResp?: number
+  /** J430 (verdict rule version 2): each person's mean felt change per counted check-in, averaged over people; the end
+   *  outcome on one ordinal scale (StateFlip 2, stopped 1, safety pause 0), summed. */
+  moodPerPerson?: number | null
+  endScore?: number
+  /** J430: L-v2's stay rule kept the lead (share of choices), and how often the lead changed between played chapters. */
+  stayed?: number
+  switchRate?: number
 }
 export interface PersonEnd { outcome: 'flip' | 'care' | 'drop'; ch: number; played: number; seen: number; fired: number }
 export interface ComparePerson { id: string; name: string; first: PersonEnd; second: PersonEnd }
@@ -77,10 +84,15 @@ export interface IterationRun {
   /** U312: what the pool and the choosing were, for 4th, and what the learner did (the diagnosis). */
   pool?: { rows: { plan: string; stage: string; size: number; own: number; tiers: Record<string, number>; evidence: Record<string, number> }[]; distinct: number; catalogue: number; wellnessScript: number; rule: string; shortlist?: number; triesEach?: number; stageChapters?: number }
   diagnosis?: Record<'control' | 'fourth', Diagnosis>
-  /** U313 (J420): Iteration 4th is one iteration with two attempts; the file is the final one, attempt 1 is kept here. */
+  /** U313 (J420): Iteration 4th is one iteration with two attempts; the file is the final one, attempt 1 is kept here.
+   *  J430: three entries, the re-run last and final. */
   attempts?: Attempt[]
+  /** J430: the learner of the run shown. */
+  learner?: { id: string; file: string; preregistered: string }
+  /** J430: feature and UI needs over every seed of the run (featureNeeds.ts / uiNeeds.ts per seed, aggregated). */
+  needsAcross?: { seeds: number; arm: string; feature: NeedAcross[]; ui: NeedAcross[] }
 }
-export interface Diagnosis { choices: number; chosen: number; random: number; topShare: number; randomTopShare: number; explored: number; firstTries: number; poolMean: number; tried: number; weights: number; settled: number; onePick: number }
+export interface Diagnosis { choices: number; chosen: number; random: number; topShare: number; randomTopShare: number; explored: number; firstTries: number; poolMean: number; tried: number; weights: number; settled: number; onePick: number; stayed?: number; switchRate?: number; below?: number }
 export interface Attempt {
   n: number
   label: string
@@ -93,7 +105,19 @@ export interface Attempt {
   pool?: IterationRun['pool']
   assumed?: { first: CompareMeasures; second: CompareMeasures }
   fix?: string
+  /** J430: the verdict of verdict rule version 2 on the same seeds (attempts 1 and 2: their 20 seeds; the re-run: its own). */
+  rule2?: { verdict: string; improved: boolean; mood: TallyLite; end: TallyLite; played: TallyLite }
+  /** J430: which learner chose the lead (L-v1 until the re-run, L-v2 in it) and over how many seeds. */
+  learner?: string
+  seeds?: number
+  /** J430: what the attempt actually tested, when it differs from the iteration's question. */
+  construct?: string
+  /** J430: the re-run's verdict as our rules are (nothing reads the lead, so Same). */
+  asIsVerdict?: string
 }
+export interface TallyLite { better: number; worse: number; median: number; p: number }
+/** J430: one need's spread over every seed of a run (seen in k of N, mean reach and priority with 0 where absent). */
+export interface NeedAcross { id: string; seen: number; reach: number; priority: number; rankMin: number | null; rankMedian: number | null; rankMax: number | null }
 
 export type Reality = 'asIs' | 'assumed'
 export const REALITY_LABEL: Record<Reality, string> = { asIs: 'As our rules are', assumed: 'With assumption A-card' }
@@ -136,7 +160,7 @@ export const COMPARE_ROWS: CompareRow[] = [
   { id: 'distinct', label: 'Different practices leading', icon: 'insight', get: (m) => m.distinct ?? null, show: (x) => `${x}`, delta: (x) => sgn(x), up: true, neutral: true, tip: 'U312: different lead practices in the chapters played. Iteration 4th’s change itself, so not judged.' },
   { id: 'chosen', label: 'Picks: hidden response', icon: 'felt', get: (m) => m.chosen ?? null, show: (x) => (x >= 0 ? `+${x.toFixed(2)}` : `−${Math.abs(x).toFixed(2)}`), delta: (x) => sgn(r2(x), (v) => v.toFixed(2)), up: true, tip: 'U312: the mean hidden responsiveness (A-resp, −1…+1) of the lead the learner picked, when it had a choice. Higher = it found what suits the person. The brain never reads it; only the board grades with it.' },
   { id: 'topShare', label: 'Picked the best', icon: 'score', get: (m) => m.topShare ?? null, show: pct, delta: (x) => sgn(Math.round(x * 100), (v) => `${v} pts`), up: true, tip: 'U312: share of choices where the pick was the candidate with the highest hidden response. Random picking gives 1 ÷ pool size, so a bigger pool lowers it by itself.' },
-  { id: 'usd', label: 'AI cost', icon: 'cost', get: (m) => m.usd, show: (x) => `$${x.toFixed(2)}`, delta: (x) => sgn(r2(x), (v) => `$${v.toFixed(2)}`), up: false, tip: 'The cost model’s estimate for the chapters built (chat turns not priced, so a floor). A card adds no build.' },
+  { id: 'usd', label: 'AI cost (chapter builds only)', icon: 'cost', get: (m) => m.usd, show: (x) => `$${x.toFixed(2)}`, delta: (x) => sgn(r2(x), (v) => `$${v.toFixed(2)}`), up: false, tip: 'The cost model’s estimate for the chapters built (chat turns not priced, so a floor). A card adds no build.' },
   { id: 'perDollar', label: 'Uplift per $', icon: 'dollar', get: (m) => m.perDollar, show: (x) => x.toFixed(2), delta: (x) => sgn(r2(x), (v) => v.toFixed(2)), up: true, tip: 'Mood uplift for each dollar of AI compute.' },
   { id: 'brier', label: 'Prediction error', icon: 'brier', get: (m) => m.brier, show: (x) => x.toFixed(3), delta: (x) => sgn(r3(x), (v) => v.toFixed(3)), up: false, tip: 'Brier score of the brain’s forecasts (lower is better). The brain does not know about the cards.' },
 ]

@@ -314,7 +314,7 @@ function CompareTable({ stats }: { stats: Record<RunId, RunStats> }) {
     { icon: Workflow, label: 'Chapters played', get: (s) => s.played, show: (x) => `${x}`, better: 'up' },
     { icon: TrendingUp, label: 'Goal score', get: (s) => s.goal, show: (x) => signed(x ?? 0), better: 'up' },
     { icon: Zap, label: 'Mood uplift (pts)', get: (s) => s.uplift, show: (x) => `${x}`, better: 'up' },
-    { icon: Coins, label: 'AI cost', get: (s) => s.usd, show: (x) => usd(x ?? 0), better: 'down' },
+    { icon: Coins, label: 'AI cost (chapter builds only)', get: (s) => s.usd, show: (x) => usd(x ?? 0), better: 'down' },
     { icon: Zap, label: 'Uplift per interaction', get: (s) => s.density.perInteraction, show: (x) => fmt(x, 3), better: 'up' },
     { icon: Coins, label: 'Uplift per $', get: (s) => s.density.perDollar, show: (x) => fmt(x), better: 'up' },
     { icon: Gauge, label: 'Goal velocity', get: (s) => s.velocity.goal, show: (x) => signed(x ?? 0), better: 'up' },

@@ -36,7 +36,7 @@ import type { LoopResult } from '../data/simulation/predictionLoop'
 import { MODEL_PER_CHAPTER, MODEL_PER_FLIP, costSummary, goalByPerson, overallIdeas, sessionMap, signed, usd, type LogRow, type ScoredMoment } from '../data/simulation/sessionScore'
 import { hasModule, type IterationEntry, type Persona, type SimData } from '../data/simulation/simulation'
 import { nextCounts, nextThen, uiNeeds } from '../data/simulation/uiNeeds'
-import { RULE } from '../data/simulation/verdict'
+import { COST_SCOPE, RULE } from '../data/simulation/verdict'
 import { InfoTip } from './SimulationInfoTip'
 import { NextFeatures, NextUiNeeds, PriorityTip } from './SimulationNeeds'
 import { MetricMark, Mod } from './SimulationRegistry'
@@ -137,7 +137,7 @@ export function ScoreAndCost({ d, r, onPick, part = 'both' }: { d: SimData; r: L
       {part !== 'score' && <div className="grid grid-cols-2 gap-12 xl:grid-cols-5">
         {part === 'both' && <Big icon={TrendingUp} label="Goal score, all" value={signed(total)} cls={tone(total)} sub={`${ahead} of ${people.length} ahead of forecast`} />}
         <>
-          <Big icon={Coins} label="AI cost, all" value={usd(cost.total)} sub={`${cost.chapters} chapters built`} est />
+          <Big icon={Coins} label="AI cost, all" value={usd(cost.total)} sub={`${cost.chapters} chapters built · ${COST_SCOPE}`} est />
           <Big icon={CircleDollarSign} label="Per chapter" value={usd(cost.perChapter)} sub={`model ${usd(MODEL_PER_CHAPTER)} at 10 min`} est tip="Average over every chapter built. Simulated chapters are 3 to 8 minutes, so cheaper than the model’s 10-minute chapter." />
           <Big icon={Target} label="Per StateFlip" value={cost.perFlip === null ? '–' : usd(cost.perFlip)} cls={cost.perFlip !== null && cost.perFlip <= target ? 'text-adm-good-ink' : 'text-adm-critical-ink'} sub={`target ${usd(target)} · model ${usd(MODEL_PER_FLIP)}`} est tip={`All ten people’s cost ÷ ${cost.flips} StateFlips reached. Target from Product goals (stage 1). The model’s ${usd(MODEL_PER_FLIP)} assumes 10-minute chapters and its own chance.`} />
           <Big icon={CircleDollarSign} label="Per played chapter" value={usd(cost.perPlayed)} sub="built ÷ played" est />

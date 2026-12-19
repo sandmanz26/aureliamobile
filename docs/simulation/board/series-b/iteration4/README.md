@@ -6,6 +6,43 @@ none is typed in. **Since U313 (J420) this is one iteration with two attempts**:
 diagnosis, pool and headline numbers are in `iteration.attempts`. Until U313 the second attempt was a separate entry,
 "Iteration 4th (rerun)", with its own files under `rerun/` (deleted; its id resolves to this iteration).
 
+## J430: perfected before 5th and 6th (the board shows the re-run)
+
+The product owner asked "iterasi 4 sempurnakan". An adversarial review of this iteration (GO-WITH-FIXES, nine fixes)
+was applied in four commits, in this order: the assumption registry alone (`../assumptions/`), then the
+pre-registration alone (`../prereg/J430-iteration4-rerun.md` and `J430.json`: the frozen engine, verdict rule
+version 2, the extended power check, learner L-v2 and its test, this re-run), then the code and the data.
+
+- **Engine frozen at 37ddcf2** (J429's natural layer); `../prereg/engine.mjs --check` hashes its 27 files. Iterations
+  1st to 4th were regenerated on it; every generator's `--check` was byte-identical there, and 2nd and 3rd were
+  regenerated in J430 only to add two fields (strip-compare: every earlier number unchanged).
+- **Rule version 2** (`verdict.ts`): mood per person decides (p < 0.05); end outcome (StateFlip 2, stopped 1, pause 0)
+  and chapters played guard under Holm; goal score is a diagnostic.
+- **Power check, extended** (`../power/power.mjs`, 400 fresh seeds `pw2-…`): a plant for 3 of 10 people found 99.7% at
+  20 seeds, +0.25 for everyone 100%, the A/A null called better 1.2% and flagged worse 5.2%: **20 seeds kept** by the
+  pre-registered rule. This iteration's own mechanism, a better practice in the wide pool that the learner has to find,
+  is found 4% of the time at +0.5 with 20 seeds (10% even at 200) and 50% at +1.0 (84% at 50 seeds).
+- **Learner L-v2** (`src/admin/data/simulation/personLearner.ts`), the same in both arms: recorded mood change against
+  the person's own average, plus and minus counted the same, a shared and a per-person effect, a lead kept for two
+  chapters of a stage unless a clear drop. Learner test (`../power/learner.mjs`, 100 fresh seeds): (a) passed, no pull
+  toward untried practices (56% of tried practices below the prior, was 74%; first tries 34%, was 50%; lead changed in
+  48% of chapters, was 90%); (b) **failed**, a planted better practice (+1, shortlist of 7) took 25.7% of later choices
+  against 25.6% for L-v1 (chance 12.9%). Exploratory: its own estimate ranks the planted practice higher than L-v1's
+  did (19% of tried practices above it, was 25%).
+- **The re-run** (attempt 3, final, one hypothesis): the wide pool against the plan's own leads, L-v2 in both arms
+  (only the candidates differ, asserted), 20 fresh seeds `it4r-001 … 020`. **Under A-resp: Not better** (mood per
+  person better in 7 seeds, worse in 13, median −0.05, p 0.26; end outcome 4 / 11, Holm p 0.24; chapters played
+  9 / 11). As our rules are: Same (null check under every seed). As expected in the pre-registration.
+- **Attempts 1 and 2 re-judged by rule version 2** on their own 20 seeds: attempt 1 Worse → Not better; attempt 2
+  Worse → Worse (end outcome 3 / 14, Holm p 0.026: more safety referrals when the lead switches often, a model
+  artefact pending the clinical lead). Attempt 2 tested a slightly larger pool, not far more AKPs.
+- **Feature needs over every seed**: the generator runs `featureNeeds` and `uiNeeds` on all 20 seeds and stores the
+  spread (`iteration.needsAcross`); the board ranks by the mean priority and says in how many seeds each was seen.
+- **Cost** reads "chapter builds only (chat not priced)" wherever it appears.
+
+Run: `node docs/simulation/board/series-b/power/power.mjs` first (the re-run reads its adopted seed count), then this
+generator. Everything below is the history of attempts 1 and 2 as written at the time.
+
 ## The one change
 
 The lead practice of each chapter is chosen by the learning loop (Thompson sampling, lead-only credit, minus × 2,

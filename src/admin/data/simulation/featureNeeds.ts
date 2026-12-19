@@ -3,6 +3,7 @@ import { SOURCE_FEATURES, areasForRule, featureChain, type WellnessArea } from '
 import { DATA_SOURCES, sourceById } from '../sourceRegistry'
 import { ruleById } from '../signalRules'
 import type { Chapter, Goal, LogEntry, SimData } from './simulation'
+import type { NeedAcross } from './iterationCompare'
 
 /**
  * Simulation Board → Results → Feature needs (U314, J421). The product owner: "From Iteration 4 onwards, when an
@@ -81,7 +82,11 @@ export interface FeatureNeed extends Omit<NeedDef, 'detect'>, NeedEvidence {
   priority: number
   /** Thin evidence, said plainly. */
   thin: boolean
+  /** J430: when the run carries every seed, the need's spread over them (reach and priority above are then the means). */
+  across?: AcrossNote
 }
+/** J430: a need over every seed of the run: seen in `seen` of `seeds`; `seedPriority` = the formula on seed iter1 alone. */
+export interface AcrossNote { seen: number; seeds: number; rankMin: number | null; rankMedian: number | null; rankMax: number | null; seedPriority: number | null }
 
 export interface FeatureNeedsReport {
   needs: FeatureNeed[]
@@ -539,11 +544,41 @@ export function featureNeeds(d: SimData): FeatureNeedsReport {
     const confidence = confidenceOf(ev.people.length, ev.instances, def.basis)
     needs.push({ ...meta, ...ev, reach, confidence, priority: priorityOf(reach, def.severity, confidence), thin: ev.people.length < 2 && ev.instances < 5 })
   }
+  const ac = d.iteration?.needsAcross
+  if (ac) applyAcross(needs, checked, ac.feature, ac.seeds, (id) => { const { detect: _d, ...m } = NEED_DEFS.find((x) => x.id === id)!; void _d; return { ...m, people: [], instances: 0, line: '', detail: [], quotes: [], reach: 0, confidence: 'low' as Confidence, priority: 0, thin: true } })
   needs.sort((a, b) => b.priority - a.priority || STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || NEED_DEFS.findIndex((x) => x.id === a.id) - NEED_DEFS.findIndex((x) => x.id === b.id))
   const msgs = personaMessages(d)
   const byIntent: Record<MessageIntent, number> = { answer: 0, 'question back': 0, 'life context': 0, 'not now': 0 }
   for (const m of msgs) byIntent[m.intent]++
   return { needs, checked, messages: { total: msgs.length, byIntent }, people }
+}
+
+/**
+ * J430 (the review: "ranked from one seed"): when the run carries every seed (`needsAcross`, computed by the generator
+ * with this same function on each seed), a need's reach and priority become the means over all seeds (0 where a seed
+ * did not show it) and it carries how many seeds showed it. The evidence, quotes and confidence stay seed iter1's; a need
+ * not seen at iter1 but seen elsewhere is listed with that said. A need seen in no seed stays under "checked".
+ */
+export function applyAcross<N extends { id: string; reach: number; priority: number; across?: AcrossNote; line: string; detail: string[] }>(needs: N[], checked: { id: string; why: string }[], rows: NeedAcross[], seeds: number, fresh: (id: string) => N): void {
+  for (const n of needs) {
+    const a = rows.find((x) => x.id === n.id)
+    n.across = { seen: a?.seen ?? 0, seeds, rankMin: a?.rankMin ?? null, rankMedian: a?.rankMedian ?? null, rankMax: a?.rankMax ?? null, seedPriority: n.priority }
+    n.reach = a?.reach ?? 0
+    n.priority = Math.round(a?.priority ?? 0)
+  }
+  for (const a of rows) {
+    if (needs.some((n) => n.id === a.id) || !a.seen) continue
+    const i = checked.findIndex((c) => c.id === a.id)
+    if (i < 0) continue
+    checked.splice(i, 1)
+    const n = fresh(a.id)
+    n.reach = a.reach
+    n.priority = Math.round(a.priority)
+    n.line = `Not in seed iter1; found in ${a.seen} of ${seeds} seeds.`
+    n.detail = [`Seen in ${a.seen} of ${seeds} seeds of this run; no example at seed iter1, so no quote.`]
+    n.across = { seen: a.seen, seeds, rankMin: a.rankMin, rankMedian: a.rankMedian, rankMax: a.rankMax, seedPriority: null }
+    needs.push(n)
+  }
 }
 
 /** J428: Next iteration → Features to build: the needs that are missing or partial, in priority order. */

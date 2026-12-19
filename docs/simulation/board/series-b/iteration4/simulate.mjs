@@ -13,6 +13,12 @@
 // file: attempt 2 is the run the board shows; attempt 1's test, diagnosis and headline numbers sit in
 // `iteration.attempts` (shown behind a disclosure in Changes). Until U313 they were two files and two picker entries
 // ("Iteration 4th" and "Iteration 4th (rerun)").
+// J430 (the product owner: "iterasi 4 sempurnakan"; the adversarial review's nine fixes, pre-registered in
+// ../prereg/J430.json before any run): attempts 1 and 2 stay as history (learner L-v1, 20 seeds, IMPROVEMENT_4, each
+// also re-judged by verdict rule version 2), and a third, final attempt re-runs the original question (the wide pool)
+// with learner L-v2 in BOTH arms (the same learner, priors, Thompson keys and stay rule; only the candidates differ,
+// asserted below) on N fresh seeds (it4r-…, N adopted by the extended power check), judged by rule version 2. Feature
+// needs are computed for every seed. The board shows the re-run.
 // Deterministic. Run from the repo root:
 //   node docs/simulation/board/series-b/iteration4/simulate.mjs [--check] [--pools [--fix]]
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
@@ -22,6 +28,8 @@ import { createServer } from 'vite'
 
 globalThis.__SIM_ENGINE_ONLY__ = true
 const { ENGINE: E } = await import('../iteration1/simulate.mjs')
+const A = await import('./arms.mjs')
+const { personMeasures } = await import('../measures.mjs')
 const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, '../../../../..')
 // FIXED is a let: the run below does attempt 1 (false) and then attempt 2 (true). `--pools --fix` prints the shortlist.
@@ -36,6 +44,9 @@ const { UNFIT } = await server.ssrLoadModule('/src/admin/data/flipPlans.ts')
 const { IMPROVEMENT_4 } = await server.ssrLoadModule('/src/admin/data/simulation/nextIteration.ts')
 const { signTest, median } = await server.ssrLoadModule('/src/admin/data/simulation/learning.ts')
 const V = await server.ssrLoadModule('/src/admin/data/simulation/verdict.ts')
+const PL = await server.ssrLoadModule('/src/admin/data/simulation/personLearner.ts')
+const FN = await server.ssrLoadModule('/src/admin/data/simulation/featureNeeds.ts')
+const UN = await server.ssrLoadModule('/src/admin/data/simulation/uiNeeds.ts')
 await server.close()
 
 const r3 = (x) => Math.round(x * 1000) / 1000
@@ -49,28 +60,9 @@ const THIRD = { ...OFF, every: true, formats: true, variety: true, once: true, a
  * StateFlip with the same prefix: SF-PHY for sleep, SF-EMO for stress, anxiety and low mood; the catalogue tags too few
  * AKPs with the exact StateFlip to choose from) and whose layer fits the chapter's STAGE (STAGE_LAYERS: the practice
  * layers; the writing-guidance layers are left out). The plan's own leads for that stage are always in it. */
-const STAGE_LAYERS = {
-  mood: ['Concepts', 'Techniques', 'Moods', 'Elements'],
-  habit: ['Methods (habits)', 'Frameworks', 'PathAtlas methods'],
-  skill: ['Skills', 'States', 'PathAtlas frameworks'],
-}
-const FAM = { script: 'Script' }
-const EVIDENCE_RANK = { 'evidence-backed': 0, 'practice-based': 1, draft: 2 }
-const TIER_RANK = { core: 0, extended: 1 }
-const catalogue = akps().filter((a) => a.family === 'script' && a.uFunction === 'Wellness')
-const meta = (a) => { const r = akp3ByLegacy(a.id); return { id: a.id, name: a.name, family: a.family, dim: 'Script', tier: r?.tier ?? 'extended', evidence: r?.evidence ?? 'draft', chapters: r?.chapters ?? 0, flips: a.flips.length } }
-const poolCache = new Map()
-function poolFor(plan, layer) {
-  const key = `${plan.key}|${layer}`
-  if (poolCache.has(key)) return poolCache.get(key)
-  const area = plan.flip.split('-').slice(0, 2).join('-')
-  const own = [...new Set(plan.chapters.filter((c) => c.layer === layer).map((c) => c.lead))].map((l) => plan.leadAkps[l]).filter(Boolean)
-  const wide = catalogue.filter((a) => STAGE_LAYERS[layer].includes(a.layer) && a.flips.some((f) => f.startsWith(area)) && !UNFIT[plan.flip]?.[a.id] && (akp3ByLegacy(a.id)?.tier ?? 'extended') !== 'dormant')
-  const seen = new Set()
-  const out = [...own.map((x) => ({ ...meta(catalogue.find((a) => a.id === x.id) ?? { id: x.id, name: x.name, family: 'script', flips: [] }), own: true })), ...wide.map((a) => ({ ...meta(a), own: false }))].filter((x) => !seen.has(x.id) && seen.add(x.id))
-  poolCache.set(key, out)
-  return out
-}
+const { STAGE_LAYERS, byPrior } = A
+const POOLS = A.makePools({ E, akps, akp3ByLegacy, UNFIT })
+const { catalogue, poolFor } = POOLS
 /* ---------- the fix (only with --fix; chosen after the diagnosis of the first run, see the README) ----------
  * Shortlist before the bandit, by a prior that reads no outcome: the plan's own leads, then the rest ranked by AKP 3.0
  * evidence (evidence-backed, practice-based, draft), tier (core, extended), planned chapters (more first) and
@@ -79,7 +71,6 @@ function poolFor(plan, layer) {
  * tried TRIES_EACH times only if the list has at most 10 × CHAPTERS_PER_STAGE ÷ TRIES_EACH ÷ (pools sharing the area)
  * entries (computed below from the plans, not from any result). */
 const TRIES_EACH = 3
-const byPrior = (a, b) => (b.own - a.own) || (EVIDENCE_RANK[a.evidence] - EVIDENCE_RANK[b.evidence]) || (TIER_RANK[a.tier] - TIER_RANK[b.tier]) || (b.chapters - a.chapters) || (a.flips - b.flips) || a.id.localeCompare(b.id)
 const stageChapters = (() => { const xs = E.PERSONAS.flatMap((P) => { const pl = E.PLANS[E.shapeKey(E.BAD_STATES[P.id])]; return Object.keys(STAGE_LAYERS).map((l) => pl.chapters.filter((c) => c.layer === l).length).filter((n) => n > 0) }); return xs.reduce((a, b) => a + b, 0) / xs.length })()
 const areaPeople = (() => { const t = {}; for (const P of E.PERSONAS) { const a = E.PLANS[E.shapeKey(E.BAD_STATES[P.id])].flip.split('-').slice(0, 2).join('-'); t[a] = (t[a] ?? 0) + 1 } return t })()
 const SHORTLIST = Math.max(3, Math.floor((Math.min(...Object.values(areaPeople)) * stageChapters) / TRIES_EACH))
@@ -157,8 +148,18 @@ function measure(ps) {
     flip: s.outcomes.flip, care: s.outcomes.care, drop: s.outcomes.drop, played: s.played,
     insightsFired: fired, insightsSeen: seen, typedAsked: tAsk, typedAnswered: tOk, checkins: checks, felt: checks ? r3(better / checks) : null,
     goal: s.goal, uplift: s.uplift, feltUplift: felt, usd: s.usd, perDollar: s.density.perDollar === null ? null : r3(s.density.perDollar), brier: s.brier, velocity: s.velocity.goal,
-    distinct, leadResp, ...pickStats(ps),
+    distinct, leadResp, ...pickStats(ps), ...switchStats(ps), ...personMeasures(ps),
   }
+}
+// J430: how often L-v2's stay rule kept the lead, and how often the lead changed between a person's played chapters.
+function switchStats(ps) {
+  let n = 0, stayed = 0, pairs = 0, sw = 0
+  for (const p of ps) {
+    for (const c of p.chapters) if (c.choice?.pick && (c.choice.pool ?? c.choice.cands ?? []).length >= 2) { n++; if (c.choice.stayed) stayed++ }
+    const pl = p.chapters.filter((c) => c.play.ok).map((c) => c.akps.find((k) => k.src === 'lead')?.id)
+    for (let i = 1; i < pl.length; i++) { pairs++; if (pl[i] !== pl[i - 1]) sw++ }
+  }
+  return { stayed: n ? r3(stayed / n) : 0, switchRate: pairs ? r3(sw / pairs) : 0 }
 }
 const people = (a, b) => a.map((p, i) => {
   const q = b[i]
@@ -172,9 +173,26 @@ const sameEnds = (a, b) => a.every((p, i) => JSON.stringify(p.end) === JSON.stri
 // person (checked under every seed).
 const firstKey = (p) => JSON.stringify([p.chapters[0]?.n, p.chapters[0]?.life ?? null, p.chapters[0]?.data?.used ?? null, p.chapters[0]?.data?.day ?? null])
 const assertPaired = (a, b, where) => a.forEach((p, i) => { if (firstKey(p) !== firstKey(b[i])) throw new Error(`not paired: ${where} ${p.id}`) })
+const tl = (t) => ({ better: t.better, worse: t.worse, median: t.median, p: t.p })
+// Rule version 1 (U313 / J420, retired by J430), kept verbatim so attempts 1 and 2 show the verdict they had.
+function judgeV1(pairs) {
+  const T = (get, up = true) => V.tally(pairs, get, up)
+  const cs = [['goal', T((m) => m.goal), false], ['uplift', T(V.upliftOf), false], ['flip', T((m) => m.flip), true], ['care', T((m) => m.care, false), true]].map(([id, t, guard]) => {
+    const ok = guard ? t.median * (id === 'care' ? -1 : 1) >= 0 : t.better > t.worse && t.median > 0 && t.p < 0.1
+    const worse = t.worse > t.better && t.p < 0.1 && (guard || t.median < 0)
+    return { id, ok, worse, guard }
+  })
+  const improved = cs.every((c) => c.ok), anyWorse = cs.some((c) => c.worse), anyBetter = cs.some((c) => !c.guard && c.ok)
+  return { improved, verdict: improved ? 'better' : anyWorse ? (anyBetter ? 'mixed' : 'worse') : 'not-better' }
+}
 const fmt = (t, unit = '') => `better in ${t.better}, worse in ${t.worse}, median ${t.median > 0 ? '+' : ''}${t.median}${unit}, p ${t.p}`
 const diag = (ps, L) => {
   const st = pickStats(ps)
+  if (!L.akps) { // L-v2: AKPs with an estimate (updated at least once), by how many updates
+    const n = new Map(); for (const t of L.trace) n.set(t.id, (n.get(t.id) ?? 0) + 1)
+    const xs = [...n.values()]
+    return { ...st, ...switchStats(ps), weights: xs.length, settled: xs.filter((k) => k >= 3).length, onePick: xs.filter((k) => k <= 1).length, below: xs.length ? r3(L.tried().filter((id) => L.sharedMean(id) < 0).length / xs.length) : 0 }
+  }
   const ws = L.akps.all()
   return { ...st, weights: ws.length, settled: ws.filter((w) => w.n >= 3).length, onePick: ws.filter((w) => w.n <= 1).length }
 }
@@ -211,10 +229,13 @@ function attempt(fixed) {
   ]
   const improvement = { rule: IMPROVEMENT_4.rule, written: IMPROVEMENT_4.written, checks, improved: checks.every((c) => c.ok), reality: 'assumed' }
   // U313: the same test with the pre-registered measurement correction (felt uplift), the board's verdict rule.
-  const corrected = V.judge(rows.map((r) => r.assumed))
+  // J430: attempts 1 and 2 are history; `corrected` keeps rule version 1's verdict as it was shown (J420's felt
+  // correction), `rule2` re-judges the same 20 seeds with rule version 2 for the before → after line.
+  const corrected = judgeV1(rows.map((r) => r.assumed))
+  const rule2 = V.judge(rows.map((r) => r.assumed))
   console.log(`attempt ${fixed ? 2 : 1}: improvement`, improvement.improved, checks.map((c) => `${c.id}:${c.ok} (${c.detail})`).join(' | '), '| corrected', corrected.verdict)
   const diagnosis = { control: diag(runs.controlA.ps, runs.controlA.L), fourth: diag(runs.fourthA.ps, runs.fourthA.L) }
-  return { runs, rows, improvement, corrected: { verdict: corrected.verdict, improved: corrected.improved }, diagnosis, pool: poolStats() }
+  return { runs, rows, improvement, corrected: { verdict: corrected.verdict, improved: corrected.improved }, rule2: { verdict: rule2.verdict, improved: rule2.improved, mood: tl(rule2.checks[0].t), end: tl(rule2.checks[1].t), played: tl(rule2.checks[2].t) }, diagnosis, pool: poolStats() }
 }
 
 E.setSeed('iter1')
@@ -231,35 +252,100 @@ E.setMode(OFF)
 variant.generated = 'Iteration 4th (attempt 2, final) · learned-weights variant over the shortlisted pool (U312, one file since U313), seed "iter1", deterministic'
 const vjson = JSON.stringify(variant)
 
-/* ---------- the file the board reads: the final attempt as our rules are (null check: same ends as 3rd) ---------- */
+/* ---------- J430: the re-run (attempt 3, final), pre-registered in ../prereg/J430.json ---------- */
+// One hypothesis: does the far larger pool (attempt 1's wide pool) help? Learner L-v2 in both arms; the arms differ only
+// in their candidates. Seeds: N fresh (it4r-…), N = the extended power check's adopted count.
+const POWER = JSON.parse(readFileSync(resolve(root, 'src/admin/data/simulation/seriesB-power.json'), 'utf8'))
+if (POWER.ruleVersion !== V.RULE.version) throw new Error('the power check is not for this rule version: run power.mjs first')
+const N = POWER.adopted
+const RERUN_SEEDS = Array.from({ length: N }, (_, i) => `it4r-${String(i + 1).padStart(3, '0')}`)
+if (RERUN_SEEDS.some((x) => E.SEEDS.includes(x))) throw new Error('re-run seeds must be fresh')
+const widePool = (P, plan, c) => poolFor(plan, c.layer)
+widePool.label = 'every Wellness practice serving the StateFlip area and the stage'
+const COMMON = { salt: '' }
+const optsOf = (which, reality) => ({ ...COMMON, reality, cands: which === 'wide' ? A.poolCands(widePool) : A.ownCands })
+const arm2 = (which, reality) => A.runArm2(E, PL, THIRD, OFF, optsOf(which, reality))
+// Identical selection: both arms are the same lab2 arm (one PersonLearner class, the same priors, `ts2|…` keys and stay
+// rule); their options may differ only in `cands`.
+{
+  const strip = (o) => JSON.stringify({ ...o, cands: undefined })
+  if (strip(optsOf('own', true)) !== strip(optsOf('wide', true)) || strip(optsOf('own', false)) !== strip(optsOf('wide', false))) throw new Error('identical selection failed: the two arms differ in more than their candidates')
+}
+console.log('re-run: identical selection: both arms are the same L-v2 arm; only the candidates differ (checked)')
+const rerunRows = []
+const needRows = { feature: [], ui: [] }
+let shownBase = null
+for (const seed of RERUN_SEEDS) {
+  E.setSeed(seed)
+  const t = (() => { E.setMode(THIRD); const ps = E.PERSONAS.map((P) => E.persona(P, true)); E.setMode(OFF); return ps })()
+  const c0 = arm2('own', false).ps, f0 = arm2('wide', false).ps
+  if (!sameEnds(t, f0) || !sameEnds(t, c0)) throw new Error(`re-run null check failed under seed ${seed}`)
+  const cA = arm2('own', true).ps, fA = arm2('wide', true).ps
+  assertPaired(c0, f0, seed); assertPaired(cA, fA, seed)
+  rerunRows.push({ seed, asIs: { first: measure(c0), second: measure(f0) }, assumed: { first: measure(cA), second: measure(fA) } })
+  // Feature needs on this seed's change arm as our rules are (the same arm and reality as the file the board shows).
+  shownBase ??= JSON.parse(readFileSync(resolve(root, 'src/admin/data/simulation/seriesB-iteration3.json'), 'utf8'))
+  const dSeed = { ...shownBase, personas: f0, iteration: { ...shownBase.iteration, pool: { ...poolStatsWide(), rows: poolStatsWide().rows } } }
+  const fr = FN.featureNeeds(dSeed), ur = UN.uiNeeds(dSeed)
+  needRows.feature.push(fr.needs.map((x, i) => ({ id: x.id, rank: i + 1, reach: r3(x.reach), priority: x.priority })))
+  needRows.ui.push(ur.needs.map((x, i) => ({ id: x.id, rank: i + 1, reach: r3(x.reach), priority: x.priority })))
+}
+console.log(`re-run: null check: as our rules are, choosing from the wide pool with L-v2 ends exactly like Iteration 3rd under all ${N} seeds`)
+function poolStatsWide() { const was = FIXED; FIXED = false; setLabel(); const s = poolStats(); FIXED = was; setLabel(); return s }
+/** Feature needs over every seed: seen in k of N, mean reach and mean priority (0 where not seen), rank spread. */
+function across(perSeed) {
+  const ids = [...new Set(perSeed.flatMap((xs) => xs.map((x) => x.id)))]
+  return ids.map((id) => {
+    const hit = perSeed.map((xs) => xs.find((x) => x.id === id) ?? null)
+    const got = hit.filter(Boolean)
+    const ranks = got.map((x) => x.rank).sort((a, b) => a - b)
+    return { id, seen: got.length, reach: r3(hit.reduce((t, x) => t + (x?.reach ?? 0), 0) / perSeed.length), priority: r3(hit.reduce((t, x) => t + (x?.priority ?? 0), 0) / perSeed.length), rankMin: ranks[0] ?? null, rankMedian: ranks.length ? ranks[ranks.length >> 1] : null, rankMax: ranks.at(-1) ?? null }
+  }).sort((a, b) => b.priority - a.priority || b.seen - a.seen || a.id.localeCompare(b.id))
+}
+const rerunJ = V.judge(rerunRows.map((r) => r.assumed))
+const rerunJasIs = V.judge(rerunRows.map((r) => r.asIs))
+const rerunImprovement = {
+  rule: V.RULE.text, written: V.RULE.written, reality: 'assumed', improved: rerunJ.improved,
+  checks: rerunJ.checks.map((c) => ({ id: c.id, label: c.label, ok: c.ok, detail: `${fmt(c.t)}${c.pAdj !== undefined ? `, Holm p ${c.pAdj}` : ''}` })),
+}
+console.log('re-run verdict (A-resp):', rerunJ.verdict, rerunJ.checks.map((c) => `${c.id} ${c.t.better}/${c.t.worse} md ${c.t.median} p ${c.t.p}${c.pAdj !== undefined ? ` holm ${c.pAdj}` : ''}`).join(' | '), '· as our rules are:', rerunJasIs.verdict)
+// Seed iter1 (the file the board shows): both arms with L-v2, as our rules are and under A-resp.
+E.setSeed('iter1')
+const rr = { control: arm2('own', false), fourth: arm2('wide', false), controlA: arm2('own', true), fourthA: arm2('wide', true) }
+if (!sameEnds(third, rr.fourth.ps) || !sameEnds(third, rr.control.ps)) throw new Error('re-run null check failed at seed iter1')
+const CHANGE3 = 'Iteration 4th’s one change, re-run once as pre-registered (J430): the lead practice of each chapter is chosen from every Wellness practice of the catalogue that serves the person’s StateFlip area and the chapter’s stage (attempt 1’s wide pool), instead of the plan’s own two to four leads, with the fixed learner (L-v2: no bias toward untried practices, per person and shared, a short stay before switching) in both arms.'
+
+/* ---------- the file the board reads: the re-run as our rules are at seed iter1 (null check: same ends as 3rd) ---------- */
 const third3 = JSON.parse(readFileSync(resolve(root, 'src/admin/data/simulation/seriesB-iteration3.json'), 'utf8'))
-const runs = final.runs
-const main = runs.fourth.ps
+const main = rr.fourth.ps
 const out = {
   ...third3,
-  generated: 'Iteration 4th (one change: a far larger AKP pool; attempt 2 with the fix is the run shown, attempt 1 kept in iteration.attempts), seed "iter1", deterministic',
+  generated: 'Iteration 4th (one change: a far larger AKP pool; the J430 re-run with learner L-v2 and verdict rule version 2 is the run shown; attempts 1 and 2 kept in iteration.attempts), seed "iter1", deterministic',
   byUi: E.tally(main),
   personas: main,
   iteration: {
     n: 4,
     baseline: 'series-b-iteration-3',
-    change: CHANGE2,
+    change: CHANGE3,
     realityLabels: { asIs: 'Our rules (3rd’s reality)', assumed: '+ assumption A-resp' },
     defaultReality: 'assumed',
-    assumption: { id: 'A-resp', set: '18 Dec 2026 for U308, the same rule for every AKP id; not tuned', note: 'Each person reacts to each lead AKP with a fixed r in −1…+1 (half shared by everyone, half their own, seeded): +1.5 × r to that chapter’s mood lift and +0.08 × r to the next play chance. Hidden from the brain. The only reality in which which AKP leads can matter.' },
+    assumption: { id: 'A-resp', set: '18 Dec 2026 for U308, the same rule for every AKP id; not tuned (registry: docs/simulation/board/series-b/assumptions/ASSUMPTIONS.json)', note: 'Each person reacts to each lead AKP with a fixed r in −1…+1 (half shared by everyone, half their own, seeded): +1.5 × r to that chapter’s mood lift and +0.08 × r to the next play chance. Hidden from the brain. The only reality in which which AKP leads can matter.' },
     assumptions: [{ id: 'A-life', set: 'Iteration 3rd', note: 'Iteration 3rd’s life events, unchanged.' }, { id: 'A-voice', set: 'Iteration 3rd', note: 'How people answer, unchanged.' }],
-    asIs: { first: measure(runs.control.ps), second: measure(runs.fourth.ps), people: people(runs.control.ps, runs.fourth.ps), note: 'As our rules are no rule reads which AKP leads a chapter: every play and end is the same as Iteration 3rd (checked under all 20 seeds); only the AKPs differ.' },
-    assumed: { first: measure(runs.controlA.ps), second: measure(runs.fourthA.ps), people: people(runs.controlA.ps, runs.fourthA.ps), note: 'Under A-resp: control = Iteration 3rd’s choosing arm (the plan’s own leads), this iteration = the shortlisted wider pool; same learner, credit, seeds and reality.' },
-    seeds: { seeds: E.SEEDS, note: 'Each seed re-draws every roll, the hidden responsiveness and the Thompson draws; people, plans, pools and rules are the same. The null check passed under every seed; control and iteration are paired (same first mood before for every person).', rows: final.rows },
-    improvement: final.improvement,
-    diagnosis: final.diagnosis,
-    pool: final.pool,
+    asIs: { first: measure(rr.control.ps), second: measure(rr.fourth.ps), people: people(rr.control.ps, rr.fourth.ps), note: `As our rules are no rule reads which AKP leads a chapter: every play and end is the same as Iteration 3rd (checked under all ${N} seeds); only the AKPs differ.` },
+    assumed: { first: measure(rr.controlA.ps), second: measure(rr.fourthA.ps), people: people(rr.controlA.ps, rr.fourthA.ps), note: 'Under A-resp: control = Iteration 3rd’s product with L-v2 choosing among the plan’s own leads; this iteration = the same with L-v2 choosing from the wide pool. Same learner, keys, stay rule, seeds and reality.' },
+    seeds: { seeds: RERUN_SEEDS, note: `${N} fresh seeds (never run before; N adopted by the extended power check). Each seed re-draws every roll, the hidden responsiveness and the Thompson draws; people, plans, pools and rules are the same. The null check passed under every seed; control and iteration are paired (same first mood before for every person). The 10 people are the same in every seed, so a verdict is about these personas under these assumptions, never about people.`, rows: rerunRows },
+    improvement: rerunImprovement,
+    diagnosis: { control: diag(rr.controlA.ps, rr.controlA.L), fourth: diag(rr.fourthA.ps, rr.fourthA.L) },
+    pool: poolStatsWide(),
+    learner: { id: 'L-v2', file: 'src/admin/data/simulation/personLearner.ts', preregistered: 'docs/simulation/board/series-b/prereg/J430.json' },
+    needsAcross: { seeds: N, arm: 'Iteration 4th (re-run) as our rules are', feature: across(needRows.feature), ui: across(needRows.ui) },
     attempts: [
-      { n: 1, label: 'Attempt 1', change: CHANGE1, improvement: first.improvement, corrected: first.corrected, diagnosis: first.diagnosis, pool: first.pool, assumed: { first: measure(first.runs.controlA.ps), second: measure(first.runs.fourthA.ps) }, fix: `Fix after its diagnosis: a shortlist of ${SHORTLIST} per stage before the bandit` },
-      { n: 2, label: 'Attempt 2 (final)', change: CHANGE2, improvement: final.improvement, corrected: final.corrected, final: true },
+      { n: 1, label: 'Attempt 1', change: CHANGE1, improvement: first.improvement, corrected: first.corrected, rule2: first.rule2, diagnosis: first.diagnosis, pool: first.pool, assumed: { first: measure(first.runs.controlA.ps), second: measure(first.runs.fourthA.ps) }, fix: `Fix after its diagnosis: a shortlist of ${SHORTLIST} per stage before the bandit`, learner: 'L-v1', seeds: E.SEEDS.length },
+      { n: 2, label: 'Attempt 2', change: CHANGE2, improvement: final.improvement, corrected: final.corrected, rule2: final.rule2, learner: 'L-v1', seeds: E.SEEDS.length, construct: 'a slightly larger pool (the plan’s own leads plus 3 to 5 others), not “far more AKPs”' },
+      { n: 3, label: 'Re-run (final)', change: CHANGE3, improvement: rerunImprovement, corrected: { verdict: rerunJ.verdict, improved: rerunJ.improved }, rule2: { verdict: rerunJ.verdict, improved: rerunJ.improved, mood: tl(rerunJ.checks[0].t), end: tl(rerunJ.checks[1].t), played: tl(rerunJ.checks[2].t) }, final: true, learner: 'L-v2', seeds: N, asIsVerdict: rerunJasIs.verdict },
     ],
     life: third3.iteration.life,
-    variant: { same: false, note: 'The Learning tab’s variant here is the playbook control against the shortlisted wider pool (lead-only and equal split), under Iteration 3rd’s reality.' },
+    variant: { same: false, note: 'The Learning tab’s variant here is attempt 2’s: the playbook control against the shortlisted pool with learner L-v1 (lead-only and equal split), under Iteration 3rd’s reality. The re-run’s learner (L-v2) is not in it.' },
   },
 }
 const json = JSON.stringify(out)
@@ -277,4 +363,5 @@ writeFileSync(vtarget, vjson)
 const show = (m) => `${m.flip}/${m.care}/${m.drop} played ${m.played} goal ${m.goal} uplift ${m.uplift} felt ${m.feltUplift} $${m.usd} per$ ${m.perDollar} distinct ${m.distinct} pool ${m.poolMean} picks ${m.chosen} vs ${m.random} top ${m.topShare}/${m.randomTopShare}`
 for (const k of ['asIs', 'assumed']) for (const a of ['first', 'second']) console.log(k.padEnd(8), a.padEnd(7), show(out.iteration[k][a]))
 console.log('attempt 1 assumed', show(out.iteration.attempts[0].assumed.second))
+console.log('attempts rule v1 → v2:', out.iteration.attempts.map((x) => `${x.label} ${x.corrected.verdict} → ${x.rule2.verdict}`).join(' | '))
 console.log('bytes', json.length, 'variant bytes', vjson.length)

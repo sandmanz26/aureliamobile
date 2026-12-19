@@ -194,7 +194,7 @@ describe('SimulationBoardPage', () => {
     await screen.findByText(/Iteration 2nd vs 1st · one change/, {}, { timeout: 5000 })
     const sec = screen.getByRole('region', { name: 'Against the previous iteration' })
     expect(document.querySelector('[data-sim-changes]')?.textContent).toMatch(/Changed vs Iteration 1st/)
-    expect(document.querySelectorAll('[data-sim-change-line]').length).toBe(11) // J423 adds the natural-turns line; J429 the natural-conversation line
+    expect(document.querySelectorAll('[data-sim-change-line]').length).toBe(12) // J423 adds the natural-turns line; J429 the natural-conversation line; J430 the rule version 2 line
     expect(sec.textContent).toMatch(/5 → 42/)
     expect(document.querySelectorAll('[data-sim-vs-row]').length).toBe(12)
     expect(screen.getByText(/Nobody: every journey ends where it did/)).toBeTruthy()
@@ -239,21 +239,24 @@ describe('SimulationBoardPage', () => {
     expect(document.querySelector('[data-sim-life]')?.textContent).toMatch(/Life events/)
   })
 
-  it('Iteration 4th is one iteration: two attempts in Changes, the final one in Results, the old rerun id still opens it (U312, U313)', { timeout: 20000 }, async () => {
+  it('Iteration 4th is one iteration: two attempts and the J430 re-run in Changes, the re-run in Results, the old rerun id still opens it (U312, U313, J430)', { timeout: 20000 }, async () => {
     render(<MemoryRouter initialEntries={['/admin/simulation?it=series-b-iteration-4-rerun']}><SimulationBoardPage /></MemoryRouter>)
     await screen.findByRole('region', { name: 'Improvement test' }, { timeout: 5000 })
     expect((screen.getByLabelText('Iteration') as HTMLSelectElement).value).toBe('series-b-iteration-4')
     expect([...document.querySelectorAll('#sim-iteration option')].filter((o) => /4th/.test(o.textContent ?? ''))).toHaveLength(1)
     expect(document.querySelector('[data-sim-improvement]')?.getAttribute('data-sim-improvement')).toBe('no')
-    expect(document.querySelectorAll('[data-sim-improvement-check]').length).toBe(4)
-    expect(screen.getByText(/Iteration 4th vs 3rd · one change \+ one fix/)).toBeTruthy()
+    // J430: rule version 2 has three checks (mood per person, end outcome, chapters played).
+    expect(document.querySelectorAll('[data-sim-improvement-check]').length).toBe(3)
+    expect(screen.getByText(/Iteration 4th vs 3rd · one change/)).toBeTruthy()
     const attempts = document.querySelector('[data-sim-attempts]')!
-    expect(attempts.textContent).toMatch(/Attempt 1.*not improved.*shortlist of 7 per stage.*Attempt 2 \(final\).*not improved/)
+    expect(attempts.getAttribute('data-sim-attempts')).toBe('3')
+    expect(attempts.textContent).toMatch(/Attempt 1.*rule v1 Worse.*rule v2 Not better.*shortlist of 7 per stage.*Attempt 2.*slightly larger pool.*rule v1 Worse.*rule v2 Worse.*Re-run \(final\).*L-v2.*rule v2 Not better/)
+    expect(attempts.textContent).toMatch(/model artefact pending the clinical lead/)
     expect(document.querySelector('[data-sim-attempt1]')?.textContent).toMatch(/152 AKPs to choose from/)
-    expect(document.querySelector('[data-sim-pool-distinct]')?.textContent).toBe('38')
+    expect(document.querySelector('[data-sim-pool-distinct]')?.textContent).toBe('152')
     expect(screen.getByRole('radio', { name: /\+ assumption A-resp/ }).getAttribute('aria-checked')).toBe('true')
     expect(document.querySelector('[data-sim-vs-row="chosen"]')).toBeTruthy()
-    expect(document.querySelectorAll('[data-sim-diag]').length).toBe(5)
+    expect(document.querySelectorAll('[data-sim-diag]').length).toBe(7)
     fireEvent.click(screen.getByRole('tab', { name: /Next iteration/ }))
     expect(document.querySelector('[data-sim-next="After Iteration 4th"]')).toBeTruthy()
   })
@@ -264,9 +267,9 @@ describe('SimulationBoardPage', () => {
     const groups = [...document.querySelectorAll('[data-sim-group]')].map((x) => x.getAttribute('data-sim-group'))
     expect(groups).toEqual(['verdict', 'people', 'ai', 'needs', 'cost', 'caveats'])
     const v = document.querySelector('[data-sim-iteration-verdict]')!
-    // J423 (all four iterations regenerated with natural coach turns, verdicts recomputed): Not better → Worse.
-    expect(v.getAttribute('data-sim-iteration-verdict')).toBe('worse')
-    expect(v.textContent).toMatch(/Worse than Iteration 3rd/)
+    // J423: Not better → Worse; J430 (re-run with the fixed learner, rule version 2 on 20 fresh seeds): Not better.
+    expect(v.getAttribute('data-sim-iteration-verdict')).toBe('not-better')
+    expect(v.textContent).toMatch(/Not better than Iteration 3rd/)
     expect(v.textContent).toMatch(/20 seeds/)
     expect([...document.querySelectorAll('[data-sim-iteration-verdict-group]')].map((x) => x.getAttribute('data-sim-iteration-verdict-group'))).toEqual(['people', 'ai', 'cost'])
     for (const c of document.querySelectorAll('[data-sim-chip-count]')) expect(c.textContent).toMatch(/\d+\/20 seeds/)
@@ -276,11 +279,13 @@ describe('SimulationBoardPage', () => {
     await screen.findByText(/Baseline: nothing to compare/, {}, { timeout: 5000 })
     fireEvent.change(screen.getByLabelText('Iteration'), { target: { value: 'series-b-iteration-2' } })
     await screen.findByText(/Same as Iteration 1st/, {}, { timeout: 5000 })
-    // J423: under A-card, Iteration 2nd vs 1st went Not better → Worse (goal score worse in 11 of 13 seeds that differ).
-    expect(document.querySelector('[data-sim-iteration-verdict-other]')?.getAttribute('data-sim-iteration-verdict-other')).toBe('worse')
+    // J423: under A-card, Iteration 2nd vs 1st went Not better → Worse on goal score; J430 (rule version 2, goal score a
+    // diagnostic): Not better.
+    expect(document.querySelector('[data-sim-iteration-verdict-other]')?.getAttribute('data-sim-iteration-verdict-other')).toBe('not-better')
     fireEvent.click(screen.getByRole('tab', { name: /Loop & math/ }))
     expect(screen.getByRole('region', { name: 'How we know this works' }).textContent).toMatch(/Seeds kept at 20/)
-    expect(document.querySelectorAll('[data-sim-power-row]').length).toBe(4)
+    expect(document.querySelectorAll('[data-sim-power-row]').length).toBe(8)
+    expect(document.querySelector('[data-sim-learner-test]')).toBeTruthy()
   })
 
   it('Feature needs on Results from Iteration 4th: summary, top 5 cards, see all, the top need beside the verdict, proposals on Next (U314)', { timeout: 20000 }, async () => {

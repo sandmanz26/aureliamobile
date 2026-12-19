@@ -29,7 +29,7 @@ const SEED_MEASURES: Measure[] = [
   { id: 'flip', icon: Trophy, label: 'StateFlips (of 10)', get: (m) => m.flip, show: (x) => `${x}`, up: true, arms: ALL },
   { id: 'uplift', icon: Zap, label: 'Mood uplift (pts)', get: (m) => m.uplift, show: (x) => `${x}`, up: true, arms: ALL },
   { id: 'goal', icon: TrendingUp, label: 'Goal score', get: (m) => m.goal, show: (x) => signed(r2(x)), up: true, arms: ALL },
-  { id: 'usd', icon: Coins, label: 'AI cost', get: (m) => m.usd, show: (x) => usd(x), up: false, arms: ALL },
+  { id: 'usd', icon: Coins, label: 'AI cost (chapter builds only)', get: (m) => m.usd, show: (x) => usd(x), up: false, arms: ALL },
   { id: 'perDollar', icon: Coins, label: 'Uplift per $', get: (m) => m.perDollar, show: (x) => x.toFixed(2), up: true, arms: ALL },
   { id: 'top', icon: Target, label: 'Picked the best AKP', get: (m) => m.topShare, show: pct, up: true, arms: PICK },
   { id: 'resp', icon: Scale, label: 'Response of the picks', get: (m) => m.chosen, show: (x) => signed(r2(x)), up: true, arms: PICK },

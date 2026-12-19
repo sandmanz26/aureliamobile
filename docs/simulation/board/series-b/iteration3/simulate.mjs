@@ -23,6 +23,7 @@ globalThis.__SIM_ENGINE_ONLY__ = true
 const { ENGINE: E, CARD_NEW, CARD_REPEAT, CHANGED_BY, INSIGHT_TITLE } = await import('../iteration1/simulate.mjs')
 const { EFFECT, EVENTS, START_FROM, START_SPAN, TELL_EXTRA, TELL_MAX, lifeOf } = await import('./life.mjs')
 const { STYLE, FORMATS, READING } = await import('./voices3.mjs')
+const { personMeasures } = await import('../measures.mjs')
 const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, '../../../../..')
 const target = resolve(root, 'src/admin/data/simulation/seriesB-iteration3.json')
@@ -106,6 +107,7 @@ function measure(ps, withAgent = false) {
     goal: s.goal, uplift: s.uplift, feltUplift: felt, usd: s.usd, perDollar: s.density.perDollar === null ? null : r3(s.density.perDollar), brier: s.brier, velocity: s.velocity.goal,
     replies: { late, deflect, aside, typos, told }, eventChapters: evDays, known, cards, formats, actions, minutesCut,
     ...(withAgent ? { agentPoints: agentScore(ps).total } : {}),
+    ...personMeasures(ps), // J430: verdict rule version 2
   }
 }
 const people = (a, b) => a.map((p, i) => {

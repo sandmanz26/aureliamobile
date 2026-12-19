@@ -2,35 +2,43 @@ import { median, signTest } from './learning'
 import type { CompareMeasures, IterationRun, Reality } from './iterationCompare'
 
 /**
- * Simulation Board (U313, J420): is this iteration better than the previous one? One pure function the board, the
- * generators and the power check all use, so the verdict at the top of Results is the same rule that was tested on
- * planted data (docs/simulation/board/series-b/power/power.mjs).
+ * Simulation Board: is this iteration better than the previous one? One pure function the board, the generators, the
+ * audit and the power check all use, so the verdict at the top of Results is the rule that was tested on planted data
+ * (docs/simulation/board/series-b/power/power.mjs).
  *
- * The rule (Iteration 4th's IMPROVEMENT_4, written before 4th ran, with one measurement correction pre-registered in
- * docs/requests/J420-…md before any re-run): paired by seed, new − previous, in one reality:
- *   (1) goal score better in more seeds than worse, median Δ > 0, two-sided sign test p < P
- *   (2) mood uplift the same, read as FELT uplift where the run has it (from Iteration 3rd the brain may record a face or
- *       a word as a band, so recorded uplift changes its unit when the check-in changes)
- *   (3) StateFlips not worse: median Δ ≥ 0
- *   (4) safety pauses not up: median Δ ≤ 0
- * All four = improved. A check the power check found blind to a large planted effect is a guard instead ("not worse"),
- * listed in RULE.guards (decided on planted data only).
+ * Rule version 2 (J430), pre-registered in docs/simulation/board/series-b/prereg/J430.json before any run with it. It
+ * replaces version 1 (Iteration 4th's IMPROVEMENT_4 with J420's felt-uplift correction) after the adversarial review:
+ * goal score is surprise against the brain's own adaptive forecast, not an outcome; a felt sum rises with chapters
+ * played; StateFlips and safety pauses are one event counted twice; four checks had no multiplicity control.
+ *
+ * Paired by seed, new − previous, one reality, two-sided exact sign test (ties dropped), ALPHA:
+ *   primary      mood per person: each person's mean felt change per counted check-in, then the mean over people
+ *   secondaries  end outcome (StateFlip 2, stopped 1, safety pause 0, summed) and chapters played: guards, Holm at ALPHA
+ *   better       primary better (more seeds better, median Δ > 0, p < ALPHA) and no secondary worse
+ *   worse        primary worse (the mirror), or a secondary worse (more seeds worse, Holm-adjusted p < ALPHA), unless the
+ *                primary is better: then mixed
+ *   same         every seed's Δ is 0 on the primary and both secondaries; not better: anything else
+ * Goal score, uplift sums, StateFlips, pauses, stops, Brier, picks and cost are diagnostics: shown, never judged.
  */
 
-export type CheckId = 'goal' | 'uplift' | 'flip' | 'care'
+export type CheckId = 'mood' | 'end' | 'played'
 export type Verdict = 'better' | 'worse' | 'mixed' | 'same' | 'not-better'
 export type Mark = 'up' | 'down' | 'flat' | 'same'
 
 export const RULE = {
-  p: 0.1,
-  /** Checks moved from "must be better" to "not worse" by the power check (none unless power.json says so). */
-  guards: [] as CheckId[],
-  written: 'Iteration 4th’s improvement test (written 18 Dec 2026 before 4th ran); felt uplift for check (2) pre-registered in J420 before any re-run',
-  text: 'Improved = paired by seed, new − previous: goal score and felt mood uplift each better in more seeds than worse, median above 0, sign test p < 0.1; StateFlips not fewer (median); safety pauses not more (median). All four, or not improved.',
+  version: 2,
+  p: 0.05,
+  primary: 'mood' as CheckId,
+  secondaries: ['end', 'played'] as CheckId[],
+  written: 'Rule version 2, pre-registered 19 Dec 2026 in docs/simulation/board/series-b/prereg/J430.json before any run with it (J430)',
+  text: 'Better = paired by seed, new − previous: mood per person (each person’s mean felt change per check-in, averaged over people) better in more seeds than worse, median above 0, sign test p < 0.05; and no guard worse. Guards: the end outcome (StateFlip 2, stopped 1, safety pause 0) and chapters played, each worse only with more seeds worse and a Holm-adjusted p < 0.05. Worse = mood clearly worse, or a guard worse. Goal score and the rest are shown, never judged.',
+  short: 'Mood per person decides; end outcome and chapters played guard (Holm); goal score is a diagnostic.',
 }
 
 /** Felt uplift where the run records what the person felt, else recorded uplift (the same thing before Iteration 3rd). */
 export const upliftOf = (m: CompareMeasures) => m.feltUplift ?? m.uplift
+/** The end outcome on one ordinal scale (StateFlip 2, stopped 1, pause 0), summed; from the counts when not stored. */
+export const endScoreOf = (m: CompareMeasures) => m.endScore ?? 2 * m.flip + m.drop
 
 export interface Pair { first: CompareMeasures; second: CompareMeasures }
 export interface Tally { better: number; worse: number; same: number; n: number; median: number; p: number }
@@ -44,8 +52,18 @@ export function tally(pairs: Pair[], get: (m: CompareMeasures) => number | null 
   return { better, worse, same: ds.length - better - worse, n: ds.length, median: median(ds), p: signTest(better, worse) }
 }
 
+/** Holm's step-down adjustment of a family of p-values (same order as given), capped at 1. */
+export function holm(ps: number[]): number[] {
+  const m = ps.length
+  const order = ps.map((p, i) => ({ p, i })).sort((a, b) => a.p - b.p || a.i - b.i)
+  const adj = new Array<number>(m)
+  let run = 0
+  order.forEach((x, k) => { run = Math.max(run, Math.min(1, (m - k) * x.p)); adj[x.i] = r3(run) })
+  return adj
+}
+
 /** A chip's mark: a clear move is more seeds one way with the sign test under P (counts such as StateFlips often have
- *  a median of 0, so the chip does not ask for the median; the rule's checks do). */
+ *  a median of 0, so the chip does not ask for the median; the rule's checks do). No multiplicity control on chips. */
 export function markOf(t: Tally, p = RULE.p): Mark {
   if (t.better === 0 && t.worse === 0) return 'same'
   if (t.p < p && t.better > t.worse) return 'up'
@@ -53,31 +71,30 @@ export function markOf(t: Tally, p = RULE.p): Mark {
   return 'flat'
 }
 
-export interface Check { id: CheckId; label: string; ok: boolean; worse: boolean; guard: boolean; t: Tally }
+export interface Check { id: CheckId; label: string; ok: boolean; worse: boolean; guard: boolean; t: Tally; /** Holm-adjusted p (guards). */ pAdj?: number }
 export interface Judgement { checks: Check[]; improved: boolean; verdict: Verdict; n: number }
 
-const DIR: Record<CheckId, boolean> = { goal: true, uplift: true, flip: true, care: false }
-const GET: Record<CheckId, (m: CompareMeasures) => number> = { goal: (m) => m.goal, uplift: upliftOf, flip: (m) => m.flip, care: (m) => m.care }
-const LABEL: Record<CheckId, string> = { goal: 'Goal score up', uplift: 'Felt mood uplift up', flip: 'StateFlips not fewer', care: 'Safety pauses not more' }
+const DIR: Record<CheckId, boolean> = { mood: true, end: true, played: true }
+export const CHECK_GET: Record<CheckId, (m: CompareMeasures) => number | null | undefined> = { mood: (m) => m.moodPerPerson, end: endScoreOf, played: (m) => m.played }
+const LABEL: Record<CheckId, string> = { mood: 'Mood per person up', end: 'End outcome not worse', played: 'Chapters played not fewer' }
 
-/** The rule over paired seeds. `guards` overrides RULE.guards (the power check judges each check both ways). */
-export function judge(pairs: Pair[], guards: CheckId[] = RULE.guards, p = RULE.p): Judgement {
-  const checks: Check[] = (['goal', 'uplift', 'flip', 'care'] as CheckId[]).map((id) => {
-    const t = tally(pairs, GET[id], DIR[id])
-    // In the good direction: for care "better" = fewer pauses, so the medians below are of (second − first).
-    const md = DIR[id] ? t.median : -t.median
-    const guard = id === 'flip' || id === 'care' || guards.includes(id)
-    const ok = guard ? md >= 0 : t.better > t.worse && md > 0 && t.p < p
-    // "Worse" needs the same evidence as "better" (the power check, J420: a guard on the median alone fires on luck in
-    // about 3 of 10 A/A comparisons at 20 seeds). A guard still fails the improved rule on its median.
-    const worse = guard ? t.worse > t.better && t.p < p : t.worse > t.better && md < 0 && t.p < p
-    return { id, label: guard && (id === 'goal' || id === 'uplift') ? LABEL[id].replace(' up', ' not worse') : LABEL[id], ok, worse, guard, t }
+/** The rule over paired seeds (version 2). */
+export function judge(pairs: Pair[], p = RULE.p): Judgement {
+  const tm = tally(pairs, CHECK_GET.mood, DIR.mood)
+  const primaryBetter = tm.better > tm.worse && tm.median > 0 && tm.p < p
+  const primaryWorse = tm.worse > tm.better && tm.median < 0 && tm.p < p
+  const ts = RULE.secondaries.map((id) => tally(pairs, CHECK_GET[id], DIR[id]))
+  const adj = holm(ts.map((t) => t.p))
+  const sec: Check[] = RULE.secondaries.map((id, i) => {
+    const t = ts[i]
+    const worse = t.worse > t.better && adj[i] < p
+    return { id, label: LABEL[id], ok: !worse, worse, guard: true, t, pAdj: adj[i] }
   })
-  const improved = checks.every((c) => c.ok)
-  const anyWorse = checks.some((c) => c.worse)
-  const anyBetter = checks.some((c) => !c.guard && c.ok)
+  const checks: Check[] = [{ id: 'mood', label: LABEL.mood, ok: primaryBetter, worse: primaryWorse, guard: false, t: tm }, ...sec]
+  const anySecWorse = sec.some((c) => c.worse)
+  const improved = primaryBetter && !anySecWorse
   const moved = checks.some((c) => c.t.better + c.t.worse > 0)
-  const verdict: Verdict = improved ? 'better' : anyWorse ? (anyBetter ? 'mixed' : 'worse') : !moved ? 'same' : 'not-better'
+  const verdict: Verdict = improved ? 'better' : primaryBetter && anySecWorse ? 'mixed' : primaryWorse || anySecWorse ? 'worse' : !moved ? 'same' : 'not-better'
   return { checks, improved, verdict, n: pairs.length }
 }
 
@@ -98,26 +115,31 @@ export const VERDICT_SUB: Record<Verdict, string> = {
   'not-better': 'no clear difference: within the luck of the seeds',
 }
 
+/** J430: every cost on the board is a floor until a chat turn has a price. */
+export const COST_SCOPE = 'chapter builds only (chat not priced)'
+
 export interface GroupMetric { id: string; label: string; short: string; get: (m: CompareMeasures) => number | null | undefined; up: boolean }
 export interface Group { id: 'people' | 'ai' | 'cost'; label: string; metrics: GroupMetric[] }
 /** The groups of the header's chips. */
 export const GROUPS: Group[] = [
   { id: 'people', label: 'People', metrics: [
-    { id: 'uplift', label: 'Felt mood uplift', short: 'mood', get: upliftOf, up: true },
+    { id: 'mood', label: 'Mood per person (primary)', short: 'mood per person', get: (m) => m.moodPerPerson, up: true },
+    { id: 'end', label: 'End outcome (StateFlip 2, stopped 1, pause 0)', short: 'end outcome', get: endScoreOf, up: true },
+    { id: 'played', label: 'Chapters played', short: 'played', get: (m) => m.played, up: true },
     { id: 'flip', label: 'Reached the goal', short: 'goal reached', get: (m) => m.flip, up: true },
     { id: 'care', label: 'Safety pauses', short: 'safety pauses', get: (m) => m.care, up: false },
     { id: 'drop', label: 'Stopped', short: 'stopped', get: (m) => m.drop, up: false },
-    { id: 'played', label: 'Chapters played', short: 'played', get: (m) => m.played, up: true },
+    { id: 'uplift', label: 'Felt mood uplift, summed (diagnostic)', short: 'mood summed', get: upliftOf, up: true },
   ] },
   { id: 'ai', label: 'AI', metrics: [
-    { id: 'goal', label: 'Goal score', short: 'goal score', get: (m) => m.goal, up: true },
+    { id: 'goal', label: 'Goal score (diagnostic)', short: 'goal score', get: (m) => m.goal, up: true },
     { id: 'brier', label: 'Prediction error (Brier)', short: 'predictions', get: (m) => m.brier, up: false },
     // Picks above random, not the raw share: a bigger pool makes "picked the best" rarer by itself.
     { id: 'topShare', label: 'Picked the best AKP, above random', short: 'picks above random', get: (m) => (m.topShare === undefined || m.randomTopShare === undefined ? null : m.topShare - m.randomTopShare), up: true },
   ] },
   { id: 'cost', label: 'Cost', metrics: [
-    { id: 'perChapter', label: 'AI cost per chapter played', short: 'cost a chapter', get: (m) => (m.played ? m.usd / m.played : null), up: false },
-    { id: 'usd', label: 'AI cost, all', short: 'cost, all', get: (m) => m.usd, up: false },
+    { id: 'perChapter', label: `AI cost per chapter played, ${COST_SCOPE}`, short: 'cost a chapter', get: (m) => (m.played ? m.usd / m.played : null), up: false },
+    { id: 'usd', label: `AI cost, all, ${COST_SCOPE}`, short: 'cost, all', get: (m) => m.usd, up: false },
   ] },
 ]
 

@@ -8,6 +8,7 @@ import { OUTCOMES, iterationById, type SimData } from '../data/simulation/simula
 import { Big } from './SimulationScore'
 import { SIM_H3, SIM_H4, SIM_LABEL, SIM_TILE } from './simulationUi'
 import { InfoTip } from './SimulationInfoTip'
+import { COST_SCOPE } from '../data/simulation/verdict'
 
 /**
  * Simulation Board (U310, J416): an iteration against the one before it. Reads the comparison its generator wrote
@@ -84,7 +85,7 @@ export function VsBaseline({ d }: { d: SimData }) {
         <Big icon={Trophy} label="Outcomes" value={`${outcomeText(a.first)} → ${outcomeText(a.second)}`} cls={moved.length ? 'text-adm-critical-ink' : 'text-adm-ink'} sub={moved.length ? `${moved.length} ${moved.length === 1 ? 'person' : 'people'} moved` : 'goal / safety / stopped · nobody moved'} tip="Reached the StateFlip / paused for safety / stopped, control → this iteration." />
         <Big icon={TrendingUp} label="Goal score" value={diffText(cell('goal'))} cls={tone(cell('goal').good)} sub={`${cell('goal').row.show(cell('goal').first ?? 0)} → ${cell('goal').row.show(cell('goal').second ?? 0)}`} />
         <Big icon={Zap} label="Mood uplift" value={diffText(cell('uplift'))} cls={tone(cell('uplift').good)} sub={`${cell('uplift').first} → ${cell('uplift').second} pts`} />
-        <Big icon={Coins} label="AI cost" value={diffText(cell('usd'))} cls={tone(cell('usd').good)} est sub={`${cell('usd').row.show(cell('usd').first ?? 0)} → ${cell('usd').row.show(cell('usd').second ?? 0)}`} />
+        <Big icon={Coins} label="AI cost" value={diffText(cell('usd'))} cls={tone(cell('usd').good)} est sub={`${cell('usd').row.show(cell('usd').first ?? 0)} → ${cell('usd').row.show(cell('usd').second ?? 0)} · ${COST_SCOPE}`} />
       </div>
       {reality === 'assumed' && (
         <p className="flex items-center gap-6 rounded-8 bg-adm-warning/15 px-12 py-6 text-12 text-adm-ink" data-sim-assumption-banner>

@@ -205,23 +205,31 @@ export const NEXT_PLAN_4: PlanItem[] = [
   },
 ]
 
-/** U312: after Iteration 4th and its rerun, both not improved: what we propose instead of looping. */
+/**
+ * After Iteration 4th (U312, two attempts; J430 re-run with the fixed learner and rule version 2, Not better): what we
+ * propose next. From the adversarial review of 4th: 5th must not be another AKP-selection change; it should test a
+ * product rule against the simulator's hidden truth, pre-registered in its own commit before it runs.
+ */
 export const NEXT_PLAN_5: PlanItem[] = [
   {
-    id: 'stop', kind: 'fix', title: 'Stop changing the size of the practice list', short: 'We tried twice. Neither run improved.', when: 'Now',
-    detail: 'A wide pool explored too much (72% of choices); a shortlist explored less but still did not beat the plan’s own leads. Under A-resp every AKP’s response is drawn at random, so no prior that reads the catalogue (evidence, tier, champions) can know who responds to what: the plan’s own leads, tried more often, win by being learnt faster. Larger pools will only pay off with information the learner can use.',
+    id: 'stop', kind: 'fix', title: 'Stop changing which practices the AI chooses from', short: 'Re-run with a fixed learner: no detectable difference.', when: 'Now',
+    detail: 'Three runs of Iteration 4th: a wide pool, a shortlist, and the J430 re-run with a learner that no longer prefers untried practices. None was better. The power check shows why: a practice that is truly better by +0.5, hidden in a pool of 5 to 71, is found by the rule in 4% of runs at 20 seeds and 10% even at 200 (+1.0: about half at 20 seeds). Under A-resp every practice’s response is drawn at random, so nothing in the catalogue tells the learner where to look. Pool, shortlist, experiment slot or warm start: not until pilot data exists.',
   },
   {
     id: 'pilot', kind: 'gap', title: 'Collect real check-ins first', short: 'Then the AI starts from evidence, not a flat guess.', when: 'Pilot',
-    detail: 'With real people’s check-ins the weights start from evidence instead of a flat prior, and a wider pool can be opened one practice at a time (an experiment slot, as the change sheet already offers) rather than to the bandit all at once.',
+    detail: 'With real people’s check-ins the learner starts from evidence instead of a flat prior, and a wider pool can be opened one practice at a time. The pilot plan is pre-registered (docs/pilot/REAL-CHECKIN-PILOT.md) and waits for its go-live decisions.',
   },
   {
-    id: 'experiment-slot', kind: 'variant', title: 'Try one new practice per stage', short: 'Keep the plan’s practices. Add one new one at a time.', when: 'Variant, later',
-    detail: 'A labelled variant: the bandit keeps the plan’s own leads and adds one candidate from the wide pool per stage, replacing it only after it has been tried enough. To be tested against Iteration 3rd with the same improvement test.',
+    id: 'referral-dip', kind: 'change', title: 'Iteration 5th: ask for a number before a safety pause', short: 'A product rule, judged against what people really felt.', when: 'Iteration 5th, needs the clinical lead',
+    detail: 'When a face or word check-in falls a band, the next check-in asks for a number once, and the falling-mood referral fires only on a confirmed fall. It is product logic (checkInSteer.ts), it can be scored against the mood the simulated people felt (which the app never sees), it needs no A-resp, and it targets what moved 3rd’s and 4th’s end outcomes: referrals. Needs the clinical lead’s definition of a sustained decline, the thresholds and a non-inferiority margin, pre-registered in its own commit before any run. Without that sign-off: a different way back after missed days (the shortest chapter, no question before it).',
+  },
+  {
+    id: 'rule', kind: 'fix', title: 'Judge 5th with rule version 2 on fresh seeds', short: 'Same engine, same rule, 20 fresh seeds.', when: 'Before 5th',
+    detail: 'Engine frozen at 37ddcf2 (hash manifest); control = Iteration 3rd’s product re-based on that engine (4th was not adopted). Mood per person decides; end outcome and chapters played guard under Holm; goal score is a diagnostic. 20 seeds, as the extended power check adopted; a fresh seed list named in the pre-registration. One attempt; a second only with its own pre-registered hypothesis.',
   },
   {
     id: 'referral', kind: 'gap', title: 'Face and word check-ins hide mood drops', short: 'Still open from Iteration 3rd.', when: 'Clinical lead',
-    detail: 'The check-in formats make the falling-mood referral fire less. Decide whether a falling face or word should trigger a number check-in.',
+    detail: 'The check-in formats make the falling-mood referral fire less on small dips, and lead switching made it fire more in 4th. Whether a falling face or word should trigger a number check-in is the clinical lead’s call (candidate for 5th above).',
   },
 ]
 
@@ -237,13 +245,13 @@ export const NEXT_BY_ITERATION: Record<string, NextSpec> = {
     planTip: 'The product owner’s plan for Iteration 3rd comes first (recorded, not built): real replies, AI reply variety like the app’s chat, many more AKPs, life events and an Insight agent (the last two the business owner’s ideas). With Stage C (one reviewed AI idea) that is several changes, so they are sequenced when Iteration 3rd is scoped, each against Iteration 2nd as the control on the same 20 seeds. The AI proposes, a person decides.',
   },
   'series-b-iteration-3': {
-    target: 'Iteration 4th', expect: NEXT_EXPECT_4, plan: NEXT_PLAN_4, ran: 'Ran on 18 Dec 2026 as Iteration 4th, in two attempts. Attempt 1 did not improve. One fix followed: a shortlist chosen by evidence. Attempt 2 still did not improve, so we stopped, as agreed. Its Results tab checks each guess and the improvement test.',
+    target: 'Iteration 4th', expect: NEXT_EXPECT_4, plan: NEXT_PLAN_4, ran: 'Ran on 18 Dec 2026 as Iteration 4th, in two attempts. Attempt 1 did not improve. One fix followed: a shortlist chosen by evidence. Attempt 2 still did not improve, so we stopped, as agreed. On 19 Dec 2026 (J430) the original question was re-run once, as pre-registered, with a fixed learner and rule version 2: Not better. Its Results tab checks each guess and the test.',
     planTip: 'The product owner: Iteration 4th has one change, far more AKPs to choose from. The improvement test is written down here before it runs; if it fails, one principled fix, justified by the diagnosis, and Iteration 4th is run again as its second attempt (both kept, one iteration since U313).',
   },
   // U313 (J420): Iteration 4th is one iteration with two attempts; its Next tab is what follows the final attempt.
   'series-b-iteration-4': {
     target: 'After Iteration 4th', expect: [], plan: NEXT_PLAN_5, ran: null,
-    planTip: 'Stopped after the second attempt, as agreed: no more loops on the same test. What would change the picture is information the learner does not have today (real check-ins, or a prior that predicts who responds to what), not a bigger or smaller pool.',
+    planTip: 'Perfected before 5th (J430): the engine frozen, the rule revised and pre-registered (mood per person decides), the power check extended, the learner fixed and tested, and the original question re-run once on fresh seeds: Not better. What would change the picture is information the learner does not have today (real check-ins), not a bigger or smaller pool. Iteration 5th should test a product rule, not an assumed human response.',
   },
 }
 /** U313: old ids that still resolve (Iteration 4th (rerun) is Iteration 4th's second attempt). */
