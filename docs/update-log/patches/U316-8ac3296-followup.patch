@@ -1,0 +1,29 @@
+From 8ac32960e92751c4cc8151ab067d3b8709f40444 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 09:11:28 +0000
+Subject: [PATCH] Tests: persona add-on lint gets a 30 s timeout (CI runner
+ timed it out at 5 s on dee5ea1 and 10a7c59); U316 follow-up
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/admin/data/simulation/personaVoice.test.ts | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/admin/data/simulation/personaVoice.test.ts b/src/admin/data/simulation/personaVoice.test.ts
+index c967efd..e51410b 100644
+--- a/src/admin/data/simulation/personaVoice.test.ts
++++ b/src/admin/data/simulation/personaVoice.test.ts
+@@ -148,7 +148,8 @@ describe.each(RUNS)('persona voice in %s (standing rule J411)', (_name, d) => {
+ // U313 (J420): replies were always a few words. Now mostly short, sometimes two or three sentences, now and then long
+ // (a vent, some context, a question back, a small story), by person, mood and life events (lengths.mjs).
+ describe('persona reply length (U313)', () => {
+-  it('keeps every add-on neutral, digit-free, jargon-free, within its cap, and no two people share a sentence', async () => {
++  // J423: 30 s, not the default 5 s: on a loaded CI runner this loop over every bank × every AKP name timed out (also on dee5ea1).
++  it('keeps every add-on neutral, digit-free, jargon-free, within its cap, and no two people share a sentence', { timeout: 30_000 }, async () => {
+     const L = await loadLengths()
+     const names = akps().map((a) => a.name.toLowerCase()).filter((n) => n.length > 5)
+     const owner = new Map<string, string>()
+-- 
+2.43.0
+

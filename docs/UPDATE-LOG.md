@@ -315,6 +315,7 @@ Production (`web_prod`) is never touched by these updates unless asked.
 - **Before → after:** gate findings 1,168 / 1,173 / 1,645 / 1,604 → 0 / 0 / 0 / 0; Iteration 4th Maya ch 1: five bubbles at 00:36 after “Body” → “Hi Maya. Here's the plan I made for you.” + one question, nothing more asked after silence; verdicts: 2nd under A-card Not better → Worse, 4th under A-resp Not better → Worse, 3rd Not better (unchanged); seed iter1: played 97 → 107 (1st/2nd), typed 13 of 42 → 7 of 24, goal −24.53 → −2.06, Brier 0.197 → 0.183, cost $38.48 → $41.03; 3rd/4th typed 16 of 43 → 7 of 22, goal −3.85 → 3.33; power +0.25 at 20 seeds 97.8% → 98.2%; data sources change 0 → 1 outcome (Siti).
 - **Revert:** `git revert --no-commit 0946369` then `git checkout HEAD -- docs/`.
 - **Verified:** typecheck, lint, vitest (209 files, 1,448 passed), build, every generator's `--check`, `audit.mjs --check` (109 of 109), `naturalness.mjs --check` (0), page probe 61 of 61, Playwright at 375 / 768 / 1440 (4 personas × 3 chapters: clock = newest message, no overflow, no page errors).
+- **Follow-up `8ac3296`:** `personaVoice.test.ts` add-on lint timeout 5 s → 30 s (one of the two CI runs timed it out on `10a7c59`, and on `dee5ea1` before this work). Test only; patch [`patches/U316-8ac3296-followup.patch`](patches/U316-8ac3296-followup.patch).
 
 ### U315 — Simulation Board: adversarial validity audit; six defects fixed
 
