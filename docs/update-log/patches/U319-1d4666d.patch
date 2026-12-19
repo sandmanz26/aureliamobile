@@ -1,0 +1,1577 @@
+From 1d4666d1cf232dbd45311092c281744ea51e6edd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 20:13:42 +0000
+Subject: [PATCH] Design v15: floating ask button, Progress You and Others,
+ plan instead of StateFlip, calmer Create top (U319, J426)
+
+The ask bar on the four menus becomes a floating sparkle button that opens
+into the same field (Send sends the text to the chat); Progress reads You and
+Others with Social Impact summed from shared sessions and an empty state;
+consumer copy says plan, milestone 5 is Arrived; Create first-run has one
+primary action; the v14 prototype is off in v15. v1-v14 unchanged.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/admin/pages/V15BeforeAfterPage.tsx |  10 +-
+ src/layouts/AppLayout.tsx              |   6 +-
+ src/pages/HomePage.tsx                 |  17 +-
+ src/pages/ProgressPage.tsx             |  16 ++
+ src/pages/WellnessPage.tsx             |   8 +-
+ src/styles/motion.css                  | 156 +++++++++++++++++
+ src/v13/ProgressV13.tsx                |  20 ++-
+ src/v14/ProgressHomeV14.tsx            |  20 +++
+ src/v14/proto/ProtoEntryV14.tsx        |   5 +-
+ src/v14/proto/ProtoMountV14.tsx        |   5 +-
+ src/v15/AskFabV15.tsx                  | 231 +++++++++++++++++++++++++
+ src/v15/CoachOpenerV15.tsx             |   2 +-
+ src/v15/ImpactV15.tsx                  | 166 ++++++++++++++++++
+ src/v15/JourneyFunnelsV15.tsx          |   2 +-
+ src/v15/JourneyV15.tsx                 |  82 ++++++++-
+ src/v15/KickstartV15.tsx               |   4 +-
+ src/v15/MilestonePathV15.tsx           |   2 +-
+ src/v15/askFab.test.ts                 |  44 +++++
+ src/v15/askFab.ts                      |  63 +++++++
+ src/v15/coach.ts                       |   2 +-
+ src/v15/events.ts                      |   2 +-
+ src/v15/impact.test.ts                 |  45 +++++
+ src/v15/impact.ts                      | 104 +++++++++++
+ src/v15/milestones.ts                  |   2 +-
+ src/v15/v15.test.ts                    |   2 +-
+ src/versions/versions.ts               |  38 ++--
+ 26 files changed, 1019 insertions(+), 35 deletions(-)
+ create mode 100644 src/v15/AskFabV15.tsx
+ create mode 100644 src/v15/ImpactV15.tsx
+ create mode 100644 src/v15/askFab.test.ts
+ create mode 100644 src/v15/askFab.ts
+ create mode 100644 src/v15/impact.test.ts
+ create mode 100644 src/v15/impact.ts
+
+diff --git a/src/admin/pages/V15BeforeAfterPage.tsx b/src/admin/pages/V15BeforeAfterPage.tsx
+index b0b19fd..47963d0 100644
+--- a/src/admin/pages/V15BeforeAfterPage.tsx
++++ b/src/admin/pages/V15BeforeAfterPage.tsx
+@@ -4,11 +4,13 @@ import { JOURNEY_MILESTONE_GOALS, goal } from '../data/productGoals'
+ import { V15_OFFERS } from '../data/buyerSim'
+ 
+ const SHOTS = [
+-  { src: '/versions/v15/create-kickstart.webp', tag: 'Create · nothing started', caption: 'One card says where to begin' },
++  { src: '/versions/v15/create-start.webp', tag: 'Create · nothing started', caption: 'The hero first; New here? Start with two questions under the composer (J426)' },
+   { src: '/versions/v15/kick-goal.webp', tag: 'Start · 1', caption: 'What would you most like to change?' },
+   { src: '/versions/v15/kick-time.webp', tag: 'Start · 2', caption: 'Minutes most evenings' },
+-  { src: '/versions/v15/kick-plan.webp', tag: 'Start · 3', caption: 'One StateFlip, why, what it takes, Begin' },
+-  { src: '/versions/v15/progress-path.webp', tag: 'Progress', caption: 'The StateFlip as a calm path of five milestones' },
++  { src: '/versions/v15/kick-plan.webp', tag: 'Start · 3', caption: 'One plan, why, what it takes, Begin' },
++  { src: '/versions/v15/progress-path.webp', tag: 'Progress', caption: 'The plan as a calm path of five milestones' },
++  { src: '/versions/v15/progress-others.webp', tag: 'Progress · Others', caption: 'You and Others: how your shared sessions helped other people (J426)' },
++  { src: '/versions/v15/ask-fab.webp', tag: 'Ask button', caption: 'One floating sparkle button that opens into the field (J426)' },
+   { src: '/versions/v15/moment.webp', tag: 'Milestone moment', caption: 'What changed, one sentence from the check-ins, what is next' },
+   { src: '/versions/v15/coach-missed.webp', tag: 'Coach · missed night', caption: 'No catching up needed' },
+   { src: '/versions/v15/coach-tonight.webp', tag: 'Coach · before tonight', caption: 'Why tonight matters' },
+@@ -27,7 +29,7 @@ export function V15BeforeAfterPage() {
+     <div data-v15-changelog="" className="flex flex-col gap-24">
+       <Panel title="Guided journeys, screen by screen">
+         <p className="mb-16 max-w-[760px] text-13 leading-[1.6] text-adm-ink-2">
+-          The business owner found it hard to kickstart a journey toward a StateFlip, with no real guidance, milestone insights or coaching. Version 15 is Version 14 with a two-question start, five milestones from the plan, and Aurelia reaching out at the right moments, on Create, Progress and in chat. Example data is labelled on screen.
++          The business owner found it hard to kickstart a journey toward a StateFlip, with no real guidance, milestone insights or coaching. Version 15 is Version 14 with a two-question start, five milestones from the plan, and Aurelia reaching out at the right moments, on Create, Progress and in chat. Since J426 the ask is one floating button, Progress reads in two parts (You and Others), and consumer words say plan, not StateFlip (an internal name). Example data is labelled on screen.
+         </p>
+         <ul className="grid grid-cols-2 gap-16 lg:grid-cols-4">
+           {SHOTS.map((s) => (
+diff --git a/src/layouts/AppLayout.tsx b/src/layouts/AppLayout.tsx
+index cd52df2..2dc436a 100644
+--- a/src/layouts/AppLayout.tsx
++++ b/src/layouts/AppLayout.tsx
+@@ -20,6 +20,8 @@ import { DrawerContext } from './DrawerContext'
+ import { TabBar } from '../components/ui/TabBar'
+ import { AskDockV14 } from '../v14/AskDockV14'
+ import { useV14 } from '../v14/useV14'
++import { AskFabV15 } from '../v15/AskFabV15'
++import { useV15 } from '../v15/useV15'
+ import { AureliaLogo } from '../components/ui/AureliaLogo'
+ import { readString, writeString } from '../lib/storage'
+ import { RELEASES } from '../versions/releases'
+@@ -358,6 +360,7 @@ export function AppLayout() {
+   const v13 = useV13()
+   // v14 and v15: one ask bar above the tab bar on every menu.
+   const v14 = useV14()
++  const v15 = useV15()
+   const hideTabBar =
+     location.pathname.startsWith('/chat') ||
+     (v13 && (!signedIn || location.pathname.startsWith('/session/')))
+@@ -440,7 +443,8 @@ export function AppLayout() {
+             {/* v4 (U051): four tabs below lg. Not in the cockpit; in v13 also
+                 hidden while signed out and on Session Detail (which replaces the
+                 bar with a sticky Recreate CTA). */}
+-            {v14 && !hideTabBar && <AskDockV14 />}
++            {/* v15: the same ask as a floating button that opens into the field (AskFabV15). */}
++            {v14 && !hideTabBar && (v15 ? <AskFabV15 /> : <AskDockV14 />)}
+             {v4 && !hideTabBar && <TabBar />}
+           </div>
+         </div>
+diff --git a/src/pages/HomePage.tsx b/src/pages/HomePage.tsx
+index 5f9fc6c..e9d254a 100644
+--- a/src/pages/HomePage.tsx
++++ b/src/pages/HomePage.tsx
+@@ -34,6 +34,7 @@ import { SignedOutStickyBarV13 } from '../v13/SignedOutStickyBarV13'
+ import { SectionHeaderV13 } from '../v13/SectionHeaderV13'
+ import { useV13 } from '../v13/useV13'
+ import { useV15 } from '../v15/useV15'
++import { applySampleFromSearch, readV15Journey } from '../v15/store'
+ import { ProtoEntryV14 } from '../v14/proto/ProtoEntryV14'
+ // v13 (U281): help and Discover close the page; Your numbers moved to Progress.
+ const HomeMoreV13 = lazy(() => import('../v13/HomeMoreV13'))
+@@ -41,6 +42,7 @@ const HomeMoreV13 = lazy(() => import('../v13/HomeMoreV13'))
+ const RecentChatsV13 = lazy(() => import('../v13/RecentChatsV13'))
+ // v15: the kickstart, then Aurelia's coach card and the next milestone, at the top of Create.
+ const JourneyCreateV15 = lazy(() => import('../v15/JourneyV15').then((m) => ({ default: m.JourneyCreateV15 })))
++const JourneyStartLinkV15 = lazy(() => import('../v15/JourneyV15').then((m) => ({ default: m.JourneyStartLinkV15 })))
+ 
+ // v10 (U261): a plan for every brief, and one Next for you card. Both load the AI brain, lazily.
+ const FlipPlanCardV10 = lazy(() => import('../v10/FlipPlanCardV10'))
+@@ -182,7 +184,13 @@ export function HomePage() {
+   // of it rather than about selling the app to someone already inside it.
+   const [journey] = useState(() => readJourney())
+   const member = v4 && signedIn
+-  const identityHints = v13 && member ? resolveIdentityAkpHints({ journey }) : null
++  // v15: before a plan has begun this is someone new, so the hero does not greet them with the demo account's name (J426).
++  const [v15New] = useState(() => {
++    if (!v15) return false
++    applySampleFromSearch(window.location.search)
++    return !readV15Journey()
++  })
++  const identityHints = v13 && member ? resolveIdentityAkpHints(v15New ? { journey, userName: '' } : { journey }) : null
+   // v13 (U273): the hero's personal line is always there, signed in or out, so
+   // the hero has one fixed height. Signed out it is the same quiet line without a name.
+   const heroHint = v13 ? (identityHints ?? resolveIdentityAkpHints({ userName: '', journey })).heroHint : null
+@@ -572,6 +580,13 @@ export function HomePage() {
+             </form>
+           </div>
+ 
++          {/* v15: before a plan has begun, the way into one sits under the composer, not above the hero (J426). */}
++          {member && v15 && (
++            <Suspense fallback={null}>
++              <JourneyStartLinkV15 />
++            </Suspense>
++          )}
++
+           {v10 && <BriefPlan ask={ask} onStart={() => gate('/chat', { ask: ask.trim() })} />}
+ 
+           {/* "How are you feeling?" (U036) — for when the words are the hard
+diff --git a/src/pages/ProgressPage.tsx b/src/pages/ProgressPage.tsx
+index 1780d8b..13ff446 100644
+--- a/src/pages/ProgressPage.tsx
++++ b/src/pages/ProgressPage.tsx
+@@ -31,6 +31,8 @@ import { findSession, isPublished } from '../lib/sessions'
+ import { useChatSession } from '../chat/ChatSessionContext'
+ import { analysisForSession } from '../lib/wellnessAnalysis'
+ import { useUiVersion } from '../versions/useUiVersion'
++import { useV15 } from '../v15/useV15'
++import { CURRENT_USER } from '../lib/people'
+ 
+ type TabIcon = ComponentType<{ size?: number; className?: string }>
+ 
+@@ -285,6 +287,8 @@ export function ProgressPage() {
+   // rather than here — the screen is not where a goal should be kept.
+   const [saved, setSaved] = useState(0)
+   const v4 = useUiVersion() >= 4
++  // v15: Social Impact also lives in Progress, as Others (all your sessions together); this tab stays the one session's view.
++  const v15 = useV15()
+ 
+   if (!session) return <Navigate to="/sessions" replace />
+   // v4 (U051, simplification D5): this page is retired. Each of its tabs
+@@ -448,6 +452,18 @@ export function ProgressPage() {
+ 
+           {tab === 'social' && !unpublished && (
+             <div className="flex flex-col gap-16">
++              {v15 && session.author === CURRENT_USER && (
++                <Link
++                  to="/wellness"
++                  state={{ tab: 'Others' }}
++                  data-v15-impact-all=""
++                  className="u-press flex min-h-[44px] items-center gap-8 rounded-16 bg-[#FFF7EA] px-14 text-[14px] leading-[20px] text-text-primary"
++                >
++                  <Users size={16} aria-hidden="true" className="shrink-0 text-[#C98A00]" />
++                  <span className="min-w-0 flex-1">This session only. All your sessions together are in Progress.</span>
++                  <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-[#C98A00]" />
++                </Link>
++              )}
+               {/* 174 tall: one 180-wide tile beside two 81s, as the frame has
+                   it — earnings is the figure the other two explain. */}
+               <div className="flex h-174 gap-12">
+diff --git a/src/pages/WellnessPage.tsx b/src/pages/WellnessPage.tsx
+index ed4a726..ff7dfe6 100644
+--- a/src/pages/WellnessPage.tsx
++++ b/src/pages/WellnessPage.tsx
+@@ -13,6 +13,7 @@ import { useV11 } from '../v11/useV11'
+ import { useV12 } from '../v12/useV12'
+ import { useV13 } from '../v13/useV13'
+ import { useV14 } from '../v14/useV14'
++import { useV15 } from '../v15/useV15'
+ import type { ProgressDemoState } from '../v13/progressSessions'
+ import { useDrawer } from '../layouts/DrawerContext'
+ import type { SignalGroup } from '../lib/signals'
+@@ -27,10 +28,10 @@ import { DataSourcesV6 } from '../components/wellness/DataSourcesV6'
+ // v6 (U178): read from the AI brain's chapter plan, so it loads only in v6.
+ const ProgressAnalyticsV6 = lazy(() => import('../components/wellness/ProgressAnalyticsV6'))
+ 
+-type WellnessTab = 'Overview' | 'Analytics' | 'Connect' | 'Plan' | 'Noticed'
++type WellnessTab = 'Overview' | 'Analytics' | 'Connect' | 'Plan' | 'Noticed' | 'Others'
+ 
+ /** v14 (U285): the three quiet rows open as screens of their own, each with a way back. */
+-const V14_TITLES: Partial<Record<WellnessTab, string>> = { Analytics: 'Your journeys', Plan: 'Your journeys', Connect: 'Data sources', Noticed: 'What works for you' }
++const V14_TITLES: Partial<Record<WellnessTab, string>> = { Analytics: 'Your journeys', Plan: 'Your journeys', Connect: 'Data sources', Noticed: 'What works for you', Others: 'Your impact on others' }
+ 
+ // v7 (U182): the Coach Planner, read from the AI brain's chapter time model, so it loads only in v7.
+ const CoachPlannerV7 = lazy(() => import('../components/wellness/CoachPlannerV7'))
+@@ -195,6 +196,7 @@ export function WellnessPage() {
+   const v13 = useV13()
+   const fromChat = v13 && chatReturn !== null
+   const v14 = useV14()
++  const v15 = useV15()
+   const [demoState, setDemoState] = useState<ProgressDemoState>(() => {
+     const param = new URLSearchParams(location.search).get('demo')
+     if (param === 'first_time' || param === 'new') return 'first_time'
+@@ -204,7 +206,7 @@ export function WellnessPage() {
+   // U281: the demo states are a review tool, so they show only on /wellness?demo=active|rough|new.
+   const [showStates] = useState(() => new URLSearchParams(location.search).has('demo'))
+   const [tab, setTab] = useState<WellnessTab>(
+-    asked === 'Connect' && v6 ? 'Connect' : v13 ? 'Overview' : v7 && !v8 ? 'Plan' : 'Analytics',
++    asked === 'Connect' && v6 ? 'Connect' : asked === 'Others' && v15 ? 'Others' : v13 ? 'Overview' : v7 && !v8 ? 'Plan' : 'Analytics',
+   )
+   const detail = v14 && !fromChat ? V14_TITLES[tab] : undefined
+   const [requestSent, setRequestSent] = useState(false)
+diff --git a/src/styles/motion.css b/src/styles/motion.css
+index a5dede0..e1b0a6c 100644
+--- a/src/styles/motion.css
++++ b/src/styles/motion.css
+@@ -377,6 +377,162 @@
+   }
+ }
+ 
++/* v15 (AskFabV15): the ask as a floating button that opens into the field.
++   Fixed through a portal (the page's transform would trap it), bottom-right
++   above the tab bar; above the floating player when one is out; lifted further
++   by --ask-fab-lift to clear the review-annotations pen, and by --ask-fab-kb
++   to sit on the keyboard while open. Only rendered in v15. */
++:root[data-ui-version='15'] .u-ask-fab {
++  --ask-fab-base: calc(80px + env(safe-area-inset-bottom));
++  position: fixed;
++  z-index: 45;
++  left: 20px;
++  right: 20px;
++  bottom: calc(var(--ask-fab-base) + var(--ask-fab-lift, 0px));
++  display: flex;
++  align-items: center;
++  justify-content: flex-end;
++  gap: 8px;
++  pointer-events: none;
++  opacity: 0;
++  visibility: hidden;
++  transform: translateY(12px) scale(0.92);
++  transform-origin: right center;
++  transition: opacity 220ms ease, transform 360ms var(--ease-out), visibility 0s linear 360ms;
++}
++:root[data-ui-version='15'][data-floating-player] .u-ask-fab {
++  --ask-fab-base: calc(164px + env(safe-area-inset-bottom));
++}
++:root[data-ui-version='15'] .u-ask-fab[data-on] {
++  opacity: 1;
++  visibility: visible;
++  transform: none;
++  transition: opacity 220ms ease, transform 360ms var(--ease-out), visibility 0s;
++}
++/* Open with the keyboard up: the field rides on top of it. */
++:root[data-ui-version='15'] .u-ask-fab[data-open][data-kb] {
++  bottom: calc(var(--ask-fab-kb) + 8px);
++}
++:root[data-ui-version='15'] .u-ask-fab-button {
++  position: relative;
++  display: flex;
++  width: 56px;
++  height: 56px;
++  flex-shrink: 0;
++  align-items: center;
++  justify-content: center;
++  border-radius: 9999px;
++  background: linear-gradient(135deg, #ffe682 0%, #f2b705 55%, #ff881b 100%);
++  color: #331b04;
++  pointer-events: auto;
++  box-shadow:
++    0 0 0 4px rgba(255, 230, 130, 0.35),
++    0 12px 28px -10px rgba(51, 27, 4, 0.45);
++  transition: transform 360ms var(--ease-out), box-shadow 260ms ease;
++}
++:root[data-ui-version='15'] .u-ask-fab-button:focus-visible {
++  outline: 2px solid #331b04;
++  outline-offset: 3px;
++}
++:root[data-ui-version='15'] .u-ask-fab[data-open] .u-ask-fab-button {
++  box-shadow: 0 10px 24px -12px rgba(51, 27, 4, 0.45);
++}
++:root[data-ui-version='15'] .u-ask-fab-icon {
++  position: absolute;
++  transition: opacity 200ms ease, transform 360ms var(--ease-out);
++}
++:root[data-ui-version='15'] .u-ask-fab-x {
++  opacity: 0;
++  transform: rotate(-90deg) scale(0.6);
++}
++:root[data-ui-version='15'] .u-ask-fab[data-open] .u-ask-fab-spark {
++  opacity: 0;
++  transform: rotate(90deg) scale(0.6);
++}
++:root[data-ui-version='15'] .u-ask-fab[data-open] .u-ask-fab-x {
++  opacity: 1;
++  transform: none;
++}
++/* The field: the v14 bar's pill, grown out of the button towards the left. */
++:root[data-ui-version='15'] .u-ask-fab-pill {
++  display: flex;
++  min-width: 0;
++  flex: 1;
++  max-width: 362px;
++  height: 52px;
++  align-items: center;
++  gap: 8px;
++  padding: 0 6px 0 0;
++  border-radius: 9999px;
++  background: rgba(255, 255, 255, 0.94);
++  -webkit-backdrop-filter: blur(20px) saturate(1.6);
++  backdrop-filter: blur(20px) saturate(1.6);
++  box-shadow:
++    0 0 0 1px rgba(201, 138, 0, 0.35),
++    inset 0 1px 0 rgba(255, 255, 255, 0.9),
++    0 14px 32px -14px rgba(51, 27, 4, 0.38);
++  opacity: 0;
++  visibility: hidden;
++  transform: scaleX(0.2);
++  transform-origin: right center;
++  transition: opacity 180ms ease, transform 380ms var(--ease-out), visibility 0s linear 380ms;
++}
++:root[data-ui-version='15'] .u-ask-fab[data-open] .u-ask-fab-pill {
++  pointer-events: auto;
++  opacity: 1;
++  visibility: visible;
++  transform: none;
++  transition: opacity 220ms ease 40ms, transform 380ms var(--ease-out), visibility 0s;
++}
++:root[data-ui-version='15'] .u-ask-fab-input {
++  flex: 1;
++  min-width: 0;
++  height: 100%;
++  padding-left: 20px;
++  border-radius: 9999px;
++  background: transparent;
++  color: var(--color-text-primary);
++  font-size: 16px; /* 16 or more: iOS would zoom the page on focus otherwise */
++  line-height: 20px;
++  outline: none;
++}
++:root[data-ui-version='15'] .u-ask-fab-input::placeholder {
++  color: var(--color-text-secondary);
++}
++:root[data-ui-version='15'] .u-ask-fab-action {
++  display: flex;
++  width: 40px;
++  height: 40px;
++  flex-shrink: 0;
++  align-items: center;
++  justify-content: center;
++  border-radius: 9999px;
++  background: #331b04;
++  color: #fff;
++}
++@media (min-width: 1024px) {
++  :root[data-ui-version='15'] .u-ask-fab {
++    --ask-fab-base: 24px;
++    left: auto;
++    right: 24px;
++    width: 560px;
++  }
++  /* The floating player sits bottom-right here: the button rises above it. */
++  :root[data-ui-version='15'][data-floating-player] .u-ask-fab {
++    --ask-fab-base: 112px;
++  }
++  :root[data-ui-version='15'] .u-ask-fab-pill {
++    max-width: 480px;
++  }
++}
++@media (prefers-reduced-motion: reduce) {
++  :root[data-ui-version='15'] .u-ask-fab,
++  :root[data-ui-version='15'] .u-ask-fab-pill,
++  :root[data-ui-version='15'] .u-ask-fab-icon {
++    transform: none !important;
++  }
++}
++
+ @media (prefers-reduced-motion: reduce) {
+   *,
+   *::before,
+diff --git a/src/v13/ProgressV13.tsx b/src/v13/ProgressV13.tsx
+index d194e01..badd5a7 100644
+--- a/src/v13/ProgressV13.tsx
++++ b/src/v13/ProgressV13.tsx
+@@ -33,6 +33,9 @@ import { ProgressHomeV14 } from '../v14/ProgressHomeV14'
+ import { progressHome } from '../v14/progressHome'
+ import { useV14 } from '../v14/useV14'
+ import { useV15 } from '../v15/useV15'
++import { impactFor } from '../v15/impact'
++import { CURRENT_USER } from '../lib/people'
++import { SESSIONS, findSession, isPublished } from '../lib/sessions'
+ import { applySampleFromSearch, readV15Journey } from '../v15/store'
+ import { ProtoEntryV14 } from '../v14/proto/ProtoEntryV14'
+ import { protoHome } from '../v14/proto/protoHome'
+@@ -63,10 +66,13 @@ import { TRAJECTORY_CHAT_URL, journeyChatUrl, journeyDates, moodInWords, moodSho
+ 
+ // v15: the StateFlip's coach card and milestone path lead Progress (lazy: only v15 loads it).
+ const JourneyProgressV15 = lazy(() => import('../v15/JourneyV15').then((m) => ({ default: m.JourneyProgressV15 })))
++// v15: Others, how your sessions helped other people (the second half of Progress).
++const ImpactCardV15 = lazy(() => import('../v15/ImpactV15').then((m) => ({ default: m.ImpactCardV15 })))
++const ImpactDetailV15 = lazy(() => import('../v15/ImpactV15').then((m) => ({ default: m.ImpactDetailV15 })))
+ 
+ const ProgressAnalyticsV6 = lazy(() => import('../components/wellness/ProgressAnalyticsV6'))
+ 
+-export type ProgressTabV13 = 'Overview' | 'Analytics' | 'Plan' | 'Connect' | 'Noticed'
++export type ProgressTabV13 = 'Overview' | 'Analytics' | 'Plan' | 'Connect' | 'Noticed' | 'Others'
+ 
+ const TABS: readonly { id: ProgressTabV13; label: string }[] = [
+   { id: 'Overview', label: 'Overview' },
+@@ -334,6 +340,12 @@ export default function ProgressV13({
+   )
+   const noticed = useMemo(() => whatWasNoticed(demoState, checkIns, readDaily(), readRecentChats()), [demoState, checkIns])
+   const calm = useMemo(() => buildCalmOverview(overview), [overview])
++  // v15: the sessions you made and shared, and what they did for other people (mock, labelled Example).
++  const impact = useMemo(
++    () => (v15 ? impactFor(SESSIONS, { author: CURRENT_USER, isPublished: (slug) => { const s = findSession(slug); return !!s && isPublished(s) }, firstTime: demoState === 'first_time' }) : null),
++    [v15, demoState],
++  )
++  const shareASession = () => navigate('/sessions')
+ 
+ 
+   const openJourney = overview.journeys.find((j) => j.id === openJourneyId) ?? null
+@@ -399,9 +411,15 @@ export default function ProgressV13({
+             onOpen={onTabChange}
+             lead={v15 ? { node: <Suspense fallback={null}><JourneyProgressV15 /></Suspense>, replacesStory: v15Started } : undefined}
+             onNext={() => navigate(calm.next.slug ? `/chat/${calm.next.slug}` : buildChatStateUrl({ state: 'empty', from: 'home' }))}
++            others={impact ? <Suspense fallback={null}><ImpactCardV15 impact={impact} onOpen={() => onTabChange('Others')} onPublish={shareASession} /></Suspense> : undefined}
+           />
+         </div>
+       )}
++      {impact && tab === 'Others' && (
++        <Suspense fallback={null}>
++          <ImpactDetailV15 impact={impact} onPublish={shareASession} />
++        </Suspense>
++      )}
+       {v14 && tab === 'Noticed' && (
+         <div data-v14-noticed="" className="mt-16 flex flex-col gap-32">
+           {noticed && <NoticedV13 {...noticed} />}
+diff --git a/src/v14/ProgressHomeV14.tsx b/src/v14/ProgressHomeV14.tsx
+index beae0d9..1a436ad 100644
+--- a/src/v14/ProgressHomeV14.tsx
++++ b/src/v14/ProgressHomeV14.tsx
+@@ -22,6 +22,7 @@ export function ProgressHomeV14({
+   onNext,
+   onOpen,
+   lead,
++  others,
+ }: {
+   calm: CalmOverview
+   home: ProgressHome
+@@ -32,6 +33,8 @@ export function ProgressHomeV14({
+   onOpen: (view: DetailView) => void
+   /** v15: the StateFlip's coach card and milestone path. Once a StateFlip has begun it replaces the sentence, line and tonight (one tonight, not two). */
+   lead?: { node: ReactNode; replacesStory: boolean }
++  /** v15: Progress in two parts. Given, the page is headed You, and Others (how your sessions helped other people) follows. */
++  others?: ReactNode
+ }) {
+   const first = calm.demoState === 'first_time'
+   const rows: { view: DetailView; label: string; value: string }[] = [
+@@ -45,6 +48,7 @@ export function ProgressHomeV14({
+   ]
+   return (
+     <div data-v14-progress={calm.demoState} className="mx-auto w-full max-w-[560px]">
++      {others && <PartHeading id="you" title="You" line="How you’ve helped yourself" />}
+       {lead && <div className={lead.replacesStory ? '' : 'mb-24'}>{lead.node}</div>}
+       {!lead?.replacesStory && (
+         <>
+@@ -89,10 +93,26 @@ export function ProgressHomeV14({
+           </li>
+         ))}
+       </ul>
++      {others && (
++        <section data-v15-part="others" aria-labelledby="progress-part-others" className="mt-40">
++          <PartHeading id="others" title="Others" line="How your sessions helped other people" />
++          {others}
++        </section>
++      )}
+     </div>
+   )
+ }
+ 
++/** v15: the heading of each half of Progress, You and Others. */
++function PartHeading({ id, title, line }: { id: string; title: string; line: string }) {
++  return (
++    <header data-v15-part-heading={id} className="mb-14">
++      <h2 id={`progress-part-${id}`} className="text-[22px] font-medium leading-[28px] tracking-[-0.01em] text-text-primary">{title}</h2>
++      <p className="text-style-body-small mt-2 text-text-secondary">{line}</p>
++    </header>
++  )
++}
++
+ /** Four weeks as one line that draws itself, ending in today, which glows. */
+ function Line({ curve, rough, example }: { curve: number[]; rough: boolean; example: boolean }) {
+   const W = 362
+diff --git a/src/v14/proto/ProtoEntryV14.tsx b/src/v14/proto/ProtoEntryV14.tsx
+index 40546aa..dc2f418 100644
+--- a/src/v14/proto/ProtoEntryV14.tsx
++++ b/src/v14/proto/ProtoEntryV14.tsx
+@@ -1,5 +1,6 @@
+ import { ChevronRight, Sparkles } from 'lucide-react'
+ import { useV14 } from '../useV14'
++import { useV15 } from '../../v15/useV15'
+ import { protoRequest, useProtoSnapshot } from './protoStore'
+ 
+ const GOLD = 'linear-gradient(135deg, #FFB25E 0%, #FFE682 100%)'
+@@ -12,8 +13,10 @@ const GOLD = 'linear-gradient(135deg, #FFB25E 0%, #FFE682 100%)'
+  */
+ export function ProtoEntryV14({ where, className = '' }: { where: 'create' | 'progress' | 'me'; className?: string }) {
+   const v14 = useV14()
++  const v15 = useV15()
+   const snap = useProtoSnapshot()
+-  if (!v14) return null
++  // v15 starts journeys at /start; Create and Progress already left this out, Me now does too.
++  if (!v14 || v15) return null
+ 
+   if (!snap?.active) {
+     return (
+diff --git a/src/v14/proto/ProtoMountV14.tsx b/src/v14/proto/ProtoMountV14.tsx
+index d2184a2..5321942 100644
+--- a/src/v14/proto/ProtoMountV14.tsx
++++ b/src/v14/proto/ProtoMountV14.tsx
+@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
+ import { useLocation } from 'react-router-dom'
+ import { RELEASES } from '../../versions/releases'
+ import { useV14 } from '../useV14'
++import { useV15 } from '../../v15/useV15'
+ import { onProtoRequest, useProtoSnapshot } from './protoStore'
+ 
+ // The runner carries the scenario graph and the AI brain: its own chunk, loaded only when a journey runs.
+@@ -15,12 +16,14 @@ const ProtoRunnerV14 = lazy(() => import('./ProtoRunnerV14'))
+  */
+ export function ProtoMountV14() {
+   const v14 = useV14()
++  // v15 has its own guided start (/start); the prototype's top tag sat over page titles there.
++  const v15 = useV15()
+   const snap = useProtoSnapshot()
+   const { pathname } = useLocation()
+   const [asked, setAsked] = useState(false)
+   useEffect(() => onProtoRequest(() => setAsked(true)), [])
+   const outside = /^\/(admin|wiki|__demo|guide|designsystem|simulator|landing)/.test(pathname)
+-  if (!RELEASES.uiV14 || !v14 || outside || !(asked || snap?.active)) return null
++  if (!RELEASES.uiV14 || !v14 || v15 || outside || !(asked || snap?.active)) return null
+   return (
+     <Suspense fallback={null}>
+       <ProtoRunnerV14 />
+diff --git a/src/v15/AskFabV15.tsx b/src/v15/AskFabV15.tsx
+new file mode 100644
+index 0000000..5639e94
+--- /dev/null
++++ b/src/v15/AskFabV15.tsx
+@@ -0,0 +1,231 @@
++import { ArrowUp, Mic, Sparkles, X } from 'lucide-react'
++import { useEffect, useId, useRef, useState } from 'react'
++import { createPortal } from 'react-dom'
++import { useLocation, useNavigate } from 'react-router-dom'
++import { recordEvent } from '../demo/insights/tracker'
++import { ASK_DOCK_OVERLAYS, askDockFor, askDockUrl } from '../v14/askDock'
++import { askFabUrl, askFabVisible, keyboardInset, liftClear } from './askFab'
++import { fmtEvent } from './events'
++
++const FIELDS = 'input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]), textarea, select, [contenteditable="true"]'
++/** The review-annotations pen (`/__demo` → Review annotations), when that flag is on. */
++const ANNOTATION_PEN = '[aria-label="Review annotations"], [aria-label="Cancel adding a note"]'
++
++/**
++ * Design v15: the ask on every menu as a floating button (Create once its hero
++ * composer has scrolled away, Discover, Progress, Me). A tap opens it into the
++ * v14 bar's field, with that menu's words, focused, with the mic; Send or
++ * Enter opens the chat with what was typed; the X, a tap outside or Escape
++ * closes it and focus returns to the button. It keeps every rule the v14 bar
++ * had: it steps aside for the keyboard of another field, any sheet or dialog,
++ * the feeling bar, and Data sources opened from the chat; it rises above the
++ * floating player, and above the review-annotations pen when that flag is on.
++ *
++ * Rendered through a portal: the routed page animates with a transform, which
++ * would pin a `fixed` element to the page box instead of the screen.
++ */
++export function AskFabV15() {
++  const { pathname, state } = useLocation()
++  const navigate = useNavigate()
++  const ctx = askDockFor(pathname)
++  const fromChat = !!(state as { returnToChat?: string } | null)?.returnToChat
++  const [open, setOpen] = useState(false)
++  const [on, setOn] = useState(false)
++  const [text, setText] = useState('')
++  const [lift, setLift] = useState(0)
++  const [kb, setKb] = useState(0)
++  const rootRef = useRef<HTMLDivElement>(null)
++  const fabRef = useRef<HTMLButtonElement>(null)
++  const inputRef = useRef<HTMLInputElement>(null)
++  const openRef = useRef(open)
++  useEffect(() => {
++    openRef.current = open
++  }, [open])
++  const panelId = useId()
++
++  // A new menu starts closed and empty.
++  const [lastPath, setLastPath] = useState(pathname)
++  if (lastPath !== pathname) {
++    setLastPath(pathname)
++    setOpen(false)
++    setText('')
++  }
++
++  useEffect(() => {
++    if (!ctx || fromChat) return
++    let frame = 0
++    const baseH = window.innerHeight
++    const update = () => {
++      cancelAnimationFrame(frame)
++      frame = requestAnimationFrame(() => {
++        const root = rootRef.current
++        const active = document.activeElement
++        const ours = !!root && !!active && root.contains(active)
++        const typing = !ours && !!active && active !== document.body && active.matches(FIELDS)
++        const vv = window.visualViewport
++        const keyboard = !!vv && vv.height < Math.min(baseH, window.innerHeight) * 0.75
++        const overlay = !!document.querySelector(ASK_DOCK_OVERLAYS)
++        const hero = document.querySelector('[data-ask-dock-anchor]')
++        const heroGone = !hero || hero.getBoundingClientRect().bottom < 0
++        const visible = askFabVisible({ open: openRef.current, typing, keyboard, overlay, afterHero: ctx.afterHero, heroGone })
++        setOn(visible)
++        if (!visible && openRef.current) setOpen(false)
++        setKb(openRef.current ? keyboardInset(window.innerHeight, vv ?? null) : 0)
++        // Measured where the button sits without any lift, so the lift does not chase itself.
++        const fab = fabRef.current
++        const pen = document.querySelector(ANNOTATION_PEN)
++        if (fab && pen) {
++          const r = fab.getBoundingClientRect()
++          const current = Number(fab.dataset.lift || 0)
++          const base = { left: r.left, right: r.right, top: r.top + current, bottom: r.bottom + current }
++          setLift(liftClear(base, pen.getBoundingClientRect()))
++        } else setLift(0)
++      })
++    }
++    update()
++    const mo = new MutationObserver(update)
++    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'aria-label', 'data-floating-player'] })
++    const moRoot = new MutationObserver(update)
++    moRoot.observe(document.documentElement, { attributes: true, attributeFilter: ['data-floating-player'] })
++    window.addEventListener('scroll', update, { passive: true })
++    window.addEventListener('resize', update)
++    window.visualViewport?.addEventListener('resize', update)
++    window.visualViewport?.addEventListener('scroll', update)
++    document.addEventListener('focusin', update)
++    document.addEventListener('focusout', update)
++    return () => {
++      cancelAnimationFrame(frame)
++      mo.disconnect()
++      moRoot.disconnect()
++      window.removeEventListener('scroll', update)
++      window.removeEventListener('resize', update)
++      window.visualViewport?.removeEventListener('resize', update)
++      window.visualViewport?.removeEventListener('scroll', update)
++      document.removeEventListener('focusin', update)
++      document.removeEventListener('focusout', update)
++    }
++  }, [ctx, fromChat, open])
++
++  // Open: focus the field. Closed by a tap anywhere outside, or Escape (focus back on the button).
++  useEffect(() => {
++    if (!open) return
++    inputRef.current?.focus({ preventScroll: true })
++    const outside = (e: PointerEvent) => {
++      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false)
++    }
++    const key = (e: KeyboardEvent) => {
++      if (e.key === 'Escape') {
++        e.preventDefault()
++        setOpen(false)
++        requestAnimationFrame(() => fabRef.current?.focus({ preventScroll: true }))
++      }
++    }
++    document.addEventListener('pointerdown', outside)
++    document.addEventListener('keydown', key)
++    return () => {
++      document.removeEventListener('pointerdown', outside)
++      document.removeEventListener('keydown', key)
++    }
++  }, [open])
++
++  if (!ctx || fromChat) return null
++
++  function close() {
++    setOpen(false)
++    requestAnimationFrame(() => fabRef.current?.focus({ preventScroll: true }))
++  }
++
++  function toggle() {
++    if (open) return close()
++    recordEvent(fmtEvent('feat.use', { f: 'ask.fab', m: ctx!.from }))
++    setOpen(true)
++  }
++
++  function send(e?: React.FormEvent) {
++    e?.preventDefault()
++    recordEvent(fmtEvent('feat.use', { f: 'ask.fab.send', m: ctx!.from }))
++    navigate(askFabUrl(ctx!, text))
++  }
++
++  // A small focus loop while open: Tab from the last control returns to the field, Shift+Tab from the field to the X.
++  function trap(e: React.KeyboardEvent) {
++    if (e.key !== 'Tab' || !rootRef.current) return
++    const items = [...rootRef.current.querySelectorAll<HTMLElement>('input, button:not([tabindex="-1"])')]
++    const first = items[0]
++    const last = items[items.length - 1]
++    if (e.shiftKey && document.activeElement === first) {
++      e.preventDefault()
++      last.focus()
++    } else if (!e.shiftKey && document.activeElement === last) {
++      e.preventDefault()
++      first.focus()
++    }
++  }
++
++  const typed = text.trim().length > 0
++  return (
++    <>
++      {/* The room it needs at the end of the page, so the last row is never under it. */}
++      <div aria-hidden="true" data-ask-fab-space="" className="h-72 lg:h-88" />
++      {createPortal(
++        <div
++          ref={rootRef}
++          data-ask-fab={ctx.from}
++          data-ask-dock={ctx.from}
++          data-pg-section="shell.askfab"
++          data-on={on ? '' : undefined}
++          data-open={open ? '' : undefined}
++          data-kb={kb ? '' : undefined}
++          className="u-ask-fab"
++          aria-hidden={!on}
++          onKeyDown={open ? trap : undefined}
++          style={{ '--ask-fab-lift': `${lift}px`, '--ask-fab-kb': `${kb}px` } as React.CSSProperties}
++        >
++          <form id={panelId} role="search" aria-label={`Ask Aurelia, from ${ctx.menu}`} onSubmit={send} className="u-ask-fab-pill" inert={!open}>
++            <input
++              ref={inputRef}
++              value={text}
++              onChange={(e) => setText(e.target.value)}
++              placeholder={ctx.placeholder}
++              aria-label={ctx.placeholder}
++              enterKeyHint="send"
++              data-pg={`askfab.${ctx.from}.field`}
++              className="u-ask-fab-input"
++            />
++            {typed ? (
++              <button type="submit" aria-label="Send" data-pg={`askfab.${ctx.from}.send`} className="u-ask-fab-action u-press">
++                <ArrowUp size={18} aria-hidden="true" />
++              </button>
++            ) : (
++              <button
++                type="button"
++                aria-label="Speak instead"
++                data-pg={`askfab.${ctx.from}.mic`}
++                onClick={() => (recordEvent(fmtEvent('feat.use', { f: 'ask.voice', m: ctx.from })), navigate(askDockUrl(ctx), { state: { startVoice: true } }))}
++                className="u-ask-fab-action u-press"
++              >
++                <Mic size={17} aria-hidden="true" />
++              </button>
++            )}
++          </form>
++          <button
++            ref={fabRef}
++            type="button"
++            data-lift={lift}
++            data-pg={`askfab.${ctx.from}.button`}
++            tabIndex={on ? 0 : -1}
++            aria-label={open ? 'Close' : `Ask Aurelia: ${ctx.placeholder}`}
++            aria-expanded={open}
++            aria-controls={panelId}
++            onClick={toggle}
++            className="u-ask-fab-button u-press"
++          >
++            <Sparkles size={22} strokeWidth={1.75} aria-hidden="true" className="u-ask-fab-icon u-ask-fab-spark" />
++            <X size={22} strokeWidth={2} aria-hidden="true" className="u-ask-fab-icon u-ask-fab-x" />
++          </button>
++        </div>,
++        document.body,
++      )}
++    </>
++  )
++}
+diff --git a/src/v15/CoachOpenerV15.tsx b/src/v15/CoachOpenerV15.tsx
+index 17fe1da..00e4756 100644
+--- a/src/v15/CoachOpenerV15.tsx
++++ b/src/v15/CoachOpenerV15.tsx
+@@ -8,7 +8,7 @@ import { useJourneyV15 } from './useJourneyV15'
+ 
+ /** Two things a person might say back, per moment. */
+ const REPLIES: Record<CoachKind, string[]> = {
+-  kickstart: ['Help me choose', 'What is a StateFlip?'],
++  kickstart: ['Help me choose', 'How does a plan work?'],
+   missed: ['I had a rough few days', 'Make tonight shorter'],
+   stall: ['Yes, let’s try that', 'Keep it as it is'],
+   streak: ['What has changed so far?', 'Keep tonight short'],
+diff --git a/src/v15/ImpactV15.tsx b/src/v15/ImpactV15.tsx
+new file mode 100644
+index 0000000..434e7ea
+--- /dev/null
++++ b/src/v15/ImpactV15.tsx
+@@ -0,0 +1,166 @@
++import { ChevronRight, Send, Users } from 'lucide-react'
++import { useId } from 'react'
++import { Link } from 'react-router-dom'
++import { CoverImage } from '../components/ui/CoverImage'
++import type { CoverKey } from '../lib/photos'
++import { ExampleChip } from '../v13/SectionHeaderV13'
++import { fmtCount, impactSentence, type Impact, type ImpactLine } from './impact'
++
++const GOLD = 'linear-gradient(135deg, #FFE682 0%, #F2B705 55%, #FF881B 100%)'
++
++/**
++ * Design v15: Progress in two parts, You and Others. This is Others: how much
++ * the sessions you made and shared helped other people. A compact card under
++ * You on the Progress home (ImpactCardV15) and its own view behind it
++ * (ImpactDetailV15). The figures are the catalogue's mock, labelled Example;
++ * the community lines name what one person did, never a rank.
++ */
++export function ImpactCardV15({ impact, onOpen, onPublish }: { impact: Impact; onOpen: () => void; onPublish: () => void }) {
++  if (impact.state === 'empty') return <SocialEmptyV15 compact onPublish={onPublish} />
++  return (
++    <section data-v15-impact="example" aria-label="Your impact on others" className="rounded-24 border border-[#EFE6D8] bg-white p-16">
++      <div className="flex items-start justify-between gap-12">
++        <p data-pg="progress.v15.others.sentence" className="text-[20px] font-medium leading-[26px] tracking-[-0.01em] text-text-primary">{impactSentence(impact)}</p>
++        <ExampleChip />
++      </div>
++      <Stats impact={impact} className="mt-14" />
++      <ul className="mt-14 flex flex-col gap-8">
++        {impact.lines.slice(0, 2).map((l) => (
++          <Line key={l.id} line={l} />
++        ))}
++      </ul>
++      <button type="button" data-v15-impact-open="" onClick={onOpen} className="u-press mt-12 flex min-h-[44px] w-full items-center gap-8 border-t border-[#EFE6D8] pt-12 text-left">
++        <span className="text-style-body min-w-0 flex-1 text-text-primary">See your impact</span>
++        <span className="text-style-body-small text-text-secondary">
++          {impact.sessions.length} {impact.sessions.length === 1 ? 'session' : 'sessions'}
++        </span>
++        <ChevronRight size={17} aria-hidden="true" className="shrink-0 text-[#C98A00]" />
++      </button>
++    </section>
++  )
++}
++
++/** The Others view: the sentence, the three figures, every community line, and each of your sessions. */
++export function ImpactDetailV15({ impact, onPublish }: { impact: Impact; onPublish: () => void }) {
++  if (impact.state === 'empty') {
++    return (
++      <div data-v15-impact-detail="empty" className="mt-16">
++        <SocialEmptyV15 onPublish={onPublish} />
++      </div>
++    )
++  }
++  return (
++    <div data-v15-impact-detail="example" className="mx-auto mt-16 flex w-full max-w-[560px] flex-col gap-28">
++      <section aria-label="In short">
++        <div className="flex items-center gap-8">
++          <p className="text-style-body-small text-text-secondary">How your sessions helped other people</p>
++          <ExampleChip />
++        </div>
++        <h2 className="mt-8 text-balance text-[32px] font-medium leading-[38px] tracking-[-0.025em] text-text-primary">{impactSentence(impact)}</h2>
++        <Stats impact={impact} className="mt-18" />
++      </section>
++
++      <section aria-labelledby="v15-impact-community">
++        <h3 id="v15-impact-community" className="text-style-body font-medium text-text-primary">From the community</h3>
++        <ul className="mt-12 flex flex-col gap-12">
++          {impact.lines.map((l) => (
++            <Line key={l.id} line={l} />
++          ))}
++        </ul>
++      </section>
++
++      <section aria-labelledby="v15-impact-sessions">
++        <h3 id="v15-impact-sessions" className="text-style-body font-medium text-text-primary">Your shared sessions</h3>
++        <ul className="mt-8">
++          {impact.sessions.map((s, i) => (
++            <li key={s.slug} className={i ? 'border-t border-[#EFE6D8]' : ''}>
++              <Link to={`/progress/${s.slug}?tab=social`} data-v15-impact-session={s.slug} className="u-press flex min-h-[64px] items-center gap-12 py-10">
++                <span className="relative size-48 shrink-0 overflow-hidden rounded-12">
++                  <CoverImage photo={s.photo as CoverKey} gradient={s.gradient} width={96} height={96} scrim={false} />
++                </span>
++                <span className="min-w-0 flex-1">
++                  <span className="text-style-body block truncate text-text-primary">{s.title}</span>
++                  <span className="text-style-body-small block text-text-secondary">
++                    {fmtCount(s.plays)} plays · {fmtCount(s.recreated)} recreated
++                  </span>
++                </span>
++                <ChevronRight size={17} aria-hidden="true" className="shrink-0 text-[#C98A00]" />
++              </Link>
++            </li>
++          ))}
++        </ul>
++        <p className="text-style-label-regular mt-12 text-text-secondary">Example figures from the catalogue until sessions are shared for real.</p>
++      </section>
++    </div>
++  )
++}
++
++function Stats({ impact, className = '' }: { impact: Impact; className?: string }) {
++  const items = [
++    { k: 'plays', value: fmtCount(impact.plays), label: 'Times played' },
++    { k: 'recreated', value: fmtCount(impact.recreated), label: 'Recreated' },
++    { k: 'coins', value: fmtCount(impact.coins), label: 'Coins earned' },
++  ]
++  return (
++    <dl className={`grid grid-cols-3 gap-8 ${className}`}>
++      {items.map((s) => (
++        <div key={s.k} data-v15-impact-stat={s.k} className="flex flex-col-reverse rounded-16 bg-[#FFF7EA] px-12 py-10">
++          <dt className="text-[12px] leading-[16px] text-[#8A7C6D]">{s.label}</dt>
++          <dd className="flex items-center gap-6 text-[20px] font-medium leading-[26px] text-text-primary">
++            {s.k === 'coins' && <span aria-hidden="true" className="size-12 shrink-0 rounded-full" style={{ background: GOLD }} />}
++            {s.value}
++          </dd>
++        </div>
++      ))}
++    </dl>
++  )
++}
++
++function Line({ line }: { line: ImpactLine }) {
++  return (
++    <li className="flex items-start gap-10">
++      <span aria-hidden="true" className="mt-7 size-6 shrink-0 rounded-full bg-[#E9A93A]" />
++      <span className="min-w-0 flex-1 text-[14px] leading-[20px] text-text-primary">
++        {line.person} {line.did} <span className="font-medium">{line.session}</span>{line.after ? ` ${line.after}` : ''}
++        <span className="block text-[12px] leading-[16px] text-text-secondary">{line.when}</span>
++      </span>
++    </li>
++  )
++}
++
++/** Figma "Social Impact/Empty" (16658:28332), in Progress: nothing shared yet, so nothing to show, and the one thing that changes that. */
++export function SocialEmptyV15({ onPublish, compact = false }: { onPublish: () => void; compact?: boolean }) {
++  const id = useId()
++  return (
++    <section
++      data-v15-impact="empty"
++      aria-label="See your social impact"
++      className={`flex flex-col items-center text-center ${compact ? 'gap-16 rounded-24 border border-[#EFE6D8] bg-white px-16 py-24' : 'gap-32 py-32'}`}
++    >
++      <div className={`flex flex-col items-center ${compact ? 'gap-12' : 'gap-24'}`}>
++        <svg width="0" height="0" aria-hidden="true" className="absolute">
++          <defs>
++            <linearGradient id={id} x1="0" y1="1" x2="1" y2="0">
++              <stop offset="0%" stopColor="#ff881b" />
++              <stop offset="100%" stopColor="#ffe682" />
++            </linearGradient>
++          </defs>
++        </svg>
++        <Users size={compact ? 40 : 64} strokeWidth={1.5} stroke={`url(#${id})`} aria-hidden="true" />
++        <div className="flex flex-col items-center gap-8">
++          <h3 className={compact ? 'text-[18px] font-semibold leading-[24px] text-text-primary' : 'text-[20px] font-semibold leading-[25px] text-text-primary'}>See Your Social Impact</h3>
++          <p className="max-w-[320px] text-[14px] font-light! leading-[21px] text-[#525252]">See how your Session reaches, inspires and grows through the community.</p>
++        </div>
++      </div>
++      <button
++        type="button"
++        data-v15-impact-publish=""
++        onClick={onPublish}
++        className="u-press flex h-48 items-center gap-8 rounded-[40px] bg-interactive-primary px-20 text-[16px] leading-[19px] text-text-inverse"
++      >
++        <Send size={20} aria-hidden="true" />
++        Share a session
++      </button>
++    </section>
++  )
++}
+diff --git a/src/v15/JourneyFunnelsV15.tsx b/src/v15/JourneyFunnelsV15.tsx
+index b254302..1535e32 100644
+--- a/src/v15/JourneyFunnelsV15.tsx
++++ b/src/v15/JourneyFunnelsV15.tsx
+@@ -53,7 +53,7 @@ export function JourneyFunnelsV15({ events }: { events: ClickEvent[] }) {
+         {ev.length} journey events in these filters, counted per browser session. Measured from this deployment’s visitors; the goals and targets are from the product goals tree.
+       </p>
+       <div className="mt-12 grid grid-cols-1 gap-16 lg:grid-cols-2">
+-        <Box title="Kickstart → chapter 1" hint="Opened Start your first StateFlip, answered, pressed Begin, chapter 1 played.">
++        <Box title="Kickstart → chapter 1" hint="Opened Start your first plan, answered, pressed Begin, chapter 1 played.">
+           <Funnel steps={kickstartFunnel(ev)} />
+         </Box>
+         <Box title="Milestones (MVP validation)" hint="Of the sessions that began a StateFlip, how many reached each milestone.">
+diff --git a/src/v15/JourneyV15.tsx b/src/v15/JourneyV15.tsx
+index 9f0b1bf..43e6fcd 100644
+--- a/src/v15/JourneyV15.tsx
++++ b/src/v15/JourneyV15.tsx
+@@ -1,6 +1,9 @@
+ import { useEffect, useRef } from 'react'
+ import { useNavigate } from 'react-router-dom'
+-import { CoachCardV15 } from './CoachCardV15'
++import { ArrowRight } from 'lucide-react'
++import { CoachCardV15, CoachOrb } from './CoachCardV15'
++import { KICK_FLIPS } from './kickstart'
++import { milestonesFor } from './milestones'
+ import { MilestoneMomentV15 } from './MilestoneMomentV15'
+ import { MilestonePathV15, NextMilestoneLine } from './MilestonePathV15'
+ import { logEvent, markSeen } from './store'
+@@ -35,11 +38,18 @@ function Moment({ j }: { j: JourneyV15 }) {
+   )
+ }
+ 
+-/** Create, v15: the kickstart until a StateFlip has begun; then Aurelia's moment and the next milestone. */
++/**
++ * Create, v15: once a plan has begun, Aurelia's moment and the next milestone
++ * above the hero. Before that, nothing above it: the hero (the mark, the
++ * headline, the composer) is the one first thing, and the way into a plan is
++ * the quieter line under the composer (JourneyStartLinkV15). Two primary
++ * actions at the top had left the page without one focus (J426).
++ */
+ export function JourneyCreateV15() {
+   const j = useJourneyV15()
+   const act = useCoachAction(j)
+   const navigate = useNavigate()
++  if (!j.flip) return null
+   return (
+     <div data-v15-create="" className="pt-8 text-left">
+       <CoachCardV15 coach={j.coach} where="create" onAction={act} />
+@@ -49,15 +59,79 @@ export function JourneyCreateV15() {
+   )
+ }
+ 
+-/** Progress, v15: Aurelia's moment, then the StateFlip as a path of milestones. */
++/** Create, v15, before a plan has begun: one line under the composer for whoever has no words yet. */
++export function JourneyStartLinkV15() {
++  const j = useJourneyV15()
++  const navigate = useNavigate()
++  const first = !j.flip
++  useEffect(() => {
++    if (first) logEvent('coach.shown', { c: 'kickstart', at: 'create' })
++  }, [first])
++  if (!first) return null
++  return (
++    <button
++      type="button"
++      data-v15-start-link=""
++      onClick={() => {
++        logEvent('coach.tap', { c: 'kickstart', at: 'create' })
++        navigate('/start')
++      }}
++      className="u-press relative mx-auto mt-14 flex min-h-[44px] items-center gap-8 rounded-full border border-[#F1DDB4] bg-[#FFFBF3] pl-6 pr-14 text-[14px] leading-[20px] text-text-primary"
++    >
++      <CoachOrb size={28} />
++      <span>
++        New here? <span className="font-semibold">Start with two questions</span>
++      </span>
++      <ArrowRight size={15} aria-hidden="true" className="shrink-0 text-[#8A4B08]" />
++    </button>
++  )
++}
++
++/** Progress, v15: Aurelia's moment, then the plan as a path of milestones; before a plan, a preview of that path. */
+ export function JourneyProgressV15() {
+   const j = useJourneyV15()
+   const act = useCoachAction(j)
+   return (
+     <div data-v15-progress="" id="journey" className="flex flex-col gap-14">
+-      <CoachCardV15 coach={j.coach} where="progress" onAction={act} />
++      {j.flip ? <CoachCardV15 coach={j.coach} where="progress" onAction={act} /> : <PathPreviewV15 onStart={() => act(j.coach)} />}
+       {j.flip && j.progress && <MilestonePathV15 flip={j.flip} milestones={j.milestones} progress={j.progress} checkIns={j.checkIns} example={!!j.record?.example} />}
+       <Moment j={j} />
+     </div>
+   )
+ }
++
++/**
++ * Progress, v15, before a plan has begun. Not a second copy of Create's way
++ * in: it shows what will be here (the five milestones, still to come) and
++ * starts the same two questions.
++ */
++function PathPreviewV15({ onStart }: { onStart: () => void }) {
++  useEffect(() => logEvent('coach.shown', { c: 'kickstart', at: 'progress' }), [])
++  const steps = milestonesFor(KICK_FLIPS[0])
++  return (
++    <section data-v15-coach="kickstart" data-v15-path-preview="" aria-labelledby="v15-path-preview" className="rounded-24 border border-[#EFE6D8] bg-white p-16">
++      <h2 id="v15-path-preview" className="text-[18px] font-medium leading-[24px] text-text-primary">Your path shows here</h2>
++      <p className="mt-4 text-[14px] leading-[20px] text-text-secondary">Once you start a plan, each milestone lights up as you reach it.</p>
++      <ol aria-label="The five milestones of a plan" className="mt-14 flex flex-col gap-8">
++        {steps.map((m) => (
++          <li key={m.id} className="flex items-center gap-10 text-[14px] leading-[20px] text-[#9A8B7A]">
++            <span aria-hidden="true" className="size-14 shrink-0 rounded-full border-2 border-[#EADFCF] bg-white" />
++            {m.name}
++          </li>
++        ))}
++      </ol>
++      <button
++        type="button"
++        data-v15-coach-action="start"
++        onClick={() => {
++          logEvent('coach.tap', { c: 'kickstart', at: 'progress' })
++          onStart()
++        }}
++        className="u-press mt-16 inline-flex h-44 items-center gap-8 rounded-full bg-[#331B04] px-18 text-[15px] font-semibold text-white"
++      >
++        Start your first plan
++        <ArrowRight size={16} aria-hidden="true" />
++      </button>
++    </section>
++  )
++}
+diff --git a/src/v15/KickstartV15.tsx b/src/v15/KickstartV15.tsx
+index 982d837..7b5bdbb 100644
+--- a/src/v15/KickstartV15.tsx
++++ b/src/v15/KickstartV15.tsx
+@@ -35,7 +35,7 @@ export default function KickstartV15() {
+ 
+   return (
+     <div data-v15-kickstart={step} className="flex min-h-dvh flex-col bg-[radial-gradient(120%_60%_at_50%_0%,#FFF1DB_0%,#FFFFFF_62%)] lg:items-center lg:justify-center lg:py-40">
+-      <PageMeta title="Start your first StateFlip" />
++      <PageMeta title="Start your first plan" />
+       <div className="flex w-full flex-1 flex-col lg:max-w-[520px] lg:flex-none lg:rounded-24 lg:bg-white lg:shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]">
+         <header className="flex h-64 shrink-0 items-center gap-12 px-20">
+           <button
+@@ -134,7 +134,7 @@ function Recommendation({ flip, minutes, onBegin, onOther }: { flip: KickFlip; m
+   const path = milestonesFor(flip)
+   return (
+     <div data-v15-kick-plan={flip.id} className="flex flex-1 flex-col">
+-      <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#A0611A]">Your first StateFlip</p>
++      <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#A0611A]">Your first plan</p>
+       <h1 className="mt-6 text-[30px] font-medium leading-[36px] tracking-[-0.02em] text-text-primary">{flipName(flip)}</h1>
+       <p className="mt-10 text-[15px] leading-[22px] text-[#6B5A49]">{flip.why}</p>
+ 
+diff --git a/src/v15/MilestonePathV15.tsx b/src/v15/MilestonePathV15.tsx
+index 18d918a..9b9c131 100644
+--- a/src/v15/MilestonePathV15.tsx
++++ b/src/v15/MilestonePathV15.tsx
+@@ -12,7 +12,7 @@ import { milestoneInsight, type JourneyProgress, type Milestone } from './milest
+ export function MilestonePathV15({ flip, milestones, progress, checkIns, example }: { flip: KickFlip; milestones: Milestone[]; progress: JourneyProgress; checkIns: CheckIn[]; example: boolean }) {
+   const nextId = progress.next?.milestone.id
+   return (
+-    <section data-v15-path="" aria-label="Your StateFlip" className="rounded-24 border border-[#EFE6D8] bg-white p-16">
++    <section data-v15-path="" aria-label="Your plan" className="rounded-24 border border-[#EFE6D8] bg-white p-16">
+       <div className="flex items-start justify-between gap-12">
+         <div className="min-w-0">
+           <h2 className="text-[18px] font-medium leading-[24px] text-text-primary">{flipName(flip)}</h2>
+diff --git a/src/v15/askFab.test.ts b/src/v15/askFab.test.ts
+new file mode 100644
+index 0000000..fc81ada
+--- /dev/null
++++ b/src/v15/askFab.test.ts
+@@ -0,0 +1,44 @@
++import { describe, expect, it } from 'vitest'
++import { parseChatSearch } from '../v13/chatParams'
++import { ASK_DOCK } from '../v14/askDock'
++import { askFabUrl, askFabVisible, keyboardInset, liftClear, overlaps } from './askFab'
++
++describe('v15 ask as a floating button', () => {
++  it('sends what was typed from the menu it was asked on', () => {
++    for (const ctx of Object.values(ASK_DOCK)) {
++      const q = parseChatSearch(askFabUrl(ctx, '  Why was Tuesday harder?  ').split('?')[1])
++      expect(q).toMatchObject({ state: 'sent', from: ctx.from, ask: 'Why was Tuesday harder?' })
++    }
++  })
++
++  it('with nothing typed opens the clean chat that knows the menu, as the v14 bar did', () => {
++    const q = parseChatSearch(askFabUrl(ASK_DOCK.progress, '   ').split('?')[1])
++    expect(q).toMatchObject({ state: 'empty', from: 'progress', ask: null })
++  })
++
++  it('keeps the v14 bar’s rules while closed, and stays open for its own field', () => {
++    const base = { open: false, typing: false, keyboard: false, overlay: false, afterHero: false, heroGone: true }
++    expect(askFabVisible(base)).toBe(true)
++    expect(askFabVisible({ ...base, typing: true })).toBe(false)
++    expect(askFabVisible({ ...base, keyboard: true })).toBe(false)
++    expect(askFabVisible({ ...base, afterHero: true, heroGone: false })).toBe(false)
++    expect(askFabVisible({ ...base, open: true, typing: true, keyboard: true })).toBe(true)
++    // A sheet or dialog wins even over an open field.
++    expect(askFabVisible({ ...base, open: true, overlay: true })).toBe(false)
++  })
++
++  it('rises clear of the review-annotations pen, and only when they meet', () => {
++    const fab = { left: 326, right: 382, top: 738, bottom: 794 }
++    expect(overlaps(fab, { left: 346, right: 386, top: 742, bottom: 782 })).toBe(true)
++    expect(liftClear(fab, { left: 346, right: 386, top: 742, bottom: 782 })).toBe(64)
++    expect(liftClear(fab, { left: 20, right: 60, top: 742, bottom: 782 })).toBe(0)
++    expect(liftClear(fab, null)).toBe(0)
++  })
++
++  it('reads the keyboard from the visual viewport, ignoring small toolbar changes', () => {
++    expect(keyboardInset(874, null)).toBe(0)
++    expect(keyboardInset(874, { height: 874, offsetTop: 0 })).toBe(0)
++    expect(keyboardInset(874, { height: 820, offsetTop: 0 })).toBe(0)
++    expect(keyboardInset(874, { height: 540, offsetTop: 0 })).toBe(334)
++  })
++})
+diff --git a/src/v15/askFab.ts b/src/v15/askFab.ts
+new file mode 100644
+index 0000000..b6e16b2
+--- /dev/null
++++ b/src/v15/askFab.ts
+@@ -0,0 +1,63 @@
++import { buildChatStateUrl } from '../v13/chatParams'
++import { askDockUrl, type AskDockContext } from '../v14/askDock'
++
++/**
++ * Design v15: the ask bar becomes a floating button that opens into the same
++ * field (the product owner: "a floating button; when clicked, then the text
++ * input box appears"; the business owner's A120, one sparkle trigger for the
++ * chat). The menus, their words and `from=` are v14's (askDock.ts); this file
++ * holds only what the button adds. Pure: no React, no storage.
++ */
++
++/**
++ * Where Send goes. Something typed is sent as the person's first message
++ * (`state=sent`), because they already pressed Send once: landing on the chat
++ * with the words still waiting in the field would ask them to press it twice.
++ * Nothing typed opens the clean chat that knows the menu, as the v14 bar did.
++ */
++export function askFabUrl(ctx: AskDockContext, text: string): string {
++  const ask = text.trim()
++  return ask ? buildChatStateUrl({ state: 'sent', from: ctx.from, ask }) : askDockUrl(ctx)
++}
++
++/**
++ * Whether the closed button shows. The v14 bar's rules (askDockVisible), with
++ * one difference: once open, the field is the button's own, so typing in it
++ * and the keyboard it raises do not hide it. Anything else that takes the
++ * bottom of the screen (a sheet, a dialog, the feeling bar) closes it.
++ */
++export function askFabVisible(s: { open: boolean; typing: boolean; keyboard: boolean; overlay: boolean; afterHero: boolean; heroGone: boolean }): boolean {
++  if (s.overlay) return false
++  if (s.open) return true
++  if (s.typing || s.keyboard) return false
++  return s.afterHero ? s.heroGone : true
++}
++
++export interface Box { left: number; top: number; right: number; bottom: number }
++
++/** Two screen boxes overlap (touching edges do not count). */
++export const overlaps = (a: Box, b: Box): boolean => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
++
++export const FAB_SIZE = 56
++const GAP = 12
++
++/**
++ * How far above its usual place the button rises so it never sits on another
++ * floating control: the review-annotations pen (`/__demo`'s annotations flag,
++ * draggable, under the mobile-web breakpoint). Returns the extra lift in px,
++ * 0 when they do not meet. `fab` is the button where it would sit.
++ */
++export function liftClear(fab: Box, other: Box | null): number {
++  if (!other || !overlaps(fab, other)) return 0
++  return Math.max(0, fab.bottom - other.top + GAP)
++}
++
++/**
++ * The open field's distance from the bottom of the layout viewport while the
++ * on-screen keyboard is up, from the visual viewport (0 when it is not).
++ */
++export function keyboardInset(innerHeight: number, vv: { height: number; offsetTop: number } | null): number {
++  if (!vv) return 0
++  const inset = innerHeight - vv.height - vv.offsetTop
++  return inset > 80 ? Math.round(inset) : 0
++}
+diff --git a/src/v15/coach.ts b/src/v15/coach.ts
+index 5311e50..487275e 100644
+--- a/src/v15/coach.ts
++++ b/src/v15/coach.ts
+@@ -36,7 +36,7 @@ export function pickCoachMoment(input: { flip: KickFlip | null; checkIns: CheckI
+     return {
+       kind: 'kickstart',
+       eyebrow: 'Start here',
+-      title: 'Start your first StateFlip',
++      title: 'Start your first plan',
+       line: 'Two questions, then tonight’s first chapter.',
+       action: { label: 'Start', to: 'start' },
+     }
+diff --git a/src/v15/events.ts b/src/v15/events.ts
+index 346f52b..c5134e2 100644
+--- a/src/v15/events.ts
++++ b/src/v15/events.ts
+@@ -61,7 +61,7 @@ export const kickstartFunnel = (events: Ev[]) =>
+     { label: 'Played chapter 1', match: (e) => e.name === 'ch.play' && e.props.src === 'kick' },
+   ])
+ 
+-export const MILESTONE_LABELS: Record<string, string> = { m1: 'First calm night', m2: 'Three nights in a row', m3: 'It feels easier', m4: 'Halfway', m5: 'Flipped' }
++export const MILESTONE_LABELS: Record<string, string> = { m1: 'First calm night', m2: 'Three nights in a row', m3: 'It feels easier', m4: 'Halfway', m5: 'Arrived' }
+ 
+ /** The MVP validation path: began, then each milestone reached. */
+ export const milestoneFunnel = (events: Ev[]) =>
+diff --git a/src/v15/impact.test.ts b/src/v15/impact.test.ts
+new file mode 100644
+index 0000000..c422c0f
+--- /dev/null
++++ b/src/v15/impact.test.ts
+@@ -0,0 +1,45 @@
++import { describe, expect, it } from 'vitest'
++import { progressFor } from '../lib/progress'
++import { CURRENT_USER } from '../lib/people'
++import { SESSIONS, isPublished } from '../lib/sessions'
++import { EARNINGS_PER_SESSION, fmtCount, impactFor, impactSentence, parseCount } from './impact'
++
++const pub = (slug: string) => isPublished(SESSIONS.find((s) => s.slug === slug)!)
++
++describe('v15 Progress: Others', () => {
++  it('reads and writes the catalogue’s counts', () => {
++    expect(parseCount('124k')).toBe(124000)
++    expect(parseCount('9.8k')).toBe(9800)
++    expect(parseCount('980')).toBe(980)
++    expect(parseCount('1.2m')).toBe(1200000)
++    expect(parseCount('n/a')).toBe(0)
++    expect(fmtCount(164400)).toBe('164k')
++    expect(fmtCount(12920)).toBe('12.9k')
++    expect(fmtCount(980)).toBe('980')
++  })
++
++  it('sums only the sessions you made and published, so it agrees with each About page', () => {
++    const i = impactFor(SESSIONS, { author: CURRENT_USER, isPublished: pub, firstTime: false })
++    expect(i.state).toBe('example')
++    const mine = SESSIONS.filter((s) => s.author === CURRENT_USER && isPublished(s))
++    expect(i.sessions.map((s) => s.slug).sort()).toEqual(mine.map((s) => s.slug).sort())
++    expect(i.sessions.every((s) => s.slug !== 'evening-unwind-v3' && s.slug !== 'monday-reset')).toBe(true)
++    expect(i.plays).toBe(mine.reduce((t, s) => t + parseCount(s.plays), 0))
++    // The About page's earnings per published session is the figure summed here.
++    expect(progressFor(mine[0]).earnings).toBe(EARNINGS_PER_SESSION.toLocaleString('en-US'))
++    expect(i.coins).toBe(mine.length * EARNINGS_PER_SESSION)
++    expect(impactSentence(i)).toMatch(/^Your sessions were played \d/)
++  })
++
++  it('community without ranks: what one person did, never a position', () => {
++    const i = impactFor(SESSIONS, { author: CURRENT_USER, isPublished: pub, firstTime: false })
++    for (const l of i.lines) expect(`${l.person} ${l.did} ${l.session} ${l.after ?? ''}`).not.toMatch(/\b(top|rank|#\d|first place|leader|best)\b/i)
++  })
++
++  it('is empty for someone new, or with nothing published', () => {
++    expect(impactFor(SESSIONS, { author: CURRENT_USER, isPublished: pub, firstTime: true }).state).toBe('empty')
++    const none = impactFor(SESSIONS, { author: CURRENT_USER, isPublished: () => false, firstTime: false })
++    expect(none).toMatchObject({ state: 'empty', plays: 0, lines: [] })
++    expect(impactSentence(none)).toBe('Share a session and see who it helps.')
++  })
++})
+diff --git a/src/v15/impact.ts b/src/v15/impact.ts
+new file mode 100644
+index 0000000..1aeca8e
+--- /dev/null
++++ b/src/v15/impact.ts
+@@ -0,0 +1,104 @@
++/**
++ * Design v15: "Others", the second half of Progress (the business owner:
++ * "social progress (how much I have helped others) vs current progress (how
++ * much I have helped myself)"). Read from the same mock figures the session's
++ * About page shows on its Social Impact tab, summed over the sessions you made
++ * and published, so the two never disagree. Mock, labelled Example on screen.
++ *
++ * Community lines follow the v5 decision "community without ranks": what one
++ * person did with your session, never a position, a leaderboard or a "top".
++ * Pure: no React, no storage.
++ */
++
++export interface ImpactSessionInput {
++  slug: string
++  title: string
++  author: string
++  plays: string
++  recreated: string
++  photo: string
++  gradient: string
++}
++
++export interface ImpactSession {
++  slug: string
++  title: string
++  photo: string
++  gradient: string
++  plays: number
++  recreated: number
++}
++
++export interface ImpactLine {
++  id: string
++  person: string
++  /** What they did, before the session's title. */
++  did: string
++  session: string
++  /** Anything after the title. */
++  after?: string
++  when: string
++}
++
++export interface Impact {
++  /** `empty`: nothing published, so nobody else can have been helped yet. */
++  state: 'empty' | 'example'
++  sessions: ImpactSession[]
++  plays: number
++  recreated: number
++  /** Coins earned: the About page's per-session earnings, summed. */
++  coins: number
++  lines: ImpactLine[]
++}
++
++/** "124k" → 124000, "9.8k" → 9800, "1.2m" → 1200000, "980" → 980; anything else 0. */
++export function parseCount(s: string): number {
++  const m = /^\s*([\d.,]+)\s*([km]?)\s*$/i.exec(s)
++  if (!m) return 0
++  const n = Number(m[1].replace(/,/g, ''))
++  if (!Number.isFinite(n)) return 0
++  const unit = m[2].toLowerCase()
++  return Math.round(n * (unit === 'k' ? 1_000 : unit === 'm' ? 1_000_000 : 1))
++}
++
++/** 164400 → "164k", 12920 → "12.9k", 980 → "980", 10084 → "10.1k". */
++export function fmtCount(n: number): string {
++  if (n >= 1_000_000) return `${trim(n / 1_000_000)}m`
++  if (n >= 100_000) return `${Math.round(n / 1_000)}k`
++  if (n >= 1_000) return `${trim(n / 1_000)}k`
++  return String(n)
++}
++const trim = (x: number) => (Math.round(x * 10) / 10).toString()
++
++/** The About page's earnings for a published session (lib/progress.ts), as a number. */
++export const EARNINGS_PER_SESSION = 2521
++
++/** People in the community lines: fictional, like every person in the catalogue. */
++const LINES: Omit<ImpactLine, 'session'>[] = [
++  { id: 'dolores', person: 'Dolores', did: 'slept better after', when: 'Today' },
++  { id: 'hanna', person: 'Hanna', did: 'made her own version of', when: 'Yesterday' },
++  { id: 'samir', person: 'Samir', did: 'played', after: 'three nights in a row', when: 'This week' },
++]
++
++export function impactFor(all: ImpactSessionInput[], opts: { author: string; isPublished: (slug: string) => boolean; firstTime: boolean }): Impact {
++  const mine = opts.firstTime ? [] : all.filter((s) => s.author === opts.author && opts.isPublished(s.slug))
++  const sessions = mine
++    .map((s) => ({ slug: s.slug, title: s.title, photo: s.photo, gradient: s.gradient, plays: parseCount(s.plays), recreated: parseCount(s.recreated) }))
++    .sort((a, b) => b.plays - a.plays)
++  if (!sessions.length) return { state: 'empty', sessions: [], plays: 0, recreated: 0, coins: 0, lines: [] }
++  return {
++    state: 'example',
++    sessions,
++    plays: sessions.reduce((t, s) => t + s.plays, 0),
++    recreated: sessions.reduce((t, s) => t + s.recreated, 0),
++    coins: sessions.length * EARNINGS_PER_SESSION,
++    // Each line names one of your sessions, the most played first.
++    lines: LINES.map((l, i) => ({ ...l, session: sessions[i % sessions.length].title })),
++  }
++}
++
++/** The one sentence at the top of Others. */
++export function impactSentence(i: Impact): string {
++  if (i.state === 'empty') return 'Share a session and see who it helps.'
++  return `Your sessions were played ${fmtCount(i.plays)} times.`
++}
+diff --git a/src/v15/milestones.ts b/src/v15/milestones.ts
+index b654283..c584c78 100644
+--- a/src/v15/milestones.ts
++++ b/src/v15/milestones.ts
+@@ -33,7 +33,7 @@ export function milestonesFor(k: Pick<KickFlip, 'bad' | 'good'> & { shape?: Plan
+     { id: 'm2', n: 2, name: 'Three nights in a row', line: 'A rhythm starting.', chapter: null, streak: STREAK_NIGHTS, changed: 'Three nights in a row is how a habit starts.' },
+     { id: 'm3', n: 3, name: 'It feels easier', line: 'Winding down comes more easily.', chapter: shape.x, changed: 'The first stretch of the plan is done: the practice is starting to come on its own.' },
+     { id: 'm4', n: 4, name: 'Halfway', line: 'It is becoming a habit.', chapter: shape.y, changed: 'Halfway. The practice is part of your evenings now.' },
+-    { id: 'm5', n: 5, name: 'Flipped', line: `${flipName(k)}.`, chapter: shape.chapters, changed: `${flipName(k)}. This is the StateFlip.` },
++    { id: 'm5', n: 5, name: 'Arrived', line: `${flipName(k)}.`, chapter: shape.chapters, changed: `${flipName(k)}. This is the change you came for.` },
+   ]
+ }
+ 
+diff --git a/src/v15/v15.test.ts b/src/v15/v15.test.ts
+index f667338..fb5aa14 100644
+--- a/src/v15/v15.test.ts
++++ b/src/v15/v15.test.ts
+@@ -49,7 +49,7 @@ describe('v15 milestones', () => {
+   const sleep = KICK_FLIPS[0]
+   const ms = milestonesFor(sleep)
+   it('five, from the plan, the last one is the StateFlip', () => {
+-    expect(ms.map((m) => m.name)).toEqual(['First calm night', 'Three nights in a row', 'It feels easier', 'Halfway', 'Flipped'])
++    expect(ms.map((m) => m.name)).toEqual(['First calm night', 'Three nights in a row', 'It feels easier', 'Halfway', 'Arrived'])
+     expect(ms.map((m) => m.chapter)).toEqual([1, null, 9, 22, 42])
+     expect(ms[4].line).toBe(`${flipName(sleep)}.`)
+   })
+diff --git a/src/versions/versions.ts b/src/versions/versions.ts
+index 756c037..b6d0c7f 100644
+--- a/src/versions/versions.ts
++++ b/src/versions/versions.ts
+@@ -755,15 +755,15 @@ export const UI_VERSIONS: UiVersion[] = [
+         {
+           id: 15,
+           name: 'Version 15',
+-          summary: 'Version 14 with guided journeys: a clear start to your first StateFlip, five milestones with what your check-ins show, and Aurelia reaching out at the right moments.',
++          summary: 'Version 14 with guided journeys: a clear start to your first plan, five milestones with what your check-ins show, Aurelia reaching out at the right moments, Progress in two parts (You and Others), and the ask as one floating button.',
+           previews: [
+             {
+               key: 'v15-create',
+               screen: 'Create',
+               before: '/versions/v14/ask-create.webp',
+-              after: '/versions/v15/create-kickstart.webp',
+-              caption: 'Nothing started yet: one card says where to begin.',
+-              changes: ['Start your first StateFlip', 'Two questions, then chapter 1'],
++              after: '/versions/v15/create-start.webp',
++              caption: 'Nothing started yet: the hero stays the one first thing, with a quiet way in under it.',
++              changes: ['New here? Start with two questions', 'No demo name for someone new', 'Two questions, then chapter 1'],
+             },
+             {
+               key: 'v15-kick-goal',
+@@ -775,10 +775,10 @@ export const UI_VERSIONS: UiVersion[] = [
+             },
+             {
+               key: 'v15-kick-plan',
+-              screen: 'Start · your StateFlip',
++              screen: 'Start · your plan',
+               before: '/versions/v14/ask-create.webp',
+               after: '/versions/v15/kick-plan.webp',
+-              caption: 'One StateFlip, why, what it takes, and Begin.',
++              caption: 'One plan, why, what it takes, and Begin.',
+               changes: ['Minutes a night and weeks, from the plan', 'Five milestones on the way', 'Begin plays chapter 1'],
+             },
+             {
+@@ -786,7 +786,7 @@ export const UI_VERSIONS: UiVersion[] = [
+               screen: 'Progress',
+               before: '/versions/v14/progress.webp',
+               after: '/versions/v15/progress-path.webp',
+-              caption: 'Your StateFlip as a calm path of five milestones.',
++              caption: 'Your plan as a calm path of five milestones.',
+               changes: ['What each reached one showed you', 'What the next one takes', 'No points, nothing to lose'],
+             },
+             {
+@@ -829,13 +829,31 @@ export const UI_VERSIONS: UiVersion[] = [
+               caption: 'The sparkle flips up a small chat with this chapter as context.',
+               changes: ['Context chip: chapter and length', 'Type or speak; it goes to the session’s chat'],
+             },
++            {
++              key: 'v15-ask-fab',
++              screen: 'Ask button',
++              before: '/versions/v14/ask-discover.webp',
++              after: '/versions/v15/ask-fab.webp',
++              caption: 'The ask bar is now one floating button; a tap opens the field.',
++              changes: ['Same words per menu, focused, with the mic', 'Send goes to the chat with what you typed', 'X, a tap outside or Escape closes it'],
++            },
++            {
++              key: 'v15-others',
++              screen: 'Progress · Others',
++              before: '/versions/v14/progress.webp',
++              after: '/versions/v15/progress-others.webp',
++              caption: 'Progress in two parts: You, and Others (how your sessions helped other people).',
++              changes: ['Plays, recreations and coins from your shared sessions', 'What people did with them, no ranks', 'Nothing shared yet: See Your Social Impact'],
++            },
+           ],
+           changes: [
+-            { group: 'Start', items: ['Create opens with Start your first StateFlip until one has begun: two questions, one StateFlip in plain words with why and what it takes, and Begin plays chapter 1.'] },
+-            { group: 'Milestones', items: ['Five milestones from the plan: First calm night, Three nights in a row, It feels easier, Halfway, Flipped. Progress shows them as a path; Create shows the next one.', 'Each one reached gets a short moment with one sentence from your own check-ins (labelled Example on sample data).'] },
++            { group: 'Start', items: ['Until a plan has begun, Create keeps its hero first and offers New here? Start with two questions under the composer: two questions, one plan in plain words with why and what it takes, and Begin plays chapter 1. Progress shows a preview of the path.'] },
++            { group: 'Milestones', items: ['Five milestones from the plan: First calm night, Three nights in a row, It feels easier, Halfway, Arrived. Progress shows them as a path; Create shows the next one.', 'Each one reached gets a short moment with one sentence from your own check-ins (labelled Example on sample data).'] },
+             { group: 'Player', items: ['The cover fills the top, fading into a panel in the cover’s own colour (darkened so text stays readable). One Play/Pause; the current line of the script over the fade; the time left large, a thin bar, the title and the chapter. The sparkle opens a small chat with the chapter as context. Paused, Finish ends the chapter and opens the chat.'] },
+             { group: 'Coaching', items: ['A card at the top of Create and Progress, and the first message in the chat: after a missed night, before tonight’s chapter, after a few nights in a row, or when it stalls (one change from the plan).'] },
+-            { group: 'Good to know', items: ['Everything else is Version 14, ask bar included.', 'Journey events are recorded in click insights (ids and numbers only) and shown in /__demo/insights.', 'Staging only. Not tested with real people.'] },
++            { group: 'Progress: You and Others', items: ['Progress reads in two parts: You (your plan, milestones and how you feel) and Others (plays, recreations and coins from the sessions you shared, and what people did with them, without ranks). Example figures; See Your Social Impact when nothing is shared. A session’s About → Social Impact stays that one session’s view and links here.'] },
++            { group: 'Ask', items: ['The ask bar on Create (after the hero), Discover, Progress and Me is one floating sparkle button above the tab bar. A tap opens the same field with that menu’s words; Send opens the chat with what you typed already sent. It steps aside for the keyboard of another field, sheets and the feeling bar, rises above the floating player and the review pen.'] },
++            { group: 'Good to know', items: ['Everything else is Version 14.', 'The Try the journey prototype is not offered in Version 15 (it has its own start).', 'Journey events are recorded in click insights (ids and numbers only) and shown in /__demo/insights.', 'Staging only. Not tested with real people.'] },
+           ],
+         },
+       ]
+-- 
+2.43.0
+

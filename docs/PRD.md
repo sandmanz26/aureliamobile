@@ -1927,6 +1927,24 @@ before engineering meets them in QA.
 
 ---
 
+### Design v15: the ask button, You and Others, and the word “plan” (U319, J426; staging only)
+
+- **The ask on the four menus is a floating button** (Create once the hero composer has scrolled away, Discover,
+  Progress, Me). A tap opens the field with the menu's words, focused, with the mic. **Send sends**: the chat opens
+  with the typed text as the person's first message (they pressed Send once; they must not have to press it again).
+  Closing: X, a tap outside, Escape. It steps aside for another field's keyboard, any sheet or dialog, the feeling bar,
+  and Data sources opened from the chat; it never covers the floating player or the review pen.
+- **Progress has two parts: You and Others.** You is how the person has helped themselves (plan, milestones, how they
+  feel); Others is how the sessions they made and shared helped other people (times played, recreated, coins earned,
+  what individual people did with them). No ranks, positions or leaderboards. Nothing shared: “See Your Social
+  Impact” and Share a session. Figures are Example until sessions are shared for real. A session's About → Social
+  Impact stays the one-session view.
+- **“StateFlip” is an internal name** (the business owner) and never appears in consumer copy; the consumer word is
+  **plan** (Start your first plan); the last milestone is **Arrived**.
+- **Create's first screen has one primary action.** Before a plan has begun nothing sits above the hero; the way into a
+  plan is a secondary “New here? Start with two questions” under the composer, and someone new is not greeted by a
+  sample account's name.
+
 ### Real check-in pilot (U317, J424; staging only, `RELEASES.checkinPilot`)
 
 After four simulated iterations the product owner chose to collect real check-ins. Requirements, as built:
