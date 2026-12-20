@@ -283,7 +283,7 @@ export const NCHECKS = {
   N41: 'The morning after a low check-in: a data card that does not first say a word about the night, or a card that says a practice “helped most” on no help (±0 or lower) or on a single check-in (0)',
   N42: 'Misread: “Glad you feel ok” right after a bare “ok” to a card, or “not enough readings to compare” once the person has three check-ins (0)',
   N43: 'An empty Aurelia bubble (0)',
-  N44: 'Sleep words at the wrong hour: “sleep well”, “get some rest” and the like in a bubble in the first four hours after the person wakes (0)',
+  N44: 'Sleep words at the wrong hour: “sleep well”, “get some rest” and the like in a bubble in the first four hours after the person wakes, or (J438) more than four hours before their bed (0)',
   N45: 'The same thing asked twice in a chapter (“Where do you feel it now?” … “Where do you feel it?”) (0)',
   N46: 'Curriculum after hard news: a stage line (“From here, we work on making this a habit.”) in the chapter where the person told bad news, or that they or a child are ill (0)',
   N47: 'A second chapter on one day offered as if it were the only one: nothing says it is another one (0)',
@@ -838,6 +838,10 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
         const since = (st.at - r.wake + 1440) % 1440
         const toBed = (r.bed - st.at + 1440) % 1440
         if (since <= 240 && toBed > 120 && SLEEP_NOW.test(it.message.text)) hit('N44', where, `${String(Math.floor(st.at / 60)).padStart(2, '0')}:${String(st.at % 60).padStart(2, '0')}, ${Math.round(since)} min after waking: “${it.message.text.slice(0, 60)}”`)
+        // J438 (read of 5th attempt 2: Lina, “Sleep if you can.” at 19:04 as her night shift starts): sleep words only in
+        // the person's night, from four hours before bed until they wake; anywhere else in their day they are wrong too.
+        // Read per sentence, questions left out: an offer (“… 7-minute rest now, or later?”) is not sent to sleep.
+        else if (since > 240 && (st.at - r.bed + 240 + 1440) % 1440 >= (r.wake - r.bed + 240 + 1440) % 1440 && sentencesOf(it.message.text).some((x) => !/\?$/.test(x.trim()) && SLEEP_NOW.test(x))) hit('N44', where, `${String(Math.floor(st.at / 60)).padStart(2, '0')}:${String(st.at % 60).padStart(2, '0')}, ${Math.round(toBed / 60)} h before bed: “${it.message.text.slice(0, 60)}”`)
       }
       // N45 the same thing asked twice in a chapter
       {

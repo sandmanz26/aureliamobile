@@ -328,6 +328,30 @@ export const NEXT_PLAN_7: PlanItem[] = [
   },
 ]
 
+/** J438: what follows 5th, attempt 2 (the 7th, not planned yet). */
+export const NEXT_PLAN_7B: PlanItem[] = [
+  {
+    id: 'pause-guard-decided', kind: 'fix', title: 'Decided: safety pauses as a rate (rule v3.1)', short: 'O81, 20 Dec: the lead, delegated by the product owner. The clinical lead confirms under O79.', when: 'Decided 20 Dec',
+    detail: 'Safety pauses per chapter played, the count beside it. A count held back retention gains (rule v3’s power check: a 5th-like gain Better in 73% at 20 seeds, 8% at 60); with the rate, 82% at 20 and 92% at 60, the null at 1%, a gain bought with worse mood never Better. 20 seeds adopted. Pre-registered in docs/simulation/board/series-b/prereg/J438-5th-attempt-2.md.',
+  },
+  {
+    id: 'one-a-day', kind: 'change', title: 'Look at one chapter a day before building it', short: 'It carried attempt 2’s gain beyond the way back, through rules that read the calendar.', when: 'Before the 7th',
+    detail: 'Way back + one a day was the same as attempt 2; way back + pace the same as the 5th. No play rule reads the calendar directly: the gain comes through life events and the brain’s day-by-day signals meeting a later chapter. Whether a real person keeps going more with one chapter a day is for the pilot; in the simulator, a 7th that tests it alone against attempt 2’s control would say how much is the calendar.',
+  },
+  {
+    id: 'held-chat', kind: 'gap', title: 'Chat-engine feedback held for the 7th', short: 'A proactive opener from the readings; a change sheet that offers the day change they named.', when: '7th',
+    detail: 'Neither changes any rule as our rules are (practice selection waits for pilot data, J430; a sheet pick has no modelled effect), so in attempt 2 they would have tested nothing. They need an assumption, pre-registered, or real check-ins.',
+  },
+  {
+    id: 'pilot', kind: 'gap', title: 'Collect real check-ins', short: 'Whether a way back after a shift and one chapter a day bring real people back.', when: 'Pilot',
+    detail: 'The simulator moves only what its rules read. The pilot (docs/pilot/REAL-CHECKIN-PILOT.md) counts chapters played per participant (O82 sets the window).',
+  },
+  {
+    id: 'referral-dip', kind: 'change', title: 'Still waiting: ask for a number before a safety pause', short: 'Needs the clinical lead.', when: 'Clinical lead',
+    detail: 'Unchanged (O79). A word on the night a check-in triggers the referral also waits for the clinical lead.',
+  },
+]
+
 export interface NextSpec { target: string; expect: Expect[]; plan: PlanItem[]; ran: string | null; planTip: string }
 /** The Next iteration tab per iteration: what it proposes next. Iteration 1st's proposal has run (Iteration 2nd). */
 export const NEXT_BY_ITERATION: Record<string, NextSpec> = {
@@ -352,8 +376,12 @@ export const NEXT_BY_ITERATION: Record<string, NextSpec> = {
     target: 'Iteration 6th', expect: NEXT_EXPECT_6, plan: NEXT_PLAN_6, ran: 'Ran on 20 Dec 2026 as Iteration 6th, as pre-registered: Not better. Almost nothing moved (mood per person 1 / 2, end outcome 1 / 0, chapters played 2 / 1); the need to keep a known life event in view fell from 17.7 to 0.6. Its Results tab checks each guess.',
     planTip: 'The product owner chose 6th before 5th ran: a known life event stays in view, built on 5th and compared with it. Pre-registered in its own commit, with its own power check first, judged by rule version 2 on fresh seeds.',
   },
+  'series-b-iteration-5b': {
+    target: 'After Iteration 5th, attempt 2', expect: [], plan: NEXT_PLAN_7B, ran: null,
+    planTip: 'Attempt 2 (the way back plus pace by routine and one chapter a day) is Better than the 5th’s control under rule v3.1, and not better than the 5th itself at 20 seeds. One chapter a day carried what it added. Next: decide whether a 7th tests one chapter a day alone, or wait for real check-ins.',
+  },
   'series-b-iteration-6': {
-    target: 'After Iteration 6th', expect: [], plan: NEXT_PLAN_7, ran: null,
+    target: 'After Iteration 6th', expect: [], plan: NEXT_PLAN_7, ran: 'Followed by Iteration 5th, attempt 2 (J438), on the product owner’s request.',
     planTip: 'Two retention changes in a row (5th and 6th) ran as pre-registered and were Not better under rule version 2: the way back kept people playing, the remembered life event moved almost nothing. Decided since (J434): from 7th, mood and retention are judged together (rule v3); 5th and 6th keep their verdicts. Open: whether safety pauses guard as a count or a rate. Collect real check-ins.',
   },
 }

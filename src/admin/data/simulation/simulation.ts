@@ -420,6 +420,34 @@ const variant1 = () => import('./seriesB-iteration1-variant.json?raw').then((m) 
 
 export const ITERATIONS: IterationEntry[] = [
   {
+    id: 'series-b-iteration-5b',
+    label: 'Iteration 5th, attempt 2',
+    ran: '20 Dec 2026 · 20 fresh seeds · rule v3.1',
+    model: 'The 5th’s way back plus the chat-engine feedback (pace by routine, one chapter a day). Better than the 5th’s control under rule v3.1 (retention up, mood held); not better than the 5th itself.',
+    detail: 'A new, pre-registered iteration, not a re-judgement of the 5th: the 5th’s way back after missed days plus the chat-engine feedback from the 4th to 6th runs that our rules can read. Pace by routine: no reminder or way back inside a person’s busy window (Lina’s night shift: before it; Siti’s kids’ bedtime: just after it). One chapter a day: the plan no longer offers two on one day (it did 262 times over the 20 seeds in the control). Control: the 5th’s control (Iteration 3rd’s product, learner L-v2). Judged by rule v3.1 (mood and retention; the safety-pause guard as a rate per chapter played, O81 decided 20 Dec 2026), 20 fresh seeds as its power check adopted. Better: retention (chapters played per person) better in 14 seeds, worse in none (median +7.5 chapters over the 10 people, Holm p < 0.001); mood per person 7 / 7 (median 0, held); end outcome better in 11, worse in 2; pause rate lower in 11, higher in 3. Against the 5th on the same seeds (secondary): Not better (retention 8 / 2, p 0.11). The ablations say where it came from: pace changed no play (Siti’s reminders were already outside her kids’ bedtime), one chapter a day carried the gain beyond the way back, through rules that read the calendar (life events and the brain’s day-by-day signals). Under A-resp: Not better.',
+    modules: MODULE_IDS.filter((m) => !ONLY_3.includes(m) && m !== 'poolDiagnosis' && !LEARNING_TAB.includes(m) && !NEW_IN_6.includes(m)).concat('safety'),
+    metrics: ALL_METRICS,
+    values: VALUES_3,
+    load: () => import('./seriesB-iteration5b.json?raw').then((m) => JSON.parse(m.default) as SimData),
+    changes: {
+      against: 'series-b-iteration-3',
+      changed: [
+        { icon: 'change', text: 'The 5th’s way back, unchanged', tip: 'After two missed days in a row: no second reminder; one line with no question and the 3-minute version (iteration5/wayback.mjs).' },
+        { icon: 'change', text: 'Pace by routine', tip: 'Chat-engine feedback (J436’s MVP table: flexible pacing; open item O83, Lina). A reminder or way back that would land in the person’s busy window goes five minutes after it (Siti: 21:35, after the kids’ bedtime) or, for a window past midnight, five minutes before it (Lina: 18:55, “Before your shift, if you want it.”). Our rules read it only through Siti’s clash term (A-pace: the existing −0.10, undone); it changed no play in these seeds. 91 reminders moved over the 20 seeds.' },
+        { icon: 'change', text: 'One chapter a day', tip: 'Chat-engine feedback (J436 gap 7: the plan offered two chapters on one day 12 to 17 times a run). A chapter planned for the day the last one was played, or earlier, is offered the next day (A-day). No term of the play rule reads the calendar; days move which life events and day-by-day signals a chapter meets. 286 chapters moved a day over the 20 seeds; no second chapter on one day is left.' },
+        { icon: 'engine', text: 'Rule v3.1: the safety-pause guard as a rate', tip: 'O81, decided 20 Dec 2026 (the lead as head of product, delegated by the product owner; the clinical lead to confirm under O79): safety pauses per chapter played, the count shown beside it. A count penalised a retention gain. Power-checked again: 20 seeds adopted, every bar held (a 5th-like retention gain called Better in 82% at 20 seeds; the null in 1%; a gain bought with worse mood never). With the count, the same comparison is also Better.' },
+        { icon: 'engine', text: 'Same frozen engine, two more hook points', tip: 'The engine’s files are unchanged by this iteration (re-frozen J438 for words only, outcome-identical). Two hook points (a chapter’s start; no early chapter) act only with the hooks on; the control reproduces the 5th’s committed control row, and the way-back arm the 5th’s change row, at seed it5-001.' },
+        { icon: 'engine', text: 'Amendment 1 (dated): Lina’s reminder before her shift', tip: 'Found by the gate on every seed after the first run printed its verdict: moving Lina’s reminder to after her overnight shift put the chapter on the next morning on the phone. Fixed (before the shift, the same day); no rule reads her reminder time; the repeated run’s rows are identical.' },
+      ],
+      added: [
+        { icon: 'value', text: 'Secondary: against the 5th, same seeds', tip: 'Attempt 2 vs the 5th (the way back alone), rule v3.1: Not better (retention 8 / 2, mood 5 / 4). What the feedback added beyond the 5th is not detectable at 20 seeds.' },
+        { icon: 'value', text: 'Ablations and a sensitivity arm', tip: 'The 5th alone on these seeds is Better under rule v3.1 too (retention 10 / 0, median +1). Way back + pace: the same as the 5th (pace changed no play). Way back + one a day: the same as attempt 2. A-pace at zero (reminder moved, clash term kept): the same as attempt 2.' },
+        { icon: 'value', text: 'Measured, not judged: time to the first chapter, chat turns', tip: 'From the board’s own thread: about 132 minutes from the first message to the first chapter (median, the same in every arm: nothing changes before it); about 696 coach bubbles and 385 person messages a run in attempt 2 (646 and 361 in the control; counted, not priced: there is no agreed price for a chat turn).' },
+      ],
+      same: ['10 personas, voices, answer banks and ways of answering', 'Life events (A-life) and how people answer (A-voice)', 'Iteration 3rd’s five changes and the 5th’s way back', 'Data sources and signals', 'Plans and playbook (the calendar moves; the chapters do not)', 'Learner L-v2 in all arms, the plan’s own leads', 'Scoring and cost model (cost: chapter builds only, chat not priced)', 'UI and UX feedback: held as notes', 'Seeds: it5b-001 … 020 (fresh)'],
+    },
+  },
+  {
     id: 'series-b-iteration-6',
     label: 'Iteration 6th',
     ran: '20 Dec 2026 · 20 fresh seeds',

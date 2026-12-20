@@ -3,9 +3,10 @@ import { useMemo, type ReactNode } from 'react'
 import { Disclosure } from './SimulationSection'
 import { SIM_CARD, SIM_H3, SIM_LABEL, VERDICT_PILL as PILL } from './simulationUi'
 import { realityLabel } from '../data/simulation/iterationCompare'
-import { ARM3_LABEL, ARM3_ORDER, ARM3_WANT, ARM_LABEL, ARM_ORDER, ARM_WANT, LEARNER, POWER, POWER3, learnerRow, meetsBar3, power3Line, powerAt, powerLine, powerPct, type ArmKey, type PowerRates } from '../data/simulation/power'
-import { RULE, RULE3, VERDICT_SUB, VERDICT_SUB3, VERDICT_TEXT, iterationVerdict, ruleOf, type Check, type GroupMark, type Judgement, type Mark, type Verdict } from '../data/simulation/verdict'
+import { ARM3_LABEL, ARM3_ORDER, ARM3_WANT, ARM_LABEL, ARM_ORDER, ARM_WANT, LEARNER, POWER, POWER3, learnerRow, meetsBar3, power31Line, power3Line, powerAt, powerLine, powerPct, type ArmKey, type PowerRates } from '../data/simulation/power'
+import { RULE, RULE3, RULE3_1, VERDICT_SUB, VERDICT_SUB3, VERDICT_TEXT, iterationVerdict, pairsOf, ruleOf, type Check, type GroupMark, type Judgement, type Mark, type Verdict } from '../data/simulation/verdict'
 import { iterationById, type IterationEntry, type SimData } from '../data/simulation/simulation'
+import type { IterationRun } from '../data/simulation/iterationCompare'
 import { InfoTip } from './SimulationInfoTip'
 
 /**
@@ -73,6 +74,37 @@ function CheckLine({ c }: { c: Check }) {
   )
 }
 
+/**
+ * J438 (O81, decided 20 Dec 2026): rule v3.1 judges safety pauses per chapter played; the raw count stays on the page,
+ * beside the rate, so a rise in pauses that comes only from more chapters played is never hidden.
+ */
+function CareCountNote({ run }: { run: IterationRun }) {
+  const ps = pairsOf(run, run.defaultReality ?? 'asIs').filter((x) => x && x.first && x.second)
+  const sum = (k: 'first' | 'second', f: 'care' | 'played') => ps.reduce((a, x) => a + (x[k][f] ?? 0), 0)
+  const c1 = sum('first', 'care'), c2 = sum('second', 'care'), p1 = sum('first', 'played'), p2 = sum('second', 'played')
+  const per = (c: number, p: number) => (p ? (c / p) * 100 : 0).toFixed(2)
+  return (
+    <p className="flex flex-wrap items-center gap-x-6 gap-y-2 text-12 text-adm-ink-2" data-sim-care-count={`${c1}-${c2}`}>
+      <ShieldCheck size={12} aria-hidden="true" className="text-adm-muted" />
+      <span>Safety pauses, all {ps.length} seeds: <b className="font-semibold tabular-nums text-adm-ink">{c1} → {c2}</b> counted, <b className="font-semibold tabular-nums text-adm-ink">{per(c1, p1)} → {per(c2, p2)}</b> per 100 chapters played (the guard reads the rate per seed).</span>
+    </p>
+  )
+}
+
+/** J438: an attempt's labelled secondary comparison (attempt 2 vs the first attempt, same seeds), never the verdict. */
+function SecondaryLine({ run }: { run: IterationRun }) {
+  const x = (run as IterationRun & { vsFifth?: { verdict: Verdict; checks: { id: string; t: { better: number; worse: number; p: number } }[] } }).vsFifth
+  if (!x) return null
+  const c = (id: string) => x.checks.find((k) => k.id === id)!.t
+  return (
+    <p className="flex flex-wrap items-center gap-x-6 gap-y-2 text-12 text-adm-ink-2" data-sim-secondary={x.verdict}>
+      <span className="inline-flex items-center rounded-full bg-adm-hover px-8 py-1 text-11 font-semibold uppercase tracking-[0.04em] text-adm-ink">Secondary · not the verdict</span>
+      <span>vs Iteration 5th (the way back alone), same seeds: <b className="font-semibold text-adm-ink">{VERDICT_TEXT[x.verdict]}</b></span>
+      <span className="text-adm-muted">· mood {c('mood').better} / {c('mood').worse}, retention {c('played').better} / {c('played').worse} seeds better / worse (p {c('played').p})</span>
+    </p>
+  )
+}
+
 /** (A) The answer first: better, worse, mixed, same or not better than the previous iteration, by the board's rule. */
 export function VerdictHeader({ d, it }: { d: SimData; it: IterationEntry }) {
   const run = d.iteration
@@ -97,7 +129,10 @@ export function VerdictHeader({ d, it }: { d: SimData; it: IterationEntry }) {
   const st = VERDICT_STYLE[j.verdict]
   const I = st.icon
   const word = j.verdict === 'same' ? `Same as ${prev}` : j.verdict === 'mixed' ? `Mixed against ${prev}` : `${VERDICT_TEXT[j.verdict]} than ${prev}`
-  const rule = ruleOf(run.n)
+  // J438: a run that carries its own rule (the 5th's attempt 2: rule v3.1) is shown by it, not by its number.
+  const rule = run.rule ? (run.rule.careGuard === 'rate' ? RULE3_1 : RULE3) : ruleOf(run.n)
+  const amend = 'amendment' in rule ? `.${String(rule.amendment).split('.')[1]}` : ''
+  const ph31 = v.postHocV31
   const sub = (x: Judgement | Verdict) => { const vv = typeof x === 'string' ? x : x.verdict; return (rule.version === 3 ? VERDICT_SUB3[vv] : undefined) ?? VERDICT_SUB[vv] }
   const ph = v.postHocV3
   return (
@@ -113,17 +148,25 @@ export function VerdictHeader({ d, it }: { d: SimData; it: IterationEntry }) {
           <p className="text-13 text-adm-ink-2">{sub(j)}</p>
         </div>
         <InfoTip label="How the verdict is decided">
-          <span className="block font-semibold">The rule (written before the runs) · rule v{rule.version}</span>
-          <span className="mt-2 block" data-sim-rule-text={rule.version}>{rule.text}</span>
+          <span className="block font-semibold">The rule (written before the runs) · rule v{rule.version}{amend}</span>
+          <span className="mt-2 block" data-sim-rule-text={`${rule.version}${amend}`}>{rule.text}</span>
+          {amend && <span className="mt-2 block text-adm-muted" data-sim-rule-amendment>Amendment decided {RULE3_1.decided}.</span>}
           <span className="mt-6 block font-semibold">This iteration</span>
           {j.checks.map((c) => <CheckLine key={c.id} c={c} />)}
-          <span className="mt-6 block text-adm-muted">{rule.version === 3 ? power3Line() : powerLine()} “Worse” needs the same evidence as “better”. Goal score and the chips below are diagnostics, never judged; chips have no multiplicity control, so about one in 20 can move by luck.</span>
+          <span className="mt-6 block text-adm-muted">{amend ? power31Line() : rule.version === 3 ? power3Line() : powerLine()} “Worse” needs the same evidence as “better”. Goal score and the chips below are diagnostics, never judged; chips have no multiplicity control, so about one in 20 can move by luck.</span>
           {rule.version === 2 && <span className="mt-6 block" data-sim-rule-change><b className="font-semibold">From Iteration 7th the rule changes (rule v3).</b> {RULE3.change}</span>}
           {ph && (
             <>
               <span className="mt-6 block font-semibold">Post hoc, for information, not the verdict: rule v3 would say {VERDICT_TEXT[ph.verdict]}</span>
               {ph.checks.map((c) => <CheckLine key={c.id} c={c} />)}
               <span className="mt-2 block text-adm-muted">Rule v3 was written after this iteration’s result was seen, so this line can never count; it is computed with the rule exactly as pre-registered (J434), on the same seeds, with no tuning.</span>
+            </>
+          )}
+          {ph31 && (
+            <>
+              <span className="mt-6 block font-semibold">Post hoc, for information, not the verdict: rule v3.1 (pauses per chapter played) would say {VERDICT_TEXT[ph31.verdict]}</span>
+              {ph31.checks.map((c) => <CheckLine key={c.id} c={c} />)}
+              <span className="mt-2 block text-adm-muted">Rule v3.1 was decided on 20 Dec 2026 (J438), after this result was seen, so this line can never count either.</span>
             </>
           )}
         </InfoTip>
@@ -144,6 +187,14 @@ export function VerdictHeader({ d, it }: { d: SimData; it: IterationEntry }) {
             <span className="text-adm-muted">· mood {ph.checks[0].t.better} / {ph.checks[0].t.worse}, retention {ph.checks[1].t.better} / {ph.checks[1].t.worse} seeds better / worse</span>
           </p>
         )}
+        {ph31 && (
+          <p className="flex flex-wrap items-center gap-x-6 gap-y-2 text-12 text-adm-ink-2" data-sim-posthoc-v31={ph31.verdict}>
+            <span className="inline-flex items-center rounded-full bg-adm-warning/18 px-8 py-1 text-11 font-semibold uppercase tracking-[0.04em] text-adm-ink">Post hoc · for information, not the verdict</span>
+            <span>Rule v3.1 (safety pauses per chapter played) would say <b className="font-semibold text-adm-ink">{VERDICT_TEXT[ph31.verdict]}</b></span>
+          </p>
+        )}
+        {run.rule?.careGuard === 'rate' && <CareCountNote run={run} />}
+        {run.rule?.attempt && <SecondaryLine run={run} />}
       </div>
     </section>
   )

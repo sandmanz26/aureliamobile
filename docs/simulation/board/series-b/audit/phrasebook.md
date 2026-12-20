@@ -307,12 +307,12 @@ The learning-variant files (`seriesB-iteration{1,3,4}-variant.json`) carry no co
 | coach | {when}’s N-minute {noun} is there whenever suits. | 54 | 7 | a playbook or brain line in plain words, read in full (C6, C12) |
 | coach | how are you feeling? | 49 | 4 | CHECKIN: the check-in asks one plain thing, how they feel (C4); the before/now format is the caption over the chips |
 | coach | Sorry. | 48 | 5 | AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435) |
-| coach | Get some {noun}. | 47 | 4 | AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435) |
 | coach | Good. | 46 | 4 | AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435) |
 | coach | Fine to skip that one. | 45 | 7 | a playbook or brain line in plain words, read in full (C6, C12) |
 | coach | Which cue would you use? | 45 | 7 | CHIP_Q: a question each chip answers (C5) |
 | coach | The last two haven’t moved much, so we’ll switch the approach, same length. | 43 | 6 | a playbook or brain line in plain words, read in full (C6, C12) |
 | coach | Another one {when}, if you want it. | 42 | 6 | a playbook or brain line in plain words, read in full (C6, C12) |
+| coach | Get some {noun}. | 41 | 4 | AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435) |
 | coach | Your check-ins so far: | 41 | 5 | FRAME: what the chapter is like, said as a description, not an order (C6, J435) |
 | coach | {Said}, good, that one is for the daytime. | 38 | 6 | CHIP_SAY: an action or state said back in words (J435) |
 | coach | Okay. | 38 | 4 | CANT_BACK: still in the bank, reviewed; not said in this run |
@@ -357,7 +357,6 @@ The learning-variant files (`seriesB-iteration{1,3,4}-variant.json`) carry no co
 | coach | How are you now, before you sleep? | 25 | 3 | CHECKIN_LATE: near sleep the check-in is short and lets them go (J435) |
 | coach | Quick one now? | 25 | 4 | CONSENT_Q: one plain offer of the chapter (T3), its length said once |
 | coach | Shorter {when}, no pressure. | 25 | 6 | EVENT_PLAN: a told event changes the plan, said plainly |
-| coach | Sleep if you can. | 25 | 4 | AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435) |
 | coach | Another time. | 24 | 4 | CANT_BACK: a “can’t tonight” met without pressure |
 | coach | Done. | 24 | 3 | CHECKIN: the check-in asks one plain thing, how they feel (C4); the before/now format is the caption over the chips |
 | coach | fewer prompts, the same, or silence at the end? | 24 | 5 | CHIP_Q: a question each chip answers (C5) |
@@ -466,6 +465,7 @@ The learning-variant files (`seriesB-iteration{1,3,4}-variant.json`) carry no co
 | coach | Shall we begin? | 14 | 2 | CONSENT_Q: one plain offer of the chapter (T3), its length said once |
 | coach | Shall we do {when}’s N-minute {noun}? | 14 | 1 | a playbook or brain line in plain words, read in full (C6, C12) |
 | coach | Shall we start {when}’s N-minute {noun}? | 14 | 2 | a playbook or brain line in plain words, read in full (C6, C12) |
+| coach | Sleep if you can. | 14 | 4 | AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435) |
 | coach | Small and repeatable beats perfect. | 14 | 2 | FRAME: what the chapter is like, said as a description, not an order (C6, J435) |
 | coach | Sorry it’s still low. | 14 | 3 | AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435) |
 | coach | Take one, or leave things as they are: | 14 | 2 | CHANGE: the change sheet, offered plainly with the option to keep it |

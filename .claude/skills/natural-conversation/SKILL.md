@@ -352,7 +352,7 @@ before the fix; the gate must recompute it, fail on today's files, and pass afte
 | N41 | The morning after a low check-in: a data card without a word about it first; “helped most” on ±0 or less, or on one check-in | zero | 9–16 | 0 | Enforced (J436) |
 | N42 | Misread: “Glad you feel ok” after a bare “ok” to a card; “not enough readings to compare” after three check-ins | zero | 1–5 | 0 | Enforced (J436) |
 | N43 | An empty Aurelia bubble | zero | 0–2 | 0 | Enforced (J436) |
-| N44 | Sleep words (“Sleep well.”, “Get some rest.”) in a bubble in the first four hours after the person wakes, as the phone shows it | zero | 0–1 | 0 | Enforced (J436) |
+| N44 | Sleep words (“Sleep well.”, “Get some rest.”) in a bubble in the first four hours after the person wakes, or (J438) outside their night (from four hours before bed until they wake: Lina at 19:04 as her shift starts), as the phone shows it | zero | 0–1; J438 part 1–3 | 0 | Enforced (J436, widened J438) |
 | N45 | The same thing asked twice in a chapter (“Where do you feel it now?” … “Where do you feel it?”) | zero | 1 | 0 | Enforced (J436) |
 | N46 | Curriculum after hard news: a stage line in the chapter where the person told bad news or illness | zero | 0 (1–2 on other seeds) | 0 | Enforced (J436) |
 | N47 | The day’s second chapter offered as if it were the only one | zero | 12–17 | 0 | Enforced (J436) |
@@ -620,3 +620,4 @@ Full report, diagnosis and every source: `reference/research.md`. The rules rest
   added from the product owner's spot (“Before one is earlier than usual. Nice.” → “Earlier than usual, nice.”); a few
   measurement fixes in the gate, each written next to its check (their own words said back are not a callback, a teaser
   or an evening word; a slip is read through; a kept habit is not a vent; one memory named twice is one).
+- 2026-12-20 · J438 / U331 · The read of 5th attempt 2 (Lina ch 6: “Sleep if you can.” at 19:04, her night shift starting) widened N44 and the phone's sleep-word rule to the person's whole day outside their night; a chapter played from a reminder moved before a night shift drops “After your shift” from its name. Words and display only, outcome-identical.

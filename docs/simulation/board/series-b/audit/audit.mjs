@@ -30,6 +30,10 @@ const PREREG = JSON.parse(readFileSync(resolve(here, '../prereg/J430.json'), 'ut
 // J434: verdict rule version 3 (mood and retention) and its power check.
 const PREREG3 = JSON.parse(readFileSync(resolve(here, '../prereg/J434-rule-v3.json'), 'utf8'))
 const POWER3 = load('seriesB-power3.json')
+// J438: the 5th's attempt 2 (rule v3.1: the pause guard as a rate per chapter played) and its rate power check. Kept out
+// of IT (numeric keys) so every check of 1st to 6th reads exactly what it read before.
+const IT5B = existsSync(resolve(SRC, 'seriesB-iteration5b.json')) ? load('seriesB-iteration5b.json') : null
+const POWER31 = IT5B ? load('seriesB-power31.json') : null
 
 const server = await createServer({ root, configFile: resolve(root, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' })
 const B = {
@@ -127,9 +131,10 @@ function myJudge(pairs) {
   return { improved: verdict === 'better', verdict, checks: out }
 }
 // J434: verdict rule version 3, re-implemented from its pre-registration (prereg/J434-rule-v3.json), not from verdict.ts.
-function myJudge3(pairs) {
+// J438: careGuard 'rate' is rule v3.1 (prereg/J438-5th-attempt-2.json): pauses ÷ chapters played, 0 with nothing played.
+function myJudge3(pairs, careGuard = 'count') {
   const R = PREREG3.rule, A = R.alpha
-  const get = { mood: (m) => m.moodPerPerson, played: (m) => m.played, end: (m) => (m.endScore ?? 2 * m.flip + m.drop), care: (m) => m.care }
+  const get = { mood: (m) => m.moodPerPerson, played: (m) => m.played, end: (m) => (m.endScore ?? 2 * m.flip + m.drop), care: careGuard === 'rate' ? (m) => (m.played ? m.care / m.played : 0) : (m) => m.care }
   const up = { mood: true, played: true, end: true, care: false }
   const out = {}
   for (const id of ['mood', 'played', 'end', 'care']) {
@@ -267,6 +272,28 @@ for (const n of NS_ALL.filter((k) => k >= 2)) {
   check('5 Verdict', `rule v3 power: adopted ${POWER3.adopted} seeds${POWER3.underpowered ? ', underpowered' : ''}, by the pre-registered rule`, POWER3.adopted === (small ?? 200) && POWER3.underpowered === (!small && !q(200)) && POWER3.ruleVersion === 3 && POWER3.alpha === PREREG3.rule.alpha && POWER3.moodMargin === PREREG3.rule.MOOD_MARGIN, `qualified ${JSON.stringify(POWER3.qualified)}`)
   check('5 Verdict', 'rule v3 power: every pre-registered arm ran, on fresh seeds pwv3-001 … pwv3-400, hooks inert on every seed', eq(Object.keys(POWER3.arms), Object.keys(PREREG3.power.arms)) && POWER3.seeds === 'pwv3-001 … pwv3-400' && POWER3.seedsTotal === PREREG3.power.seedsTotal && POWER3.inert === POWER3.seedsTotal && POWER3.paired === POWER3.seedsTotal * Object.keys(PREREG3.power.arms).length, `${Object.keys(POWER3.arms).join(', ')}; inert ${POWER3.inert}, paired ${POWER3.paired}`)
   check('5 Verdict', 'rule v3 power: read by the board unchanged', JSON.stringify(B.power.POWER3) === JSON.stringify(POWER3), 'POWER3')
+}
+if (IT5B) {
+  // J438: rule v3.1 (O81 decided 20 Dec 2026: the pause guard as a rate per chapter played), recomputed independently.
+  const same = (mj, bj) => bj.verdict === mj.verdict && ['mood', 'played', 'end', 'care'].every((id) => { const a = mj.checks[id], b = bj.checks.find((c) => c.id === id); return a.better === b.t.better && a.worse === b.t.worse && eq(a.md, b.t.median) && eq(a.p, b.t.p) && eq(a.pAdj, b.pAdj) })
+  const run = IT5B.iteration, real = run.defaultReality ?? 'asIs', prs = run.seeds.rows.map((r) => r[real])
+  const bv = B.verdict.iterationVerdict(run).judgement, mj = myJudge3(prs, 'rate'), mc = myJudge3(prs)
+  check('5 Verdict', `Iteration 5th, attempt 2: judged by rule v3.1 as pre-registered (${mj.verdict}), recomputed independently; the count reading (rule v3) ${mc.verdict}`, eq(run.rule, { version: 3, careGuard: 'rate', attempt: 2 }) && same(mj, bv) && run.countGuard.verdict === mc.verdict, `${bv.verdict} vs ${mj.verdict}; count ${run.countGuard.verdict} vs ${mc.verdict}`)
+  const N = Math.max(20, POWER31.adopted)
+  check('1 Reproducibility', `Iteration 5th, attempt 2: ${N} fresh seeds it5b-001 … (the rate power check adopted ${POWER31.adopted})`, eq(run.seeds.seeds, Array.from({ length: N }, (_, i) => `it5b-${String(i + 1).padStart(3, '0')}`)) && eq(run.seeds.rows.map((r) => r.seed), run.seeds.seeds), `${run.seeds.seeds.length} seeds`)
+  for (const n of [5, 6]) {
+    const r = IT[n].iteration, b31 = B.verdict.iterationVerdict(r).postHocV31, m31 = myJudge3(r.seeds.rows.map((x) => x[r.defaultReality ?? 'asIs']), 'rate')
+    check('5 Verdict', `Iteration ${n}: post-hoc rule v3.1 line (for information, not the verdict) recomputed independently (${m31.verdict})`, !!b31 && same(m31, b31) && B.verdict.iterationVerdict(r).judgement.version === undefined, `${b31?.verdict} vs ${m31.verdict}`)
+  }
+  const m = (mood, played, end, care) => ({ moodPerPerson: mood, played, endScore: end, care, flip: 0, drop: 0 })
+  const mk = (f) => Array.from({ length: 20 }, () => ({ first: m(0.6, 100, 10, 2), second: f() }))
+  const cases = { 'retention up, pauses up in proportion': mk(() => m(0.6, 150, 10, 3)), 'retention up, pauses up faster': mk(() => m(0.6, 108, 10, 4)) }
+  const got = Object.entries(cases).map(([k, pr]) => [k, B.verdict.judge31(pr).verdict, myJudge3(pr, 'rate').verdict, myJudge3(pr).verdict])
+  check('5 Verdict', 'rule v3.1 on two hand-made cases: pauses rising with chapters played do not block (better; the count would say mixed); pauses rising faster do (mixed)', got.every((x) => x[1] === x[2]) && eq(got.map((x) => x[1]), ['better', 'mixed']) && got[0][3] === 'mixed', got.map((x) => `${x[0]}: ${x[1]}/${x[2]} (count ${x[3]})`).join('; '))
+  const c = POWER31.corrected
+  const q = (n) => c[n].null.improved <= 0.05 && c[n].null.flaggedWorse <= 0.1 && c[n]['ret0.1'].improved >= 0.8 && c[n]['mood0.25'].improved >= 0.8 && c[n]['ret0.2-harm0.1'].improved <= 0.05 && c[n]['ret0.3-harm0.25'].improved <= 0.05
+  const small = [20, 30, 40, 50, 60, 80, 100].find(q)
+  check('5 Verdict', `rule v3.1 power: adopted ${POWER31.adopted} seeds${POWER31.underpowered ? ', underpowered' : ''}, by the pre-registered rule, on the same planted changes as rule v3`, POWER31.adopted === (small ?? 200) && POWER31.underpowered === (!small && !q(200)) && POWER31.careGuard === 'rate' && eq(Object.keys(POWER31.arms), Object.keys(POWER3.arms)) && POWER31.seedsTotal === POWER3.seedsTotal, `qualified ${JSON.stringify(POWER31.qualified)}`)
 }
 // power check: the validity clause (each check must see r = 0.5 in ≥ 50% at 100 seeds) and the adoption criterion
 check('5 Verdict', 'power: file present and read by the board', !!B.power.POWER && JSON.stringify(B.power.POWER) === JSON.stringify(POWER), Object.keys(POWER).join(', '))
@@ -414,9 +441,15 @@ if (IT[6]) {
   }
   // J431: each later iteration's pre-registration was committed before its power check and its data.
   for (const n of LATER) {
-    const pf = `docs/simulation/board/series-b/prereg/J${430 + n - 4}.json`
+    // J438: the file comes from the run's own record (its `preregistered` field), not from a formula on n.
+    const pf = IT[n].iteration.preregistered.replace(/\.md$/, '.json').replace(/-iteration\d+\.json$/, '.json')
     const p0 = firstTime(pf), pw0 = firstTime(`src/admin/data/simulation/seriesB-power${n}.json`) ?? lastTime(`src/admin/data/simulation/seriesB-power${n}.json`), d0 = firstTime(`src/admin/data/simulation/seriesB-iteration${n}.json`) ?? lastTime(`src/admin/data/simulation/seriesB-iteration${n}.json`)
     check('9 Pre-registration', `Iteration ${n}: pre-registration (${pf.split('/').pop()}) committed before its power check and its data`, p0 !== null && p0 <= pw0 && p0 <= d0, `prereg ${p0 ? 'committed' : 'missing'}; power and data ${p0 !== null && p0 <= pw0 && p0 <= d0 ? 'after it' : 'BEFORE it'}`)
+  }
+  if (IT5B) {
+    const pf = IT5B.iteration.preregistered.replace(/\.md$/, '.json')
+    const p0 = firstTime(pf), pw0 = firstTime('src/admin/data/simulation/seriesB-power31.json') ?? lastTime('src/admin/data/simulation/seriesB-power31.json'), d0 = firstTime('src/admin/data/simulation/seriesB-iteration5b.json') ?? lastTime('src/admin/data/simulation/seriesB-iteration5b.json')
+    check('9 Pre-registration', `Iteration 5th, attempt 2: pre-registration (${pf.split('/').pop()}) committed before its rate power check and its data`, p0 !== null && p0 <= pw0 && p0 <= d0, `prereg ${p0 ? 'committed' : 'missing'}; power and data ${p0 !== null && p0 <= pw0 && p0 <= d0 ? 'after it' : 'BEFORE it'}`)
   }
 }
 

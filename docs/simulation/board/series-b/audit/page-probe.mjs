@@ -13,7 +13,7 @@ const Needs = await server.ssrLoadModule('/src/admin/data/simulation/featureNeed
 const Reg = await server.ssrLoadModule('/src/admin/data/simulation/simulation.ts')
 const Trend = await server.ssrLoadModule('/src/admin/data/simulation/trend.ts')
 await server.close()
-const files = { 'series-b-iteration-1': 1, 'series-b-iteration-2': 2, 'series-b-iteration-3': 3, 'series-b-iteration-4': 4, 'series-b-iteration-5': 5, 'series-b-iteration-6': 6 }
+const files = { 'series-b-iteration-1': 1, 'series-b-iteration-2': 2, 'series-b-iteration-3': 3, 'series-b-iteration-4': 4, 'series-b-iteration-5': 5, 'series-b-iteration-6': 6, 'series-b-iteration-5b': '5b' }
 const { chromium } = await import(pwPath)
 const b = await chromium.launch({ executablePath: exe })
 const page = await b.newPage({ viewport: { width: 1440, height: 900 } })
@@ -41,10 +41,19 @@ for (const [id, k] of Object.entries(files)) {
   if (d.iteration && !it.changes.baseline) {
     const ph = Ver.iterationVerdict(d.iteration).postHocV3
     cmp(`${id} post-hoc rule v3`, await page.getAttribute('[data-sim-posthoc-v3]', 'data-sim-posthoc-v3').catch(() => null), ph ? ph.verdict : null)
+    // J438: the post-hoc rule v3.1 line (the rate guard) on 5th and 6th only; the 5th's attempt 2 is judged by it and
+    // shows the pauses counted beside the rate.
+    const ph31 = Ver.iterationVerdict(d.iteration).postHocV31
+    cmp(`${id} post-hoc rule v3.1`, await page.getAttribute('[data-sim-posthoc-v31]', 'data-sim-posthoc-v31').catch(() => null), ph31 ? ph31.verdict : null)
+    if (d.iteration.rule?.careGuard === 'rate') {
+      const ps = d.iteration.seeds.rows.map((r) => r[d.iteration.defaultReality ?? 'asIs'])
+      const c1 = ps.reduce((a, x) => a + x.first.care, 0), c2 = ps.reduce((a, x) => a + x.second.care, 0)
+      cmp(`${id} pauses counted beside the rate`, await page.getAttribute('[data-sim-care-count]', 'data-sim-care-count').catch(() => null), `${c1}-${c2}`)
+    }
   }
   // J433: the header trend's verdict pill, dot marks and the selected step's changes, from this run's own file.
   if (d.iteration && !it.changes.baseline) {
-    const s = Trend.trendStep(id, k, d.iteration)
+    const s = Trend.trendStep(id, d.iteration.n, d.iteration)
     cmp(`${id} trend verdict`, await page.getAttribute(`[data-sim-trend-step="${k}"]`, 'data-verdict'), Ver.iterationVerdict(d.iteration).judgement.verdict)
     for (const m of Trend.TREND_METRICS) {
       cmp(`${id} trend mark ${m.id}`, await page.getAttribute(`[data-sim-trend-dot="${m.id}:${k}"]`, 'data-mark'), s.points[m.id].mark)
@@ -90,20 +99,20 @@ for (const [k, cells] of rows) shownNs.forEach((N, i) => {
   await page.click('[data-sim-summary-button]')
   await page.waitForSelector('[role="dialog"] [data-sim-summary-need]', { timeout: 30000 })
   cmp('summary url', new URL(page.url()).searchParams.get('summary'), '1')
-  const rows = await page.$$eval('[data-sim-summary-row]', (xs) => xs.map((x) => [Number(x.getAttribute('data-sim-summary-row')), x.getAttribute('data-verdict'), x.querySelector('[data-sim-summary-posthoc]')?.getAttribute('data-sim-summary-posthoc') ?? null, x.querySelector('[data-sim-summary-delta="mood"]')?.textContent ?? null, x.querySelector('[data-sim-summary-delta="played"]')?.textContent ?? null]))
+  const rows = await page.$$eval('[data-sim-summary-row]', (xs) => xs.map((x) => [x.getAttribute('data-sim-summary-row'), x.getAttribute('data-verdict'), x.querySelector('[data-sim-summary-posthoc]')?.getAttribute('data-sim-summary-posthoc') ?? null, x.querySelector('[data-sim-summary-delta="mood"]')?.textContent ?? null, x.querySelector('[data-sim-summary-delta="played"]')?.textContent ?? null]))
   cmp('summary rows', rows.map((r) => r[0]).join(','), Object.values(files).join(','))
   const mood = Trend.TREND_METRICS.find((m) => m.id === 'mood'), played = Trend.TREND_METRICS.find((m) => m.id === 'played')
   for (const [k, verdict, ph, mt, pt] of rows) {
     const run = runs[k].iteration
     const it = Reg.ITERATIONS.find((x) => x.id === `series-b-iteration-${k}`)
     if (it.changes.baseline || !run) { cmp(`summary ${k} baseline`, verdict, 'baseline'); continue }
-    const v = Ver.iterationVerdict(run), s = Trend.trendStep(it.id, k, run)
+    const v = Ver.iterationVerdict(run), s = Trend.trendStep(it.id, run.n, run)
     cmp(`summary ${k} verdict`, verdict, v.judgement.verdict)
     cmp(`summary ${k} post hoc`, ph, v.postHocV3 ? v.postHocV3.verdict : null)
     cmp(`summary ${k} mood change`, mt?.includes(Trend.fmtDelta(mood, s.points.mood.delta)), true)
     cmp(`summary ${k} retention change`, pt?.includes(Trend.fmtDelta(played, s.points.played.delta)), true)
   }
-  const latest = Reg.ITERATIONS[0], dl = runs[Number(latest.id.match(/(\d+)$/)[1])]
+  const latest = Reg.ITERATIONS[0], dl = runs[latest.id.match(/(\d+b?)$/)[1]]
   const top = Needs.toBuild(Needs.featureNeeds(dl).needs)
   const want = top.slice(0, Math.min(5, Needs.onTop(top.map((x) => Needs.levelOf(x.priority))))).map((x) => x.id).join(',')
   cmp('summary needs', (await page.$$eval('[data-sim-summary-need]', (xs) => xs.map((x) => x.getAttribute('data-sim-summary-need')))).join(','), want)

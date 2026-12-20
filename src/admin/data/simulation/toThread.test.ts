@@ -171,6 +171,12 @@ describe('J436: the pause after a question left unanswered, and sleep words in t
     const maya = by('maya') // wakes 07:10, in bed 23:45
     expect(awakeText(maya, { day: 3, at: 7 * 60 + 21 }, 'A dip, then. Sleep if you can.')).toBe('A dip, then.')
     expect(awakeText(maya, { day: 3, at: 23 * 60 + 20 }, 'A dip, then. Sleep if you can.')).toBe('A dip, then. Sleep if you can.')
+    // J438: not in the middle of the person's day either: Lina at 19:04, her night shift starting, bed at 09:15.
+    expect(awakeText({ id: 'lina' }, { day: 14, at: 19 * 60 + 4 }, 'Still heavy, then. Sleep if you can.')).toBe('Still heavy, then.')
+    expect(awakeText({ id: 'lina' }, { day: 14, at: 8 * 60 + 20 }, 'Still heavy, then. Sleep if you can.')).toBe('Still heavy, then. Sleep if you can.')
+    // just past bed is still night: the words stay
+    expect(awakeText({ id: 'ken' }, { day: 3, at: 22 * 60 + 3 }, 'Still hard. Rest if you can.')).toBe('Still hard. Rest if you can.')
+    expect(awakeText(maya, { day: 3, at: 18 * 60 + 58 }, 'Sorry it went the other way. Get some sleep if you can.')).toBe('Sorry it went the other way.')
     expect(awakeText(maya, { day: 3, at: 7 * 60 + 21 }, 'Sleep well.')).toBe('Sleep well.')
   })
 })

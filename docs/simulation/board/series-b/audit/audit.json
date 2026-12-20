@@ -1,7 +1,7 @@
 {
  "summary": {
-  "checks": 231,
-  "pass": 231,
+  "checks": 238,
+  "pass": 238,
   "fail": 0
  },
  "checks": [
@@ -1009,6 +1009,42 @@
   },
   {
    "area": "5 Verdict",
+   "name": "Iteration 5th, attempt 2: judged by rule v3.1 as pre-registered (better), recomputed independently; the count reading (rule v3) better",
+   "ok": true,
+   "detail": "better vs better; count better vs better"
+  },
+  {
+   "area": "1 Reproducibility",
+   "name": "Iteration 5th, attempt 2: 20 fresh seeds it5b-001 … (the rate power check adopted 20)",
+   "ok": true,
+   "detail": "20 seeds"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 5: post-hoc rule v3.1 line (for information, not the verdict) recomputed independently (better)",
+   "ok": true,
+   "detail": "better vs better"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 6: post-hoc rule v3.1 line (for information, not the verdict) recomputed independently (not-better)",
+   "ok": true,
+   "detail": "not-better vs not-better"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "rule v3.1 on two hand-made cases: pauses rising with chapters played do not block (better; the count would say mixed); pauses rising faster do (mixed)",
+   "ok": true,
+   "detail": "retention up, pauses up in proportion: better/better (count mixed); retention up, pauses up faster: mixed/mixed (count mixed)"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "rule v3.1 power: adopted 20 seeds, by the pre-registered rule, on the same planted changes as rule v3",
+   "ok": true,
+   "detail": "qualified {\"20\":true,\"30\":true,\"40\":true,\"50\":true,\"60\":true,\"80\":true,\"100\":true,\"200\":true}"
+  },
+  {
+   "area": "5 Verdict",
    "name": "power: file present and read by the board",
    "ok": true,
    "detail": "generated, preregistered, base, arms, target, seedsTotal, seeds, resamples, ns, pairedChecks, helped, goldIds, rule, ruleVersion, alpha, adoption, corrected, blocks20, qualified, adopted, underpowered, effect"
@@ -1244,6 +1280,12 @@
   {
    "area": "9 Pre-registration",
    "name": "Iteration 6: pre-registration (J432.json) committed before its power check and its data",
+   "ok": true,
+   "detail": "prereg committed; power and data after it"
+  },
+  {
+   "area": "9 Pre-registration",
+   "name": "Iteration 5th, attempt 2: pre-registration (J438-5th-attempt-2.json) committed before its rate power check and its data",
    "ok": true,
    "detail": "prereg committed; power and data after it"
   },

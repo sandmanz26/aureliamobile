@@ -115,16 +115,21 @@ export function tappedAnswer(steps: SimStep[], i: number, text: string): { kind:
 }
 
 /** J436 (N44): the sentences that send someone to sleep. */
-const SLEEP_NOW = /^(sleep well|get some sleep|sleep if you can|sleep when you can|rest now|rest well|get some rest( now)?|try to get some rest|try to sleep|rest if you can|then sleep|then rest|you can rest|nothing more to do now)\.$/i
+const SLEEP_NOW = /^(sleep well|get some sleep( if you can)?|sleep if you can|sleep when you can|rest now|rest well|get some rest( now)?|try to get some rest|try to sleep|rest if you can|then sleep|then rest|you can rest|nothing more to do now)\.$/i
 /**
- * J436 (N44): a message read in the first four hours after the person wakes (and not close to their bed) loses the
- * sentences that send them to sleep. Only the timeline knows when a late reply is answered, so the words are fitted here.
+ * J436 (N44): a message read in the first four hours after the person wakes (and not close to their bed), or (J438)
+ * more than four hours before their bed, loses the sentences that send them to sleep. Only the timeline knows when a late reply is answered, so the words are fitted here.
  */
 export function awakeText(p: Pick<Persona, 'id'>, st: Stamp, text: string): string {
   const r = routineOf(p)
   const since = (st.at - r.wake + 1440) % 1440
   const toBed = (r.bed - st.at + 1440) % 1440
-  if (since > 240 || toBed <= 120) return text
+  // J438: also more than four hours before their bed (Lina, “Sleep if you can.” at 19:04 as her night shift starts).
+  const early = since <= 240 && toBed > 120
+  // The person's night runs from four hours before bed until they wake; past bed is still night (Ken at 22:03).
+  const night = (st.at - r.bed + 240 + 1440) % 1440 < (r.wake - r.bed + 240 + 1440) % 1440
+  const farFromBed = since > 240 && !night
+  if (!early && !farFromBed) return text
   const kept = text.split(/(?<=[.?!])\s+/).filter((x) => !SLEEP_NOW.test(x.trim()))
   return kept.length ? kept.join(' ') : text
 }

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { InfoTip } from './SimulationInfoTip'
 import { VERDICT_PILL } from './simulationUi'
 import { ordinal } from '../data/simulation/iterationCompare'
+import { attemptOf, iterationN, stepKey, stepShort } from '../data/simulation/progressSummary'
 import { RULE, RULE3, VERDICT_TEXT, type Mark } from '../data/simulation/verdict'
 import { TREND, TREND_METRICS, TREND_TIP, fmtDelta, fmtValue, pointText, type TrendMetric, type TrendStep } from '../data/simulation/trend'
 
@@ -19,8 +20,10 @@ const W = 300
 const PRIMARY_H = 56
 const MARK_FILL: Record<Mark, string> = { up: 'fill-adm-good stroke-adm-good', down: 'fill-adm-critical stroke-adm-critical', flat: 'fill-adm-muted stroke-adm-muted', same: 'fill-adm-surface stroke-adm-muted' }
 const MARK_TEXT: Record<Mark, string> = { up: 'text-adm-good-ink', down: 'text-adm-critical-ink', flat: 'text-adm-ink-2', same: 'text-adm-muted' }
-const n = (id: string) => Number(id.match(/(\d+)$/)?.[1] ?? 1)
-const short = (id: string) => ordinal(n(id))
+// J438: '5b' is the 5th's attempt 2: its column reads "5th·2" and its key is '5b'.
+const n = (id: string) => stepKey(id)
+const short = (id: string) => stepShort(id)
+const longName = (id: string) => (attemptOf(id) > 1 ? `${ordinal(iterationN(id))}, attempt ${attemptOf(id)}` : ordinal(iterationN(id)))
 
 function MarkGlyph({ m }: { m: Mark }) {
   if (m === 'up' || m === 'down') return <Triangle size={10} aria-hidden="true" className={`shrink-0 fill-current ${m === 'down' ? 'rotate-180' : ''}`} />
@@ -46,7 +49,7 @@ function Lollipops({ m, w = W, h, selected, title }: { m: TrendMetric; w?: numbe
         const p = s.points[m.id]
         const cx = (i + 1.5) * col, cy = y(p.delta)
         return (
-          <g key={s.id} className={MARK_FILL[p.mark]} data-sim-trend-dot={`${m.id}:${s.n}`} data-mark={p.mark}>
+          <g key={s.id} className={MARK_FILL[p.mark]} data-sim-trend-dot={`${m.id}:${n(s.id)}`} data-mark={p.mark}>
             {Math.abs(cy - mid) > r && <line x1={cx} x2={cx} y1={mid} y2={cy} strokeWidth={2} strokeLinecap="round" />}
             <circle cx={cx} cy={cy} r={r} strokeWidth={p.mark === 'same' ? 1.5 : 2} className={p.mark === 'same' ? '' : 'stroke-adm-surface'} />
           </g>
@@ -86,6 +89,7 @@ export function HeaderTrend({ selected, onSelect }: { selected: string; onSelect
           <span className="mt-4 block">Colour: <b className="text-adm-good-ink">green</b> more seeds better, <b className="text-adm-critical-ink">red</b> more seeds worse (sign test p &lt; {RULE.p}); grey no clear change; hollow nothing moved.</span>
           <span className="mt-4 block">Pill: the official verdict, each step by its own pre-registered rule. 2nd to 6th: rule v{RULE.version}, mood per person decides; end outcome and chapters played only guard, so a step can raise chapters played and still be Not better (5th).</span>
           <span className="mt-4 block" data-sim-trend-rule-change>From 7th the rule changes to rule v{RULE3.version} (the product owner: “Mood dan retensi”): mood and retention (chapters played per person) are co-primaries, so a retention gain can be Better when mood holds. The pills for 2nd to 6th do not change.</span>
+          <span className="mt-4 block" data-sim-trend-attempt>5th·2 is the 5th’s attempt 2 (J438), pre-registered under rule v3.1: rule v3 with the safety-pause guard read per chapter played, not as a count. Like 5th it is judged against 3rd, on its own 20 fresh seeds.</span>
           <span className="mt-4 block text-adm-muted">Not one line through levels: each run has its own seeds and 3rd added life events (4th is judged under A-resp), so levels differ by seed luck alone. 5th is compared with 3rd (4th not adopted). Simulated, not real users.</span>
         </InfoTip>
         <span className="ml-auto inline-flex items-center gap-4 whitespace-nowrap rounded-full bg-adm-warning/18 px-6 text-11 font-medium text-adm-ink"><Sparkles size={10} aria-hidden="true" />Simulated · means of {TREND.steps[0].seeds} seeds</span>
@@ -115,7 +119,7 @@ export function HeaderTrend({ selected, onSelect }: { selected: string; onSelect
                       type="button"
                       onClick={() => onSelect(id)}
                       aria-pressed={on}
-                      aria-label={s ? `${short(id)}: ${VERDICT_TEXT[s.verdict]} vs ${short(s.baseline)}. ${pointText(mood, s, short(s.baseline), short(id))}` : `${short(id)}: baseline`}
+                      aria-label={s ? `${longName(id)}: ${VERDICT_TEXT[s.verdict]} vs ${longName(s.baseline)}${s.rule ? ` (rule ${s.rule})` : ''}. ${pointText(mood, s, short(s.baseline), short(id))}` : `${short(id)}: baseline`}
                       data-sim-trend-step={n(id)}
                       data-verdict={s?.verdict ?? 'baseline'}
                       style={{ paddingTop: `calc(${((COLS * PRIMARY_H) / W) * 100}% + 4px)` }}

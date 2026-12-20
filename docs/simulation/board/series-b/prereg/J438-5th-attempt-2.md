@@ -137,3 +137,13 @@ other line are unchanged; Siti's window does not cross midnight. No rule reads L
 trait), so no number can move: the repeated run's seed rows must equal the first run's (checked). The same check found
 three words to fix in the shared engine (a short answer said back with "my", a long answer met with a bare "Okay.", and the
 gate reading "not good not bad" as good news): words only, every compared iteration regenerated, outcome-identical.
+
+**2 · 20 Dec 2026, after the verdict, from the read of the run (words and display only, outcome-identical).** Reading
+Lina's chapter 6 on the phone found two things the gate let through. (a) A chapter played from a reminder moved before her
+night shift was still named "After your shift · 3 min rest" (played at 18:56); the pace hook now drops the time of day from
+that chapter's name ("3 min rest"), true both when it was offered after one shift and played before the next (2 labels on
+the board's seed). (b) "Still heavy, then. Sleep if you can." at 19:04, as her shift starts: the phone already dropped
+sleep words in the first four hours after waking (J436, N44); it now also drops them outside the person's night (from four
+hours before bed until they wake), and N44 checks the same (before the fix, on the boards' seeds: 2, 2, 3, 3, 3, 3 and 1
+per iteration 1st to 6th and 5th attempt 2; after: 0, and 0 on every seed). Strip-compare: every file identical; no number
+moved.

@@ -2,11 +2,11 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
-  OPEN_DECISIONS, PREREGISTERED, SUMMARY, changedLine, findings, glance, iterationN, needsDigest, needsSource, nextDigest, seriesRows,
+  OPEN_DECISIONS, PREREGISTERED, SUMMARY, changedLine, findings, glance, iterationN, stepKey, needsDigest, needsSource, nextDigest, seriesRows,
   type PostHocLine, type SummaryFile,
 } from './progressSummary'
 import { ITERATIONS, type SimData } from './simulation'
-import { POST_HOC_V3, iterationVerdict, judge3, markOf, pairsOf, ruleVersionFor, tally, CHECK_GET, GROUPS } from './verdict'
+import { POST_HOC_V3, iterationVerdict, judge3, judge31, markOf, pairsOf, ruleVersionFor, tally, CHECK_GET, GROUPS } from './verdict'
 import { TREND, fmtDelta, TREND_METRICS } from './trend'
 import { featureNeeds, levelOf, onTop, toBuild } from './featureNeeds'
 import { uiNeeds } from './uiNeeds'
@@ -20,14 +20,22 @@ import { nextFor } from './nextIteration'
  */
 
 const dir = __dirname
-const read = (k: number) => JSON.parse(readFileSync(resolve(dir, `seriesB-iteration${k}.json`), 'utf8')) as SimData
+const read = (k: string) => JSON.parse(readFileSync(resolve(dir, `seriesB-iteration${k}.json`), 'utf8')) as SimData
 const ns = ITERATIONS.map((x) => iterationN(x.id)).sort((a, b) => a - b)
-const runs = new Map(ns.map((k) => [k, read(k)]))
+// J438: runs keyed by the step key ('5' for the 5th, '5b' for its attempt 2), oldest first.
+const keys = [...ITERATIONS].reverse().map((x) => stepKey(x.id))
+const runs = new Map(keys.map((k) => [k, read(k)]))
+const byN = (k: number) => runs.get(String(k))!
 
 const built: SummaryFile = {
   postHoc: POST_HOC_V3.map((k): PostHocLine => {
-    const j = judge3(pairsOf(runs.get(k)!.iteration!, runs.get(k)!.iteration!.defaultReality ?? 'asIs'))
+    const j = judge3(pairsOf(byN(k).iteration!, byN(k).iteration!.defaultReality ?? 'asIs'))
     return { id: `series-b-iteration-${k}`, n: k, rule: 3, verdict: j.verdict, checks: j.checks.map((c) => ({ id: c.id, better: c.t.better, worse: c.t.worse, n: c.t.n, p: c.t.p })) }
+  }),
+  // J438: rule v3.1 (the rate guard) read after the fact on the same two, labelled, never the verdict.
+  postHoc31: POST_HOC_V3.map((k): PostHocLine => {
+    const j = judge31(pairsOf(byN(k).iteration!, byN(k).iteration!.defaultReality ?? 'asIs'))
+    return { id: `series-b-iteration-${k}`, n: k, rule: 3, amendment: '3.1', verdict: j.verdict, checks: j.checks.map((c) => ({ id: c.id, better: c.t.better, worse: c.t.worse, n: c.t.n, p: c.t.p })) }
   }),
 }
 if (process.env.SUMMARY_WRITE) writeFileSync(resolve(dir, 'seriesB-summary.json'), `${JSON.stringify(built, null, 2)}\n`)
@@ -35,12 +43,13 @@ if (process.env.SUMMARY_WRITE) writeFileSync(resolve(dir, 'seriesB-summary.json'
 /** Every fact a finding may cite, recomputed here from the raw files. */
 function facts(): Record<string, number> {
   const f: Record<string, number> = {}
-  const steps = ns.filter((k) => runs.get(k)!.iteration && !ITERATIONS.find((x) => iterationN(x.id) === k)!.changes.baseline)
+  const steps = keys.filter((k) => runs.get(k)!.iteration && !ITERATIONS.find((x) => stepKey(x.id) === k)!.changes.baseline)
   f.steps = steps.length
   const played = GROUPS.flatMap((g) => g.metrics).find((m) => m.id === 'played')!
   const mood = GROUPS.flatMap((g) => g.metrics).find((m) => m.id === 'mood')!
   let moodUp = 0, better = 0
   for (const k of ns) f[`iteration.${k}`] = k
+  f['attempt.2'] = 2
   for (const k of steps) {
     const run = runs.get(k)!.iteration!
     const pairs = pairsOf(run, run.defaultReality ?? 'asIs')
@@ -58,6 +67,9 @@ function facts(): Record<string, number> {
   f['steps.better'] = better
   f['rule.2'] = 2
   f['rule.3'] = 3
+  f['rule.3.1'] = 3.1
+  const p31 = JSON.parse(readFileSync(resolve(dir, 'seriesB-power31.json'), 'utf8'))
+  for (const [s, arms] of Object.entries(p31.corrected as Record<string, Record<string, { improved: number }>>)) for (const [a, r] of Object.entries(arms)) f[`power31.${s}.${a}.improved%`] = Math.round(r.improved * 100)
   const p3 = JSON.parse(readFileSync(resolve(dir, 'seriesB-power3.json'), 'utf8'))
   for (const [s, arms] of Object.entries(p3.corrected as Record<string, Record<string, { improved: number }>>)) {
     f[`power3.seeds.${s}`] = Number(s)
@@ -75,6 +87,7 @@ describe('Simulation Board progress summary (J437)', () => {
     expect(SUMMARY).toEqual(built)
     expect(SUMMARY.postHoc.map((x) => x.n)).toEqual([5, 6])
     expect(SUMMARY.postHoc.map((x) => x.verdict)).toEqual(['better', 'not-better'])
+    expect(SUMMARY.postHoc31!.map((x) => x.n)).toEqual([5, 6])
   })
 
   it('one row per iteration in the registry, oldest first, every trend step included with its own verdict', () => {
@@ -83,8 +96,8 @@ describe('Simulation Board progress summary (J437)', () => {
     for (const s of TREND.steps) {
       const r = rows.find((x) => x.id === s.id)!
       expect(r.verdict).toBe(s.verdict)
-      expect(r.verdict).toBe(iterationVerdict(runs.get(s.n)!.iteration!).judgement.verdict)
-      expect(r.rule).toBe(ruleVersionFor(s.n))
+      expect(r.verdict).toBe(iterationVerdict(runs.get(stepKey(s.id))!.iteration!).judgement.verdict)
+      expect(r.rule).toBe(s.rule ? 3 : ruleVersionFor(s.n))
       expect(r.mood).toEqual(s.points.mood)
       expect(r.played).toEqual(s.points.played)
       expect(r.against).toBe(`${iterationN(s.baseline)}${['', 'st', 'nd', 'rd'][iterationN(s.baseline)] ?? 'th'}`)
@@ -93,10 +106,13 @@ describe('Simulation Board progress summary (J437)', () => {
     expect(rows.filter((r) => !r.baseline).length).toBe(TREND.steps.length)
     // The post-hoc line rides only where pre-registered, and never replaces the verdict.
     expect(rows.filter((r) => r.postHoc).map((r) => r.n)).toEqual(POST_HOC_V3)
-    expect(rows.find((r) => r.n === 5)!.verdict).toBe('not-better')
-    expect(rows.find((r) => r.n === 5)!.postHoc!.verdict).toBe('better')
+    expect(rows.find((r) => r.id === 'series-b-iteration-5')!.verdict).toBe('not-better')
+    expect(rows.find((r) => r.id === 'series-b-iteration-5')!.postHoc!.verdict).toBe('better')
+    // J438: the 5th's attempt 2, judged by rule v3.1, is its own row.
+    const a2 = rows.find((r) => r.id === 'series-b-iteration-5b')!
+    expect([a2.short, a2.rule, a2.amendment, a2.verdict]).toEqual(['5th, attempt 2', 3, '3.1', 'better'])
     // Underpowered: 6th's own power check (and not 5th's).
-    expect(rows.filter((r) => r.underpowered).map((r) => r.n)).toEqual([6])
+    expect(rows.filter((r) => r.underpowered).map((r) => r.id)).toEqual(['series-b-iteration-6'])
   })
 
   it('each row says what it changed in one line, from the registry', () => {
@@ -128,17 +144,18 @@ describe('Simulation Board progress summary (J437)', () => {
     }
     // Today's reading, written out so a change in the data is seen here first.
     const t = Object.fromEntries(fs.map((x) => [x.id, x.text]))
-    expect(t.retention).toBe(`5th raised chapters played: more in ${f['step.5.played.better']} of 20 seeds, ${fmtDelta(TREND_METRICS[2], TREND.steps.find((s) => s.n === 5)!.points.played.delta)} chapters a run.`)
-    expect(t.mood).toBe('No step has lifted mood per person yet: 0 of 5.')
-    expect(t.verdict).toBe('Better under its own rule: 0 of 5 steps. Post hoc, rule v3 would call 5th Better, for information only.')
-    expect(t.guard).toMatch(/73% at 20 seeds but only 8% at 60/)
+    const d5 = (id: string) => fmtDelta(TREND_METRICS[2], TREND.steps.find((s) => s.id === id)!.points.played.delta)
+    expect(t.retention).toBe(`5th raised chapters played: more in ${f['step.5.played.better']} of 20 seeds, ${d5('series-b-iteration-5')} chapters a run; 5th, attempt 2 raised chapters played: more in ${f['step.5b.played.better']} of 20 seeds, ${d5('series-b-iteration-5b')} chapters a run.`)
+    expect(t.mood).toBe('No step has lifted mood per person yet: 0 of 6.')
+    expect(t.verdict).toBe('Better under its own rule: 1 of 6 steps. Post hoc, rule v3 would call 5th Better, for information only.')
+    expect(t.guard).toMatch(/82% at 20 seeds and 92% at 60; counted, it passed in 73% and 8%/)
     expect(t.practices).toMatch(/26% of later picks against 13% by chance \(100 seeds\)/)
   })
 
   it('the needs are the newest run’s, the cards the Next tab puts on top', () => {
     const src = needsSource()!
     expect(src.id).toBe(ITERATIONS[0].id)
-    const d = runs.get(iterationN(src.id))!
+    const d = runs.get(stepKey(src.id))!
     const n = needsDigest(d, src.id)
     const f = toBuild(featureNeeds(d).needs)
     const u = uiNeeds(d).needs

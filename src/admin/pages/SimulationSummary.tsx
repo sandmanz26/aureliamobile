@@ -8,7 +8,7 @@ import { SIM_H3, SIM_LABEL, VERDICT_PILL } from './simulationUi'
 import { VERDICT_TEXT, type Mark } from '../data/simulation/verdict'
 import { fmtDelta, fmtValue } from '../data/simulation/trend'
 import {
-  MOOD, NEXT_STATUS_TEXT, OPEN_DECISIONS, PLAYED, findings, glance, maxDelta, needsDigest, needsSource, nextDigest, seriesRows,
+  MOOD, NEXT_STATUS_TEXT, OPEN_DECISIONS, PLAYED, findings, glance, maxDelta, needsDigest, needsSource, nextDigest, seriesRows, stepKey, stepShort,
   type FindingIcon, type NeedsDigest, type SeriesRow,
 } from '../data/simulation/progressSummary'
 import type { PriorityLevel, NeedStatus } from '../data/simulation/featureNeeds'
@@ -91,8 +91,8 @@ function SeriesList() {
   return (
     <ol aria-label="Iterations, oldest first" className="flex min-w-0 flex-col">
       {ROWS.map((r, i) => (
-        <li key={r.id} data-sim-summary-row={r.n} data-verdict={r.verdict ?? 'baseline'} className={`grid min-w-0 grid-cols-[36px_minmax(0,1fr)] gap-x-10 py-10 ${i ? 'border-t border-adm-line' : ''}`}>
-          <span className={`mt-2 inline-flex h-24 w-32 items-center justify-center rounded-full text-11 font-bold tabular-nums ${i === ROWS.length - 1 ? GOLD : 'bg-adm-hover text-adm-ink'}`}>{r.short}</span>
+        <li key={r.id} data-sim-summary-row={stepKey(r.id)} data-verdict={r.verdict ?? 'baseline'} className={`grid min-w-0 grid-cols-[36px_minmax(0,1fr)] gap-x-10 py-10 ${i ? 'border-t border-adm-line' : ''}`}>
+          <span className={`mt-2 inline-flex h-24 min-w-32 items-center justify-center rounded-full px-2 text-11 font-bold tabular-nums ${i === ROWS.length - 1 ? GOLD : 'bg-adm-hover text-adm-ink'}`} title={r.short}>{stepShort(r.id)}</span>
           <div className="flex min-w-0 flex-col gap-4">
             <div className="flex min-w-0 flex-wrap items-start gap-x-10 gap-y-4">
               <p className="min-w-0 flex-1 basis-[220px] text-13 font-medium leading-[1.45] text-adm-ink">{r.changed}</p>
@@ -102,7 +102,8 @@ function SeriesList() {
                 ) : (
                   <>
                     <span className={`rounded-full px-8 py-1 text-11 font-semibold ${VERDICT_PILL[r.verdict!]}`} data-sim-summary-verdict>{VERDICT_TEXT[r.verdict!]}</span>
-                    <span className="text-11 text-adm-muted" data-sim-summary-rule={r.rule}>rule v{r.rule}</span>
+                    <span className="text-11 text-adm-muted" data-sim-summary-rule={r.amendment ?? r.rule}>rule v{r.amendment ?? r.rule}</span>
+                    {r.attempt && <span className="text-11 text-adm-muted" data-sim-summary-attempt={r.attempt}>attempt {r.attempt}</span>}
                   </>
                 )}
                 {r.underpowered && (
@@ -127,6 +128,16 @@ function SeriesList() {
                 <InfoTip label={`${r.short}: post hoc rule v3`}>
                   <span className="block">Rule v3 (mood and retention) was written after this result was seen, so this line never counts; the verdict stays {VERDICT_TEXT[r.verdict!]} by rule v{r.rule}.</span>
                   {r.postHoc.checks.map((c) => <span key={c.id} className="mt-2 block tabular-nums">{c.id === 'played' ? 'retention' : c.id === 'care' ? 'safety pauses' : c.id === 'end' ? 'end outcome' : 'mood'}: better in {c.better}, worse in {c.worse} of {c.n} · p {c.p}</span>)}
+                </InfoTip>
+              </p>
+            )}
+            {r.postHoc31 && (
+              <p className="flex flex-wrap items-center gap-x-6 text-11 text-adm-muted" data-sim-summary-posthoc31={r.postHoc31.verdict}>
+                <FlaskConical size={11} aria-hidden="true" className="shrink-0" />
+                <span>Post hoc, for information: rule v3.1 would say <b className="font-semibold text-adm-ink-2">{VERDICT_TEXT[r.postHoc31.verdict]}</b></span>
+                <InfoTip label={`${r.short}: post hoc rule v3.1`}>
+                  <span className="block">Rule v3.1 reads the safety-pause guard as pauses per chapter played (decided 2026-12-20, J438), after this result was seen, so this line never counts; the verdict stays {VERDICT_TEXT[r.verdict!]} by rule v{r.rule}.</span>
+                  {r.postHoc31.checks.map((c) => <span key={c.id} className="mt-2 block tabular-nums">{c.id === 'played' ? 'retention' : c.id === 'care' ? 'safety pauses per chapter' : c.id === 'end' ? 'end outcome' : 'mood'}: better in {c.better}, worse in {c.worse} of {c.n} · p {c.p}</span>)}
                 </InfoTip>
               </p>
             )}

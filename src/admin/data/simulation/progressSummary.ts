@@ -1,6 +1,7 @@
 import { ITERATIONS, type IterationEntry, type SimData } from './simulation'
 import { ordinal } from './iterationCompare'
 import { POST_HOC_V3, ruleVersionFor, type CheckId, type Verdict } from './verdict'
+import POWER31_FILE from './seriesB-power31.json'
 import { TREND, TREND_METRICS, fmtDelta, type TrendMetric, type TrendPoint } from './trend'
 import { MECHANISM_POWER } from './mechanismPower'
 import { LEARNER, POWER3 } from './power'
@@ -8,6 +9,8 @@ import { nextFor, type PlanItem } from './nextIteration'
 import { featureNeeds, levelOf, onTop, toBuild, type NeedStatus, type PriorityLevel } from './featureNeeds'
 import { uiNeeds } from './uiNeeds'
 import SUMMARY_FILE from './seriesB-summary.json'
+
+const POWER31_UNDER = (POWER31_FILE as { underpowered: boolean }).underpowered
 
 /**
  * Simulation Board → Progress summary (J437 / U330). The product owner: "add one button in the header to see a progress
@@ -25,11 +28,15 @@ import SUMMARY_FILE from './seriesB-summary.json'
 
 /* ------------------------------------------------------------ the series, one row per iteration */
 
-export const iterationN = (id: string) => Number(id.match(/(\d+)$/)?.[1] ?? 1)
+export const iterationN = (id: string) => Number(id.match(/(\d+)b?$/)?.[1] ?? 1)
+/** J438: the attempt an id names ('series-b-iteration-5b' is the 5th's attempt 2), else 1. */
+export const attemptOf = (id: string) => (/\d+b$/.test(id) ? 2 : 1)
+/** The key a step's facts are cited by: '5' for the 5th, '5b' for its attempt 2. */
+export const stepKey = (id: string) => id.match(/(\d+b?)$/)?.[1] ?? '1'
 
 export interface PostHocCheck { id: CheckId; better: number; worse: number; n: number; p: number }
-export interface PostHocLine { id: string; n: number; rule: 3; verdict: Verdict; checks: PostHocCheck[] }
-export interface SummaryFile { postHoc: PostHocLine[] }
+export interface PostHocLine { id: string; n: number; rule: 3; verdict: Verdict; checks: PostHocCheck[]; /** J438: '3.1' for the rate guard. */ amendment?: '3.1' }
+export interface SummaryFile { postHoc: PostHocLine[]; /** J438: the same lines under rule v3.1 (the rate guard). */ postHoc31?: PostHocLine[] }
 /** The snapshot of the post-hoc rule v3 lines (5th and 6th only, pre-registered); tested against the runs. */
 export const SUMMARY = SUMMARY_FILE as SummaryFile
 
@@ -52,6 +59,11 @@ export interface SeriesRow {
   played?: TrendPoint
   /** Rule v3 read after the fact: shown for information, never as the verdict. */
   postHoc?: PostHocLine
+  /** J438: rule v3.1 (the rate guard) read after the fact, for information. */
+  postHoc31?: PostHocLine
+  /** J438: the attempt (2 for the 5th's attempt 2) and the amendment its rule carries. */
+  attempt?: number
+  amendment?: '3.1'
   /** Its own mechanism's power check said underpowered. */
   underpowered: boolean
 }
@@ -68,19 +80,27 @@ export function seriesRows(its: IterationEntry[] = ITERATIONS): SeriesRow[] {
     const n = iterationN(it.id)
     const s = TREND.steps.find((x) => x.id === it.id)
     const ph = SUMMARY.postHoc.find((x) => x.id === it.id)
+    const ph31 = SUMMARY.postHoc31?.find((x) => x.id === it.id)
+    const att = attemptOf(it.id)
     return {
       id: it.id,
       n,
-      short: ordinal(n),
+      short: att > 1 ? `${ordinal(n)}, attempt ${att}` : ordinal(n),
       changed: changedLine(it),
       ran: it.ran.split(' · ')[0],
       baseline: !!it.changes.baseline,
-      ...(s ? { against: ordinal(iterationN(s.baseline)), verdict: s.verdict, rule: ruleVersionFor(n), mood: s.points.mood, played: s.points.played } : {}),
+      ...(s ? { against: ordinal(iterationN(s.baseline)), verdict: s.verdict, rule: s.rule ? 3 : ruleVersionFor(n), mood: s.points.mood, played: s.points.played } : {}),
+      ...(s?.rule === 'v3.1' ? { amendment: '3.1' as const } : {}),
+      ...(att > 1 ? { attempt: att } : {}),
       ...(ph ? { postHoc: ph } : {}),
-      underpowered: !!MECHANISM_POWER.find((m) => m.it === n)?.file.underpowered,
+      ...(ph31 ? { postHoc31: ph31 } : {}),
+      // J438: an attempt 2 has its own power check (rule v3.1, seriesB-power31.json), not its first attempt's.
+      underpowered: att > 1 ? POWER31_UNDER : !!MECHANISM_POWER.find((m) => m.it === n)?.file.underpowered,
     }
   })
 }
+/** The compact label for a narrow column or badge: "5th·2" for the 5th's attempt 2. */
+export const stepShort = (id: string) => `${ordinal(iterationN(id))}${attemptOf(id) > 1 ? `·${attemptOf(id)}` : ''}`
 
 export const MOOD: TrendMetric = TREND_METRICS.find((m) => m.id === 'mood')!
 export const PLAYED: TrendMetric = TREND_METRICS.find((m) => m.id === 'played')!
@@ -92,7 +112,7 @@ export const maxDelta = (rows: SeriesRow[], k: 'mood' | 'played') => Math.max(..
 export interface Glance { iterations: number; steps: number; better: number; next: number; nextRule: 2 | 3 }
 export function glance(rows: SeriesRow[] = seriesRows()): Glance {
   const steps = rows.filter((r) => !r.baseline)
-  const next = Math.max(...rows.map((r) => r.n)) + 1
+  const next = Math.max(...rows.map((r) => r.n)) + 1 // an attempt shares its iteration's number
   return { iterations: rows.length, steps: steps.length, better: steps.filter((r) => r.verdict === 'better').length, next, nextRule: ruleVersionFor(next) }
 }
 
@@ -104,6 +124,8 @@ export interface Cite { key: string; value: number }
 export interface Finding { id: string; icon: FindingIcon; text: string; tip: string; cites: Cite[] }
 
 const pct = (x: number) => Math.round(x * 100)
+/** J438: rule v3.1's power reading (the rate guard). */
+const POWER31 = POWER31_FILE as { corrected: Record<string, Record<string, { improved: number }>>; adopted: number; underpowered: boolean }
 const absDelta = (m: TrendMetric, x: number) => Number(fmtDelta(m, x).replace(/[^\d.]/g, ''))
 
 /**
@@ -130,11 +152,12 @@ export function findings(rows: SeriesRow[] = seriesRows()): Finding[] {
   const ret = steps.filter((r) => r.played?.mark === 'up')
   if (ret.length) {
     const parts = ret.map((r) => `${r.short} raised chapters played: more in ${r.played!.better} of ${r.played!.n} seeds, ${fmtDelta(PLAYED, r.played!.delta)} chapters a run`)
+    const k = (r: SeriesRow) => stepKey(r.id)
     out.push({
       id: 'retention', icon: 'retention',
       text: `${parts.join('; ')}.`,
       tip: 'Chapters played by all 10 people, paired by seed (new − previous). A clear move is more seeds one way with a sign test p < 0.05.',
-      cites: ret.flatMap((r) => [{ key: `iteration.${r.n}`, value: r.n }, { key: `step.${r.n}.played.better`, value: r.played!.better }, { key: `step.${r.n}.played.n`, value: r.played!.n }, { key: `step.${r.n}.played.delta`, value: absDelta(PLAYED, r.played!.delta) }]),
+      cites: ret.flatMap((r) => [{ key: `iteration.${r.n}`, value: r.n }, ...(r.attempt ? [{ key: `attempt.${r.attempt}`, value: r.attempt }] : []), { key: `step.${k(r)}.played.better`, value: r.played!.better }, { key: `step.${k(r)}.played.n`, value: r.played!.n }, { key: `step.${k(r)}.played.delta`, value: absDelta(PLAYED, r.played!.delta) }]),
     })
   }
 
@@ -153,18 +176,19 @@ export function findings(rows: SeriesRow[] = seriesRows()): Finding[] {
   out.push({
     id: 'verdict', icon: 'verdict',
     text: `Better under its own rule: ${better} of ${steps.length} steps.${phBetter.length ? ` Post hoc, rule v3 would call ${phBetter.map((r) => r.short).join(' and ')} Better, for information only.` : ''}`,
-    tip: 'Each step is judged by the rule pre-registered before it ran: rule v2 for 2nd to 6th (mood decides), rule v3 from 7th (mood and retention). A rule written after a result was seen can never change that result.',
+    tip: 'Each step is judged by the rule pre-registered before it ran: rule v2 for 2nd to 6th (mood decides); the 5th’s attempt 2 and every later iteration by rule v3.1 (mood and retention, safety pauses as a rate). A rule written after a result was seen can never change that result.',
     cites: [stepCite, { key: 'steps.better', value: better }, ...(phBetter.length ? [{ key: 'rule.3', value: 3 }] : []), ...phBetter.flatMap((r) => [{ key: `iteration.${r.n}`, value: r.n }, { key: `posthoc.${r.n}.better`, value: 1 }])],
   })
 
-  // 4 · Rule v3's safety-pause guard holds back retention gains (O81).
-  const r20 = POWER3.corrected['20']?.['ret0.1'], r60 = POWER3.corrected['60']?.['ret0.1']
-  if (POWER3.underpowered && r20 && r60 && r60.improved < r20.improved) {
+  // 4 · The safety-pause guard (O81, decided 20 Dec 2026: a rate per chapter played, rule v3.1).
+  const c20 = POWER3.corrected['20']?.['ret0.1'], c60 = POWER3.corrected['60']?.['ret0.1']
+  const q20 = POWER31.corrected['20']?.['ret0.1'], q60 = POWER31.corrected['60']?.['ret0.1']
+  if (c20 && c60 && q20 && q60) {
     out.push({
       id: 'guard', icon: 'guard',
-      text: `Rule v3 holds back retention gains: a 5th-like gain passes in ${pct(r20.improved)}% at 20 seeds but only ${pct(r60.improved)}% at 60, because safety pauses are counted, not rated.`,
-      tip: 'Rule v3’s power check on 400 fresh seeds: people who keep playing meet the referral rule more often, so the count of safety pauses rises and its guard reads that as harm. Count or rate is an open decision.',
-      cites: [{ key: 'rule.3', value: 3 }, { key: 'iteration.5', value: 5 }, { key: 'power3.20.ret0.1.improved%', value: pct(r20.improved) }, { key: 'power3.seeds.20', value: 20 }, { key: 'power3.60.ret0.1.improved%', value: pct(r60.improved) }, { key: 'power3.seeds.60', value: 60 }],
+      text: `With safety pauses read as a rate (rule v3.1), a 5th-like retention gain passes in ${pct(q20.improved)}% at 20 seeds and ${pct(q60.improved)}% at 60; counted, it passed in ${pct(c20.improved)}% and ${pct(c60.improved)}%.`,
+      tip: 'Rule v3’s power check on 400 fresh seeds, read twice: people who keep playing meet the referral rule more often, so a count of safety pauses rose with retention and its guard read that as harm. The rate (O81, decided 20 Dec 2026; the clinical lead to confirm) still guards that each chapter is not riskier; the null and the harm arms are unchanged.',
+      cites: [{ key: 'rule.3.1', value: 3.1 }, { key: 'iteration.5', value: 5 }, { key: 'power31.20.ret0.1.improved%', value: pct(q20.improved) }, { key: 'power3.seeds.20', value: 20 }, { key: 'power31.60.ret0.1.improved%', value: pct(q60.improved) }, { key: 'power3.seeds.60', value: 60 }, { key: 'power3.20.ret0.1.improved%', value: pct(c20.improved) }, { key: 'power3.60.ret0.1.improved%', value: pct(c60.improved) }],
     })
   }
 
@@ -217,7 +241,7 @@ export const needsSource = (its: IterationEntry[] = ITERATIONS) => its.find((x) 
  */
 export interface OpenDecision { id: string; title: string; why: string; owner: string }
 export const OPEN_DECISIONS: OpenDecision[] = [
-  { id: 'O81', title: 'Safety pauses: a count or a rate', why: 'Rule v3 counts pauses, so more people playing means more pauses and its guard holds back retention gains. Keep the count, or amend to pauses per chapter played with a fresh power check, before 7th.', owner: 'Product owner + clinical lead' },
+  // O81 (safety pauses: a count or a rate) was decided 20 Dec 2026 (J438): a rate per chapter played, rule v3.1.
   { id: 'O79', title: 'Clinical review before real check-ins', why: 'The safety words, Get help now, the stop rules and the face and word check-in question are reviewed before the pilot goes live.', owner: 'Clinical lead' },
   { id: 'O82', title: 'Retention in the pilot', why: 'Choose the window (for example chapters played in the first 21 days) and whether a chapter offered and missed, and a safety pause, are logged, so real data reads like the board.', owner: 'Product owner' },
   { id: 'O78', title: 'Pilot recruiting and go-live', why: 'Who is invited, the batch size and the start date. Real check-ins answer what the simulator cannot.', owner: 'Product owner + business owner' },
@@ -237,14 +261,15 @@ export interface NextDigest { n: number; short: string; status: NextStatus; rule
 
 export function nextDigest(its: IterationEntry[] = ITERATIONS): NextDigest {
   const latest = its[0]
-  const n = iterationN(latest.id) + 1
+  // J438: an attempt (5th, attempt 2) shares its iteration's number, so the next is after the highest number.
+  const n = Math.max(...its.map((x) => iterationN(x.id))) + 1
   const spec = nextFor(latest.id)
   const rule = ruleVersionFor(n)
   const status: NextStatus = spec.ran ? 'ran' : PREREGISTERED.some((p) => p.n === n) ? 'pre-registered' : 'not-planned'
   return {
     n, short: ordinal(n), status, rule,
-    ruleUnderpowered: rule === 3 && POWER3.underpowered,
-    adopted: POWER3.adopted,
+    ruleUnderpowered: rule === 3 && POWER31.underpowered,
+    adopted: POWER31.adopted,
     plan: spec.plan.map(({ id, kind, title, short, when }) => ({ id, kind, title, short, when })),
     tip: spec.planTip,
   }

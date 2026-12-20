@@ -56,6 +56,7 @@ export function hooks({ pace = false, oneADay = false, zeroPace = false } = {}) 
         const busy = routine?.busy ?? null
         if (!busy) return
         let n = 0
+        const movedDays = new Set()
         for (const r of rec.reminders) {
           const m = /sent at (\d{1,2}):(\d{2}), day (\d+)\)$/.exec(r.text)
           if (!m) continue
@@ -71,9 +72,15 @@ export function hooks({ pace = false, oneADay = false, zeroPace = false } = {}) 
           // Words that fit the new hour: before a night shift, not "before you sleep" (a way back keeps its own words).
           if (overnight && r.kind !== 'wayback') r.text = r.text.replace(/^.*?(?=\s*\(sent at)/, BEFORE_SHIFT[(rec.n + n) % BEFORE_SHIFT.length])
           r.paced = { from: hhmm(at), to: hhmm(to), busy: busy.label }
+          if (overnight) movedDays.add(day)
           n++
         }
         if (n) rec.paced = n
+        // Read of the run (J438, words only, outcome-identical; amendment 2): a chapter played from a reminder moved before
+        // a night shift no longer carries "After your shift" in its name; the name drops the time of day ("3 min rest"),
+        // true both when it was offered after one shift and when it was played before the next.
+        const last = rec.play?.attempts?.[rec.play.attempts.length - 1]
+        if (rec.play?.ok && last && movedDays.has(last.day) && typeof rec.label === 'string') rec.label = rec.label.replace(/^After your shift · /, '')
       },
     } },
   }

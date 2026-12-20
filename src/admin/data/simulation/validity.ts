@@ -6,9 +6,9 @@
  */
 export const VALIDITY = {
   date: '20 Dec 2026',
-  checked: 'reproducibility, pairing, independence, metrics, the verdict rule, persona and AI text, feature needs, records; since J423 the naturalness of every phone thread; since J430 the pre-registration order, the frozen engine, the assumption registry, rule version 2, the power adoption and the learner test; since J434 rule version 3 (constants, the post-hoc lines for 5th and 6th, its power adoption, its pre-registration order)',
+  checked: 'reproducibility, pairing, independence, metrics, the verdict rule, persona and AI text, feature needs, records; since J423 the naturalness of every phone thread; since J430 the pre-registration order, the frozen engine, the assumption registry, rule version 2, the power adoption and the learner test; since J434 rule version 3 (constants, the post-hoc lines for 5th and 6th, its power adoption, its pre-registration order); since J438 rule version 3.1 (the 5th’s attempt 2 judged by it, its fresh seeds, the post-hoc v3.1 lines for 5th and 6th, two hand-made rate cases, its power adoption, its pre-registration order read from each run’s own record)',
   /** audit.json's summary. */
-  automated: { checks: 231, pass: 231, fail: 0 },
+  automated: { checks: 238, pass: 238, fail: 0 },
   /** The page against the data (series-b/audit/page-probe.mjs). */
   page: { numbers: 256, match: 256 },
   /** Defects found and fixed (each with before → after in the audit file): D1–D6 in J422, O2–O4 closed by J423. */

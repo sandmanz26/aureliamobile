@@ -1,6 +1,7 @@
 import raw from './seriesB-power.json'
 import learnerRaw from './seriesB-learner.json'
 import raw3 from './seriesB-power3.json'
+import raw31 from './seriesB-power31.json'
 
 /**
  * Simulation Board: does the iteration method work? The power check (docs/simulation/board/series-b/power/power.mjs)
@@ -134,6 +135,8 @@ export interface Power3File {
   effect: Record<string, Record<string, number>>
 }
 export const POWER3 = raw3 as Power3File
+/** J438: the same planted changes under rule v3.1 (the pause guard as a rate per chapter played); the count reading stays in POWER3. */
+export const POWER31 = raw31 as unknown as Power3File & { countReading: { adopted: number; underpowered: boolean } }
 export const ARM3_ORDER = ['null', 'ret0.1', 'ret0.2', 'mood0.1', 'mood0.25', 'ret0.2-harm0.1', 'ret0.3-harm0.25'] as const
 export type Arm3Key = (typeof ARM3_ORDER)[number]
 export const ARM3_LABEL: Record<Arm3Key, string> = {
@@ -160,6 +163,13 @@ export function meetsBar3(k: Arm3Key, x: Power3Rates): boolean | null {
   return b === 'null' ? x.improved <= 0.05 && x.flaggedWorse <= 0.1 : b === 'found' ? x.improved >= 0.8 : b === 'never' ? x.improved <= 0.05 : null
 }
 /** One line for the verdict's ⓘ and Loop & math: rule v3 at 20 seeds (the count every iteration so far ran). */
+/** J438: the power line for rule v3.1 (the rate guard), with the count reading beside it. */
+export function power31Line(n = 20): string {
+  const r = POWER31.corrected[String(n)]
+  const c = POWER3.corrected[String(n)]
+  return `Rule v3.1 on planted changes (${POWER31.seedsTotal} fresh seeds), at ${n} seeds: a retention gain like 5th’s called better ${pc(r['ret0.1'].improved)} (with the pause guard as a count, rule v3: ${pc(c['ret0.1'].improved)}), a mood gain (+0.25) ${pc(r['mood0.25'].improved)}, a retention gain bought with worse mood ${pc(Math.max(r['ret0.2-harm0.1'].improved, r['ret0.3-harm0.25'].improved))}, no change ${pc(r.null.improved)}.${POWER31.underpowered ? ' Underpowered.' : ` Every pre-registered bar met at ${POWER31.adopted} seeds.`}`
+}
+
 export function power3Line(n = 20): string {
   const r = POWER3.corrected[String(n)]
   return `Rule v3 on planted changes (${POWER3.seedsTotal} fresh seeds), at ${n} seeds: a retention gain like 5th’s called better ${pc(r['ret0.1'].improved)}, a mood gain (+0.25) ${pc(r['mood0.25'].improved)}, a retention gain bought with worse mood ${pc(Math.max(r['ret0.2-harm0.1'].improved, r['ret0.3-harm0.25'].improved))}, no change ${pc(r.null.improved)}. Safety pauses rise with more people playing, so the pause guard holds back ${pc(r['ret0.1'].guardWorse)} of the retention gains at ${n} seeds and more with more seeds.${POWER3.underpowered ? ` No seed count met the pre-registered bar: underpowered (adopted ${POWER3.adopted}, as pre-registered).` : ''}`

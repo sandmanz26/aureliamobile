@@ -1,4 +1,4 @@
-import { GROUPS, COST_SCOPE, RULE, RULE3, judgeFor, markOf, pairsOf, tally, type Mark, type Verdict } from './verdict'
+import { GROUPS, COST_SCOPE, RULE, RULE3, judge3, judgeFor, markOf, pairsOf, tally, type Mark, type Verdict } from './verdict'
 import type { IterationRun, Reality } from './iterationCompare'
 import TREND_FILE from './seriesB-trend.json'
 
@@ -54,6 +54,9 @@ export interface TrendStep {
   seeds: number
   verdict: Verdict
   points: Record<TrendMetricId, TrendPoint>
+  /** J438: the rule an attempt named ('v3.1' for 5th, attempt 2), and the attempt. */
+  rule?: 'v3' | 'v3.1'
+  attempt?: number
 }
 export interface TrendFile { baseline: string; steps: TrendStep[] }
 
@@ -77,8 +80,10 @@ export function trendStep(id: string, n: number, run: IterationRun): TrendStep {
       better: t.better, worse: t.worse, same: t.same, n: t.n, p: t.p, mark: markOf(t),
     }
   }
-  // J434: each step is judged by its own pre-registered rule (2nd to 6th: v2; from 7th: v3).
-  return { id, n, baseline: run.baseline, reality, seeds: run.seeds.rows.length, verdict: judgeFor(n, pairs).verdict, points }
+  // J434: each step is judged by its own pre-registered rule (2nd to 6th: v2; from 7th: v3). J438: an attempt that names
+  // its rule (5th, attempt 2: rule v3.1, the rate guard) is judged by it.
+  const verdict = run.rule ? judge3(pairs, RULE3.p, run.rule.careGuard).verdict : judgeFor(n, pairs).verdict
+  return { id, n, baseline: run.baseline, reality, seeds: run.seeds.rows.length, verdict, points, ...(run.rule ? { rule: run.rule.careGuard === 'rate' ? 'v3.1' : 'v3', attempt: run.rule.attempt } : {}) }
 }
 
 /** The header's data (snapshot of `trendStep` over 2nd … 6th, oldest first; tested against the runs). */
