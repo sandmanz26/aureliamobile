@@ -77,16 +77,15 @@ function shown(ps) {
     let t0 = null, tPlay = null
     for (const c of p.chapters) {
       const steps = TT.withBuilds(c, SIM.thread(p, c))
-      const st = TL.stampChapter(p, c, steps)
+      const st = tPlay === null ? TL.stampChapter(p, c, steps) : null
       steps.forEach((s, i) => {
         if (s.k === 'ai' || s.k === 'steer') ai++
         if (s.k === 'user' && !s.part) user++
-        if (!st[i]) return
+        if (!st || !st[i]) return
         const a = (st[i].day - 1) * 1440 + st[i].at
         if (t0 === null && (s.k === 'ai' || s.k === 'user')) t0 = a
         if (tPlay === null && s.k === 'player') tPlay = a
       })
-      if (tPlay !== null) break
     }
     if (t0 !== null && tPlay !== null) firsts.push(tPlay - t0)
   }

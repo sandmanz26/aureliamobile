@@ -21,6 +21,11 @@ export const CLASH_LIFT = 0.1
 export const NEXT_DAY = 1
 /** The minute after a busy window a moved reminder is sent. */
 export const AFTER_BUSY = 5
+/** What a reminder moved to before a night shift says (natural-conversation skill: C7, C11; no evening or sleep words). */
+export const BEFORE_SHIFT = [
+  'Before your shift, if you want it.', 'A short one before work, if it suits.', 'Before you head in, if you like.',
+  'Something short before the shift, only if you want.', 'Before work, whenever suits.', 'If there’s a minute before your shift.',
+]
 
 const hhmm = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
 const inBusy = (busy, at) => !!busy && (busy.from <= busy.to ? at >= busy.from && at < busy.to : at >= busy.from || at < busy.to)
@@ -63,6 +68,8 @@ export function hooks({ pace = false, oneADay = false, zeroPace = false } = {}) 
           const to = overnight ? (busy.from - AFTER_BUSY + 1440) % 1440 : (busy.to + AFTER_BUSY) % 1440
           const day = Number(m[3])
           r.text = r.text.replace(/\(sent at [\d:]+, day \d+\)$/, `(sent at ${hhmm(to)}, day ${day})`)
+          // Words that fit the new hour: before a night shift, not "before you sleep" (a way back keeps its own words).
+          if (overnight && r.kind !== 'wayback') r.text = r.text.replace(/^.*?(?=\s*\(sent at)/, BEFORE_SHIFT[(rec.n + n) % BEFORE_SHIFT.length])
           r.paced = { from: hhmm(at), to: hhmm(to), busy: busy.label }
           n++
         }
