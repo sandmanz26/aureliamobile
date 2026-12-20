@@ -1,7 +1,7 @@
 {
  "summary": {
-  "checks": 218,
-  "pass": 218,
+  "checks": 231,
+  "pass": 231,
   "fail": 0
  },
  "checks": [
@@ -943,6 +943,72 @@
   },
   {
    "area": "5 Verdict",
+   "name": "rule v3 constants equal its pre-registration (version, alpha, mood margin, applies from 7th)",
+   "ok": true,
+   "detail": "v3, α 0.05, margin 0.05, from 7"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "iterations 1st to 6th are judged by rule v2 (not re-judged); 7th on by rule v3",
+   "ok": true,
+   "detail": "ruleVersionFor and iterationVerdict"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 2: no post-hoc rule v3 line (pre-registered for 5th and 6th only)",
+   "ok": true,
+   "detail": "none"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 3: no post-hoc rule v3 line (pre-registered for 5th and 6th only)",
+   "ok": true,
+   "detail": "none"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 4: no post-hoc rule v3 line (pre-registered for 5th and 6th only)",
+   "ok": true,
+   "detail": "none"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 5: post-hoc rule v3 line (for information, not the verdict) recomputed independently",
+   "ok": true,
+   "detail": "better vs better"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 6: post-hoc rule v3 line (for information, not the verdict) recomputed independently",
+   "ok": true,
+   "detail": "not-better vs not-better"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "rule v3 on six hand-made cases: board = independent (better, mixed, mixed, mixed, worse, same)",
+   "ok": true,
+   "detail": "retention up, mood held: better/better; retention up, mood drifts below the margin: mixed/mixed; mood up, retention down: mixed/mixed; retention up, more pauses: mixed/mixed; mood down: worse/worse; nothing moves: same/same"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "rule v3 power: adopted 200 seeds, underpowered, by the pre-registered rule",
+   "ok": true,
+   "detail": "qualified {\"20\":false,\"30\":false,\"40\":false,\"50\":false,\"60\":false,\"80\":false,\"100\":false,\"200\":false}"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "rule v3 power: every pre-registered arm ran, on fresh seeds pwv3-001 … pwv3-400, hooks inert on every seed",
+   "ok": true,
+   "detail": "null, ret0.1, ret0.2, mood0.1, mood0.25, ret0.2-harm0.1, ret0.3-harm0.25; inert 400, paired 2800"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "rule v3 power: read by the board unchanged",
+   "ok": true,
+   "detail": "POWER3"
+  },
+  {
+   "area": "5 Verdict",
    "name": "power: file present and read by the board",
    "ok": true,
    "detail": "generated, preregistered, base, arms, target, seedsTotal, seeds, resamples, ns, pairedChecks, helped, goldIds, rule, ruleVersion, alpha, adoption, corrected, blocks20, qualified, adopted, underpowered, effect"
@@ -1129,6 +1195,12 @@
   },
   {
    "area": "8 Records",
+   "name": "J434 post hoc (not the verdict): rule v3 would call 5th Better (mood 7 / 6, retention 13 / 0) and 6th Not better",
+   "ok": true,
+   "detail": "5th better, 6th not-better"
+  },
+  {
+   "area": "8 Records",
    "name": "HANDOFF §4.8: 6th vs 5th as our rules are Not better (mood 1 / 2, end 1 / 0, played 2 / 1)",
    "ok": true,
    "detail": "not-better mood 1/2, end 1/0, played 2/1"
@@ -1153,9 +1225,15 @@
   },
   {
    "area": "9 Pre-registration",
-   "name": "assumptions: the code equals ASSUMPTIONS.json (A-resp, A-card, A-life, A-voice, L-v1)",
+   "name": "assumptions and decisions: the code equals ASSUMPTIONS.json (A-resp, A-card, A-life, A-voice, L-v1; D-rule-v3)",
    "ok": true,
    "detail": "registry.mjs --check"
+  },
+  {
+   "area": "9 Pre-registration",
+   "name": "rule v3: pre-registration (J434-rule-v3.json) committed before its power check",
+   "ok": true,
+   "detail": "prereg committed; power after"
   },
   {
    "area": "9 Pre-registration",

@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { TREND, TREND_METRICS, fmtDelta, trendStep, type TrendFile } from './trend'
+import { TREND, TREND_METRICS, fmtDelta, trendStep, type TrendFile, type TrendMetricId } from './trend'
 import { GROUPS, iterationVerdict, pairsOf, tally, markOf } from './verdict'
 import { ITERATIONS, type SimData } from './simulation'
 
@@ -41,7 +41,7 @@ describe('Simulation Board header trend (J433)', () => {
       const s = TREND.steps.find((x) => x.id === r.id)!
       const v = iterationVerdict(r.run)
       for (const c of v.judgement.checks) {
-        const p = s.points[c.id]
+        const p = s.points[c.id as TrendMetricId]
         expect([p.better, p.worse, p.same, p.n, p.p]).toEqual([c.t.better, c.t.worse, c.t.same, c.t.n, c.t.p])
       }
       const chipMetrics = v.groups.flatMap((g) => g.metrics)

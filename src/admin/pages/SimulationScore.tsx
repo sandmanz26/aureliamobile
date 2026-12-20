@@ -36,7 +36,8 @@ import type { LoopResult } from '../data/simulation/predictionLoop'
 import { MODEL_PER_CHAPTER, MODEL_PER_FLIP, costSummary, goalByPerson, overallIdeas, sessionMap, signed, usd, type LogRow, type ScoredMoment } from '../data/simulation/sessionScore'
 import { hasModule, type IterationEntry, type Persona, type SimData } from '../data/simulation/simulation'
 import { nextCounts, nextThen, uiNeeds } from '../data/simulation/uiNeeds'
-import { COST_SCOPE, RULE } from '../data/simulation/verdict'
+import { COST_SCOPE, RULE, RULE3, ruleOf } from '../data/simulation/verdict'
+import { POWER3 } from '../data/simulation/power'
 import { InfoTip } from './SimulationInfoTip'
 import { NextFeatures, NextUiNeeds, PriorityTip } from './SimulationNeeds'
 import { MetricMark, Mod } from './SimulationRegistry'
@@ -339,6 +340,8 @@ export function NextIteration({ d, r, it, lead, extra }: { d: SimData; r: LoopRe
   const steps = spec.plan.filter((x) => !(pilot && x.id === 'pilot'))
   const shown = steps.slice(0, 3), later = steps.slice(3)
   const guesses = after ? `what comes ${spec.target.charAt(0).toLowerCase()}${spec.target.slice(1)}` : spec.target
+  // J434: the next iteration is judged by the rule it will be pre-registered under (from 7th: rule v3).
+  const nextRule = ruleOf((d.iteration?.n ?? 1) + 1)
   return (
     <div className={SIM_TAB} data-sim-next={spec.target}>
       <p className="flex min-w-0 items-start gap-12 rounded-12 bg-adm-brand-soft px-16 py-14 text-[16px] leading-[1.45] text-adm-ink" data-sim-next-summary>
@@ -366,8 +369,13 @@ export function NextIteration({ d, r, it, lead, extra }: { d: SimData; r: LoopRe
 
       <SimSection id="next-know" icon={CircleCheck} title="How we’ll know" label="How we’ll know">
         <p className="flex min-w-0 items-start gap-10 text-13 leading-[1.5] text-adm-ink-2"><Scale size={14} aria-hidden="true" className="mt-3 shrink-0 text-adm-muted" />
-          <span>Same 10 people and 20 seeds, compared with the iteration before. <InfoTip label="The verdict rule">Same 10 made-up people, the same 20 seeds, plans and rules; the previous iteration is the control, so only the change differs. The verdict says better, worse, mixed or the same: {RULE.text} “Worse” needs the same evidence as “better”. See Results → Verdict vs previous.</InfoTip></span>
+          <span>{nextRule.version === 3 ? `Same 10 people on at least ${POWER3.adopted} fresh seeds (rule v3’s seed floor${POWER3.underpowered ? ', underpowered' : ''})` : 'Same 10 people and 20 seeds'}, compared with the iteration before. <InfoTip label="The verdict rule">Same 10 made-up people, the same seeds, plans and rules in both arms; the previous iteration is the control, so only the change differs. The verdict says better, worse, mixed or the same, by rule v{nextRule.version}: {nextRule.text} “Worse” needs the same evidence as “better”. See Results → Verdict vs previous.{nextRule.version === 2 ? ` ${RULE3.change}` : ''}</InfoTip></span>
         </p>
+        {nextRule.version === 3 && (
+          <p className="flex min-w-0 items-start gap-10 text-13 leading-[1.5] text-adm-ink" data-sim-next-rule="3"><Scale size={14} aria-hidden="true" className="mt-3 shrink-0 text-adm-muted" />
+            <span><b className="font-semibold">The rule changes from 7th:</b> mood and retention (chapters played per person) are judged together, so a retention gain like 5th’s can be Better when mood holds. Rule v{RULE.version} stays the verdict for 1st to 6th. Open: its power check found the safety-pause guard holds back most retention gains (see Loop &amp; math).</span>
+          </p>
+        )}
         <p className="flex min-w-0 items-start gap-10 text-13 leading-[1.5] text-adm-ink" data-sim-next-status><CircleCheck size={14} aria-hidden="true" className="mt-3 shrink-0 text-adm-muted" /> <span>{spec.ran ?? 'Not run yet.'}</span></p>
       </SimSection>
 

@@ -324,5 +324,28 @@
     "SUPPORT_SHARE": 0.25
    }
   }
+ ],
+ "decisions": [
+  {
+   "id": "D-rule-v3",
+   "by": "the product owner",
+   "since": "J434 (20 Dec 2026)",
+   "where": "src/admin/data/simulation/verdict.ts (RULE3, judge3); pre-registered in docs/simulation/board/series-b/prereg/J434-rule-v3.json",
+   "what": "Asked what a retention change like Iteration 5th is judged on from the next iteration, the product owner answered “Mood dan retensi” (mood and retention). Verdict rule version 3 from Iteration 7th: mood per person and retention (chapters played per person) are co-primaries under Holm; Better when one is clearly better and the other held; guards end outcome and safety pauses. Iterations 1st to 6th keep their rule v2 verdicts.",
+   "values": {
+    "version": 3,
+    "from": 7,
+    "alpha": 0.05,
+    "coPrimaries": [
+     "mood",
+     "played"
+    ],
+    "guards": [
+     "end",
+     "care"
+    ],
+    "moodMargin": 0.05
+   }
+  }
  ]
 }

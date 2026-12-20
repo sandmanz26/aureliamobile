@@ -3,8 +3,8 @@ import { useMemo, type ReactNode } from 'react'
 import { Disclosure } from './SimulationSection'
 import { SIM_CARD, SIM_H3, SIM_LABEL, VERDICT_PILL as PILL } from './simulationUi'
 import { realityLabel } from '../data/simulation/iterationCompare'
-import { ARM_LABEL, ARM_ORDER, ARM_WANT, LEARNER, POWER, learnerRow, powerAt, powerLine, powerPct, type ArmKey, type PowerRates } from '../data/simulation/power'
-import { RULE, VERDICT_SUB, VERDICT_TEXT, iterationVerdict, type GroupMark, type Mark, type Verdict } from '../data/simulation/verdict'
+import { ARM3_LABEL, ARM3_ORDER, ARM3_WANT, ARM_LABEL, ARM_ORDER, ARM_WANT, LEARNER, POWER, POWER3, learnerRow, meetsBar3, power3Line, powerAt, powerLine, powerPct, type ArmKey, type PowerRates } from '../data/simulation/power'
+import { RULE, RULE3, VERDICT_SUB, VERDICT_SUB3, VERDICT_TEXT, iterationVerdict, ruleOf, type Check, type GroupMark, type Judgement, type Mark, type Verdict } from '../data/simulation/verdict'
 import { iterationById, type IterationEntry, type SimData } from '../data/simulation/simulation'
 import { InfoTip } from './SimulationInfoTip'
 
@@ -62,6 +62,17 @@ function GroupChip({ g }: { g: GroupMark }) {
   )
 }
 
+/** One check of the rule in the verdict's ⓘ (rule v3: a co-primary says whether it is held, the condition on the other). */
+function CheckLine({ c }: { c: Check }) {
+  const ok = c.coPrimary ? c.ok || !!c.held : c.ok
+  return (
+    <span className="mt-2 flex items-start gap-4">
+      {ok ? <CircleCheck size={12} aria-hidden="true" className="mt-1 shrink-0 text-adm-good-ink" /> : <CircleX size={12} aria-hidden="true" className="mt-1 shrink-0 text-adm-critical-ink" />}
+      <span>{c.coPrimary ? 'Co-primary · ' : c.guard ? 'Guard · ' : 'Primary · '}{c.label}: better in {c.t.better}, worse in {c.t.worse}, median Δ {c.t.median > 0 ? '+' : ''}{c.t.median}, p {c.t.p}{c.pAdj !== undefined ? ` (Holm ${c.pAdj})` : ''}{c.coPrimary ? (c.ok ? ' · clearly better' : c.held ? ' · held' : ' · not held') : ''}</span>
+    </span>
+  )
+}
+
 /** (A) The answer first: better, worse, mixed, same or not better than the previous iteration, by the board's rule. */
 export function VerdictHeader({ d, it }: { d: SimData; it: IterationEntry }) {
   const run = d.iteration
@@ -86,6 +97,9 @@ export function VerdictHeader({ d, it }: { d: SimData; it: IterationEntry }) {
   const st = VERDICT_STYLE[j.verdict]
   const I = st.icon
   const word = j.verdict === 'same' ? `Same as ${prev}` : j.verdict === 'mixed' ? `Mixed against ${prev}` : `${VERDICT_TEXT[j.verdict]} than ${prev}`
+  const rule = ruleOf(run.n)
+  const sub = (x: Judgement | Verdict) => { const vv = typeof x === 'string' ? x : x.verdict; return (rule.version === 3 ? VERDICT_SUB3[vv] : undefined) ?? VERDICT_SUB[vv] }
+  const ph = v.postHocV3
   return (
     <section aria-label="Verdict" className={`flex flex-col gap-16 rounded-12 border px-16 py-16 sm:px-20 sm:py-18 ${st.box}`} data-sim-iteration-verdict={j.verdict}>
       <div className="flex items-start gap-14">
@@ -96,19 +110,22 @@ export function VerdictHeader({ d, it }: { d: SimData; it: IterationEntry }) {
             <p className={SIM_LABEL}>{it.label} vs {prev} · {j.n} seeds · {realityLabel(run, v.reality)}</p>
           </div>
           <p className={`text-[20px] font-semibold leading-[1.2] sm:text-[24px] tracking-[-0.01em] ${MARK[st.mark].cls === 'text-adm-muted' ? 'text-adm-ink' : MARK[st.mark].cls}`} data-sim-iteration-verdict-word>{word}</p>
-          <p className="text-13 text-adm-ink-2">{VERDICT_SUB[j.verdict]}</p>
+          <p className="text-13 text-adm-ink-2">{sub(j)}</p>
         </div>
         <InfoTip label="How the verdict is decided">
-          <span className="block font-semibold">The rule (written before the runs)</span>
-          <span className="mt-2 block">{RULE.text}</span>
+          <span className="block font-semibold">The rule (written before the runs) · rule v{rule.version}</span>
+          <span className="mt-2 block" data-sim-rule-text={rule.version}>{rule.text}</span>
           <span className="mt-6 block font-semibold">This iteration</span>
-          {j.checks.map((c) => (
-            <span key={c.id} className="mt-2 flex items-start gap-4">
-              {c.ok ? <CircleCheck size={12} aria-hidden="true" className="mt-1 shrink-0 text-adm-good-ink" /> : <CircleX size={12} aria-hidden="true" className="mt-1 shrink-0 text-adm-critical-ink" />}
-              <span>{c.guard ? 'Guard · ' : 'Primary · '}{c.label}: better in {c.t.better}, worse in {c.t.worse}, median Δ {c.t.median > 0 ? '+' : ''}{c.t.median}, p {c.t.p}{c.pAdj !== undefined ? ` (Holm ${c.pAdj})` : ''}</span>
-            </span>
-          ))}
-          <span className="mt-6 block text-adm-muted">{powerLine()} “Worse” needs the same evidence as “better”. Goal score and the chips below are diagnostics, never judged; chips have no multiplicity control, so about one in 20 can move by luck.</span>
+          {j.checks.map((c) => <CheckLine key={c.id} c={c} />)}
+          <span className="mt-6 block text-adm-muted">{rule.version === 3 ? power3Line() : powerLine()} “Worse” needs the same evidence as “better”. Goal score and the chips below are diagnostics, never judged; chips have no multiplicity control, so about one in 20 can move by luck.</span>
+          {rule.version === 2 && <span className="mt-6 block" data-sim-rule-change><b className="font-semibold">From Iteration 7th the rule changes (rule v3).</b> {RULE3.change}</span>}
+          {ph && (
+            <>
+              <span className="mt-6 block font-semibold">Post hoc, for information, not the verdict: rule v3 would say {VERDICT_TEXT[ph.verdict]}</span>
+              {ph.checks.map((c) => <CheckLine key={c.id} c={c} />)}
+              <span className="mt-2 block text-adm-muted">Rule v3 was written after this iteration’s result was seen, so this line can never count; it is computed with the rule exactly as pre-registered (J434), on the same seeds, with no tuning.</span>
+            </>
+          )}
         </InfoTip>
       </div>
       <div className="flex min-w-0 flex-col gap-8 sm:pl-54">
@@ -117,7 +134,14 @@ export function VerdictHeader({ d, it }: { d: SimData; it: IterationEntry }) {
         {v.other && (
           <p className="flex flex-wrap items-center gap-x-6 gap-y-2 text-12 text-adm-ink-2" data-sim-iteration-verdict-other={v.other.verdict}>
             <FlaskConical size={12} aria-hidden="true" className="text-adm-muted" /> {realityLabel(run, v.other.reality)}: <b className="font-semibold text-adm-ink">{VERDICT_TEXT[v.other.verdict]}</b>
-            <span className="text-adm-muted">· {VERDICT_SUB[v.other.verdict]}</span>
+            <span className="text-adm-muted">· {sub(v.other.verdict)}</span>
+          </p>
+        )}
+        {ph && (
+          <p className="flex flex-wrap items-center gap-x-6 gap-y-2 text-12 text-adm-ink-2" data-sim-posthoc-v3={ph.verdict}>
+            <span className="inline-flex items-center rounded-full bg-adm-warning/18 px-8 py-1 text-11 font-semibold uppercase tracking-[0.04em] text-adm-ink">Post hoc · for information, not the verdict</span>
+            <span>Rule v3 (applies from 7th) would say <b className="font-semibold text-adm-ink">{VERDICT_TEXT[ph.verdict]}</b></span>
+            <span className="text-adm-muted">· mood {ph.checks[0].t.better} / {ph.checks[0].t.worse}, retention {ph.checks[1].t.better} / {ph.checks[1].t.worse} seeds better / worse</span>
           </p>
         )}
       </div>
@@ -263,6 +287,67 @@ export function HowWeKnow() {
             </tbody>
           </table>
           <p className="mt-6 text-11 text-adm-muted">Columns are seed counts. Bar = how often the rule says “better” (no change: green while ≤ 5% better and ≤ 10% flagged worse; its flagged-worse rate rises with more seeds because the 400 seeds are resampled, a finite-sample effect). Effect = the median change in mood per person over {p.seedsTotal} seeds. A better practice the learner has to find is far harder to see than one given to every chapter.</p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** Loop & math → rule version 3 (J434, from Iteration 7th): the rule, and its power check on planted changes. */
+export function HowWeKnowV3() {
+  const p = POWER3
+  const ns = p.ns.filter((n) => n <= 100)
+  const pc = powerPct
+  const r20 = p.corrected['20']
+  return (
+    <section aria-label="Rule version 3, from Iteration 7th" className="flex min-w-0 flex-col gap-16" data-sim-rule-v3>
+      <h3 className={SIM_H3}><Scale size={15} aria-hidden="true" className="text-adm-muted" /> From Iteration 7th: mood and retention (rule v3)
+        <InfoTip label="Rule version 3">{RULE3.written}. The product owner, asked what a retention change like 5th is judged on from the next iteration: “Mood dan retensi” (mood and retention). {RULE3.text} Iterations 1st to 6th keep their own verdicts (rule v2).</InfoTip>
+      </h3>
+      <div className="grid gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <div className={`${SIM_CARD} min-w-0`}>
+          <p className={SIM_LABEL}>The rule changes from 7th</p>
+          <ul className="mt-6 flex flex-col gap-6 text-12 leading-[1.5] text-adm-ink-2">
+            <li className="flex items-start gap-4"><CircleCheck size={12} aria-hidden="true" className="mt-2 shrink-0 text-adm-good-ink" /><span><b className="font-semibold text-adm-ink">Two co-primaries</b>, Holm across them: mood per person (as before) and retention, chapters played per person.</span></li>
+            <li className="flex items-start gap-4"><CircleCheck size={12} aria-hidden="true" className="mt-2 shrink-0 text-adm-good-ink" /><span><b className="font-semibold text-adm-ink">Better</b> = one clearly better and the other held. Mood is held unless it drops clearly (no Holm discount) or its median change is below −{RULE3.moodMargin}; retention unless it drops clearly.</span></li>
+            <li className="flex items-start gap-4"><ShieldCheck size={12} aria-hidden="true" className="mt-2 shrink-0 text-adm-muted" /><span><b className="font-semibold text-adm-ink">Guards</b>: end outcome, and safety pauses must not rise. Goal score and cost are shown, never judged.</span></li>
+            <li className="flex items-start gap-4"><CircleAlert size={12} aria-hidden="true" className="mt-2 shrink-0 text-adm-muted" /><span>1st to 6th keep their verdicts (rule v2). 5th and 6th show what rule v3 would say, labelled post hoc, never the verdict.</span></li>
+          </ul>
+          <p className="mt-8 flex items-start gap-4 text-12 text-adm-ink">{p.underpowered ? <CircleAlert size={13} aria-hidden="true" className="mt-2 shrink-0 text-adm-critical-ink" /> : <CircleCheck size={13} aria-hidden="true" className="mt-2 shrink-0 text-adm-good-ink" />}<span>Seeds: <b className="font-semibold" data-sim-v3-adopted>{p.adopted}</b>{p.underpowered ? ', no count met the pre-registered bar (underpowered): the safety-pause guard rises with more people playing, so a retention gain like 5th’s is called better in ' + pc(r20['ret0.1'].improved) + ' at 20 seeds and less with more. Open: pauses as a count or a rate.' : ': the smallest count that passed.'}</span></p>
+        </div>
+        <div className={`${SIM_CARD} min-w-0 overflow-x-auto`}>
+          <table className="w-full min-w-[560px] text-12" aria-label="How often rule version 3 says better, by seeds">
+            <thead>
+              <tr className="text-left text-11 uppercase tracking-[0.06em] text-adm-muted">
+                <th className="py-2 font-semibold">Planted change</th>
+                {ns.map((n) => <th key={n} className="font-semibold">{n}</th>)}
+                <th className="font-semibold">Effect</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ARM3_ORDER.map((k) => (
+                <tr key={k} className="border-t border-adm-line" data-sim-power3-row={k}>
+                  <td className="min-w-[150px] py-4 pr-8"><span className="block font-medium text-adm-ink">{ARM3_LABEL[k]}</span><span className="text-11 text-adm-muted">{ARM3_WANT[k].want}{k.startsWith('ret0.1') ? ` · pause guard ${pc(r20[k].guardWorse)} at 20` : ''}</span></td>
+                  {ns.map((n) => {
+                    const x = p.corrected[String(n)][k]
+                    const ok = meetsBar3(k, x)
+                    const cls = ok === null ? 'bg-adm-ink-2' : ok ? 'bg-adm-good' : 'bg-adm-critical'
+                    const txt = ok === null ? 'text-adm-ink' : ok ? 'text-adm-good-ink' : 'text-adm-critical-ink'
+                    return (
+                      <td key={n} className="pr-8">
+                        <span className="flex items-center gap-6">
+                          <span className="h-8 w-[40px] shrink-0 rounded-full bg-adm-hover"><span className={`block h-8 rounded-full ${cls}`} style={{ width: `${Math.max(2, x.improved * 100)}%` }} /></span>
+                          <b className={`tabular-nums ${txt}`}>{pc(x.improved)}</b>
+                        </span>
+                      </td>
+                    )
+                  })}
+                  <td className="whitespace-nowrap tabular-nums text-adm-ink-2"><span className="block">mood {p.effect[k].moodPerPerson > 0 ? '+' : ''}{p.effect[k].moodPerPerson}</span><span className="block">played {p.effect[k].played > 0 ? '+' : ''}{p.effect[k].played}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-6 text-11 text-adm-muted">Columns are seed counts. Bar = how often rule v3 says “better” over {p.resamples.toLocaleString('en')} resamples of {p.seedsTotal} fresh seeds ({p.seeds}) under A-resp, the only reality where a no-change run is not identical by construction. Green meets its pre-registered bar, red misses it, grey is reported only. Effect = the median change over the {p.seedsTotal} seeds (mood per person; chapters played, all 10 people).</p>
         </div>
       </div>
     </section>

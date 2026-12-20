@@ -27,6 +27,9 @@ const PREREG_N = { 5: JSON.parse(readFileSync(resolve(here, '../prereg/J431.json
 if (LATER.includes(6)) PREREG_N[6] = JSON.parse(readFileSync(resolve(here, '../prereg/J432.json'), 'utf8'))
 const LEARNER = load('seriesB-learner.json')
 const PREREG = JSON.parse(readFileSync(resolve(here, '../prereg/J430.json'), 'utf8'))
+// J434: verdict rule version 3 (mood and retention) and its power check.
+const PREREG3 = JSON.parse(readFileSync(resolve(here, '../prereg/J434-rule-v3.json'), 'utf8'))
+const POWER3 = load('seriesB-power3.json')
 
 const server = await createServer({ root, configFile: resolve(root, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' })
 const B = {
@@ -123,6 +126,30 @@ function myJudge(pairs) {
   const verdict = pb && !sw ? 'better' : pb && sw ? 'mixed' : pw || sw ? 'worse' : !moved ? 'same' : 'not-better'
   return { improved: verdict === 'better', verdict, checks: out }
 }
+// J434: verdict rule version 3, re-implemented from its pre-registration (prereg/J434-rule-v3.json), not from verdict.ts.
+function myJudge3(pairs) {
+  const R = PREREG3.rule, A = R.alpha
+  const get = { mood: (m) => m.moodPerPerson, played: (m) => m.played, end: (m) => (m.endScore ?? 2 * m.flip + m.drop), care: (m) => m.care }
+  const up = { mood: true, played: true, end: true, care: false }
+  const out = {}
+  for (const id of ['mood', 'played', 'end', 'care']) {
+    const ds = pairs.map((x) => { const a = get[id](x.second), b = get[id](x.first); return typeof a === 'number' && typeof b === 'number' ? r3(a - b) : null }).filter((x) => x !== null)
+    const better = ds.filter((v) => (up[id] ? v > 0 : v < 0)).length, worse = ds.filter((v) => (up[id] ? v < 0 : v > 0)).length
+    out[id] = { better, worse, md: myMedian(ds), p: mySign(better, worse), n: ds.length }
+  }
+  const ac = myHolm([out.mood.p, out.played.p]); out.mood.pAdj = ac[0]; out.played.pAdj = ac[1]
+  const ag = myHolm([out.end.p, out.care.p]); out.end.pAdj = ag[0]; out.care.pAdj = ag[1]
+  const cb = (c) => c.better > c.worse && c.md > 0 && c.pAdj < A
+  const cw = (c) => c.worse > c.better && c.md < 0 && c.pAdj < A
+  const heldMood = !(out.mood.worse > out.mood.better && out.mood.p < A) && !(out.mood.md < -R.MOOD_MARGIN)
+  const heldRet = !(out.played.worse > out.played.better && out.played.p < A)
+  const gw = ['end', 'care'].some((id) => out[id].worse > out[id].better && out[id].pAdj < A)
+  const better = !gw && ((cb(out.mood) && heldRet) || (cb(out.played) && heldMood))
+  const anyB = cb(out.mood) || cb(out.played)
+  const moved = Object.values(out).some((c) => c.better + c.worse > 0)
+  const verdict = better ? 'better' : anyB ? 'mixed' : cw(out.mood) || cw(out.played) || gw ? 'worse' : !moved ? 'same' : 'not-better'
+  return { improved: better, verdict, checks: out, held: { mood: heldMood, played: heldRet } }
+}
 const myMoodPerPerson = (d) => { const per = []; for (const p of d.personas) { let n = 0, t = 0; for (const c of p.chapters) { if (!c.play.ok) continue; const e = ratingOf(c)[0]; if (!e) continue; const f = e.checkin.felt ?? e.checkin; n++; t += f.after - f.before } if (n) per.push(t / n) } return per.length ? r3(per.reduce((a, b) => a + b, 0) / per.length) : null }
 
 /* ------------------------------------------------------------ 1 reproducibility: seeds listed */
@@ -205,6 +232,41 @@ for (const n of NS_ALL.filter((k) => k >= 2)) {
   const off = []
   for (let w = 0; w <= 20; w++) for (let l = 0; l + w <= 20; l++) if (B.learning.signTest(w, l) !== mySign(w, l)) off.push(`${w}/${l}`)
   check('5 Verdict', 'sign test equals an independent log-binomial on all 231 splits of 0…20 seeds', !off.length, off.join(', ') || 'all equal')
+}
+// J434: rule version 3. 1st to 6th keep rule v2 (the board must judge them by it); 5th and 6th get a post-hoc v3 line
+// only, recomputed here from the pre-registration.
+check('5 Verdict', 'rule v3 constants equal its pre-registration (version, alpha, mood margin, applies from 7th)', B.verdict.RULE3.version === PREREG3.rule.version && B.verdict.RULE3.p === PREREG3.rule.alpha && B.verdict.RULE3.moodMargin === PREREG3.rule.MOOD_MARGIN && B.verdict.RULE3.from === PREREG3.appliesFrom && eq(B.verdict.RULE3.coPrimaries, PREREG3.rule.coPrimaries.map((x) => x.id)) && eq(B.verdict.RULE3.guards, PREREG3.rule.guards.map((x) => x.id)), `v${B.verdict.RULE3.version}, α ${B.verdict.RULE3.p}, margin ${B.verdict.RULE3.moodMargin}, from ${B.verdict.RULE3.from}`)
+check('5 Verdict', 'iterations 1st to 6th are judged by rule v2 (not re-judged); 7th on by rule v3', [1, 2, 3, 4, 5, 6].every((n) => B.verdict.ruleVersionFor(n) === 2) && B.verdict.ruleVersionFor(7) === 3 && NS_ALL.filter((k) => k >= 2).every((k) => B.verdict.iterationVerdict(IT[k].iteration).judgement.version === undefined), 'ruleVersionFor and iterationVerdict')
+for (const n of NS_ALL.filter((k) => k >= 2)) {
+  const run = IT[n].iteration, real = run.defaultReality ?? 'asIs'
+  const bv = B.verdict.iterationVerdict(run), mj = myJudge3(run.seeds.rows.map((r) => r[real]))
+  const want = PREREG3.postHoc && [5, 6].includes(n)
+  const ok = want ? !!bv.postHocV3 && bv.postHocV3.verdict === mj.verdict && ['mood', 'played', 'end', 'care'].every((id) => { const a = mj.checks[id], b = bv.postHocV3.checks.find((c) => c.id === id); return a.better === b.t.better && a.worse === b.t.worse && eq(a.md, b.t.median) && eq(a.p, b.t.p) && eq(a.pAdj, b.pAdj) }) && mj.held.mood === bv.postHocV3.checks[0].held && mj.held.played === bv.postHocV3.checks[1].held : !bv.postHocV3
+  check('5 Verdict', want ? `Iteration ${n}: post-hoc rule v3 line (for information, not the verdict) recomputed independently` : `Iteration ${n}: no post-hoc rule v3 line (pre-registered for 5th and 6th only)`, ok, want ? `${bv.postHocV3?.verdict} vs ${mj.verdict}` : 'none')
+}
+{
+  // Rule v3 on hand-made pairs: each branch of the pre-registered definition, board against this file's re-implementation.
+  const m = (mood, played, end, care) => ({ moodPerPerson: mood, played, endScore: end, care, flip: 0, drop: 0 })
+  const mk = (f) => Array.from({ length: 20 }, (_, i) => ({ first: m(0.6, 100, 10, 2), second: f(i) }))
+  const cases = {
+    'retention up, mood held': mk(() => m(0.6, 108, 10, 2)),
+    'retention up, mood drifts below the margin': mk((i) => m(i % 2 ? 0.6 : 0.52, 108, 10, 2)),
+    'mood up, retention down': mk(() => m(0.8, 95, 10, 2)),
+    'retention up, more pauses': mk(() => m(0.6, 108, 10, 3)),
+    'mood down': mk(() => m(0.4, 100, 10, 2)),
+    'nothing moves': mk(() => m(0.6, 100, 10, 2)),
+  }
+  const got = Object.entries(cases).map(([k, pr]) => [k, B.verdict.judge3(pr).verdict, myJudge3(pr).verdict])
+  check('5 Verdict', 'rule v3 on six hand-made cases: board = independent (better, mixed, mixed, mixed, worse, same)', got.every((x) => x[1] === x[2]) && eq(got.map((x) => x[1]), ['better', 'mixed', 'mixed', 'mixed', 'worse', 'same']), got.map((x) => `${x[0]}: ${x[1]}/${x[2]}`).join('; '))
+}
+{
+  // J434: rule v3's power check, its adoption recomputed from the stored rates and the pre-registration.
+  const c = POWER3.corrected
+  const q = (n) => c[n].null.improved <= 0.05 && c[n].null.flaggedWorse <= 0.1 && c[n]['ret0.1'].improved >= 0.8 && c[n]['mood0.25'].improved >= 0.8 && c[n]['ret0.2-harm0.1'].improved <= 0.05 && c[n]['ret0.3-harm0.25'].improved <= 0.05
+  const small = [20, 30, 40, 50, 60, 80, 100].find(q)
+  check('5 Verdict', `rule v3 power: adopted ${POWER3.adopted} seeds${POWER3.underpowered ? ', underpowered' : ''}, by the pre-registered rule`, POWER3.adopted === (small ?? 200) && POWER3.underpowered === (!small && !q(200)) && POWER3.ruleVersion === 3 && POWER3.alpha === PREREG3.rule.alpha && POWER3.moodMargin === PREREG3.rule.MOOD_MARGIN, `qualified ${JSON.stringify(POWER3.qualified)}`)
+  check('5 Verdict', 'rule v3 power: every pre-registered arm ran, on fresh seeds pwv3-001 … pwv3-400, hooks inert on every seed', eq(Object.keys(POWER3.arms), Object.keys(PREREG3.power.arms)) && POWER3.seeds === 'pwv3-001 … pwv3-400' && POWER3.seedsTotal === PREREG3.power.seedsTotal && POWER3.inert === POWER3.seedsTotal && POWER3.paired === POWER3.seedsTotal * Object.keys(PREREG3.power.arms).length, `${Object.keys(POWER3.arms).join(', ')}; inert ${POWER3.inert}, paired ${POWER3.paired}`)
+  check('5 Verdict', 'rule v3 power: read by the board unchanged', JSON.stringify(B.power.POWER3) === JSON.stringify(POWER3), 'POWER3')
 }
 // power check: the validity clause (each check must see r = 0.5 in ≥ 50% at 100 seeds) and the adoption criterion
 check('5 Verdict', 'power: file present and read by the board', !!B.power.POWER && JSON.stringify(B.power.POWER) === JSON.stringify(POWER), Object.keys(POWER).join(', '))
@@ -320,6 +382,11 @@ if (IT[6]) {
     const j5 = myJudge(IT[5].iteration.seeds.rows.map((r) => r.asIs))
     check('8 Records', 'HANDOFF §4.8: 5th vs 3rd as our rules are Not better (mood 7 / 6, end 7 / 2, played 13 / 0)', j5.verdict === 'not-better' && j5.checks.mood.better === 7 && j5.checks.mood.worse === 6 && j5.checks.end.better === 7 && j5.checks.end.worse === 2 && j5.checks.played.better === 13 && j5.checks.played.worse === 0 && B.verdict.iterationVerdict(IT[5].iteration).judgement.verdict === 'not-better', `${j5.verdict} mood ${j5.checks.mood.better}/${j5.checks.mood.worse}, end ${j5.checks.end.better}/${j5.checks.end.worse}, played ${j5.checks.played.better}/${j5.checks.played.worse}`)
   }
+  if (IT[5] && IT[6]) {
+    // J434: the post-hoc rule v3 lines quoted in the records (for information, never the verdict).
+    const a = myJudge3(IT[5].iteration.seeds.rows.map((r) => r.asIs)), b = myJudge3(IT[6].iteration.seeds.rows.map((r) => r.asIs))
+    check('8 Records', 'J434 post hoc (not the verdict): rule v3 would call 5th Better (mood 7 / 6, retention 13 / 0) and 6th Not better', a.verdict === 'better' && a.checks.mood.better === 7 && a.checks.mood.worse === 6 && a.checks.played.better === 13 && a.checks.played.worse === 0 && b.verdict === 'not-better', `5th ${a.verdict}, 6th ${b.verdict}`)
+  }
   if (IT[6]) {
     const j6 = myJudge(IT[6].iteration.seeds.rows.map((r) => r.asIs))
     check('8 Records', 'HANDOFF §4.8: 6th vs 5th as our rules are Not better (mood 1 / 2, end 1 / 0, played 2 / 1)', j6.verdict === 'not-better' && j6.checks.mood.better === 1 && j6.checks.mood.worse === 2 && j6.checks.end.better === 1 && j6.checks.end.worse === 0 && j6.checks.played.better === 2 && j6.checks.played.worse === 1 && B.verdict.iterationVerdict(IT[6].iteration).judgement.verdict === 'not-better', `${j6.verdict} mood ${j6.checks.mood.better}/${j6.checks.mood.worse}, end ${j6.checks.end.better}/${j6.checks.end.worse}, played ${j6.checks.played.better}/${j6.checks.played.worse}`)
@@ -339,7 +406,12 @@ if (IT[6]) {
   const engineOk = (() => { try { execFileSync('node', [resolve(here, '../prereg/engine.mjs'), '--check'], { cwd: root, stdio: 'pipe' }); return true } catch { return false } })()
   check('9 Pre-registration', 'engine frozen: every engine file hashes as at 37ddcf2 (prereg/ENGINE.json)', engineOk, 'engine.mjs --check')
   const regOk = (() => { try { execFileSync('node', [resolve(here, '../assumptions/registry.mjs'), '--check'], { cwd: root, stdio: 'pipe' }); return true } catch { return false } })()
-  check('9 Pre-registration', 'assumptions: the code equals ASSUMPTIONS.json (A-resp, A-card, A-life, A-voice, L-v1)', regOk, 'registry.mjs --check')
+  check('9 Pre-registration', 'assumptions and decisions: the code equals ASSUMPTIONS.json (A-resp, A-card, A-life, A-voice, L-v1; D-rule-v3)', regOk, 'registry.mjs --check')
+  // J434: rule v3's pre-registration was committed before its power check.
+  {
+    const p3 = firstTime('docs/simulation/board/series-b/prereg/J434-rule-v3.json'), pw3 = firstTime('src/admin/data/simulation/seriesB-power3.json') ?? lastTime('src/admin/data/simulation/seriesB-power3.json')
+    check('9 Pre-registration', 'rule v3: pre-registration (J434-rule-v3.json) committed before its power check', p3 !== null && p3 <= pw3, `prereg ${p3 ? 'committed' : 'missing'}; power ${p3 !== null && p3 <= pw3 ? 'after' : 'BEFORE'}`)
+  }
   // J431: each later iteration's pre-registration was committed before its power check and its data.
   for (const n of LATER) {
     const pf = `docs/simulation/board/series-b/prereg/J${430 + n - 4}.json`

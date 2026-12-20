@@ -5,12 +5,12 @@
  * summary must equal the one below (validity.test.ts), so the line on the board cannot drift from the file.
  */
 export const VALIDITY = {
-  date: '19 Dec 2026',
-  checked: 'reproducibility, pairing, independence, metrics, the verdict rule, persona and AI text, feature needs, records; since J423 the naturalness of every phone thread; since J430 the pre-registration order, the frozen engine, the assumption registry, rule version 2, the power adoption and the learner test',
+  date: '20 Dec 2026',
+  checked: 'reproducibility, pairing, independence, metrics, the verdict rule, persona and AI text, feature needs, records; since J423 the naturalness of every phone thread; since J430 the pre-registration order, the frozen engine, the assumption registry, rule version 2, the power adoption and the learner test; since J434 rule version 3 (constants, the post-hoc lines for 5th and 6th, its power adoption, its pre-registration order)',
   /** audit.json's summary. */
-  automated: { checks: 218, pass: 218, fail: 0 },
+  automated: { checks: 231, pass: 231, fail: 0 },
   /** The page against the data (series-b/audit/page-probe.mjs). */
-  page: { numbers: 135, match: 135 },
+  page: { numbers: 256, match: 256 },
   /** Defects found and fixed (each with before → after in the audit file): D1–D6 in J422, O2–O4 closed by J423. */
   fixed: 9,
   /** Found and left open, with the reason, in the audit file: O1 (git cannot prove A-card and A-life came first). */

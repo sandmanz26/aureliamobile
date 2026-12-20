@@ -37,6 +37,11 @@ for (const [id, k] of Object.entries(files)) {
       cmp(`${id} chip ${g.id}`, t?.trim(), `· ${h.short} ${g.mark === 'down' ? h.t.worse : h.t.better}/${h.t.n} seeds`)
     }
   }
+  // J434: the post-hoc rule v3 line (for information, not the verdict) on 5th and 6th only.
+  if (d.iteration && !it.changes.baseline) {
+    const ph = Ver.iterationVerdict(d.iteration).postHocV3
+    cmp(`${id} post-hoc rule v3`, await page.getAttribute('[data-sim-posthoc-v3]', 'data-sim-posthoc-v3').catch(() => null), ph ? ph.verdict : null)
+  }
   // J433: the header trend's verdict pill, dot marks and the selected step's changes, from this run's own file.
   if (d.iteration && !it.changes.baseline) {
     const s = Trend.trendStep(id, k, d.iteration)
@@ -63,6 +68,20 @@ for (const [k, cells] of rows) shownNs.forEach((N, i) => {
   const ok = /^[<>]/.test(t) ? (t.startsWith('<') ? x > 0 && x < 0.01 : x < 1 && x > 0.99) : Math.abs(v - x * 100) <= 0.5 && !((v === 0 && x > 0) || (v === 100 && x < 1))
   n++; if (!ok) bad.push(`power ${k} @${N}: page “${t}” vs ${x}`)
 })
+// J434: rule v3's power table on Loop & math, against its file.
+{
+  const P3 = JSON.parse(readFileSync(resolve(root, 'src/admin/data/simulation/seriesB-power3.json'), 'utf8'))
+  const rows3 = await page.$$eval('[data-sim-power3-row]', (xs) => xs.map((x) => [x.getAttribute('data-sim-power3-row'), [...x.querySelectorAll('td')].slice(1).map((td) => td.textContent.match(/[<>]?\d+(\.\d+)?%/)?.[0] ?? '')]))
+  const ns3 = await page.$$eval('[aria-label="How often rule version 3 says better, by seeds"] thead th', (xs) => xs.map((x) => parseInt(x.textContent)).filter((x) => !Number.isNaN(x)))
+  cmp('rule v3 power rows', rows3.map((r) => r[0]).join(','), Object.keys(P3.arms).join(','))
+  cmp('rule v3 adopted', await page.textContent('[data-sim-v3-adopted]'), String(P3.adopted))
+  for (const [k, cells] of rows3) ns3.forEach((N, i) => {
+    const x = P3.corrected[String(N)][k].improved, t = cells[i] ?? ''
+    const v = Number(t.replace(/[<>%]/g, ''))
+    const ok = /^[<>]/.test(t) ? (t.startsWith('<') ? x > 0 && x < 0.01 : x < 1 && x > 0.99) : Math.abs(v - x * 100) <= 0.5 && !((v === 0 && x > 0) || (v === 100 && x < 1))
+    n++; if (!ok) bad.push(`power3 ${k} @${N}: page “${t}” vs ${x}`)
+  })
+}
 await b.close()
 console.log(`${n - bad.length} of ${n} page numbers match the data`)
 for (const x of bad) console.log('MISMATCH', x)

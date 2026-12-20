@@ -73,6 +73,21 @@ active week**. Plus check-in completion (check-ins ÷ chapters played), formats 
 with p < 0.05 in J430; this pre-registered threshold does not move.) **Felt worse** is the mirror and needs the same evidence. Anything else reads "not clear
 yet".
 
+**Retention is now a co-primary on the board (J434, 20 Dec 2026).** The product owner decided that from Iteration 7th
+the Simulation Board judges a change on mood **and** retention (rule version 3,
+`docs/simulation/board/series-b/prereg/J434-rule-v3.md`); retention there is **chapters played per person**. The pilot
+already records every chapter played with its time (§4), so the same count can be read per participant, and D7 and
+chapters per active week stay as registered. Nothing in this plan's thresholds or its felt-better rule changes. What the
+pilot does **not** capture yet for the board's retention measure, listed as decision D6 below and not built:
+
+- **A fixed window.** Participants join on different days and the pilot has no journey end, so "chapters played" is only
+  comparable within the same number of days after consent (for example the first 21 days).
+- **Why a journey ended.** The board's count ends at a StateFlip, a stop after too many missed days in a row, or a
+  safety pause. The pilot logs plays only: it does not log a chapter offered and missed, so a stop cannot be told from a
+  person who was never reminded, and a crisis or care flag is not recorded as a pause of the plan.
+- **A comparison.** Rule version 3 compares paired arms; the pilot is one arm, so its retention is descriptive (a
+  baseline for the board's personas), not a verdict.
+
 ## 6. Thresholds: enough data to rank
 
 Until all of these are met, the page shows **"n = X check-ins, too few to rank"** and no ranking:
@@ -132,6 +147,9 @@ code disagree.
   exempt `/pilot` and the check-in from the lock.
 - **D5 · Randomised alternate (optional, later):** to learn which AKP helps causally, randomise each chapter between the
   plan's lead and its alternate. Changes the product; needs the clinical lead.
+- **D6 · Retention as the board measures it (J434, open):** choose the window (for example chapters played in the first
+  21 days after consent), and decide whether the pilot should log a chapter offered and missed, and a plan paused for
+  safety, so a stop can be told apart. Not built; nothing is logged beyond §4 until decided.
 
 ## Amendments
 
@@ -139,3 +157,6 @@ code disagree.
   showed that more AKPs make the result worse. That overclaimed: after the adversarial review of Iteration 4th and its
   pre-registered re-run it reads "no detectable difference". No threshold, metric or rule of this plan changed; the
   felt-better p stays 0.1 although the board's own rule moved to 0.05.
+- **20 Dec 2026 (J434), a note only, before any consent:** the board's verdict rule version 3 makes retention (chapters
+  played per person) a co-primary from Iteration 7th. §5 says what the pilot can already count and what it cannot (D6).
+  No threshold, metric or rule of this plan changed.
